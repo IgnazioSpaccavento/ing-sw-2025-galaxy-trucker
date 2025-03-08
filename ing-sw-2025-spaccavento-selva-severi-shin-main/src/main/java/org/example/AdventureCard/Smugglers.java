@@ -1,0 +1,49 @@
+package org.example.AdventureCard;
+
+import org.example.DataStructures.MutablePair;
+import org.example.Player;
+
+import java.util.*;
+import java.awt.Color;
+
+public class Smugglers extends AdventureCard{
+    private int lostCargo;
+    private int lostDays;
+    private List<Color> cargo;
+    private int cannonStrength;
+
+    public Smugglers(int lostCargo, int lostDays, List<Color> cargo, int cannonStrength){
+        if (lostCargo < 1) {
+            throw new IllegalArgumentException("Lost cargo cannot be less than 1");
+        }
+        if (lostDays < 1) {
+            throw new IllegalArgumentException("Lost days cannot be less than 1");
+        }
+        this.lostCargo = lostCargo;
+        this.lostDays = lostDays;
+        this.cargo = new ArrayList<>();
+        this.cannonStrength = cannonStrength;
+    }
+
+    public void playCard(List<MutablePair<Player, Integer>> ranking){
+        boolean defeated = false;
+        for(int i = 0; i < ranking.size() && !defeated; i++){
+            Player p = ranking.get(i).getKey();
+            if (p.cannonStrength() > cannonStrength) {
+                defeated = true;
+                p.chooseCargoToAdd(cargo);
+                stepBack(i, ranking);
+            }
+            else if(p.cannonStrength() < cannonStrength) {
+                p.removeCargo(lostCargo);
+            }
+        }
+    }
+
+    public void stepBack(int p, List<MutablePair<Player, Integer>> ranking){
+        int newPosition = ranking.get(p).getValue() - this.lostDays;
+        ranking.get(p).setValue(newPosition);
+        Collections.sort(ranking, Comparator.comparing(MutablePair<Player, Integer>::getValue).reversed());
+    }
+
+}

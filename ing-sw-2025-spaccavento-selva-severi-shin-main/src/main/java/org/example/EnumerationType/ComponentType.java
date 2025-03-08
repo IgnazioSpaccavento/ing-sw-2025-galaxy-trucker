@@ -1,0 +1,6 @@
+package org.example.EnumerationType;
+
+public enum ComponentType {
+    SHIELD, STRUCTURALMODULES, DOUBLECANNON, SINGLECANNON,
+    DOUBLEENGINE, SINGEENGINE, NOTPLACEABLE, EMPTY;
+}
