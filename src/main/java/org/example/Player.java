@@ -43,7 +43,9 @@ public class Player {
     /*
     Puoi cambiare il valore del credito il parametro passato può essere sia positivo che negativo
      */
-    public void editCredit(int credit){}
+    public void editCredit(int addedCredit){
+        this.credit += credit;
+    }
 
     /*
     Scegli il pianeta sul quale atterrare della carta avventura pianeti
@@ -102,5 +104,22 @@ public class Player {
     Pesca la carta durante la partita (leader)
      */
     public void drawCard(){}
-    
+
+    /*
+    Returns the player's instance of the ship
+     */
+    public Ship getShip(){
+        return this.ship;
+    }
+
+    /*
+    The Player has to choose rather visiting the Station or not
+     */
+    public boolean visitStation(){return true;}
+
+    /*
+    The Player can redistribute his Cargos (only when allowed)
+     */
+    public void redistributeCargo(){};
+
 }

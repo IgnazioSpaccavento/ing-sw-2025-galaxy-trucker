@@ -37,6 +37,14 @@ public abstract class Ship {
 
     }
 
+    /*
+    Returns the current number of astronauts in the ship
+     */
+    public int getNumAstronauts(){
+        return nAstronaut;
+    }
+
+
 
 
 }
