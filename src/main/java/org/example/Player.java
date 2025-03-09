@@ -56,6 +56,7 @@ public class Player {
 
     /*
     * il giocatore sceglie i cargo dei pianeti da aggiungere alla sua ship
+    * può anche toglierli da quelli che già ha???
     * */
     public void chooseCargoToAdd(List<Color> planets){}
 
@@ -102,5 +103,12 @@ public class Player {
     Pesca la carta durante la partita (leader)
      */
     public void drawCard(){}
+
+    /*
+    Per carta avventura stazione abbandonata, sceglie se atterrare o meno
+     */
+    public Boolean chooseLand(){
+        return true;
+    }
     
 }

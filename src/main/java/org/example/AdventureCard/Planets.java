@@ -41,6 +41,11 @@ public class Planets extends AdventureCard {
         while (!players.isEmpty()) {
             Integer p = players.pop();
             int newPosition = ranking.get(p).getValue() - this.lostDays;
+            for(int i = p + 1; i < ranking.size(); i++){
+                if(ranking.get(i).getValue() >= newPosition){
+                    newPosition--;
+                }
+            }
             ranking.get(p).setValue(newPosition);
         }
         Collections.sort(ranking, Comparator.comparing(MutablePair<Player, Integer>::getValue).reversed());
