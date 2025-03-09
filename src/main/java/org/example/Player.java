@@ -122,4 +122,10 @@ public class Player {
      */
     public void redistributeCargo(){};
 
+    /*
+    The Player throws dices
+     */
+    public int throwDices(){
+        return 5;
+    }
 }

@@ -6,4 +6,17 @@ import org.example.EnumerationType.Direction;
 public class Meteor {
     private Direction direction;
     private Dimension dim;
+
+
+    public Meteor(Direction direction, Dimension dim){
+        this.dim = dim;
+        this.direction = direction;
+    }
+
+    public Direction getDirection(){
+        return this.direction;
+    }
+    public Dimension getDimension(){
+        return this.dim;
+    }
 }
