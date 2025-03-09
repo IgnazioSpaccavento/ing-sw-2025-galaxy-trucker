@@ -44,6 +44,8 @@ public class Planets extends AdventureCard {
             for(int i = p + 1; i < ranking.size(); i++){
                 if(ranking.get(i).getValue() >= newPosition){
                     newPosition--;
+                }else{
+                    break;
                 }
             }
             ranking.get(p).setValue(newPosition);

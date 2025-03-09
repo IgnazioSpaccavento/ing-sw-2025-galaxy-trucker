@@ -33,6 +33,8 @@ public class AbandonedShip extends AdventureCard{
         for(int i = indexOfPlayer + 1; i < ranking.size(); i++){
             if(ranking.get(i).getValue() >= newPosition){
                 newPosition--;
+            }else{
+                break;
             }
         }
         ranking.get(indexOfPlayer).setValue(newPosition);
