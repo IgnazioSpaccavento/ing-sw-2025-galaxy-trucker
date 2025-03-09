@@ -54,12 +54,12 @@ public class AbandonedStation extends AdventureCard{
         for(int i = 0; i < lostDays; i++){
             visitingPlayer.setValue(visitingPlayer.getValue() - 1);
             for(int j = 0; j < ranking.size(); j++){
-                if(!visitingPlayer.equals(ranking.get(j)) && visitingPlayer.getValue() == ranking.get(j).getValue())
+                if(!visitingPlayer.equals(ranking.get(j)) && visitingPlayer.getValue().equals(ranking.get(j).getValue()))
                     visitingPlayer.setValue(visitingPlayer.getValue() - 1);
             }
         }
 
-        Collections.sort(ranking, Comparator.comparing(MutablePair<Player, Integer>::getValue).reversed());
+        ranking.sort(Comparator.comparing(MutablePair<Player, Integer>::getValue).reversed());
     }
 
 
