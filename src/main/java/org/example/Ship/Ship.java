@@ -13,6 +13,18 @@ public abstract class Ship {
         this.bookableComponent = 2;
     }
 
+    public int getnAstronaut(){
+        return this.nAstronaut;
+    }
+
+    public int getnLoseComponent(){
+        return this.nLoseComponent;
+    }
+
+    public int getnBatteries(){
+        return this.nBatteries;
+    }
+
     /*
     * Se è prenotabile, decrementa e restituisce true, altrimenti restituisce false
      */
@@ -37,6 +49,11 @@ public abstract class Ship {
 
     }
 
+    /*
+    il giocatore sceglie che cargo eliminare, bisogna partire da quelli di più valore
+     */
+    public void cargosMoreExpensiveToDelete(int numCargo){
 
+    }
 
 }

@@ -1,5 +1,6 @@
 package org.example;
 
+import org.example.AdventureCard.ExternalAttack.CannonFire;
 import org.example.DataStructures.MutablePair;
 import java.util.List;
 import java.awt.Color;
@@ -40,6 +41,25 @@ public class Player {
         return this.nickname;
     }
 
+    public Ship getShip(){ return this.ship; }
+
+    public int declareCannonPower(){
+        return 1;
+    }
+
+    /*
+    il giocatore sceglie che astronauti elinimare, inoltre bisogna sottrarre il numero di astronauti dall'attributo
+    della ship
+     */
+    public void chooseAstronautToDelete(int numAstronauts){}
+
+    /*
+    Il giocatore riceve nella lista i CannonFire che subirà, sarà suo compito decidere come difenderli
+     */
+    public void defenseCannonFire(List<CannonFire> fireList){
+
+    }
+
     /*
     Puoi cambiare il valore del credito il parametro passato può essere sia positivo che negativo
      */
@@ -56,16 +76,9 @@ public class Player {
 
     /*
     * il giocatore sceglie i cargo dei pianeti da aggiungere alla sua ship
+    * può anche toglierli da quelli che già ha???
     * */
     public void chooseCargoToAdd(List<Color> planets){}
-
-
-    /*
-    Dove aggiungere il cargo
-    */
-    public MutablePair<Integer, Integer> chooseCagoToAdd(List<Color> cargos){
-        return new MutablePair<>(1,1);
-    }
 
     /*
         vedi il componente dal centro
@@ -102,5 +115,12 @@ public class Player {
     Pesca la carta durante la partita (leader)
      */
     public void drawCard(){}
+
+    /*
+    Per carta avventura stazione abbandonata, sceglie se atterrare o meno
+     */
+    public Boolean chooseLand(){
+        return true;
+    }
     
 }
