@@ -1,5 +1,12 @@
 package org.example.AdventureCard;
 
+import org.example.DataStructures.MutablePair;
+import org.example.Player;
+
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.List;
+
 public class Slavers extends AdventureCard{
     private int numLostAstronauts;
     private int lostDays;
@@ -20,12 +27,12 @@ public class Slavers extends AdventureCard{
         boolean defeated = false;
         for(int i = 0; i < ranking.size() && !defeated; i++){
             Player p = ranking.get(i).getKey();
-            if (p.cannonStrenght() > cannonStrength) { //il giocatore sceglie qua se attivare doppi cannoni e quindi sceglie se sconfiggere schiavisti o no (non si può fare mai nella vita)
+            if (p.cannonStrength() > cannonStrength) { //il giocatore sceglie qua se attivare doppi cannoni e quindi sceglie se sconfiggere schiavisti o no (non si può fare mai nella vita)
                 defeated = true;
                 p.editCredit(credit);
                 stepBack(i, ranking);
             }
-            else if (p.cannonStrenght() < cannonStrength) {
+            else if (p.cannonStrength() < cannonStrength) {
                 p.removeAstronauts(numLostAstronauts);
             }
         }

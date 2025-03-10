@@ -1,7 +1,10 @@
 package org.example.AdventureCard;
 
+import java.util.ArrayList;
 import java.util.List;
 import org.example.AdventureCard.ExternalAttack.CannonFire;
+import org.example.DataStructures.MutablePair;
+import org.example.Player;
 
 public class Pirates extends AdventureCard{
     private int cannonStrength;
@@ -21,15 +24,15 @@ public class Pirates extends AdventureCard{
 
     public void playCard(List<MutablePair<Player, Integer>> ranking) {
         boolean defeated = false;
-        List<Player> playersDefeated = new List<>();
+        List<Player> playersDefeated = new ArrayList<>();
         for (int i = 0; i < ranking.size() && !defeated; i++) {
             Player p = ranking.get(i).getKey();
-            if (p.cannonStrenght() > cannonStrength) {
+            if (p.cannonStrength() > cannonStrength) {
                 defeated = true;
                 p.editCredit(credit);
                 stepBack(i, ranking);
             }
-            else if (p.cannonStrenght() < cannonStrength) {
+            else if (p.cannonStrength() < cannonStrength) {
                 playersDefeated.add(p);
             }
         }

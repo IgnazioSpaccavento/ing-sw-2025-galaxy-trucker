@@ -3,6 +3,9 @@ package org.example;
 import org.example.DataStructures.MutablePair;
 import java.util.List;
 import java.awt.Color;
+
+import org.example.EnumerationType.Dimension;
+import org.example.EnumerationType.Direction;
 import org.example.Ship.*;
 import org.example.Components.Component;
 
@@ -102,5 +105,13 @@ public class Player {
     Pesca la carta durante la partita (leader)
      */
     public void drawCard(){}
-    
+
+    public void removeCargo(int lost){}
+
+    public int cannonStrength() {return 1;}
+
+    public void removeAstronauts(int lost){}
+
+    public void fireAttack(Direction dir, Dimension dim, int line, int column){}
+
 }
