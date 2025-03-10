@@ -41,9 +41,7 @@ public class Player {
         return this.nickname;
     }
 
-    public Ship getShip(){
-        return this.ship;
-    }
+    public Ship getShip(){ return this.ship; }
 
     public int declareCannonPower(){
         return 1;
