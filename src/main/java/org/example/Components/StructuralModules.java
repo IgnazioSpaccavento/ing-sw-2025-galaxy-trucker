@@ -1,3 +1,3 @@
 package org.example.Components;
 
-public class StructuralModules{}
+public class StructuralModules extends Component{}

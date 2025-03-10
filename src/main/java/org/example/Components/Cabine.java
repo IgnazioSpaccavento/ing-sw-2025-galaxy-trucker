@@ -1,7 +1,7 @@
 package org.example.Components;
 
 import java.awt.Color;
-import org.example.EnumerationType.ConnectionType;
+import org.example.EnumerationType.*;
 
 public class Cabine extends Component {
     private int numAstronauts;

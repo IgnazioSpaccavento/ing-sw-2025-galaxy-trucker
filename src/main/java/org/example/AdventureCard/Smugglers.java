@@ -32,20 +32,27 @@ public class Smugglers extends AdventureCard{
         boolean defeated = false;
         for(int i = 0; i < ranking.size() && !defeated; i++){
             Player p = ranking.get(i).getKey();
-            if (p.cannonStrength() > cannonStrength) {
+            if (p.declareCannonPower() > cannonStrength) {
                 defeated = true;
                 p.chooseCargoToAdd(cargo);
-                stepBack(i, ranking);
+                stepBack(ranking, i);
             }
-            else if(p.cannonStrength() < cannonStrength) {
+            else if(p.declareCannonPower() < cannonStrength) {
                 p.getShip().removeCargo(lostCargo);
             }
         }
     }
 
-    public void stepBack(int p, List<MutablePair<Player, Integer>> ranking){
-        int newPosition = ranking.get(p).getValue() - this.lostDays;
-        ranking.get(p).setValue(newPosition);
+    public void stepBack(List<MutablePair<Player, Integer>> ranking, int indexOfPlayer){
+        int newPosition = ranking.get(indexOfPlayer).getValue() - lostDays;
+        for(int i = indexOfPlayer + 1; i < ranking.size(); i++){
+            if(ranking.get(i).getValue() >= newPosition){
+                newPosition--;
+            }else{
+                break;
+            }
+        }
+        ranking.get(indexOfPlayer).setValue(newPosition);
         Collections.sort(ranking, Comparator.comparing(MutablePair<Player, Integer>::getValue).reversed());
     }
 

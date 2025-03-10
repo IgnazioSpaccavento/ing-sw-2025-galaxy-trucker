@@ -32,7 +32,7 @@ public class AbandonedStation extends AdventureCard{
         int flag = 0;
         for(int i = 0; i < ranking.size() && flag != 1; i++){
             Player p = ranking.get(i).getKey();
-            if(p.getShip().getCrewCount() >= this.numNeededAstronaut){
+            if(p.getShip().getNumAstronaut() >= this.numNeededAstronaut){
                 //L'interfaccia chiede al giocatore se vuole visitare la stazione
 
                 /*

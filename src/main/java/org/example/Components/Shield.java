@@ -1,3 +1,3 @@
 package org.example.Components;
 
-public class Shield{}
+public class Shield extends Component{}

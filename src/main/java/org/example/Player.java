@@ -47,6 +47,23 @@ public class Player {
      */
     public void editCredit(int credit){}
 
+    public int declareCannonPower(){
+        return 1;
+    }
+
+    public void chooseAstronautToDelete(int numAstronaut){
+    }
+
+    public boolean visitStation(){
+        return true;
+    }
+
+    public void redistributeCargo(){}
+
+    public boolean chooseLand(){
+        return true;
+    }
+
     /*
     Scegli il pianeta sul quale atterrare della carta avventura pianeti
     return -1 if il giocatre non sceglie nessun pianeta altrimenti restituisce la posizione della lista
@@ -60,14 +77,6 @@ public class Player {
      * il giocatore sceglie i cargo dei pianeti da aggiungere alla sua ship
      * */
     public void chooseCargoToAdd(List<Color> planets){}
-
-
-    /*
-    Dove aggiungere il cargo
-    */
-    public MutablePair<Integer, Integer> chooseCagoToAdd(List<Color> cargos){
-        return new MutablePair<>(1,1);
-    }
 
     /*
         vedi il componente dal centro
@@ -110,6 +119,6 @@ public class Player {
     }
 
     public int rollDice(){
-        return new Random().nextInt(6) +1;
+        return new Random().nextInt(1, 7);
     }
 }

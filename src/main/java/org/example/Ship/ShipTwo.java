@@ -6,7 +6,7 @@ public class ShipTwo extends Ship{
     private Component shipMatrix[][];
 
     public ShipTwo(){
-        super();
+        super(2);
         shipMatrix = new Component[5][7];
     }
 }
