@@ -95,6 +95,10 @@ public abstract class Ship {
 
     }
 
+    public void removeCargo(int lost){}
+
+
+
 
     public void manageSmallMeteor(Meteor met, int diceRes) {
         // Returns a List of the player's shields, if they exist

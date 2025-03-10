@@ -4,6 +4,8 @@ import org.example.AdventureCard.ExternalAttack.CannonFire;
 import org.example.DataStructures.MutablePair;
 import java.util.List;
 import java.awt.Color;
+import org.example.EnumerationType.Dimension;
+import org.example.EnumerationType.Direction;
 import org.example.Ship.*;
 import org.example.Components.Component;
 
@@ -56,9 +58,7 @@ public class Player {
     /*
     Il giocatore riceve nella lista i CannonFire che subirà, sarà suo compito decidere come difenderli
      */
-    public void defenseCannonFire(List<CannonFire> fireList){
-
-    }
+    public void fireAttack(Direction dir, Dimension dim, int line, int column){}
 
     /*
     Puoi cambiare il valore del credito il parametro passato può essere sia positivo che negativo
