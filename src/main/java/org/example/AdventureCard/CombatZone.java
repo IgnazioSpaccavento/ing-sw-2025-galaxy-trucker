@@ -63,7 +63,7 @@ public class CombatZone extends AdventureCard {
         }else{
             throw new IllegalArgumentException("Wrong Zone 2");
         }
-        ranking.get(minValue).getKey().defenseCannonFire(fireDamage);
+        //ranking.get(minValue).getKey().defenseCannonFire(fireDamage);
     }
 
     public void stepBack(List<MutablePair<Player, Integer>> ranking, int indexOfPlayer, int lostDays){
@@ -82,7 +82,7 @@ public class CombatZone extends AdventureCard {
     public int lessAstronaut(List<MutablePair<Player, Integer>> ranking){
         MutablePair<Integer, Integer> minAstronaut = new MutablePair<>(-1, Integer.MAX_VALUE);
         for(int i = 0; i < ranking.size(); i++){
-            int nAstronaut = ranking.get(i).getKey().getShip().getnAstronaut();
+            int nAstronaut = ranking.get(i).getKey().getShip().getNumAstronaut();
             if(nAstronaut < minAstronaut.getValue()){
                 minAstronaut = new MutablePair<>(i, nAstronaut);
             }

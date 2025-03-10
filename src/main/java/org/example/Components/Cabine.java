@@ -1,7 +1,7 @@
 package org.example.Components;
 
 import java.awt.Color;
-import org.example.EnumerationType.ConnectionType;
+import org.example.EnumerationType.*;
 
 public class Cabine extends Component{
     private int numAstronauts;
@@ -9,8 +9,8 @@ public class Cabine extends Component{
     private boolean brownAlien;
     private boolean isCentral;
 
-    public Cabine(ConnectionType front, ConnectionType left, ConnectionType right, ConnectionType back, boolean isCentral) {
-        super(front, left, right, back);
+    public Cabine(ComponentType component, ConnectionType front, ConnectionType left, ConnectionType right, ConnectionType back, boolean isCentral) {
+        super(component, front, left, right, back);
         numAstronauts = 0;
         purpleAlien = false;
         brownAlien = false;

@@ -32,12 +32,12 @@ public class Smugglers extends AdventureCard{
         boolean defeated = false;
         for(int i = 0; i < ranking.size() && !defeated; i++){
             Player p = ranking.get(i).getKey();
-            if (p.cannonStrength() > cannonStrength) {
+            if (p.declareCannonPower() > cannonStrength) {
                 defeated = true;
                 p.chooseCargoToAdd(cargo);
                 stepBack(i, ranking);
             }
-            else if(p.cannonStrength() < cannonStrength) {
+            else if(p.declareCannonPower() < cannonStrength) {
                 p.getShip().removeCargo(lostCargo);
             }
         }

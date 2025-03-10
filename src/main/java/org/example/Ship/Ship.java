@@ -61,7 +61,7 @@ public abstract class Ship {
         /*
             remove
          */
-        this.nLoseComponent -= 1;
+        this.numLoseComponent -= 1;
     }
     public Component getComponent(int row, int col) {
         return this.shipMatrix[row][col];
@@ -120,14 +120,14 @@ public abstract class Ship {
                         Component riskingComponent = this.getComponent(i, diceRes);
                         if (riskingComponent.getComponentType() == ComponentType.EMPTY || riskingComponent.getComponentType() == ComponentType.NOTPLACEABLE)
                             i++;
-                        else if (this.nBatteries == 0  && riskingComponent.getFront() != ConnectionType.SMOOTH)
+                        else if (this.numBatteries == 0  && riskingComponent.getFront() != ConnectionType.SMOOTH)
                             this.removeComponent(i, diceRes);
                         else{
                             /*
                                 Ask player if he wants to discard battery
                              */
                             if(/*Sceglie di usare*/ true)
-                                this.nBatteries -= 1;
+                                this.numBatteries -= 1;
                         }
 
                     }
@@ -148,14 +148,14 @@ public abstract class Ship {
                         if (riskingComponent.getComponentType() == ComponentType.EMPTY || riskingComponent.getComponentType() == ComponentType.NOTPLACEABLE) {
                             j--;
                         }
-                        else if (this.nBatteries == 0 && riskingComponent.getRight() != ConnectionType.SMOOTH)
+                        else if (this.numBatteries == 0 && riskingComponent.getRight() != ConnectionType.SMOOTH)
                             this.removeComponent(diceRes, j);
                         else{
                             /*
                             Chiedi al giocatore se vuole usare una batteria
                              */
                             if(/*Sceglie di usare*/ true)
-                                this.nBatteries -= 1;
+                                this.numBatteries -= 1;
                         }
                     }
                 }
@@ -174,14 +174,14 @@ public abstract class Ship {
                         Component riskingComponent = this.getComponent(i, diceRes);
                         if (riskingComponent.getComponentType() == ComponentType.EMPTY || riskingComponent.getComponentType() == ComponentType.NOTPLACEABLE)
                             i--;
-                        else if (this.nBatteries == 0 && riskingComponent.getBack() != ConnectionType.SMOOTH)
+                        else if (this.numBatteries == 0 && riskingComponent.getBack() != ConnectionType.SMOOTH)
                             this.removeComponent(i, diceRes);
                         else{
                             /*
                             Chiedi al giocatore se vuole usare una batteria
                              */
                             if(/*Sceglie di usare*/ true)
-                                this.nBatteries -= 1;
+                                this.numBatteries -= 1;
                         }
 
                     }
@@ -201,14 +201,14 @@ public abstract class Ship {
                         Component riskingComponent = this.getComponent(diceRes, j);
                         if (riskingComponent.getComponentType() == ComponentType.EMPTY || riskingComponent.getComponentType() == ComponentType.NOTPLACEABLE)
                             j++;
-                        else if (this.nBatteries == 0 && riskingComponent.getLeft() != ConnectionType.SMOOTH)
+                        else if (this.numBatteries == 0 && riskingComponent.getLeft() != ConnectionType.SMOOTH)
                             this.removeComponent(diceRes, j);
                         else{
                             /*
                             Chiedi al giocatore se vuole usare una batteria
                              */
                             if(/*Sceglie di usare*/ true)
-                                this.nBatteries -= 1;
+                                this.numBatteries -= 1;
                         }
 
                     }
@@ -235,7 +235,7 @@ public abstract class Ship {
                             Ask player if he wants to discard battery
                              */
                             if (/*wants it*/ true) {
-                                this.nBatteries -= 1;
+                                this.numBatteries -= 1;
                             } else {
                                 removeComponent(i, diceRes);
                             }
@@ -260,7 +260,7 @@ public abstract class Ship {
                             Ask player if he wants to discard battery
                              */
                             if (/*wants it*/ true) {
-                                this.nBatteries -= 1;
+                                this.numBatteries -= 1;
                             } else {
                                 removeComponent(diceRes, j);
                             }
@@ -281,7 +281,7 @@ public abstract class Ship {
                             Ask player if he wants to discard battery
                              */
                             if (/*wants it*/ true) {
-                                this.nBatteries -= 1;
+                                this.numBatteries -= 1;
                             } else {
                                 removeComponent(row, diceRes);
                             }
@@ -305,7 +305,7 @@ public abstract class Ship {
                             Ask player if he wants to discard battery
                              */
                             if (/*wants it*/ true) {
-                                this.nBatteries -= 1;
+                                this.numBatteries -= 1;
                             } else {
                                 removeComponent(diceRes, col);
                             }

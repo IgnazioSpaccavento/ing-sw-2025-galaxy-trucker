@@ -1,7 +1,6 @@
 package org.example.AdventureCard;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
 import org.example.AdventureCard.ExternalAttack.CannonFire;
 import org.example.DataStructures.MutablePair;
 import org.example.Player;
@@ -27,12 +26,12 @@ public class Pirates extends AdventureCard{
         List<Player> playersDefeated = new ArrayList<>();
         for (int i = 0; i < ranking.size() && !defeated; i++) {
             Player p = ranking.get(i).getKey();
-            if (p.cannonStrength() > cannonStrength) {
+            if (p.declareCannonPower() > cannonStrength) {
                 defeated = true;
                 p.editCredit(credit);
                 stepBack(i, ranking);
             }
-            else if (p.cannonStrength() < cannonStrength) {
+            else if (p.declareCannonPower() < cannonStrength) {
                 playersDefeated.add(p);
             }
         }
@@ -41,7 +40,7 @@ public class Pirates extends AdventureCard{
             //sceglie riga e colonna cannonata
             for (int j = 0; j < playersDefeated.size(); j++) {
                 Player p1 = playersDefeated.get(j);
-                p1.fireAttack(f.direction, f.dim, line, column);
+                //p1.fireAttack(f.getDirection(), f.getDimension(), line, column);
             }
         }
     }

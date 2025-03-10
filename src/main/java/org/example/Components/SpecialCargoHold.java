@@ -1,6 +1,8 @@
 package org.example.Components;
 
 import java.awt.Color;
+
+import org.example.EnumerationType.ComponentType;
 import org.example.EnumerationType.ConnectionType;
 
 public class SpecialCargoHold extends Component{
@@ -8,8 +10,8 @@ public class SpecialCargoHold extends Component{
     private int available;
     private Color cargo[];
 
-    public SpecialCargoHold(ConnectionType front, ConnectionType left, ConnectionType right, ConnectionType back, int capacity, int available) {
-        super(front, left, right, back);
+    public SpecialCargoHold(ComponentType component, ConnectionType front, ConnectionType left, ConnectionType right, ConnectionType back, int capacity, int available) {
+        super(component, front, left, right, back);
         this.capacity = capacity;
         this.available = 0;
     }
