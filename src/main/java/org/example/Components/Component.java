@@ -40,4 +40,5 @@ public abstract class Component {
     public ConnectionType getBack() {
         return back;
     }
+
 }

@@ -1,14 +1,9 @@
 package org.example.Ship;
 
 import org.example.AdventureCard.ExternalAttack.Meteor;
-import org.example.Components.Cabine;
-import org.example.Components.Component;
-import org.example.Components.Empty;
-import org.example.Components.NotPlaceble;
+import org.example.Components.*;
 import org.example.DataStructures.MutablePair;
-import org.example.EnumerationType.ComponentType;
 import org.example.EnumerationType.ConnectionType;
-import org.example.EnumerationType.Dimension;
 import org.example.EnumerationType.Direction;
 
 import java.util.ArrayList;
@@ -62,20 +57,16 @@ public abstract class Ship {
 
     public void setComponent(int row, int col) {
     }
-    public void removeComponent(int row, int col) {
-        /*
-            remove
-         */
-        this.numLoseComponent -= 1;
-    }
+
     public Component getComponent(int row, int col) {
         return this.shipMatrix[row][col];
     }
-    public List<MutablePair<int[], Component>> findComponentByType(ComponentType targetType) {
+
+    public List<MutablePair<int[], Component>> findComponentByType(Class<? extends Component> targetType) {
         List<MutablePair<int[], Component>> targetComponent = new ArrayList<>();
         for (int i = 0; i < 5; i++) {
             for (int j = 0; j < 7; j++) {
-                if (shipMatrix[i][j].getComponentType() == targetType)
+                if (shipMatrix[i][j].getClass().isInstance(targetType))
                     targetComponent.add(new MutablePair<>(new int[]{i, j}, this.getComponent(i, j)));
             }
         }
@@ -114,26 +105,9 @@ public abstract class Ship {
 
     public void removeCargo(int lost){}
 
-    //aggiunto per usarlo in sabotage
-    public int getCrewCount() {
-        int crewCount = 0;
-        for(int i = 0; i < getMatrix().length; i++){
-            for(int j = 0; j < getMatrix()[i].length; j++){
-                Component component = getMatrix()[i][j];
-                if(component instanceof Cabine){
-                    Cabine cabine = (Cabine) component;
-                    crewCount += cabine.getNumAstronauts();
-                    if (cabine.hasPurpleAlien()) crewCount++;
-                    if (cabine.hasBrownAlien()) crewCount++;
-                }
-            }
-        }
-        return crewCount;
-    }
-
     public void manageSmallMeteor(Meteor met, int diceRes) {
         // Returns a List of the player's shields, if they exist
-        List<MutablePair<int[], Component>> listOfShields = this.findComponentByType(ComponentType.SHIELD);
+        List<MutablePair<int[], Component>> listOfShields = this.findComponentByType(Shield.class);
         Direction metDirection = met.getDirection();
 
         switch (metDirection) {
@@ -149,16 +123,16 @@ public abstract class Ship {
                     int i = 0;
                     while (i<5) {
                         Component riskingComponent = this.getComponent(i, diceRes);
-                        if (riskingComponent.getComponentType() == ComponentType.EMPTY || riskingComponent.getComponentType() == ComponentType.NOTPLACEABLE)
+                        if (riskingComponent instanceof Empty || riskingComponent instanceof NotPlaceble)
                             i++;
-                        else if (this.nBatteries == 0  && riskingComponent.getFront() != ConnectionType.SMOOTH)
+                        else if (this.numBatteries == 0  && riskingComponent.getFront() != ConnectionType.SMOOTH)
                             this.removeComponent(i, diceRes);
                         else{
                             /*
                                 Ask player if he wants to discard battery
                              */
                             if(/*Sceglie di usare*/ true)
-                                this.nBatteries -= 1;
+                                this.numBatteries -= 1;
                         }
 
                     }
@@ -176,7 +150,7 @@ public abstract class Ship {
                     int j = 6;
                     while (j > 0) {
                         Component riskingComponent = this.getComponent(diceRes, j);
-                        if (riskingComponent.getComponentType() == ComponentType.EMPTY || riskingComponent.getComponentType() == ComponentType.NOTPLACEABLE) {
+                        if (riskingComponent instanceof Empty || riskingComponent instanceof NotPlaceble) {
                             j--;
                         }
                         else if (this.numBatteries == 0 && riskingComponent.getRight() != ConnectionType.SMOOTH)
@@ -203,7 +177,7 @@ public abstract class Ship {
                     int i = 4;
                     while (i > 0) {
                         Component riskingComponent = this.getComponent(i, diceRes);
-                        if (riskingComponent.getComponentType() == ComponentType.EMPTY || riskingComponent.getComponentType() == ComponentType.NOTPLACEABLE)
+                        if (riskingComponent instanceof Empty || riskingComponent instanceof NotPlaceble)
                             i--;
                         else if (this.numBatteries == 0 && riskingComponent.getBack() != ConnectionType.SMOOTH)
                             this.removeComponent(i, diceRes);
@@ -230,7 +204,7 @@ public abstract class Ship {
                     int j = 0;
                     while (j < 7) {
                         Component riskingComponent = this.getComponent(diceRes, j);
-                        if (riskingComponent.getComponentType() == ComponentType.EMPTY || riskingComponent.getComponentType() == ComponentType.NOTPLACEABLE)
+                        if (riskingComponent instanceof Empty || riskingComponent instanceof NotPlaceble)
                             j++;
                         else if (this.numBatteries == 0 && riskingComponent.getLeft() != ConnectionType.SMOOTH)
                             this.removeComponent(diceRes, j);
@@ -257,11 +231,11 @@ public abstract class Ship {
                 case FRONT:
                     int i = 0;
                     while (i < 5) {
-                        if (this.shipMatrix[i][diceRes].getComponentType() == ComponentType.NOTPLACEABLE || this.shipMatrix[i][diceRes].getComponentType() == ComponentType.EMPTY) {
+                        if (this.shipMatrix[i][diceRes] instanceof NotPlaceble || this.shipMatrix[i][diceRes] instanceof Empty) {
                             i++;
-                        } else if (this.shipMatrix[i][diceRes].getComponentType() == ComponentType.SINGLECANNON && this.shipMatrix[i][diceRes].getFront() == ConnectionType.FUNCTION) {
+                        } else if (this.shipMatrix[i][diceRes] instanceof SingleCannon && this.shipMatrix[i][diceRes].getFront() == ConnectionType.FUNCTION) {
                             break; // Nothing happens;
-                        } else if (this.shipMatrix[i][diceRes].getComponentType() == ComponentType.DOUBLECANNON && this.shipMatrix[i][diceRes].getFront() == ConnectionType.FUNCTION) {
+                        } else if (this.shipMatrix[i][diceRes] instanceof DoubleCannon && this.shipMatrix[i][diceRes].getFront() == ConnectionType.FUNCTION) {
                             /*
                             Ask player if he wants to discard battery
                              */
@@ -278,15 +252,15 @@ public abstract class Ship {
                 case RIGHT:
                     int j = 6;
                     while (j > 0) {
-                        if (this.shipMatrix[diceRes][j].getComponentType() == ComponentType.NOTPLACEABLE || this.shipMatrix[diceRes][j].getComponentType() == ComponentType.EMPTY) {
+                        if (this.shipMatrix[diceRes][j] instanceof NotPlaceble || this.shipMatrix[diceRes][j] instanceof Empty) {
                             j--;
-                        } else if ((this.shipMatrix[diceRes][j].getComponentType() == ComponentType.SINGLECANNON && this.shipMatrix[diceRes][j].getRight() == ConnectionType.FUNCTION) ||
-                                (this.shipMatrix[diceRes+1][j].getComponentType() == ComponentType.SINGLECANNON && this.shipMatrix[diceRes+1][j].getRight() == ConnectionType.FUNCTION) ||
-                                (this.shipMatrix[diceRes-1][j].getComponentType() == ComponentType.SINGLECANNON && this.shipMatrix[diceRes-1][j].getRight() == ConnectionType.FUNCTION)){
+                        } else if ((this.shipMatrix[diceRes][j] instanceof SingleCannon && this.shipMatrix[diceRes][j].getRight() == ConnectionType.FUNCTION) ||
+                                (this.shipMatrix[diceRes+1][j] instanceof SingleCannon && this.shipMatrix[diceRes+1][j].getRight() == ConnectionType.FUNCTION) ||
+                                (this.shipMatrix[diceRes-1][j] instanceof SingleCannon && this.shipMatrix[diceRes-1][j].getRight() == ConnectionType.FUNCTION)){
                             break; // Nothing happens;
-                        } else if ((this.shipMatrix[diceRes][j].getComponentType() == ComponentType.DOUBLECANNON && this.shipMatrix[diceRes][j].getRight() == ConnectionType.FUNCTION) ||
-                                (this.shipMatrix[diceRes+1][j].getComponentType() == ComponentType.DOUBLECANNON && this.shipMatrix[diceRes+1][j].getRight() == ConnectionType.FUNCTION) ||
-                                (this.shipMatrix[diceRes-1][j].getComponentType() == ComponentType.DOUBLECANNON && this.shipMatrix[diceRes-1][j].getRight() == ConnectionType.FUNCTION)) {
+                        } else if ((this.shipMatrix[diceRes][j] instanceof DoubleCannon && this.shipMatrix[diceRes][j].getRight() == ConnectionType.FUNCTION) ||
+                                (this.shipMatrix[diceRes+1][j] instanceof DoubleCannon && this.shipMatrix[diceRes+1][j].getRight() == ConnectionType.FUNCTION) ||
+                                (this.shipMatrix[diceRes-1][j] instanceof DoubleCannon&& this.shipMatrix[diceRes-1][j].getRight() == ConnectionType.FUNCTION)) {
                             /*
                             Ask player if he wants to discard battery
                              */
@@ -303,11 +277,11 @@ public abstract class Ship {
                 case BACK:
                     int row = 4;
                     while (row > 0) {
-                        if (this.shipMatrix[row][diceRes].getComponentType() == ComponentType.NOTPLACEABLE || this.shipMatrix[row][diceRes].getComponentType() == ComponentType.EMPTY) {
+                        if (this.shipMatrix[row][diceRes]  instanceof NotPlaceble || this.shipMatrix[row][diceRes] instanceof Empty) {
                             row--;
-                        } else if (this.shipMatrix[row][diceRes].getComponentType() == ComponentType.SINGLECANNON && this.shipMatrix[row][diceRes].getBack() == ConnectionType.FUNCTION) {
+                        } else if (this.shipMatrix[row][diceRes]  instanceof SingleCannon && this.shipMatrix[row][diceRes].getBack() == ConnectionType.FUNCTION) {
                             break; // Nothing happens;
-                        } else if (this.shipMatrix[row][diceRes].getComponentType() == ComponentType.DOUBLECANNON && this.shipMatrix[row][diceRes].getBack() == ConnectionType.FUNCTION) {
+                        } else if (this.shipMatrix[row][diceRes] instanceof DoubleCannon && this.shipMatrix[row][diceRes].getBack() == ConnectionType.FUNCTION) {
                             /*
                             Ask player if he wants to discard battery
                              */
@@ -323,15 +297,15 @@ public abstract class Ship {
                 case LEFT:
                     int col = 0;
                     while (col < 7) {
-                        if (this.shipMatrix[diceRes][col].getComponentType() == ComponentType.NOTPLACEABLE || this.shipMatrix[diceRes][col].getComponentType() == ComponentType.EMPTY) {
+                        if (this.shipMatrix[diceRes][col] instanceof NotPlaceble || this.shipMatrix[diceRes][col] instanceof Empty) {
                             col++;
-                        } else if ((this.shipMatrix[diceRes][col].getComponentType() == ComponentType.SINGLECANNON && this.shipMatrix[diceRes][col].getLeft() == ConnectionType.FUNCTION) ||
-                                (this.shipMatrix[diceRes+1][col].getComponentType() == ComponentType.SINGLECANNON&& this.shipMatrix[diceRes+1][col].getLeft() == ConnectionType.FUNCTION) ||
-                                (this.shipMatrix[diceRes-1][col].getComponentType() == ComponentType.SINGLECANNON && this.shipMatrix[diceRes-1][col].getLeft() == ConnectionType.FUNCTION)) {
+                        } else if ((this.shipMatrix[diceRes][col] instanceof SingleCannon && this.shipMatrix[diceRes][col].getLeft() == ConnectionType.FUNCTION) ||
+                                (this.shipMatrix[diceRes+1][col] instanceof SingleCannon && this.shipMatrix[diceRes+1][col].getLeft() == ConnectionType.FUNCTION) ||
+                                (this.shipMatrix[diceRes-1][col] instanceof SingleCannon && this.shipMatrix[diceRes-1][col].getLeft() == ConnectionType.FUNCTION)) {
                             break; // Nothing happens;
-                        } else if ((this.shipMatrix[diceRes][col].getComponentType() == ComponentType.DOUBLECANNON && this.shipMatrix[diceRes][col].getLeft() == ConnectionType.FUNCTION) ||
-                                (this.shipMatrix[diceRes+1][col].getComponentType() == ComponentType.DOUBLECANNON && this.shipMatrix[diceRes+1][col].getLeft() == ConnectionType.FUNCTION) ||
-                                (this.shipMatrix[diceRes-1][col].getComponentType() == ComponentType.DOUBLECANNON && this.shipMatrix[diceRes-1][col].getLeft() == ConnectionType.FUNCTION)){
+                        } else if ((this.shipMatrix[diceRes][col] instanceof DoubleCannon && this.shipMatrix[diceRes][col].getLeft() == ConnectionType.FUNCTION) ||
+                                (this.shipMatrix[diceRes+1][col] instanceof DoubleCannon && this.shipMatrix[diceRes+1][col].getLeft() == ConnectionType.FUNCTION) ||
+                                (this.shipMatrix[diceRes-1][col] instanceof DoubleCannon && this.shipMatrix[diceRes-1][col].getLeft() == ConnectionType.FUNCTION)){
                             /*
                             Ask player if he wants to discard battery
                              */
@@ -344,5 +318,12 @@ public abstract class Ship {
                     }
                     break;
             }
+        }
+
+        /*
+        rimuove numAstronaut dalla cella i,j
+         */
+        public void removeAstronaut(int i, int j, int numAstronaut){
+
         }
 }

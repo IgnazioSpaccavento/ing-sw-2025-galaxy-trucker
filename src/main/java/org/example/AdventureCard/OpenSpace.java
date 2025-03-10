@@ -1,8 +1,8 @@
 package org.example.AdventureCard;
 
 import org.example.DataStructures.MutablePair;
-import org.example.EnumerationType.ComponentType;
 import org.example.Player;
+import org.example.Components.*;
 import java.util.List;
 
 public class OpenSpace extends AdventureCard{
@@ -10,8 +10,8 @@ public class OpenSpace extends AdventureCard{
     public void playCard(List<MutablePair<Player, Integer>> ranking) {
         Player leader = ranking.getFirst().getKey();
         for (MutablePair<Player, Integer> pair : ranking) {
-            int numSingleEngine = pair.getKey().getShip().findComponentByType(ComponentType.SINGLEENGINE).size();
-            int numDoubleEngine = pair.getKey().getShip().findComponentByType(ComponentType.DOUBLEENGINE).size();
+            int numSingleEngine = pair.getKey().getShip().findComponentByType(SingleEngine.class).size();
+            int numDoubleEngine = pair.getKey().getShip().findComponentByType(DoubleEngine.class).size();
             int usedBatteries = 0; // a 0 perchè altrimenti dà errore
 
             /*

@@ -20,7 +20,7 @@ public class MeteorSwarm extends AdventureCard{
     public void playCard(List<MutablePair<Player, Integer>> ranking){
         Player leader = ranking.getFirst().getKey();
         for(Meteor met : this.meteor){
-            int diceRes = leader.throwDices();
+            int diceRes = leader.rollDice() + leader.rollDice();
             for(MutablePair<Player, Integer> curr : ranking){
                 Ship currShip = curr.getKey().getShip();
                 if(met.getDimension() == Dimension.SMALL)

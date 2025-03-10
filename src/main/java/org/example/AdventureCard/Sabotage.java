@@ -12,11 +12,11 @@ public class Sabotage extends AdventureCard{
     }
 
     public void playCard(List<MutablePair<Player, Integer>> ranking) {
-        int minCrew = -1;
+        int minCrew = Integer.MAX_VALUE;
         Player playerMinCrew = null;
 
         for(MutablePair<Player, Integer> pair : ranking) {
-            int numCrew = pair.getKey().getShip().getCrewCount();
+            int numCrew = pair.getKey().getShip().getNumAstronaut();
             if(numCrew < minCrew){
                 minCrew = numCrew;
                 playerMinCrew = pair.getKey();

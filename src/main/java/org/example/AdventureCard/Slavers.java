@@ -30,17 +30,23 @@ public class Slavers extends AdventureCard{
             if (p.declareCannonPower() > cannonStrength) { //il giocatore sceglie qua se attivare doppi cannoni e quindi sceglie se sconfiggere schiavisti o no (non si può fare mai nella vita)
                 defeated = true;
                 p.editCredit(credit);
-                stepBack(i, ranking);
-            }
-            else if (p.declareCannonPower() < cannonStrength) {
+                stepBack(ranking, i);
+            } else if (p.declareCannonPower() < cannonStrength) {
                 p.chooseAstronautToDelete(numLostAstronauts);
             }
         }
     }
 
-    public void stepBack(int p, List<MutablePair<Player, Integer>> ranking){
-        int newPosition = ranking.get(p).getValue() - this.lostDays;
-        ranking.get(p).setValue(newPosition);
+    public void stepBack(List<MutablePair<Player, Integer>> ranking, int indexOfPlayer){
+        int newPosition = ranking.get(indexOfPlayer).getValue() - lostDays;
+        for(int i = indexOfPlayer + 1; i < ranking.size(); i++){
+            if(ranking.get(i).getValue() >= newPosition){
+                newPosition--;
+            }else{
+                break;
+            }
+        }
+        ranking.get(indexOfPlayer).setValue(newPosition);
         Collections.sort(ranking, Comparator.comparing(MutablePair<Player, Integer>::getValue).reversed());
     }
 
