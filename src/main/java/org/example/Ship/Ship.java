@@ -49,4 +49,11 @@ public abstract class Ship {
 
     }
 
+    /*
+    il giocatore sceglie che cargo eliminare, bisogna partire da quelli di più valore
+     */
+    public void cargosMoreExpensiveToDelete(int numCargo){
+
+    }
+
 }

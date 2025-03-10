@@ -51,7 +51,7 @@ public class CombatZone extends AdventureCard {
         if(zone1 == Effect.ASTRONAUT){
             ranking.get(minValue).getKey().chooseAstronautToDelete(numDamage);
         }else if(zone1 == Effect.CARGO){
-            ranking.get(minValue).getKey().cargosMoreExpensiveToDelete(numDamage);
+            ranking.get(minValue).getKey().getShip().cargosMoreExpensiveToDelete(numDamage);
         }else{
             throw new IllegalArgumentException("Wrong Zone 1");
         }
@@ -63,7 +63,7 @@ public class CombatZone extends AdventureCard {
         }else{
             throw new IllegalArgumentException("Wrong Zone 2");
         }
-        ranking.get(minValue).getKey().defenseCannonFire();
+        ranking.get(minValue).getKey().defenseCannonFire(fireDamage);
     }
 
     public void stepBack(List<MutablePair<Player, Integer>> ranking, int indexOfPlayer, int lostDays){

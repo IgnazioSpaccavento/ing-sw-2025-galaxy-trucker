@@ -1,5 +1,6 @@
 package org.example;
 
+import org.example.AdventureCard.ExternalAttack.CannonFire;
 import org.example.DataStructures.MutablePair;
 import java.util.List;
 import java.awt.Color;
@@ -55,14 +56,9 @@ public class Player {
     public void chooseAstronautToDelete(int numAstronauts){}
 
     /*
-    il giocatore sceglie che cargo eliminare, bisogna partire da quelli di più valore
-     */
-    public void cargosMoreExpensiveToDelete(int numCargo){}
-
-    /*
     Il giocatore riceve nella lista i CannonFire che subirà, sarà suo compito decidere come difenderli
      */
-    public void defenseCannonFire(){
+    public void defenseCannonFire(List<CannonFire> fireList){
 
     }
 
