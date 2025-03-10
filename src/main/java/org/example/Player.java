@@ -40,6 +40,32 @@ public class Player {
         return this.nickname;
     }
 
+    public Ship getShip(){
+        return this.ship;
+    }
+
+    public int declareCannonPower(){
+        return 1;
+    }
+
+    /*
+    il giocatore sceglie che astronauti elinimare, inoltre bisogna sottrarre il numero di astronauti dall'attributo
+    della ship
+     */
+    public void chooseAstronautToDelete(int numAstronauts){}
+
+    /*
+    il giocatore sceglie che cargo eliminare, bisogna partire da quelli di più valore
+     */
+    public void cargosMoreExpensiveToDelete(int numCargo){}
+
+    /*
+    Il giocatore riceve nella lista i CannonFire che subirà, sarà suo compito decidere come difenderli
+     */
+    public void defenseCannonFire(){
+
+    }
+
     /*
     Puoi cambiare il valore del credito il parametro passato può essere sia positivo che negativo
      */
@@ -59,14 +85,6 @@ public class Player {
     * può anche toglierli da quelli che già ha???
     * */
     public void chooseCargoToAdd(List<Color> planets){}
-
-
-    /*
-    Dove aggiungere il cargo
-    */
-    public MutablePair<Integer, Integer> chooseCagoToAdd(List<Color> cargos){
-        return new MutablePair<>(1,1);
-    }
 
     /*
         vedi il componente dal centro
