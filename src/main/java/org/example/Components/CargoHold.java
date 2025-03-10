@@ -11,8 +11,8 @@ public class CargoHold extends Component{
         super(front, left, right, back);
     }
 
-    public void addCargo(){}
-    public void removeCargo(){}
+    public void addCargo(Color color){}
+    public void removeCargo(Color color){}
     public boolean checkAvailability(){
         return true;
     }

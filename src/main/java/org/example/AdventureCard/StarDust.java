@@ -69,15 +69,23 @@ public class StarDust extends AdventureCard {
         return exposedComp;
     }
 
-    //da modificare per considerare che deve saltare le caselle occupate
     public void stepBack(Stack<Integer> players, List<MutablePair<Player, Integer>> ranking) {
         while (!players.isEmpty()) {
             Integer p = players.pop();
             Player player = ranking.get(p).getKey();
             int exposedConnectors = numExposedConnectors(player.getShip());
             int newPosition = ranking.get(p).getValue() - exposedConnectors;
+
+            for (int i = p + 1; i < ranking.size(); i++) {
+                if (ranking.get(i).getValue() >= newPosition) {
+                    newPosition--;
+                } else {
+                    break;
+                }
+            }
             ranking.get(p).setValue(newPosition);
         }
         Collections.sort(ranking, Comparator.comparing(MutablePair<Player, Integer>::getValue).reversed());
     }
+
 }
