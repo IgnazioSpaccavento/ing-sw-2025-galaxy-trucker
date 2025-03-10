@@ -27,7 +27,9 @@ public class Match {
     public void assignBattery(){}
     public void assingAstronauts(){}
     public void startFly(){}
-    public void assignCredit(){}
+    public void assignCredit(int numCredit, int index){
+        players.get(index).editCredit(numCredit);
+    }
     public void sortPlayers(){}
 
     public static void main(String args[]){

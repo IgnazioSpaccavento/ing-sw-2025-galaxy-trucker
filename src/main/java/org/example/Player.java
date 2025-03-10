@@ -63,7 +63,9 @@ public class Player {
     /*
     Puoi cambiare il valore del credito il parametro passato può essere sia positivo che negativo
      */
-    public void editCredit(int credit){}
+    public void editCredit(int addedCredit){
+        this.credit += credit;
+    }
 
     /*
     Scegli il pianeta sul quale atterrare della carta avventura pianeti
@@ -122,5 +124,21 @@ public class Player {
     public Boolean chooseLand(){
         return true;
     }
-    
+
+    /*
+    The Player has to choose rather visiting the Station or not
+     */
+    public boolean visitStation(){return true;}
+
+    /*
+    The Player can redistribute his Cargos (only when allowed)
+     */
+    public void redistributeCargo(){};
+
+    /*
+    The Player throws dices
+     */
+    public int throwDices(){
+        return 5;
+    }
 }
