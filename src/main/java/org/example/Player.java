@@ -1,11 +1,10 @@
 package org.example;
 
-import org.example.AdventureCard.ExternalAttack.CannonFire;
 import org.example.DataStructures.MutablePair;
 import java.util.List;
 import java.awt.Color;
-import org.example.EnumerationType.Dimension;
-import org.example.EnumerationType.Direction;
+import java.util.Random;
+
 import org.example.Ship.*;
 import org.example.Components.Component;
 
@@ -43,29 +42,10 @@ public class Player {
         return this.nickname;
     }
 
-    public Ship getShip(){ return this.ship; }
-
-    public int declareCannonPower(){
-        return 1;
-    }
-
-    /*
-    il giocatore sceglie che astronauti elinimare, inoltre bisogna sottrarre il numero di astronauti dall'attributo
-    della ship
-     */
-    public void chooseAstronautToDelete(int numAstronauts){}
-
-    /*
-    Il giocatore riceve nella lista i CannonFire che subirà, sarà suo compito decidere come difenderli
-     */
-    public void fireAttack(Direction dir, Dimension dim, int line, int column){}
-
     /*
     Puoi cambiare il valore del credito il parametro passato può essere sia positivo che negativo
      */
-    public void editCredit(int addedCredit){
-        this.credit += credit;
-    }
+    public void editCredit(int credit){}
 
     /*
     Scegli il pianeta sul quale atterrare della carta avventura pianeti
@@ -77,10 +57,17 @@ public class Player {
     }
 
     /*
-    * il giocatore sceglie i cargo dei pianeti da aggiungere alla sua ship
-    * può anche toglierli da quelli che già ha???
-    * */
+     * il giocatore sceglie i cargo dei pianeti da aggiungere alla sua ship
+     * */
     public void chooseCargoToAdd(List<Color> planets){}
+
+
+    /*
+    Dove aggiungere il cargo
+    */
+    public MutablePair<Integer, Integer> chooseCagoToAdd(List<Color> cargos){
+        return new MutablePair<>(1,1);
+    }
 
     /*
         vedi il componente dal centro
@@ -118,27 +105,11 @@ public class Player {
      */
     public void drawCard(){}
 
-    /*
-    Per carta avventura stazione abbandonata, sceglie se atterrare o meno
-     */
-    public Boolean chooseLand(){
-        return true;
+    public Ship getShip(){
+        return this.ship;
     }
 
-    /*
-    The Player has to choose rather visiting the Station or not
-     */
-    public boolean visitStation(){return true;}
-
-    /*
-    The Player can redistribute his Cargos (only when allowed)
-     */
-    public void redistributeCargo(){};
-
-    /*
-    The Player throws dices
-     */
-    public int throwDices(){
-        return 5;
+    public int rollDice(){
+        return new Random().nextInt(6) +1;
     }
 }

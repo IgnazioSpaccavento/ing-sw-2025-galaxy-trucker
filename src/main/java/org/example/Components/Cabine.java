@@ -3,7 +3,7 @@ package org.example.Components;
 import java.awt.Color;
 import org.example.EnumerationType.ConnectionType;
 
-public class Cabine extends Component{
+public class Cabine extends Component {
     private int numAstronauts;
     private boolean purpleAlien;
     private boolean brownAlien;
@@ -17,35 +17,11 @@ public class Cabine extends Component{
         this.isCentral = isCentral;
     }
 
-    public void addAstronaut(){
+    public void addAstronaut() {
 
     }
 
-    public void removeAstronaut(){
-
+    public void removeAstronaut() {
+        numAstronauts--;
     }
-
-    public boolean checkAvailability(){
-        return true;
-    }
-
-    public void addBrown(){
-
-    }
-    public void addPurple(){
-
-    }
-    public void removeBrown(){
-
-    }
-
-    public void removePurple(){}
-
-    /*
-    Indica se ci può essere o meno un alieno in questa cella
-     */
-    public boolean checkAlien(Color alienColor){
-        return true;
-    }
-
 }
