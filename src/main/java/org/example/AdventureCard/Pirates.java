@@ -9,8 +9,43 @@ public class Pirates extends AdventureCard{
     private List<CannonFire> fire;
     private int lostDays;
 
-    @Override
-    public void playCard(){
+    public Pirates(int cannonStrength, int credit, List<CannonFire> fire, int lostDays){
+        if (lostDays < 1) {
+            throw new IllegalArgumentException("Lost days cannot be less than 1");
+        }
+        this.cannonStrength = cannonStrength;
+        this.credit = credit;
+        this.fire = new ArrayList<>();
+        this.lostDays = lostDays;
+    }
 
+    public void playCard(List<MutablePair<Player, Integer>> ranking) {
+        boolean defeated = false;
+        List<Player> playersDefeated = new List<>();
+        for (int i = 0; i < ranking.size() && !defeated; i++) {
+            Player p = ranking.get(i).getKey();
+            if (p.cannonStrenght() > cannonStrength) {
+                defeated = true;
+                p.editCredit(credit);
+                stepBack(i, ranking);
+            }
+            else if (p.cannonStrenght() < cannonStrength) {
+                playersDefeated.add(p);
+            }
+        }
+        for(int i = 0; i < fire.size(); i++) {
+            CannonFire f =  fire.get(i);
+            //sceglie riga e colonna cannonata
+            for (int j = 0; j < playersDefeated.size(); j++) {
+                Player p1 = playersDefeated.get(j);
+                p1.fireAttack(f.direction, f.dim, line, column);
+            }
+        }
+    }
+
+    public void stepBack(int p, List<MutablePair<Player, Integer>> ranking){
+        int newPosition = ranking.get(p).getValue() - this.lostDays;
+        ranking.get(p).setValue(newPosition);
+        Collections.sort(ranking, Comparator.comparing(MutablePair<Player, Integer>::getValue).reversed());
     }
 }
