@@ -37,7 +37,7 @@ public class Epidemic extends AdventureCard{
                                 }else if(cabine1.hasPurpleAlien() && cabine2.getNumAstronauts() > 0){
                                     if(hit[r][c] == false){
                                         hit[r][c] = true;
-                                        cabine1.removePurple();
+                                        player.getShip().removeAstronaut(r, c, 1);
                                     }
                                     if(hit[r][c+1] == false){
                                         hit[r][c+1] = true;
@@ -46,7 +46,7 @@ public class Epidemic extends AdventureCard{
                                 }else if(cabine1.hasBrownAlien() && cabine2.getNumAstronauts() > 0){
                                     if(hit[r][c] == false){
                                         hit[r][c] = true;
-                                        cabine1.removeBrown();
+                                        player.getShip().removeAstronaut(r, c, 1);
                                     }
                                     if(hit[r][c+1] == false){
                                         hit[r][c+1] = true;
@@ -59,7 +59,7 @@ public class Epidemic extends AdventureCard{
                                     }
                                     if(hit[r][c+1] == false){
                                         hit[r][c+1] = true;
-                                        cabine2.removePurple();
+                                        player.getShip().removeAstronaut(r, c + 1, 1);
                                     }
                                 }else if(cabine1.getNumAstronauts() > 0 && cabine2.hasBrownAlien()){
                                     if(hit[r][c] == false){
@@ -68,7 +68,7 @@ public class Epidemic extends AdventureCard{
                                     }
                                     if(hit[r][c+1] == false){
                                         hit[r][c+1] = true;
-                                        cabine2.removeBrown();
+                                        player.getShip().removeAstronaut(r, c + 1, 1);
                                     }
                                 }
                             }
@@ -82,47 +82,47 @@ public class Epidemic extends AdventureCard{
                                 if(cabine1.getNumAstronauts() > 0 && cabine3.getNumAstronauts() > 0){
                                     if(hit[r][c] == false){
                                         hit[r][c] = true;
-                                        cabine1.removeAstronaut();
+                                        player.getShip().removeAstronaut(r, c, 1);
                                     }
                                     if(hit[r][c-1] == false){
                                         hit[r][c-1] = true;
-                                        cabine3.removeAstronaut();
+                                        player.getShip().removeAstronaut(r, c - 1, 1);
                                     }
                                 }else if(cabine1.hasPurpleAlien() && cabine3.getNumAstronauts() > 0){
                                     if(hit[r][c] == false){
                                         hit[r][c] = true;
-                                        cabine1.removePurple();
+                                        player.getShip().removeAstronaut(r, c, 1);
                                     }
                                     if(hit[r][c-1] == false){
                                         hit[r][c-1] = true;
-                                        cabine3.removeAstronaut();
+                                        player.getShip().removeAstronaut(r, c - 1, 1);
                                     }
                                 }else if(cabine1.hasBrownAlien() && cabine3.getNumAstronauts() > 0){
                                     if(hit[r][c] == false){
                                         hit[r][c] = true;
-                                        cabine1.removeBrown();
+                                        player.getShip().removeAstronaut(r, c, 1);
                                     }
                                     if(hit[r][c-1] == false){
                                         hit[r][c-1] = true;
-                                        cabine3.removeAstronaut();
+                                        player.getShip().removeAstronaut(r, c - 1, 1);
                                     }
                                 }else if(cabine1.getNumAstronauts() > 0 && cabine3.hasPurpleAlien()){
                                     if(hit[r][c] == false){
                                         hit[r][c] = true;
-                                        cabine1.removeAstronaut();
+                                        player.getShip().removeAstronaut(r, c, 1);
                                     }
                                     if(hit[r][c-1] == false){
                                         hit[r][c-1] = true;
-                                        cabine3.removePurple();
+                                        player.getShip().removeAstronaut(r, c - 1, 1);
                                     }
                                 }else if(cabine1.getNumAstronauts() > 0 && cabine3.hasBrownAlien()){
                                     if(hit[r][c] == false){
                                         hit[r][c] = true;
-                                        cabine1.removeAstronaut();
+                                        player.getShip().removeAstronaut(r, c, 1);
                                     }
                                     if(hit[r][c-1] == false){
                                         hit[r][c-1] = true;
-                                        cabine3.removeBrown();
+                                        player.getShip().removeAstronaut(r, c - 1, 1);
                                     }
                                 }
                             }
@@ -136,47 +136,47 @@ public class Epidemic extends AdventureCard{
                                 if(cabine1.getNumAstronauts() > 0 && cabine4.getNumAstronauts() > 0){
                                     if(hit[r][c] == false){
                                         hit[r][c] = true;
-                                        cabine1.removeAstronaut();
+                                        player.getShip().removeAstronaut(r, c, 1);
                                     }
                                     if(hit[r+1][c] == false){
                                         hit[r+1][c] = true;
-                                        cabine4.removeAstronaut();
+                                        player.getShip().removeAstronaut(r + 1, c, 1);
                                     }
                                 }else if(cabine1.hasPurpleAlien() && cabine4.getNumAstronauts() > 0){
                                     if(hit[r][c] == false){
                                         hit[r][c] = true;
-                                        cabine1.removePurple();
+                                        player.getShip().removeAstronaut(r, c, 1);
                                     }
                                     if(hit[r+1][c] == false){
                                         hit[r+1][c] = true;
-                                        cabine4.removeAstronaut();
+                                        player.getShip().removeAstronaut(r + 1, c, 1);
                                     }
                                 }else if(cabine1.hasBrownAlien() && cabine4.getNumAstronauts() > 0){
                                     if(hit[r][c] == false){
                                         hit[r][c] = true;
-                                        cabine1.removeBrown();
+                                        player.getShip().removeAstronaut(r, c, 1);
                                     }
                                     if(hit[r+1][c] == false){
                                         hit[r+1][c] = true;
-                                        cabine4.removeAstronaut();
+                                        player.getShip().removeAstronaut(r + 1, c, 1);
                                     }
                                 }else if(cabine1.getNumAstronauts() > 0 && cabine4.hasPurpleAlien()){
                                     if(hit[r][c] == false){
                                         hit[r][c] = true;
-                                        cabine1.removeAstronaut();
+                                        player.getShip().removeAstronaut(r, c, 1);
                                     }
                                     if(hit[r+1][c] == false){
                                         hit[r+1][c] = true;
-                                        cabine4.removePurple();
+                                        player.getShip().removeAstronaut(r + 1, c, 1);
                                     }
                                 }else if(cabine1.getNumAstronauts() > 0 && cabine4.hasBrownAlien()){
                                     if(hit[r][c] == false){
                                         hit[r][c] = true;
-                                        cabine1.removeAstronaut();
+                                        player.getShip().removeAstronaut(r, c, 1);
                                     }
                                     if(hit[r+1][c] == false){
                                         hit[r+1][c] = true;
-                                        cabine4.removeBrown();
+                                        player.getShip().removeAstronaut(r, c, 1);
                                     }
                                 }
                             }
@@ -190,47 +190,47 @@ public class Epidemic extends AdventureCard{
                                 if(cabine1.getNumAstronauts() > 0 && cabine5.getNumAstronauts() > 0){
                                     if(hit[r][c] == false){
                                         hit[r][c] = true;
-                                        cabine1.removeAstronaut();
+                                        player.getShip().removeAstronaut(r, c, 1);
                                     }
                                     if(hit[r-1][c] == false){
                                         hit[r-1][c] = true;
-                                        cabine5.removeAstronaut();
+                                        player.getShip().removeAstronaut(r - 1, c, 1);
                                     }
                                 }else if(cabine1.hasPurpleAlien() && cabine5.getNumAstronauts() > 0){
                                     if(hit[r][c] == false){
                                         hit[r][c] = true;
-                                        cabine1.removePurple();
+                                        player.getShip().removeAstronaut(r, c, 1);
                                     }
                                     if(hit[r-1][c] == false){
                                         hit[r-1][c] = true;
-                                        cabine5.removeAstronaut();
+                                        player.getShip().removeAstronaut(r - 1, c, 1);
                                     }
                                 }else if(cabine1.hasBrownAlien() && cabine5.getNumAstronauts() > 0){
                                     if(hit[r][c] == false){
                                         hit[r][c] = true;
-                                        cabine1.removeBrown();
+                                        player.getShip().removeAstronaut(r, c, 1);
                                     }
                                     if(hit[r-1][c] == false){
                                         hit[r-1][c] = true;
-                                        cabine5.removeAstronaut();
+                                        player.getShip().removeAstronaut(r - 1, c, 1);
                                     }
                                 }else if(cabine1.getNumAstronauts() > 0 && cabine5.hasPurpleAlien()){
                                     if(hit[r][c] == false){
                                         hit[r][c] = true;
-                                        cabine1.removeAstronaut();
+                                        player.getShip().removeAstronaut(r, c, 1);
                                     }
                                     if(hit[r-1][c] == false){
                                         hit[r-1][c] = true;
-                                        cabine5.removePurple();
+                                        player.getShip().removeAstronaut(r - 1, c, 1);
                                     }
                                 }else if(cabine1.getNumAstronauts() > 0 && cabine5.hasBrownAlien()){
                                     if(hit[r][c] == false){
                                         hit[r][c] = true;
-                                        cabine1.removeAstronaut();
+                                        player.getShip().removeAstronaut(r, c, 1);
                                     }
                                     if(hit[r-1][c] == false){
                                         hit[r-1][c] = true;
-                                        cabine5.removeBrown();
+                                        player.getShip().removeAstronaut(r - 1, c, 1);
                                     }
                                 }
                             }

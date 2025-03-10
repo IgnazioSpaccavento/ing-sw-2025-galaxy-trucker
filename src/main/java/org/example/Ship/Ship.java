@@ -321,7 +321,7 @@ public abstract class Ship {
         }
 
         /*
-        rimuove numAstronaut dalla cella i,j
+        rimuove numAstronaut dalla cella i,j (considerare anche gli alieni)
          */
         public void removeAstronaut(int i, int j, int numAstronaut){
 
