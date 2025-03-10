@@ -38,7 +38,7 @@ public class Smugglers extends AdventureCard{
                 stepBack(i, ranking);
             }
             else if(p.cannonStrength() < cannonStrength) {
-                p.removeCargo(lostCargo);
+                p.getShip().removeCargo(lostCargo);
             }
         }
     }

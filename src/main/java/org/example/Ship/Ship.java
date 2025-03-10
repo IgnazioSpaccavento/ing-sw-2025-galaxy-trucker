@@ -37,6 +37,10 @@ public abstract class Ship {
 
     }
 
+    public void removeCargo(int lost){}
+
+
+
 
 
 }

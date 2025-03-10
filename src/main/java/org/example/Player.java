@@ -106,12 +106,11 @@ public class Player {
      */
     public void drawCard(){}
 
-    public void removeCargo(int lost){}
-
     public int cannonStrength() {return 1;}
 
     public void removeAstronauts(int lost){}
 
     public void fireAttack(Direction dir, Dimension dim, int line, int column){}
 
+    public Ship getShip(){return this.ship;}
 }
