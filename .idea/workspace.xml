@@ -54,9 +54,9 @@
     &quot;com.intellij.testIntegration.createTest.CreateTestDialog.defaultLibrary&quot;: &quot;JUnit5&quot;,
     &quot;com.intellij.testIntegration.createTest.CreateTestDialog.defaultLibrarySuperClass.JUnit5&quot;: &quot;&quot;,
     &quot;com.intellij.testIntegration.createTest.CreateTestDialog.includeInheritedMembers&quot;: &quot;true&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;igna&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;greta&quot;,
     &quot;kotlin-language-version-configured&quot;: &quot;true&quot;,
-    &quot;last_opened_file_path&quot;: &quot;/Users/ignazio/Desktop/sw-2025&quot;,
+    &quot;last_opened_file_path&quot;: &quot;/Users/gretaseveri/Desktop/ing-sw-2025-spaccavento-selva-severi-shin&quot;,
     &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
     &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
     &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
@@ -110,6 +110,9 @@
       <workItem from="1741522988823" duration="56000" />
       <workItem from="1741592814811" duration="8081000" />
       <workItem from="1741616566659" duration="1512000" />
+      <workItem from="1741619968089" duration="445000" />
+      <workItem from="1741620436053" duration="25000" />
+      <workItem from="1741620483348" duration="184000" />
     </task>
     <servers />
   </component>

@@ -1,7 +1,10 @@
 package org.example.Ship;
 
 import org.example.AdventureCard.ExternalAttack.Meteor;
+import org.example.Components.Cabine;
 import org.example.Components.Component;
+import org.example.Components.Empty;
+import org.example.Components.NotPlaceble;
 import org.example.DataStructures.MutablePair;
 import org.example.EnumerationType.ComponentType;
 import org.example.EnumerationType.ConnectionType;
@@ -39,6 +42,8 @@ public abstract class Ship {
     public int getNumBatteries(){
         return this.numBatteries;
     }
+
+    public abstract Component[][] getMatrix();
 
     /*
     * Se è prenotabile, decrementa e restituisce true, altrimenti restituisce false
@@ -88,6 +93,18 @@ public abstract class Ship {
 
     }
 
+    //bisogna gestire il fatto che se si toglie un componente vanno tolti anche quelli che sono collegati solo a lui
+    public void removeComponent(int row, int col){
+        if(row >= 0 && row < getMatrix().length && col >= 0 && col < getMatrix()[0].length) {
+            Component removed = getMatrix()[row][col];
+
+            if (!(removed instanceof Empty) && !(removed instanceof NotPlaceble)) {
+                numLoseComponent++;
+                getMatrix()[row][col] = new Empty();
+            }
+        }
+    }
+
     /*
     il giocatore sceglie che cargo eliminare, bisogna partire da quelli di più valore
      */
@@ -97,8 +114,22 @@ public abstract class Ship {
 
     public void removeCargo(int lost){}
 
-
-
+    //aggiunto per usarlo in sabotage
+    public int getCrewCount() {
+        int crewCount = 0;
+        for(int i = 0; i < getMatrix().length; i++){
+            for(int j = 0; j < getMatrix()[i].length; j++){
+                Component component = getMatrix()[i][j];
+                if(component instanceof Cabine){
+                    Cabine cabine = (Cabine) component;
+                    crewCount += cabine.getNumAstronauts();
+                    if (cabine.hasPurpleAlien()) crewCount++;
+                    if (cabine.hasBrownAlien()) crewCount++;
+                }
+            }
+        }
+        return crewCount;
+    }
 
     public void manageSmallMeteor(Meteor met, int diceRes) {
         // Returns a List of the player's shields, if they exist
@@ -120,14 +151,14 @@ public abstract class Ship {
                         Component riskingComponent = this.getComponent(i, diceRes);
                         if (riskingComponent.getComponentType() == ComponentType.EMPTY || riskingComponent.getComponentType() == ComponentType.NOTPLACEABLE)
                             i++;
-                        else if (this.numBatteries == 0  && riskingComponent.getFront() != ConnectionType.SMOOTH)
+                        else if (this.nBatteries == 0  && riskingComponent.getFront() != ConnectionType.SMOOTH)
                             this.removeComponent(i, diceRes);
                         else{
                             /*
                                 Ask player if he wants to discard battery
                              */
                             if(/*Sceglie di usare*/ true)
-                                this.numBatteries -= 1;
+                                this.nBatteries -= 1;
                         }
 
                     }
