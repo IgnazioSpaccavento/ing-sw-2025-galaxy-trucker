@@ -1,3 +1,7 @@
 package org.example.Components;
 
-public class NotPlaceble{}
+public class NotPlaceble extends Component {
+    public NotPlaceble() {}
+}
+
+

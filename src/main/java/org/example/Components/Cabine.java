@@ -24,4 +24,24 @@ public class Cabine extends Component {
     public void removeAstronaut() {
         numAstronauts--;
     }
+
+    public int getNumAstronauts() {
+        return numAstronauts;
+    }
+
+    public boolean hasPurpleAlien(){
+        return purpleAlien;
+    }
+
+    public boolean hasBrownAlien(){
+        return brownAlien;
+    }
+
+    public void removePurple(){
+        purpleAlien = false;
+    }
+
+    public void removeBrown(){
+        brownAlien = false;
+    }
 }
