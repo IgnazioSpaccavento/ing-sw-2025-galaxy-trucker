@@ -42,6 +42,10 @@ public class Player {
         return this.nickname;
     }
 
+    public Ship getShip(){
+        return this.ship;
+    }
+
     /*
     Puoi cambiare il valore del credito il parametro passato può essere sia positivo che negativo
      */
@@ -113,10 +117,6 @@ public class Player {
     Pesca la carta durante la partita (leader)
      */
     public void drawCard(){}
-
-    public Ship getShip(){
-        return this.ship;
-    }
 
     public int rollDice(){
         return new Random().nextInt(1, 7);
