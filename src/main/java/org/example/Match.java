@@ -9,7 +9,7 @@ import java.util.*;
 public class Match {
     private int playerNumber;
     private List<Player> players;
-    private List<Component> availableComponent;
+    private Stack<Component> availableComponent;
 
     /*
         prima chiamata nel main, questa funzione aspetta che il primo giocatore entri e poi

@@ -14,7 +14,6 @@ public abstract class Ship {
     private int numBatteries;
     private int numAstronaut;
     private int bookableComponent;
-    private int shipLevel;
     private Component shipMatrix[][];
 
     public Ship(int shipLevel) {
@@ -22,8 +21,6 @@ public abstract class Ship {
         this.numBatteries = 0;
         this.numAstronaut = 0;
         this.bookableComponent = 2;
-        this.shipLevel = shipLevel;
-        shipMatrix = new Component[5][7];
     }
 
     public int getNumAstronaut(){
@@ -49,10 +46,6 @@ public abstract class Ship {
             return true;
         }
         return false;
-    }
-
-    public int getShipLevel(){
-        return this.shipLevel;
     }
 
     public void setComponent(int row, int col) {
