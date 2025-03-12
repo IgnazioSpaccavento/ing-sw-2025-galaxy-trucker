@@ -8,6 +8,7 @@ import org.example.EnumerationType.Direction;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.awt.Point;
 
 public abstract class Ship {
     private int numLoseComponent;
@@ -16,7 +17,7 @@ public abstract class Ship {
     private int bookableComponent;
     private Component shipMatrix[][];
 
-    public Ship(int shipLevel) {
+    public Ship() {
         this.numLoseComponent = 0;
         this.numBatteries = 0;
         this.numAstronaut = 0;
@@ -55,12 +56,12 @@ public abstract class Ship {
         return this.shipMatrix[row][col];
     }
 
-    public List<MutablePair<int[], Component>> findComponentByType(Class<? extends Component> targetType) {
-        List<MutablePair<int[], Component>> targetComponent = new ArrayList<>();
+    public List<Point> findComponentByType(Class<? extends Component> targetType) {
+        List<Point> targetComponent = new ArrayList<>();
         for (int i = 0; i < 5; i++) {
             for (int j = 0; j < 7; j++) {
                 if (shipMatrix[i][j].getClass().isInstance(targetType))
-                    targetComponent.add(new MutablePair<>(new int[]{i, j}, this.getComponent(i, j)));
+                    targetComponent.add(new Point(i, j));
             }
         }
         return targetComponent;

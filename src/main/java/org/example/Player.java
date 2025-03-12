@@ -1,10 +1,14 @@
 package org.example;
 
+import org.example.Components.DoubleCannon;
+import org.example.Components.SingleCannon;
 import org.example.DataStructures.MutablePair;
+
+import java.awt.*;
 import java.util.List;
-import java.awt.Color;
 import java.util.Random;
 
+import org.example.EnumerationType.ConnectionType;
 import org.example.Ship.*;
 import org.example.Components.Component;
 
@@ -46,13 +50,53 @@ public class Player {
         return this.ship;
     }
 
-    /*
-    Puoi cambiare il valore del credito il parametro passato può essere sia positivo che negativo
-     */
-    public void editCredit(int credit){}
+    public void setCredit(int credit){
+        if(credit < 0){
+            throw new IllegalArgumentException("Credit cannot be negative");
+        }
+        this.credit = credit;
+    }
 
-    public int declareCannonPower(){
-        return 1;
+    public void setPosition(int position){
+        this.position = position;
+    }
+
+    public float declareCannonPower(){
+        float cannonPower = 0;
+        List<Point> cannon  = ship.findComponentByType(SingleCannon.class);
+        for(Point p : cannon){
+            Component c = ship.getComponent(p.x, p.y);
+            if(c.getFront() == ConnectionType.FUNCTION){
+                cannonPower++;
+            }else{
+                cannonPower+= 0.5F;
+            }
+        }
+        cannon  = ship.findComponentByType(DoubleCannon.class);
+        for(Point p : cannon){
+            Component c = ship.getComponent(p.x, p.y);
+            boolean flag = removeBattery();
+            if(!flag){
+                break;
+            }
+            if(c.getFront() == ConnectionType.FUNCTION){
+                cannonPower++;
+            }else{
+                cannonPower+= 0.5F;
+            }
+        }
+        return cannonPower;
+    }
+
+    /*
+    Il giocatore deve rimuovere 1 batterie, dalla plancia della nava, restituisce 1 se andato a buon fine 0 se non è possibile
+     */
+    public boolean removeBattery(){
+        if(ship.getNumBatteries() == 0){
+            return false;
+        }
+        chooseCoor
+        return true;
     }
 
     public void chooseAstronautToDelete(int numAstronaut){
@@ -62,7 +106,9 @@ public class Player {
         return true;
     }
 
-    public void redistributeCargo(){}
+    public void redistributeCargo(){
+
+    }
 
     public boolean chooseLand(){
         return true;
