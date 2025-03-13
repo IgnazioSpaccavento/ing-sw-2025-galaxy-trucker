@@ -29,7 +29,7 @@ public class Slavers extends AdventureCard{
             Player p = ranking.get(i).getKey();
             if (p.declareCannonPower() > cannonStrength) { //il giocatore sceglie qua se attivare doppi cannoni e quindi sceglie se sconfiggere schiavisti o no (non si può fare mai nella vita)
                 defeated = true;
-                p.editCredit(credit);
+                p.setCredit(p.getCredit() + credit);
                 stepBack(ranking, i);
             } else if (p.declareCannonPower() < cannonStrength) {
                 p.chooseAstronautToDelete(numLostAstronauts);

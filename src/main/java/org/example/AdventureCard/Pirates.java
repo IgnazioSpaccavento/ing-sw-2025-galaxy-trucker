@@ -28,7 +28,7 @@ public class Pirates extends AdventureCard{
             Player p = ranking.get(i).getKey();
             if (p.declareCannonPower() > cannonStrength) {
                 defeated = true;
-                p.editCredit(credit);
+                p.setCredit(p.getCredit() + credit);
                 stepBack(ranking, i);
             }
             else if (p.declareCannonPower() < cannonStrength) {

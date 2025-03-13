@@ -95,7 +95,6 @@ public class Player {
         if(ship.getNumBatteries() == 0){
             return false;
         }
-        chooseCoor
         return true;
     }
 
