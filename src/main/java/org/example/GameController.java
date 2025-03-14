@@ -13,12 +13,12 @@ import java.util.List;
 
 
 public class GameController {
-    private int playerNumber;
     private List<MutablePair<Player, Integer>> ranking;
     private Stack<AdventureCard> deck;
     private List<List<AdventureCard>> smallDeck;
     private Stack<Component> availableComponent;
 
+    //i player passati per parametro sono già in ordine di ranking
     public void chooseToLand(List<MutablePair<Player, Integer>> choices){
         AbandonedShip card = (AbandonedShip) deck.peek();
         int necessaryNumAstronaut = card.getNumNeededAstronaut();
@@ -28,7 +28,7 @@ public class GameController {
                 break;
             }
             if(choices.get(i).getValue() == 1 && p.getShip().getNumAstronaut() >= necessaryNumAstronaut){
-                deck.peek().playCard(ranking, i);
+                card.playCard(ranking, i);
                 break;
             }
         }
