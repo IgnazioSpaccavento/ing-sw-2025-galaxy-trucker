@@ -320,4 +320,13 @@ public abstract class Ship {
         public void removeAstronaut(int i, int j, int numAstronaut){
 
         }
+
+        public void editAstronauts(int quantity){
+            numAstronaut -= quantity;
+        }
+
+
+    public void removeBatteries(int quantity) {
+            numBatteries -= quantity;
+        }
 }

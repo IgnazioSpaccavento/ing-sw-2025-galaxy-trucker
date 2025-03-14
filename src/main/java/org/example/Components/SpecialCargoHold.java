@@ -13,8 +13,8 @@ public class SpecialCargoHold extends Component{
         this.availableQuantity = availableQuantity;
     }
 
-    public void addCargo(){}
-    public void removeCargo(){}
+    public void addCargo(Color color){}
+    public void removeCargo(Color color){}
     public boolean checkAvailability(){
         return true;
     }

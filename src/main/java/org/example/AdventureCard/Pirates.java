@@ -1,7 +1,11 @@
 package org.example.AdventureCard;
 
+import java.awt.*;
 import java.util.*;
+import java.util.List;
+
 import org.example.AdventureCard.ExternalAttack.CannonFire;
+import org.example.Components.BatteryComponent;
 import org.example.DataStructures.MutablePair;
 import org.example.Player;
 
@@ -21,40 +25,27 @@ public class Pirates extends AdventureCard{
         this.lostDays = lostDays;
     }
 
-    public void playCard(List<MutablePair<Player, Integer>> ranking) {
-        boolean defeated = false;
-        List<Player> playersDefeated = new ArrayList<>();
-        for (int i = 0; i < ranking.size() && !defeated; i++) {
-            Player p = ranking.get(i).getKey();
-            if (p.declareCannonPower() > cannonStrength) {
-                defeated = true;
-                p.editCredit(credit);
-                stepBack(ranking, i);
-            }
-            else if (p.declareCannonPower() < cannonStrength) {
-                playersDefeated.add(p);
-            }
+    public void playCard(Player player, int outcome, boolean choice, List<MutablePair<Point, Integer>> batteries){
+        int removedBatteries = 0;
+        for(int i = 0; i < batteries.size(); i++){
+            BatteryComponent battery = (BatteryComponent) player.getShip().getComponent(batteries.get(i).getKey().x, batteries.get(i).getKey().y);
+            battery.editBattery(-batteries.get(i).getValue());
+            removedBatteries += batteries.get(i).getValue();
         }
-        for(int i = 0; i < fire.size(); i++) {
-            CannonFire f =  fire.get(i);
-            //sceglie riga e colonna cannonata
-            for (int j = 0; j < playersDefeated.size(); j++) {
-                Player p1 = playersDefeated.get(j);
-                //p1.fireAttack(f.getDirection(), f.getDimension(), line, column);
-            }
+        player.getShip().removeBatteries(removedBatteries);
+        if (outcome == 0) {
+            ///////////////////////////cannonateeeeeeeee
+        }
+        else if(outcome == 1 && choice) {
+            player.setCredit(player.getCredit() + credit);
         }
     }
 
-    public void stepBack(List<MutablePair<Player, Integer>> ranking, int indexOfPlayer){
-        int newPosition = ranking.get(indexOfPlayer).getValue() - lostDays;
-        for(int i = indexOfPlayer + 1; i < ranking.size(); i++){
-            if(ranking.get(i).getValue() >= newPosition){
-                newPosition--;
-            }else{
-                break;
-            }
-        }
-        ranking.get(indexOfPlayer).setValue(newPosition);
-        Collections.sort(ranking, Comparator.comparing(MutablePair<Player, Integer>::getValue).reversed());
+    public int getLostDays() {
+        return lostDays;
+    }
+
+    public int getCannonStrength() {
+        return cannonStrength;
     }
 }
