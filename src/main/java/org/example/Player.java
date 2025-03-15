@@ -17,7 +17,6 @@ public class Player {
     private final String nickname;
     private final Color color;
     private int credit;
-    private int position;
     Ship ship;
     Boolean leader;
 
@@ -26,7 +25,6 @@ public class Player {
         this.color = color;
         this.credit = 0;
         this.leader = false;
-        this.position = -1;
         if(level == 1){
             this.ship = new ShipOne();
         }else{
@@ -55,10 +53,6 @@ public class Player {
             throw new IllegalArgumentException("Credit cannot be negative");
         }
         this.credit = credit;
-    }
-
-    public void setPosition(int position){
-        this.position = position;
     }
 
     public float declareCannonPower(){
@@ -98,34 +92,9 @@ public class Player {
         return true;
     }
 
-    public void chooseAstronautToDelete(int numAstronaut){
-    }
-
     public boolean visitStation(){
         return true;
     }
-
-    public void redistributeCargo(){
-
-    }
-
-    public boolean chooseLand(){
-        return true;
-    }
-
-    /*
-    Scegli il pianeta sul quale atterrare della carta avventura pianeti
-    return -1 if il giocatre non sceglie nessun pianeta altrimenti restituisce la posizione della lista
-    non elimina il pianeta, di quello si occupa la carta planet visto che è una cosa che riguarda la carta
-    */
-    public int choosePlanet(List<List<Color> > cargoPlanet){
-        return 1;
-    }
-
-    /*
-     * il giocatore sceglie i cargo dei pianeti da aggiungere alla sua ship
-     * */
-    public void chooseCargoToAdd(List<Color> planets){}
 
     /*
         vedi il componente dal centro

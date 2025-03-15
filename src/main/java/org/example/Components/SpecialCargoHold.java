@@ -1,21 +1,40 @@
 package org.example.Components;
 
 import java.awt.Color;
+import java.util.*;
 
 import org.example.EnumerationType.ConnectionType;
 
 public class SpecialCargoHold extends Component{
-    private final int availableQuantity;
-    private Color cargo[];
+    private int availableQuantity;
+    private List<Color> cargo;
 
     public SpecialCargoHold(ConnectionType front, ConnectionType left, ConnectionType right, ConnectionType back, int availableQuantity, int available) {
         super(front, left, right, back);
         this.availableQuantity = availableQuantity;
     }
 
-    public void addCargo(){}
-    public void removeCargo(){}
-    public boolean checkAvailability(){
-        return true;
+    public int getAvaiableQuantity(){
+        return availableQuantity;
+    }
+
+    public void addCargo(Color c){
+        cargo.add(c);
+    }
+
+    public void addCargo(List<Color> cargo){
+        for(Color c : cargo){
+            addCargo(c);
+        }
+    }
+
+    public void removeCargo(Color c){
+        cargo.remove(c);
+    }
+
+    public void removeCargo(List<Color> cargo){
+        for(Color c : cargo){
+            removeCargo(c);
+        }
     }
 }

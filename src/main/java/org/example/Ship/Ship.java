@@ -49,9 +49,6 @@ public abstract class Ship {
         return false;
     }
 
-    public void setComponent(int row, int col) {
-    }
-
     public Component getComponent(int row, int col) {
         return this.shipMatrix[row][col];
     }
@@ -69,13 +66,6 @@ public abstract class Ship {
 
     public boolean checkCompatibility() {
         return true;
-    }
-
-    /*
-    Prendi un mazzetto durante la composizione della nave
-     */
-    public void pickDeck() {
-
     }
 
     //bisogna gestire il fatto che se si toglie un componente vanno tolti anche quelli che sono collegati solo a lui

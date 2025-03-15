@@ -2,8 +2,10 @@ package org.example.AdventureCard;
 
 import org.example.DataStructures.MutablePair;
 
-import java.awt.Color;
+import java.awt.*;
 import java.util.*;
+import java.util.List;
+
 import org.example.Player;
 
 public class AbandonedShip extends AdventureCard{
@@ -21,10 +23,17 @@ public class AbandonedShip extends AdventureCard{
         return numNeededAstronaut;
     }
 
-    public void playCard(List<MutablePair<Player, Integer>> ranking, int i){
-        stepBack(ranking, i);
-        Player p = ranking.get(i).getKey();
+    public int getLostDays() {
+        return lostDays;
+    }
+
+    public void playCard(Player p, List<MutablePair<Point, Integer>> cabineRemoved){
         p.setCredit(p.getCredit() + this.reward);
+        for(MutablePair<Point, Integer> cabine : cabineRemoved){
+            Integer x = cabine.getKey().x;
+            Integer y = cabine.getKey().y;
+            p.getShip().removeAstronaut(x, y, cabine.getValue());
+        }
     }
 
     public void stepBack(List<MutablePair<Player, Integer>> ranking, int indexOfPlayer){
