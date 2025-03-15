@@ -27,15 +27,14 @@ public class Planets extends AdventureCard {
         }
     }
 
-    public int getLostDays() {
-        return lostDays;
-    }
-
     public List<List<Color>> getCargoPlanet() {
         return cargoPlanet;
     }
 
     public void playCard(List<MutablePair<Player, Integer>> ranking, Stack<Integer> indexOfPlayers, List<List<MutablePair<Point, List<Color>>>> cargoHold){
+        Stack<Integer> copy = new Stack<>();
+        copy.addAll(indexOfPlayers);
+
         while (!indexOfPlayers.isEmpty()) {
             int index = indexOfPlayers.pop();
             Player p = ranking.get(index).getKey();
@@ -49,5 +48,23 @@ public class Planets extends AdventureCard {
                 }
             }
         }
+
+        stepBack(ranking, copy);
+    }
+
+    public void stepBack(List<MutablePair<Player, Integer>> ranking, Stack<Integer> players){
+        while (!players.isEmpty()) {
+            Integer p = players.pop();
+            int newPosition = ranking.get(p).getValue() - lostDays;
+            for(int i = p + 1; i < ranking.size(); i++){
+                if(ranking.get(i).getValue() >= newPosition){
+                    newPosition--;
+                }else{
+                    break;
+                }
+            }
+            ranking.get(p).setValue(newPosition);
+        }
+        Collections.sort(ranking, Comparator.comparing(MutablePair<Player, Integer>::getValue).reversed());
     }
 }

@@ -23,17 +23,15 @@ public class AbandonedShip extends AdventureCard{
         return numNeededAstronaut;
     }
 
-    public int getLostDays() {
-        return lostDays;
-    }
-
-    public void playCard(Player p, List<MutablePair<Point, Integer>> cabineRemoved){
+    public void playCard(List<MutablePair<Player, Integer>> ranking, int indexOfPlayer, List<MutablePair<Point, Integer>> cabineRemoved){
+        Player p = ranking.get(indexOfPlayer).getKey();
         p.setCredit(p.getCredit() + this.reward);
         for(MutablePair<Point, Integer> cabine : cabineRemoved){
             Integer x = cabine.getKey().x;
             Integer y = cabine.getKey().y;
             p.getShip().removeAstronaut(x, y, cabine.getValue());
         }
+        stepBack(ranking, indexOfPlayer);
     }
 
     public void stepBack(List<MutablePair<Player, Integer>> ranking, int indexOfPlayer){
@@ -48,5 +46,4 @@ public class AbandonedShip extends AdventureCard{
         ranking.get(indexOfPlayer).setValue(newPosition);
         Collections.sort(ranking, Comparator.comparing(MutablePair<Player, Integer>::getValue).reversed());
     }
-
 }

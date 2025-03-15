@@ -28,8 +28,7 @@ public class GameController {
                 break;
             }
             if(choices.get(i) == 1 && checkAstronaut(p, cabineRemoved.get(i))){
-                card.playCard(p, cabineRemoved.get(i));
-                stepBack(i, card.getLostDays());
+                card.playCard(ranking, i, cabineRemoved.get(i));
                 break;
             }
         }
@@ -72,7 +71,6 @@ public class GameController {
             }
         }
         card.playCard(ranking, indexOfPlayers, cargoHold);
-        stepBack(indexOfPlayers, card.getLostDays());
     }
 
     //controlla se sono tutti cargohold e se c'è abbastanza spazio per le merci scelte
@@ -227,39 +225,7 @@ public class GameController {
         return cannonPower;
     }
 
-    public void stepBack(Stack<Integer> players, int lostDays){
-        while (!players.isEmpty()) {
-            Integer p = players.pop();
-            int newPosition = ranking.get(p).getValue() - lostDays;
-            for(int i = p + 1; i < ranking.size(); i++){
-                if(ranking.get(i).getValue() >= newPosition){
-                    newPosition--;
-                }else{
-                    break;
-                }
-            }
-            ranking.get(p).setValue(newPosition);
-        }
-        Collections.sort(ranking, Comparator.comparing(MutablePair<Player, Integer>::getValue).reversed());
-    }
 
-    public void stepBack(int index, int lostDays) {
-        int newPosition = ranking.get(index).getValue() - lostDays;
-        for(int i = index + 1; i < ranking.size(); i++){
-            if(ranking.get(i).getValue() >= newPosition){
-                newPosition--;
-            }
-            else{
-                break;
-            }
-        }
-        ranking.get(index).setValue(newPosition);
-        Collections.sort(ranking, Comparator.comparing(MutablePair<Player, Integer>::getValue).reversed());
-    }
-
-    public boolean checkAddCargo(List<MutablePair<Point, List<Color>>> cargo) {
-        return true;
-    }
 
     public boolean checkRemovedCargo(List<MutablePair<Point, List<Color>>> cargo) {
         return true;
