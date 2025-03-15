@@ -4,19 +4,21 @@ import org.example.EnumerationType.ConnectionType;
 
 public class BatteryComponent extends Component{
     private final int capacity;
-    private int avialable;
+    private int available;
 
     public BatteryComponent(ConnectionType front, ConnectionType left, ConnectionType right, ConnectionType back, int capacity) {
         super(front, left, right, back);
-        avialable = 0;
+        available = 0;
         this.capacity = capacity;
     }
 
     public void editBattery(int battery){
-        avialable += battery;
+        available += battery;
     }
 
     public boolean checkAvailability(){
         return true;
     }
+
+    public int getAvailability(){return available;}
 }

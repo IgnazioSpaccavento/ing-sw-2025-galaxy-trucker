@@ -1,3 +1,3 @@
 package org.example.Components;
 
-public class SingleCannon{}
+public class SingleCannon extends Component{}

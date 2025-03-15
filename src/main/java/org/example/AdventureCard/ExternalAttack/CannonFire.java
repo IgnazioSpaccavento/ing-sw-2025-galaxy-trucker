@@ -7,7 +7,15 @@ public class CannonFire {
     private Direction direction;
     private Dimension dim;
 
-    public Direction getDirection() {return this.direction;}
+    public CannonFire(Direction direction, Dimension dim){
+        this.dim = dim;
+        this.direction = direction;
+    }
 
-    public Dimension getDim() {return this.dim;}
+    public Direction getDirection(){
+        return this.direction;
+    }
+    public Dimension getDimension(){
+        return this.dim;
+    }
 }

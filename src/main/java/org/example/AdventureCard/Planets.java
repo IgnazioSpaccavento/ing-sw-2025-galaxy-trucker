@@ -1,7 +1,12 @@
 package org.example.AdventureCard;
 
+import java.awt.*;
 import java.util.*;
-import java.awt.Color;
+import java.util.List;
+
+import org.example.Components.CargoHold;
+import org.example.Components.Component;
+import org.example.Components.SpecialCargoHold;
 import org.example.DataStructures.MutablePair;
 import org.example.Player;
 
@@ -22,25 +27,41 @@ public class Planets extends AdventureCard {
         }
     }
 
-    public void playCard(List<MutablePair<Player, Integer>> ranking) throws IndexOutOfBoundsException {
-        Stack<Integer> playersWhoChoose = new Stack<>();
-        for(int i=0; i<ranking.size(); i++) {
-            if(cargoPlanet.isEmpty()) break;
-            Player p = ranking.get(i).getKey();
-            int choice = p.choosePlanet(this.cargoPlanet);
-            if(choice != -1){
-                p.chooseCargoToAdd(cargoPlanet.get(choice));
-                playersWhoChoose.push(i);
-                cargoPlanet.remove(choice);
-            }
-        }
-        stepBack(playersWhoChoose, ranking);
+    public List<List<Color>> getCargoPlanet() {
+        return cargoPlanet;
     }
 
-    public void stepBack(Stack<Integer> players, List<MutablePair<Player, Integer>> ranking){
+    public void playCard(List<MutablePair<Player, Integer>> ranking, Stack<Integer> indexOfPlayers, List<List<MutablePair<Point, List<Color>>>> cargoHold){
+        Stack<Integer> copy = new Stack<>();
+        copy.addAll(indexOfPlayers);
+
+        while (!indexOfPlayers.isEmpty()) {
+            int index = indexOfPlayers.pop();
+            Player p = ranking.get(index).getKey();
+            List<MutablePair<Point, List<Color>>> cargo = cargoHold.get(index);
+            for (MutablePair<Point, List<Color>> cargoPair : cargo) {
+                Component c = p.getShip().getComponent(cargoPair.getKey().x, cargoPair.getKey().y);
+                if(c instanceof CargoHold){
+                    ((CargoHold) c).addCargo(cargoPair.getValue());
+                }else{
+                    ((SpecialCargoHold) c).addCargo(cargoPair.getValue());
+                }
+            }
+        }
+        stepBack(ranking, copy);
+    }
+
+    public void stepBack(List<MutablePair<Player, Integer>> ranking, Stack<Integer> players){
         while (!players.isEmpty()) {
             Integer p = players.pop();
-            int newPosition = ranking.get(p).getValue() - this.lostDays;
+            int newPosition = ranking.get(p).getValue() - lostDays;
+            for(int i = p + 1; i < ranking.size(); i++){
+                if(ranking.get(i).getValue() >= newPosition){
+                    newPosition--;
+                }else{
+                    break;
+                }
+            }
             ranking.get(p).setValue(newPosition);
         }
         Collections.sort(ranking, Comparator.comparing(MutablePair<Player, Integer>::getValue).reversed());

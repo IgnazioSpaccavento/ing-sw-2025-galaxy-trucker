@@ -9,6 +9,8 @@ public abstract class Component {
     private ConnectionType back;
     private boolean covered;
 
+    public Component() {}
+
     public Component(ConnectionType front, ConnectionType left, ConnectionType right, ConnectionType back){
         this.front = front;
         this.left = left;
@@ -23,5 +25,20 @@ public abstract class Component {
             covered = false;
     }
 
+    public ConnectionType getFront() {
+        return front;
+    }
+
+    public ConnectionType getLeft() {
+        return left;
+    }
+
+    public ConnectionType getRight() {
+        return right;
+    }
+
+    public ConnectionType getBack() {
+        return back;
+    }
 
 }
