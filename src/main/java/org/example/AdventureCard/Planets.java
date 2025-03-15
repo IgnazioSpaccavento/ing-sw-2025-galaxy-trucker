@@ -48,7 +48,6 @@ public class Planets extends AdventureCard {
                 }
             }
         }
-
         stepBack(ranking, copy);
     }
 

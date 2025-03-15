@@ -278,7 +278,6 @@ public class GameController {
         }
         return true;
     }
-}
 
     //prende la lista delle cabine selezionate dal player e deve controllare che le cabine siano adiacenti e che ci siano astronauti
     public void epidemic(List<MutablePair<Player, List<Point>>> hitCabin){
@@ -339,15 +338,15 @@ public class GameController {
             throw new IllegalArgumentException("too many attempts");
         }
 
-            for(int i = 0; i < attempts.size(); i++){
-                Point attempt = attempts.get(i);
-                int row = attempt.x;
-                int col = attempt.y;
+        for(int i = 0; i < attempts.size(); i++){
+            Point attempt = attempts.get(i);
+            int row = attempt.x;
+            int col = attempt.y;
 
-                if(!(player.getShip().getComponent(row, col) instanceof Empty) && !(player.getShip().getComponent(row, col) instanceof NotPlaceble)) {
-                    throw new IllegalArgumentException("attempt " + (i + 1) +" is already sabotage");
-                }
+            if(!(player.getShip().getComponent(row, col) instanceof Empty) && !(player.getShip().getComponent(row, col) instanceof NotPlaceble)) {
+                throw new IllegalArgumentException("attempt " + (i + 1) +" is already sabotage");
             }
+        }
 
         int row = attempts.get(attempts.size() - 1).x;
         int col = attempts.get(attempts.size() - 1).y;
@@ -435,6 +434,6 @@ public class GameController {
         return exposedComp;
     }
 
-    public static void main(String args[]){}
+public static void main(String args[]){}
 
 }
