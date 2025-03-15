@@ -1,18 +1,16 @@
 package org.example;
 
 import org.example.AdventureCard.*;
-import org.example.Components.Component;
-
-import org.example.AdventureCard.*;
+import org.example.Components.*;
 import org.example.Components.Component;
 import org.example.DataStructures.MutablePair;
-import org.example.Components.*;
 import org.example.EnumerationType.ConnectionType;
 
 import java.awt.*;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Stack;
-
 
 public class GameController {
     private List<MutablePair<Player, Integer>> ranking;
@@ -191,63 +189,63 @@ public class GameController {
     }
 
     public double checkCannonStrength(int indexOfPlayer, List<Point> cannons, List<MutablePair<Point, Integer>> batteries) {
-            double cannonPower = 0.0;
-            int neededBatteries = 0;
-            for(Point coordinates : cannons) {
-                Component component = ranking.get(indexOfPlayer).getKey().getShip().getComponent(coordinates.x, coordinates.y);
-                if (component instanceof SingleCannon){
-                    if (component.getFront() == ConnectionType.FUNCTION){
-                        cannonPower++;
-                    }
-                    else{
-                        cannonPower += 0.5;
-                    }
+        double cannonPower = 0.0;
+        int neededBatteries = 0;
+        for(Point coordinates : cannons) {
+            Component component = ranking.get(indexOfPlayer).getKey().getShip().getComponent(coordinates.x, coordinates.y);
+            if (component instanceof SingleCannon){
+                if (component.getFront() == ConnectionType.FUNCTION){
+                    cannonPower++;
                 }
-                else if (component instanceof DoubleCannon){
-                    neededBatteries++;
-                    if (component.getFront() == ConnectionType.FUNCTION){
-                        cannonPower+= 2;
-                    }
-                    else{
-                        cannonPower++;
-                    }
+                else{
+                    cannonPower += 0.5;
                 }
-                else if (component instanceof Cabine cabine){
-                    if (!cabine.hasPurpleAlien()) {
-                        throw new IllegalArgumentException("wrong cabine");
-                    }
-                    cannonPower += 2;
+            }
+            else if (component instanceof DoubleCannon){
+                neededBatteries++;
+                if (component.getFront() == ConnectionType.FUNCTION){
+                    cannonPower+= 2;
+                }
+                else{
+                    cannonPower++;
+                }
+            }
+            else if (component instanceof Cabine cabine){
+                if (!cabine.hasPurpleAlien()) {
+                    throw new IllegalArgumentException("wrong cabine");
+                }
+                cannonPower += 2;
+            }
+            else {
+                throw new IllegalArgumentException("wrong component type");
+            }
+        }
+        for(Point point = ranking.get(indexOfPlayer).getKey().getShip().findComponentByType(SingleEngine)) {
+            if (!cannons.contains(point)){
+                throw new IllegalArgumentException("missing a cannon");
+            }
+        }
+        int usedBatteries = 0;
+        for(int  j = 0; j < batteries.size(); j++){
+            Point coordinates = batteries.get(j).getKey();
+            int quantity = batteries.get(j).getValue();
+            Component component = ranking.get(indexOfPlayer).getKey().getShip().getComponent(coordinates.x, coordinates.y)){}
+            if (component instanceof BatteryComponent battery){
+                if (battery.getAvailability() < quantity) {
+                    throw new IllegalArgumentException("not enough batteries");
                 }
                 else {
-                    throw new IllegalArgumentException("wrong component type");
+                    usedBatteries++;
                 }
             }
-            for(Point point = ranking.get(indexOfPlayer).getKey().getShip().findComponentByType(SingleEngine)) {
-                if (!cannons.contains(point)){
-                    throw new IllegalArgumentException("missing a cannon");
-                }
+            else {
+                throw new IllegalArgumentException("wrong component type");
             }
-            int usedBatteries = 0;
-            for(int  j = 0; j < batteries.size(); j++){
-                Point coordinates = batteries.get(j).getKey();
-                int quantity = batteries.get(j).getValue();
-                Component component = ranking.get(indexOfPlayer).getKey().getShip().getComponent(coordinates.x, coordinates.y)){}
-                if (component instanceof BatteryComponent battery){
-                    if (battery.getAvailability() < quantity) {
-                        throw new IllegalArgumentException("not enough batteries");
-                    }
-                    else {
-                        usedBatteries++;
-                    }
-                }
-                else {
-                    throw new IllegalArgumentException("wrong component type");
-                }
-            }
-            if(usedBatteries != neededBatteries){
-                throw new IllegalArgumentException("not enough batteries");
-            }
-    return cannonPower;
+        }
+        if(usedBatteries != neededBatteries){
+            throw new IllegalArgumentException("not enough batteries");
+        }
+        return cannonPower;
     }
 
     public void stepBack(int index, int lostDays) {
@@ -273,9 +271,6 @@ public class GameController {
     }
 
     private boolean checkBatteriesCargo(List<MutablePair<Point, Integer>> batteries) {
-    return true;
-    }
- }
-public static void main(String args[]){
+        return true;
     }
 }

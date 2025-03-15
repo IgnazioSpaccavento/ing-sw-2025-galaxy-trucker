@@ -1,8 +1,14 @@
 package org.example;
 
+import java.awt.*;
 import java.util.*;
-import org.example.AdventureCard.AdventureCard;
+import java.util.List;
+
+import org.example.AdventureCard.*;
+import org.example.Components.*;
+import org.example.Components.Component;
 import org.example.DataStructures.MutablePair;
+import org.example.EnumerationType.ConnectionType;
 import org.example.Player;
 
 public class FlightDashboard {
