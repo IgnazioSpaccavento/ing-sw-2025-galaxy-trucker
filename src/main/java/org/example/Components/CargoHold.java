@@ -18,6 +18,8 @@ public class CargoHold extends Component{
         return availableQuantity;
     }
 
+    public List<Color>  getCargo(){return cargo;}
+
     public void addCargo(Color color){
         cargo.add(color);
     }

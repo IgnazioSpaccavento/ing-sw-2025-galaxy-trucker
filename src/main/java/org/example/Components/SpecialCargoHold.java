@@ -22,6 +22,9 @@ public class SpecialCargoHold extends Component{
         cargo.add(c);
     }
 
+    public List<Color>  getCargo(){return cargo;}
+
+
     public void addCargo(List<Color> cargo){
         for(Color c : cargo){
             addCargo(c);
