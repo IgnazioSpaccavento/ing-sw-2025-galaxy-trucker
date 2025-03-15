@@ -1,8 +1,11 @@
 package org.example.AdventureCard;
 
+import org.example.Components.*;
+import org.example.Components.Component;
 import org.example.DataStructures.MutablePair;
 import org.example.Player;
 
+import java.awt.*;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
@@ -23,31 +26,42 @@ public class Slavers extends AdventureCard{
         this.cannonStrength = cannonStrength;
     }
 
-    public void playCard(List<MutablePair<Player, Integer>> ranking){
-        boolean defeated = false;
-        for(int i = 0; i < ranking.size() && !defeated; i++){
-            Player p = ranking.get(i).getKey();
-            if (p.declareCannonPower() > cannonStrength) { //il giocatore sceglie qua se attivare doppi cannoni e quindi sceglie se sconfiggere schiavisti o no (non si può fare mai nella vita)
-                defeated = true;
-                p.setCredit(p.getCredit() + credit);
-                stepBack(ranking, i);
-            } else if (p.declareCannonPower() < cannonStrength) {
-                p.chooseAstronautToDelete(numLostAstronauts);
+    public void playCard(Player player, int outcome, boolean choice, List<MutablePair<Point, Integer>> batteries, List<MutablePair<Point, Integer>> astronauts){
+        int removedBatteries = 0;
+        for(int i = 0; i < batteries.size(); i++){
+            BatteryComponent battery = (BatteryComponent) player.getShip().getComponent(batteries.get(i).getKey().x, batteries.get(i).getKey().y);
+            battery.editBattery(-batteries.get(i).getValue());
+            removedBatteries += batteries.get(i).getValue();
+        }
+        player.getShip().removeBatteries(removedBatteries);
+        if (outcome == 0) {
+            int removedAstronauts = 0;
+            for(int j = 0; j < astronauts.size(); j++){
+                Cabine cabine = (Cabine) player.getShip().getComponent(astronauts.get(j).getKey().x, astronauts.get(j).getKey().y);
+                if (cabine.hasBrownAlien()) {
+                    cabine.removeBrown();
+                }
+                else if (cabine.hasPurpleAlien()) {
+                    cabine.removePurple();
+                }
+                else {
+                    for(int o = 0; o < astronauts.get(j).getValue(); o++) {cabine.removeAstronaut();} //senza senso
+                }
+                removedAstronauts += astronauts.get(j).getValue();
             }
+            player.getShip().editAstronauts(removedAstronauts);
+        }
+        else if(outcome == 1 && choice) {
+            player.setCredit(player.getCredit() + credit);
         }
     }
 
-    public void stepBack(List<MutablePair<Player, Integer>> ranking, int indexOfPlayer){
-        int newPosition = ranking.get(indexOfPlayer).getValue() - lostDays;
-        for(int i = indexOfPlayer + 1; i < ranking.size(); i++){
-            if(ranking.get(i).getValue() >= newPosition){
-                newPosition--;
-            }else{
-                break;
-            }
-        }
-        ranking.get(indexOfPlayer).setValue(newPosition);
-        Collections.sort(ranking, Comparator.comparing(MutablePair<Player, Integer>::getValue).reversed());
+    public int getLostDays() {
+        return lostDays;
+    }
+
+    public int getCannonStrength() {
+        return cannonStrength;
     }
 
 }
