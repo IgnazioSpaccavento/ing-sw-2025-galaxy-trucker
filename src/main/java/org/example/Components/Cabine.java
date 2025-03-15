@@ -21,8 +21,13 @@ public class Cabine extends Component {
 
     }
 
-    public void removeAstronaut() {
-        numAstronauts--;
+    public void removeAstronaut(int numAstronautToRemove) {
+        if(purpleAlien == true){
+            purpleAlien = false;
+        }else if(brownAlien == true){
+            brownAlien = false;
+        }
+        numAstronauts = numAstronauts - numAstronautToRemove;
     }
 
     public int getNumAstronauts() {

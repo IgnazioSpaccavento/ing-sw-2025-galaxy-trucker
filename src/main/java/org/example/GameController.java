@@ -1,10 +1,12 @@
 package org.example;
 
+
 import org.example.AdventureCard.*;
 import org.example.Components.*;
 import org.example.Components.Component;
 import org.example.DataStructures.MutablePair;
 import org.example.EnumerationType.ConnectionType;
+import org.example.Ship.Ship;
 
 import java.awt.*;
 import java.util.Collections;
@@ -276,4 +278,163 @@ public class GameController {
         }
         return true;
     }
+}
+
+    //prende la lista delle cabine selezionate dal player e deve controllare che le cabine siano adiacenti e che ci siano astronauti
+    public void epidemic(List<MutablePair<Player, List<Point>>> hitCabin){
+        Epidemic card = (Epidemic) deck.peek();
+        for(int i = 0; i < hitCabin.size(); i++){
+            Player player = hitCabin.get(i).getKey();
+            for(Point p : hitCabin.get(i).getValue()) {
+                boolean found = false;
+                Component component = player.getShip().getComponent(p.x, p.y);
+                if (!(component instanceof Cabine)) {
+                    throw new IllegalStateException("You have selected a non-cabine component");
+                }
+                Cabine cabine = (Cabine) component;
+                if (cabine.getNumAstronauts() == 0 && !cabine.hasPurpleAlien() && !cabine.hasBrownAlien()) {
+                    throw new IllegalStateException("You have selected a cabine without astronauts or aliens");
+                }
+                if (player.getShip().getComponent(p.x, p.y + 1) instanceof Cabine) {
+                    Cabine cabine2 = (Cabine) player.getShip().getComponent(p.x, p.y + 1);
+                    if (cabine2.getLeft() != ConnectionType.SMOOTH) {
+                        found = true;
+                    }
+                }
+                if (player.getShip().getComponent(p.x, p.y - 1) instanceof Cabine) {
+                    Cabine cabine2 = (Cabine) player.getShip().getComponent(p.x, p.y - 1);
+                    if (cabine2.getRight() != ConnectionType.SMOOTH) {
+                        found = true;
+                    }
+                }
+                if (player.getShip().getComponent(p.x + 1, p.y) instanceof Cabine) {
+                    Cabine cabine2 = (Cabine) player.getShip().getComponent(p.x + 1, p.y);
+                    if (cabine2.getFront() != ConnectionType.SMOOTH) {
+                        found = true;
+                    }
+                }
+                if (player.getShip().getComponent(p.x - 1, p.y) instanceof Cabine) {
+                    Cabine cabine2 = (Cabine) player.getShip().getComponent(p.x - 1, p.y);
+                    if (cabine2.getBack() != ConnectionType.SMOOTH) {
+                        found = true;
+                    }
+                }
+                if (found == false) {
+                    throw new IllegalStateException("You have selected a cabine that doesn't have other cabines around");
+                }
+
+            }
+        }
+        card.playCard(hitCabin);
+    }
+
+    //prende la lista di giocatori con la lista dei tentativi che hanno fatto (coordinate)
+    public void sabotage(Player player, List<Point> attempts){
+        Sabotage card = (Sabotage) deck.peek();
+        if(!checkShipMinCrew(player)){
+            throw new IllegalArgumentException("not player with minimum crew");
+        }
+
+        if(attempts.size() > 3){
+            throw new IllegalArgumentException("too many attempts");
+        }
+
+            for(int i = 0; i < attempts.size(); i++){
+                Point attempt = attempts.get(i);
+                int row = attempt.x;
+                int col = attempt.y;
+
+                if(!(player.getShip().getComponent(row, col) instanceof Empty) && !(player.getShip().getComponent(row, col) instanceof NotPlaceble)) {
+                    throw new IllegalArgumentException("attempt " + (i + 1) +" is already sabotage");
+                }
+            }
+
+        int row = attempts.get(attempts.size() - 1).x;
+        int col = attempts.get(attempts.size() - 1).y;
+
+        card.playCard(player, row, col);
+    }
+
+    public Boolean checkShipMinCrew(Player player){
+        int minCrew = Integer.MAX_VALUE;
+        Player playerMinCrew = null;
+
+        for(MutablePair<Player, Integer> pair : ranking) {
+            int numCrew = pair.getKey().getShip().getNumAstronaut();
+            if(numCrew < minCrew){
+                minCrew = numCrew;
+                playerMinCrew = pair.getKey();
+            }
+        }
+        if(playerMinCrew.equals(player)){
+            return true;
+        }
+        return false;
+    }
+
+    public void starDust(List<MutablePair<Player, Integer>> exposedConnectors){
+        StarDust card = (StarDust) deck.peek();
+        for(int i = 0; i < exposedConnectors.size(); i++){
+            Player player = exposedConnectors.get(i).getKey();
+            if(exposedConnectors.get(i).getValue() != (numExposedConnectors(player.getShip()))){
+                throw new IllegalArgumentException("exposed connectors do not match");
+            }
+        }
+
+        int exposedConnectorsIndex = 0;
+        for (int i = ranking.size() - 1; i >= 0 && exposedConnectorsIndex < exposedConnectors.size(); i--) {
+            Player player = ranking.get(i).getKey();
+            int numExposedConnectors = numExposedConnectors(player.getShip());
+            if (numExposedConnectors > 0) {
+                Player rightPlayer = exposedConnectors.get(exposedConnectorsIndex).getKey();
+                if(!rightPlayer.equals(player)){
+                    throw new IllegalArgumentException("players are not in reversed order");
+                }
+                exposedConnectorsIndex++;
+            }
+        }
+        card.playCard(exposedConnectors, ranking);
+    }
+
+    private int numExposedConnectors(Ship ship) {
+        int exposedComp = 0;
+        Component[][] shipMatrix = ship.getMatrix();
+
+        int rows = shipMatrix.length;
+        int cols = shipMatrix[0].length;
+
+        for (int r = 1; r < rows-1; r++) {
+            for (int c = 1; c < cols -1; c++) {
+
+                Component comp = shipMatrix[r][c];
+
+                if (comp instanceof Empty || comp instanceof NotPlaceble) {
+                    if(!(shipMatrix[r][c+1] instanceof Empty) && !(shipMatrix[r][c+1] instanceof NotPlaceble)) {
+                        if(shipMatrix[r][c+1].getRight() == ConnectionType.SINGLE || shipMatrix[r][c+1].getRight() == ConnectionType.DOUBLE || shipMatrix[r][c+1].getRight() == ConnectionType.UNIVERSAL) {
+                            exposedComp++;
+                        }
+                    }
+                    if(!(shipMatrix[r][c-1] instanceof Empty) && !(shipMatrix[r][c-1] instanceof NotPlaceble)) {
+                        if(shipMatrix[r][c-1].getLeft() == ConnectionType.SINGLE || shipMatrix[r][c-1].getLeft() == ConnectionType.DOUBLE || shipMatrix[r][c-1].getLeft() == ConnectionType.UNIVERSAL) {
+                            exposedComp++;
+                        }
+                    }
+                    if(!(shipMatrix[r+1][c] instanceof Empty) && !(shipMatrix[r+1][c] instanceof NotPlaceble)) {
+                        if(shipMatrix[r+1][c].getFront() == ConnectionType.SINGLE || shipMatrix[r+1][c].getFront() == ConnectionType.DOUBLE || shipMatrix[r+1][c].getFront() == ConnectionType.UNIVERSAL) {
+                            exposedComp++;
+                        }
+                    }
+                    if(!(shipMatrix[r-1][c] instanceof Empty) && !(shipMatrix[r-1][c] instanceof NotPlaceble)) {
+                        if(shipMatrix[r-1][c].getBack() == ConnectionType.SINGLE || shipMatrix[r-1][c].getBack() == ConnectionType.DOUBLE || shipMatrix[r-1][c].getBack() == ConnectionType.UNIVERSAL) {
+                            exposedComp++;
+                        }
+                    }
+                }
+            }
+        }
+        return exposedComp;
+    }
+
+    public static void main(String args[]){}
+
 }

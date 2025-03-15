@@ -5,6 +5,7 @@ import org.example.Components.*;
 import org.example.DataStructures.MutablePair;
 import org.example.EnumerationType.ConnectionType;
 import org.example.EnumerationType.Direction;
+import org.example.Player;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -304,19 +305,19 @@ public abstract class Ship {
             }
         }
 
-        /*
-        rimuove numAstronaut dalla cella i,j (considerare anche gli alieni)
-         */
-        public void removeAstronaut(int i, int j, int numAstronaut){
+    public void removeAstronaut(int i, int j, int numAstronautToRemove){
+        Cabine cabine = (Cabine) shipMatrix[i][j];
+        cabine.removeAstronaut(numAstronautToRemove);
+        numAstronaut -= numAstronautToRemove;
+    }
 
-        }
-
-        public void editAstronauts(int quantity){
-            numAstronaut -= quantity;
-        }
-
+    public void editAstronauts(int quantity){
+        numAstronaut -= quantity;
+    }
 
     public void removeBatteries(int quantity) {
-            numBatteries -= quantity;
-        }
+        numBatteries -= quantity;
+    }
+
 }
+
