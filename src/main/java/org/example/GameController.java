@@ -54,7 +54,7 @@ public class GameController {
                 throw new IllegalStateException("You have selected a non-existent planet");
             }
 
-            if(choice.getKey() == 1 && checkCargoHold(i, cargoHold.get(i))){
+            if(choice.getKey() == 1 && checkAddCargo(i, cargoHold.get(i))){
                 List<Color> cargoPlanets = card.getCargoPlanet().get(choice.getValue());
                 //check sulla list<Color> cargo sia contenuta nella lista dei cargo del pianeta scelto
                 for(MutablePair<Point, List<Color>> cargo : cargoHold.get(i)){
@@ -74,7 +74,7 @@ public class GameController {
     }
 
     //controlla se sono tutti cargohold e se c'è abbastanza spazio per le merci scelte
-    public boolean checkCargoHold(int indexOfPlayer, List<MutablePair<Point, List<Color>>> cargoHold){
+    public boolean checkAddCargo(int indexOfPlayer, List<MutablePair<Point, List<Color>>> cargoHold){
         Player p = ranking.get(indexOfPlayer).getKey();
         for(MutablePair<Point, List<Color>> pair : cargoHold){
             Component cargo = p.getShip().getComponent(pair.getKey().x, pair.getKey().y);
@@ -91,7 +91,32 @@ public class GameController {
                 avaiability = ((SpecialCargoHold) cargo).getAvaiableQuantity();
             }
             if(avaiability < pair.getValue().size()){
-                throw new IllegalStateException("You have more cargo then avaiable quantity");
+                throw new IllegalStateException("You have more cargo then available quantity");
+            }
+        }
+        return true;
+    }
+
+    public boolean checkRemovedCargo(int indexOfPlayer, List<MutablePair<Point, List<Color>>> cargoHold) {
+        Player p = ranking.get(indexOfPlayer).getKey();
+        for(MutablePair<Point, List<Color>> pair : cargoHold){
+            Component cargoComponent = p.getShip().getComponent(pair.getKey().x, pair.getKey().y);
+            if (cargoComponent instanceof CargoHold cargo) {
+                for(Color color : pair.getValue()) {
+                    if (!cargo.getCargo().contains(color)) {
+                        throw new IllegalStateException("This cabin does not contain this cargo");
+                    }
+                }
+            }
+            if (cargoComponent instanceof SpecialCargoHold cargo) {
+                for(Color color : pair.getValue()) {
+                    if (!cargo.getCargo().contains(color)) {
+                        throw new IllegalStateException("This cabin does not contain this cargo");
+                    }
+                }
+            }
+            else {
+                throw new IllegalStateException("You have selected a non-cargo component");
             }
         }
         return true;
@@ -117,12 +142,12 @@ public class GameController {
         boolean defeat = false;
         for(int i = 0; i < cannons.size() && !defeat; i++){
             double cannonPower = checkCannonStrength(i, cannons.get(i).getKey(), cannons.get(i).getValue());
-            if (cannonPower > card.getCannonStrength()&& checkAddCargo(cargo.get(i))) {
+            if (cannonPower > card.getCannonStrength()&& checkAddCargo(i, cargo.get(i))) {
                 card.playCard(ranking.get(i).getKey(), 1, cannons.get(i).getValue(), cargo.get(i), batteries_cargo);
                 stepBack(i, card.getLostDays());
                 defeat = true;
             }
-            else if (cannonPower < card.getCannonStrength() && checkRemovedCargo(cargo.get(i)) && checkBatteriesCargo(batteries_cargo)){
+            else if (cannonPower < card.getCannonStrength() && checkRemovedCargo(i, cargo.get(i)) && checkBatteriesCargo(i, batteries_cargo)){
                 card.playCard(ranking.get(i).getKey(), 0, cannons.get(i).getValue(), cargo.get(i), batteries_cargo);
             }
         }
@@ -197,7 +222,16 @@ public class GameController {
                 throw new IllegalArgumentException("wrong component type");
             }
         }
-        for(Point point = ranking.get(indexOfPlayer).getKey().getShip().findComponentByType(SingleEngine)) {
+        List<Point> cannons_ship = new ArrayList<>();
+        for (int z = 0; z < 5; z++) {                ///// da correggere con dimensioni giuste
+            for (int y = 0; y < 7; y++) {
+                Component c = ranking.get(indexOfPlayer).getKey().getShip().getMatrix()[z][y];
+                if (c instanceof SingleCannon) {
+                    cannons_ship.add(new Point(z, y));
+                }
+            }
+        }
+        for(Point point : cannons_ship) {
             if (!cannons.contains(point)){
                 throw new IllegalArgumentException("missing a cannon");
             }
@@ -206,7 +240,7 @@ public class GameController {
         for(int  j = 0; j < batteries.size(); j++){
             Point coordinates = batteries.get(j).getKey();
             int quantity = batteries.get(j).getValue();
-            Component component = ranking.get(indexOfPlayer).getKey().getShip().getComponent(coordinates.x, coordinates.y)){}
+            Component component = ranking.get(indexOfPlayer).getKey().getShip().getComponent(coordinates.x, coordinates.y);
             if (component instanceof BatteryComponent battery){
                 if (battery.getAvailability() < quantity) {
                     throw new IllegalArgumentException("not enough batteries");
@@ -225,13 +259,21 @@ public class GameController {
         return cannonPower;
     }
 
-
-
-    public boolean checkRemovedCargo(List<MutablePair<Point, List<Color>>> cargo) {
-        return true;
-    }
-
-    private boolean checkBatteriesCargo(List<MutablePair<Point, Integer>> batteries) {
+    private boolean checkBatteriesCargo(int indexOfPlayer, List<MutablePair<Point, Integer>> batteries) {
+        Player player = ranking.get(indexOfPlayer).getKey();
+        for(int  j = 0; j < batteries.size(); j++){
+            Point coordinates = batteries.get(j).getKey();
+            int quantity = batteries.get(j).getValue();
+            Component component = player.getShip().getComponent(coordinates.x, coordinates.y);
+            if (component instanceof BatteryComponent battery){
+                if (battery.getAvailability() < quantity) {
+                    throw new IllegalArgumentException("not enough batteries");
+                }
+            }
+            else {
+                throw new IllegalArgumentException("wrong component type");
+            }
+        }
         return true;
     }
 }
