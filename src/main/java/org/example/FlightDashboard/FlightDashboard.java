@@ -1,11 +1,11 @@
-package org.example;
+package org.example.FlightDashboard;
 
 import java.util.*;
 import org.example.AdventureCard.AdventureCard;
 import org.example.DataStructures.MutablePair;
 import org.example.Player;
 
-public class FlightDashboard {
+public abstract class FlightDashboard {
     private Stack<AdventureCard> cardDeck;
     private List<Object> deckLock;
     private List<MutablePair<Player, Integer>> ranking;      //int è la posizione nella plancia
