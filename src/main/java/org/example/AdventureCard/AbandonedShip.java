@@ -8,24 +8,23 @@ import org.example.Player;
 
 public class AbandonedShip extends AdventureCard{
     private int numNeededAstronaut;
-    private List<Color> cargo;
+    private final int reward;
     private int lostDays;
 
-    public AbandonedShip(int numNeededAstronaut, List<Color> cargo, int lostDays){
+    public AbandonedShip(int numNeededAstronaut, int reward, int lostDays){
         this.numNeededAstronaut = numNeededAstronaut;
         this.lostDays = lostDays;
-        this.cargo = new ArrayList<>(cargo);
+        this.reward = reward;
     }
 
-    public void playCard(List<MutablePair<Player, Integer>> ranking){
-        for(int i=0; i<ranking.size(); i++){
-            Player p = ranking.get(i).getKey();
-            if(p.chooseLand()){
-                p.chooseCargoToAdd(cargo);
-                stepBack(ranking, i);
-                break;
-            }
-        }
+    public int getNumNeededAstronaut() {
+        return numNeededAstronaut;
+    }
+
+    public void playCard(List<MutablePair<Player, Integer>> ranking, int i){
+        stepBack(ranking, i);
+        Player p = ranking.get(i).getKey();
+        p.setCredit(p.getCredit() + this.reward);
     }
 
     public void stepBack(List<MutablePair<Player, Integer>> ranking, int indexOfPlayer){

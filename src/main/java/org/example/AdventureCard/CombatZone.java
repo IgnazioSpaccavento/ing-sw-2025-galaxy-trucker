@@ -90,10 +90,12 @@ public class CombatZone extends AdventureCard {
         return minAstronaut.getKey();
     }
 
+
+
     public int lessCannon(List<MutablePair<Player, Integer>> ranking){
-        MutablePair<Integer, Integer> minCannon = new MutablePair<>(-1, Integer.MAX_VALUE);
+        MutablePair<Integer, Float> minCannon = new MutablePair<>(-1, Float.MAX_VALUE);
         for(int i = 0; i < ranking.size(); i++){
-            int cannonPower = ranking.get(i).getKey().declareCannonPower();
+            float cannonPower = ranking.get(i).getKey().declareCannonPower();
             if(cannonPower < minCannon.getValue()){
                 minCannon = new MutablePair<>(i, cannonPower);
             }

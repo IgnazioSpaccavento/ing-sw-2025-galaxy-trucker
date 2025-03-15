@@ -1,12 +1,10 @@
 package org.example.AdventureCard;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.awt.Color;
 import org.example.DataStructures.MutablePair;
-import org.example.Match;
 import org.example.Player;
 
 public class AbandonedStation extends AdventureCard{
