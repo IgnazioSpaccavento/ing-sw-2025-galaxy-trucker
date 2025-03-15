@@ -18,7 +18,6 @@ public class GameController {
     private List<List<AdventureCard>> smallDeck;
     private Stack<Component> availableComponent;
 
-    //DA COMPLETARE
     //nella lista gli indici corrispondono ai player per ordine di ranking
     public void abandonedShip(List<Integer> choices, List<List<MutablePair<Point, Integer>>> cabineRemoved){
         AbandonedShip card = (AbandonedShip) deck.peek();
@@ -30,7 +29,7 @@ public class GameController {
             }
             if(choices.get(i) == 1 && checkAstronaut(p, cabineRemoved.get(i))){
                 card.playCard(p, cabineRemoved.get(i));
-                //stepBack(i, card.getLostDays());          fatto da ale
+                stepBack(i, card.getLostDays());
                 break;
             }
         }
@@ -115,27 +114,7 @@ public class GameController {
         return true;
     }
 
-    public void combatZone(){
-
-    }
-
-    public void stepBack(Stack<Integer> players, int lostDays){
-        while (!players.isEmpty()) {
-            Integer p = players.pop();
-            int newPosition = ranking.get(p).getValue() - lostDays;
-            for(int i = p + 1; i < ranking.size(); i++){
-                if(ranking.get(i).getValue() >= newPosition){
-                    newPosition--;
-                }else{
-                    break;
-                }
-            }
-            ranking.get(p).setValue(newPosition);
-        }
-        Collections.sort(ranking, Comparator.comparing(MutablePair<Player, Integer>::getValue).reversed());
-    }
-
-    public void battleSmugglers(List<MutablePair<List<Point>, List<MutablePair<Point, Integer>>>> cannons, List<List<MutablePair<Point, List<Color>>>> cargo, List<MutablePair<Point, Integer>> batteries_cargo){
+    public void Smugglers(List<MutablePair<List<Point>, List<MutablePair<Point, Integer>>>> cannons, List<List<MutablePair<Point, List<Color>>>> cargo, List<MutablePair<Point, Integer>> batteries_cargo){
         Smugglers card = (Smugglers) deck.peek();
         boolean defeat = false;
         for(int i = 0; i < cannons.size() && !defeat; i++){
@@ -151,7 +130,7 @@ public class GameController {
         }
     }
 
-    public void battleSlavers(List<MutablePair<List<Point>, List<MutablePair<Point, Integer>>>> cannons, List<List<MutablePair<Point, Integer>>> astronauts, List<Boolean> choices){
+    public void Slavers(List<MutablePair<List<Point>, List<MutablePair<Point, Integer>>>> cannons, List<List<MutablePair<Point, Integer>>> astronauts, List<Boolean> choices){
         Slavers card = (Slavers) deck.peek();
         boolean defeat = false;
         for(int i = 0; i < cannons.size() && !defeat; i++){
@@ -169,7 +148,7 @@ public class GameController {
         }
     }
 
-    public void battlePirates(List<MutablePair<List<Point>, List<MutablePair<Point, Integer>>>> cannons, List<Boolean> choices){
+    public void Pirates(List<MutablePair<List<Point>, List<MutablePair<Point, Integer>>>> cannons, List<Boolean> choices){
         Pirates card = (Pirates) deck.peek();
         boolean defeat = false;
         for(int i = 0; i < cannons.size() && !defeat; i++){
@@ -246,6 +225,22 @@ public class GameController {
             throw new IllegalArgumentException("not enough batteries");
         }
         return cannonPower;
+    }
+
+    public void stepBack(Stack<Integer> players, int lostDays){
+        while (!players.isEmpty()) {
+            Integer p = players.pop();
+            int newPosition = ranking.get(p).getValue() - lostDays;
+            for(int i = p + 1; i < ranking.size(); i++){
+                if(ranking.get(i).getValue() >= newPosition){
+                    newPosition--;
+                }else{
+                    break;
+                }
+            }
+            ranking.get(p).setValue(newPosition);
+        }
+        Collections.sort(ranking, Comparator.comparing(MutablePair<Player, Integer>::getValue).reversed());
     }
 
     public void stepBack(int index, int lostDays) {
