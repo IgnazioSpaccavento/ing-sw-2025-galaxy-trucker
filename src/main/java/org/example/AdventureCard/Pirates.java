@@ -25,8 +25,9 @@ public class Pirates extends AdventureCard{
         this.lostDays = lostDays;
     }
 
-    public void playCard(Player player, int outcome, boolean choice, List<MutablePair<Point, Integer>> batteries){
+    public void playCard(int index, int outcome, boolean choice, List<MutablePair<Point, Integer>> batteries, List<MutablePair<Player, Integer>> ranking){
         int removedBatteries = 0;
+        Player player = ranking.get(index).getKey();
         for(int i = 0; i < batteries.size(); i++){
             BatteryComponent battery = (BatteryComponent) player.getShip().getComponent(batteries.get(i).getKey().x, batteries.get(i).getKey().y);
             battery.editBattery(-batteries.get(i).getValue());
@@ -38,14 +39,25 @@ public class Pirates extends AdventureCard{
         }
         else if(outcome == 1 && choice) {
             player.setCredit(player.getCredit() + credit);
+            stepBack(index, ranking);
         }
-    }
-
-    public int getLostDays() {
-        return lostDays;
     }
 
     public int getCannonStrength() {
         return cannonStrength;
+    }
+
+    public void stepBack(int index, List<MutablePair<Player, Integer>> ranking) {
+        int newPosition = ranking.get(index).getValue() - lostDays;
+        for(int i = index + 1; i < ranking.size(); i++){
+            if(ranking.get(i).getValue() >= newPosition){
+                newPosition--;
+            }
+            else{
+                break;
+            }
+        }
+        ranking.get(index).setValue(newPosition);
+        Collections.sort(ranking, Comparator.comparing(MutablePair<Player, Integer>::getValue).reversed());
     }
 }

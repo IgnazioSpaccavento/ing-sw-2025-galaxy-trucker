@@ -32,8 +32,9 @@ public class Smugglers extends AdventureCard{
         this.cannonStrength = cannonStrength;
     }
 
-    public void playCard(Player player, int outcome, List<MutablePair<Point, Integer>> batteries, List<MutablePair<Point, List<Color>>> cargo, List<MutablePair<Point, Integer>> batteries_cargo){
+    public void playCard(int index, int outcome, List<MutablePair<Point, Integer>> batteries, List<MutablePair<Point, List<Color>>> cargo, List<MutablePair<Point, Integer>> batteries_cargo, List<MutablePair<Player, Integer>> ranking){
         int removedBatteries = 0;
+        Player player = ranking.get(index).getKey();
         for(int i = 0; i < batteries.size(); i++){
             BatteryComponent battery = (BatteryComponent) player.getShip().getComponent(batteries.get(i).getKey().x, batteries.get(i).getKey().y);
             battery.editBattery(-batteries.get(i).getValue());
@@ -63,6 +64,7 @@ public class Smugglers extends AdventureCard{
             player.getShip().removeBatteries(removedBatteries);
         }
         else if(outcome == 1) {
+            stepBack(index, ranking);
             for(int j = 0; j < cargo.size(); j++){
                 Component component = player.getShip().getComponent(cargo.get(j).getKey().x, cargo.get(j).getKey().y);
                 if (component instanceof CargoHold cargoHold) {
@@ -79,11 +81,21 @@ public class Smugglers extends AdventureCard{
         }
     }
 
-    public int getLostDays() {
-        return lostDays;
-    }
-
     public int getCannonStrength() {
         return cannonStrength;
+    }
+
+    public void stepBack(int index, List<MutablePair<Player, Integer>> ranking) {
+        int newPosition = ranking.get(index).getValue() - lostDays;
+        for(int i = index + 1; i < ranking.size(); i++){
+            if(ranking.get(i).getValue() >= newPosition){
+                newPosition--;
+            }
+            else{
+                break;
+            }
+        }
+        ranking.get(index).setValue(newPosition);
+        Collections.sort(ranking, Comparator.comparing(MutablePair<Player, Integer>::getValue).reversed());
     }
 }

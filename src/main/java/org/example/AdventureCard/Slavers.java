@@ -26,8 +26,9 @@ public class Slavers extends AdventureCard{
         this.cannonStrength = cannonStrength;
     }
 
-    public void playCard(Player player, int outcome, boolean choice, List<MutablePair<Point, Integer>> batteries, List<MutablePair<Point, Integer>> astronauts){
+    public void playCard(int index, int outcome, boolean choice, List<MutablePair<Point, Integer>> batteries, List<MutablePair<Point, Integer>> astronauts, List<MutablePair<Player, Integer>> ranking){
         int removedBatteries = 0;
+        Player player = ranking.get(index).getKey();
         for(int i = 0; i < batteries.size(); i++){
             BatteryComponent battery = (BatteryComponent) player.getShip().getComponent(batteries.get(i).getKey().x, batteries.get(i).getKey().y);
             battery.editBattery(-batteries.get(i).getValue());
@@ -38,30 +39,33 @@ public class Slavers extends AdventureCard{
             int removedAstronauts = 0;
             for(int j = 0; j < astronauts.size(); j++){
                 Cabine cabine = (Cabine) player.getShip().getComponent(astronauts.get(j).getKey().x, astronauts.get(j).getKey().y);
-                if (cabine.hasBrownAlien()) {
-                    cabine.removeBrown();
-                }
-                else if (cabine.hasPurpleAlien()) {
-                    cabine.removePurple();
-                }
-                else {
-                    for(int o = 0; o < astronauts.get(j).getValue(); o++) {cabine.removeAstronaut();} //senza senso
-                }
+                cabine.removeAstronaut(astronauts.get(j).getValue());
                 removedAstronauts += astronauts.get(j).getValue();
             }
             player.getShip().editAstronauts(removedAstronauts);
         }
         else if(outcome == 1 && choice) {
             player.setCredit(player.getCredit() + credit);
+            stepBack(index, ranking);
         }
-    }
-
-    public int getLostDays() {
-        return lostDays;
     }
 
     public int getCannonStrength() {
         return cannonStrength;
+    }
+
+    public void stepBack(int index, List<MutablePair<Player, Integer>> ranking) {
+        int newPosition = ranking.get(index).getValue() - lostDays;
+        for(int i = index + 1; i < ranking.size(); i++){
+            if(ranking.get(i).getValue() >= newPosition){
+                newPosition--;
+            }
+            else{
+                break;
+            }
+        }
+        ranking.get(index).setValue(newPosition);
+        Collections.sort(ranking, Comparator.comparing(MutablePair<Player, Integer>::getValue).reversed());
     }
 
 }
