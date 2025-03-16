@@ -43,6 +43,8 @@ public class Pirates extends AdventureCard{
         }
     }
 
+    public List<CannonFire> getCannonFire() {return fire;}
+
     public int getCannonStrength() {
         return cannonStrength;
     }
