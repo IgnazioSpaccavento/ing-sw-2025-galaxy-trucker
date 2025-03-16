@@ -336,8 +336,9 @@ public class GameController {
     }
 
     //prende la lista di giocatori con la lista dei tentativi che hanno fatto (coordinate)
-    public void sabotage(int indexOfPlayer, List<Point> attempts){
+    public void sabotage(List<Integer> crew, int indexOfPlayer, List<Point> attempts){
         Sabotage card = (Sabotage) deck.peek();
+        checkCrewComponent(crew);
         if(!checkShipMinCrew(indexOfPlayer)){
             throw new IllegalArgumentException("not player with minimum crew");
         }
