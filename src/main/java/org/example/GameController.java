@@ -9,16 +9,38 @@ import org.example.EnumerationType.ConnectionType;
 import org.example.Ship.Ship;
 
 import java.awt.*;
+import java.awt.geom.Arc2D;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Stack;
+import java.util.ArrayList;
 
 public class GameController {
     private List<MutablePair<Player, Integer>> ranking;
     private Stack<AdventureCard> deck;
     private List<List<AdventureCard>> smallDeck;
     private Stack<Component> availableComponent;
+
+    // true if the declared engine strength is coherent to the actual engine strength of the player's Ship
+    public boolean checkEngineStrength(int indexOfPlayer, List<Point> engines, int declaredStrength){
+        Player currentPlayer = this.ranking.get(indexOfPlayer).getKey();
+        Ship currentShip = currentPlayer.getShip();
+        double actualEngineStrength = 0.0;
+        for(int i = 0; i<engines.size(); i++){
+            int x = (int) engines.get(i).getX();
+            int y = (int) engines.get(i).getY();
+            Component toVerify = currentShip.getComponent(x, y);
+            if(toVerify instanceof SingleEngine)
+                actualEngineStrength += 1;
+            else if(toVerify instanceof DoubleEngine)
+                actualEngineStrength += 2;
+        }
+
+        if(actualEngineStrength == declaredStrength)
+            return true;
+        else return false;
+    }
 
     //nella lista gli indici corrispondono ai player per ordine di ranking
     public void abandonedShip(List<Integer> choices, List<List<MutablePair<Point, Integer>>> cabineRemoved){
@@ -187,7 +209,7 @@ public class GameController {
             }
             else if (cannonPower < card.getCannonStrength()){
                 card.playCard(ranking.get(i).getKey(), 0, false, cannons.get(i).getValue());
-                ////cannonateee
+                ////cannonatee
             }
         }
     }
@@ -519,9 +541,16 @@ public class GameController {
         }
     }
 
+    public void CombatZoneOne(List<List<MutablePair<Point, Integer>>> numAstronauts, List<>){
+
+    }
+    public void CombatZoneTwo(){
+
+    }
+
 
     // Control for 'Open Space' card:
-    public void OpenSpace(List<MutablePair<Player, List<Point>>> selectedEngines, List<MutablePair<Player, List<MutablePair<Point, Integer>>>> selectedBatteryComponent, int usedBatteries){
+    public void OpenSpace(List<MutablePair<Player, List<Point>>> selectedEngines, List<MutablePair<Player, List<MutablePair<Point, Integer>>>> selectedBatteryComponent, List<Integer> usedBatteries, List<List<MutablePair<Point, Integer>>> batteryExtracted){
         OpenSpace card = (OpenSpace) deck.peek();
         for(int i = 0; i < this.ranking.size(); i++){
             Player currentPlayer = selectedEngines.get(i).getKey();
@@ -530,7 +559,7 @@ public class GameController {
             List<MutablePair<Point, Integer>> listBatteryComponent = selectedBatteryComponent.get(i).getValue();
             int contDoubleEngines = 0;
 
-            if(currentShip.getNumBatteries() >= usedBatteries){
+            if(currentShip.getNumBatteries() >= usedBatteries.get(i)){
                 // Check if the selected components are actually engines (single or double)
                 for(int j = 0; j < coordSelectedEngine.size(); j++){
                     Point coordinates = coordSelectedEngine.get(j);
@@ -547,7 +576,7 @@ public class GameController {
                         contDoubleEngines++;
                 }
 
-                if(!(contDoubleEngines == usedBatteries))
+                if(!(contDoubleEngines == usedBatteries.get(i)))
                     throw new IllegalArgumentException();
 
                 // Checks if the selected components are actually battery components
@@ -566,6 +595,11 @@ public class GameController {
                         else
                             currentBatteryComponent.editBattery(selectedNumBatteries);
                     }
+                }
+                for(int j = 0; j < batteryExtracted.get(i).size(); j++){
+                    if(!(checkBatteriesCargo(i, batteryExtracted.get(i))))
+                        throw new IllegalArgumentException("Hai cappato numero batterie nel componente");
+
                 }
             }
             else
