@@ -135,4 +135,13 @@ public class Player {
     public int rollDice(){
         return new Random().nextInt(1, 7);
     }
+
+    @Override
+    public boolean equals(Object o) {
+        if (o instanceof Player) {
+            Player p = (Player) o;
+            return p.nickname.equals(this.nickname);
+        }
+        return false;
+    }
 }

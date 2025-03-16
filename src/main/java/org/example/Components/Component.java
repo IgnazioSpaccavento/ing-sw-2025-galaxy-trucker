@@ -1,6 +1,7 @@
 package org.example.Components;
 
 import org.example.EnumerationType.ConnectionType;
+import org.example.Player;
 
 public abstract class Component {
     private ConnectionType front;
@@ -40,5 +41,4 @@ public abstract class Component {
     public ConnectionType getBack() {
         return back;
     }
-
 }
