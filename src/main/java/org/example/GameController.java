@@ -145,8 +145,7 @@ public class GameController {
         for(int i = 0; i < cannons.size() && !defeat; i++){
             double cannonPower = checkCannonStrength(i, cannons.get(i).getKey(), cannons.get(i).getValue());
             if (cannonPower > card.getCannonStrength()&& checkAddCargo(i, cargo.get(i))) {
-                card.playCard(ranking.get(i).getKey(), 1, cannons.get(i).getValue(), cargo.get(i), batteries_cargo);
-                stepBack(i, card.getLostDays());
+                card.playCard(i, 1, cannons.get(i).getValue(), cargo.get(i), batteries_cargo, ranking);
                 defeat = true;
             }
             else if (cannonPower < card.getCannonStrength() && checkRemovedCargo(i, cargo.get(i)) && checkBatteriesCargo(i, batteries_cargo)){
@@ -160,12 +159,9 @@ public class GameController {
         boolean defeat = false;
         for(int i = 0; i < cannons.size() && !defeat; i++){
             double cannonPower = checkCannonStrength(i, cannons.get(i).getKey(), cannons.get(i).getValue());
-            if (cannonPower > card.getCannonStrength()) {
-                card.playCard(ranking.get(i).getKey(), 1, choices.get(i), cannons.get(i).getValue(), astronauts.get(i));
+            if (cannonPower > card.getCannonStrength() && checkAstronaut(ranking.getKey().get(i), astronauts.get(i))) {
+                card.playCard(i, 1, choices.get(i), cannons.get(i).getValue(), astronauts.get(i), ranking);
                 defeat = true;
-                if (choices.get(i)) {
-                    stepBack(i, card.getLostDays());
-                }
             }
             else if (cannonPower < card.getCannonStrength()){
                 card.playCard(ranking.get(i).getKey(), 0, false, cannons.get(i).getValue(), astronauts.get(i));
@@ -179,11 +175,8 @@ public class GameController {
         for(int i = 0; i < cannons.size() && !defeat; i++){
             double cannonPower = checkCannonStrength(i, cannons.get(i).getKey(), cannons.get(i).getValue());
             if (cannonPower > card.getCannonStrength() && choices.get(i)) {
-                card.playCard(ranking.get(i).getKey(), 1, choices.get(i), cannons.get(i).getValue());
+                card.playCard(i, 1, choices.get(i), cannons.get(i).getValue(), ranking);
                 defeat = true;
-                if (choices.get(i)) {
-                    stepBack(i, card.getLostDays());
-                }
             }
             else if (cannonPower < card.getCannonStrength()){
                 card.playCard(ranking.get(i).getKey(), 0, false, cannons.get(i).getValue());
