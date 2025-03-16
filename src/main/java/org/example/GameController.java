@@ -433,7 +433,149 @@ public class GameController {
         }
         return exposedComp;
     }
+    public boolean checkIfAllCabine(List<Point> components, Ship ship){
+        for(int i = 0; i < components.size(); i++){
+            int x = (int) components.get(i).getX();
+            int y = (int) components.get(i).getY();
+            if(!(ship.getComponent(x, y) instanceof Cabine))
+                return false;
+        }
 
-public static void main(String args[]){}
+        return true;
+    }
+
+    public boolean checkIfAllCargoHolds(List<Point> components, Ship ship){
+        for(int i = 0; i< components.size(); i++){
+            int x = (int) components.get(i).getX();
+            int y = (int) components.get(i).getY();
+            if(!(ship.getComponent(x, y) instanceof CargoHold) && !(ship.getComponent(x, y) instanceof SpecialCargoHold))
+                return false;
+        }
+        return true;
+    }
+
+    public void AbandonedStation(List<Boolean> choices, List<List<Point>> selectedCabines, List<List<Integer>> removedAstronautFromCabine, List<List<Point>> selectedCargoHoldComponent, List<List<List<Color>>> cargoForEachHold){
+        AbandonedStation card = (AbandonedStation) deck.peek();
+        for(int i = 0; i < this.ranking.size(); i++){
+            Player currentPlayer = this.ranking.get(i).getKey();
+            Ship currentShip = currentPlayer.getShip();
+            boolean choice = choices.get(i);
+            if(choice){
+                // Coordinates of the cabines the current player chose
+                List<Point> cabines = selectedCabines.get(i);
+                List<Integer> astronautsToRemove = removedAstronautFromCabine.get(i);
+                List<Point> cargoHolds = selectedCargoHoldComponent.get(i);
+                List<List<Color>> cargoToPut = cargoForEachHold.get(i);
+
+                // For every Point in cabines, check if it is actually a Cabine type
+                if(!checkIfAllCabine(cabines, currentShip))
+                    throw new IllegalArgumentException("Didn't select only Cabines!");
+                // For every Cabine, check if the number of the astronauts in them is >= removedAstronautFromCabine
+                for(int j = 0; j < cabines.size(); j++){
+                    int requiredAstro = astronautsToRemove.get(j);
+                    int x = (int) cabines.get(j).getX();
+                    int y = (int) cabines.get(j).getY();
+                    Cabine currentCabine = (Cabine) currentShip.getComponent(x, y);
+                    if(currentCabine.getNumAstronauts() < requiredAstro)
+                        throw new IllegalArgumentException("Not enough astro in the cabine");
+                }
+
+                // For every Point in cargoHolds, check if it is actually a CargoHold type
+                if(!checkIfAllCargoHolds(cargoHolds, currentShip))
+                    throw new IllegalArgumentException("Didn't select only Cargo Holds!");
+                // For every Cargo Hold, check if the number of available space in them is >= cargoForEachHold
+                for(int j = 0; j < cargoHolds.size(); j++){
+                    List<Color> listOfCargos = cargoToPut.get(j);
+                    int x = (int) cargoHolds.get(j).getX();
+                    int y = (int) cargoHolds.get(j).getY();
+                    Component currentCargoHold = currentShip.getComponent(x, y);
+                    for(int z = 0; z < listOfCargos.size(); z++){
+                        Color currentCargo = listOfCargos.get(z);
+                        if(currentCargo == Color.RED){
+                            if(!(currentCargoHold instanceof SpecialCargoHold))
+                                throw new IllegalArgumentException("Not a Special Cargo Hold!");
+                            else if(((SpecialCargoHold) currentCargoHold).getAvaiableQuantity() == 0)
+                                throw new IllegalArgumentException("Not enough Space for Red Cargo");
+                            else
+                                ((SpecialCargoHold) currentCargoHold).addCargo(currentCargo);   //ATTENZIONE: MODIFICA MODELLO
+                        }
+                        else{
+                            if(currentCargoHold instanceof CargoHold && ((CargoHold) currentCargoHold).getAvaiableQuantity() == 0)
+                                throw new IllegalArgumentException("Not enough space");
+                            else if(currentCargoHold instanceof SpecialCargoHold && ((SpecialCargoHold) currentCargoHold).getAvaiableQuantity() == 0){
+                                throw new IllegalArgumentException("Not enough space");
+                            }
+
+                            if(currentCargoHold instanceof CargoHold)
+                                ((CargoHold) currentCargoHold).addCargo(currentCargo);
+                            else if(currentCargoHold instanceof SpecialCargoHold)
+                                ((SpecialCargoHold) currentCargoHold).addCargo(currentCargo);   //ATTENZIONE: MODIFICA MODELLO
+
+                        }
+
+                    }
+                }
+            }
+        }
+    }
+
+
+    // Control for 'Open Space' card:
+    public void OpenSpace(List<MutablePair<Player, List<Point>>> selectedEngines, List<MutablePair<Player, List<MutablePair<Point, Integer>>>> selectedBatteryComponent, int usedBatteries){
+        OpenSpace card = (OpenSpace) deck.peek();
+        for(int i = 0; i < this.ranking.size(); i++){
+            Player currentPlayer = selectedEngines.get(i).getKey();
+            Ship currentShip = selectedEngines.get(i).getKey().getShip();
+            List<Point> coordSelectedEngine = selectedEngines.get(i).getValue();
+            List<MutablePair<Point, Integer>> listBatteryComponent = selectedBatteryComponent.get(i).getValue();
+            int contDoubleEngines = 0;
+
+            if(currentShip.getNumBatteries() >= usedBatteries){
+                // Check if the selected components are actually engines (single or double)
+                for(int j = 0; j < coordSelectedEngine.size(); j++){
+                    Point coordinates = coordSelectedEngine.get(j);
+                    int x = (int) coordinates.getX();
+                    int y = (int) coordinates.getY();
+                    Component currentComponent = currentShip.getComponent(x, y);
+                    if(!(currentComponent instanceof Cabine) && !(currentComponent instanceof SingleEngine) && !(currentComponent instanceof DoubleEngine))
+                        throw new IllegalArgumentException("Not a valid component");
+                    // if the component is a cabine with no brown alien:
+                    if(currentComponent instanceof Cabine && !((Cabine) currentComponent).hasBrownAlien())
+                        throw new IllegalArgumentException("No brown Alien");
+
+                    if(currentComponent instanceof DoubleEngine)
+                        contDoubleEngines++;
+                }
+
+                if(!(contDoubleEngines == usedBatteries))
+                    throw new IllegalArgumentException();
+
+                // Checks if the selected components are actually battery components
+                for(int j = 0; j < listBatteryComponent.size(); j++){
+                    int selectedNumBatteries = listBatteryComponent.get(j).getValue();
+                    Point coordSelectedBatteryComponent = listBatteryComponent.get(j).getKey();
+                    int x = (int) coordSelectedBatteryComponent.getX();
+                    int y = (int) coordSelectedBatteryComponent.getY();
+
+                    if(!(currentShip.getComponent(x, y) instanceof BatteryComponent))
+                        throw new IllegalArgumentException("Not a Battery Component");
+                    else{
+                        BatteryComponent currentBatteryComponent = (BatteryComponent) currentShip.getComponent(x, y);
+                        if(currentBatteryComponent.getAvailability() < selectedNumBatteries)
+                            throw new IllegalArgumentException("Not enough batteries in this component");
+                        else
+                            currentBatteryComponent.editBattery(selectedNumBatteries);
+                    }
+                }
+            }
+            else
+                throw new IllegalArgumentException("Not enough battery in the ship");
+        }
+    }
+
+
+
+
+    public static void main(String args[]){}
 
 }
