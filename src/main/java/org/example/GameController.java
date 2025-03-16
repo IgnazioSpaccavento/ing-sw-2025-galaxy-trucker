@@ -9,16 +9,25 @@ import org.example.EnumerationType.ConnectionType;
 import org.example.Ship.Ship;
 
 import java.awt.*;
-import java.util.Collections;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Stack;
+import java.util.ArrayList;
 
 public class GameController {
     private List<MutablePair<Player, Integer>> ranking;
     private Stack<AdventureCard> deck;
     private List<List<AdventureCard>> smallDeck;
     private Stack<Component> availableComponent;
+
+    public void combatZoneOne(int playerMinCrew) {
+        CombatZone card = (CombatZone) deck.peek();
+        if(!checkShipMinCrew(playerMinCrew)){
+            throw new IllegalStateException(ranking.get(playerMinCrew).getKey().getNickname() + "is not the player with the minimum number of astronauts");
+        }
+        card.playCard(ranking, playerMinCrew);
+    }
+
+    public void CombatZoneOne(int playerMinCannonPower, List)
 
     //nella lista gli indici corrispondono ai player per ordine di ranking
     public void abandonedShip(List<Integer> choices, List<List<MutablePair<Point, Integer>>> cabineRemoved){
@@ -34,7 +43,6 @@ public class GameController {
                 break;
             }
         }
-
     }
 
     //Il primo integer indica il numero della scelta (il primo è stato effettivamente primo?) parte da 0 perchè mi serve anche per l'indice
@@ -216,12 +224,12 @@ public class GameController {
             }
             else if (component instanceof Cabine cabine){
                 if (!cabine.hasPurpleAlien()) {
-                    throw new IllegalArgumentException("wrong cabine");
+                    throw new IllegalArgumentException("Wrong cabine");
                 }
                 cannonPower += 2;
             }
             else {
-                throw new IllegalArgumentException("wrong component type");
+                throw new IllegalArgumentException("Wrong component type");
             }
         }
         List<Point> cannons_ship = new ArrayList<>();
@@ -235,7 +243,7 @@ public class GameController {
         }
         for(Point point : cannons_ship) {
             if (!cannons.contains(point)){
-                throw new IllegalArgumentException("missing a cannon");
+                throw new IllegalArgumentException("Missing a cannon");
             }
         }
         int usedBatteries = 0;
@@ -328,16 +336,16 @@ public class GameController {
     }
 
     //prende la lista di giocatori con la lista dei tentativi che hanno fatto (coordinate)
-    public void sabotage(Player player, List<Point> attempts){
+    public void sabotage(int indexOfPlayer, List<Point> attempts){
         Sabotage card = (Sabotage) deck.peek();
-        if(!checkShipMinCrew(player)){
+        if(!checkShipMinCrew(indexOfPlayer)){
             throw new IllegalArgumentException("not player with minimum crew");
         }
 
         if(attempts.size() > 3){
             throw new IllegalArgumentException("too many attempts");
         }
-
+        Player player = ranking.get(indexOfPlayer).getKey();
         for(int i = 0; i < attempts.size(); i++){
             Point attempt = attempts.get(i);
             int row = attempt.x;
@@ -354,18 +362,18 @@ public class GameController {
         card.playCard(player, row, col);
     }
 
-    public Boolean checkShipMinCrew(Player player){
+    public Boolean checkShipMinCrew(int indexOfPlayer){
         int minCrew = Integer.MAX_VALUE;
-        Player playerMinCrew = null;
+        int index = -1;
 
-        for(MutablePair<Player, Integer> pair : ranking) {
-            int numCrew = pair.getKey().getShip().getNumAstronaut();
+        for(int i = 0; i < ranking.size(); i++) {
+            int numCrew = ranking.get(i).getKey().getShip().getNumAstronaut();
             if(numCrew < minCrew){
                 minCrew = numCrew;
-                playerMinCrew = pair.getKey();
+                index = i;
             }
         }
-        if(playerMinCrew.equals(player)){
+        if(index == indexOfPlayer){
             return true;
         }
         return false;
