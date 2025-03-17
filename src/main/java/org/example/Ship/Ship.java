@@ -38,6 +38,8 @@ public abstract class Ship {
         return this.numBatteries;
     }
 
+    public Component[][] getMatrix(){return shipMatrix;}
+
     /*
     * Se è prenotabile, decrementa e restituisce true, altrimenti restituisce false
      */

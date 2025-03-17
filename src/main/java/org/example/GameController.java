@@ -544,7 +544,7 @@ public class GameController {
     }
 
     //controlla che per ogni componente scelto dal giocatore, sia effettivamente un componente batteria e che contenga quel numero di batterie disponibili
-    private boolean checkBatteries(int indexOfPlayer, List<MutablePair<Point, Integer>> batteries) {
+    private void checkBatteries(int indexOfPlayer, List<MutablePair<Point, Integer>> batteries) {
         Player player = ranking.get(indexOfPlayer).getKey();
         for(int  j = 0; j < batteries.size(); j++){
             Point coordinates = batteries.get(j).getKey();
@@ -559,10 +559,7 @@ public class GameController {
                 throw new IllegalArgumentException("Wrong component type");
             }
         }
-        return true;
     }
-
-
 
     //prende la lista delle cabine selezionate dal player e deve controllare che le cabine siano adiacenti e che ci siano astronauti
     public void epidemic(List<MutablePair<Player, List<Point>>> hitCabin){
