@@ -386,6 +386,8 @@ public class GameController {
                             if(!realLostComponents.containsAll(lostComponents.get(i).get(j))) {
                                 throw new IllegalArgumentException("Component lost for nothing");
                             }
+                            //rimuovi altri componenti (da fare)
+
                         }
                         else if (cannonFires.get(i).getDimension().equals(SMALL)) { //forse la cond non serve neanche
                             if (!lostComponents.get(i).get(j).isEmpty()) {
@@ -421,6 +423,8 @@ public class GameController {
                             if(!realLostComponents.containsAll(lostComponents.get(i).get(j))) {
                                 throw new IllegalArgumentException("Component lost for nothing");
                             }
+                            //rimuovi altri componenti (da fare)
+
                         }
                         else if (cannonFires.get(i).getDimension().equals(SMALL)) { //forse la cond non serve neanche
                             if (!lostComponents.get(i).get(j).isEmpty()) {
@@ -456,6 +460,7 @@ public class GameController {
                             if(!realLostComponents.containsAll(lostComponents.get(i).get(j))) {
                                 throw new IllegalArgumentException("Component lost for nothing");
                             }
+                            //rimuovi altri componenti (da fare)
                         }
                         else if (cannonFires.get(i).getDimension().equals(SMALL)) { //forse la cond non serve neanche
                             if (!lostComponents.get(i).get(j).isEmpty()) {
@@ -491,6 +496,7 @@ public class GameController {
                             if(!realLostComponents.containsAll(lostComponents.get(i).get(j))) {
                                 throw new IllegalArgumentException("Component lost for nothing");
                             }
+                            //rimuovi altri componenti (da fare)
                         }
                         else if (cannonFires.get(i).getDimension().equals(SMALL)) { //forse la cond non serve neanche
                             if (!lostComponents.get(i).get(j).isEmpty()) {
