@@ -2,32 +2,27 @@ package org.example;
 
 
 import org.example.AdventureCard.*;
+import org.example.AdventureCard.ExternalAttack.CannonFire;
 import org.example.Components.*;
 import org.example.Components.Component;
 import org.example.DataStructures.MutablePair;
 import org.example.EnumerationType.ConnectionType;
+import org.example.EnumerationType.Direction;
 import org.example.Ship.Ship;
 
 import java.awt.*;
+import java.util.*;
 import java.util.List;
-import java.util.Stack;
-import java.util.ArrayList;
+
+import static org.example.EnumerationType.ConnectionType.*;
+import static org.example.EnumerationType.Dimension.*;
+import static org.example.EnumerationType.Direction.*;
 
 public class GameController {
     private List<MutablePair<Player, Integer>> ranking;
     private Stack<AdventureCard> deck;
     private List<List<AdventureCard>> smallDeck;
     private Stack<Component> availableComponent;
-
-    public void combatZoneOne(int playerMinCrew) {
-        CombatZone card = (CombatZone) deck.peek();
-        if(!checkShipMinCrew(playerMinCrew)){
-            throw new IllegalStateException(ranking.get(playerMinCrew).getKey().getNickname() + "is not the player with the minimum number of astronauts");
-        }
-        card.playCard(ranking, playerMinCrew);
-    }
-
-    public void CombatZoneOne(int playerMinCannonPower, List)
 
     //nella lista gli indici corrispondono ai player per ordine di ranking
     public void abandonedShip(List<Integer> choices, List<List<MutablePair<Point, Integer>>> cabineRemoved){
@@ -38,253 +33,57 @@ public class GameController {
             if(choices.get(i) == -1){
                 break;
             }
-            if(choices.get(i) == 1 && checkAstronaut(p, cabineRemoved.get(i))){
+            if(choices.get(i) == 1 && checkAstronaut(i, cabineRemoved.get(i))){
                 card.playCard(ranking, i, cabineRemoved.get(i));
                 break;
             }
         }
     }
 
-    //Il primo integer indica il numero della scelta (il primo è stato effettivamente primo?) parte da 0 perchè mi serve anche per l'indice
-    //se l'utente non ha ancora inserito la scelta gli mettiamo -1 in entrambi gli
-    //se non ha abbastanza spazio oppure è già pieno, non c'è un riferimento alla banca. qui vengono assegnati solo i point ai cargo
-    public void planets(List<MutablePair<Integer, Integer>> choices, List<List<MutablePair<Point, List<Color>>>> cargoHold){
-        Planets card = (Planets) deck.peek();
-        int avaiablePlanets = card.getCargoPlanet().size();
-        Stack<Integer> indexOfPlayers = new Stack<>();
-        for(int i = 0; i < choices.size(); i++){
-            MutablePair<Integer, Integer> choice = choices.get(i);
-            if(choice.getKey() == -1 && choice.getValue() != -1){
-                throw new IllegalStateException("You have not selected a planet");
-            }
-            if(choice.getKey() != i && !ranking.get(i).getKey().equals(choice.getKey())) {
-                throw new IllegalStateException("The player order is not correct");
-            }
-            if(choice.getValue() > card.getCargoPlanet().size()){
-                throw new IllegalStateException("You have selected a non-existent planet");
-            }
+    public void abandonedStation() {}
 
-            if(choice.getKey() == 1 && checkAddCargo(i, cargoHold.get(i))){
-                List<Color> cargoPlanets = card.getCargoPlanet().get(choice.getValue());
-                //check sulla list<Color> cargo sia contenuta nella lista dei cargo del pianeta scelto
-                for(MutablePair<Point, List<Color>> cargo : cargoHold.get(i)){
-                    if(!cargoPlanets.containsAll(cargo.getValue())){
-                        throw new IllegalStateException("you have selected wrong cargo");
-                    }
-                    cargoPlanets.removeAll(cargo.getValue());
-                }
-                indexOfPlayers.push(i);
-                avaiablePlanets--;
-            }
-            if(avaiablePlanets == 0){
-                break;
-            }
+    public void combatZoneOne(List<Integer> crew, int playerMinCrew) {
+        CombatZone card = (CombatZone) deck.peek();
+        checkCrewComponent(crew);
+        if(!checkShipMinCrew(playerMinCrew)){
+            throw new IllegalStateException(ranking.get(playerMinCrew).getKey().getNickname() + "is not the player with the minimum number of astronauts");
         }
-        card.playCard(ranking, indexOfPlayers, cargoHold);
+        card.playCard(ranking, playerMinCrew);
     }
 
-    //controlla se sono tutti cargohold e se c'è abbastanza spazio per le merci scelte
-    public boolean checkAddCargo(int indexOfPlayer, List<MutablePair<Point, List<Color>>> cargoHold){
-        Player p = ranking.get(indexOfPlayer).getKey();
-        for(MutablePair<Point, List<Color>> pair : cargoHold){
-            Component cargo = p.getShip().getComponent(pair.getKey().x, pair.getKey().y);
-            if(!(cargo instanceof CargoHold) && !(cargo instanceof SpecialCargoHold)){
-                throw new IllegalStateException("You have selected a non-cargo component");
-            }
-            if(cargo instanceof CargoHold && pair.getValue().contains(Color.RED)){
-                throw new IllegalStateException("You are putting a red cargo in a normal cargo hold");
-            }
-            int avaiability = 0;
-            if(cargo instanceof CargoHold){
-                avaiability = ((CargoHold) cargo).getAvaiableQuantity();
-            }else{
-                avaiability = ((SpecialCargoHold) cargo).getAvaiableQuantity();
-            }
-            if(avaiability < pair.getValue().size()){
-                throw new IllegalStateException("You have more cargo then available quantity");
-            }
-        }
-        return true;
+    public void CombatZoneOne(int playerMinCannonPower, List<List<Point>> cannons, List<List<MutablePair<Point, Integer>>> batteries){
+        CombatZone card = (CombatZone) deck.peek();
+
+        checkMinCannonStrength(playerMinCannonPower, cannons, batteries);
+
+        card.playCard(ranking, playerMinCannonPower, batteries);
     }
 
-    public boolean checkRemovedCargo(int indexOfPlayer, List<MutablePair<Point, List<Color>>> cargoHold) {
-        Player p = ranking.get(indexOfPlayer).getKey();
-        for(MutablePair<Point, List<Color>> pair : cargoHold){
-            Component cargoComponent = p.getShip().getComponent(pair.getKey().x, pair.getKey().y);
-            if (cargoComponent instanceof CargoHold cargo) {
-                for(Color color : pair.getValue()) {
-                    if (!cargo.getCargo().contains(color)) {
-                        throw new IllegalStateException("This cabin does not contain this cargo");
-                    }
-                }
-            }
-            if (cargoComponent instanceof SpecialCargoHold cargo) {
-                for(Color color : pair.getValue()) {
-                    if (!cargo.getCargo().contains(color)) {
-                        throw new IllegalStateException("This cabin does not contain this cargo");
-                    }
-                }
-            }
-            else {
-                throw new IllegalStateException("You have selected a non-cargo component");
-            }
-        }
-        return true;
-    }
+    public void CombatZoneTwoWithAstronaut(int playerMinEnginePower, List<List<Point>> engine, List<List<MutablePair<Point, Integer>>> batteries, List<MutablePair<Point, Integer>> astronauts){
+        CombatZone card = (CombatZone) deck.peek();
 
-    public boolean checkAstronaut(Player p, List<MutablePair<Point, Integer>> cabineRemoved){
-        for(MutablePair<Point, Integer> cabine : cabineRemoved){
-            Integer x = cabine.getKey().x;
-            Integer y = cabine.getKey().y;
-            if(!(p.getShip().getComponent(x, y) instanceof Cabine)){
-                throw new IllegalStateException("You have not selected only cabins");
-            }
-            Cabine c = (Cabine) p.getShip().getComponent(x, y);
-            if(c.getNumAstronauts() < cabine.getValue()){
-                throw new IllegalStateException("You have not selected enough astronauts");
-            }
-        }
-        return true;
-    }
+        checkMinEngineStrength(playerMinEnginePower, engine, batteries);
 
-    public void Smugglers(List<MutablePair<List<Point>, List<MutablePair<Point, Integer>>>> cannons, List<List<MutablePair<Point, List<Color>>>> cargo, List<MutablePair<Point, Integer>> batteries_cargo){
-        Smugglers card = (Smugglers) deck.peek();
-        boolean defeat = false;
-        for(int i = 0; i < cannons.size() && !defeat; i++){
-            double cannonPower = checkCannonStrength(i, cannons.get(i).getKey(), cannons.get(i).getValue());
-            if (cannonPower > card.getCannonStrength()&& checkAddCargo(i, cargo.get(i))) {
-                card.playCard(ranking.get(i).getKey(), 1, cannons.get(i).getValue(), cargo.get(i), batteries_cargo);
-                stepBack(i, card.getLostDays());
-                defeat = true;
-            }
-            else if (cannonPower < card.getCannonStrength() && checkRemovedCargo(i, cargo.get(i)) && checkBatteriesCargo(i, batteries_cargo)){
-                card.playCard(ranking.get(i).getKey(), 0, cannons.get(i).getValue(), cargo.get(i), batteries_cargo);
-            }
+        if(checkAstronaut(playerMinEnginePower, astronauts)) {
+            card.playCardAstronaut(ranking, playerMinEnginePower, batteries, astronauts);
         }
     }
 
-    public void Slavers(List<MutablePair<List<Point>, List<MutablePair<Point, Integer>>>> cannons, List<List<MutablePair<Point, Integer>>> astronauts, List<Boolean> choices){
-        Slavers card = (Slavers) deck.peek();
-        boolean defeat = false;
-        for(int i = 0; i < cannons.size() && !defeat; i++){
-            double cannonPower = checkCannonStrength(i, cannons.get(i).getKey(), cannons.get(i).getValue());
-            if (cannonPower > card.getCannonStrength()) {
-                card.playCard(ranking.get(i).getKey(), 1, choices.get(i), cannons.get(i).getValue(), astronauts.get(i));
-                defeat = true;
-                if (choices.get(i)) {
-                    stepBack(i, card.getLostDays());
-                }
-            }
-            else if (cannonPower < card.getCannonStrength()){
-                card.playCard(ranking.get(i).getKey(), 0, false, cannons.get(i).getValue(), astronauts.get(i));
-            }
-        }
+    public void CombatZoneTwoWithCargo(int playerMinEnginePower, List<List<Point>> engine, List<List<MutablePair<Point, Integer>>> batteries, List<MutablePair<Point, List<Color>>> cargo){
+        CombatZone card = (CombatZone) deck.peek();
+
+        checkMinEngineStrength(playerMinEnginePower, engine, batteries);
+
+        checkRemovedCargo(playerMinEnginePower, cargo);
+        checkMostValueCargo(playerMinEnginePower, cargo, card.getNumLostZone1());
+
+        card.playCardCargo(ranking, playerMinEnginePower, batteries, cargo);
+
     }
 
-    public void Pirates(List<MutablePair<List<Point>, List<MutablePair<Point, Integer>>>> cannons, List<Boolean> choices){
-        Pirates card = (Pirates) deck.peek();
-        boolean defeat = false;
-        for(int i = 0; i < cannons.size() && !defeat; i++){
-            double cannonPower = checkCannonStrength(i, cannons.get(i).getKey(), cannons.get(i).getValue());
-            if (cannonPower > card.getCannonStrength() && choices.get(i)) {
-                card.playCard(ranking.get(i).getKey(), 1, choices.get(i), cannons.get(i).getValue());
-                defeat = true;
-                if (choices.get(i)) {
-                    stepBack(i, card.getLostDays());
-                }
-            }
-            else if (cannonPower < card.getCannonStrength()){
-                card.playCard(ranking.get(i).getKey(), 0, false, cannons.get(i).getValue());
-                ////cannonateee
-            }
-        }
-    }
+    //da fare in seguito
+    public void CombatZoneThree(){
 
-    public double checkCannonStrength(int indexOfPlayer, List<Point> cannons, List<MutablePair<Point, Integer>> batteries) {
-        double cannonPower = 0.0;
-        int neededBatteries = 0;
-        for(Point coordinates : cannons) {
-            Component component = ranking.get(indexOfPlayer).getKey().getShip().getComponent(coordinates.x, coordinates.y);
-            if (component instanceof SingleCannon){
-                if (component.getFront() == ConnectionType.FUNCTION){
-                    cannonPower++;
-                }
-                else{
-                    cannonPower += 0.5;
-                }
-            }
-            else if (component instanceof DoubleCannon){
-                neededBatteries++;
-                if (component.getFront() == ConnectionType.FUNCTION){
-                    cannonPower+= 2;
-                }
-                else{
-                    cannonPower++;
-                }
-            }
-            else if (component instanceof Cabine cabine){
-                if (!cabine.hasPurpleAlien()) {
-                    throw new IllegalArgumentException("Wrong cabine");
-                }
-                cannonPower += 2;
-            }
-            else {
-                throw new IllegalArgumentException("Wrong component type");
-            }
-        }
-        List<Point> cannons_ship = new ArrayList<>();
-        for (int z = 0; z < 5; z++) {                ///// da correggere con dimensioni giuste
-            for (int y = 0; y < 7; y++) {
-                Component c = ranking.get(indexOfPlayer).getKey().getShip().getMatrix()[z][y];
-                if (c instanceof SingleCannon) {
-                    cannons_ship.add(new Point(z, y));
-                }
-            }
-        }
-        for(Point point : cannons_ship) {
-            if (!cannons.contains(point)){
-                throw new IllegalArgumentException("Missing a cannon");
-            }
-        }
-        int usedBatteries = 0;
-        for(int  j = 0; j < batteries.size(); j++){
-            Point coordinates = batteries.get(j).getKey();
-            int quantity = batteries.get(j).getValue();
-            Component component = ranking.get(indexOfPlayer).getKey().getShip().getComponent(coordinates.x, coordinates.y);
-            if (component instanceof BatteryComponent battery){
-                if (battery.getAvailability() < quantity) {
-                    throw new IllegalArgumentException("not enough batteries");
-                }
-                else {
-                    usedBatteries++;
-                }
-            }
-            else {
-                throw new IllegalArgumentException("wrong component type");
-            }
-        }
-        if(usedBatteries != neededBatteries){
-            throw new IllegalArgumentException("not enough batteries");
-        }
-        return cannonPower;
-    }
-
-    private boolean checkBatteriesCargo(int indexOfPlayer, List<MutablePair<Point, Integer>> batteries) {
-        Player player = ranking.get(indexOfPlayer).getKey();
-        for(int  j = 0; j < batteries.size(); j++){
-            Point coordinates = batteries.get(j).getKey();
-            int quantity = batteries.get(j).getValue();
-            Component component = player.getShip().getComponent(coordinates.x, coordinates.y);
-            if (component instanceof BatteryComponent battery){
-                if (battery.getAvailability() < quantity) {
-                    throw new IllegalArgumentException("not enough batteries");
-                }
-            }
-            else {
-                throw new IllegalArgumentException("wrong component type");
-            }
-        }
-        return true;
     }
 
     //prende la lista delle cabine selezionate dal player e deve controllare che le cabine siano adiacenti e che ci siano astronauti
@@ -335,6 +134,66 @@ public class GameController {
         card.playCard(hitCabin);
     }
 
+    public void meteorSwarm() {}
+
+    public void openSpace() {}
+
+    public List<Player> Pirates(List<MutablePair<List<Point>, List<MutablePair<Point, Integer>>>> cannons, List<Boolean> choices){
+        Pirates card = (Pirates) deck.peek();
+        boolean defeat = false;
+        List<Player> defeated = new ArrayList<Player>();
+        for(int i = 0; i < cannons.size() && !defeat; i++){
+            double cannonPower = checkCannonStrength(i, cannons.get(i).getKey(), cannons.get(i).getValue());
+            if (cannonPower > card.getCannonStrength() && choices.get(i)) {
+                card.playCard(i, 1, choices.get(i), cannons.get(i).getValue(), ranking);
+                defeat = true;
+            }
+            else if (cannonPower < card.getCannonStrength()){
+                card.playCard(i, 0, false, cannons.get(i).getValue(), ranking);
+                defeated.add(ranking.get(i).getKey());
+            }
+        }
+        return defeated;
+    }
+
+    //Il primo integer indica il numero della scelta (il primo è stato effettivamente primo?) parte da 0 perchè mi serve anche per l'indice
+    //se l'utente non ha ancora inserito la scelta gli mettiamo -1 in entrambi gli
+    //se non ha abbastanza spazio oppure è già pieno, non c'è un riferimento alla banca. qui vengono assegnati solo i point ai cargo
+    public void planets(List<MutablePair<Integer, Integer>> choices, List<List<MutablePair<Point, List<Color>>>> cargoHold){
+        Planets card = (Planets) deck.peek();
+        int avaiablePlanets = card.getCargoPlanet().size();
+        Stack<Integer> indexOfPlayers = new Stack<>();
+        for(int i = 0; i < choices.size(); i++){
+            MutablePair<Integer, Integer> choice = choices.get(i);
+            if(choice.getKey() == -1 && choice.getValue() != -1){
+                throw new IllegalStateException("You have not selected a planet");
+            }
+            if(choice.getKey() != i && !ranking.get(i).getKey().equals(choice.getKey())) {
+                throw new IllegalStateException("The player order is not correct");
+            }
+            if(choice.getValue() > card.getCargoPlanet().size()){
+                throw new IllegalStateException("You have selected a non-existent planet");
+            }
+
+            if(choice.getKey() == 1 && checkAddCargo(i, cargoHold.get(i))){
+                List<Color> cargoPlanets = card.getCargoPlanet().get(choice.getValue());
+                //check sulla list<Color> cargo sia contenuta nella lista dei cargo del pianeta scelto
+                for(MutablePair<Point, List<Color>> cargo : cargoHold.get(i)){
+                    if(!cargoPlanets.containsAll(cargo.getValue())){
+                        throw new IllegalStateException("you have selected wrong cargo");
+                    }
+                    cargoPlanets.removeAll(cargo.getValue());
+                }
+                indexOfPlayers.push(i);
+                avaiablePlanets--;
+            }
+            if(avaiablePlanets == 0){
+                break;
+            }
+        }
+        card.playCard(ranking, indexOfPlayers, cargoHold);
+    }
+
     //prende la lista di giocatori con la lista dei tentativi che hanno fatto (coordinate)
     public void sabotage(List<Integer> crew, int indexOfPlayer, List<Point> attempts){
         Sabotage card = (Sabotage) deck.peek();
@@ -363,21 +222,37 @@ public class GameController {
         card.playCard(player, row, col);
     }
 
-    public Boolean checkShipMinCrew(int indexOfPlayer){
-        int minCrew = Integer.MAX_VALUE;
-        int index = -1;
-
-        for(int i = 0; i < ranking.size(); i++) {
-            int numCrew = ranking.get(i).getKey().getShip().getNumAstronaut();
-            if(numCrew < minCrew){
-                minCrew = numCrew;
-                index = i;
+    public void Slavers(List<MutablePair<List<Point>, List<MutablePair<Point, Integer>>>> cannons, List<List<MutablePair<Point, Integer>>> astronauts, List<Boolean> choices){
+        Slavers card = (Slavers) deck.peek();
+        boolean defeat = false;
+        for(int i = 0; i < cannons.size() && !defeat; i++){
+            double cannonPower = checkCannonStrength(i, cannons.get(i).getKey(), cannons.get(i).getValue());
+            if (cannonPower > card.getCannonStrength() && checkAstronaut(i, astronauts.get(i))) {
+                card.playCard(i, 1, choices.get(i), cannons.get(i).getValue(), astronauts.get(i), ranking);
+                defeat = true;
+            }
+            else if (cannonPower < card.getCannonStrength()){
+                card.playCard(i, 0, false, cannons.get(i).getValue(), astronauts.get(i), ranking);
             }
         }
-        if(index == indexOfPlayer){
-            return true;
+    }
+
+    public void Smugglers(List<MutablePair<List<Point>, List<MutablePair<Point, Integer>>>> cannons, List<List<MutablePair<Point, List<Color>>>> cargo, List<MutablePair<Point, Integer>> batteries_cargo){
+        Smugglers card = (Smugglers) deck.peek();
+        boolean defeat = false;
+        for(int i = 0; i < cannons.size() && !defeat; i++){
+            double cannonPower = checkCannonStrength(i, cannons.get(i).getKey(), cannons.get(i).getValue());
+            if (cannonPower > card.getCannonStrength()&& checkAddCargo(i, cargo.get(i))) {
+                card.playCard(i, 1, cannons.get(i).getValue(), cargo.get(i), batteries_cargo, ranking);
+                defeat = true;
+            }
+
+            else if (cannonPower < card.getCannonStrength()){
+                checkBatteries(i, batteries_cargo);
+                checkRemovedCargo(i, cargo.get(i));
+                card.playCard(i, 0, cannons.get(i).getValue(), cargo.get(i), batteries_cargo, ranking);
+            }
         }
-        return false;
     }
 
     public void starDust(List<MutablePair<Player, Integer>> exposedConnectors){
@@ -402,6 +277,455 @@ public class GameController {
             }
         }
         card.playCard(exposedConnectors, ranking);
+    }
+
+    //lostComponents e shieldUsed ordinate: prima ogni cannonata poi ogni giocatore
+    public void cannonFire(List<CannonFire> cannonFires, List<Integer> dices, List<List<List<Point>>> lostComponents, List<List<MutablePair<Point, Point>>> shieldUsed, List<Player> players) {
+        for(int i = 0; i < cannonFires.size(); i++){
+            for(int j = 0; j < players.size(); j++) {
+                //se ha attivato lo scudo controllo se l'ha fatto bene
+                if(shieldUsed.get(i).get(j).getKey().x != -1) {  //se in un turno non si usa lo scudo, prima coordinata = -1
+                    Component component1 = players.get(j).getShip().getComponent(shieldUsed.get(i).get(j).getKey().x, shieldUsed.get(i).get(j).getKey().y);
+                    Component component2 = players.get(j).getShip().getComponent(shieldUsed.get(i).get(j).getValue().x, shieldUsed.get(i).get(j).getValue().y);
+                    Direction direction = cannonFires.get(i).getDirection();
+                    if (component1 instanceof Shield) {
+                        if (cannonFires.get(i).getDimension().equals(BIG)) {
+                            throw new IllegalArgumentException("Shield activated for nothing");
+                        }
+                        if (direction.equals(FRONT) && !component1.getFront().equals(FUNCTION)) {
+                            throw new IllegalArgumentException("Wrong side");
+                        }
+                        if (direction.equals(BACK) && !component1.getBack().equals(FUNCTION)) {
+                            throw new IllegalArgumentException("Wrong side");
+                        }
+                        if (direction.equals(LEFT) && !component1.getLeft().equals(FUNCTION)) {
+                            throw new IllegalArgumentException("Wrong side");
+                        }
+                        if (direction.equals(RIGHT) && !component1.getRight().equals(FUNCTION)) {
+                            throw new IllegalArgumentException("Wrong side");
+                        }
+                    } else {
+                        throw new IllegalArgumentException("Component is not a shield");
+                    }
+                    if (component2 instanceof BatteryComponent battery) {
+                        if (battery.getAvailability() == 0) {
+                            throw new IllegalArgumentException("Not enough batteries in that battery component");
+                        }
+                    } else {
+                        throw new IllegalArgumentException("Component is not a battery");
+                    }
+                }
+
+                if (cannonFires.get(i).getDirection().equals(FRONT)) {
+                    int column = dices.get(i), line;
+                    for (line = 0; line < 11 && (players.get(j).getShip().getComponent(line, column) instanceof Empty || players.get(j).getShip().getComponent(line, column) instanceof NotPlaceble); line++);
+                    if (line == 11) {  //cannonata manca la nave
+                        if (shieldUsed.get(i).get(j).getKey().x != -1) {
+                            throw new IllegalArgumentException("Shield activated for nothing");
+                        }
+                        if(!lostComponents.get(i).get(j).isEmpty()) {
+                            throw new IllegalArgumentException("Component lost for nothing");
+                        }
+                    }
+                    if (line < 11) {  //cannonata colpisce la nave
+                        Point attacked_component = new Point(line, column);
+                        if (cannonFires.get(i).getDimension().equals(BIG) || (cannonFires.get(i).getDimension().equals(SMALL) && shieldUsed.get(i).get(j).getKey().x == -1)) { //se è grande o se non attiva scudo
+                            if (!lostComponents.get(i).get(j).contains(attacked_component)) {
+                                throw new IllegalArgumentException("Wrong lost component");
+                            }
+                            //rimuovi componente (da fare)
+                            List<Point> realLostComponents = checkLostComponents(players.get(j).getShip());
+                            realLostComponents.add(attacked_component);
+                            if (!lostComponents.get(i).get(j).containsAll(realLostComponents)) {
+                                throw new IllegalArgumentException("Missing lost component");
+                            }
+                            if(!realLostComponents.containsAll(lostComponents.get(i).get(j))) {
+                                throw new IllegalArgumentException("Component lost for nothing");
+                            }
+                            //rimuovi altri componenti (da fare)
+
+                        }
+                        else if (cannonFires.get(i).getDimension().equals(SMALL)) { //forse la cond non serve neanche
+                            if (!lostComponents.get(i).get(j).isEmpty()) {
+                                throw new IllegalArgumentException("Component lost for nothing");
+                            }
+                        }
+                    }
+                }
+
+                if (cannonFires.get(i).getDirection().equals(BACK)) {
+                    int column = dices.get(i), line;
+                    for (line = 10; line >= 0 && (players.get(j).getShip().getComponent(line, column) instanceof Empty || players.get(j).getShip().getComponent(line, column) instanceof NotPlaceble); line--);
+                    if (line == -1) {  //cannonata manca la nave
+                        if (shieldUsed.get(i).get(j).getKey().x != -1) {
+                            throw new IllegalArgumentException("Shield activated for nothing");
+                        }
+                        if(!lostComponents.get(i).get(j).isEmpty()) {
+                            throw new IllegalArgumentException("Component lost for nothing");
+                        }
+                    }
+                    if (line >= 0) {  //cannonata colpisce la nave
+                        Point attacked_component = new Point(line, column);
+                        if (cannonFires.get(i).getDimension().equals(BIG) || (cannonFires.get(i).getDimension().equals(SMALL) && shieldUsed.get(i).get(j).getKey().x == -1)) { //se è grande o se non attiva scudo
+                            if (!lostComponents.get(i).get(j).contains(attacked_component)) {
+                                throw new IllegalArgumentException("Wrong lost component");
+                            }
+                            //rimuovi componente (da fare)
+                            List<Point> realLostComponents = checkLostComponents(players.get(j).getShip());
+                            realLostComponents.add(attacked_component);
+                            if (!lostComponents.get(i).get(j).containsAll(realLostComponents)) {
+                                throw new IllegalArgumentException("Missing lost component");
+                            }
+                            if(!realLostComponents.containsAll(lostComponents.get(i).get(j))) {
+                                throw new IllegalArgumentException("Component lost for nothing");
+                            }
+                            //rimuovi altri componenti (da fare)
+
+                        }
+                        else if (cannonFires.get(i).getDimension().equals(SMALL)) { //forse la cond non serve neanche
+                            if (!lostComponents.get(i).get(j).isEmpty()) {
+                                throw new IllegalArgumentException("Component lost for nothing");
+                            }
+                        }
+                    }
+                }
+
+                if (cannonFires.get(i).getDirection().equals(LEFT)) {
+                    int line = dices.get(i), column;
+                    for (column = 0; column < 12 && (players.get(j).getShip().getComponent(line, column) instanceof Empty || players.get(j).getShip().getComponent(line, column) instanceof NotPlaceble); column--);
+                    if (column == 12) {  //cannonata manca la nave
+                        if (shieldUsed.get(i).get(j).getKey().x != -1) {
+                            throw new IllegalArgumentException("Shield activated for nothing");
+                        }
+                        if(!lostComponents.get(i).get(j).isEmpty()) {
+                            throw new IllegalArgumentException("Component lost for nothing");
+                        }
+                    }
+                    if (column < 12) {  //cannonata colpisce la nave
+                        Point attacked_component = new Point(line, column);
+                        if (cannonFires.get(i).getDimension().equals(BIG) || (cannonFires.get(i).getDimension().equals(SMALL) && shieldUsed.get(i).get(j).getKey().x == -1)) { //se è grande o se non attiva scudo
+                            if (!lostComponents.get(i).get(j).contains(attacked_component)) {
+                                throw new IllegalArgumentException("Wrong lost component");
+                            }
+                            //rimuovi componente (da fare)
+                            List<Point> realLostComponents = checkLostComponents(players.get(j).getShip());
+                            realLostComponents.add(attacked_component);
+                            if (!lostComponents.get(i).get(j).containsAll(realLostComponents)) {
+                                throw new IllegalArgumentException("Missing lost component");
+                            }
+                            if(!realLostComponents.containsAll(lostComponents.get(i).get(j))) {
+                                throw new IllegalArgumentException("Component lost for nothing");
+                            }
+                            //rimuovi altri componenti (da fare)
+                        }
+                        else if (cannonFires.get(i).getDimension().equals(SMALL)) { //forse la cond non serve neanche
+                            if (!lostComponents.get(i).get(j).isEmpty()) {
+                                throw new IllegalArgumentException("Component lost for nothing");
+                            }
+                        }
+                    }
+                }
+
+                if (cannonFires.get(i).getDirection().equals(RIGHT)) {
+                    int line = dices.get(i), column;
+                    for (column = 11; column >= 0 && (players.get(j).getShip().getComponent(line, column) instanceof Empty || players.get(j).getShip().getComponent(line, column) instanceof NotPlaceble); column--);
+                    if (column == -1) {  //cannonata manca la nave
+                        if (shieldUsed.get(i).get(j).getKey().x != -1) {
+                            throw new IllegalArgumentException("Shield activated for nothing");
+                        }
+                        if(!lostComponents.get(i).get(j).isEmpty()) {
+                            throw new IllegalArgumentException("Component lost for nothing");
+                        }
+                    }
+                    if (column >= 0) {  //cannonata colpisce la nave
+                        Point attacked_component = new Point(line, column);
+                        if (cannonFires.get(i).getDimension().equals(BIG) || (cannonFires.get(i).getDimension().equals(SMALL) && shieldUsed.get(i).get(j).getKey().x == -1)) { //se è grande o se non attiva scudo
+                            if (!lostComponents.get(i).get(j).contains(attacked_component)) {
+                                throw new IllegalArgumentException("Wrong lost component");
+                            }
+                            //rimuovi componente (da fare)
+                            List<Point> realLostComponents = checkLostComponents(players.get(j).getShip());
+                            realLostComponents.add(attacked_component);
+                            if (!lostComponents.get(i).get(j).containsAll(realLostComponents)) {
+                                throw new IllegalArgumentException("Missing lost component");
+                            }
+                            if(!realLostComponents.containsAll(lostComponents.get(i).get(j))) {
+                                throw new IllegalArgumentException("Component lost for nothing");
+                            }
+                            //rimuovi altri componenti (da fare)
+                        }
+                        else if (cannonFires.get(i).getDimension().equals(SMALL)) { //forse la cond non serve neanche
+                            if (!lostComponents.get(i).get(j).isEmpty()) {
+                                throw new IllegalArgumentException("Component lost for nothing");
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    //controlla che ogni componenti in batteries siano componenti batteria, che contengano quel numero di batterie, poi controlla che ogni componente in cannons sia un cannone, un cannone doppio o una cabina che contiene un alieno marrone,
+    // che ci siano le batterie necessarie per attivarli tutti, e infine che siano stati selezionati tutti i cannoni singoli
+    public double checkCannonStrength(int indexOfPlayer, List<Point> cannons, List<MutablePair<Point, Integer>> batteries) {
+        double cannonPower = 0.0;
+        int neededBatteries = 0;
+        for(Point coordinates : cannons) {
+            Component component = ranking.get(indexOfPlayer).getKey().getShip().getComponent(coordinates.x, coordinates.y);
+            if (component instanceof SingleCannon){
+                if (component.getFront() == ConnectionType.FUNCTION){
+                    cannonPower++;
+                }
+                else{
+                    cannonPower += 0.5;
+                }
+            }
+            else if (component instanceof DoubleCannon){
+                neededBatteries++;
+                if (component.getFront() == ConnectionType.FUNCTION){
+                    cannonPower+= 2;
+                }
+                else{
+                    cannonPower++;
+                }
+            }
+            else if (component instanceof Cabine cabine){
+                if (!cabine.hasPurpleAlien()) {
+                    throw new IllegalArgumentException("Wrong cabine");
+                }
+                cannonPower += 2;
+            }
+            else {
+                throw new IllegalArgumentException("Wrong component type");
+            }
+        }
+        List<Point> cannons_ship = new ArrayList<>();
+        for (int z = 0; z < 11; z++) {
+            for (int y = 0; y < 12; y++) {
+                Component c = ranking.get(indexOfPlayer).getKey().getShip().getMatrix()[z][y];
+                if (c instanceof SingleCannon) {
+                    cannons_ship.add(new Point(z, y));
+                }
+            }
+        }
+        for(Point point : cannons_ship) {
+            if (!cannons.contains(point)){
+                throw new IllegalArgumentException("Missing a cannon");
+            }
+        }
+        int usedBatteries = 0;
+        for(int  j = 0; j < batteries.size(); j++){
+            Point coordinates = batteries.get(j).getKey();
+            int quantity = batteries.get(j).getValue();
+            Component component = ranking.get(indexOfPlayer).getKey().getShip().getComponent(coordinates.x, coordinates.y);
+            if (component instanceof BatteryComponent battery){
+                if (battery.getAvailability() < quantity) {
+                    throw new IllegalArgumentException("Not enough batteries");
+                }
+                else {
+                    usedBatteries++;
+                }
+            }
+            else {
+                throw new IllegalArgumentException("Wrong component type");
+            }
+        }
+        if(usedBatteries != neededBatteries){
+            throw new IllegalArgumentException("Not enough batteries");
+        }
+        return cannonPower;
+    }
+
+    public double checkEngineStrength(int indexOfPlayer, List<Point> engines, List<MutablePair<Point, Integer>> batteries) {return 0.0;}
+
+    public void checkMostValueCargo(int indexOfPlayer, List<MutablePair<Point, List<Color>>> cargoToRemove, int numberOfCargo) {
+        Map<Color, Integer> selectedCargo = new HashMap<>();
+        String playerName = ranking.get(indexOfPlayer).getKey().getNickname();
+        selectedCargo.put(Color.RED, 0);
+        selectedCargo.put(Color.YELLOW, 0);
+        selectedCargo.put(Color.GREEN, 0);
+        selectedCargo.put(Color.BLUE, 0);
+
+        for (MutablePair<Point, List<Color>> pair : cargoToRemove) {
+            for (Color color : pair.getValue()) {
+                selectedCargo.put(color, selectedCargo.get(color) + 1);
+            }
+        }
+
+        int totalSelected = 0;
+        for (Integer count : selectedCargo.values()) {
+            totalSelected += count;
+        }
+        if (totalSelected != numberOfCargo) {
+            throw new IllegalStateException(playerName + ", you have not entered the most valuable cargo");
+        }
+
+        Ship ship = ranking.get(indexOfPlayer).getKey().getShip();
+        Map<Color, Integer> availableCargo = ship.getAllCargo();
+
+        Color[] priorityColors = {Color.RED, Color.YELLOW, Color.GREEN, Color.BLUE};
+        int remainingToSelect = numberOfCargo;
+
+        for (Color color : priorityColors) {
+            int available = availableCargo.getOrDefault(color, 0);
+            int selected = selectedCargo.get(color);
+
+            if (remainingToSelect == 0) {
+                if (selected > 0) {
+                    throw new IllegalStateException(playerName + ", you have not selected the most valuable cargo");
+                }
+                continue;
+            }
+
+            int shouldSelect = Math.min(available, remainingToSelect);
+            if (selected != shouldSelect) {
+                throw new IllegalStateException(playerName + ", you have not selected the most valuable cargo");
+            }
+            remainingToSelect -= selected;
+        }
+    }
+
+    public void checkMinCannonStrength(int index, List<List<Point>> cannons, List<List<MutablePair<Point, Integer>>> batteries){
+        double strength, minStrength = Double.MAX_VALUE;
+        int indexOfPlayer = -1;
+        for (int i = 0; i < ranking.size(); i++) {
+            strength= checkCannonStrength(i, cannons.get(i), batteries.get(i));
+            if(strength < minStrength){
+                minStrength = strength;
+                indexOfPlayer = i;
+            }
+        }
+        if(indexOfPlayer != index){
+            throw new IllegalStateException(ranking.get(index).getKey().getNickname() + "is not the player with the minimum cannon strength");
+        }
+    }
+
+    public void checkMinEngineStrength(int index, List<List<Point>> engine, List<List<MutablePair<Point, Integer>>> batteries){
+        double strength, minStrength = Double.MAX_VALUE;
+        int indexOfPlayer = -1;
+
+        for (int i = 0; i < ranking.size(); i++) {
+            strength = checkEngineStrength(i, engine.get(i), batteries.get(i));
+            if(strength < minStrength){
+                minStrength = strength;
+                indexOfPlayer = i;
+            }
+        }
+        if(indexOfPlayer != index){
+            throw new IllegalStateException(ranking.get(index).getKey().getNickname() + "is not the player with the minimum engine strength");
+        }
+    }
+
+    public void checkCrewComponent(List<Integer> crew){
+        for(int i = 0; i < ranking.size(); i++){
+            Player p = ranking.get(i).getKey();
+            if(p.getShip().getNumAstronaut() != crew.get(i)){
+                throw new IllegalStateException(p.getNickname() + "did not communicate the correct number of astronauts");
+            }
+        }
+    }
+
+    //controlla se sono tutti cargohold e se c'è abbastanza spazio per le merci scelte
+    public boolean checkAddCargo(int indexOfPlayer, List<MutablePair<Point, List<Color>>> cargoHold){
+        Player p = ranking.get(indexOfPlayer).getKey();
+        for(MutablePair<Point, List<Color>> pair : cargoHold){
+            Component cargo = p.getShip().getComponent(pair.getKey().x, pair.getKey().y);
+            if(!(cargo instanceof CargoHold) && !(cargo instanceof SpecialCargoHold)){
+                throw new IllegalStateException("You have selected a non-cargo component");
+            }
+            if(cargo instanceof CargoHold && pair.getValue().contains(Color.RED)){
+                throw new IllegalStateException("You are putting a red cargo in a normal cargo hold");
+            }
+            int avaiability = 0;
+            if(cargo instanceof CargoHold){
+                avaiability = ((CargoHold) cargo).getAvaiableQuantity();
+            }else{
+                avaiability = ((SpecialCargoHold) cargo).getAvaiableQuantity();
+            }
+            if(avaiability < pair.getValue().size()){
+                throw new IllegalStateException("You have more cargo then available quantity");
+            }
+        }
+        return true;
+    }
+
+    public void checkRemovedCargo(int indexOfPlayer, List<MutablePair<Point, List<Color>>> cargoHold) {
+        Player p = ranking.get(indexOfPlayer).getKey();
+        for(MutablePair<Point, List<Color>> pair : cargoHold){
+            Component cargoComponent = p.getShip().getComponent(pair.getKey().x, pair.getKey().y);
+            if (cargoComponent instanceof CargoHold cargo) {
+                for(Color color : pair.getValue()) {
+                    if (!cargo.getCargo().contains(color)) {
+                        throw new IllegalStateException("This cabin does not contain this cargo");
+                    }
+                }
+            }
+            if (cargoComponent instanceof SpecialCargoHold cargo) {
+                for(Color color : pair.getValue()) {
+                    if (!cargo.getCargo().contains(color)) {
+                        throw new IllegalStateException("This cabin does not contain this cargo");
+                    }
+                }
+            }else{
+                throw new IllegalStateException("You have selected a non-cargo component");
+            }
+        }
+    }
+
+    public boolean checkAstronaut(int indexOfPlayer, List<MutablePair<Point, Integer>> cabineRemoved){
+        Player p = ranking.get(indexOfPlayer).getKey();
+        for(MutablePair<Point, Integer> cabine : cabineRemoved){
+            Integer x = cabine.getKey().x;
+            Integer y = cabine.getKey().y;
+            if(!(p.getShip().getComponent(x, y) instanceof Cabine)){
+                throw new IllegalStateException("You have not selected only cabins");
+            }
+            Cabine c = (Cabine) p.getShip().getComponent(x, y);
+            if(c.getNumAstronauts() < cabine.getValue()){
+                throw new IllegalStateException("You have not selected enough astronauts");
+            }
+        }
+        return true;
+    }
+
+    //controlla che per ogni componente scelto dal giocatore, sia effettivamente un componente batteria e che contenga quel numero di batterie disponibili
+    private void checkBatteries(int indexOfPlayer, List<MutablePair<Point, Integer>> batteries) {
+        Player player = ranking.get(indexOfPlayer).getKey();
+        for(int  j = 0; j < batteries.size(); j++){
+            Point coordinates = batteries.get(j).getKey();
+            int quantity = batteries.get(j).getValue();
+            Component component = player.getShip().getComponent(coordinates.x, coordinates.y);
+            if (component instanceof BatteryComponent battery){
+                if (battery.getAvailability() < quantity) {
+                    throw new IllegalArgumentException("Not enough batteries");
+                }
+            }
+            else {
+                throw new IllegalArgumentException("Wrong component type");
+            }
+        }
+    }
+
+    public Boolean checkShipMinCrew(int indexOfPlayer){
+        int minCrew = Integer.MAX_VALUE;
+        int index = -1;
+
+        for(int i = 0; i < ranking.size(); i++) {
+            int numCrew = ranking.get(i).getKey().getShip().getNumAstronaut();
+            if(numCrew < minCrew){
+                minCrew = numCrew;
+                index = i;
+            }
+        }
+        if(index == indexOfPlayer){
+            return true;
+        }
+        return false;
+    }
+
+    public List<Point> checkLostComponents(Ship ship) {
+        List<Point> lostComponents = new ArrayList<>();
+        return lostComponents;
     }
 
     private int numExposedConnectors(Ship ship) {

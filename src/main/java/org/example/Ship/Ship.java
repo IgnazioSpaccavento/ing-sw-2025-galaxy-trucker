@@ -2,28 +2,28 @@ package org.example.Ship;
 
 import org.example.AdventureCard.ExternalAttack.Meteor;
 import org.example.Components.*;
+import org.example.Components.Component;
 import org.example.DataStructures.MutablePair;
 import org.example.EnumerationType.ConnectionType;
 import org.example.EnumerationType.Direction;
 import org.example.Player;
 
-import java.util.ArrayList;
+import java.awt.*;
+import java.util.*;
 import java.util.List;
-import java.awt.Point;
 
 public abstract class Ship {
     private int numLoseComponent;
     private int numBatteries;
     private int numAstronaut;
     private int bookableComponent;
-    protected Component shipMatrix[][];
+    private Component shipMatrix[][];
 
     public Ship() {
         this.numLoseComponent = 0;
         this.numBatteries = 0;
         this.numAstronaut = 0;
         this.bookableComponent = 2;
-        this.shipMatrix = new Component[11][12];
     }
 
     public int getNumAstronaut(){
@@ -38,9 +38,7 @@ public abstract class Ship {
         return this.numBatteries;
     }
 
-    public Component[][] getShip(){
-        return this.shipMatrix;
-    }
+    public Component[][] getMatrix(){return shipMatrix;}
 
     /*
     * Se è prenotabile, decrementa e restituisce true, altrimenti restituisce false
@@ -51,6 +49,33 @@ public abstract class Ship {
             return true;
         }
         return false;
+    }
+
+    public Map<Color, Integer> getAllCargo() {
+        // Inizializza la mappa con i colori utilizzati
+        Map<Color, Integer> cargoCount = new HashMap<>();
+        cargoCount.put(Color.RED, 0);
+        cargoCount.put(Color.BLUE, 0);
+        cargoCount.put(Color.GREEN, 0);
+        cargoCount.put(Color.YELLOW, 0);
+
+        List<Point> cargoHolds = findComponentByType(CargoHold.class);
+        for (Point p : cargoHolds) {
+            CargoHold ch = (CargoHold) getComponent(p.x, p.y);
+            for (Color color : ch.getCargo()) {
+                cargoCount.put(color, cargoCount.get(color) + 1);
+            }
+        }
+
+        List<Point> specialCargoHolds = findComponentByType(SpecialCargoHold.class);
+        for (Point p : specialCargoHolds) {
+            SpecialCargoHold sch = (SpecialCargoHold) getComponent(p.x, p.y);
+            for (Color color : sch.getCargo()) {
+                cargoCount.put(color, cargoCount.get(color) + 1);
+            }
+        }
+
+        return cargoCount;
     }
 
     public Component getComponent(int row, int col) {
@@ -74,12 +99,12 @@ public abstract class Ship {
 
     //bisogna gestire il fatto che se si toglie un componente vanno tolti anche quelli che sono collegati solo a lui
     public void removeComponent(int row, int col){
-        if(row >= 0 && row < 12 && col >= 0 && col < 11) {
-            Component removed = shipMatrix[row][col];
+        if(row >= 0 && row < getMatrix().length && col >= 0 && col < getMatrix()[0].length) {
+            Component removed = getMatrix()[row][col];
 
             if (!(removed instanceof Empty) && !(removed instanceof NotPlaceble)) {
                 numLoseComponent++;
-                shipMatrix[row][col] = new Empty();
+                getMatrix()[row][col] = new Empty();
             }
         }
     }
@@ -90,8 +115,6 @@ public abstract class Ship {
     public void cargosMoreExpensiveToDelete(int numCargo){
 
     }
-
-    public void removeCargo(int lost){}
 
     public void manageSmallMeteor(Meteor met, int diceRes) {
         // Returns a List of the player's shields, if they exist
@@ -314,12 +337,30 @@ public abstract class Ship {
         numAstronaut -= numAstronautToRemove;
     }
 
-    public void editAstronauts(int quantity){
-        numAstronaut -= quantity;
+    public void removeBatteries(int i, int j, int quantity) {
+        BatteryComponent battery= (BatteryComponent) shipMatrix[i][j];
+        battery.setAvailable(battery.getAvailable()-quantity);
+        numBatteries -= quantity;
     }
 
-    public void removeBatteries(int quantity) {
-        numBatteries -= quantity;
+    public void removeCargo(int i, int j, List<Color> cargoToRemove) {
+        if(shipMatrix[i][j] instanceof CargoHold){
+            CargoHold ch = (CargoHold) shipMatrix[i][j];
+            ch.removeCargo(cargoToRemove);
+        }else{
+            SpecialCargoHold sch = (SpecialCargoHold) shipMatrix[i][j];
+            sch.removeCargo(cargoToRemove);
+        }
+    }
+
+    public void removeCargo(int i, int j, Color cargoToRemove) {
+        if(shipMatrix[i][j] instanceof CargoHold){
+            CargoHold ch = (CargoHold) shipMatrix[i][j];
+            ch.removeCargo(cargoToRemove);
+        }else{
+            SpecialCargoHold sch = (SpecialCargoHold) shipMatrix[i][j];
+            sch.removeCargo(cargoToRemove);
+        }
     }
 
 }
