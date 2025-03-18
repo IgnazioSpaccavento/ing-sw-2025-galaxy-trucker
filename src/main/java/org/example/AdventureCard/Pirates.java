@@ -26,14 +26,10 @@ public class Pirates extends AdventureCard{
     }
 
     public void playCard(int index, int outcome, boolean choice, List<MutablePair<Point, Integer>> batteries, List<MutablePair<Player, Integer>> ranking){
-        int removedBatteries = 0;
         Player player = ranking.get(index).getKey();
         for(int i = 0; i < batteries.size(); i++){
-            BatteryComponent battery = (BatteryComponent) player.getShip().getComponent(batteries.get(i).getKey().x, batteries.get(i).getKey().y);
-            battery.editBattery(-batteries.get(i).getValue());
-            removedBatteries += batteries.get(i).getValue();
+            player.getShip().removeBatteries(batteries.get(i).getKey().x, batteries.get(i).getKey().y, batteries.get(i).getValue());
         }
-        player.getShip().removeBatteries(removedBatteries);
         if (outcome == 0) {
             ///////////////////////////cannonateeeeeeeee
         }

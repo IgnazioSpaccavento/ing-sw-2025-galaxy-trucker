@@ -33,14 +33,10 @@ public class Smugglers extends AdventureCard{
     }
 
     public void playCard(int index, int outcome, List<MutablePair<Point, Integer>> batteries, List<MutablePair<Point, List<Color>>> cargo, List<MutablePair<Point, Integer>> batteries_cargo, List<MutablePair<Player, Integer>> ranking){
-        int removedBatteries = 0;
         Player player = ranking.get(index).getKey();
         for(int i = 0; i < batteries.size(); i++){
-            BatteryComponent battery = (BatteryComponent) player.getShip().getComponent(batteries.get(i).getKey().x, batteries.get(i).getKey().y);
-            battery.editBattery(-batteries.get(i).getValue());
-            removedBatteries += batteries.get(i).getValue();
+            player.getShip().removeBatteries(batteries.get(i).getKey().x, batteries.get(i).getKey().y, batteries.get(i).getValue());
         }
-        player.getShip().removeBatteries(removedBatteries);
         if (outcome == 0) {
             for(int j = 0; j < cargo.size(); j++){
                 Component component = player.getShip().getComponent(cargo.get(j).getKey().x, cargo.get(j).getKey().y);
@@ -55,13 +51,9 @@ public class Smugglers extends AdventureCard{
                     }
                 }
             }
-            removedBatteries = 0;
-            for(int i = 0; i < batteries.size(); i++){
-                BatteryComponent battery = (BatteryComponent) player.getShip().getComponent(batteries_cargo.get(i).getKey().x, batteries_cargo.get(i).getKey().y);
-                battery.editBattery(-batteries_cargo.get(i).getValue());
-                removedBatteries += batteries_cargo.get(i).getValue();
+            for(int i = 0; i < batteries_cargo.size(); i++){
+                player.getShip().removeBatteries(batteries_cargo.get(i).getKey().x, batteries_cargo.get(i).getKey().y, batteries_cargo.get(i).getValue());
             }
-            player.getShip().removeBatteries(removedBatteries);
         }
         else if(outcome == 1) {
             stepBack(index, ranking);

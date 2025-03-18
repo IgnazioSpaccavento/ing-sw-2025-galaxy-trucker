@@ -27,22 +27,15 @@ public class Slavers extends AdventureCard{
     }
 
     public void playCard(int index, int outcome, boolean choice, List<MutablePair<Point, Integer>> batteries, List<MutablePair<Point, Integer>> astronauts, List<MutablePair<Player, Integer>> ranking){
-        int removedBatteries = 0;
         Player player = ranking.get(index).getKey();
         for(int i = 0; i < batteries.size(); i++){
-            BatteryComponent battery = (BatteryComponent) player.getShip().getComponent(batteries.get(i).getKey().x, batteries.get(i).getKey().y);
-            battery.editBattery(-batteries.get(i).getValue());
-            removedBatteries += batteries.get(i).getValue();
+            player.getShip().removeBatteries(batteries.get(i).getKey().x, batteries.get(i).getKey().y, batteries.get(i).getValue());
         }
-        player.getShip().removeBatteries(removedBatteries);
         if (outcome == 0) {
             int removedAstronauts = 0;
             for(int j = 0; j < astronauts.size(); j++){
-                Cabine cabine = (Cabine) player.getShip().getComponent(astronauts.get(j).getKey().x, astronauts.get(j).getKey().y);
-                cabine.removeAstronaut(astronauts.get(j).getValue());
-                removedAstronauts += astronauts.get(j).getValue();
+                player.getShip().removeAstronaut(astronauts.get(j).getKey().x, astronauts.get(j).getKey().y, astronauts.get(j).getValue());
             }
-            player.getShip().editAstronauts(removedAstronauts);
         }
         else if(outcome == 1 && choice) {
             player.setCredit(player.getCredit() + credit);
