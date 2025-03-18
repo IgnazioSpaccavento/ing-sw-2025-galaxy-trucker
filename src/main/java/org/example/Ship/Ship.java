@@ -119,7 +119,7 @@ public abstract class Ship {
 
     }
 
-    public void manageSmallMeteor(Meteor met, int diceRes) {
+    /*public void manageSmallMeteor(Meteor met, int diceRes) {
         // Returns a List of the player's shields, if they exist
         List<MutablePair<int[], Component>> listOfShields = this.findComponentByType(Shield.class);
         Direction metDirection = met.getDirection();
@@ -142,10 +142,10 @@ public abstract class Ship {
                         else if (this.numBatteries == 0  && riskingComponent.getFront() != ConnectionType.SMOOTH)
                             this.removeComponent(i, diceRes);
                         else{
-                            /*
-                                Ask player if he wants to discard battery
-                             */
-                            if(/*Sceglie di usare*/ true)
+
+                                //Ask player if he wants to discard battery
+
+                            if(//Sceglie di usare true)
                                 this.numBatteries -= 1;
                         }
 
@@ -170,10 +170,10 @@ public abstract class Ship {
                         else if (this.numBatteries == 0 && riskingComponent.getRight() != ConnectionType.SMOOTH)
                             this.removeComponent(diceRes, j);
                         else{
-                            /*
-                            Chiedi al giocatore se vuole usare una batteria
-                             */
-                            if(/*Sceglie di usare*/ true)
+
+                            //Chiedi al giocatore se vuole usare una batteria
+
+                            if(//Sceglie di usare true)
                                 this.numBatteries -= 1;
                         }
                     }
@@ -196,10 +196,10 @@ public abstract class Ship {
                         else if (this.numBatteries == 0 && riskingComponent.getBack() != ConnectionType.SMOOTH)
                             this.removeComponent(i, diceRes);
                         else{
-                            /*
+
                             Chiedi al giocatore se vuole usare una batteria
-                             */
-                            if(/*Sceglie di usare*/ true)
+
+                            if(//Sceglie di usare true)
                                 this.numBatteries -= 1;
                         }
 
@@ -225,8 +225,8 @@ public abstract class Ship {
                         else{
                             /*
                             Chiedi al giocatore se vuole usare una batteria
-                             */
-                            if(/*Sceglie di usare*/ true)
+
+                            if(//Sceglie di usare true)
                                 this.numBatteries -= 1;
                         }
 
@@ -252,8 +252,8 @@ public abstract class Ship {
                         } else if (this.shipMatrix[i][diceRes] instanceof DoubleCannon && this.shipMatrix[i][diceRes].getFront() == ConnectionType.FUNCTION) {
                             /*
                             Ask player if he wants to discard battery
-                             */
-                            if (/*wants it*/ true) {
+
+                            if (/*wants it true) {
                                 this.numBatteries -= 1;
                             } else {
                                 removeComponent(i, diceRes);
@@ -277,8 +277,8 @@ public abstract class Ship {
                                 (this.shipMatrix[diceRes-1][j] instanceof DoubleCannon&& this.shipMatrix[diceRes-1][j].getRight() == ConnectionType.FUNCTION)) {
                             /*
                             Ask player if he wants to discard battery
-                             */
-                            if (/*wants it*/ true) {
+
+                            if (/*wants it true) {
                                 this.numBatteries -= 1;
                             } else {
                                 removeComponent(diceRes, j);
@@ -298,8 +298,8 @@ public abstract class Ship {
                         } else if (this.shipMatrix[row][diceRes] instanceof DoubleCannon && this.shipMatrix[row][diceRes].getBack() == ConnectionType.FUNCTION) {
                             /*
                             Ask player if he wants to discard battery
-                             */
-                            if (/*wants it*/ true) {
+
+                            if (/*wants it true) {
                                 this.numBatteries -= 1;
                             } else {
                                 removeComponent(row, diceRes);
@@ -322,8 +322,8 @@ public abstract class Ship {
                                 (this.shipMatrix[diceRes-1][col] instanceof DoubleCannon && this.shipMatrix[diceRes-1][col].getLeft() == ConnectionType.FUNCTION)){
                             /*
                             Ask player if he wants to discard battery
-                             */
-                            if (/*wants it*/ true) {
+
+                            if (/*wants it true) {
                                 this.numBatteries -= 1;
                             } else {
                                 removeComponent(diceRes, col);
@@ -333,6 +333,8 @@ public abstract class Ship {
                     break;
             }
         }
+
+    */
 
     public void removeAstronaut(int i, int j, int numAstronautToRemove){
         Cabine cabine = (Cabine) shipMatrix[i][j];

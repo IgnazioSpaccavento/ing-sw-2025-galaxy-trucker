@@ -39,8 +39,8 @@ public class AbandonedStation extends AdventureCard{
 
                 if(p.visitStation()){
                     flag = 1;
-                    p.chooseCargoToAdd(this.cargo);
-                    p.redistributeCargo();
+                    //p.chooseCargoToAdd(this.cargo);
+                    //p.redistributeCargo();
                     stepBack(ranking, ranking.get(i));
                 }
 

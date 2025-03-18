@@ -14,10 +14,10 @@ import java.util.Comparator;
 import java.util.List;
 
 public class Smugglers extends AdventureCard{
-    private int lostCargo;
-    private int lostDays;
-    private List<Color> cargo;
-    private int cannonStrength;
+    private final int lostCargo;
+    private final int lostDays;
+    private final List<Color> cargo;
+    private final int cannonStrength;
 
     public Smugglers(int lostCargo, int lostDays, List<Color> cargo, int cannonStrength){
         if (lostCargo < 1) {

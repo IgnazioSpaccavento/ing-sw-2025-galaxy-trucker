@@ -23,10 +23,12 @@ public class MeteorSwarm extends AdventureCard{
             int diceRes = leader.rollDice() + leader.rollDice();
             for(MutablePair<Player, Integer> curr : ranking){
                 Ship currShip = curr.getKey().getShip();
-                if(met.getDimension() == Dimension.SMALL)
-                    currShip.manageSmallMeteor(met, diceRes);
-                else if(met.getDimension() == Dimension.BIG)
-                    currShip.manageBigMeteor(met, diceRes);
+                if(met.getDimension() == Dimension.SMALL) {
+                    //currShip.manageSmallMeteor(met, diceRes);
+                }
+                else if(met.getDimension() == Dimension.BIG) {
+                    //currShip.manageBigMeteor(met, diceRes);
+                }
             }
 
         }

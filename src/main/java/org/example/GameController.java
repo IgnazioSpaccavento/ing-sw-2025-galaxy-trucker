@@ -490,6 +490,11 @@ public class GameController {
         }
     }
 
+    private List<Point> checkLostComponents(Ship ship) {
+        List<Point> result = new ArrayList<>();
+        return result;
+    }
+
     //controlla che ogni componenti in batteries siano componenti batteria, che contengano quel numero di batterie, poi controlla che ogni componente in cannons sia un cannone, un cannone doppio o una cabina che contiene un alieno marrone,
     // che ci siano le batterie necessarie per attivarli tutti, e infine che siano stati selezionati tutti i cannoni singoli
     public double checkCannonStrength(int indexOfPlayer, List<Point> cannons, List<MutablePair<Point, Integer>> batteries) {
@@ -621,11 +626,11 @@ public class GameController {
         int indexOfPlayer = -1;
 
         for (int i = 0; i < ranking.size(); i++) {
-            strength = checkEngineStrength(i, engine.get(i), batteries.get(i));
-            if (strength < minStrength) {
+            //strength = checkEngineStrength(i, engine.get(i), batteries.get(i));
+            /*if (strength < minStrength) {
                 minStrength = strength;
                 indexOfPlayer = i;
-            }
+            }*/
         }
         if (indexOfPlayer != index) {
             throw new IllegalStateException(ranking.get(index).getKey().getNickname() + "is not the player with the minimum engine strength");
