@@ -730,7 +730,7 @@ public class GameController {
 
     private int numExposedConnectors(Ship ship) {
         int exposedComp = 0;
-        Component[][] shipMatrix = ship.getMatrix();
+        Component[][] shipMatrix = ship.getShip();
 
         int rows = shipMatrix.length;
         int cols = shipMatrix[0].length;

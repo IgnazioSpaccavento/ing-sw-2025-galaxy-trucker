@@ -17,13 +17,14 @@ public abstract class Ship {
     private int numBatteries;
     private int numAstronaut;
     private int bookableComponent;
-    private Component shipMatrix[][];
+    protected Component shipMatrix[][];
 
     public Ship() {
         this.numLoseComponent = 0;
         this.numBatteries = 0;
         this.numAstronaut = 0;
         this.bookableComponent = 2;
+        this.shipMatrix = new Component[11][12];
     }
 
     public int getNumAstronaut(){
@@ -38,7 +39,9 @@ public abstract class Ship {
         return this.numBatteries;
     }
 
-    public Component[][] getMatrix(){return shipMatrix;}
+    public Component[][] getShip(){
+        return this.shipMatrix;
+    }
 
     /*
     * Se è prenotabile, decrementa e restituisce true, altrimenti restituisce false
@@ -99,12 +102,12 @@ public abstract class Ship {
 
     //bisogna gestire il fatto che se si toglie un componente vanno tolti anche quelli che sono collegati solo a lui
     public void removeComponent(int row, int col){
-        if(row >= 0 && row < getMatrix().length && col >= 0 && col < getMatrix()[0].length) {
-            Component removed = getMatrix()[row][col];
+        if(row >= 0 && row < 12 && col >= 0 && col < 11) {
+            Component removed = shipMatrix[row][col];
 
             if (!(removed instanceof Empty) && !(removed instanceof NotPlaceble)) {
                 numLoseComponent++;
-                getMatrix()[row][col] = new Empty();
+                shipMatrix[row][col] = new Empty();
             }
         }
     }
