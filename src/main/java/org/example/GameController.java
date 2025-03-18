@@ -60,9 +60,6 @@ public class GameController {
         }
     }
 
-    public void abandonedStation() {
-    }
-
     public void combatZoneOne(List<Integer> crew, int playerMinCrew) {
         CombatZone card = (CombatZone) deck.peek();
         checkCrewComponent(crew);
