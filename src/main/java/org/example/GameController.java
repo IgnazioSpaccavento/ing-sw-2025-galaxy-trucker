@@ -2,10 +2,12 @@ package org.example;
 
 
 import org.example.AdventureCard.*;
+import org.example.AdventureCard.ExternalAttack.Meteor;
 import org.example.Components.*;
 import org.example.Components.Component;
 import org.example.DataStructures.MutablePair;
 import org.example.EnumerationType.ConnectionType;
+import org.example.EnumerationType.Direction;
 import org.example.Ship.Ship;
 
 import java.awt.*;
@@ -21,6 +23,10 @@ public class GameController {
     private Stack<AdventureCard> deck;
     private List<List<AdventureCard>> smallDeck;
     private Stack<Component> availableComponent;
+
+    public void setRanking(List<MutablePair<Player, Integer>> newranking) {
+        this.ranking = newranking;
+    }
 
     // true if the declared engine strength is coherent to the actual engine strength of the player's Ship
     public boolean checkEngineStrength(int indexOfPlayer, List<Point> engines, int declaredStrength){
@@ -455,6 +461,7 @@ public class GameController {
         }
         return exposedComp;
     }
+
     public boolean checkIfAllCabine(List<Point> components, Ship ship){
         for(int i = 0; i < components.size(); i++){
             int x = (int) components.get(i).getX();
@@ -541,14 +548,6 @@ public class GameController {
         }
     }
 
-    public void CombatZoneOne(List<List<MutablePair<Point, Integer>>> numAstronauts, List<>){
-
-    }
-    public void CombatZoneTwo(){
-
-    }
-
-
     // Control for 'Open Space' card:
     public void OpenSpace(List<MutablePair<Player, List<Point>>> selectedEngines, List<MutablePair<Player, List<MutablePair<Point, Integer>>>> selectedBatteryComponent, List<Integer> usedBatteries, List<List<MutablePair<Point, Integer>>> batteryExtracted){
         OpenSpace card = (OpenSpace) deck.peek();
@@ -607,9 +606,194 @@ public class GameController {
         }
     }
 
+    // returns true if the selected Component by the Player can actually defend the ship from the Small Meteor
+    public boolean checkDefenseSmallMeteor(int indexOfPlayer, int diceResult, Component component, Meteor meteor) {
+        Direction meteorDirection = meteor.getDirection();
+        Ship currentShip = this.ranking.get(indexOfPlayer).getKey().getShip();
+        ConnectionType front = component.getFront();
+        ConnectionType right = component.getRight();
+        ConnectionType back = component.getBack();
+        ConnectionType left = component.getLeft();
+        // if the component chosen by the player is a Shield:
+        if (component instanceof Shield) {
+            switch (meteorDirection) {
+                case FRONT:
+                    if (front == ConnectionType.FUNCTION)
+                        return true;
+                case RIGHT:
+                    if (right == ConnectionType.FUNCTION)
+                        return true;
+                case BACK:
+                    if (back == ConnectionType.FUNCTION)
+                        return true;
+                case LEFT:
+                    if (left == ConnectionType.FUNCTION)
+                        return true;
+            }
+            return false;
+        }
+        // if the component chosen by the player is a generic component:
+        switch(meteorDirection){
+            case FRONT:
+                int i = 5;
+                int flagFront = 0;
+                while(i < 10 && flagFront != 1){
+                    if(currentShip.getComponent(i, diceResult) instanceof Empty || currentShip.getComponent(i, diceResult) instanceof NotPlaceble)
+                        i++;
+                    flagFront = 1;
+                }
+                if(currentShip.getComponent(i, diceResult).getFront() == ConnectionType.SMOOTH)
+                    return true;
+            case RIGHT:
+                int j = 10;
+                int flagRight = 0;
+                while(j > 3 && flagRight != 1){
+                    if(currentShip.getComponent(diceResult, j) instanceof Empty || currentShip.getComponent(diceResult, j) instanceof NotPlaceble)
+                        j--;
+                    flagRight = 1;
+                }
+                if(currentShip.getComponent(diceResult, j).getRight() == ConnectionType.SMOOTH)
+                    return true;
+            case BACK:
+                int i1 = 9;
+                int flagBack = 0;
+                while(i1 > 4 && flagBack != 1){
+                    if(currentShip.getComponent(i1, diceResult) instanceof Empty || currentShip.getComponent(i1, diceResult) instanceof NotPlaceble)
+                        i1--;
+                    flagBack = 1;
+                }
+                if(currentShip.getComponent(i1, diceResult).getBack() == ConnectionType.SMOOTH)
+                    return true;
+            case LEFT:
+                int j1 = 4;
+                int flagLeft = 0;
+                while(j1 < 11 && flagLeft != 1){
+                    if(currentShip.getComponent(diceResult, j1) instanceof Empty || currentShip.getComponent(diceResult, j1) instanceof NotPlaceble)
+                        j1++;
+                    flagLeft = 1;
+                }
+                if(currentShip.getComponent(diceResult, j1).getLeft() == ConnectionType.SMOOTH)
+                    return true;
+        }
+        return false;
+    }
+
+    // returns true if the selected Component by the Player can actually defend the ship from the Big Meteor
+    public boolean checkDefenseBigMeteorOne(int indexOfPlayer, int diceResult, Component component, Meteor meteor){
+        if(!(component instanceof SingleCannon) && !(component instanceof DoubleCannon))
+            return false;
+        Direction meteorDirection = meteor.getDirection();
+        Ship currentShip = this.ranking.get(indexOfPlayer).getKey().getShip();
+        ConnectionType front = component.getFront();
+        ConnectionType right = component.getRight();
+        ConnectionType back = component.getBack();
+        ConnectionType left = component.getLeft();
+        if(component instanceof SingleCannon) {
+            switch (meteorDirection) {
+                case FRONT:
+                    int i = 5;
+                    int flagFront = 0;
+                    while (i < 10 && flagFront != 1) {
+                        if (currentShip.getComponent(i, diceResult) instanceof Empty || currentShip.getComponent(i, diceResult) instanceof NotPlaceble)
+                            i++;
+                        flagFront = 1;
+                    }
+                    if (currentShip.getComponent(i, diceResult).getFront() == ConnectionType.FUNCTION)
+                        return true;
+                case RIGHT:
+                    int j = 10;
+                    int flagRight = 0;
+                    while (j > 3 && flagRight != 1) {
+                        if (currentShip.getComponent(diceResult, j) instanceof Empty || currentShip.getComponent(diceResult, j) instanceof NotPlaceble)
+                            j--;
+                        flagRight = 1;
+                    }
+                    if (currentShip.getComponent(diceResult, j).getRight() == ConnectionType.FUNCTION)
+                        return true;
+                case BACK:
+                    int i1 = 9;
+                    int flagBack = 0;
+                    while (i1 > 4 && flagBack != 1) {
+                        if (currentShip.getComponent(i1, diceResult) instanceof Empty || currentShip.getComponent(i1, diceResult) instanceof NotPlaceble)
+                            i1--;
+                        flagBack = 1;
+                    }
+                    if (currentShip.getComponent(i1, diceResult).getBack() == ConnectionType.FUNCTION)
+                        return true;
+                case LEFT:
+                    int j1 = 4;
+                    int flagLeft = 0;
+                    while (j1 < 11 && flagLeft != 1) {
+                        if (currentShip.getComponent(diceResult, j1) instanceof Empty || currentShip.getComponent(diceResult, j1) instanceof NotPlaceble)
+                            j1++;
+                        flagLeft = 1;
+                    }
+                    if (currentShip.getComponent(diceResult, j1).getLeft() == ConnectionType.FUNCTION)
+                        return true;
+            }
+        }
+        return false;
+    }
+
+    public boolean checkDefenseBigMeteorTwo(int indexOfPlayer, int diceResult, Component component, Meteor meteor){
+        if(!(component instanceof SingleCannon) && !(component instanceof DoubleCannon))
+            return false;
+        Direction meteorDirection = meteor.getDirection();
+        Ship currentShip = this.ranking.get(indexOfPlayer).getKey().getShip();
+        ConnectionType front = component.getFront();
+        ConnectionType right = component.getRight();
+        ConnectionType back = component.getBack();
+        ConnectionType left = component.getLeft();
+
+        switch(meteorDirection){
+            case FRONT:
+                int i = 5;
+                int flagFront = 0;
+                while(i < 10 && flagFront != 1){
+                    if(currentShip.getComponent(i, diceResult) instanceof Empty || currentShip.getComponent(i, diceResult) instanceof NotPlaceble)
+                        i++;
+                    flagFront = 1;
+                }
+                if(currentShip.getComponent(i, diceResult).getFront() == ConnectionType.FUNCTION)
+                    return true;
+            case RIGHT:
+                int j = 10;
+                int flagRight = 0;
+                while(j > 3 && flagRight != 1){
+                    if(currentShip.getComponent(diceResult, j) instanceof Empty || currentShip.getComponent(diceResult, j) instanceof NotPlaceble)
+                        j--;
+                    flagRight = 1;
+                }
+                if(currentShip.getComponent(diceResult, j).getRight() == ConnectionType.FUNCTION)
+                    return true;
+            case BACK:
+                int i1 = 9;
+                int flagBack = 0;
+                while(i1 > 4 && flagBack != 1){
+                    if(currentShip.getComponent(i1, diceResult) instanceof Empty || currentShip.getComponent(i1, diceResult) instanceof NotPlaceble)
+                        i1--;
+                    flagBack = 1;
+                }
+                if(currentShip.getComponent(i1, diceResult).getBack() == ConnectionType.FUNCTION)
+                    return true;
+            case LEFT:
+                int j1 = 4;
+                int flagLeft = 0;
+                while(j1 < 11 && flagLeft != 1){
+                    if(currentShip.getComponent(diceResult, j1) instanceof Empty || currentShip.getComponent(diceResult, j1) instanceof NotPlaceble)
+                        j1++;
+                    flagLeft = 1;
+                }
+                if(currentShip.getComponent(diceResult, j1).getLeft() == ConnectionType.FUNCTION)
+                    return true;
+        }
+        return false;
+    }
+
+    public static void main(String args[]){
 
 
 
-    public static void main(String args[]){}
+    }
 
 }
