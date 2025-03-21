@@ -5,7 +5,7 @@ import org.example.Player;
 import org.example.Components.*;
 import java.util.List;
 
-public class OpenSpace extends AdventureCard{
+public class OpenSpace extends AdventureCard {
 
     public void playCard(List<MutablePair<Player, Integer>> ranking) {
         Player leader = ranking.getFirst().getKey();

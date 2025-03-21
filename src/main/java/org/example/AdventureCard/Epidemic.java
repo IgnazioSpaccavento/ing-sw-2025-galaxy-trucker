@@ -6,7 +6,7 @@ import org.example.Player;
 import java.awt.*;
 import java.util.List;
 
-public class Epidemic extends AdventureCard{
+public class Epidemic extends AdventureCard {
     public Epidemic(){}
 
     //prende come parametro le cabine con l'identificativo del player e toglie un astronauta per ogni cabina passata

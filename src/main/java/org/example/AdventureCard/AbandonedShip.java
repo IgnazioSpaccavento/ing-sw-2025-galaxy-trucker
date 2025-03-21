@@ -8,7 +8,7 @@ import java.util.List;
 
 import org.example.Player;
 
-public class AbandonedShip extends AdventureCard{
+public class AbandonedShip extends AdventureCard {
     private int numNeededAstronaut;
     private final int reward;
     private int lostDays;

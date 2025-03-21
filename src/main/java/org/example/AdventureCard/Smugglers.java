@@ -1,6 +1,5 @@
 package org.example.AdventureCard;
 
-import org.example.Components.BatteryComponent;
 import org.example.Components.CargoHold;
 import org.example.Components.Component;
 import org.example.Components.SpecialCargoHold;
@@ -13,7 +12,7 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 
-public class Smugglers extends AdventureCard{
+public class Smugglers extends AdventureCard {
     private final int lostCargo;
     private final int lostDays;
     private final List<Color> cargo;

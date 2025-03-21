@@ -2,9 +2,6 @@ package org.example.AdventureCard;
 
 import org.example.DataStructures.MutablePair;
 import org.example.Player;
-import org.example.Ship.Ship;
-import org.example.Components.*;
-import org.example.EnumerationType.ConnectionType;
 
 import java.util.*;
 

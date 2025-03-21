@@ -1,7 +1,5 @@
 package org.example.AdventureCard;
 
-import org.example.Components.*;
-import org.example.Components.Component;
 import org.example.DataStructures.MutablePair;
 import org.example.Player;
 
@@ -10,7 +8,7 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 
-public class Slavers extends AdventureCard{
+public class Slavers extends AdventureCard {
     private int numLostAstronauts;
     private int lostDays;
     private int credit;

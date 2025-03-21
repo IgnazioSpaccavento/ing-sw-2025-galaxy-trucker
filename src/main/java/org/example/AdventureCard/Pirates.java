@@ -7,15 +7,17 @@ import java.util.List;
 import org.example.AdventureCard.ExternalAttack.CannonFire;
 import org.example.Components.BatteryComponent;
 import org.example.DataStructures.MutablePair;
+import org.example.GameState;
 import org.example.Player;
 
-public class Pirates extends AdventureCard{
+public class Pirates extends AdventureCard {
     private int cannonStrength;
     private int credit;
     private List<CannonFire> fire;
     private int lostDays;
 
     public Pirates(int cannonStrength, int credit, List<CannonFire> fire, int lostDays){
+
         if (lostDays < 1) {
             throw new IllegalArgumentException("Lost days cannot be less than 1");
         }
@@ -25,7 +27,7 @@ public class Pirates extends AdventureCard{
         this.lostDays = lostDays;
     }
 
-    public void playCard(int index, int outcome, boolean choice, List<MutablePair<Point, Integer>> batteries, List<MutablePair<Player, Integer>> ranking){
+    public void playCard(int index, int outcome, List<MutablePair<Point, Integer>> batteries, List<MutablePair<Player, Integer>> ranking){
         Player player = ranking.get(index).getKey();
         for(int i = 0; i < batteries.size(); i++){
             player.getShip().removeBatteries(batteries.get(i).getKey().x, batteries.get(i).getKey().y, batteries.get(i).getValue());
@@ -33,7 +35,7 @@ public class Pirates extends AdventureCard{
         if (outcome == 0) {
             ///////////////////////////cannonateeeeeeeee
         }
-        else if(outcome == 1 && choice) {
+        else if(outcome == 1) {
             player.setCredit(player.getCredit() + credit);
             stepBack(index, ranking);
         }

@@ -1,9 +1,8 @@
 package org.example.AdventureCard;
 import java.util.List;
 import java.util.ArrayList;
-import org.example.AdventureCard.*;
+
 import org.example.AdventureCard.ExternalAttack.*;
-import org.example.Components.*;
 import org.example.DataStructures.*;
 import org.example.EnumerationType.*;
 import org.example.Ship.Ship;
