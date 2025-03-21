@@ -3,7 +3,7 @@ package org.example;
 import org.example.AdventureCard.*;
 import org.example.DataStructures.MutablePair;
 
-import java.awt.Point;
+import java.awt.*;
 import java.util.List;
 
 public class WaitingCardState extends BaseGameState {
@@ -23,8 +23,6 @@ public class WaitingCardState extends BaseGameState {
         }
     }
 
-    // Implementa gli altri metodi che delegano ai rispettivi stati specifici
-    // Esempio per CombatZone
     @Override
     public void processCombatZoneOne(List<Integer> crew, int playerMinCrew) {
         if (gameController.getCurrentCard() instanceof CombatZone) {
@@ -35,6 +33,15 @@ public class WaitingCardState extends BaseGameState {
         }
     }
 
-    // Puoi implementare tutti gli altri metodi in modo simile, verificando
-    // il tipo di carta e cambiando in uno stato appropriato
+    @Override
+    public void processSmugglers(List<MutablePair<List<Point>, List<MutablePair<Point, Integer>>>> cannons, List<List<MutablePair<Point, List<Color>>>> cargo, List<MutablePair<Point, Integer>> batteries_cargo, List<Boolean> choices) {
+        if (gameController.getCurrentCard() instanceof Smugglers) {
+            gameController.setCurrentState(new CombatZoneState(gameController));
+            gameController.processSmugglers(cannons, cargo, batteries_cargo, choices);
+        } else {
+            throw new IllegalStateException("Current card is not CombatZone");
+        }
+    }
+
+    // aggiungere altri metodi
 }

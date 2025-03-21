@@ -83,8 +83,8 @@ public class GameController {
         currentState.processCannonFire(cannonFires, dices, lostComponents, shieldUsed, players);
     }
 
-    public void processSmuglers(List<MutablePair<List<Point>, List<MutablePair<Point, Integer>>>> cannons, List<List<MutablePair<Point, List<Color>>>> cargo, List<MutablePair<Point, Integer>> batteries_cargo, List<Boolean> choices) {
-        currentState.processSmuglers(cannons, cargo, batteries_cargo, choices);
+    public void processSmugglers(List<MutablePair<List<Point>, List<MutablePair<Point, Integer>>>> cannons, List<List<MutablePair<Point, List<Color>>>> cargo, List<MutablePair<Point, Integer>> batteries_cargo, List<Boolean> choices) {
+        currentState.processSmugglers(cannons, cargo, batteries_cargo, choices);
     }
 
     public void processSlavers(List<MutablePair<List<Point>, List<MutablePair<Point, Integer>>>> cannons, List<List<MutablePair<Point, Integer>>> astronauts, List<Boolean> choices) {
@@ -309,7 +309,7 @@ public class GameController {
         return true;
     }
 
-    private void checkBatteries(int indexOfPlayer, List<MutablePair<Point, Integer>> batteries) {
+    public void checkBatteries(int indexOfPlayer, List<MutablePair<Point, Integer>> batteries) {
         Player player = ranking.get(indexOfPlayer).getKey();
         for (int j = 0; j < batteries.size(); j++) {
             Point coordinates = batteries.get(j).getKey();
@@ -342,7 +342,7 @@ public class GameController {
         return false;
     }
 
-    private int numExposedConnectors(Ship ship) {
+    public int numExposedConnectors(Ship ship) {
         int exposedComp = 0;
         Component[][] shipMatrix = ship.getShip();
 
