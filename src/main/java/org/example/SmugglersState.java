@@ -30,5 +30,6 @@ public class SmugglersState extends BaseGameState {
                 card.playCard(i, 0, cannons.get(i).getValue(), cargo.get(i), batteries_cargo, gameController.getRanking());
             }
         }
+        gameController.setCurrentState(new WaitingCardState(gameController));
     }
 }

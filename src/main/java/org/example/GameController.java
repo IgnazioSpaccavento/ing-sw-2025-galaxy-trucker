@@ -43,6 +43,10 @@ public class GameController {
         currentState.processAbandonedShip(choices, cabineRemoved);
     }
 
+    public void processAbandonedStation(List<Boolean> choices, List<List<Point>> selectedCabines, List<List<Integer>> removedAstronautFromCabine, List<List<Point>> selectedCargoHoldComponent, List<List<List<Color>>> cargoForEachHold) {
+        currentState.processAbandonedStation(choices, selectedCabines, removedAstronautFromCabine, selectedCargoHoldComponent, cargoForEachHold);
+    }
+
     public void processCombatZoneOne(List<Integer> crew, int playerMinCrew) {
         currentState.processCombatZoneOne(crew, playerMinCrew);
     }
@@ -63,6 +67,10 @@ public class GameController {
         currentState.processEpidemic(hitCabin);
     }
 
+    public void processOpenSpace(List<MutablePair<Player, List<Point>>> selectedEngines, List<MutablePair<Player, List<MutablePair<Point, Integer>>>> selectedBatteryComponent, List<Integer> usedBatteries, List<List<MutablePair<Point, Integer>>> batteryExtracted) {
+        currentState.processOpenSpace(selectedEngines, selectedBatteryComponent, usedBatteries, batteryExtracted);
+    }
+
     public List<Player> processPirates(List<MutablePair<List<Point>, List<MutablePair<Point, Integer>>>> cannons, List<Boolean> choices) {
         return currentState.processPirates(cannons, choices);
     }
@@ -75,14 +83,6 @@ public class GameController {
         currentState.processSabotage(crew, indexOfPlayer, attempts);
     }
 
-    public void processStarDust(List<MutablePair<Player, Integer>> exposedConnectors) {
-        currentState.processStarDust(exposedConnectors);
-    }
-
-    public void processCannonFire(List<CannonFire> cannonFires, List<Integer> dices, List<List<List<Point>>> lostComponents, List<List<MutablePair<Point, Point>>> shieldUsed, List<Player> players) {
-        currentState.processCannonFire(cannonFires, dices, lostComponents, shieldUsed, players);
-    }
-
     public void processSmugglers(List<MutablePair<List<Point>, List<MutablePair<Point, Integer>>>> cannons, List<List<MutablePair<Point, List<Color>>>> cargo, List<MutablePair<Point, Integer>> batteries_cargo, List<Boolean> choices) {
         currentState.processSmugglers(cannons, cargo, batteries_cargo, choices);
     }
@@ -91,13 +91,20 @@ public class GameController {
         currentState.processSlavers(cannons, astronauts, choices);
     }
 
-    private List<Point> checkLostComponents(Ship ship) {
+    public void processStarDust(List<MutablePair<Player, Integer>> exposedConnectors) {
+        currentState.processStarDust(exposedConnectors);
+    }
+
+    public void processCannonFire(List<CannonFire> cannonFires, List<Integer> dices, List<List<List<Point>>> lostComponents, List<List<MutablePair<Point, Point>>> shieldUsed, List<Player> players) {
+        currentState.processCannonFire(cannonFires, dices, lostComponents, shieldUsed, players);
+    }
+
+    public List<Point> checkLostComponents(Ship ship) {
         List<Point> result = new ArrayList<>();
         return result;
     }
 
-    //controlla che ogni componenti in batteries siano componenti batteria, che contengano quel numero di batterie, poi controlla che ogni componente in cannons sia un cannone, un cannone doppio o una cabina che contiene un alieno marrone,
-    // che ci siano le batterie necessarie per attivarli tutti, e infine che siano stati selezionati tutti i cannoni singoli
+
     public double checkCannonStrength(int indexOfPlayer, List<Point> cannons, List<MutablePair<Point, Integer>> batteries) {
         double cannonPower = 0.0;
         int neededBatteries = 0;
@@ -247,7 +254,6 @@ public class GameController {
         }
     }
 
-    //controlla se sono tutti cargohold e se c'è abbastanza spazio per le merci scelte
     public void checkAddCargo(int indexOfPlayer, List<MutablePair<Point, List<Color>>> cargoHold) {
         Player p = ranking.get(indexOfPlayer).getKey();
         for (MutablePair<Point, List<Color>> pair : cargoHold) {
@@ -293,16 +299,16 @@ public class GameController {
         }
     }
 
-    public boolean checkAstronaut(int indexOfPlayer, List<MutablePair<Point, Integer>> cabineRemoved) {
+    public boolean checkAstronaut(int indexOfPlayer, List<MutablePair<Point, Integer>> cabinRemoved) {
         Player p = ranking.get(indexOfPlayer).getKey();
-        for (MutablePair<Point, Integer> cabine : cabineRemoved) {
-            Integer x = cabine.getKey().x;
-            Integer y = cabine.getKey().y;
+        for (MutablePair<Point, Integer> cabin : cabinRemoved) {
+            int x = cabin.getKey().x;
+            int y = cabin.getKey().y;
             if (!(p.getShip().getComponent(x, y) instanceof Cabine)) {
                 throw new IllegalStateException("You have not selected only cabins");
             }
             Cabine c = (Cabine) p.getShip().getComponent(x, y);
-            if (c.getNumAstronauts() < cabine.getValue()) {
+            if (c.getNumAstronauts() < cabin.getValue()) {
                 throw new IllegalStateException("You have not selected enough astronauts");
             }
         }
@@ -381,7 +387,7 @@ public class GameController {
         return exposedComp;
     }
 
-    public boolean checkIfAllCabine(List<Point> components, Ship ship) {
+    public boolean checkIfAllCabin(List<Point> components, Ship ship) {
         for (int i = 0; i < components.size(); i++) {
             int x = (int) components.get(i).getX();
             int y = (int) components.get(i).getY();

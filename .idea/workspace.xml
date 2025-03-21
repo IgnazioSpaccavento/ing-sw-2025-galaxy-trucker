@@ -5,12 +5,26 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="223026be-a803-4eb5-ae1d-d327e9f9168e" name="Changes" comment="merge main into greta">
+      <change afterPath="$PROJECT_DIR$/src/main/java/org/example/CannonFireState.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/AbandonedStationState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/AbandonedStationState.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/org/example/BaseGameState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/BaseGameState.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/EpidemicState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/EpidemicState.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/org/example/GameController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/GameController.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/org/example/GameState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/GameState.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/OpenSpaceState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/OpenSpaceState.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/PiratesState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/PiratesState.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/PlanetsState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/PlanetsState.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/SabotageState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/SabotageState.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/SlaversState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/SlaversState.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/org/example/SmugglersState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/SmugglersState.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/StardustState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/StarDustState.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/org/example/WaitingCardState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/WaitingCardState.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/BaseGameState.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/BaseGameState.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/CombatZoneState.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/CombatZoneState.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/GameController.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/GameController.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/GameState.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/GameState.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/WaitingCardState.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/WaitingCardState.class" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -151,7 +165,7 @@
       <workItem from="1742293923510" duration="678000" />
       <workItem from="1742304216567" duration="846000" />
       <workItem from="1742556820822" duration="3817000" />
-      <workItem from="1742564485058" duration="3900000" />
+      <workItem from="1742564485058" duration="9033000" />
     </task>
     <task id="LOCAL-00001" summary="merge main into greta">
       <option name="closed" value="true" />

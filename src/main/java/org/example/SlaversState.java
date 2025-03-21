@@ -1,4 +1,30 @@
 package org.example;
 
-public class SlaversState {
+import org.example.AdventureCard.Slavers;
+import org.example.DataStructures.MutablePair;
+
+import java.awt.Point;
+import java.util.List;
+
+public class SlaversState extends BaseGameState {
+
+    public SlaversState(GameController gameController) {
+        super(gameController);
+    }
+
+    @Override
+    public void processSlavers(List<MutablePair<List<Point>, List<MutablePair<Point, Integer>>>> cannons, List<List<MutablePair<Point, Integer>>> astronauts, List<Boolean> choices) {
+        Slavers card = (Slavers) gameController.getCurrentCard();
+        boolean defeat = false;
+        for (int i = 0; i < cannons.size() && !defeat; i++) {
+            double cannonPower = gameController.checkCannonStrength(i, cannons.get(i).getKey(), cannons.get(i).getValue());
+            if (cannonPower > card.getCannonStrength() && gameController.checkAstronaut(i, astronauts.get(i))) {
+                card.playCard(i, 1, choices.get(i), cannons.get(i).getValue(), astronauts.get(i), gameController.getRanking());
+                defeat = true;
+            } else if (cannonPower < card.getCannonStrength()) {
+                card.playCard(i, 0, false, cannons.get(i).getValue(), astronauts.get(i), gameController.getRanking());
+            }
+        }
+        gameController.setCurrentState(new WaitingCardState(gameController));
+    }
 }

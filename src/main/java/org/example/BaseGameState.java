@@ -22,6 +22,11 @@ public abstract class BaseGameState implements GameState {
     }
 
     @Override
+    public void processAbandonedStation(List<Boolean> choices, List<List<Point>> selectedCabines, List<List<Integer>> removedAstronautFromCabine, List<List<Point>> selectedCargoHoldComponent, List<List<List<Color>>> cargoForEachHold) {
+        throw new UnsupportedOperationException("Operation not supported in current state");
+    }
+
+    @Override
     public void processCombatZoneOne(List<Integer> crew, int playerMinCrew) {
         throw new UnsupportedOperationException("Operation not supported in current state");
     }
@@ -43,6 +48,11 @@ public abstract class BaseGameState implements GameState {
 
     @Override
     public void processEpidemic(List<MutablePair<Player, List<Point>>> hitCabin) {
+        throw new UnsupportedOperationException("Operation not supported in current state");
+    }
+
+    @Override
+    public void processOpenSpace(List<MutablePair<Player, List<Point>>> selectedEngines, List<MutablePair<Player, List<MutablePair<Point, Integer>>>> selectedBatteryComponent, List<Integer> usedBatteries, List<List<MutablePair<Point, Integer>>> batteryExtracted){
         throw new UnsupportedOperationException("Operation not supported in current state");
     }
 
