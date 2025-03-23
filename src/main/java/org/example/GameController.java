@@ -83,8 +83,8 @@ public class GameController {
         currentState.processSabotage(crew, indexOfPlayer, attempts);
     }
 
-    public void processSmugglers(List<MutablePair<List<Point>, List<MutablePair<Point, Integer>>>> cannons, List<List<MutablePair<Point, List<Color>>>> cargo, List<MutablePair<Point, Integer>> batteries_cargo, List<Boolean> choices) {
-        currentState.processSmugglers(cannons, cargo, batteries_cargo, choices);
+    public void processSmugglers(List<MutablePair<List<Point>, List<MutablePair<Point, Integer>>>> cannons, List<List<MutablePair<Point, List<Color>>>> cargo, List<List<MutablePair<Point, Integer>>> batteriesCargo, List<Boolean> choices) {
+        currentState.processSmugglers(cannons, cargo, batteriesCargo, choices);
     }
 
     public void processSlavers(List<MutablePair<List<Point>, List<MutablePair<Point, Integer>>>> cannons, List<List<MutablePair<Point, Integer>>> astronauts, List<Boolean> choices) {

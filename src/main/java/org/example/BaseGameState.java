@@ -82,7 +82,7 @@ public abstract class BaseGameState implements GameState {
     }
 
     @Override
-    public void processSmugglers(List<MutablePair<List<Point>, List<MutablePair<Point, Integer>>>> cannons, List<List<MutablePair<Point, List<Color>>>> cargo, List<MutablePair<Point, Integer>> batteries_cargo, List<Boolean> choices) {
+    public void processSmugglers(List<MutablePair<List<Point>, List<MutablePair<Point, Integer>>>> cannons, List<List<MutablePair<Point, List<Color>>>> cargo, List<List<MutablePair<Point, Integer>>> batteries_cargo, List<Boolean> choices) {
         throw new UnsupportedOperationException("Operation not supported in current state");
     }
 

@@ -32,10 +32,10 @@ public class Pirates extends AdventureCard {
         for(int i = 0; i < batteries.size(); i++){
             player.getShip().removeBatteries(batteries.get(i).getKey().x, batteries.get(i).getKey().y, batteries.get(i).getValue());
         }
-        if (outcome == 0) {
+        if (outcome == 0) { //se ha perso
             ///////////////////////////cannonateeeeeeeee
         }
-        else if(outcome == 1) {
+        else if(outcome == 1) { //se ha vinto
             player.setCredit(player.getCredit() + credit);
             stepBack(index, ranking);
         }

@@ -96,10 +96,10 @@ public class WaitingCardState extends BaseGameState {
     }
 
     @Override
-    public void processSmugglers(List<MutablePair<List<Point>, List<MutablePair<Point, Integer>>>> cannons, List<List<MutablePair<Point, List<Color>>>> cargo, List<MutablePair<Point, Integer>> batteries_cargo, List<Boolean> choices) {
+    public void processSmugglers(List<MutablePair<List<Point>, List<MutablePair<Point, Integer>>>> cannons, List<List<MutablePair<Point, List<Color>>>> cargo, List<List<MutablePair<Point, Integer>>> batteriesCargo, List<Boolean> choices) {
         if (gameController.getCurrentCard() instanceof Smugglers) {
             gameController.setCurrentState(new SmugglersState(gameController));
-            gameController.processSmugglers(cannons, cargo, batteries_cargo, choices);
+            gameController.processSmugglers(cannons, cargo, batteriesCargo, choices);
         } else {
             throw new IllegalStateException("Current card is not Smugglers");
         }

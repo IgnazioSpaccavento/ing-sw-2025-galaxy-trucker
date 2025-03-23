@@ -19,10 +19,14 @@ public class SlaversState extends BaseGameState {
         for (int i = 0; i < cannons.size() && !defeat; i++) {
             double cannonPower = gameController.checkCannonStrength(i, cannons.get(i).getKey(), cannons.get(i).getValue());
             if (cannonPower > card.getCannonStrength() && gameController.checkAstronaut(i, astronauts.get(i))) {
-                card.playCard(i, 1, choices.get(i), cannons.get(i).getValue(), astronauts.get(i), gameController.getRanking());
                 defeat = true;
+                if (choices.get(i)) {
+                    card.playCard(i, 1, cannons.get(i).getValue(), astronauts.get(i), gameController.getRanking());
+                } else {
+                    card.playCard(i, -1, cannons.get(i).getValue(), astronauts.get(i), gameController.getRanking());
+                }
             } else if (cannonPower < card.getCannonStrength()) {
-                card.playCard(i, 0, false, cannons.get(i).getValue(), astronauts.get(i), gameController.getRanking());
+                card.playCard(i, 0, cannons.get(i).getValue(), astronauts.get(i), gameController.getRanking());
             }
         }
         gameController.setCurrentState(new WaitingCardState(gameController));

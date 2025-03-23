@@ -20,9 +20,14 @@ public class PiratesState extends BaseGameState{
         List<Player> defeated = new ArrayList<Player>();
         for (int i = 0; i < cannons.size() && !defeat; i++) {
             double cannonPower = gameController.checkCannonStrength(i, cannons.get(i).getKey(), cannons.get(i).getValue());
-            if (cannonPower > card.getCannonStrength() && choices.get(i)) {
-                card.playCard(i, 1, cannons.get(i).getValue(), gameController.getRanking());
+            if (cannonPower > card.getCannonStrength()) {
                 defeat = true;
+                if (choices.get(i)) {
+                    card.playCard(i, 1, cannons.get(i).getValue(), gameController.getRanking());
+                }
+                else {
+                    card.playCard(i, -1, cannons.get(i).getValue(), gameController.getRanking());
+                }
             } else if (cannonPower < card.getCannonStrength()) {
                 card.playCard(i, 0, cannons.get(i).getValue(), gameController.getRanking());
                 defeated.add(gameController.getRanking().get(i).getKey());

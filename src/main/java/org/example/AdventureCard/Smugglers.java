@@ -36,7 +36,7 @@ public class Smugglers extends AdventureCard {
         for(int i = 0; i < batteries.size(); i++){
             player.getShip().removeBatteries(batteries.get(i).getKey().x, batteries.get(i).getKey().y, batteries.get(i).getValue());
         }
-        if (outcome == 0) {
+        if (outcome == 0) {  //se ha perso
             for(int j = 0; j < cargo.size(); j++){
                 Component component = player.getShip().getComponent(cargo.get(j).getKey().x, cargo.get(j).getKey().y);
                 if (component instanceof CargoHold cargoHold) {
@@ -54,7 +54,7 @@ public class Smugglers extends AdventureCard {
                 player.getShip().removeBatteries(batteries_cargo.get(i).getKey().x, batteries_cargo.get(i).getKey().y, batteries_cargo.get(i).getValue());
             }
         }
-        else if(outcome == 1) {
+        else if(outcome == 1) {  //se ha vinto
             stepBack(index, ranking);
             for(int j = 0; j < cargo.size(); j++){
                 Component component = player.getShip().getComponent(cargo.get(j).getKey().x, cargo.get(j).getKey().y);
@@ -75,6 +75,10 @@ public class Smugglers extends AdventureCard {
     public int getCannonStrength() {
         return cannonStrength;
     }
+
+    public int getLostCargo() {return lostCargo;}
+
+    public List<Color> getCargo() {return cargo;}
 
     public void stepBack(int index, List<MutablePair<Player, Integer>> ranking) {
         int newPosition = ranking.get(index).getValue() - lostDays;
