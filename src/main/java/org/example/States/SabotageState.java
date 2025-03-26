@@ -4,6 +4,7 @@ import org.example.AdventureCard.Sabotage;
 import org.example.Components.Empty;
 import org.example.Components.NotPlaceble;
 import org.example.GameController;
+import org.example.GameState;
 import org.example.Player;
 
 import java.awt.*;

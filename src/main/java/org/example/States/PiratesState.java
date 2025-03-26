@@ -3,6 +3,7 @@ package org.example.States;
 import org.example.AdventureCard.Pirates;
 import org.example.DataStructures.MutablePair;
 import org.example.GameController;
+import org.example.GameState;
 import org.example.Player;
 
 import java.awt.Point;

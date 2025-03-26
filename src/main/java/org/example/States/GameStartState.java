@@ -1,6 +1,7 @@
 package org.example.States;
 
 import org.example.Components.Cabine;
+import org.example.GameState;
 import org.example.Player;
 
 import java.awt.*;

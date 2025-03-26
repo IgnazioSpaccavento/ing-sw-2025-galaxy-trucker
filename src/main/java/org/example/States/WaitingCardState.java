@@ -4,6 +4,7 @@ import org.example.AdventureCard.*;
 import org.example.AdventureCard.ExternalAttack.CannonFire;
 import org.example.DataStructures.MutablePair;
 import org.example.GameController;
+import org.example.GameState;
 import org.example.Player;
 
 import java.awt.*;

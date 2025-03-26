@@ -1,15 +1,12 @@
 package org.example.States;
 
-import org.example.AdventureCard.*;
 import org.example.Components.*;
-import org.example.DataStructures.*;
 import org.example.*;
-import org.example.Ship.*;
+
 import java.util.List;
 
 import java.awt.*;
 import java.util.ArrayList;
-import java.util.Stack;
 
 public class OpenSpaceState implements GameState {
     private List<GameState> sequenceOfAction;

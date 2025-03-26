@@ -3,19 +3,20 @@ package org.example.States;
 import org.example.AdventureCard.AbandonedShip;
 import org.example.DataStructures.MutablePair;
 import org.example.GameController;
+import org.example.GameState;
 import org.example.Player;
 
 import java.awt.Point;
 import java.util.List;
 
-// Stato specifico per gestire la carta AbandonedShip
 public class AbandonedShipState extends GameState {
 
+    GameController gameController;
+
     public AbandonedShipState(GameController gameController) {
-        super(gameController);
+        this.gameController = gameController;
     }
 
-    @Override
     public void processAbandonedShip(List<Integer> choices, List<List<MutablePair<Point, Integer>>> cabineRemoved) {
         AbandonedShip card = (AbandonedShip) gameController.getCurrentCard();
         int necessaryNumAstronaut = card.getNumNeededAstronaut();

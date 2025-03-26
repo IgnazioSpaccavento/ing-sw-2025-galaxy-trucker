@@ -4,6 +4,7 @@ import org.example.AdventureCard.AdventureCard;
 import org.example.AdventureCard.CombatZone;
 import org.example.DataStructures.MutablePair;
 import org.example.GameController;
+import org.example.GameState;
 
 import java.awt.Point;
 import java.awt.Color;

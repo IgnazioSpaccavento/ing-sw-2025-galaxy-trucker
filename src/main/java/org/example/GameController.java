@@ -7,7 +7,6 @@ import org.example.Components.Component;
 import org.example.DataStructures.MutablePair;
 import org.example.EnumerationType.ConnectionType;
 import org.example.Ship.Ship;
-import org.example.States.GameState;
 import org.example.States.WaitingCardState;
 
 import java.awt.*;

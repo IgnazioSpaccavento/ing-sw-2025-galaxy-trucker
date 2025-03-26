@@ -5,6 +5,7 @@ import org.example.Components.*;
 import org.example.Components.Component;
 import org.example.DataStructures.MutablePair;
 import org.example.Game;
+import org.example.GameState;
 import org.example.Player;
 
 import static org.example.EnumerationType.ConnectionType.*;
