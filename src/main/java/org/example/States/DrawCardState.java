@@ -6,7 +6,7 @@ import org.example.Components.Cabine;
 import java.awt.*;
 import java.util.List;
 
-public class DrawCardState implements GameState {
+public class DrawCardState extends GameState {
     @Override
     public void drawCard(Game game) {
         AdventureCard card = game.getDeck().peek();
