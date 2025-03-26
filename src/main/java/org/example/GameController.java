@@ -14,29 +14,11 @@ import java.util.*;
 import java.util.List;
 
 public class GameController {
-    private List<MutablePair<Player, Integer>> ranking;
-    private Stack<AdventureCard> deck;
-    private List<List> smallDeck;
-    private Stack availableComponent;
-    private GameState currentState;
+    Game game;
+    GameState gameState;
 
-    public GameController() {
-        this.ranking = new ArrayList<>();
-        this.deck = new Stack<>();
-
-        this.currentState = new WaitingCardState(this);
-    }
-
-    public void setCurrentState(GameState state) {
-        this.currentState = state;
-    }
-
-    public List<MutablePair<Player, Integer>> getRanking() {
-        return this.ranking;
-    }
-
-    public AdventureCard getCurrentCard() {
-        return deck.peek();
+    public GameController(Game game) {
+        this.game = game;
     }
 
     // Metodi di delega allo stato corrente

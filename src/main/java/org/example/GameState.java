@@ -6,18 +6,21 @@ import java.awt.*;
 
 //Set of actions that the Player can perform
 
-public interface GameState {
+public abstract class GameState {
+    protected GameController controller;
+    protected Game game;
 
-    public void drawCard(Game game);
+    public abstract void drawCard(Player player);
 
     //Ship Making Phase:
-    public void takeComponent(Player player, Component component);
-    public void bookComponent(Player player, Component component);
-    public void putComponent(Player player, Component component, int x, int y);
+    public abstract void takeComponent(Player player, Component component);
+    public abstract void bookComponent(Player player, Component component);
+    public abstract void putComponent(Player player, Component component, int x, int y);
 
 
-    public void declareCabines(Player player, List<Point> hitCabin);
-    public void declareCannonPower(Player player, List<Point> cannon);
-    public void declareEnginePower(Player player, List<Point> engine);
+    public abstract void declareCabines(Player player, List<Point> hitCabin);
+    public abstract void declareCannonPower(Player player, List<Point> cannon);
+    public abstract void chooseEngineComponent(Player player, List<Point> engines);
+
 
 }

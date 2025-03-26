@@ -6,6 +6,7 @@ import java.util.List;
 import java.awt.Color;
 
 import org.example.DataStructures.MutablePair;
+import org.example.Game;
 import org.example.Player;
 
 public class AbandonedStation extends AdventureCard {
@@ -25,6 +26,10 @@ public class AbandonedStation extends AdventureCard {
         for(Color good : cargo){
             this.cargo.add(good);
         }
+    }
+    @Override
+    public void playCard(Game game, List<Player> ranking){
+
     }
 
     public void playCard(List<MutablePair<Player, Integer>> ranking){

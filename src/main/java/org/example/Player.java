@@ -50,60 +50,37 @@ public class Player{
         this.credit = credit;
     }
 
-    public void drawCard() {
-        gameState.drawCard(this);
-    }
-
+    public void drawCard() {gameState.drawCard(this);}
     public void declareCabines(List<Point> hitCabin) {
         gameState.declareCabines(this, hitCabin);
     }
-
     public void declareCannonPower(List<Point> cannon) {
         gameState.declareCannonPower(this, cannon);
     }
+    public void chooseEngineComponent(List<Point> engine) {gameState.chooseEngineComponent(this, engine);}
 
-    public void declareEnginePower(List<Point> engine) {
-        gameState.declareEnginePower(this, engine);
-    }
 
-    /*
-   Il giocatore deve rimuovere 1 batterie, dalla plancia della nava, restituisce 1 se andato a buon fine 0 se non è possibile
-    */
     public void removeBattery(){
     }
 
-    public void visitStation(){
+    public boolean visitStation(){
+        return false;
     }
 
-    /*
-        vedi il componente dal centro
-    */
     public void takeComponent(Component component){
         gameState.takeComponent(this, component);
     }
 
-    /*
-        prenota componente
-    */
     public void bookComponent(Component component){
         gameState.bookComponent(this, component);
     }
 
-    /*
-        prende il componente scegliendo le coordinate
-    */
     public void putComponent(Component component, int row, int col){
         gameState.putComponent(this, component, row, col);
     }
 
-    /*
-    All'interno di questo metodo il giocatore finisce di costruire la nave e avvia le ultime clessidre
-     */
     public void completedShip(){}
 
-    /*
-    Prendi il mazzetto
-     */
     public void pickDeck(){}
 
     public int rollDice(){

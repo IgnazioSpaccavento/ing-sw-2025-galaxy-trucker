@@ -6,6 +6,7 @@ import java.awt.*;
 import java.util.*;
 import java.util.List;
 
+import org.example.Game;
 import org.example.Player;
 
 public class AbandonedShip extends AdventureCard {
@@ -17,6 +18,12 @@ public class AbandonedShip extends AdventureCard {
         this.numNeededAstronaut = numNeededAstronaut;
         this.lostDays = lostDays;
         this.reward = reward;
+    }
+
+
+    @Override
+    public void playCard(Game game, List<Player> ranking) {
+
     }
 
     public int getNumNeededAstronaut() {
@@ -46,4 +53,5 @@ public class AbandonedShip extends AdventureCard {
         ranking.get(indexOfPlayer).setValue(newPosition);
         Collections.sort(ranking, Comparator.comparing(MutablePair<Player, Integer>::getValue).reversed());
     }
+
 }

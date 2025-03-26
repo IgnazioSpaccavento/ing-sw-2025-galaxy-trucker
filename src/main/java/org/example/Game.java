@@ -2,6 +2,7 @@ package org.example;
 
 import org.example.AdventureCard.AdventureCard;
 import org.example.Components.Cabine;
+import org.example.DataStructures.MutablePair;
 import org.example.States.*;
 
 import java.awt.*;
@@ -10,7 +11,7 @@ import java.util.List;
 import java.util.Stack;
 
 public class Game {
-    private List<Player> ranking;
+    private List<MutablePair<Player, Integer>> ranking;
     private Stack<AdventureCard> deck;
     private GameState currState;
 
@@ -27,7 +28,7 @@ public class Game {
 
     public Stack<AdventureCard> getDeck(){return this.deck;}
 
-    public List<Player> getRanking(){return this.ranking;}
+    public List<MutablePair<Player, Integer>> getRanking(){return this.ranking;}
 
     public void setNewGameState(GameState newState){this.currState = newState;}
 
