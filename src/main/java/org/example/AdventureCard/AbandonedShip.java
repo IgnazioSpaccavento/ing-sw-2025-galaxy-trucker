@@ -27,8 +27,11 @@ public class AbandonedShip extends AdventureCard {
         game.setNewGameState(new AbandonedShipState());
     }
 
+    public void giveCredit(Player player){
+        player.setCredit(player.getCredit() + reward);
+    }
+
     public void removeAstronaut(Player player, List<MutablePair<Point, Integer>> astronaut){
-        player.setCredit(player.getCredit() + this.reward);
         for(MutablePair<Point, Integer> cabine : astronaut){
             Integer x = cabine.getKey().x;
             Integer y = cabine.getKey().y;

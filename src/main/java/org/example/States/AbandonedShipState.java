@@ -50,6 +50,7 @@ public class AbandonedShipState extends GameState {
             throw new IllegalStateException(player.getNickname() + ", you didn't select the correct astronauts");
         }
         AbandonedShip card = (AbandonedShip) game.getDeck().peek();
+        card.giveCredit(player);
         card.removeAstronaut(player, astronaut);
     }
 
