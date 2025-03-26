@@ -1,5 +1,6 @@
 package org.example;
 import org.example.Components.Component;
+import org.example.DataStructures.MutablePair;
 
 import java.util.List;
 import java.awt.*;
@@ -7,7 +8,7 @@ import java.awt.*;
 //Set of actions that the Player can perform
 
 public abstract class GameState {
-    protected GameController controller;
+    protected GameController gameController;
     protected Game game;
 
     public abstract void drawCard(Player player);
@@ -21,6 +22,6 @@ public abstract class GameState {
     public abstract void declareCabines(Player player, List<Point> hitCabin);
     public abstract void declareCannonPower(Player player, List<Point> cannon);
     public abstract void chooseEngineComponent(Player player, List<Point> engines);
-
+    public abstract void chooseBatteryComponent(Player player, List<MutablePair<Point, Integer>> batteryComponents);
 
 }

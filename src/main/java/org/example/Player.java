@@ -1,6 +1,7 @@
 package org.example;
 
 import org.example.Components.Component;
+import org.example.DataStructures.MutablePair;
 import org.example.Ship.Ship;
 import org.example.Ship.ShipOne;
 import org.example.Ship.ShipTwo;
@@ -9,82 +10,47 @@ import java.awt.*;
 import java.util.List;
 
 public class Player{
+    // Fields:
     private final String nickname;
-    private final Color color;
-    private int credit;
-    private Ship ship;
-
     private GameState gameState;
+    private final Color color;
+    private final Ship ship;
+    private int credit;
 
+    // Constructor:
     public Player(String nickname, Color color, int level, GameState gameState) {
         this.nickname = nickname;
         this.color = color;
         this.credit = 0;
-        if(level == 1){
-            this.ship = new ShipOne();
-        }else{
-            this.ship = new ShipTwo();
-        }
-
         this.gameState = gameState;
+        if(level == 1)
+            this.ship = new ShipOne();
+        else
+            this.ship = new ShipTwo();
     }
 
-    public int getCredit(){
-        return credit;
-    }
+    // Trivial Methods:
+    public String getNickname(){return nickname;}
+    public Color getColor(){return color;}
+    public Ship getShip(){return ship;}
+    public int getCredit(){return credit;}
+    public void setCredit(int credit){this.credit = credit;}
 
-    public Color getColor(){
-        return color;
-    }
-
-    public String getNickname(){
-        return this.nickname;
-    }
-    public Ship getShip(){
-        return ship;
-    }
-
-    public void setCredit(int credit){
-        if(credit<0)
-            throw new IllegalArgumentException("Credit can't be negative!");
-        this.credit = credit;
-    }
-
+    // State Methods:
     public void drawCard() {gameState.drawCard(this);}
-    public void declareCabines(List<Point> hitCabin) {
-        gameState.declareCabines(this, hitCabin);
-    }
-    public void declareCannonPower(List<Point> cannon) {
-        gameState.declareCannonPower(this, cannon);
-    }
+    public void declareCabines(List<Point> hitCabin) {gameState.declareCabines(this, hitCabin);}
+    public void declareCannonPower(List<Point> cannon) {gameState.declareCannonPower(this, cannon);}
     public void chooseEngineComponent(List<Point> engine) {gameState.chooseEngineComponent(this, engine);}
+    public void chooseBatteryComponent(List<MutablePair<Point, Integer>> batteryComponent){gameState.chooseBatteryComponent(this, batteryComponent);}
+    public void takeComponent(Component component){gameState.takeComponent(this, component);}
+    public void bookComponent(Component component){gameState.bookComponent(this, component);}
+    public void putComponent(Component component, int row, int col){gameState.putComponent(this, component, row, col);}
 
-
-    public void removeBattery(){
-    }
-
-    public boolean visitStation(){
-        return false;
-    }
-
-    public void takeComponent(Component component){
-        gameState.takeComponent(this, component);
-    }
-
-    public void bookComponent(Component component){
-        gameState.bookComponent(this, component);
-    }
-
-    public void putComponent(Component component, int row, int col){
-        gameState.putComponent(this, component, row, col);
-    }
-
+    public void removeBattery(){}
+    public boolean visitStation(){return false;}
     public void completedShip(){}
-
     public void pickDeck(){}
-
-    public int rollDice(){
-    }
+    public int rollDice(){return 0;}
 
     @Override
     public boolean equals(Object o) {
