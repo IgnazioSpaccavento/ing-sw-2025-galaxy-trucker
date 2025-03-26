@@ -1,13 +1,15 @@
-package org.example;
+package org.example.States;
 
 import org.example.AdventureCard.AbandonedShip;
 import org.example.DataStructures.MutablePair;
+import org.example.GameController;
+import org.example.Player;
 
 import java.awt.Point;
 import java.util.List;
 
 // Stato specifico per gestire la carta AbandonedShip
-public class AbandonedShipState extends BaseGameState {
+public class AbandonedShipState extends GameState {
 
     public AbandonedShipState(GameController gameController) {
         super(gameController);

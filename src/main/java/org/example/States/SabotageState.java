@@ -1,13 +1,15 @@
-package org.example;
+package org.example.States;
 
 import org.example.AdventureCard.Sabotage;
 import org.example.Components.Empty;
 import org.example.Components.NotPlaceble;
+import org.example.GameController;
+import org.example.Player;
 
 import java.awt.*;
 import java.util.List;
 
-public class SabotageState extends BaseGameState{
+public class SabotageState extends GameState {
 
     public SabotageState(GameController gameController) {
         super(gameController);

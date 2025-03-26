@@ -1,35 +1,16 @@
 package org.example.AdventureCard;
 
-import org.example.DataStructures.MutablePair;
-import org.example.Player;
+import org.example.DataStructures.*;
+import org.example.*;
 import org.example.Components.*;
+import org.example.States.OpenSpaceState;
+
 import java.util.List;
 
 public class OpenSpace extends AdventureCard {
-
-    public void playCard(List<MutablePair<Player, Integer>> ranking) {
-        Player leader = ranking.getFirst().getKey();
-        for (MutablePair<Player, Integer> pair : ranking) {
-            int numSingleEngine = pair.getKey().getShip().findComponentByType(SingleEngine.class).size();
-            int numDoubleEngine = pair.getKey().getShip().findComponentByType(DoubleEngine.class).size();
-            int usedBatteries = 0; // a 0 perchè altrimenti dà errore
-
-            /*
-            Ask the player how many batteries he wants to use
-            usable batteries <= numDoubleEngine
-             */
-            for (int i = 0; i < numSingleEngine + usedBatteries; i++) {
-                pair.setValue(pair.getValue() + 1);
-                for (MutablePair<Player, Integer> playerIntegerMutablePair : ranking) {
-                    if (!pair.getKey().equals(leader) && !pair.getKey().equals(ranking.get(i).getKey()) && pair.getValue().equals(ranking.get(i).getValue()))
-                        pair.setValue(pair.getValue() + 1);
-                    else if (pair.getKey().equals(leader) && !pair.getKey().equals(ranking.get(i).getKey()) && pair.getValue().equals(ranking.get(i).getValue())) {
-                        pair.setValue(pair.getValue() + 1);
-                        /* se il leader supera un giocatore, vuol dire che quest'ultimo è stato doppiato
-                            ESPELLIDALGIOCO(ranking.get(j).getKey()) */
-                    }
-                }
-            }
-        }
+    public void playCard(Game game, List<Player> ranking){
+        game.setNewGameState(new OpenSpaceState());
+        Player leader = ranking.get(0);
+        System.out.println(leader.getNickname() + " drawed an Open Space card!");
     }
 }

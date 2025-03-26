@@ -1,10 +1,12 @@
-package org.example;
+package org.example.States;
 
 import org.example.AdventureCard.ExternalAttack.CannonFire;
 import org.example.Components.*;
 import org.example.Components.Component;
 import org.example.DataStructures.MutablePair;
 import org.example.EnumerationType.Direction;
+import org.example.GameController;
+import org.example.Player;
 
 
 import java.awt.*;
@@ -14,7 +16,7 @@ import static org.example.EnumerationType.ConnectionType.*;
 import static org.example.EnumerationType.Dimension.*;
 import static org.example.EnumerationType.Direction.*;
 
-public class CannonFireState extends BaseGameState {
+public class CannonFireState extends GameState {
 
     public CannonFireState(GameController gameController) {
         super(gameController);

@@ -1,7 +1,8 @@
-package org.example;
+package org.example.States;
 
 import org.example.AdventureCard.Smugglers;
 import org.example.DataStructures.MutablePair;
+import org.example.GameController;
 
 import java.awt.Point;
 import java.awt.Color;
@@ -9,7 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 
-public class SmugglersState extends BaseGameState {
+public class SmugglersState extends GameState {
 
     public SmugglersState(GameController gameController) {
         super(gameController);

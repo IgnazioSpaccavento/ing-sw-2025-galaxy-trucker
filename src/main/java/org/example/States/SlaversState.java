@@ -1,12 +1,13 @@
-package org.example;
+package org.example.States;
 
 import org.example.AdventureCard.Slavers;
 import org.example.DataStructures.MutablePair;
+import org.example.GameController;
 
 import java.awt.Point;
 import java.util.List;
 
-public class SlaversState extends BaseGameState {
+public class SlaversState extends GameState {
 
     public SlaversState(GameController gameController) {
         super(gameController);

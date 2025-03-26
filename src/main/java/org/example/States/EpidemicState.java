@@ -1,9 +1,11 @@
-package org.example;
+package org.example.States;
 
 import org.example.AdventureCard.Epidemic;
 import org.example.Components.*;
 import org.example.Components.Component;
 import org.example.DataStructures.MutablePair;
+import org.example.Game;
+import org.example.Player;
 
 import static org.example.EnumerationType.ConnectionType.*;
 
@@ -11,10 +13,21 @@ import static org.example.EnumerationType.ConnectionType.*;
 import java.awt.*;
 import java.util.List;
 
-public class EpidemicState extends BaseGameState {
+public class EpidemicState extends GameState {
+    Game game;
 
-    public EpidemicState(GameController gameController) {
-        super(gameController);
+    public EpidemicState(Game game) {
+        this.game = game;
+    }
+
+    @Override
+    public void declareCabines(List<Cabine> hitCabin){
+
+    }
+
+    @Override
+    public void declareCannonPower(List<Point> cannon){
+        System.out.println("non puoi");
     }
 
     @Override
@@ -25,9 +38,7 @@ public class EpidemicState extends BaseGameState {
             for (Point p : hitCabin.get(i).getValue()) {
                 boolean found = false;
                 Component component = player.getShip().getComponent(p.x, p.y);
-                if (!(component instanceof Cabine)) {
-                    throw new IllegalStateException("You have selected a non-cabine component");
-                }
+
                 Cabine cabine = (Cabine) component;
                 if (cabine.getNumAstronauts() == 0 && !cabine.hasPurpleAlien() && !cabine.hasBrownAlien()) {
                     throw new IllegalStateException("You have selected a cabine without astronauts or aliens");

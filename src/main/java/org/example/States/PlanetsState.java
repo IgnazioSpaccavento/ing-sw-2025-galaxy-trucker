@@ -1,13 +1,14 @@
-package org.example;
+package org.example.States;
 
 import org.example.AdventureCard.Planets;
 import org.example.DataStructures.MutablePair;
+import org.example.GameController;
 
 import java.awt.*;
 import java.util.List;
 import java.util.Stack;
 
-public class PlanetsState extends BaseGameState {
+public class PlanetsState extends GameState {
 
     public PlanetsState(GameController gameController) {
         super(gameController);

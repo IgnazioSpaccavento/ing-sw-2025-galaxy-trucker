@@ -1,15 +1,17 @@
-package org.example;
+package org.example.States;
 
 import org.example.AdventureCard.AbandonedStation;
 import org.example.Components.*;
 import org.example.Components.Component;
+import org.example.GameController;
+import org.example.Player;
 import org.example.Ship.Ship;
 
 import java.awt.*;
 import java.util.List;
 
 
-public class AbandonedStationState extends BaseGameState {
+public class AbandonedStationState extends GameState {
 
     public AbandonedStationState(GameController gameController) {
         super(gameController);

@@ -1,13 +1,15 @@
-package org.example;
+package org.example.States;
 
 import org.example.AdventureCard.Pirates;
 import org.example.DataStructures.MutablePair;
+import org.example.GameController;
+import org.example.Player;
 
 import java.awt.Point;
 import java.util.ArrayList;
 import java.util.List;
 
-public class PiratesState extends BaseGameState{
+public class PiratesState extends GameState {
 
     public PiratesState(GameController gameController) {
         super(gameController);

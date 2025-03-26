@@ -1,12 +1,14 @@
-package org.example;
+package org.example.States;
 
 import org.example.AdventureCard.StarDust;
 import org.example.DataStructures.MutablePair;
+import org.example.GameController;
+import org.example.Player;
 
 import java.util.List;
 
 
-public class StarDustState extends BaseGameState{
+public class StarDustState extends GameState {
 
     public StarDustState(GameController gameController){
         super(gameController);

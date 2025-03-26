@@ -1,14 +1,15 @@
-package org.example;
+package org.example.States;
 
 import org.example.AdventureCard.AdventureCard;
 import org.example.AdventureCard.CombatZone;
 import org.example.DataStructures.MutablePair;
+import org.example.GameController;
 
 import java.awt.Point;
 import java.awt.Color;
 import java.util.List;
 
-public class CombatZoneState extends BaseGameState {
+public class CombatZoneState extends GameState {
 
     public CombatZoneState(GameController gameController) {
         super(gameController);

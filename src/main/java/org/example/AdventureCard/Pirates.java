@@ -5,9 +5,7 @@ import java.util.*;
 import java.util.List;
 
 import org.example.AdventureCard.ExternalAttack.CannonFire;
-import org.example.Components.BatteryComponent;
 import org.example.DataStructures.MutablePair;
-import org.example.GameState;
 import org.example.Player;
 
 public class Pirates extends AdventureCard {

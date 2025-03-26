@@ -1,13 +1,15 @@
-package org.example;
+package org.example.States;
 
 import org.example.AdventureCard.*;
 import org.example.AdventureCard.ExternalAttack.CannonFire;
 import org.example.DataStructures.MutablePair;
+import org.example.GameController;
+import org.example.Player;
 
 import java.awt.*;
 import java.util.List;
 
-public class WaitingCardState extends BaseGameState {
+public class WaitingCardState extends GameState {
 
     public WaitingCardState(GameController gameController) {
         super(gameController);
