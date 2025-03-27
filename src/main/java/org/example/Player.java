@@ -38,15 +38,17 @@ public class Player{
 
     // State Methods:
     public void drawCard() {gameState.drawCard(this);}
+    public void goBack(){gameState.goBack(this);}
+    public void finishAction(){gameState.finishAction(this);}
     public void declareCabines(List<Point> hitCabin) {gameState.declareCabines(this, hitCabin);}
     public void declareCannonPower(List<Point> cannon) {gameState.declareCannonPower(this, cannon);}
     public void chooseEngineComponent(List<Point> engine) {gameState.chooseEngineComponent(this, engine);}
     public void chooseBatteryComponent(List<MutablePair<Point, Integer>> batteryComponent){gameState.chooseBatteryComponent(this, batteryComponent);}
+    public void chooseCargoToAdd(Color cargo){gameState.chooseCargoToAdd(this, cargo);}
     public void takeComponent(Component component){gameState.takeComponent(this, component);}
     public void bookComponent(Component component){gameState.bookComponent(this, component);}
     public void putComponent(Component component, int row, int col){gameState.putComponent(this, component, row, col);}
-
-    public void removeBattery(){}
+    public void landOnStation(boolean land){gameState.landOnStation(this, land);}
     public boolean visitStation(){return false;}
     public void completedShip(){}
     public void pickDeck(){}

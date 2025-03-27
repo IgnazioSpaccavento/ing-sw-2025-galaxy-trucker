@@ -41,6 +41,11 @@ public class GameController {
         return countDoubleEngine;
     }
 
+    /*
+    @ checks if the indicated Points are all battery components
+    @ checks if the indicated amount of used battery for each component is
+    @ available in the battery component
+     */
     public int checkIfAllBatteries(Player player, List<MutablePair<Point, Integer>> batteries){
         Ship currentShip = player.getShip();
         int size = batteries.size();
@@ -51,13 +56,78 @@ public class GameController {
             Component currentComponent = currentShip.getComponent(x, y);
             if(!(currentComponent instanceof BatteryComponent))
                 return -1;
-            int availableBatteries = ((BatteryComponent) currentComponent).getAvailability();
-            if(availableBatteries < batteries.get(i).getValue())
+            int available = ((BatteryComponent) currentComponent).getAvailability();
+            if(available < batteries.get(i).getValue())
                 return 0;
         }
         // passes parameters to Model (Ship)
         currentShip.removeBatteries(batteries);
         return 1;
+    }
+
+    /*
+    @ checks if the indicated Points are all Cabine
+    @ checks if the indicated amount of used astronauts for each component is available
+    @ returns true if the number of total selected astros == needed astros
+     */
+    public boolean checkIfAllCabines(Player player, List<MutablePair<Point, Integer>> chosenCabAndAstros, int neededAstro){
+        Ship currentShip = player.getShip();
+        int size = chosenCabAndAstros.size();
+        int playerAstro = 0;
+        for(int i = 0; i < size; i++){
+            Point currentPoint = chosenCabAndAstros.get(i).getKey();
+            int x = (int) currentPoint.getX();
+            int y = (int) currentPoint.getY();
+            Component currentComponent = currentShip.getComponent(x, y);
+            if(!(currentComponent instanceof Cabine))
+                return false;
+            int available = ((Cabine) currentComponent).getNumAstronauts();
+            if(available < chosenCabAndAstros.get(i).getValue())
+                return false;
+
+            playerAstro += chosenCabAndAstros.get(i).getValue();
+        }
+        if(playerAstro == neededAstro)
+            return true;
+        else return false;
+    }
+
+    public boolean checkCargoAvailability(Player player, List<MutablePair<Point, Color>> addedCargo){
+
+    }
+
+    // @ returns true if the indicated cargos are available in the card
+    public boolean checkCargoMatch(Color chosenCargo, List<Color> available){
+        int size = available.size();
+        for(int i = 0; i < size; i++)
+            if(available.get(i).equals(chosenCargo))
+                return true;
+        return false;
+    }
+
+    /*
+    @ checks if the indicated Points are all Cargo Holds
+     */
+    public boolean checkIfAllCargoHolds(Player player, List<Point> cargoHolds){
+        Ship currentShip = player.getShip();
+        int size = cargoHolds.size();
+        for(int i = 0; i < size; i++){
+            Point currentPoint = cargoHolds.get(i);
+            int x = (int) currentPoint.getX();
+            int y = (int) currentPoint.getY();
+            Component component = currentShip.getComponent(x, y);
+            if(!((component instanceof CargoHold) || (component instanceof SpecialCargoHold)))
+                return false;
+        }
+        return true;
+    }
+
+    /*
+    @ returns true if the player ho performed the action is respecting his turn of choice
+     */
+    public boolean allowedToChoose(Player player, int allowedIndex){
+        Player allowedPlayer = game.getRanking().get(allowedIndex).getKey();
+        return(player.equals(allowedPlayer));
     }
 
 }

@@ -12,6 +12,8 @@ public abstract class GameState {
     protected Game game;
 
     public abstract void drawCard(Player player);
+    public abstract void goBack(Player player);
+    public abstract void finishAction(Player player);
 
     //Ship Making Phase:
     public abstract void takeComponent(Player player, Component component);
@@ -23,5 +25,10 @@ public abstract class GameState {
     public abstract void declareCannonPower(Player player, List<Point> cannon);
     public abstract void chooseEngineComponent(Player player, List<Point> engines);
     public abstract void chooseBatteryComponent(Player player, List<MutablePair<Point, Integer>> batteryComponents);
+    public abstract void addCargos(Player player, List<MutablePair<Point, Color>> addedCargo);
+    public abstract void chooseCargoToAdd(Player player, Color cargo);
+    public abstract void chooseCargoHoldComponent(Player player, List<Point> cargoHolds);
+    public abstract void chooseCabineComponent(Player player, List<MutablePair<Point, Integer>> chosenCabAndAstro);
+    public abstract void landOnStation(Player player, boolean land);
 
 }

@@ -3,6 +3,7 @@ package org.example.States;
 import org.example.AdventureCard.AbandonedStation;
 import org.example.Components.*;
 import org.example.Components.Component;
+import org.example.DataStructures.MutablePair;
 import org.example.GameController;
 import org.example.GameState;
 import org.example.Player;
@@ -10,78 +11,164 @@ import org.example.Ship.Ship;
 
 import java.awt.*;
 import java.util.List;
+import java.util.Stack;
 
 
 public class AbandonedStationState extends GameState {
+    // Class fields:
+    List<Color> cargoOnStation;
+    int neededAstros;
+    int currentPlayerIndex;
+    int lostDays;
+    Stack<String> phases;
 
-    public AbandonedStationState(GameController gameController) {
-        super(gameController);
+    // Constructor:
+    public AbandonedStationState(List<Color> cargos, int neededAstros, int lostDays) {
+        this.cargoOnStation = cargos;
+        this.neededAstros = neededAstros;
+        this.currentPlayerIndex = 0;
+        this.lostDays = lostDays;
+        this.phases = new Stack<>();
+        phases.push("Add Cargos");
+        phases.push("Choose Cargo Holds");
+        for(int i = 0; i < cargoOnStation.size(); i++){
+            phases.push("Choose cargo");
+        }
+        phases.push("Choose astros");
+        phases.push("Land");
+    }
+
+    // Methods implementation:
+
+    @Override
+    public void addCargos(Player player, List<MutablePair<Point, Color>> addedCargo){
+        if(!phases.peek().equals("Add Cargos")){
+            System.out.println("Not the right time!");
+            return;
+        }
+        if(gameController.allowedToChoose(player, currentPlayerIndex)){
+            if(gameController.checkCargoAvailability(player, addedCargo)){
+                phases.pop();
+                /*
+                    add the new cargos
+                 */
+                System.out.println("Cargos added!");
+                game.stepBack(player, this.lostDays);
+            }else System.out.println("Wrong cargo hold matching!");
+        } else System.out.println("Not your turn!");
     }
 
     @Override
-    public void processAbandonedStation(List<Boolean> choices, List<List<Point>> selectedCabines, List<List<Integer>> removedAstronautFromCabine, List<List<Point>> selectedCargoHoldComponent, List<List<List<Color>>> cargoForEachHold) {
-        AbandonedStation card = (AbandonedStation) gameController.getCurrentCard();
-        for (int i = 0; i < this.gameController.getRanking().size(); i++) {
-            Player currentPlayer = this.gameController.getRanking().get(i).getKey();
-            Ship currentShip = currentPlayer.getShip();
-            boolean choice = choices.get(i);
-            if (choice) {
-                // Coordinates of the cabines the current player chose
-                List<Point> cabines = selectedCabines.get(i);
-                List<Integer> astronautsToRemove = removedAstronautFromCabine.get(i);
-                List<Point> cargoHolds = selectedCargoHoldComponent.get(i);
-                List<List<Color>> cargoToPut = cargoForEachHold.get(i);
-
-                // For every Point in cabines, check if it is actually a Cabine type
-                if (!gameController.checkIfAllCabin(cabines, currentShip))
-                    throw new IllegalArgumentException("Didn't select only Cabines!");
-                // For every Cabine, check if the number of the astronauts in them is >= removedAstronautFromCabine
-                for (int j = 0; j < cabines.size(); j++) {
-                    int requiredAstro = astronautsToRemove.get(j);
-                    int x = (int) cabines.get(j).getX();
-                    int y = (int) cabines.get(j).getY();
-                    Cabine currentCabine = (Cabine) currentShip.getComponent(x, y);
-                    if (currentCabine.getNumAstronauts() < requiredAstro)
-                        throw new IllegalArgumentException("Not enough astro in the cabine");
-                }
-
-                // For every Point in cargoHolds, check if it is actually a CargoHold type
-                if (!gameController.checkIfAllCargoHolds(cargoHolds, currentShip))
-                    throw new IllegalArgumentException("Didn't select only Cargo Holds!");
-                // For every Cargo Hold, check if the number of available space in them is >= cargoForEachHold
-                for (int j = 0; j < cargoHolds.size(); j++) {
-                    List<Color> listOfCargos = cargoToPut.get(j);
-                    int x = (int) cargoHolds.get(j).getX();
-                    int y = (int) cargoHolds.get(j).getY();
-                    Component currentCargoHold = currentShip.getComponent(x, y);
-                    for (int z = 0; z < listOfCargos.size(); z++) {
-                        Color currentCargo = listOfCargos.get(z);
-                        if (currentCargo == Color.RED) {
-                            if (!(currentCargoHold instanceof SpecialCargoHold))
-                                throw new IllegalArgumentException("Not a Special Cargo Hold!");
-                            else if (((SpecialCargoHold) currentCargoHold).getAvaiableQuantity() == 0)
-                                throw new IllegalArgumentException("Not enough Space for Red Cargo");
-                            else
-                                ((SpecialCargoHold) currentCargoHold).addCargo(currentCargo);   //ATTENZIONE: MODIFICA MODELLO
-                        } else {
-                            if (currentCargoHold instanceof CargoHold && ((CargoHold) currentCargoHold).getAvaiableQuantity() == 0)
-                                throw new IllegalArgumentException("Not enough space");
-                            else if (currentCargoHold instanceof SpecialCargoHold && ((SpecialCargoHold) currentCargoHold).getAvaiableQuantity() == 0) {
-                                throw new IllegalArgumentException("Not enough space");
-                            }
-
-                            if (currentCargoHold instanceof CargoHold)
-                                ((CargoHold) currentCargoHold).addCargo(currentCargo);
-                            else if (currentCargoHold instanceof SpecialCargoHold)
-                                ((SpecialCargoHold) currentCargoHold).addCargo(currentCargo);   //ATTENZIONE: MODIFICA MODELLO
-
-                        }
-
-                        }
-                    }
-                }
+    public void chooseCargoToAdd(Player player, Color cargo){
+        if (!phases.peek().equals("Choose cargo")) {
+            System.out.println("Not the right time!");
+            return;
+        }
+        if(gameController.allowedToChoose(player, currentPlayerIndex)){
+            if(gameController.checkCargoMatch(cargo, cargoOnStation)){
+                phases.pop();
+                System.out.println(cargo.toString() + " cargo chosen!");
+                for(int i = 0; i < cargoOnStation.size(); i++)
+                    if(cargoOnStation.get(i).equals(cargo))
+                        cargoOnStation.remove(i);
             }
-        gameController.setCurrentState(new WaitingCardState(gameController));
-
+            else System.out.println(cargo.toString() + " cargo not available!");
+        }
     }
+
+    @Override
+    public void chooseCargoHoldComponent(Player player, List<Point> cargoHolds) {
+        if (!phases.peek().equals("Choose Cargo Holds")) {
+            System.out.println("Not the right time!");
+            return;
+        }
+        if(gameController.allowedToChoose(player, currentPlayerIndex)){
+            if(gameController.checkIfAllCargoHolds(player, cargoHolds)){
+                System.out.println("Cargos added to your ship!");
+            }
+        }else System.out.println("Not your turn!");
+    }
+
+    @Override
+    public void chooseCabineComponent(Player player, List<MutablePair<Point, Integer>> chosenCabAndAstros){
+        if(!(phases.peek().equals("Choose astros"))) {
+            System.out.println("Not the right time!");
+            return;
+        }
+        if(gameController.allowedToChoose(player, currentPlayerIndex)){
+            if(gameController.checkIfAllCabines(player, chosenCabAndAstros, neededAstros)){
+                System.out.println("Bye bye astronauts!");
+                phases.pop();
+            } else System.out.println("Try again!");
+        } else System.out.println("Not your turn!");
+    }
+    @Override
+    public void landOnStation(Player player, boolean land) {
+        if (!(phases.peek().equals("Land"))) {
+            System.out.println("Not the right time!");
+            return;
+        }
+        Player allowedPlayer = game.getRanking().get(currentPlayerIndex).getKey();
+        if (gameController.allowedToChoose(player, currentPlayerIndex)) {
+            if (land) {
+                System.out.println("Let's land!");
+                phases.pop();
+            } else currentPlayerIndex++;
+        } else System.out.println("Not your turn!");
+    }
+
+    @Override
+    public void drawCard(Player player) {
+        System.out.println("Not the right time!");
+    }
+
+    @Override
+    public void goBack(Player player){
+        /*
+        The player can decide to rethink the decision
+         */
+    }
+
+    @Override
+    public void finishAction(Player player){
+        /*
+
+         */
+    }
+
+    @Override
+    public void takeComponent(Player player, Component component) {
+        System.out.println("Not the right time!");
+    }
+
+    @Override
+    public void bookComponent(Player player, Component component) {
+        System.out.println("Not the right time!");
+    }
+
+    @Override
+    public void putComponent(Player player, Component component, int x, int y) {
+        System.out.println("Not the right time!");
+    }
+
+    @Override
+    public void declareCabines(Player player, List<Point> hitCabin) {
+        System.out.println("Not the right time!");
+    }
+
+    @Override
+    public void declareCannonPower(Player player, List<Point> cannon) {
+        System.out.println("Not the right time!");
+    }
+
+    @Override
+    public void chooseEngineComponent(Player player, List<Point> engines) {
+        System.out.println("Not the right time!");
+    }
+
+    @Override
+    public void chooseBatteryComponent(Player player, List<MutablePair<Point, Integer>> batteryComponents) {
+        System.out.println("Not the right time!");
+    }
+
 }

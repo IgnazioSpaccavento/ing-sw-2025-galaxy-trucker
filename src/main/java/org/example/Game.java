@@ -8,9 +8,8 @@ import org.example.States.*;
 
 import java.awt.*;
 import java.awt.font.GlyphMetrics;
-import java.util.ArrayList;
+import java.util.*;
 import java.util.List;
-import java.util.Stack;
 
 public class Game {
     private List<MutablePair<Player, Integer>> ranking;
@@ -51,5 +50,25 @@ public class Game {
         }
     }
 
+    public void stepBack(Player player, int lostDays){
+        int indexOfPlayer = getPlayerIndex(player);
+        int newPosition = ranking.get(indexOfPlayer).getValue() - lostDays;
+        for(int i = indexOfPlayer + 1; i < ranking.size(); i++){
+            if(ranking.get(i).getValue() >= newPosition){
+                newPosition--;
+            }else{
+                break;
+            }
+        }
+        ranking.get(indexOfPlayer).setValue(newPosition);
+        Collections.sort(ranking, Comparator.comparing(MutablePair<Player, Integer>::getValue).reversed());
+    }
+
+    public int getPlayerIndex(Player player){
+        for(int i = 0; i < ranking.size(); i++)
+            if(ranking.get(i).getKey().equals(player))
+                return i;
+        return -1;
+    }
 
 }
