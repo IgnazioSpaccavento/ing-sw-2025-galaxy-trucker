@@ -1,80 +1,101 @@
 package org.example.States;
 
-import org.example.AdventureCard.Epidemic;
-import org.example.Components.*;
 import org.example.Components.Component;
-import org.example.DataStructures.MutablePair;
-import org.example.Game;
-import org.example.GameState;
-import org.example.Player;
-
-import static org.example.EnumerationType.ConnectionType.*;
-
+import org.example.Components.*;
+import org.example.DataStructures.*;
+import org.example.*;
+import org.example.Ship.Ship;
 
 import java.awt.*;
 import java.util.List;
+import java.util.Stack;
 
 public class EpidemicState extends GameState {
-    Game game;
-
-    public EpidemicState(Game game) {
-        this.game = game;
-    }
-
     @Override
-    public void declareCabines(List<Cabine> hitCabin){
-
-    }
-
-    @Override
-    public void declareCannonPower(List<Point> cannon){
-        System.out.println("non puoi");
-    }
-
-    @Override
-    public void processEpidemic(List<MutablePair<Player, List<Point>>> hitCabin) {
-        Epidemic card = (Epidemic) gameController.getCurrentCard();
-        for (int i = 0; i < hitCabin.size(); i++) {
-            Player player = hitCabin.get(i).getKey();
-            for (Point p : hitCabin.get(i).getValue()) {
-                boolean found = false;
-                Component component = player.getShip().getComponent(p.x, p.y);
-
-                Cabine cabine = (Cabine) component;
-                if (cabine.getNumAstronauts() == 0 && !cabine.hasPurpleAlien() && !cabine.hasBrownAlien()) {
-                    throw new IllegalStateException("You have selected a cabine without astronauts or aliens");
+    public void declareCabines(Player player, List<Point> infectedCabin) {
+        if(gameController.checkInfectable(player, infectedCabin)){
+            int size = infectedCabin.size();
+            Ship ship = player.getShip();
+            for(int i = 0; i < size; i++){
+                Point currenPoint = infectedCabin.get(i);
+                int x = (int) currenPoint.getX();
+                int y = (int) currenPoint.getY();
+                Cabine cabine = (Cabine) ship.getComponent(x, y);
+                if(!cabine.isInfected()){
+                    cabine.removeAstronaut(1);
+                    cabine.infect();
                 }
-                if (player.getShip().getComponent(p.x, p.y + 1) instanceof Cabine) {
-                    Cabine cabine2 = (Cabine) player.getShip().getComponent(p.x, p.y + 1);
-                    if (cabine2.getLeft().equals(SMOOTH)) {
-                        found = true;
-                    }
-                }
-                if (player.getShip().getComponent(p.x, p.y - 1) instanceof Cabine) {
-                    Cabine cabine2 = (Cabine) player.getShip().getComponent(p.x, p.y - 1);
-                    if (cabine2.getRight().equals(SMOOTH)) {
-                        found = true;
-                    }
-                }
-                if (player.getShip().getComponent(p.x + 1, p.y) instanceof Cabine) {
-                    Cabine cabine2 = (Cabine) player.getShip().getComponent(p.x + 1, p.y);
-                    if (cabine2.getFront().equals(SMOOTH)) {
-                        found = true;
-                    }
-                }
-                if (player.getShip().getComponent(p.x - 1, p.y) instanceof Cabine) {
-                    Cabine cabine2 = (Cabine) player.getShip().getComponent(p.x - 1, p.y);
-                    if (cabine2.getBack().equals(SMOOTH)) {
-                        found = true;
-                    }
-                }
-                if (!found) {
-                    throw new IllegalStateException("You have selected a cabine that doesn't have other cabines around");
-                }
-
             }
         }
-        card.playCard(hitCabin);
-        gameController.setCurrentState(new WaitingCardState(gameController));
+    }
+
+    @Override
+    public void drawCard(Player player) {
+        System.out.println("Not the right time!");
+    }
+
+    @Override
+    public void goBack(Player player) {
+        System.out.println("Not the right time!");
+    }
+
+    @Override
+    public void finishAction(Player player) {
+        System.out.println("Not the right time!");
+    }
+
+    @Override
+    public void takeComponent(Player player, Component component) {
+        System.out.println("Not the right time!");
+    }
+
+    @Override
+    public void bookComponent(Player player, Component component) {
+        System.out.println("Not the right time!");
+    }
+
+    @Override
+    public void putComponent(Player player, Component component, int x, int y) {
+        System.out.println("Not the right time!");
+    }
+
+    @Override
+    public void declareCannonPower(Player player, List<Point> cannon) {
+        System.out.println("Not the right time!");
+    }
+
+    @Override
+    public void chooseEngineComponent(Player player, List<Point> engines) {
+        System.out.println("Not the right time!");
+    }
+
+    @Override
+    public void chooseBatteryComponent(Player player, List<MutablePair<Point, Integer>> batteryComponents) {
+        System.out.println("Not the right time!");
+    }
+
+    @Override
+    public void addCargos(Player player, List<MutablePair<Point, Color>> addedCargo) {
+        System.out.println("Not the right time!");
+    }
+
+    @Override
+    public void chooseCargoToAdd(Player player, Color cargo) {
+        System.out.println("Not the right time!");
+    }
+
+    @Override
+    public void chooseCargoHoldComponent(Player player, List<Point> cargoHolds) {
+        System.out.println("Not the right time!");
+    }
+
+    @Override
+    public void chooseCabineComponent(Player player, List<MutablePair<Point, Integer>> chosenCabAndAstro) {
+        System.out.println("Not the right time!");
+    }
+
+    @Override
+    public void landOnStation(Player player, boolean land) {
+        System.out.println("Not the right time!");
     }
 }

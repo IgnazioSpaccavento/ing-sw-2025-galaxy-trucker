@@ -21,6 +21,14 @@ public class GameController {
         this.game = game;
     }
 
+
+    // @ returns true if the player ho performed the action is respecting his turn of choice
+
+    public boolean allowedToChoose(Player player, int allowedIndex){
+        Player allowedPlayer = game.getRanking().get(allowedIndex).getKey();
+        return(player.equals(allowedPlayer));
+    }
+
     // Checks if the components are all Engines and return the number of Double Engines
     public int checkIfAllEngines(Player player, List<Point> engines){
         Ship currentShip = player.getShip();
@@ -122,12 +130,34 @@ public class GameController {
         return true;
     }
 
-    /*
-    @ returns true if the player ho performed the action is respecting his turn of choice
-     */
-    public boolean allowedToChoose(Player player, int allowedIndex){
-        Player allowedPlayer = game.getRanking().get(allowedIndex).getKey();
-        return(player.equals(allowedPlayer));
+    // checks if all the selected points are cabines
+    // checks if the selected cabines have an adiacent cabine
+    // if it has an adiacent cabine, checks if that one has at least 1 astronaut
+    public boolean checkInfectable(Player player, List<Point> cabines){
+        Ship ship = player.getShip();
+        int size = cabines.size();
+        for(int i = 0; i < size; i++){
+            Point point = cabines.get(i);
+            int x = (int) point.getX();
+            int y = (int) point.getY();
+            Component component = ship.getComponent(x, y);
+            if(!(component instanceof Cabine))
+                return false;
+
+            Component front = ship.getComponent(x, y-1);
+            Component right = ship.getComponent(x+1, y);
+            Component back = ship.getComponent(x, y+1);
+            Component left = ship.getComponent(x-1, y);
+
+            if((front instanceof Cabine && ((Cabine) front).getNumAstronauts() > 0)
+            || (right instanceof Cabine && ((Cabine) right).getNumAstronauts() > 0)
+            || (back instanceof Cabine && ((Cabine) back).getNumAstronauts() > 0)
+            || (left instanceof Cabine && ((Cabine) left).getNumAstronauts() > 0)){
+
+                return true;
+            }
+        }
+        return false;
     }
 
 }

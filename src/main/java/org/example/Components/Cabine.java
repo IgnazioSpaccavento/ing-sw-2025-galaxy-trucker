@@ -8,6 +8,7 @@ public class Cabine extends Component {
     private boolean purpleAlien;
     private boolean brownAlien;
     private boolean isCentral;
+    private boolean infected;
 
     public Cabine(ConnectionType front, ConnectionType left, ConnectionType right, ConnectionType back, boolean isCentral) {
         super(front, left, right, back);
@@ -15,18 +16,20 @@ public class Cabine extends Component {
         purpleAlien = false;
         brownAlien = false;
         this.isCentral = isCentral;
+        infected = false;
     }
 
     public void addAstronaut() {
 
     }
-
+    public boolean isInfected(){return infected;}
+    public void infect(){this.infected = true;}
     public void removeAstronaut(int numAstronautToRemove) {
-        if(purpleAlien == true){
+        if(purpleAlien == true)
             purpleAlien = false;
-        }else if(brownAlien == true){
+        else if(brownAlien == true)
             brownAlien = false;
-        }
+
         numAstronauts = numAstronauts - numAstronautToRemove;
     }
 
