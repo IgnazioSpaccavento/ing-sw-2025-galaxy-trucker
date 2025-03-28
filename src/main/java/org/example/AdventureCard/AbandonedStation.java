@@ -23,6 +23,8 @@ public class AbandonedStation extends AdventureCard {
             this.cargo.add(good);
         }
     }
+
+    //NEL PLAY CARD SOLO CAMBIO DI STATO
     @Override
     public void playCard(Game game){
         List<MutablePair<Player, Integer>> ranking = game.getRanking();
