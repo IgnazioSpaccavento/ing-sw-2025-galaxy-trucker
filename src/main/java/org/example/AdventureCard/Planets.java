@@ -8,6 +8,7 @@ import org.example.Components.CargoHold;
 import org.example.Components.Component;
 import org.example.Components.SpecialCargoHold;
 import org.example.DataStructures.MutablePair;
+import org.example.Game;
 import org.example.Player;
 
 
@@ -25,6 +26,10 @@ public class Planets extends AdventureCard {
             List<Color> planet = new ArrayList<>(cargo);
             cargoPlanet.add(planet);
         }
+    }
+
+    public void playCard(Game game) {
+
     }
 
     public List<List<Color>> getCargoPlanet() {

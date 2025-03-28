@@ -6,6 +6,7 @@ import java.util.List;
 
 import org.example.AdventureCard.ExternalAttack.CannonFire;
 import org.example.DataStructures.MutablePair;
+import org.example.Game;
 import org.example.Player;
 
 public class Pirates extends AdventureCard {
@@ -23,6 +24,10 @@ public class Pirates extends AdventureCard {
         this.credit = credit;
         this.fire = new ArrayList<>(fire);
         this.lostDays = lostDays;
+    }
+
+    public void playCard(Game game) {
+
     }
 
     public void playCard(int index, int outcome, List<MutablePair<Point, Integer>> batteries, List<MutablePair<Player, Integer>> ranking){

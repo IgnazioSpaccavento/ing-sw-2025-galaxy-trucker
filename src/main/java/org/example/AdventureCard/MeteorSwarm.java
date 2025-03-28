@@ -16,6 +16,11 @@ public class MeteorSwarm extends AdventureCard{
         this.meteor.addAll(meteor);
     }
 
+    public void playCard(Game game) {
+
+    }
+
+    /*
     public void playCard(List<MutablePair<Player, Integer>> ranking){
         Player leader = ranking.getFirst().getKey();
         for(Meteor met : this.meteor){
@@ -32,6 +37,6 @@ public class MeteorSwarm extends AdventureCard{
 
         }
     }
-
+    */
 
 }

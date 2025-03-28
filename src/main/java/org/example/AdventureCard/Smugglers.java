@@ -4,6 +4,7 @@ import org.example.Components.CargoHold;
 import org.example.Components.Component;
 import org.example.Components.SpecialCargoHold;
 import org.example.DataStructures.MutablePair;
+import org.example.Game;
 import org.example.Player;
 
 import java.awt.*;
@@ -29,6 +30,10 @@ public class Smugglers extends AdventureCard {
         this.lostDays = lostDays;
         this.cargo = new ArrayList<>();
         this.cannonStrength = cannonStrength;
+    }
+
+    public void playCard(Game game) {
+
     }
 
     public void playCard(int index, int outcome, List<MutablePair<Point, Integer>> batteries, List<MutablePair<Point, List<Color>>> cargo, List<MutablePair<Point, Integer>> batteries_cargo, List<MutablePair<Player, Integer>> ranking){

@@ -27,10 +27,17 @@ public class AbandonedStation extends AdventureCard {
             this.cargo.add(good);
         }
     }
+
+    public void playCard(Game game) {
+
+    }
+    /*
+    Non va bene passare anche ranking non è Override
     @Override
     public void playCard(Game game, List<Player> ranking){
 
     }
+    */
 
     public void playCard(List<MutablePair<Player, Integer>> ranking){
         int flag = 0;

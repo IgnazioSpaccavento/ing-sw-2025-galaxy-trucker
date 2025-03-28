@@ -1,8 +1,10 @@
 package org.example.States;
 
 import org.example.AdventureCard.Sabotage;
+import org.example.Components.Component;
 import org.example.Components.Empty;
 import org.example.Components.NotPlaceble;
+import org.example.DataStructures.MutablePair;
 import org.example.GameController;
 import org.example.GameState;
 import org.example.Player;
@@ -12,37 +14,21 @@ import java.util.List;
 
 public class SabotageState extends GameState {
 
-    public SabotageState(GameController gameController) {
-        super(gameController);
-    }
+    public void drawCard(Player player){}
 
-    @Override
-    public void processSabotage(List<Integer> crew, int indexOfPlayer, List<Point> attempts) {
-        Sabotage card = (Sabotage) gameController.getCurrentCard();
-        gameController.checkCrewComponent(crew);
-        if (!gameController.checkShipMinCrew(indexOfPlayer)) {
-            throw new IllegalArgumentException("not player with minimum crew");
-        }
+    //Ship Making Phase:
+    public void takeComponent(Player player, org.example.Components.Component component){}
+    public void bookComponent(Player player, org.example.Components.Component component){}
+    public void putComponent(Player player, Component component, int x, int y){}
 
-        if (attempts.size() > 3) {
-            throw new IllegalArgumentException("too many attempts");
-        }
-        Player player = gameController.getRanking().get(indexOfPlayer).getKey();
-        for (int i = 0; i < attempts.size(); i++) {
-            Point attempt = attempts.get(i);
-            int row = attempt.x;
-            int col = attempt.y;
 
-            if (!(player.getShip().getComponent(row, col) instanceof Empty) && !(player.getShip().getComponent(row, col) instanceof NotPlaceble)) {
-                throw new IllegalArgumentException("attempt " + (i + 1) + " is already sabotage");
-            }
-        }
+    public void declareCabines(Player player, java.util.List<Point> hitCabin){}
+    public void declareCannonPower(Player player, java.util.List<Point> cannon){}
+    public void declareEnginePower(Player player, java.util.List<Point> engine){}
 
-        int row = attempts.get(attempts.size() - 1).x;
-        int col = attempts.get(attempts.size() - 1).y;
+    public void chooseEngineComponent(Player player, java.util.List<Point> engines){}
 
-        card.playCard(player, row, col);
-        gameController.setCurrentState(new WaitingCardState(gameController));
+    public void removeAstronaut(Player player, List<MutablePair<Point, Integer>> astronaut){}
+    public void landToShip(Player player, boolean land){}
 
-    }
 }

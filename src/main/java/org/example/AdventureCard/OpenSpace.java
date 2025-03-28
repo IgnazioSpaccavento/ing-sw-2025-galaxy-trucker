@@ -16,6 +16,12 @@ public class OpenSpace extends AdventureCard {
         actions.add(1); // choosing battery components phase
     }
 
+    public void playCard(Game game) {
+
+    }
+
+    /*
+    Non va bene passare raking, play card serve solo a impostare lo stato
     public void playCard(Game game, List<Player> ranking){
         Player leader = ranking.get(0);
         System.out.println(leader.getNickname() + " drawed an Open Space card!");
@@ -25,5 +31,5 @@ public class OpenSpace extends AdventureCard {
         // Attende che tutti i giocatore abbiano finito la loro scelta
         
 
-    }
+    }*/
 }

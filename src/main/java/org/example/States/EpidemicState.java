@@ -15,66 +15,20 @@ import java.awt.*;
 import java.util.List;
 
 public class EpidemicState extends GameState {
-    Game game;
+    public void drawCard(Player player){}
 
-    public EpidemicState(Game game) {
-        this.game = game;
-    }
+    //Ship Making Phase:
+    public void takeComponent(Player player, Component component){}
+    public void bookComponent(Player player, Component component){}
+    public void putComponent(Player player, Component component, int x, int y){}
 
-    @Override
-    public void declareCabines(List<Cabine> hitCabin){
 
-    }
+    public void declareCabines(Player player, java.util.List<Point> hitCabin){}
+    public void declareCannonPower(Player player, java.util.List<Point> cannon){}
+    public void declareEnginePower(Player player, java.util.List<Point> engine){}
 
-    @Override
-    public void declareCannonPower(List<Point> cannon){
-        System.out.println("non puoi");
-    }
+    public void chooseEngineComponent(Player player, java.util.List<Point> engines){}
 
-    @Override
-    public void processEpidemic(List<MutablePair<Player, List<Point>>> hitCabin) {
-        Epidemic card = (Epidemic) gameController.getCurrentCard();
-        for (int i = 0; i < hitCabin.size(); i++) {
-            Player player = hitCabin.get(i).getKey();
-            for (Point p : hitCabin.get(i).getValue()) {
-                boolean found = false;
-                Component component = player.getShip().getComponent(p.x, p.y);
-
-                Cabine cabine = (Cabine) component;
-                if (cabine.getNumAstronauts() == 0 && !cabine.hasPurpleAlien() && !cabine.hasBrownAlien()) {
-                    throw new IllegalStateException("You have selected a cabine without astronauts or aliens");
-                }
-                if (player.getShip().getComponent(p.x, p.y + 1) instanceof Cabine) {
-                    Cabine cabine2 = (Cabine) player.getShip().getComponent(p.x, p.y + 1);
-                    if (cabine2.getLeft().equals(SMOOTH)) {
-                        found = true;
-                    }
-                }
-                if (player.getShip().getComponent(p.x, p.y - 1) instanceof Cabine) {
-                    Cabine cabine2 = (Cabine) player.getShip().getComponent(p.x, p.y - 1);
-                    if (cabine2.getRight().equals(SMOOTH)) {
-                        found = true;
-                    }
-                }
-                if (player.getShip().getComponent(p.x + 1, p.y) instanceof Cabine) {
-                    Cabine cabine2 = (Cabine) player.getShip().getComponent(p.x + 1, p.y);
-                    if (cabine2.getFront().equals(SMOOTH)) {
-                        found = true;
-                    }
-                }
-                if (player.getShip().getComponent(p.x - 1, p.y) instanceof Cabine) {
-                    Cabine cabine2 = (Cabine) player.getShip().getComponent(p.x - 1, p.y);
-                    if (cabine2.getBack().equals(SMOOTH)) {
-                        found = true;
-                    }
-                }
-                if (!found) {
-                    throw new IllegalStateException("You have selected a cabine that doesn't have other cabines around");
-                }
-
-            }
-        }
-        card.playCard(hitCabin);
-        gameController.setCurrentState(new WaitingCardState(gameController));
-    }
+    public void removeAstronaut(Player player, List<MutablePair<Point, Integer>> astronaut){}
+    public void landToShip(Player player, boolean land){}
 }

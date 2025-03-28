@@ -87,8 +87,10 @@ public class Player{
 
     public void pickDeck(){}
 
+    /*
     public int rollDice(){
     }
+     */
 
     @Override
     public boolean equals(Object o) {

@@ -1,6 +1,7 @@
 package org.example.AdventureCard;
 
 import org.example.DataStructures.MutablePair;
+import org.example.Game;
 import org.example.Player;
 
 import java.awt.*;
@@ -8,6 +9,10 @@ import java.util.List;
 
 public class Epidemic extends AdventureCard {
     public Epidemic(){}
+
+    public void playCard(Game game) {
+
+    }
 
     //prende come parametro le cabine con l'identificativo del player e toglie un astronauta per ogni cabina passata
     //nel match la funzione controlla che effettivamente le cabine siano adiacenti e che ci siano sufficienti astronauti

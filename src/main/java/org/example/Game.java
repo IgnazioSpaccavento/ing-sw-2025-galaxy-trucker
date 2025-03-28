@@ -20,7 +20,7 @@ public class Game {
     public Game(){
         this.ranking = new ArrayList<>();
         this.deck = new Stack<>();
-        this.currState = new GameStartState();
+        //this.currState = new GameStartState();        stato di partenza
         makeDeck();
     }
 
@@ -64,6 +64,7 @@ public class Game {
                 return i;
             }
         }
+        return -1;
     }
 
 }

@@ -3,6 +3,7 @@ package org.example.AdventureCard;
 
 import org.example.AdventureCard.ExternalAttack.CannonFire;
 import org.example.DataStructures.MutablePair;
+import org.example.Game;
 import org.example.Player;
 import org.example.Ship.Ship;
 
@@ -39,6 +40,10 @@ public class CombatZone extends AdventureCard {
         this.numDamage = numDamage;
         this.zone2 = zone2;
         this.fireDamage = new ArrayList<>(fireDamage);
+    }
+
+    public void playCard(Game game) {
+
     }
 
     public int getNumLostZone1(){
@@ -110,8 +115,8 @@ public class CombatZone extends AdventureCard {
         return minAstronaut.getKey();
     }
 
-
-
+    /*
+    Da fixare
     public int lessCannon(List<MutablePair<Player, Integer>> ranking){
         MutablePair<Integer, Float> minCannon = new MutablePair<>(-1, Float.MAX_VALUE);
         for(int i = 0; i < ranking.size(); i++){
@@ -122,4 +127,5 @@ public class CombatZone extends AdventureCard {
         }
         return minCannon.getKey();
     }
+    */
 }

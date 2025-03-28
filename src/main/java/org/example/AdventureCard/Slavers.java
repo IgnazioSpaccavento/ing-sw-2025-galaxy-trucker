@@ -1,6 +1,7 @@
 package org.example.AdventureCard;
 
 import org.example.DataStructures.MutablePair;
+import org.example.Game;
 import org.example.Player;
 
 import java.awt.*;
@@ -22,6 +23,10 @@ public class Slavers extends AdventureCard {
         this.lostDays = lostDays;
         this.credit = credit;
         this.cannonStrength = cannonStrength;
+    }
+
+    public void playCard(Game game) {
+
     }
 
     public void playCard(int index, int outcome, List<MutablePair<Point, Integer>> batteries, List<MutablePair<Point, Integer>> astronauts, List<MutablePair<Player, Integer>> ranking){
