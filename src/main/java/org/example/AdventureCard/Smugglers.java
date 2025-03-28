@@ -2,7 +2,6 @@ package org.example.AdventureCard;
 
 import org.example.Components.CargoHold;
 import org.example.Components.Component;
-import org.example.Components.SpecialCargoHold;
 import org.example.DataStructures.MutablePair;
 import org.example.Game;
 import org.example.Player;
@@ -36,6 +35,7 @@ public class Smugglers extends AdventureCard {
 
     }
 
+    /*
     public void playCard(int index, int outcome, List<MutablePair<Point, Integer>> batteries, List<MutablePair<Point, List<Color>>> cargo, List<MutablePair<Point, Integer>> batteries_cargo, List<MutablePair<Player, Integer>> ranking){
         Player player = ranking.get(index).getKey();
         for(int i = 0; i < batteries.size(); i++){
@@ -98,4 +98,6 @@ public class Smugglers extends AdventureCard {
         ranking.get(index).setValue(newPosition);
         Collections.sort(ranking, Comparator.comparing(MutablePair<Player, Integer>::getValue).reversed());
     }
+
+     */
 }

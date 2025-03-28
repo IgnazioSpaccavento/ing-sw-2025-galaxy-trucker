@@ -43,21 +43,6 @@
 //        else return false;
 //    }
 //
-//    //nella lista gli indici corrispondono ai player per ordine di ranking
-//    public void abandonedShip(List<Integer> choices, List<List<MutablePair<Point, Integer>>> cabineRemoved) {
-//        AbandonedShip card = (AbandonedShip) deck.peek();
-//        int necessaryNumAstronaut = card.getNumNeededAstronaut();
-//        for (int i = 0; i < choices.size(); i++) {
-//            Player p = ranking.get(i).getKey();
-//            if (choices.get(i) == -1) {
-//                break;
-//            }
-//            if (choices.get(i) == 1 && checkAstronaut(i, cabineRemoved.get(i))) {
-//                card.playCard(ranking, i, cabineRemoved.get(i));
-//                break;
-//            }
-//        }
-//    }
 //
 //    public void combatZoneOne(List<Integer> crew, int playerMinCrew) {
 //        CombatZone card = (CombatZone) deck.peek();

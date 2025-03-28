@@ -50,9 +50,7 @@ public class Player{
         this.credit = credit;
     }
 
-    public void drawCard() {gameState.drawCard(
-            this);
-    }
+    public void drawCard() {gameState.drawCard(this);}
 
     public void declareCabines(List<Point> hitCabin) {
         gameState.declareCabines(this, hitCabin);

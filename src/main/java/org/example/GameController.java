@@ -18,13 +18,20 @@ public class GameController {
         for (MutablePair<Point, Integer> cabine : cabineRemoved) {
             Integer x = cabine.getKey().x;
             Integer y = cabine.getKey().y;
-            if (!(p.getShip().getComponent(x, y) instanceof Cabine)) {
-                throw new IllegalStateException("You have not selected only cabins");
-            }
             Cabine c = (Cabine) p.getShip().getComponent(x, y);
             if (c.getNumAstronauts() < cabine.getValue()) {
                throw new IllegalStateException("You have not selected enough astronauts");
             }
+        }
+        return true;
+    }
+
+    public boolean checkAddCargo(Player p, Color color, CargoHold cargoHold) {
+        if(color == Color.RED && !cargoHold.getSpecial()){
+            return false;
+        }
+        if(cargoHold.getCargo().size() == cargoHold.getSize()){
+            return false;
         }
         return true;
     }

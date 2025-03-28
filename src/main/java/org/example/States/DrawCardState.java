@@ -2,6 +2,7 @@ package org.example.States;
 import org.example.*;
 import org.example.AdventureCard.AdventureCard;
 import org.example.Components.Cabine;
+import org.example.Components.CargoHold;
 import org.example.Components.Component;
 import org.example.DataStructures.MutablePair;
 
@@ -27,4 +28,7 @@ public class DrawCardState extends GameState {
 
     public void removeAstronaut(Player player, List<MutablePair<Point, Integer>> astronaut){}
     public void landToShip(Player player, boolean land){}
+
+    public void choosePlanet(Player player, int indexOfPlanet){}
+    public void addCargo(Player player, Color color, CargoHold c){}
 }

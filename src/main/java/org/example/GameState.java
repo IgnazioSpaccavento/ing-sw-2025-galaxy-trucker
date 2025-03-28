@@ -1,4 +1,6 @@
 package org.example;
+import org.example.Components.Cabine;
+import org.example.Components.CargoHold;
 import org.example.Components.Component;
 import org.example.DataStructures.MutablePair;
 
@@ -11,7 +13,20 @@ public abstract class GameState {
     protected GameController controller;
     protected Game game;
 
+    public GameState(Game game, GameController controller) {
+        this.game = game;
+        this.controller = controller;
+    }
+
+    //va scritto qualcosa?
+    public GameState() {
+
+    }
+
     public abstract void drawCard(Player player);
+
+    public abstract void choosePlanet(Player player, int indexOfPlanet);
+    public abstract void addCargo(Player player, Color color, CargoHold c);
 
     //Ship Making Phase:
     public abstract void takeComponent(Player player, Component component);

@@ -1,13 +1,15 @@
 package org.example.States;
 
 import org.example.AdventureCard.Slavers;
+import org.example.Components.Cabine;
+import org.example.Components.CargoHold;
 import org.example.Components.Component;
 import org.example.DataStructures.MutablePair;
 import org.example.GameController;
 import org.example.GameState;
 import org.example.Player;
 
-import java.awt.Point;
+import java.awt.*;
 import java.util.List;
 
 public class SlaversState extends GameState {
@@ -29,4 +31,6 @@ public class SlaversState extends GameState {
     public void removeAstronaut(Player player, List<MutablePair<Point, Integer>> astronaut){}
     public void landToShip(Player player, boolean land){}
 
+    public void choosePlanet(Player player, int indexOfPlanet){}
+    public void addCargo(Player player, Color color, CargoHold c){}
 }

@@ -20,7 +20,7 @@ public class Game {
     public Game(){
         this.ranking = new ArrayList<>();
         this.deck = new Stack<>();
-        //this.currState = new GameStartState();        stato di partenza
+        this.currState = new GameStartState();
         makeDeck();
     }
 
@@ -32,16 +32,16 @@ public class Game {
         return this.currState;
     }
 
-    public void makeDeck(){
-        // Inizializza il mazzo
-    }
-
     public Stack<AdventureCard> getDeck(){
         return this.deck;
     }
 
     public List<MutablePair<Player, Integer>> getRanking(){
         return this.ranking;
+    }
+
+    public void makeDeck(){
+        // Inizializza il mazzo
     }
 
     public void stepBack(Player player, int lostDays){

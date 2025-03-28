@@ -1,32 +1,72 @@
 package org.example.States;
 
 import org.example.AdventureCard.Planets;
+import org.example.Components.Cabine;
+import org.example.Components.CargoHold;
 import org.example.Components.Component;
 import org.example.DataStructures.MutablePair;
 import org.example.GameController;
 import org.example.GameState;
 import org.example.Player;
 
+import javax.smartcardio.Card;
 import java.awt.*;
+import java.util.*;
 import java.util.List;
-import java.util.Stack;
 
 public class PlanetsState extends GameState {
+    int currentPlayer;
+    List<Stack<String>> phases;
+    HashMap<Player, HashMap<Color, Integer>> choices;
+
+    public PlanetsState(int numPlayers){
+        super();
+        currentPlayer = 0;
+        phases = new ArrayList<>(numPlayers);
+        choices = new HashMap<>(numPlayers);
+        for (int i = 0; i < numPlayers; i++) {
+            phases.get(i).addAll(Arrays.asList("Choose planet", "Take cargo"));
+        }
+    }
+
+    public void choosePlanet(Player player, int indexOfPlanet){
+        int indexOfPlayer = game.getPlayerIndex(player);
+        if(!phases.get(indexOfPlayer).equals("Choose planet")){
+            throw new IllegalStateException(player + ", you can't choose a planet now");
+        }
+        Planets card = (Planets) game.getDeck().peek();
+        if(indexOfPlanet > card.getCargoPlanet().size()){
+            throw new IllegalStateException(player + ", you have choice a not existing planet");
+        }
+        choices.put(player, card.getCargoPlanet().get(indexOfPlanet));
+        phases.get(indexOfPlayer).pop();
+    }
+
+    public void addCargo(Player player, Color color, CargoHold c){
+        int indexOfPlayer = game.getPlayerIndex(player);
+        HashMap<Color, Integer> cargo = choices.get(player);
+        Planets card = (Planets) game.getDeck().peek();
+        if(!phases.get(indexOfPlayer).equals("Take cargo")){
+            throw new IllegalStateException(player + ", you can't take a cargo now");
+        }
+        if(cargo.get(color) == 0){
+            throw new IllegalArgumentException(player + ", this cargo is not available for you");
+        }
+        if(!controller.checkAddCargo(player, color, c)){
+            throw new IllegalArgumentException(player + ", you can't add a cargo here");
+        }
+        cargo.put(color, cargo.get(color) - 1);
+        card.addCargo(player, color, c);
+    }
 
     public void drawCard(Player player){}
-
-    //Ship Making Phase:
     public void takeComponent(Player player, org.example.Components.Component component){}
     public void bookComponent(Player player, org.example.Components.Component component){}
     public void putComponent(Player player, Component component, int x, int y){}
-
-
-    public void declareCabines(Player player, java.util.List<Point> hitCabin){}
-    public void declareCannonPower(Player player, java.util.List<Point> cannon){}
-    public void declareEnginePower(Player player, java.util.List<Point> engine){}
-
-    public void chooseEngineComponent(Player player, java.util.List<Point> engines){}
-
+    public void declareCabines(Player player, List<Point> hitCabin){}
+    public void declareCannonPower(Player player, List<Point> cannon){}
+    public void declareEnginePower(Player player, List<Point> engine){}
+    public void chooseEngineComponent(Player player, List<Point> engines){}
     public void removeAstronaut(Player player, List<MutablePair<Point, Integer>> astronaut){}
     public void landToShip(Player player, boolean land){}
 

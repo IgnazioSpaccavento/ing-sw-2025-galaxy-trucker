@@ -1,9 +1,8 @@
 package org.example.States;
 
 import org.example.AdventureCard.Sabotage;
+import org.example.Components.*;
 import org.example.Components.Component;
-import org.example.Components.Empty;
-import org.example.Components.NotPlaceble;
 import org.example.DataStructures.MutablePair;
 import org.example.GameController;
 import org.example.GameState;
@@ -31,4 +30,6 @@ public class SabotageState extends GameState {
     public void removeAstronaut(Player player, List<MutablePair<Point, Integer>> astronaut){}
     public void landToShip(Player player, boolean land){}
 
+    public void choosePlanet(Player player, int indexOfPlanet){}
+    public void addCargo(Player player, Color color, CargoHold c){}
 }

@@ -31,4 +31,7 @@ public class EpidemicState extends GameState {
 
     public void removeAstronaut(Player player, List<MutablePair<Point, Integer>> astronaut){}
     public void landToShip(Player player, boolean land){}
+
+    public void choosePlanet(Player player, int indexOfPlanet){}
+    public void addCargo(Player player, Color color, CargoHold c){}
 }

@@ -6,54 +6,35 @@ import java.util.List;
 
 import org.example.Components.CargoHold;
 import org.example.Components.Component;
-import org.example.Components.SpecialCargoHold;
 import org.example.DataStructures.MutablePair;
 import org.example.Game;
 import org.example.Player;
+import org.example.States.PlanetsState;
 
 
 public class Planets extends AdventureCard {
-    private final List<List<Color>> cargoPlanet;
+    private final List<HashMap<Color, Integer>> cargoPlanet;
     private final int lostDays;
 
-    public Planets(int numPlanet, int lostDays, List<List<Color> > cargoForPlanet){
-        if (lostDays < 1) {
-            throw new IllegalArgumentException("Lost days cannot be less than 1");
-        }
+    public Planets(int numPlanet, int lostDays, List<HashMap<Color, Integer>> cargoForPlanet){
         this.lostDays = lostDays;
-        this.cargoPlanet = new ArrayList<>();
-        for (List<Color> cargo : cargoForPlanet){
-            List<Color> planet = new ArrayList<>(cargo);
+        cargoPlanet = new ArrayList<>();
+        for (HashMap<Color, Integer> cargo : cargoForPlanet) {
+            HashMap<Color, Integer> planet = new HashMap<>(cargo);
             cargoPlanet.add(planet);
         }
     }
 
-    public void playCard(Game game) {
-
-    }
-
-    public List<List<Color>> getCargoPlanet() {
+    public List<HashMap<Color, Integer>> getCargoPlanet(){
         return cargoPlanet;
     }
 
-    public void playCard(List<MutablePair<Player, Integer>> ranking, Stack<Integer> indexOfPlayers, List<List<MutablePair<Point, List<Color>>>> cargoHold){
-        Stack<Integer> copy = new Stack<>();
-        copy.addAll(indexOfPlayers);
+    public void playCard(Game game) {
+        game.setNewGameState(new PlanetsState(game.getRanking().size()));
+    }
 
-        while (!indexOfPlayers.isEmpty()) {
-            int index = indexOfPlayers.pop();
-            Player p = ranking.get(index).getKey();
-            List<MutablePair<Point, List<Color>>> cargo = cargoHold.get(index);
-            for (MutablePair<Point, List<Color>> cargoPair : cargo) {
-                Component c = p.getShip().getComponent(cargoPair.getKey().x, cargoPair.getKey().y);
-                if(c instanceof CargoHold){
-                    ((CargoHold) c).addCargo(cargoPair.getValue());
-                }else{
-                    ((SpecialCargoHold) c).addCargo(cargoPair.getValue());
-                }
-            }
-        }
-        stepBack(ranking, copy);
+    public void addCargo(Player player, Color color, CargoHold c){
+        c.addCargo(color);
     }
 
     public void stepBack(List<MutablePair<Player, Integer>> ranking, Stack<Integer> players){

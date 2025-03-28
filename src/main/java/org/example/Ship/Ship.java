@@ -54,6 +54,7 @@ public abstract class Ship {
         return false;
     }
 
+    /*
     public Map<Color, Integer> getAllCargo() {
         // Inizializza la mappa con i colori utilizzati
         Map<Color, Integer> cargoCount = new HashMap<>();
@@ -80,6 +81,7 @@ public abstract class Ship {
 
         return cargoCount;
     }
+    */
 
     public Component getComponent(int row, int col) {
         return this.shipMatrix[row][col];
@@ -348,6 +350,7 @@ public abstract class Ship {
         numBatteries -= quantity;
     }
 
+    /*
     public void removeCargo(int i, int j, List<Color> cargoToRemove) {
         if(shipMatrix[i][j] instanceof CargoHold){
             CargoHold ch = (CargoHold) shipMatrix[i][j];
@@ -367,6 +370,7 @@ public abstract class Ship {
             sch.removeCargo(cargoToRemove);
         }
     }
+    */
 
 }
 

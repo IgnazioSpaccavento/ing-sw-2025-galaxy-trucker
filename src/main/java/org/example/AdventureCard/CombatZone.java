@@ -70,6 +70,7 @@ public class CombatZone extends AdventureCard {
         }
     }
 
+    /*
     //Zone Two
     public void playCardCargo(List<MutablePair<Player, Integer>> ranking, int indexOfPlayer, List<List<MutablePair<Point, Integer>>> batteries, List<MutablePair<Point, List<Color>>> cargo){
         removeBattery(ranking, batteries);
@@ -78,6 +79,7 @@ public class CombatZone extends AdventureCard {
             s.removeCargo(c.getKey().x, c.getKey().y, c.getValue());
         }
     }
+    */
 
 
 

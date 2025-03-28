@@ -1,5 +1,6 @@
 package org.example.AdventureCard;
 
+import org.example.Components.Cabine;
 import org.example.Components.Component;
 
 import java.awt.*;
@@ -39,5 +40,4 @@ public class AbandonedShip extends AdventureCard {
         }
         GameController.game.stepBack(player, lostDays);
     }
-
 }

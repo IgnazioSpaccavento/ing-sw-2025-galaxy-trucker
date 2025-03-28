@@ -2,13 +2,15 @@ package org.example.States;
 
 import org.example.AdventureCard.AbandonedShip;
 import org.example.AdventureCard.AdventureCard;
+import org.example.Components.Cabine;
+import org.example.Components.CargoHold;
 import org.example.Components.Component;
 import org.example.DataStructures.MutablePair;
 import org.example.GameController;
 import org.example.GameState;
 import org.example.Player;
 
-import java.awt.Point;
+import java.awt.*;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Stack;
@@ -19,6 +21,7 @@ public class AbandonedShipState extends GameState {
     private int currentPlayer;
 
     public AbandonedShipState() {
+        super();
         this.phases = new Stack<>();
         phases.addAll(Arrays.asList("Land", "Lost Astronaut"));
         this.currentPlayer = 0;
@@ -54,30 +57,15 @@ public class AbandonedShipState extends GameState {
         card.removeAstronaut(player, astronaut);
     }
 
-    public void drawCard(Player player){
-        System.out.println(player.getNickname() + ", you can't draw a card now");
-    }
-    public void takeComponent(Player player, org.example.Components.Component component){
-        System.out.println(player.getNickname() + ", you can't take a component in this game state");
-    }
-    public void bookComponent(Player player, org.example.Components.Component component){
-        System.out.println(player.getNickname() + ", you can't book a component in this game state");
-    }
-    public void putComponent(Player player, Component component, int x, int y){
-        System.out.println(player.getNickname() + ", you can't put a component in this game state");
-    }
-    public void declareCabines(Player player, List<Point> hitCabin){
-        System.out.println(player.getNickname() + ", you can't declare cabines in this game state");
-    }
-    public void declareCannonPower(Player player, List<Point> cannon){
-        System.out.println(player.getNickname() + ", you can't declare cannons in this game state");
-    }
-    public void declareEnginePower(Player player, List<Point> engine){
-        System.out.println(player.getNickname() + ", you can't declare engines in this game state");
-    }
-    public void chooseEngineComponent(Player player, List<Point> engines){
-        System.out.println(player.getNickname() + ", you can't chose engine component in this game state");
-    }
-
+    public void drawCard(Player player){}
+    public void takeComponent(Player player, org.example.Components.Component component){}
+    public void bookComponent(Player player, org.example.Components.Component component){}
+    public void putComponent(Player player, Component component, int x, int y){}
+    public void declareCabines(Player player, List<Point> hitCabin){}
+    public void declareCannonPower(Player player, List<Point> cannon){}
+    public void declareEnginePower(Player player, List<Point> engine){}
+    public void chooseEngineComponent(Player player, List<Point> engines){}
+    public void choosePlanet(Player player, int indexOfPlanet){}
+    public void addCargo(Player player, Color color, CargoHold c){}
 
 }
