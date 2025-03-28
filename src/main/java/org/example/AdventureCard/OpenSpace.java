@@ -5,9 +5,7 @@ import org.example.DataStructures.MutablePair;
 import org.example.States.*;
 
 import java.util.ArrayList;
-import java.util.Stack;
 import java.util.List;
-import java.util.Arrays;
 
 
 public class OpenSpace extends AdventureCard {

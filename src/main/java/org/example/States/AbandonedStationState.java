@@ -4,6 +4,7 @@ import org.example.AdventureCard.AbandonedStation;
 import org.example.Components.*;
 import org.example.Components.Component;
 import org.example.DataStructures.MutablePair;
+import org.example.Game;
 import org.example.GameController;
 import org.example.GameState;
 import org.example.Player;
@@ -23,7 +24,10 @@ public class AbandonedStationState extends GameState {
     Stack<String> phases;
 
     // Constructor:
+    //NON VA BENE, QUESTI VALORI TU LI PRENDI DALLA CARTA: game.getDeck().peek()
     public AbandonedStationState(List<Color> cargos, int neededAstros, int lostDays) {
+        super();
+        /*
         this.cargoOnStation = cargos;
         this.neededAstros = neededAstros;
         this.currentPlayerIndex = 0;
@@ -36,7 +40,9 @@ public class AbandonedStationState extends GameState {
         }
         phases.push("Choose astros");
         phases.push("Land");
+        */
     }
+
 
     /*
     DA MODIFICARE NON DEVI CONTROLLARE SE SONO TUTTI CARGO

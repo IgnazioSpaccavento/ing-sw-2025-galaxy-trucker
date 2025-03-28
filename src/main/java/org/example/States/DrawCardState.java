@@ -12,6 +12,11 @@ import java.awt.*;
 import java.util.List;
 
 public class DrawCardState extends GameState {
+
+    public DrawCardState() {
+        super();
+    }
+
     @Override
     public void drawCard(Player player) {
         if(!(player.equals(game.getRanking().get(0).getKey())))

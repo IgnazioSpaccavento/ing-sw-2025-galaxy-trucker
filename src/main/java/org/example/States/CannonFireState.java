@@ -5,6 +5,7 @@ import org.example.Components.*;
 import org.example.Components.Component;
 import org.example.DataStructures.MutablePair;
 import org.example.EnumerationType.Direction;
+import org.example.Game;
 import org.example.GameController;
 import org.example.GameState;
 import org.example.Player;
@@ -18,6 +19,10 @@ import static org.example.EnumerationType.Dimension.*;
 import static org.example.EnumerationType.Direction.*;
 
 public class CannonFireState extends GameState {
+
+    public CannonFireState() {
+        super();
+    }
 
     public void drawCard(Player player){}
 
