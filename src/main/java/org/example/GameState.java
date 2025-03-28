@@ -24,6 +24,8 @@ public abstract class GameState {
     }
 
     public abstract void drawCard(Player player);
+    public abstract void goBack(Player player);
+    public abstract void finishAction(Player player);
 
     public abstract void choosePlanet(Player player, int indexOfPlanet);
     public abstract void addCargo(Player player, Color color, CargoHold c);
@@ -39,6 +41,8 @@ public abstract class GameState {
     public abstract void declareEnginePower(Player player, List<Point> engine);
 
     public abstract void chooseEngineComponent(Player player, List<Point> engines);
+    public abstract void chooseBatteryComponent(Player player, List<MutablePair<Point, Integer>> batteryComponents);
+    public abstract void landOnStation(Player player, boolean land);
 
     public abstract void removeAstronaut(Player player, List<MutablePair<Point, Integer>> astronaut);
     public abstract void landToShip(Player player, boolean land);

@@ -30,6 +30,7 @@ public class Pirates extends AdventureCard {
 
     }
 
+    /*
     public void playCard(int index, int outcome, List<MutablePair<Point, Integer>> batteries, List<MutablePair<Player, Integer>> ranking){
         Player player = ranking.get(index).getKey();
         for(int i = 0; i < batteries.size(); i++){
@@ -43,6 +44,7 @@ public class Pirates extends AdventureCard {
             stepBack(index, ranking);
         }
     }
+    */
 
     public List<CannonFire> getCannonFire() {return fire;}
 

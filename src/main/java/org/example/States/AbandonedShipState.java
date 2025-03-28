@@ -67,5 +67,8 @@ public class AbandonedShipState extends GameState {
     public void chooseEngineComponent(Player player, List<Point> engines){}
     public void choosePlanet(Player player, int indexOfPlanet){}
     public void addCargo(Player player, Color color, CargoHold c){}
-
+    public void goBack(Player player) {}
+    public void finishAction(Player player) {}
+    public void chooseBatteryComponent(Player player, List<MutablePair<Point, Integer>> batteryComponents){}
+    public void landOnStation(Player player, boolean land){}
 }

@@ -30,4 +30,14 @@ public class EndGameState extends GameState {
 
     public void choosePlanet(Player player, int indexOfPlanet){}
     public void addCargo(Player player, Color color, CargoHold c){}
+
+    @Override
+    public void goBack(Player player) {}
+
+    @Override
+    public void finishAction(Player player) {}
+
+    @Override
+    public void chooseBatteryComponent(Player player, List<MutablePair<Point, Integer>> batteryComponents){}
+    public void landOnStation(Player player, boolean land){}
 }

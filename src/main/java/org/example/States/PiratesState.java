@@ -34,4 +34,9 @@ public class PiratesState extends GameState {
 
     public void choosePlanet(Player player, int indexOfPlanet){}
     public void addCargo(Player player, Color color, CargoHold c){}
+
+    public void goBack(Player player){}
+    public void finishAction(Player player) {}
+    public void landOnStation(Player player, boolean land){}
+    public void chooseBatteryComponent(Player player, List<MutablePair<Point, Integer>> batteryComponents){}
 }

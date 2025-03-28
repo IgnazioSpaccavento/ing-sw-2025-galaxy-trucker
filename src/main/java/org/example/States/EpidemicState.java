@@ -1,20 +1,51 @@
 package org.example.States;
 
-import org.example.AdventureCard.Epidemic;
-import org.example.Components.*;
 import org.example.Components.Component;
-import org.example.DataStructures.MutablePair;
-import org.example.Game;
-import org.example.GameState;
-import org.example.Player;
-
-import static org.example.EnumerationType.ConnectionType.*;
-
+import org.example.Components.*;
+import org.example.DataStructures.*;
+import org.example.*;
+import org.example.Ship.Ship;
 
 import java.awt.*;
 import java.util.List;
+import java.util.Stack;
 
 public class EpidemicState extends GameState {
+
+
+    @Override
+    public void declareCabines(Player player, List<Point> infectedCabin) {
+        /*
+    VA MODIFICATA CHECK INFECTABLE
+        if(controller.checkInfectable(player, infectedCabin)){
+            int size = infectedCabin.size();
+            Ship ship = player.getShip();
+            for(int i = 0; i < size; i++){
+                Point currenPoint = infectedCabin.get(i);
+                int x = (int) currenPoint.getX();
+                int y = (int) currenPoint.getY();
+                Cabine cabine = (Cabine) ship.getComponent(x, y);
+                if(!cabine.isInfected()){
+                    cabine.removeAstronaut(1);
+                    cabine.infect();
+                }
+            }
+        }
+
+         */
+    }
+
+
+    @Override
+    public void goBack(Player player) {
+        System.out.println("Not the right time!");
+    }
+
+    @Override
+    public void finishAction(Player player) {
+        System.out.println("Not the right time!");
+    }
+
     public void drawCard(Player player){}
 
     //Ship Making Phase:
@@ -22,13 +53,19 @@ public class EpidemicState extends GameState {
     public void bookComponent(Player player, Component component){}
     public void putComponent(Player player, Component component, int x, int y){}
 
-
-    public void declareCabines(Player player, java.util.List<Point> hitCabin){}
     public void declareCannonPower(Player player, java.util.List<Point> cannon){}
     public void declareEnginePower(Player player, java.util.List<Point> engine){}
 
+    @Override
+    public void chooseBatteryComponent(Player player, List<MutablePair<Point, Integer>> batteryComponents) {
+        System.out.println("Not the right time!");
+    }
     public void chooseEngineComponent(Player player, java.util.List<Point> engines){}
 
+    @Override
+    public void landOnStation(Player player, boolean land) {
+        System.out.println("Not the right time!");
+    }
     public void removeAstronaut(Player player, List<MutablePair<Point, Integer>> astronaut){}
     public void landToShip(Player player, boolean land){}
 

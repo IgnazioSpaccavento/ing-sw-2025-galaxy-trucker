@@ -2,6 +2,7 @@ package org.example;
 
 import org.example.AdventureCard.AdventureCard;
 import org.example.Components.Cabine;
+import org.example.Components.Component;
 import org.example.DataStructures.MutablePair;
 import org.example.States.*;
 
@@ -32,16 +33,27 @@ public class Game {
         return this.currState;
     }
 
-    public Stack<AdventureCard> getDeck(){
-        return this.deck;
-    }
-
-    public List<MutablePair<Player, Integer>> getRanking(){
-        return this.ranking;
-    }
-
     public void makeDeck(){
         // Inizializza il mazzo
+    }
+
+    public Stack<AdventureCard> getDeck(){return this.deck;}
+    public List<MutablePair<Player, Integer>> getRanking(){return this.ranking;}
+
+    public void stepForward(List<MutablePair<Player, Integer>> steps){
+        for(int i = 0; i < ranking.size(); i++){
+            MutablePair<Player, Integer> currentPair = ranking.get(i);
+            int currentPosition = ranking.get(i).getValue();
+            currentPosition += 1;
+            currentPair.setValue(currentPosition);
+            for(int j = 0; j < ranking.size(); j++){
+                if(j != i && ranking.get(j).getValue() == currentPosition){
+                    currentPosition += 1;
+                    currentPair.setValue(currentPosition);
+                }
+                // Bisogna gestire l'eliminazione del giocatore in caso di doppiaggio
+            }
+        }
     }
 
     public void stepBack(Player player, int lostDays){

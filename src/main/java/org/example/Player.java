@@ -1,6 +1,7 @@
 package org.example;
 
 import org.example.Components.Component;
+import org.example.DataStructures.MutablePair;
 import org.example.Ship.Ship;
 import org.example.Ship.ShipOne;
 import org.example.Ship.ShipTwo;
@@ -16,6 +17,8 @@ public class Player{
 
     private GameState gameState;
 
+
+    // Constructor:
     public Player(String nickname, Color color, int level, GameState gameState) {
         this.nickname = nickname;
         this.color = color;
@@ -25,7 +28,6 @@ public class Player{
         }else{
             this.ship = new ShipTwo();
         }
-
         this.gameState = gameState;
     }
 
@@ -51,15 +53,20 @@ public class Player{
     }
 
     public void drawCard() {gameState.drawCard(this);}
-
     public void declareCabines(List<Point> hitCabin) {
         gameState.declareCabines(this, hitCabin);
     }
     public void declareCannonPower(List<Point> cannon) {
         gameState.declareCannonPower(this, cannon);
     }
-    public void chooseEngineComponent(List<Point> engine) {
-        gameState.chooseEngineComponent(this, engine);
+    public void chooseEngineComponent(List<Point> engine) {gameState.chooseEngineComponent(this, engine);}
+
+
+    public void removeBattery(){
+    }
+
+    public boolean visitStation(){
+        return false;
     }
 
     public void takeComponent(Component component){
@@ -74,12 +81,12 @@ public class Player{
         gameState.putComponent(this, component, row, col);
     }
 
-    public void removeBattery(){
-    }
+    public void goBack(){gameState.goBack(this);}
+    public void finishAction(){gameState.finishAction(this);}
+    public void chooseBatteryComponent(List<MutablePair<Point, Integer>> batteryComponent){gameState.chooseBatteryComponent(this, batteryComponent);}
+    public void landOnStation(boolean land){gameState.landOnStation(this, land);}
 
-    public boolean visitStation(){
-        return false;
-    }
+    //public boolean visitStation(){return false;}
 
     public void completedShip(){}
 

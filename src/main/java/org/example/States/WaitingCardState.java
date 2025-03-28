@@ -1,0 +1,60 @@
+package org.example.States;
+
+import org.example.AdventureCard.*;
+import org.example.AdventureCard.ExternalAttack.CannonFire;
+import org.example.Components.CargoHold;
+import org.example.Components.Component;
+import org.example.DataStructures.MutablePair;
+import org.example.GameController;
+import org.example.GameState;
+import org.example.Player;
+
+import java.awt.*;
+import java.util.List;
+
+public class WaitingCardState extends GameState {
+    @Override
+    public void drawCard(Player player) {}
+
+    @Override
+    public void goBack(Player player) {}
+
+    @Override
+    public void finishAction(Player player) {}
+
+    @Override
+    public void takeComponent(Player player, Component component) {}
+
+    @Override
+    public void bookComponent(Player player, Component component) {}
+
+    @Override
+    public void putComponent(Player player, Component component, int x, int y) {
+
+    }
+
+    @Override
+    public void declareCabines(Player player, List<Point> hitCabin) {
+
+    }
+
+    @Override
+    public void declareCannonPower(Player player, List<Point> cannon) {
+
+    }
+
+    @Override
+    public void chooseEngineComponent(Player player, List<Point> engines) {
+
+    }
+
+    @Override
+    public void chooseBatteryComponent(Player player, List<MutablePair<Point, Integer>> batteryComponents){}
+
+    public void choosePlanet(Player player, int indexOfPlanet){}
+    public void addCargo(Player player, Color color, CargoHold c){}
+    public void declareEnginePower(Player player, java.util.List<Point> engine){}
+    public void landOnStation(Player player, boolean land){}
+    public void removeAstronaut(Player player, List<MutablePair<Point, Integer>> astronaut){}
+    public void landToShip(Player player, boolean land){}
+}

@@ -70,4 +70,9 @@ public class PlanetsState extends GameState {
     public void removeAstronaut(Player player, List<MutablePair<Point, Integer>> astronaut){}
     public void landToShip(Player player, boolean land){}
 
+    public void goBack(Player player){}
+    public void finishAction(Player player) {}
+    public void landOnStation(Player player, boolean land){}
+    public void chooseBatteryComponent(Player player, List<MutablePair<Point, Integer>> batteryComponents){}
+
 }

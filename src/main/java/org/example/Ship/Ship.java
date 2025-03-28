@@ -344,10 +344,16 @@ public abstract class Ship {
         numAstronaut -= numAstronautToRemove;
     }
 
-    public void removeBatteries(int i, int j, int quantity) {
-        BatteryComponent battery= (BatteryComponent) shipMatrix[i][j];
-        battery.setAvailable(battery.getAvailable()-quantity);
-        numBatteries -= quantity;
+    public void removeBatteries(List<MutablePair<Point, Integer>> usedBatteriesPerComponent) {
+        int size = usedBatteriesPerComponent.size();
+        for(int i = 0; i < size; i++){
+            int x = (int) usedBatteriesPerComponent.get(i).getKey().getX();
+            int y = (int) usedBatteriesPerComponent.get(i).getKey().getY();
+            BatteryComponent component = (BatteryComponent) this.getComponent(x, y);
+            int currentAvailable = component.getAvailability();
+            int toRemove = usedBatteriesPerComponent.get(i).getValue();
+            component.setAvailable(currentAvailable-toRemove);
+        }
     }
 
     /*

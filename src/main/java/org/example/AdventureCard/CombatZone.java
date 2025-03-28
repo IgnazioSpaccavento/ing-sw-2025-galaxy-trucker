@@ -55,6 +55,7 @@ public class CombatZone extends AdventureCard {
         stepBack(ranking, indexOfPlayer);
     }
 
+    /*
     //Zone One
     public void playCard(List<MutablePair<Player, Integer>> ranking, int indexOfPlayer, List<List<MutablePair<Point, Integer>>> batteries) {
         removeBattery(ranking, batteries);
@@ -70,7 +71,6 @@ public class CombatZone extends AdventureCard {
         }
     }
 
-    /*
     //Zone Two
     public void playCardCargo(List<MutablePair<Player, Integer>> ranking, int indexOfPlayer, List<List<MutablePair<Point, Integer>>> batteries, List<MutablePair<Point, List<Color>>> cargo){
         removeBattery(ranking, batteries);
@@ -83,7 +83,7 @@ public class CombatZone extends AdventureCard {
 
 
 
-
+    /*
     public void removeBattery(List<MutablePair<Player, Integer>> ranking, List<List<MutablePair<Point, Integer>>> batteries) {
         for(int i = 0; i<ranking.size(); i++){
             Player p = ranking.get(i).getKey();
@@ -91,7 +91,7 @@ public class CombatZone extends AdventureCard {
                 p.getShip().removeBatteries(pair.getKey().x, pair.getKey().y, pair.getValue());
             }
         }
-    }
+    }*/
 
     public void stepBack(List<MutablePair<Player, Integer>> ranking, int indexOfPlayer){
         int newPosition = ranking.get(indexOfPlayer).getValue() - lostDays;

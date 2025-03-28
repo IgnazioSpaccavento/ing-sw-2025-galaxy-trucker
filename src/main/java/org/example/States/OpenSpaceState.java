@@ -5,12 +5,68 @@ import org.example.*;
 import org.example.Components.Component;
 import org.example.DataStructures.MutablePair;
 
-import java.util.List;
-
-import java.awt.*;
+import java.lang.module.ModuleDescriptor;
 import java.util.ArrayList;
+import java.util.List;
+import java.util.*;
+import java.awt.*;
 
 public class OpenSpaceState extends GameState{
+    private List<Stack<String>> phases;
+
+    public OpenSpaceState(){
+        int size = game.getRanking().size();
+        phases = new ArrayList<>();
+        for(int i = 0; i < size; i++){
+            Stack<String> phasesP = new Stack<>();
+            phasesP.push("Choose Engines");
+            phasesP.push("Choose Battery Component");
+            phases.add(phasesP);
+        }
+    }
+
+    /*
+    NON DEVI FARE PIU' I CHECK SUI TIPI
+    @Override
+    public void chooseEngineComponent(Player player, List<Point> engines) {
+        int indexOfPlayer = game.getPlayerIndex(player);
+        Stack<String> phaseP = phases.get(indexOfPlayer);
+        if(!phaseP.peek().equals("Choose Engines"))
+            System.out.println("Not the right time!");
+
+        phaseP.pop();
+        int countDoubleEngine = controller.checkIfAllEngines(player, engines);
+        if(countDoubleEngine == -1)
+            System.out.println("Not engines or brown aliens!");
+        if(player.getShip().getNumBatteries() < countDoubleEngine)
+            System.out.println("Not enough Batteries!");
+    }
+
+    @Override
+    public void chooseBatteryComponent(Player player, List<MutablePair<Point, Integer>> batteries){
+        int indexOfPlayer = game.getPlayerIndex(player);
+        Stack<String> phaseP = phases.get(indexOfPlayer);
+        if(!phaseP.peek().equals("Choose Battery Component"))
+            System.out.println("It's not time to pick batteries!");
+
+        phaseP.pop();
+        if(controller.checkIfAllBatteries(player, batteries) == -1)
+            System.out.println("They are not battery components!");
+        else if(controller.checkIfAllBatteries(player, batteries) == 0)
+            System.out.println("There are no enough batteries in a Battery Component");
+
+    }
+    */
+
+    @Override
+    public void goBack(Player player) {
+        System.out.println("Not the right time!");
+    }
+
+    @Override
+    public void finishAction(Player player) {
+        System.out.println("Not the right time!");
+    }
     public void drawCard(Player player){}
 
     //Ship Making Phase:
@@ -18,16 +74,19 @@ public class OpenSpaceState extends GameState{
     public void bookComponent(Player player, Component component){}
     public void putComponent(Player player, Component component, int x, int y){}
 
-
     public void declareCabines(Player player, java.util.List<Point> hitCabin){}
     public void declareCannonPower(Player player, java.util.List<Point> cannon){}
     public void declareEnginePower(Player player, java.util.List<Point> engine){}
 
-    public void chooseEngineComponent(Player player, java.util.List<Point> engines){}
-
+    @Override
+    public void landOnStation(Player player, boolean land) {
+        System.out.println("Not the right time!");
+    }
     public void removeAstronaut(Player player, List<MutablePair<Point, Integer>> astronaut){}
     public void landToShip(Player player, boolean land){}
 
     public void choosePlanet(Player player, int indexOfPlanet){}
     public void addCargo(Player player, Color color, CargoHold c){}
+    public void chooseBatteryComponent(Player player, List<MutablePair<Point, Integer>> batteryComponents){}
+    public void chooseEngineComponent(Player player, java.util.List<Point> engines){}
 }
