@@ -6,13 +6,27 @@
   <component name="ChangeListManager">
     <list default="true" id="223026be-a803-4eb5-ae1d-d327e9f9168e" name="Changes" comment="merge main into greta">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/AdventureCard/Smugglers.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/AdventureCard/Smugglers.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Components/BatteryComponent.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Components/BatteryComponent.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/GameState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/GameState.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/States/AbandonedShipState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/States/AbandonedShipState.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/States/AbandonedStationState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/States/AbandonedStationState.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/States/CannonFireState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/States/CannonFireState.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/States/CombatZoneState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/States/CombatZoneState.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/States/DrawCardState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/States/DrawCardState.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/States/EndGameState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/States/EndGameState.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/States/EpidemicState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/States/EpidemicState.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/States/GameStartState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/States/GameStartState.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/States/MeteorSwarmState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/States/MeteorSwarmState.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/States/OpenSpaceState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/States/OpenSpaceState.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/States/PiratesState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/States/PiratesState.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/States/PlanetsState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/States/PlanetsState.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/States/SabotageState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/States/SabotageState.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/States/SlaversState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/States/SlaversState.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/States/SmugglersState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/States/SmugglersState.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/States/StarDustState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/States/StarDustState.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/States/WaitingCardState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/States/WaitingCardState.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/org/example/States/WaitingPlayersState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/States/WaitingPlayersState.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/AdventureCard/Smugglers.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/AdventureCard/Smugglers.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/GameController.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/GameController.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Components/BatteryComponent.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/Components/BatteryComponent.class" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/target/classes/org/example/GameState.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/GameState.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Player.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/Player.class" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/target/classes/org/example/States/AbandonedShipState.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/States/AbandonedShipState.class" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/target/classes/org/example/States/AbandonedStationState.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/States/AbandonedStationState.class" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/target/classes/org/example/States/CannonFireState.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/States/CannonFireState.class" afterDir="false" />
@@ -77,38 +91,38 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent"><![CDATA[{
-  "keyToString": {
-    "Application.GameView.executor": "Run",
-    "JUnit.AbandonedShipTest.executor": "Run",
-    "JUnit.AbandonedShipTest.testGiveCredit.executor": "Run",
-    "JUnit.AbandonedShipTest.testPlayCard.executor": "Run",
-    "JUnit.AbandonedShipTest.testRemoveAstronaut.executor": "Run",
-    "JUnit.CombatZoneTest.executor": "Run",
-    "JUnit.MutablePairTest.executor": "Run",
-    "JUnit.PlanetsTest.executor": "Run",
-    "JUnit.SmugglersTest.executor": "Run",
-    "RunOnceActivity.ShowReadmeOnStart": "true",
-    "RunOnceActivity.git.unshallow": "true",
-    "com.intellij.testIntegration.createTest.CreateTestDialog.defaultLibrary": "JUnit5",
-    "com.intellij.testIntegration.createTest.CreateTestDialog.defaultLibrarySuperClass.JUnit5": "",
-    "com.intellij.testIntegration.createTest.CreateTestDialog.includeInheritedMembers": "true",
-    "git-widget-placeholder": "#6 on temp",
-    "ignore.virus.scanning.warn.message": "true",
-    "kotlin-language-version-configured": "true",
-    "last_opened_file_path": "D:/Downloads/Progetto Software/ing-sw-2025-spaccavento-selva-severi-shin",
-    "node.js.detected.package.eslint": "true",
-    "node.js.detected.package.tslint": "true",
-    "node.js.selected.package.eslint": "(autodetect)",
-    "node.js.selected.package.tslint": "(autodetect)",
-    "nodejs_package_manager_path": "npm",
-    "project.structure.last.edited": "Modules",
-    "project.structure.proportion": "0.15",
-    "project.structure.side.proportion": "0.2",
-    "settings.editor.selected.configurable": "editor.preferences.completion",
-    "vue.rearranger.settings.migration": "true"
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;Application.GameView.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.AbandonedShipTest.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.AbandonedShipTest.testGiveCredit.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.AbandonedShipTest.testPlayCard.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.AbandonedShipTest.testRemoveAstronaut.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.CombatZoneTest.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.MutablePairTest.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.PlanetsTest.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.SmugglersTest.executor&quot;: &quot;Run&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;com.intellij.testIntegration.createTest.CreateTestDialog.defaultLibrary&quot;: &quot;JUnit5&quot;,
+    &quot;com.intellij.testIntegration.createTest.CreateTestDialog.defaultLibrarySuperClass.JUnit5&quot;: &quot;&quot;,
+    &quot;com.intellij.testIntegration.createTest.CreateTestDialog.includeInheritedMembers&quot;: &quot;true&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;#6 on temp&quot;,
+    &quot;ignore.virus.scanning.warn.message&quot;: &quot;true&quot;,
+    &quot;kotlin-language-version-configured&quot;: &quot;true&quot;,
+    &quot;last_opened_file_path&quot;: &quot;D:/Downloads/Progetto Software/ing-sw-2025-spaccavento-selva-severi-shin&quot;,
+    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
+    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
+    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
+    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
+    &quot;project.structure.last.edited&quot;: &quot;Modules&quot;,
+    &quot;project.structure.proportion&quot;: &quot;0.15&quot;,
+    &quot;project.structure.side.proportion&quot;: &quot;0.2&quot;,
+    &quot;settings.editor.selected.configurable&quot;: &quot;editor.preferences.completion&quot;,
+    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
   }
-}]]></component>
+}</component>
   <component name="RecentsManager">
     <key name="CreateTestDialog.Recents.Supers">
       <recent name="" />
@@ -282,17 +296,6 @@
   <component name="VcsManagerConfiguration">
     <MESSAGE value="merge main into greta" />
     <option name="LAST_COMMIT_MESSAGE" value="merge main into greta" />
-  </component>
-  <component name="XDebuggerManager">
-    <breakpoint-manager>
-      <breakpoints>
-        <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/org/example/States/AbandonedShipState.java</url>
-          <line>32</line>
-          <option name="timeStamp" value="1" />
-        </line-breakpoint>
-      </breakpoints>
-    </breakpoint-manager>
   </component>
   <component name="com.intellij.coverage.CoverageDataManagerImpl">
     <SUITE FILE_PATH="coverage/sw_2025$MutablePairTest.ic" NAME="MutablePairTest Coverage Results" MODIFIED="1743158402368" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">

@@ -12,6 +12,9 @@ import java.util.List;
 public class WaitingPlayersState extends GameState {
     @Override
     public void drawCard(Player player) {System.out.println("Not now!");}
+
+    public void ready(Player player){}
+
     @Override
     public void takeComponent(Player player, Component component) {System.out.println("Not now!");}
     @Override

@@ -59,6 +59,8 @@ public class OpenSpaceState extends GameState{
     }
     */
 
+    public void ready(Player player){}
+
     @Override
     public void goBack(Player player) {
         System.out.println("Not the right time!");

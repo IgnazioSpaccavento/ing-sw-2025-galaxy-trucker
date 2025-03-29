@@ -44,6 +44,8 @@ public class WaitingCardState extends GameState {
 
     }
 
+    public void ready(Player player){}
+
     @Override
     public void chooseBatteryComponent(Player player, List<MutablePair<Point, Integer>> batteryComponents){}
 

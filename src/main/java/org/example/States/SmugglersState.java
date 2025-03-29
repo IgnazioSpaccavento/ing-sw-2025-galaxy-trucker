@@ -177,7 +177,7 @@ public class SmugglersState extends GameState {
 
 
 
-
+    public void ready(Player player){}
 
     public void drawCard(Player player){}
 

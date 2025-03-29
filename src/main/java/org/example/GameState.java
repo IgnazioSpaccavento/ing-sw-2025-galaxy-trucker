@@ -22,6 +22,8 @@ public abstract class GameState {
 
     }
 
+    public abstract void ready(Player player);
+
     public abstract void drawCard(Player player);
     public abstract void goBack(Player player);
     public abstract void finishAction(Player player);

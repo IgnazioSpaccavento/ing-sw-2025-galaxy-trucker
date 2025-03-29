@@ -39,6 +39,7 @@ public class EpidemicState extends GameState {
          */
     }
 
+    public void ready(Player player){}
 
     @Override
     public void goBack(Player player) {

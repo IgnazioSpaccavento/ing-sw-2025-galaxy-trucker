@@ -60,6 +60,8 @@ public class AbandonedStationState extends GameState {
     }
     */
 
+    public void ready(Player player){}
+
     @Override
     public void landOnStation(Player player, boolean land) {
         if (!(phases.peek().equals("Land"))) {

@@ -12,6 +12,8 @@ import java.util.List;
 public class EndGameState extends GameState {
     public void drawCard(Player player){}
 
+    public void ready(Player player){}
+
     //Ship Making Phase:
     public void takeComponent(Player player, Component component){}
     public void bookComponent(Player player, Component component){}

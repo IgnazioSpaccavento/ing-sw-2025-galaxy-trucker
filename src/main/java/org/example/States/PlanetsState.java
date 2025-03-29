@@ -17,6 +17,7 @@ public class PlanetsState extends GameState {
     int currentPlayer;
     List<Stack<String>> phases;
     HashMap<Player, HashMap<Color, Integer>> choices;
+    private List<Player> playersReady;
 
     public PlanetsState(int numPlayers){
         super();
@@ -26,6 +27,7 @@ public class PlanetsState extends GameState {
         for (int i = 0; i < numPlayers; i++) {
             phases.get(i).addAll(Arrays.asList("Choose planet", "Take cargo"));
         }
+        playersReady = new ArrayList<>(numPlayers);
     }
 
     public void choosePlanet(Player player, int indexOfPlanet){
@@ -56,6 +58,16 @@ public class PlanetsState extends GameState {
         }
         cargo.put(color, cargo.get(color) - 1);
         card.addCargo(player, color, c);
+    }
+
+    public void ready(Player player) {
+        if(this.playersReady.contains(player)){
+            throw new IllegalStateException(player.getNickname() + " is already ready");
+        }
+        this.playersReady.add(player);
+        if(this.playersReady.size() == game.getRanking().size()){
+            game.setNewGameState(new DrawCardState());
+        }
     }
 
     public void drawCard(Player player){}

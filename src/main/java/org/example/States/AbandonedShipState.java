@@ -11,6 +11,7 @@ import org.example.GameState;
 import org.example.Player;
 
 import java.awt.*;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Stack;
@@ -19,12 +20,14 @@ public class AbandonedShipState extends GameState {
 
     private Stack<String> phases;
     private int currentPlayer;
+    private List<Player> playersReady;
 
     public AbandonedShipState() {
         super();
         this.phases = new Stack<>();
         phases.addAll(Arrays.asList("Land", "Lost Astronaut"));
         this.currentPlayer = 0;
+        playersReady = new ArrayList<>();
     }
 
     public void landToShip(Player player, boolean land) {
@@ -55,6 +58,16 @@ public class AbandonedShipState extends GameState {
         AbandonedShip card = (AbandonedShip) game.getDeck().peek();
         card.giveCredit(player);
         card.removeAstronaut(player, astronaut);
+    }
+
+    public void ready(Player player) {
+        if(this.playersReady.contains(player)){
+            throw new IllegalStateException(player.getNickname() + " is already ready");
+        }
+        this.playersReady.add(player);
+        if(this.playersReady.size() == game.getRanking().size()){
+            game.setNewGameState(new DrawCardState());
+        }
     }
 
     public void drawCard(Player player){}
