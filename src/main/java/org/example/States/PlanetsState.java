@@ -1,8 +1,7 @@
 package org.example.States;
 
 import org.example.AdventureCard.Planets;
-import org.example.Components.Cabine;
-import org.example.Components.CargoHold;
+import org.example.Components.*;
 import org.example.Components.Component;
 import org.example.DataStructures.MutablePair;
 import org.example.GameController;
@@ -64,11 +63,19 @@ public class PlanetsState extends GameState {
     public void bookComponent(Player player, org.example.Components.Component component){}
     public void putComponent(Player player, Component component, int x, int y){}
     public void declareCabines(Player player, List<Point> hitCabin){}
-    public void declareCannonPower(Player player, List<Point> cannon){}
+    public void declareCannonPower(Player player){}
     public void declareEnginePower(Player player, List<Point> engine){}
     public void chooseEngineComponent(Player player, List<Point> engines){}
     public void removeAstronaut(Player player, List<MutablePair<Point, Integer>> astronaut){}
     public void landToShip(Player player, boolean land){}
+
+    public void declareSingleCannon(Player player, SingleCannon cannon) {}
+    public void declareDoubleCannon(Player player, DoubleCannon cannon, BatteryComponent battery) {}
+    public void declarePurpleAlien(Player player, Cabine cabine) {}
+    public void removeBattery(Player player, BatteryComponent battery) {}
+    public void removeCargo(Player player, Color color, CargoHold cargoHold) {}
+    public void chooseToAttack(Player player, boolean choice) {}
+    public void endCard(Player player) {}
 
     public void goBack(Player player){}
     public void finishAction(Player player) {}

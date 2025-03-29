@@ -1,6 +1,5 @@
 package org.example;
-import org.example.Components.Cabine;
-import org.example.Components.CargoHold;
+import org.example.Components.*;
 import org.example.Components.Component;
 import org.example.DataStructures.MutablePair;
 
@@ -37,7 +36,7 @@ public abstract class GameState {
 
 
     public abstract void declareCabines(Player player, List<Point> hitCabin);
-    public abstract void declareCannonPower(Player player, List<Point> cannon);
+    public abstract void declareCannonPower(Player player);
     public abstract void declareEnginePower(Player player, List<Point> engine);
 
     public abstract void chooseEngineComponent(Player player, List<Point> engines);
@@ -46,5 +45,13 @@ public abstract class GameState {
 
     public abstract void removeAstronaut(Player player, List<MutablePair<Point, Integer>> astronaut);
     public abstract void landToShip(Player player, boolean land);
+
+    public abstract void declareSingleCannon(Player player, SingleCannon cannon);
+    public abstract void declareDoubleCannon(Player player, DoubleCannon cannon, BatteryComponent battery);
+    public abstract void declarePurpleAlien(Player player, Cabine cabine);
+    public abstract void removeBattery(Player player, BatteryComponent battery);
+    public abstract void removeCargo(Player player, Color color, CargoHold cargoHold);
+    public abstract void chooseToAttack(Player player, boolean choice);
+    public abstract void endCard(Player player);
 
 }

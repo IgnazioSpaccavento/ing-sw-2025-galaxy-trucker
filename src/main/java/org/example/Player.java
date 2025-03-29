@@ -1,5 +1,6 @@
 package org.example;
 
+import org.example.Components.*;
 import org.example.Components.Component;
 import org.example.DataStructures.MutablePair;
 import org.example.Ship.Ship;
@@ -28,6 +29,7 @@ public class Player{
         }else{
             this.ship = new ShipTwo();
         }
+
         this.gameState = gameState;
     }
 
@@ -56,18 +58,19 @@ public class Player{
     public void declareCabines(List<Point> hitCabin) {
         gameState.declareCabines(this, hitCabin);
     }
-    public void declareCannonPower(List<Point> cannon) {
-        gameState.declareCannonPower(this, cannon);
-    }
+
     public void chooseEngineComponent(List<Point> engine) {gameState.chooseEngineComponent(this, engine);}
 
 
     public void removeBattery(){
     }
 
-    public boolean visitStation(){
+    public boolean visitStation() {
         return false;
     }
+
+    public void declareCannonPower() {gameState.declareCannonPower(this);}
+
 
     public void takeComponent(Component component){
         gameState.takeComponent(this, component);
@@ -85,6 +88,15 @@ public class Player{
     public void finishAction(){gameState.finishAction(this);}
     public void chooseBatteryComponent(List<MutablePair<Point, Integer>> batteryComponent){gameState.chooseBatteryComponent(this, batteryComponent);}
     public void landOnStation(boolean land){gameState.landOnStation(this, land);}
+    public void addCargo(Color color, CargoHold cargoHold) {gameState.addCargo(this, color, cargoHold);}
+    public void removeCargo(Color color, CargoHold cargoHold) {gameState.removeCargo(this, color, cargoHold);}
+    public void removeBattery(BatteryComponent battery){gameState.removeBattery(this, battery);}
+    public void chooseToAttack(boolean choice) {gameState.chooseToAttack(this, choice);}
+    public void endCard() {gameState.endCard(this);}
+    public void declareSingleCannon(SingleCannon cannon) {gameState.declareSingleCannon(this, cannon);}
+    public void declareDoubleCannon(DoubleCannon cannon, BatteryComponent battery) {gameState.declareDoubleCannon(this, cannon, battery);}
+    public void declarePurpleAlien(Cabine cabine) {gameState.declarePurpleAlien(this, cabine);}
+
 
     //public boolean visitStation(){return false;}
 

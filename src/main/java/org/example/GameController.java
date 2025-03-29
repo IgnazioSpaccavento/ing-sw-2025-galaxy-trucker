@@ -28,7 +28,7 @@ public class GameController {
         return true;
     }
 
-    // @ returns true if the player ho performed the action is respecting his turn of choice
+    // @ returns true if the player who performed the action is respecting his turn of choice
 
     public boolean allowedToChoose(Player player, int allowedIndex){
         Player allowedPlayer = game.getRanking().get(allowedIndex).getKey();
@@ -86,5 +86,19 @@ public class GameController {
     }
 
      */
+
+    public boolean checkRemovedCargo(Player p, Color color, CargoHold cargoHold) {
+        if (!cargoHold.getCargo().contains(color)) {
+            return false;
+        }
+        return true;
+    }
+
+    public boolean checkBattery(Player p, BatteryComponent battery) {
+        if (battery.getAvailability() == 0) {
+            return false;
+        }
+        return true;
+    }
 
 }

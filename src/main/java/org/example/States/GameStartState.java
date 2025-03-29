@@ -1,5 +1,6 @@
 package org.example.States;
 
+import org.example.Components.*;
 import org.example.Components.Cabine;
 import org.example.Components.Component;
 import org.example.DataStructures.MutablePair;
@@ -40,7 +41,7 @@ public class GameStartState extends GameState {
 
     }
     public void declareCabines(Player player, List<Point> hitCabin){}
-    public void declareCannonPower(Player player, List<Point> cannon){}
+    public void declareCannonPower(Player player){}
     public void declareEnginePower(Player player, List<Point> engine){}
 
     public void chooseEngineComponent(Player player, List<Point> engines){}
@@ -53,4 +54,11 @@ public class GameStartState extends GameState {
     public void choosePlanet(Player player, int indexOfPlanet){}
     public void addCargo(Player player, Color color, CargoHold c){}
 
+    public void declareSingleCannon(Player player, SingleCannon cannon) {}
+    public void declareDoubleCannon(Player player, DoubleCannon cannon, BatteryComponent battery) {}
+    public void declarePurpleAlien(Player player, Cabine cabine) {}
+    public void removeBattery(Player player, BatteryComponent battery) {}
+    public void removeCargo(Player player, Color color, CargoHold cargoHold) {}
+    public void chooseToAttack(Player player, boolean choice) {}
+    public void endCard(Player player) {}
 }

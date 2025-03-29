@@ -1,5 +1,6 @@
 package org.example.AdventureCard;
 
+import org.example.Components.BatteryComponent;
 import org.example.Components.CargoHold;
 import org.example.Components.Component;
 import org.example.DataStructures.MutablePair;
@@ -76,14 +77,24 @@ public class Smugglers extends AdventureCard {
             }
         }
     }
-
-    public int getCannonStrength() {
-        return cannonStrength;
-    }
+*/
+    public int getCannonStrength() {return cannonStrength;}
 
     public int getLostCargo() {return lostCargo;}
 
     public List<Color> getCargo() {return cargo;}
+
+    public void removeCargo(Player player, Color color, CargoHold cargoHold) {
+        cargoHold.removeCargo(color);
+    }
+
+    public void removeBatterie(Player player, BatteryComponent battery) {
+        battery.setAvailable(battery.getAvailable() - 1);
+    }
+
+    public void addCargo(Player player, Color color, CargoHold cargoHold) {
+        cargoHold.addCargo(color);
+    }
 
     public void stepBack(int index, List<MutablePair<Player, Integer>> ranking) {
         int newPosition = ranking.get(index).getValue() - lostDays;
@@ -99,5 +110,5 @@ public class Smugglers extends AdventureCard {
         Collections.sort(ranking, Comparator.comparing(MutablePair<Player, Integer>::getValue).reversed());
     }
 
-     */
+
 }

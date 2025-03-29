@@ -1,6 +1,6 @@
 package org.example.States;
 
-import org.example.Components.CargoHold;
+import org.example.Components.*;
 import org.example.Components.Component;
 import org.example.DataStructures.MutablePair;
 import org.example.GameState;
@@ -31,9 +31,18 @@ public class WaitingPlayersState extends GameState {
     public void finishAction(Player player) {}
     public void choosePlanet(Player player, int indexOfPlanet){}
     public void addCargo(Player player, Color color, CargoHold c){}
+    public void declareCannonPower(Player player){}
     public void declareEnginePower(Player player, java.util.List<Point> engine){}
     public void landOnStation(Player player, boolean land){}
     public void removeAstronaut(Player player, List<MutablePair<Point, Integer>> astronaut){}
     public void landToShip(Player player, boolean land){}
+
+    public void declareSingleCannon(Player player, SingleCannon cannon) {}
+    public void declareDoubleCannon(Player player, DoubleCannon cannon, BatteryComponent battery) {}
+    public void declarePurpleAlien(Player player, Cabine cabine) {}
+    public void removeBattery(Player player, BatteryComponent battery) {}
+    public void removeCargo(Player player, Color color, CargoHold cargoHold) {}
+    public void chooseToAttack(Player player, boolean choice) {}
+    public void endCard(Player player) {}
 
 }
