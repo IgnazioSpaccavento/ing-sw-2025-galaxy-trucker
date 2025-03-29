@@ -31,13 +31,42 @@ public class DrawCardState extends GameState {
     //Ship Making Phase:
     public void takeComponent(Player player, org.example.Components.Component component){}
     public void bookComponent(Player player, org.example.Components.Component component){}
-    public void putComponent(Player player, Component component, int x, int y){}
+
+    @Override
+    public void putComponent(Player player, int x, int y, int idComponent) {
+
+    }
+
+    @Override
+    public void shiftClockWise90(Player player, int idComponent) {
+
+    }
 
     @Override
     public void chooseBatteryComponent(Player player, List<MutablePair<Point, Integer>> batteryComponents){}
     public void declareCabines(Player player, List<Point> hitCabin){}
     public void declareCannonPower(Player player, List<Point> cannon){}
     public void declareEnginePower(Player player, List<Point> engine){}
+
+    @Override
+    public void addCargos(Player player, List<MutablePair<Point, Color>> addedCargo) {
+
+    }
+
+    @Override
+    public void chooseCargoToAdd(Player player, Color cargo) {
+
+    }
+
+    @Override
+    public void chooseCabineComponent(Player player, List<MutablePair<Point, Integer>> chosenCabAndAstros) {
+
+    }
+
+    @Override
+    public void chooseCargoHoldComponent(Player player, List<Point> cargoHolds) {
+
+    }
 
     public void chooseEngineComponent(Player player, List<Point> engines){}
 

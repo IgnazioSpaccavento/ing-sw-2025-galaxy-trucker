@@ -31,10 +31,12 @@ public abstract class GameState {
     public abstract void addCargo(Player player, Color color, CargoHold c);
 
     //Ship Making Phase:
-    public abstract void takeComponent(Player player, Component component);
-    public abstract void bookComponent(Player player, Component component);
-    public abstract void putComponent(Player player, Component component, int x, int y);
-
+    public abstract void putComponent(Player player, int x, int y, int idComponent);
+    public abstract void shiftClockWise90(Player player, int idComponent);
+    public abstract void takeComponent(Player player, int idComponent);
+    public abstract void bookComponent(Player player, int idComponent);
+    public abstract void uncoverComponent(Player player, int idComponent);
+    public abstract void pickDeck(Player player, int deckIndex);
 
     public abstract void declareCabines(Player player, List<Point> hitCabin);
     public abstract void declareCannonPower(Player player, List<Point> cannon);

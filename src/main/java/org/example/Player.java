@@ -1,5 +1,6 @@
 package org.example;
 
+import org.example.AdventureCard.AdventureCard;
 import org.example.Components.Component;
 import org.example.DataStructures.MutablePair;
 import org.example.Ship.Ship;
@@ -69,34 +70,24 @@ public class Player{
         return false;
     }
 
-    public void takeComponent(Component component){
-        gameState.takeComponent(this, component);
-    }
+    // Ship making phase:
+    public void putComponent(int idComponent, int row, int col){gameState.putComponent(this, row, col, idComponent);}
+    public void shiftClockWise90(int idComponent){gameState.shiftClockWise90(this, idComponent);}
+    public void takeComponent(int idComponent){gameState.takeComponent(this, idComponent);}
+    public void bookComponent(int idComponent){gameState.bookComponent(this, idComponent);}
+    public void uncoverComponent(int idComponent){gameState.uncoverComponent(this, idComponent);}
 
-    public void bookComponent(Component component){
-        gameState.bookComponent(this, component);
-    }
-
-    public void putComponent(Component component, int row, int col){
-        gameState.putComponent(this, component, row, col);
-    }
 
     public void goBack(){gameState.goBack(this);}
     public void finishAction(){gameState.finishAction(this);}
     public void chooseCargoHoldComponent(List<Point> cargoHolds){gameState.chooseCargoHoldComponent(this, cargoHolds);}
     public void chooseBatteryComponent(List<MutablePair<Point, Integer>> batteryComponent){gameState.chooseBatteryComponent(this, batteryComponent);}
     public void landOnStation(boolean land){gameState.landOnStation(this, land);}
-
-    //public boolean visitStation(){return false;}
-
+    public void pickDeck(int deckIndex){gameState.}
     public void completedShip(){}
 
-    public void pickDeck(){}
 
-    /*
-    public int rollDice(){
-    }
-     */
+
 
     @Override
     public boolean equals(Object o) {

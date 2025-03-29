@@ -13,80 +13,59 @@ import java.util.*;
 import java.util.List;
 
 public abstract class Ship {
-    private int numLoseComponent;
+    private int numLostComponent;
     private int numBatteries;
     private int numAstronaut;
     private int bookableComponent;
+    private List<Integer> bookedComponents;
     protected Component shipMatrix[][];
 
     public Ship() {
-        this.numLoseComponent = 0;
+        this.numLostComponent = 0;
         this.numBatteries = 0;
         this.numAstronaut = 0;
         this.bookableComponent = 2;
+        bookedComponents = new ArrayList<>();
         this.shipMatrix = new Component[11][12];
     }
 
-    public int getNumAstronaut(){
-        return this.numAstronaut;
+    // Ship initialization:
+    public void setNotPlaceableInRange(int startX, int endX, int startY, int endY) {
+        for (int i = startX; i <= endX; i++)
+            for (int j = startY; j <= endY; j++)
+                shipMatrix[i][j] = new NotPlaceble("Not Placeble");
+    }
+    public void setNotPlaceableInRow(int row, int[] columns) {
+        for (int col : columns)
+            shipMatrix[row][col] = new NotPlaceble("Not Placeble");
+
+    }
+    public void setEmptyInRange(int startX, int endX, int startY, int endY){
+        for(int i = startX; i <= endX; i++)
+            for(int j = startY; j <= endY; j++)
+                shipMatrix[i][j] = new Empty("Empty");
+    }
+    public void setEmptyInRow(int row, int[] columns) {
+        for (int col : columns)
+            shipMatrix[row][col] = new Empty("Empty");
     }
 
-    public int getNumLoseComponent(){
-        return this.numLoseComponent;
+    // Ship making:
+    public void putComponent(int row, int col, Component component){shipMatrix[row][col] = component;}
+    public void bookComponent(int id){
+        bookedComponents.add(id);
+        bookableComponent--;
     }
 
-    public int getNumBatteries(){
-        return this.numBatteries;
-    }
+    // Get methods:
+    public int getBookableComponent(){return this.bookableComponent;}
+    public int getNumAstronaut(){return this.numAstronaut;}
+    public int getNumLostComponent(){return this.numLostComponent;}
+    public int getNumBatteries(){return this.numBatteries;}
+    public Component[][] getShipMatrix(){return this.shipMatrix;}
+    public Component getComponent(int row, int col) {return this.shipMatrix[row][col];}
 
-    public Component[][] getShip(){
-        return this.shipMatrix;
-    }
-
-    /*
-    * Se è prenotabile, decrementa e restituisce true, altrimenti restituisce false
-     */
-    public boolean decreaseBookableComponent(){
-        if(bookableComponent > 0){
-            this.bookableComponent --;
-            return true;
-        }
-        return false;
-    }
-
-    /*
-    public Map<Color, Integer> getAllCargo() {
-        // Inizializza la mappa con i colori utilizzati
-        Map<Color, Integer> cargoCount = new HashMap<>();
-        cargoCount.put(Color.RED, 0);
-        cargoCount.put(Color.BLUE, 0);
-        cargoCount.put(Color.GREEN, 0);
-        cargoCount.put(Color.YELLOW, 0);
-
-        List<Point> cargoHolds = findComponentByType(CargoHold.class);
-        for (Point p : cargoHolds) {
-            CargoHold ch = (CargoHold) getComponent(p.x, p.y);
-            for (Color color : ch.getCargo()) {
-                cargoCount.put(color, cargoCount.get(color) + 1);
-            }
-        }
-
-        List<Point> specialCargoHolds = findComponentByType(SpecialCargoHold.class);
-        for (Point p : specialCargoHolds) {
-            SpecialCargoHold sch = (SpecialCargoHold) getComponent(p.x, p.y);
-            for (Color color : sch.getCargo()) {
-                cargoCount.put(color, cargoCount.get(color) + 1);
-            }
-        }
-
-        return cargoCount;
-    }
-    */
-
-    public Component getComponent(int row, int col) {
-        return this.shipMatrix[row][col];
-    }
-
+    // Other utilities:
     public List<Point> findComponentByType(Class<? extends Component> targetType) {
         List<Point> targetComponent = new ArrayList<>();
         for (int i = 0; i < 5; i++) {
@@ -98,17 +77,12 @@ public abstract class Ship {
         return targetComponent;
     }
 
-    public boolean checkCompatibility() {
-        return true;
-    }
-
     //bisogna gestire il fatto che se si toglie un componente vanno tolti anche quelli che sono collegati solo a lui
     public void removeComponent(int row, int col){
         if(row >= 0 && row < 12 && col >= 0 && col < 11) {
             Component removed = shipMatrix[row][col];
-
             if (!(removed instanceof Empty) && !(removed instanceof NotPlaceble)) {
-                numLoseComponent++;
+                numLostComponent++;
                 shipMatrix[row][col] = new Empty();
             }
         }

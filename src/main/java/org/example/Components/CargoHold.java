@@ -10,8 +10,8 @@ public class CargoHold extends Component{
     private List<Color> cargo;
     private boolean Special;
 
-    public CargoHold(ConnectionType front, ConnectionType left, ConnectionType right, ConnectionType back, boolean isSpecial, int size) {
-        super(front, left, right, back);
+    public CargoHold(ConnectionType front, ConnectionType left, ConnectionType right, ConnectionType back, int id, String type, boolean isSpecial, int size) {
+        super(front, left, right, back, id, type);
         this.size = size;
         this.Special = isSpecial;
     }
@@ -34,6 +34,14 @@ public class CargoHold extends Component{
         for(Color c : cargo){
             addCargo(c);
         }
+    }
+
+    public int getNumOfCargoByColor(Color color){
+        int cont = 0;
+        for(int i = 0; i < cargo.size(); i++)
+            if(cargo.get(i).equals(color))
+                cont++;
+        return cont;
     }
 
     public void removeCargo(Color color){
