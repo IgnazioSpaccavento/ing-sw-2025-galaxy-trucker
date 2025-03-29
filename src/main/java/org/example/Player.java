@@ -83,6 +83,7 @@ public class Player{
 
     public void goBack(){gameState.goBack(this);}
     public void finishAction(){gameState.finishAction(this);}
+    public void chooseCargoHoldComponent(List<Point> cargoHolds){gameState.chooseCargoHoldComponent(this, cargoHolds);}
     public void chooseBatteryComponent(List<MutablePair<Point, Integer>> batteryComponent){gameState.chooseBatteryComponent(this, batteryComponent);}
     public void landOnStation(boolean land){gameState.landOnStation(this, land);}
 

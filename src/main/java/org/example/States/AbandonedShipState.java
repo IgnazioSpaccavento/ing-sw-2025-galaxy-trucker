@@ -65,6 +65,27 @@ public class AbandonedShipState extends GameState {
     public void declareCabines(Player player, List<Point> hitCabin){}
     public void declareCannonPower(Player player, List<Point> cannon){}
     public void declareEnginePower(Player player, List<Point> engine){}
+
+    @Override
+    public void addCargos(Player player, List<MutablePair<Point, Color>> addedCargo) {
+
+    }
+
+    @Override
+    public void chooseCargoToAdd(Player player, Color cargo) {
+
+    }
+
+    @Override
+    public void chooseCabineComponent(Player player, List<MutablePair<Point, Integer>> chosenCabAndAstros) {
+
+    }
+
+    @Override
+    public void chooseCargoHoldComponent(Player player, List<Point> cargoHolds) {
+
+    }
+
     public void chooseEngineComponent(Player player, List<Point> engines){}
     public void choosePlanet(Player player, int indexOfPlanet){}
     public void addCargo(Player player, Color color, CargoHold c){}

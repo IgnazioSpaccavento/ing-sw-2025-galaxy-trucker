@@ -45,6 +45,7 @@ public class GameController {
         return true;
     }
 
+    // NON PENSO SERVA - michele
     // @ returns true if the indicated cargos are available in the card
     public boolean checkCargoMatch(Color chosenCargo, List<Color> available){
         int size = available.size();

@@ -40,6 +40,10 @@ public abstract class GameState {
     public abstract void declareCannonPower(Player player, List<Point> cannon);
     public abstract void declareEnginePower(Player player, List<Point> engine);
 
+    public abstract void addCargos(Player player, List<MutablePair<Point, Color>> addedCargo);
+    public abstract void chooseCargoToAdd(Player player, Color cargo);
+    public abstract void chooseCabineComponent(Player player, List<MutablePair<Point, Integer>> chosenCabAndAstros);
+    public abstract void chooseCargoHoldComponent(Player player, List<Point> cargoHolds);
     public abstract void chooseEngineComponent(Player player, List<Point> engines);
     public abstract void chooseBatteryComponent(Player player, List<MutablePair<Point, Integer>> batteryComponents);
     public abstract void landOnStation(Player player, boolean land);

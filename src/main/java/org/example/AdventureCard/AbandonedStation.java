@@ -29,6 +29,11 @@ public class AbandonedStation extends AdventureCard {
     public void playCard(Game game){
         List<MutablePair<Player, Integer>> ranking = game.getRanking();
         System.out.println(ranking.get(0).getKey().getNickname() + " drawed an Abandoned Station card!");
-        game.setNewGameState(new AbandonedStationState(cargo, neededAstros, lostDays));
+        game.setNewGameState(new AbandonedStationState());
     }
+
+    public List<Color> getCargoList(){
+        return this.cargo;
+    }
+    public int getLostDays(){return this.lostDays;}
 }
