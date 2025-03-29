@@ -1,6 +1,9 @@
 package org.example;
 
+import org.example.Components.BatteryComponent;
+import org.example.Components.CargoHold;
 import org.example.Components.Component;
+import org.example.DataStructures.MutablePair;
 import org.example.Ship.Ship;
 import org.example.Ship.ShipOne;
 import org.example.Ship.ShipTwo;
@@ -55,9 +58,11 @@ public class Player{
     public void declareCabines(List<Point> hitCabin) {
         gameState.declareCabines(this, hitCabin);
     }
-    public void declareCannonPower(List<Point> cannon) {
-        gameState.declareCannonPower(this, cannon);
+
+    public void declareCannonPower(List<Point> cannon, List<MutablePair<Point, Integer>> batteries) {
+        gameState.declareCannonPower(this, cannon, batteries);
     }
+
     public void chooseEngineComponent(List<Point> engine) {
         gameState.chooseEngineComponent(this, engine);
     }
@@ -74,8 +79,11 @@ public class Player{
         gameState.putComponent(this, component, row, col);
     }
 
-    public void removeBattery(){
-    }
+    public void addCargo(Color color, CargoHold cargoHold) {gameState.addCargo(this, color, cargoHold);}
+    public void removeCargo(Color color, CargoHold cargoHold) {gameState.removeCargo(this, color, cargoHold);}
+    public void removeBattery(BatteryComponent battery){gameState.removeBattery(this, battery);}
+    public void chooseToAttack(boolean choice) {gameState.chooseToAttack(this, choice);}
+    public void endCard() {gameState.endCard(this);}
 
     public boolean visitStation(){
         return false;
