@@ -4,6 +4,7 @@ import org.example.AdventureCard.Smugglers;
 import org.example.Components.*;
 import org.example.Components.Component;
 import org.example.DataStructures.MutablePair;
+import org.example.EnumerationType.ConnectionType;
 import org.example.GameState;
 import org.example.Player;
 
@@ -18,8 +19,8 @@ public class SmugglersState extends GameState {
 
     private Stack<String> phases;
     private int currentPlayer;
-    boolean defeat = false;
     int removedElements;
+    int cannonPower;
 
     public SmugglersState() {
         super();
@@ -28,8 +29,58 @@ public class SmugglersState extends GameState {
         this.currentPlayer = 0;
     }
 
-    public void declareCannonPower(Player player, List<Point> cannon, List<MutablePair<Point, Integer>> batteries) {
-        removedElements = 0;
+    public void declareSingleCannon(Player player, SingleCannon cannon) {
+        int indexOfPlayer = game.getPlayerIndex(player);
+        if(!phases.get(indexOfPlayer).equals("Declare Cannon Power")){
+            throw new IllegalStateException(player.getNickname() + ", you can't declare cannon power now");
+        }
+        Player p = game.getRanking().get(currentPlayer).getKey();
+        if(!p.equals(player)) {
+            throw new IllegalStateException(player.getNickname() + " isn't your turn now");
+        }
+        if (cannon.getFront() == ConnectionType.FUNCTION) {
+            cannonPower++;
+        } else {
+            cannonPower += 0.5;
+        }
+    }
+
+    public void declareDoubleCannon(Player player, DoubleCannon cannon, BatteryComponent battery) {
+        int indexOfPlayer = game.getPlayerIndex(player);
+        if(!phases.get(indexOfPlayer).equals("Declare Cannon Power")){
+            throw new IllegalStateException(player.getNickname() + ", you can't declare cannon power now");
+        }
+        Player p = game.getRanking().get(currentPlayer).getKey();
+        if(!p.equals(player)) {
+            throw new IllegalStateException(player.getNickname() + " isn't your turn now");
+        }
+        if(!controller.checkBattery(player, battery)) {
+            throw new IllegalArgumentException(player.getNickname() + ", you didn't select a correct batteryComponent");
+        }
+        if (cannon.getFront() == ConnectionType.FUNCTION) {
+            cannonPower += 2;
+        } else {
+            cannonPower++;
+        }
+    }
+
+    public void declarePurpleAlien(Player player, Cabine cabine) {
+        int indexOfPlayer = game.getPlayerIndex(player);
+        if(!phases.get(indexOfPlayer).equals("Declare Cannon Power")){
+            throw new IllegalStateException(player.getNickname() + ", you can't declare cannon power now");
+        }
+        Player p = game.getRanking().get(currentPlayer).getKey();
+        if(!p.equals(player)) {
+            throw new IllegalStateException(player.getNickname() + " isn't your turn now");
+        }
+        if(!cabine.hasPurpleAlien()) {
+            throw new IllegalArgumentException(player.getNickname() + ", you didn't select a correct cabine");
+        }
+        cannonPower += 2;
+    }
+
+    // funzione quando ha finito di dichiarare l potenza di fuoco :
+    public void declareCannonPower(Player player) {
         int indexOfPlayer = game.getPlayerIndex(player);
         if(!phases.get(indexOfPlayer).equals("Declare Cannon Power")){
             throw new IllegalStateException(player.getNickname() + ", you can't declare cannon power now");
@@ -39,11 +90,9 @@ public class SmugglersState extends GameState {
             throw new IllegalStateException(player.getNickname() + " isn't your turn now");
         }
         Smugglers card = (Smugglers) game.getDeck().peek();
-        double cannonPower = controller.checkCannonStrength(indexOfPlayer, cannon, batteries);
         if (cannonPower > card.getCannonStrength()) {
             phases.pop();
             phases.push("Choose To Attack");
-            defeat = true;
         } else if (cannonPower < card.getCannonStrength()) {
             phases.pop();
             phases.push("Defeat");
@@ -72,7 +121,7 @@ public class SmugglersState extends GameState {
             throw new IllegalStateException(player.getNickname() + ", you didn't select a correct cargo");
         }
         if(!controller.checkAddCargo(player, color, cargoHold)) {
-            throw new IllegalStateException(player.getNickname() + ", you didn't select an available cargoHold");
+            throw new IllegalArgumentException(player.getNickname() + ", you didn't select an available cargoHold");
         }
         card.addCargo(player, color, cargoHold);
     }
@@ -83,7 +132,7 @@ public class SmugglersState extends GameState {
             throw new IllegalStateException(player.getNickname() + ", you can't remove the lost cargo now");
         }
         if(!controller.checkRemovedCargo(player, color, cargoHold)) {
-            throw new IllegalStateException(player.getNickname() + ", you didn't select a correct cargoHold");
+            throw new IllegalArgumentException(player.getNickname() + ", you didn't select a correct cargoHold");
         }
         Smugglers card = (Smugglers) game.getDeck().peek();
         card.removeCargo(player, color, cargoHold);
@@ -96,7 +145,7 @@ public class SmugglersState extends GameState {
             throw new IllegalStateException(player.getNickname() + ", you can't remove the lost cargo now");
         }
         if(!controller.checkBattery(player, battery)) {
-            throw new IllegalStateException(player.getNickname() + ", you didn't select a correct batteryComponent");
+            throw new IllegalArgumentException(player.getNickname() + ", you didn't select a correct batteryComponent");
         }
         Smugglers card = (Smugglers) game.getDeck().peek();
         card.removeBatterie(player, battery);
@@ -115,6 +164,7 @@ public class SmugglersState extends GameState {
 
             }
             phases.pop();
+            removedElements = 0;
             currentPlayer++;
         }
         else {
