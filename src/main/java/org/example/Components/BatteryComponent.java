@@ -16,9 +16,5 @@ public class BatteryComponent extends Component{
         available = battery;
     }
 
-    public boolean checkAvailability(){
-        return true;
-    }
-
     public int getAvailability(){return available;}
 }

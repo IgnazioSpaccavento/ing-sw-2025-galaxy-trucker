@@ -21,7 +21,7 @@ public class WaitingPlayersState extends GameState {
     @Override
     public void declareCabines(Player player, List<Point> hitCabin) {System.out.println("Not now!");}
     @Override
-    public void declareCannonPower(Player player, List<Point> cannon) {System.out.println("Not now!");}
+    public void declareCannonPower(Player player) {System.out.println("Not now!");}
     @Override
     public void chooseEngineComponent(Player player, List<Point> engines) {System.out.println("Not now!");}
     @Override
@@ -31,7 +31,6 @@ public class WaitingPlayersState extends GameState {
     public void finishAction(Player player) {}
     public void choosePlanet(Player player, int indexOfPlanet){}
     public void addCargo(Player player, Color color, CargoHold c){}
-    public void declareCannonPower(Player player){}
     public void declareEnginePower(Player player, java.util.List<Point> engine){}
     public void landOnStation(Player player, boolean land){}
     public void removeAstronaut(Player player, List<MutablePair<Point, Integer>> astronaut){}
