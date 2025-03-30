@@ -5,9 +5,12 @@ import java.util.*;
 import java.util.List;
 
 import org.example.AdventureCard.ExternalAttack.CannonFire;
+import org.example.Components.BatteryComponent;
 import org.example.DataStructures.MutablePair;
 import org.example.Game;
 import org.example.Player;
+import org.example.States.PiratesState;
+import org.example.States.SlaversState;
 
 public class Pirates extends AdventureCard {
     private int cannonStrength;
@@ -26,25 +29,7 @@ public class Pirates extends AdventureCard {
         this.lostDays = lostDays;
     }
 
-    public void playCard(Game game) {
-
-    }
-
-    /*
-    public void playCard(int index, int outcome, List<MutablePair<Point, Integer>> batteries, List<MutablePair<Player, Integer>> ranking){
-        Player player = ranking.get(index).getKey();
-        for(int i = 0; i < batteries.size(); i++){
-            player.getShip().removeBatteries(batteries.get(i).getKey().x, batteries.get(i).getKey().y, batteries.get(i).getValue());
-        }
-        if (outcome == 0) { //se ha perso
-            ///////////////////////////cannonateeeeeeeee
-        }
-        else if(outcome == 1) { //se ha vinto
-            player.setCredit(player.getCredit() + credit);
-            stepBack(index, ranking);
-        }
-    }
-    */
+    public void playCard(Game game) {game.setNewGameState(new PiratesState());}
 
     public List<CannonFire> getCannonFire() {return fire;}
 
@@ -52,6 +37,10 @@ public class Pirates extends AdventureCard {
         return cannonStrength;
     }
 
+    public void giveCredit(Player player) {player.setCredit(player.getCredit() + credit);}
+
+    
+    
     public void stepBack(int index, List<MutablePair<Player, Integer>> ranking) {
         int newPosition = ranking.get(index).getValue() - lostDays;
         for(int i = index + 1; i < ranking.size(); i++){
@@ -64,5 +53,9 @@ public class Pirates extends AdventureCard {
         }
         ranking.get(index).setValue(newPosition);
         Collections.sort(ranking, Comparator.comparing(MutablePair<Player, Integer>::getValue).reversed());
+    }
+
+    public void removeBattery(Player player, BatteryComponent battery) {
+        battery.setAvailable(battery.getAvailability() - 1);
     }
 }

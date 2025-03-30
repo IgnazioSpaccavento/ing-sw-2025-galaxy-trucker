@@ -28,6 +28,13 @@ public class GameController {
         return true;
     }
 
+    public boolean checkAstronaut(Player p, Cabine cabine) {
+        if (cabine.getNumAstronauts() == 0) {
+            return false;
+        }
+        return true;
+    }
+
     // @ returns true if the player who performed the action is respecting his turn of choice
 
     public boolean allowedToChoose(Player player, int allowedIndex){

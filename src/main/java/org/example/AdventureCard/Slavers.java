@@ -1,10 +1,12 @@
 package org.example.AdventureCard;
 
+import org.example.Components.Cabine;
 import org.example.DataStructures.MutablePair;
 import org.example.Game;
 import org.example.Player;
+import org.example.States.SlaversState;
 
-import java.awt.*;
+
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
@@ -25,32 +27,19 @@ public class Slavers extends AdventureCard {
         this.cannonStrength = cannonStrength;
     }
 
-    public void playCard(Game game) {
-
-    }
-
-    /*
-    public void playCard(int index, int outcome, List<MutablePair<Point, Integer>> batteries, List<MutablePair<Point, Integer>> astronauts, List<MutablePair<Player, Integer>> ranking){
-        Player player = ranking.get(index).getKey();
-        for(int i = 0; i < batteries.size(); i++){
-            player.getShip().removeBatteries(batteries.get(i).getKey().x, batteries.get(i).getKey().y, batteries.get(i).getValue());
-        }
-        if (outcome == 0) { //se ha perso
-            int removedAstronauts = 0;
-            for(int j = 0; j < astronauts.size(); j++){
-                player.getShip().removeAstronaut(astronauts.get(j).getKey().x, astronauts.get(j).getKey().y, astronauts.get(j).getValue());
-            }
-        }
-        else if(outcome == 1) { //se ha vinto
-            player.setCredit(player.getCredit() + credit);
-            stepBack(index, ranking);
-        }
-    }
-    */
+    public void playCard(Game game) {game.setNewGameState(new SlaversState());}
 
     public int getCannonStrength() {
         return cannonStrength;
     }
+
+    public int getNumLostAstronauts() {
+        return numLostAstronauts;
+    }
+
+    public void removeAstronaut(Player player, Cabine cabine) {cabine.removeAstronaut(1);}
+
+    public void giveCredit(Player player) {player.setCredit(player.getCredit() + credit);}
 
     public void stepBack(int index, List<MutablePair<Player, Integer>> ranking) {
         int newPosition = ranking.get(index).getValue() - lostDays;
@@ -65,5 +54,4 @@ public class Slavers extends AdventureCard {
         ranking.get(index).setValue(newPosition);
         Collections.sort(ranking, Comparator.comparing(MutablePair<Player, Integer>::getValue).reversed());
     }
-
 }

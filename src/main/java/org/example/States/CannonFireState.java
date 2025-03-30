@@ -1,6 +1,7 @@
 package org.example.States;
 
 import org.example.AdventureCard.ExternalAttack.CannonFire;
+import org.example.AdventureCard.Pirates;
 import org.example.Components.*;
 import org.example.Components.Component;
 import org.example.DataStructures.MutablePair;
@@ -12,7 +13,10 @@ import org.example.Player;
 
 
 import java.awt.*;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Stack;
 
 import static org.example.EnumerationType.ConnectionType.*;
 import static org.example.EnumerationType.Dimension.*;
@@ -20,9 +24,74 @@ import static org.example.EnumerationType.Direction.*;
 
 public class CannonFireState extends GameState {
 
-    public CannonFireState() {
+    private Stack<String> phases;
+    List<Player> players;
+    private int currentPlayer;
+    private int currentCannonFire;
+    private List<Player> playersReady;
+    private int dices;
+
+
+    public CannonFireState(List<Player> defeatedPlayers) {
         super();
+        this.phases = new Stack<>();
+        phases.addAll(Arrays.asList("Dices", "Defense"));
+        this.players = defeatedPlayers;
+        this.currentPlayer = 0;
+        this.currentCannonFire = 0;
+        playersReady = new ArrayList<>();
     }
+
+    public void throwDices(Player player) {
+        if(!phases.peek().equals("Dices")){
+            throw new IllegalStateException(player.getNickname() + ", you can't declare cannon power now");
+        }
+        Player p = game.getRanking().getFirst().getKey();
+        if(!p.equals(player)) {
+            throw new IllegalStateException(player.getNickname() + " you can't throw dices");
+        }
+        dices = 1; //tiro dadi
+        phases.pop();
+    }
+
+    public void declareShield(Player player, Shield shield, BatteryComponent battery) {
+        if(!phases.peek().equals("Defense")){
+            throw new IllegalStateException(player.getNickname() + ", you can't declare use shield now");
+        }
+        Player p = game.getRanking().get(currentPlayer).getKey();
+        if(!p.equals(player)) {
+            throw new IllegalStateException(player.getNickname() + " isn't your turn now");
+        }
+        if(!controller.checkBattery(player, battery)) {
+            throw new IllegalArgumentException(player.getNickname() + ", you didn't select a correct batteryComponent");
+        }
+        Pirates card = (Pirates) game.getDeck().peek();
+        CannonFire fire = card.getCannonFire().get(currentCannonFire);
+        if (!(shield.getDir1().equals(fire.getDirection()) || shield.getDir2().equals(fire.getDirection()))) {
+            throw new IllegalArgumentException(player.getNickname() + ", wrong shield direction");
+        }
+        card.removeBattery(player, battery);
+        if (currentPlayer == players.size()) {
+            currentCannonFire++;
+        }
+        else {
+            currentPlayer++;
+        }
+    }
+
+    public void ready(Player player) {
+        if (!phases.isEmpty()) {
+            throw new IllegalStateException(player.getNickname() + " card didn't finished");
+        }
+        if(this.playersReady.contains(player)){
+            throw new IllegalStateException(player.getNickname() + " is already ready");
+        }
+        this.playersReady.add(player);
+        if(this.playersReady.size() == game.getRanking().size()){
+            game.setNewGameState(new DrawCardState());
+        }
+    }
+
 
     public void drawCard(Player player){}
 
@@ -35,8 +104,6 @@ public class CannonFireState extends GameState {
     public void finishAction(Player player) {
 
     }
-
-    public void ready(Player player){}
 
     //Ship Making Phase:
     public void takeComponent(Player player, Component component){}

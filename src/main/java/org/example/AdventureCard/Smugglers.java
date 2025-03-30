@@ -6,6 +6,8 @@ import org.example.Components.Component;
 import org.example.DataStructures.MutablePair;
 import org.example.Game;
 import org.example.Player;
+import org.example.States.AbandonedShipState;
+import org.example.States.SmugglersState;
 
 import java.awt.*;
 import java.util.ArrayList;
@@ -32,52 +34,8 @@ public class Smugglers extends AdventureCard {
         this.cannonStrength = cannonStrength;
     }
 
-    public void playCard(Game game) {
+    public void playCard(Game game) {game.setNewGameState(new SmugglersState());}
 
-    }
-
-    /*
-    public void playCard(int index, int outcome, List<MutablePair<Point, Integer>> batteries, List<MutablePair<Point, List<Color>>> cargo, List<MutablePair<Point, Integer>> batteries_cargo, List<MutablePair<Player, Integer>> ranking){
-        Player player = ranking.get(index).getKey();
-        for(int i = 0; i < batteries.size(); i++){
-            player.getShip().removeBatteries(batteries.get(i).getKey().x, batteries.get(i).getKey().y, batteries.get(i).getValue());
-        }
-        if (outcome == 0) {  //se ha perso
-            for(int j = 0; j < cargo.size(); j++){
-                Component component = player.getShip().getComponent(cargo.get(j).getKey().x, cargo.get(j).getKey().y);
-                if (component instanceof CargoHold cargoHold) {
-                    for(int h = 0; h < cargo.get(j).getValue().size(); h++) {
-                        cargoHold.removeCargo(cargo.get(j).getValue().get(h));
-                    }
-                }
-                else if (component instanceof SpecialCargoHold specialCargoHold) {
-                    for(int h = 0; h < cargo.get(j).getValue().size(); h++) {
-                        specialCargoHold.removeCargo(cargo.get(j).getValue().get(h));
-                    }
-                }
-            }
-            for(int i = 0; i < batteries_cargo.size(); i++){
-                player.getShip().removeBatteries(batteries_cargo.get(i).getKey().x, batteries_cargo.get(i).getKey().y, batteries_cargo.get(i).getValue());
-            }
-        }
-        else if(outcome == 1) {  //se ha vinto
-            stepBack(index, ranking);
-            for(int j = 0; j < cargo.size(); j++){
-                Component component = player.getShip().getComponent(cargo.get(j).getKey().x, cargo.get(j).getKey().y);
-                if (component instanceof CargoHold cargoHold) {
-                    for(int h = 0; h < cargo.get(j).getValue().size(); h++) {
-                        cargoHold.addCargo(cargo.get(j).getValue().get(h));
-                    }
-                }
-                else if (component instanceof SpecialCargoHold specialCargoHold) {
-                    for(int h = 0; h < cargo.get(j).getValue().size(); h++) {
-                        specialCargoHold.addCargo(cargo.get(j).getValue().get(h));
-                    }
-                }
-            }
-        }
-    }
-*/
     public int getCannonStrength() {return cannonStrength;}
 
     public int getLostCargo() {return lostCargo;}
