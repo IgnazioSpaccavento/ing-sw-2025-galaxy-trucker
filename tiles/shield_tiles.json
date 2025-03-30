@@ -1,0 +1,66 @@
+[
+    {
+        "id": 149,
+        "topConnector": "SM",
+        "rightConnector": "S",
+        "bottomConnector": "U",
+        "leftConnector": "S",
+        "@type": "shield"
+    },
+    {
+        "id": 150,
+        "topConnector": "S",
+        "rightConnector": "SM",
+        "bottomConnector": "S",
+        "leftConnector": "S",
+        "@type": "shield"
+    },
+    {
+        "id": 151,
+        "topConnector": "D",
+        "rightConnector": "S",
+        "bottomConnector": "D",
+        "leftConnector": "S",
+        "@type": "shield"
+    },
+    {
+        "id": 152,
+        "topConnector": "SM",
+        "rightConnector": "SM",
+        "bottomConnector": "U",
+        "leftConnector": "D",
+        "@type": "shield"
+    },
+    {
+        "id": 153,
+        "topConnector": "SM",
+        "rightConnector": "D",
+        "bottomConnector": "D",
+        "leftConnector": "D",
+        "@type": "shield"
+    },
+    {
+        "id": 154,
+        "topConnector": "S",
+        "rightConnector": "D",
+        "bottomConnector": "S",
+        "leftConnector": "D",
+        "@type": "shield"
+    },
+    {
+        "id": 155,
+        "topConnector": "SM",
+        "rightConnector": "SM",
+        "bottomConnector": "S",
+        "leftConnector": "U",
+        "@type": "shield"
+    },
+    {
+        "id": 156,
+        "topConnector": "SM",
+        "rightConnector": "D",
+        "bottomConnector": "D",
+        "leftConnector": "U",
+        "@type": "shield"
+    }
+]

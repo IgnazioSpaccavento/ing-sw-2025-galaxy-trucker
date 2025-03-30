@@ -1,0 +1,38 @@
+[
+    {
+        "id": 33,
+        "topConnector": "U",
+        "rightConnector": "U",
+        "bottomConnector": "U",
+        "leftConnector": "U",
+        "@type": "cabin",
+        "isCentral": true
+    },
+    {
+        "id": 34,
+        "topConnector": "U",
+        "rightConnector": "U",
+        "bottomConnector": "U",
+        "leftConnector": "U",
+        "@type": "cabin",
+        "isCentral": true
+    },
+    {
+        "id": 52,
+        "topConnector": "U",
+        "rightConnector": "U",
+        "bottomConnector": "U",
+        "leftConnector": "U",
+        "@type": "cabin",
+        "isCentral": true
+    },
+    {
+        "id": 61,
+        "topConnector": "U",
+        "rightConnector": "U",
+        "bottomConnector": "U",
+        "leftConnector": "U",
+        "@type": "cabin",
+        "isCentral": true
+    }
+]
