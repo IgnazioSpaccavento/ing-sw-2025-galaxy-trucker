@@ -36,7 +36,16 @@ public class GameStartState extends GameState {
     //Ship Making Phase:
     public void takeComponent(Player player, Component component){}
     public void bookComponent(Player player, Component component){}
-    public void putComponent(Player player, Component component, int x, int y){}
+
+    @Override
+    public void putComponent(Player player, int x, int y, int idComponent) {
+
+    }
+
+    @Override
+    public void shiftClockWise90(Player player, int idComponent) {
+
+    }
 
     @Override
     public void chooseBatteryComponent(Player player, List<MutablePair<Point, Integer>> batteryComponents) {
@@ -45,6 +54,26 @@ public class GameStartState extends GameState {
     public void declareCabines(Player player, List<Point> hitCabin){}
     public void declareCannonPower(Player player){}
     public void declareEnginePower(Player player, List<Point> engine){}
+
+    @Override
+    public void addCargos(Player player, List<MutablePair<Point, Color>> addedCargo) {
+
+    }
+
+    @Override
+    public void chooseCargoToAdd(Player player, Color cargo) {
+
+    }
+
+    @Override
+    public void chooseCabineComponent(Player player, List<MutablePair<Point, Integer>> chosenCabAndAstros) {
+
+    }
+
+    @Override
+    public void chooseCargoHoldComponent(Player player, List<Point> cargoHolds) {
+
+    }
 
     public void chooseEngineComponent(Player player, List<Point> engines){}
 

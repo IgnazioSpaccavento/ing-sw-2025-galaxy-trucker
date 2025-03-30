@@ -17,12 +17,7 @@ public abstract class GameState {
         this.controller = controller;
     }
 
-    //va scritto qualcosa?
-    public GameState() {
-
-    }
-
-    public abstract void ready(Player player);
+    public GameState() {}
 
     public abstract void drawCard(Player player);
     public abstract void goBack(Player player);
@@ -32,14 +27,25 @@ public abstract class GameState {
     public abstract void addCargo(Player player, Color color, CargoHold c);
 
     //Ship Making Phase:
-    public abstract void takeComponent(Player player, Component component);
-    public abstract void bookComponent(Player player, Component component);
-    public abstract void putComponent(Player player, Component component, int x, int y);
+    public abstract void putComponent(Player player, int x, int y, int idComponent);
+    public abstract void shiftClockWise90(Player player, int idComponent);
+    public abstract void takeComponent(Player player, int idComponent);
+    public abstract void bookComponent(Player player, int idComponent);
+    public abstract void uncoverComponent(Player player, int idComponent);
+    public abstract void pickDeck(Player player, int deckIndex);
 
+    // MeteorSwarmState:
+    public abstract void useShield(Player player, Point coordinates);
+    public abstract void selectSmooth(Player player, Point coordinates);
 
     public abstract void declareCabines(Player player, List<Point> hitCabin);
-    public abstract void declareCannonPower(Player player);
+    public abstract void declareCannonPower(Player player, List<Point> cannon);
     public abstract void declareEnginePower(Player player, List<Point> engine);
+
+    public abstract void addCargos(Player player, List<MutablePair<Point, Color>> addedCargo);
+    public abstract void chooseCargoToAdd(Player player, Color cargo);
+    public abstract void chooseCabineComponent(Player player, List<MutablePair<Point, Integer>> chosenCabAndAstros);
+    public abstract void chooseCargoHoldComponent(Player player, List<Point> cargoHolds);
 
     public abstract void chooseEngineComponent(Player player, List<Point> engines);
     public abstract void chooseBatteryComponent(Player player, List<MutablePair<Point, Integer>> batteryComponents);
@@ -48,6 +54,7 @@ public abstract class GameState {
     public abstract void removeAstronaut(Player player, List<MutablePair<Point, Integer>> astronaut);
     public abstract void landToShip(Player player, boolean land);
 
+    public abstract void ready(Player player);
     public abstract void declareSingleCannon(Player player, SingleCannon cannon);
     public abstract void declareDoubleCannon(Player player, DoubleCannon cannon, BatteryComponent battery);
     public abstract void declarePurpleAlien(Player player, Cabine cabine);

@@ -1,5 +1,9 @@
 package org.example.Components;
 
+import org.example.EnumerationType.ConnectionType;
+
 public class Empty extends Component {
-    public Empty() {}
+    public Empty(String type) {
+        super(type);
+    }
 }

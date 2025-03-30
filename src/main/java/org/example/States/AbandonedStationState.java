@@ -17,50 +17,88 @@ import java.util.Stack;
 
 public class AbandonedStationState extends GameState {
     // Class fields:
-    List<Color> cargoOnStation;
-    int neededAstros;
     int currentPlayerIndex;
-    int lostDays;
     Stack<String> phases;
 
     // Constructor:
-    //NON VA BENE, QUESTI VALORI TU LI PRENDI DALLA CARTA: game.getDeck().peek()
-    public AbandonedStationState(List<Color> cargos, int neededAstros, int lostDays) {
+    public AbandonedStationState() {
         super();
-        /*
-        this.cargoOnStation = cargos;
-        this.neededAstros = neededAstros;
         this.currentPlayerIndex = 0;
-        this.lostDays = lostDays;
         this.phases = new Stack<>();
         phases.push("Add Cargos");
         phases.push("Choose Cargo Holds");
+        AbandonedStation card = (AbandonedStation) game.getDeck().peek();
+        List<Color> cargoOnStation = card.getCargoList();
         for(int i = 0; i < cargoOnStation.size(); i++){
             phases.push("Choose cargo");
         }
         phases.push("Choose astros");
         phases.push("Land");
-        */
     }
 
 
-    /*
-    DA MODIFICARE NON DEVI CONTROLLARE SE SONO TUTTI CARGO
+    @Override
+    public void addCargos(Player player, List<MutablePair<Point, Color>> addedCargo){
+        if(!phases.peek().equals("Add Cargos")){
+            System.out.println("Not the right time!");
+            return;
+        }
+        AbandonedStation card = (AbandonedStation) game.getDeck().peek();
+        if(controller.allowedToChoose(player, currentPlayerIndex)){
+            phases.pop();
+            /*
+                add the new cargos
+            */
+            System.out.println("Cargos added!");
+            game.stepBack(player, card.getLostDays());
+        } else System.out.println("Not your turn!");
+    }
+
+
     @Override
     public void chooseCargoHoldComponent(Player player, List<Point> cargoHolds) {
         if (!phases.peek().equals("Choose Cargo Holds")) {
             System.out.println("Not the right time!");
             return;
         }
-        if(controller.allowedToChoose(player, currentPlayerIndex)){
-            if(controller.checkIfAllCargoHolds(player, cargoHolds)){
-                System.out.println("Cargos added to your ship!");
-            }
-        }else System.out.println("Not your turn!");
+        if(controller.allowedToChoose(player, currentPlayerIndex))
+            System.out.println("Cargos added to your ship!");
+        else System.out.println("Not your turn!");
     }
-    */
 
-    public void ready(Player player){}
+
+    @Override
+    public void chooseCargoToAdd(Player player, Color cargo){
+        if (!phases.peek().equals("Choose cargo")) {
+            System.out.println("Not the right time!");
+            return;
+        }
+        if(controller.allowedToChoose(player, currentPlayerIndex)){
+            AbandonedStation card = (AbandonedStation) game.getDeck().peek();
+            List<Color> cargoOnStation = card.getCargoList();
+            //if(controller.checkCargoMatch(cargo, cargoOnStation)){
+            phases.pop();
+            System.out.println(cargo.toString() + " cargo chosen!");
+            for(int i = 0; i < cargoOnStation.size(); i++)
+                if(cargoOnStation.get(i).equals(cargo))
+                    cargoOnStation.remove(i);
+            //}
+        }
+        else System.out.println("Not your turn!");
+    }
+
+    @Override
+    public void chooseCabineComponent(Player player, List<MutablePair<Point, Integer>> chosenCabAndAstros){
+        if(!(phases.peek().equals("Choose astros"))) {
+            System.out.println("Not the right time!");
+            return;
+        }
+        if(controller.allowedToChoose(player, currentPlayerIndex)){
+            System.out.println("Bye bye astronauts!");
+            phases.pop();
+        }
+        else System.out.println("Not your turn!");
+    }
 
     @Override
     public void landOnStation(Player player, boolean land) {
@@ -68,7 +106,6 @@ public class AbandonedStationState extends GameState {
             System.out.println("Not the right time!");
             return;
         }
-        Player allowedPlayer = game.getRanking().get(currentPlayerIndex).getKey();
         if (controller.allowedToChoose(player, currentPlayerIndex)) {
             if (land) {
                 System.out.println("Let's land!");
@@ -78,42 +115,44 @@ public class AbandonedStationState extends GameState {
     }
 
     @Override
-    public void goBack(Player player){
-        /*
-        The player can decide to rethink the decision
-         */
-    }
-
+    public void goBack(Player player){}
     @Override
-    public void finishAction(Player player){
-        /*
-
-         */
-    }
-
+    public void finishAction(Player player){}
+    @Override
     public void drawCard(Player player){}
-
-    //Ship Making Phase:
-    public void takeComponent(Player player, Component component){}
-    public void bookComponent(Player player, Component component){}
-    public void putComponent(Player player, Component component, int x, int y){}
-
-    public void declareCabines(Player player, java.util.List<Point> hitCabin){}
-    public void declareCannonPower(Player player){}
-    public void declareEnginePower(Player player, java.util.List<Point> engine){}
-
-    public void chooseEngineComponent(Player player, java.util.List<Point> engines){}
-
-    public void removeAstronaut(Player player, List<MutablePair<Point, Integer>> astronaut){}
-    public void landToShip(Player player, boolean land){}
-
     @Override
-    public void chooseBatteryComponent(Player player, List<MutablePair<Point, Integer>> batteryComponents) {
-        System.out.println("Not the right time!");
-    }
+    public void putComponent(Player player, int x, int y, int idComponent) {}
+    @Override
+    public void shiftClockWise90(Player player, int idComponent) {}
+    @Override
+    public void takeComponent(Player player, int idComponent) {}
+    @Override
+    public void bookComponent(Player player, int idComponent) {}
+    @Override
+    public void uncoverComponent(Player player, int idComponent) {}
+    @Override
+    public void pickDeck(Player player, int deckIndex) {}
+    @Override
+    public void declareCabines(Player player, java.util.List<Point> hitCabin){}
+    @Override
+    public void declareCannonPower(Player player, java.util.List<Point> cannon){}
+    @Override
+    public void declareEnginePower(Player player, java.util.List<Point> engine){}
+    @Override
+    public void chooseEngineComponent(Player player, java.util.List<Point> engines){}
+    @Override
+    public void removeAstronaut(Player player, List<MutablePair<Point, Integer>> astronaut){}
+    @Override
+    public void landToShip(Player player, boolean land){}
+    @Override
+    public void chooseBatteryComponent(Player player, List<MutablePair<Point, Integer>> batteryComponents) {}
+    @Override
     public void choosePlanet(Player player, int indexOfPlanet){}
+    @Override
     public void addCargo(Player player, Color color, CargoHold c){}
 
+    @Override
+    public void ready(Player player){}
     public void declareSingleCannon(Player player, SingleCannon cannon) {}
     public void declareDoubleCannon(Player player, DoubleCannon cannon, BatteryComponent battery) {}
     public void declarePurpleAlien(Player player, Cabine cabine) {}
@@ -121,4 +160,5 @@ public class AbandonedStationState extends GameState {
     public void removeCargo(Player player, Color color, CargoHold cargoHold) {}
     public void chooseToAttack(Player player, boolean choice) {}
     public void endCard(Player player) {}
+}
 }

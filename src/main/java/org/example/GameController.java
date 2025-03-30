@@ -28,12 +28,6 @@ public class GameController {
         return true;
     }
 
-    // @ returns true if the player who performed the action is respecting his turn of choice
-
-    public boolean allowedToChoose(Player player, int allowedIndex){
-        Player allowedPlayer = game.getRanking().get(allowedIndex).getKey();
-        return(player.equals(allowedPlayer));
-    }
 
     public boolean checkAddCargo(Player p, Color color, CargoHold cargoHold) {
         if (color == Color.RED && !cargoHold.getSpecial()) {
@@ -45,6 +39,7 @@ public class GameController {
         return true;
     }
 
+    // NON penso serva - Michele
     // @ returns true if the indicated cargos are available in the card
     public boolean checkCargoMatch(Color chosenCargo, List<Color> available){
         int size = available.size();
@@ -87,6 +82,12 @@ public class GameController {
 
      */
 
+    // @ returns true if the player ho performed the action is respecting his turn of choice
+
+    public boolean allowedToChoose(Player player, int allowedIndex){
+        Player allowedPlayer = game.getRanking().get(allowedIndex).getKey();
+        return(player.equals(allowedPlayer));
+    }
     public boolean checkRemovedCargo(Player p, Color color, CargoHold cargoHold) {
         if (!cargoHold.getCargo().contains(color)) {
             return false;

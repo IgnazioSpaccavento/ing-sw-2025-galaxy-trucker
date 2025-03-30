@@ -19,8 +19,6 @@ public class EpidemicState extends GameState {
 
     @Override
     public void declareCabines(Player player, List<Point> infectedCabin) {
-        /*
-    VA MODIFICATA CHECK INFECTABLE
         if(controller.checkInfectable(player, infectedCabin)){
             int size = infectedCabin.size();
             Ship ship = player.getShip();
@@ -35,8 +33,6 @@ public class EpidemicState extends GameState {
                 }
             }
         }
-
-         */
     }
 
     public void ready(Player player){}
@@ -56,11 +52,60 @@ public class EpidemicState extends GameState {
     //Ship Making Phase:
     public void takeComponent(Player player, Component component){}
     public void bookComponent(Player player, Component component){}
-    public void putComponent(Player player, Component component, int x, int y){}
+
+    @Override
+    public void putComponent(Player player, int x, int y, int idComponent) {
+
+    }
+
+    @Override
+    public void shiftClockWise90(Player player, int idComponent) {
+
+    }
+
+    @Override
+    public void takeComponent(Player player, int idComponent) {
+
+    }
+
+    @Override
+    public void bookComponent(Player player, int idComponent) {
+
+    }
+
+    @Override
+    public void uncoverComponent(Player player, int idComponent) {
+
+    }
+
+    @Override
+    public void pickDeck(Player player, int deckIndex) {
+
+    }
 
 
     public void declareCannonPower(Player player){}
     public void declareEnginePower(Player player, java.util.List<Point> engine){}
+
+    @Override
+    public void addCargos(Player player, List<MutablePair<Point, Color>> addedCargo) {
+
+    }
+
+    @Override
+    public void chooseCargoToAdd(Player player, Color cargo) {
+
+    }
+
+    @Override
+    public void chooseCabineComponent(Player player, List<MutablePair<Point, Integer>> chosenCabAndAstros) {
+
+    }
+
+    @Override
+    public void chooseCargoHoldComponent(Player player, List<Point> cargoHolds) {
+
+    }
 
     @Override
     public void chooseBatteryComponent(Player player, List<MutablePair<Point, Integer>> batteryComponents) {

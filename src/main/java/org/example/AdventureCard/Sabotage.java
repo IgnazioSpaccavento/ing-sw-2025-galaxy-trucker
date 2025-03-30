@@ -12,7 +12,7 @@ public class Sabotage extends AdventureCard {
     }
 
     public void playCard(Player player, int row, int col) {
-        player.getShip().removeComponent(row, col);
+        player.getShip().loseComponent(row, col);
     }
 }
 

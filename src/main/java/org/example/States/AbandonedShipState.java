@@ -1,7 +1,6 @@
 package org.example.States;
 
-import org.example.AdventureCard.AbandonedShip;
-import org.example.AdventureCard.AdventureCard;
+import org.example.AdventureCard.*;
 import org.example.Components.*;
 import org.example.Components.Component;
 import org.example.DataStructures.MutablePair;
@@ -70,12 +69,16 @@ public class AbandonedShipState extends GameState {
         }
     }
 
+
     public void drawCard(Player player){}
     public void takeComponent(Player player, org.example.Components.Component component){}
     public void bookComponent(Player player, org.example.Components.Component component){}
     public void putComponent(Player player, Component component, int x, int y){}
     public void declareCabines(Player player, List<Point> hitCabin){}
-    public void declareCannonPower(Player player){}
+
+    @Override
+    public void declareCannonPower(Player player) {}
+    public void declareCannonPower(Player player, List<Point> cannon){}
     public void declareEnginePower(Player player, List<Point> engine){}
     public void chooseEngineComponent(Player player, List<Point> engines){}
     public void choosePlanet(Player player, int indexOfPlanet){}
@@ -84,6 +87,13 @@ public class AbandonedShipState extends GameState {
     public void finishAction(Player player) {}
     public void chooseBatteryComponent(Player player, List<MutablePair<Point, Integer>> batteryComponents){}
     public void landOnStation(Player player, boolean land){}
+
+    @Override
+    public void useShield(Player player, Point coordinates) {}
+
+    @Override
+    public void selectSmooth(Player player, Point coordinates) {}
+
     public void declareSingleCannon(Player player, SingleCannon cannon) {}
     public void declareDoubleCannon(Player player, DoubleCannon cannon, BatteryComponent battery) {}
     public void declarePurpleAlien(Player player, Cabine cabine) {}
@@ -91,5 +101,24 @@ public class AbandonedShipState extends GameState {
     public void removeCargo(Player player, Color color, CargoHold cargoHold) {}
     public void chooseToAttack(Player player, boolean choice) {}
     public void endCard(Player player) {}
-
+    @Override
+    public void putComponent(Player player, int x, int y, int idComponent) {}
+    @Override
+    public void shiftClockWise90(Player player, int idComponent) {}
+    @Override
+    public void takeComponent(Player player, int idComponent) {}
+    @Override
+    public void bookComponent(Player player, int idComponent) {}
+    @Override
+    public void uncoverComponent(Player player, int idComponent) {}
+    @Override
+    public void pickDeck(Player player, int deckIndex) {}
+    @Override
+    public void addCargos(Player player, List<MutablePair<Point, Color>> addedCargo) {}
+    @Override
+    public void chooseCargoToAdd(Player player, Color cargo) {}
+    @Override
+    public void chooseCabineComponent(Player player, List<MutablePair<Point, Integer>> chosenCabAndAstros) {}
+    @Override
+    public void chooseCargoHoldComponent(Player player, List<Point> cargoHolds) {}
 }

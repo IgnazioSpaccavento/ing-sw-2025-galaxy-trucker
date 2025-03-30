@@ -73,10 +73,42 @@ public class PlanetsState extends GameState {
     public void drawCard(Player player){}
     public void takeComponent(Player player, org.example.Components.Component component){}
     public void bookComponent(Player player, org.example.Components.Component component){}
+
+    @Override
+    public void putComponent(Player player, int x, int y, int idComponent) {
+
+    }
+
+    @Override
+    public void shiftClockWise90(Player player, int idComponent) {
+
+    }
+
     public void putComponent(Player player, Component component, int x, int y){}
     public void declareCabines(Player player, List<Point> hitCabin){}
     public void declareCannonPower(Player player){}
     public void declareEnginePower(Player player, List<Point> engine){}
+
+    @Override
+    public void addCargos(Player player, List<MutablePair<Point, Color>> addedCargo) {
+
+    }
+
+    @Override
+    public void chooseCargoToAdd(Player player, Color cargo) {
+
+    }
+
+    @Override
+    public void chooseCabineComponent(Player player, List<MutablePair<Point, Integer>> chosenCabAndAstros) {
+
+    }
+
+    @Override
+    public void chooseCargoHoldComponent(Player player, List<Point> cargoHolds) {
+
+    }
+
     public void chooseEngineComponent(Player player, List<Point> engines){}
     public void removeAstronaut(Player player, List<MutablePair<Point, Integer>> astronaut){}
     public void landToShip(Player player, boolean land){}
