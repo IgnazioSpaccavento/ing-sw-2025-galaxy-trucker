@@ -10,8 +10,8 @@ public class Cabine extends Component {
     private boolean isCentral;
     private boolean infected;
 
-    public Cabine(ConnectionType front, ConnectionType left, ConnectionType right, ConnectionType back, boolean isCentral) {
-        super(front, left, right, back);
+    public Cabine(ConnectionType front, ConnectionType left, ConnectionType right, ConnectionType back, int id, boolean isCentral) {
+        super(front, left, right, back, id);
         numAstronauts = 0;
         purpleAlien = false;
         brownAlien = false;

@@ -29,7 +29,6 @@ public class Player{
         }else{
             this.ship = new ShipTwo();
         }
-
         this.gameState = gameState;
     }
 
@@ -58,36 +57,33 @@ public class Player{
     public void declareCabines(List<Point> hitCabin) {
         gameState.declareCabines(this, hitCabin);
     }
-
+    public void declareCannonPower() {gameState.declareCannonPower(this);}
     public void chooseEngineComponent(List<Point> engine) {gameState.chooseEngineComponent(this, engine);}
 
 
     public void removeBattery(){
     }
 
-    public boolean visitStation() {
+    public boolean visitStation(){
         return false;
     }
 
-    public void declareCannonPower() {gameState.declareCannonPower(this);}
-
-
-    public void takeComponent(Component component){
-        gameState.takeComponent(this, component);
-    }
-
-    public void bookComponent(Component component){
-        gameState.bookComponent(this, component);
-    }
-
-    public void putComponent(Component component, int row, int col){
-        gameState.putComponent(this, component, row, col);
-    }
+    // ShipBuildingState:
+    public void putComponent(int idComponent, int row, int col){gameState.putComponent(this, row, col, idComponent);}
+    public void shiftClockWise90(int idComponent){gameState.shiftClockWise90(this, idComponent);}
+    public void takeComponent(int idComponent){gameState.takeComponent(this, idComponent);}
+    public void bookComponent(int idComponent){gameState.bookComponent(this, idComponent);}
+    public void uncoverComponent(int idComponent){gameState.uncoverComponent(this, idComponent);}
+    public void pickDeck(int deckIndex){gameState.pickDeck(this, deckIndex);}
 
     public void goBack(){gameState.goBack(this);}
     public void finishAction(){gameState.finishAction(this);}
     public void chooseBatteryComponent(List<MutablePair<Point, Integer>> batteryComponent){gameState.chooseBatteryComponent(this, batteryComponent);}
     public void landOnStation(boolean land){gameState.landOnStation(this, land);}
+    public void completedShip(){}
+    public void useShield(Point coordinates){gameState.useShield(this, coordinates);}
+    public void selectSmooth(Point coordinates){gameState.selectSmooth(this, coordinates);}
+
     public void addCargo(Color color, CargoHold cargoHold) {gameState.addCargo(this, color, cargoHold);}
     public void removeCargo(Color color, CargoHold cargoHold) {gameState.removeCargo(this, color, cargoHold);}
     public void removeBattery(BatteryComponent battery){gameState.removeBattery(this, battery);}
@@ -96,13 +92,6 @@ public class Player{
     public void declareSingleCannon(SingleCannon cannon) {gameState.declareSingleCannon(this, cannon);}
     public void declareDoubleCannon(DoubleCannon cannon, BatteryComponent battery) {gameState.declareDoubleCannon(this, cannon, battery);}
     public void declarePurpleAlien(Cabine cabine) {gameState.declarePurpleAlien(this, cabine);}
-
-
-    //public boolean visitStation(){return false;}
-
-    public void completedShip(){}
-
-    public void pickDeck(){}
 
     /*
     public int rollDice(){

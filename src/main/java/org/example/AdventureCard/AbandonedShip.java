@@ -36,7 +36,7 @@ public class AbandonedShip extends AdventureCard {
         for(MutablePair<Point, Integer> cabine : astronaut){
             Integer x = cabine.getKey().x;
             Integer y = cabine.getKey().y;
-            player.getShip().removeAstronaut(x, y, cabine.getValue());
+            //player.getShip().removeAstronaut(x, y, cabine.getValue());
         }
         GameController.game.stepBack(player, lostDays);
     }
