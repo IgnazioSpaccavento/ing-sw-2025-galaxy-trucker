@@ -17,6 +17,16 @@ public class GameController {
         this.game = game;
     }
 
+
+
+    // MeteorSwarmState:
+    public boolean checkShieldDirection(Ship ship, Point coordinates){
+
+    }
+
+    //////////////////////////////////////////////////////////////////////////////
+
+    // ShipBuildingState:
     /**
      * @param p The player who performed the action
      * @return true if the player has already booked less than 2 components
@@ -122,6 +132,7 @@ public class GameController {
      * @param component the component to be put in the matrix
      * @return true if the component can be placed in those coordinates
      */
+
     public boolean checkPutableComponent(Player p, int x, int y, Component component){
         String type = component.getType();
         Ship ship = p.getShip();
@@ -157,6 +168,12 @@ public class GameController {
         return false;
     }
 
+
+    /////////////////////////////////////////////////////////////////////////////////
+
+
+    // EpidemicState:
+
     public boolean checkAstronaut(Player p, List<MutablePair<Point, Integer>> cabineRemoved) {
         for (MutablePair<Point, Integer> cabine : cabineRemoved) {
             Integer x = cabine.getKey().x;
@@ -169,12 +186,7 @@ public class GameController {
         return true;
     }
 
-    // @ returns true if the player ho performed the action is respecting his turn of choice
 
-    public boolean allowedToChoose(Player player, int allowedIndex){
-        Player allowedPlayer = game.getRanking().get(allowedIndex).getKey();
-        return(player.equals(allowedPlayer));
-    }
 
     public boolean checkAddCargo(Player p, Color color, CargoHold cargoHold) {
         if (color == Color.RED && !cargoHold.getSpecial()) {
@@ -195,8 +207,8 @@ public class GameController {
                 return true;
         return false;
     }
-    /*
-    VA MODIFICATA ----> NO INSTANCEOF
+
+
     // checks if all the selected points are cabines
     // checks if the selected cabines have an adiacent cabine
     // if it has an adiacent cabine, checks if that one has at least 1 astronaut
@@ -208,7 +220,7 @@ public class GameController {
             int x = (int) point.getX();
             int y = (int) point.getY();
             Component component = ship.getComponent(x, y);
-            if(!(component instanceof Cabine))
+            if(!(component.getType().equals("Cabine")))
                 return false;
 
             Component front = ship.getComponent(x, y-1);
@@ -227,6 +239,13 @@ public class GameController {
         return false;
     }
 
-     */
+    //////////////////////////////////////////////////////////////////////////////
 
+    // Generic Methods:
+
+    // @ returns true if the player ho performed the action is respecting his turn of choice
+    public boolean allowedToChoose(Player player, int allowedIndex){
+        Player allowedPlayer = game.getRanking().get(allowedIndex).getKey();
+        return(player.equals(allowedPlayer));
+    }
 }

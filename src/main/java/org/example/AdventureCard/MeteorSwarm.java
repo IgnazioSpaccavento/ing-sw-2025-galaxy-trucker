@@ -7,6 +7,7 @@ import org.example.DataStructures.*;
 import org.example.EnumerationType.*;
 import org.example.Ship.Ship;
 import org.example.*;
+import org.example.States.MeteorSwarmState;
 
 public class MeteorSwarm extends AdventureCard{
     private List<Meteor> meteor;
@@ -17,26 +18,8 @@ public class MeteorSwarm extends AdventureCard{
     }
 
     public void playCard(Game game) {
-
+        game.setNewGameState(new MeteorSwarmState());
     }
 
-    /*
-    public void playCard(List<MutablePair<Player, Integer>> ranking){
-        Player leader = ranking.getFirst().getKey();
-        for(Meteor met : this.meteor){
-            int diceRes = leader.rollDice() + leader.rollDice();
-            for(MutablePair<Player, Integer> curr : ranking){
-                Ship currShip = curr.getKey().getShip();
-                if(met.getDimension() == Dimension.SMALL) {
-                    //currShip.manageSmallMeteor(met, diceRes);
-                }
-                else if(met.getDimension() == Dimension.BIG) {
-                    //currShip.manageBigMeteor(met, diceRes);
-                }
-            }
-
-        }
-    }
-    */
-
+    public List<Meteor> getMeteorList(){return meteor;}
 }

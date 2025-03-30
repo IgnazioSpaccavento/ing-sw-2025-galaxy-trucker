@@ -15,8 +15,6 @@ public class EpidemicState extends GameState {
 
     @Override
     public void declareCabines(Player player, List<Point> infectedCabin) {
-        /*
-    VA MODIFICATA CHECK INFECTABLE
         if(controller.checkInfectable(player, infectedCabin)){
             int size = infectedCabin.size();
             Ship ship = player.getShip();
@@ -31,8 +29,6 @@ public class EpidemicState extends GameState {
                 }
             }
         }
-
-         */
     }
 
 
@@ -59,6 +55,26 @@ public class EpidemicState extends GameState {
 
     @Override
     public void shiftClockWise90(Player player, int idComponent) {
+
+    }
+
+    @Override
+    public void takeComponent(Player player, int idComponent) {
+
+    }
+
+    @Override
+    public void bookComponent(Player player, int idComponent) {
+
+    }
+
+    @Override
+    public void uncoverComponent(Player player, int idComponent) {
+
+    }
+
+    @Override
+    public void pickDeck(Player player, int deckIndex) {
 
     }
 

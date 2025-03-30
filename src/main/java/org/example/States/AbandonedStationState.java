@@ -116,48 +116,40 @@ public class AbandonedStationState extends GameState {
     }
 
     @Override
-    public void goBack(Player player){
-        /*
-        The player can decide to rethink the decision
-         */
-    }
-
+    public void goBack(Player player){}
     @Override
-    public void finishAction(Player player){
-        /*
-         */
-    }
-
+    public void finishAction(Player player){}
+    @Override
     public void drawCard(Player player){}
-
-    //Ship Making Phase:
-    public void takeComponent(Player player, Component component){}
-    public void bookComponent(Player player, Component component){}
-
     @Override
-    public void putComponent(Player player, int x, int y, int idComponent) {
-
-    }
-
+    public void putComponent(Player player, int x, int y, int idComponent) {}
     @Override
-    public void shiftClockWise90(Player player, int idComponent) {
-
-    }
-
+    public void shiftClockWise90(Player player, int idComponent) {}
+    @Override
+    public void takeComponent(Player player, int idComponent) {}
+    @Override
+    public void bookComponent(Player player, int idComponent) {}
+    @Override
+    public void uncoverComponent(Player player, int idComponent) {}
+    @Override
+    public void pickDeck(Player player, int deckIndex) {}
+    @Override
     public void declareCabines(Player player, java.util.List<Point> hitCabin){}
-    public void declareCannonPower(Player player, java.util.List<Point> cannon){}
-    public void declareEnginePower(Player player, java.util.List<Point> engine){}
-
-    public void chooseEngineComponent(Player player, java.util.List<Point> engines){}
-
-    public void removeAstronaut(Player player, List<MutablePair<Point, Integer>> astronaut){}
-    public void landToShip(Player player, boolean land){}
-
     @Override
-    public void chooseBatteryComponent(Player player, List<MutablePair<Point, Integer>> batteryComponents) {
-        System.out.println("Not the right time!");
-    }
+    public void declareCannonPower(Player player, java.util.List<Point> cannon){}
+    @Override
+    public void declareEnginePower(Player player, java.util.List<Point> engine){}
+    @Override
+    public void chooseEngineComponent(Player player, java.util.List<Point> engines){}
+    @Override
+    public void removeAstronaut(Player player, List<MutablePair<Point, Integer>> astronaut){}
+    @Override
+    public void landToShip(Player player, boolean land){}
+    @Override
+    public void chooseBatteryComponent(Player player, List<MutablePair<Point, Integer>> batteryComponents) {}
+    @Override
     public void choosePlanet(Player player, int indexOfPlanet){}
+    @Override
     public void addCargo(Player player, Color color, CargoHold c){}
 
 }

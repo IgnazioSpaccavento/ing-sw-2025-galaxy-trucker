@@ -7,13 +7,11 @@ public enum ConnectionType {
 
         private int linkages;
 
-        private ConnectionType(int linkages){
-                this.linkages = linkages;
-        }
+        // Constructor:
+        private ConnectionType(int linkages){this.linkages = linkages;}
 
-        public int getLinkages() {
-                return linkages;
-        }
+        // Getters:
+        public int getLinkages() {return linkages;}
 }
 
 

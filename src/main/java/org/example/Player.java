@@ -70,24 +70,24 @@ public class Player{
         return false;
     }
 
-    // Ship making phase:
+    // ShipBuildingState:
     public void putComponent(int idComponent, int row, int col){gameState.putComponent(this, row, col, idComponent);}
     public void shiftClockWise90(int idComponent){gameState.shiftClockWise90(this, idComponent);}
     public void takeComponent(int idComponent){gameState.takeComponent(this, idComponent);}
     public void bookComponent(int idComponent){gameState.bookComponent(this, idComponent);}
     public void uncoverComponent(int idComponent){gameState.uncoverComponent(this, idComponent);}
-
+    public void pickDeck(int deckIndex){gameState.pickDeck(this, deckIndex);}
 
     public void goBack(){gameState.goBack(this);}
     public void finishAction(){gameState.finishAction(this);}
     public void chooseCargoHoldComponent(List<Point> cargoHolds){gameState.chooseCargoHoldComponent(this, cargoHolds);}
     public void chooseBatteryComponent(List<MutablePair<Point, Integer>> batteryComponent){gameState.chooseBatteryComponent(this, batteryComponent);}
     public void landOnStation(boolean land){gameState.landOnStation(this, land);}
-    public void pickDeck(int deckIndex){gameState.}
     public void completedShip(){}
 
-
-
+    // MeteorSwarmState:
+    public void useShield(Point coordinates){gameState.useShield(this, coordinates);}
+    public void selectSmooth(Point coordinates){gameState.selectSmooth(this, coordinates);}
 
     @Override
     public boolean equals(Object o) {

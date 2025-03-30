@@ -18,10 +18,7 @@ public abstract class GameState {
         this.controller = controller;
     }
 
-    //va scritto qualcosa?
-    public GameState() {
-
-    }
+    public GameState(){}
 
     public abstract void drawCard(Player player);
     public abstract void goBack(Player player);
@@ -50,7 +47,12 @@ public abstract class GameState {
     public abstract void chooseBatteryComponent(Player player, List<MutablePair<Point, Integer>> batteryComponents);
     public abstract void landOnStation(Player player, boolean land);
 
+    // MeteorSwarmState:
+    public abstract void useShield(Player player, Point coordinates);
+    public abstract void selectSmooth(Player player, Point coordinates);
+
     public abstract void removeAstronaut(Player player, List<MutablePair<Point, Integer>> astronaut);
     public abstract void landToShip(Player player, boolean land);
 
+    public abstract void ready(Player player);
 }
