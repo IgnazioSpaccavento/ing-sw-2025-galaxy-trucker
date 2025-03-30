@@ -31,58 +31,59 @@ public class GameController {
      */
     public boolean checkLinkagesCompatibility(Player p, int x, int y, Component component){
         Ship ship = p.getShip();
-        ConnectionType frontComponentLink = ship.getComponent(x, y-1).getBack();
-        ConnectionType rightComponentLink = ship.getComponent(x+1, y).getLeft();
-        ConnectionType backComponentLink = ship.getComponent(x, y+1).getFront();
-        ConnectionType leftComponentLink = ship.getComponent(x-1, y).getRight();
 
-        ConnectionType front = component.getFront();
-        ConnectionType right = component.getRight();
-        ConnectionType back = component.getBack();
-        ConnectionType left = component.getLeft();
+        int frontComponentLink = ship.getComponent(x, y-1).getBack().getLinkages();
+        int rightComponentLink = ship.getComponent(x+1, y).getLeft().getLinkages();
+        int backComponentLink = ship.getComponent(x, y+1).getFront().getLinkages();
+        int leftComponentLink = ship.getComponent(x-1, y).getRight().getLinkages();
+
+        int front = component.getFront().getLinkages();
+        int right = component.getRight().getLinkages();
+        int back = component.getBack().getLinkages();
+        int left = component.getLeft().getLinkages();
 
         switch (front){
-            case SINGLE:
-                if(frontComponentLink != ConnectionType.SINGLE && frontComponentLink != ConnectionType.UNIVERSAL)
+            case 0:
+                if(frontComponentLink != 0 && frontComponentLink != -1)
                     return false;
-            case DOUBLE:
-                if(frontComponentLink != ConnectionType.DOUBLE && frontComponentLink != ConnectionType.UNIVERSAL)
+            case 1:
+                if(frontComponentLink != 1 && frontComponentLink != 3)
                     return false;
-            case SMOOTH:
-                if(frontComponentLink != ConnectionType.SMOOTH)
+            case 2:
+                if(frontComponentLink != 2 && frontComponentLink != 3)
                     return false;
         }
         switch (right){
-            case SINGLE:
-                if(rightComponentLink != ConnectionType.SINGLE && rightComponentLink != ConnectionType.UNIVERSAL)
+            case 0:
+                if(rightComponentLink != 0 && rightComponentLink != -1)
                     return false;
-            case DOUBLE:
-                if(rightComponentLink != ConnectionType.DOUBLE && rightComponentLink != ConnectionType.UNIVERSAL)
+            case 1:
+                if(rightComponentLink != 1 && rightComponentLink != 3)
                     return false;
-            case SMOOTH:
-                if(rightComponentLink != ConnectionType.SMOOTH)
+            case 2:
+                if(rightComponentLink != 2 && rightComponentLink != 3)
                     return false;
         }
         switch (back){
-            case SINGLE:
-                if(backComponentLink != ConnectionType.SINGLE && backComponentLink != ConnectionType.UNIVERSAL)
+            case 0:
+                if(backComponentLink != 0 && backComponentLink != -1)
                     return false;
-            case DOUBLE:
-                if(backComponentLink != ConnectionType.DOUBLE && backComponentLink != ConnectionType.UNIVERSAL)
+            case 1:
+                if(backComponentLink != 1 && backComponentLink != 3)
                     return false;
-            case SMOOTH:
-                if(backComponentLink != ConnectionType.SMOOTH)
+            case 2:
+                if(backComponentLink != 2 && backComponentLink != 3)
                     return false;
         }
         switch (left){
-            case SINGLE:
-                if(leftComponentLink != ConnectionType.SINGLE && leftComponentLink != ConnectionType.UNIVERSAL)
+            case 0:
+                if(leftComponentLink != 0 && leftComponentLink != -1)
                     return false;
-            case DOUBLE:
-                if(leftComponentLink != ConnectionType.DOUBLE && leftComponentLink != ConnectionType.UNIVERSAL)
+            case 1:
+                if(leftComponentLink != 1 && leftComponentLink != 3)
                     return false;
-            case SMOOTH:
-                if(leftComponentLink != ConnectionType.SMOOTH)
+            case 2:
+                if(leftComponentLink != 2 && leftComponentLink != 3)
                     return false;
         }
 
@@ -92,27 +93,20 @@ public class GameController {
 
     /**
      * Checks if the component is being placed in front of the cannon shooter or behind the engine
-     * @param p
-     * @param x
-     * @param y
+     * @param p The player who performed the action
+     * @param x The x coordinate in which the player wants to put the component
+     * @param y The y coordinate in which the player wants to put the component
      * @return returns true if the component is being placed in front of the cannon shooter or behind the engine
      */
     public boolean checkIfInFrontOfCannonEngine(Player p, int x, int y){
         Ship ship = p.getShip();
-
-        Component frontComponent = ship.getComponent(x, y-1);
-        Component rightComponent = ship.getComponent(x+1, y);
-        Component backComponent = ship.getComponent(x, y+1);
-        Component leftComponent = ship.getComponent(x-1, y);
+        int frontComponent = ship.getComponent(x, y-1).getBack().getLinkages();
+        int rightComponent = ship.getComponent(x+1, y).getLeft().getLinkages();
+        int backComponent = ship.getComponent(x, y+1).getFront().getLinkages();
+        int leftComponent = ship.getComponent(x-1, y).getRight().getLinkages();
 
         // Returns true if the component is placed in front of a cannon shooter
-        if(frontComponent.getBack() == ConnectionType.FUNCTION)
-            return false;
-        if(rightComponent.getLeft() == ConnectionType.FUNCTION)
-            return false;
-        if(backComponent.getFront() == ConnectionType.FUNCTION)
-            return false;
-        if(leftComponent.getRight() == ConnectionType.FUNCTION)
+        if(frontComponent == -1 || rightComponent == -1 || backComponent == -1 || leftComponent == -1)
             return false;
 
         return true;
@@ -132,9 +126,10 @@ public class GameController {
         String type = component.getType();
         Ship ship = p.getShip();
 
-        // If the component to be put is a Cannon
+        // If the component to be put is an Engine
         if((type.equals("Single Engine") || type.equals("Double Engine")) && component.getBack().equals(ConnectionType.FUNCTION))
             return false;
+
         // If the component to be put is a Cannon
         if(type.equals("Single Cannon") || type.equals("Double Cannon")){
             ConnectionType front = component.getFront();
@@ -159,6 +154,7 @@ public class GameController {
             }
         }
 
+        return false;
     }
 
     public boolean checkAstronaut(Player p, List<MutablePair<Point, Integer>> cabineRemoved) {

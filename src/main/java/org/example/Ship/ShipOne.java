@@ -20,6 +20,7 @@ public class ShipOne extends Ship{
         setEmptyInRow(7, new int[]{5, 6, 8, 9});
         setEmptyInRow(6, new int[]{6, 7, 8});
         shipMatrix[5][7] = new Empty("Empty");
-
     }
+
+
 }
