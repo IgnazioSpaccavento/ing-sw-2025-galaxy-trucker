@@ -6,15 +6,14 @@ public class BatteryComponent extends Component{
     private final int capacity;
     private int available;
 
-    public BatteryComponent(ConnectionType front, ConnectionType left, ConnectionType right, ConnectionType back, int capacity) {
-        super(front, left, right, back);
+    public BatteryComponent(ConnectionType front, ConnectionType left, ConnectionType right, ConnectionType back, int id, int capacity) {
+        super(front, left, right, back, id);
         available = 0;
         this.capacity = capacity;
     }
 
-    public void setAvailable(int battery){
-        available = battery;
+    public void removeBattery(){
+        available--;
     }
-
     public int getAvailability(){return available;}
 }

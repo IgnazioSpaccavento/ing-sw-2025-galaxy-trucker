@@ -16,6 +16,13 @@ public class GameController {
         this.game = game;
     }
 
+    // Open Space State:
+    public boolean checkBattery(BatteryComponent battery) {
+        return battery.getAvailability() > 0;
+    }
+
+
+
     public boolean checkAstronaut(Player p, List<MutablePair<Point, Integer>> cabineRemoved) {
         for (MutablePair<Point, Integer> cabine : cabineRemoved) {
             Integer x = cabine.getKey().x;
@@ -95,11 +102,6 @@ public class GameController {
         return true;
     }
 
-    public boolean checkBattery(Player p, BatteryComponent battery) {
-        if (battery.getAvailability() == 0) {
-            return false;
-        }
-        return true;
-    }
+
 
 }

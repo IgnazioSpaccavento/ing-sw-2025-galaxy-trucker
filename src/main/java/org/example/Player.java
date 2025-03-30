@@ -58,7 +58,6 @@ public class Player{
         gameState.declareCabines(this, hitCabin);
     }
     public void declareCannonPower() {gameState.declareCannonPower(this);}
-    public void chooseEngineComponent(List<Point> engine) {gameState.chooseEngineComponent(this, engine);}
 
 
     public void removeBattery(){
@@ -67,6 +66,12 @@ public class Player{
     public boolean visitStation(){
         return false;
     }
+
+    // Open Space State:
+    public void chooseSingleEngine(SingleEngine singleEngine){gameState.chooseSingleEngine(this, singleEngine);}
+    public void chooseDoubleEngine(DoubleEngine doubleEngine, BatteryComponent batteryComponent){gameState.chooseDoubleEngine(this, doubleEngine, batteryComponent);}
+    public void chooseBrownAlien(Cabine chosenCabine){gameState.chooseBrownAlien(this, chosenCabine);}
+    
 
     // ShipBuildingState:
     public void putComponent(int idComponent, int row, int col){gameState.putComponent(this, row, col, idComponent);}
@@ -78,7 +83,6 @@ public class Player{
 
     public void goBack(){gameState.goBack(this);}
     public void finishAction(){gameState.finishAction(this);}
-    public void chooseBatteryComponent(List<MutablePair<Point, Integer>> batteryComponent){gameState.chooseBatteryComponent(this, batteryComponent);}
     public void landOnStation(boolean land){gameState.landOnStation(this, land);}
     public void completedShip(){}
     public void useShield(Point coordinates){gameState.useShield(this, coordinates);}
@@ -89,8 +93,6 @@ public class Player{
     public void removeBattery(BatteryComponent battery){gameState.removeBattery(this, battery);}
     public void chooseToAttack(boolean choice) {gameState.chooseToAttack(this, choice);}
     public void endCard() {gameState.endCard(this);}
-    public void declareSingleCannon(SingleCannon cannon) {gameState.declareSingleCannon(this, cannon);}
-    public void declareDoubleCannon(DoubleCannon cannon, BatteryComponent battery) {gameState.declareDoubleCannon(this, cannon, battery);}
     public void declarePurpleAlien(Cabine cabine) {gameState.declarePurpleAlien(this, cabine);}
 
     /*

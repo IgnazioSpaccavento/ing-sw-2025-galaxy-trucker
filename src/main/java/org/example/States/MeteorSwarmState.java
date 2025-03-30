@@ -63,6 +63,8 @@ public class MeteorSwarmState extends GameState {
         int y = (int) coordinates.getY();
         Ship ship = player.getShip();
         Shield shield = (Shield) ship.getComponent(x, y);
+
+
     }
 
     @Override
