@@ -29,6 +29,7 @@ public class AbandonedShipState extends GameState {
         playersReady = new ArrayList<>();
     }
 
+    @Override
     public void landToShip(Player player, boolean land) {
         if(!phases.peek().equals("Land")){
             throw new IllegalStateException(player.getNickname() + " isn't the moment to land");
@@ -44,6 +45,7 @@ public class AbandonedShipState extends GameState {
         }
     }
 
+    @Override
     public void removeAstronaut(Player player, List<MutablePair<Point, Integer>> astronaut){
         if(!phases.peek().equals("Lost Astronaut")){
             throw new IllegalStateException(player.getNickname() + " isn't the moment to remove astronaut");
@@ -59,6 +61,7 @@ public class AbandonedShipState extends GameState {
         card.removeAstronaut(player, astronaut);
     }
 
+    @Override
     public void ready(Player player) {
         if(this.playersReady.contains(player)){
             throw new IllegalStateException(player.getNickname() + " is already ready");
@@ -69,37 +72,45 @@ public class AbandonedShipState extends GameState {
         }
     }
 
-
-    public void drawCard(Player player){}
-    public void takeComponent(Player player, org.example.Components.Component component){}
-    public void bookComponent(Player player, org.example.Components.Component component){}
-    public void putComponent(Player player, Component component, int x, int y){}
-    public void declareCabines(Player player, List<Point> hitCabin){}
-
     @Override
-    public void declareCannonPower(Player player) {}
+    public void drawCard(Player player){}
+    @Override
+    public void declareCabines(Player player, List<Point> hitCabin){}
+    @Override
     public void declareCannonPower(Player player, List<Point> cannon){}
+    @Override
     public void declareEnginePower(Player player, List<Point> engine){}
+    @Override
     public void chooseEngineComponent(Player player, List<Point> engines){}
+    @Override
     public void choosePlanet(Player player, int indexOfPlanet){}
+    @Override
     public void addCargo(Player player, Color color, CargoHold c){}
+    @Override
     public void goBack(Player player) {}
+    @Override
     public void finishAction(Player player) {}
+    @Override
     public void chooseBatteryComponent(Player player, List<MutablePair<Point, Integer>> batteryComponents){}
+    @Override
     public void landOnStation(Player player, boolean land){}
-
     @Override
     public void useShield(Player player, Point coordinates) {}
-
     @Override
     public void selectSmooth(Player player, Point coordinates) {}
-
+    @Override
     public void declareSingleCannon(Player player, SingleCannon cannon) {}
+    @Override
     public void declareDoubleCannon(Player player, DoubleCannon cannon, BatteryComponent battery) {}
+    @Override
     public void declarePurpleAlien(Player player, Cabine cabine) {}
+    @Override
     public void removeBattery(Player player, BatteryComponent battery) {}
+    @Override
     public void removeCargo(Player player, Color color, CargoHold cargoHold) {}
+    @Override
     public void chooseToAttack(Player player, boolean choice) {}
+    @Override
     public void endCard(Player player) {}
     @Override
     public void putComponent(Player player, int x, int y, int idComponent) {}

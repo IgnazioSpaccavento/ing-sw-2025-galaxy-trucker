@@ -132,6 +132,17 @@ public class AbandonedStationState extends GameState {
     public void uncoverComponent(Player player, int idComponent) {}
     @Override
     public void pickDeck(Player player, int deckIndex) {}
+
+    @Override
+    public void useShield(Player player, Point coordinates) {
+
+    }
+
+    @Override
+    public void selectSmooth(Player player, Point coordinates) {
+
+    }
+
     @Override
     public void declareCabines(Player player, java.util.List<Point> hitCabin){}
     @Override
@@ -161,4 +172,4 @@ public class AbandonedStationState extends GameState {
     public void chooseToAttack(Player player, boolean choice) {}
     public void endCard(Player player) {}
 }
-}
+

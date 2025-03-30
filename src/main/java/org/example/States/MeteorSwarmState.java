@@ -18,7 +18,7 @@ import java.util.Stack;
 
 public class MeteorSwarmState extends GameState {
     List<Stack<String>> phases;
-    List<Player> playersReady;
+    List<Player> readyPlayers;
     int meteorIndex;
 
 
@@ -26,7 +26,7 @@ public class MeteorSwarmState extends GameState {
         MeteorSwarm card = (MeteorSwarm) game.getDeck().peek();
         List<Meteor> meteors = card.getMeteorList();
         int size = meteors.size();
-        playersReady = new ArrayList<>();
+        readyPlayers = new ArrayList<>();
         phases = new Stack<>();
         meteorIndex = 0;
 
@@ -46,42 +46,10 @@ public class MeteorSwarmState extends GameState {
 
     @Override
     public void ready(Player player) {
-
-    }
-
-    @Override
-    public void declareSingleCannon(Player player, SingleCannon cannon) {
-
-    }
-
-    @Override
-    public void declareDoubleCannon(Player player, DoubleCannon cannon, BatteryComponent battery) {
-
-    }
-
-    @Override
-    public void declarePurpleAlien(Player player, Cabine cabine) {
-
-    }
-
-    @Override
-    public void removeBattery(Player player, BatteryComponent battery) {
-
-    }
-
-    @Override
-    public void removeCargo(Player player, Color color, CargoHold cargoHold) {
-
-    }
-
-    @Override
-    public void chooseToAttack(Player player, boolean choice) {
-
-    }
-
-    @Override
-    public void endCard(Player player) {
-
+        int indexPlayer = game.getPlayerIndex(player);
+        if(phases.get(indexPlayer).isEmpty())
+            readyPlayers.add(indexPlayer, player);
+        else System.out.println("You still haven't completed all the phases!");
     }
 
     @Override
@@ -102,6 +70,24 @@ public class MeteorSwarmState extends GameState {
 
     }
 
+    @Override
+    public void declareSingleCannon(Player player, SingleCannon cannon) {}
+    @Override
+    public void declareDoubleCannon(Player player, DoubleCannon cannon, BatteryComponent battery) {}
+
+
+    ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+    @Override
+    public void declarePurpleAlien(Player player, Cabine cabine) {}
+    @Override
+    public void removeBattery(Player player, BatteryComponent battery) {}
+    @Override
+    public void removeCargo(Player player, Color color, CargoHold cargoHold) {}
+    @Override
+    public void chooseToAttack(Player player, boolean choice) {}
+    @Override
+    public void endCard(Player player) {}
     @Override
     public void drawCard(Player player){}
     @Override
