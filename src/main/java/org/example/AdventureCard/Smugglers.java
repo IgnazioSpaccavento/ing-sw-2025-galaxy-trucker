@@ -88,8 +88,8 @@ public class Smugglers extends AdventureCard {
         cargoHold.removeCargo(color);
     }
 
-    public void removeBatterie(Player player, BatteryComponent battery) {
-        battery.setAvailable(battery.getAvailability() - 1);
+    public void removeBatteries(Player player, BatteryComponent battery) {
+        battery.removeBattery();
     }
 
     public void addCargo(Player player, Color color, CargoHold cargoHold) {

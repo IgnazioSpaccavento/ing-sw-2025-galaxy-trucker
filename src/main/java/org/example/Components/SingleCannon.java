@@ -1,3 +1,9 @@
 package org.example.Components;
 
-public class SingleCannon extends Component{}
+import org.example.EnumerationType.ConnectionType;
+
+public class SingleCannon extends Component{
+    public SingleCannon(ConnectionType front, ConnectionType left, ConnectionType right, ConnectionType back, int id) {
+        super(front, left, right, back, id);
+    }
+}

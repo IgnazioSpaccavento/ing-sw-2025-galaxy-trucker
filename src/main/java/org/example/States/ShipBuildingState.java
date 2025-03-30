@@ -1,7 +1,7 @@
 package org.example.States;
 
 import org.example.AdventureCard.AdventureCard;
-import org.example.Components.CargoHold;
+import org.example.Components.*;
 import org.example.Components.Component;
 import org.example.DataStructures.MutablePair;
 import org.example.GameState;
@@ -36,8 +36,8 @@ public class ShipBuildingState extends GameState {
         Ship currentShip = player.getShip();
         Component component = allTheComponents.get(idComponent);
         boolean inFrontOfCannonEngine = controller.checkIfInFrontOfCannonEngine(player, x, y);
-        boolean compatible = controller.checkLinkagesCompatibility(player, x, y, component);
         boolean putable = controller.checkPutableComponent(player, x, y, component);
+        boolean compatible = controller.checkLinkagesCompatibility(player, x, y, component);
         if(inFrontOfCannonEngine) {
             if (putable) {
                 if (compatible)
@@ -80,24 +80,18 @@ public class ShipBuildingState extends GameState {
          */
     }
 
+    //////////////////////////////////////////////////////////////////////////////////////////
 
     @Override
-    public void drawCard(Player player) {}
+    public void drawCard(Player player){}
     @Override
-    public void choosePlanet(Player player, int indexOfPlanet){}
+    public void useShield(Player player, Point coordinates) {}
     @Override
-    public void addCargo(Player player, Color color, CargoHold c){}
+    public void selectSmooth(Player player, Point coordinates) {}
     @Override
-    public void declareCabines(Player player, List<Point> hitCabin){}
+    public void chooseToLand(Player player, boolean land) {}
     @Override
-    public void declareCannonPower(Player player, List<Point> cannon){}
-    @Override
-    public void declareEnginePower(Player player, List<Point> engine){}
-
-    @Override
-    public void addCargos(Player player, List<MutablePair<Point, Color>> addedCargo) {
-
-    }
+    public void chooseCabineComponent(Player player, Cabine cabine, int astros) {}
 
     @Override
     public void chooseCargoToAdd(Player player, Color cargo) {
@@ -105,37 +99,41 @@ public class ShipBuildingState extends GameState {
     }
 
     @Override
-    public void chooseCabineComponent(Player player, List<MutablePair<Point, Integer>> chosenCabAndAstros) {
+    public void addCargo(Player player, Color color, CargoHold c) {
 
     }
 
     @Override
-    public void chooseCargoHoldComponent(Player player, List<Point> cargoHolds) {
+    public void removeCargo(Player player, Color color, CargoHold cargoHold) {
 
     }
 
     @Override
-    public void chooseEngineComponent(Player player, List<Point> engines) {
+    public void declareCabines(Player player, java.util.List<Point> hitCabin){}
+    @Override
+    public void declareCannonPower(Player player){}
+    @Override
+    public void removeAstronaut(Player player, List<MutablePair<Point, Integer>> astronaut){}
+
+    @Override
+    public void ready(Player player) {
 
     }
 
     @Override
-    public void chooseBatteryComponent(Player player, List<MutablePair<Point, Integer>> batteryComponents) {
-
-    }
-
+    public void choosePlanet(Player player, int indexOfPlanet){}
     @Override
-    public void landOnStation(Player player, boolean land) {
-
-    }
-
+    public void chooseSingleEngine(Player player, SingleEngine singleEngine) {}
     @Override
-    public void removeAstronaut(Player player, List<MutablePair<Point, Integer>> astronaut) {
-
-    }
-
+    public void chooseDoubleEngine(Player player, DoubleEngine doubleEngine, BatteryComponent batteryComponent) {}
     @Override
-    public void landToShip(Player player, boolean land) {
-
-    }
+    public void chooseBrownAlien(Player player, Cabine chosenCabine) {}
+    @Override
+    public void declarePurpleAlien(Player player, Cabine cabine) {}
+    @Override
+    public void removeBattery(Player player, BatteryComponent battery) {}
+    @Override
+    public void chooseToAttack(Player player, boolean choice) {}
+    @Override
+    public void endCard(Player player) {}
 }

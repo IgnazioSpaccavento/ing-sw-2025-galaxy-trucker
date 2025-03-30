@@ -44,5 +44,4 @@ public abstract class Component {
     public ConnectionType getBack() {
         return back;
     }
-    public String getType(){return type;}
 }

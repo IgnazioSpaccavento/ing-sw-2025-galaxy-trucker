@@ -1,3 +1,9 @@
 package org.example.Components;
 
-public class StructuralModules extends Component{}
+import org.example.EnumerationType.ConnectionType;
+
+public class StructuralModules extends Component{
+    public StructuralModules(ConnectionType front, ConnectionType left, ConnectionType right, ConnectionType back, int id) {
+        super(front, left, right, back, id);
+    }
+}

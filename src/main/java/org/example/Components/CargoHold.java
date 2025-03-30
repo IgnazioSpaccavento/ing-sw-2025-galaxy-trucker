@@ -6,51 +6,47 @@ import java.util.List;
 import org.example.EnumerationType.ConnectionType;
 
 public class CargoHold extends Component{
-    private int size;
-    private List<Color> cargo;
-    private boolean Special;
+    private int availableSpace;
+    private boolean special;
+    private List<Color> cargoList;
 
-    public CargoHold(ConnectionType front, ConnectionType left, ConnectionType right, ConnectionType back, int id, String type, boolean isSpecial, int size) {
-        super(front, left, right, back, id, type);
-        this.size = size;
-        this.Special = isSpecial;
+    public CargoHold(ConnectionType front, ConnectionType left, ConnectionType right, ConnectionType back, int id, boolean isSpecial, int availableSpace) {
+        super(front, left, right, back, id);
+        this.availableSpace = availableSpace;
+        this.special = isSpecial;
     }
 
-    public boolean getSpecial() {
-        return Special;
-    }
-
-    public int getSize() {
-        return size;
-    }
-
-    public List<Color> getCargo(){return cargo;}
-
-    public void addCargo(Color color){
-        cargo.add(color);
-    }
-
-    public void addCargo(List<Color> cargo){
-        for(Color c : cargo){
-            addCargo(c);
-        }
-    }
-
+    // Getters:
+    public boolean getSpecial() {return special;}
+    public int getAvailableSpace() {return availableSpace;}
+    public List<Color> getCargoList(){return cargoList;}
     public int getNumOfCargoByColor(Color color){
         int cont = 0;
-        for(int i = 0; i < cargo.size(); i++)
-            if(cargo.get(i).equals(color))
+        for(int i = 0; i < cargoList.size(); i++)
+            if(cargoList.get(i).equals(color))
                 cont++;
         return cont;
     }
 
-    public void removeCargo(Color color){
-        cargo.remove(color);
+    // Modifiers:
+    public void addCargo(Color color){
+        cargoList.add(color);
+        this.availableSpace--;
     }
-
+    public void addCargo(List<Color> cargo){
+        for(Color c : cargo){
+            addCargo(c);
+            this.availableSpace--;
+        }
+    }
+    public void removeCargo(Color color){
+        cargoList.remove(color);
+        this.availableSpace++;
+    }
     public void removeCargo(List<Color> cargo){
         for(Color c : cargo){
             removeCargo(c);
+            this.availableSpace++;
         }
     }
 }

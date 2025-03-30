@@ -73,25 +73,24 @@ public class MeteorSwarmState extends GameState {
     }
 
     @Override
-    public void declareSingleCannon(Player player, SingleCannon cannon) {}
+    public void chooseToLand(Player player, boolean land) {
+
+    }
+
     @Override
-    public void declareDoubleCannon(Player player, DoubleCannon cannon, BatteryComponent battery) {}
+    public void chooseCabineComponent(Player player, Cabine cabine, int astros) {
+
+    }
 
 
     ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
     @Override
-    public void declarePurpleAlien(Player player, Cabine cabine) {}
-    @Override
-    public void removeBattery(Player player, BatteryComponent battery) {}
-    @Override
-    public void removeCargo(Player player, Color color, CargoHold cargoHold) {}
-    @Override
-    public void chooseToAttack(Player player, boolean choice) {}
-    @Override
-    public void endCard(Player player) {}
-    @Override
     public void drawCard(Player player){}
+    @Override
+    public void goBack(Player player) {}
+    @Override
+    public void finishAction(Player player) {}
     @Override
     public void putComponent(Player player, int x, int y, int idComponent) {}
     @Override
@@ -107,33 +106,29 @@ public class MeteorSwarmState extends GameState {
     @Override
     public void declareCabines(Player player, java.util.List<Point> hitCabin){}
     @Override
-    public void declareCannonPower(Player player, java.util.List<Point> cannon){}
-    @Override
-    public void declareEnginePower(Player player, java.util.List<Point> engine){}
-    @Override
-    public void addCargos(Player player, List<MutablePair<Point, Color>> addedCargo) {}
+    public void declareCannonPower(Player player){}
     @Override
     public void chooseCargoToAdd(Player player, Color cargo) {}
     @Override
-    public void chooseCabineComponent(Player player, List<MutablePair<Point, Integer>> chosenCabAndAstros) {}
-    @Override
-    public void chooseCargoHoldComponent(Player player, List<Point> cargoHolds) {}
-    @Override
-    public void chooseEngineComponent(Player player, java.util.List<Point> engines){}
-    @Override
     public void removeAstronaut(Player player, List<MutablePair<Point, Integer>> astronaut){}
-    @Override
-    public void landToShip(Player player, boolean land){}
     @Override
     public void choosePlanet(Player player, int indexOfPlanet){}
     @Override
+    public void chooseSingleEngine(Player player, SingleEngine singleEngine) {}
+    @Override
+    public void chooseDoubleEngine(Player player, DoubleEngine doubleEngine, BatteryComponent batteryComponent) {}
+    @Override
+    public void chooseBrownAlien(Player player, Cabine chosenCabine) {}
+    @Override
     public void addCargo(Player player, Color color, CargoHold c){}
     @Override
-    public void goBack(Player player){}
+    public void declarePurpleAlien(Player player, Cabine cabine) {}
     @Override
-    public void finishAction(Player player) {}
+    public void removeBattery(Player player, BatteryComponent battery) {}
     @Override
-    public void landOnStation(Player player, boolean land){}
+    public void removeCargo(Player player, Color color, CargoHold cargoHold) {}
     @Override
-    public void chooseBatteryComponent(Player player, List<MutablePair<Point, Integer>> batteryComponents){}
+    public void chooseToAttack(Player player, boolean choice) {}
+    @Override
+    public void endCard(Player player) {}
 }

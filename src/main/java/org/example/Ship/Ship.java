@@ -32,21 +32,21 @@ public abstract class Ship {
     public void setNotPlaceableInRange(int startX, int endX, int startY, int endY) {
         for (int i = startX; i <= endX; i++)
             for (int j = startY; j <= endY; j++)
-                shipMatrix[i][j] = new NotPlaceble("Not Placeble");
+                shipMatrix[i][j] = new NotPlaceble();
     }
     public void setNotPlaceableInRow(int row, int[] columns) {
         for (int col : columns)
-            shipMatrix[row][col] = new NotPlaceble("Not Placeble");
+            shipMatrix[row][col] = new NotPlaceble();
 
     }
     public void setEmptyInRange(int startX, int endX, int startY, int endY){
         for(int i = startX; i <= endX; i++)
             for(int j = startY; j <= endY; j++)
-                shipMatrix[i][j] = new Empty("Empty");
+                shipMatrix[i][j] = new Empty();
     }
     public void setEmptyInRow(int row, int[] columns) {
         for (int col : columns)
-            shipMatrix[row][col] = new Empty("Empty");
+            shipMatrix[row][col] = new Empty();
     }
 
     // Ship making:
@@ -64,7 +64,12 @@ public abstract class Ship {
     public Component[][] getShipMatrix(){return this.shipMatrix;}
     public Component getComponent(int row, int col) {return this.shipMatrix[row][col];}
 
+    // Modifiers:
+    public void removeAstronauts(int removed){numAstronaut -= removed;}
+
     // Other utilities:
+
+    /*
     public List<Point> findComponentByType(Component targetType) {
         List<Point> targetComponent = new ArrayList<>();
         String type = targetType.getType();
@@ -76,6 +81,8 @@ public abstract class Ship {
         }
         return targetComponent;
     }
+    */
+
 
     /**
      * Removes the component in position (x, y) and increases numLostComponent
@@ -84,7 +91,7 @@ public abstract class Ship {
      */
     public void loseComponent(int x, int y) {
         numLostComponent++;
-        shipMatrix[x][y] = new Empty("Empty");
+        shipMatrix[x][y] = new Empty();
         chainLoss(x, y);
     }
 
@@ -94,8 +101,6 @@ public abstract class Ship {
      * @param y
      */
     public void chainLoss(int x, int y){
-
-
     }
 
 }

@@ -18,7 +18,6 @@ public class Player{
 
     private GameState gameState;
 
-
     // Constructor:
     public Player(String nickname, Color color, int level, GameState gameState) {
         this.nickname = nickname;
@@ -32,14 +31,13 @@ public class Player{
         this.gameState = gameState;
     }
 
+    // Getters
     public int getCredit(){
         return credit;
     }
-
     public Color getColor(){
         return color;
     }
-
     public String getNickname(){
         return this.nickname;
     }
@@ -47,33 +45,31 @@ public class Player{
         return ship;
     }
 
-    public void setCredit(int credit){
-        if(credit<0)
-            throw new IllegalArgumentException("Credit can't be negative!");
-        this.credit = credit;
-    }
+    // Setters:
+    public void setCredit(int credit){this.credit = credit;}
 
+    // Performable methods:
     public void drawCard() {gameState.drawCard(this);}
     public void declareCabines(List<Point> hitCabin) {
         gameState.declareCabines(this, hitCabin);
     }
     public void declareCannonPower() {gameState.declareCannonPower(this);}
+    public void removeBattery(){}
 
-
-    public void removeBattery(){
-    }
-
-    public boolean visitStation(){
-        return false;
-    }
 
     // Open Space State:
     public void chooseSingleEngine(SingleEngine singleEngine){gameState.chooseSingleEngine(this, singleEngine);}
     public void chooseDoubleEngine(DoubleEngine doubleEngine, BatteryComponent batteryComponent){gameState.chooseDoubleEngine(this, doubleEngine, batteryComponent);}
     public void chooseBrownAlien(Cabine chosenCabine){gameState.chooseBrownAlien(this, chosenCabine);}
-    
 
-    // ShipBuildingState:
+    // Abandoned Station State:
+    public void chooseToLand(boolean land){gameState.chooseToLand(this, land);}
+    public void chooseCabineComponent(Cabine cabine, int chosen){gameState.chooseCabineComponent(this, cabine, chosen);}
+    public void chooseCargoToAdd(Color cargo){gameState.chooseCargoToAdd(this, cargo);}
+    public void addCargo(Color color, CargoHold cargoHold) {gameState.addCargo(this, color, cargoHold);}
+    public void removeCargo(Color color, CargoHold cargoHold) {gameState.removeCargo(this, color, cargoHold);}
+
+    // Ship Building State:
     public void putComponent(int idComponent, int row, int col){gameState.putComponent(this, row, col, idComponent);}
     public void shiftClockWise90(int idComponent){gameState.shiftClockWise90(this, idComponent);}
     public void takeComponent(int idComponent){gameState.takeComponent(this, idComponent);}
@@ -83,13 +79,12 @@ public class Player{
 
     public void goBack(){gameState.goBack(this);}
     public void finishAction(){gameState.finishAction(this);}
-    public void landOnStation(boolean land){gameState.landOnStation(this, land);}
+
     public void completedShip(){}
     public void useShield(Point coordinates){gameState.useShield(this, coordinates);}
     public void selectSmooth(Point coordinates){gameState.selectSmooth(this, coordinates);}
 
-    public void addCargo(Color color, CargoHold cargoHold) {gameState.addCargo(this, color, cargoHold);}
-    public void removeCargo(Color color, CargoHold cargoHold) {gameState.removeCargo(this, color, cargoHold);}
+
     public void removeBattery(BatteryComponent battery){gameState.removeBattery(this, battery);}
     public void chooseToAttack(boolean choice) {gameState.chooseToAttack(this, choice);}
     public void endCard() {gameState.endCard(this);}

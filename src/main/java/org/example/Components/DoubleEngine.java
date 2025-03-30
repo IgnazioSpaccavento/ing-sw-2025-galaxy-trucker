@@ -1,3 +1,9 @@
 package org.example.Components;
 
-public class DoubleEngine extends Component{}
+import org.example.EnumerationType.ConnectionType;
+
+public class DoubleEngine extends Component{
+    public DoubleEngine(ConnectionType front, ConnectionType left, ConnectionType right, ConnectionType back, int id) {
+        super(front, left, right, back, id);
+    }
+}

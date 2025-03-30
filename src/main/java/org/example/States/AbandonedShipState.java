@@ -30,7 +30,18 @@ public class AbandonedShipState extends GameState {
     }
 
     @Override
-    public void landToShip(Player player, boolean land) {
+    public void ready(Player player) {
+        if(this.playersReady.contains(player)){
+            throw new IllegalStateException(player.getNickname() + " is already ready");
+        }
+        this.playersReady.add(player);
+        if(this.playersReady.size() == game.getRanking().size()){
+            game.setNewGameState(new DrawCardState());
+        }
+    }
+
+    @Override
+    public void chooseToLand(Player player, boolean land) {
         if(!phases.peek().equals("Land")){
             throw new IllegalStateException(player.getNickname() + " isn't the moment to land");
         }
@@ -44,6 +55,7 @@ public class AbandonedShipState extends GameState {
             currentPlayer++;
         }
     }
+
 
     @Override
     public void removeAstronaut(Player player, List<MutablePair<Point, Integer>> astronaut){
@@ -61,47 +73,34 @@ public class AbandonedShipState extends GameState {
         card.removeAstronaut(player, astronaut);
     }
 
-    @Override
-    public void ready(Player player) {
-        if(this.playersReady.contains(player)){
-            throw new IllegalStateException(player.getNickname() + " is already ready");
-        }
-        this.playersReady.add(player);
-        if(this.playersReady.size() == game.getRanking().size()){
-            game.setNewGameState(new DrawCardState());
-        }
-    }
 
+
+
+    //////////////////////////////////////////////////////////////////////////////////////////////////////
     @Override
     public void drawCard(Player player){}
     @Override
     public void declareCabines(Player player, List<Point> hitCabin){}
     @Override
-    public void declareCannonPower(Player player, List<Point> cannon){}
-    @Override
-    public void declareEnginePower(Player player, List<Point> engine){}
-    @Override
-    public void chooseEngineComponent(Player player, List<Point> engines){}
+    public void declareCannonPower(Player player) {}
     @Override
     public void choosePlanet(Player player, int indexOfPlanet){}
     @Override
     public void addCargo(Player player, Color color, CargoHold c){}
     @Override
+    public void chooseSingleEngine(Player player, SingleEngine singleEngine) {}
+    @Override
+    public void chooseDoubleEngine(Player player, DoubleEngine doubleEngine, BatteryComponent batteryComponent) {}
+    @Override
+    public void chooseBrownAlien(Player player, Cabine chosenCabine) {}
+    @Override
     public void goBack(Player player) {}
     @Override
     public void finishAction(Player player) {}
     @Override
-    public void chooseBatteryComponent(Player player, List<MutablePair<Point, Integer>> batteryComponents){}
-    @Override
-    public void landOnStation(Player player, boolean land){}
-    @Override
     public void useShield(Player player, Point coordinates) {}
     @Override
     public void selectSmooth(Player player, Point coordinates) {}
-    @Override
-    public void declareSingleCannon(Player player, SingleCannon cannon) {}
-    @Override
-    public void declareDoubleCannon(Player player, DoubleCannon cannon, BatteryComponent battery) {}
     @Override
     public void declarePurpleAlien(Player player, Cabine cabine) {}
     @Override
@@ -125,11 +124,7 @@ public class AbandonedShipState extends GameState {
     @Override
     public void pickDeck(Player player, int deckIndex) {}
     @Override
-    public void addCargos(Player player, List<MutablePair<Point, Color>> addedCargo) {}
-    @Override
     public void chooseCargoToAdd(Player player, Color cargo) {}
     @Override
-    public void chooseCabineComponent(Player player, List<MutablePair<Point, Integer>> chosenCabAndAstros) {}
-    @Override
-    public void chooseCargoHoldComponent(Player player, List<Point> cargoHolds) {}
+    public void chooseCabineComponent(Player player, Cabine cabine, int astros) {}
 }

@@ -1,3 +1,9 @@
 package org.example.Components;
 
-public class SingleEngine extends Component{}
+import org.example.EnumerationType.ConnectionType;
+
+public class SingleEngine extends Component{
+    public SingleEngine(ConnectionType front, ConnectionType left, ConnectionType right, ConnectionType back, int id) {
+        super(front, left, right, back, id);
+    }
+}
