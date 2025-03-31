@@ -15,14 +15,22 @@ public class SelectAstronautState extends GameState {
     private int currentPlayerIndex;
     private int selected;
     private HashMap<Cabine, Integer> astronautSelected;
-    private final int numNeededAstronaut
+    private final int numNeededAstronaut;
+    private AdventureCard card;
 
-    public SelectAstronautState(Game game, int numNeededAstronaut){
+    public SelectAstronautState(Game game, AdventureCard card, int numNeededAstronaut){
         super(game);
         this.currentPlayerIndex = 0;
         selected = 0;
         astronautSelected = new HashMap<>();
         this.numNeededAstronaut = numNeededAstronaut;
+        this.card = card;
+    }
+
+    public void ready(Player player){
+        if(game.getRanking().get(currentPlayerIndex).equals(player)){
+            card.nextState();
+        }
     }
 
     public void pass(Player player){
@@ -44,9 +52,7 @@ public class SelectAstronautState extends GameState {
         if(cabine.getNumAstronauts() == astronautSelected.get(cabine)){
             throw new IllegalArgumentException("Gay");
         }
-        if(cabine.getNumAstronauts() != 0){
-            astronautSelected.put(cabine, astronautSelected.get(cabine) + 1);
-        }
+        astronautSelected.put(cabine, astronautSelected.get(cabine) + 1);
     }
 
     public void deselectAstronaut(Player player, Cabine cabine){
@@ -210,11 +216,6 @@ public class SelectAstronautState extends GameState {
 
     @Override
     public void removeAstronaut(Player player, List<MutablePair<Point, Integer>> astronaut) {
-
-    }
-
-    @Override
-    public void ready(Player player) {
 
     }
 
