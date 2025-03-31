@@ -11,8 +11,8 @@ import java.util.List;
 
 public class DrawCardState extends GameState {
 
-    public DrawCardState(Game game, GameController controller) {
-        super(game, controller);
+    public DrawCardState(Game game) {
+        super(game);
     }
 
     @Override
@@ -22,7 +22,7 @@ public class DrawCardState extends GameState {
 
         if(game.getDeck().peek() != null){
             AdventureCard card = game.getDeck().pop();
-            card.playCard(game, controller);
+            card.playCard(game);
         }
     }
 

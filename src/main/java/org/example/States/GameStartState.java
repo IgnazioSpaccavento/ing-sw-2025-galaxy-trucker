@@ -17,8 +17,8 @@ import java.util.List;
 
 public class GameStartState extends GameState {
 
-    public GameStartState(Game game, GameController controller) {
-        super(game, controller);
+    public GameStartState(Game game) {
+        super(game);
     }
 
     @Override

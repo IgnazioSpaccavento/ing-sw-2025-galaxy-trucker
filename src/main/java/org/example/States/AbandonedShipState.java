@@ -20,11 +20,11 @@ import org.example.Player;
  * This state manages the phases of landing on the abandoned ship and
  * removing astronauts as required by the card.
  */
-public class AbandonedShipState extends GameState {
+public class AbandonedShipState extends GameState{
 
     /** Stack of phases for this state, in reverse order of execution. */
     private Stack<String> phases;
-    
+
     /** Index of the current player in the game's ranking. */
     private int currentPlayer;
     
@@ -42,10 +42,9 @@ public class AbandonedShipState extends GameState {
      * Initializes the phases stack and sets up the state based on the current card.
      *
      * @param game The current game instance
-     * @param controller The game controller managing the game flow
      */
-    public AbandonedShipState(Game game, GameController controller) {
-        super(game, controller);
+    public AbandonedShipState(Game game) {
+        super(game);
         this.phases = new Stack<>();
         phases.addAll(Arrays.asList("Land", "Lost Astronaut"));
         this.currentPlayer = 0;
@@ -64,7 +63,7 @@ public class AbandonedShipState extends GameState {
      * @throws IllegalStateException If it's not the landing phase or not the player's turn
      */
     @Override
-    public void landToShip(Player player, boolean land) {
+    public void chooseToLand(Player player, boolean land) {
         if(!phases.peek().equals("Land")){
             throw new IllegalStateException(player.getNickname() + " isn't the moment to land");
         }
@@ -212,12 +211,6 @@ public class AbandonedShipState extends GameState {
      * Not used in this state.
      */
     @Override
-    public void landOnStation(Player player, boolean land){}
-
-    /**
-     * Not used in this state.
-     */
-    @Override
     public void useShield(Player player, Point coordinates) {}
 
     /**
@@ -310,10 +303,6 @@ public class AbandonedShipState extends GameState {
     @Override
     public void addCargos(Player player, List<MutablePair<Point, Color>> addedCargo) {}
 
-    @Override
-    public void chooseToLand(Player player, boolean land) {
-
-    }
 
     @Override
     public void chooseCabineComponent(Player player, Cabine cabine, int astros) {

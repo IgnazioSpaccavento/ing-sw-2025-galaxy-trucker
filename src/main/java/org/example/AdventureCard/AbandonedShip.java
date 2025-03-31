@@ -51,7 +51,7 @@ public class AbandonedShip extends AdventureCard {
      * @param controller The game controller managing the game flow
      */
     public void playCard(Game game, GameController controller) {
-        game.setNewGameState(new AbandonedShipState(game, controller));
+        game.setNewGameState(new AbandonedShipState(game));
     }
 
     /**
