@@ -2,10 +2,14 @@ package org.example.AdventureCard;
 
 import org.example.Components.Cabine;
 import org.example.Game;
-import org.example.GameController;
+import org.example.GameState;
 import org.example.Player;
 import org.example.Ship.Ship;
-import org.example.States.AbandonedShipState;
+import org.example.States.LandState;
+import org.example.States.DrawCardState;
+import org.example.States.SelectAstronautState;
+
+import java.util.*;
 
 /**
  * Represents an Abandoned Ship adventure card in the game.
@@ -13,6 +17,9 @@ import org.example.States.AbandonedShipState;
  * potentially earning rewards but also risking losing days of travel.
  */
 public class AbandonedShip extends AdventureCard {
+    Deque<GameState> phases;
+    Game game;
+
     /** The immutable number of astronauts required to explore the abandoned ship. */
     private final int numNeededAstronaut;
     
@@ -48,10 +55,21 @@ public class AbandonedShip extends AdventureCard {
      * Activates this card when played, transitioning the game to the AbandonedShipState.
      *
      * @param game The current game instance
-     * @param controller The game controller managing the game flow
      */
-    public void playCard(Game game, GameController controller) {
-        game.setNewGameState(new AbandonedShipState(game));
+    public void playCard(Game game) {
+        this.game = game;
+        new LandState(game, int);
+        /*
+        phases = new ArrayDeque<>();
+        phases.add(new DrawCardState(game));
+        phases.add(new LandState(game, this));
+        */
+
+        nextState();
+    }
+
+    public void nextState(){
+        this.game.setNewGameState(this.phases.pop());
     }
 
     /**

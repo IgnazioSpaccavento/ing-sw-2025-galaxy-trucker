@@ -21,7 +21,6 @@ public abstract class GameState {
 
     public abstract void choosePlanet(Player player, int indexOfPlanet);
 
-
     // Open Space State:
     public abstract void chooseSingleEngine(Player player, SingleEngine singleEngine);
     public abstract void chooseDoubleEngine(Player player, DoubleEngine doubleEngine, BatteryComponent batteryComponent);

@@ -11,7 +11,6 @@ import org.example.AdventureCard.AbandonedShip;
 import org.example.Components.*;
 import org.example.DataStructures.MutablePair;
 import org.example.Game;
-import org.example.GameController;
 import org.example.GameState;
 import org.example.Player;
 
@@ -77,6 +76,7 @@ public class AbandonedShipState extends GameState{
             currentPlayer++;
         }
     }
+
 
     @Override
     public void removeAstronaut(Player player, List<MutablePair<Point, Integer>> astronaut) {
