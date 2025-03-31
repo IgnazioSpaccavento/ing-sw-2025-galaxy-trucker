@@ -1,14 +1,11 @@
 package org.example.AdventureCard;
 
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 import java.awt.Color;
 
-import org.example.DataStructures.MutablePair;
 import org.example.Game;
 import org.example.GameController;
-import org.example.Player;
 import org.example.States.AbandonedStationState;
 
 public class AbandonedStation extends AdventureCard {
@@ -30,8 +27,7 @@ public class AbandonedStation extends AdventureCard {
         game.setNewGameState(new AbandonedStationState(game, controller));
     }
 
-    public List<Color> getCargoList(){
-        return this.cargo;
-    }
+    public int getNeededAstros(){return neededAstros;}
+    public List<Color> getCargoList(){return this.cargo;}
     public int getLostDays(){return this.lostDays;}
 }

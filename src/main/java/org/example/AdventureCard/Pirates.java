@@ -1,6 +1,5 @@
 package org.example.AdventureCard;
 
-import java.awt.*;
 import java.util.*;
 import java.util.List;
 
@@ -11,7 +10,6 @@ import org.example.Game;
 import org.example.GameController;
 import org.example.Player;
 import org.example.States.PiratesState;
-import org.example.States.SlaversState;
 
 public class Pirates extends AdventureCard {
     private int cannonStrength;

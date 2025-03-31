@@ -21,5 +21,7 @@ public class MeteorSwarm extends AdventureCard{
         game.setNewGameState(new MeteorSwarmState(game, controller));
     }
 
+    // Getters:
     public List<Meteor> getMeteorList(){return meteor;}
+
 }

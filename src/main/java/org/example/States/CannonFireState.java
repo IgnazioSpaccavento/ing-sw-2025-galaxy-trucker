@@ -5,7 +5,6 @@ import org.example.AdventureCard.Pirates;
 import org.example.Components.*;
 import org.example.Components.Component;
 import org.example.DataStructures.MutablePair;
-import org.example.EnumerationType.Direction;
 import org.example.Game;
 import org.example.GameController;
 import org.example.GameState;
@@ -17,10 +16,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Stack;
-
-import static org.example.EnumerationType.ConnectionType.*;
-import static org.example.EnumerationType.Dimension.*;
-import static org.example.EnumerationType.Direction.*;
 
 public class CannonFireState extends GameState {
 
@@ -164,24 +159,22 @@ public class CannonFireState extends GameState {
     public void declareEnginePower(Player player, java.util.List<Point> engine){}
 
     @Override
-    public void addCargos(Player player, List<MutablePair<Point, Color>> addedCargo) {
-
-    }
+    public void addCargos(Player player, List<MutablePair<Point, Color>> addedCargo) {}
 
     @Override
-    public void chooseCargoToAdd(Player player, Color cargo) {
-
-    }
+    public void chooseToLand(Player player, boolean land) {}
 
     @Override
-    public void chooseCabineComponent(Player player, List<MutablePair<Point, Integer>> chosenCabAndAstros) {
-
-    }
+    public void chooseCabineComponent(Player player, Cabine cabine, int astros) {}
 
     @Override
-    public void chooseCargoHoldComponent(Player player, List<Point> cargoHolds) {
+    public void chooseCargoToAdd(Player player, Color cargo) {}
 
-    }
+    @Override
+    public void chooseCabineComponent(Player player, List<MutablePair<Point, Integer>> chosenCabAndAstros) {}
+
+    @Override
+    public void chooseCargoHoldComponent(Player player, List<Point> cargoHolds) {}
 
     public void chooseEngineComponent(Player player, java.util.List<Point> engines){}
 
@@ -189,8 +182,29 @@ public class CannonFireState extends GameState {
     public void landToShip(Player player, boolean land){}
 
     @Override
+    public void removeAstronaut(Player player, List<MutablePair<Point, Integer>> astronaut) {
+
+    }
+
+    @Override
     public void landOnStation(Player player, boolean land) {}
     public void choosePlanet(Player player, int indexOfPlanet){}
+
+    @Override
+    public void chooseSingleEngine(Player player, SingleEngine singleEngine) {
+
+    }
+
+    @Override
+    public void chooseDoubleEngine(Player player, DoubleEngine doubleEngine, BatteryComponent batteryComponent) {
+
+    }
+
+    @Override
+    public void chooseBrownAlien(Player player, Cabine chosenCabine) {
+
+    }
+
     public void addCargo(Player player, Color color, CargoHold c){}
 
     public void declareSingleCannon(Player player, SingleCannon cannon) {}

@@ -74,11 +74,37 @@ public class WaitingPlayersState extends GameState {
     public void goBack(Player player){}
     public void finishAction(Player player) {}
     public void choosePlanet(Player player, int indexOfPlanet){}
+
+    @Override
+    public void chooseSingleEngine(Player player, SingleEngine singleEngine) {
+
+    }
+
+    @Override
+    public void chooseDoubleEngine(Player player, DoubleEngine doubleEngine, BatteryComponent batteryComponent) {
+
+    }
+
+    @Override
+    public void chooseBrownAlien(Player player, Cabine chosenCabine) {
+
+    }
+
     public void addCargo(Player player, Color color, CargoHold c){}
     public void declareEnginePower(Player player, java.util.List<Point> engine){}
 
     @Override
     public void addCargos(Player player, List<MutablePair<Point, Color>> addedCargo) {
+
+    }
+
+    @Override
+    public void chooseToLand(Player player, boolean land) {
+
+    }
+
+    @Override
+    public void chooseCabineComponent(Player player, Cabine cabine, int astros) {
 
     }
 
@@ -100,6 +126,11 @@ public class WaitingPlayersState extends GameState {
     public void landOnStation(Player player, boolean land){}
     public void removeAstronaut(Player player, Cabine cabine){}
     public void landToShip(Player player, boolean land){}
+
+    @Override
+    public void removeAstronaut(Player player, List<MutablePair<Point, Integer>> astronaut) {
+
+    }
 
     public void declareSingleCannon(Player player, SingleCannon cannon) {}
     public void declareDoubleCannon(Player player, DoubleCannon cannon, BatteryComponent battery) {}

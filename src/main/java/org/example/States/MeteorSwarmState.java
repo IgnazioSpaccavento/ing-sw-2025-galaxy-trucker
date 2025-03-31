@@ -113,6 +113,17 @@ public class MeteorSwarmState extends GameState {
     public void declareEnginePower(Player player, java.util.List<Point> engine){}
     @Override
     public void addCargos(Player player, List<MutablePair<Point, Color>> addedCargo) {}
+
+    @Override
+    public void chooseToLand(Player player, boolean land) {
+
+    }
+
+    @Override
+    public void chooseCabineComponent(Player player, Cabine cabine, int astros) {
+
+    }
+
     @Override
     public void chooseCargoToAdd(Player player, Color cargo) {}
     @Override
@@ -125,8 +136,30 @@ public class MeteorSwarmState extends GameState {
     public void removeAstronaut(Player player, Cabine cabine){}
     @Override
     public void landToShip(Player player, boolean land){}
+
+    @Override
+    public void removeAstronaut(Player player, List<MutablePair<Point, Integer>> astronaut) {
+
+    }
+
     @Override
     public void choosePlanet(Player player, int indexOfPlanet){}
+
+    @Override
+    public void chooseSingleEngine(Player player, SingleEngine singleEngine) {
+
+    }
+
+    @Override
+    public void chooseDoubleEngine(Player player, DoubleEngine doubleEngine, BatteryComponent batteryComponent) {
+
+    }
+
+    @Override
+    public void chooseBrownAlien(Player player, Cabine chosenCabine) {
+
+    }
+
     @Override
     public void addCargo(Player player, Color color, CargoHold c){}
     @Override

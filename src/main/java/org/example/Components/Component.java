@@ -4,17 +4,12 @@ import org.example.EnumerationType.ConnectionType;
 import org.example.Player;
 
 public abstract class Component {
-    private ConnectionType front;
-    private ConnectionType left;
-    private ConnectionType right;
-    private ConnectionType back;
+    protected ConnectionType front;
+    protected ConnectionType left;
+    protected ConnectionType right;
+    protected ConnectionType back;
     private int id;
     private boolean covered;
-    private String type;
-
-    public Component(String type){
-        this.type = type;
-    }
 
     public Component(ConnectionType front, ConnectionType left, ConnectionType right, ConnectionType back, int id){
         this.front = front;
@@ -55,5 +50,4 @@ public abstract class Component {
     public ConnectionType getBack() {
         return back;
     }
-    public String getType(){return type;}
 }

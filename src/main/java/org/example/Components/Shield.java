@@ -4,16 +4,28 @@ import org.example.EnumerationType.ConnectionType;
 import org.example.EnumerationType.Direction;
 
 public class Shield extends Component{
-    Direction dir1;
-    Direction dir2;
+    int dir1;
+    int dir2;
     public Shield(ConnectionType front, ConnectionType left, ConnectionType right, ConnectionType back, int id) {
         super(front, left, right, back, id);
-        dir1 = Direction.FRONT;
-        dir2 = Direction.RIGHT;
+        dir1 = 0;
+        dir2 = 1;
     }
 
-    public Direction getDir1() {return dir1;}
+    @Override
+    public void shiftClockWise90(){
+        ConnectionType temp = this.front;
+        this.front = this.left;
+        this.left = this.back;
+        this.back = this.right;
+        this.right = temp;
 
-    public Direction getDir2() {return dir2;}
+        this.dir1 ++;
+        this.dir2 ++;
+    }
+
+    public int getDir1() {return dir1;}
+
+    public int getDir2() {return dir2;}
 
 }

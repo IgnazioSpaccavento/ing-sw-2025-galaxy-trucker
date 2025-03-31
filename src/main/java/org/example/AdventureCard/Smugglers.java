@@ -2,12 +2,10 @@ package org.example.AdventureCard;
 
 import org.example.Components.BatteryComponent;
 import org.example.Components.CargoHold;
-import org.example.Components.Component;
 import org.example.DataStructures.MutablePair;
 import org.example.Game;
 import org.example.GameController;
 import org.example.Player;
-import org.example.States.AbandonedShipState;
 import org.example.States.SmugglersState;
 
 import java.awt.*;
@@ -47,8 +45,8 @@ public class Smugglers extends AdventureCard {
         cargoHold.removeCargo(color);
     }
 
-    public void removeBatterie(Player player, BatteryComponent battery) {
-        battery.setAvailable(battery.getAvailability() - 1);
+    public void removeBatteries(Player player, BatteryComponent battery) {
+        battery.removeBattery();
     }
 
     public void addCargo(Player player, Color color, CargoHold cargoHold) {
