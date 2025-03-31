@@ -3,6 +3,7 @@ package org.example.AdventureCard;
 import org.example.Components.Cabine;
 import org.example.DataStructures.MutablePair;
 import org.example.Game;
+import org.example.GameController;
 import org.example.Player;
 import org.example.States.SlaversState;
 
@@ -27,7 +28,7 @@ public class Slavers extends AdventureCard {
         this.cannonStrength = cannonStrength;
     }
 
-    public void playCard(Game game) {game.setNewGameState(new SlaversState());}
+    public void playCard(Game game, GameController controller) {game.setNewGameState(new SlaversState(game, controller));}
 
     public int getCannonStrength() {
         return cannonStrength;

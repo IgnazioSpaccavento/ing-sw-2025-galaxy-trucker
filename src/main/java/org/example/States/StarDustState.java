@@ -4,6 +4,7 @@ import org.example.AdventureCard.StarDust;
 import org.example.Components.*;
 import org.example.Components.Component;
 import org.example.DataStructures.MutablePair;
+import org.example.Game;
 import org.example.GameController;
 import org.example.GameState;
 import org.example.Player;
@@ -13,6 +14,10 @@ import java.util.List;
 
 
 public class StarDustState extends GameState {
+
+    public StarDustState(Game game, GameController controller) {
+        super(game, controller);
+    }
 
     public void drawCard(Player player){}
 
@@ -84,7 +89,7 @@ public class StarDustState extends GameState {
 
     public void chooseEngineComponent(Player player, java.util.List<Point> engines){}
 
-    public void removeAstronaut(Player player, List<MutablePair<Point, Integer>> astronaut){}
+    public void removeAstronaut(Player player, Cabine cabine){}
     public void landToShip(Player player, boolean land){}
 
     public void choosePlanet(Player player, int indexOfPlanet){}

@@ -7,6 +7,8 @@ import org.example.Components.CargoHold;
 import org.example.Components.*;
 import org.example.DataStructures.MutablePair;
 import org.example.EnumerationType.Dimension;
+import org.example.Game;
+import org.example.GameController;
 import org.example.GameState;
 import org.example.Player;
 import org.example.Ship.Ship;
@@ -22,7 +24,8 @@ public class MeteorSwarmState extends GameState {
     int meteorIndex;
 
 
-    public MeteorSwarmState(){
+    public MeteorSwarmState(Game game, GameController controller) {
+        super(game, controller);
         MeteorSwarm card = (MeteorSwarm) game.getDeck().peek();
         List<Meteor> meteors = card.getMeteorList();
         int size = meteors.size();
@@ -119,7 +122,7 @@ public class MeteorSwarmState extends GameState {
     @Override
     public void chooseEngineComponent(Player player, java.util.List<Point> engines){}
     @Override
-    public void removeAstronaut(Player player, List<MutablePair<Point, Integer>> astronaut){}
+    public void removeAstronaut(Player player, Cabine cabine){}
     @Override
     public void landToShip(Player player, boolean land){}
     @Override

@@ -19,6 +19,10 @@ public class Cabine extends Component {
         infected = false;
     }
 
+    public boolean getIsCentral(){
+        return isCentral;
+    }
+
     public void addAstronaut() {
 
     }

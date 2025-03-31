@@ -31,9 +31,9 @@ public class CannonFireState extends GameState {
     private List<Player> playersReady;
     private int dices;
 
-
-    public CannonFireState(List<Player> defeatedPlayers) {
-        super();
+    //igna: andrebbe passato solo game e controller
+    public CannonFireState(Game game, GameController controller, List<Player> defeatedPlayers) {
+        super(game, controller);
         this.phases = new Stack<>();
         phases.addAll(Arrays.asList("Dices", "Defense"));
         this.players = defeatedPlayers;
@@ -88,7 +88,7 @@ public class CannonFireState extends GameState {
         }
         this.playersReady.add(player);
         if(this.playersReady.size() == game.getRanking().size()){
-            game.setNewGameState(new DrawCardState());
+            game.setNewGameState(new DrawCardState(game, controller));
         }
     }
 
@@ -185,7 +185,7 @@ public class CannonFireState extends GameState {
 
     public void chooseEngineComponent(Player player, java.util.List<Point> engines){}
 
-    public void removeAstronaut(Player player, List<MutablePair<Point, Integer>> astronaut){}
+    public void removeAstronaut(Player player, Cabine cabine){}{}
     public void landToShip(Player player, boolean land){}
 
     @Override

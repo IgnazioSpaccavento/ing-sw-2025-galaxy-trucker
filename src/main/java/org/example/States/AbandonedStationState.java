@@ -21,8 +21,8 @@ public class AbandonedStationState extends GameState {
     Stack<String> phases;
 
     // Constructor:
-    public AbandonedStationState() {
-        super();
+    public AbandonedStationState(Game game, GameController controller) {
+        super(game, controller);
         this.currentPlayerIndex = 0;
         this.phases = new Stack<>();
         phases.push("Add Cargos");
@@ -152,7 +152,7 @@ public class AbandonedStationState extends GameState {
     @Override
     public void chooseEngineComponent(Player player, java.util.List<Point> engines){}
     @Override
-    public void removeAstronaut(Player player, List<MutablePair<Point, Integer>> astronaut){}
+    public void removeAstronaut(Player player, Cabine cabine){}
     @Override
     public void landToShip(Player player, boolean land){}
     @Override

@@ -12,6 +12,8 @@ public class BatteryComponent extends Component{
         this.capacity = capacity;
     }
 
+    public int getCapacity() {return capacity;}
+
     public void setAvailable(int battery){
         available = battery;
     }

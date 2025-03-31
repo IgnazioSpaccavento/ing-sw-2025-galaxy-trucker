@@ -5,6 +5,7 @@ import org.example.Components.CargoHold;
 import org.example.Components.Component;
 import org.example.DataStructures.MutablePair;
 import org.example.Game;
+import org.example.GameController;
 import org.example.Player;
 import org.example.States.AbandonedShipState;
 import org.example.States.SmugglersState;
@@ -34,7 +35,7 @@ public class Smugglers extends AdventureCard {
         this.cannonStrength = cannonStrength;
     }
 
-    public void playCard(Game game) {game.setNewGameState(new SmugglersState());}
+    public void playCard(Game game, GameController controller) {game.setNewGameState(new SmugglersState(game, controller));}
 
     public int getCannonStrength() {return cannonStrength;}
 

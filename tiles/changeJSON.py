@@ -9,7 +9,7 @@ mapping = {
 }
 
 # Percorso del file
-file_path = "shield_tiles.json"
+file_path = "engine_tiles.json"
 
 # Leggi il file JSON
 with open(file_path, 'r') as file:
@@ -20,7 +20,7 @@ for tile in data:
     # Sostituisci i valori dei connettori
     tile["topConnector"] = mapping[tile["topConnector"]]
     tile["rightConnector"] = mapping[tile["rightConnector"]]
-    tile["bottomConnector"] = mapping[tile["bottomConnector"]]
+    tile["bottomConnector"] = "F"
     tile["leftConnector"] = mapping[tile["leftConnector"]]
 
 # Scrivi il file JSON aggiornato

@@ -25,6 +25,10 @@ public abstract class Component {
         this.covered = true;
     }
 
+    public int getId() {
+        return id;
+    }
+
 
     public void shiftClockWise90(){
         ConnectionType temp = front;

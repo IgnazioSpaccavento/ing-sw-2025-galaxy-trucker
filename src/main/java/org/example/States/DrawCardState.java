@@ -11,8 +11,8 @@ import java.util.List;
 
 public class DrawCardState extends GameState {
 
-    public DrawCardState() {
-        super();
+    public DrawCardState(Game game, GameController controller) {
+        super(game, controller);
     }
 
     @Override
@@ -22,7 +22,7 @@ public class DrawCardState extends GameState {
 
         if(game.getDeck().peek() != null){
             AdventureCard card = game.getDeck().pop();
-            card.playCard(game);
+            card.playCard(game, controller);
         }
     }
     public void ready(Player player){}
@@ -88,7 +88,7 @@ public class DrawCardState extends GameState {
 
     public void chooseEngineComponent(Player player, List<Point> engines){}
 
-    public void removeAstronaut(Player player, List<MutablePair<Point, Integer>> astronaut){}
+    public void removeAstronaut(Player player, Cabine cabine){}
     public void landToShip(Player player, boolean land){}
 
     public void choosePlanet(Player player, int indexOfPlanet){}

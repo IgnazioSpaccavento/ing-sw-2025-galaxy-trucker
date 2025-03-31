@@ -7,6 +7,7 @@ import java.awt.Color;
 
 import org.example.DataStructures.MutablePair;
 import org.example.Game;
+import org.example.GameController;
 import org.example.Player;
 import org.example.States.AbandonedStationState;
 
@@ -25,8 +26,8 @@ public class AbandonedStation extends AdventureCard {
     }
 
     @Override
-    public void playCard(Game game){
-        game.setNewGameState(new AbandonedStationState());
+    public void playCard(Game game, GameController controller) {
+        game.setNewGameState(new AbandonedStationState(game, controller));
     }
 
     public List<Color> getCargoList(){

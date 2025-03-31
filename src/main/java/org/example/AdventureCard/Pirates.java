@@ -8,6 +8,7 @@ import org.example.AdventureCard.ExternalAttack.CannonFire;
 import org.example.Components.BatteryComponent;
 import org.example.DataStructures.MutablePair;
 import org.example.Game;
+import org.example.GameController;
 import org.example.Player;
 import org.example.States.PiratesState;
 import org.example.States.SlaversState;
@@ -29,7 +30,7 @@ public class Pirates extends AdventureCard {
         this.lostDays = lostDays;
     }
 
-    public void playCard(Game game) {game.setNewGameState(new PiratesState());}
+    public void playCard(Game game, GameController controller) {game.setNewGameState(new PiratesState(game, controller));}
 
     public List<CannonFire> getCannonFire() {return fire;}
 

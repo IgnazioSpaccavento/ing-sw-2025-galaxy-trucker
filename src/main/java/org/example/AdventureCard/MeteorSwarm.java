@@ -17,8 +17,8 @@ public class MeteorSwarm extends AdventureCard{
         this.meteor.addAll(meteor);
     }
 
-    public void playCard(Game game) {
-        game.setNewGameState(new MeteorSwarmState());
+    public void playCard(Game game, GameController controller) {
+        game.setNewGameState(new MeteorSwarmState(game, controller));
     }
 
     public List<Meteor> getMeteorList(){return meteor;}

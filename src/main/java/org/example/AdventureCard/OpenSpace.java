@@ -12,10 +12,10 @@ public class OpenSpace extends AdventureCard {
 
     //NEL PLAY CARD SOLO CAMBIO DI STATO
     @Override
-    public void playCard(Game game){
+    public void playCard(Game game, GameController controller) {
         List<MutablePair<Player, Integer>> ranking = game.getRanking();
         System.out.println(ranking.get(0).getKey().getNickname() + " drawed an Open Space card!");
-        game.setNewGameState(new OpenSpaceState());
+        game.setNewGameState(new OpenSpaceState(game, controller));
 
         // Until everybody makes decisions
         List<MutablePair<Player, Integer>> step = new ArrayList<>();
@@ -23,6 +23,6 @@ public class OpenSpace extends AdventureCard {
             // Qualcuno dal cielo riempie la lista
         }
         game.stepForward(step);
-        game.setNewGameState(new DrawCardState());
+        game.setNewGameState(new DrawCardState(game, controller));
     }
 }

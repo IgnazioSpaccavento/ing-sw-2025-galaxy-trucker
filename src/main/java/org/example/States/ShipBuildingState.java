@@ -4,6 +4,8 @@ import org.example.AdventureCard.AdventureCard;
 import org.example.Components.*;
 import org.example.Components.Component;
 import org.example.DataStructures.MutablePair;
+import org.example.Game;
+import org.example.GameController;
 import org.example.GameState;
 import org.example.Player;
 import org.example.Ship.Ship;
@@ -16,7 +18,8 @@ public class ShipBuildingState extends GameState {
     private List<Component> allTheComponents;
     private List<List<AdventureCard>> smallDeck;
 
-    public ShipBuildingState(){
+    public ShipBuildingState(Game game, GameController controller) {
+        super(game, controller);
         this.allTheComponents = new ArrayList<>();
         this.smallDeck = new ArrayList<>();
     }
@@ -144,7 +147,7 @@ public class ShipBuildingState extends GameState {
     }
 
     @Override
-    public void removeAstronaut(Player player, List<MutablePair<Point, Integer>> astronaut) {
+    public void removeAstronaut(Player player, Cabine cabine) {
 
     }
 

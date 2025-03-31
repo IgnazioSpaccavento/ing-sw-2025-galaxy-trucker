@@ -17,11 +17,13 @@ public class Game {
     private Stack<Component> availableComponent;
 
     private GameState currState;
+    private final GameController controller;
 
     public Game(){
         this.ranking = new ArrayList<>();
         this.deck = new Stack<>();
-        this.currState = new GameStartState();
+        controller = new GameController(this);
+        this.currState = new GameStartState(this, controller);
         makeDeck();
     }
 

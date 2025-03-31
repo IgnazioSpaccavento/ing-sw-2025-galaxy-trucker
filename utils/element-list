@@ -1,0 +1,10 @@
+org.example
+org.example.AdventureCard
+org.example.AdventureCard.ExternalAttack
+org.example.Components
+org.example.DataStructures
+org.example.EnumerationType
+org.example.FlightDashboard
+org.example.GUI
+org.example.Ship
+org.example.States

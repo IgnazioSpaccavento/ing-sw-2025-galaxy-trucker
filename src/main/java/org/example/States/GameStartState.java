@@ -7,6 +7,8 @@ import org.example.DataStructures.MutablePair;
 import org.example.Components.CargoHold;
 import org.example.Components.Component;
 import org.example.DataStructures.MutablePair;
+import org.example.Game;
+import org.example.GameController;
 import org.example.GameState;
 import org.example.Player;
 
@@ -15,6 +17,9 @@ import java.util.List;
 
 public class GameStartState extends GameState {
 
+    public GameStartState(Game game, GameController controller) {
+        super(game, controller);
+    }
 
     @Override
     public void drawCard(Player player) {
@@ -109,7 +114,7 @@ public class GameStartState extends GameState {
 
     @Override
     public void landOnStation(Player player, boolean land) {}
-    public void removeAstronaut(Player player, List<MutablePair<Point, Integer>> astronaut){}
+    public void removeAstronaut(Player player, Cabine cabine){}
     public void landToShip(Player player, boolean land){}
 
     public void choosePlanet(Player player, int indexOfPlanet){}

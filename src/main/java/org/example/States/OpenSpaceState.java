@@ -15,7 +15,8 @@ import java.util.ArrayList;
 public class OpenSpaceState extends GameState{
     private List<Stack<String>> phases;
 
-    public OpenSpaceState(){
+    public OpenSpaceState(Game game, GameController controller) {
+        super(game, controller);
         int size = game.getRanking().size();
         phases = new ArrayList<>();
         for(int i = 0; i < size; i++){
@@ -147,7 +148,7 @@ public class OpenSpaceState extends GameState{
     public void landOnStation(Player player, boolean land) {
         System.out.println("Not the right time!");
     }
-    public void removeAstronaut(Player player, List<MutablePair<Point, Integer>> astronaut){}
+    public void removeAstronaut(Player player, Cabine cabine){}
     public void landToShip(Player player, boolean land){}
 
     public void choosePlanet(Player player, int indexOfPlanet){}

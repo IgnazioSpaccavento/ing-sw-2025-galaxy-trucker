@@ -5,6 +5,7 @@ import org.example.Components.*;
 import org.example.Components.Component;
 import org.example.DataStructures.MutablePair;
 import org.example.Game;
+import org.example.GameController;
 import org.example.GameState;
 import org.example.Player;
 import org.example.Ship.Ship;
@@ -17,6 +18,9 @@ import java.util.List;
 
 public class EpidemicState extends GameState {
 
+    public EpidemicState(Game game, GameController controller) {
+        super(game, controller);
+    }
 
     @Override
     public void declareCabines(Player player, List<Point> infectedCabin) {
@@ -128,7 +132,7 @@ public class EpidemicState extends GameState {
     public void landOnStation(Player player, boolean land) {
         System.out.println("Not the right time!");
     }
-    public void removeAstronaut(Player player, List<MutablePair<Point, Integer>> astronaut){}
+    public void removeAstronaut(Player player, Cabine cabine){}
     public void landToShip(Player player, boolean land){}
 
     public void choosePlanet(Player player, int indexOfPlanet){}

@@ -64,6 +64,11 @@ public abstract class Ship {
     public Component[][] getShipMatrix(){return this.shipMatrix;}
     public Component getComponent(int row, int col) {return this.shipMatrix[row][col];}
 
+    //Setters:
+    public void setNumAstronaut(int numAstronaut){
+        this.numAstronaut = numAstronaut;
+    }
+
     // Other utilities:
     public List<Point> findComponentByType(Component targetType) {
         List<Point> targetComponent = new ArrayList<>();

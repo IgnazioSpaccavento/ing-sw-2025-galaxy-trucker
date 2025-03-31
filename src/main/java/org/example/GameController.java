@@ -1,12 +1,12 @@
 package org.example;
 
-import org.example.Components.*;
-import org.example.Components.Component;
-import org.example.DataStructures.MutablePair;
-import org.example.Ship.Ship;
-
-import java.awt.*;
+import java.awt.Color;
+import java.awt.Point;
 import java.util.List;
+
+import org.example.Components.BatteryComponent;
+import org.example.Components.Cabine;
+import org.example.Components.CargoHold;
 
 public class GameController {
     public static Game game;
@@ -14,18 +14,6 @@ public class GameController {
 
     public GameController(Game game) {
         this.game = game;
-    }
-
-    public boolean checkAstronaut(Player p, List<MutablePair<Point, Integer>> cabineRemoved) {
-        for (MutablePair<Point, Integer> cabine : cabineRemoved) {
-            Integer x = cabine.getKey().x;
-            Integer y = cabine.getKey().y;
-            Cabine c = (Cabine) p.getShip().getComponent(x, y);
-            if (c.getNumAstronauts() < cabine.getValue()) {
-                throw new IllegalStateException("You have not selected enough astronauts");
-            }
-        }
-        return true;
     }
 
     public boolean checkAstronaut(Player p, Cabine cabine) {
@@ -36,8 +24,6 @@ public class GameController {
     }
 
     // @ returns true if the player who performed the action is respecting his turn of choice
-
-
     public boolean checkAddCargo(Player p, Color color, CargoHold cargoHold) {
         if (color == Color.RED && !cargoHold.getSpecial()) {
             return false;

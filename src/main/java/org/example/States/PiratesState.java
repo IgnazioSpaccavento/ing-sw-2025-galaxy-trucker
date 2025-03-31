@@ -5,6 +5,7 @@ import org.example.Components.*;
 import org.example.Components.Component;
 import org.example.DataStructures.MutablePair;
 import org.example.EnumerationType.ConnectionType;
+import org.example.Game;
 import org.example.GameController;
 import org.example.GameState;
 import org.example.Player;
@@ -21,8 +22,8 @@ public class PiratesState extends GameState {
     private List<Player> playersReady;
     List<Player> defeatedPlayers;
 
-    public PiratesState() {
-        super();
+    public PiratesState(Game game, GameController controller) {
+        super(game, controller);
         this.phases = new Stack<>();
         phases.add("Declare Cannon Power");
         this.currentPlayer = 0;
@@ -136,10 +137,10 @@ public class PiratesState extends GameState {
         this.playersReady.add(player);
         if(this.playersReady.size() == game.getRanking().size()){
             if (defeatedPlayers.size() == 0) {
-                game.setNewGameState(new DrawCardState());
+                game.setNewGameState(new DrawCardState(game, controller));
             }
             else {
-                game.setNewGameState(new CannonFireState(defeatedPlayers));
+                game.setNewGameState(new CannonFireState(game, controller, defeatedPlayers));
             }
         }
     }
@@ -217,7 +218,7 @@ public class PiratesState extends GameState {
 
     public void chooseEngineComponent(Player player, java.util.List<Point> engines){}
 
-    public void removeAstronaut(Player player, List<MutablePair<Point, Integer>> astronaut){}
+    public void removeAstronaut(Player player, Cabine cabine){}
     public void landToShip(Player player, boolean land){}
 
     public void choosePlanet(Player player, int indexOfPlanet){}

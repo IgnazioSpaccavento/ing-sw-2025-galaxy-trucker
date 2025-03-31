@@ -1,10 +1,14 @@
 package org.example;
-import org.example.Components.*;
-import org.example.Components.Component;
-import org.example.DataStructures.MutablePair;
-
+import java.awt.Color;
+import java.awt.Point;
 import java.util.List;
-import java.awt.*;
+
+import org.example.Components.BatteryComponent;
+import org.example.Components.Cabine;
+import org.example.Components.CargoHold;
+import org.example.Components.DoubleCannon;
+import org.example.Components.SingleCannon;
+import org.example.DataStructures.MutablePair;
 
 //Set of actions that the Player can perform
 
@@ -16,8 +20,6 @@ public abstract class GameState {
         this.game = game;
         this.controller = controller;
     }
-
-    public GameState() {}
 
     public abstract void drawCard(Player player);
     public abstract void goBack(Player player);
@@ -51,7 +53,7 @@ public abstract class GameState {
     public abstract void chooseBatteryComponent(Player player, List<MutablePair<Point, Integer>> batteryComponents);
     public abstract void landOnStation(Player player, boolean land);
 
-    public abstract void removeAstronaut(Player player, List<MutablePair<Point, Integer>> astronaut);
+    public abstract void removeAstronaut(Player player, Cabine cabine);
     public abstract void landToShip(Player player, boolean land);
 
     public abstract void ready(Player player);

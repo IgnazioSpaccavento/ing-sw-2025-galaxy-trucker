@@ -4,6 +4,7 @@ import org.example.AdventureCard.Planets;
 import org.example.Components.*;
 import org.example.Components.Component;
 import org.example.DataStructures.MutablePair;
+import org.example.Game;
 import org.example.GameController;
 import org.example.GameState;
 import org.example.Player;
@@ -19,8 +20,10 @@ public class PlanetsState extends GameState {
     HashMap<Player, HashMap<Color, Integer>> choices;
     private List<Player> playersReady;
 
-    public PlanetsState(int numPlayers){
-        super();
+
+    public PlanetsState(Game game, GameController controller) {
+        super(game, controller);
+        int numPlayers = game.getRanking().size();
         currentPlayer = 0;
         phases = new ArrayList<>(numPlayers);
         choices = new HashMap<>(numPlayers);
@@ -66,7 +69,7 @@ public class PlanetsState extends GameState {
         }
         this.playersReady.add(player);
         if(this.playersReady.size() == game.getRanking().size()){
-            game.setNewGameState(new DrawCardState());
+            game.setNewGameState(new DrawCardState(game, controller));
         }
     }
 
@@ -138,7 +141,7 @@ public class PlanetsState extends GameState {
     }
 
     public void chooseEngineComponent(Player player, List<Point> engines){}
-    public void removeAstronaut(Player player, List<MutablePair<Point, Integer>> astronaut){}
+    public void removeAstronaut(Player player, Cabine cabine){}
     public void landToShip(Player player, boolean land){}
 
     public void declareSingleCannon(Player player, SingleCannon cannon) {}

@@ -13,8 +13,8 @@ import java.util.List;
 
 public class CombatZoneState extends GameState {
 
-    public CombatZoneState() {
-        super();
+    public CombatZoneState(Game game, GameController controller) {
+        super(game, controller);
     }
 
     public void drawCard(Player player){}
@@ -91,7 +91,7 @@ public class CombatZoneState extends GameState {
 
     public void chooseEngineComponent(Player player, java.util.List<Point> engines){}
 
-    public void removeAstronaut(Player player, List<MutablePair<Point, Integer>> astronaut){}
+    public void removeAstronaut(Player player, Cabine cabine){}
     public void landToShip(Player player, boolean land){}
 
     public void choosePlanet(Player player, int indexOfPlanet){}
