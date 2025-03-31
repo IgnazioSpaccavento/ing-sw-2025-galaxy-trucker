@@ -14,6 +14,10 @@ public enum ConnectionType {
     public String getValue() {
         return value;
     }
+
+    public int getLinkages() {
+        return 1;
+    }
 }
 
 

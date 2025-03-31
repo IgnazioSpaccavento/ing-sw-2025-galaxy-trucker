@@ -62,9 +62,9 @@ public class CannonFireState extends GameState {
         }
         Pirates card = (Pirates) game.getDeck().peek();
         CannonFire fire = card.getCannonFire().get(currentCannonFire);
-        if (!(shield.getDir1().equals(fire.getDirection()) || shield.getDir2().equals(fire.getDirection()))) {
+        /*if (!(shield.getDir1().equals(fire.getDirection()) || shield.getDir2().equals(fire.getDirection()))) {
             throw new IllegalArgumentException(player.getNickname() + ", wrong shield direction");
-        }
+        }*/
         card.removeBattery(player, battery);
         if (currentPlayer == players.size()) {
             currentCannonFire++;

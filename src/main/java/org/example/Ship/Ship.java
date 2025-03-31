@@ -2,8 +2,12 @@ package org.example.Ship;
 
 import org.example.Components.*;
 import org.example.Components.Component;
+import org.example.EnumerationType.ConnectionType;
+
 import java.util.*;
 import java.util.List;
+
+import static org.example.EnumerationType.ConnectionType.SMOOTH;
 
 public abstract class Ship {
     private int numLostComponent;
@@ -26,21 +30,21 @@ public abstract class Ship {
     public void setNotPlaceableInRange(int startX, int endX, int startY, int endY) {
         for (int i = startX; i <= endX; i++)
             for (int j = startY; j <= endY; j++)
-                shipMatrix[i][j] = new NotPlaceble();
+                shipMatrix[i][j] = new NotPlaceble(SMOOTH,SMOOTH,SMOOTH,SMOOTH,-1);
     }
     public void setNotPlaceableInRow(int row, int[] columns) {
         for (int col : columns)
-            shipMatrix[row][col] = new NotPlaceble();
+            shipMatrix[row][col] = new NotPlaceble(SMOOTH,SMOOTH,SMOOTH,SMOOTH,-1);
 
     }
     public void setEmptyInRange(int startX, int endX, int startY, int endY){
         for(int i = startX; i <= endX; i++)
             for(int j = startY; j <= endY; j++)
-                shipMatrix[i][j] = new Empty();
+                shipMatrix[i][j] = new Empty(SMOOTH,SMOOTH,SMOOTH,SMOOTH,-2);
     }
     public void setEmptyInRow(int row, int[] columns) {
         for (int col : columns)
-            shipMatrix[row][col] = new Empty();
+            shipMatrix[row][col] = new Empty(SMOOTH,SMOOTH,SMOOTH,SMOOTH,-2);
     }
 
     // Ship making:
@@ -70,7 +74,7 @@ public abstract class Ship {
      */
     public void loseComponent(int x, int y) {
         numLostComponent++;
-        shipMatrix[x][y] = new Empty();
+        shipMatrix[x][y] = new Empty(SMOOTH,SMOOTH,SMOOTH,SMOOTH,-2);
         chainLoss(x, y);
     }
 

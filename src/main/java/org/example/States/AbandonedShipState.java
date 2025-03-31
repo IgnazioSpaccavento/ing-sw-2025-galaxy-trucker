@@ -8,11 +8,7 @@ import java.util.List;
 import java.util.Stack;
 
 import org.example.AdventureCard.AbandonedShip;
-import org.example.Components.BatteryComponent;
-import org.example.Components.Cabine;
-import org.example.Components.CargoHold;
-import org.example.Components.DoubleCannon;
-import org.example.Components.SingleCannon;
+import org.example.Components.*;
 import org.example.DataStructures.MutablePair;
 import org.example.Game;
 import org.example.GameController;
@@ -81,6 +77,11 @@ public class AbandonedShipState extends GameState {
         }else{
             currentPlayer++;
         }
+    }
+
+    @Override
+    public void removeAstronaut(Player player, List<MutablePair<Point, Integer>> astronaut) {
+
     }
 
     /**
@@ -167,6 +168,21 @@ public class AbandonedShipState extends GameState {
      */
     @Override
     public void choosePlanet(Player player, int indexOfPlanet){}
+
+    @Override
+    public void chooseSingleEngine(Player player, SingleEngine singleEngine) {
+
+    }
+
+    @Override
+    public void chooseDoubleEngine(Player player, DoubleEngine doubleEngine, BatteryComponent batteryComponent) {
+
+    }
+
+    @Override
+    public void chooseBrownAlien(Player player, Cabine chosenCabine) {
+
+    }
 
     /**
      * Not used in this state.
@@ -293,6 +309,16 @@ public class AbandonedShipState extends GameState {
      */
     @Override
     public void addCargos(Player player, List<MutablePair<Point, Color>> addedCargo) {}
+
+    @Override
+    public void chooseToLand(Player player, boolean land) {
+
+    }
+
+    @Override
+    public void chooseCabineComponent(Player player, Cabine cabine, int astros) {
+
+    }
 
     /**
      * Not used in this state.

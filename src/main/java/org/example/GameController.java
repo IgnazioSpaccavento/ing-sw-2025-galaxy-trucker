@@ -24,6 +24,7 @@ public class GameController {
         if (cabine.getNumAstronauts() == 0) {
             return false;
         }
+        return true;
     }
 
     ///// SHIP BUILDING STATE///////////////////////////////////////////////////////////////////////////////////////////

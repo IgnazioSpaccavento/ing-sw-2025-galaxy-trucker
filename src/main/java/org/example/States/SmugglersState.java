@@ -144,7 +144,7 @@ public class SmugglersState extends GameState {
             throw new IllegalArgumentException(player.getNickname() + ", you didn't select a correct batteryComponent");
         }
         Smugglers card = (Smugglers) game.getDeck().peek();
-        card.removeBatterie(player, battery);
+        card.removeBatteries(player, battery);
         removedElements++;
     }
 
@@ -243,6 +243,16 @@ public class SmugglersState extends GameState {
     }
 
     @Override
+    public void chooseToLand(Player player, boolean land) {
+
+    }
+
+    @Override
+    public void chooseCabineComponent(Player player, Cabine cabine, int astros) {
+
+    }
+
+    @Override
     public void chooseCargoToAdd(Player player, Color cargo) {
 
     }
@@ -262,7 +272,27 @@ public class SmugglersState extends GameState {
     public void removeAstronaut(Player player, Cabine cabine){}
     public void landToShip(Player player, boolean land){}
 
+    @Override
+    public void removeAstronaut(Player player, List<MutablePair<Point, Integer>> astronaut) {
+
+    }
+
     public void choosePlanet(Player player, int indexOfPlanet){}
+
+    @Override
+    public void chooseSingleEngine(Player player, SingleEngine singleEngine) {
+
+    }
+
+    @Override
+    public void chooseDoubleEngine(Player player, DoubleEngine doubleEngine, BatteryComponent batteryComponent) {
+
+    }
+
+    @Override
+    public void chooseBrownAlien(Player player, Cabine chosenCabine) {
+
+    }
 
     public void goBack(Player player){}
     public void finishAction(Player player) {}

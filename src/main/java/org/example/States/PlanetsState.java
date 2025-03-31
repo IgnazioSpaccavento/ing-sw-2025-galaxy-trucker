@@ -46,6 +46,21 @@ public class PlanetsState extends GameState {
         phases.get(indexOfPlayer).pop();
     }
 
+    @Override
+    public void chooseSingleEngine(Player player, SingleEngine singleEngine) {
+
+    }
+
+    @Override
+    public void chooseDoubleEngine(Player player, DoubleEngine doubleEngine, BatteryComponent batteryComponent) {
+
+    }
+
+    @Override
+    public void chooseBrownAlien(Player player, Cabine chosenCabine) {
+
+    }
+
     public void addCargo(Player player, Color color, CargoHold c){
         int indexOfPlayer = game.getPlayerIndex(player);
         HashMap<Color, Integer> cargo = choices.get(player);
@@ -126,6 +141,16 @@ public class PlanetsState extends GameState {
     }
 
     @Override
+    public void chooseToLand(Player player, boolean land) {
+
+    }
+
+    @Override
+    public void chooseCabineComponent(Player player, Cabine cabine, int astros) {
+
+    }
+
+    @Override
     public void chooseCargoToAdd(Player player, Color cargo) {
 
     }
@@ -143,6 +168,11 @@ public class PlanetsState extends GameState {
     public void chooseEngineComponent(Player player, List<Point> engines){}
     public void removeAstronaut(Player player, Cabine cabine){}
     public void landToShip(Player player, boolean land){}
+
+    @Override
+    public void removeAstronaut(Player player, List<MutablePair<Point, Integer>> astronaut) {
+
+    }
 
     public void declareSingleCannon(Player player, SingleCannon cannon) {}
     public void declareDoubleCannon(Player player, DoubleCannon cannon, BatteryComponent battery) {}

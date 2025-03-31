@@ -47,4 +47,8 @@ public class CargoHold extends Component{
         cargo.remove(color);
         this.availableSpace++;
     }
+
+    public List<Color> getCargoList() {
+        return cargo;
+    }
 }

@@ -41,7 +41,7 @@ public class AbandonedStationState extends GameState {
     @Override
     public void ready(Player player){
         if(player.equals(readyPlayer))
-            game.setNewGameState(new DrawCardState());
+            game.setNewGameState(new DrawCardState(game, controller));
     }
 
     @Override

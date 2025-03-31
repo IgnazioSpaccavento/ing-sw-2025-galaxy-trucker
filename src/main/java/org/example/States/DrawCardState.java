@@ -105,10 +105,6 @@ public class DrawCardState extends GameState {
     public void chooseBrownAlien(Player player, Cabine chosenCabine) {}
     @Override
     public void addCargo(Player player, Color color, CargoHold c){}
-    @Override
-    public void selectSmooth(Player player, Point coordinates) {
-
-    }
 
     public void declareSingleCannon(Player player, SingleCannon cannon) {}
     public void declareDoubleCannon(Player player, DoubleCannon cannon, BatteryComponent battery) {}
