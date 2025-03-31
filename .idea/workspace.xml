@@ -68,7 +68,7 @@
     "com.intellij.testIntegration.createTest.CreateTestDialog.defaultLibrary": "JUnit5",
     "com.intellij.testIntegration.createTest.CreateTestDialog.defaultLibrarySuperClass.JUnit5": "",
     "com.intellij.testIntegration.createTest.CreateTestDialog.includeInheritedMembers": "true",
-    "git-widget-placeholder": "#6 on temp",
+    "git-widget-placeholder": "temp",
     "ignore.virus.scanning.warn.message": "true",
     "kotlin-language-version-configured": "true",
     "last_opened_file_path": "D:/Downloads/Progetto Software/ing-sw-2025-spaccavento-selva-severi-shin",
@@ -101,7 +101,7 @@
       <recent name="org.example.EnumerationType" />
     </key>
   </component>
-  <component name="RunManager">
+  <component name="RunManager" selected="JUnit.AbandonedShipTest.testGiveCredit">
     <configuration name="AbandonedShipTest.testGiveCredit" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
       <module name="untitled" />
       <extension name="coverage">
@@ -217,6 +217,7 @@
       <workItem from="1742923776888" duration="5726000" />
       <workItem from="1743151491836" duration="12360000" />
       <workItem from="1743361493912" duration="6197000" />
+      <workItem from="1743420907277" duration="33000" />
     </task>
     <task id="LOCAL-00001" summary="merge main into greta">
       <option name="closed" value="true" />
