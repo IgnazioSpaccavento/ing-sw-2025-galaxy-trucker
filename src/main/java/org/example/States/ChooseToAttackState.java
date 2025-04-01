@@ -21,22 +21,18 @@ public class ChooseToAttackState extends GameState {
 
     @Override
     public void pass(Player player) {
-        if(!allowedToChoose(player, currentPlayerIndex)) {
-            throw new IllegalStateException(player.getNickname() + " isn't your turn now");
-        }
-        card.nextState(true);
+        //controllo giocatore
+        card.nextState();
     }
 
     @Override
     public void ready(Player player) {
-        if(!allowedToChoose(player, currentPlayerIndex)) {
-            throw new IllegalStateException(player.getNickname() + " isn't your turn now");
-        }
-        card.nextState(false);
+        //controllo giocatore
+        card.nextState();
     }
 
     @Override
-    public void addCargo(Player player, int indexChosen, CargoHold c) {
+    public void addCargo(Player player, int indexChosen, Point component) {
 
     }
 
@@ -130,14 +126,18 @@ public class ChooseToAttackState extends GameState {
 
     }
 
-
     @Override
     public void removeCargo(Player player, int indexCargo1, CargoHold cargoHold1, int indexCargo2, CargoHold cargoHold2) {
 
     }
 
     @Override
-    public void removeAstronaut(Player player, Cabine cabine) {
+    public void removeCargo(Player player, Color color, Point component) {
+
+    }
+
+    @Override
+    public void removeAstronaut(Player player, Point component) {
 
     }
 
@@ -147,7 +147,7 @@ public class ChooseToAttackState extends GameState {
     }
 
     @Override
-    public void removeBattery(Player player, BatteryComponent battery) {
+    public void removeBattery(Player player, Point component) {
 
     }
 
@@ -175,4 +175,10 @@ public class ChooseToAttackState extends GameState {
     public void useShield(Player player, Point coordinates) {
 
     }
+
+    @Override
+    public void endState(Player player) {
+
+    }
+
 }

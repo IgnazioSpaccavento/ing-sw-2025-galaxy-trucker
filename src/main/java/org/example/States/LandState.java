@@ -41,10 +41,10 @@ public class LandState extends GameState {
      * If the player passes, the turn moves to the next player.
      *
      * @param player The player making the decision
-     * @param land True if the player chooses to land, false otherwise
+     * //@param land True if the player chooses to land, false otherwise
      * @throws IllegalStateException If it's not the landing phase or not the player's turn
      */
-    @Override
+    /*@Override
     public void land(Player player) {
         // is it your turn?
         if(!allowedToChoose(player, currentPlayerIndex))
@@ -58,7 +58,7 @@ public class LandState extends GameState {
             System.out.println(player.getNickname() + " didn't land!");
             currentPlayerIndex++;
         }
-    }
+    }*/
 
     @Override
     public void pass(Player player) {
@@ -77,12 +77,27 @@ public class LandState extends GameState {
     }
 
     @Override
+    public void removeCargo(Player player, Color color, Point component) {
+
+    }
+
+    @Override
+    public void removeAstronaut(Player player, Point component) {
+
+    }
+
+    @Override
     public void drawCard(Player player) {
 
     }
 
     @Override
     public void goBack(Player player) {
+
+    }
+
+    @Override
+    public void land(Player player) {
 
     }
 
@@ -132,7 +147,7 @@ public class LandState extends GameState {
     }
 
     @Override
-    public void addCargo(Player player, int indexChosen, CargoHold c) {
+    public void addCargo(Player player, int indexChosen, Point component) {
 
     }
 
@@ -157,6 +172,11 @@ public class LandState extends GameState {
     }
 
     @Override
+    public void endState(Player player) {
+
+    }
+
+    @Override
     public void selectSmooth(Player player, Point coordinates) {
 
     }
@@ -177,28 +197,7 @@ public class LandState extends GameState {
     }
 
     @Override
-    public void declareSingleCannon(Player player, SingleCannon cannon) {
-
-    }
-
-    @Override
-    public void declareDoubleCannon(Player player, DoubleCannon cannon, BatteryComponent battery) {
-
-    }
-
-
-    @Override
-    public void chooseCargoToAdd(Player player, Color cargo) {
-
-    }
-
-    @Override
-    public void removeCargo(Player player, Color color, CargoHold cargoHold) {
-
-    }
-
-    @Override
-    public void removeAstronaut(Player player, Cabine cabine) {
+    public void declareDoubleCannon(Player player, DoubleCannon cannon, Point component) {
 
     }
 
@@ -208,12 +207,7 @@ public class LandState extends GameState {
     }
 
     @Override
-    public void declarePurpleAlien(Player player, Cabine cabine) {
-
-    }
-
-    @Override
-    public void removeBattery(Player player, BatteryComponent battery) {
+    public void removeBattery(Player player, Point component) {
 
     }
 

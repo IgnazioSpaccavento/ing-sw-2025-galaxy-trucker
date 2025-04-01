@@ -9,7 +9,6 @@ import org.example.DataStructures.MutablePair;
 import org.example.Game;
 import org.example.GameController;
 import org.example.Player;
-import org.example.States.PlanetsState;
 
 
 public class Planets extends AdventureCard {
@@ -29,12 +28,10 @@ public class Planets extends AdventureCard {
         return cargoPlanet;
     }
 
-    public void playCard(Game game, GameController controller) {
-        game.setNewGameState(new PlanetsState(game, controller));
+    public void playCard(Game game) {
     }
 
     public void addCargo(Player player, Color color, CargoHold c){
-        c.addCargo(color);
     }
 
     public void stepBack(List<MutablePair<Player, Integer>> ranking, Stack<Integer> players){
@@ -51,5 +48,26 @@ public class Planets extends AdventureCard {
             ranking.get(p).setValue(newPosition);
         }
         Collections.sort(ranking, Comparator.comparing(MutablePair<Player, Integer>::getValue).reversed());
+    }
+
+
+    @Override
+    public void nextState() {
+
+    }
+
+    @Override
+    public void playerWhoChose(int playerWhoChose) {
+
+    }
+
+    @Override
+    public void endCard() {
+
+    }
+
+    @Override
+    public void stepBack(Player player) {
+
     }
 }

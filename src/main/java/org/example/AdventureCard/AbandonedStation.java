@@ -64,6 +64,11 @@ public class AbandonedStation extends AdventureCard {
     }
 
     @Override
+    public void stepBack(Player player) {
+
+    }
+
+    @Override
     public void nextState() {
         if(this.phases.peek() != null)
             this.game.setNewGameState(this.phases.pop());

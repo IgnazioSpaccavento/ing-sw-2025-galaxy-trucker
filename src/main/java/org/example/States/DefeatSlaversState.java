@@ -23,14 +23,9 @@ public class DefeatSlaversState extends GameState{
 
     @Override
     public void removeAstronaut(Player player, Point component) {
-        if(!checkRemovedAstronaut(player, component)) {
-            throw new IllegalArgumentException(player.getNickname() + ", you didn't select a correct cargoHold");
-        }
-        card.removeAstronaut(player, component);
+
         removedAstronauts++;
     }
-
-
 
     @Override
     public void addCargo(Player player, int indexChosen, Point component) {
@@ -143,12 +138,17 @@ public class DefeatSlaversState extends GameState{
     }
 
     @Override
+    public void removeCargo(Player player, Color color, Point component) {
+
+    }
+
+    @Override
     public void removeAstronaut(Player player, List<MutablePair<Point, Integer>> astronaut) {
 
     }
 
     @Override
-    public void removeBattery(Player player, BatteryComponent battery) {
+    public void removeBattery(Player player, Point component) {
 
     }
 
@@ -174,6 +174,11 @@ public class DefeatSlaversState extends GameState{
 
     @Override
     public void useShield(Player player, Point coordinates) {
+
+    }
+
+    @Override
+    public void endState(Player player) {
 
     }
 }

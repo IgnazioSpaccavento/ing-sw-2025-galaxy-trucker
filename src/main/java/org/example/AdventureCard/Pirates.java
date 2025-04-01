@@ -9,7 +9,6 @@ import org.example.DataStructures.MutablePair;
 import org.example.Game;
 import org.example.GameController;
 import org.example.Player;
-import org.example.States.PiratesState;
 
 public class Pirates extends AdventureCard {
     private int cannonStrength;
@@ -28,7 +27,9 @@ public class Pirates extends AdventureCard {
         this.lostDays = lostDays;
     }
 
-    public void playCard(Game game, GameController controller) {game.setNewGameState(new PiratesState(game, controller));}
+    public void playCard(Game game, GameController controller) {
+
+    }
 
     public List<CannonFire> getCannonFire() {return fire;}
 
@@ -56,5 +57,30 @@ public class Pirates extends AdventureCard {
 
     public void removeBattery(Player player, BatteryComponent battery) {
         battery.setAvailable(battery.getAvailability() - 1);
+    }
+
+    @Override
+    public void playCard(Game game) {
+
+    }
+
+    @Override
+    public void nextState() {
+
+    }
+
+    @Override
+    public void playerWhoChose(int playerWhoChose) {
+
+    }
+
+    @Override
+    public void endCard() {
+
+    }
+
+    @Override
+    public void stepBack(Player player) {
+
     }
 }

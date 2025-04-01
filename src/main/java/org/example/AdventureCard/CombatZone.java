@@ -17,6 +17,31 @@ import java.util.List;
 
 public class CombatZone extends AdventureCard {
 
+    @Override
+    public void playCard(Game game) {
+
+    }
+
+    @Override
+    public void nextState() {
+
+    }
+
+    @Override
+    public void playerWhoChose(int playerWhoChose) {
+
+    }
+
+    @Override
+    public void endCard() {
+
+    }
+
+    @Override
+    public void stepBack(Player player) {
+
+    }
+
     public enum Cause {
         ASTRONAUT, CANNON, ENGINE;
     }

@@ -80,6 +80,21 @@ public class AbandonedShip extends AdventureCard {
         this.game.setNewGameState(this.phases.pop());
     }
 
+    @Override
+    public void playerWhoChose(int playerWhoChose) {
+
+    }
+
+    @Override
+    public void endCard() {
+
+    }
+
+    @Override
+    public void stepBack(Player player) {
+
+    }
+
     /**
      * Awards the specified player with credits as a reward for completing the mission.
      *

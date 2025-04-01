@@ -8,12 +8,29 @@ public class Sabotage extends AdventureCard {
     public Sabotage() {
     }
 
-    public void playCard(Game game, GameController controller) {
+    @Override
+    public void playCard(Game game) {
 
     }
 
-    public void playCard(Player player, int row, int col) {
-        player.getShip().loseComponent(row, col);
+    @Override
+    public void nextState() {
+
+    }
+
+    @Override
+    public void playerWhoChose(int playerWhoChose) {
+
+    }
+
+    @Override
+    public void endCard() {
+
+    }
+
+    @Override
+    public void stepBack(Player player) {
+
     }
 }
 

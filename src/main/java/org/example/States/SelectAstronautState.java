@@ -28,24 +28,39 @@ public class SelectAstronautState extends GameState {
     }
 
     public void ready(Player player){
-        if(game.getRanking().get(currentPlayerIndex).equals(player)){
+        /*if(game.getRanking().get(currentPlayerIndex).equals(player)){
             card.nextState();
-        }
+        }*/
+    }
+
+    @Override
+    public void removeCargo(Player player, int indexCargo1, CargoHold cargoHold1, int indexCargo2, CargoHold cargoHold2) {
+
+    }
+
+    @Override
+    public void removeCargo(Player player, Color color, Point component) {
+
+    }
+
+    @Override
+    public void removeAstronaut(Player player, Point component) {
+
     }
 
     public void pass(Player player){
-        if(game.getRanking().get(currentPlayerIndex).equals(player)){
+        /*if(game.getRanking().get(currentPlayerIndex).equals(player)){
             currentPlayerIndex++;
             astronautSelected.clear();
             selected = 0;
         }
-        else throw new IllegalArgumentException("GAy");
+        else throw new IllegalArgumentException("GAy");*/
     }
 
     public void selectAstronaut(Player player, Cabine cabine){
-        if(!game.getRanking().get(currentPlayerIndex).equals(player))
+        /*if(!game.getRanking().get(currentPlayerIndex).equals(player))
             throw new IllegalArgumentException("GAy");
-
+*/
         if(selected == numNeededAstronaut){
             throw new IllegalArgumentException("gay");
         }
@@ -66,6 +81,11 @@ public class SelectAstronautState extends GameState {
 
     @Override
     public void goBack(Player player) {
+
+    }
+
+    @Override
+    public void land(Player player) {
 
     }
 
@@ -95,6 +115,11 @@ public class SelectAstronautState extends GameState {
     }
 
     @Override
+    public void chooseCabine(Player player, Cabine cabine, int chosen) {
+
+    }
+
+    @Override
     public void putComponent(Player player, int x, int y, int idComponent) {
 
     }
@@ -106,6 +131,11 @@ public class SelectAstronautState extends GameState {
 
     @Override
     public void takeComponent(Player player, int idComponent) {
+
+    }
+
+    @Override
+    public void addCargo(Player player, int indexChosen, Point component) {
 
     }
 
@@ -130,6 +160,11 @@ public class SelectAstronautState extends GameState {
     }
 
     @Override
+    public void endState(Player player) {
+
+    }
+
+    @Override
     public void selectSmooth(Player player, Point coordinates) {
 
     }
@@ -150,67 +185,7 @@ public class SelectAstronautState extends GameState {
     }
 
     @Override
-    public void chooseCargoHoldComponent(Player player, List<Point> cargoHolds) {
-
-    }
-
-    @Override
-    public void chooseCabineComponent(Player player, List<MutablePair<Point, Integer>> chosenCabAndAstros) {
-
-    }
-
-    @Override
-    public void chooseBatteryComponent(Player player, List<MutablePair<Point, Integer>> batteryComponents) {
-
-    }
-
-    @Override
-    public void chooseEngineComponent(Player player, List<Point> engines) {
-
-    }
-
-    @Override
-    public void declareSingleCannon(Player player, SingleCannon cannon) {
-
-    }
-
-    @Override
-    public void declareDoubleCannon(Player player, DoubleCannon cannon, BatteryComponent battery) {
-
-    }
-
-    @Override
-    public void addCargos(Player player, List<MutablePair<Point, Color>> addedCargo) {
-
-    }
-
-    @Override
-    public void chooseToLand(Player player, boolean land) {
-
-    }
-
-    @Override
-    public void chooseCabineComponent(Player player, Cabine cabine, int astros) {
-
-    }
-
-    @Override
-    public void chooseCargoToAdd(Player player, Color cargo) {
-
-    }
-
-    @Override
-    public void addCargo(Player player, Color color, CargoHold c) {
-
-    }
-
-    @Override
-    public void removeCargo(Player player, Color color, CargoHold cargoHold) {
-
-    }
-
-    @Override
-    public void removeAstronaut(Player player, Cabine cabine) {
+    public void declareDoubleCannon(Player player, DoubleCannon cannon, Point component) {
 
     }
 
@@ -220,12 +195,7 @@ public class SelectAstronautState extends GameState {
     }
 
     @Override
-    public void declarePurpleAlien(Player player, Cabine cabine) {
-
-    }
-
-    @Override
-    public void removeBattery(Player player, BatteryComponent battery) {
+    public void removeBattery(Player player, Point component) {
 
     }
 

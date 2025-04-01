@@ -16,6 +16,10 @@ public class DrawCardState extends GameState {
         super(game);
     }
 
+    @Override
+    public void addCargo(Player player, int indexChosen, Point component) {
+
+    }
 
 
     @Override
@@ -30,15 +34,34 @@ public class DrawCardState extends GameState {
 
     }
 
-
-    @Override
-    public void addCargo(Player player, int indexChosen, CargoHold c) {}
     @Override
     public void ready(Player player){}
     @Override
     public void removeCargo(Player player, int indexCargo1, CargoHold cargoHold1, int indexCargo2, CargoHold cargoHold2) {}
+
+    @Override
+    public void removeCargo(Player player, Color color, Point component) {
+
+    }
+
+    @Override
+    public void removeAstronaut(Player player, Point component) {
+
+    }
+
     @Override
     public void goBack(Player player) {}
+
+    @Override
+    public void land(Player player) {
+
+    }
+
+    @Override
+    public void pass(Player player) {
+
+    }
+
     @Override
     public void finishAction(Player player) {}
     @Override
@@ -55,21 +78,32 @@ public class DrawCardState extends GameState {
     public void pickDeck(Player player, int deckIndex) {}
     @Override
     public void useShield(Player player, Point coordinates) {}
+
+    @Override
+    public void endState(Player player) {
+
+    }
+
     @Override
     public void selectSmooth(Player player, Point coordinates) {}
     @Override
-    public void chooseToLand(Player player, boolean land) {}
-    @Override
     public void declareCabines(Player player, java.util.List<Point> hitCabin){}
-    @Override
-    public void removeAstronaut(Player player, Cabine cabine){}
-    public void landToShip(Player player, boolean land){}
     @Override
     public void declareCannonPower(Player player){}
     @Override
     public void declareEnginePower(Player player, List<Point> engine) {}
+
+    @Override
+    public void declareDoubleCannon(Player player, DoubleCannon cannon, Point component) {}
+
     @Override
     public void removeAstronaut(Player player, List<MutablePair<Point, Integer>> astronaut){}
+
+    @Override
+    public void removeBattery(Player player, Point component) {
+
+    }
+
     @Override
     public void choosePlanet(Player player, int indexOfPlanet){}
     @Override
@@ -80,14 +114,6 @@ public class DrawCardState extends GameState {
     public void chooseBrownAlien(Player player, Cabine chosenCabine) {}
     @Override
     public void chooseCabine(Player player, Cabine cabine, int chosen) {}
-    @Override
-    public void declareSingleCannon(Player player, SingleCannon cannon) {}
-    @Override
-    public void declareDoubleCannon(Player player, DoubleCannon cannon, BatteryComponent battery) {}
-    @Override
-    public void declarePurpleAlien(Player player, Cabine cabine) {}
-    @Override
-    public void removeBattery(Player player, BatteryComponent battery) {}
     @Override
     public void chooseToAttack(Player player, boolean choice) {}
     @Override

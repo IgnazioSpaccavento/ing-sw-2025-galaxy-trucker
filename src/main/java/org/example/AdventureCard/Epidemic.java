@@ -2,6 +2,7 @@ package org.example.AdventureCard;
 
 import org.example.Game;
 import org.example.GameController;
+import org.example.Player;
 import org.example.Ship.Ship;
 
 import java.util.ArrayList;
@@ -36,6 +37,11 @@ public class Epidemic extends AdventureCard {
 
     @Override
     public void endCard() {
+
+    }
+
+    @Override
+    public void stepBack(Player player) {
 
     }
 }

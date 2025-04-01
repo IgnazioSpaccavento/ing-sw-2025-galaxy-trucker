@@ -34,13 +34,12 @@ public class GainCargoState extends GameState {
     }
 
     @Override
-    public void addCargo(Player player, int indexChosenCargo, CargoHold c) {
-        if(!allowedToChoose(player, landingPlayer))
-            throw new IllegalStateException("Not your turn!");
+    public void addCargo(Player player, int indexChosenCargo, Point component) {
+        //controllo giocatore
 
         if(availableCargos.get(indexChosenCargo) != null){
             Color chosenCargo = availableCargos.get(indexChosenCargo);
-
+            CargoHold c = (CargoHold) player.getShip().getComponent(component.x, component.y);
             if(chosenCargo != Color.RED && c.getAvailableSpace() > 0){
                 c.addCargo(indexChosenCargo, chosenCargo);
                 availableCargos.add(indexChosenCargo, null);
@@ -63,8 +62,7 @@ public class GainCargoState extends GameState {
     // indicate dagli indici
     @Override
     public void removeCargo(Player player, int indexCargo1, CargoHold cargoHold1, int indexCargo2, CargoHold cargoHold2) {
-        if(!allowedToChoose(player, landingPlayer))
-            throw new IllegalStateException("Not your turn!");
+        //controllo giocatore
 
         /// ANCORA DA FARE I CONTROLLI
 
@@ -80,9 +78,15 @@ public class GainCargoState extends GameState {
         cargoHold1.addCargo(indexCargo1, chosenCargo2);
     }
 
+    @Override
+    public void removeCargo(Player player, Color color, Point component) {
 
+    }
 
+    @Override
+    public void removeAstronaut(Player player, Point component) {
 
+    }
 
     /// NOT IMPLEMENTED /////////
 
@@ -124,11 +128,6 @@ public class GainCargoState extends GameState {
     }
 
     @Override
-    public void chooseToLand(Player player, boolean land) {
-
-    }
-
-    @Override
     public void drawCard(Player player) {
 
     }
@@ -144,22 +143,12 @@ public class GainCargoState extends GameState {
     }
 
     @Override
-    public void declareSingleCannon(Player player, SingleCannon cannon) {
-
-    }
-
-    @Override
-    public void declareDoubleCannon(Player player, DoubleCannon cannon, BatteryComponent battery) {
+    public void declareDoubleCannon(Player player, DoubleCannon cannon, Point component) {
 
     }
 
     @Override
     public void declareCabines(Player player, List<Point> hitCabin) {
-
-    }
-
-    @Override
-    public void declarePurpleAlien(Player player, Cabine cabine) {
 
     }
 
@@ -179,6 +168,16 @@ public class GainCargoState extends GameState {
     }
 
     @Override
+    public void land(Player player) {
+
+    }
+
+    @Override
+    public void pass(Player player) {
+
+    }
+
+    @Override
     public void pickDeck(Player player, int deckIndex) {
 
     }
@@ -188,19 +187,13 @@ public class GainCargoState extends GameState {
 
     }
 
-
-    @Override
-    public void removeAstronaut(Player player, Cabine cabine) {
-
-    }
-
     @Override
     public void removeAstronaut(Player player, List<MutablePair<Point, Integer>> astronaut) {
 
     }
 
     @Override
-    public void removeBattery(Player player, BatteryComponent battery) {
+    public void removeBattery(Player player, Point component) {
 
     }
 
@@ -226,6 +219,11 @@ public class GainCargoState extends GameState {
 
     @Override
     public void useShield(Player player, Point coordinates) {
+
+    }
+
+    @Override
+    public void endState(Player player) {
 
     }
 }
