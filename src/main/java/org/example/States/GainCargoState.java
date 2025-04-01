@@ -101,8 +101,6 @@ public class GainCargoState extends GameState {
 
     }
 
-
-
     @Override
     public void chooseDoubleEngine(Player player, DoubleEngine doubleEngine, BatteryComponent batteryComponent) {
 
@@ -120,11 +118,6 @@ public class GainCargoState extends GameState {
 
     @Override
     public void chooseToAttack(Player player, boolean choice) {
-
-    }
-
-    @Override
-    public void chooseToLand(Player player, boolean land) {
 
     }
 
@@ -175,6 +168,16 @@ public class GainCargoState extends GameState {
 
     @Override
     public void goBack(Player player) {
+
+    }
+
+    @Override
+    public void land(Player player) {
+
+    }
+
+    @Override
+    public void pass(Player player) {
 
     }
 

@@ -60,7 +60,6 @@ public class LandState extends GameState {
 
     @Override
     public void ready(Player player){
-
     }
 
     @Override
@@ -175,17 +174,6 @@ public class LandState extends GameState {
 
     @Override
     public void declareDoubleCannon(Player player, DoubleCannon cannon, BatteryComponent battery) {
-
-    }
-
-
-    @Override
-    public void chooseCargoToAdd(Player player, Color cargo) {
-
-    }
-
-    @Override
-    public void removeCargo(Player player, Color color, CargoHold cargoHold) {
 
     }
 

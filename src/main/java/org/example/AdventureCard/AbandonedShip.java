@@ -7,7 +7,6 @@ import org.example.Player;
 import org.example.Ship.Ship;
 import org.example.States.LandState;
 import org.example.States.DrawCardState;
-import org.example.States.SelectAstronautState;
 
 import java.util.*;
 
@@ -78,6 +77,16 @@ public class AbandonedShip extends AdventureCard {
 
     public void nextState(){
         this.game.setNewGameState(this.phases.pop());
+    }
+
+    @Override
+    public void playerWhoChose(int playerWhoChose) {
+
+    }
+
+    @Override
+    public void endCard() {
+
     }
 
     /**

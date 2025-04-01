@@ -52,7 +52,6 @@ public abstract class GameState {
     public abstract void ready(Player player);
     public abstract void removeCargo(Player player, int indexCargo1, CargoHold cargoHold1, int indexCargo2, CargoHold cargoHold2);
     public abstract void removeAstronaut(Player player, Cabine cabine);
-    public abstract void removeAstronaut(Player player, List<MutablePair<Point, Integer>> astronaut);
     public abstract void removeBattery(Player player, BatteryComponent battery);
 
     public abstract void shiftClockWise90(Player player, int idComponent);
