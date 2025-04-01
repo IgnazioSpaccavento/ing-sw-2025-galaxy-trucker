@@ -26,14 +26,9 @@ public class LandState extends GameState {
         super(game);
         this.card = card;
         this.enoughAstroPlayers = enoughAstroPlayers;
-        for(int i = 0; i < game.getRanking().size(); i++) {
-            if (enoughAstroPlayers.get(i) == 0) {
-                currentPlayerIndex++;
-            }
-            else break;
-        }
 
-
+        while(enoughAstroPlayers.get(currentPlayerIndex) == 0)
+            currentPlayerIndex++;
     }
     /**
      * Handles a player's decision to land on the abandoned ship or pass.
@@ -41,7 +36,6 @@ public class LandState extends GameState {
      * If the player passes, the turn moves to the next player.
      *
      * @param player The player making the decision
-     * @param land True if the player chooses to land, false otherwise
      * @throws IllegalStateException If it's not the landing phase or not the player's turn
      */
     @Override
@@ -50,18 +44,19 @@ public class LandState extends GameState {
         if(!allowedToChoose(player, currentPlayerIndex))
             throw new IllegalStateException(player.getNickname() + " isn't your turn now");
 
-        if(land){
-            card.nextState();
-            card.playerWhoChose(currentPlayerIndex);
-        }
-        else {
-            System.out.println(player.getNickname() + " didn't land!");
-            currentPlayerIndex++;
-        }
+        card.playerWhoChose(currentPlayerIndex);
+        card.nextState();
     }
 
+    @Override
+    public void pass(Player player){
+        // is it your turn?
+        if(!allowedToChoose(player, currentPlayerIndex))
+            throw new IllegalStateException(player.getNickname() + " isn't your turn now");
 
-
+        while(enoughAstroPlayers.get(currentPlayerIndex) == 0)
+            currentPlayerIndex++;
+    }
 
     @Override
     public void ready(Player player){
