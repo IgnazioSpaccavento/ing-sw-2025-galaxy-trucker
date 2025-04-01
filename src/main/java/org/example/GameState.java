@@ -26,7 +26,6 @@ public abstract class GameState {
     public abstract void chooseCabine(Player player, Cabine cabine, int chosen);
     public abstract void chooseDoubleEngine(Player player, DoubleEngine doubleEngine, BatteryComponent batteryComponent);
     public abstract void choosePlanet(Player player, int indexOfPlanet);
-    public abstract void chooseSingleEngine(Player player, SingleEngine singleEngine);
     public abstract void chooseToAttack(Player player, boolean choice);
 
     public abstract void drawCard(Player player);

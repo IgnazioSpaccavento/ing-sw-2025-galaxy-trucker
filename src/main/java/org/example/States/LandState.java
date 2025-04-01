@@ -26,98 +26,17 @@ public class LandState extends GameState {
         super(game);
         this.card = card;
         this.enoughAstroPlayers = enoughAstroPlayers;
-        for(int i = 0; i < game.getRanking().size(); i++) {
-            if (enoughAstroPlayers.get(i) == 0) {
-                currentPlayerIndex++;
-            }
-            else break;
-        }
-
-
-    }
-    /**
-     * Handles a player's decision to land on the abandoned ship or pass.
-     * If the player lands, the state advances to the next phase.
-     * If the player passes, the turn moves to the next player.
-     *
-     * @param player The player making the decision
-     * //@param land True if the player chooses to land, false otherwise
-     * @throws IllegalStateException If it's not the landing phase or not the player's turn
-     */
-    /*@Override
-    public void land(Player player) {
-        // is it your turn?
-        if(!allowedToChoose(player, currentPlayerIndex))
-            throw new IllegalStateException(player.getNickname() + " isn't your turn now");
-
-        if(land){
-            card.nextState();
-            card.playerWhoChose(currentPlayerIndex);
-        }
-        else {
-            System.out.println(player.getNickname() + " didn't land!");
+        while(enoughAstroPlayers.get(currentPlayerIndex) == 0)
             currentPlayerIndex++;
-        }
-    }*/
-
-    @Override
-    public void pass(Player player) {
-
     }
 
-
     @Override
-    public void ready(Player player){
+    public void addCargo(Player player, int indexChosen, Point component) {
 
     }
 
     @Override
-    public void removeCargo(Player player, int indexCargo1, CargoHold cargoHold1, int indexCargo2, CargoHold cargoHold2) {
-
-    }
-
-    @Override
-    public void removeCargo(Player player, Color color, Point component) {
-
-    }
-
-    @Override
-    public void removeAstronaut(Player player, Point component) {
-
-    }
-
-    @Override
-    public void drawCard(Player player) {
-
-    }
-
-    @Override
-    public void goBack(Player player) {
-
-    }
-
-    @Override
-    public void land(Player player) {
-
-    }
-
-    @Override
-    public void finishAction(Player player) {
-
-    }
-
-    @Override
-    public void choosePlanet(Player player, int indexOfPlanet) {
-
-    }
-
-    @Override
-    public void chooseSingleEngine(Player player, SingleEngine singleEngine) {
-
-    }
-
-    @Override
-    public void chooseDoubleEngine(Player player, DoubleEngine doubleEngine, BatteryComponent batteryComponent) {
+    public void bookComponent(Player player, int idComponent) {
 
     }
 
@@ -132,57 +51,22 @@ public class LandState extends GameState {
     }
 
     @Override
-    public void putComponent(Player player, int x, int y, int idComponent) {
+    public void chooseDoubleEngine(Player player, DoubleEngine doubleEngine, BatteryComponent batteryComponent) {
 
     }
 
     @Override
-    public void shiftClockWise90(Player player, int idComponent) {
+    public void choosePlanet(Player player, int indexOfPlanet) {
 
     }
 
     @Override
-    public void takeComponent(Player player, int idComponent) {
+    public void chooseToAttack(Player player, boolean choice) {
 
     }
 
     @Override
-    public void addCargo(Player player, int indexChosen, Point component) {
-
-    }
-
-    @Override
-    public void bookComponent(Player player, int idComponent) {
-
-    }
-
-    @Override
-    public void uncoverComponent(Player player, int idComponent) {
-
-    }
-
-    @Override
-    public void pickDeck(Player player, int deckIndex) {
-
-    }
-
-    @Override
-    public void useShield(Player player, Point coordinates) {
-
-    }
-
-    @Override
-    public void endState(Player player) {
-
-    }
-
-    @Override
-    public void selectSmooth(Player player, Point coordinates) {
-
-    }
-
-    @Override
-    public void declareCabines(Player player, List<Point> hitCabin) {
+    public void drawCard(Player player) {
 
     }
 
@@ -202,6 +86,84 @@ public class LandState extends GameState {
     }
 
     @Override
+    public void declareCabines(Player player, List<Point> hitCabin) {
+
+    }
+
+    @Override
+    public void endCard(Player player) {
+
+    }
+
+    @Override
+    public void finishAction(Player player) {
+
+    }
+
+    @Override
+    public void goBack(Player player) {
+
+    }
+
+    /**
+     * Handles a player's decision to land on the abandoned ship or pass.
+     * If the player lands, the state advances to the next phase.
+     * If the player passes, the turn moves to the next player.
+     *
+     * @param player The player making the decision
+     * //@param land True if the player chooses to land, false otherwise
+     * @throws IllegalStateException If it's not the landing phase or not the player's turn
+     */
+    @Override
+    public void land(Player player) {
+        // is it your turn?
+        //controllo giocatore
+
+        card.setPlayerWhoChose(currentPlayerIndex);
+        card.nextState();
+    }
+
+    @Override
+    public void pass(Player player){
+        // is it your turn?
+        //controllo giocatore
+
+        while(enoughAstroPlayers.get(currentPlayerIndex) == 0) {
+            currentPlayerIndex++;
+        }
+    }
+
+    @Override
+    public void pickDeck(Player player, int deckIndex) {
+
+    }
+
+    @Override
+    public void putComponent(Player player, int x, int y, int idComponent) {
+
+    }
+
+    @Override
+    public void ready(Player player) {
+
+    }
+
+    @Override
+    public void removeCargo(Player player, int indexCargo1, CargoHold cargoHold1, int indexCargo2, CargoHold cargoHold2) {
+
+    }
+
+    @Override
+    public void removeCargo(Player player, Color color, Point component) {
+
+    }
+
+    @Override
+    public void removeAstronaut(Player player, Point component) {
+
+    }
+
+    @Override
     public void removeAstronaut(Player player, List<MutablePair<Point, Integer>> astronaut) {
 
     }
@@ -212,13 +174,34 @@ public class LandState extends GameState {
     }
 
     @Override
-    public void chooseToAttack(Player player, boolean choice) {
+    public void shiftClockWise90(Player player, int idComponent) {
 
     }
 
     @Override
-    public void endCard(Player player) {
+    public void selectSmooth(Player player, Point coordinates) {
 
     }
+
+    @Override
+    public void takeComponent(Player player, int idComponent) {
+
+    }
+
+    @Override
+    public void uncoverComponent(Player player, int idComponent) {
+
+    }
+
+    @Override
+    public void useShield(Player player, Point coordinates) {
+
+    }
+
+    @Override
+    public void endState(Player player) {
+
+    }
+
 
 }

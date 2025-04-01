@@ -58,11 +58,6 @@ public class DefeatSlaversState extends GameState{
     }
 
     @Override
-    public void chooseSingleEngine(Player player, SingleEngine singleEngine) {
-
-    }
-
-    @Override
     public void chooseToAttack(Player player, boolean choice) {
 
     }

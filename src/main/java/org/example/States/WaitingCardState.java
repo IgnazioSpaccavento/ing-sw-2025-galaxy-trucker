@@ -112,11 +112,6 @@ public class WaitingCardState extends GameState {
     public void choosePlanet(Player player, int indexOfPlanet){}
 
     @Override
-    public void chooseSingleEngine(Player player, SingleEngine singleEngine) {
-
-    }
-
-    @Override
     public void chooseDoubleEngine(Player player, DoubleEngine doubleEngine, BatteryComponent batteryComponent) {
 
     }

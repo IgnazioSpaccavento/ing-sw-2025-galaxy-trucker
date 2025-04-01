@@ -49,12 +49,6 @@ public class Slavers extends AdventureCard {
     public void nextState() {
 
     }
-
-    @Override
-    public void playerWhoChose(int playerWhoChose) {
-
-    }
-
     @Override
     public void endCard() {
 

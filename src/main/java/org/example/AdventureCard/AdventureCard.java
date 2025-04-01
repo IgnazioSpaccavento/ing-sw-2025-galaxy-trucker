@@ -7,18 +7,17 @@ import java.util.List;
 
 public abstract class AdventureCard {
     boolean outcome = false;
-    int currentPlayer = 0;
+    private int playerWhoChose;
 
     public abstract void playCard(Game game);
     public abstract void nextState();
-    public abstract void playerWhoChose(int playerWhoChose);
     public abstract void endCard();
 
     public abstract void stepBack(Player player);
 
     public void setOutcome(boolean outcome) {this.outcome = outcome;}
 
-    public int getCurrentPlayer() {return currentPlayer;}
+    public int getPlayerWhoChose() {return playerWhoChose;}
 
-    public void setCurrentPlayer(int currentPlayer) {this.currentPlayer = currentPlayer;}
+    public void setPlayerWhoChose(int currentPlayer) {this.playerWhoChose = currentPlayer;}
 }

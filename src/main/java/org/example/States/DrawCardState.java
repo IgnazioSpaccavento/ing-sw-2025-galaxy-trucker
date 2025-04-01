@@ -34,6 +34,7 @@ public class DrawCardState extends GameState {
 
     }
 
+
     @Override
     public void ready(Player player){}
     @Override
@@ -88,6 +89,9 @@ public class DrawCardState extends GameState {
     public void selectSmooth(Player player, Point coordinates) {}
     @Override
     public void declareCabines(Player player, java.util.List<Point> hitCabin){}
+
+
+    public void landToShip(Player player, boolean land){}
     @Override
     public void declareCannonPower(Player player){}
     @Override
@@ -107,13 +111,12 @@ public class DrawCardState extends GameState {
     @Override
     public void choosePlanet(Player player, int indexOfPlanet){}
     @Override
-    public void chooseSingleEngine(Player player, SingleEngine singleEngine) {}
-    @Override
     public void chooseDoubleEngine(Player player, DoubleEngine doubleEngine, BatteryComponent batteryComponent) {}
     @Override
     public void chooseBrownAlien(Player player, Cabine chosenCabine) {}
     @Override
     public void chooseCabine(Player player, Cabine cabine, int chosen) {}
+
     @Override
     public void chooseToAttack(Player player, boolean choice) {}
     @Override

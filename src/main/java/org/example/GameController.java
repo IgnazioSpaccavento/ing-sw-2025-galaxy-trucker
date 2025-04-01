@@ -29,10 +29,11 @@ public class GameController {
 
     public void chooseBrownAlien(Player player, Cabine chosenCabine){game.getCurrState().chooseBrownAlien(player, chosenCabine);}
     public void chooseCabine(Player player, Cabine cabine, int chosen){game.getCurrState().chooseCabine(player, cabine, chosen);}
-    public void chooseSingleEngine(Player player, SingleEngine singleEngine){game.getCurrState().chooseSingleEngine(player, singleEngine);}
     public void chooseDoubleEngine(Player player, DoubleEngine doubleEngine, BatteryComponent batteryComponent){game.getCurrState().chooseDoubleEngine(player, doubleEngine, batteryComponent);}
     //public void chooseToLand(Player player, boolean land){game.getCurrState().chooseToLand(player, land);}
     //public void chooseCargoToAdd(Player player, Color cargo){game.getCurrState().chooseCargoToAdd(player, cargo);}
+    public void choosePlanet(Player player, int indexOfPlanet){game.getCurrState().choosePlanet(player, indexOfPlanet);}
+
     public void chooseToAttack(Player player, boolean choice) {game.getCurrState().chooseToAttack(player, choice);}
 
     public void drawCard(Player player){game.getCurrState().drawCard(player);}
@@ -45,24 +46,26 @@ public class GameController {
 
     public void goBack(Player player){game.getCurrState().goBack(player);}
 
+    public void land(Player player){game.getCurrState().land(player);}
+
+    public void pass(Player player){game.getCurrState().pass(player);}
+    public void pickDeck(Player player, int deckIndex){game.getCurrState().pickDeck(player, deckIndex);}
     public void putComponent(Player player, int idComponent, int row, int col){game.getCurrState().putComponent(player, row, col, idComponent);}
 
     public void removeBattery(Player player, Point component){game.getCurrState().removeBattery(player, component);}
     public void removeCargo(Player player, Color color, Point component) {game.getCurrState().removeCargo(player, color, component);}
 
     public void shiftClockWise90(Player player, int idComponent){game.getCurrState().shiftClockWise90(player, idComponent);}
+    public void selectSmooth(Player player, Point coordinates){game.getCurrState().selectSmooth(player, coordinates);}
+
     public void takeComponent(Player player, int idComponent){game.getCurrState().takeComponent(player, idComponent);}
 
     public void uncoverComponent(Player player, int idComponent){game.getCurrState().uncoverComponent(player, idComponent);}
-    public void pickDeck(Player player, int deckIndex){game.getCurrState().pickDeck(player, deckIndex);}
 
     public void endState(Player player) {game.getCurrState().endState(player);}
 
 
     public void completedShip(Player player){}
     public void useShield(Player player, Point coordinates){game.getCurrState().useShield(player, coordinates);}
-    public void selectSmooth(Player player, Point coordinates){game.getCurrState().selectSmooth(player, coordinates);}
 
-
-    //public void declarePurpleAlien(Player player, Cabine cabine) {game.getCurrState().declarePurpleAlien(player, cabine);}
 }

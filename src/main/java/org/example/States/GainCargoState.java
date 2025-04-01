@@ -20,10 +20,9 @@ public class GainCargoState extends GameState {
     private List<Color> chosenCargosList;
     private int landingPlayer;
 
-    public GainCargoState(Game game, AdventureCard card, List<Color> availableCargos, int playerWhoChose){
+    public GainCargoState(Game game, AdventureCard card, List<Color> availableCargos){
         super(game);
         this.card = card;
-        this.landingPlayer = playerWhoChose;
         this.availableCargos = availableCargos;
         this.chosenCargosList = new ArrayList<>();
     }
@@ -35,7 +34,9 @@ public class GainCargoState extends GameState {
 
     @Override
     public void addCargo(Player player, int indexChosenCargo, Point component) {
-        //controllo giocatore
+        landingPlayer = card.getPlayerWhoChose();
+        /*if(!allowedToChoose(player, landingPlayer))
+            throw new IllegalStateException("Not your turn!");*/
 
         if(availableCargos.get(indexChosenCargo) != null){
             Color chosenCargo = availableCargos.get(indexChosenCargo);
@@ -114,11 +115,6 @@ public class GainCargoState extends GameState {
 
     @Override
     public void choosePlanet(Player player, int indexOfPlanet) {
-
-    }
-
-    @Override
-    public void chooseSingleEngine(Player player, SingleEngine singleEngine) {
 
     }
 

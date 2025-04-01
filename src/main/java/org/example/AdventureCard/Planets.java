@@ -57,11 +57,6 @@ public class Planets extends AdventureCard {
     }
 
     @Override
-    public void playerWhoChose(int playerWhoChose) {
-
-    }
-
-    @Override
     public void endCard() {
 
     }

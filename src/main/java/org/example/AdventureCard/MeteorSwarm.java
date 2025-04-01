@@ -33,11 +33,6 @@ public class MeteorSwarm extends AdventureCard{
     }
 
     @Override
-    public void playerWhoChose(int playerWhoChose) {
-
-    }
-
-    @Override
     public void endCard() {
 
     }

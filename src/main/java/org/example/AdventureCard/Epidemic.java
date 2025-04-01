@@ -31,11 +31,6 @@ public class Epidemic extends AdventureCard {
     }
 
     @Override
-    public void playerWhoChose(int playerWhoChose) {
-
-    }
-
-    @Override
     public void endCard() {
 
     }

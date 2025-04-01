@@ -91,5 +91,10 @@ public abstract class Ship {
         return 1;
     }
 
+    public double getEngineStrength() {
+        //da fare
+        return 1;
+    }
+
 }
 

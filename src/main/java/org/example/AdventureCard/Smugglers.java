@@ -58,11 +58,6 @@ public class Smugglers extends AdventureCard {
     }
 
     @Override
-    public void playerWhoChose(int playerWhoChose) {
-
-    }
-
-    @Override
     public void endCard() {this.game.setNewGameState(new DrawCardState(game));}
 
 
