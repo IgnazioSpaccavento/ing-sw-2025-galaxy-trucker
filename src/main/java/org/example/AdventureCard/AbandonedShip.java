@@ -79,10 +79,6 @@ public class AbandonedShip extends AdventureCard {
         this.game.setNewGameState(this.phases.pop());
     }
 
-    @Override
-    public void playerWhoChose(int playerWhoChose) {
-
-    }
 
     @Override
     public void endCard() {

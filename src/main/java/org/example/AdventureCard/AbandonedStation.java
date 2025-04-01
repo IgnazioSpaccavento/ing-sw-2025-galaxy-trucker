@@ -25,18 +25,13 @@ public class AbandonedStation extends AdventureCard {
     private Game game;
     private int landingPlayer;
 
+
     public AbandonedStation(int neededAstros, int lostDays, List<Color> cargos){
         this.neededAstros = neededAstros;
         this.lostDays = lostDays;
         this.enoughAstroPlayers = new ArrayList<>();
         this.cargos = new ArrayList<>();
         this.cargos.addAll(cargos);
-    }
-
-    @Override
-    public void playerWhoChose(int landingPlayer){
-        this.landingPlayer = landingPlayer;
-        phases.add(new GainCargoState(game, this, cargos, landingPlayer));
     }
 
     @Override
@@ -49,6 +44,7 @@ public class AbandonedStation extends AdventureCard {
             else enoughAstroPlayers.add(i, 0);
         }
         phases.add(new LandState(game, this, enoughAstroPlayers));
+        phases.add(new GainCargoState(game, this, cargos));
         nextState();
     }
 

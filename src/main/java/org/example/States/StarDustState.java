@@ -1,6 +1,5 @@
 package org.example.States;
 
-import org.example.AdventureCard.StarDust;
 import org.example.Components.*;
 import org.example.Components.Component;
 import org.example.DataStructures.MutablePair;
@@ -141,11 +140,6 @@ public class StarDustState extends GameState {
 
     @Override
     public void removeAstronaut(Player player, Cabine cabine) {
-
-    }
-
-    @Override
-    public void removeAstronaut(Player player, List<MutablePair<Point, Integer>> astronaut) {
 
     }
 

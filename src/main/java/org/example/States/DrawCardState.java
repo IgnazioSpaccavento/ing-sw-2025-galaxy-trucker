@@ -17,10 +17,9 @@ public class DrawCardState extends GameState {
     }
 
 
-
     @Override
     public void drawCard(Player player) {
-        if(!(player.equals(game.getRanking().get(0).getKey())))
+        if(!(allowedToChoose(player, 0)))
             System.out.println("Only the leader can draw the card!");
 
         if(game.getDeck().peek() != null){

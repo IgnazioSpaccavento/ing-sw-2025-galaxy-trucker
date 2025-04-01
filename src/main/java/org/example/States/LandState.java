@@ -26,7 +26,6 @@ public class LandState extends GameState {
         super(game);
         this.card = card;
         this.enoughAstroPlayers = enoughAstroPlayers;
-
         while(enoughAstroPlayers.get(currentPlayerIndex) == 0)
             currentPlayerIndex++;
     }
@@ -44,7 +43,7 @@ public class LandState extends GameState {
         if(!allowedToChoose(player, currentPlayerIndex))
             throw new IllegalStateException(player.getNickname() + " isn't your turn now");
 
-        card.playerWhoChose(currentPlayerIndex);
+        card.setPlayerWhoChose(currentPlayerIndex);
         card.nextState();
     }
 
@@ -179,11 +178,6 @@ public class LandState extends GameState {
 
     @Override
     public void removeAstronaut(Player player, Cabine cabine) {
-
-    }
-
-    @Override
-    public void removeAstronaut(Player player, List<MutablePair<Point, Integer>> astronaut) {
 
     }
 

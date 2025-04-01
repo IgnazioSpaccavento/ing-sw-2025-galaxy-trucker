@@ -23,6 +23,7 @@ public class Game {
         makeDeck();
     }
 
+
     public void setNewGameState(GameState newState){
         this.currState = newState;
     }
