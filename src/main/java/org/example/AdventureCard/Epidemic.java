@@ -3,7 +3,6 @@ package org.example.AdventureCard;
 import org.example.Game;
 import org.example.GameController;
 import org.example.Ship.Ship;
-import org.example.States.EpidemicState;
 
 import java.util.ArrayList;
 import java.util.List;

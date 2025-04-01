@@ -86,5 +86,10 @@ public abstract class Ship {
     public void chainLoss(int x, int y){
     }
 
+    public double getCannonStrength() {
+        //da fare
+        return 1;
+    }
+
 }
 

@@ -60,7 +60,10 @@ public class LandState extends GameState {
         }
     }
 
+    @Override
+    public void pass(Player player) {
 
+    }
 
 
     @Override

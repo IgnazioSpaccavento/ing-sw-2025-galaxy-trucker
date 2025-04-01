@@ -4,12 +4,15 @@ import org.example.Components.Cabine;
 import org.example.DataStructures.MutablePair;
 import org.example.Game;
 import org.example.GameController;
+import org.example.GameState;
 import org.example.Player;
-import org.example.States.SlaversState;
+import org.example.States.*;
 
 
+import java.awt.*;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.Deque;
 import java.util.List;
 
 public class Slavers extends AdventureCard {
@@ -17,42 +20,47 @@ public class Slavers extends AdventureCard {
     private int lostDays;
     private int credit;
     private int cannonStrength;
+    Deque<GameState> phases;
+    Game game;
 
     public Slavers(int numLostAstronauts, int lostDays, int credit, int cannonStrength){
-        if (lostDays < 1) {
-            throw new IllegalArgumentException("Lost days cannot be less than 1");
-        }
         this.numLostAstronauts = numLostAstronauts;
         this.lostDays = lostDays;
         this.credit = credit;
         this.cannonStrength = cannonStrength;
     }
 
-    public void playCard(Game game, GameController controller) {game.setNewGameState(new SlaversState(game, controller));}
-
-    public int getCannonStrength() {
-        return cannonStrength;
+    @Override
+    public void playCard(Game game) {
+        this.game = game;
+        phases.add(new DeclareCannonPowerState(game, this, cannonStrength));
+        phases.add(new DefeatSlaversState(game, this, numLostAstronauts));
+        phases.add(new ChooseToAttackState(game, this));
+        //phases.add(new VictorySlaversState(game, this));
+        nextState();
     }
 
-    public int getNumLostAstronauts() {
-        return numLostAstronauts;
-    }
 
     public void removeAstronaut(Player player, Cabine cabine) {cabine.removeAstronaut(1);}
 
     public void giveCredit(Player player) {player.setCredit(player.getCredit() + credit);}
 
-    public void stepBack(int index, List<MutablePair<Player, Integer>> ranking) {
-        int newPosition = ranking.get(index).getValue() - lostDays;
-        for(int i = index + 1; i < ranking.size(); i++){
-            if(ranking.get(i).getValue() >= newPosition){
-                newPosition--;
-            }
-            else{
-                break;
-            }
-        }
-        ranking.get(index).setValue(newPosition);
-        Collections.sort(ranking, Comparator.comparing(MutablePair<Player, Integer>::getValue).reversed());
+    @Override
+    public void nextState() {
+
+    }
+
+    @Override
+    public void playerWhoChose(int playerWhoChose) {
+
+    }
+
+    @Override
+    public void endCard() {
+
+    }
+    @Override
+    public void stepBack(Player player) {
+
     }
 }

@@ -2,16 +2,13 @@ package org.example.AdventureCard;
 
 import org.example.Components.BatteryComponent;
 import org.example.Components.CargoHold;
-import org.example.DataStructures.MutablePair;
 import org.example.Game;
-import org.example.GameController;
+import org.example.GameState;
 import org.example.Player;
-import org.example.States.SmugglersState;
+import org.example.States.*;
 
 import java.awt.*;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Comparator;
+import java.util.*;
 import java.util.List;
 
 public class Smugglers extends AdventureCard {
@@ -19,42 +16,58 @@ public class Smugglers extends AdventureCard {
     private final int lostDays;
     private final List<Color> cargo;
     private final int cannonStrength;
+    Deque<GameState> phases;
+    Game game;
+    int currentPlayer;
 
     public Smugglers(int lostCargo, int lostDays, List<Color> cargo, int cannonStrength){
-        if (lostCargo < 1) {
-            throw new IllegalArgumentException("Lost cargo cannot be less than 1");
-        }
-        if (lostDays < 1) {
-            throw new IllegalArgumentException("Lost days cannot be less than 1");
-        }
         this.lostCargo = lostCargo;
         this.lostDays = lostDays;
-        this.cargo = new ArrayList<>();
+        this.cargo = cargo;
         this.cannonStrength = cannonStrength;
     }
 
-    public void playCard(Game game, GameController controller) {game.setNewGameState(new SmugglersState(game, controller));}
-
-    public int getCannonStrength() {return cannonStrength;}
-
-    public int getLostCargo() {return lostCargo;}
-
-    public List<Color> getCargo() {return cargo;}
-
-    public void removeCargo(Player player, Color color, CargoHold cargoHold) {
-        cargoHold.removeCargo(color);
+    @Override
+    public void playCard(Game game) {
+        this.game = game;
+        phases.add(new DeclareCannonPowerState(game, this, cannonStrength));
+        phases.add(new DefeatSmugglersState(game, this, lostCargo));
+        phases.add(new ChooseToAttackState(game, this));
+        phases.add(new VictorySmugglersState(game, this, cargo));
+        nextState();
     }
 
-    public void removeBatteries(Player player, BatteryComponent battery) {
-        battery.removeBattery();
+    public void nextState() {
+        if (phases.isEmpty()){
+            currentPlayer++;
+            if (outcome || currentPlayer == game.getRanking().size()) {
+                endCard();
+            } else {
+                phases.add(new DeclareCannonPowerState(game, this, cannonStrength));
+                phases.add(new DefeatSmugglersState(game, this, lostCargo));
+                phases.add(new ChooseToAttackState(game, this));
+                phases.add(new VictorySmugglersState(game, this, cargo));
+            }
+        }
+        if (outcome) {
+            this.phases.pop();
+            this.game.setNewGameState(this.phases.pop());
+        }else{
+            this.game.setNewGameState(this.phases.pop());
+        }
     }
 
-    public void addCargo(Player player, Color color, CargoHold cargoHold) {
-        cargoHold.addCargo(color);
+    @Override
+    public void playerWhoChose(int playerWhoChose) {
+
     }
 
-    public void stepBack(int index, List<MutablePair<Player, Integer>> ranking) {
-        int newPosition = ranking.get(index).getValue() - lostDays;
+    @Override
+    public void endCard() {this.game.setNewGameState(new DrawCardState(game));}
+
+
+    public void stepBack(Player player) {
+        /*int newPosition = ranking.get(index).getValue() - lostDays;
         for(int i = index + 1; i < ranking.size(); i++){
             if(ranking.get(i).getValue() >= newPosition){
                 newPosition--;
@@ -65,7 +78,6 @@ public class Smugglers extends AdventureCard {
         }
         ranking.get(index).setValue(newPosition);
         Collections.sort(ranking, Comparator.comparing(MutablePair<Player, Integer>::getValue).reversed());
+    */
     }
-
-
 }
