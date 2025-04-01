@@ -15,8 +15,8 @@ import java.util.List;
 
 public class StarDustState extends GameState {
 
-    public StarDustState(Game game, GameController controller) {
-        super(game, controller);
+    public StarDustState(Game game) {
+        super(game);
     }
 
     public void drawCard(Player player){}

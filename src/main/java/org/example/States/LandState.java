@@ -11,10 +11,29 @@ import java.awt.*;
 import java.util.List;
 
 public class LandState extends GameState {
+    Game game;
     AdventureCard card;
-    public LandState(Game game, AdventureCard card){
+    List<Integer> enoughAstroPlayers;
+    int currentPlayerIndex;
+
+    /*
+    - trovare un modo per sapere se colui che chiama i metodi è quello che ha deciso di atterrare
+    -
+     */
+
+    /// CONSTRUCTOR: ////////////////////////////////////////////////
+    public LandState(Game game, AdventureCard card, List<Integer> enoughAstroPlayers){
         super(game);
         this.card = card;
+        this.enoughAstroPlayers = enoughAstroPlayers;
+        for(int i = 0; i < game.getRanking().size(); i++) {
+            if (enoughAstroPlayers.get(i) == 0) {
+                currentPlayerIndex++;
+            }
+            else break;
+        }
+
+
     }
     /**
      * Handles a player's decision to land on the abandoned ship or pass.
@@ -26,24 +45,31 @@ public class LandState extends GameState {
      * @throws IllegalStateException If it's not the landing phase or not the player's turn
      */
     @Override
-    public void chooseToLand(Player player, boolean land) {
-        if(!phases.peek().equals("Land")){
-            throw new IllegalStateException(player.getNickname() + " isn't the moment to land");
-        }
-        Player p = game.getRanking().get(currentPlayer).getKey();
-        if(!p.equals(player)) {
+    public void land(Player player) {
+        // is it your turn?
+        if(!allowedToChoose(player, currentPlayerIndex))
             throw new IllegalStateException(player.getNickname() + " isn't your turn now");
-        }
-        if(land){
-            phases.pop();
-        }else{
-            currentPlayer++;
-        }
 
-        card.nextState();
+        if(land){
+            card.nextState();
+            card.playerWhoChose(currentPlayerIndex);
+        }
+        else {
+            System.out.println(player.getNickname() + " didn't land!");
+            currentPlayerIndex++;
+        }
     }
 
-    public boolean ready(){
+
+
+
+    @Override
+    public void ready(Player player){
+
+    }
+
+    @Override
+    public void removeCargo(Player player, int indexCargo1, CargoHold cargoHold1, int indexCargo2, CargoHold cargoHold2) {
 
     }
 
@@ -83,6 +109,11 @@ public class LandState extends GameState {
     }
 
     @Override
+    public void chooseCabine(Player player, Cabine cabine, int chosen) {
+
+    }
+
+    @Override
     public void putComponent(Player player, int x, int y, int idComponent) {
 
     }
@@ -94,6 +125,11 @@ public class LandState extends GameState {
 
     @Override
     public void takeComponent(Player player, int idComponent) {
+
+    }
+
+    @Override
+    public void addCargo(Player player, int indexChosen, CargoHold c) {
 
     }
 
@@ -138,26 +174,6 @@ public class LandState extends GameState {
     }
 
     @Override
-    public void chooseCargoHoldComponent(Player player, List<Point> cargoHolds) {
-
-    }
-
-    @Override
-    public void chooseCabineComponent(Player player, List<MutablePair<Point, Integer>> chosenCabAndAstros) {
-
-    }
-
-    @Override
-    public void chooseBatteryComponent(Player player, List<MutablePair<Point, Integer>> batteryComponents) {
-
-    }
-
-    @Override
-    public void chooseEngineComponent(Player player, List<Point> engines) {
-
-    }
-
-    @Override
     public void declareSingleCannon(Player player, SingleCannon cannon) {
 
     }
@@ -167,25 +183,9 @@ public class LandState extends GameState {
 
     }
 
-    @Override
-    public void addCargos(Player player, List<MutablePair<Point, Color>> addedCargo) {
-
-    }
-
-
-
-    @Override
-    public void chooseCabineComponent(Player player, Cabine cabine, int astros) {
-
-    }
 
     @Override
     public void chooseCargoToAdd(Player player, Color cargo) {
-
-    }
-
-    @Override
-    public void addCargo(Player player, Color color, CargoHold c) {
 
     }
 
@@ -201,11 +201,6 @@ public class LandState extends GameState {
 
     @Override
     public void removeAstronaut(Player player, List<MutablePair<Point, Integer>> astronaut) {
-
-    }
-
-    @Override
-    public void ready(Player player) {
 
     }
 

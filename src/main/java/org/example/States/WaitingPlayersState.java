@@ -13,8 +13,8 @@ import java.util.List;
 
 public class WaitingPlayersState extends GameState {
 
-    public WaitingPlayersState(Game game, GameController controller) {
-        super(game, controller);
+    public WaitingPlayersState(Game game) {
+        super(game);
     }
 
     @Override

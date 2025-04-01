@@ -9,66 +9,66 @@ import org.example.Ship.Ship;
 
 //Set of actions that the Player can perform
 public abstract class GameState {
-    protected Game game;
+    private Game game;
 
+    /// CONSTRUCTOR ////////////////////////////////////////////////////////////
     public GameState(Game game) {
         this.game = game;
     }
 
-    public abstract void drawCard(Player player);
-    public abstract void goBack(Player player);
-    public abstract void finishAction(Player player);
 
-    public abstract void choosePlanet(Player player, int indexOfPlanet);
+    /// ABSTRACT METHODS //////////////////////////////////////////////////////
+    public abstract void addCargo(Player player, int indexChosen, CargoHold c);
 
-    // Open Space State:
-    public abstract void chooseSingleEngine(Player player, SingleEngine singleEngine);
-    public abstract void chooseDoubleEngine(Player player, DoubleEngine doubleEngine, BatteryComponent batteryComponent);
-    public abstract void chooseBrownAlien(Player player, Cabine chosenCabine);
-
-
-    // Ship Making Phase:
-    public abstract void putComponent(Player player, int x, int y, int idComponent);
-    public abstract void shiftClockWise90(Player player, int idComponent);
-    public abstract void takeComponent(Player player, int idComponent);
     public abstract void bookComponent(Player player, int idComponent);
-    public abstract void uncoverComponent(Player player, int idComponent);
-    public abstract void pickDeck(Player player, int deckIndex);
 
+    public abstract void chooseBrownAlien(Player player, Cabine chosenCabine);
+    public abstract void chooseCabine(Player player, Cabine cabine, int chosen);
+    public abstract void chooseDoubleEngine(Player player, DoubleEngine doubleEngine, BatteryComponent batteryComponent);
+    public abstract void choosePlanet(Player player, int indexOfPlanet);
+    public abstract void chooseSingleEngine(Player player, SingleEngine singleEngine);
+    public abstract void chooseToAttack(Player player, boolean choice);
 
-    // Meteor Swarm State:
-    public abstract void useShield(Player player, Point coordinates);
-    public abstract void selectSmooth(Player player, Point coordinates);
-
-    public abstract void declareCabines(Player player, List<Point> hitCabin);
+    public abstract void drawCard(Player player);
     public abstract void declareCannonPower(Player player);
     public abstract void declareEnginePower(Player player, List<Point> engine);
-    public abstract void chooseCargoHoldComponent(Player player, List<Point> cargoHolds);
-    public abstract void chooseCabineComponent(Player player, List<MutablePair<Point, Integer>> chosenCabAndAstros);
-    public abstract void chooseBatteryComponent(Player player, List<MutablePair<Point, Integer>> batteryComponents);
-    public abstract void chooseEngineComponent(Player player, List<Point> engines);
     public abstract void declareSingleCannon(Player player, SingleCannon cannon);
     public abstract void declareDoubleCannon(Player player, DoubleCannon cannon, BatteryComponent battery);
-
-    public abstract void addCargos(Player player, List<MutablePair<Point, Color>> addedCargo);
-    // Abandoned Station State:
-    public abstract void chooseToLand(Player player, boolean land);
-    public abstract void chooseCabineComponent(Player player, Cabine cabine, int astros);
-    public abstract void chooseCargoToAdd(Player player, Color cargo);
-    public abstract void addCargo(Player player, Color color, CargoHold c);
-    public abstract void removeCargo(Player player, Color color, CargoHold cargoHold);
-
-    public abstract void removeAstronaut(Player player, Cabine cabine);
-    public abstract void removeAstronaut(Player player, List<MutablePair<Point, Integer>> astronaut);
-
-
-    public abstract void ready(Player player);
+    public abstract void declareCabines(Player player, List<Point> hitCabin);
     public abstract void declarePurpleAlien(Player player, Cabine cabine);
 
+    public abstract void endCard(Player player);
+
+    public abstract void finishAction(Player player);
+
+    public abstract void goBack(Player player);
+
+    public abstract void land(Player player);
+
+    public abstract void pass(Player player);
+    public abstract void pickDeck(Player player, int deckIndex);
+    public abstract void putComponent(Player player, int x, int y, int idComponent);
+
+    public abstract void ready(Player player);
+    public abstract void removeCargo(Player player, int indexCargo1, CargoHold cargoHold1, int indexCargo2, CargoHold cargoHold2);
+    public abstract void removeAstronaut(Player player, Cabine cabine);
+    public abstract void removeAstronaut(Player player, List<MutablePair<Point, Integer>> astronaut);
     public abstract void removeBattery(Player player, BatteryComponent battery);
 
-    public abstract void chooseToAttack(Player player, boolean choice);
-    public abstract void endCard(Player player);
+    public abstract void shiftClockWise90(Player player, int idComponent);
+    public abstract void selectSmooth(Player player, Point coordinates);
+
+    public abstract void takeComponent(Player player, int idComponent);
+
+    public abstract void uncoverComponent(Player player, int idComponent);
+    public abstract void useShield(Player player, Point coordinates);
+
+
+
+
+
+
+    /// CHECKS (Old GameController) /////////////////////////////////////////////
 
     public boolean checkAstronaut(Player p, Cabine cabine) {
         if (cabine.getNumAstronauts() == 0) {
@@ -77,7 +77,6 @@ public abstract class GameState {
         return true;
     }
 
-    ///// SHIP BUILDING STATE///////////////////////////////////////////////////////////////////////////////////////////
     public boolean checkLinkagesCompatibility(Player p, int x, int y, Component component) {
         Ship ship = p.getShip();
 
@@ -137,6 +136,7 @@ public abstract class GameState {
 
         return true;
     }
+
     public boolean checkIfInFrontOfCannonEngine(Player p, int x, int y) {
         Ship ship = p.getShip();
         int frontComponent = ship.getComponent(x, y - 1).getBack().getLinkages();
@@ -152,6 +152,7 @@ public abstract class GameState {
 
         return true;
     }
+
     public boolean checkPutableComponent(Player p, int x, int y, Component component){
         Ship ship = p.getShip();
         if((component instanceof SingleEngine || component instanceof DoubleEngine) && component.getBack().getLinkages() != -1)
@@ -188,20 +189,18 @@ public abstract class GameState {
         return player.getShip().getBookableComponent() > 0;
     }
 
-    // Open Space State:
     public boolean checkBattery(BatteryComponent battery) {
         return battery.getAvailability() > 0;
     }
-
-
-    ///// ABANDONED STATION STATE ///////////////////////////////////////////////////////////
 
     public boolean checkEnoughAstronauts(Player p, int needed){
         Ship ship = p.getShip();
         return ship.getNumAstronaut() >= needed;
     }
     public boolean checkAstronaut(Player p, Cabine cabine, int chosenAstros) {return cabine.getNumAstronauts() >= chosenAstros;}
+
     public boolean checkCargoMatch(Color chosenCargo, List<Color> available){return available.contains(chosenCargo);}
+
     public boolean checkAddCargo(Player p, Color color, CargoHold cargoHold) {
         if (color == Color.RED && !cargoHold.getSpecial()) {
             return false;
@@ -211,14 +210,20 @@ public abstract class GameState {
         }
         return true;
     }
+
     public boolean checkCargoPresent(Color cargo, CargoHold cargoHold){return cargoHold.getCargo().contains(cargo);}
 
-    // @ returns true if the player ho performed the action is respecting his turn of choice
-
+    /**
+     * Checks if the client who performed the action is actually allowed to
+     * @param player The player who performed the action
+     * @param allowedIndex The player who is actually allowed to perform the action
+     * @return true if it is "player"'s turn to perform the action
+     */
     public boolean allowedToChoose(Player player, int allowedIndex){
         Player allowedPlayer = game.getRanking().get(allowedIndex).getKey();
         return(player.equals(allowedPlayer));
     }
+
     public boolean checkRemovedCargo(Player p, Color color, CargoHold cargoHold) {
         if (!cargoHold.getCargo().contains(color)) {
             return false;

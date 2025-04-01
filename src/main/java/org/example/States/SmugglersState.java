@@ -25,8 +25,8 @@ public class SmugglersState extends GameState {
     double cannonPower;
     private List<Player> playersReady;
 
-    public SmugglersState(Game game, GameController controller) {
-        super(game, controller);
+    public SmugglersState(Game game) {
+        super(game);
         this.phases = new Stack<>();
         phases.add("Declare Cannon Power");
         this.currentPlayer = 0;

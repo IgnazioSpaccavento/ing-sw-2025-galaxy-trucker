@@ -18,8 +18,8 @@ public class ShipBuildingState extends GameState {
     private List<Component> allTheComponents;
     private List<List<AdventureCard>> smallDeck;
 
-    public ShipBuildingState(Game game, GameController controller) {
-        super(game, controller);
+    public ShipBuildingState(Game game) {
+        super(game);
         this.allTheComponents = new ArrayList<>();
         this.smallDeck = new ArrayList<>();
     }

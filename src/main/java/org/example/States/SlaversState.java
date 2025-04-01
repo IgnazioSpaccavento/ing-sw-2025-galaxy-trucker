@@ -25,8 +25,8 @@ public class SlaversState extends GameState {
     double cannonPower;
     private List<Player> playersReady;
 
-    public SlaversState(Game game, GameController controller) {
-        super(game, controller);
+    public SlaversState(Game game) {
+        super(game);
         this.phases = new Stack<>();
         phases.add("Declare Cannon Power");
         this.currentPlayer = 0;

@@ -38,16 +38,24 @@ public class CargoHold extends Component{
     }
 
     // Modifiers:
-    public void addCargo(Color color){
-        cargo.add(color);
+    public void addCargo(int index, Color color){
+        cargo.add(index, color);
         this.availableSpace--;
     }
 
-    public void removeCargo(Color color){
-        cargo.remove(color);
+    public void removeCargo(int index){
+        cargo.remove(index);
         this.availableSpace++;
     }
 
+    public Color getCargo(int index){
+        return cargo.get(index);
+    }
+
+    /**
+     *
+     * @return The list of goods  in the cargo hold
+     */
     public List<Color> getCargoList() {
         return cargo;
     }

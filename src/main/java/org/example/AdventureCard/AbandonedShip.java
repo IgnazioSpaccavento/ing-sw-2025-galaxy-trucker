@@ -19,6 +19,8 @@ import java.util.*;
 public class AbandonedShip extends AdventureCard {
     Deque<GameState> phases;
     Game game;
+    List<Integer> enoughAstroPlayers;
+
 
     /** The immutable number of astronauts required to explore the abandoned ship. */
     private final int numNeededAstronaut;
@@ -49,6 +51,12 @@ public class AbandonedShip extends AdventureCard {
         this.numNeededAstronaut = numNeededAstronaut;
         this.lostDays = lostDays;
         this.reward = reward;
+        this.enoughAstroPlayers = new ArrayList<>();
+        for(int i = 0; i < game.getRanking().size(); i++){
+            if(game.getRanking().get(i).getKey().getShip().getNumAstronaut() >= this.numNeededAstronaut)
+                enoughAstroPlayers.add(i, 1);
+            else enoughAstroPlayers.add(i, 0);
+        }
     }
 
     /**
@@ -58,7 +66,7 @@ public class AbandonedShip extends AdventureCard {
      */
     public void playCard(Game game) {
         this.game = game;
-        new LandState(game, int);
+        phases.add(new LandState(game, this, enoughAstroPlayers));
         /*
         phases = new ArrayDeque<>();
         phases.add(new DrawCardState(game));

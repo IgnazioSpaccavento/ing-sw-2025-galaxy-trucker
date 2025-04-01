@@ -12,8 +12,8 @@ import java.util.List;
 
 public class WaitingCardState extends GameState {
 
-    public WaitingCardState(Game game, GameController controller) {
-        super(game, controller);
+    public WaitingCardState(Game game) {
+        super(game);
     }
 
     @Override
