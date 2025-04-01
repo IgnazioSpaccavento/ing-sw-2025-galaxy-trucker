@@ -5,9 +5,9 @@ import java.util.*;
 import java.util.List;
 
 import org.example.Components.CargoHold;
-import org.example.Components.Component;
 import org.example.DataStructures.MutablePair;
 import org.example.Game;
+import org.example.GameController;
 import org.example.Player;
 import org.example.States.PlanetsState;
 
@@ -29,8 +29,8 @@ public class Planets extends AdventureCard {
         return cargoPlanet;
     }
 
-    public void playCard(Game game) {
-        game.setNewGameState(new PlanetsState(game.getRanking().size()));
+    public void playCard(Game game, GameController controller) {
+        game.setNewGameState(new PlanetsState(game, controller));
     }
 
     public void addCargo(Player player, Color color, CargoHold c){

@@ -4,6 +4,7 @@ import org.example.AdventureCard.StarDust;
 import org.example.Components.*;
 import org.example.Components.Component;
 import org.example.DataStructures.MutablePair;
+import org.example.Game;
 import org.example.GameController;
 import org.example.GameState;
 import org.example.Player;
@@ -13,6 +14,10 @@ import java.util.List;
 
 
 public class StarDustState extends GameState {
+
+    public StarDustState(Game game) {
+        super(game);
+    }
 
     public void drawCard(Player player){}
 
@@ -68,6 +73,16 @@ public class StarDustState extends GameState {
     }
 
     @Override
+    public void chooseToLand(Player player, boolean land) {
+
+    }
+
+    @Override
+    public void chooseCabineComponent(Player player, Cabine cabine, int astros) {
+
+    }
+
+    @Override
     public void chooseCargoToAdd(Player player, Color cargo) {
 
     }
@@ -84,10 +99,31 @@ public class StarDustState extends GameState {
 
     public void chooseEngineComponent(Player player, java.util.List<Point> engines){}
 
-    public void removeAstronaut(Player player, List<MutablePair<Point, Integer>> astronaut){}
+    public void removeAstronaut(Player player, Cabine cabine){}
     public void landToShip(Player player, boolean land){}
 
+    @Override
+    public void removeAstronaut(Player player, List<MutablePair<Point, Integer>> astronaut) {
+
+    }
+
     public void choosePlanet(Player player, int indexOfPlanet){}
+
+    @Override
+    public void chooseSingleEngine(Player player, SingleEngine singleEngine) {
+
+    }
+
+    @Override
+    public void chooseDoubleEngine(Player player, DoubleEngine doubleEngine, BatteryComponent batteryComponent) {
+
+    }
+
+    @Override
+    public void chooseBrownAlien(Player player, Cabine chosenCabine) {
+
+    }
+
     public void addCargo(Player player, Color color, CargoHold c){}
 
     public void goBack(Player player){}

@@ -13,153 +13,144 @@ import java.awt.*;
 import java.util.ArrayList;
 
 public class OpenSpaceState extends GameState{
-    private List<Stack<String>> phases;
+    private List<Player> readyPlayers;
+    private List<Integer> enginePower;
 
-    public OpenSpaceState(){
+    public OpenSpaceState(Game game, GameController controller) {
+        super(game, controller);
         int size = game.getRanking().size();
-        phases = new ArrayList<>();
-        for(int i = 0; i < size; i++){
-            Stack<String> phasesP = new Stack<>();
-            phasesP.push("Choose Engines");
-            phasesP.push("Choose Battery Component");
-            phases.add(phasesP);
+        readyPlayers = new ArrayList<>();
+        enginePower = new ArrayList<>();
+    }
+
+    @Override
+    public void ready(Player player){
+        int playerIndex = game.getPlayerIndex(player);
+        readyPlayers.add(playerIndex, player);
+        if(readyPlayers.size() == game.getRanking().size())
+            for(int i = 0; i < readyPlayers.size(); i++)
+                game.stepForward(readyPlayers.get(i), enginePower.get(i));
+
+        game.setNewGameState(new DrawCardState(game, controller));
+    }
+
+    // Implemented Methods:
+    @Override
+    public void chooseSingleEngine(Player player, SingleEngine engine) {
+        int playerIndex = game.getPlayerIndex(player);
+        int newPower = enginePower.get(playerIndex) + 1;
+        enginePower.set(playerIndex, newPower);
+    }
+
+    @Override
+    public void chooseDoubleEngine(Player player, DoubleEngine doubleEngine, BatteryComponent battery) {
+        int playerIndex = game.getPlayerIndex(player);
+        if(controller.checkBattery(battery)){
+            battery.removeBattery();
+            int newPower = enginePower.get(playerIndex) + 2;
+            enginePower.set(playerIndex, newPower);
         }
-    }
-
-    /*
-    NON DEVI FARE PIU' I CHECK SUI TIPI
-    @Override
-    public void chooseEngineComponent(Player player, List<Point> engines) {
-        int indexOfPlayer = game.getPlayerIndex(player);
-        Stack<String> phaseP = phases.get(indexOfPlayer);
-        if(!phaseP.peek().equals("Choose Engines"))
-            System.out.println("Not the right time!");
-
-        phaseP.pop();
-        int countDoubleEngine = controller.checkIfAllEngines(player, engines);
-        if(countDoubleEngine == -1)
-            System.out.println("Not engines or brown aliens!");
-        if(player.getShip().getNumBatteries() < countDoubleEngine)
-            System.out.println("Not enough Batteries!");
+        else System.out.println("You don't have enough batteries!");
     }
 
     @Override
-    public void chooseBatteryComponent(Player player, List<MutablePair<Point, Integer>> batteries){
-        int indexOfPlayer = game.getPlayerIndex(player);
-        Stack<String> phaseP = phases.get(indexOfPlayer);
-        if(!phaseP.peek().equals("Choose Battery Component"))
-            System.out.println("It's not time to pick batteries!");
-
-        phaseP.pop();
-        if(controller.checkIfAllBatteries(player, batteries) == -1)
-            System.out.println("They are not battery components!");
-        else if(controller.checkIfAllBatteries(player, batteries) == 0)
-            System.out.println("There are no enough batteries in a Battery Component");
-
-    }
-    */
-
-    public void ready(Player player){}
-
-    @Override
-    public void goBack(Player player) {
-        System.out.println("Not the right time!");
+    public void chooseBrownAlien(Player player, Cabine chosenCabine) {
+        int playerIndex = game.getPlayerIndex(player);
+        int newPower = enginePower.get(playerIndex) + 2;
+        enginePower.set(playerIndex, newPower);
     }
 
     @Override
-    public void finishAction(Player player) {
-        System.out.println("Not the right time!");
-    }
+    public void declareEnginePower(Player player, List<Point> engine){}
+
+    @Override
+    public void goBack(Player player) {}
+    @Override
+    public void finishAction(Player player) {}
+    @Override
     public void drawCard(Player player){}
 
-    //Ship Making Phase:
-    public void takeComponent(Player player, Component component){}
-    public void bookComponent(Player player, Component component){}
+    @Override
+    public void putComponent(Player player, int x, int y, int idComponent) {}
 
     @Override
-    public void putComponent(Player player, int x, int y, int idComponent) {
-
-    }
+    public void shiftClockWise90(Player player, int idComponent) {}
 
     @Override
-    public void shiftClockWise90(Player player, int idComponent) {
-
-    }
+    public void takeComponent(Player player, int idComponent) {}
 
     @Override
-    public void takeComponent(Player player, int idComponent) {
-
-    }
+    public void bookComponent(Player player, int idComponent) {}
 
     @Override
-    public void bookComponent(Player player, int idComponent) {
-
-    }
+    public void uncoverComponent(Player player, int idComponent) {}
 
     @Override
-    public void uncoverComponent(Player player, int idComponent) {
-
-    }
+    public void pickDeck(Player player, int deckIndex) {}
 
     @Override
-    public void pickDeck(Player player, int deckIndex) {
-
-    }
+    public void useShield(Player player, Point coordinates) {}
 
     @Override
-    public void useShield(Player player, Point coordinates) {
-
-    }
-
-    @Override
-    public void selectSmooth(Player player, Point coordinates) {
-
-    }
+    public void selectSmooth(Player player, Point coordinates) {}
 
     public void putComponent(Player player, Component component, int x, int y){}
 
-
+    @Override
     public void declareCabines(Player player, java.util.List<Point> hitCabin){}
-    public void declareCannonPower(Player player){}
-    public void declareEnginePower(Player player, java.util.List<Point> engine){}
 
     @Override
-    public void addCargos(Player player, List<MutablePair<Point, Color>> addedCargo) {
+    public void declareCannonPower(Player player) {}
+
+    @Override
+    public void addCargos(Player player, List<MutablePair<Point, Color>> addedCargo) {}
+
+    @Override
+    public void chooseToLand(Player player, boolean land) {
 
     }
 
     @Override
-    public void chooseCargoToAdd(Player player, Color cargo) {
+    public void chooseCabineComponent(Player player, Cabine cabine, int astros) {
 
     }
 
     @Override
-    public void chooseCabineComponent(Player player, List<MutablePair<Point, Integer>> chosenCabAndAstros) {
-
-    }
-
+    public void chooseCargoToAdd(Player player, Color cargo) {}
     @Override
-    public void chooseCargoHoldComponent(Player player, List<Point> cargoHolds) {
-
-    }
-
+    public void chooseCabineComponent(Player player, List<MutablePair<Point, Integer>> chosenCabAndAstros) {}
+    @Override
+    public void chooseCargoHoldComponent(Player player, List<Point> cargoHolds) {}
     @Override
     public void landOnStation(Player player, boolean land) {
         System.out.println("Not the right time!");
     }
+    @Override
+    public void removeAstronaut(Player player, Cabine cabine){}
+    @Override
     public void removeAstronaut(Player player, List<MutablePair<Point, Integer>> astronaut){}
+    @Override
     public void landToShip(Player player, boolean land){}
-
+    @Override
     public void choosePlanet(Player player, int indexOfPlanet){}
+    @Override
     public void addCargo(Player player, Color color, CargoHold c){}
-
-    public void declareSingleCannon(Player player, SingleCannon cannon) {}
-    public void declareDoubleCannon(Player player, DoubleCannon cannon, BatteryComponent battery) {}
+    @Override
     public void declarePurpleAlien(Player player, Cabine cabine) {}
+    @Override
     public void removeBattery(Player player, BatteryComponent battery) {}
+    @Override
     public void removeCargo(Player player, Color color, CargoHold cargoHold) {}
+    @Override
     public void chooseToAttack(Player player, boolean choice) {}
+    @Override
     public void endCard(Player player) {}
     public void chooseBatteryComponent(Player player, List<MutablePair<Point, Integer>> batteryComponents){}
     public void chooseEngineComponent(Player player, java.util.List<Point> engines){}
+
+    @Override
+    public void declareSingleCannon(Player player, SingleCannon cannon) {}
+
+    @Override
+    public void declareDoubleCannon(Player player, DoubleCannon cannon, BatteryComponent battery) {}
 }

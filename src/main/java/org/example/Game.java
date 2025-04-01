@@ -1,12 +1,10 @@
 package org.example;
 
 import org.example.AdventureCard.AdventureCard;
-import org.example.Components.Cabine;
 import org.example.Components.Component;
 import org.example.DataStructures.MutablePair;
 import org.example.States.*;
 
-import java.awt.*;
 import java.util.*;
 import java.util.List;
 
@@ -21,7 +19,7 @@ public class Game {
     public Game(){
         this.ranking = new ArrayList<>();
         this.deck = new Stack<>();
-        this.currState = new GameStartState();
+        this.currState = new GameStartState(this);
         makeDeck();
     }
 
@@ -40,16 +38,16 @@ public class Game {
     public Stack<AdventureCard> getDeck(){return this.deck;}
     public List<MutablePair<Player, Integer>> getRanking(){return this.ranking;}
 
-    public void stepForward(List<MutablePair<Player, Integer>> steps){
-        for(int i = 0; i < ranking.size(); i++){
-            MutablePair<Player, Integer> currentPair = ranking.get(i);
-            int currentPosition = ranking.get(i).getValue();
+    public void stepForward(Player player, int steps){
+        int playerIndex = getPlayerIndex(player);
+        for(int i = 0; i < steps; i++){
+            int currentPosition = ranking.get(playerIndex).getValue();
             currentPosition += 1;
-            currentPair.setValue(currentPosition);
+            ranking.get(playerIndex).setValue(currentPosition);
             for(int j = 0; j < ranking.size(); j++){
                 if(j != i && ranking.get(j).getValue() == currentPosition){
                     currentPosition += 1;
-                    currentPair.setValue(currentPosition);
+                    ranking.get(playerIndex).setValue(currentPosition);
                 }
                 // Bisogna gestire l'eliminazione del giocatore in caso di doppiaggio
             }

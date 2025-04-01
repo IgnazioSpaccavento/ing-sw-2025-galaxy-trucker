@@ -1,0 +1,155 @@
+[
+    {
+        "id": 35,
+        "topConnector": "SM",
+        "rightConnector": "SM",
+        "bottomConnector": "U",
+        "leftConnector": "S",
+        "@type": "cabin",
+        "isCentral": false
+    },
+    {
+        "id": 36,
+        "topConnector": "S",
+        "rightConnector": "D",
+        "bottomConnector": "S",
+        "leftConnector": "S",
+        "@type": "cabin",
+        "isCentral": false
+    },
+    {
+        "id": 37,
+        "topConnector": "S",
+        "rightConnector": "D",
+        "bottomConnector": "D",
+        "leftConnector": "S",
+        "@type": "cabin",
+        "isCentral": false
+    },
+    {
+        "id": 38,
+        "topConnector": "D",
+        "rightConnector": "SM",
+        "bottomConnector": "SM",
+        "leftConnector": "S",
+        "@type": "cabin",
+        "isCentral": false
+    },
+    {
+        "id": 39,
+        "topConnector": "D",
+        "rightConnector": "S",
+        "bottomConnector": "SM",
+        "leftConnector": "S",
+        "@type": "cabin",
+        "isCentral": false
+    },
+    {
+        "id": 40,
+        "topConnector": "D",
+        "rightConnector": "S",
+        "bottomConnector": "D",
+        "leftConnector": "S",
+        "@type": "cabin",
+        "isCentral": false
+    },
+    {
+        "id": 41,
+        "topConnector": "SM",
+        "rightConnector": "S",
+        "bottomConnector": "U",
+        "leftConnector": "D",
+        "@type": "cabin",
+        "isCentral": false
+    },
+    {
+        "id": 42,
+        "topConnector": "S",
+        "rightConnector": "D",
+        "bottomConnector": "SM",
+        "leftConnector": "D",
+        "@type": "cabin",
+        "isCentral": false
+    },
+    {
+        "id": 43,
+        "topConnector": "D",
+        "rightConnector": "S",
+        "bottomConnector": "D",
+        "leftConnector": "D",
+        "@type": "cabin",
+        "isCentral": false
+    },
+    {
+        "id": 44,
+        "topConnector": "U",
+        "rightConnector": "SM",
+        "bottomConnector": "SM",
+        "leftConnector": "D",
+        "@type": "cabin",
+        "isCentral": false
+    },
+    {
+        "id": 45,
+        "topConnector": "SM",
+        "rightConnector": "S",
+        "bottomConnector": "SM",
+        "leftConnector": "U",
+        "@type": "cabin",
+        "isCentral": false
+    },
+    {
+        "id": 46,
+        "topConnector": "SM",
+        "rightConnector": "S",
+        "bottomConnector": "S",
+        "leftConnector": "U",
+        "@type": "cabin",
+        "isCentral": false
+    },
+    {
+        "id": 47,
+        "topConnector": "SM",
+        "rightConnector": "D",
+        "bottomConnector": "SM",
+        "leftConnector": "U",
+        "@type": "cabin",
+        "isCentral": false
+    },
+    {
+        "id": 48,
+        "topConnector": "S",
+        "rightConnector": "SM",
+        "bottomConnector": "S",
+        "leftConnector": "U",
+        "@type": "cabin",
+        "isCentral": false
+    },
+    {
+        "id": 49,
+        "topConnector": "S",
+        "rightConnector": "SM",
+        "bottomConnector": "D",
+        "leftConnector": "U",
+        "@type": "cabin",
+        "isCentral": false
+    },
+    {
+        "id": 50,
+        "topConnector": "D",
+        "rightConnector": "SM",
+        "bottomConnector": "D",
+        "leftConnector": "U",
+        "@type": "cabin",
+        "isCentral": false
+    },
+    {
+        "id": 51,
+        "topConnector": "D",
+        "rightConnector": "D",
+        "bottomConnector": "SM",
+        "leftConnector": "U",
+        "@type": "cabin",
+        "isCentral": false
+    }
+]

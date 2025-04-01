@@ -7,6 +7,7 @@ import org.example.EnumerationType.ConnectionType;
 
 public class CargoHold extends Component{
     private int size;
+    private int availableSpace;
     private List<Color> cargo;
     private boolean Special;
 
@@ -24,17 +25,9 @@ public class CargoHold extends Component{
         return size;
     }
 
+    public int getAvailableSpace() {return availableSpace;}
+
     public List<Color> getCargo(){return cargo;}
-
-    public void addCargo(Color color){
-        cargo.add(color);
-    }
-
-    public void addCargo(List<Color> cargo){
-        for(Color c : cargo){
-            addCargo(c);
-        }
-    }
 
     public int getNumOfCargoByColor(Color color){
         int cont = 0;
@@ -44,13 +37,26 @@ public class CargoHold extends Component{
         return cont;
     }
 
-    public void removeCargo(Color color){
-        cargo.remove(color);
+    // Modifiers:
+    public void addCargo(int index, Color color){
+        cargo.add(index, color);
+        this.availableSpace--;
     }
 
-    public void removeCargo(List<Color> cargo){
-        for(Color c : cargo){
-            removeCargo(c);
-        }
+    public void removeCargo(int index){
+        cargo.remove(index);
+        this.availableSpace++;
+    }
+
+    public Color getCargo(int index){
+        return cargo.get(index);
+    }
+
+    /**
+     *
+     * @return The list of goods  in the cargo hold
+     */
+    public List<Color> getCargoList() {
+        return cargo;
     }
 }

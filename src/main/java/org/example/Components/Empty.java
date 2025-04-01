@@ -3,7 +3,8 @@ package org.example.Components;
 import org.example.EnumerationType.ConnectionType;
 
 public class Empty extends Component {
-    public Empty(String type) {
-        super(type);
+
+    public Empty(ConnectionType front, ConnectionType left, ConnectionType right, ConnectionType back, int id) {
+        super(front, left, right, back, id);
     }
 }

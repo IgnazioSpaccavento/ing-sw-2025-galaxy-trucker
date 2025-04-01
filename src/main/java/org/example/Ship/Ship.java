@@ -1,15 +1,13 @@
 package org.example.Ship;
 
-import org.example.AdventureCard.ExternalAttack.Meteor;
 import org.example.Components.*;
 import org.example.Components.Component;
-import org.example.DataStructures.MutablePair;
 import org.example.EnumerationType.ConnectionType;
-import org.example.EnumerationType.Direction;
-import org.example.Player;
-import java.awt.*;
+
 import java.util.*;
 import java.util.List;
+
+import static org.example.EnumerationType.ConnectionType.SMOOTH;
 
 public abstract class Ship {
     private int numLostComponent;
@@ -32,21 +30,21 @@ public abstract class Ship {
     public void setNotPlaceableInRange(int startX, int endX, int startY, int endY) {
         for (int i = startX; i <= endX; i++)
             for (int j = startY; j <= endY; j++)
-                shipMatrix[i][j] = new NotPlaceble("Not Placeble");
+                shipMatrix[i][j] = new NotPlaceble(SMOOTH,SMOOTH,SMOOTH,SMOOTH,-1);
     }
     public void setNotPlaceableInRow(int row, int[] columns) {
         for (int col : columns)
-            shipMatrix[row][col] = new NotPlaceble("Not Placeble");
+            shipMatrix[row][col] = new NotPlaceble(SMOOTH,SMOOTH,SMOOTH,SMOOTH,-1);
 
     }
     public void setEmptyInRange(int startX, int endX, int startY, int endY){
         for(int i = startX; i <= endX; i++)
             for(int j = startY; j <= endY; j++)
-                shipMatrix[i][j] = new Empty("Empty");
+                shipMatrix[i][j] = new Empty(SMOOTH,SMOOTH,SMOOTH,SMOOTH,-2);
     }
     public void setEmptyInRow(int row, int[] columns) {
         for (int col : columns)
-            shipMatrix[row][col] = new Empty("Empty");
+            shipMatrix[row][col] = new Empty(SMOOTH,SMOOTH,SMOOTH,SMOOTH,-2);
     }
 
     // Ship making:
@@ -64,17 +62,9 @@ public abstract class Ship {
     public Component[][] getShipMatrix(){return this.shipMatrix;}
     public Component getComponent(int row, int col) {return this.shipMatrix[row][col];}
 
-    // Other utilities:
-    public List<Point> findComponentByType(Component targetType) {
-        List<Point> targetComponent = new ArrayList<>();
-        String type = targetType.getType();
-        for (int i = 0; i < 5; i++) {
-            for (int j = 0; j < 7; j++) {
-                if (shipMatrix[i][j].getType() == type)
-                    targetComponent.add(new Point(i, j));
-            }
-        }
-        return targetComponent;
+    //Setters:
+    public void setNumAstronaut(int numAstronaut){
+        this.numAstronaut = numAstronaut;
     }
 
     /**
@@ -84,7 +74,7 @@ public abstract class Ship {
      */
     public void loseComponent(int x, int y) {
         numLostComponent++;
-        shipMatrix[x][y] = new Empty("Empty");
+        shipMatrix[x][y] = new Empty(SMOOTH,SMOOTH,SMOOTH,SMOOTH,-2);
         chainLoss(x, y);
     }
 
@@ -94,8 +84,6 @@ public abstract class Ship {
      * @param y
      */
     public void chainLoss(int x, int y){
-
-
     }
 
 }

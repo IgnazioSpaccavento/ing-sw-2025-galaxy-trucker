@@ -5,7 +5,6 @@ import org.example.AdventureCard.Pirates;
 import org.example.Components.*;
 import org.example.Components.Component;
 import org.example.DataStructures.MutablePair;
-import org.example.EnumerationType.Direction;
 import org.example.Game;
 import org.example.GameController;
 import org.example.GameState;
@@ -18,10 +17,6 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Stack;
 
-import static org.example.EnumerationType.ConnectionType.*;
-import static org.example.EnumerationType.Dimension.*;
-import static org.example.EnumerationType.Direction.*;
-
 public class CannonFireState extends GameState {
 
     private Stack<String> phases;
@@ -31,9 +26,9 @@ public class CannonFireState extends GameState {
     private List<Player> playersReady;
     private int dices;
 
-
-    public CannonFireState(List<Player> defeatedPlayers) {
-        super();
+    //igna: andrebbe passato solo game e controller
+    public CannonFireState(Game game, GameController controller, List<Player> defeatedPlayers) {
+        super(game, controller);
         this.phases = new Stack<>();
         phases.addAll(Arrays.asList("Dices", "Defense"));
         this.players = defeatedPlayers;
@@ -67,9 +62,9 @@ public class CannonFireState extends GameState {
         }
         Pirates card = (Pirates) game.getDeck().peek();
         CannonFire fire = card.getCannonFire().get(currentCannonFire);
-        if (!(shield.getDir1().equals(fire.getDirection()) || shield.getDir2().equals(fire.getDirection()))) {
+        /*if (!(shield.getDir1().equals(fire.getDirection()) || shield.getDir2().equals(fire.getDirection()))) {
             throw new IllegalArgumentException(player.getNickname() + ", wrong shield direction");
-        }
+        }*/
         card.removeBattery(player, battery);
         if (currentPlayer == players.size()) {
             currentCannonFire++;
@@ -88,7 +83,7 @@ public class CannonFireState extends GameState {
         }
         this.playersReady.add(player);
         if(this.playersReady.size() == game.getRanking().size()){
-            game.setNewGameState(new DrawCardState());
+            game.setNewGameState(new DrawCardState(game, controller));
         }
     }
 
@@ -164,33 +159,52 @@ public class CannonFireState extends GameState {
     public void declareEnginePower(Player player, java.util.List<Point> engine){}
 
     @Override
-    public void addCargos(Player player, List<MutablePair<Point, Color>> addedCargo) {
-
-    }
+    public void addCargos(Player player, List<MutablePair<Point, Color>> addedCargo) {}
 
     @Override
-    public void chooseCargoToAdd(Player player, Color cargo) {
-
-    }
+    public void chooseToLand(Player player, boolean land) {}
 
     @Override
-    public void chooseCabineComponent(Player player, List<MutablePair<Point, Integer>> chosenCabAndAstros) {
-
-    }
+    public void chooseCabineComponent(Player player, Cabine cabine, int astros) {}
 
     @Override
-    public void chooseCargoHoldComponent(Player player, List<Point> cargoHolds) {
+    public void chooseCargoToAdd(Player player, Color cargo) {}
 
-    }
+    @Override
+    public void chooseCabineComponent(Player player, List<MutablePair<Point, Integer>> chosenCabAndAstros) {}
+
+    @Override
+    public void chooseCargoHoldComponent(Player player, List<Point> cargoHolds) {}
 
     public void chooseEngineComponent(Player player, java.util.List<Point> engines){}
 
-    public void removeAstronaut(Player player, List<MutablePair<Point, Integer>> astronaut){}
+    public void removeAstronaut(Player player, Cabine cabine){}{}
     public void landToShip(Player player, boolean land){}
+
+    @Override
+    public void removeAstronaut(Player player, List<MutablePair<Point, Integer>> astronaut) {
+
+    }
 
     @Override
     public void landOnStation(Player player, boolean land) {}
     public void choosePlanet(Player player, int indexOfPlanet){}
+
+    @Override
+    public void chooseSingleEngine(Player player, SingleEngine singleEngine) {
+
+    }
+
+    @Override
+    public void chooseDoubleEngine(Player player, DoubleEngine doubleEngine, BatteryComponent batteryComponent) {
+
+    }
+
+    @Override
+    public void chooseBrownAlien(Player player, Cabine chosenCabine) {
+
+    }
+
     public void addCargo(Player player, Color color, CargoHold c){}
 
     public void declareSingleCannon(Player player, SingleCannon cannon) {}

@@ -1,117 +1,68 @@
 package org.example;
 
+import java.awt.Color;
+import java.awt.Point;
 import org.example.Components.*;
 import org.example.Components.Component;
-import org.example.DataStructures.MutablePair;
 import org.example.Ship.Ship;
 
-import java.awt.*;
 import java.util.List;
 
-public class GameController {
-    public static Game game;
-    private GameState currentState;
+import org.example.Components.BatteryComponent;
+import org.example.Components.Cabine;
+import org.example.Components.CargoHold;
 
+public class GameController {
+    public Game game;
+
+
+    /// CONSTRUCTOR ////////////////////////////////////////////////////////////////////
     public GameController(Game game) {
         this.game = game;
     }
 
-    public boolean checkAstronaut(Player p, List<MutablePair<Point, Integer>> cabineRemoved) {
-        for (MutablePair<Point, Integer> cabine : cabineRemoved) {
-            Integer x = cabine.getKey().x;
-            Integer y = cabine.getKey().y;
-            Cabine c = (Cabine) p.getShip().getComponent(x, y);
-            if (c.getNumAstronauts() < cabine.getValue()) {
-                throw new IllegalStateException("You have not selected enough astronauts");
-            }
-        }
-        return true;
-    }
+    /// METHODS ////////////////////////////////////////////////////////////////////
+    public void addCargo(Player player, Color color, CargoHold cargoHold) {game.getCurrState().addCargo(player, color, cargoHold);}
 
-    public boolean checkAstronaut(Player p, Cabine cabine) {
-        if (cabine.getNumAstronauts() == 0) {
-            return false;
-        }
-        return true;
-    }
-
-    // @ returns true if the player who performed the action is respecting his turn of choice
+    public void bookComponent(Player player, int idComponent){game.getCurrState().bookComponent(player, idComponent);}
 
 
-    public boolean checkAddCargo(Player p, Color color, CargoHold cargoHold) {
-        if (color == Color.RED && !cargoHold.getSpecial()) {
-            return false;
-        }
-        if (cargoHold.getCargo().size() == cargoHold.getSize()) {
-            return false;
-        }
-        return true;
-    }
+    public void chooseBrownAlien(Player player, Cabine chosenCabine){game.getCurrState().chooseBrownAlien(player, chosenCabine);}
+    public void chooseCabine(Player player, Cabine cabine, int chosen){game.getCurrState().chooseCabine(player, cabine, chosen);}
+    public void chooseSingleEngine(Player player, SingleEngine singleEngine){game.getCurrState().chooseSingleEngine(player, singleEngine);}
+    public void chooseDoubleEngine(Player player, DoubleEngine doubleEngine, BatteryComponent batteryComponent){game.getCurrState().chooseDoubleEngine(player, doubleEngine, batteryComponent);}
+    public void chooseToLand(Player player, boolean land){game.getCurrState().chooseToLand(player, land);}
+    public void chooseCargoToAdd(Player player, Color cargo){game.getCurrState().chooseCargoToAdd(player, cargo);}
+    public void chooseToAttack(Player player, boolean choice) {game.getCurrState().chooseToAttack(player, choice);}
 
-    // NON penso serva - Michele
-    // @ returns true if the indicated cargos are available in the card
-    public boolean checkCargoMatch(Color chosenCargo, List<Color> available){
-        int size = available.size();
-        for(int i = 0; i < size; i++)
-            if(available.get(i).equals(chosenCargo))
-                return true;
-        return false;
-    }
-    /*
-    VA MODIFICATA ----> NO INSTANCEOF
-    // checks if all the selected points are cabines
-    // checks if the selected cabines have an adiacent cabine
-    // if it has an adiacent cabine, checks if that one has at least 1 astronaut
-    public boolean checkInfectable(Player player, List<Point> cabines){
-        Ship ship = player.getShip();
-        int size = cabines.size();
-        for(int i = 0; i < size; i++){
-            Point point = cabines.get(i);
-            int x = (int) point.getX();
-            int y = (int) point.getY();
-            Component component = ship.getComponent(x, y);
-            if(!(component instanceof Cabine))
-                return false;
+    public void drawCard(Player player){game.getCurrState().drawCard(player);}
+    public void declareCannonPower(Player player) {game.getCurrState().declareCannonPower(player);}
+    public void declareCabines(Player player, List<Point> hitCabin) {game.getCurrState().declareCabines(player, hitCabin);}
 
-            Component front = ship.getComponent(x, y-1);
-            Component right = ship.getComponent(x+1, y);
-            Component back = ship.getComponent(x, y+1);
-            Component left = ship.getComponent(x-1, y);
+    public void endCard(Player player) {game.getCurrState().endCard(player);}
 
-            if((front instanceof Cabine && ((Cabine) front).getNumAstronauts() > 0)
-            || (right instanceof Cabine && ((Cabine) right).getNumAstronauts() > 0)
-            || (back instanceof Cabine && ((Cabine) back).getNumAstronauts() > 0)
-            || (left instanceof Cabine && ((Cabine) left).getNumAstronauts() > 0)){
+    public void finishAction(Player player){game.getCurrState().finishAction(player);}
 
-                return true;
-            }
-        }
-        return false;
-    }
+    public void goBack(Player player){game.getCurrState().goBack(player);}
 
-     */
+    public void putComponent(Player player, int idComponent, int row, int col){game.getCurrState().putComponent(player, row, col, idComponent);}
 
-    // @ returns true if the player ho performed the action is respecting his turn of choice
+    public void removeBattery(Player player, BatteryComponent battery){game.getCurrState().removeBattery(player, battery);}
+    public void removeCargo(Player player, Color color, CargoHold cargoHold) {game.getCurrState().removeCargo(player, color, cargoHold);}
 
-    public boolean allowedToChoose(Player player, int allowedIndex){
-        Player allowedPlayer = game.getRanking().get(allowedIndex).getKey();
-        return(player.equals(allowedPlayer));
-    }
-    public boolean checkRemovedCargo(Player p, Color color, CargoHold cargoHold) {
-        if (!cargoHold.getCargo().contains(color)) {
-            return false;
-        }
-        return true;
-    }
+    public void shiftClockWise90(Player player, int idComponent){game.getCurrState().shiftClockWise90(player, idComponent);}
+    public void takeComponent(Player player, int idComponent){game.getCurrState().takeComponent(player, idComponent);}
 
-    public boolean checkBattery(Player p, BatteryComponent battery) {
-        if (battery.getAvailability() == 0) {
-            return false;
-        }
-        return true;
-    }
+    public void uncoverComponent(Player player, int idComponent){game.getCurrState().uncoverComponent(player, idComponent);}
+    public void pickDeck(Player player, int deckIndex){game.getCurrState().pickDeck(player, deckIndex);}
 
-    public boolean checkInfectable(Player player, List<Point> infectedCabin) {
-        return true;
-    }
+
+
+
+    public void completedShip(Player player){}
+    public void useShield(Player player, Point coordinates){game.getCurrState().useShield(player, coordinates);}
+    public void selectSmooth(Player player, Point coordinates){game.getCurrState().selectSmooth(player, coordinates);}
+
+
+    public void declarePurpleAlien(Player player, Cabine cabine) {game.getCurrState().declarePurpleAlien(player, cabine);}
 }

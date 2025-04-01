@@ -5,6 +5,7 @@ import org.example.Components.*;
 import org.example.Components.Component;
 import org.example.DataStructures.MutablePair;
 import org.example.EnumerationType.ConnectionType;
+import org.example.Game;
 import org.example.GameController;
 import org.example.GameState;
 import org.example.Player;
@@ -21,8 +22,8 @@ public class PiratesState extends GameState {
     private List<Player> playersReady;
     List<Player> defeatedPlayers;
 
-    public PiratesState() {
-        super();
+    public PiratesState(Game game, GameController controller) {
+        super(game, controller);
         this.phases = new Stack<>();
         phases.add("Declare Cannon Power");
         this.currentPlayer = 0;
@@ -136,10 +137,10 @@ public class PiratesState extends GameState {
         this.playersReady.add(player);
         if(this.playersReady.size() == game.getRanking().size()){
             if (defeatedPlayers.size() == 0) {
-                game.setNewGameState(new DrawCardState());
+                game.setNewGameState(new DrawCardState(game, controller));
             }
             else {
-                game.setNewGameState(new CannonFireState(defeatedPlayers));
+                game.setNewGameState(new CannonFireState(game, controller, defeatedPlayers));
             }
         }
     }
@@ -149,11 +150,6 @@ public class PiratesState extends GameState {
     //Ship Making Phase:
     public void takeComponent(Player player, Component component){}
     public void bookComponent(Player player, Component component){}
-
-    @Override
-    public void putComponent(Player player, int x, int y, int idComponent) {
-
-    }
 
     @Override
     public void shiftClockWise90(Player player, int idComponent) {
@@ -196,12 +192,15 @@ public class PiratesState extends GameState {
     public void declareEnginePower(Player player, java.util.List<Point> engine){}
 
     @Override
-    public void addCargos(Player player, List<MutablePair<Point, Color>> addedCargo) {
-
-    }
-
+    public void putComponent(Player player, int x, int y, int idComponent) {}
     @Override
-    public void chooseCargoToAdd(Player player, Color cargo) {
+    public void chooseToLand(Player player, boolean land) {}
+    @Override
+    public void chooseCabineComponent(Player player, Cabine cabine, int astros) {}
+    @Override
+    public void chooseCargoToAdd(Player player, Color cargo) {}
+    @Override
+    public void chooseCargoHoldComponent(Player player, List<Point> cargoHolds) {
 
     }
 
@@ -210,24 +209,34 @@ public class PiratesState extends GameState {
 
     }
 
-    @Override
-    public void chooseCargoHoldComponent(Player player, List<Point> cargoHolds) {
-
-    }
-
     public void chooseEngineComponent(Player player, java.util.List<Point> engines){}
 
-    public void removeAstronaut(Player player, List<MutablePair<Point, Integer>> astronaut){}
+    public void removeAstronaut(Player player, Cabine cabine){}
     public void landToShip(Player player, boolean land){}
 
+    public void removeAstronaut(Player player, List<MutablePair<Point, Integer>> astronaut){}
+    @Override
     public void choosePlanet(Player player, int indexOfPlanet){}
+    @Override
+    public void chooseSingleEngine(Player player, SingleEngine singleEngine) {}
+    @Override
+    public void chooseDoubleEngine(Player player, DoubleEngine doubleEngine, BatteryComponent batteryComponent) {}
+    @Override
+    public void chooseBrownAlien(Player player, Cabine chosenCabine) {}
+    @Override
     public void addCargo(Player player, Color color, CargoHold c){}
-
+    @Override
     public void removeBattery(Player player, BatteryComponent battery) {}
+    @Override
     public void removeCargo(Player player, Color color, CargoHold cargoHold) {}
 
     public void goBack(Player player){}
     public void finishAction(Player player) {}
     public void landOnStation(Player player, boolean land){}
     public void chooseBatteryComponent(Player player, List<MutablePair<Point, Integer>> batteryComponents){}
+
+    @Override
+    public void addCargos(Player player, List<MutablePair<Point, Color>> addedCargo) {
+
+    }
 }

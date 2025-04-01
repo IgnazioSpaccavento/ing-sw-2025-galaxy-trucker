@@ -1,22 +1,22 @@
 package org.example.States;
 
-import org.example.AdventureCard.Epidemic;
 import org.example.Components.*;
 import org.example.Components.Component;
 import org.example.DataStructures.MutablePair;
 import org.example.Game;
+import org.example.GameController;
 import org.example.GameState;
 import org.example.Player;
 import org.example.Ship.Ship;
-
-import static org.example.EnumerationType.ConnectionType.*;
-
 
 import java.awt.*;
 import java.util.List;
 
 public class EpidemicState extends GameState {
 
+    public EpidemicState(Game game, GameController controller) {
+        super(game, controller);
+    }
 
     @Override
     public void declareCabines(Player player, List<Point> infectedCabin) {
@@ -104,6 +104,16 @@ public class EpidemicState extends GameState {
     }
 
     @Override
+    public void chooseToLand(Player player, boolean land) {
+
+    }
+
+    @Override
+    public void chooseCabineComponent(Player player, Cabine cabine, int astros) {
+
+    }
+
+    @Override
     public void chooseCargoToAdd(Player player, Color cargo) {
 
     }
@@ -128,10 +138,31 @@ public class EpidemicState extends GameState {
     public void landOnStation(Player player, boolean land) {
         System.out.println("Not the right time!");
     }
-    public void removeAstronaut(Player player, List<MutablePair<Point, Integer>> astronaut){}
+    public void removeAstronaut(Player player, Cabine cabine){}
     public void landToShip(Player player, boolean land){}
 
+    @Override
+    public void removeAstronaut(Player player, List<MutablePair<Point, Integer>> astronaut) {
+
+    }
+
     public void choosePlanet(Player player, int indexOfPlanet){}
+
+    @Override
+    public void chooseSingleEngine(Player player, SingleEngine singleEngine) {
+
+    }
+
+    @Override
+    public void chooseDoubleEngine(Player player, DoubleEngine doubleEngine, BatteryComponent batteryComponent) {
+
+    }
+
+    @Override
+    public void chooseBrownAlien(Player player, Cabine chosenCabine) {
+
+    }
+
     public void addCargo(Player player, Color color, CargoHold c){}
 
     public void declareSingleCannon(Player player, SingleCannon cannon) {}

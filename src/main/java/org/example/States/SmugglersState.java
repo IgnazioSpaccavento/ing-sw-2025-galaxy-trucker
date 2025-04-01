@@ -5,6 +5,8 @@ import org.example.Components.*;
 import org.example.Components.Component;
 import org.example.DataStructures.MutablePair;
 import org.example.EnumerationType.ConnectionType;
+import org.example.Game;
+import org.example.GameController;
 import org.example.GameState;
 import org.example.Player;
 
@@ -23,8 +25,8 @@ public class SmugglersState extends GameState {
     double cannonPower;
     private List<Player> playersReady;
 
-    public SmugglersState() {
-        super();
+    public SmugglersState(Game game) {
+        super(game);
         this.phases = new Stack<>();
         phases.add("Declare Cannon Power");
         this.currentPlayer = 0;
@@ -142,7 +144,7 @@ public class SmugglersState extends GameState {
             throw new IllegalArgumentException(player.getNickname() + ", you didn't select a correct batteryComponent");
         }
         Smugglers card = (Smugglers) game.getDeck().peek();
-        card.removeBatterie(player, battery);
+        card.removeBatteries(player, battery);
         removedElements++;
     }
 
@@ -179,7 +181,7 @@ public class SmugglersState extends GameState {
         }
         this.playersReady.add(player);
         if(this.playersReady.size() == game.getRanking().size()){
-            game.setNewGameState(new DrawCardState());
+            game.setNewGameState(new DrawCardState(game, controller));
         }
     }
 
@@ -241,6 +243,16 @@ public class SmugglersState extends GameState {
     }
 
     @Override
+    public void chooseToLand(Player player, boolean land) {
+
+    }
+
+    @Override
+    public void chooseCabineComponent(Player player, Cabine cabine, int astros) {
+
+    }
+
+    @Override
     public void chooseCargoToAdd(Player player, Color cargo) {
 
     }
@@ -257,10 +269,30 @@ public class SmugglersState extends GameState {
 
     public void chooseEngineComponent(Player player, java.util.List<Point> engines){}
 
-    public void removeAstronaut(Player player, List<MutablePair<Point, Integer>> astronaut){}
+    public void removeAstronaut(Player player, Cabine cabine){}
     public void landToShip(Player player, boolean land){}
 
+    @Override
+    public void removeAstronaut(Player player, List<MutablePair<Point, Integer>> astronaut) {
+
+    }
+
     public void choosePlanet(Player player, int indexOfPlanet){}
+
+    @Override
+    public void chooseSingleEngine(Player player, SingleEngine singleEngine) {
+
+    }
+
+    @Override
+    public void chooseDoubleEngine(Player player, DoubleEngine doubleEngine, BatteryComponent batteryComponent) {
+
+    }
+
+    @Override
+    public void chooseBrownAlien(Player player, Cabine chosenCabine) {
+
+    }
 
     public void goBack(Player player){}
     public void finishAction(Player player) {}

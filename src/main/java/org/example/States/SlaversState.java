@@ -6,6 +6,7 @@ import org.example.Components.*;
 import org.example.Components.Component;
 import org.example.DataStructures.MutablePair;
 import org.example.EnumerationType.ConnectionType;
+import org.example.Game;
 import org.example.GameController;
 import org.example.GameState;
 import org.example.Player;
@@ -24,8 +25,8 @@ public class SlaversState extends GameState {
     double cannonPower;
     private List<Player> playersReady;
 
-    public SlaversState() {
-        super();
+    public SlaversState(Game game) {
+        super(game);
         this.phases = new Stack<>();
         phases.add("Declare Cannon Power");
         this.currentPlayer = 0;
@@ -151,7 +152,7 @@ public class SlaversState extends GameState {
         }
         this.playersReady.add(player);
         if(this.playersReady.size() == game.getRanking().size()){
-            game.setNewGameState(new DrawCardState());
+            game.setNewGameState(new DrawCardState(game, controller));
         }
     }
 
@@ -208,6 +209,16 @@ public class SlaversState extends GameState {
     }
 
     @Override
+    public void chooseToLand(Player player, boolean land) {
+
+    }
+
+    @Override
+    public void chooseCabineComponent(Player player, Cabine cabine, int astros) {
+
+    }
+
+    @Override
     public void chooseCargoToAdd(Player player, Color cargo) {
 
     }
@@ -224,10 +235,30 @@ public class SlaversState extends GameState {
 
     public void chooseEngineComponent(Player player, java.util.List<Point> engines){}
 
-    public void removeAstronaut(Player player, List<MutablePair<Point, Integer>> astronaut){}
     public void landToShip(Player player, boolean land){}
 
+    @Override
+    public void removeAstronaut(Player player, List<MutablePair<Point, Integer>> astronaut) {
+
+    }
+
     public void choosePlanet(Player player, int indexOfPlanet){}
+
+    @Override
+    public void chooseSingleEngine(Player player, SingleEngine singleEngine) {
+
+    }
+
+    @Override
+    public void chooseDoubleEngine(Player player, DoubleEngine doubleEngine, BatteryComponent batteryComponent) {
+
+    }
+
+    @Override
+    public void chooseBrownAlien(Player player, Cabine chosenCabine) {
+
+    }
+
     public void addCargo(Player player, Color color, CargoHold c){}
 
     public void removeBattery(Player player, BatteryComponent battery) {}

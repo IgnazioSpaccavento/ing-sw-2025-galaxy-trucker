@@ -4,6 +4,7 @@ package org.example.AdventureCard;
 import org.example.AdventureCard.ExternalAttack.CannonFire;
 import org.example.DataStructures.MutablePair;
 import org.example.Game;
+import org.example.GameController;
 import org.example.Player;
 import org.example.Ship.Ship;
 
@@ -42,7 +43,7 @@ public class CombatZone extends AdventureCard {
         this.fireDamage = new ArrayList<>(fireDamage);
     }
 
-    public void playCard(Game game) {
+    public void playCard(Game game, GameController controller) {
 
     }
 
