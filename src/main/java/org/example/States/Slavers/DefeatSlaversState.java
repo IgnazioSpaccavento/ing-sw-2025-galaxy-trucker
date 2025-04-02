@@ -27,7 +27,11 @@ public class DefeatSlaversState extends SlaversState{
 
     @Override
     public void removeAstronaut(Player player, Point component) {
-
+        Cabine cabin = (Cabine) player.getShip().getComponent(component.x, component.y);
+        if(cabin.getNumAstronauts() == 0) {
+            throw new IllegalArgumentException(player.getNickname() + ", you didn't select a correct Cabin");
+        }
+        cabin.removeAstronaut(1);
         removedAstronauts++;
     }
 

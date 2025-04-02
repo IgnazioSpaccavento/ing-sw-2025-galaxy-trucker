@@ -49,7 +49,7 @@ public class DeclareCannonPowerState extends SlaversState {
             card.setDefeat(1);
             card.nextState();
         } else if (cannonPower + player.getShip().getCannonStrength()  < cannonPowerEnemy) {
-            card.setDefeat(1);
+            card.setDefeat(0);
             card.nextState();
         } else {
             card.nextPlayer();

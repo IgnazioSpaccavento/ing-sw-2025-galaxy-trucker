@@ -35,8 +35,4 @@ public class Epidemic extends AdventureCard {
 
     }
 
-    @Override
-    public void stepBack(Player player) {
-
-    }
 }

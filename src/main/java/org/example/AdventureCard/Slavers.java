@@ -33,7 +33,7 @@ public class Slavers extends AdventureCard {
         this.game = game;
         phases.add(new DeclareCannonPowerState(game, this, currentPlayer, cannonStrength));
         phases.add(new DefeatSlaversState(game, this, currentPlayer, numLostAstronauts));
-        phases.add(new ChooseToAttackState(game, this, currentPlayer));
+        phases.add(new ChooseToAttackState(game, this, currentPlayer, lostDays, credit));
         this.game.setNewGameState(this.phases.pop());
     }
 
@@ -52,7 +52,7 @@ public class Slavers extends AdventureCard {
             phases = new ArrayDeque<>();
             phases.add(new DeclareCannonPowerState(game, this, currentPlayer, cannonStrength));
             phases.add(new DefeatSlaversState(game, this, currentPlayer, numLostAstronauts));
-            phases.add(new ChooseToAttackState(game, this, currentPlayer));
+            phases.add(new ChooseToAttackState(game, this, currentPlayer, lostDays, credit));
             this.game.setNewGameState(this.phases.pop());
         } else {
             endCard();

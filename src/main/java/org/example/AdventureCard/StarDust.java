@@ -53,8 +53,4 @@ public class StarDust extends AdventureCard {
 
     }
 
-    @Override
-    public void stepBack(Player player) {
-
-    }
 }

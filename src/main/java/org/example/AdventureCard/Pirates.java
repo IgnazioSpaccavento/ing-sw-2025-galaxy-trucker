@@ -74,8 +74,4 @@ public class Pirates extends AdventureCard {
 
     }
 
-    @Override
-    public void stepBack(Player player) {
-
-    }
 }

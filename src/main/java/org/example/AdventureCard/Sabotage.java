@@ -23,9 +23,5 @@ public class Sabotage extends AdventureCard {
 
     }
 
-    @Override
-    public void stepBack(Player player) {
-
-    }
 }
 

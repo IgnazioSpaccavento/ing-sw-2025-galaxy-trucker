@@ -40,7 +40,7 @@ public class Smugglers extends AdventureCard {
         phases.add(new DeclareCannonPowerState(game, this, currentPlayer, cannonStrength));
         phases.add(new DefeatSmugglersState(game, this, currentPlayer, lostCargo));
         phases.add(new ChooseToAttackState(game, this, currentPlayer));
-        phases.add(new VictorySmugglersState(game, this, currentPlayer, cargo));
+        phases.add(new VictorySmugglersState(game, this, currentPlayer, cargo, lostDays));
         this.game.setNewGameState(this.phases.pop());
     }
 
@@ -65,21 +65,6 @@ public class Smugglers extends AdventureCard {
     public void endCard() {this.game.setNewGameState(new DrawCardState(game));}
 
 
-    public void stepBack(Player player) {
-        /*int newPosition = ranking.get(index).getValue() - lostDays;
-        for(int i = index + 1; i < ranking.size(); i++){
-            if(ranking.get(i).getValue() >= newPosition){
-                newPosition--;
-            }
-            else{
-                break;
-            }
-        }
-        ranking.get(index).setValue(newPosition);
-        Collections.sort(ranking, Comparator.comparing(MutablePair<Player, Integer>::getValue).reversed());
-    */
-    }
-
     public void nextPlayer() {
         currentPlayer++;
         if (currentPlayer != game.getRanking().size()) {
@@ -88,7 +73,7 @@ public class Smugglers extends AdventureCard {
             phases.add(new DeclareCannonPowerState(game, this, currentPlayer, cannonStrength));
             phases.add(new DefeatSmugglersState(game, this, currentPlayer, lostCargo));
             phases.add(new ChooseToAttackState(game, this, currentPlayer));
-            phases.add(new VictorySmugglersState(game, this, currentPlayer, cargo));
+            phases.add(new VictorySmugglersState(game, this, currentPlayer, cargo, lostDays));
             this.game.setNewGameState(this.phases.pop());
         } else {
             endCard();

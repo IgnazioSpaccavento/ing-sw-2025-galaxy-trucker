@@ -7,17 +7,23 @@ import org.example.Game;
 import org.example.Player;
 
 import java.awt.*;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 
 public class ChooseToAttackState extends SlaversState {
     Game game;
     Slavers card;
     int currentPlayer;
+    int lostDays;
+    int credit;
 
-    public ChooseToAttackState(Game game, Slavers card, int currentPlayer) {
+    public ChooseToAttackState(Game game, Slavers card, int currentPlayer, int lostDays, int credit) {
         this.game = game;
         this.card = card;
         this.currentPlayer = currentPlayer;
+        this.lostDays = lostDays;
+        this.credit = credit;
     }
 
     @Override
@@ -31,8 +37,19 @@ public class ChooseToAttackState extends SlaversState {
     public void ready(Player player) {
         if(!allowedToChoose(player, currentPlayer))
             throw new IllegalStateException("Not your turn!");
-        //dai i credit e togli giorni
-        card.nextState();
+        player.setCredit(player.getCredit() + credit);
+        int newPosition = game.getRanking().get(currentPlayer).getValue() - lostDays;
+        for(int i = currentPlayer + 1; i < game.getRanking().size(); i++){
+            if(game.getRanking().get(i).getValue() >= newPosition){
+                newPosition--;
+            }
+            else{
+                break;
+            }
+        }
+        game.getRanking().get(currentPlayer).setValue(newPosition);
+        Collections.sort(game.getRanking(), Comparator.comparing(MutablePair<Player, Integer>::getValue).reversed());
+        card.endCard();
     }
 
     @Override

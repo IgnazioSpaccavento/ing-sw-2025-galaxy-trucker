@@ -7,6 +7,8 @@ import org.example.Game;
 import org.example.Player;
 
 import java.awt.*;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 
 public class VictorySmugglersState extends SmugglersState {
@@ -14,12 +16,14 @@ public class VictorySmugglersState extends SmugglersState {
     Smugglers card;
     List<Color> cargoToAdd;
     int currentPlayer;
+    int lostDays;
 
-    public VictorySmugglersState(Game game, Smugglers card, int currentPlayer, List<Color> cargoToAdd) {
+    public VictorySmugglersState(Game game, Smugglers card, int currentPlayer, List<Color> cargoToAdd, int lostDays) {
         this.game = game;
         this.card = card;
         this.cargoToAdd = cargoToAdd;
         this.currentPlayer = currentPlayer;
+        this.lostDays = lostDays;
     }
 
     @Override
@@ -40,7 +44,17 @@ public class VictorySmugglersState extends SmugglersState {
     public void endState(Player player) {
         if(!allowedToChoose(player, currentPlayer))
             throw new IllegalStateException("Not your turn!");
-        card.stepBack(player);
+        int newPosition = game.getRanking().get(currentPlayer).getValue() - lostDays;
+        for(int i = currentPlayer + 1; i < game.getRanking().size(); i++){
+            if(game.getRanking().get(i).getValue() >= newPosition){
+                newPosition--;
+            }
+            else{
+                break;
+            }
+        }
+        game.getRanking().get(currentPlayer).setValue(newPosition);
+        Collections.sort(game.getRanking(), Comparator.comparing(MutablePair<Player, Integer>::getValue).reversed());
         card.endCard();
     }
 
