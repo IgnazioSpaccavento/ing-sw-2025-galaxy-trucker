@@ -1,8 +1,9 @@
-package org.example.States;
+package org.example.States.SmugglersState;
 
 import org.example.AdventureCard.AdventureCard;
 import org.example.Components.*;
 import org.example.DataStructures.MutablePair;
+import org.example.EnumerationType.ConnectionType;
 import org.example.Game;
 import org.example.GameState;
 import org.example.Player;
@@ -10,25 +11,44 @@ import org.example.Player;
 import java.awt.*;
 import java.util.List;
 
-public class ChooseToAttackState extends GameState {
+public class DeclareCannonPowerState extends SmugglersState {
+    Game game;
     AdventureCard card;
-    int currentPlayerIndex;
+    double cannonPower;
+    int cannonPowerEnemy;
 
-    public ChooseToAttackState(Game game, AdventureCard card) {
-        super(game);
+    public DeclareCannonPowerState(Game game,  AdventureCard card, int cannonPowerEnemy) {
+        this.game = game;
         this.card = card;
+        this.cannonPowerEnemy = cannonPowerEnemy;
     }
 
     @Override
-    public void pass(Player player) {
-        //controllo giocatore
-        card.nextState();
+    public void declareDoubleCannon(Player player, DoubleCannon cannon, Point component) {
+        //controlo giocatore
+        BatteryComponent battery = (BatteryComponent) player.getShip().getComponent(component.x, component.y);
+        if(battery.getAvailability() == 0) {
+            throw new IllegalArgumentException(player.getNickname() + ", you didn't select a correct batteryComponent");
+        }
+        battery.removeBattery();
+        if (cannon.getFront() == ConnectionType.FUNCTION) {
+            cannonPower += 2;
+        } else {
+            cannonPower++;
+        }
     }
 
     @Override
-    public void ready(Player player) {
+    public void declareCannonPower(Player player) {
         //controllo giocatore
-        card.nextState();
+        if (cannonPower + player.getShip().getCannonStrength() > cannonPowerEnemy) {
+            card.setOutcome(true);
+            card.nextState();
+        } else if (cannonPower + player.getShip().getCannonStrength()  < cannonPowerEnemy) {
+            card.nextState();
+        } else {
+            //passare al giocatore successivo
+        }
     }
 
     @Override
@@ -61,6 +81,7 @@ public class ChooseToAttackState extends GameState {
 
     }
 
+
     @Override
     public void chooseToAttack(Player player, boolean choice) {
 
@@ -72,17 +93,7 @@ public class ChooseToAttackState extends GameState {
     }
 
     @Override
-    public void declareCannonPower(Player player) {
-
-    }
-
-    @Override
     public void declareEnginePower(Player player, List<Point> engine) {
-
-    }
-
-    @Override
-    public void declareDoubleCannon(Player player, DoubleCannon cannon, Point component) {
 
     }
 
@@ -112,12 +123,22 @@ public class ChooseToAttackState extends GameState {
     }
 
     @Override
+    public void pass(Player player) {
+
+    }
+
+    @Override
     public void pickDeck(Player player, int deckIndex) {
 
     }
 
     @Override
     public void putComponent(Player player, int x, int y, int idComponent) {
+
+    }
+
+    @Override
+    public void ready(Player player) {
 
     }
 
@@ -175,5 +196,4 @@ public class ChooseToAttackState extends GameState {
     public void endState(Player player) {
 
     }
-
 }

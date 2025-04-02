@@ -16,6 +16,8 @@ public abstract class GameState {
         this.game = game;
     }
 
+    public GameState()  {}
+
 
     /// ABSTRACT METHODS //////////////////////////////////////////////////////
     public abstract void addCargo(Player player, int indexChosen, Point component);
@@ -68,12 +70,6 @@ public abstract class GameState {
 
     /// CHECKS (Old GameController) /////////////////////////////////////////////
 
-//    public boolean checkAstronaut(Player p, Cabine cabine) {
-//        if (cabine.getNumAstronauts() == 0) {
-//            return false;
-//        }
-//        return true;
-//    }
 //
 //    public boolean checkLinkagesCompatibility(Player p, int x, int y, Component component) {
 //        Ship ship = p.getShip();

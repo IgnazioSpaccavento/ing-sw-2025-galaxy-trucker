@@ -1,11 +1,13 @@
 package org.example.AdventureCard;
 
-import org.example.Components.BatteryComponent;
-import org.example.Components.CargoHold;
 import org.example.Game;
 import org.example.GameState;
 import org.example.Player;
 import org.example.States.*;
+import org.example.States.SmugglersState.ChooseToAttackState;
+import org.example.States.SmugglersState.DeclareCannonPowerState;
+import org.example.States.SmugglersState.DefeatSmugglersState;
+import org.example.States.SmugglersState.VictorySmugglersState;
 
 import java.awt.*;
 import java.util.*;

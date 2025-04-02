@@ -1,19 +1,15 @@
 package org.example.AdventureCard;
 
 import org.example.Components.Cabine;
-import org.example.DataStructures.MutablePair;
 import org.example.Game;
-import org.example.GameController;
 import org.example.GameState;
 import org.example.Player;
 import org.example.States.*;
+import org.example.States.SmugglersState.ChooseToAttackState;
+import org.example.States.SmugglersState.DeclareCannonPowerState;
 
 
-import java.awt.*;
-import java.util.Collections;
-import java.util.Comparator;
 import java.util.Deque;
-import java.util.List;
 
 public class Slavers extends AdventureCard {
     private int numLostAstronauts;

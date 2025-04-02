@@ -1,4 +1,4 @@
-package org.example.States;
+package org.example.States.SmugglersState;
 
 import org.example.AdventureCard.AdventureCard;
 import org.example.Components.*;
@@ -10,32 +10,53 @@ import org.example.Player;
 import java.awt.*;
 import java.util.List;
 
-public class VictorySmugglersState extends GameState {
+public class DefeatSmugglersState extends SmugglersState {
+    Game game;
     AdventureCard card;
-    List<Color> cargoToAdd;
+    int lostCargo;
+    int removedElements = 0;
 
-    public VictorySmugglersState(Game game, AdventureCard card, List<Color> cargoToAdd) {
-        super(game);
+    public DefeatSmugglersState(Game game, AdventureCard card, int lostCargo) {
+        this.game = game;
         this.card = card;
-        this.cargoToAdd = cargoToAdd;
+        this.lostCargo = lostCargo;
     }
 
     @Override
-    public void addCargo(Player player, int indexChosen, Point component) {
+    public void removeCargo(Player player, Color color, Point component) {
+        //controllo giocatore
         CargoHold cargoHold = (CargoHold) player.getShip().getComponent(component.x, component.y);
-        if (cargoToAdd.get(indexChosen) == Color.RED && !cargoHold.getSpecial()) {
-            throw new IllegalArgumentException(player.getNickname() + ", you didn't select an available cargoHold");
+        if(!cargoHold.getCargo().contains(color)) {
+            throw new IllegalArgumentException(player.getNickname() + ", you didn't select a correct cargoHold");
         }
-        if (cargoHold.getCargo().size() == cargoHold.getSize()) {
-            throw new IllegalArgumentException(player.getNickname() + ", you didn't select an available cargoHold");
+        cargoHold.removeCargo(cargoHold.getNumOfCargoByColor(color));
+        removedElements++;
+    }
+
+    @Override
+    public void removeBattery(Player player, Point component) {
+        //controllo giocatore
+        BatteryComponent battery = (BatteryComponent) player.getShip().getComponent(component.x, component.y);
+        if(battery.getAvailability() == 0) {
+            throw new IllegalArgumentException(player.getNickname() + ", you didn't select a correct batteryComponent");
         }
-        cargoHold.addCargo(cargoHold.getSize(), cargoToAdd.get(indexChosen));
+        battery.removeBattery();
+        removedElements++;
     }
 
     @Override
     public void endState(Player player) {
-        card.stepBack(player);
-        card.endCard();
+        //controllo giocatore
+        if ((removedElements != lostCargo)) {
+            throw new IllegalStateException(player.getNickname() + ", you didn't removed all cargos");
+        }
+        //giocatore successivo
+    }
+
+
+    @Override
+    public void addCargo(Player player, int indexChosen, Point component) {
+
     }
 
     @Override
@@ -62,7 +83,6 @@ public class VictorySmugglersState extends GameState {
     public void choosePlanet(Player player, int indexOfPlanet) {
 
     }
-
 
     @Override
     public void chooseToAttack(Player player, boolean choice) {
@@ -140,22 +160,12 @@ public class VictorySmugglersState extends GameState {
     }
 
     @Override
-    public void removeCargo(Player player, Color color, Point component) {
-
-    }
-
-    @Override
     public void removeAstronaut(Player player, Point component) {
 
     }
 
     @Override
     public void removeAstronaut(Player player, List<MutablePair<Point, Integer>> astronaut) {
-
-    }
-
-    @Override
-    public void removeBattery(Player player, Point component) {
 
     }
 
