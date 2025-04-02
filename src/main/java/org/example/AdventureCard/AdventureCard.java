@@ -6,7 +6,6 @@ import java.awt.*;
 import java.util.List;
 
 public abstract class AdventureCard {
-    boolean outcome = false;
     private int playerWhoChose;
 
     public abstract void playCard(Game game);
@@ -14,8 +13,6 @@ public abstract class AdventureCard {
     public abstract void endCard();
 
     public abstract void stepBack(Player player);
-
-    public void setOutcome(boolean outcome) {this.outcome = outcome;}
 
     public int getPlayerWhoChose() {return playerWhoChose;}
 

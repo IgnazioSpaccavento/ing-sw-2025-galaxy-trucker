@@ -21,6 +21,10 @@ public class Smugglers extends AdventureCard {
     Deque<GameState> phases;
     Game game;
     int currentPlayer;
+    int outcome = 0;
+
+
+
 
     public Smugglers(int lostCargo, int lostDays, List<Color> cargo, int cannonStrength){
         this.lostCargo = lostCargo;
@@ -39,10 +43,12 @@ public class Smugglers extends AdventureCard {
         nextState();
     }
 
+    public void setOutcome(int outcome) {this.outcome = outcome;}
+
     public void nextState() {
         if (phases.isEmpty()){
             currentPlayer++;
-            if (outcome || currentPlayer == game.getRanking().size()) {
+            if (outcome == 1 || currentPlayer == game.getRanking().size()) {
                 endCard();
             } else {
                 phases.add(new DeclareCannonPowerState(game, this, cannonStrength));
@@ -51,11 +57,18 @@ public class Smugglers extends AdventureCard {
                 phases.add(new VictorySmugglersState(game, this, cargo));
             }
         }
-        if (outcome) {
+        if (outcome == 1) {
             this.phases.pop();
             this.game.setNewGameState(this.phases.pop());
-        }else{
+        }else if (outcome == 0){
             this.game.setNewGameState(this.phases.pop());
+        } else { //se giocatore pareggia
+            phases = new ArrayDeque<>();
+            currentPlayer++;
+            phases.add(new DeclareCannonPowerState(game, this, cannonStrength));
+            phases.add(new DefeatSmugglersState(game, this, lostCargo));
+            phases.add(new ChooseToAttackState(game, this));
+            phases.add(new VictorySmugglersState(game, this, cargo));
         }
     }
 

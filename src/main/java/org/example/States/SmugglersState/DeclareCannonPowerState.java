@@ -42,12 +42,13 @@ public class DeclareCannonPowerState extends SmugglersState {
     public void declareCannonPower(Player player) {
         //controllo giocatore
         if (cannonPower + player.getShip().getCannonStrength() > cannonPowerEnemy) {
-            card.setOutcome(true);
+            //card.setOutcome(1);
             card.nextState();
         } else if (cannonPower + player.getShip().getCannonStrength()  < cannonPowerEnemy) {
             card.nextState();
         } else {
-            //passare al giocatore successivo
+            //card.setOutcome(2);
+            card.nextState();
         }
     }
 
