@@ -1,52 +1,14 @@
-//package org.example.States;
-//
-//import org.example.AdventureCard.Slavers;
-//import org.example.AdventureCard.Smugglers;
-//import org.example.Components.*;
-//import org.example.Components.Component;
-//import org.example.DataStructures.MutablePair;
-//import org.example.EnumerationType.ConnectionType;
-//import org.example.Game;
-//import org.example.GameController;
-//import org.example.GameState;
-//import org.example.Player;
-//
-//import java.awt.*;
-//import java.util.ArrayList;
-//import java.util.Arrays;
-//import java.util.List;
-//import java.util.Stack;
-//
-//public class SlaversState extends GameState {
-//
-//    private Stack<String> phases;
-//    private int currentPlayer;
-//    int removedAstronauts;
-//    double cannonPower;
-//    private List<Player> playersReady;
-//
-//    public SlaversState(Game game) {
-//        super(game);
-//        this.phases = new Stack<>();
-//        phases.add("Declare Cannon Power");
-//        this.currentPlayer = 0;
-//        playersReady = new ArrayList<>();
-//    }
-//
-//    public void declareSingleCannon(Player player, SingleCannon cannon) {
-//        if(!phases.peek().equals("Declare Cannon Power")){
-//            throw new IllegalStateException(player.getNickname() + ", you can't declare cannon power now");
-//        }
-//        Player p = game.getRanking().get(currentPlayer).getKey();
-//        if(!p.equals(player)) {
-//            throw new IllegalStateException(player.getNickname() + " isn't your turn now");
-//        }
-//        if (cannon.getFront() == ConnectionType.FUNCTION) {
-//            cannonPower++;
-//        } else {
-//            cannonPower += 0.5;
-//        }
-//    }
+package org.example.States.Slavers;
+
+
+import org.example.GameState;
+
+
+public abstract class SlaversState extends GameState {
+
+}
+
+
 //
 //    public void declareDoubleCannon(Player player, DoubleCannon cannon, BatteryComponent battery) {
 //        if(!phases.peek().equals("Declare Cannon Power")){
@@ -66,19 +28,6 @@
 //        }
 //    }
 //
-//    public void declarePurpleAlien(Player player, Cabine cabine) {
-//        if(!phases.peek().equals("Declare Cannon Power")){
-//            throw new IllegalStateException(player.getNickname() + ", you can't declare cannon power now");
-//        }
-//        Player p = game.getRanking().get(currentPlayer).getKey();
-//        if(!p.equals(player)) {
-//            throw new IllegalStateException(player.getNickname() + " isn't your turn now");
-//        }
-//        if(!cabine.hasPurpleAlien()) {
-//            throw new IllegalArgumentException(player.getNickname() + ", you didn't select a correct cabine");
-//        }
-//        cannonPower += 2;
-//    }
 //
 //    // funzione quando ha finito di dichiarare la potenza di fuoco :
 //    public void declareCannonPower(Player player) {

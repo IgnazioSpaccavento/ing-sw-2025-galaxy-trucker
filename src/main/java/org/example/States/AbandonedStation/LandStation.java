@@ -36,8 +36,8 @@ public class LandStation extends AbandonedStationState {
     @Override
     public void land(Player player) {
         // is it your turn?
-        /*if(!allowedToChoose(player, currentPlayerIndex))
-            throw new IllegalStateException(player.getNickname() + " isn't your turn now");*/
+        if(!allowedToChoose(player, currentPlayerIndex))
+            throw new IllegalStateException(player.getNickname() + " isn't your turn now");
 
         setLandingPlayer(currentPlayerIndex);
         card.nextState();
@@ -46,8 +46,8 @@ public class LandStation extends AbandonedStationState {
     @Override
     public void pass(Player player){
         // is it your turn?
-        /*if(!allowedToChoose(player, currentPlayerIndex))
-            throw new IllegalStateException(player.getNickname() + " isn't your turn now");*/
+        if(!allowedToChoose(player, currentPlayerIndex))
+            throw new IllegalStateException(player.getNickname() + " isn't your turn now");
 
         while(enoughAstroPlayers.get(currentPlayerIndex) == 0)
             currentPlayerIndex++;

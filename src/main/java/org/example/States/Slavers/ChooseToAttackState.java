@@ -1,0 +1,183 @@
+package org.example.States.Slavers;
+
+import org.example.AdventureCard.Slavers;
+import org.example.Components.*;
+import org.example.DataStructures.MutablePair;
+import org.example.Game;
+import org.example.Player;
+
+import java.awt.*;
+import java.util.List;
+
+public class ChooseToAttackState extends SlaversState {
+    Game game;
+    Slavers card;
+    int currentPlayer;
+
+    public ChooseToAttackState(Game game, Slavers card, int currentPlayer) {
+        this.game = game;
+        this.card = card;
+        this.currentPlayer = currentPlayer;
+    }
+
+    @Override
+    public void pass(Player player) {
+        if(!allowedToChoose(player, currentPlayer))
+            throw new IllegalStateException("Not your turn!");
+        card.endCard();
+    }
+
+    @Override
+    public void ready(Player player) {
+        if(!allowedToChoose(player, currentPlayer))
+            throw new IllegalStateException("Not your turn!");
+        //dai i credit e togli giorni
+        card.nextState();
+    }
+
+    @Override
+    public void addCargo(Player player, int indexChosen, Point component) {
+
+    }
+
+    @Override
+    public void bookComponent(Player player, int idComponent) {
+
+    }
+
+    @Override
+    public void chooseBrownAlien(Player player, Cabine chosenCabine) {
+
+    }
+
+    @Override
+    public void chooseCabine(Player player, Cabine cabine, int chosen) {
+
+    }
+
+    @Override
+    public void chooseDoubleEngine(Player player, DoubleEngine doubleEngine, BatteryComponent batteryComponent) {
+
+    }
+
+    @Override
+    public void choosePlanet(Player player, int indexOfPlanet) {
+
+    }
+
+    @Override
+    public void chooseToAttack(Player player, boolean choice) {
+
+    }
+
+    @Override
+    public void drawCard(Player player) {
+
+    }
+
+    @Override
+    public void declareCannonPower(Player player) {
+
+    }
+
+    @Override
+    public void declareEnginePower(Player player, List<Point> engine) {
+
+    }
+
+    @Override
+    public void declareDoubleCannon(Player player, DoubleCannon cannon, Point component) {
+
+    }
+
+    @Override
+    public void declareCabines(Player player, List<Point> hitCabin) {
+
+    }
+
+    @Override
+    public void endCard(Player player) {
+
+    }
+
+    @Override
+    public void finishAction(Player player) {
+
+    }
+
+    @Override
+    public void goBack(Player player) {
+
+    }
+
+    @Override
+    public void land(Player player) {
+
+    }
+
+    @Override
+    public void pickDeck(Player player, int deckIndex) {
+
+    }
+
+    @Override
+    public void putComponent(Player player, int x, int y, int idComponent) {
+
+    }
+
+    @Override
+    public void removeCargo(Player player, int indexCargo1, CargoHold cargoHold1, int indexCargo2, CargoHold cargoHold2) {
+
+    }
+
+    @Override
+    public void removeCargo(Player player, Color color, Point component) {
+
+    }
+
+    @Override
+    public void removeAstronaut(Player player, Point component) {
+
+    }
+
+    @Override
+    public void removeAstronaut(Player player, List<MutablePair<Point, Integer>> astronaut) {
+
+    }
+
+    @Override
+    public void removeBattery(Player player, Point component) {
+
+    }
+
+    @Override
+    public void shiftClockWise90(Player player, int idComponent) {
+
+    }
+
+    @Override
+    public void selectSmooth(Player player, Point coordinates) {
+
+    }
+
+    @Override
+    public void takeComponent(Player player, int idComponent) {
+
+    }
+
+    @Override
+    public void uncoverComponent(Player player, int idComponent) {
+
+    }
+
+    @Override
+    public void useShield(Player player, Point coordinates) {
+
+    }
+
+    @Override
+    public void endState(Player player) {
+
+    }
+
+}

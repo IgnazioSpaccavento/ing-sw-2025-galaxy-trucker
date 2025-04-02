@@ -199,11 +199,7 @@ public abstract class GameState {
 //     * @param allowedIndex The player who is actually allowed to perform the action
 //     * @return true if it is "player"'s turn to perform the action
 //     */
-//    public boolean allowedToChoose(Player player, int allowedIndex){
-//        Player allowedPlayer = game.getRanking().get(allowedIndex).getKey();
-//        return(player.equals(allowedPlayer));
-//    }
-//
+    //
 //    public boolean checkInfectable(Player player, List<Point> infectedCabin) {
 //             /*
 //        VA MODIFICATA ----> NO INSTANCEOF
@@ -239,5 +235,9 @@ public abstract class GameState {
 //         */
 //        return true;
 //    }
+    public boolean allowedToChoose(Player player, int allowedIndex){
+        Player allowedPlayer = game.getRanking().get(allowedIndex).getKey();
+        return(player.equals(allowedPlayer));
+    }
 
 }

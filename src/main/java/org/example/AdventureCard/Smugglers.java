@@ -4,10 +4,11 @@ import org.example.Game;
 import org.example.GameState;
 import org.example.Player;
 import org.example.States.*;
-import org.example.States.SmugglersState.ChooseToAttackState;
-import org.example.States.SmugglersState.DeclareCannonPowerState;
-import org.example.States.SmugglersState.DefeatSmugglersState;
-import org.example.States.SmugglersState.VictorySmugglersState;
+import org.example.States.Slavers.DefeatSlaversState;
+import org.example.States.Smugglers.ChooseToAttackState;
+import org.example.States.Smugglers.DeclareCannonPowerState;
+import org.example.States.Smugglers.DefeatSmugglersState;
+import org.example.States.Smugglers.VictorySmugglersState;
 
 import java.awt.*;
 import java.util.*;
@@ -20,10 +21,9 @@ public class Smugglers extends AdventureCard {
     private final int cannonStrength;
     Deque<GameState> phases;
     Game game;
-    int currentPlayer;
-    int outcome = 0;
-
-
+    private int currentPlayer;
+    private int defeat = 0;
+    private int finishChoose = 0;
 
 
     public Smugglers(int lostCargo, int lostDays, List<Color> cargo, int cannonStrength){
@@ -31,46 +31,35 @@ public class Smugglers extends AdventureCard {
         this.lostDays = lostDays;
         this.cargo = cargo;
         this.cannonStrength = cannonStrength;
+        this.currentPlayer = 0;
     }
 
     @Override
     public void playCard(Game game) {
         this.game = game;
-        phases.add(new DeclareCannonPowerState(game, this, cannonStrength));
-        phases.add(new DefeatSmugglersState(game, this, lostCargo));
-        phases.add(new ChooseToAttackState(game, this));
-        phases.add(new VictorySmugglersState(game, this, cargo));
-        nextState();
+        phases.add(new DeclareCannonPowerState(game, this, currentPlayer, cannonStrength));
+        phases.add(new DefeatSmugglersState(game, this, currentPlayer, lostCargo));
+        phases.add(new ChooseToAttackState(game, this, currentPlayer));
+        phases.add(new VictorySmugglersState(game, this, currentPlayer, cargo));
+        this.game.setNewGameState(this.phases.pop());
     }
 
-    public void setOutcome(int outcome) {this.outcome = outcome;}
+    public void setDefeat(int defeat) {this.defeat = defeat;}
+    public void setFinishChoose(int pass) {this.finishChoose = pass;}
 
     public void nextState() {
-        if (phases.isEmpty()){
-            currentPlayer++;
-            if (outcome == 1 || currentPlayer == game.getRanking().size()) {
-                endCard();
-            } else {
-                phases.add(new DeclareCannonPowerState(game, this, cannonStrength));
-                phases.add(new DefeatSmugglersState(game, this, lostCargo));
-                phases.add(new ChooseToAttackState(game, this));
-                phases.add(new VictorySmugglersState(game, this, cargo));
+        if (defeat == 1) {  //se smugglers sconfitti
+            if (finishChoose == 0) {  //se siamo in declareCannonPower
+                this.phases.pop();
+                this.game.setNewGameState(this.phases.pop());
+            } else if (finishChoose == 1) { //se siamo in chooseAttack e ha scelto di prendere le ricompense
+                this.game.setNewGameState(this.phases.pop());
             }
-        }
-        if (outcome == 1) {
-            this.phases.pop();
+        } else if (defeat == 0) { //se smugglers non sconfitti
             this.game.setNewGameState(this.phases.pop());
-        }else if (outcome == 0){
-            this.game.setNewGameState(this.phases.pop());
-        } else { //se giocatore pareggia
-            phases = new ArrayDeque<>();
-            currentPlayer++;
-            phases.add(new DeclareCannonPowerState(game, this, cannonStrength));
-            phases.add(new DefeatSmugglersState(game, this, lostCargo));
-            phases.add(new ChooseToAttackState(game, this));
-            phases.add(new VictorySmugglersState(game, this, cargo));
         }
     }
+
 
     @Override
     public void endCard() {this.game.setNewGameState(new DrawCardState(game));}
@@ -89,5 +78,20 @@ public class Smugglers extends AdventureCard {
         ranking.get(index).setValue(newPosition);
         Collections.sort(ranking, Comparator.comparing(MutablePair<Player, Integer>::getValue).reversed());
     */
+    }
+
+    public void nextPlayer() {
+        currentPlayer++;
+        if (currentPlayer != game.getRanking().size()) {
+            defeat = 0;
+            phases = new ArrayDeque<>();
+            phases.add(new DeclareCannonPowerState(game, this, currentPlayer, cannonStrength));
+            phases.add(new DefeatSmugglersState(game, this, currentPlayer, lostCargo));
+            phases.add(new ChooseToAttackState(game, this, currentPlayer));
+            phases.add(new VictorySmugglersState(game, this, currentPlayer, cargo));
+            this.game.setNewGameState(this.phases.pop());
+        } else {
+            endCard();
+        }
     }
 }

@@ -1,31 +1,34 @@
-package org.example.States.SmugglersState;
+package org.example.States.Slavers;
 
-import org.example.AdventureCard.AdventureCard;
+import org.example.AdventureCard.Slavers;
+import org.example.AdventureCard.Smugglers;
 import org.example.Components.*;
 import org.example.DataStructures.MutablePair;
 import org.example.EnumerationType.ConnectionType;
 import org.example.Game;
-import org.example.GameState;
 import org.example.Player;
 
 import java.awt.*;
 import java.util.List;
 
-public class DeclareCannonPowerState extends SmugglersState {
+public class DeclareCannonPowerState extends SlaversState {
     Game game;
-    AdventureCard card;
+    Slavers card;
     double cannonPower;
     int cannonPowerEnemy;
+    int currentPlayer;
 
-    public DeclareCannonPowerState(Game game,  AdventureCard card, int cannonPowerEnemy) {
+    public DeclareCannonPowerState(Game game,  Slavers card, int currentPlayer, int cannonPowerEnemy) {
         this.game = game;
         this.card = card;
         this.cannonPowerEnemy = cannonPowerEnemy;
+        this.currentPlayer = currentPlayer;
     }
 
     @Override
     public void declareDoubleCannon(Player player, DoubleCannon cannon, Point component) {
-        //controlo giocatore
+        if(!allowedToChoose(player, currentPlayer))
+            throw new IllegalStateException("Not your turn!");
         BatteryComponent battery = (BatteryComponent) player.getShip().getComponent(component.x, component.y);
         if(battery.getAvailability() == 0) {
             throw new IllegalArgumentException(player.getNickname() + ", you didn't select a correct batteryComponent");
@@ -40,15 +43,16 @@ public class DeclareCannonPowerState extends SmugglersState {
 
     @Override
     public void declareCannonPower(Player player) {
-        //controllo giocatore
+        if(!allowedToChoose(player, currentPlayer))
+            throw new IllegalStateException("Not your turn!");
         if (cannonPower + player.getShip().getCannonStrength() > cannonPowerEnemy) {
-            //card.setOutcome(1);
+            card.setDefeat(1);
             card.nextState();
         } else if (cannonPower + player.getShip().getCannonStrength()  < cannonPowerEnemy) {
+            card.setDefeat(1);
             card.nextState();
         } else {
-            //card.setOutcome(2);
-            card.nextState();
+            card.nextPlayer();
         }
     }
 

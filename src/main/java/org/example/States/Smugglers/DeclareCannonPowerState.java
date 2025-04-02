@@ -1,42 +1,63 @@
-package org.example.States.SmugglersState;
+package org.example.States.Smugglers;
 
-import org.example.AdventureCard.AdventureCard;
+import org.example.AdventureCard.Smugglers;
 import org.example.Components.*;
 import org.example.DataStructures.MutablePair;
+import org.example.EnumerationType.ConnectionType;
 import org.example.Game;
-import org.example.GameState;
 import org.example.Player;
 
 import java.awt.*;
 import java.util.List;
 
-public class VictorySmugglersState extends SmugglersState {
+public class DeclareCannonPowerState extends SmugglersState {
     Game game;
-    AdventureCard card;
-    List<Color> cargoToAdd;
+    Smugglers card;
+    double cannonPower;
+    int cannonPowerEnemy;
+    int currentPlayer;
 
-    public VictorySmugglersState(Game game, AdventureCard card, List<Color> cargoToAdd) {
+    public DeclareCannonPowerState(Game game,  Smugglers card, int currentPlayer, int cannonPowerEnemy) {
         this.game = game;
         this.card = card;
-        this.cargoToAdd = cargoToAdd;
+        this.cannonPowerEnemy = cannonPowerEnemy;
+        this.currentPlayer = currentPlayer;
+    }
+
+    @Override
+    public void declareDoubleCannon(Player player, DoubleCannon cannon, Point component) {
+        if(!allowedToChoose(player, currentPlayer))
+            throw new IllegalStateException("Not your turn!");
+        BatteryComponent battery = (BatteryComponent) player.getShip().getComponent(component.x, component.y);
+        if(battery.getAvailability() == 0) {
+            throw new IllegalArgumentException(player.getNickname() + ", you didn't select a correct batteryComponent");
+        }
+        battery.removeBattery();
+        if (cannon.getFront() == ConnectionType.FUNCTION) {
+            cannonPower += 2;
+        } else {
+            cannonPower++;
+        }
+    }
+
+    @Override
+    public void declareCannonPower(Player player) {
+        if(!allowedToChoose(player, currentPlayer))
+            throw new IllegalStateException("Not your turn!");
+        if (cannonPower + player.getShip().getCannonStrength() > cannonPowerEnemy) {
+            card.setDefeat(1);
+            card.nextState();
+        } else if (cannonPower + player.getShip().getCannonStrength()  < cannonPowerEnemy) {
+            card.setDefeat(0); //non penso serva
+            card.nextState();
+        } else {
+            card.nextPlayer();
+        }
     }
 
     @Override
     public void addCargo(Player player, int indexChosen, Point component) {
-        CargoHold cargoHold = (CargoHold) player.getShip().getComponent(component.x, component.y);
-        if (cargoToAdd.get(indexChosen) == Color.RED && !cargoHold.getSpecial()) {
-            throw new IllegalArgumentException(player.getNickname() + ", you didn't select an available cargoHold");
-        }
-        if (cargoHold.getCargo().size() == cargoHold.getSize()) {
-            throw new IllegalArgumentException(player.getNickname() + ", you didn't select an available cargoHold");
-        }
-        cargoHold.addCargo(cargoHold.getSize(), cargoToAdd.get(indexChosen));
-    }
 
-    @Override
-    public void endState(Player player) {
-        card.stepBack(player);
-        card.endCard();
     }
 
     @Override
@@ -76,17 +97,7 @@ public class VictorySmugglersState extends SmugglersState {
     }
 
     @Override
-    public void declareCannonPower(Player player) {
-
-    }
-
-    @Override
     public void declareEnginePower(Player player, List<Point> engine) {
-
-    }
-
-    @Override
-    public void declareDoubleCannon(Player player, DoubleCannon cannon, Point component) {
 
     }
 
@@ -182,6 +193,11 @@ public class VictorySmugglersState extends SmugglersState {
 
     @Override
     public void useShield(Player player, Point coordinates) {
+
+    }
+
+    @Override
+    public void endState(Player player) {
 
     }
 }

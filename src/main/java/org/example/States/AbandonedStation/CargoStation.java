@@ -39,8 +39,8 @@ public class CargoStation extends AbandonedStationState {
 
     @Override
     public void addCargo(Player player, int indexChosenCargo, Point component) {
-        /*if(!allowedToChoose(player, landingPlayer))
-            throw new IllegalStateException("Not your turn!");*/
+        if(!allowedToChoose(player, landingPlayer))
+            throw new IllegalStateException("Not your turn!");
         CargoHold c = (CargoHold) player.getShip().getComponent(component.x, component.y);
         if(availableCargos.get(indexChosenCargo) != null){
             Color chosenCargo = availableCargos.get(indexChosenCargo);
@@ -63,8 +63,8 @@ public class CargoStation extends AbandonedStationState {
 
     @Override
     public void removeCargo(Player player, int indexCargo1, CargoHold cargoHold1, int indexCargo2, CargoHold cargoHold2) {
-        /*if(!allowedToChoose(player, landingPlayer))
-            throw new IllegalStateException("Not your turn!");*/
+        if(!allowedToChoose(player, landingPlayer))
+            throw new IllegalStateException("Not your turn!");
 
         // Removal:
         if(cargoHold1.equals(cargoHold2))

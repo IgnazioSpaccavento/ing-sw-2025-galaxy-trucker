@@ -1,30 +1,38 @@
-package org.example.States;
+package org.example.States.Smugglers;
 
-import org.example.AdventureCard.AdventureCard;
+import org.example.AdventureCard.Smugglers;
 import org.example.Components.*;
 import org.example.DataStructures.MutablePair;
 import org.example.Game;
-import org.example.GameState;
 import org.example.Player;
 
 import java.awt.*;
 import java.util.List;
 
-public class DefeatSlaversState extends GameState{
-    int lostAstronauts;
-    AdventureCard card;
-    int removedAstronauts = 0;
+public class ChooseToAttackState extends SmugglersState {
+    Game game;
+    Smugglers card;
+    int currentPlayer;
 
-    public DefeatSlaversState(Game game, AdventureCard card, int lostAstronauts) {
-        super(game);
-        this.lostAstronauts = lostAstronauts;
+    public ChooseToAttackState(Game game, Smugglers card, int currentPlayer) {
+        this.game = game;
         this.card = card;
+        this.currentPlayer = currentPlayer;
     }
 
     @Override
-    public void removeAstronaut(Player player, Point component) {
+    public void pass(Player player) {
+        if(!allowedToChoose(player, currentPlayer))
+            throw new IllegalStateException("Not your turn!");
+        card.endCard();
+    }
 
-        removedAstronauts++;
+    @Override
+    public void ready(Player player) {
+        if(!allowedToChoose(player, currentPlayer))
+            throw new IllegalStateException("Not your turn!");
+        card.setFinishChoose(1);
+        card.nextState();
     }
 
     @Override
@@ -108,11 +116,6 @@ public class DefeatSlaversState extends GameState{
     }
 
     @Override
-    public void pass(Player player) {
-
-    }
-
-    @Override
     public void pickDeck(Player player, int deckIndex) {
 
     }
@@ -123,17 +126,17 @@ public class DefeatSlaversState extends GameState{
     }
 
     @Override
-    public void ready(Player player) {
-
-    }
-
-    @Override
     public void removeCargo(Player player, int indexCargo1, CargoHold cargoHold1, int indexCargo2, CargoHold cargoHold2) {
 
     }
 
     @Override
     public void removeCargo(Player player, Color color, Point component) {
+
+    }
+
+    @Override
+    public void removeAstronaut(Player player, Point component) {
 
     }
 
@@ -176,4 +179,5 @@ public class DefeatSlaversState extends GameState{
     public void endState(Player player) {
 
     }
+
 }

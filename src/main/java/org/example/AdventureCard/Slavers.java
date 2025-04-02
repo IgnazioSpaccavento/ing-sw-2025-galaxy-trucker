@@ -1,14 +1,14 @@
 package org.example.AdventureCard;
 
-import org.example.Components.Cabine;
 import org.example.Game;
 import org.example.GameState;
-import org.example.Player;
-import org.example.States.*;
-import org.example.States.SmugglersState.ChooseToAttackState;
-import org.example.States.SmugglersState.DeclareCannonPowerState;
+import org.example.States.DrawCardState;
+import org.example.States.Slavers.DefeatSlaversState;
+import org.example.States.Slavers.ChooseToAttackState;
+import org.example.States.Slavers.DeclareCannonPowerState;
 
 
+import java.util.ArrayDeque;
 import java.util.Deque;
 
 public class Slavers extends AdventureCard {
@@ -18,6 +18,8 @@ public class Slavers extends AdventureCard {
     private int cannonStrength;
     Deque<GameState> phases;
     Game game;
+    int currentPlayer = 0;
+    int defeat = 0;
 
     public Slavers(int numLostAstronauts, int lostDays, int credit, int cannonStrength){
         this.numLostAstronauts = numLostAstronauts;
@@ -29,28 +31,36 @@ public class Slavers extends AdventureCard {
     @Override
     public void playCard(Game game) {
         this.game = game;
-        phases.add(new DeclareCannonPowerState(game, this, cannonStrength));
-        phases.add(new DefeatSlaversState(game, this, numLostAstronauts));
-        phases.add(new ChooseToAttackState(game, this));
-        //phases.add(new VictorySlaversState(game, this));
-        nextState();
+        phases.add(new DeclareCannonPowerState(game, this, currentPlayer, cannonStrength));
+        phases.add(new DefeatSlaversState(game, this, currentPlayer, numLostAstronauts));
+        phases.add(new ChooseToAttackState(game, this, currentPlayer));
+        this.game.setNewGameState(this.phases.pop());
     }
 
-
-    public void removeAstronaut(Player player, Cabine cabine) {cabine.removeAstronaut(1);}
-
-    public void giveCredit(Player player) {player.setCredit(player.getCredit() + credit);}
-
-    @Override
     public void nextState() {
-
+        if (defeat == 1) {  //se slavers sconfitti
+            this.phases.pop();
+            this.game.setNewGameState(this.phases.pop());
+        } else if (defeat == 0) { //se slavers non sconfitti
+            this.game.setNewGameState(this.phases.pop());
+        }
     }
-    @Override
-    public void endCard() {
 
+    public void nextPlayer() {
+        currentPlayer++;
+        if (currentPlayer != game.getRanking().size()) {
+            phases = new ArrayDeque<>();
+            phases.add(new DeclareCannonPowerState(game, this, currentPlayer, cannonStrength));
+            phases.add(new DefeatSlaversState(game, this, currentPlayer, numLostAstronauts));
+            phases.add(new ChooseToAttackState(game, this, currentPlayer));
+            this.game.setNewGameState(this.phases.pop());
+        } else {
+            endCard();
+        }
     }
-    @Override
-    public void stepBack(Player player) {
 
-    }
+    public void setDefeat(int defeat) {this.defeat = defeat;}
+
+
+    public void endCard() {this.game.setNewGameState(new DrawCardState(game));}
 }

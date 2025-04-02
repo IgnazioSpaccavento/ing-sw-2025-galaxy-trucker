@@ -1,6 +1,7 @@
-package org.example.States.SmugglersState;
+package org.example.States.Slavers;
 
 import org.example.AdventureCard.AdventureCard;
+import org.example.AdventureCard.Slavers;
 import org.example.Components.*;
 import org.example.DataStructures.MutablePair;
 import org.example.Game;
@@ -10,26 +11,34 @@ import org.example.Player;
 import java.awt.*;
 import java.util.List;
 
-public class ChooseToAttackState extends SmugglersState {
+public class DefeatSlaversState extends SlaversState{
     Game game;
-    AdventureCard card;
-    int currentPlayerIndex;
+    int lostAstronauts;
+    Slavers card;
+    int removedAstronauts = 0;
+    int currentPlayer = 0;
 
-    public ChooseToAttackState(Game game, AdventureCard card) {
+    public DefeatSlaversState(Game game, Slavers card, int currentPlayer, int lostAstronauts) {
         this.game = game;
         this.card = card;
+        this.currentPlayer = currentPlayer;
+        this.lostAstronauts = lostAstronauts;
     }
 
     @Override
-    public void pass(Player player) {
-        //controllo giocatore
-        card.nextState();
+    public void removeAstronaut(Player player, Point component) {
+
+        removedAstronauts++;
     }
 
     @Override
-    public void ready(Player player) {
-        //controllo giocatore
-        card.nextState();
+    public void endState(Player player) {
+        if(!allowedToChoose(player, currentPlayer))
+            throw new IllegalStateException("Not your turn!");
+        if ((removedAstronauts != lostAstronauts)) {
+            throw new IllegalStateException(player.getNickname() + ", you didn't removed all astronauts");
+        }
+        card.nextPlayer();
     }
 
     @Override
@@ -113,6 +122,11 @@ public class ChooseToAttackState extends SmugglersState {
     }
 
     @Override
+    public void pass(Player player) {
+
+    }
+
+    @Override
     public void pickDeck(Player player, int deckIndex) {
 
     }
@@ -123,17 +137,17 @@ public class ChooseToAttackState extends SmugglersState {
     }
 
     @Override
+    public void ready(Player player) {
+
+    }
+
+    @Override
     public void removeCargo(Player player, int indexCargo1, CargoHold cargoHold1, int indexCargo2, CargoHold cargoHold2) {
 
     }
 
     @Override
     public void removeCargo(Player player, Color color, Point component) {
-
-    }
-
-    @Override
-    public void removeAstronaut(Player player, Point component) {
 
     }
 
@@ -169,11 +183,6 @@ public class ChooseToAttackState extends SmugglersState {
 
     @Override
     public void useShield(Player player, Point coordinates) {
-
-    }
-
-    @Override
-    public void endState(Player player) {
 
     }
 
