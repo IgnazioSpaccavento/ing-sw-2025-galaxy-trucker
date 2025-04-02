@@ -1,26 +1,25 @@
-package org.example.AdventureCard;
-
-import org.example.*;
-import org.example.States.*;
-
-public class OpenSpace extends AdventureCard {
-    @Override
-    public void playCard(Game game) {
-    }
-
-    @Override
-    public void nextState() {
-
-    }
-
-
-    @Override
-    public void endCard() {
-
-    }
-
-    @Override
-    public void stepBack(Player player) {
-
-    }
-}
+//package org.example.AdventureCard;
+//
+//import org.example.*;
+//import org.example.States.*;
+//
+//import java.util.List;
+//
+//public class OpenSpace extends AdventureCard {
+//    List<GameState> phases;
+//
+//    @Override
+//    public void playCard(Game game) {
+//        this.phases.add(new DeclareEnginePowerState(game));
+//    }
+//
+//    @Override
+//    public void nextState() {
+//
+//    }
+//
+//    @Override
+//    public void endCard() {
+//
+//    }
+//}

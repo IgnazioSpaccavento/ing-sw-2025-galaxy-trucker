@@ -1,34 +1,24 @@
-package org.example.States;
+package org.example.States.MeteorSwarm;
 
-import org.example.AdventureCard.AdventureCard;
 import org.example.Components.*;
 import org.example.DataStructures.MutablePair;
+import org.example.EnumerationType.Direction;
 import org.example.Game;
-import org.example.GameState;
 import org.example.Player;
 
 import java.awt.*;
 import java.util.List;
 
-public class LandState extends GameState {
-    Game game;
-    AdventureCard card;
-    List<Integer> enoughAstroPlayers;
-    int currentPlayerIndex;
+public class DefendSmallMeteor extends MeteorSwarmState {
+    private Game game;
+    private Direction direction;
 
-    /*
-    - trovare un modo per sapere se colui che chiama i metodi è quello che ha deciso di atterrare
-    -
-     */
+    public DefendSmallMeteor(Game game, Direction direction){
+        this.game = game;
+        this.direction = direction;
 
-    /// CONSTRUCTOR: ////////////////////////////////////////////////
-    public LandState(Game game, AdventureCard card, List<Integer> enoughAstroPlayers){
-        super(game);
-        this.card = card;
-        this.enoughAstroPlayers = enoughAstroPlayers;
-        while(enoughAstroPlayers.get(currentPlayerIndex) == 0)
-            currentPlayerIndex++;
     }
+
 
     @Override
     public void addCargo(Player player, int indexChosen, Point component) {
@@ -60,6 +50,7 @@ public class LandState extends GameState {
 
     }
 
+
     @Override
     public void chooseToAttack(Player player, boolean choice) {
 
@@ -85,10 +76,12 @@ public class LandState extends GameState {
 
     }
 
+
     @Override
     public void declareCabines(Player player, List<Point> hitCabin) {
 
     }
+
 
     @Override
     public void endCard(Player player) {
@@ -105,32 +98,14 @@ public class LandState extends GameState {
 
     }
 
-    /**
-     * Handles a player's decision to land on the abandoned ship or pass.
-     * If the player lands, the state advances to the next phase.
-     * If the player passes, the turn moves to the next player.
-     *
-     * @param player The player making the decision
-     * //@param land True if the player chooses to land, false otherwise
-     * @throws IllegalStateException If it's not the landing phase or not the player's turn
-     */
     @Override
     public void land(Player player) {
-        // is it your turn?
-        //controllo giocatore
 
-        card.setPlayerWhoChose(currentPlayerIndex);
-        card.nextState();
     }
 
     @Override
-    public void pass(Player player){
-        // is it your turn?
-        //controllo giocatore
+    public void pass(Player player) {
 
-        while(enoughAstroPlayers.get(currentPlayerIndex) == 0) {
-            currentPlayerIndex++;
-        }
     }
 
     @Override
@@ -173,6 +148,7 @@ public class LandState extends GameState {
 
     }
 
+
     @Override
     public void shiftClockWise90(Player player, int idComponent) {
 
@@ -202,6 +178,4 @@ public class LandState extends GameState {
     public void endState(Player player) {
 
     }
-
-
 }

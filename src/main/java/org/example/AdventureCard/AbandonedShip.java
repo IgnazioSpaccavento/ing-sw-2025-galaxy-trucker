@@ -5,7 +5,6 @@ import org.example.Game;
 import org.example.GameState;
 import org.example.Player;
 import org.example.Ship.Ship;
-import org.example.States.LandState;
 import org.example.States.DrawCardState;
 
 import java.util.*;
@@ -65,8 +64,8 @@ public class AbandonedShip extends AdventureCard {
      */
     public void playCard(Game game) {
         this.game = game;
-        phases.add(new LandState(game, this, enoughAstroPlayers));
-        /*
+        /*phases.add(new LandState(game, this, enoughAstroPlayers));
+
         phases = new ArrayDeque<>();
         phases.add(new DrawCardState(game));
         phases.add(new LandState(game, this));
@@ -85,7 +84,7 @@ public class AbandonedShip extends AdventureCard {
 
     }
 
-    @Override
+
     public void stepBack(Player player) {
 
     }

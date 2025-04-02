@@ -1,10 +1,9 @@
-package org.example.States;
+package org.example.States.AbandonedStation;
 
-import org.example.AdventureCard.AdventureCard;
+import org.example.AdventureCard.AbandonedStation;
 import org.example.Components.*;
 import org.example.DataStructures.MutablePair;
 import org.example.Game;
-import org.example.GameState;
 import org.example.Player;
 
 import java.awt.*;
@@ -14,33 +13,38 @@ import java.util.List;
 /**
  * In this State, the player can perform actions on the Cargo Holds (removing, redistributing, adding cargos)
  */
-public class GainCargoState extends GameState {
-    private AdventureCard card;
+public class CargoStation extends AbandonedStationState {
+    private Game game;
+    private AbandonedStation card;
     private List<Color> availableCargos;
     private List<Color> chosenCargosList;
     private int landingPlayer;
 
-    public GainCargoState(Game game, AdventureCard card, List<Color> availableCargos){
-        super(game);
+    public CargoStation(Game game, AbandonedStation card, List<Color> availableCargos){
+        this.game = game;
         this.card = card;
         this.availableCargos = availableCargos;
         this.chosenCargosList = new ArrayList<>();
+        this.landingPlayer = getLandingPlayer();
     }
 
     @Override
     public void ready(Player player) {
+        /*if(!allowedToChoose(player, landingPlayer))
+            throw new IllegalStateException("Not your turn!");
+*/
+        game.stepBack(player, card.getLostDays());
         card.nextState();
     }
 
     @Override
     public void addCargo(Player player, int indexChosenCargo, Point component) {
-        landingPlayer = card.getPlayerWhoChose();
         /*if(!allowedToChoose(player, landingPlayer))
             throw new IllegalStateException("Not your turn!");*/
-
+        CargoHold c = (CargoHold) player.getShip().getComponent(component.x, component.y);
         if(availableCargos.get(indexChosenCargo) != null){
             Color chosenCargo = availableCargos.get(indexChosenCargo);
-            CargoHold c = (CargoHold) player.getShip().getComponent(component.x, component.y);
+
             if(chosenCargo != Color.RED && c.getAvailableSpace() > 0){
                 c.addCargo(indexChosenCargo, chosenCargo);
                 availableCargos.add(indexChosenCargo, null);
@@ -57,15 +61,10 @@ public class GainCargoState extends GameState {
     }
 
 
-    // Se schiaccia due volte lo stesso indice sullo stesso CargoHold
-    // viene rimossa la merce nella posizione indicata dall'indice
-    // Se schiaccia due CargoHold diversi, scambia la posizione delle merci
-    // indicate dagli indici
     @Override
     public void removeCargo(Player player, int indexCargo1, CargoHold cargoHold1, int indexCargo2, CargoHold cargoHold2) {
-        //controllo giocatore
-
-        /// ANCORA DA FARE I CONTROLLI
+        /*if(!allowedToChoose(player, landingPlayer))
+            throw new IllegalStateException("Not your turn!");*/
 
         // Removal:
         if(cargoHold1.equals(cargoHold2))
@@ -89,6 +88,17 @@ public class GainCargoState extends GameState {
 
     }
 
+    @Override
+    public void removeAstronaut(Player player, List<MutablePair<Point, Integer>> astronaut) {
+
+    }
+
+    @Override
+    public void removeBattery(Player player, Point component) {
+
+    }
+
+
     /// NOT IMPLEMENTED /////////
 
     @Override
@@ -106,8 +116,6 @@ public class GainCargoState extends GameState {
 
     }
 
-
-
     @Override
     public void chooseDoubleEngine(Player player, DoubleEngine doubleEngine, BatteryComponent batteryComponent) {
 
@@ -117,6 +125,7 @@ public class GainCargoState extends GameState {
     public void choosePlanet(Player player, int indexOfPlanet) {
 
     }
+
 
     @Override
     public void chooseToAttack(Player player, boolean choice) {
@@ -147,6 +156,7 @@ public class GainCargoState extends GameState {
     public void declareCabines(Player player, List<Point> hitCabin) {
 
     }
+
 
     @Override
     public void endCard(Player player) {
@@ -183,15 +193,7 @@ public class GainCargoState extends GameState {
 
     }
 
-    @Override
-    public void removeAstronaut(Player player, List<MutablePair<Point, Integer>> astronaut) {
 
-    }
-
-    @Override
-    public void removeBattery(Player player, Point component) {
-
-    }
 
     @Override
     public void shiftClockWise90(Player player, int idComponent) {

@@ -2,7 +2,7 @@ package org.example.Ship;
 
 import org.example.Components.*;
 
-import static org.example.EnumerationType.ConnectionType.SMOOTH;
+import static org.example.EnumerationType.ConnectionType.*;
 
 
 public class ShipOne extends Ship{
@@ -23,6 +23,4 @@ public class ShipOne extends Ship{
         setEmptyInRow(6, new int[]{6, 7, 8});
         shipMatrix[5][7] = new Empty(SMOOTH,SMOOTH,SMOOTH,SMOOTH,-2);
     }
-
-
 }

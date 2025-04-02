@@ -1,56 +1,49 @@
 package org.example.AdventureCard;
 
+import java.awt.*;
 import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
-import java.awt.Color;
 
-import org.example.DataStructures.MutablePair;
-import org.example.Game;
-import org.example.GameController;
-import org.example.GameState;
-import org.example.Player;
-import org.example.Ship.Ship;
+import org.example.States.AbandonedStation.*;
+import org.example.DataStructures.*;
 import org.example.States.*;
+import org.example.*;
 
-/**
- * Class for Abandoned Station card
- */
 public class AbandonedStation extends AdventureCard {
     private int neededAstros;
     private int lostDays;
     private List<Color> cargos ;
-    private List<Integer> enoughAstroPlayers;
-    private Deque<GameState> phases;
-    private Game game;
-    private int landingPlayer;
 
+    private Game game;
+    private Deque<GameState> phases;
+    private List<Integer> enoughAstroPlayers;
 
     public AbandonedStation(int neededAstros, int lostDays, List<Color> cargos){
+        this.game = game;
         this.neededAstros = neededAstros;
         this.lostDays = lostDays;
-        this.enoughAstroPlayers = new ArrayList<>();
         this.cargos = new ArrayList<>();
         this.cargos.addAll(cargos);
-    }
 
-    @Override
-    public void playCard(Game game) {
-        this.game = game;
         List<MutablePair<Player, Integer>> ranking = game.getRanking();
         for(int i = 0; i < ranking.size(); i++){
             if(ranking.get(i).getKey().getShip().getNumAstronaut() >= neededAstros)
                 enoughAstroPlayers.add(i, 1);
             else enoughAstroPlayers.add(i, 0);
         }
-        phases.add(new LandState(game, this, enoughAstroPlayers));
-        phases.add(new GainCargoState(game, this, cargos));
+    }
+
+    @Override
+    public void playCard(Game game) {
+        this.game = game;
+        phases.add(new LandStation(game, enoughAstroPlayers));
+        phases.add(new CargoStation(game, this, cargos));
         nextState();
     }
 
     @Override
     public void endCard(){
-        this.game.stepBack(this.game.getRanking().get(landingPlayer).getKey(), this.lostDays);
         this.game.setNewGameState(new DrawCardState(this.game));
     }
 
