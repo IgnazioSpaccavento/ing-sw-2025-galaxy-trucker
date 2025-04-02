@@ -12,7 +12,7 @@ import java.util.List;
 import static org.example.EnumerationType.ConnectionType.SMOOTH;
 
 public abstract class Ship {
-    private Map<Class<? extends Component>, List<MutablePair<Integer, Point>>>componentTypeLists;
+    private Map<Class<? extends Component>, List<MutablePair<Component, Point>>>componentTypeLists;
     private int numLostComponent;
     private int numBatteries;
     private int numAstronaut;
@@ -54,7 +54,7 @@ public abstract class Ship {
     // Ship making:
     public void putComponent(int row, int col, Component component){
         shipMatrix[row][col] = component;
-        MutablePair<Integer, Point> addedComponent = new MutablePair<>(component.getId(), new Point(row, col));
+        MutablePair<Component, Point> addedComponent = new MutablePair<>(component, new Point(row, col));
         componentTypeLists.computeIfAbsent(component.getClass(), k -> new ArrayList<>()).add(addedComponent);
     }
     public void bookComponent(int id){
@@ -69,7 +69,7 @@ public abstract class Ship {
     public int getNumBatteries(){return this.numBatteries;}
     public Component[][] getShipMatrix(){return this.shipMatrix;}
     public Component getComponent(int row, int col) {return this.shipMatrix[row][col];}
-    public List<MutablePair<Integer, Point>> getComponentType(Class<? extends Component> type) {
+    public List<MutablePair<Component, Point>> getComponentType(Class<? extends Component> type) {
         return componentTypeLists.getOrDefault(type, Collections.emptyList());
     }
     //Setters:

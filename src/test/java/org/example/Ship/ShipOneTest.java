@@ -30,11 +30,11 @@ public class ShipOneTest{
         ship.putComponent(8, 9, singleCannon);
         ship.putComponent(8, 8, doubleCannon);
 
-        List<MutablePair<Integer, Point>> listSingleCannons = ship.getComponentType(SingleCannon.class);
-        List<MutablePair<Integer, Point>> listDoubleCannons = ship.getComponentType(DoubleCannon.class);
+        List<MutablePair<Component, Point>> listSingleCannons = ship.getComponentType(SingleCannon.class);
+        List<MutablePair<Component, Point>> listDoubleCannons = ship.getComponentType(DoubleCannon.class);
 
-        MutablePair<Integer, Point> expectedSingle = new MutablePair<>(12, new Point(8, 9));
-        MutablePair<Integer, Point> expectedDouble = new MutablePair<>(13, new Point(8, 8));
+        MutablePair<Component, Point> expectedSingle = new MutablePair<>(singleCannon, new Point(8, 9));
+        MutablePair<Component, Point> expectedDouble = new MutablePair<>(doubleCannon, new Point(8, 8));
 
         assertEquals(singleCannon, ship.getComponent(8, 9));
         assertTrue(listSingleCannons.contains(expectedSingle));
