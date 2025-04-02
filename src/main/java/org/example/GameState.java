@@ -16,6 +16,7 @@ public abstract class GameState {
         this.game = game;
     }
 
+    public GameState(){}
 
     /// ABSTRACT METHODS //////////////////////////////////////////////////////
     public abstract void addCargo(Player player, int indexChosen, CargoHold c);

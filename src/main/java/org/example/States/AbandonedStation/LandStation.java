@@ -1,34 +1,29 @@
-package org.example.States;
+package org.example.States.AbandonedStation;
 
 import org.example.AdventureCard.AdventureCard;
 import org.example.Components.*;
-import org.example.DataStructures.MutablePair;
 import org.example.Game;
-import org.example.GameState;
 import org.example.Player;
 
 import java.awt.*;
 import java.util.List;
 
-public class LandState extends GameState {
+public class LandStation extends AbandonedStationState {
     Game game;
     AdventureCard card;
-    List<Integer> enoughAstroPlayers;
     int currentPlayerIndex;
+    List<Integer> enoughAstroPlayers;
 
-    /*
-    - trovare un modo per sapere se colui che chiama i metodi è quello che ha deciso di atterrare
-    -
-     */
 
     /// CONSTRUCTOR: ////////////////////////////////////////////////
-    public LandState(Game game, AdventureCard card, List<Integer> enoughAstroPlayers){
-        super(game);
+    public LandStation(Game game, List<Integer> enoughAstroPlayers){
+        this.game = game;
         this.card = card;
         this.enoughAstroPlayers = enoughAstroPlayers;
         while(enoughAstroPlayers.get(currentPlayerIndex) == 0)
             currentPlayerIndex++;
     }
+
     /**
      * Handles a player's decision to land on the abandoned ship or pass.
      * If the player lands, the state advances to the next phase.
@@ -43,7 +38,7 @@ public class LandState extends GameState {
         if(!allowedToChoose(player, currentPlayerIndex))
             throw new IllegalStateException(player.getNickname() + " isn't your turn now");
 
-        card.setPlayerWhoChose(currentPlayerIndex);
+        setLandingPlayer(currentPlayerIndex);
         card.nextState();
     }
 
