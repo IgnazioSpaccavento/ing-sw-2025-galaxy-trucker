@@ -1,6 +1,7 @@
 package org.example.AdventureCard;
 
 import java.awt.*;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
@@ -20,11 +21,11 @@ public class AbandonedStation extends AdventureCard {
     private List<Integer> enoughAstroPlayers;
 
     public AbandonedStation(int neededAstros, int lostDays, List<Color> cargos){
-        this.game = game;
         this.neededAstros = neededAstros;
         this.lostDays = lostDays;
         this.cargos = new ArrayList<>();
         this.cargos.addAll(cargos);
+        this.phases = new ArrayDeque<>();
 
         List<MutablePair<Player, Integer>> ranking = game.getRanking();
         for(int i = 0; i < ranking.size(); i++){
@@ -57,8 +58,9 @@ public class AbandonedStation extends AdventureCard {
     public void nextState() {
         if(this.phases.peek() != null)
             this.game.setNewGameState(this.phases.pop());
-        else endCard();
+        else game.setNewGameState(new DrawCardState(this.game));
     }
+
 
     public int getNeededAstros(){return this.neededAstros;}
     public List<Color> getCargoList(){return this.cargos;}

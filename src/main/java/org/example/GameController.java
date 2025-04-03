@@ -66,7 +66,7 @@ public class GameController {
 
 
     public void completedShip(Player player){}
-    public void useShield(Player player, Point coordinates){game.getCurrState().useShield(player, coordinates);}
+    public void useShield(Player player, Point coordinates){game.getCurrState().activate(player, coordinates);}
 
     public void throwDices(Player player){game.getCurrState().throwDices(player);}
 

@@ -22,13 +22,13 @@ class SmugglersTest {
 
     @BeforeEach
     void setUp() {
-        game = new Game();
+        game = new Game(1);
         smugglers = new Smugglers(2, 3, Arrays.asList(Color.RED, Color.BLUE), 5);
     }
 
     @AfterEach
     void tearDown() {
-        game = new Game();
+        game = new Game(1);
         smugglers = null;
     }
 

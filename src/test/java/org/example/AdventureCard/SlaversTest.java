@@ -25,13 +25,13 @@ class SlaversTest {
 
     @BeforeEach
     void setUp() {
-        game = new Game();
+        game = new Game(1);
         slavers = new Slavers(3, 2, 10, 5);
     }
 
     @AfterEach
     void tearDown() {
-        game = new Game();
+        game = new Game(1);
         slavers = null;
     }
 

@@ -211,7 +211,7 @@
 //     * Not used in this state.
 //     */
 //    @Override
-//    public void useShield(Player player, Point coordinates) {}
+//    public void activate(Player player, Point coordinates) {}
 //
 //    /**
 //     * Not used in this state.

@@ -171,7 +171,7 @@ public class ChooseToAttackState extends SmugglersState {
     }
 
     @Override
-    public void useShield(Player player, Point coordinates) {
+    public void activate(Player player, Point coordinates) {
 
     }
 

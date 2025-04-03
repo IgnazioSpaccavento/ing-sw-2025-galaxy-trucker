@@ -210,7 +210,7 @@ public class BigCannonFireState extends PiratesState {
     }
 
     @Override
-    public void useShield(Player player, Point coordinates) {
+    public void activate(Player player, Point coordinates) {
 
     }
 

@@ -153,7 +153,7 @@ public class LandStation extends AbandonedStationState {
     }
 
     @Override
-    public void useShield(Player player, Point coordinates) {
+    public void activate(Player player, Point coordinates) {
 
     }
 

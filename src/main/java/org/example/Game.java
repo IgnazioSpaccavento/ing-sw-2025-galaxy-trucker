@@ -13,17 +13,19 @@ public class Game {
     private Stack<AdventureCard> deck;
     private List<List<AdventureCard>> smallDeck;
     private Stack<Component> availableComponent;
+    private int level;
 
     private GameState currState;
 
-    public Game(){
+    public Game(int level){
         this.ranking = new ArrayList<>();
         this.deck = new Stack<>();
         this.currState = new GameStartState(this);
+        this.level = level;
         makeDeck();
     }
 
-
+    public int getLevel(){return this.level;}
     public void setNewGameState(GameState newState){
         this.currState = newState;
     }
