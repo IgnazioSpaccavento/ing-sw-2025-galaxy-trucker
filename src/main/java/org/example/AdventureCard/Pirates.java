@@ -26,7 +26,6 @@ public class Pirates extends AdventureCard {
     private int currentPlayer;
     private List<Player> defeatedPlayers;
     private int currentPlayerCannon;
-    private int cannonFireState;
     private int dices;
 
     public Pirates(int cannonStrength, int credit, List<CannonFire> fire, int lostDays){
@@ -37,7 +36,7 @@ public class Pirates extends AdventureCard {
         this.currentPlayer = 0;
         this.defeatedPlayers = new ArrayList<>();
         this.currentPlayerCannon = 0;
-        this.cannonFireState = 0;
+        this.phases = new ArrayDeque<>();
     }
 
     @Override
@@ -56,25 +55,20 @@ public class Pirates extends AdventureCard {
     public void nextState() {
         if (!this.phases.isEmpty()) {
             this.game.setNewGameState(this.phases.pop());
-        }
-        else if(cannonFireState == 1) {
+        } else if (defeatedPlayers.isEmpty()) {
             endCard();
         } else {
-            if(defeatedPlayers.isEmpty()) {
-                endCard();
-            } else {
-                for(CannonFire cannon :  fire) {
-                    if(cannon.getDimension().equals(BIG)) {
-                        phases.add(new BigCannonFireState(game, this, currentPlayerCannon, cannon));
-                    }
-                    else {
-                        phases.add(new SmallCannonFireState(game, this, currentPlayerCannon, cannon));
-                    }
+            for(CannonFire cannon :  fire) {
+                if(cannon.getDimension().equals(BIG)) {
+                    phases.add(new BigCannonFireState(game, this, currentPlayerCannon, cannon));
                 }
-                cannonFireState = 1;
-                dices = 0;
-                this.game.setNewGameState(this.phases.pop());
+                else {
+                    phases.add(new SmallCannonFireState(game, this, currentPlayerCannon, cannon));
+                }
             }
+            currentPlayerCannon = 0;
+            dices = 0;
+            this.game.setNewGameState(this.phases.pop());
         }
     }
 
@@ -93,17 +87,21 @@ public class Pirates extends AdventureCard {
 
     public void nextPlayerCannon() {
         currentPlayerCannon++;
-        if (currentPlayerCannon != defeatedPlayers.size()) {
+        if (currentPlayerCannon == defeatedPlayers.size()) {
             if (this.phases.isEmpty()) {
                 endCard();
             } else {
                 dices = 0;
+                currentPlayerCannon = 0;
                 this.game.setNewGameState(this.phases.pop());
             }
         }
     }
 
     public boolean checkPlayerCannon(Player player) {
+        if (currentPlayerCannon >= defeatedPlayers.size()) {
+            return false;
+        }
         Player allowedPlayer = defeatedPlayers.get(currentPlayerCannon);
         return(player.equals(allowedPlayer));
     }

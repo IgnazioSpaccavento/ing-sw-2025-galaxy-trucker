@@ -26,6 +26,7 @@ public class Slavers extends AdventureCard {
         this.lostDays = lostDays;
         this.credit = credit;
         this.cannonStrength = cannonStrength;
+        this.phases = new ArrayDeque<>();
     }
 
     @Override
@@ -41,7 +42,8 @@ public class Slavers extends AdventureCard {
         if (defeat == 1) {  //se slavers sconfitti
             this.phases.pop();
             this.game.setNewGameState(this.phases.pop());
-        } else if (defeat == 0) { //se slavers non sconfitti
+        }
+        if (defeat == 0) { //se slavers non sconfitti
             this.game.setNewGameState(this.phases.pop());
         }
     }

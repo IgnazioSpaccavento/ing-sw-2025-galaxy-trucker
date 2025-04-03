@@ -2,9 +2,7 @@ package org.example.AdventureCard;
 
 import org.example.Game;
 import org.example.GameState;
-import org.example.Player;
 import org.example.States.*;
-import org.example.States.Slavers.DefeatSlaversState;
 import org.example.States.Smugglers.ChooseToAttackState;
 import org.example.States.Smugglers.DeclareCannonPowerState;
 import org.example.States.Smugglers.DefeatSmugglersState;
@@ -22,8 +20,8 @@ public class Smugglers extends AdventureCard {
     Deque<GameState> phases;
     Game game;
     private int currentPlayer;
-    private int defeat = 0;
-    private int finishChoose = 0;
+    private int defeat;
+    private int finishChoose;
 
 
     public Smugglers(int lostCargo, int lostDays, List<Color> cargo, int cannonStrength){
@@ -32,6 +30,9 @@ public class Smugglers extends AdventureCard {
         this.cargo = cargo;
         this.cannonStrength = cannonStrength;
         this.currentPlayer = 0;
+        this.defeat = 0;
+        this.finishChoose = 0;
+        this.phases = new ArrayDeque<>();
     }
 
     @Override
@@ -52,10 +53,12 @@ public class Smugglers extends AdventureCard {
             if (finishChoose == 0) {  //se siamo in declareCannonPower
                 this.phases.pop();
                 this.game.setNewGameState(this.phases.pop());
-            } else if (finishChoose == 1) { //se siamo in chooseAttack e ha scelto di prendere le ricompense
+            }
+            if (finishChoose == 1) { //se siamo in chooseAttack e ha scelto di prendere le ricompense
                 this.game.setNewGameState(this.phases.pop());
             }
-        } else if (defeat == 0) { //se smugglers non sconfitti
+        }
+        if (defeat == 0) { //se smugglers non sconfitti
             this.game.setNewGameState(this.phases.pop());
         }
     }
