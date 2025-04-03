@@ -35,4 +35,9 @@ public class Epidemic extends AdventureCard {
 
     }
 
+    @Override
+    public void nextPlayer() {
+
+    }
+
 }

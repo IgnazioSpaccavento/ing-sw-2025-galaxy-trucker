@@ -57,6 +57,11 @@ public class DefeatSmugglersState extends SmugglersState {
         card.nextPlayer();
     }
 
+    @Override
+    public void throwDices(Player player) {
+
+    }
+
 
     @Override
     public void addCargo(Player player, int indexChosen, Point component) {

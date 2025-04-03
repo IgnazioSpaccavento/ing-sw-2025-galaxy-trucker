@@ -46,6 +46,11 @@ public class DefeatSlaversState extends SlaversState{
     }
 
     @Override
+    public void throwDices(Player player) {
+
+    }
+
+    @Override
     public void addCargo(Player player, int indexChosen, Point component) {
 
     }

@@ -180,4 +180,9 @@ public class ChooseToAttackState extends SmugglersState {
 
     }
 
+    @Override
+    public void throwDices(Player player) {
+
+    }
+
 }

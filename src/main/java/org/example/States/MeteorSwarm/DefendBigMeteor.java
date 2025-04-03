@@ -174,4 +174,9 @@ public class DefendBigMeteor extends MeteorSwarmState{
     public void endState(Player player) {
 
     }
+
+    @Override
+    public void throwDices(Player player) {
+
+    }
 }

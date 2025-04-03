@@ -171,4 +171,9 @@ public class StarDustState extends GameState {
 
     }
 
+    @Override
+    public void throwDices(Player player) {
+
+    }
+
 }

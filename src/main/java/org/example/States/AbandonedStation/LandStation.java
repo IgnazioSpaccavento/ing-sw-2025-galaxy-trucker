@@ -163,6 +163,11 @@ public class LandStation extends AbandonedStationState {
     }
 
     @Override
+    public void throwDices(Player player) {
+
+    }
+
+    @Override
     public void selectSmooth(Player player, Point coordinates) {
 
     }

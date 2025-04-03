@@ -86,6 +86,11 @@ public class DrawCardState extends GameState {
     }
 
     @Override
+    public void throwDices(Player player) {
+
+    }
+
+    @Override
     public void selectSmooth(Player player, Point coordinates) {}
     @Override
     public void declareCabines(Player player, java.util.List<Point> hitCabin){}

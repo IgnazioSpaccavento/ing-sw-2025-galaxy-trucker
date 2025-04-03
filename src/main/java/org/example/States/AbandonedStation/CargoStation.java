@@ -224,4 +224,9 @@ public class CargoStation extends AbandonedStationState {
     public void endState(Player player) {
 
     }
+
+    @Override
+    public void throwDices(Player player) {
+
+    }
 }

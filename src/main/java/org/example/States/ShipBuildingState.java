@@ -191,6 +191,11 @@ public class ShipBuildingState extends GameState {
     }
 
     @Override
+    public void throwDices(Player player) {
+
+    }
+
+    @Override
     public void pickDeck(Player player, int deckIndex) {
         List<AdventureCard> selectedSmallDeck = smallDeck.get(deckIndex);
         /*

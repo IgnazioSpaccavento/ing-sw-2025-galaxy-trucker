@@ -200,4 +200,9 @@ public class DeclareCannonPowerState extends SmugglersState {
     public void endState(Player player) {
 
     }
+
+    @Override
+    public void throwDices(Player player) {
+
+    }
 }

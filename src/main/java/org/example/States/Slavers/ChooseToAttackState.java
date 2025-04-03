@@ -197,4 +197,9 @@ public class ChooseToAttackState extends SlaversState {
 
     }
 
+    @Override
+    public void throwDices(Player player) {
+
+    }
+
 }

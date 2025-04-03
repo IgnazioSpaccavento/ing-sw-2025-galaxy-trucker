@@ -8,4 +8,5 @@ public abstract class AdventureCard {
     public abstract void playCard(Game game);
     public abstract void nextState();
     public abstract void endCard();
+    public abstract void nextPlayer();
 }

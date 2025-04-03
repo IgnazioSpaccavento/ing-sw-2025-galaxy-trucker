@@ -80,6 +80,11 @@ public class GameStartState extends GameState {
     }
 
     @Override
+    public void throwDices(Player player) {
+
+    }
+
+    @Override
     public void shiftClockWise90(Player player, int idComponent) {}
 
     public void selectSmooth(Player player, Point coordinates) {}

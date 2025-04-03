@@ -65,6 +65,8 @@ public abstract class GameState {
 
     public abstract void endState(Player player);
 
+    public abstract void throwDices(Player player);
+
 
 
 

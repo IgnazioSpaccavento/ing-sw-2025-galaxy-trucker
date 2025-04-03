@@ -201,4 +201,9 @@ public class DeclareCannonPowerState extends SlaversState {
     public void endState(Player player) {
 
     }
+
+    @Override
+    public void throwDices(Player player) {
+
+    }
 }

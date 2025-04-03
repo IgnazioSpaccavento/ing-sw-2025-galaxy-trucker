@@ -59,6 +59,11 @@ public class VictorySmugglersState extends SmugglersState {
     }
 
     @Override
+    public void throwDices(Player player) {
+
+    }
+
+    @Override
     public void bookComponent(Player player, int idComponent) {
 
     }

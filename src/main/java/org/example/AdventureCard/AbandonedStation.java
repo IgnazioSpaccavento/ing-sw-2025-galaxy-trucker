@@ -47,6 +47,11 @@ public class AbandonedStation extends AdventureCard {
         this.game.setNewGameState(new DrawCardState(this.game));
     }
 
+    @Override
+    public void nextPlayer() {
+
+    }
+
 
     @Override
     public void nextState() {

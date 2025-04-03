@@ -64,11 +64,10 @@ public class Smugglers extends AdventureCard {
     @Override
     public void endCard() {this.game.setNewGameState(new DrawCardState(game));}
 
-
+    @Override
     public void nextPlayer() {
         currentPlayer++;
         if (currentPlayer != game.getRanking().size()) {
-            defeat = 0;
             phases = new ArrayDeque<>();
             phases.add(new DeclareCannonPowerState(game, this, currentPlayer, cannonStrength));
             phases.add(new DefeatSmugglersState(game, this, currentPlayer, lostCargo));

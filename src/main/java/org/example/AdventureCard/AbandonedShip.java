@@ -84,6 +84,11 @@ public class AbandonedShip extends AdventureCard {
 
     }
 
+    @Override
+    public void nextPlayer() {
+
+    }
+
 
     public void stepBack(Player player) {
 

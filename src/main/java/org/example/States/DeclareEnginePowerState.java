@@ -173,4 +173,9 @@ public class DeclareEnginePowerState extends GameState {
     public void endState(Player player) {
 
     }
+
+    @Override
+    public void throwDices(Player player) {
+
+    }
 }
