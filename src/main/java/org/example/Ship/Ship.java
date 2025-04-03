@@ -13,6 +13,11 @@ import static org.example.EnumerationType.ConnectionType.SMOOTH;
 
 public abstract class Ship {
     private Map<Class<? extends Component>, List<MutablePair<Component, Point>>>componentTypeLists;
+    private Map<Integer, Integer> vulnerableFront;
+    private Map<Integer, Integer> vulnerableRight;
+    private Map<Integer, Integer> vulnerableBack;
+    private Map<Integer, Integer> vulnerableLeft;
+
     private int numLostComponent;
     private int numBatteries;
     private int numAstronaut;
