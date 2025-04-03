@@ -51,18 +51,35 @@ public class DefendBigMeteor extends MeteorSwarmState{
                             // Se c'è un cannone doppio nella posizione (j, diceResult), il giocatore può difendersi ==> ==> setDefended(i, 2)
                             for(int k = 0; k < listSingleCannon.size(); k++){
                                 Point coordinates = listSingleCannon.get(k).getValue();
-                                if(coordinates.x == variable && coordinates.y == diceResult){
-                                    setDefended(i, 1);
-                                    setReady(i, currentPlayer);
-                                    defended = true;
+                                if(game.getLevel() == 1){
+                                    if(coordinates.x == variable && coordinates.y == diceResult){
+                                        setDefended(i, 1);
+                                        setReady(i, currentPlayer);
+                                        defended = true;
+                                    }
+                                }
+                                else if(game.getLevel() == 2){
+                                    if(coordinates.x == variable && (coordinates.y == diceResult || coordinates.y == diceResult+1 || coordinates.y == diceResult-1)){
+                                        setDefended(i, 1);
+                                        setReady(i, currentPlayer);
+                                        defended = true;
+                                    }
                                 }
                             }
                             if(!defended){
                                 for(int k = 0; k < listDoubleCannon.size(); k++){
                                     Point coordinates = listDoubleCannon.get(k).getValue();
-                                    if(coordinates.x == variable && coordinates.y == diceResult){
-                                        setDefended(i, 2);
-                                        defended = true;
+                                    if(game.getLevel() == 1){
+                                        if(coordinates.x == variable && coordinates.y == diceResult){
+                                            setDefended(i, 2);
+                                            defended = true;
+                                        }
+                                    }
+                                    else if(game.getLevel() == 2){
+                                        if(coordinates.x == variable && (coordinates.y == diceResult || coordinates.y == diceResult+1 || coordinates.y == diceResult-1)){
+                                            setDefended(i, 2);
+                                            defended = true;
+                                        }
                                     }
                                 }
                             }
@@ -82,18 +99,35 @@ public class DefendBigMeteor extends MeteorSwarmState{
                             // Se c'è un cannone doppio nella posizione (diceResult, j), il giocatore può difendersi ==> ==> setDefended(i, 2)
                             for(int k = 0; k < listSingleCannon.size(); k++){
                                 Point coordinates = listSingleCannon.get(k).getValue();
-                                if(coordinates.x == diceResult && coordinates.y == variable){
-                                    setDefended(i, 1);
-                                    setReady(i, currentPlayer);
-                                    defended = true;
+                                if(game.getLevel() == 1){
+                                    if(coordinates.x == diceResult && coordinates.y == variable){
+                                        setDefended(i, 1);
+                                        setReady(i, currentPlayer);
+                                        defended = true;
+                                    }
+                                }
+                                else if(game.getLevel() == 2){
+                                    if((coordinates.x == diceResult || coordinates.x == diceResult+1 || coordinates.x == diceResult-1) && coordinates.y == variable){
+                                        setDefended(i, 1);
+                                        setReady(i, currentPlayer);
+                                        defended = true;
+                                    }
                                 }
                             }
                             if(!defended){
                                 for(int k = 0; k < listDoubleCannon.size(); k++){
                                     Point coordinates = listDoubleCannon.get(k).getValue();
-                                    if(coordinates.x == diceResult && coordinates.y == variable){
-                                        setDefended(i, 2);
-                                        defended = true;
+                                    if(game.getLevel() == 1){
+                                        if(coordinates.x == diceResult && coordinates.y == variable){
+                                            setDefended(i, 2);
+                                            defended = true;
+                                        }
+                                    }
+                                    else if(game.getLevel() == 2){
+                                        if((coordinates.x == diceResult || coordinates.x == diceResult+1 || coordinates.x == diceResult-1 )&& coordinates.y == variable){
+                                            setDefended(i, 2);
+                                            defended = true;
+                                        }
                                     }
                                 }
                             }
@@ -114,18 +148,35 @@ public class DefendBigMeteor extends MeteorSwarmState{
                             // Se c'è un cannone doppio nella posizione (diceResult, j), il giocatore può difendersi ==> ==> setDefended(i, 2)
                             for(int k = 0; k < listSingleCannon.size(); k++){
                                 Point coordinates = listSingleCannon.get(k).getValue();
-                                if(coordinates.x == variable && coordinates.y == diceResult){
-                                    setDefended(i, 1);
-                                    setReady(i, currentPlayer);
-                                    defended = true;
+                                if(game.getLevel() == 1){
+                                    if(coordinates.x == variable && coordinates.y == diceResult){
+                                        setDefended(i, 1);
+                                        setReady(i, currentPlayer);
+                                        defended = true;
+                                    }
+                                }
+                                else if(game.getLevel() ==2){
+                                    if(coordinates.x == variable && (coordinates.y == diceResult || coordinates.y == diceResult+1 || coordinates.y == diceResult-1)){
+                                        setDefended(i, 1);
+                                        setReady(i, currentPlayer);
+                                        defended = true;
+                                    }
                                 }
                             }
                             if(!defended){
                                 for(int k = 0; k < listDoubleCannon.size(); k++){
                                     Point coordinates = listDoubleCannon.get(k).getValue();
-                                    if(coordinates.x == variable && coordinates.y == diceResult){
-                                        setDefended(i, 2);
-                                        defended = true;
+                                    if(game.getLevel() == 1){
+                                        if(coordinates.x == variable && coordinates.y == diceResult){
+                                            setDefended(i, 2);
+                                            defended = true;
+                                        }
+                                    }
+                                    else if(game.getLevel() == 2){
+                                        if(coordinates.x == variable && (coordinates.y == diceResult || coordinates.y == diceResult+1 || coordinates.y == diceResult-1)){
+                                            setDefended(i, 2);
+                                            defended = true;
+                                        }
                                     }
                                 }
                             }
@@ -144,18 +195,36 @@ public class DefendBigMeteor extends MeteorSwarmState{
                             // Se c'è un cannone doppio nella posizione (diceResult, j), il giocatore può difendersi ==> ==> setDefended(i, 2)
                             for(int k = 0; k < listSingleCannon.size(); k++){
                                 Point coordinates = listSingleCannon.get(k).getValue();
-                                if(coordinates.x == diceResult && coordinates.y == variable){
-                                    setDefended(i, 1);
-                                    setReady(i, currentPlayer);
-                                    defended = true;
+                                if(game.getLevel() == 1){
+                                    if(coordinates.x == diceResult && coordinates.y == variable){
+                                        setDefended(i, 1);
+                                        setReady(i, currentPlayer);
+                                        defended = true;
+                                    }
+                                }
+                                else if(game.getLevel() == 2){
+                                    if((coordinates.x == diceResult || coordinates.x == diceResult+1 || coordinates.x == diceResult-1) && coordinates.y == variable){
+                                        setDefended(i, 1);
+                                        setReady(i, currentPlayer);
+                                        defended = true;
+                                    }
                                 }
                             }
                             if(!defended){
                                 for(int k = 0; k < listDoubleCannon.size(); k++){
                                     Point coordinates = listDoubleCannon.get(k).getValue();
-                                    if(coordinates.x == diceResult && coordinates.y == j){
-                                        setDefended(i, 2);
-                                        defended = true;
+                                    if(game.getLevel() == 1){
+                                        if(coordinates.x == diceResult && coordinates.y == j){
+                                            setDefended(i, 2);
+                                            defended = true;
+                                        }
+                                    }
+                                    else if(game.getLevel() == 2){
+                                        if((coordinates.x == diceResult || coordinates.x == diceResult+1 || coordinates.x == diceResult-1) && coordinates.y == variable){
+                                            setDefended(i, 1);
+                                            setReady(i, currentPlayer);
+                                            defended = true;
+                                        }
                                     }
                                 }
                             }
@@ -174,9 +243,8 @@ public class DefendBigMeteor extends MeteorSwarmState{
     }
 
 
-    // Potremmo chiamarlo direttamente "Use Battery"
     @Override
-    public void useShield(Player player, Point coordinates) {
+    public void activate(Player player, Point coordinates) {
         int playerIndex = game.getPlayerIndex(player);
         if(getDefended(playerIndex) != 2)
             throw new IllegalStateException("Not your time to choose");
@@ -185,6 +253,14 @@ public class DefendBigMeteor extends MeteorSwarmState{
 
         setDefended(playerIndex, 1);
         setReady(playerIndex, player);
+
+        List<MutablePair<Component, Point>> listOfBatteries = game.getRanking().get(playerIndex).getKey().getShip().getComponentType(BatteryComponent.class);
+        for(int i = 0; i < listOfBatteries.size(); i++){
+            if(listOfBatteries.get(i).getValue().equals(coordinates)){
+                BatteryComponent battery = (BatteryComponent) player.getShip().getComponent(coordinates.x, coordinates.y);
+                battery.removeBattery();
+            }
+        }
 
         if(getReadySize() == getDefended().size())
             card.nextState();
@@ -209,9 +285,9 @@ public class DefendBigMeteor extends MeteorSwarmState{
 
     public boolean checkIfBattery(Player player, Point selected){
         int playerIndex = game.getPlayerIndex(player);
-        List<MutablePair<Component, Point>> listBattery = game.getRanking().get(playerIndex).getKey().getShip().getComponentType(BatteryComponent.class);
-        for(int i = 0; i < listBattery.size(); i++){
-            Point bc = listBattery.get(i).getValue();
+        List<MutablePair<Component, Point>> listOfBatteries = game.getRanking().get(playerIndex).getKey().getShip().getComponentType(BatteryComponent.class);
+        for(int i = 0; i < listOfBatteries.size(); i++){
+            Point bc = listOfBatteries.get(i).getValue();
             BatteryComponent battery = (BatteryComponent) game.getRanking().get(playerIndex).getKey().getShip().getComponent(bc.x, bc.y);
             if(bc.equals(selected) && battery.getAvailability() > 0)
                 return true;

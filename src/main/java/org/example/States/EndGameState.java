@@ -60,7 +60,7 @@
 //    @Override
 //    public void pickDeck(Player player, int deckIndex) {}
 //    @Override
-//    public void useShield(Player player, Point coordinates) {}
+//    public void activate(Player player, Point coordinates) {}
 //    @Override
 //    public void selectSmooth(Player player, Point coordinates) {}
 //    @Override

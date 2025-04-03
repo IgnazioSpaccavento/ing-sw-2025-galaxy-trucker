@@ -1,4 +1,5 @@
 package org.example.AdventureCard;
+import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.List;
 import java.util.ArrayList;
@@ -21,6 +22,7 @@ public class MeteorSwarm extends AdventureCard{
     public MeteorSwarm(List<Meteor> meteors){
         this.meteors = new ArrayList<>();
         this.meteors.addAll(meteors);
+        this.phases = new ArrayDeque<>();
     }
 
     @Override
@@ -40,12 +42,11 @@ public class MeteorSwarm extends AdventureCard{
     public void nextState() {
         if(phases.peek() != null)
             game.setNewGameState(phases.pop());
-        else endCard();
+        else game.setNewGameState(new DrawCardState(game));
     }
 
     @Override
     public void endCard() {
-        game.setNewGameState(new DrawCardState(game));
     }
 
     // Getters:

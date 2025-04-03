@@ -61,7 +61,7 @@ public abstract class GameState {
     public abstract void takeComponent(Player player, int idComponent);
 
     public abstract void uncoverComponent(Player player, int idComponent);
-    public abstract void useShield(Player player, Point coordinates);
+    public abstract void activate(Player player, Point coordinates);
 
     public abstract void endState(Player player);
 
@@ -70,6 +70,16 @@ public abstract class GameState {
 
     /// CHECKS (Old GameController) /////////////////////////////////////////////
 
+    public boolean checkIfBattery(Player player, Point selected){
+        List<MutablePair<Component, Point>> listBattery = player.getShip().getComponentType(BatteryComponent.class);
+        for(int i = 0; i < listBattery.size(); i++){
+            Point bc = listBattery.get(i).getValue();
+            BatteryComponent battery = (BatteryComponent) player.getShip().getComponent(bc.x, bc.y);
+            if(bc.equals(selected) && battery.getAvailability() > 0)
+                return true;
+        }
+        return false;
+    }
 
     public boolean checkLinkagesCompatibility(Player p, int x, int y, Component component) {
         Ship ship = p.getShip();

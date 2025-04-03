@@ -186,8 +186,9 @@ public class DefendSmallMeteor extends MeteorSwarmState {
             card.nextState();
     }
 
+    // Potremmo chiamarlo direttamente useBattery
     @Override
-    public void useShield(Player player, Point coordinates) {
+    public void activate(Player player, Point coordinates) {
         int playerIndex = game.getPlayerIndex(player);
         if(getDefended(playerIndex) != 2)
             throw new IllegalStateException("Not your time to choose!");
@@ -196,6 +197,14 @@ public class DefendSmallMeteor extends MeteorSwarmState {
 
         setDefended(playerIndex, 1);
         setReady(playerIndex, player);
+
+        List<MutablePair<Component, Point>> listOfBatteries = game.getRanking().get(playerIndex).getKey().getShip().getComponentType(BatteryComponent.class);
+        for(int i = 0; i < listOfBatteries.size(); i++){
+            if(listOfBatteries.get(i).getValue().equals(coordinates)){
+                BatteryComponent battery = (BatteryComponent) player.getShip().getComponent(coordinates.x, coordinates.y);
+                battery.removeBattery();
+            }
+        }
 
         if(getReadySize() == getDefended().size())
             card.nextState();
@@ -218,18 +227,7 @@ public class DefendSmallMeteor extends MeteorSwarmState {
             card.nextState();
     }
 
-    public boolean checkIfBattery(Player player, Point selected){
-        int playerIndex = game.getPlayerIndex(player);
-        List<MutablePair<Component, Point>> listBattery = game.getRanking().get(playerIndex).getKey().getShip().getComponentType(BatteryComponent.class);
-        for(int i = 0; i < listBattery.size(); i++){
-            Point bc = listBattery.get(i).getValue();
-            BatteryComponent battery = (BatteryComponent) game.getRanking().get(playerIndex).getKey().getShip().getComponent(bc.x, bc.y);
-            if(bc.equals(selected) && battery.getAvailability() > 0)
-                return true;
-        }
 
-        return false;
-    }
 
 
 
