@@ -5,12 +5,9 @@ import java.util.List;
 import java.util.ArrayList;
 
 import org.example.AdventureCard.ExternalAttack.*;
-import org.example.DataStructures.*;
 import org.example.EnumerationType.*;
-import org.example.Ship.*;
 import org.example.*;
-import org.example.States.MeteorSwarm.DefendSmallMeteor;
-import org.example.States.MeteorSwarm.*;
+import org.example.States.DefendSmallMeteor;
 import org.example.States.*;
 
 public class MeteorSwarm extends AdventureCard{

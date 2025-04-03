@@ -1,6 +1,5 @@
-package org.example.States.MeteorSwarm;
+package org.example.States;
 
-import org.example.AdventureCard.ExternalAttack.Meteor;
 import org.example.AdventureCard.MeteorSwarm;
 import org.example.Components.*;
 import org.example.Components.Component;
@@ -12,8 +11,6 @@ import org.example.Ship.Ship;
 
 import java.awt.*;
 import java.util.List;
-
-import static org.example.EnumerationType.ConnectionType.SMOOTH;
 
 public class DefendBigMeteor extends MeteorSwarmState{
     private Game game;

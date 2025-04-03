@@ -1,4 +1,4 @@
-package org.example.States.MeteorSwarm;
+package org.example.States;
 
 import org.example.AdventureCard.MeteorSwarm;
 import org.example.Components.*;
@@ -10,7 +10,6 @@ import org.example.Player;
 import org.example.Ship.Ship;
 
 import java.awt.*;
-import java.io.Closeable;
 import java.util.ArrayList;
 import java.util.List;
 
