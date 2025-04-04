@@ -35,6 +35,11 @@ public class ChooseToAttackState extends SmugglersState {
         card.nextState();
     }
 
+    public boolean allowedToChoose(Player player, int allowedIndex){
+        Player allowedPlayer = this.game.getRanking().get(allowedIndex).getKey();
+        return(player.equals(allowedPlayer));
+    }
+
     @Override
     public void addCargo(Player player, int indexChosen, Point component) {
 

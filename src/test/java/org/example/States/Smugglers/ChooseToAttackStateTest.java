@@ -3,6 +3,7 @@ package org.example.States.Smugglers;
 import org.example.AdventureCard.Smugglers;
 import org.example.DataStructures.MutablePair;
 import org.example.Game;
+import org.example.GameState;
 import org.example.Player;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -15,7 +16,6 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class ChooseToAttackStateTest {
-
     private Game game;
     private Smugglers smugglers;
     private ChooseToAttackState state;
@@ -36,6 +36,12 @@ public class ChooseToAttackStateTest {
         state = new ChooseToAttackState(game, smugglers, 0);
         smugglers.playCard(game);
 
+    }
+
+    @Test
+    void check(){
+        assertNotNull(game);
+        assertNotNull(game.getRanking());
     }
 
     @Test

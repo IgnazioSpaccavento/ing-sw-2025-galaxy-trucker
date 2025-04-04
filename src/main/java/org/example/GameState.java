@@ -9,7 +9,7 @@ import org.example.Ship.Ship;
 
 //Set of actions that the Player can perform
 public abstract class GameState {
-    protected Game game;
+    public Game game;
 
     /// CONSTRUCTOR ////////////////////////////////////////////////////////////
     public GameState(Game game) {
@@ -216,7 +216,7 @@ public abstract class GameState {
      * @return true if it is "player"'s turn to perform the action
      */
     public boolean allowedToChoose(Player player, int allowedIndex){
-        Player allowedPlayer = game.getRanking().get(allowedIndex).getKey();
+        Player allowedPlayer = this.game.getRanking().get(allowedIndex).getKey();
         return(player.equals(allowedPlayer));
     }
 
