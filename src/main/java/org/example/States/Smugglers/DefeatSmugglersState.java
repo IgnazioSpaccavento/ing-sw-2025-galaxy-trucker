@@ -7,13 +7,15 @@ import org.example.Game;
 import org.example.Player;
 
 import java.awt.*;
+import java.util.ArrayList;
 import java.util.List;
 
 public class DefeatSmugglersState extends SmugglersState {
     Game game;
     Smugglers card;
     int lostCargo;
-    int removedElements = 0;
+    int removedBatteries = 0;
+    List<Color> removedCargos;
     int currentPlayer;
 
     public DefeatSmugglersState(Game game, Smugglers card, int currentPlayer, int lostCargo) {
@@ -21,6 +23,8 @@ public class DefeatSmugglersState extends SmugglersState {
         this.card = card;
         this.lostCargo = lostCargo;
         this.currentPlayer = currentPlayer;
+        this.removedBatteries = 0;
+        this.removedCargos = new ArrayList<>();
     }
 
     @Override
@@ -32,7 +36,22 @@ public class DefeatSmugglersState extends SmugglersState {
             throw new IllegalArgumentException(player.getNickname() + ", you didn't select a correct cargoHold");
         }
         cargoHold.removeCargo(cargoHold.getNumOfCargoByColor(color));
-        removedElements++;
+        removedCargos.add(color);
+    }
+
+    @Override
+    public void addCargo(Player player, Color color, Point component) {
+        if(!allowedToChoose(player, currentPlayer))
+            throw new IllegalStateException("Not your turn!");
+        CargoHold cargoHold = (CargoHold) player.getShip().getComponent(component.x, component.y);
+        if (!removedCargos.contains(color)) {
+            throw new IllegalArgumentException(player.getNickname() + ", you didn't select a correct cargo");
+        }
+        if(cargoHold.getAvailableSpace() == 0) {
+            throw new IllegalArgumentException(player.getNickname() + ", you didn't select a correct cargoHold");
+        }
+        cargoHold.addCargo(cargoHold.getCargo().size(), color);
+        removedCargos.remove(color);
     }
 
     @Override
@@ -44,14 +63,29 @@ public class DefeatSmugglersState extends SmugglersState {
             throw new IllegalArgumentException(player.getNickname() + ", you didn't select a correct batteryComponent");
         }
         battery.removeBattery();
-        removedElements++;
+        removedBatteries++;
+    }
+
+    @Override
+    public void addBattery(Player player, Point component) {
+        if(!allowedToChoose(player, currentPlayer))
+            throw new IllegalStateException("Not your turn!");
+        BatteryComponent battery = (BatteryComponent) player.getShip().getComponent(component.x, component.y);
+        if(battery.getAvailability() == battery.getCapacity()) {
+            throw new IllegalArgumentException(player.getNickname() + ", you didn't select a correct batteryComponent");
+        }
+        if (removedBatteries == 0) {
+            throw new IllegalArgumentException(player.getNickname() + ", you can't retake a battery that isn't been removed");
+        }
+        battery.setAvailable(battery.getAvailability()+1);
+        removedBatteries--;
     }
 
     @Override
     public void endState(Player player) {
         if(!allowedToChoose(player, currentPlayer))
             throw new IllegalStateException("Not your turn!");
-        if ((removedElements != lostCargo)) {
+        if ((removedBatteries + removedCargos.size() != lostCargo)) {
             throw new IllegalStateException(player.getNickname() + ", you didn't removed all cargos");
         }
         card.nextPlayer();
@@ -61,7 +95,6 @@ public class DefeatSmugglersState extends SmugglersState {
     public void throwDices(Player player) {
 
     }
-
 
     @Override
     public void addCargo(Player player, int indexChosen, Point component) {
@@ -119,6 +152,11 @@ public class DefeatSmugglersState extends SmugglersState {
     }
 
     @Override
+    public void deselectDoubleCannon(Player player, DoubleCannon cannon, Point component) {
+
+    }
+
+    @Override
     public void declareCabines(Player player, List<Point> hitCabin) {
 
     }
@@ -170,6 +208,11 @@ public class DefeatSmugglersState extends SmugglersState {
 
     @Override
     public void removeAstronaut(Player player, Point component) {
+
+    }
+
+    @Override
+    public void addAstronaut(Player player, Point component) {
 
     }
 

@@ -21,6 +21,7 @@ public abstract class GameState {
 
     /// ABSTRACT METHODS //////////////////////////////////////////////////////
     public abstract void addCargo(Player player, int indexChosen, Point component);
+    public abstract void addCargo(Player player, Color color, Point component);
 
     public abstract void bookComponent(Player player, int idComponent);
 
@@ -34,6 +35,7 @@ public abstract class GameState {
     public abstract void declareCannonPower(Player player);
     public abstract void declareEnginePower(Player player, List<Point> engine);
     public abstract void declareDoubleCannon(Player player, DoubleCannon cannon, Point component);
+    public abstract void deselectDoubleCannon(Player player, DoubleCannon cannon, Point component);
     public abstract void declareCabines(Player player, List<Point> hitCabin);
 
     public abstract void endCard(Player player);
@@ -52,8 +54,10 @@ public abstract class GameState {
     public abstract void removeCargo(Player player, int indexCargo1, CargoHold cargoHold1, int indexCargo2, CargoHold cargoHold2);
     public abstract void removeCargo(Player player, Color color, Point component);
     public abstract void removeAstronaut(Player player, Point component);
+    public abstract void addAstronaut(Player player, Point component);
     public abstract void removeAstronaut(Player player, List<MutablePair<Point, Integer>> astronaut);
     public abstract void removeBattery(Player player, Point component);
+    public abstract void addBattery(Player player, Point component);
 
     public abstract void shiftClockWise90(Player player, int idComponent);
     public abstract void selectSmooth(Player player, Point coordinates);

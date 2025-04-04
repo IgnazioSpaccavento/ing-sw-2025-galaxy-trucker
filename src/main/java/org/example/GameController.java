@@ -23,6 +23,7 @@ public class GameController {
 
     /// METHODS ////////////////////////////////////////////////////////////////////
     public void addCargo(Player player, int indexChosen, Point component) {game.getCurrState().addCargo(player, indexChosen, component);}
+    public void addCargo(Player player, Color color, Point component) {game.getCurrState().addCargo(player, color, component);}
 
     public void bookComponent(Player player, int idComponent){game.getCurrState().bookComponent(player, idComponent);}
 
@@ -37,6 +38,8 @@ public class GameController {
     public void chooseToAttack(Player player, boolean choice) {game.getCurrState().chooseToAttack(player, choice);}
 
     public void drawCard(Player player){game.getCurrState().drawCard(player);}
+    public void declareDoubleCannon(Player player, DoubleCannon cannon, Point component) {game.getCurrState().declareDoubleCannon(player, cannon, component);}
+    public void deselectDoubleCannon(Player player, DoubleCannon cannon, Point component) {game.getCurrState().deselectDoubleCannon(player, cannon, component);}
     public void declareCannonPower(Player player) {game.getCurrState().declareCannonPower(player);}
     public void declareCabines(Player player, List<Point> hitCabin) {game.getCurrState().declareCabines(player, hitCabin);}
 
@@ -53,6 +56,9 @@ public class GameController {
     public void putComponent(Player player, int idComponent, int row, int col){game.getCurrState().putComponent(player, row, col, idComponent);}
 
     public void removeBattery(Player player, Point component){game.getCurrState().removeBattery(player, component);}
+    public void addBattery(Player player, Point component){game.getCurrState().addBattery(player, component);}
+    public void removeAstronaut(Player player, Point component){game.getCurrState().removeAstronaut(player, component);}
+    public void addAstronaut(Player player, Point component){game.getCurrState().addAstronaut(player, component);}
     public void removeCargo(Player player, Color color, Point component) {game.getCurrState().removeCargo(player, color, component);}
 
     public void shiftClockWise90(Player player, int idComponent){game.getCurrState().shiftClockWise90(player, idComponent);}

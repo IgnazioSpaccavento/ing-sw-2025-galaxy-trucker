@@ -23,6 +23,11 @@ public class WaitingPlayersState extends GameState {
     }
 
     @Override
+    public void addCargo(Player player, Color color, Point component) {
+
+    }
+
+    @Override
     public void drawCard(Player player) {System.out.println("Not now!");}
 
     public void ready(Player player){}
@@ -39,6 +44,11 @@ public class WaitingPlayersState extends GameState {
 
     @Override
     public void removeAstronaut(Player player, Point component) {
+
+    }
+
+    @Override
+    public void addAstronaut(Player player, Point component) {
 
     }
 
@@ -136,6 +146,11 @@ public class WaitingPlayersState extends GameState {
 
     }
 
+    @Override
+    public void deselectDoubleCannon(Player player, DoubleCannon cannon, Point component) {
+
+    }
+
 
     public void landOnStation(Player player, boolean land){}
     public void removeAstronaut(Player player, Cabine cabine){}
@@ -148,6 +163,11 @@ public class WaitingPlayersState extends GameState {
 
     @Override
     public void removeBattery(Player player, Point component) {
+
+    }
+
+    @Override
+    public void addBattery(Player player, Point component) {
 
     }
 

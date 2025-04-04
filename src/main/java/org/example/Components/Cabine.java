@@ -44,6 +44,5 @@ public class Cabine extends Component {
     // Alien Manager:
     public boolean hasPurpleAlien(){return purpleAlien;}
     public boolean hasBrownAlien(){return brownAlien;}
-    public void removePurple(){purpleAlien = false;}
-    public void removeBrown(){brownAlien = false;}
+
 }

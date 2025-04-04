@@ -36,6 +36,19 @@ public class DefeatSlaversState extends SlaversState{
     }
 
     @Override
+    public void addAstronaut(Player player, Point component) {
+        Cabine cabin = (Cabine) player.getShip().getComponent(component.x, component.y);
+        if(cabin.getNumAstronauts() == 2) {
+            throw new IllegalArgumentException(player.getNickname() + ", you didn't select a correct Cabin");
+        }
+        if (removedAstronauts == 0) {
+            throw new IllegalArgumentException(player.getNickname() + ", you can't retake astronauts that you didn't removed");
+        }
+        cabin.addAstronaut();
+        removedAstronauts--;
+    }
+
+    @Override
     public void endState(Player player) {
         if(!allowedToChoose(player, currentPlayer))
             throw new IllegalStateException("Not your turn!");
@@ -52,6 +65,11 @@ public class DefeatSlaversState extends SlaversState{
 
     @Override
     public void addCargo(Player player, int indexChosen, Point component) {
+
+    }
+
+    @Override
+    public void addCargo(Player player, Color color, Point component) {
 
     }
 
@@ -102,6 +120,11 @@ public class DefeatSlaversState extends SlaversState{
 
     @Override
     public void declareDoubleCannon(Player player, DoubleCannon cannon, Point component) {
+
+    }
+
+    @Override
+    public void deselectDoubleCannon(Player player, DoubleCannon cannon, Point component) {
 
     }
 
@@ -167,6 +190,11 @@ public class DefeatSlaversState extends SlaversState{
 
     @Override
     public void removeBattery(Player player, Point component) {
+
+    }
+
+    @Override
+    public void addBattery(Player player, Point component) {
 
     }
 

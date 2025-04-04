@@ -40,6 +40,21 @@ public class VictorySmugglersState extends SmugglersState {
         cargoHold.addCargo(cargoHold.getSize(), cargoToAdd.get(indexChosen));
     }
 
+
+    @Override
+    public void removeCargo(Player player, Color color, Point component) {
+        if(!allowedToChoose(player, currentPlayer))
+            throw new IllegalStateException("Not your turn!");
+        CargoHold cargoHold = (CargoHold) player.getShip().getComponent(component.x, component.y);
+        if (color == Color.RED && !cargoHold.getSpecial()) {
+            throw new IllegalArgumentException(player.getNickname() + ", you didn't select an available cargoHold");
+        }
+        if (cargoHold.getCargo().size() == 0) {
+            throw new IllegalArgumentException(player.getNickname() + ", you didn't select the correct cargoHold");
+        }
+        cargoHold.removeCargo(cargoHold.getNumOfCargoByColor(color));
+    }
+
     @Override
     public void endState(Player player) {
         if(!allowedToChoose(player, currentPlayer))
@@ -56,6 +71,11 @@ public class VictorySmugglersState extends SmugglersState {
         game.getRanking().get(currentPlayer).setValue(newPosition);
         Collections.sort(game.getRanking(), Comparator.comparing(MutablePair<Player, Integer>::getValue).reversed());
         card.endCard();
+    }
+
+    @Override
+    public void addCargo(Player player, Color color, Point component) {
+
     }
 
     @Override
@@ -115,6 +135,11 @@ public class VictorySmugglersState extends SmugglersState {
     }
 
     @Override
+    public void deselectDoubleCannon(Player player, DoubleCannon cannon, Point component) {
+
+    }
+
+    @Override
     public void declareCabines(Player player, List<Point> hitCabin) {
 
     }
@@ -165,12 +190,12 @@ public class VictorySmugglersState extends SmugglersState {
     }
 
     @Override
-    public void removeCargo(Player player, Color color, Point component) {
+    public void removeAstronaut(Player player, Point component) {
 
     }
 
     @Override
-    public void removeAstronaut(Player player, Point component) {
+    public void addAstronaut(Player player, Point component) {
 
     }
 
@@ -181,6 +206,11 @@ public class VictorySmugglersState extends SmugglersState {
 
     @Override
     public void removeBattery(Player player, Point component) {
+
+    }
+
+    @Override
+    public void addBattery(Player player, Point component) {
 
     }
 

@@ -21,6 +21,11 @@ public class StarDustState extends GameState {
     }
 
     @Override
+    public void addCargo(Player player, Color color, Point component) {
+
+    }
+
+    @Override
     public void bookComponent(Player player, int idComponent) {
 
     }
@@ -68,6 +73,11 @@ public class StarDustState extends GameState {
 
     @Override
     public void declareDoubleCannon(Player player, DoubleCannon cannon, Point component) {
+
+    }
+
+    @Override
+    public void deselectDoubleCannon(Player player, DoubleCannon cannon, Point component) {
 
     }
 
@@ -132,12 +142,22 @@ public class StarDustState extends GameState {
     }
 
     @Override
+    public void addAstronaut(Player player, Point component) {
+
+    }
+
+    @Override
     public void removeAstronaut(Player player, List<MutablePair<Point, Integer>> astronaut) {
 
     }
 
     @Override
     public void removeBattery(Player player, Point component) {
+
+    }
+
+    @Override
+    public void addBattery(Player player, Point component) {
 
     }
 

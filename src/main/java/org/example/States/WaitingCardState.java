@@ -22,6 +22,11 @@ public class WaitingCardState extends GameState {
     }
 
     @Override
+    public void addCargo(Player player, Color color, Point component) {
+
+    }
+
+    @Override
     public void drawCard(Player player) {}
 
     @Override
@@ -113,6 +118,11 @@ public class WaitingCardState extends GameState {
 
     }
 
+    @Override
+    public void addAstronaut(Player player, Point component) {
+
+    }
+
 
     public void choosePlanet(Player player, int indexOfPlanet){}
 
@@ -140,6 +150,11 @@ public class WaitingCardState extends GameState {
 
     }
 
+    @Override
+    public void deselectDoubleCannon(Player player, DoubleCannon cannon, Point component) {
+
+    }
+
     public void landOnStation(Player player, boolean land){}
     public void removeAstronaut(Player player, Cabine cabine){}
     public void landToShip(Player player, boolean land){}
@@ -151,6 +166,11 @@ public class WaitingCardState extends GameState {
 
     @Override
     public void removeBattery(Player player, Point component) {
+
+    }
+
+    @Override
+    public void addBattery(Player player, Point component) {
 
     }
 
