@@ -9,7 +9,7 @@ import org.example.Ship.Ship;
 
 //Set of actions that the Player can perform
 public abstract class GameState {
-    private Game game;
+    protected Game game;
 
     /// CONSTRUCTOR ////////////////////////////////////////////////////////////
     public GameState(Game game) {
@@ -18,6 +18,7 @@ public abstract class GameState {
 
     public GameState()  {}
 
+    public Game getGame() {return this.game;}
 
     /// ABSTRACT METHODS //////////////////////////////////////////////////////
     public abstract void addCargo(Player player, int indexChosen, Point component);

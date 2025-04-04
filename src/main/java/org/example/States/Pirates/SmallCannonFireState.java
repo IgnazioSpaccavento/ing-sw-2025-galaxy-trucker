@@ -10,6 +10,9 @@ import org.example.Player;
 import java.awt.*;
 import java.util.List;
 
+import static org.example.EnumerationType.Direction.*;
+import static org.example.EnumerationType.Direction.BACK;
+
 public class SmallCannonFireState extends PiratesState{
     Game game;
     Pirates card;
@@ -30,6 +33,55 @@ public class SmallCannonFireState extends PiratesState{
         if(card.getDices() == 0) {
             card.setDices(1); //tiro dadi
         }
+    }
+
+    @Override
+    public void pass(Player player){
+        if(!card.checkPlayerCannon(player))
+            throw new IllegalStateException("Not your time to choose");
+        int column, line;
+        if (cannonFire.getDirection().equals(FRONT)) {
+            column = card.getDices();
+            for(line = 0; line < 11 && (player.getShip().getComponent(line, column).getId() == -1 || player.getShip().getComponent(line, column).getId() == -2); line++);
+            if (line != 11) {
+                player.getShip().loseComponent(line, column);
+            }
+        }
+        if (cannonFire.getDirection().equals(RIGHT)) {
+            line = card.getDices();
+            for(column = 10; column > 0 && (player.getShip().getComponent(line, column).getId() == -1 || player.getShip().getComponent(line, column).getId() == -2); column--);
+            if (column != -1) {
+                player.getShip().loseComponent(line, column);
+            }
+        }
+        if (cannonFire.getDirection().equals(LEFT)) {
+            line = card.getDices();
+            for(column = 0; column < 11 && (player.getShip().getComponent(line, column).getId() == -1 || player.getShip().getComponent(line, column).getId() == -2); column++);
+            if (column != 11) {
+                player.getShip().loseComponent(line, column);
+            }
+        }
+        if (cannonFire.getDirection().equals(BACK)) {
+            column = card.getDices();
+            for(line = 10; line > 0 && (player.getShip().getComponent(line, column).getId() == -1 || player.getShip().getComponent(line, column).getId() == -2); line--);
+            if (line != -1) {
+                player.getShip().loseComponent(line, column);
+            }
+        }
+        card.nextPlayerCannon();
+    }
+
+    @Override
+    public void activate(Player player, Point coordinates) {
+        if(!card.checkPlayerCannon(player))
+            throw new IllegalStateException("Not your time to choose");
+        //controllo che il giocatore ha uno scudo nella direzione giusta
+        BatteryComponent battery = (BatteryComponent) player.getShip().getComponent(coordinates.x, coordinates.y);
+        if(battery.getAvailability() == 0) {
+            throw new IllegalArgumentException("Wrong BatteryComponent");
+        }
+        battery.removeBattery();
+        card.nextPlayerCannon();
     }
 
 
@@ -124,11 +176,6 @@ public class SmallCannonFireState extends PiratesState{
     }
 
     @Override
-    public void pass(Player player) {
-
-    }
-
-    @Override
     public void pickDeck(Player player, int deckIndex) {
 
     }
@@ -195,11 +242,6 @@ public class SmallCannonFireState extends PiratesState{
 
     @Override
     public void uncoverComponent(Player player, int idComponent) {
-
-    }
-
-    @Override
-    public void activate(Player player, Point coordinates) {
 
     }
 

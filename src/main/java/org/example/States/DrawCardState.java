@@ -14,6 +14,7 @@ public class DrawCardState extends GameState {
 
     public DrawCardState(Game game) {
         super(game);
+        this.game = getGame();
     }
 
     @Override

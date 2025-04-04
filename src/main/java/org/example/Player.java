@@ -42,6 +42,7 @@ public class Player{
 
     // Setters:
     public void setCredit(int credit){this.credit = credit;}
+    public void setShip(Ship ship){this.ship = ship;} //per i test
 
     @Override
     public boolean equals(Object o) {
