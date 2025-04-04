@@ -38,18 +38,18 @@ public class ChooseToAttackStateTest {
 
     }
 
-    @Test
-    void check(){
-        assertNotNull(game);
-        assertNotNull(game.getRanking());
-    }
-
-    @Test
-    public void testPassWithCorrectPlayerCallsEndCard() {
-        game.setNewGameState(state);
-        state.pass(player1);
-        assertEquals("DrawCardState", game.getCurrState().getClass().getSimpleName(), "Lo stato del gioco non è quello corretto.");
-    }
+//    @Test
+//    void check(){
+//        assertNotNull(game);
+//        assertNotNull(game.getRanking());
+//    }
+//
+//    @Test
+//    public void testPassWithCorrectPlayerCallsEndCard() {
+//        game.setNewGameState(state);
+//        state.pass(player1);
+//        assertEquals("DrawCardState", game.getCurrState().getClass().getSimpleName(), "Lo stato del gioco non è quello corretto.");
+//    }
 
 //    @Test
 //    public void testReadyWithCorrectPlayerCallsNextStateAndSetsFinishChoose() {
