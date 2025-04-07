@@ -74,6 +74,11 @@ public class LandPlanet extends PlanetsState {
     }
 
     @Override
+    public void addCargo(Player player, Color color, CargoHold cargoHold) {
+
+    }
+
+    @Override
     public void addCargo(Player player, int indexChosen, Point component) {
 
     }

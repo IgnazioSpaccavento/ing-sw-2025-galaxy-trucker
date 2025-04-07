@@ -31,6 +31,7 @@ public abstract class GameState {
     public abstract void activate(Player player, Point coordinates);
     public abstract void addAstronaut(Player player, Point component);
     public abstract void addBattery(Player player, Point component);
+    public abstract void addCargo(Player player, Color color, CargoHold cargoHold);
     public abstract void addCargo(Player player, int indexChosen, Point component);
     public abstract void addCargo(Player player, Color color, Point component);
     public abstract void addCargos(Player player, List<MutablePair<Point, Color>> addedCargo);

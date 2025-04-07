@@ -267,6 +267,11 @@ public class ChooseToAttackState extends SlaversState {
     }
 
     @Override
+    public void addCargo(Player player, Color color, CargoHold cargoHold) {
+
+    }
+
+    @Override
     public void shiftClockWise90(Player player, int idComponent) {
 
     }

@@ -45,8 +45,5 @@ public class AbandonedStation extends AdventureCard {
         else game.setNewGameState(new DrawCardState(this.game));
     }
 
-
-    public int getNeededAstros(){return this.neededAstros;}
-    public List<Color> getCargoList(){return this.cargos;}
     public int getLostDays(){return this.lostDays;}
 }

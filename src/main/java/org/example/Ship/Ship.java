@@ -62,18 +62,17 @@ public abstract class Ship {
         MutablePair<Component, Point> addedComponent = new MutablePair<>(component, new Point(row, col));
         componentTypeLists.computeIfAbsent(component.getClass(), k -> new ArrayList<>()).add(addedComponent);
     }
+
     public void bookComponent(int id){
         bookedComponents.add(id);
         bookableComponent--;
     }
 
     // Getters:
-    public int getBookableComponent(){return this.bookableComponent;}
     public int getNumAstronaut(){return this.numAstronaut;}
-    public int getNumLostComponent(){return this.numLostComponent;}
     public int getNumBatteries(){return this.numBatteries;}
-    public Component[][] getShipMatrix(){return this.shipMatrix;}
-    public Component getComponent(int row, int col) {return this.shipMatrix[row][col];}
+    public Component getComponent(Point p) {return this.shipMatrix[p.x][p.y];}
+    public Component getComponent(int x, int y) {return this.shipMatrix[x][y];}
     public List<MutablePair<Component, Point>> getComponentType(Class<? extends Component> type) {
         return componentTypeLists.getOrDefault(type, Collections.emptyList());
     }

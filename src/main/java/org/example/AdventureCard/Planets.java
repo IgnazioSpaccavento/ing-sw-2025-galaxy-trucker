@@ -34,7 +34,7 @@ public class Planets extends AdventureCard {
     public void playCard(Game game) {
         this.game = game;
         phases.add(new LandPlanet(game));
-        phases.add(new PlanetCargo(game));
+        phases.add(new PlanetCargo(game, this));
         nextState();
     }
 

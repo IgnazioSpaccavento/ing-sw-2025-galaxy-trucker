@@ -117,6 +117,11 @@ public class LandStation extends AbandonedStationState {
     }
 
     @Override
+    public void addCargo(Player player, Color color, CargoHold cargoHold) {
+
+    }
+
+    @Override
     public void drawCard(Player player) {
 
     }

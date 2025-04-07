@@ -26,7 +26,7 @@ public class DefeatSlaversState extends SlaversState{
 
     @Override
     public void removeAstronaut(Player player, Point component) {
-        Cabine cabin = (Cabine) player.getShip().getComponent(component.x, component.y);
+        Cabine cabin = (Cabine) player.getShip().getComponent(component);
         if(cabin.getNumAstronauts() == 0) {
             throw new IllegalArgumentException(player.getNickname() + ", you didn't select a correct Cabin");
         }
@@ -46,7 +46,7 @@ public class DefeatSlaversState extends SlaversState{
 
     @Override
     public void addAstronaut(Player player, Point component) {
-        Cabine cabin = (Cabine) player.getShip().getComponent(component.x, component.y);
+        Cabine cabin = (Cabine) player.getShip().getComponent(component);
         if(cabin.getNumAstronauts() == 2) {
             throw new IllegalArgumentException(player.getNickname() + ", you didn't select a correct Cabin");
         }
@@ -59,6 +59,11 @@ public class DefeatSlaversState extends SlaversState{
 
     @Override
     public void addBattery(Player player, Point component) {
+
+    }
+
+    @Override
+    public void addCargo(Player player, Color color, CargoHold cargoHold) {
 
     }
 

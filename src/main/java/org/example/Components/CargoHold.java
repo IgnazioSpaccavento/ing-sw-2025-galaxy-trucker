@@ -6,15 +6,16 @@ import java.util.List;
 import org.example.EnumerationType.ConnectionType;
 
 public class CargoHold extends Component{
-    private int size;
+    private final int size;
     private int availableSpace;
     private List<Color> cargo;
-    private boolean Special;
+    private final boolean Special;
 
     public CargoHold(ConnectionType front, ConnectionType left, ConnectionType right, ConnectionType back, int id, boolean isSpecial, int size) {
         super(front, left, right, back, id);
         this.size = size;
         this.Special = isSpecial;
+        this.availableSpace = size;
     }
 
     public boolean getSpecial() {
@@ -38,8 +39,8 @@ public class CargoHold extends Component{
     }
 
     // Modifiers:
-    public void addCargo(int index, Color color){
-        cargo.add(index, color);
+    public void addCargo(Color color){
+        cargo.add(color);
         this.availableSpace--;
     }
 

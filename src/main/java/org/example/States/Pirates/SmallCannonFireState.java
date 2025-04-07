@@ -76,7 +76,7 @@ public class SmallCannonFireState extends PiratesState{
         if(!card.checkPlayerCannon(player))
             throw new IllegalStateException("Not your time to choose");
         //controllo che il giocatore ha uno scudo nella direzione giusta
-        BatteryComponent battery = (BatteryComponent) player.getShip().getComponent(coordinates.x, coordinates.y);
+        BatteryComponent battery = (BatteryComponent) player.getShip().getComponent(coordinates);
         if(battery.getAvailability() == 0) {
             throw new IllegalArgumentException("Wrong BatteryComponent");
         }
@@ -302,6 +302,11 @@ public class SmallCannonFireState extends PiratesState{
 
     @Override
     public void addBattery(Player player, Point component) {
+
+    }
+
+    @Override
+    public void addCargo(Player player, Color color, CargoHold cargoHold) {
 
     }
 

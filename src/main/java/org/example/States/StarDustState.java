@@ -31,6 +31,11 @@ public class StarDustState extends GameState {
     }
 
     @Override
+    public void addCargo(Player player, Color color, CargoHold cargoHold) {
+
+    }
+
+    @Override
     public void addCargo(Player player, int indexChosen, Point component) {
 
     }

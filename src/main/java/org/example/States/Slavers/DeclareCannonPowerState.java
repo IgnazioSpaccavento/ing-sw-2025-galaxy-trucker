@@ -28,7 +28,7 @@ public class DeclareCannonPowerState extends SlaversState {
     public void declareDoubleCannon(Player player, DoubleCannon cannon, Point component) {
         if(!allowedToChoose(player, currentPlayer))
             throw new IllegalStateException("Not your turn!");
-        BatteryComponent battery = (BatteryComponent) player.getShip().getComponent(component.x, component.y);
+        BatteryComponent battery = (BatteryComponent) player.getShip().getComponent(component);
         if(battery.getAvailability() == 0) {
             throw new IllegalArgumentException(player.getNickname() + ", you didn't select a correct batteryComponent");
         }
@@ -44,7 +44,7 @@ public class DeclareCannonPowerState extends SlaversState {
     public void deselectDoubleCannon(Player player, DoubleCannon cannon, Point component) {
         if(!allowedToChoose(player, currentPlayer))
             throw new IllegalStateException("Not your turn!");
-        BatteryComponent battery = (BatteryComponent) player.getShip().getComponent(component.x, component.y);
+        BatteryComponent battery = (BatteryComponent) player.getShip().getComponent(component);
         if(battery.getAvailability() == battery.getCapacity()) {
             throw new IllegalArgumentException(player.getNickname() + ", you didn't select a correct batteryComponent");
         }
@@ -279,6 +279,11 @@ public class DeclareCannonPowerState extends SlaversState {
 
     @Override
     public void addBattery(Player player, Point component) {
+
+    }
+
+    @Override
+    public void addCargo(Player player, Color color, CargoHold cargoHold) {
 
     }
 

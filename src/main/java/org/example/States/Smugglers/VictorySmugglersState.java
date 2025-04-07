@@ -41,17 +41,22 @@ public class VictorySmugglersState extends SmugglersState {
     }
 
     @Override
+    public void addCargo(Player player, Color color, CargoHold cargoHold) {
+
+    }
+
+    @Override
     public void addCargo(Player player, int indexChosen, Point component) {
         if(!allowedToChoose(player, currentPlayer))
             throw new IllegalStateException("Not your turn!");
-        CargoHold cargoHold = (CargoHold) player.getShip().getComponent(component.x, component.y);
+        CargoHold cargoHold = (CargoHold) player.getShip().getComponent(component);
         if (cargoToAdd.get(indexChosen) == Color.RED && !cargoHold.getSpecial()) {
             throw new IllegalArgumentException(player.getNickname() + ", you didn't select an available cargoHold");
         }
         if (cargoHold.getCargo().size() == cargoHold.getSize()) {
             throw new IllegalArgumentException(player.getNickname() + ", you didn't select an available cargoHold");
         }
-        cargoHold.addCargo(cargoHold.getSize(), cargoToAdd.get(indexChosen));
+        cargoHold.addCargo(cargoToAdd.get(indexChosen));
     }
 
 
@@ -59,7 +64,7 @@ public class VictorySmugglersState extends SmugglersState {
     public void removeCargo(Player player, Color color, Point component) {
         if(!allowedToChoose(player, currentPlayer))
             throw new IllegalStateException("Not your turn!");
-        CargoHold cargoHold = (CargoHold) player.getShip().getComponent(component.x, component.y);
+        CargoHold cargoHold = (CargoHold) player.getShip().getComponent(component);
         if (color == Color.RED && !cargoHold.getSpecial()) {
             throw new IllegalArgumentException(player.getNickname() + ", you didn't select an available cargoHold");
         }

@@ -45,17 +45,17 @@ public class CargoStation extends AbandonedStationState {
     public void addCargo(Player player, int indexChosenCargo, Point component) {
         if(!allowedToChoose(player, landingPlayer))
             throw new IllegalStateException("Not your turn!");
-        CargoHold c = (CargoHold) player.getShip().getComponent(component.x, component.y);
+        CargoHold c = (CargoHold) player.getShip().getComponent(component);
         if(availableCargos.get(indexChosenCargo) != null){
             Color chosenCargo = availableCargos.get(indexChosenCargo);
 
             if(chosenCargo != Color.RED && c.getAvailableSpace() > 0){
-                c.addCargo(indexChosenCargo, chosenCargo);
+                c.addCargo(chosenCargo);
                 availableCargos.add(indexChosenCargo, null);
                 chosenCargosList.add(chosenCargo);
             }
             else if(chosenCargo == Color.RED && c.getSpecial() && c.getAvailableSpace() > 0){
-                c.addCargo(indexChosenCargo, chosenCargo);
+                c.addCargo(chosenCargo);
                 availableCargos.add(indexChosenCargo, null);
                 chosenCargosList.add(chosenCargo);
             }
@@ -92,9 +92,8 @@ public class CargoStation extends AbandonedStationState {
         // Redistribution:
         Color chosenCargo1 = cargoHold1.getCargo(indexCargo1);
         Color chosenCargo2 = cargoHold2.getCargo(indexCargo2);
-        Color temp = chosenCargo2;
-        cargoHold2.addCargo(indexCargo2, chosenCargo1);
-        cargoHold1.addCargo(indexCargo1, chosenCargo2);
+        cargoHold2.addCargo(chosenCargo1);
+        cargoHold1.addCargo(chosenCargo2);
     }
 
     @Override
@@ -134,6 +133,11 @@ public class CargoStation extends AbandonedStationState {
 
     @Override
     public void addBattery(Player player, Point component) {
+
+    }
+
+    @Override
+    public void addCargo(Player player, Color color, CargoHold cargoHold) {
 
     }
 

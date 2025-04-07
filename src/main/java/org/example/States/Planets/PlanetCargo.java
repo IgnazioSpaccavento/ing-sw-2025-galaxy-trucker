@@ -1,66 +1,64 @@
 package org.example.States.Planets;
 
+import org.example.AdventureCard.Planets;
 import org.example.Components.*;
+import org.example.Components.Component;
 import org.example.DataStructures.MutablePair;
 import org.example.Game;
 import org.example.Player;
+import org.example.Ship.Ship;
 
 import java.awt.*;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.HashMap;
 
 public class PlanetCargo extends PlanetsState{
+    Planets card;
+    List<Player> readyPlayer;
 
-    public PlanetCargo(Game game) {
+    public PlanetCargo(Game game, Planets card) {
         super(game);
+        this.readyPlayer = new ArrayList<>();
+        this.card = card;
     }
 
     @Override
-    public void ready(Player player) {
-        /*if(!allowedToChoose(player, landingPlayer))
-            throw new IllegalStateException("Not your turn!");
-        */
-//        game.stepBack(player, card.getLostDays());
-//        card.nextState();
-    }
+    public void addCargo(Player player, Color color, CargoHold cargoHold) {
+        HashMap<Color, Integer> cargo = card.getCargoPlanet().get(choices.get(player));
+        if(cargo.get(color) == null || cargo.get(color) == 0){
+            throw new IllegalArgumentException(player.getNickname() + ", you don't have " + color + " cargo available.");
+        }
+        if(cargoHold.getAvailableSpace() == 0){
+            throw new IllegalArgumentException(player.getNickname() + " this cargo hold is full");
+        }
 
-    @Override
-    public void addCargo(Player player, int indexChosenCargo, Point component) {
-//        if(!allowedToChoose(player, landingPlayer))
-//            throw new IllegalStateException("Not your turn!");
-//        CargoHold c = (CargoHold) player.getShip().getComponent(component.x, component.y);
-//        if(availableCargos.get(indexChosenCargo) != null){
-//            Color chosenCargo = availableCargos.get(indexChosenCargo);
-//
-//            if(chosenCargo != Color.RED && c.getAvailableSpace() > 0){
-//                c.addCargo(indexChosenCargo, chosenCargo);
-//                availableCargos.add(indexChosenCargo, null);
-//                chosenCargosList.add(chosenCargo);
-//            }
-//            else if(chosenCargo == Color.RED && c.getSpecial() && c.getAvailableSpace() > 0){
-//                c.addCargo(indexChosenCargo, chosenCargo);
-//                availableCargos.add(indexChosenCargo, null);
-//                chosenCargosList.add(chosenCargo);
-//            }
-//            else System.out.println("Try again!");
-//        }
-
+        cargoHold.addCargo(color);
+        cargo.put(color, cargo.get(color) - 1);
     }
 
     @Override
     public void removeCargo(Player player, int indexCargo1, CargoHold cargoHold1, int indexCargo2, CargoHold cargoHold2) {
-//        if(!allowedToChoose(player, landingPlayer))
-//            throw new IllegalStateException("Not your turn!");
-//
-//        // Removal:
-//        if(cargoHold1.equals(cargoHold2))
-//            cargoHold1.removeCargo(indexCargo1);
-//
-//        // Redistribution:
-//        Color chosenCargo1 = cargoHold1.getCargo(indexCargo1);
-//        Color chosenCargo2 = cargoHold2.getCargo(indexCargo2);
-//        Color temp = chosenCargo2;
-//        cargoHold2.addCargo(indexCargo2, chosenCargo1);
-//        cargoHold1.addCargo(indexCargo1, chosenCargo2);
+        // Removal:
+        if(cargoHold1.equals(cargoHold2))
+            cargoHold1.removeCargo(indexCargo1);
+
+        // Redistribution:
+        Color chosenCargo1 = cargoHold1.getCargo(indexCargo1);
+        Color chosenCargo2 = cargoHold2.getCargo(indexCargo2);
+        cargoHold2.addCargo(chosenCargo1);
+        cargoHold1.addCargo(chosenCargo2);
+    }
+
+    @Override
+    public void ready(Player player) {
+        if(readyPlayer.contains(player)){
+            throw new IllegalArgumentException(player.getNickname() + " you have already press ready.");
+        }
+        readyPlayer.add(player);
+        if(readyPlayer.size() == game.getRanking().size()){
+            card.nextState();
+        }
     }
 
 
@@ -81,8 +79,13 @@ public class PlanetCargo extends PlanetsState{
 
     @Override
     public void addCargo(Player player, Color color, Point component) {
+    }
+
+    @Override
+    public void addCargo(Player player, int indexChosenCargo, Point component) {
 
     }
+
 
     @Override
     public void addCargos(Player player, List<MutablePair<Point, Color>> addedCargo) {
