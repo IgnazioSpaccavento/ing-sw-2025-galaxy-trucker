@@ -13,7 +13,6 @@ import org.example.States.MeteorSwarm.DefendBigMeteor;
 import org.example.States.MeteorSwarm.DefendSmallMeteor;
 
 public class MeteorSwarm extends AdventureCard{
-    private Game game;
     private List<Meteor> meteors;
     private Deque<GameState> phases;
     
@@ -42,15 +41,6 @@ public class MeteorSwarm extends AdventureCard{
         if(phases.peek() != null)
             game.setNewGameState(phases.pop());
         else game.setNewGameState(new DrawCardState(game));
-    }
-
-    @Override
-    public void endCard() {
-    }
-
-    @Override
-    public void nextPlayer() {
-
     }
 
     // Getters:

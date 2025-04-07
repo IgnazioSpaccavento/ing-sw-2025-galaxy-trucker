@@ -65,7 +65,6 @@ org/example/GameState.class
 org/example/AdventureCard/ExternalAttack/CannonFire.class
 org/example/States/Smugglers/SmugglersState.class
 org/example/States/ShipBuildingState.class
-org/example/States/GameStartState.class
 org/example/States/AbandonedStation/CargoStation.class
 org/example/States/WaitingPlayersState.class
 org/example/Components/Empty.class

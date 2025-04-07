@@ -25,12 +25,37 @@ public class ShipBuildingState extends GameState {
     }
 
     @Override
+    public void activate(Player player, Point coordinates) {
+
+    }
+
+    @Override
+    public void addAstronaut(Player player, Point component) {
+
+    }
+
+    @Override
+    public void addBattery(Player player, Point component) {
+
+    }
+
+    @Override
     public void addCargo(Player player, int indexChosen, Point component) {
 
     }
 
     @Override
     public void addCargo(Player player, Color color, Point component) {
+
+    }
+
+    @Override
+    public void addCargos(Player player, List<MutablePair<Point, Color>> addedCargo) {
+
+    }
+
+    @Override
+    public void addBattery(Player player, BatteryComponent battery) {
 
     }
 
@@ -60,6 +85,16 @@ public class ShipBuildingState extends GameState {
     }
 
     @Override
+    public void landOnStation(Player player, boolean land) {
+
+    }
+
+    @Override
+    public void landToShip(Player player, boolean land) {
+
+    }
+
+    @Override
     public void pass(Player player) {
 
     }
@@ -68,6 +103,11 @@ public class ShipBuildingState extends GameState {
 
     @Override
     public void ready(Player player) {
+
+    }
+
+    @Override
+    public void removeAstronaut(Player player, Cabine cabine) {
 
     }
 
@@ -87,7 +127,7 @@ public class ShipBuildingState extends GameState {
     }
 
     @Override
-    public void addAstronaut(Player player, Point component) {
+    public void removeBattery(Player player, BatteryComponent battery) {
 
     }
 
@@ -102,7 +142,7 @@ public class ShipBuildingState extends GameState {
     }
 
     @Override
-    public void addBattery(Player player, Point component) {
+    public void removeCargo(Player player, Color color, CargoHold cargoHold) {
 
     }
 
@@ -133,6 +173,11 @@ public class ShipBuildingState extends GameState {
     }
 
     @Override
+    public void chooseBatteryComponent(Player player, List<MutablePair<Point, Integer>> batteryComponents) {
+
+    }
+
+    @Override
     public void chooseBrownAlien(Player player, Cabine chosenCabine) {
 
     }
@@ -143,7 +188,32 @@ public class ShipBuildingState extends GameState {
     }
 
     @Override
+    public void chooseCabineComponent(Player player, Cabine cabine, int astros) {
+
+    }
+
+    @Override
+    public void chooseCabineComponent(Player player, List<MutablePair<Point, Integer>> chosenCabAndAstros) {
+
+    }
+
+    @Override
+    public void chooseCargoHoldComponent(Player player, List<Point> cargoHolds) {
+
+    }
+
+    @Override
+    public void chooseCargoToAdd(Player player, Color cargo) {
+
+    }
+
+    @Override
     public void chooseDoubleEngine(Player player, DoubleEngine doubleEngine, BatteryComponent batteryComponent) {
+
+    }
+
+    @Override
+    public void chooseEngineComponent(Player player, List<Point> engines) {
 
     }
 
@@ -169,7 +239,22 @@ public class ShipBuildingState extends GameState {
     }
 
     @Override
+    public void declareDoubleCannon(Player player, DoubleCannon cannon, BatteryComponent battery) {
+
+    }
+
+    @Override
     public void declareEnginePower(Player player, List<Point> engine) {
+
+    }
+
+    @Override
+    public void declarePurpleAlien(Player player, Cabine cabine) {
+
+    }
+
+    @Override
+    public void declareSingleCannon(Player player, SingleCannon cannon) {
 
     }
 
@@ -198,11 +283,6 @@ public class ShipBuildingState extends GameState {
     @Override
     public void uncoverComponent(Player player, int idComponent){
         allTheComponents.get(idComponent).discoverComponent();
-    }
-
-    @Override
-    public void activate(Player player, Point coordinates) {
-
     }
 
     @Override

@@ -17,7 +17,6 @@ public class AbandonedStation extends AdventureCard {
     private int lostDays;
     private List<Color> cargos ;
 
-    private Game game;
     private Deque<GameState> phases;
     private List<Integer> enoughAstroPlayers;
     
@@ -38,17 +37,6 @@ public class AbandonedStation extends AdventureCard {
         phases.add(new CargoStation(game, this, cargos));
         nextState();
     }
-
-    @Override
-    public void endCard(){
-        this.game.setNewGameState(new DrawCardState(this.game));
-    }
-
-    @Override
-    public void nextPlayer() {
-
-    }
-
 
     @Override
     public void nextState() {

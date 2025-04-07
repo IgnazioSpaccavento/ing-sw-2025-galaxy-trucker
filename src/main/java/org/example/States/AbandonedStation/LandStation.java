@@ -43,6 +43,16 @@ public class LandStation extends AbandonedStationState {
     }
 
     @Override
+    public void landOnStation(Player player, boolean land) {
+
+    }
+
+    @Override
+    public void landToShip(Player player, boolean land) {
+
+    }
+
+    @Override
     public void pass(Player player){
         // is it your turn?
         if(!allowedToChoose(player, currentPlayerIndex))
@@ -54,6 +64,11 @@ public class LandStation extends AbandonedStationState {
 
     @Override
     public void ready(Player player){
+    }
+
+    @Override
+    public void removeAstronaut(Player player, Cabine cabine) {
+
     }
 
     @Override
@@ -72,6 +87,11 @@ public class LandStation extends AbandonedStationState {
     }
 
     @Override
+    public void removeBattery(Player player, BatteryComponent battery) {
+
+    }
+
+    @Override
     public void addAstronaut(Player player, Point component) {
 
     }
@@ -83,6 +103,11 @@ public class LandStation extends AbandonedStationState {
 
     @Override
     public void removeBattery(Player player, Point component) {
+
+    }
+
+    @Override
+    public void removeCargo(Player player, Color color, CargoHold cargoHold) {
 
     }
 
@@ -117,12 +142,37 @@ public class LandStation extends AbandonedStationState {
     }
 
     @Override
+    public void chooseEngineComponent(Player player, List<Point> engines) {
+
+    }
+
+    @Override
     public void chooseBrownAlien(Player player, Cabine chosenCabine) {
 
     }
 
     @Override
     public void chooseCabine(Player player, Cabine cabine, int chosen) {
+
+    }
+
+    @Override
+    public void chooseCabineComponent(Player player, Cabine cabine, int astros) {
+
+    }
+
+    @Override
+    public void chooseCabineComponent(Player player, List<MutablePair<Point, Integer>> chosenCabAndAstros) {
+
+    }
+
+    @Override
+    public void chooseCargoHoldComponent(Player player, List<Point> cargoHolds) {
+
+    }
+
+    @Override
+    public void chooseCargoToAdd(Player player, Color cargo) {
 
     }
 
@@ -152,7 +202,22 @@ public class LandStation extends AbandonedStationState {
     }
 
     @Override
+    public void addCargos(Player player, List<MutablePair<Point, Color>> addedCargo) {
+
+    }
+
+    @Override
+    public void addBattery(Player player, BatteryComponent battery) {
+
+    }
+
+    @Override
     public void bookComponent(Player player, int idComponent) {
+
+    }
+
+    @Override
+    public void chooseBatteryComponent(Player player, List<MutablePair<Point, Integer>> batteryComponents) {
 
     }
 
@@ -197,7 +262,22 @@ public class LandStation extends AbandonedStationState {
     }
 
     @Override
+    public void declareDoubleCannon(Player player, DoubleCannon cannon, BatteryComponent battery) {
+
+    }
+
+    @Override
     public void declareEnginePower(Player player, List<Point> engine) {
+
+    }
+
+    @Override
+    public void declarePurpleAlien(Player player, Cabine cabine) {
+
+    }
+
+    @Override
+    public void declareSingleCannon(Player player, SingleCannon cannon) {
 
     }
 

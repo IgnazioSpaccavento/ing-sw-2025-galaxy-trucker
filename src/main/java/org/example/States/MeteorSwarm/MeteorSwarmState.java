@@ -48,5 +48,4 @@ public abstract class MeteorSwarmState extends GameState {
         this.diceResult = diceResult;
     }
 
-    public int getDiceResult(){return this.diceResult;}
 }

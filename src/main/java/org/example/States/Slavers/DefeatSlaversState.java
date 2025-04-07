@@ -35,6 +35,16 @@ public class DefeatSlaversState extends SlaversState{
     }
 
     @Override
+    public void removeBattery(Player player, BatteryComponent battery) {
+
+    }
+
+    @Override
+    public void activate(Player player, Point coordinates) {
+
+    }
+
+    @Override
     public void addAstronaut(Player player, Point component) {
         Cabine cabin = (Cabine) player.getShip().getComponent(component.x, component.y);
         if(cabin.getNumAstronauts() == 2) {
@@ -45,6 +55,11 @@ public class DefeatSlaversState extends SlaversState{
         }
         cabin.addAstronaut();
         removedAstronauts--;
+    }
+
+    @Override
+    public void addBattery(Player player, Point component) {
+
     }
 
     @Override
@@ -73,7 +88,22 @@ public class DefeatSlaversState extends SlaversState{
     }
 
     @Override
+    public void addCargos(Player player, List<MutablePair<Point, Color>> addedCargo) {
+
+    }
+
+    @Override
+    public void addBattery(Player player, BatteryComponent battery) {
+
+    }
+
+    @Override
     public void bookComponent(Player player, int idComponent) {
+
+    }
+
+    @Override
+    public void chooseBatteryComponent(Player player, List<MutablePair<Point, Integer>> batteryComponents) {
 
     }
 
@@ -88,7 +118,32 @@ public class DefeatSlaversState extends SlaversState{
     }
 
     @Override
+    public void chooseCabineComponent(Player player, Cabine cabine, int astros) {
+
+    }
+
+    @Override
+    public void chooseCabineComponent(Player player, List<MutablePair<Point, Integer>> chosenCabAndAstros) {
+
+    }
+
+    @Override
+    public void chooseCargoHoldComponent(Player player, List<Point> cargoHolds) {
+
+    }
+
+    @Override
+    public void chooseCargoToAdd(Player player, Color cargo) {
+
+    }
+
+    @Override
     public void chooseDoubleEngine(Player player, DoubleEngine doubleEngine, BatteryComponent batteryComponent) {
+
+    }
+
+    @Override
+    public void chooseEngineComponent(Player player, List<Point> engines) {
 
     }
 
@@ -113,7 +168,22 @@ public class DefeatSlaversState extends SlaversState{
     }
 
     @Override
+    public void declareDoubleCannon(Player player, DoubleCannon cannon, BatteryComponent battery) {
+
+    }
+
+    @Override
     public void declareEnginePower(Player player, List<Point> engine) {
+
+    }
+
+    @Override
+    public void declarePurpleAlien(Player player, Cabine cabine) {
+
+    }
+
+    @Override
+    public void declareSingleCannon(Player player, SingleCannon cannon) {
 
     }
 
@@ -153,6 +223,16 @@ public class DefeatSlaversState extends SlaversState{
     }
 
     @Override
+    public void landOnStation(Player player, boolean land) {
+
+    }
+
+    @Override
+    public void landToShip(Player player, boolean land) {
+
+    }
+
+    @Override
     public void pass(Player player) {
 
     }
@@ -169,6 +249,11 @@ public class DefeatSlaversState extends SlaversState{
 
     @Override
     public void ready(Player player) {
+
+    }
+
+    @Override
+    public void removeAstronaut(Player player, Cabine cabine) {
 
     }
 
@@ -193,7 +278,7 @@ public class DefeatSlaversState extends SlaversState{
     }
 
     @Override
-    public void addBattery(Player player, Point component) {
+    public void removeCargo(Player player, Color color, CargoHold cargoHold) {
 
     }
 
@@ -214,11 +299,6 @@ public class DefeatSlaversState extends SlaversState{
 
     @Override
     public void uncoverComponent(Player player, int idComponent) {
-
-    }
-
-    @Override
-    public void activate(Player player, Point coordinates) {
 
     }
 

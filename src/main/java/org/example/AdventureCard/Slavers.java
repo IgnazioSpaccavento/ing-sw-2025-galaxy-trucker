@@ -17,7 +17,6 @@ public class Slavers extends AdventureCard {
     private int credit;
     private int cannonStrength;
     Deque<GameState> phases;
-    Game game;
     int currentPlayer = 0;
     int defeat = 0;
 

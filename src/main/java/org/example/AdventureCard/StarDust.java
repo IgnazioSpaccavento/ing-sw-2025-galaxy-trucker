@@ -48,15 +48,4 @@ public class StarDust extends AdventureCard {
 
     }
 
-
-    @Override
-    public void endCard() {
-
-    }
-
-    @Override
-    public void nextPlayer() {
-
-    }
-
 }

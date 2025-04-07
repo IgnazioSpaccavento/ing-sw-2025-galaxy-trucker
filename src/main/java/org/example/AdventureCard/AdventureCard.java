@@ -3,6 +3,7 @@ package org.example.AdventureCard;
 import org.example.Game;
 
 public abstract class AdventureCard {
+    protected Game game;
     protected int id;
     protected int level;
     
@@ -21,6 +22,4 @@ public abstract class AdventureCard {
     
     public abstract void playCard(Game game);
     public abstract void nextState();
-    public abstract void endCard();
-    public abstract void nextPlayer();
 }

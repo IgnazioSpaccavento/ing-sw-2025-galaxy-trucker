@@ -17,7 +17,6 @@ import org.example.Ship.Ship;
  */
 public class AbandonedShip extends AdventureCard {
     Deque<GameState> phases;
-    Game game;
     List<Integer> enoughAstroPlayers;
 
 
@@ -75,22 +74,6 @@ public class AbandonedShip extends AdventureCard {
 
     public void nextState(){
         this.game.setNewGameState(this.phases.pop());
-    }
-
-
-    @Override
-    public void endCard() {
-
-    }
-
-    @Override
-    public void nextPlayer() {
-
-    }
-
-
-    public void stepBack(Player player) {
-
     }
 
     /**

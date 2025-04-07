@@ -131,21 +131,9 @@ public class CombatZone extends AdventureCard {
 
     @Override
     public void playCard(Game game) {
-        // Implementazione da completare
     }
 
     @Override
     public void nextState() {
-        // Implementazione da completare
-    }
-
-    @Override
-    public void endCard() {
-        // Implementazione da completare
-    }
-
-    @Override
-    public void nextPlayer() {
-        // Implementazione da completare
     }
 }

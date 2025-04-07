@@ -9,7 +9,6 @@ import org.example.States.DrawCardState;
 import org.example.States.OpenSpace.ActivateEngineState;
 
 public class OpenSpace extends AdventureCard {
-    Game game;
     Deque<GameState> phases;
     
     public OpenSpace(int id, int level){
@@ -29,14 +28,5 @@ public class OpenSpace extends AdventureCard {
         if(phases.peek() != null)
             game.setNewGameState(phases.pop());
         else game.setNewGameState(new DrawCardState(game));
-    }
-
-    @Override
-    public void endCard() {
-    }
-
-    @Override
-    public void nextPlayer() {
-
     }
 }

@@ -18,7 +18,6 @@ public class Smugglers extends AdventureCard {
     private final List<Color> cargo;
     private final int cannonStrength;
     Deque<GameState> phases;
-    Game game;
     private int currentPlayer;
     private int defeat;
     private int finishChoose;
@@ -64,11 +63,8 @@ public class Smugglers extends AdventureCard {
         }
     }
 
-
-    @Override
     public void endCard() {this.game.setNewGameState(new DrawCardState(game));}
 
-    @Override
     public void nextPlayer() {
         currentPlayer++;
         if (currentPlayer != game.getRanking().size()) {

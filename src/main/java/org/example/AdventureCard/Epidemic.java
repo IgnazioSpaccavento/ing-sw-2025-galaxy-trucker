@@ -12,7 +12,6 @@ import org.example.Ship.Ship;
 
 public class Epidemic extends AdventureCard {
 
-    private Game game;
     private Deque<GameState> phases;
     
     public Epidemic(int id, int level) {
@@ -35,16 +34,6 @@ public class Epidemic extends AdventureCard {
 
     @Override
     public void nextState() {
-
-    }
-
-    @Override
-    public void endCard() {
-
-    }
-
-    @Override
-    public void nextPlayer() {
 
     }
 

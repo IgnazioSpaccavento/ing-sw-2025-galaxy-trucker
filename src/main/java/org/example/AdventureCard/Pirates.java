@@ -73,7 +73,6 @@ public class Pirates extends AdventureCard {
         }
     }
 
-    @Override
     public void nextPlayer() {
         currentPlayer++;
         phases = new ArrayDeque<>();
@@ -107,7 +106,6 @@ public class Pirates extends AdventureCard {
         return(player.equals(allowedPlayer));
     }
 
-    @Override
     public void endCard() {this.game.setNewGameState(new DrawCardState(game));}
 
 }
