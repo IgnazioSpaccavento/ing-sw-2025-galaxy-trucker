@@ -3,8 +3,22 @@ package org.example.GameStartHelpers;
 import java.awt.Color;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.Stack;
 
+import org.example.AdventureCard.AbandonedShip;
+import org.example.AdventureCard.AbandonedStation;
+import org.example.AdventureCard.AdventureCard;
+import org.example.AdventureCard.CombatZone;
+import org.example.AdventureCard.Epidemic;
+import org.example.AdventureCard.MeteorSwarm;
+import org.example.AdventureCard.OpenSpace;
+import org.example.AdventureCard.Pirates;
+import org.example.AdventureCard.Planets;
+import org.example.AdventureCard.Slavers;
+import org.example.AdventureCard.Smugglers;
+import org.example.AdventureCard.StarDust;
 import org.example.Components.BatteryComponent;
 import org.example.Components.Cabine;
 import org.example.Components.CargoHold;
@@ -16,12 +30,35 @@ import org.example.Components.SingleCannon;
 import org.example.Components.SingleEngine;
 import org.example.Components.StructuralModules;
 import org.example.Components.VitalSupport;
+import org.example.Game;
 import org.json.simple.parser.ParseException;
 
 /**
- * Class responsible for setting up the game by loading all components.
+ * Responsible for loading and managing all game components and adventure cards.
+ * 
+ * <p>This class handles the initialization of the complete game universe by loading
+ * all game components and adventure cards from JSON files. It organizes these elements
+ * by type, making them accessible to other parts of the game, particularly during the setup phase.
+ * 
+ * <p>The class loads several categories of components:
+ * <ul>
+ *   <li>Ship structural components (batteries, cabins, cargo holds, etc.)
+ *   <li>Offensive components (cannons of different types)
+ *   <li>Propulsion components (engines of different types)
+ *   <li>Defensive components (shields)
+ *   <li>Support components (vital support systems)
+ * </ul>
+ * 
+ * <p>It also loads all adventure cards grouped by type, which provide the
+ * events and encounters during gameplay.
+ * 
+ * <p>Once initialization is complete, the components and cards can be provided
+ * to the game logic to create the actual gameplay experience.
+ *
+ * @see org.example.Game
  */
 public class SetGame {
+    // Components
     private List<Component> allComponents;
     private List<BatteryComponent> batteryComponents;
     private List<CargoHold> cargoHoldComponents;
@@ -33,23 +70,63 @@ public class SetGame {
     private List<DoubleEngine> doubleEngineComponents;
     private List<StructuralModules> structuralModulesComponents;
     private List<Shield> shieldComponents;
+    
+    // Cards
+    private List<AdventureCard> allCards;
+    private List<AbandonedShip> abandonedShipCards;
+    private List<AbandonedStation> abandonedStationCards;
+    private List<CombatZone> combatZoneCards;
+    private List<Epidemic> epidemicCards;
+    private List<MeteorSwarm> meteorSwarmCards;
+    private List<OpenSpace> openSpaceCards;
+    private List<Pirates> piratesCards;
+    private List<Planets> planetsCards;
+    private List<Slavers> slaversCards;
+    private List<Smugglers> smugglersCards;
+    private List<StarDust> starDustCards;
 
     /**
-     * Initializes a new game setup by loading all components from JSON files.
+     * Initializes a new game setup by loading all components and cards from JSON files.
      * 
-     * @throws IOException if there's an error reading the files
-     * @throws ParseException if there's an error parsing the JSON
+     * <p>This constructor performs all the necessary initialization at once:
+     * <ol>
+     *   <li>Creates empty collections for components and cards
+     *   <li>Calls {@link #loadAllComponents()} to load component data
+     *   <li>Calls {@link #loadAllCards()} to load adventure card data
+     * </ol>
+     * 
+     * <p>After construction, all game elements are ready to be used by the game logic.
+     * 
+     * @throws IOException if there's an error reading any of the JSON files
+     * @throws ParseException if there's an error parsing the JSON content
      */
     public SetGame() throws IOException, ParseException {
         allComponents = new ArrayList<>();
+        allCards = new ArrayList<>();
         loadAllComponents();
+        loadAllCards();
     }
 
     /**
-     * Loads all components from their respective JSON files.
+     * Loads all game components from their respective JSON files.
      * 
-     * @throws IOException if there's an error reading the files
-     * @throws ParseException if there's an error parsing the JSON
+     * <p>This method handles loading of all component types in sequence:
+     * <ol>
+     *   <li>Battery components (energy sources)
+     *   <li>Cargo hold components (both blue and red variants)
+     *   <li>Vital support components (brown and purple crew modules)
+     *   <li>Cabin components (including core modules)
+     *   <li>Weapon components (single and double cannons)
+     *   <li>Propulsion components (single and double engines)
+     *   <li>Structural modules (for ship construction)
+     *   <li>Shield components (for defense)
+     * </ol>
+     * 
+     * <p>As each component type is loaded, it is added to both its specific collection
+     * and to the master {@link #allComponents} list.
+     * 
+     * @throws IOException if there's an error reading any of the JSON files
+     * @throws ParseException if there's an error parsing the JSON content
      */
     private void loadAllComponents() throws IOException, ParseException {
         // Load battery components
@@ -98,18 +175,280 @@ public class SetGame {
         shieldComponents = ComponentLoader.loadShieldComponentsFromJson("tiles/shield_tiles.json");
         allComponents.addAll(shieldComponents);
     }
+    
+    /**
+     * Loads all adventure cards from their respective JSON files.
+     * 
+     * <p>This method sequentially loads each card type, storing instances in type-specific
+     * collections and adding them to the master {@link #allCards} list:
+     * <ul>
+     *   <li>Abandoned Ship cards - exploration encounters
+     *   <li>Abandoned Station cards - station encounters
+     *   <li>Combat Zone cards - specialized combat encounters
+     *   <li>Epidemic cards - disease-related events
+     *   <li>Meteor Swarm cards - hazardous space events
+     *   <li>Open Space cards - general space travel events
+     *   <li>Pirates cards - hostile ship encounters
+     *   <li>Planets cards - planetary exploration events
+     *   <li>Slavers cards - hostile slaver ship encounters
+     *   <li>Smugglers cards - potentially beneficial encounters
+     *   <li>Star Dust cards - special space phenomena
+     * </ul>
+     * 
+     * @throws IOException if there's an error reading any of the JSON files
+     * @throws ParseException if there's an error parsing the JSON content
+     */
+    private void loadAllCards() throws IOException, ParseException {
+        // Load AbandonedShip cards
+        abandonedShipCards = CardLoader.loadAbandonedShipCardsFromJson("cards/abandonedShip.json");
+        allCards.addAll(abandonedShipCards);
+        
+        // Load AbandonedStation cards
+        abandonedStationCards = CardLoader.loadAbandonedStationCardsFromJson("cards/abandonedStation.json");
+        allCards.addAll(abandonedStationCards);
+        
+        // Load CombatZone cards
+        combatZoneCards = CardLoader.loadCombatZoneCardsFromJson("cards/combatZone.json");
+        allCards.addAll(combatZoneCards);
+        
+        // Load Epidemic cards
+        epidemicCards = CardLoader.loadEpidemicCardsFromJson("cards/epidemic.json");
+        allCards.addAll(epidemicCards);
+        
+        // Load MeteorSwarm cards
+        meteorSwarmCards = CardLoader.loadMeteorSwarmCardsFromJson("cards/meteorSwarm.json");
+        allCards.addAll(meteorSwarmCards);
+        
+        // Load OpenSpace cards
+        openSpaceCards = CardLoader.loadOpenSpaceCardsFromJson("cards/openSpace.json");
+        allCards.addAll(openSpaceCards);
+        
+        // Load Pirates cards
+        piratesCards = CardLoader.loadPiratesCardsFromJson("cards/pirates.json");
+        allCards.addAll(piratesCards);
+        
+        // Load Planets cards
+        planetsCards = CardLoader.loadPlanetsCardsFromJson("cards/planets.json");
+        allCards.addAll(planetsCards);
+        
+        // Load Slavers cards
+        slaversCards = CardLoader.loadSlaversCardsFromJson("cards/slavers.json");
+        allCards.addAll(slaversCards);
+        
+        // Load Smugglers cards
+        smugglersCards = CardLoader.loadSmugglersCardsFromJson("cards/smugglers.json");
+        allCards.addAll(smugglersCards);
+        
+        // Load StarDust cards
+        starDustCards = CardLoader.loadStarDustCardsFromJson("cards/stardust.json");
+        allCards.addAll(starDustCards);
+    }
 
     /**
-     * Gets all components loaded for the game.
+     * Prepares the deck of cards based on the game level.
      * 
-     * @return list of all components
+     * <p>Filters and shuffles cards by level, then selects the appropriate number
+     * for the current game level:
+     * <ul>
+     *   <li>Level 1: 8 level 1 cards
+     *   <li>Level 2: 12 cards (8 level 2 cards and 4 level 1 cards)
+     * </ul>
+     *
+     * @param game the game for which to prepare the deck
+     */
+    public void prepareDeckForLevel(Game game) {
+        Stack<AdventureCard> gameDeck = new Stack<>();
+        
+        // Split cards by level
+        List<AdventureCard> level1Cards = new ArrayList<>();
+        List<AdventureCard> level2Cards = new ArrayList<>();
+        
+        for (AdventureCard card : allCards) {
+            if (card.getLevel() == 1) {
+                level1Cards.add(card);
+            } else if (card.getLevel() == 2) {
+                level2Cards.add(card);
+            }
+        }
+        
+        // Shuffle the cards
+        Collections.shuffle(level1Cards);
+        Collections.shuffle(level2Cards);
+        
+        if (game.getLevel() == 1) {
+            // For level 1, take 8 level 1 cards
+            for (int i = 0; i < 8 && i < level1Cards.size(); i++) {
+                gameDeck.push(level1Cards.get(i));
+            }
+        } else if (game.getLevel() == 2) {
+            // For level 2, take 8 level 2 cards and 4 level 1 cards
+            for (int i = 0; i < 8 && i < level2Cards.size(); i++) {
+                gameDeck.push(level2Cards.get(i));
+            }
+            
+            for (int i = 0; i < 4 && i < level1Cards.size(); i++) {
+                gameDeck.push(level1Cards.get(i));
+            }
+        }
+        
+        // Set the deck in the game
+        Stack<AdventureCard> currentDeck = game.getDeck();
+        currentDeck.clear();
+        currentDeck.addAll(gameDeck);
+    }
+
+    /**
+     * Creates 4 small decks for level 2, each with 2 level 2 cards and 1 level 1 card.
+     * 
+     * <p>This method should only be called if the game level is 2. It distributes all cards from
+     * the main deck into 4 smaller decks. Each small deck contains 2 level 2 cards and 1 level 1 card.
+     * 
+     * <p>The method performs validation checks to ensure:
+     * <ul>
+     *   <li>The game is at level 2
+     *   <li>The deck has exactly 12 cards
+     *   <li>There are enough level 1 cards (at least 4) and level 2 cards (at least 8)
+     * </ul>
+     * 
+     * @param game the game for which to create the small decks
+     */
+    public void createSmallDecks(Game game) {
+        if (game.getLevel() != 2) {
+            return;
+        }
+        
+        Stack<AdventureCard> deck = game.getDeck();
+        if (deck.size() != 12) {
+            return;
+        }
+        
+        // Split cards by level
+        List<AdventureCard> level1Cards = new ArrayList<>();
+        List<AdventureCard> level2Cards = new ArrayList<>();
+        
+        for (AdventureCard card : deck) {
+            if (card.getLevel() == 1) {
+                level1Cards.add(card);
+            } else if (card.getLevel() == 2) {
+                level2Cards.add(card);
+            }
+        }
+        
+        // Make sure we have enough cards
+        if (level1Cards.size() < 4 || level2Cards.size() < 8) {
+            return;
+        }
+        
+        // Create 4 small decks
+        List<List<AdventureCard>> smallDecks = new ArrayList<>();
+        for (int i = 0; i < 4; i++) {
+            List<AdventureCard> smallDeck = new ArrayList<>();
+            // Add 2 level 2 cards
+            smallDeck.add(level2Cards.get(i * 2));
+            smallDeck.add(level2Cards.get(i * 2 + 1));
+            // Add 1 level 1 card
+            smallDeck.add(level1Cards.get(i));
+            
+            smallDecks.add(smallDeck);
+        }
+        
+        // Set the small decks in the game
+        game.setSmallDecks(smallDecks);
+        
+        // Non rimuoviamo le carte dal mazzo principale
+        
+        // Mescoliamo il mazzo principale
+        List<AdventureCard> deckList = new ArrayList<>(deck);
+        Collections.shuffle(deckList);
+        
+        // Aggiorniamo il mazzo principale con le carte mischiate
+        deck.clear();
+        deck.addAll(deckList);
+    }
+
+    /**
+     * Shuffles components and prepares them for use in the game.
+     * 
+     * <p>Creates a copy of the provided component list, shuffles it,
+     * converts it to a stack, and sets it as the available components in the game.
+     *
+     * @param game the game for which to prepare the components
+     */
+    public void shuffleAndPrepareComponents(Game game) {
+        // Create a copy of the list and shuffle it
+        List<Component> shuffledComponents = new ArrayList<>(allComponents);
+        Collections.shuffle(shuffledComponents);
+        
+        // Convert to stack and set in game
+        Stack<Component> componentStack = new Stack<>();
+        componentStack.addAll(shuffledComponents);
+        
+        // Set available components in game
+        game.setAvailableComponents(componentStack);
+    }
+
+    /**
+     * Initializes the game with prepared decks and components.
+     * 
+     * <p>This is the main entry point for game setup that:
+     * <ol>
+     *   <li>Prepares the appropriate deck of cards based on game level
+     *   <li>Shuffles and prepares game components
+     *   <li>Creates small decks for level 2 gameplay
+     *   <li>Prints initialization status messages
+     * </ol>
+     *
+     * @param game the game instance to initialize
+     */
+    public void initializeGame(Game game) {
+        // Prepare deck based on level
+        prepareDeckForLevel(game);
+        
+        // Shuffle and prepare components
+        shuffleAndPrepareComponents(game);
+        
+        // If level is 2, create small decks
+        if (game.getLevel() == 2) {
+            createSmallDecks(game);
+        }
+        
+        System.out.println("Game successfully initialized at level " + game.getLevel() + "!");
+        System.out.println("Cards in deck: " + game.getDeck().size());
+        
+        if (game.getLevel() == 2) {
+            System.out.println("Created " + game.getSmallDecks().size() + " small decks for level 2");
+        }
+    }
+
+    /**
+     * Returns a list of all components loaded for the game.
+     * 
+     * <p>This master list contains all game components of every type, allowing
+     * for operations that need to work with the complete component universe.
+     * 
+     * @return unmodifiable list of all components
      */
     public List<Component> getAllComponents() {
         return allComponents;
     }
+    
+    /**
+     * Returns a list of all adventure cards loaded for the game.
+     * 
+     * <p>This master list contains all adventure cards of every type, allowing
+     * for operations that need to work with the complete card universe.
+     * 
+     * @return unmodifiable list of all adventure cards
+     */
+    public List<AdventureCard> getAllCards() {
+        return allCards;
+    }
 
     /**
-     * Gets all battery components.
+     * Returns all battery components.
+     * 
+     * <p>Battery components provide power to ships and are essential
+     * for operating various systems.
      * 
      * @return list of battery components
      */
@@ -118,7 +457,10 @@ public class SetGame {
     }
 
     /**
-     * Gets all cargo hold components.
+     * Returns all cargo hold components.
+     * 
+     * <p>Cargo hold components allow ships to store goods, which
+     * can be traded or used in various game events.
      * 
      * @return list of cargo hold components
      */
@@ -127,7 +469,10 @@ public class SetGame {
     }
 
     /**
-     * Gets all vital support components.
+     * Returns all vital support components.
+     * 
+     * <p>Vital support components provide essential life support
+     * functions for the ship's crew.
      * 
      * @return list of vital support components
      */
@@ -136,7 +481,10 @@ public class SetGame {
     }
 
     /**
-     * Gets all cabin components.
+     * Returns all cabin components.
+     * 
+     * <p>Cabin components house the crew and provide space for
+     * astronauts to operate from.
      * 
      * @return list of cabin components
      */
@@ -145,7 +493,10 @@ public class SetGame {
     }
 
     /**
-     * Gets all single cannon components.
+     * Returns all single cannon components.
+     * 
+     * <p>Single cannons provide basic offensive capabilities for ships,
+     * allowing them to defend against threats.
      * 
      * @return list of single cannon components
      */
@@ -154,7 +505,10 @@ public class SetGame {
     }
 
     /**
-     * Gets all double cannon components.
+     * Returns all double cannon components.
+     * 
+     * <p>Double cannons provide enhanced firepower compared to single cannons,
+     * at the cost of using more resources.
      * 
      * @return list of double cannon components
      */
@@ -163,7 +517,10 @@ public class SetGame {
     }
 
     /**
-     * Gets all single engine components.
+     * Returns all single engine components.
+     * 
+     * <p>Single engines provide basic propulsion for ships, allowing
+     * them to navigate space.
      * 
      * @return list of single engine components
      */
@@ -172,7 +529,10 @@ public class SetGame {
     }
 
     /**
-     * Gets all double engine components.
+     * Returns all double engine components.
+     * 
+     * <p>Double engines provide enhanced propulsion compared to single engines,
+     * at the cost of using more resources.
      * 
      * @return list of double engine components
      */
@@ -181,7 +541,10 @@ public class SetGame {
     }
 
     /**
-     * Gets all structural module components.
+     * Returns all structural module components.
+     * 
+     * <p>Structural modules form the framework of ships, connecting
+     * other components together.
      * 
      * @return list of structural module components
      */
@@ -190,16 +553,158 @@ public class SetGame {
     }
 
     /**
-     * Gets all shield components.
+     * Returns all shield components.
+     * 
+     * <p>Shield components provide defensive capabilities for ships,
+     * protecting them from damage.
      * 
      * @return list of shield components
      */
     public List<Shield> getShieldComponents() {
         return shieldComponents;
     }
+    
+    /**
+     * Returns all Abandoned Ship cards.
+     * 
+     * <p>These cards represent encounters with derelict ships that
+     * players can explore for resources or other benefits.
+     * 
+     * @return list of Abandoned Ship cards
+     */
+    public List<AbandonedShip> getAbandonedShipCards() {
+        return abandonedShipCards;
+    }
+    
+    /**
+     * Returns all Abandoned Station cards.
+     * 
+     * <p>These cards represent encounters with abandoned space stations
+     * that players can explore for resources or other benefits.
+     * 
+     * @return list of Abandoned Station cards
+     */
+    public List<AbandonedStation> getAbandonedStationCards() {
+        return abandonedStationCards;
+    }
+    
+    /**
+     * Returns all Combat Zone cards.
+     * 
+     * <p>These cards represent dangerous areas of space where combat
+     * is likely to occur.
+     * 
+     * @return list of Combat Zone cards
+     */
+    public List<CombatZone> getCombatZoneCards() {
+        return combatZoneCards;
+    }
+    
+    /**
+     * Returns all Epidemic cards.
+     * 
+     * <p>These cards represent disease outbreaks that can affect
+     * the ship's crew.
+     * 
+     * @return list of Epidemic cards
+     */
+    public List<Epidemic> getEpidemicCards() {
+        return epidemicCards;
+    }
+    
+    /**
+     * Returns all Meteor Swarm cards.
+     * 
+     * <p>These cards represent dangerous meteor fields that can
+     * damage ships passing through them.
+     * 
+     * @return list of Meteor Swarm cards
+     */
+    public List<MeteorSwarm> getMeteorSwarmCards() {
+        return meteorSwarmCards;
+    }
+    
+    /**
+     * Returns all Open Space cards.
+     * 
+     * <p>These cards represent relatively safe areas of space with
+     * various minor events.
+     * 
+     * @return list of Open Space cards
+     */
+    public List<OpenSpace> getOpenSpaceCards() {
+        return openSpaceCards;
+    }
+    
+    /**
+     * Returns all Pirates cards.
+     * 
+     * <p>These cards represent encounters with hostile pirate ships
+     * that may attack the player.
+     * 
+     * @return list of Pirates cards
+     */
+    public List<Pirates> getPiratesCards() {
+        return piratesCards;
+    }
+    
+    /**
+     * Returns all Planets cards.
+     * 
+     * <p>These cards represent planets that players can visit for
+     * resources or other interactions.
+     * 
+     * @return list of Planets cards
+     */
+    public List<Planets> getPlanetsCards() {
+        return planetsCards;
+    }
+    
+    /**
+     * Returns all Slavers cards.
+     * 
+     * <p>These cards represent encounters with hostile slaver ships
+     * that may try to capture the player's crew.
+     * 
+     * @return list of Slavers cards
+     */
+    public List<Slavers> getSlaversCards() {
+        return slaversCards;
+    }
+    
+    /**
+     * Returns all Smugglers cards.
+     * 
+     * <p>These cards represent encounters with smuggler ships that
+     * may offer trades or other interactions.
+     * 
+     * @return list of Smugglers cards
+     */
+    public List<Smugglers> getSmugglersCards() {
+        return smugglersCards;
+    }
+    
+    /**
+     * Returns all Star Dust cards.
+     * 
+     * <p>These cards represent areas of space with star dust that
+     * can affect ship systems or provide benefits.
+     * 
+     * @return list of Star Dust cards
+     */
+    public List<StarDust> getStarDustCards() {
+        return starDustCards;
+    }
 
     /**
-     * Prints information about all loaded components.
+     * Prints a detailed summary of all loaded components and cards to the console.
+     * 
+     * <p>This method is useful for debugging purposes and to verify that all game
+     * elements have been loaded correctly. It outputs:
+     * <ul>
+     *   <li>Total number of components and a breakdown by component type
+     *   <li>Total number of cards and a breakdown by card type
+     * </ul>
      */
     public void printComponentSummary() {
         System.out.println("Game components loaded successfully:");
@@ -214,206 +719,19 @@ public class SetGame {
         System.out.println("- Double Engine components: " + doubleEngineComponents.size());
         System.out.println("- Structural Module components: " + structuralModulesComponents.size());
         System.out.println("- Shield components: " + shieldComponents.size());
-    }
-
-    /**
-     * Main method to demonstrate the functionality by printing detailed information
-     * about all loaded components.
-     * 
-     * @param args command line arguments (not used)
-     */
-    public static void main(String[] args) {
-        try {
-            SetGame game = new SetGame();
-            
-            // Print battery components
-            System.out.println("Loaded " + game.getBatteryComponents().size() + " battery components");
-            System.out.println("List of all battery components (" + game.getBatteryComponents().size() + " components):");
-            System.out.println("------------------------------------------------------");
-            
-            for (BatteryComponent component : game.getBatteryComponents()) {
-                System.out.println("ID: " + component.getId() + " - Battery component:");
-                System.out.println("  Capacity: " + component.getCapacity());
-                System.out.println("  Connectors:");
-                System.out.println("    Top: " + component.getFront().name() + " (" + component.getFront().getValue() + ")");
-                System.out.println("    Right: " + component.getRight().name() + " (" + component.getRight().getValue() + ")");
-                System.out.println("    Bottom: " + component.getBack().name() + " (" + component.getBack().getValue() + ")");
-                System.out.println("    Left: " + component.getLeft().name() + " (" + component.getLeft().getValue() + ")");
-                System.out.println("------------------------------------------------------");
-            }
-            
-            System.out.println("\n");
-            
-            // Print cargo hold components
-            System.out.println("Loaded " + game.getCargoHoldComponents().size() + " CargoHold components");
-            System.out.println("List of all CargoHold components (" + game.getCargoHoldComponents().size() + " components):");
-            System.out.println("------------------------------------------------------");
-            
-            for (CargoHold component : game.getCargoHoldComponents()) {
-                System.out.println("ID: " + component.getId() + " - CargoHold component:");
-                System.out.println("  Capacity: " + component.getSize());
-                System.out.println("  Special: " + (component.getSpecial() ? "Yes" : "No"));
-                System.out.println("  Connectors:");
-                System.out.println("    Top: " + component.getFront().name() + " (" + component.getFront().getValue() + ")");
-                System.out.println("    Right: " + component.getRight().name() + " (" + component.getRight().getValue() + ")");
-                System.out.println("    Bottom: " + component.getBack().name() + " (" + component.getBack().getValue() + ")");
-                System.out.println("    Left: " + component.getLeft().name() + " (" + component.getLeft().getValue() + ")");
-                System.out.println("------------------------------------------------------");
-            }
-            
-            System.out.println("\n");
-            
-            // Print vital support components
-            System.out.println("Loaded " + game.getVitalSupportComponents().size() + " VitalSupport components");
-            System.out.println("List of all VitalSupport components (" + game.getVitalSupportComponents().size() + " components):");
-            System.out.println("------------------------------------------------------");
-            
-            for (VitalSupport component : game.getVitalSupportComponents()) {
-                System.out.println("ID: " + component.getId() + " - VitalSupport component:");
-                
-                // Determine color name based on RGB value
-                String colorName = "Unknown";
-                Color color = component.getAlienColor();
-                if (color.equals(new Color(139, 69, 19))) {
-                    colorName = "Brown";
-                } else if (color.equals(new Color(128, 0, 128))) {
-                    colorName = "Purple";
-                }
-                
-                System.out.println("  Alien color: " + colorName);
-                System.out.println("  Connectors:");
-                System.out.println("    Top: " + component.getFront().name() + " (" + component.getFront().getValue() + ")");
-                System.out.println("    Right: " + component.getRight().name() + " (" + component.getRight().getValue() + ")");
-                System.out.println("    Bottom: " + component.getBack().name() + " (" + component.getBack().getValue() + ")");
-                System.out.println("    Left: " + component.getLeft().name() + " (" + component.getLeft().getValue() + ")");
-                System.out.println("------------------------------------------------------");
-            }
-            
-            System.out.println("\n");
-            
-            // Print cabin components
-            System.out.println("Loaded " + game.getCabineComponents().size() + " Cabin components");
-            System.out.println("List of all Cabin components (" + game.getCabineComponents().size() + " components):");
-            System.out.println("------------------------------------------------------");
-            
-            for (Cabine component : game.getCabineComponents()) {
-                System.out.println("ID: " + component.getId() + " - Cabin component:");
-                System.out.println("  Central: " + (component.getIsCentral() ? "Yes" : "No"));
-                System.out.println("  Connectors:");
-                System.out.println("    Top: " + component.getFront().name() + " (" + component.getFront().getValue() + ")");
-                System.out.println("    Right: " + component.getRight().name() + " (" + component.getRight().getValue() + ")");
-                System.out.println("    Bottom: " + component.getBack().name() + " (" + component.getBack().getValue() + ")");
-                System.out.println("    Left: " + component.getLeft().name() + " (" + component.getLeft().getValue() + ")");
-                System.out.println("------------------------------------------------------");
-            }
-            
-            System.out.println("\n");
-            
-            // Print single cannon components
-            System.out.println("Loaded " + game.getSingleCannonComponents().size() + " SingleCannon components");
-            System.out.println("List of all SingleCannon components (" + game.getSingleCannonComponents().size() + " components):");
-            System.out.println("------------------------------------------------------");
-            
-            for (SingleCannon component : game.getSingleCannonComponents()) {
-                System.out.println("ID: " + component.getId() + " - SingleCannon component:");
-                System.out.println("  Connectors:");
-                System.out.println("    Top: " + component.getFront().name() + " (" + component.getFront().getValue() + ")");
-                System.out.println("    Right: " + component.getRight().name() + " (" + component.getRight().getValue() + ")");
-                System.out.println("    Bottom: " + component.getBack().name() + " (" + component.getBack().getValue() + ")");
-                System.out.println("    Left: " + component.getLeft().name() + " (" + component.getLeft().getValue() + ")");
-                System.out.println("------------------------------------------------------");
-            }
-            
-            System.out.println("\n");
-            
-            // Print double cannon components
-            System.out.println("Loaded " + game.getDoubleCannonComponents().size() + " DoubleCannon components");
-            System.out.println("List of all DoubleCannon components (" + game.getDoubleCannonComponents().size() + " components):");
-            System.out.println("------------------------------------------------------");
-            
-            for (DoubleCannon component : game.getDoubleCannonComponents()) {
-                System.out.println("ID: " + component.getId() + " - DoubleCannon component:");
-                System.out.println("  Connectors:");
-                System.out.println("    Top: " + component.getFront().name() + " (" + component.getFront().getValue() + ")");
-                System.out.println("    Right: " + component.getRight().name() + " (" + component.getRight().getValue() + ")");
-                System.out.println("    Bottom: " + component.getBack().name() + " (" + component.getBack().getValue() + ")");
-                System.out.println("    Left: " + component.getLeft().name() + " (" + component.getLeft().getValue() + ")");
-                System.out.println("------------------------------------------------------");
-            }
-            
-            System.out.println("\n");
-            
-            // Print single engine components
-            System.out.println("Loaded " + game.getSingleEngineComponents().size() + " SingleEngine components");
-            System.out.println("List of all SingleEngine components (" + game.getSingleEngineComponents().size() + " components):");
-            System.out.println("------------------------------------------------------");
-            
-            for (SingleEngine component : game.getSingleEngineComponents()) {
-                System.out.println("ID: " + component.getId() + " - SingleEngine component:");
-                System.out.println("  Connectors:");
-                System.out.println("    Top: " + component.getFront().name() + " (" + component.getFront().getValue() + ")");
-                System.out.println("    Right: " + component.getRight().name() + " (" + component.getRight().getValue() + ")");
-                System.out.println("    Bottom: " + component.getBack().name() + " (" + component.getBack().getValue() + ")");
-                System.out.println("    Left: " + component.getLeft().name() + " (" + component.getLeft().getValue() + ")");
-                System.out.println("------------------------------------------------------");
-            }
-            
-            System.out.println("\n");
-            
-            // Print double engine components
-            System.out.println("Loaded " + game.getDoubleEngineComponents().size() + " DoubleEngine components");
-            System.out.println("List of all DoubleEngine components (" + game.getDoubleEngineComponents().size() + " components):");
-            System.out.println("------------------------------------------------------");
-            
-            for (DoubleEngine component : game.getDoubleEngineComponents()) {
-                System.out.println("ID: " + component.getId() + " - DoubleEngine component:");
-                System.out.println("  Connectors:");
-                System.out.println("    Top: " + component.getFront().name() + " (" + component.getFront().getValue() + ")");
-                System.out.println("    Right: " + component.getRight().name() + " (" + component.getRight().getValue() + ")");
-                System.out.println("    Bottom: " + component.getBack().name() + " (" + component.getBack().getValue() + ")");
-                System.out.println("    Left: " + component.getLeft().name() + " (" + component.getLeft().getValue() + ")");
-                System.out.println("------------------------------------------------------");
-            }
-            
-            System.out.println("\n");
-            
-            // Print structural module components
-            System.out.println("Loaded " + game.getStructuralModulesComponents().size() + " StructuralModules components");
-            System.out.println("List of all StructuralModules components (" + game.getStructuralModulesComponents().size() + " components):");
-            System.out.println("------------------------------------------------------");
-            
-            for (StructuralModules component : game.getStructuralModulesComponents()) {
-                System.out.println("ID: " + component.getId() + " - StructuralModules component:");
-                System.out.println("  Connectors:");
-                System.out.println("    Top: " + component.getFront().name() + " (" + component.getFront().getValue() + ")");
-                System.out.println("    Right: " + component.getRight().name() + " (" + component.getRight().getValue() + ")");
-                System.out.println("    Bottom: " + component.getBack().name() + " (" + component.getBack().getValue() + ")");
-                System.out.println("    Left: " + component.getLeft().name() + " (" + component.getLeft().getValue() + ")");
-                System.out.println("------------------------------------------------------");
-            }
-            
-            System.out.println("\n");
-            
-            // Print shield components
-            System.out.println("Loaded " + game.getShieldComponents().size() + " Shield components");
-            System.out.println("List of all Shield components (" + game.getShieldComponents().size() + " components):");
-            System.out.println("------------------------------------------------------");
-            
-            for (Shield component : game.getShieldComponents()) {
-                System.out.println("ID: " + component.getId() + " - Shield component:");
-                System.out.println("  Direction 1: " + component.getDir1());
-                System.out.println("  Direction 2: " + component.getDir2());
-                System.out.println("  Connectors:");
-                System.out.println("    Top: " + component.getFront().name() + " (" + component.getFront().getValue() + ")");
-                System.out.println("    Right: " + component.getRight().name() + " (" + component.getRight().getValue() + ")");
-                System.out.println("    Bottom: " + component.getBack().name() + " (" + component.getBack().getValue() + ")");
-                System.out.println("    Left: " + component.getLeft().name() + " (" + component.getLeft().getValue() + ")");
-                System.out.println("------------------------------------------------------");
-            }
-            
-        } catch (IOException | ParseException e) {
-            System.err.println("Error loading JSON file: " + e.getMessage());
-            e.printStackTrace();
-        }
+        
+        System.out.println("\nGame cards loaded successfully:");
+        System.out.println("Total cards: " + allCards.size());
+        System.out.println("- Abandoned Ship cards: " + abandonedShipCards.size());
+        System.out.println("- Abandoned Station cards: " + abandonedStationCards.size());
+        System.out.println("- Combat Zone cards: " + combatZoneCards.size());
+        System.out.println("- Epidemic cards: " + epidemicCards.size());
+        System.out.println("- Meteor Swarm cards: " + meteorSwarmCards.size());
+        System.out.println("- Open Space cards: " + openSpaceCards.size());
+        System.out.println("- Pirates cards: " + piratesCards.size());
+        System.out.println("- Planets cards: " + planetsCards.size());
+        System.out.println("- Slavers cards: " + slaversCards.size());
+        System.out.println("- Smugglers cards: " + smugglersCards.size());
+        System.out.println("- Star Dust cards: " + starDustCards.size());
     }
 } 

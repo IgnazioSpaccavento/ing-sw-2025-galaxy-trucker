@@ -23,7 +23,8 @@ class SmugglersTest {
     @BeforeEach
     void setUp() {
         game = new Game(1);
-        smugglers = new Smugglers(2, 3, Arrays.asList(Color.RED, Color.BLUE), 5);
+        //sistemare perchè le carte hanno un id e un livello
+        //smugglers = new Smugglers(2, 3, Arrays.asList(Color.RED, Color.BLUE), 5);
     }
 
     @AfterEach

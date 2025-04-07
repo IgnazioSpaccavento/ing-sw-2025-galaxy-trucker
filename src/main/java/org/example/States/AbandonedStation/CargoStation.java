@@ -14,14 +14,13 @@ import java.util.List;
  * In this State, the player can perform actions on the Cargo Holds (removing, redistributing, adding cargos)
  */
 public class CargoStation extends AbandonedStationState {
-    private Game game;
     private AbandonedStation card;
     private List<Color> availableCargos;
     private List<Color> chosenCargosList;
     private int landingPlayer;
 
     public CargoStation(Game game, AbandonedStation card, List<Color> availableCargos){
-        this.game = game;
+        super(game);
         this.card = card;
         this.availableCargos = availableCargos;
         this.chosenCargosList = new ArrayList<>();

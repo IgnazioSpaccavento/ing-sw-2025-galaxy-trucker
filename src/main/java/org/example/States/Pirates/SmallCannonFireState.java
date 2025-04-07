@@ -14,12 +14,12 @@ import static org.example.EnumerationType.Direction.*;
 import static org.example.EnumerationType.Direction.BACK;
 
 public class SmallCannonFireState extends PiratesState{
-    Game game;
     Pirates card;
     int currentPlayer;
     CannonFire cannonFire;
 
     public SmallCannonFireState(Game game, Pirates card, int currentPlayer, CannonFire cannonFire) {
+        super(game);
         this.game = game;
         this.card = card;
         this.currentPlayer = currentPlayer;

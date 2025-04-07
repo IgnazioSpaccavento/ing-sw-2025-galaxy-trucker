@@ -24,7 +24,8 @@ public class Smugglers extends AdventureCard {
     private int finishChoose;
 
 
-    public Smugglers(int lostCargo, int lostDays, List<Color> cargo, int cannonStrength){
+    public Smugglers(int lostCargo, int lostDays, List<Color> cargo, int cannonStrength, int id, int level){
+        super(id, level);
         this.lostCargo = lostCargo;
         this.lostDays = lostDays;
         this.cargo = cargo;

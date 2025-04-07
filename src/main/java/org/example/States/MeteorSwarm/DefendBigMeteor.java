@@ -13,7 +13,6 @@ import java.awt.*;
 import java.util.List;
 
 public class DefendBigMeteor extends MeteorSwarmState {
-    private Game game;
     private Direction direction;
     private MeteorSwarm card;
     private int variable;
@@ -21,7 +20,7 @@ public class DefendBigMeteor extends MeteorSwarmState {
     private int diceResult;
 
     public DefendBigMeteor(Game game, Direction direction, MeteorSwarm card){
-        this.game = game;
+        super(game);
         this.direction = direction;
         this.card = card;
         this.level = game.getLevel();

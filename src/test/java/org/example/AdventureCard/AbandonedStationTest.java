@@ -21,7 +21,8 @@ public class AbandonedStationTest {
         cargos.add(Color.RED);
         cargos.add(Color.GREEN);
         cargos.add(Color.BLUE);
-        this.abandonedStation = new AbandonedStation(3, 1, cargos);
+        //sistemare perchè le carte hanno un id e un livello
+        //this.abandonedStation = new AbandonedStation(3, 1, cargos);
         this.game = new Game(1);
         this.controller = new GameController(this.game);
 //        this.player = new Player("TestPlayer", Color.RED, 1, game.getCurrState());

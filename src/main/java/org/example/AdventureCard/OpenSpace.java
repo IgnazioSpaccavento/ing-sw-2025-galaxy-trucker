@@ -1,18 +1,19 @@
 package org.example.AdventureCard;
 
-import org.example.*;
-import org.example.States.*;
-import org.example.States.OpenSpace.ActivateEngineState;
-
 import java.util.ArrayDeque;
 import java.util.Deque;
-import java.util.List;
+
+import org.example.Game;
+import org.example.GameState;
+import org.example.States.DrawCardState;
+import org.example.States.OpenSpace.ActivateEngineState;
 
 public class OpenSpace extends AdventureCard {
     Game game;
     Deque<GameState> phases;
-
-    public OpenSpace(){
+    
+    public OpenSpace(int id, int level){
+        super(id, level);
         this.phases = new ArrayDeque<>();
     }
 

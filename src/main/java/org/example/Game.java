@@ -1,17 +1,19 @@
 package org.example;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Stack;
+
 import org.example.AdventureCard.AdventureCard;
 import org.example.Components.Component;
 import org.example.DataStructures.MutablePair;
-import org.example.States.*;
-
-import java.util.*;
-import java.util.List;
 
 public class Game {
     private List<MutablePair<Player, Integer>> ranking;
     private Stack<AdventureCard> deck;
-    private List<List<AdventureCard>> smallDeck;
+    private List<List<AdventureCard>> smallDecks;
     private Stack<Component> availableComponent;
     private int level;
 
@@ -20,12 +22,13 @@ public class Game {
     public Game(int level){
         this.ranking = new ArrayList<>();
         this.deck = new Stack<>();
-        this.currState = new GameStartState(this);
+        this.availableComponent = new Stack<>();
+        this.smallDecks = new ArrayList<>();
         this.level = level;
-        makeDeck();
     }
 
     public int getLevel(){return this.level;}
+
     public void setNewGameState(GameState newState){
         this.currState = newState;
     }
@@ -34,14 +37,21 @@ public class Game {
         return this.currState;
     }
 
-    public void makeDeck(){
-        // Inizializza il mazzo
-    }
-
     public void setRanking(List<MutablePair<Player, Integer>> ranking) {this.ranking = ranking;}
+    
     public List<MutablePair<Player, Integer>> getRanking(){return this.ranking;}
 
     public Stack<AdventureCard> getDeck(){return this.deck;}
+    
+    public void setDeck(Stack<AdventureCard> deck) {this.deck = deck;}
+    
+    public Stack<Component> getAvailableComponents() {return this.availableComponent;}
+    
+    public void setAvailableComponents(Stack<Component> components) {this.availableComponent = components;}
+    
+    public List<List<AdventureCard>> getSmallDecks() {return this.smallDecks;}
+    
+    public void setSmallDecks(List<List<AdventureCard>> smallDecks) {this.smallDecks = smallDecks;}
 
     public void stepForward(Player player, int steps){
         int playerIndex = getPlayerIndex(player);

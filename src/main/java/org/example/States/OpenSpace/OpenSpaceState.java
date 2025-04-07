@@ -17,6 +17,10 @@ public abstract class OpenSpaceState extends GameState{
     private List<Integer> numDoubleEngines;
     private List<Integer> enginePower;
 
+    public OpenSpaceState(Game game) {
+        super(game);
+    }
+
     public void setReady(int index, Player player){
         if(readyPlayer == null)
             readyPlayer = new ArrayList<>();

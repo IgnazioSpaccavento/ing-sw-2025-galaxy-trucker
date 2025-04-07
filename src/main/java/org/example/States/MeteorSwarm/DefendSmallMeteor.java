@@ -16,14 +16,13 @@ import java.util.List;
 import static org.example.EnumerationType.ConnectionType.*;
 
 public class DefendSmallMeteor extends MeteorSwarmState {
-    private Game game;
     private Direction direction;
     private int diceResult;
     private int variable;
     private MeteorSwarm card;
 
     public DefendSmallMeteor(Game game, Direction direction, MeteorSwarm card){
-        this.game = game;
+        super(game);
         this.direction = direction;
         this.card = card;
         // diceResult = (int randomico);

@@ -10,7 +10,6 @@ import java.awt.*;
 import java.util.List;
 
 public class LandStation extends AbandonedStationState {
-    Game game;
     AdventureCard card;
     int currentPlayerIndex;
     List<Integer> enoughAstroPlayers;
@@ -18,7 +17,7 @@ public class LandStation extends AbandonedStationState {
 
     /// CONSTRUCTOR: ////////////////////////////////////////////////
     public LandStation(Game game, List<Integer> enoughAstroPlayers){
-        this.game = game;
+        super(game);
         this.card = card;
         this.enoughAstroPlayers = enoughAstroPlayers;
         while(enoughAstroPlayers.get(currentPlayerIndex) == 0)

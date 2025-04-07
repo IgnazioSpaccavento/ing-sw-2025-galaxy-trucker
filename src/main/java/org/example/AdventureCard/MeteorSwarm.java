@@ -1,23 +1,24 @@
 package org.example.AdventureCard;
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
-import java.util.ArrayList;
 
-import org.example.AdventureCard.ExternalAttack.*;
-import org.example.EnumerationType.*;
-import org.example.*;
+import org.example.AdventureCard.ExternalAttack.Meteor;
+import org.example.EnumerationType.Dimension;
+import org.example.Game;
+import org.example.GameState;
+import org.example.States.DrawCardState;
 import org.example.States.MeteorSwarm.DefendBigMeteor;
 import org.example.States.MeteorSwarm.DefendSmallMeteor;
-import org.example.States.*;
 
 public class MeteorSwarm extends AdventureCard{
     private Game game;
     private List<Meteor> meteors;
     private Deque<GameState> phases;
-
-
-    public MeteorSwarm(List<Meteor> meteors){
+    
+    public MeteorSwarm(List<Meteor> meteors, int id, int level){
+        super(id, level);
         this.meteors = new ArrayList<>();
         this.meteors.addAll(meteors);
         this.phases = new ArrayDeque<>();

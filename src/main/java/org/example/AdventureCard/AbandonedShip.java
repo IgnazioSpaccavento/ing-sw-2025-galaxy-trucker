@@ -1,13 +1,14 @@
 package org.example.AdventureCard;
 
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.List;
+
 import org.example.Components.Cabine;
 import org.example.Game;
 import org.example.GameState;
 import org.example.Player;
 import org.example.Ship.Ship;
-import org.example.States.DrawCardState;
-
-import java.util.*;
 
 /**
  * Represents an Abandoned Ship adventure card in the game.
@@ -37,24 +38,22 @@ public class AbandonedShip extends AdventureCard {
     public int getNumNeededAstronaut() {
         return numNeededAstronaut;
     }
-
+    
     /**
-     * Constructs a new AbandonedShip card with specified parameters.
+     * Constructs a new AbandonedShip card with specified parameters including id and level.
      *
      * @param numNeededAstronaut The number of astronauts required for the mission
      * @param reward The credit reward for completing the mission
      * @param lostDays The number of days lost when undertaking this mission
+     * @param id The unique identifier of the card
+     * @param level The difficulty level of the card
      */
-    public AbandonedShip(int numNeededAstronaut, int reward, int lostDays){
+    public AbandonedShip(int numNeededAstronaut, int reward, int lostDays, int id, int level){
+        super(id, level);
         this.numNeededAstronaut = numNeededAstronaut;
         this.lostDays = lostDays;
         this.reward = reward;
         this.enoughAstroPlayers = new ArrayList<>();
-        for(int i = 0; i < game.getRanking().size(); i++){
-            if(game.getRanking().get(i).getKey().getShip().getNumAstronaut() >= this.numNeededAstronaut)
-                enoughAstroPlayers.add(i, 1);
-            else enoughAstroPlayers.add(i, 0);
-        }
     }
 
     /**

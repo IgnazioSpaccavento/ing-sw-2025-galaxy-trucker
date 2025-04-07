@@ -11,11 +11,10 @@ import java.awt.*;
 import java.util.List;
 
 public class ActivateEngineState extends OpenSpaceState{
-    private Game game;
     private OpenSpace card;
 
     public ActivateEngineState(Game game, OpenSpace card){
-        this.game = game;
+        super(game);
         this.card = card;
 
         for(int i = 0; i < game.getRanking().size(); i++){

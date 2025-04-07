@@ -26,7 +26,8 @@ public class ChooseToAttackStateTest {
     @BeforeEach
     public void setup() {
         game = new Game(1);
-        smugglers = new Smugglers(2, 3, Arrays.asList(Color.RED, Color.BLUE), 5);
+        //sistemare perchè le carte hanno un id e un livello
+        //smugglers = new Smugglers(2, 3, Arrays.asList(Color.RED, Color.BLUE), 5);
         player1 = new Player("Giovanni", Color.RED, 1);
         player2 = new Player("Allegra", Color.GREEN, 1);
         ranking = new ArrayList<>();

@@ -12,14 +12,13 @@ import java.util.Comparator;
 import java.util.List;
 
 public class VictorySmugglersState extends SmugglersState {
-    Game game;
     Smugglers card;
     List<Color> cargoToAdd;
     int currentPlayer;
     int lostDays;
 
     public VictorySmugglersState(Game game, Smugglers card, int currentPlayer, List<Color> cargoToAdd, int lostDays) {
-        this.game = game;
+        super(game);
         this.card = card;
         this.cargoToAdd = cargoToAdd;
         this.currentPlayer = currentPlayer;

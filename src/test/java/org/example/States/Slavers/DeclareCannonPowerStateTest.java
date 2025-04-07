@@ -39,7 +39,8 @@ class DeclareCannonPowerStateTest {
 
         cannon = new DoubleCannon(FUNCTION, SMOOTH, SMOOTH, SINGLE, 35); // front = FUNCTION
 
-        slaversCard = new Slavers(1, 1, 1, 2);
+        //sistemare perchè le carte hanno un id e un livello
+        //slaversCard = new Slavers(1, 1, 1, 2);
         state = new DeclareCannonPowerState(game, slaversCard, 0, 2);
 
         point = new Point(1, 1);

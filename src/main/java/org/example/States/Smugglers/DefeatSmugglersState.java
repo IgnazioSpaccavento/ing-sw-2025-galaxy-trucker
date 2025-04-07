@@ -11,7 +11,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class DefeatSmugglersState extends SmugglersState {
-    Game game;
     Smugglers card;
     int lostCargo;
     int removedBatteries = 0;
@@ -19,7 +18,7 @@ public class DefeatSmugglersState extends SmugglersState {
     int currentPlayer;
 
     public DefeatSmugglersState(Game game, Smugglers card, int currentPlayer, int lostCargo) {
-        this.game = game;
+        super(game);
         this.card = card;
         this.lostCargo = lostCargo;
         this.currentPlayer = currentPlayer;

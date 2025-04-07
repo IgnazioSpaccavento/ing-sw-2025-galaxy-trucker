@@ -12,14 +12,13 @@ import java.awt.*;
 import java.util.List;
 
 public class DefeatSlaversState extends SlaversState{
-    Game game;
     int lostAstronauts;
     Slavers card;
     int removedAstronauts = 0;
     int currentPlayer = 0;
 
     public DefeatSlaversState(Game game, Slavers card, int currentPlayer, int lostAstronauts) {
-        this.game = game;
+        super(game);
         this.card = card;
         this.currentPlayer = currentPlayer;
         this.lostAstronauts = lostAstronauts;

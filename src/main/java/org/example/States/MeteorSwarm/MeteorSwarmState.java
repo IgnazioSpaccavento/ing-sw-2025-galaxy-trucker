@@ -11,6 +11,10 @@ public abstract class MeteorSwarmState extends GameState {
     List<Player> ready;
     int diceResult;
 
+    public MeteorSwarmState(Game game) {
+        super(game);
+    }
+
     public void setDefended(int index, int defended){
         if(this.defended != null)
             this.defended.add(index, defended);

@@ -10,12 +10,11 @@ import java.awt.*;
 import java.util.List;
 
 public class ChooseToAttackState extends SmugglersState {
-    Game game;
     Smugglers card;
     int currentPlayer;
 
     public ChooseToAttackState(Game game, Smugglers card, int currentPlayer) {
-        this.game = game;
+        super(game);
         this.card = card;
         this.currentPlayer = currentPlayer;
     }

@@ -13,13 +13,12 @@ import java.util.List;
 import static org.example.EnumerationType.Direction.*;
 
 public class BigCannonFireState extends PiratesState {
-    Game game;
     Pirates card;
     int currentPlayer;
     CannonFire cannonFire;
 
     public BigCannonFireState(Game game, Pirates card, int currentPlayer, CannonFire cannonFire) {
-        this.game = game;
+        super(game);
         this.card = card;
         this.currentPlayer = currentPlayer;
         this.cannonFire = cannonFire;

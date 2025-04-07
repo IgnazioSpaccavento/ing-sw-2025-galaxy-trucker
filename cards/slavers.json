@@ -1,0 +1,18 @@
+[
+  {
+    "id": 34,
+    "astronauts": 3,
+    "days": 1,
+    "credit": 5,
+    "cannonPower": 6,
+    "level": 1
+  },
+  {
+    "id": 35,
+    "astronauts": 4,
+    "days": 2,
+    "credit": 8,
+    "cannonPower": 7,
+    "level": 2
+  }
+]

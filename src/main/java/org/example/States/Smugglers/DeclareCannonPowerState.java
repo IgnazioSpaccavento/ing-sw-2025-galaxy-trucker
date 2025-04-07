@@ -11,14 +11,13 @@ import java.awt.*;
 import java.util.List;
 
 public class DeclareCannonPowerState extends SmugglersState {
-    Game game;
     Smugglers card;
     double cannonPower;
     int cannonPowerEnemy;
     int currentPlayer;
 
     public DeclareCannonPowerState(Game game,  Smugglers card, int currentPlayer, int cannonPowerEnemy) {
-        this.game = game;
+        super(game);
         this.card = card;
         this.cannonPowerEnemy = cannonPowerEnemy;
         this.currentPlayer = currentPlayer;

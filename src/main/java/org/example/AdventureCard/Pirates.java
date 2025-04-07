@@ -28,7 +28,8 @@ public class Pirates extends AdventureCard {
     private int currentPlayerCannon;
     private int dices;
 
-    public Pirates(int cannonStrength, int credit, List<CannonFire> fire, int lostDays){
+    public Pirates(int cannonStrength, int credit, List<CannonFire> fire, int lostDays, int id, int level){
+        super(id, level);
         this.cannonStrength = cannonStrength;
         this.credit = credit;
         this.fire = fire;

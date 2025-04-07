@@ -12,14 +12,13 @@ import java.util.Comparator;
 import java.util.List;
 
 public class ChooseToAttackState extends SlaversState {
-    Game game;
     Slavers card;
     int currentPlayer;
     int lostDays;
     int credit;
 
     public ChooseToAttackState(Game game, Slavers card, int currentPlayer, int lostDays, int credit) {
-        this.game = game;
+        super(game);
         this.card = card;
         this.currentPlayer = currentPlayer;
         this.lostDays = lostDays;

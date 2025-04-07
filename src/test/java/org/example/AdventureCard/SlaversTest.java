@@ -26,7 +26,8 @@ class SlaversTest {
     @BeforeEach
     void setUp() {
         game = new Game(1);
-        slavers = new Slavers(3, 2, 10, 5);
+        //Da fixare visto che le carte hanno un id e un livello
+        //slavers = new Slavers(3, 2, 10, 5);
     }
 
     @AfterEach

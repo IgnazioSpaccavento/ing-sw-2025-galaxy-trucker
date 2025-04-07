@@ -10,7 +10,8 @@ import java.util.*;
 public class StarDust extends AdventureCard {
 
 
-    public StarDust() {
+    public StarDust(int id, int level) {
+        super(id, level);
     }
 
 

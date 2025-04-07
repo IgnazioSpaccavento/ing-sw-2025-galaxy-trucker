@@ -21,7 +21,8 @@ public class Slavers extends AdventureCard {
     int currentPlayer = 0;
     int defeat = 0;
 
-    public Slavers(int numLostAstronauts, int lostDays, int credit, int cannonStrength){
+    public Slavers(int numLostAstronauts, int lostDays, int credit, int cannonStrength, int id, int level){
+        super(id, level);
         this.numLostAstronauts = numLostAstronauts;
         this.lostDays = lostDays;
         this.credit = credit;

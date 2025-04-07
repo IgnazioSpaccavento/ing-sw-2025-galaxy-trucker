@@ -1,15 +1,16 @@
 package org.example.AdventureCard;
 
-import java.awt.*;
+import java.awt.Color;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
 
-import org.example.States.AbandonedStation.*;
-import org.example.DataStructures.*;
-import org.example.States.*;
-import org.example.*;
+import org.example.Game;
+import org.example.GameState;
+import org.example.States.AbandonedStation.CargoStation;
+import org.example.States.AbandonedStation.LandStation;
+import org.example.States.DrawCardState;
 
 public class AbandonedStation extends AdventureCard {
     private int neededAstros;
@@ -19,20 +20,15 @@ public class AbandonedStation extends AdventureCard {
     private Game game;
     private Deque<GameState> phases;
     private List<Integer> enoughAstroPlayers;
-
-    public AbandonedStation(int neededAstros, int lostDays, List<Color> cargos){
+    
+    public AbandonedStation(int neededAstros, int lostDays, List<Color> cargos, int id, int level){
+        super(id, level);
         this.neededAstros = neededAstros;
         this.lostDays = lostDays;
         this.cargos = new ArrayList<>();
         this.cargos.addAll(cargos);
         this.phases = new ArrayDeque<>();
-
-        List<MutablePair<Player, Integer>> ranking = game.getRanking();
-        for(int i = 0; i < ranking.size(); i++){
-            if(ranking.get(i).getKey().getShip().getNumAstronaut() >= neededAstros)
-                enoughAstroPlayers.add(i, 1);
-            else enoughAstroPlayers.add(i, 0);
-        }
+        this.enoughAstroPlayers = new ArrayList<>();
     }
 
     @Override

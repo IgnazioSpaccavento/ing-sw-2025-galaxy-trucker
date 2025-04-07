@@ -1,13 +1,16 @@
 package org.example.AdventureCard;
 
-import java.awt.*;
-import java.util.*;
+import java.awt.Color;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Stack;
 
 import org.example.Components.CargoHold;
 import org.example.DataStructures.MutablePair;
 import org.example.Game;
-import org.example.GameController;
 import org.example.Player;
 
 
@@ -15,7 +18,8 @@ public class Planets extends AdventureCard {
     private final List<HashMap<Color, Integer>> cargoPlanet;
     private final int lostDays;
 
-    public Planets(int numPlanet, int lostDays, List<HashMap<Color, Integer>> cargoForPlanet){
+    public Planets(int numPlanet, int lostDays, List<HashMap<Color, Integer>> cargoForPlanet, int id, int level){
+        super(id, level);
         this.lostDays = lostDays;
         cargoPlanet = new ArrayList<>();
         for (HashMap<Color, Integer> cargo : cargoForPlanet) {
