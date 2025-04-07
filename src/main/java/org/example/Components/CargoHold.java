@@ -49,15 +49,12 @@ public class CargoHold extends Component{
         this.availableSpace++;
     }
 
-    public Color getCargo(int index){
-        return cargo.get(index);
+    public void removeCargo(Color color){
+        cargo.remove(color);
+        this.availableSpace++;
     }
 
-    /**
-     *
-     * @return The list of goods  in the cargo hold
-     */
-    public List<Color> getCargoList() {
-        return cargo;
+    public Color getCargo(int index){
+        return cargo.get(index);
     }
 }

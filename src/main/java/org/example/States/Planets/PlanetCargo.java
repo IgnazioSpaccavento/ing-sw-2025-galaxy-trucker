@@ -38,16 +38,11 @@ public class PlanetCargo extends PlanetsState{
     }
 
     @Override
-    public void removeCargo(Player player, int indexCargo1, CargoHold cargoHold1, int indexCargo2, CargoHold cargoHold2) {
-        // Removal:
-        if(cargoHold1.equals(cargoHold2))
-            cargoHold1.removeCargo(indexCargo1);
-
-        // Redistribution:
-        Color chosenCargo1 = cargoHold1.getCargo(indexCargo1);
-        Color chosenCargo2 = cargoHold2.getCargo(indexCargo2);
-        cargoHold2.addCargo(chosenCargo1);
-        cargoHold1.addCargo(chosenCargo2);
+    public void removeCargo(Player player, Color color, CargoHold cargoHold) {
+        if(!cargoHold.getCargo().contains(color)){
+            throw new IllegalArgumentException(player.getNickname() + ", you don't have " + color + " cargo in that cargo hold.");
+        }
+        cargoHold.removeCargo(color);
     }
 
     @Override
@@ -60,7 +55,6 @@ public class PlanetCargo extends PlanetsState{
             card.nextState();
         }
     }
-
 
     @Override
     public void activate(Player player, Point coordinates) {
@@ -278,7 +272,7 @@ public class PlanetCargo extends PlanetsState{
     }
 
     @Override
-    public void removeCargo(Player player, Color color, CargoHold cargoHold) {
+    public void removeCargo(Player player, int indexCargo1, CargoHold cargoHold1, int indexCargo2, CargoHold cargoHold2) {
 
     }
 
