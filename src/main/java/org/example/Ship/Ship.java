@@ -2,14 +2,22 @@ package org.example.Ship;
 
 import org.example.Components.*;
 import org.example.Components.Component;
+import org.example.DataStructures.MutablePair;
 import org.example.EnumerationType.ConnectionType;
 
+import java.awt.*;
 import java.util.*;
 import java.util.List;
 
 import static org.example.EnumerationType.ConnectionType.SMOOTH;
 
 public abstract class Ship {
+    private Map<Class<? extends Component>, List<MutablePair<Component, Point>>>componentTypeLists;
+    private Map<Integer, Integer> vulnerableFront;
+    private Map<Integer, Integer> vulnerableRight;
+    private Map<Integer, Integer> vulnerableBack;
+    private Map<Integer, Integer> vulnerableLeft;
+
     private int numLostComponent;
     private int numBatteries;
     private int numAstronaut;
@@ -24,6 +32,7 @@ public abstract class Ship {
         this.bookableComponent = 2;
         bookedComponents = new ArrayList<>();
         this.shipMatrix = new Component[11][12];
+        this.componentTypeLists = new HashMap<>();
     }
 
     // Ship initialization:
@@ -48,7 +57,11 @@ public abstract class Ship {
     }
 
     // Ship making:
-    public void putComponent(int row, int col, Component component){shipMatrix[row][col] = component;}
+    public void putComponent(int row, int col, Component component){
+        shipMatrix[row][col] = component;
+        MutablePair<Component, Point> addedComponent = new MutablePair<>(component, new Point(row, col));
+        componentTypeLists.computeIfAbsent(component.getClass(), k -> new ArrayList<>()).add(addedComponent);
+    }
     public void bookComponent(int id){
         bookedComponents.add(id);
         bookableComponent--;
@@ -61,7 +74,9 @@ public abstract class Ship {
     public int getNumBatteries(){return this.numBatteries;}
     public Component[][] getShipMatrix(){return this.shipMatrix;}
     public Component getComponent(int row, int col) {return this.shipMatrix[row][col];}
-
+    public List<MutablePair<Component, Point>> getComponentType(Class<? extends Component> type) {
+        return componentTypeLists.getOrDefault(type, Collections.emptyList());
+    }
     //Setters:
     public void setNumAstronaut(int numAstronaut){
         this.numAstronaut = numAstronaut;
@@ -84,6 +99,16 @@ public abstract class Ship {
      * @param y
      */
     public void chainLoss(int x, int y){
+    }
+
+    public double getCannonStrength() {
+        //da fare
+        return 1;
+    }
+
+    public double getEngineStrength() {
+        //da fare
+        return 1;
     }
 
 }

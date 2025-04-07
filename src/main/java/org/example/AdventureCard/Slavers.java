@@ -1,58 +1,68 @@
 package org.example.AdventureCard;
 
-import org.example.Components.Cabine;
-import org.example.DataStructures.MutablePair;
 import org.example.Game;
-import org.example.GameController;
-import org.example.Player;
-import org.example.States.SlaversState;
+import org.example.GameState;
+import org.example.States.DrawCardState;
+import org.example.States.Slavers.DefeatSlaversState;
+import org.example.States.Slavers.ChooseToAttackState;
+import org.example.States.Slavers.DeclareCannonPowerState;
 
 
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.List;
+import java.util.ArrayDeque;
+import java.util.Deque;
 
 public class Slavers extends AdventureCard {
     private int numLostAstronauts;
     private int lostDays;
     private int credit;
     private int cannonStrength;
+    Deque<GameState> phases;
+    int currentPlayer = 0;
+    int defeat = 0;
 
-    public Slavers(int numLostAstronauts, int lostDays, int credit, int cannonStrength){
-        if (lostDays < 1) {
-            throw new IllegalArgumentException("Lost days cannot be less than 1");
-        }
+    public Slavers(int numLostAstronauts, int lostDays, int credit, int cannonStrength, int id, int level){
+        super(id, level);
         this.numLostAstronauts = numLostAstronauts;
         this.lostDays = lostDays;
         this.credit = credit;
         this.cannonStrength = cannonStrength;
+        this.phases = new ArrayDeque<>();
     }
 
-    public void playCard(Game game, GameController controller) {game.setNewGameState(new SlaversState(game, controller));}
-
-    public int getCannonStrength() {
-        return cannonStrength;
+    @Override
+    public void playCard(Game game) {
+        this.game = game;
+        phases.add(new DeclareCannonPowerState(game, this, currentPlayer, cannonStrength));
+        phases.add(new DefeatSlaversState(game, this, currentPlayer, numLostAstronauts));
+        phases.add(new ChooseToAttackState(game, this, currentPlayer, lostDays, credit));
+        this.game.setNewGameState(this.phases.pop());
     }
 
-    public int getNumLostAstronauts() {
-        return numLostAstronauts;
-    }
-
-    public void removeAstronaut(Player player, Cabine cabine) {cabine.removeAstronaut(1);}
-
-    public void giveCredit(Player player) {player.setCredit(player.getCredit() + credit);}
-
-    public void stepBack(int index, List<MutablePair<Player, Integer>> ranking) {
-        int newPosition = ranking.get(index).getValue() - lostDays;
-        for(int i = index + 1; i < ranking.size(); i++){
-            if(ranking.get(i).getValue() >= newPosition){
-                newPosition--;
-            }
-            else{
-                break;
-            }
+    public void nextState() {
+        if (defeat == 1) {  //se slavers sconfitti
+            this.phases.pop();
+            this.game.setNewGameState(this.phases.pop());
         }
-        ranking.get(index).setValue(newPosition);
-        Collections.sort(ranking, Comparator.comparing(MutablePair<Player, Integer>::getValue).reversed());
+        if (defeat == 0) { //se slavers non sconfitti
+            this.game.setNewGameState(this.phases.pop());
+        }
     }
+
+    public void nextPlayer() {
+        currentPlayer++;
+        if (currentPlayer != game.getRanking().size()) {
+            phases = new ArrayDeque<>();
+            phases.add(new DeclareCannonPowerState(game, this, currentPlayer, cannonStrength));
+            phases.add(new DefeatSlaversState(game, this, currentPlayer, numLostAstronauts));
+            phases.add(new ChooseToAttackState(game, this, currentPlayer, lostDays, credit));
+            this.game.setNewGameState(this.phases.pop());
+        } else {
+            endCard();
+        }
+    }
+
+    public void setDefeat(int defeat) {this.defeat = defeat;}
+
+
+    public void endCard() {this.game.setNewGameState(new DrawCardState(game));}
 }

@@ -9,15 +9,9 @@ import java.util.*;
 
 public class StarDust extends AdventureCard {
 
-    public void playCard(Game game, GameController controller) {
 
-    }
-
-    public StarDust() {
-    }
-
-    public void playCard(List<MutablePair<Player, Integer>> exposedConnectors, List<MutablePair<Player, Integer>> ranking) {
-        stepBack(exposedConnectors, ranking);
+    public StarDust(int id, int level) {
+        super(id, level);
     }
 
 
@@ -42,6 +36,16 @@ public class StarDust extends AdventureCard {
             ranking.get(indexOfPlayer).setValue(newPosition);
         }
         Collections.sort(ranking, Comparator.comparing(MutablePair<Player, Integer>::getValue).reversed());
+    }
+
+    @Override
+    public void playCard(Game game) {
+
+    }
+
+    @Override
+    public void nextState() {
+
     }
 
 }

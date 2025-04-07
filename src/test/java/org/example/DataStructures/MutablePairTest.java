@@ -22,6 +22,7 @@ class MutablePairTest {
     void getKey() {
         assertEquals("test1", pair.getKey());
         assertNotNull(pair.getKey());
+
     }
 
     @Test

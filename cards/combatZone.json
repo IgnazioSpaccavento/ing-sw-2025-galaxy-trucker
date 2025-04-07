@@ -1,0 +1,62 @@
+[
+  {
+    "id": 8,
+    "zoneOne": {
+      "cause": "Astronaut",
+      "effect": "Day"
+    },
+    "zoneTwo": {
+      "cause": "Engine",
+      "effect": "Astronaut"
+    },
+    "zoneThree": {
+      "cause": "Cannon",
+      "effect": "CannonFire",
+      "CannonFire": [
+        {
+          "direction": 2,
+          "dimension": 0
+        },
+        {
+          "direction": 2,
+          "dimension": 1
+        }
+      ]
+    },
+    "level": 1
+  },
+  {
+    "id": 9,
+    "zoneOne": {
+      "cause": "Cannon",
+      "effect": "Day"
+    },
+    "zoneTwo": {
+      "cause": "Engine",
+      "effect": "Cargo"
+    },
+    "zoneThree": {
+      "cause": "Astronaut",
+      "effect": "CannonFire",
+      "CannonFire": [
+        {
+          "direction": 0,
+          "dimension": 0
+        },
+        {
+          "direction": 3,
+          "dimension": 0
+        },
+        {
+          "direction": 1,
+          "dimension": 0
+        },
+        {
+          "direction": 2,
+          "dimension": 1
+        }
+      ]
+    },
+    "level": 2
+  }
+]

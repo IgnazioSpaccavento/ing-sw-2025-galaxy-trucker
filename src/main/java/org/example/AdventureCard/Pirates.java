@@ -4,57 +4,108 @@ import java.util.*;
 import java.util.List;
 
 import org.example.AdventureCard.ExternalAttack.CannonFire;
-import org.example.Components.BatteryComponent;
-import org.example.DataStructures.MutablePair;
 import org.example.Game;
-import org.example.GameController;
+import org.example.GameState;
 import org.example.Player;
-import org.example.States.PiratesState;
+import org.example.States.DrawCardState;
+import org.example.States.Pirates.BigCannonFireState;
+import org.example.States.Pirates.ChooseToAttackState;
+import org.example.States.Pirates.DeclareCannonPowerState;
+import org.example.States.Pirates.SmallCannonFireState;
+
+import static org.example.EnumerationType.Dimension.BIG;
+
 
 public class Pirates extends AdventureCard {
-    private int cannonStrength;
-    private int credit;
-    private List<CannonFire> fire;
-    private int lostDays;
+    Game game;
+    Deque<GameState> phases;
+    private final int cannonStrength;
+    private final int credit;
+    private final List<CannonFire> fire;
+    private final int lostDays;
+    private int currentPlayer;
+    private List<Player> defeatedPlayers;
+    private int currentPlayerCannon;
+    private int dices;
 
-    public Pirates(int cannonStrength, int credit, List<CannonFire> fire, int lostDays){
-
-        if (lostDays < 1) {
-            throw new IllegalArgumentException("Lost days cannot be less than 1");
-        }
+    public Pirates(int cannonStrength, int credit, List<CannonFire> fire, int lostDays, int id, int level){
+        super(id, level);
         this.cannonStrength = cannonStrength;
         this.credit = credit;
-        this.fire = new ArrayList<>(fire);
+        this.fire = fire;
         this.lostDays = lostDays;
+        this.currentPlayer = 0;
+        this.defeatedPlayers = new ArrayList<>();
+        this.currentPlayerCannon = 0;
+        this.phases = new ArrayDeque<>();
     }
 
-    public void playCard(Game game, GameController controller) {game.setNewGameState(new PiratesState(game, controller));}
-
-    public List<CannonFire> getCannonFire() {return fire;}
-
-    public int getCannonStrength() {
-        return cannonStrength;
+    @Override
+    public void playCard(Game game) {
+        this.game = game;
+        phases.add(new DeclareCannonPowerState(game, this, currentPlayer, cannonStrength));
+        phases.add(new ChooseToAttackState(game, this, currentPlayer, lostDays, credit));
+        this.game.setNewGameState(this.phases.pop());
     }
 
-    public void giveCredit(Player player) {player.setCredit(player.getCredit() + credit);}
+    public void addDefeatPlayer(Player player) {this.defeatedPlayers.add(player);}
+    public void setDices(int dices) {this.dices = dices;}
+    public int getDices() {return this.dices;}
 
-    
-    
-    public void stepBack(int index, List<MutablePair<Player, Integer>> ranking) {
-        int newPosition = ranking.get(index).getValue() - lostDays;
-        for(int i = index + 1; i < ranking.size(); i++){
-            if(ranking.get(i).getValue() >= newPosition){
-                newPosition--;
+    @Override
+    public void nextState() {
+        if (!this.phases.isEmpty()) {
+            this.game.setNewGameState(this.phases.pop());
+        } else if (defeatedPlayers.isEmpty()) {
+            endCard();
+        } else {
+            for(CannonFire cannon :  fire) {
+                if(cannon.getDimension().equals(BIG)) {
+                    phases.add(new BigCannonFireState(game, this, currentPlayerCannon, cannon));
+                }
+                else {
+                    phases.add(new SmallCannonFireState(game, this, currentPlayerCannon, cannon));
+                }
             }
-            else{
-                break;
+            currentPlayerCannon = 0;
+            dices = 0;
+            this.game.setNewGameState(this.phases.pop());
+        }
+    }
+
+    public void nextPlayer() {
+        currentPlayer++;
+        phases = new ArrayDeque<>();
+        if (currentPlayer != game.getRanking().size()) {
+            phases.add(new DeclareCannonPowerState(game, this, currentPlayer, cannonStrength));
+            phases.add(new ChooseToAttackState(game, this, currentPlayer, lostDays, credit));
+            this.game.setNewGameState(this.phases.pop());
+        } else {
+            nextState();
+        }
+    }
+
+    public void nextPlayerCannon() {
+        currentPlayerCannon++;
+        if (currentPlayerCannon == defeatedPlayers.size()) {
+            if (this.phases.isEmpty()) {
+                endCard();
+            } else {
+                dices = 0;
+                currentPlayerCannon = 0;
+                this.game.setNewGameState(this.phases.pop());
             }
         }
-        ranking.get(index).setValue(newPosition);
-        Collections.sort(ranking, Comparator.comparing(MutablePair<Player, Integer>::getValue).reversed());
     }
 
-    public void removeBattery(Player player, BatteryComponent battery) {
-        battery.setAvailable(battery.getAvailability() - 1);
+    public boolean checkPlayerCannon(Player player) {
+        if (currentPlayerCannon >= defeatedPlayers.size()) {
+            return false;
+        }
+        Player allowedPlayer = defeatedPlayers.get(currentPlayerCannon);
+        return(player.equals(allowedPlayer));
     }
+
+    public void endCard() {this.game.setNewGameState(new DrawCardState(game));}
+
 }

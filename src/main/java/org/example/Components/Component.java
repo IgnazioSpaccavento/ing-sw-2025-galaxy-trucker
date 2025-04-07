@@ -20,11 +20,10 @@ public abstract class Component {
         this.covered = true;
     }
 
+
     public int getId() {
         return id;
     }
-
-
     public void shiftClockWise90(){
         ConnectionType temp = front;
         front = left;
@@ -32,7 +31,6 @@ public abstract class Component {
         back = right;
         right = temp;
     }
-
     public int getComponentId(){return this.id;}
     public void discoverComponent(){
         if(covered)

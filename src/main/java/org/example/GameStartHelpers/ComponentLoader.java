@@ -26,10 +26,39 @@ import org.json.simple.parser.ParseException;
 
 /**
  * Utility class for loading game components from JSON files.
+ * 
+ * <p>This class provides static methods to deserialize and instantiate game components
+ * from structured JSON data files. It serves as the primary data access layer for the
+ * component subsystem of the game, handling the conversion from persisted data to 
+ * runtime objects.
+ * 
+ * <p>ComponentLoader supports loading various types of ship components:
+ * <ul>
+ *   <li>Energy components (batteries)
+ *   <li>Storage components (cargo holds)
+ *   <li>Life support systems (vital support modules)
+ *   <li>Habitation modules (cabins and central compartments)
+ *   <li>Weapons systems (single and double cannons)
+ *   <li>Propulsion systems (single and double engines)
+ *   <li>Structural elements (connecting modules)
+ *   <li>Defensive systems (shields)
+ * </ul>
+ * 
+ * <p>Each loading method reads a specific format of JSON file, extracts the
+ * necessary attributes, and constructs the appropriate component objects.
+ * 
+ * <p>The class maintains an internal mapping from string abbreviations to
+ * {@link org.example.EnumerationType.ConnectionType} enum values to translate
+ * connection configurations from the data format.
+ *
+ * @see org.example.Components.Component
+ * @see org.example.GameStartHelpers.SetGame
  */
 public class ComponentLoader {
+    /** Maps string abbreviations to their corresponding ConnectionType enum values. */
     private static final Map<String, ConnectionType> abbreviationMap = new HashMap<>();
 
+    /* Initialize the static abbreviation map with all ConnectionType values. */
     static {
         for (ConnectionType type : ConnectionType.values()) {
             abbreviationMap.put(type.getValue(), type);
@@ -39,10 +68,22 @@ public class ComponentLoader {
     /**
      * Loads battery components from a JSON file.
      * 
-     * @param filePath path to the JSON file
-     * @return list of battery components
+     * <p>Battery components are energy sources for the ship, providing power
+     * to various systems. Each battery has a specific capacity and connection
+     * configuration.
+     * 
+     * <p>The JSON structure is expected to contain:
+     * <ul>
+     *   <li>@type - Must be "battery" to be processed
+     *   <li>topConnector, rightConnector, bottomConnector, leftConnector - Connection types
+     *   <li>chargeSlotCount - Number of charge slots (capacity)
+     *   <li>id - Unique identifier for the component
+     * </ul>
+     * 
+     * @param filePath path to the JSON file containing battery component definitions
+     * @return list of instantiated battery components
      * @throws IOException if there's an error reading the file
-     * @throws ParseException if there's an error parsing the JSON
+     * @throws ParseException if there's an error parsing the JSON structure
      */
     public static List<BatteryComponent> loadBatteryComponentsFromJson(String filePath) throws IOException, ParseException {
         List<BatteryComponent> batteryComponents = new ArrayList<>();
@@ -73,10 +114,22 @@ public class ComponentLoader {
     /**
      * Loads cargo hold components from a JSON file.
      * 
-     * @param filePath path to the JSON file
-     * @return list of cargo hold components
+     * <p>Cargo hold components provide storage space for goods and resources.
+     * They have a specific capacity and may have special properties.
+     * 
+     * <p>The JSON structure is expected to contain:
+     * <ul>
+     *   <li>@type - Must be "cargoHold" to be processed
+     *   <li>topConnector, rightConnector, bottomConnector, leftConnector - Connection types
+     *   <li>capacity - Maximum storage capacity
+     *   <li>isSpecial - Flag indicating if this is a special cargo hold
+     *   <li>id - Unique identifier for the component
+     * </ul>
+     * 
+     * @param filePath path to the JSON file containing cargo hold component definitions
+     * @return list of instantiated cargo hold components
      * @throws IOException if there's an error reading the file
-     * @throws ParseException if there's an error parsing the JSON
+     * @throws ParseException if there's an error parsing the JSON structure
      */
     public static List<CargoHold> loadCargoHoldComponentsFromJson(String filePath) throws IOException, ParseException {
         List<CargoHold> cargoHoldComponents = new ArrayList<>();
@@ -108,11 +161,21 @@ public class ComponentLoader {
     /**
      * Loads vital support components from a JSON file.
      * 
-     * @param filePath path to the JSON file
-     * @param alienColor color of the alien for this vital support
-     * @return list of vital support components
+     * <p>Vital support components provide life support for the crew, with different
+     * types potentially supporting different alien species (represented by color).
+     * 
+     * <p>The JSON structure is expected to contain:
+     * <ul>
+     *   <li>@type - Must be "brownAlien" or "purpleAlien" to be processed
+     *   <li>topConnector, rightConnector, bottomConnector, leftConnector - Connection types
+     *   <li>id - Unique identifier for the component
+     * </ul>
+     * 
+     * @param filePath path to the JSON file containing vital support component definitions
+     * @param alienColor color associated with the alien species supported by these components
+     * @return list of instantiated vital support components
      * @throws IOException if there's an error reading the file
-     * @throws ParseException if there's an error parsing the JSON
+     * @throws ParseException if there's an error parsing the JSON structure
      */
     public static List<VitalSupport> loadVitalSupportComponentsFromJson(String filePath, Color alienColor) throws IOException, ParseException {
         List<VitalSupport> vitalSupportComponents = new ArrayList<>();
@@ -143,10 +206,21 @@ public class ComponentLoader {
     /**
      * Loads cabin components from a JSON file.
      * 
-     * @param filePath path to the JSON file
-     * @return list of cabin components
+     * <p>Cabin components provide living quarters for the crew. Some cabins
+     * may be designated as central (core) compartments.
+     * 
+     * <p>The JSON structure is expected to contain:
+     * <ul>
+     *   <li>@type - Must be "cabin" to be processed
+     *   <li>topConnector, rightConnector, bottomConnector, leftConnector - Connection types
+     *   <li>isCentral - Flag indicating if this is a central cabin/core
+     *   <li>id - Unique identifier for the component
+     * </ul>
+     * 
+     * @param filePath path to the JSON file containing cabin component definitions
+     * @return list of instantiated cabin components
      * @throws IOException if there's an error reading the file
-     * @throws ParseException if there's an error parsing the JSON
+     * @throws ParseException if there's an error parsing the JSON structure
      */
     public static List<Cabine> loadCabineComponentsFromJson(String filePath) throws IOException, ParseException {
         List<Cabine> cabineComponents = new ArrayList<>();
@@ -177,10 +251,22 @@ public class ComponentLoader {
     /**
      * Loads cannon components from a JSON file.
      * 
-     * @param filePath path to the JSON file
-     * @return array with lists of single and double cannon components
+     * <p>Cannon components provide offensive capabilities. This method handles both
+     * single and double cannons, which are differentiated by their power requirements
+     * and effectiveness.
+     * 
+     * <p>The JSON structure is expected to contain:
+     * <ul>
+     *   <li>@type - Must be "cannon" to be processed
+     *   <li>topConnector, rightConnector, bottomConnector, leftConnector - Connection types
+     *   <li>isDouble - Value of 1 indicates a double cannon, 0 indicates a single cannon
+     *   <li>id - Unique identifier for the component
+     * </ul>
+     * 
+     * @param filePath path to the JSON file containing cannon component definitions
+     * @return array containing two lists: single cannon components at index 0 and double cannon components at index 1
      * @throws IOException if there's an error reading the file
-     * @throws ParseException if there's an error parsing the JSON
+     * @throws ParseException if there's an error parsing the JSON structure
      */
     public static List<?>[] loadCannonComponentsFromJson(String filePath) throws IOException, ParseException {
         List<SingleCannon> singleCannonComponents = new ArrayList<>();
@@ -218,10 +304,22 @@ public class ComponentLoader {
     /**
      * Loads engine components from a JSON file.
      * 
-     * @param filePath path to the JSON file
-     * @return array with lists of single and double engine components
+     * <p>Engine components provide propulsion capabilities. This method handles both
+     * single and double engines, which are differentiated by their power requirements
+     * and thrust output.
+     * 
+     * <p>The JSON structure is expected to contain:
+     * <ul>
+     *   <li>@type - Must be "engine" to be processed
+     *   <li>topConnector, rightConnector, bottomConnector, leftConnector - Connection types
+     *   <li>isDouble - Value of 1 indicates a double engine, 0 indicates a single engine
+     *   <li>id - Unique identifier for the component
+     * </ul>
+     * 
+     * @param filePath path to the JSON file containing engine component definitions
+     * @return array containing two lists: single engine components at index 0 and double engine components at index 1
      * @throws IOException if there's an error reading the file
-     * @throws ParseException if there's an error parsing the JSON
+     * @throws ParseException if there's an error parsing the JSON structure
      */
     public static List<?>[] loadEngineComponentsFromJson(String filePath) throws IOException, ParseException {
         List<SingleEngine> singleEngineComponents = new ArrayList<>();
@@ -259,10 +357,20 @@ public class ComponentLoader {
     /**
      * Loads structural module components from a JSON file.
      * 
-     * @param filePath path to the JSON file
-     * @return list of structural module components
+     * <p>Structural modules form the framework of the ship, providing
+     * connective elements between other functional components.
+     * 
+     * <p>The JSON structure is expected to contain:
+     * <ul>
+     *   <li>@type - Must be "structural" to be processed
+     *   <li>topConnector, rightConnector, bottomConnector, leftConnector - Connection types
+     *   <li>id - Unique identifier for the component
+     * </ul>
+     * 
+     * @param filePath path to the JSON file containing structural module component definitions
+     * @return list of instantiated structural module components
      * @throws IOException if there's an error reading the file
-     * @throws ParseException if there's an error parsing the JSON
+     * @throws ParseException if there's an error parsing the JSON structure
      */
     public static List<StructuralModules> loadStructuralModulesComponentsFromJson(String filePath) throws IOException, ParseException {
         List<StructuralModules> structuralModulesComponents = new ArrayList<>();
@@ -292,10 +400,20 @@ public class ComponentLoader {
     /**
      * Loads shield components from a JSON file.
      * 
-     * @param filePath path to the JSON file
-     * @return list of shield components
+     * <p>Shield components provide defensive capabilities, protecting the ship
+     * from various hazards and attacks.
+     * 
+     * <p>The JSON structure is expected to contain:
+     * <ul>
+     *   <li>@type - Must be "shield" to be processed
+     *   <li>topConnector, rightConnector, bottomConnector, leftConnector - Connection types
+     *   <li>id - Unique identifier for the component
+     * </ul>
+     * 
+     * @param filePath path to the JSON file containing shield component definitions
+     * @return list of instantiated shield components
      * @throws IOException if there's an error reading the file
-     * @throws ParseException if there's an error parsing the JSON
+     * @throws ParseException if there's an error parsing the JSON structure
      */
     public static List<Shield> loadShieldComponentsFromJson(String filePath) throws IOException, ParseException {
         List<Shield> shieldComponents = new ArrayList<>();
@@ -324,6 +442,9 @@ public class ComponentLoader {
 
     /**
      * Converts a connection type abbreviation string to its corresponding enum value.
+     * 
+     * <p>This method serves as a translator between the string representation of connection
+     * types in the JSON files and the enum values used in the game logic.
      * 
      * @param abbreviation the string abbreviation of the connection type
      * @return the corresponding ConnectionType enum value

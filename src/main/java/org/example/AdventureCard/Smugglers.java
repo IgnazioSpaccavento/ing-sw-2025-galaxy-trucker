@@ -1,17 +1,15 @@
 package org.example.AdventureCard;
 
-import org.example.Components.BatteryComponent;
-import org.example.Components.CargoHold;
-import org.example.DataStructures.MutablePair;
 import org.example.Game;
-import org.example.GameController;
-import org.example.Player;
-import org.example.States.SmugglersState;
+import org.example.GameState;
+import org.example.States.*;
+import org.example.States.Smugglers.ChooseToAttackState;
+import org.example.States.Smugglers.DeclareCannonPowerState;
+import org.example.States.Smugglers.DefeatSmugglersState;
+import org.example.States.Smugglers.VictorySmugglersState;
 
 import java.awt.*;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Comparator;
+import java.util.*;
 import java.util.List;
 
 public class Smugglers extends AdventureCard {
@@ -19,53 +17,65 @@ public class Smugglers extends AdventureCard {
     private final int lostDays;
     private final List<Color> cargo;
     private final int cannonStrength;
+    Deque<GameState> phases;
+    private int currentPlayer;
+    private int defeat;
+    private int finishChoose;
 
-    public Smugglers(int lostCargo, int lostDays, List<Color> cargo, int cannonStrength){
-        if (lostCargo < 1) {
-            throw new IllegalArgumentException("Lost cargo cannot be less than 1");
-        }
-        if (lostDays < 1) {
-            throw new IllegalArgumentException("Lost days cannot be less than 1");
-        }
+
+    public Smugglers(int lostCargo, int lostDays, List<Color> cargo, int cannonStrength, int id, int level){
+        super(id, level);
         this.lostCargo = lostCargo;
         this.lostDays = lostDays;
-        this.cargo = new ArrayList<>();
+        this.cargo = cargo;
         this.cannonStrength = cannonStrength;
+        this.currentPlayer = 0;
+        this.defeat = 0;
+        this.finishChoose = 0;
+        this.phases = new ArrayDeque<>();
     }
 
-    public void playCard(Game game, GameController controller) {game.setNewGameState(new SmugglersState(game, controller));}
-
-    public int getCannonStrength() {return cannonStrength;}
-
-    public int getLostCargo() {return lostCargo;}
-
-    public List<Color> getCargo() {return cargo;}
-
-    public void removeCargo(Player player, Color color, CargoHold cargoHold) {
-        cargoHold.removeCargo(color);
+    @Override
+    public void playCard(Game game) {
+        this.game = game;
+        phases.add(new DeclareCannonPowerState(game, this, currentPlayer, cannonStrength));
+        phases.add(new DefeatSmugglersState(game, this, currentPlayer, lostCargo));
+        phases.add(new ChooseToAttackState(game, this, currentPlayer));
+        phases.add(new VictorySmugglersState(game, this, currentPlayer, cargo, lostDays));
+        this.game.setNewGameState(this.phases.pop());
     }
 
-    public void removeBatteries(Player player, BatteryComponent battery) {
-        battery.removeBattery();
-    }
+    public void setDefeat(int defeat) {this.defeat = defeat;}
+    public void setFinishChoose(int pass) {this.finishChoose = pass;}
 
-    public void addCargo(Player player, Color color, CargoHold cargoHold) {
-        cargoHold.addCargo(color);
-    }
-
-    public void stepBack(int index, List<MutablePair<Player, Integer>> ranking) {
-        int newPosition = ranking.get(index).getValue() - lostDays;
-        for(int i = index + 1; i < ranking.size(); i++){
-            if(ranking.get(i).getValue() >= newPosition){
-                newPosition--;
+    public void nextState() {
+        if (defeat == 1) {  //se smugglers sconfitti
+            if (finishChoose == 0) {  //se siamo in declareCannonPower
+                this.phases.pop();
+                this.game.setNewGameState(this.phases.pop());
             }
-            else{
-                break;
+            if (finishChoose == 1) { //se siamo in chooseAttack e ha scelto di prendere le ricompense
+                this.game.setNewGameState(this.phases.pop());
             }
         }
-        ranking.get(index).setValue(newPosition);
-        Collections.sort(ranking, Comparator.comparing(MutablePair<Player, Integer>::getValue).reversed());
+        if (defeat == 0) { //se smugglers non sconfitti
+            this.game.setNewGameState(this.phases.pop());
+        }
     }
 
+    public void endCard() {this.game.setNewGameState(new DrawCardState(game));}
 
+    public void nextPlayer() {
+        currentPlayer++;
+        if (currentPlayer != game.getRanking().size()) {
+            phases = new ArrayDeque<>();
+            phases.add(new DeclareCannonPowerState(game, this, currentPlayer, cannonStrength));
+            phases.add(new DefeatSmugglersState(game, this, currentPlayer, lostCargo));
+            phases.add(new ChooseToAttackState(game, this, currentPlayer));
+            phases.add(new VictorySmugglersState(game, this, currentPlayer, cargo, lostDays));
+            this.game.setNewGameState(this.phases.pop());
+        } else {
+            endCard();
+        }
+    }
 }

@@ -5,9 +5,16 @@ public enum ConnectionType {
 
     private String value;
 
-    // Constructor:
-    private ConnectionType(String value) {
+    ConnectionType(String value) {
         this.value = value;
+    }
+
+    public static ConnectionType fromString(String value) {
+        for (ConnectionType type : ConnectionType.values())
+            if (type.getValue().equals(value))
+                return type;
+
+        throw new IllegalArgumentException("Not valid!");
     }
 
     // Getters:
@@ -19,6 +26,3 @@ public enum ConnectionType {
         return 1;
     }
 }
-
-
-
