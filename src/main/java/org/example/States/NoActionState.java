@@ -10,9 +10,9 @@ import org.example.Player;
 import java.awt.*;
 import java.util.List;
 
-public class WaitingCardState extends GameState {
+public class NoActionState extends GameState{
 
-    public WaitingCardState(Game game) {
+    public NoActionState(Game game) {
         super(game);
     }
 
@@ -42,7 +42,7 @@ public class WaitingCardState extends GameState {
     }
 
     @Override
-    public void addCargos(Player player, List<MutablePair<Point, Color>> addedCargo) {
+    public void addCargos(Player player, java.util.List<MutablePair<Point, Color>> addedCargo) {
 
     }
 
@@ -92,7 +92,7 @@ public class WaitingCardState extends GameState {
     }
 
     @Override
-    public void chooseBatteryComponent(Player player, List<MutablePair<Point, Integer>> batteryComponents) {
+    public void chooseBatteryComponent(Player player, java.util.List<MutablePair<Point, Integer>> batteryComponents) {
 
     }
 
@@ -122,7 +122,7 @@ public class WaitingCardState extends GameState {
     }
 
     @Override
-    public void declareCabines(Player player, List<Point> hitCabin) {
+    public void declareCabines(Player player, java.util.List<Point> hitCabin) {
 
     }
 
@@ -153,7 +153,7 @@ public class WaitingCardState extends GameState {
     }
 
     @Override
-    public void chooseEngineComponent(Player player, List<Point> engines) {
+    public void chooseEngineComponent(Player player, java.util.List<Point> engines) {
 
     }
 
@@ -173,12 +173,12 @@ public class WaitingCardState extends GameState {
     }
 
     @Override
-    public void chooseCabineComponent(Player player, List<MutablePair<Point, Integer>> chosenCabAndAstros) {
+    public void chooseCabineComponent(Player player, java.util.List<MutablePair<Point, Integer>> chosenCabAndAstros) {
 
     }
 
     @Override
-    public void chooseCargoHoldComponent(Player player, List<Point> cargoHolds) {
+    public void chooseCargoHoldComponent(Player player, java.util.List<Point> cargoHolds) {
 
     }
 
