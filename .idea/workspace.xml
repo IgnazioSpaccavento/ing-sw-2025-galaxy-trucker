@@ -6,7 +6,40 @@
   <component name="ChangeListManager">
     <list default="true" id="223026be-a803-4eb5-ae1d-d327e9f9168e" name="Changes" comment="merge main into greta">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/AdventureCard/Slavers.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/AdventureCard/Slavers.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/GameState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/GameState.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/States/AbandonedStation/CargoStation.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/States/AbandonedStation/CargoStation.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/States/AbandonedStation/LandStation.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/States/AbandonedStation/LandStation.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/States/DrawCardState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/States/DrawCardState.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/org/example/States/LandPlanetsState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/States/LandPlanetsState.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/States/MeteorSwarm/DefendBigMeteor.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/States/MeteorSwarm/DefendBigMeteor.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/States/MeteorSwarm/DefendSmallMeteor.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/States/MeteorSwarm/DefendSmallMeteor.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/States/OpenSpace/ActivateEngineState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/States/OpenSpace/ActivateEngineState.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/States/Pirates/BigCannonFireState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/States/Pirates/BigCannonFireState.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/States/Pirates/ChooseToAttackState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/States/Pirates/ChooseToAttackState.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/States/Pirates/DeclareCannonPowerState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/States/Pirates/DeclareCannonPowerState.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/States/Pirates/SmallCannonFireState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/States/Pirates/SmallCannonFireState.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/States/Planets/LandPlanet.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/States/Planets/LandPlanet.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/States/Planets/PlanetCargo.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/States/Planets/PlanetCargo.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/States/ShipBuildingState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/States/ShipBuildingState.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/States/Slavers/ChooseToAttackState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/States/Slavers/ChooseToAttackState.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/States/Slavers/DeclareCannonPowerState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/States/Slavers/DeclareCannonPowerState.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/States/Slavers/DefeatSlaversState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/States/Slavers/DefeatSlaversState.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/States/Smugglers/ChooseToAttackState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/States/Smugglers/ChooseToAttackState.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/States/Smugglers/DeclareCannonPowerState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/States/Smugglers/DeclareCannonPowerState.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/States/Smugglers/DefeatSmugglersState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/States/Smugglers/DefeatSmugglersState.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/States/Smugglers/SmugglersState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/States/Smugglers/SmugglersState.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/States/Smugglers/VictorySmugglersState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/States/Smugglers/VictorySmugglersState.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/States/StarDustState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/States/StarDustState.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/States/WaitingCardState.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/States/WaitingPlayersState.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/test/java/org/example/AdventureCard/PiratesTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/org/example/AdventureCard/PiratesTest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/test/java/org/example/AdventureCard/SlaversTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/org/example/AdventureCard/SlaversTest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/test/java/org/example/AdventureCard/SmugglersTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/org/example/AdventureCard/SmugglersTest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/AdventureCard/Slavers.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/AdventureCard/Slavers.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/test-classes/org/example/AdventureCard/PiratesTest.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/test-classes/org/example/AdventureCard/PiratesTest.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/test-classes/org/example/AdventureCard/SlaversTest.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/test-classes/org/example/AdventureCard/SlaversTest.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/test-classes/org/example/AdventureCard/SmugglersTest.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/test-classes/org/example/AdventureCard/SmugglersTest.class" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -68,10 +101,10 @@
     "JUnit.CombatZoneTest.executor": "Run",
     "JUnit.DeclareCannonPowerStateTest.executor": "Run",
     "JUnit.MutablePairTest.executor": "Run",
-    "JUnit.PiratesTest.executor": "Run",
+    "JUnit.PiratesTest.executor": "Coverage",
     "JUnit.PlanetsTest.executor": "Run",
-    "JUnit.SlaversTest.executor": "Run",
-    "JUnit.SmugglersTest.executor": "Run",
+    "JUnit.SlaversTest.executor": "Coverage",
+    "JUnit.SmugglersTest.executor": "Coverage",
     "RunOnceActivity.ShowReadmeOnStart": "true",
     "RunOnceActivity.git.unshallow": "true",
     "com.intellij.testIntegration.createTest.CreateTestDialog.defaultLibrary": "JUnit5",
@@ -135,22 +168,6 @@
         <option name="Make" enabled="true" />
       </method>
     </configuration>
-    <configuration name="AbandonedShipTest.testPlayCard" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
-      <module name="untitled" />
-      <extension name="coverage">
-        <pattern>
-          <option name="PATTERN" value="org.example.AdventureCard.*" />
-          <option name="ENABLED" value="true" />
-        </pattern>
-      </extension>
-      <option name="PACKAGE_NAME" value="org.example.AdventureCard" />
-      <option name="MAIN_CLASS_NAME" value="org.example.AdventureCard.AbandonedShipTest" />
-      <option name="METHOD_NAME" value="testPlayCard" />
-      <option name="TEST_OBJECT" value="method" />
-      <method v="2">
-        <option name="Make" enabled="true" />
-      </method>
-    </configuration>
     <configuration name="AbandonedShipTest.testRemoveAstronaut" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
       <module name="untitled" />
       <extension name="coverage">
@@ -163,6 +180,51 @@
       <option name="MAIN_CLASS_NAME" value="org.example.AdventureCard.AbandonedShipTest" />
       <option name="METHOD_NAME" value="testRemoveAstronaut" />
       <option name="TEST_OBJECT" value="method" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="PiratesTest" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+      <module name="untitled" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="org.example.AdventureCard.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <option name="PACKAGE_NAME" value="org.example.AdventureCard" />
+      <option name="MAIN_CLASS_NAME" value="org.example.AdventureCard.PiratesTest" />
+      <option name="TEST_OBJECT" value="class" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="SlaversTest" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+      <module name="untitled" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="org.example.AdventureCard.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <option name="PACKAGE_NAME" value="org.example.AdventureCard" />
+      <option name="MAIN_CLASS_NAME" value="org.example.AdventureCard.SlaversTest" />
+      <option name="TEST_OBJECT" value="class" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="SmugglersTest" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+      <module name="untitled" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="org.example.AdventureCard.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <option name="PACKAGE_NAME" value="org.example.AdventureCard" />
+      <option name="MAIN_CLASS_NAME" value="org.example.AdventureCard.SmugglersTest" />
+      <option name="TEST_OBJECT" value="class" />
       <method v="2">
         <option name="Make" enabled="true" />
       </method>
@@ -180,17 +242,19 @@
     </configuration>
     <recent_temporary>
       <list>
+        <item itemvalue="JUnit.SmugglersTest" />
+        <item itemvalue="JUnit.SlaversTest" />
+        <item itemvalue="JUnit.PiratesTest" />
         <item itemvalue="JUnit.AbandonedShipTest.testGiveCredit" />
         <item itemvalue="JUnit.AbandonedShipTest.testRemoveAstronaut" />
-        <item itemvalue="JUnit.AbandonedShipTest.testPlayCard" />
       </list>
     </recent_temporary>
   </component>
   <component name="SharedIndexes">
     <attachedChunks>
       <set>
-        <option value="bundled-jdk-9823dce3aa75-125ca727e0f0-intellij.indexing.shared.core-IU-243.24978.46" />
-        <option value="bundled-js-predefined-d6986cc7102b-76f8388c3a79-JavaScript-IU-243.24978.46" />
+        <option value="bundled-jdk-9823dce3aa75-a94e463ab2e7-intellij.indexing.shared.core-IU-243.25659.39" />
+        <option value="bundled-js-predefined-d6986cc7102b-1632447f56bf-JavaScript-IU-243.25659.39" />
       </set>
     </attachedChunks>
   </component>
@@ -289,13 +353,13 @@
     <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$PiratesTest_testNextPlayerCannon.ic" NAME="PiratesTest.testNextPlayerCannon Coverage Results" MODIFIED="1743694722398" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
       <FILTER>org.example.AdventureCard.*</FILTER>
     </SUITE>
-    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$SmugglersTest.ic" NAME="SmugglersTest Coverage Results" MODIFIED="1743702567706" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
+    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$SmugglersTest.ic" NAME="SmugglersTest Coverage Results" MODIFIED="1744146004732" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
       <FILTER>org.example.AdventureCard.*</FILTER>
     </SUITE>
     <SUITE FILE_PATH="coverage/sw_2025$AbandonedShipTest_testGiveCredit.ic" NAME="AbandonedShipTest.testGiveCredit Coverage Results" MODIFIED="1743159335766" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
       <FILTER>org.example.AdventureCard.*</FILTER>
     </SUITE>
-    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$SlaversTest.ic" NAME="SlaversTest Coverage Results" MODIFIED="1743702517976" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
+    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$SlaversTest.ic" NAME="SlaversTest Coverage Results" MODIFIED="1744145920677" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
       <FILTER>org.example.AdventureCard.*</FILTER>
     </SUITE>
     <SUITE FILE_PATH="coverage/sw_2025$componentObject.ic" NAME="componentObject Coverage Results" MODIFIED="1743258851245" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
@@ -304,7 +368,7 @@
     <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$PiratesTest_testNextPlayerEnd.ic" NAME="PiratesTest.testNextPlayerEnd Coverage Results" MODIFIED="1743695413336" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
       <FILTER>org.example.AdventureCard.*</FILTER>
     </SUITE>
-    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$PiratesTest.ic" NAME="PiratesTest Coverage Results" MODIFIED="1743702590715" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
+    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$PiratesTest.ic" NAME="PiratesTest Coverage Results" MODIFIED="1744145824283" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
       <FILTER>org.example.AdventureCard.*</FILTER>
     </SUITE>
     <SUITE FILE_PATH="coverage/sw_2025$MutablePairTest.ic" NAME="MutablePairTest Coverage Results" MODIFIED="1743158402368" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">

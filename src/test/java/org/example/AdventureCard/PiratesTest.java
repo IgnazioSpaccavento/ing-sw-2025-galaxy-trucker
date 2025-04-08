@@ -25,8 +25,7 @@ class PiratesTest {
     @BeforeEach
     void setUp() {
         game = new Game(1);
-        //sistemare perchè le carte hanno un id e un livello
-        //pirates = new Pirates(5, 10, Arrays.asList(new CannonFire(FRONT, BIG), new CannonFire(FRONT, SMALL)), 3); // Esempio di configurazione di Pirates
+        pirates = new Pirates(5, 10, Arrays.asList(new CannonFire(FRONT, BIG), new CannonFire(FRONT, SMALL)), 3, 1, 2);
     }
 
     @AfterEach

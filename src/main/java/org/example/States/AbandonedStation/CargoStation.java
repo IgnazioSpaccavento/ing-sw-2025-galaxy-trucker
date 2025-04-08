@@ -42,10 +42,9 @@ public class CargoStation extends AbandonedStationState {
     }
 
     @Override
-    public void addCargo(Player player, int indexChosenCargo, Point component) {
+    public void addCargo(Player player, int indexChosenCargo, CargoHold c) {
         if(!allowedToChoose(player, landingPlayer))
             throw new IllegalStateException("Not your turn!");
-        CargoHold c = (CargoHold) player.getShip().getComponent(component);
         if(availableCargos.get(indexChosenCargo) != null){
             Color chosenCargo = availableCargos.get(indexChosenCargo);
 
@@ -61,11 +60,6 @@ public class CargoStation extends AbandonedStationState {
             }
             else System.out.println("Try again!");
         }
-
-    }
-
-    @Override
-    public void addCargo(Player player, Color color, Point component) {
 
     }
 
@@ -97,32 +91,12 @@ public class CargoStation extends AbandonedStationState {
     }
 
     @Override
-    public void removeCargo(Player player, Color color, Point component) {
-
-    }
-
-    @Override
-    public void removeAstronaut(Player player, Point component) {
-
-    }
-
-    @Override
     public void removeBattery(Player player, BatteryComponent battery) {
 
     }
 
     @Override
-    public void addAstronaut(Player player, Point component) {
-
-    }
-
-    @Override
     public void removeAstronaut(Player player, List<MutablePair<Point, Integer>> astronaut) {
-
-    }
-
-    @Override
-    public void removeBattery(Player player, Point component) {
 
     }
 
@@ -236,12 +210,7 @@ public class CargoStation extends AbandonedStationState {
     }
 
     @Override
-    public void declareDoubleCannon(Player player, DoubleCannon cannon, Point component) {
-
-    }
-
-    @Override
-    public void deselectDoubleCannon(Player player, DoubleCannon cannon, Point component) {
+    public void deselectDoubleCannon(Player player, DoubleCannon cannon, BatteryComponent battery) {
 
     }
 
@@ -320,6 +289,16 @@ public class CargoStation extends AbandonedStationState {
 
     @Override
     public void activate(Player player, Point coordinates) {
+
+    }
+
+    @Override
+    public void activate(Player player, BatteryComponent battery) {
+
+    }
+
+    @Override
+    public void addAstronaut(Player player, Cabine cabin) {
 
     }
 

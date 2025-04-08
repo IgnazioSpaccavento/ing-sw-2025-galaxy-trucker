@@ -64,7 +64,12 @@ public class LandPlanet extends PlanetsState {
     }
 
     @Override
-    public void addAstronaut(Player player, Point component) {
+    public void activate(Player player, BatteryComponent battery) {
+
+    }
+
+    @Override
+    public void addAstronaut(Player player, Cabine cabin) {
 
     }
 
@@ -79,12 +84,7 @@ public class LandPlanet extends PlanetsState {
     }
 
     @Override
-    public void addCargo(Player player, int indexChosen, Point component) {
-
-    }
-
-    @Override
-    public void addCargo(Player player, Color color, Point component) {
+    public void addCargo(Player player, int indexChosen, CargoHold cargoHold) {
 
     }
 
@@ -169,11 +169,6 @@ public class LandPlanet extends PlanetsState {
     }
 
     @Override
-    public void declareDoubleCannon(Player player, DoubleCannon cannon, Point component) {
-
-    }
-
-    @Override
     public void declareEnginePower(Player player, List<Point> engine) {
 
     }
@@ -189,7 +184,7 @@ public class LandPlanet extends PlanetsState {
     }
 
     @Override
-    public void deselectDoubleCannon(Player player, DoubleCannon cannon, Point component) {
+    public void deselectDoubleCannon(Player player, DoubleCannon cannon, BatteryComponent battery) {
 
     }
 
@@ -254,27 +249,12 @@ public class LandPlanet extends PlanetsState {
     }
 
     @Override
-    public void removeAstronaut(Player player, Point component) {
-
-    }
-
-    @Override
     public void removeBattery(Player player, BatteryComponent battery) {
 
     }
 
     @Override
-    public void removeBattery(Player player, Point component) {
-
-    }
-
-    @Override
     public void removeCargo(Player player, Color color, CargoHold cargoHold) {
-
-    }
-
-    @Override
-    public void removeCargo(Player player, Color color, Point component) {
 
     }
 

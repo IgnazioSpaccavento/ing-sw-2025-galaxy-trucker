@@ -23,7 +23,12 @@ public class DrawCardState extends GameState {
     }
 
     @Override
-    public void addAstronaut(Player player, Point component) {
+    public void activate(Player player, BatteryComponent battery) {
+
+    }
+
+    @Override
+    public void addAstronaut(Player player, Cabine cabin) {
 
     }
 
@@ -38,12 +43,7 @@ public class DrawCardState extends GameState {
     }
 
     @Override
-    public void addCargo(Player player, int indexChosen, Point component) {
-
-    }
-
-    @Override
-    public void addCargo(Player player, Color color, Point component) {
+    public void addCargo(Player player, int indexChosen, CargoHold cargoHold) {
 
     }
 
@@ -82,15 +82,6 @@ public class DrawCardState extends GameState {
     @Override
     public void removeCargo(Player player, int indexCargo1, CargoHold cargoHold1, int indexCargo2, CargoHold cargoHold2) {}
 
-    @Override
-    public void removeCargo(Player player, Color color, Point component) {
-
-    }
-
-    @Override
-    public void removeAstronaut(Player player, Point component) {
-
-    }
 
     @Override
     public void removeBattery(Player player, BatteryComponent battery) {
@@ -175,20 +166,13 @@ public class DrawCardState extends GameState {
     }
 
     @Override
-    public void declareDoubleCannon(Player player, DoubleCannon cannon, Point component) {}
-
-    @Override
-    public void deselectDoubleCannon(Player player, DoubleCannon cannon, Point component) {
+    public void deselectDoubleCannon(Player player, DoubleCannon cannon, BatteryComponent battery) {
 
     }
 
     @Override
     public void removeAstronaut(Player player, List<MutablePair<Point, Integer>> astronaut){}
 
-    @Override
-    public void removeBattery(Player player, Point component) {
-
-    }
 
     @Override
     public void removeCargo(Player player, Color color, CargoHold cargoHold) {

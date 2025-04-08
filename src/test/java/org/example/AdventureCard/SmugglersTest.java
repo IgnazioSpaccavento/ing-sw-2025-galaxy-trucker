@@ -3,8 +3,6 @@ package org.example.AdventureCard;
 import org.example.DataStructures.MutablePair;
 import org.example.Game;
 import org.example.Player;
-import org.example.States.*;
-import org.example.States.Smugglers.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.AfterEach;
@@ -23,8 +21,7 @@ class SmugglersTest {
     @BeforeEach
     void setUp() {
         game = new Game(1);
-        //sistemare perchè le carte hanno un id e un livello
-        //smugglers = new Smugglers(2, 3, Arrays.asList(Color.RED, Color.BLUE), 5);
+        smugglers = new Smugglers(2, 3, Arrays.asList(Color.RED, Color.BLUE), 5, 1, 2);
     }
 
     @AfterEach

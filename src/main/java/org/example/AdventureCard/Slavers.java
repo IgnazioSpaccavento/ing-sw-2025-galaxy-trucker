@@ -17,8 +17,8 @@ public class Slavers extends AdventureCard {
     private int credit;
     private int cannonStrength;
     Deque<GameState> phases;
-    int currentPlayer = 0;
-    int defeat = 0;
+    int currentPlayer;
+    int defeat;
 
     public Slavers(int numLostAstronauts, int lostDays, int credit, int cannonStrength, int id, int level){
         super(id, level);
@@ -27,6 +27,8 @@ public class Slavers extends AdventureCard {
         this.credit = credit;
         this.cannonStrength = cannonStrength;
         this.phases = new ArrayDeque<>();
+        this.currentPlayer = 0;
+        this.defeat = 0;
     }
 
     @Override

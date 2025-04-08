@@ -23,11 +23,9 @@ public class GameController {
 
     /// METHODS ////////////////////////////////////////////////////////////////////
     public void activate(Player player, Point coordinates) {game.getCurrState().activate(player, coordinates);}
-    public void addAstronaut(Player player, Point component) {game.getCurrState().addAstronaut(player, component);}
+    public void addAstronaut(Player player, Cabine cabin) {game.getCurrState().addAstronaut(player, cabin);}
     public void addBattery(Player player, BatteryComponent battery) {game.getCurrState().addBattery(player, battery);}
     public void addBattery(Player player, Point component) {game.getCurrState().addBattery(player, component);}
-    public void addCargo(Player player, int indexChosen, Point component) {game.getCurrState().addCargo(player, indexChosen, component);}
-    public void addCargo(Player player, Color color, Point component) {game.getCurrState().addCargo(player, color, component);}
     public void addCargos(Player player, List<MutablePair<Point, Color>> addedCargo) {game.getCurrState().addCargos(player, addedCargo);}
     public void bookComponent(Player player, int idComponent) {game.getCurrState().bookComponent(player, idComponent);}
     public void chooseBatteryComponent(Player player, List<MutablePair<Point, Integer>> batteryComponents) {game.getCurrState().chooseBatteryComponent(player, batteryComponents);}
@@ -44,11 +42,9 @@ public class GameController {
     public void declareCabines(Player player, List<Point> hitCabin) {game.getCurrState().declareCabines(player, hitCabin);}
     public void declareCannonPower(Player player) {game.getCurrState().declareCannonPower(player);}
     public void declareDoubleCannon(Player player, DoubleCannon cannon, BatteryComponent battery) {game.getCurrState().declareDoubleCannon(player, cannon, battery);}
-    public void declareDoubleCannon(Player player, DoubleCannon cannon, Point component) {game.getCurrState().declareDoubleCannon(player, cannon, component);}
     public void declareEnginePower(Player player, List<Point> engine) {game.getCurrState().declareEnginePower(player, engine);}
     public void declarePurpleAlien(Player player, Cabine cabine) {game.getCurrState().declarePurpleAlien(player, cabine);}
     public void declareSingleCannon(Player player, SingleCannon cannon) {game.getCurrState().declareSingleCannon(player, cannon);}
-    public void deselectDoubleCannon(Player player, DoubleCannon cannon, Point component) {game.getCurrState().deselectDoubleCannon(player, cannon, component);}
     public void drawCard(Player player) {game.getCurrState().drawCard(player);}
     public void endCard(Player player) {game.getCurrState().endCard(player);}
     public void endState(Player player) {game.getCurrState().endState(player);}
@@ -63,11 +59,8 @@ public class GameController {
     public void ready(Player player) {game.getCurrState().ready(player);}
     public void removeAstronaut(Player player, Cabine cabine) {game.getCurrState().removeAstronaut(player, cabine);}
     public void removeAstronaut(Player player, List<MutablePair<Point, Integer>> astronaut) {game.getCurrState().removeAstronaut(player, astronaut);}
-    public void removeAstronaut(Player player, Point component) {game.getCurrState().removeAstronaut(player, component);}
     public void removeBattery(Player player, BatteryComponent battery) {game.getCurrState().removeBattery(player, battery);}
-    public void removeBattery(Player player, Point component) {game.getCurrState().removeBattery(player, component);}
     public void removeCargo(Player player, Color color, CargoHold cargoHold) {game.getCurrState().removeCargo(player, color, cargoHold);}
-    public void removeCargo(Player player, Color color, Point component) {game.getCurrState().removeCargo(player, color, component);}
     public void removeCargo(Player player, int indexCargo1, CargoHold cargoHold1, int indexCargo2, CargoHold cargoHold2) {game.getCurrState().removeCargo(player, indexCargo1, cargoHold1, indexCargo2, cargoHold2);}
     public void selectSmooth(Player player, Point coordinates) {game.getCurrState().selectSmooth(player, coordinates);}
     public void shiftClockWise90(Player player, int idComponent) {game.getCurrState().shiftClockWise90(player, idComponent);}

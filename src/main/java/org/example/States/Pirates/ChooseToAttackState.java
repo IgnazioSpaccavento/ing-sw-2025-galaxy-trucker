@@ -37,32 +37,12 @@ public class ChooseToAttackState extends PiratesState{
         if(!allowedToChoose(player, currentPlayer))
             throw new IllegalStateException("Not your turn!");
         player.setCredit(player.getCredit() + credit);
-        int newPosition = game.getRanking().get(currentPlayer).getValue() - lostDays;
-        for(int i = currentPlayer + 1; i < game.getRanking().size(); i++){
-            if(game.getRanking().get(i).getValue() >= newPosition){
-                newPosition--;
-            }
-            else{
-                break;
-            }
-        }
-        game.getRanking().get(currentPlayer).setValue(newPosition);
-        Collections.sort(game.getRanking(), Comparator.comparing(MutablePair<Player, Integer>::getValue).reversed());
+        game.stepBack(player, lostDays);
         card.nextState();
     }
 
     @Override
     public void removeAstronaut(Player player, Cabine cabine) {
-
-    }
-
-    @Override
-    public void addCargo(Player player, int indexChosen, Point component) {
-
-    }
-
-    @Override
-    public void addCargo(Player player, Color color, Point component) {
 
     }
 
@@ -167,12 +147,7 @@ public class ChooseToAttackState extends PiratesState{
     }
 
     @Override
-    public void declareDoubleCannon(Player player, DoubleCannon cannon, Point component) {
-
-    }
-
-    @Override
-    public void deselectDoubleCannon(Player player, DoubleCannon cannon, Point component) {
+    public void deselectDoubleCannon(Player player, DoubleCannon cannon, BatteryComponent battery) {
 
     }
 
@@ -227,32 +202,12 @@ public class ChooseToAttackState extends PiratesState{
     }
 
     @Override
-    public void removeCargo(Player player, Color color, Point component) {
-
-    }
-
-    @Override
-    public void removeAstronaut(Player player, Point component) {
-
-    }
-
-    @Override
     public void removeBattery(Player player, BatteryComponent battery) {
 
     }
 
     @Override
-    public void addAstronaut(Player player, Point component) {
-
-    }
-
-    @Override
     public void removeAstronaut(Player player, List<MutablePair<Point, Integer>> astronaut) {
-
-    }
-
-    @Override
-    public void removeBattery(Player player, Point component) {
 
     }
 
@@ -268,6 +223,11 @@ public class ChooseToAttackState extends PiratesState{
 
     @Override
     public void addCargo(Player player, Color color, CargoHold cargoHold) {
+
+    }
+
+    @Override
+    public void addCargo(Player player, int indexChosen, CargoHold cargoHold) {
 
     }
 
@@ -293,6 +253,16 @@ public class ChooseToAttackState extends PiratesState{
 
     @Override
     public void activate(Player player, Point coordinates) {
+
+    }
+
+    @Override
+    public void activate(Player player, BatteryComponent battery) {
+
+    }
+
+    @Override
+    public void addAstronaut(Player player, Cabine cabin) {
 
     }
 

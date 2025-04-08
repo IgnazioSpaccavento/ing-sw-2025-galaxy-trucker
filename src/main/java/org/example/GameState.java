@@ -28,12 +28,12 @@ public abstract class GameState {
     public Game getGame() {return this.game;}
 
     /// ABSTRACT METHODS //////////////////////////////////////////////////////
-    public abstract void activate(Player player, Point coordinates);
-    public abstract void addAstronaut(Player player, Point component);
-    public abstract void addBattery(Player player, Point component);
+    public abstract void activate(Player player, Point coordinates); //da eliminare
+    public abstract void activate(Player player, BatteryComponent battery);
+    public abstract void addAstronaut(Player player, Cabine cabin);
+    public abstract void addBattery(Player player, Point component); //da eliminare
     public abstract void addCargo(Player player, Color color, CargoHold cargoHold);
-    public abstract void addCargo(Player player, int indexChosen, Point component);
-    public abstract void addCargo(Player player, Color color, Point component);
+    public abstract void addCargo(Player player, int indexChosen, CargoHold cargoHold);
     public abstract void addCargos(Player player, List<MutablePair<Point, Color>> addedCargo);
     public abstract void addBattery(Player player, BatteryComponent battery);
 
@@ -54,11 +54,10 @@ public abstract class GameState {
     public abstract void declareCabines(Player player, List<Point> hitCabin);
     public abstract void declareCannonPower(Player player);
     public abstract void declareDoubleCannon(Player player, DoubleCannon cannon, BatteryComponent battery);
-    public abstract void declareDoubleCannon(Player player, DoubleCannon cannon, Point component);
     public abstract void declareEnginePower(Player player, List<Point> engine);
     public abstract void declarePurpleAlien(Player player, Cabine cabine);
     public abstract void declareSingleCannon(Player player, SingleCannon cannon);
-    public abstract void deselectDoubleCannon(Player player, DoubleCannon cannon, Point component);
+    public abstract void deselectDoubleCannon(Player player, DoubleCannon cannon, BatteryComponent battery);
     public abstract void drawCard(Player player);
     public abstract void endCard(Player player);
     public abstract void endState(Player player);
@@ -73,13 +72,10 @@ public abstract class GameState {
     public abstract void ready(Player player);
     public abstract void removeAstronaut(Player player, Cabine cabine);
     public abstract void removeAstronaut(Player player, List<MutablePair<Point, Integer>> astronaut);
-    public abstract void removeAstronaut(Player player, Point component);
     public abstract void removeBattery(Player player, BatteryComponent battery);
-    public abstract void removeBattery(Player player, Point component);
     public abstract void removeCargo(Player player, Color color, CargoHold cargoHold);
-    public abstract void removeCargo(Player player, Color color, Point component);
     public abstract void removeCargo(Player player, int indexCargo1, CargoHold cargoHold1, int indexCargo2, CargoHold cargoHold2);
-    public abstract void selectSmooth(Player player, Point coordinates);
+    public abstract void selectSmooth(Player player, Point coordinates); //da eliminare
     public abstract void shiftClockWise90(Player player, int idComponent);
     public abstract void takeComponent(Player player, int idComponent);
     public abstract void throwDices(Player player);

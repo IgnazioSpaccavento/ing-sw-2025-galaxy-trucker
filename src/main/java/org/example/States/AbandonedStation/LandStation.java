@@ -77,32 +77,12 @@ public class LandStation extends AbandonedStationState {
     }
 
     @Override
-    public void removeCargo(Player player, Color color, Point component) {
-
-    }
-
-    @Override
-    public void removeAstronaut(Player player, Point component) {
-
-    }
-
-    @Override
     public void removeBattery(Player player, BatteryComponent battery) {
 
     }
 
     @Override
-    public void addAstronaut(Player player, Point component) {
-
-    }
-
-    @Override
     public void removeAstronaut(Player player, List<MutablePair<Point, Integer>> astronaut) {
-
-    }
-
-    @Override
-    public void removeBattery(Player player, Point component) {
 
     }
 
@@ -118,6 +98,11 @@ public class LandStation extends AbandonedStationState {
 
     @Override
     public void addCargo(Player player, Color color, CargoHold cargoHold) {
+
+    }
+
+    @Override
+    public void addCargo(Player player, int indexChosen, CargoHold cargoHold) {
 
     }
 
@@ -197,16 +182,6 @@ public class LandStation extends AbandonedStationState {
     }
 
     @Override
-    public void addCargo(Player player, int indexChosen, Point component) {
-
-    }
-
-    @Override
-    public void addCargo(Player player, Color color, Point component) {
-
-    }
-
-    @Override
     public void addCargos(Player player, List<MutablePair<Point, Color>> addedCargo) {
 
     }
@@ -238,6 +213,16 @@ public class LandStation extends AbandonedStationState {
 
     @Override
     public void activate(Player player, Point coordinates) {
+
+    }
+
+    @Override
+    public void activate(Player player, BatteryComponent battery) {
+
+    }
+
+    @Override
+    public void addAstronaut(Player player, Cabine cabin) {
 
     }
 
@@ -287,12 +272,7 @@ public class LandStation extends AbandonedStationState {
     }
 
     @Override
-    public void declareDoubleCannon(Player player, DoubleCannon cannon, Point component) {
-
-    }
-
-    @Override
-    public void deselectDoubleCannon(Player player, DoubleCannon cannon, Point component) {
+    public void deselectDoubleCannon(Player player, DoubleCannon cannon, BatteryComponent battery) {
 
     }
 

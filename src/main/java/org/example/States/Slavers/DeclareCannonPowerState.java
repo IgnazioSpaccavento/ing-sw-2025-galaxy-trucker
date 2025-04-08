@@ -25,10 +25,9 @@ public class DeclareCannonPowerState extends SlaversState {
     }
 
     @Override
-    public void declareDoubleCannon(Player player, DoubleCannon cannon, Point component) {
+    public void declareDoubleCannon(Player player, DoubleCannon cannon, BatteryComponent battery) {
         if(!allowedToChoose(player, currentPlayer))
             throw new IllegalStateException("Not your turn!");
-        BatteryComponent battery = (BatteryComponent) player.getShip().getComponent(component);
         if(battery.getAvailability() == 0) {
             throw new IllegalArgumentException(player.getNickname() + ", you didn't select a correct batteryComponent");
         }
@@ -41,10 +40,9 @@ public class DeclareCannonPowerState extends SlaversState {
     }
 
     @Override
-    public void deselectDoubleCannon(Player player, DoubleCannon cannon, Point component) {
+    public void deselectDoubleCannon(Player player, DoubleCannon cannon, BatteryComponent battery) {
         if(!allowedToChoose(player, currentPlayer))
             throw new IllegalStateException("Not your turn!");
-        BatteryComponent battery = (BatteryComponent) player.getShip().getComponent(component);
         if(battery.getAvailability() == battery.getCapacity()) {
             throw new IllegalArgumentException(player.getNickname() + ", you didn't select a correct batteryComponent");
         }
@@ -69,21 +67,6 @@ public class DeclareCannonPowerState extends SlaversState {
         } else {
             card.nextPlayer();
         }
-    }
-
-    @Override
-    public void declareDoubleCannon(Player player, DoubleCannon cannon, BatteryComponent battery) {
-
-    }
-
-    @Override
-    public void addCargo(Player player, int indexChosen, Point component) {
-
-    }
-
-    @Override
-    public void addCargo(Player player, Color color, Point component) {
-
     }
 
     @Override
@@ -243,32 +226,12 @@ public class DeclareCannonPowerState extends SlaversState {
     }
 
     @Override
-    public void removeCargo(Player player, Color color, Point component) {
-
-    }
-
-    @Override
-    public void removeAstronaut(Player player, Point component) {
-
-    }
-
-    @Override
     public void removeBattery(Player player, BatteryComponent battery) {
 
     }
 
     @Override
-    public void addAstronaut(Player player, Point component) {
-
-    }
-
-    @Override
     public void removeAstronaut(Player player, List<MutablePair<Point, Integer>> astronaut) {
-
-    }
-
-    @Override
-    public void removeBattery(Player player, Point component) {
 
     }
 
@@ -284,6 +247,11 @@ public class DeclareCannonPowerState extends SlaversState {
 
     @Override
     public void addCargo(Player player, Color color, CargoHold cargoHold) {
+
+    }
+
+    @Override
+    public void addCargo(Player player, int indexChosen, CargoHold cargoHold) {
 
     }
 
@@ -309,6 +277,16 @@ public class DeclareCannonPowerState extends SlaversState {
 
     @Override
     public void activate(Player player, Point coordinates) {
+
+    }
+
+    @Override
+    public void activate(Player player, BatteryComponent battery) {
+
+    }
+
+    @Override
+    public void addAstronaut(Player player, Cabine cabin) {
 
     }
 

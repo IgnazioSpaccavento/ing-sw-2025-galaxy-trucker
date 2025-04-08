@@ -27,10 +27,9 @@ public class DefeatSmugglersState extends SmugglersState {
     }
 
     @Override
-    public void removeCargo(Player player, Color color, Point component) {
+    public void removeCargo(Player player, Color color, CargoHold cargoHold) {
         if(!allowedToChoose(player, currentPlayer))
             throw new IllegalStateException("Not your turn!");
-        CargoHold cargoHold = (CargoHold) player.getShip().getComponent(component);
         if(!cargoHold.getCargo().contains(color)) {
             throw new IllegalArgumentException(player.getNickname() + ", you didn't select a correct cargoHold");
         }
@@ -39,10 +38,9 @@ public class DefeatSmugglersState extends SmugglersState {
     }
 
     @Override
-    public void addCargo(Player player, Color color, Point component) {
+    public void addCargo(Player player, Color color, CargoHold cargoHold) {
         if(!allowedToChoose(player, currentPlayer))
             throw new IllegalStateException("Not your turn!");
-        CargoHold cargoHold = (CargoHold) player.getShip().getComponent(component);
         if (!removedCargos.contains(color)) {
             throw new IllegalArgumentException(player.getNickname() + ", you didn't select a correct cargo");
         }
@@ -51,6 +49,11 @@ public class DefeatSmugglersState extends SmugglersState {
         }
         cargoHold.addCargo(color);
         removedCargos.remove(color);
+    }
+
+    @Override
+    public void addCargo(Player player, int indexChosen, CargoHold cargoHold) {
+
     }
 
     @Override
@@ -64,20 +67,14 @@ public class DefeatSmugglersState extends SmugglersState {
     }
 
     @Override
-    public void removeBattery(Player player, Point component) {
+    public void removeBattery(Player player, BatteryComponent battery) {
         if(!allowedToChoose(player, currentPlayer))
             throw new IllegalStateException("Not your turn!");
-        BatteryComponent battery = (BatteryComponent) player.getShip().getComponent(component);
         if(battery.getAvailability() == 0) {
             throw new IllegalArgumentException(player.getNickname() + ", you didn't select a correct batteryComponent");
         }
         battery.removeBattery();
         removedBatteries++;
-    }
-
-    @Override
-    public void removeCargo(Player player, Color color, CargoHold cargoHold) {
-
     }
 
     @Override
@@ -95,10 +92,6 @@ public class DefeatSmugglersState extends SmugglersState {
         removedBatteries--;
     }
 
-    @Override
-    public void addCargo(Player player, Color color, CargoHold cargoHold) {
-
-    }
 
     @Override
     public void endState(Player player) {
@@ -112,11 +105,6 @@ public class DefeatSmugglersState extends SmugglersState {
 
     @Override
     public void throwDices(Player player) {
-
-    }
-
-    @Override
-    public void addCargo(Player player, int indexChosen, Point component) {
 
     }
 
@@ -211,12 +199,7 @@ public class DefeatSmugglersState extends SmugglersState {
     }
 
     @Override
-    public void declareDoubleCannon(Player player, DoubleCannon cannon, Point component) {
-
-    }
-
-    @Override
-    public void deselectDoubleCannon(Player player, DoubleCannon cannon, Point component) {
+    public void deselectDoubleCannon(Player player, DoubleCannon cannon, BatteryComponent battery) {
 
     }
 
@@ -286,22 +269,17 @@ public class DefeatSmugglersState extends SmugglersState {
     }
 
     @Override
-    public void removeAstronaut(Player player, Point component) {
-
-    }
-
-    @Override
-    public void removeBattery(Player player, BatteryComponent battery) {
-
-    }
-
-    @Override
     public void activate(Player player, Point coordinates) {
 
     }
 
     @Override
-    public void addAstronaut(Player player, Point component) {
+    public void activate(Player player, BatteryComponent battery) {
+
+    }
+
+    @Override
+    public void addAstronaut(Player player, Cabine cabin) {
 
     }
 

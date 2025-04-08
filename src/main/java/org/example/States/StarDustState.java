@@ -21,7 +21,12 @@ public class StarDustState extends GameState {
     }
 
     @Override
-    public void addAstronaut(Player player, Point component) {
+    public void activate(Player player, BatteryComponent battery) {
+
+    }
+
+    @Override
+    public void addAstronaut(Player player, Cabine cabin) {
 
     }
 
@@ -36,12 +41,7 @@ public class StarDustState extends GameState {
     }
 
     @Override
-    public void addCargo(Player player, int indexChosen, Point component) {
-
-    }
-
-    @Override
-    public void addCargo(Player player, Color color, Point component) {
+    public void addCargo(Player player, int indexChosen, CargoHold cargoHold) {
 
     }
 
@@ -110,14 +110,13 @@ public class StarDustState extends GameState {
 
     }
 
-
     @Override
     public void chooseToAttack(Player player, boolean choice) {
 
     }
 
     @Override
-    public void drawCard(Player player) {
+    public void declareCabines(Player player, List<Point> hitCabin) {
 
     }
 
@@ -147,22 +146,22 @@ public class StarDustState extends GameState {
     }
 
     @Override
-    public void declareDoubleCannon(Player player, DoubleCannon cannon, Point component) {
+    public void deselectDoubleCannon(Player player, DoubleCannon cannon, BatteryComponent battery) {
 
     }
 
     @Override
-    public void deselectDoubleCannon(Player player, DoubleCannon cannon, Point component) {
-
-    }
-
-    @Override
-    public void declareCabines(Player player, List<Point> hitCabin) {
+    public void drawCard(Player player) {
 
     }
 
     @Override
     public void endCard(Player player) {
+
+    }
+
+    @Override
+    public void endState(Player player) {
 
     }
 
@@ -217,17 +216,7 @@ public class StarDustState extends GameState {
     }
 
     @Override
-    public void removeCargo(Player player, int indexCargo1, CargoHold cargoHold1, int indexCargo2, CargoHold cargoHold2) {
-
-    }
-
-    @Override
-    public void removeCargo(Player player, Color color, Point component) {
-
-    }
-
-    @Override
-    public void removeAstronaut(Player player, Point component) {
+    public void removeAstronaut(Player player, List<MutablePair<Point, Integer>> astronaut) {
 
     }
 
@@ -237,22 +226,12 @@ public class StarDustState extends GameState {
     }
 
     @Override
-    public void removeAstronaut(Player player, List<MutablePair<Point, Integer>> astronaut) {
-
-    }
-
-    @Override
-    public void removeBattery(Player player, Point component) {
-
-    }
-
-    @Override
     public void removeCargo(Player player, Color color, CargoHold cargoHold) {
 
     }
 
     @Override
-    public void shiftClockWise90(Player player, int idComponent) {
+    public void removeCargo(Player player, int indexCargo1, CargoHold cargoHold1, int indexCargo2, CargoHold cargoHold2) {
 
     }
 
@@ -262,22 +241,22 @@ public class StarDustState extends GameState {
     }
 
     @Override
+    public void shiftClockWise90(Player player, int idComponent) {
+
+    }
+
+    @Override
     public void takeComponent(Player player, int idComponent) {
 
     }
 
     @Override
-    public void uncoverComponent(Player player, int idComponent) {
-
-    }
-
-    @Override
-    public void endState(Player player) {
-
-    }
-
-    @Override
     public void throwDices(Player player) {
+
+    }
+
+    @Override
+    public void uncoverComponent(Player player, int idComponent) {
 
     }
 

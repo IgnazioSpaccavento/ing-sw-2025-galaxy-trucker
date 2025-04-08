@@ -2,12 +2,7 @@ package org.example.AdventureCard;
 
 import org.example.DataStructures.MutablePair;
 import org.example.Game;
-import org.example.GameState;
 import org.example.Player;
-import org.example.States.DrawCardState;
-import org.example.States.Slavers.DefeatSlaversState;
-import org.example.States.Slavers.ChooseToAttackState;
-import org.example.States.Slavers.DeclareCannonPowerState;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -16,7 +11,6 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import java.awt.*;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 class SlaversTest {
@@ -26,8 +20,7 @@ class SlaversTest {
     @BeforeEach
     void setUp() {
         game = new Game(1);
-        //Da fixare visto che le carte hanno un id e un livello
-        //slavers = new Slavers(3, 2, 10, 5);
+        slavers = new Slavers(3, 2, 10, 5, 1, 2);
     }
 
     @AfterEach

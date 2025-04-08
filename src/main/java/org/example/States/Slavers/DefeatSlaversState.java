@@ -1,11 +1,9 @@
 package org.example.States.Slavers;
 
-import org.example.AdventureCard.AdventureCard;
 import org.example.AdventureCard.Slavers;
 import org.example.Components.*;
 import org.example.DataStructures.MutablePair;
 import org.example.Game;
-import org.example.GameState;
 import org.example.Player;
 
 import java.awt.*;
@@ -25,8 +23,7 @@ public class DefeatSlaversState extends SlaversState{
     }
 
     @Override
-    public void removeAstronaut(Player player, Point component) {
-        Cabine cabin = (Cabine) player.getShip().getComponent(component);
+    public void removeAstronaut(Player player, Cabine cabin) {
         if(cabin.getNumAstronauts() == 0) {
             throw new IllegalArgumentException(player.getNickname() + ", you didn't select a correct Cabin");
         }
@@ -45,8 +42,12 @@ public class DefeatSlaversState extends SlaversState{
     }
 
     @Override
-    public void addAstronaut(Player player, Point component) {
-        Cabine cabin = (Cabine) player.getShip().getComponent(component);
+    public void activate(Player player, BatteryComponent battery) {
+
+    }
+
+    @Override
+    public void addAstronaut(Player player, Cabine cabin) {
         if(cabin.getNumAstronauts() == 2) {
             throw new IllegalArgumentException(player.getNickname() + ", you didn't select a correct Cabin");
         }
@@ -68,6 +69,11 @@ public class DefeatSlaversState extends SlaversState{
     }
 
     @Override
+    public void addCargo(Player player, int indexChosen, CargoHold cargoHold) {
+
+    }
+
+    @Override
     public void endState(Player player) {
         if(!allowedToChoose(player, currentPlayer))
             throw new IllegalStateException("Not your turn!");
@@ -79,16 +85,6 @@ public class DefeatSlaversState extends SlaversState{
 
     @Override
     public void throwDices(Player player) {
-
-    }
-
-    @Override
-    public void addCargo(Player player, int indexChosen, Point component) {
-
-    }
-
-    @Override
-    public void addCargo(Player player, Color color, Point component) {
 
     }
 
@@ -193,12 +189,7 @@ public class DefeatSlaversState extends SlaversState{
     }
 
     @Override
-    public void declareDoubleCannon(Player player, DoubleCannon cannon, Point component) {
-
-    }
-
-    @Override
-    public void deselectDoubleCannon(Player player, DoubleCannon cannon, Point component) {
+    public void deselectDoubleCannon(Player player, DoubleCannon cannon, BatteryComponent battery) {
 
     }
 
@@ -256,29 +247,13 @@ public class DefeatSlaversState extends SlaversState{
     public void ready(Player player) {
 
     }
-
-    @Override
-    public void removeAstronaut(Player player, Cabine cabine) {
-
-    }
-
     @Override
     public void removeCargo(Player player, int indexCargo1, CargoHold cargoHold1, int indexCargo2, CargoHold cargoHold2) {
 
     }
 
     @Override
-    public void removeCargo(Player player, Color color, Point component) {
-
-    }
-
-    @Override
     public void removeAstronaut(Player player, List<MutablePair<Point, Integer>> astronaut) {
-
-    }
-
-    @Override
-    public void removeBattery(Player player, Point component) {
 
     }
 

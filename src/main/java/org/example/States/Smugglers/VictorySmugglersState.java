@@ -31,7 +31,12 @@ public class VictorySmugglersState extends SmugglersState {
     }
 
     @Override
-    public void addAstronaut(Player player, Point component) {
+    public void activate(Player player, BatteryComponent battery) {
+
+    }
+
+    @Override
+    public void addAstronaut(Player player, Cabine cabin) {
 
     }
 
@@ -46,10 +51,9 @@ public class VictorySmugglersState extends SmugglersState {
     }
 
     @Override
-    public void addCargo(Player player, int indexChosen, Point component) {
+    public void addCargo(Player player, int indexChosen, CargoHold cargoHold) {
         if(!allowedToChoose(player, currentPlayer))
             throw new IllegalStateException("Not your turn!");
-        CargoHold cargoHold = (CargoHold) player.getShip().getComponent(component);
         if (cargoToAdd.get(indexChosen) == Color.RED && !cargoHold.getSpecial()) {
             throw new IllegalArgumentException(player.getNickname() + ", you didn't select an available cargoHold");
         }
@@ -61,10 +65,9 @@ public class VictorySmugglersState extends SmugglersState {
 
 
     @Override
-    public void removeCargo(Player player, Color color, Point component) {
+    public void removeCargo(Player player, Color color, CargoHold cargoHold) {
         if(!allowedToChoose(player, currentPlayer))
             throw new IllegalStateException("Not your turn!");
-        CargoHold cargoHold = (CargoHold) player.getShip().getComponent(component);
         if (color == Color.RED && !cargoHold.getSpecial()) {
             throw new IllegalArgumentException(player.getNickname() + ", you didn't select an available cargoHold");
         }
@@ -78,23 +81,8 @@ public class VictorySmugglersState extends SmugglersState {
     public void endState(Player player) {
         if(!allowedToChoose(player, currentPlayer))
             throw new IllegalStateException("Not your turn!");
-        int newPosition = game.getRanking().get(currentPlayer).getValue() - lostDays;
-        for(int i = currentPlayer + 1; i < game.getRanking().size(); i++){
-            if(game.getRanking().get(i).getValue() >= newPosition){
-                newPosition--;
-            }
-            else{
-                break;
-            }
-        }
-        game.getRanking().get(currentPlayer).setValue(newPosition);
-        Collections.sort(game.getRanking(), Comparator.comparing(MutablePair<Player, Integer>::getValue).reversed());
+        game.stepBack(player, lostDays);
         card.endCard();
-    }
-
-    @Override
-    public void addCargo(Player player, Color color, Point component) {
-
     }
 
     @Override
@@ -204,12 +192,7 @@ public class VictorySmugglersState extends SmugglersState {
     }
 
     @Override
-    public void declareDoubleCannon(Player player, DoubleCannon cannon, Point component) {
-
-    }
-
-    @Override
-    public void deselectDoubleCannon(Player player, DoubleCannon cannon, Point component) {
+    public void deselectDoubleCannon(Player player, DoubleCannon cannon, BatteryComponent battery) {
 
     }
 
@@ -279,27 +262,12 @@ public class VictorySmugglersState extends SmugglersState {
     }
 
     @Override
-    public void removeAstronaut(Player player, Point component) {
-
-    }
-
-    @Override
     public void removeBattery(Player player, BatteryComponent battery) {
 
     }
 
     @Override
     public void removeAstronaut(Player player, List<MutablePair<Point, Integer>> astronaut) {
-
-    }
-
-    @Override
-    public void removeBattery(Player player, Point component) {
-
-    }
-
-    @Override
-    public void removeCargo(Player player, Color color, CargoHold cargoHold) {
 
     }
 
