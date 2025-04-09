@@ -8,6 +8,7 @@ import org.example.Player;
 import org.example.Ship.Ship;
 
 import java.awt.*;
+import java.util.ArrayList;
 import java.util.List;
 
 public class ActivateEngineState extends OpenSpaceState{
@@ -25,7 +26,8 @@ public class ActivateEngineState extends OpenSpaceState{
 
             setEnginePower(i, listOfSingleEngines.size());
             if(listOfDoubleEngines.isEmpty()){
-                setReady(i, currentPlayer);
+                setReady(currentPlayer);
+                setNumDoubleEngines(i, 0);
             }
             else setNumDoubleEngines(i, listOfDoubleEngines.size());
         }
@@ -52,13 +54,15 @@ public class ActivateEngineState extends OpenSpaceState{
             throw new IllegalStateException("Already ready!");
 
         int playerIndex = game.getPlayerIndex(player);
-        setReady(playerIndex, player);
+        setReady(player);
 
-        if(getReady().size() == game.getRanking().size())
+        if(getReady().size() == game.getRanking().size()){
             for(int i = 0; i < game.getRanking().size(); i++)
                 game.stepForward(game.getRanking().get(i).getKey(), getEnginePower(i));
 
-        card.nextState();
+            card.nextState();
+        }
+
     }
 
 
