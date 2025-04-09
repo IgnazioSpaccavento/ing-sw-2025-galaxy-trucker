@@ -1,45 +1,64 @@
 package org.example.States.Planets;
 
+import java.awt.Color;
+import java.awt.Point;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+
 import org.example.AdventureCard.Planets;
-import org.example.Components.*;
+import org.example.Components.BatteryComponent;
+import org.example.Components.Cabine;
+import org.example.Components.CargoHold;
 import org.example.Components.Component;
+import org.example.Components.DoubleCannon;
+import org.example.Components.DoubleEngine;
+import org.example.Components.SingleCannon;
 import org.example.DataStructures.MutablePair;
 import org.example.Game;
 import org.example.Player;
-import org.example.Ship.Ship;
-
-import java.awt.*;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.HashMap;
 
 public class PlanetCargo extends PlanetsState{
-    Planets card;
     List<Player> readyPlayer;
 
     public PlanetCargo(Game game, Planets card) {
-        super(game);
+        super(game, card);
         this.readyPlayer = new ArrayList<>();
         this.card = card;
     }
 
     @Override
     public void addCargo(Player player, Color color, CargoHold cargoHold) {
+        List<MutablePair<Component, Point>> cargoInShip = player.getShip().getComponentType(CargoHold.class);
+
+        boolean cargoHoldPresente = cargoInShip.stream()
+                .map(pair -> pair.getKey())
+                .anyMatch(component -> component == cargoHold);
+
+        if (!cargoHoldPresente) {
+            throw new IllegalArgumentException(player.getNickname() + ", this cargo hold is not in your ship.");
+        }
+
+        if (!choices.containsKey(player)) {
+            throw new IllegalArgumentException(player.getNickname() + ", you must choose a planet first.");
+        }
+
         HashMap<Color, Integer> cargo = card.getCargoPlanet().get(choices.get(player));
-        if(cargo.get(color) == null || cargo.get(color) == 0){
+
+        if (!cargo.containsKey(color) || cargo.get(color) <= 0) {
             throw new IllegalArgumentException(player.getNickname() + ", you don't have " + color + " cargo available.");
         }
-        if(cargoHold.getAvailableSpace() == 0){
-            throw new IllegalArgumentException(player.getNickname() + " this cargo hold is full");
+
+        if (cargoHold.getAvailableSpace() == 0) {
+            throw new IllegalArgumentException(player.getNickname() + ", this cargo hold is full");
         }
 
-        cargoHold.addCargo(color);
+        if(!cargoHold.getSpecial() && color.equals(Color.RED)) {
+            throw new IllegalArgumentException(player.getNickname() + ", this cargo hold is not special");
+        }
+
         cargo.put(color, cargo.get(color) - 1);
-    }
-
-    @Override
-    public void addCargo(Player player, int indexChosen, CargoHold cargoHold) {
-
+        cargoHold.addCargo(color);
     }
 
     @Override
@@ -48,6 +67,8 @@ public class PlanetCargo extends PlanetsState{
             throw new IllegalArgumentException(player.getNickname() + ", you don't have " + color + " cargo in that cargo hold.");
         }
         cargoHold.removeCargo(color);
+        HashMap<Color, Integer> cargo = card.getCargoPlanet().get(choices.get(player));
+        cargo.put(color, cargo.get(color) + 1);
     }
 
     @Override
@@ -56,11 +77,10 @@ public class PlanetCargo extends PlanetsState{
             throw new IllegalArgumentException(player.getNickname() + " you have already press ready.");
         }
         readyPlayer.add(player);
-        if(readyPlayer.size() == game.getRanking().size()){
+        if(readyPlayer.size() == choices.size()){
             card.nextState();
         }
     }
-
 
     @Override
     public void activate(Player player, BatteryComponent battery) {
@@ -69,6 +89,11 @@ public class PlanetCargo extends PlanetsState{
 
     @Override
     public void addAstronaut(Player player, Cabine cabin) {
+
+    }
+
+    @Override
+    public void addCargo(Player player, int indexChosen, CargoHold cargoHold) {
 
     }
 
@@ -282,3 +307,4 @@ public class PlanetCargo extends PlanetsState{
 
     }
 }
+

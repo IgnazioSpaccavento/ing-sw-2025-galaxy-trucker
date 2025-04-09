@@ -1,20 +1,22 @@
 package org.example.AdventureCard;
 
 import java.awt.Color;
-import java.util.*;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.HashMap;
+import java.util.List;
 
 import org.example.Game;
-import org.example.GameState;
 import org.example.States.DrawCardState;
 import org.example.States.Planets.LandPlanet;
-import org.example.States.Planets.PlanetCargo;
 import org.example.States.Planets.PlanetsState;
 
 
 public class Planets extends AdventureCard {
     private final List<HashMap<Color, Integer>> cargoPlanet;
     private final int lostDays;
-    Deque<PlanetsState> phases;
+    private Deque<PlanetsState> phases;
 
     public Planets(int numPlanet, int lostDays, List<HashMap<Color, Integer>> cargoForPlanet, int id, int level){
         super(id, level);
@@ -22,7 +24,10 @@ public class Planets extends AdventureCard {
         cargoPlanet = new ArrayList<>();
         phases = new ArrayDeque<>();
         for (HashMap<Color, Integer> cargo : cargoForPlanet) {
-            HashMap<Color, Integer> planet = new HashMap<>(cargo);
+            HashMap<Color, Integer> planet = new HashMap<>();
+            for (Color color : cargo.keySet()) {
+                planet.put(color, cargo.get(color));
+            }
             cargoPlanet.add(planet);
         }
     }
@@ -33,8 +38,7 @@ public class Planets extends AdventureCard {
 
     public void playCard(Game game) {
         this.game = game;
-        phases.add(new LandPlanet(game));
-        phases.add(new PlanetCargo(game, this));
+        phases.addFirst(new LandPlanet(game, this));
         nextState();
     }
 
@@ -43,6 +47,14 @@ public class Planets extends AdventureCard {
         if(this.phases.peek() != null)
             this.game.setNewGameState(this.phases.pop());
         else game.setNewGameState(new DrawCardState(this.game));
+    }
+
+    public void setPhases(Deque<PlanetsState> phases) {
+        this.phases = phases;
+    }
+
+    public Deque<PlanetsState> getPhases() {
+        return phases;
     }
 
 }

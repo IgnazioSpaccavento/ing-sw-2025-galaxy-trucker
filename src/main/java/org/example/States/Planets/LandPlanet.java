@@ -1,28 +1,32 @@
 package org.example.States.Planets;
 
+import java.awt.Color;
+import java.awt.Point;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.HashMap;
+import java.util.List;
+
 import org.example.AdventureCard.Planets;
-import org.example.Components.*;
+import org.example.Components.BatteryComponent;
+import org.example.Components.Cabine;
+import org.example.Components.CargoHold;
+import org.example.Components.DoubleCannon;
+import org.example.Components.DoubleEngine;
+import org.example.Components.SingleCannon;
 import org.example.DataStructures.MutablePair;
 import org.example.Game;
 import org.example.Player;
 
-import java.awt.*;
-import java.util.ArrayList;
-import java.util.List;
-
 public class LandPlanet extends PlanetsState {
     int currentPlayer;
-    List<Integer> passPlayer;
+    List<Player> passPlayer;
 
-    public LandPlanet(Game game){
-        super(game);
+    public LandPlanet(Game game, Planets card) {
+        super(game, card);
         currentPlayer = 0;
         passPlayer = new ArrayList<>();
-    }
-
-    @Override
-    public void activate(Player player, BatteryComponent batteryComponent) {
-
+        choices = new HashMap<>();
     }
 
     @Override
@@ -30,37 +34,82 @@ public class LandPlanet extends PlanetsState {
         if(!allowedToChoose(player, currentPlayer)){
             throw new IllegalArgumentException(player.getNickname() + " is not your turn.");
         }
+        if(choices.containsKey(player)) {
+            throw new IllegalArgumentException(player.getNickname() + " is already in a planet.");
+        }
         if(choices.containsValue(indexOfPlanet)){
-            if(choices.get(player).equals(indexOfPlanet)){
-                throw new IllegalArgumentException(player.getNickname() + " is already in a planet.");
-            }else{
-                throw new IllegalArgumentException(player.getNickname() + " this planet is already chosen.");
-            }
+            throw new IllegalArgumentException(player.getNickname() + " this planet is already chosen.");
         }
         choices.put(player, indexOfPlanet);
     }
 
     @Override
     public void ready(Player player) {
+        if(passPlayer.contains(player)) {
+            throw new IllegalArgumentException(player.getNickname() + " has already passed.");
+        }
+
         if(!allowedToChoose(player, currentPlayer)){
             throw new IllegalArgumentException(player.getNickname() + " is not your turn.");
         }
-        currentPlayer++;
-        while(passPlayer.contains(currentPlayer)){
-            passPlayer.remove(currentPlayer);
-            currentPlayer++;
+
+        if(!choices.containsKey(player)) {
+            throw new IllegalArgumentException(player.getNickname() + " must choose a planet first.");
+        }
+        
+        moveToNextPlayer();
+
+        if(currentPlayer == game.getRanking().size()) {
+            setPlanetCargoState();
         }
     }
 
     @Override
     public void pass(Player player) {
-        if(game.getPlayerIndex(player) < currentPlayer) {
+        int playerIndex = game.getPlayerIndex(player);
+
+        if(playerIndex < currentPlayer) {
             throw new IllegalArgumentException(player.getNickname() + ", you have already choose.");
-        }else if(allowedToChoose(player, currentPlayer)){
-            currentPlayer++;
-        }else{
-            passPlayer.add(game.getPlayerIndex(player));
         }
+
+        choices.remove(player);
+
+        if(passPlayer.contains(player)) {
+            throw new IllegalArgumentException(player.getNickname() + ", you have already passed.");
+        }
+
+        passPlayer.add(player);
+
+        if(allowedToChoose(player, currentPlayer)) {
+            moveToNextPlayer();
+        }
+
+        if (currentPlayer == game.getRanking().size()) {
+            setPlanetCargoState();
+        }
+    }
+
+    private void setPlanetCargoState(){
+        PlanetCargo planetCargo = new PlanetCargo(game, card);
+        planetCargo.setChoices(choices);
+        Deque<PlanetsState> phases = card.getPhases();
+        phases.addFirst(planetCargo);
+        card.setPhases(phases);
+        card.nextState();
+    }
+
+    private void moveToNextPlayer() {
+        do {
+            currentPlayer++;
+            if(currentPlayer == game.getRanking().size()) {
+                break;
+            }
+        } while (passPlayer.contains(game.getRanking().get(currentPlayer).getKey()));
+    }
+
+    @Override
+    public void activate(Player player, BatteryComponent batteryComponent) {
+
     }
 
     @Override

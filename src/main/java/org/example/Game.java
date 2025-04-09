@@ -1,5 +1,6 @@
 package org.example;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -9,6 +10,9 @@ import java.util.Stack;
 import org.example.AdventureCard.AdventureCard;
 import org.example.Components.Component;
 import org.example.DataStructures.MutablePair;
+import org.example.GameStartHelpers.SetGame;
+import org.example.States.ReadyState;
+import org.json.simple.parser.ParseException;
 
 public class Game {
     private List<MutablePair<Player, Integer>> ranking;
@@ -20,14 +24,26 @@ public class Game {
     private GameState currState;
 
     public Game(int level){
-        this.ranking = new ArrayList<>();
-        this.deck = new Stack<>();
-        this.availableComponent = new Stack<>();
-        this.smallDecks = new ArrayList<>();
         this.level = level;
+        ranking = new ArrayList<>();
+        deck = new Stack<>();
+        availableComponent = new Stack<>();
+        smallDecks = new ArrayList<>();
+        setUpGame();
+        currState = new ReadyState(this);
     }
 
-    public int getLevel(){return this.level;}
+    public void setRanking(List<MutablePair<Player, Integer>> ranking){
+        this.ranking = ranking;
+    }
+
+    public List<MutablePair<Player, Integer>> getRanking(){
+        return this.ranking;
+    }
+
+    public int getLevel(){
+        return this.level;
+    }
 
     public void setNewGameState(GameState newState){
         this.currState = newState;
@@ -36,10 +52,6 @@ public class Game {
     public GameState getCurrState(){
         return this.currState;
     }
-
-    public void setRanking(List<MutablePair<Player, Integer>> ranking) {this.ranking = ranking;}
-    
-    public List<MutablePair<Player, Integer>> getRanking(){return this.ranking;}
 
     public Stack<AdventureCard> getDeck(){return this.deck;}
     
@@ -92,4 +104,15 @@ public class Game {
         return -1;
     }
 
+    public void setUpGame() {
+        try {
+
+            SetGame setGame = new SetGame();
+            setGame.initializeGame(this);
+            
+        } catch (IOException | ParseException e) {
+            System.err.println("Error during the initialization of the game: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
 }

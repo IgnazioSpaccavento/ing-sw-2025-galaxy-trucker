@@ -1,6 +1,7 @@
 package org.example.Components;
 
 import java.awt.Color;
+import java.util.ArrayList;
 import java.util.List;
 
 import org.example.EnumerationType.ConnectionType;
@@ -16,6 +17,7 @@ public class CargoHold extends Component{
         this.size = size;
         this.Special = isSpecial;
         this.availableSpace = size;
+        this.cargo = new ArrayList<>();
     }
 
     public boolean getSpecial() {
@@ -50,8 +52,13 @@ public class CargoHold extends Component{
     }
 
     public void removeCargo(Color color){
-        cargo.remove(color);
-        this.availableSpace++;
+        for (int i = 0; i < cargo.size(); i++) {
+            if (cargo.get(i).equals(color)) {
+                cargo.remove(i);
+                this.availableSpace++;
+                return;
+            }
+        }
     }
 
     public Color getCargo(int index){
