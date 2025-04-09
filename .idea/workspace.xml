@@ -5,13 +5,32 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="223026be-a803-4eb5-ae1d-d327e9f9168e" name="Changes" comment="merge main into greta">
-      <change afterPath="$PROJECT_DIR$/src/main/java/org/example/States/NoActionState.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/test/java/org/example/AdventureCard/EpidemicTest.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/test/java/org/example/AdventureCard/StarDustTest.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/org/example/AdventureCard/Epidemic.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/AdventureCard/Epidemic.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/AdventureCard/StarDust.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/AdventureCard/StarDust.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/States/StarDustState.java" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/States/WaitingCardState.java" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/States/WaitingPlayersState.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Components/Cabine.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Components/Cabine.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/GUI/Client/ClientMain.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/GUI/Client/ClientThread.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/GUI/Client/Controller.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/GUI/Client/UpdateUICallBack.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/GUI/Client/VirtualServer.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/GUI/GUI.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/GUI/Server/CallBack.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/GUI/Server/Controller.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/GUI/Server/Model/Automaton.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/GUI/Server/ModelListener.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/GUI/Server/ServerMain.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/GUI/Server/VirtualView.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/AdventureCard/Epidemic.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/AdventureCard/Epidemic.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/AdventureCard/StarDust.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/AdventureCard/StarDust.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Components/Cabine.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/Components/Cabine.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/GUI/GUI.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/States/Planets/LandPlanet.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/States/Planets/LandPlanet.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/States/Planets/PlanetCargo.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/States/Planets/PlanetCargo.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/States/StarDustState.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/States/WaitingCardState.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/States/WaitingPlayersState.class" beforeDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -25,8 +44,8 @@
     <option name="RECENT_TEMPLATES">
       <list>
         <option value="package-info" />
-        <option value="JUnit5 Test Class" />
         <option value="Class" />
+        <option value="JUnit5 Test Class" />
       </list>
     </option>
   </component>
@@ -42,7 +61,7 @@
   <component name="GithubPullRequestsUISettings">{
   &quot;selectedUrlAndAccountId&quot;: {
     &quot;url&quot;: &quot;https://github.com/IgnazioSpaccavento/ing-sw-2025-spaccavento-selva-severi-shin.git&quot;,
-    &quot;accountId&quot;: &quot;3cc4afec-8ebc-4bf2-980f-36108477634e&quot;
+    &quot;accountId&quot;: &quot;a63bccbe-6a8b-4104-9f94-a9320c3cd277&quot;
   }
 }</component>
   <component name="ProblemsViewState">
@@ -69,9 +88,13 @@
     "JUnit.AbandonedShipTest.testGiveCredit.executor": "Run",
     "JUnit.AbandonedShipTest.testPlayCard.executor": "Run",
     "JUnit.AbandonedShipTest.testRemoveAstronaut.executor": "Run",
+    "JUnit.AbandonedStationTest.executor": "Run",
     "JUnit.ChooseToAttackStateTest.executor": "Run",
     "JUnit.CombatZoneTest.executor": "Run",
     "JUnit.DeclareCannonPowerStateTest.executor": "Run",
+    "JUnit.EpidemicTest.executor": "Run",
+    "JUnit.EpidemicTest.testEpidemicSkipsIsolatedCabin.executor": "Run",
+    "JUnit.EpidemicTest.testInfectNeighbour.executor": "Run",
     "JUnit.MutablePairTest.executor": "Run",
     "JUnit.PiratesTest.executor": "Run",
     "JUnit.PlanetsTest.executor": "Run",
@@ -82,7 +105,7 @@
     "com.intellij.testIntegration.createTest.CreateTestDialog.defaultLibrary": "JUnit5",
     "com.intellij.testIntegration.createTest.CreateTestDialog.defaultLibrarySuperClass.JUnit5": "",
     "com.intellij.testIntegration.createTest.CreateTestDialog.includeInheritedMembers": "true",
-    "git-widget-placeholder": "greta",
+    "git-widget-placeholder": "#8 on greta",
     "ignore.virus.scanning.warn.message": "true",
     "kotlin-language-version-configured": "true",
     "last_opened_file_path": "D:/Downloads/Progetto Software/ing-sw-2025-spaccavento-selva-severi-shin",
@@ -114,17 +137,17 @@
       <recent name="org.example" />
     </key>
     <key name="CreateTestDialog.RecentsKey">
+      <recent name="org.example.AdventureCard" />
       <recent name="org.example.States.Smugglers" />
       <recent name="org.example.States.Slavers" />
       <recent name="org.example.States.Pirates" />
-      <recent name="org.example.AdventureCard" />
     </key>
     <key name="CopyClassDialog.RECENTS_KEY">
       <recent name="org.example.EnumerationType" />
     </key>
   </component>
-  <component name="RunManager" selected="JUnit.AbandonedShipTest.testGiveCredit">
-    <configuration name="AbandonedShipTest.testGiveCredit" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+  <component name="RunManager" selected="JUnit.StarDustTest">
+    <configuration name="EpidemicTest" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
       <module name="untitled" />
       <extension name="coverage">
         <pattern>
@@ -133,14 +156,29 @@
         </pattern>
       </extension>
       <option name="PACKAGE_NAME" value="org.example.AdventureCard" />
-      <option name="MAIN_CLASS_NAME" value="org.example.AdventureCard.AbandonedShipTest" />
-      <option name="METHOD_NAME" value="testGiveCredit" />
+      <option name="MAIN_CLASS_NAME" value="org.example.AdventureCard.EpidemicTest" />
+      <option name="TEST_OBJECT" value="class" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="EpidemicTest.testEpidemicSkipsIsolatedCabin" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+      <module name="untitled" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="org.example.AdventureCard.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <option name="PACKAGE_NAME" value="org.example.AdventureCard" />
+      <option name="MAIN_CLASS_NAME" value="org.example.AdventureCard.EpidemicTest" />
+      <option name="METHOD_NAME" value="testEpidemicSkipsIsolatedCabin" />
       <option name="TEST_OBJECT" value="method" />
       <method v="2">
         <option name="Make" enabled="true" />
       </method>
     </configuration>
-    <configuration name="AbandonedShipTest.testPlayCard" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+    <configuration name="EpidemicTest.testInfectNeighbour" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
       <module name="untitled" />
       <extension name="coverage">
         <pattern>
@@ -149,14 +187,14 @@
         </pattern>
       </extension>
       <option name="PACKAGE_NAME" value="org.example.AdventureCard" />
-      <option name="MAIN_CLASS_NAME" value="org.example.AdventureCard.AbandonedShipTest" />
-      <option name="METHOD_NAME" value="testPlayCard" />
+      <option name="MAIN_CLASS_NAME" value="org.example.AdventureCard.EpidemicTest" />
+      <option name="METHOD_NAME" value="testInfectNeighbour" />
       <option name="TEST_OBJECT" value="method" />
       <method v="2">
         <option name="Make" enabled="true" />
       </method>
     </configuration>
-    <configuration name="AbandonedShipTest.testRemoveAstronaut" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+    <configuration name="SlaversTest" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
       <module name="untitled" />
       <extension name="coverage">
         <pattern>
@@ -165,9 +203,23 @@
         </pattern>
       </extension>
       <option name="PACKAGE_NAME" value="org.example.AdventureCard" />
-      <option name="MAIN_CLASS_NAME" value="org.example.AdventureCard.AbandonedShipTest" />
-      <option name="METHOD_NAME" value="testRemoveAstronaut" />
-      <option name="TEST_OBJECT" value="method" />
+      <option name="MAIN_CLASS_NAME" value="org.example.AdventureCard.SlaversTest" />
+      <option name="TEST_OBJECT" value="class" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="StarDustTest" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+      <module name="untitled" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="org.example.AdventureCard.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <option name="PACKAGE_NAME" value="org.example.AdventureCard" />
+      <option name="MAIN_CLASS_NAME" value="org.example.AdventureCard.StarDustTest" />
+      <option name="TEST_OBJECT" value="class" />
       <method v="2">
         <option name="Make" enabled="true" />
       </method>
@@ -185,9 +237,11 @@
     </configuration>
     <recent_temporary>
       <list>
-        <item itemvalue="JUnit.AbandonedShipTest.testGiveCredit" />
-        <item itemvalue="JUnit.AbandonedShipTest.testRemoveAstronaut" />
-        <item itemvalue="JUnit.AbandonedShipTest.testPlayCard" />
+        <item itemvalue="JUnit.StarDustTest" />
+        <item itemvalue="JUnit.EpidemicTest" />
+        <item itemvalue="JUnit.EpidemicTest.testEpidemicSkipsIsolatedCabin" />
+        <item itemvalue="JUnit.EpidemicTest.testInfectNeighbour" />
+        <item itemvalue="JUnit.SlaversTest" />
       </list>
     </recent_temporary>
   </component>
@@ -248,6 +302,8 @@
       <workItem from="1743669744433" duration="6164000" />
       <workItem from="1743758803348" duration="3493000" />
       <workItem from="1744014076072" duration="7296000" />
+      <workItem from="1744117755609" duration="5505000" />
+      <workItem from="1744184067307" duration="1006000" />
     </task>
     <task id="LOCAL-00001" summary="merge main into greta">
       <option name="closed" value="true" />

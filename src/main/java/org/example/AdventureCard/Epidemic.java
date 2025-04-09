@@ -17,9 +17,11 @@ public class Epidemic extends AdventureCard {
     public Epidemic(int id, int level) {
         super(id, level);
     }
+    Game game;
 
     @Override
     public void playCard(Game game) {
+        this.game = game;
         game.setNewGameState(new NoActionState(game));
         List<MutablePair<Player, Integer>> ranking = game.getRanking();
 
@@ -42,7 +44,7 @@ public class Epidemic extends AdventureCard {
         nextState();
     }
 
-    private void infectNeighbour(Player player, Cabine cab1, int r1, int c1, int r2, int c2, boolean[][] hit) {
+    public void infectNeighbour(Player player, Cabine cab1, int r1, int c1, int r2, int c2, boolean[][] hit) {
         boolean validPosition = true;
         boolean isConnected = false;
         boolean cab1Has = false;
@@ -94,7 +96,7 @@ public class Epidemic extends AdventureCard {
         }
     }
 
-    private boolean areConnected(Cabine cab1, Cabine cab2, int r1, int c1, int r2, int c2) {
+    public boolean areConnected(Cabine cab1, Cabine cab2, int r1, int c1, int r2, int c2) {
         if (r1 == r2 && c1 + 1 == c2) {
             return connectionMatch(cab1.getRight(), cab2.getLeft());
         } else if (r1 == r2 && c1 - 1 == c2) {
@@ -107,7 +109,7 @@ public class Epidemic extends AdventureCard {
         return false;
     }
 
-    private boolean connectionMatch(ConnectionType conn1, ConnectionType conn2) {
+    public boolean connectionMatch(ConnectionType conn1, ConnectionType conn2) {
         if (conn1 == ConnectionType.UNIVERSAL && conn2 == ConnectionType.SINGLE)
             return true;
 
