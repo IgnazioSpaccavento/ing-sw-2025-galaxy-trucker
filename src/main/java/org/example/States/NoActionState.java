@@ -9,14 +9,15 @@ import org.example.Player;
 import java.awt.*;
 import java.util.List;
 
-public class StarDustState extends GameState {
+public class NoActionState extends GameState {
 
-    public StarDustState(Game game) {
+    public NoActionState(Game game) {
         super(game);
     }
 
     @Override
-    public void activate(Player player, Point coordinates) {
+    public void activate(Player player, Point coordinates) //da eliminare
+    {
 
     }
 
@@ -46,7 +47,7 @@ public class StarDustState extends GameState {
     }
 
     @Override
-    public void addCargos(Player player, List<MutablePair<Point, Color>> addedCargo) {
+    public void addCargos(Player player, java.util.List<MutablePair<Point, Color>> addedCargo) {
 
     }
 
@@ -61,7 +62,7 @@ public class StarDustState extends GameState {
     }
 
     @Override
-    public void chooseBatteryComponent(Player player, List<MutablePair<Point, Integer>> batteryComponents) {
+    public void chooseBatteryComponent(Player player, java.util.List<MutablePair<Point, Integer>> batteryComponents) {
 
     }
 
@@ -259,5 +260,4 @@ public class StarDustState extends GameState {
     public void uncoverComponent(Player player, int idComponent) {
 
     }
-
 }

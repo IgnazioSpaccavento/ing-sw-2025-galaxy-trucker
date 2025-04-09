@@ -76,6 +76,8 @@ public abstract class Ship {
     public List<MutablePair<Component, Point>> getComponentType(Class<? extends Component> type) {
         return componentTypeLists.getOrDefault(type, Collections.emptyList());
     }
+    public Component[][] getShipMatrix() {return this.shipMatrix;}
+
     //Setters:
     public void setNumAstronaut(int numAstronaut){
         this.numAstronaut = numAstronaut;

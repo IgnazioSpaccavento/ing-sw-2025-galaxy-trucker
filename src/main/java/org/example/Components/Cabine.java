@@ -1,6 +1,5 @@
 package org.example.Components;
 
-import java.awt.Color;
 import org.example.EnumerationType.*;
 
 public class Cabine extends Component {
@@ -24,7 +23,7 @@ public class Cabine extends Component {
     }
 
     public void addAstronaut() {
-
+        numAstronauts++;
     }
     public boolean isInfected(){return infected;}
     public void infect(){this.infected = true;}
