@@ -16,6 +16,7 @@ public abstract class OpenSpaceState extends GameState{
     private List<Player> readyPlayer;
     private List<Integer> numDoubleEngines;
     private List<Integer> enginePower;
+    private List<List<DoubleEngine>> selectedEngines;
 
     public OpenSpaceState(Game game) {
         super(game);
@@ -48,4 +49,18 @@ public abstract class OpenSpaceState extends GameState{
 
     public int getEnginePower(int index){return this.enginePower.get(index);}
 
+    public void setSelectedEngines(int index, DoubleEngine selected){
+        if(selectedEngines == null)
+            selectedEngines = new ArrayList<>();
+        if(selectedEngines.get(index) == null){
+            List<DoubleEngine> list = new ArrayList<>();
+            list.add(selected);
+            selectedEngines.add(index, list);
+        }
+        else selectedEngines.get(index).add(selected);
+    }
+
+    public List<DoubleEngine> getSelectedEngines(int index){
+        return this.selectedEngines.get(index);
+    }
 }

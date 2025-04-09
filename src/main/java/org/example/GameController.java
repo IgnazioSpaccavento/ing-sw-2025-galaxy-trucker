@@ -22,7 +22,7 @@ public class GameController {
     }
 
     /// METHODS ////////////////////////////////////////////////////////////////////
-    public void activate(Player player, Point coordinates) {game.getCurrState().activate(player, coordinates);}
+    public void activate(Player player, BatteryComponent batteryComponent) {game.getCurrState().activate(player, batteryComponent);}
     public void addAstronaut(Player player, Point component) {game.getCurrState().addAstronaut(player, component);}
     public void addBattery(Player player, BatteryComponent battery) {game.getCurrState().addBattery(player, battery);}
     public void addBattery(Player player, Point component) {game.getCurrState().addBattery(player, component);}
@@ -76,5 +76,4 @@ public class GameController {
     public void uncoverComponent(Player player, int idComponent) {game.getCurrState().uncoverComponent(player, idComponent);}
 
     public void completedShip(Player player){}
-    public void useShield(Player player, Point coordinates){game.getCurrState().activate(player, coordinates);}
 }

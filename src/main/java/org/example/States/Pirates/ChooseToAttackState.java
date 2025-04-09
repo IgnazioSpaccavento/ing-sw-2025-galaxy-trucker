@@ -177,6 +177,11 @@ public class ChooseToAttackState extends PiratesState{
     }
 
     @Override
+    public void deselectDoubleEngine(Player player, DoubleEngine engine, BatteryComponent component) {
+
+    }
+
+    @Override
     public void declareCabines(Player player, List<Point> hitCabin) {
 
     }
@@ -242,6 +247,11 @@ public class ChooseToAttackState extends PiratesState{
     }
 
     @Override
+    public void activate(Player player, BatteryComponent batteryComponent) {
+
+    }
+
+    @Override
     public void addAstronaut(Player player, Point component) {
 
     }
@@ -288,11 +298,6 @@ public class ChooseToAttackState extends PiratesState{
 
     @Override
     public void uncoverComponent(Player player, int idComponent) {
-
-    }
-
-    @Override
-    public void activate(Player player, Point coordinates) {
 
     }
 

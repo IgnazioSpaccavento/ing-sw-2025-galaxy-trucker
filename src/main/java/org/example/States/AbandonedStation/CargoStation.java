@@ -40,7 +40,6 @@ public class CargoStation extends AbandonedStationState {
     public void removeAstronaut(Player player, Cabine cabine) {
 
     }
-
     @Override
     public void addCargo(Player player, int indexChosenCargo, Point component) {
         if(!allowedToChoose(player, landingPlayer))
@@ -108,6 +107,11 @@ public class CargoStation extends AbandonedStationState {
 
     @Override
     public void removeBattery(Player player, BatteryComponent battery) {
+
+    }
+
+    @Override
+    public void activate(Player player, BatteryComponent batteryComponent) {
 
     }
 
@@ -246,6 +250,11 @@ public class CargoStation extends AbandonedStationState {
     }
 
     @Override
+    public void deselectDoubleEngine(Player player, DoubleEngine engine, BatteryComponent batteryComponent){
+
+    }
+
+    @Override
     public void declareCabines(Player player, List<Point> hitCabin) {
 
     }
@@ -315,11 +324,6 @@ public class CargoStation extends AbandonedStationState {
 
     @Override
     public void uncoverComponent(Player player, int idComponent) {
-
-    }
-
-    @Override
-    public void activate(Player player, Point coordinates) {
 
     }
 

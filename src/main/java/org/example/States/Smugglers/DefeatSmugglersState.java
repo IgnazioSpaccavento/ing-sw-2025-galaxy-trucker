@@ -221,6 +221,11 @@ public class DefeatSmugglersState extends SmugglersState {
     }
 
     @Override
+    public void deselectDoubleEngine(Player player, DoubleEngine engine, BatteryComponent component) {
+
+    }
+
+    @Override
     public void declareCabines(Player player, List<Point> hitCabin) {
 
     }
@@ -296,7 +301,7 @@ public class DefeatSmugglersState extends SmugglersState {
     }
 
     @Override
-    public void activate(Player player, Point coordinates) {
+    public void activate(Player player, BatteryComponent batteryComponent) {
 
     }
 

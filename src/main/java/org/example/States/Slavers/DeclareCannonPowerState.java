@@ -57,6 +57,11 @@ public class DeclareCannonPowerState extends SlaversState {
     }
 
     @Override
+    public void deselectDoubleEngine(Player player, DoubleEngine engine, BatteryComponent component) {
+
+    }
+
+    @Override
     public void declareCannonPower(Player player) {
         if(!allowedToChoose(player, currentPlayer))
             throw new IllegalStateException("Not your turn!");
@@ -258,6 +263,12 @@ public class DeclareCannonPowerState extends SlaversState {
     }
 
     @Override
+    public void activate(Player player, BatteryComponent batteryComponent) {
+
+
+    }
+
+    @Override
     public void addAstronaut(Player player, Point component) {
 
     }
@@ -304,11 +315,6 @@ public class DeclareCannonPowerState extends SlaversState {
 
     @Override
     public void uncoverComponent(Player player, int idComponent) {
-
-    }
-
-    @Override
-    public void activate(Player player, Point coordinates) {
 
     }
 

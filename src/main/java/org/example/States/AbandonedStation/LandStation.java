@@ -92,6 +92,11 @@ public class LandStation extends AbandonedStationState {
     }
 
     @Override
+    public void activate(Player player, BatteryComponent batteryComponent) {
+
+    }
+
+    @Override
     public void addAstronaut(Player player, Point component) {
 
     }
@@ -237,11 +242,6 @@ public class LandStation extends AbandonedStationState {
     }
 
     @Override
-    public void activate(Player player, Point coordinates) {
-
-    }
-
-    @Override
     public void endState(Player player) {
 
     }
@@ -293,6 +293,11 @@ public class LandStation extends AbandonedStationState {
 
     @Override
     public void deselectDoubleCannon(Player player, DoubleCannon cannon, Point component) {
+
+    }
+
+    @Override
+    public void deselectDoubleEngine(Player player, DoubleEngine engine, BatteryComponent component) {
 
     }
 

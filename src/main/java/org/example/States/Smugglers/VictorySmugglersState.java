@@ -25,8 +25,9 @@ public class VictorySmugglersState extends SmugglersState {
         this.lostDays = lostDays;
     }
 
+
     @Override
-    public void activate(Player player, Point coordinates) {
+    public void activate(Player player, BatteryComponent batteryComponent) {
 
     }
 
@@ -210,6 +211,11 @@ public class VictorySmugglersState extends SmugglersState {
 
     @Override
     public void deselectDoubleCannon(Player player, DoubleCannon cannon, Point component) {
+
+    }
+
+    @Override
+    public void deselectDoubleEngine(Player player, DoubleEngine engine, BatteryComponent component) {
 
     }
 

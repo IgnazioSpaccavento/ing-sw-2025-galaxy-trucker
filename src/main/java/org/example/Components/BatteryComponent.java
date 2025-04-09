@@ -18,6 +18,7 @@ public class BatteryComponent extends Component{
         available = battery;
     }
 
+    public void addBattery(){this.available++;}
     public void removeBattery(){available--;}
     public int getAvailability(){return available;}
 }

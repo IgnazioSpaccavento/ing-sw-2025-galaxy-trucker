@@ -16,9 +16,10 @@ public class StarDustState extends GameState {
     }
 
     @Override
-    public void activate(Player player, Point coordinates) {
+    public void activate(Player player, BatteryComponent batteryComponent) {
 
     }
+
 
     @Override
     public void addAstronaut(Player player, Point component) {
@@ -153,6 +154,11 @@ public class StarDustState extends GameState {
 
     @Override
     public void deselectDoubleCannon(Player player, DoubleCannon cannon, Point component) {
+
+    }
+
+    @Override
+    public void deselectDoubleEngine(Player player, DoubleEngine engine, BatteryComponent component) {
 
     }
 

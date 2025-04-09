@@ -28,7 +28,7 @@ public abstract class GameState {
     public Game getGame() {return this.game;}
 
     /// ABSTRACT METHODS //////////////////////////////////////////////////////
-    public abstract void activate(Player player, Point coordinates);
+    public abstract void activate(Player player, BatteryComponent batteryComponent);
     public abstract void addAstronaut(Player player, Point component);
     public abstract void addBattery(Player player, Point component);
     public abstract void addCargo(Player player, Color color, CargoHold cargoHold);
@@ -59,6 +59,7 @@ public abstract class GameState {
     public abstract void declarePurpleAlien(Player player, Cabine cabine);
     public abstract void declareSingleCannon(Player player, SingleCannon cannon);
     public abstract void deselectDoubleCannon(Player player, DoubleCannon cannon, Point component);
+    public abstract void deselectDoubleEngine(Player player, DoubleEngine engine, BatteryComponent component);
     public abstract void drawCard(Player player);
     public abstract void endCard(Player player);
     public abstract void endState(Player player);

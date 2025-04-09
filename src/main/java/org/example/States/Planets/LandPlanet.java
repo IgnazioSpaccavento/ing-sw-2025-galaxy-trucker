@@ -21,6 +21,11 @@ public class LandPlanet extends PlanetsState {
     }
 
     @Override
+    public void activate(Player player, BatteryComponent batteryComponent) {
+
+    }
+
+    @Override
     public void choosePlanet(Player player, int indexOfPlanet) {
         if(!allowedToChoose(player, currentPlayer)){
             throw new IllegalArgumentException(player.getNickname() + " is not your turn.");
@@ -56,11 +61,6 @@ public class LandPlanet extends PlanetsState {
         }else{
             passPlayer.add(game.getPlayerIndex(player));
         }
-    }
-
-    @Override
-    public void activate(Player player, Point coordinates) {
-
     }
 
     @Override
@@ -190,6 +190,11 @@ public class LandPlanet extends PlanetsState {
 
     @Override
     public void deselectDoubleCannon(Player player, DoubleCannon cannon, Point component) {
+
+    }
+
+    @Override
+    public void deselectDoubleEngine(Player player, DoubleEngine engine, BatteryComponent component) {
 
     }
 
