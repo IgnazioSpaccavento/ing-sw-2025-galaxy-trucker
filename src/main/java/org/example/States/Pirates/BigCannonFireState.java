@@ -169,6 +169,11 @@ public class BigCannonFireState extends PiratesState {
     }
 
     @Override
+    public void deselectDoubleEngine(Player player, DoubleEngine engine, BatteryComponent component) {
+
+    }
+
+    @Override
     public void declareCabines(Player player, List<Point> hitCabin) {
 
     }
@@ -249,11 +254,6 @@ public class BigCannonFireState extends PiratesState {
     }
 
     @Override
-    public void addBattery(Player player, Point component) {
-
-    }
-
-    @Override
     public void addCargo(Player player, Color color, CargoHold cargoHold) {
 
     }
@@ -280,11 +280,6 @@ public class BigCannonFireState extends PiratesState {
 
     @Override
     public void uncoverComponent(Player player, int idComponent) {
-
-    }
-
-    @Override
-    public void activate(Player player, Point coordinates) {
 
     }
 

@@ -62,11 +62,6 @@ public class DefeatSmugglersState extends SmugglersState {
     }
 
     @Override
-    public void addBattery(Player player, BatteryComponent battery) {
-
-    }
-
-    @Override
     public void removeBattery(Player player, BatteryComponent battery) {
         if(!allowedToChoose(player, currentPlayer))
             throw new IllegalStateException("Not your turn!");
@@ -78,10 +73,9 @@ public class DefeatSmugglersState extends SmugglersState {
     }
 
     @Override
-    public void addBattery(Player player, Point component) {
+    public void addBattery(Player player, BatteryComponent battery) {
         if(!allowedToChoose(player, currentPlayer))
             throw new IllegalStateException("Not your turn!");
-        BatteryComponent battery = (BatteryComponent) player.getShip().getComponent(component);
         if(battery.getAvailability() == battery.getCapacity()) {
             throw new IllegalArgumentException(player.getNickname() + ", you didn't select a correct batteryComponent");
         }
@@ -204,6 +198,11 @@ public class DefeatSmugglersState extends SmugglersState {
     }
 
     @Override
+    public void deselectDoubleEngine(Player player, DoubleEngine engine, BatteryComponent component) {
+
+    }
+
+    @Override
     public void declareCabines(Player player, List<Point> hitCabin) {
 
     }
@@ -265,11 +264,6 @@ public class DefeatSmugglersState extends SmugglersState {
 
     @Override
     public void removeCargo(Player player, int indexCargo1, CargoHold cargoHold1, int indexCargo2, CargoHold cargoHold2) {
-
-    }
-
-    @Override
-    public void activate(Player player, Point coordinates) {
 
     }
 

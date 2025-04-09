@@ -54,6 +54,11 @@ public class DeclareCannonPowerState extends PiratesState{
     }
 
     @Override
+    public void deselectDoubleEngine(Player player, DoubleEngine engine, BatteryComponent component) {
+
+    }
+
+    @Override
     public void declareCannonPower(Player player) {
         if(!allowedToChoose(player, currentPlayer))
             throw new IllegalStateException("Not your turn!");
@@ -239,11 +244,6 @@ public class DeclareCannonPowerState extends PiratesState{
     }
 
     @Override
-    public void addBattery(Player player, Point component) {
-
-    }
-
-    @Override
     public void addCargo(Player player, Color color, CargoHold cargoHold) {
 
     }
@@ -270,11 +270,6 @@ public class DeclareCannonPowerState extends PiratesState{
 
     @Override
     public void uncoverComponent(Player player, int idComponent) {
-
-    }
-
-    @Override
-    public void activate(Player player, Point coordinates) {
 
     }
 

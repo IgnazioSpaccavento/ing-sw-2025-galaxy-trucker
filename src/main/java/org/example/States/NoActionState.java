@@ -16,23 +16,12 @@ public class NoActionState extends GameState {
     }
 
     @Override
-    public void activate(Player player, Point coordinates) //da eliminare
-    {
-
-    }
-
-    @Override
     public void activate(Player player, BatteryComponent battery) {
 
     }
 
     @Override
     public void addAstronaut(Player player, Cabine cabin) {
-
-    }
-
-    @Override
-    public void addBattery(Player player, Point component) {
 
     }
 
@@ -148,6 +137,11 @@ public class NoActionState extends GameState {
 
     @Override
     public void deselectDoubleCannon(Player player, DoubleCannon cannon, BatteryComponent battery) {
+
+    }
+
+    @Override
+    public void deselectDoubleEngine(Player player, DoubleEngine engine, BatteryComponent component) {
 
     }
 

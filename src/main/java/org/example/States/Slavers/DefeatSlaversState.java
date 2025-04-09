@@ -37,11 +37,6 @@ public class DefeatSlaversState extends SlaversState{
     }
 
     @Override
-    public void activate(Player player, Point coordinates) {
-
-    }
-
-    @Override
     public void activate(Player player, BatteryComponent battery) {
 
     }
@@ -56,11 +51,6 @@ public class DefeatSlaversState extends SlaversState{
         }
         cabin.addAstronaut();
         removedAstronauts--;
-    }
-
-    @Override
-    public void addBattery(Player player, Point component) {
-
     }
 
     @Override
@@ -190,6 +180,11 @@ public class DefeatSlaversState extends SlaversState{
 
     @Override
     public void deselectDoubleCannon(Player player, DoubleCannon cannon, BatteryComponent battery) {
+
+    }
+
+    @Override
+    public void deselectDoubleEngine(Player player, DoubleEngine engine, BatteryComponent component) {
 
     }
 

@@ -71,11 +71,6 @@ public class SmallCannonFireState extends PiratesState{
         card.nextPlayerCannon();
     }
 
-    @Override
-    public void activate(Player player, Point coordinates) //da eliminare
-    {
-
-    }
 
     @Override
     public void activate(Player player, BatteryComponent battery) {
@@ -201,6 +196,11 @@ public class SmallCannonFireState extends PiratesState{
     }
 
     @Override
+    public void deselectDoubleEngine(Player player, DoubleEngine engine, BatteryComponent component) {
+
+    }
+
+    @Override
     public void declareCabines(Player player, List<Point> hitCabin) {
 
     }
@@ -272,11 +272,6 @@ public class SmallCannonFireState extends PiratesState{
 
     @Override
     public void removeCargo(Player player, Color color, CargoHold cargoHold) {
-
-    }
-
-    @Override
-    public void addBattery(Player player, Point component) {
 
     }
 

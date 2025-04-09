@@ -32,44 +32,24 @@ public class ActivateEngineState extends OpenSpaceState{
     }
 
     @Override
-    public void activate(Player player, Point coordinates) {
+    public void deselectDoubleEngine(Player player, DoubleEngine engine, BatteryComponent batteryComponent){
         if(getReady().contains(player))
-            throw new IllegalStateException("Not your time to choose!");
-        if(!checkIfBattery(player, coordinates))
-            throw new IllegalStateException("You don't have enough batteries!");
-
+            throw new IllegalStateException("Already ready!");
         int playerIndex = game.getPlayerIndex(player);
-        int availableDouble = getNumDoubleEngines(playerIndex);
-        if(availableDouble == 0)
-            throw new IllegalStateException("You have activated all the possible Double Engines");
+        List<DoubleEngine> selectedEngines = getSelectedEngines(playerIndex);
+        if(!(selectedEngines.contains(engine)))
+            throw new IllegalStateException("You didn't activate this engine");
+        if(batteryComponent.getCapacity() - batteryComponent.getAvailability() <= 0)
+            throw new IllegalStateException("Not enough space in this battery component");
 
-        int currentPower = getEnginePower(playerIndex);
-        setNumDoubleEngines(playerIndex, availableDouble-1);
-        setNumDoubleEngines(playerIndex, currentPower+1);
-
-        List<MutablePair<Component, Point>> listOfBatteries = game.getRanking().get(playerIndex).getKey().getShip().getComponentType(BatteryComponent.class);
-        for(int i = 0; i < listOfBatteries.size(); i++){
-            if(listOfBatteries.get(i).getValue().equals(coordinates)){
-                BatteryComponent battery = (BatteryComponent) player.getShip().getComponent(coordinates.x, coordinates.y);
-                battery.removeBattery();
-            }
-        }
+        batteryComponent.addBattery();
+        getSelectedEngines(playerIndex).remove(engine);
     }
 
     @Override
-    public void activate(Player player, BatteryComponent battery) {
-
-    }
-
-    @Override
-    public void addAstronaut(Player player, Cabine cabin) {
-
-    }
-
-    @Override
-    public void pass(Player player) {
+    public void ready(Player player) {
         if(getReady().contains(player))
-            throw new IllegalStateException("Not your time to choose!");
+            throw new IllegalStateException("Already ready!");
 
         int playerIndex = game.getPlayerIndex(player);
         setReady(playerIndex, player);
@@ -81,18 +61,41 @@ public class ActivateEngineState extends OpenSpaceState{
         card.nextState();
     }
 
-    public boolean checkIfBattery(Player player, Point selected){
-        List<MutablePair<Component, Point>> listBattery = player.getShip().getComponentType(BatteryComponent.class);
-        for(int i = 0; i < listBattery.size(); i++){
-            Point bc = listBattery.get(i).getValue();
-            BatteryComponent battery = (BatteryComponent) player.getShip().getComponent(bc.x, bc.y);
-            if(bc.equals(selected) && battery.getAvailability() > 0)
-                return true;
-        }
-        return false;
+
+    @Override
+    public void chooseDoubleEngine(Player player, DoubleEngine doubleEngine, BatteryComponent batteryComponent) {
+        if(getReady().contains(player))
+            throw new IllegalStateException("Not your time to choose!");
+        if(batteryComponent.getAvailability() <= 0)
+            throw new IllegalStateException("Not enough batteries");
+        int playerIndex = game.getPlayerIndex(player);
+        int availableDouble = getNumDoubleEngines(playerIndex);
+        if(getNumDoubleEngines(playerIndex) == 0)
+            throw new IllegalStateException("You have activated all the possible Double Engines");
+
+        int currentPower = getEnginePower(playerIndex);
+        setNumDoubleEngines(playerIndex, availableDouble-1);
+        setEnginePower(playerIndex, currentPower+2);
+        setSelectedEngines(playerIndex, doubleEngine);
+
+        batteryComponent.removeBattery();
     }
 
 
+    @Override
+    public void pass(Player player) {
+
+    }
+
+    @Override
+    public void activate(Player player, BatteryComponent batteryComponent) {
+
+    }
+
+    @Override
+    public void addAstronaut(Player player, Cabine cabin) {
+
+    }
 
     @Override
     public void addCargos(Player player, List<MutablePair<Point, Color>> addedCargo) {
@@ -144,10 +147,6 @@ public class ActivateEngineState extends OpenSpaceState{
 
     }
 
-    @Override
-    public void chooseDoubleEngine(Player player, DoubleEngine doubleEngine, BatteryComponent batteryComponent) {
-
-    }
 
     @Override
     public void chooseEngineComponent(Player player, List<Point> engines) {
@@ -245,10 +244,6 @@ public class ActivateEngineState extends OpenSpaceState{
 
     }
 
-    @Override
-    public void ready(Player player) {
-
-    }
 
     @Override
     public void removeAstronaut(Player player, Cabine cabine) {
@@ -265,6 +260,7 @@ public class ActivateEngineState extends OpenSpaceState{
 
     }
 
+
     @Override
     public void removeAstronaut(Player player, List<MutablePair<Point, Integer>> astronaut) {
 
@@ -272,11 +268,6 @@ public class ActivateEngineState extends OpenSpaceState{
 
     @Override
     public void removeCargo(Player player, Color color, CargoHold cargoHold) {
-
-    }
-
-    @Override
-    public void addBattery(Player player, Point component) {
 
     }
 

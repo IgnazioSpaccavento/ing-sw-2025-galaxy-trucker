@@ -16,6 +16,7 @@ import java.util.List;
 import static org.example.EnumerationType.ConnectionType.*;
 
 public class DefendSmallMeteor extends MeteorSwarmState {
+    private Game game;
     private Direction direction;
     private int diceResult;
     private int variable;
@@ -29,7 +30,7 @@ public class DefendSmallMeteor extends MeteorSwarmState {
         setDiceResult(diceResult);
         this.defended = new ArrayList<>();
 
-        
+
         // Controlla in automatico:
         // - Chi non può difendersi (defended.add(0))
         // - Chi riesce a difendersi automaticamente (defended.add(1))
@@ -184,49 +185,27 @@ public class DefendSmallMeteor extends MeteorSwarmState {
             card.nextState();
     }
 
-    // Potremmo chiamarlo direttamente useBattery
     @Override
-    public void activate(Player player, Point coordinates) {
-        int playerIndex = game.getPlayerIndex(player);
-        if(getDefended(playerIndex) != 2)
-            throw new IllegalStateException("Not your time to choose!");
-        if(!checkIfBattery(player, coordinates))
-            throw new IllegalStateException("Not available battery component!");
+    public void ready(Player player) {
+        if(getReady().contains(player))
+            throw new IllegalStateException("Already ready!");
 
-        setDefended(playerIndex, 1);
+        int playerIndex = game.getPlayerIndex(player);
         setReady(playerIndex, player);
 
-        List<MutablePair<Component, Point>> listOfBatteries = game.getRanking().get(playerIndex).getKey().getShip().getComponentType(BatteryComponent.class);
-        for(int i = 0; i < listOfBatteries.size(); i++){
-            if(listOfBatteries.get(i).getValue().equals(coordinates)){
-                BatteryComponent battery = (BatteryComponent) player.getShip().getComponent(coordinates.x, coordinates.y);
-                battery.removeBattery();
+        if(getReadySize() == getDefended().size()){
+            for(int i = 0; i < getReadySize(); i++){
+                Player currentPlayer = getReady().get(i);
+                if(getDefended(i) == 0){
+                    if(direction.getDirection() % 2 == 0)
+                        currentPlayer.getShip().loseComponent(variable, diceResult);
+                    else currentPlayer.getShip().loseComponent(diceResult, variable);
+                }
             }
-        }
-
-        if(getReadySize() == getDefended().size())
+            refreshReady();
+            refreshDefended();
             card.nextState();
-    }
-
-    @Override
-    public void activate(Player player, BatteryComponent battery) {
-
-    }
-
-    @Override
-    public void addAstronaut(Player player, Cabine cabin) {
-
-    }
-
-    public boolean checkIfBattery(Player player, Point selected){
-        List<MutablePair<Component, Point>> listBattery = player.getShip().getComponentType(BatteryComponent.class);
-        for(int i = 0; i < listBattery.size(); i++){
-            Point bc = listBattery.get(i).getValue();
-            BatteryComponent battery = (BatteryComponent) player.getShip().getComponent(bc.x, bc.y);
-            if(bc.equals(selected) && battery.getAvailability() > 0)
-                return true;
         }
-        return false;
     }
 
     @Override
@@ -235,19 +214,46 @@ public class DefendSmallMeteor extends MeteorSwarmState {
         if(getDefended(playerIndex) != 2)
             throw new IllegalStateException("Not your time to choose!");
 
-        setDefended(playerIndex, 0);
-        setReady(playerIndex, player);
+        BatteryComponent usedComponent = getUsedComponent(playerIndex);
+        usedComponent.addBattery();
+        getListUsedComponent().remove(playerIndex);
 
-        if(direction.getDirection() % 2 == 0)
-            player.getShip().loseComponent(variable, diceResult);
-        else player.getShip().loseComponent(diceResult, variable);
-
-        if(getReadySize() == getDefended().size())
-            card.nextState();
+        setDefended(playerIndex, 2);
     }
 
+    @Override
+    public void activate(Player player, BatteryComponent batteryComponent) {
+        int playerIndex = game.getPlayerIndex(player);
+        if(getDefended(playerIndex) != 2)
+            throw new IllegalStateException("Not your time to choose!");
+        if(!(batteryComponent.getAvailability() > 0))
+            throw new IllegalStateException("Not enough batteries!");
 
+        setUsedComponent(playerIndex, batteryComponent);
+        batteryComponent.removeBattery();
 
+        setDefended(playerIndex, 1);
+    }
+
+    @Override
+    public void addAstronaut(Player player, Cabine cabin) {
+
+    }
+
+    @Override
+    public void deselectDoubleEngine(Player player, DoubleEngine engine, BatteryComponent batteryComponent){
+
+    }
+
+    @Override
+    public void addCargo(Player player, Color color, CargoHold cargoHold) {
+
+    }
+
+    @Override
+    public void addCargo(Player player, int indexChosen, CargoHold cargoHold) {
+
+    }
 
     @Override
     public void addCargos(Player player, List<MutablePair<Point, Color>> addedCargo) {
@@ -355,7 +361,6 @@ public class DefendSmallMeteor extends MeteorSwarmState {
 
     }
 
-
     @Override
     public void declareCabines(Player player, List<Point> hitCabin) {
 
@@ -403,11 +408,6 @@ public class DefendSmallMeteor extends MeteorSwarmState {
     }
 
     @Override
-    public void ready(Player player) {
-
-    }
-
-    @Override
     public void removeAstronaut(Player player, Cabine cabine) {
 
     }
@@ -429,21 +429,6 @@ public class DefendSmallMeteor extends MeteorSwarmState {
 
     @Override
     public void removeCargo(Player player, Color color, CargoHold cargoHold) {
-
-    }
-
-    @Override
-    public void addBattery(Player player, Point component) {
-
-    }
-
-    @Override
-    public void addCargo(Player player, Color color, CargoHold cargoHold) {
-
-    }
-
-    @Override
-    public void addCargo(Player player, int indexChosen, CargoHold cargoHold) {
 
     }
 

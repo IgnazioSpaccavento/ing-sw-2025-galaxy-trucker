@@ -61,10 +61,6 @@ public class PlanetCargo extends PlanetsState{
         }
     }
 
-    @Override
-    public void activate(Player player, Point coordinates) {
-
-    }
 
     @Override
     public void activate(Player player, BatteryComponent battery) {
@@ -73,11 +69,6 @@ public class PlanetCargo extends PlanetsState{
 
     @Override
     public void addAstronaut(Player player, Cabine cabin) {
-
-    }
-
-    @Override
-    public void addBattery(Player player, Point component) {
 
     }
 
@@ -183,6 +174,11 @@ public class PlanetCargo extends PlanetsState{
 
     @Override
     public void deselectDoubleCannon(Player player, DoubleCannon cannon, BatteryComponent battery) {
+
+    }
+
+    @Override
+    public void deselectDoubleEngine(Player player, DoubleEngine engine, BatteryComponent component) {
 
     }
 
