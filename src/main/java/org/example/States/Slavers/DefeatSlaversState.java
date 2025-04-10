@@ -24,6 +24,9 @@ public class DefeatSlaversState extends SlaversState{
 
     @Override
     public void removeAstronaut(Player player, Cabine cabin) {
+        if(!allowedToChoose(player, currentPlayer)) {
+            throw new IllegalStateException("Not your turn!");
+        }
         if(cabin.getNumAstronauts() == 0) {
             throw new IllegalArgumentException(player.getNickname() + ", you didn't select a correct Cabin");
         }
@@ -43,6 +46,9 @@ public class DefeatSlaversState extends SlaversState{
 
     @Override
     public void addAstronaut(Player player, Cabine cabin) {
+        if(!allowedToChoose(player, currentPlayer)) {
+            throw new IllegalStateException("Not your turn!");
+        }
         if(cabin.getNumAstronauts() == 2) {
             throw new IllegalArgumentException(player.getNickname() + ", you didn't select a correct Cabin");
         }
@@ -65,8 +71,9 @@ public class DefeatSlaversState extends SlaversState{
 
     @Override
     public void ready(Player player) {
-        if(!allowedToChoose(player, currentPlayer))
+        if(!allowedToChoose(player, currentPlayer)) {
             throw new IllegalStateException("Not your turn!");
+        }
         if ((removedAstronauts != lostAstronauts)) {
             throw new IllegalStateException(player.getNickname() + ", you didn't removed all astronauts");
         }

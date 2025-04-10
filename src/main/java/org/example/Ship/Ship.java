@@ -7,10 +7,10 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import org.example.Components.Component;
-import org.example.Components.Empty;
-import org.example.Components.NotPlaceble;
+import org.example.Components.*;
 import org.example.DataStructures.MutablePair;
+
+import static org.example.EnumerationType.ConnectionType.FUNCTION;
 import static org.example.EnumerationType.ConnectionType.SMOOTH;
 
 public abstract class Ship {
@@ -75,6 +75,7 @@ public abstract class Ship {
     public int getNumBatteries(){return this.numBatteries;}
     public Component getComponent(Point p) {return this.shipMatrix[p.x][p.y];}
     public Component getComponent(int x, int y) {return this.shipMatrix[x][y];}
+
     public List<MutablePair<Component, Point>> getComponentType(Class<? extends Component> type) {
         return componentTypeLists.getOrDefault(type, Collections.emptyList());
     }
@@ -105,13 +106,37 @@ public abstract class Ship {
     }
 
     public double getCannonStrength() {
-        //da fare
-        return 1;
+        double result = 0;
+        List<MutablePair<Component, Point>> listCannons = getComponentType(SingleCannon.class);
+        for(MutablePair<Component, Point> pair : listCannons){
+            if (pair.getKey().getFront().equals(FUNCTION)) {
+                result++;
+            } else {
+                result += 0.5;
+            }
+        }
+        List<MutablePair<Component, Point>> listCabins = getComponentType(Cabine.class);
+        for(MutablePair<Component, Point> pair : listCabins){
+            Cabine cabin = (Cabine) pair.getKey();
+            if (cabin.hasPurpleAlien()) {
+                result += 2;
+            }
+        }
+        return result;
     }
 
     public double getEngineStrength() {
-        //da fare
-        return 1;
+        double result = 0;
+        List<MutablePair<Component, Point>> listEngines = getComponentType(SingleEngine.class);
+        result += listEngines.size();
+        List<MutablePair<Component, Point>> listCabins = getComponentType(Cabine.class);
+        for(MutablePair<Component, Point> pair : listCabins){
+            Cabine cabin = (Cabine) pair.getKey();
+            if (cabin.hasBrownAlien()) {
+                result += 2;
+            }
+        }
+        return result;
     }
 
 }

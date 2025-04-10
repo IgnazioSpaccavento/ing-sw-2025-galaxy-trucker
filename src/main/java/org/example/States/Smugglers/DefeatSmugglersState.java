@@ -13,7 +13,7 @@ import java.util.List;
 public class DefeatSmugglersState extends SmugglersState {
     Smugglers card;
     int lostCargo;
-    int removedBatteries = 0;
+    int removedBatteries;
     List<Color> removedCargos;
     int currentPlayer;
 
@@ -28,19 +28,21 @@ public class DefeatSmugglersState extends SmugglersState {
 
     @Override
     public void removeCargo(Player player, Color color, CargoHold cargoHold) {
-        if(!allowedToChoose(player, currentPlayer))
+        if(!allowedToChoose(player, currentPlayer)) {
             throw new IllegalStateException("Not your turn!");
+        }
         if(!cargoHold.getCargo().contains(color)) {
             throw new IllegalArgumentException(player.getNickname() + ", you didn't select a correct cargoHold");
         }
-        cargoHold.removeCargo(cargoHold.getNumOfCargoByColor(color));
+        cargoHold.removeCargo(color);
         removedCargos.add(color);
     }
 
     @Override
     public void addCargo(Player player, Color color, CargoHold cargoHold) {
-        if(!allowedToChoose(player, currentPlayer))
+        if(!allowedToChoose(player, currentPlayer)) {
             throw new IllegalStateException("Not your turn!");
+        }
         if (!removedCargos.contains(color)) {
             throw new IllegalArgumentException(player.getNickname() + ", you didn't select a correct cargo");
         }
@@ -63,8 +65,9 @@ public class DefeatSmugglersState extends SmugglersState {
 
     @Override
     public void removeBattery(Player player, BatteryComponent battery) {
-        if(!allowedToChoose(player, currentPlayer))
+        if(!allowedToChoose(player, currentPlayer)) {
             throw new IllegalStateException("Not your turn!");
+        }
         if(battery.getAvailability() == 0) {
             throw new IllegalArgumentException(player.getNickname() + ", you didn't select a correct batteryComponent");
         }
@@ -74,8 +77,9 @@ public class DefeatSmugglersState extends SmugglersState {
 
     @Override
     public void addBattery(Player player, BatteryComponent battery) {
-        if(!allowedToChoose(player, currentPlayer))
+        if(!allowedToChoose(player, currentPlayer)) {
             throw new IllegalStateException("Not your turn!");
+        }
         if(battery.getAvailability() == battery.getCapacity()) {
             throw new IllegalArgumentException(player.getNickname() + ", you didn't select a correct batteryComponent");
         }

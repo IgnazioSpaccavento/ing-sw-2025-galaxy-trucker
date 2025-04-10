@@ -1,17 +1,158 @@
 package org.example.States.Smugglers;
 
-import org.junit.jupiter.api.AfterEach;
+import org.example.AdventureCard.Smugglers;
+import org.example.Components.BatteryComponent;
+import org.example.Components.CargoHold;
+import org.example.DataStructures.MutablePair;
+import org.example.Game;
+import org.example.Player;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
+import java.awt.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
+import static org.example.EnumerationType.ConnectionType.SMOOTH;
+import static org.example.EnumerationType.ConnectionType.UNIVERSAL;
 import static org.junit.jupiter.api.Assertions.*;
 
 class DefeatSmugglersStateTest {
 
+    Game game;
+    Player player1;
+    Player player2;
+    Smugglers smugglers;
+    DefeatSmugglersState state;
+    List<MutablePair<Player, Integer>> ranking;
+    CargoHold cargoHold;
+    BatteryComponent battery;
+
+
     @BeforeEach
-    void setUp() {
+    public void setup() {
+        game = new Game(1);
+        player1 = new Player("Giovanni", Color.RED, 1);
+        player2 = new Player("Allegra", Color.GREEN, 1);
+        ranking = new ArrayList<>();
+        ranking.add(new MutablePair<>(player1, 0));
+        ranking.add(new MutablePair<>(player2, 1));
+        game.setRanking(ranking);
+        smugglers = new Smugglers(2, 3, Arrays.asList(Color.RED, Color.BLUE), 2, 1, 2);
+        cargoHold = new CargoHold(SMOOTH, SMOOTH, SMOOTH, UNIVERSAL, 2, true, 2);
+        battery = new BatteryComponent(SMOOTH, SMOOTH, SMOOTH, UNIVERSAL, 1, 2);
+        player1.getShip().putComponent(1, 1, cargoHold);
+        player1.getShip().putComponent(1, 2, battery);
+        state = new DefeatSmugglersState(game, smugglers, 0, 2);
+        smugglers.playCard(game);
+        smugglers.setDefeat(0);
+        smugglers.nextState();
     }
 
-    @AfterEach
-    void tearDown() {
+    @Test
+    public void removeCargo_removesCorrectly() {
+        cargoHold.addCargo(Color.RED);
+        assertEquals(1, cargoHold.getNumOfCargoByColor(Color.RED));
+        state.removeCargo(player1, Color.RED, cargoHold);
+        assertEquals(0, cargoHold.getNumOfCargoByColor(Color.RED));
+    }
+
+    @Test
+    public void removeCargoThrowsIfColorNotPresent() {
+    assertThrows(IllegalArgumentException.class, () -> state.removeCargo(player1, Color.RED, cargoHold));
+    }
+
+    @Test
+    public void removeCargoWrongPlayer() {
+        assertThrows(IllegalStateException.class, () -> state.removeCargo(player2, Color.RED, cargoHold));
+    }
+
+    @Test
+    public void addCargoAddsCorrectly() {
+        cargoHold.addCargo(Color.RED);
+        state.removeCargo(player1, Color.RED, cargoHold);
+        state.addCargo(player1, Color.RED, cargoHold);
+        assertEquals(1, cargoHold.getNumOfCargoByColor(Color.RED));
+    }
+
+    @Test
+    public void addCargoFailsIfNotPreviouslyRemoved() {
+        assertThrows(IllegalArgumentException.class, () -> state.addCargo(player1, Color.RED, cargoHold));
+    }
+
+    @Test
+    public void addCargoIfCargoHoldFull() {
+        cargoHold.addCargo(Color.RED);
+        state.removeCargo(player1, Color.RED, cargoHold);
+        cargoHold.addCargo(Color.RED);
+        cargoHold.addCargo(Color.RED);
+        assertThrows(IllegalArgumentException.class, () -> state.addCargo(player1, Color.RED, cargoHold));
+    }
+
+    @Test
+    public void addCargoWrongPlayer() {
+        assertThrows(IllegalStateException.class, () -> state.addCargo(player2, Color.RED, cargoHold));
+    }
+
+    @Test
+    public void removeBattery_removesCorrectly() {
+        state.removeBattery(player1, battery);
+        assertEquals(1, battery.getAvailability());
+    }
+
+    @Test
+    void removeBatteryFailsIfZero() {
+        battery.removeBattery();
+        battery.removeBattery();
+        assertThrows(IllegalArgumentException.class, () -> state.removeBattery(player1, battery));
+    }
+
+    @Test
+    public void removeBatteryWrongPlayer() {
+        assertThrows(IllegalStateException.class, () -> state.removeBattery(player2, battery));
+    }
+
+    @Test
+    void addBatteryAddsCorrectly() {
+        state.removeBattery(player1, battery);
+        state.addBattery(player1, battery);
+        assertEquals(2, battery.getAvailability());
+    }
+
+    @Test
+    void addBatteryFailsIfBatteryComponentFull() {
+        assertThrows(IllegalArgumentException.class, () -> state.addBattery(player1, battery));
+    }
+
+    @Test
+    void addBatteryFailsIfNoneRemoved() {
+        battery.removeBattery();
+        assertThrows(IllegalArgumentException.class, () -> state.addBattery(player1, battery));
+    }
+
+    @Test
+    public void addBatteryWrongPlayer() {
+        assertThrows(IllegalStateException.class, () -> state.addBattery(player2, battery));
+    }
+
+    @Test
+    void readyFailsIfNotAllRemoved() {
+        cargoHold.addCargo(Color.RED);
+        state.removeCargo(player1, Color.RED, cargoHold);
+        assertThrows(IllegalStateException.class, () -> state.ready(player1));
+    }
+
+    @Test
+    void readySucceedsIfAllRemoved() {
+        cargoHold.addCargo(Color.RED);
+        state.removeCargo(player1, Color.RED, cargoHold);
+        state.removeBattery(player1, battery);
+        assertDoesNotThrow(() -> state.ready(player1));
+    }
+
+    @Test
+    public void readyWrongPlayer() {
+        assertThrows(IllegalStateException.class, () -> state.ready(player2));
     }
 }

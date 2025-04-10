@@ -3,6 +3,7 @@ package org.example.States.Pirates;
 import org.example.AdventureCard.ExternalAttack.CannonFire;
 import org.example.AdventureCard.Pirates;
 import org.example.Components.*;
+import org.example.Components.Component;
 import org.example.DataStructures.MutablePair;
 import org.example.Game;
 import org.example.Player;
@@ -76,9 +77,19 @@ public class SmallCannonFireState extends PiratesState{
     public void activate(Player player, BatteryComponent battery) {
         if(!card.checkPlayerCannon(player))
             throw new IllegalStateException("Not your time to choose");
-        //controllo che il giocatore ha uno scudo nella direzione giusta
         if(battery.getAvailability() == 0) {
             throw new IllegalArgumentException("Wrong BatteryComponent");
+        }
+        boolean hasShield = false;
+        List<MutablePair<Component, Point>> listShield = player.getShip().getComponentType(Shield.class);
+        for(MutablePair<Component, Point> pair : listShield){
+            Shield shield = (Shield) pair.getKey();
+            if (shield.getDir1() == cannonFire.getDirection().getDirection() || shield.getDir2() == cannonFire.getDirection().getDirection()) {
+                hasShield = true;
+            }
+        }
+        if (!hasShield) {
+            throw new IllegalArgumentException(player.getNickname() + "You don't have a shield in the right direction");
         }
         battery.removeBattery();
         card.nextPlayerCannon();

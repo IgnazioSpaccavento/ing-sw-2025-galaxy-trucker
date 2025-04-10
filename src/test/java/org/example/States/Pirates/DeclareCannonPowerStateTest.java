@@ -32,13 +32,12 @@ public class DeclareCannonPowerStateTest {
     private DoubleCannon cannon2;
     List<MutablePair<Player, Integer>> ranking;
 
-//da modificare poi quando c'e getCannonStrenght
 
     @BeforeEach
     public void setup() {
         game = new Game(1);
         CannonFire fire = new CannonFire(FRONT, BIG);
-        pirates = new Pirates(3, 3, Arrays.asList(fire), 3, 1, 2);
+        pirates = new Pirates(2, 3, Arrays.asList(fire), 3, 1, 2);
         player1 = new Player("Giovanni", Color.RED, 1);
         player2 = new Player("Allegra", Color.GREEN, 1);
         ranking = new ArrayList<>();
@@ -48,7 +47,10 @@ public class DeclareCannonPowerStateTest {
         battery = new BatteryComponent(SMOOTH, SMOOTH, SMOOTH, UNIVERSAL, 1, 2);
         cannon = new DoubleCannon(FUNCTION, SMOOTH, SMOOTH, UNIVERSAL, 2);
         cannon2 = new DoubleCannon(SMOOTH, FUNCTION, SMOOTH, UNIVERSAL, 5);
-        state = new DeclareCannonPowerState(game, pirates, 0, 3);
+        player1.getShip().putComponent(1, 1, battery);
+        player1.getShip().putComponent(1, 2, cannon);
+        player1.getShip().putComponent(1, 3, cannon2);
+        state = new DeclareCannonPowerState(game, pirates, 0, 2);
     }
 
     @Test
