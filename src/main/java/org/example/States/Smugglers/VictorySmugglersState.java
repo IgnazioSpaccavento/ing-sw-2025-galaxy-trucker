@@ -69,7 +69,7 @@ public class VictorySmugglersState extends SmugglersState {
     }
 
     @Override
-    public void endState(Player player) {
+    public void ready(Player player) {
         if(!allowedToChoose(player, currentPlayer))
             throw new IllegalStateException("Not your turn!");
         game.stepBack(player, lostDays);
@@ -243,7 +243,7 @@ public class VictorySmugglersState extends SmugglersState {
     }
 
     @Override
-    public void ready(Player player) {
+    public void endState(Player player) {
 
     }
 

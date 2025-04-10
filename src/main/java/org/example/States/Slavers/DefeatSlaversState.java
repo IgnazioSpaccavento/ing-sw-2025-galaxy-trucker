@@ -64,7 +64,7 @@ public class DefeatSlaversState extends SlaversState{
     }
 
     @Override
-    public void endState(Player player) {
+    public void ready(Player player) {
         if(!allowedToChoose(player, currentPlayer))
             throw new IllegalStateException("Not your turn!");
         if ((removedAstronauts != lostAstronauts)) {
@@ -239,7 +239,7 @@ public class DefeatSlaversState extends SlaversState{
     }
 
     @Override
-    public void ready(Player player) {
+    public void endState(Player player) {
 
     }
     @Override

@@ -88,7 +88,7 @@ public class DefeatSmugglersState extends SmugglersState {
 
 
     @Override
-    public void endState(Player player) {
+    public void ready(Player player) {
         if(!allowedToChoose(player, currentPlayer))
             throw new IllegalStateException("Not your turn!");
         if ((removedBatteries + removedCargos.size() != lostCargo)) {
@@ -208,11 +208,6 @@ public class DefeatSmugglersState extends SmugglersState {
     }
 
     @Override
-    public void endCard(Player player) {
-
-    }
-
-    @Override
     public void finishAction(Player player) {
 
     }
@@ -253,7 +248,12 @@ public class DefeatSmugglersState extends SmugglersState {
     }
 
     @Override
-    public void ready(Player player) {
+    public void endCard(Player player) {
+
+    }
+
+    @Override
+    public void endState(Player player) {
 
     }
 

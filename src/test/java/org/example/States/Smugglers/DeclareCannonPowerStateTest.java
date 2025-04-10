@@ -1,17 +1,155 @@
 package org.example.States.Smugglers;
 
-import org.junit.jupiter.api.AfterEach;
+import org.example.AdventureCard.Smugglers;
+import org.example.Components.BatteryComponent;
+import org.example.Components.DoubleCannon;
+import org.example.DataStructures.MutablePair;
+import org.example.Game;
+import org.example.Player;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
+import java.awt.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
+import static org.example.EnumerationType.ConnectionType.*;
 import static org.junit.jupiter.api.Assertions.*;
 
-class DeclareCannonPowerStateTest {
+public class DeclareCannonPowerStateTest {
+
+    private Game game;
+    private Smugglers smugglers;
+    private DeclareCannonPowerState state;
+    private Player player1;
+    private Player player2;
+    private BatteryComponent battery;
+    private DoubleCannon cannon;
+    private DoubleCannon cannon2;
+    List<MutablePair<Player, Integer>> ranking;
+
+//da modificare poi quando c'e getCannonStrenght
 
     @BeforeEach
-    void setUp() {
+    public void setup() {
+        game = new Game(1);
+        smugglers = new Smugglers(2, 3, Arrays.asList(Color.RED, Color.BLUE), 3, 1, 2);
+        player1 = new Player("Giovanni", Color.RED, 1);
+        player2 = new Player("Allegra", Color.GREEN, 1);
+        ranking = new ArrayList<>();
+        ranking.add(new MutablePair<>(player1, 0));
+        ranking.add(new MutablePair<>(player2, 1));
+        game.setRanking(ranking);
+        battery = new BatteryComponent(SMOOTH, SMOOTH, SMOOTH, UNIVERSAL, 1, 2);
+        cannon = new DoubleCannon(FUNCTION, SMOOTH, SMOOTH, UNIVERSAL, 2);
+        cannon2 = new DoubleCannon(SMOOTH, FUNCTION, SMOOTH, UNIVERSAL, 5);
+        state = new DeclareCannonPowerState(game, smugglers, 0, 3);
     }
 
-    @AfterEach
-    void tearDown() {
+    @Test
+    public void testDeclareDoubleCannonWithFunctionFrontAddsTwo() {
+        int initialAvailability = battery.getAvailability();
+        double initialCannonPower = state.getCannonPower();
+        state.declareDoubleCannon(player1, cannon, battery);
+        assertEquals(initialAvailability - 1, battery.getAvailability(), "Batteria non rimossa");
+        assertEquals(initialCannonPower + 2, state.getCannonPower(), "Non aggiunta 2 di Cannon Power");
+    }
+
+    @Test
+    public void testDeclareDoubleCannonWithFunctionFrontAddsOne() {
+        double initialCannonPower = state.getCannonPower();
+        state.declareDoubleCannon(player1, cannon2, battery);
+        assertEquals(initialCannonPower + 1, state.getCannonPower(), "Non aggiunta 2 di Cannon Power");
+    }
+
+    @Test
+    public void testDeclareDoubleCannonWithWrongPlayer() {
+        assertThrows(IllegalStateException.class, () -> {
+            state.declareDoubleCannon(player2, cannon, battery);
+        });
+    }
+
+    @Test
+    public void testDeclareDoubleCannonThrowsIfBatteryUnavailable() {
+        battery.setAvailable(0);
+        assertThrows(IllegalArgumentException.class, () -> {
+            state.declareDoubleCannon(player1, cannon, battery);
+        });
+    }
+
+    @Test
+    public void testDeselectDoubleCannonWithFunctionFrontAddsTwo() {
+        battery.setAvailable(1);
+        double initialCannonPower = state.getCannonPower();
+        state.declareDoubleCannon(player1, cannon, battery);
+        state.deselectDoubleCannon(player1, cannon, battery);
+        assertEquals(initialCannonPower, state.getCannonPower(), "Non aggiunta 2 di Cannon Power");
+    }
+
+    @Test
+    public void testDeselectDoubleCannonWithFunctionFrontAddsOne() {
+        battery.setAvailable(1);
+        double initialCannonPower = state.getCannonPower();
+        state.declareDoubleCannon(player1, cannon2, battery);
+        state.deselectDoubleCannon(player1, cannon2, battery);
+        assertEquals(initialCannonPower, state.getCannonPower(), "Non aggiunta 2 di Cannon Power");
+    }
+
+    @Test
+    public void testDeselectDoubleCannonRestoresBattery() {
+        battery.setAvailable(1);
+        state.declareDoubleCannon(player1, cannon, battery);
+        state.deselectDoubleCannon(player1, cannon, battery);
+        assertEquals(1, battery.getAvailability(), "Problema nell'aggiunta batteria");
+    }
+
+    @Test
+    public void testDeselectDoubleCannonWithWrongPlayer() {
+        assertThrows(IllegalStateException.class, () -> {
+            state.deselectDoubleCannon(player2, cannon, battery);
+        });
+    }
+
+    @Test
+    public void testDeselectDoubleCannonThrowsIfBatteryUnavailable() {
+        battery.setAvailable(2);
+        assertThrows(IllegalArgumentException.class, () -> {
+            state.deselectDoubleCannon(player1, cannon, battery);
+        });
+    }
+
+    @Test
+    public void testDeclareCannonPowerTie() {
+        smugglers.playCard(game);
+        battery.setAvailable(1);
+        state.declareDoubleCannon(player1, cannon, battery);
+        state.declareCannonPower(player1);
+        assertEquals(1, smugglers.getCurrentPlayer());
+        assertEquals("DeclareCannonPowerState", game.getCurrState().getClass().getSimpleName(), "Lo stato del gioco non è quello corretto.");
+    }
+
+    @Test
+    public void testDeclareCannonPowerVictory() {
+        smugglers.playCard(game);
+        battery.setAvailable(2);
+        state.declareDoubleCannon(player1, cannon, battery);
+        state.declareDoubleCannon(player1, cannon2, battery);
+        state.declareCannonPower(player1);
+        assertEquals("ChooseToAttackState", game.getCurrState().getClass().getSimpleName(), "Lo stato del gioco non è quello corretto.");
+    }
+
+    @Test
+    public void testDeclareCannonPowerDefeat() {
+        smugglers.playCard(game);
+        state.declareCannonPower(player1);
+        assertEquals("DefeatSmugglersState", game.getCurrState().getClass().getSimpleName(), "Lo stato del gioco non è quello corretto.");
+    }
+
+    @Test
+    public void testDeclareCannonPowerWithWrongPlayer() {
+        assertThrows(IllegalStateException.class, () -> {
+            state.declareCannonPower(player2);
+        });
     }
 }

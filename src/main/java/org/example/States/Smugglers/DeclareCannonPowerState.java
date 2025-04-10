@@ -63,15 +63,19 @@ public class DeclareCannonPowerState extends SmugglersState {
         if(!allowedToChoose(player, currentPlayer))
             throw new IllegalStateException("Not your turn!");
         if (cannonPower + player.getShip().getCannonStrength() > cannonPowerEnemy) {
+            System.out.println("Viva il duce");
             card.setDefeat(1);
             card.nextState();
         } else if (cannonPower + player.getShip().getCannonStrength()  < cannonPowerEnemy) {
+            System.out.println("Viva Stalin");
             card.setDefeat(0); //non penso serva
             card.nextState();
         } else {
             card.nextPlayer();
         }
     }
+
+    public double getCannonPower() {return this.cannonPower;}
 
 
     @Override

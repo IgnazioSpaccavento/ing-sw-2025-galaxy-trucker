@@ -8,7 +8,7 @@ public class BatteryComponent extends Component{
 
     public BatteryComponent(ConnectionType front, ConnectionType left, ConnectionType right, ConnectionType back, int id, int capacity) {
         super(front, left, right, back, id);
-        available = 0;
+        available = capacity;
         this.capacity = capacity;
     }
 

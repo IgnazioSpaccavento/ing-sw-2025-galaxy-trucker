@@ -45,6 +45,7 @@ public class Smugglers extends AdventureCard {
         this.game.setNewGameState(this.phases.pop());
     }
 
+    public int getCurrentPlayer(){return this.currentPlayer;}
     public void setDefeat(int defeat) {this.defeat = defeat;}
     public void setFinishChoose(int pass) {this.finishChoose = pass;}
 
