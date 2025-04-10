@@ -1,5 +1,6 @@
 package org.example.States.OpenSpace;
 import org.example.Components.*;
+import org.example.Components.BatteryComponent;
 import org.example.Components.Component;
 import org.example.DataStructures.MutablePair;
 import org.example.Game;

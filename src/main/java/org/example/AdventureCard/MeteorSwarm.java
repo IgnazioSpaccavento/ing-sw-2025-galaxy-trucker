@@ -12,38 +12,37 @@ import org.example.States.DrawCardState;
 import org.example.States.MeteorSwarm.DefendBigMeteor;
 import org.example.States.MeteorSwarm.DefendSmallMeteor;
 
+import static org.example.EnumerationType.Dimension.*;
+import static org.example.EnumerationType.Direction.*;
+
 public class MeteorSwarm extends AdventureCard{
-    private List<Meteor> meteors;
-    private Deque<GameState> phases;
-    
-    public MeteorSwarm(List<Meteor> meteors, int id, int level){
+    private Deque<Meteor> meteors;
+
+    public MeteorSwarm(Deque<Meteor> meteors, int id, int level){
         super(id, level);
-        this.meteors = new ArrayList<>();
-        this.meteors.addAll(meteors);
-        this.phases = new ArrayDeque<>();
+        this.meteors = meteors;
     }
 
     @Override
     public void playCard(Game game) {
         this.game = game;
-        for(int i = 0; i < meteors.size(); i++){
-            if(meteors.get(i).getDimension() == Dimension.SMALL)
-                phases.add(new DefendSmallMeteor(game, meteors.get(i).getDirection(), this));
-            else
-                phases.add(new DefendBigMeteor(game, meteors.get(i).getDirection(), this));
-        }
-
         nextState();
     }
 
     @Override
     public void nextState() {
-        if(phases.peek() != null)
-            game.setNewGameState(phases.pop());
+        if(!meteors.isEmpty()){
+            if (meteors.getFirst().getDimension() == SMALL)
+                game.setNewGameState(new DefendSmallMeteor(game, meteors.getFirst().getDirection(), this));
+            else if(meteors.getFirst().getDimension() == BIG)
+                game.setNewGameState(new DefendBigMeteor(game, meteors.getFirst().getDirection(), this));
+
+            meteors.pop();
+        }
         else game.setNewGameState(new DrawCardState(game));
     }
 
     // Getters:
-    public List<Meteor> getMeteorList(){return meteors;}
+    public Deque<Meteor> getMeteorList(){return meteors;}
 
 }
