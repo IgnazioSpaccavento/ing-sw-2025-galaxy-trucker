@@ -6,15 +6,10 @@ import java.util.List;
 import org.example.Components.BatteryComponent;
 import org.example.Components.Cabine;
 import org.example.Components.CargoHold;
-import org.example.Components.Component;
 import org.example.Components.DoubleCannon;
 import org.example.Components.DoubleEngine;
-import org.example.Components.Empty;
-import org.example.Components.NotPlaceble;
 import org.example.Components.SingleCannon;
-import org.example.Components.SingleEngine;
 import org.example.DataStructures.MutablePair;
-import org.example.Ship.Ship;
 
 //Set of actions that the Player can perform
 public abstract class GameState {

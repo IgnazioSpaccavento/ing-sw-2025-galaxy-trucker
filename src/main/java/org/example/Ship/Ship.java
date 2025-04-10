@@ -1,14 +1,16 @@
 package org.example.Ship;
 
-import org.example.Components.*;
-import org.example.Components.Component;
-import org.example.DataStructures.MutablePair;
-import org.example.EnumerationType.ConnectionType;
-
-import java.awt.*;
-import java.util.*;
+import java.awt.Point;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
+import org.example.Components.Component;
+import org.example.Components.Empty;
+import org.example.Components.NotPlaceble;
+import org.example.DataStructures.MutablePair;
 import static org.example.EnumerationType.ConnectionType.SMOOTH;
 
 public abstract class Ship {

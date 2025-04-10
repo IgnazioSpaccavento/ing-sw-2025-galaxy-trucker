@@ -1,0 +1,24 @@
+-------------------------------------------------------------------------------
+Test set: org.example.States.Planets.PlanetCargoTest
+-------------------------------------------------------------------------------
+Tests run: 5, Failures: 1, Errors: 1, Skipped: 0, Time elapsed: 0.054 s <<< FAILURE! -- in org.example.States.Planets.PlanetCargoTest
+org.example.States.Planets.PlanetCargoTest.testReady -- Time elapsed: 0.010 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: Il gioco dovrebbe passare allo stato DrawCardState quando tutti i giocatori sono pronti ==> expected: <true> but was: <false>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertTrue.failNotTrue(AssertTrue.java:63)
+	at org.junit.jupiter.api.AssertTrue.assertTrue(AssertTrue.java:36)
+	at org.junit.jupiter.api.Assertions.assertTrue(Assertions.java:214)
+	at org.example.States.Planets.PlanetCargoTest.testReady(PlanetCargoTest.java:160)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1597)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1597)
+
+org.example.States.Planets.PlanetCargoTest.testAddCargoToFullCargoHold -- Time elapsed: 0.005 s <<< ERROR!
+java.lang.IllegalArgumentException: Player1, you don't have java.awt.Color[r=255,g=0,b=0] cargo available.
+	at org.example.States.Planets.PlanetCargo.addCargo(PlanetCargo.java:38)
+	at org.example.States.Planets.PlanetCargoTest.testAddCargoToFullCargoHold(PlanetCargoTest.java:117)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1597)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1597)
+
