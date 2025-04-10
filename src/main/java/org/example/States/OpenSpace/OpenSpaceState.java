@@ -13,53 +13,59 @@ import java.awt.*;
 import java.util.ArrayList;
 
 public abstract class OpenSpaceState extends GameState{
-    private List<Player> readyPlayer;
-    private List<Integer> numDoubleEngines;
-    private List<Integer> enginePower;
-    private List<List<DoubleEngine>> selectedEngines;
+    protected List<Player> readyPlayer;
+    protected List<Integer> numDoubleEngines;
+    protected List<Integer> enginePower;
+    protected List<List<DoubleEngine>> selectedEngines;
 
     public OpenSpaceState(Game game) {
         super(game);
     }
 
-    public void setReady(int index, Player player){
-        if(readyPlayer == null)
-            readyPlayer = new ArrayList<>();
-
-        readyPlayer.add(index, player);
+    public void initReadyPlayer(){
+        readyPlayer = new ArrayList<>();
+    }
+    public void initNumDoubleEngines(){
+        numDoubleEngines = new ArrayList<>();
+    }
+    public void initEnginePower(int size){
+        enginePower = new ArrayList<>();
+        for(int i = 0; i < size; i++)
+            enginePower.add(i, 0);
+    }
+    public void initSelectedEngines(int size){
+        selectedEngines = new ArrayList<>();
+        for(int i = 0; i < size; i++)
+            selectedEngines.add(i, new ArrayList<>());
     }
 
+
+    // readyPlayer:
+    public void setReady(Player player){
+        readyPlayer.add(player);
+    }
     public List<Player> getReady(){
         return readyPlayer;
     }
+    public Player getReady(int index){return readyPlayer.get(index);}
 
+    // numDoubleEngines:
     public void setNumDoubleEngines(int index, int numDoubleEngines) {
-        if(this.numDoubleEngines == null)
-            this.numDoubleEngines = new ArrayList<>();
-
         this.numDoubleEngines.add(index, numDoubleEngines);
     }
     public int getNumDoubleEngines(int index){return this.numDoubleEngines.get(index);}
 
+    // enginePower:
     public void setEnginePower(int index, int power){
-        if(this.enginePower == null)
-            this.enginePower = new ArrayList<>();
         this.enginePower.add(index, power);
     }
-
     public int getEnginePower(int index){return this.enginePower.get(index);}
+    public List<Integer> getEnginePower(){return this.enginePower;}
 
+    // selectedEngines:
     public void setSelectedEngines(int index, DoubleEngine selected){
-        if(selectedEngines == null)
-            selectedEngines = new ArrayList<>();
-        if(selectedEngines.get(index) == null){
-            List<DoubleEngine> list = new ArrayList<>();
-            list.add(selected);
-            selectedEngines.add(index, list);
-        }
-        else selectedEngines.get(index).add(selected);
+        selectedEngines.get(index).add(selected);
     }
-
     public List<DoubleEngine> getSelectedEngines(int index){
         return this.selectedEngines.get(index);
     }

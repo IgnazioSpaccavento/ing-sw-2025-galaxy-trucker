@@ -81,6 +81,25 @@ public class Game {
         }
     }
 
+    public void stepForwardGroup(List<Integer> steps){
+        for(int i = 0; i < this.ranking.size(); i++){
+            for(int j = 0; j < steps.get(i); j++){
+                int currentPosition = ranking.get(i).getValue();
+                currentPosition += 1;
+                ranking.get(i).setValue(currentPosition);
+                for(int k = 0; k < ranking.size(); k++){
+                    if(k != i && ranking.get(k).getValue() == currentPosition){
+                        currentPosition += 1;
+                        ranking.get(i).setValue(currentPosition);
+                    }
+                    // Bisogna gestire l'eliminazione del giocatore in caso di doppiaggio
+                }
+            }
+        }
+
+        Collections.sort(ranking, Comparator.comparing(MutablePair<Player, Integer>::getValue).reversed());
+    }
+
     public void stepBack(Player player, int lostDays){
         int indexOfPlayer = getPlayerIndex(player);
         int newPosition = ranking.get(indexOfPlayer).getValue() - lostDays;
