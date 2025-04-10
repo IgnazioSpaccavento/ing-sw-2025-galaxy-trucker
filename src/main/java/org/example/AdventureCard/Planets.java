@@ -57,4 +57,7 @@ public class Planets extends AdventureCard {
         return phases;
     }
 
+    public int getLostDays() {
+        return lostDays;
+    }
 }
