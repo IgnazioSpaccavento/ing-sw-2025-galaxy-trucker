@@ -60,6 +60,7 @@ public abstract class OpenSpaceState extends GameState{
         this.enginePower.add(index, power);
     }
     public int getEnginePower(int index){return this.enginePower.get(index);}
+    public List<Integer> getEnginePower(){return this.enginePower;}
 
     // selectedEngines:
     public void setSelectedEngines(int index, DoubleEngine selected){

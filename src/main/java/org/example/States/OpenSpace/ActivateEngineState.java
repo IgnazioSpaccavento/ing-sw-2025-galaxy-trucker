@@ -81,9 +81,7 @@ public class ActivateEngineState extends OpenSpaceState{
         setReady(player);
 
         if(getReady().size() == game.getRanking().size()){
-            for(int i = 0; i < game.getRanking().size(); i++)
-                game.stepForward(game.getRanking().get(i).getKey(), getEnginePower(i));
-
+            game.stepForwardGroup(getEnginePower());
             card.nextState();
         }
 

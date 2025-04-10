@@ -9,6 +9,7 @@ import org.example.DataStructures.MutablePair;
 import org.example.EnumerationType.ConnectionType;
 import org.example.Ship.Ship;
 import org.example.Ship.ShipOne;
+import org.example.States.DrawCardState;
 import org.junit.jupiter.api.*;
 
 import static org.example.EnumerationType.ConnectionType.*;
@@ -163,13 +164,51 @@ public class ActivateEngineStateTest {
         state.chooseDoubleEngine(player4, engine3, battery3);
         IllegalStateException e3 = assertThrows(IllegalStateException.class, ()->{state.deselectDoubleEngine(player4, engine3, battery4);});
         assertEquals("Not enough space in this battery component", e3.getMessage());
-
-
     }
 
     @Test
     void readyTest(){
+        // Player 3 is already in the readyPlayer list, so when he calls the ready method, an IllegalStateException is thrown:
+        IllegalStateException e1 = assertThrows(IllegalStateException.class, ()->{state.ready(player3);});
+        assertEquals("Already ready!", e1.getMessage());
 
+        // Player 1 make a call to the ready method, so he is now in the readyPlayer list:
+        state.ready(player1);
+        assertTrue(state.getReady().contains(player1));
+        assertTrue(state.getReady().contains(player3));
+        assertInstanceOf(ActivateEngineState.class, game.getCurrState());
+
+        // Player 2 and Player 4 aren't ready yet, so they mustn't be in the readyPlayer list:
+        assertFalse(state.getReady().contains(player2));
+        assertFalse(state.getReady().contains(player4));
+
+        // All the players are ready now:
+        state.ready(player2);
+        state.ready(player4);
+        assertTrue(state.getReady().contains(player2));
+        assertTrue(state.getReady().contains(player4));
+        assertEquals(state.getReady().size(), game.getRanking().size());
+        assertInstanceOf(DrawCardState.class, game.getCurrState());
+
+        /*
+        1) Player 1 should now be in the position 3 (initial position = 1 + 2 * SingleEngine)
+        2) Player 2 should now be in the position 11 (initial position = 4 + 4 * SingleEngine + 2 * player surpassed)
+        3) Player 3 should now be in the position 8
+        4) Player 4 should now be in the position 6
+        the ranking order should now be
+        1- Player 2 -> 11
+        2- Player 3 -> 8
+        3- Player 4 -> 6
+        4- Player 1 -> 3
+         */
+        assertEquals(player2, game.getRanking().getFirst().getKey());
+        assertEquals(player3, game.getRanking().get(1).getKey());
+        assertEquals(player4, game.getRanking().get(2).getKey());
+        assertEquals(player1, game.getRanking().get(3).getKey());
+        assertEquals(10, game.getRanking().getFirst().getValue());
+        assertEquals(8, game.getRanking().get(1).getValue());
+        assertEquals(6, game.getRanking().get(2).getValue());
+        assertEquals(3, game.getRanking().get(3).getValue());
     }
 
 }
