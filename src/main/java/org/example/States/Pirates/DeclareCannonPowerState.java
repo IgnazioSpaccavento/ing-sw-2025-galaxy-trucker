@@ -72,6 +72,8 @@ public class DeclareCannonPowerState extends PiratesState{
         }
     }
 
+    public double getCannonPower() {return this.cannonPower;}
+
 
     @Override
     public void addCargos(Player player, List<MutablePair<Point, Color>> addedCargo) {
@@ -292,4 +294,5 @@ public class DeclareCannonPowerState extends PiratesState{
     public void throwDices(Player player) {
 
     }
+
 }

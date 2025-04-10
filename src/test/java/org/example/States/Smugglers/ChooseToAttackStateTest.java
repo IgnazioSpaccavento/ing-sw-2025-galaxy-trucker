@@ -3,7 +3,6 @@ package org.example.States.Smugglers;
 import org.example.AdventureCard.Smugglers;
 import org.example.DataStructures.MutablePair;
 import org.example.Game;
-import org.example.GameState;
 import org.example.Player;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -38,9 +37,10 @@ public class ChooseToAttackStateTest {
     }
 
     @Test
-    void check(){
-        assertNotNull(game);
-        assertNotNull(game.getRanking());
+    public void testPassWithWrongPlayer() {
+        assertThrows(IllegalStateException.class, () -> {
+            state.pass(player2);
+        });
     }
 
     @Test
@@ -51,26 +51,17 @@ public class ChooseToAttackStateTest {
     }
 
     @Test
+    public void testReadyWithWrongPlayer() {
+        assertThrows(IllegalStateException.class, () -> {
+            state.ready(player2);
+        });
+    }
+
+    @Test
     public void testReadyWithCorrectPlayerCallsNextState() {
-        game.setNewGameState(state);
         smugglers.setDefeat(1);
+        smugglers.nextState();
         state.ready(player1);
         assertEquals("VictorySmugglersState", game.getCurrState().getClass().getSimpleName(), "Lo stato del gioco non è quello corretto.");
     }
-
-//    @Test
-//    public void testPassWithWrongPlayerThrowsException() {
-//        Exception exception = assertThrows(IllegalStateException.class, () -> {
-//            state.pass(player2);
-//        });
-//        assertEquals("Not your turn!", exception.getMessage());
-//    }
-//
-//    @Test
-//    public void testReadyWithWrongPlayerThrowsException() {
-//        Exception exception = assertThrows(IllegalStateException.class, () -> {
-//            state.ready(player2);
-//        });
-//        assertEquals("Not your turn!", exception.getMessage());
-//    }
 }

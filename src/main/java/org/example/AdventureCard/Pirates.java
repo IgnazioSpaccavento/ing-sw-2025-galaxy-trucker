@@ -108,4 +108,5 @@ public class Pirates extends AdventureCard {
 
     public void endCard() {this.game.setNewGameState(new DrawCardState(game));}
 
+    public int getCurrentPlayer() {return this.currentPlayer;}
 }

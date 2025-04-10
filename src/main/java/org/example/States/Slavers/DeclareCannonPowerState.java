@@ -74,6 +74,8 @@ public class DeclareCannonPowerState extends SlaversState {
         }
     }
 
+    public double getCannonPower() {return this.cannonPower;}
+
     @Override
     public void addCargos(Player player, List<MutablePair<Point, Color>> addedCargo) {
 

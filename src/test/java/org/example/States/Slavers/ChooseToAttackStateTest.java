@@ -1,15 +1,67 @@
 package org.example.States.Slavers;
 
-import org.junit.jupiter.api.AfterEach;
+import org.example.AdventureCard.Slavers;
+import org.example.DataStructures.MutablePair;
+import org.example.Game;
+import org.example.Player;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
-class ChooseToAttackStateTest {
+import java.awt.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+public class ChooseToAttackStateTest {
+    private Game game;
+    private Slavers Slavers;
+    private ChooseToAttackState state;
+    private Player player1;
+    private Player player2;
+    List<MutablePair<Player, Integer>> ranking;
 
     @BeforeEach
-    void setUp() {
+    public void setup() {
+        game = new Game(1);
+        Slavers = new Slavers(2, 3, 5, 5, 1, 2);
+        player1 = new Player("Giovanni", Color.RED, 1);
+        player2 = new Player("Allegra", Color.GREEN, 1);
+        ranking = new ArrayList<>();
+        ranking.add(new MutablePair<>(player1, 0));
+        ranking.add(new MutablePair<>(player2, 1));
+        game.setRanking(ranking);
+        state = new ChooseToAttackState(game, Slavers, 0, 3, 5);
+        Slavers.playCard(game);
     }
 
-    @AfterEach
-    void tearDown() {
+    @Test
+    public void testPassWithWrongPlayer() {
+        assertThrows(IllegalStateException.class, () -> {
+            state.pass(player2);
+        });
+    }
+
+    @Test
+    public void testPassWithCorrectPlayerCallsEndCard() {
+        game.setNewGameState(state);
+        state.pass(player1);
+        assertEquals("DrawCardState", game.getCurrState().getClass().getSimpleName(), "Lo stato del gioco non è quello corretto.");
+    }
+
+    @Test
+    public void testReadyWithWrongPlayer() {
+        assertThrows(IllegalStateException.class, () -> {
+            state.ready(player2);
+        });
+    }
+
+    @Test
+    public void testReadyWithCorrectPlayerCallsNextState() {
+        Slavers.setDefeat(1);
+        Slavers.nextState();
+        state.ready(player1);
+        assertEquals("DrawCardState", game.getCurrState().getClass().getSimpleName(), "Lo stato del gioco non è quello corretto.");
     }
 }
