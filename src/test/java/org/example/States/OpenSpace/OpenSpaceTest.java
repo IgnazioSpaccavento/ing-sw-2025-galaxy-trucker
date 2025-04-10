@@ -10,15 +10,12 @@ import org.example.States.DrawCardState;
 import org.junit.jupiter.api.*;
 
 import java.awt.*;
-import java.awt.dnd.DragSourceMotionListener;
-import java.lang.classfile.ClassFile;
-import java.util.*;
 import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-public class OpenSpaceStateTest {
+public class OpenSpaceTest {
     Game game;
     Player player1, player2, player3;
     ActivateEngineState state;
@@ -71,11 +68,6 @@ public class OpenSpaceStateTest {
     }
 
     @Test
-    void checkState(){
-        assertTrue(game.getCurrState() instanceof ActivateEngineState);
-    }
-
-    @Test
     void checkNumDoubleEnginesAndInitialEnginePower(){
         assertEquals(1, state.getNumDoubleEngines(0));
         assertEquals(2, state.getEnginePower(0));
@@ -98,7 +90,7 @@ public class OpenSpaceStateTest {
 
         // When all the Players are ready, we go to a new DrawCardState
         state.ready(player1);
-        assertTrue(game.getCurrState() instanceof DrawCardState);
+        assertInstanceOf(DrawCardState.class, game.getCurrState());
     }
 
     @Test

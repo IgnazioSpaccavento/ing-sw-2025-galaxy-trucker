@@ -12,7 +12,9 @@ public class BatteryComponent extends Component{
         this.capacity = capacity;
     }
 
-    public int getCapacity() {return capacity;}
+    public int getAvailableSpace(){return this.capacity-this.available;}
+
+    public int getCapacity() {return this.capacity;}
 
     public void setAvailable(int battery){
         available = battery;
