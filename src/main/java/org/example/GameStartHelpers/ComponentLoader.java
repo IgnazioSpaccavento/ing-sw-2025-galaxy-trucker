@@ -432,8 +432,8 @@ public class ComponentLoader {
 
                 int id = ((Long) tileObject.get("id")).intValue();
 
-                Shield shield = new Shield(top, left, right, bottom, id);
-                shieldComponents.add(shield);
+                //Shield shield = new Shield(top, left, right, bottom, id);
+                //shieldComponents.add(shield);
             }
         }
         

@@ -27,7 +27,7 @@ public abstract class GameState {
     public abstract void addAstronaut(Player player, Cabine cabin);
     public abstract void addBattery(Player player, BatteryComponent batteryComponent);
     public abstract void addCargo(Player player, Color color, CargoHold cargoHold);
-    public abstract void addCargo(Player player, int indexChosen, CargoHold cargoHold);
+    public abstract void addCargo(Player player, int indexChosen, CargoHold cargoHold); //da eliminare
     public abstract void addCargos(Player player, List<MutablePair<Point, Color>> addedCargo);
 
     public abstract void bookComponent(Player player, int idComponent);

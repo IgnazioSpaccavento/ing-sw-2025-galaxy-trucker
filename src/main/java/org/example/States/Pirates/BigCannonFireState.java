@@ -41,7 +41,7 @@ public class BigCannonFireState extends PiratesState {
         }
         if (cannonFire.getDirection().equals(RIGHT)) {
             line = card.getDices();
-            for(column = 10; column > 0 && (player.getShip().getComponent(line, column).getId() == -1 || player.getShip().getComponent(line, column).getId() == -2); column--);
+            for(column = 10; column > -1 && (player.getShip().getComponent(line, column).getId() == -1 || player.getShip().getComponent(line, column).getId() == -2); column--);
             if (column != -1) {
                 player.getShip().loseComponent(line, column);
             }
@@ -55,7 +55,7 @@ public class BigCannonFireState extends PiratesState {
         }
         if (cannonFire.getDirection().equals(BACK)) {
             column = card.getDices();
-            for(line = 10; line > 0 && (player.getShip().getComponent(line, column).getId() == -1 || player.getShip().getComponent(line, column).getId() == -2); line--);
+            for(line = 10; line > -1 && (player.getShip().getComponent(line, column).getId() == -1 || player.getShip().getComponent(line, column).getId() == -2); line--);
             if (line != -1) {
                 player.getShip().loseComponent(line, column);
             }

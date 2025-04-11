@@ -7,6 +7,7 @@ import org.example.Game;
 import org.example.Player;
 
 import java.awt.*;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
@@ -38,40 +39,45 @@ public class VictorySmugglersState extends SmugglersState {
 
     @Override
     public void addCargo(Player player, Color color, CargoHold cargoHold) {
-
-    }
-
-    @Override
-    public void addCargo(Player player, int indexChosen, CargoHold cargoHold) {
-        if(!allowedToChoose(player, currentPlayer))
+        if(!allowedToChoose(player, currentPlayer)) {
             throw new IllegalStateException("Not your turn!");
-        if (cargoToAdd.get(indexChosen) == Color.RED && !cargoHold.getSpecial()) {
+        }
+        if (color.equals(Color.RED) && !cargoHold.getSpecial()) {
             throw new IllegalArgumentException(player.getNickname() + ", you didn't select an available cargoHold");
         }
         if (cargoHold.getCargo().size() == cargoHold.getSize()) {
             throw new IllegalArgumentException(player.getNickname() + ", you didn't select an available cargoHold");
         }
-        cargoHold.addCargo(cargoToAdd.get(indexChosen));
+        if (!cargoToAdd.contains(color)) {
+            throw new IllegalArgumentException(player.getNickname() + ", you didn't select a correct color");
+        }
+        cargoHold.addCargo(color);
+        cargoToAdd.remove(color);
+    }
+
+    @Override
+    public void addCargo(Player player, int indexChosen, CargoHold cargoHold) {
+
     }
 
 
     @Override
     public void removeCargo(Player player, Color color, CargoHold cargoHold) {
-        if(!allowedToChoose(player, currentPlayer))
+        if(!allowedToChoose(player, currentPlayer)) {
             throw new IllegalStateException("Not your turn!");
-        if (color == Color.RED && !cargoHold.getSpecial()) {
-            throw new IllegalArgumentException(player.getNickname() + ", you didn't select an available cargoHold");
         }
-        if (cargoHold.getCargo().size() == 0) {
-            throw new IllegalArgumentException(player.getNickname() + ", you didn't select the correct cargoHold");
+        if (cargoHold.getNumOfCargoByColor(color) == 0) {
+            throw new IllegalArgumentException(player.getNickname() + "The CargoHold that you selected don't contains that cargo");
         }
-        cargoHold.removeCargo(cargoHold.getNumOfCargoByColor(color));
+        cargoHold.removeCargo(color);
+        cargoToAdd.add(color);
     }
 
     @Override
     public void ready(Player player) {
-        if(!allowedToChoose(player, currentPlayer))
+        if(!allowedToChoose(player, currentPlayer)) {
             throw new IllegalStateException("Not your turn!");
+        }
         game.stepBack(player, lostDays);
         card.endCard();
     }

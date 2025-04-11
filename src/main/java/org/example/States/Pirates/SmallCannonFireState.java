@@ -29,8 +29,9 @@ public class SmallCannonFireState extends PiratesState{
 
     @Override
     public void throwDices(Player player){
-        if(!card.checkPlayerCannon(player))
+        if(!card.checkPlayerCannon(player)) {
             throw new IllegalStateException("Not your turn!");
+        }
         if(card.getDices() == 0) {
             card.setDices(1); //tiro dadi
         }
@@ -38,8 +39,9 @@ public class SmallCannonFireState extends PiratesState{
 
     @Override
     public void pass(Player player){
-        if(!card.checkPlayerCannon(player))
+        if(!card.checkPlayerCannon(player)) {
             throw new IllegalStateException("Not your time to choose");
+        }
         int column, line;
         if (cannonFire.getDirection().equals(FRONT)) {
             column = card.getDices();
@@ -50,7 +52,7 @@ public class SmallCannonFireState extends PiratesState{
         }
         if (cannonFire.getDirection().equals(RIGHT)) {
             line = card.getDices();
-            for(column = 10; column > 0 && (player.getShip().getComponent(line, column).getId() == -1 || player.getShip().getComponent(line, column).getId() == -2); column--);
+            for(column = 10; column > -1 && (player.getShip().getComponent(line, column).getId() == -1 || player.getShip().getComponent(line, column).getId() == -2); column--);
             if (column != -1) {
                 player.getShip().loseComponent(line, column);
             }
@@ -64,7 +66,7 @@ public class SmallCannonFireState extends PiratesState{
         }
         if (cannonFire.getDirection().equals(BACK)) {
             column = card.getDices();
-            for(line = 10; line > 0 && (player.getShip().getComponent(line, column).getId() == -1 || player.getShip().getComponent(line, column).getId() == -2); line--);
+            for(line = 10; line > -1 && (player.getShip().getComponent(line, column).getId() == -1 || player.getShip().getComponent(line, column).getId() == -2); line--);
             if (line != -1) {
                 player.getShip().loseComponent(line, column);
             }
@@ -75,8 +77,9 @@ public class SmallCannonFireState extends PiratesState{
 
     @Override
     public void activate(Player player, BatteryComponent battery) {
-        if(!card.checkPlayerCannon(player))
+        if(!card.checkPlayerCannon(player)) {
             throw new IllegalStateException("Not your time to choose");
+        }
         if(battery.getAvailability() == 0) {
             throw new IllegalArgumentException("Wrong BatteryComponent");
         }
