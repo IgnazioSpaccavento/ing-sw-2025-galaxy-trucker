@@ -15,7 +15,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-public class OpenSpaceTest {
+public class OpenSpaceStateTest {
     Game game;
     Player player1, player2, player3;
     ActivateEngineState state;

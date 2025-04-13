@@ -10,11 +10,8 @@ import java.awt.*;
 import java.util.List;
 
 public class DrawCardState extends GameState {
-    private Game game;
-
     public DrawCardState(Game game) {
         super(game);
-        this.game = getGame();
     }
 
 

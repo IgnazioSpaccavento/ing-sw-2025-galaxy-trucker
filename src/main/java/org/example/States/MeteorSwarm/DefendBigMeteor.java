@@ -40,6 +40,7 @@ public class DefendBigMeteor extends MeteorSwarmState{
 
         for(int i = 0; i < game.getRanking().size(); i++){
             Player currentPlayer = game.getRanking().get(i).getKey();
+            int pIndex = game.getPlayerIndex(currentPlayer);
             Ship ship = currentPlayer.getShip();
             List<MutablePair<Component, Point>> listSingleCannon = ship.getComponentType(SingleCannon.class);
             List<MutablePair<Component, Point>> listDoubleCannon = ship.getComponentType(DoubleCannon.class);
@@ -59,14 +60,14 @@ public class DefendBigMeteor extends MeteorSwarmState{
                                 if(game.getLevel() == 1){
                                     if(cannon.getFront() == FUNCTION && coordinates.x == variable && coordinates.y == diceResult){
                                         setDefended(i, 1);
-                                        setReady(currentPlayer);
+                                        setReady(pIndex);
                                         defended = true;
                                     }
                                 }
                                 else if(game.getLevel() == 2){
                                     if(cannon.getFront() == FUNCTION && coordinates.x == variable && (coordinates.y == diceResult || coordinates.y == diceResult+1 || coordinates.y == diceResult-1)){
                                         setDefended(i, 1);
-                                        setReady(currentPlayer);
+                                        setReady(pIndex);
                                         defended = true;
                                     }
                                 }
@@ -91,7 +92,7 @@ public class DefendBigMeteor extends MeteorSwarmState{
                             }
                             if(!defended){
                                 setDefended(i, 0);
-                                setReady(currentPlayer);
+                                setReady(pIndex);
                                 ship.loseComponent(variable, diceResult);
                             }
                         }
@@ -109,14 +110,14 @@ public class DefendBigMeteor extends MeteorSwarmState{
                                 if(game.getLevel() == 1){
                                     if(cannon.getRight() == FUNCTION && coordinates.x == diceResult && coordinates.y == variable){
                                         setDefended(i, 1);
-                                        setReady(currentPlayer);
+                                        setReady(pIndex);
                                         defended = true;
                                     }
                                 }
                                 else if(game.getLevel() == 2){
                                     if(cannon.getRight() == FUNCTION && (coordinates.x == diceResult || coordinates.x == diceResult+1 || coordinates.x == diceResult-1) && coordinates.y == variable){
                                         setDefended(i, 1);
-                                        setReady(currentPlayer);
+                                        setReady(pIndex);
                                         defended = true;
                                     }
                                 }
@@ -141,7 +142,7 @@ public class DefendBigMeteor extends MeteorSwarmState{
                             }
                             if(!defended){
                                 setDefended(i, 0);
-                                setReady(currentPlayer);
+                                setReady(pIndex);
                                 ship.loseComponent(diceResult, variable);
                             }
                         }
@@ -160,14 +161,14 @@ public class DefendBigMeteor extends MeteorSwarmState{
                                 if(game.getLevel() == 1){
                                     if(cannon.getBack() == FUNCTION && coordinates.x == variable && coordinates.y == diceResult){
                                         setDefended(i, 1);
-                                        setReady(currentPlayer);
+                                        setReady(pIndex);
                                         defended = true;
                                     }
                                 }
                                 else if(game.getLevel() ==2){
                                     if(cannon.getBack() == FUNCTION && coordinates.x == variable && (coordinates.y == diceResult || coordinates.y == diceResult+1 || coordinates.y == diceResult-1)){
                                         setDefended(i, 1);
-                                        setReady(currentPlayer);
+                                        setReady(pIndex);
                                         defended = true;
                                     }
                                 }
@@ -192,7 +193,7 @@ public class DefendBigMeteor extends MeteorSwarmState{
                             }
                             if(!defended){
                                 setDefended(i, 0);
-                                setReady(currentPlayer);
+                                setReady(pIndex);
                                 ship.loseComponent(variable, diceResult);
                             }
                         }
@@ -209,14 +210,14 @@ public class DefendBigMeteor extends MeteorSwarmState{
                                 if(game.getLevel() == 1){
                                     if(cannon.getLeft() == FUNCTION && coordinates.x == diceResult && coordinates.y == variable){
                                         setDefended(i, 1);
-                                        setReady(currentPlayer);
+                                        setReady(pIndex);
                                         defended = true;
                                     }
                                 }
                                 else if(game.getLevel() == 2){
                                     if(cannon.getLeft() == FUNCTION && (coordinates.x == diceResult || coordinates.x == diceResult+1 || coordinates.x == diceResult-1) && coordinates.y == variable){
                                         setDefended(i, 1);
-                                        setReady(currentPlayer);
+                                        setReady(pIndex);
                                         defended = true;
                                     }
                                 }
@@ -234,7 +235,7 @@ public class DefendBigMeteor extends MeteorSwarmState{
                                     else if(game.getLevel() == 2){
                                         if(cannon.getLeft() == FUNCTION && (coordinates.x == diceResult || coordinates.x == diceResult+1 || coordinates.x == diceResult-1) && coordinates.y == variable){
                                             setDefended(i, 1);
-                                            setReady(currentPlayer);
+                                            setReady(pIndex);
                                             defended = true;
                                         }
                                     }
@@ -242,7 +243,7 @@ public class DefendBigMeteor extends MeteorSwarmState{
                             }
                             if(!defended){
                                 setDefended(i, 0);
-                                setReady(currentPlayer);
+                                setReady(pIndex);
                                 ship.loseComponent(diceResult, variable);
                             }
                         }
@@ -260,11 +261,11 @@ public class DefendBigMeteor extends MeteorSwarmState{
             throw new IllegalStateException("Already ready");
 
         int playerIndex = game.getPlayerIndex(player);
-        setReady(player);
+        setReady(playerIndex);
 
         if(getReadySize() == getDefended().size()){
             for(int i = 0; i < getReadySize(); i++){
-                Player currentPlayer = getReady().get(i);
+                Player currentPlayer = game.getRanking().get(playerIndex).getKey();
                 if(getDefended(i) == 0){
                     if(direction.getDirection() % 2 == 0)
                         currentPlayer.getShip().loseComponent(variable, diceResult);

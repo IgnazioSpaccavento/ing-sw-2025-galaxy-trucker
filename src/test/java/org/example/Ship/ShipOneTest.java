@@ -1,9 +1,7 @@
 package org.example.Ship;
 
+import org.example.Components.*;
 import org.example.Components.Component;
-import org.example.Components.DoubleCannon;
-import org.example.Components.Shield;
-import org.example.Components.SingleCannon;
 import org.example.DataStructures.MutablePair;
 import org.junit.jupiter.api.*;
 
@@ -36,14 +34,18 @@ public class ShipOneTest{
         MutablePair<Component, Point> expectedSingle = new MutablePair<>(singleCannon, new Point(8, 9));
         MutablePair<Component, Point> expectedDouble = new MutablePair<>(doubleCannon, new Point(8, 8));
 
+        assertInstanceOf(SingleCannon.class, ship.getComponent(8, 9));
         assertEquals(singleCannon, ship.getComponent(8, 9));
         assertTrue(listSingleCannons.contains(expectedSingle));
+        assertEquals(12, ship.getComponent(8, 9).getId());
 
+        assertInstanceOf(DoubleCannon.class, ship.getComponent(8, 8));
         assertEquals(doubleCannon, ship.getComponent(8, 8));
         assertTrue(listDoubleCannons.contains(expectedDouble));
+        assertEquals(13, ship.getComponent(8, 8).getId());
 
-        int x = (int) listSingleCannons.get(0).getValue().getX();
-        int y = (int) listSingleCannons.get(0).getValue().getY();
+        int x = listSingleCannons.get(0).getValue().x;
+        int y = listSingleCannons.get(0).getValue().y;
         assertEquals(singleCannon, ship.getComponent(x, y));
         assertEquals(ship.getComponent(x, y).getFront(), FUNCTION);
     }

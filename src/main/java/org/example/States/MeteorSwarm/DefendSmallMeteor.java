@@ -16,8 +16,7 @@ import java.util.List;
 import static org.example.EnumerationType.ConnectionType.*;
 
 public class DefendSmallMeteor extends MeteorSwarmState {
-    private Game game;
-    private Direction direction;
+    private final Direction direction;
     private int diceResult;
     private int variable;
     private MeteorSwarm card;
@@ -26,179 +25,20 @@ public class DefendSmallMeteor extends MeteorSwarmState {
         super(game);
         this.direction = direction;
         this.card = card;
-
-        setDiceResult();
-        Point diceResultPoint = getDiceResult();
-        this.diceResult = diceResultPoint.x + diceResultPoint.y;
-
-        initDefended();
-        initReady();
-        initUsedComponent();
-
-        // Controlla in automatico:
-        // - Chi non può difendersi (defended.add(0))
-        // - Chi riesce a difendersi automaticamente (defended.add(1))
-        // - Chi può potenzialmente difendersi con lo scudo (defended.add(2))
-        for(int i = 0; i < game.getRanking().size(); i++){
-            Player currentPlayer = game.getRanking().get(i).getKey();
-            Ship ship = currentPlayer.getShip();
-            List<MutablePair<Component, Point>> listShields = ship.getComponentType(Shield.class);
-            boolean defended = false;
-            switch(direction.getDirection()){
-                case 0:
-                    for(int j = 4; j < 11; j++) {
-                        if (ship.getComponent(j, diceResult).getId() != -1 && ship.getComponent(j, diceResult).getId() != -2) {
-                            this.variable = j;
-                            Component component = ship.getComponent(j, diceResult);
-                            if (component.getFront() == SMOOTH){
-                                setDefended(i, 1);
-                                setReady(currentPlayer);
-                                defended = true;
-                                break;
-                            }
-                        }
-                    }
-                    if(!defended){
-                        if(ship.getNumBatteries() > 0){
-                            for(int j = 0; j < listShields.size(); j++){
-                                Shield shield = (Shield) listShields.get(j).getKey();
-                                if(shield.getDir1() == direction.getDirection() || shield.getDir2() == direction.getDirection()){
-                                    setDefended(i, 2);
-                                    defended = true;
-                                }
-                            }
-                            if(!defended){
-                                setDefended(i, 0);
-                                setReady(currentPlayer);
-                                ship.loseComponent(variable, diceResult);
-                            }
-                        }
-                        else {
-                            setDefended(i, 0);
-                            setReady(currentPlayer);
-                            ship.loseComponent(variable, diceResult);
-                        }
-                    }
-
-                case 1:
-                    for(int j = 10; j > 3; j--) {
-                        if (ship.getComponent(diceResult, j).getId() != -1 && ship.getComponent(diceResult, j).getId() != -2) {
-                            this.variable = j;
-                            Component component = ship.getComponent(diceResult, j);
-                            if (component.getFront() == SMOOTH){
-                                setDefended(i, 1);
-                                setReady(currentPlayer);
-                                defended = true;
-                                break;
-                            }
-                        }
-                    }
-                    if(!defended){
-                        if(ship.getNumBatteries() > 0){
-                            for(int j = 0; j < listShields.size(); j++){
-                                Shield shield = (Shield) listShields.get(j).getKey();
-                                if(shield.getDir1() == direction.getDirection() || shield.getDir2() == direction.getDirection()){
-                                    setDefended(i, 2);
-                                    defended = true;
-                                }
-                            }
-                            if(!defended){
-                                setDefended(i, 0);
-                                setReady(currentPlayer);
-                                ship.loseComponent(diceResult, variable);
-                            }
-                        }else{
-                            setDefended(i, 0);
-                            setReady(currentPlayer);
-                            ship.loseComponent(diceResult, variable);
-                        }
-                    }
-
-                case 2:
-                    for(int j = 9; j > 4; j--) {
-                        if (ship.getComponent(j, diceResult).getId() != -1 && ship.getComponent(j, diceResult).getId() != -2) {
-                            this.variable = j;
-                            Component component = ship.getComponent(j, diceResult);
-                            if (component.getFront() == SMOOTH){
-                                setDefended(i, 1);
-                                setReady(currentPlayer);
-                                defended = true;
-                                break;
-                            }
-                        }
-                    }
-                    if(!defended){
-                        if(ship.getNumBatteries() > 0){
-                            for(int j = 0; j < listShields.size(); j++){
-                                Shield shield = (Shield) listShields.get(j).getKey();
-                                if(shield.getDir1() == direction.getDirection() || shield.getDir2() == direction.getDirection()){
-                                    setDefended(i, 2);
-                                    defended = true;
-                                }
-                            }
-                            if(!defended){
-                                setDefended(i, 0);
-                                setReady(currentPlayer);
-                                ship.loseComponent(variable, diceResult);
-                            }
-                        }else{
-                            setDefended(i, 0);
-                            setReady(currentPlayer);
-                            ship.loseComponent(variable, diceResult);
-                        }
-                    }
-                case 3:
-                    for(int j = 4; j < 11; j++) {
-                        if (ship.getComponent(diceResult, j).getId() != -1 && ship.getComponent(diceResult, j).getId() != -2) {
-                            this.variable = j;
-                            Component component = ship.getComponent(diceResult, j);
-                            if (component.getFront() == SMOOTH){
-                                setDefended(i, 1);
-                                setReady(currentPlayer);
-                                defended = true;
-                                break;
-                            }
-                        }
-                    }
-                    if(!defended){
-                        if(ship.getNumBatteries() > 0){
-                            for(int j = 0; j < listShields.size(); j++){
-                                Shield shield = (Shield) listShields.get(j).getKey();
-                                if(shield.getDir1() == direction.getDirection() || shield.getDir2() == direction.getDirection()){
-                                    setDefended(i, 2);
-                                    defended = true;
-                                }
-                            }
-                            if(!defended){
-                                setDefended(i, 0);
-                                setReady(currentPlayer);
-                                ship.loseComponent(diceResult, variable);
-                            }
-                        }else {
-                            setDefended(i, 0);
-                            setReady(currentPlayer);
-                            ship.loseComponent(diceResult, variable);
-                        }
-                    }
-            }
-        }
-
-        if(getReadySize() == getDefended().size())
-            card.nextState();
     }
 
     @Override
     public void ready(Player player) {
-        if(getReady().contains(player))
+        int playerIndex = game.getPlayerIndex(player);
+        if(getReady().get(playerIndex) == 1)
             throw new IllegalStateException("Already ready!");
 
-        int playerIndex = game.getPlayerIndex(player);
-        setReady(player);
+        setReady(playerIndex);
 
-        if(getReadySize() == getDefended().size()){
+        if(allReady()){
             for(int i = 0; i < getReadySize(); i++){
-                Player currentPlayer = getReady().get(i);
-                if(getDefended(i) == 0){
+                Player currentPlayer = game.getRanking().get(playerIndex).getKey();
+                if(getDefended(i) != 1){
                     if(direction.getDirection() % 2 == 0)
                         currentPlayer.getShip().loseComponent(variable, diceResult);
                     else currentPlayer.getShip().loseComponent(diceResult, variable);
@@ -211,12 +51,12 @@ public class DefendSmallMeteor extends MeteorSwarmState {
     @Override
     public void pass(Player player) {
         int playerIndex = game.getPlayerIndex(player);
-        if(getDefended(playerIndex) != 2)
+        if(getReady().get(playerIndex) == 1)
             throw new IllegalStateException("Not your time to choose!");
 
         BatteryComponent usedComponent = getUsedComponent(player);
         usedComponent.addBattery();
-        getListUsedComponent().remove(playerIndex);
+        removeUsedComponent(player);
 
         setDefended(playerIndex, 2);
     }
@@ -224,15 +64,190 @@ public class DefendSmallMeteor extends MeteorSwarmState {
     @Override
     public void activate(Player player, BatteryComponent batteryComponent) {
         int playerIndex = game.getPlayerIndex(player);
-        if(getDefended(playerIndex) != 2)
+        if(getReady().get(playerIndex) == 1)
             throw new IllegalStateException("Not your time to choose!");
-        if(!(batteryComponent.getAvailability() > 0))
-            throw new IllegalStateException("Not enough batteries!");
 
         setUsedComponent(player, batteryComponent);
         batteryComponent.removeBattery();
 
         setDefended(playerIndex, 1);
+    }
+
+    public void start(){
+
+        setDiceResult();
+
+        ////////// ONLY FOR TESTING://///////////
+        setDiceResult(3, 4);
+        ////////////////////////////////////////
+
+        Point diceResultPoint = getDiceResult();
+        this.diceResult = diceResultPoint.x + diceResultPoint.y;
+
+        initDefended();
+        initReady();
+        initUsedComponent();
+
+        // Controlla in automatico:
+        // - Chi non può difendersi (defended.add(0))
+        // - Chi riesce a difendersi automaticamente (defended.add(1))
+        // - Chi può potenzialmente difendersi con lo scudo (defended.add(2))
+        for(int i = 0; i < game.getRanking().size(); i++){
+            Ship ship = game.getRanking().get(i).getKey().getShip();
+            List<MutablePair<Component, Point>> listShields = ship.getComponentType(Shield.class);
+            int numBatteries = getNumBatteries(ship);
+            boolean defended = false;
+            switch(direction.getDirection()){
+                case 0:
+                    for(int j = 4; j < 11; j++) {
+                        if (ship.getComponent(j, diceResult).getComponentId() != -1 && ship.getComponent(j, diceResult).getComponentId() != -2) {
+                            variable = j;
+                            Component component = ship.getComponent(j, diceResult);
+                            if (component.getFront().equals(SMOOTH)) {
+                                setDefended(i, 1);
+                                setReady(i);
+                                defended = true;
+                                break;
+                            }
+                        }
+                    }
+                    if(!defended){
+                        if(numBatteries > 0){
+                            for(int k = 0; k < listShields.size(); k++){
+                                Shield shield = (Shield) listShields.get(k).getKey();
+                                if(shield.getDir1() == direction.getDirection() || shield.getDir2() == direction.getDirection()){
+                                    setDefended(i, 2);
+                                    defended = true;
+                                    break;
+                                }
+                            }
+                            if(!defended){
+                                setDefended(i, 0);
+                                setReady(i);
+                                ship.loseComponent(variable, diceResult);
+                            }
+                        }
+                        else{
+                            setDefended(i, 0);
+                            setReady(i);
+                            ship.loseComponent(variable, diceResult);
+                        }
+                    }
+                    break;
+
+                case 1:
+                    for(int j = 10; j > 3; j--) {
+                        if (ship.getComponent(diceResult, j).getComponentId() != -1 && ship.getComponent(diceResult, j).getComponentId() != -2) {
+                            variable = j;
+                            Component component = ship.getComponent(diceResult, j);
+                            if (component.getRight().equals(SMOOTH)){
+                                setDefended(i, 1);
+                                setReady(i);
+                                defended = true;
+                                break;
+                            }
+                        }
+                    }
+                    if(!defended){
+                        if(numBatteries > 0){
+                            for(int k = 0; k < listShields.size(); k++){
+                                Shield shield = (Shield) listShields.get(k).getKey();
+                                if(shield.getDir1() == direction.getDirection() || shield.getDir2() == direction.getDirection()){
+                                    setDefended(i, 2);
+                                    defended = true;
+                                    break;
+                                }
+                            }
+                            if(!defended){
+                                setDefended(i, 0);
+                                setReady(i);
+                                ship.loseComponent(diceResult, variable);
+                            }
+                        }
+                        else{
+                            setDefended(i, 0);
+                            setReady(i);
+                            ship.loseComponent(diceResult, variable);
+                        }
+                    }
+                    break;
+
+                case 2:
+                    for(int j = 10; j > 4; j--) {
+                        if (ship.getComponent(j, diceResult).getId() != -1 && ship.getComponent(j, diceResult).getId() != -2) {
+                            variable = j;
+                            Component component = ship.getComponent(j, diceResult);
+                            if (component.getBack().equals(SMOOTH)){
+                                setDefended(i, 1);
+                                setReady(i);
+                                defended = true;
+                                break;
+                            }
+                        }
+                    }
+                    if(!defended){
+                        if(numBatteries > 0){
+                            for(int k = 0; k < listShields.size(); k++){
+                                Shield shield = (Shield) listShields.get(k).getKey();
+                                if(shield.getDir1() == direction.getDirection() || shield.getDir2() == direction.getDirection()){
+                                    setDefended(i, 2);
+                                    defended = true;
+                                    break;
+                                }
+                            }
+                            if(!defended){
+                                setDefended(i, 0);
+                                setReady(i);
+                                ship.loseComponent(variable, diceResult);
+                            }
+                        }else{
+                            setDefended(i, 0);
+                            setReady(i);
+                            ship.loseComponent(variable, diceResult);
+                        }
+                    }
+                    break;
+                case 3:
+                    for(int j = 4; j < 11; j++) {
+                        if (ship.getComponent(diceResult, j).getId() != -1 && ship.getComponent(diceResult, j).getId() != -2) {
+                            this.variable = j;
+                            Component component = ship.getComponent(diceResult, j);
+                            if (component.getLeft() == SMOOTH){
+                                setDefended(i, 1);
+                                setReady(i);
+                                defended = true;
+                                break;
+                            }
+                        }
+                    }
+                    if(!defended){
+                        if(numBatteries > 0){
+                            for(int k = 0; k < listShields.size(); k++){
+                                Shield shield = (Shield) listShields.get(k).getKey();
+                                if(shield.getDir1() == direction.getDirection() || shield.getDir2() == direction.getDirection()){
+                                    setDefended(i, 2);
+                                    defended = true;
+                                    break;
+                                }
+                            }
+                            if(!defended){
+                                setDefended(i, 0);
+                                setReady(i);
+                                ship.loseComponent(diceResult, variable);
+                            }
+                        }else {
+                            setDefended(i, 0);
+                            setReady(i);
+                            ship.loseComponent(diceResult, variable);
+                        }
+                    }
+                    break;
+            }
+        }
+
+        if(allReady()){
+            this.card.nextState();
+        }
     }
 
     @Override

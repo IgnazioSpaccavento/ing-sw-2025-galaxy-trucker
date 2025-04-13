@@ -9,8 +9,7 @@ import org.example.EnumerationType.Dimension;
 import org.example.Game;
 import org.example.GameState;
 import org.example.States.DrawCardState;
-import org.example.States.MeteorSwarm.DefendBigMeteor;
-import org.example.States.MeteorSwarm.DefendSmallMeteor;
+import org.example.States.MeteorSwarm.*;
 
 import static org.example.EnumerationType.Dimension.*;
 import static org.example.EnumerationType.Direction.*;
@@ -32,14 +31,19 @@ public class MeteorSwarm extends AdventureCard{
     @Override
     public void nextState() {
         if(!meteors.isEmpty()){
-            if (meteors.getFirst().getDimension() == SMALL)
-                game.setNewGameState(new DefendSmallMeteor(game, meteors.getFirst().getDirection(), this));
-            else if(meteors.getFirst().getDimension() == BIG)
-                game.setNewGameState(new DefendBigMeteor(game, meteors.getFirst().getDirection(), this));
-
-            meteors.pop();
+            Meteor currMet = meteors.pop();
+            if (currMet.getDimension().equals(SMALL)){
+                DefendSmallMeteor state = new DefendSmallMeteor(this.game, currMet.getDirection(), this);
+                game.setNewGameState(state);
+                state.start();
+            }
+            else if(currMet.getDimension() == BIG){
+                DefendBigMeteor state = new DefendBigMeteor(this.game, currMet.getDirection(), this);
+                game.setNewGameState(state);
+            }
         }
-        else game.setNewGameState(new DrawCardState(game));
+        else
+            game.setNewGameState(new DrawCardState(this.game));
     }
 
     // Getters:

@@ -20,12 +20,12 @@ public class Shield extends Component{
         this.back = this.right;
         this.right = temp;
 
-        this.dir1 ++;
-        this.dir2 ++;
+        this.dir1++;
+        this.dir2++;
     }
 
-    public int getDir1() {return dir1;}
+    public int getDir1() {return this.dir1;}
 
-    public int getDir2() {return dir2;}
+    public int getDir2() {return this.dir2;}
 
 }

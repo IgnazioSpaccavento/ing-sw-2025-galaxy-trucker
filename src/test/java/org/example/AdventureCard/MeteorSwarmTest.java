@@ -19,8 +19,8 @@ import org.example.States.DrawCardState;
 import org.example.States.MeteorSwarm.DefendBigMeteor;
 import org.example.States.MeteorSwarm.DefendSmallMeteor;
 import org.junit.jupiter.api.*;
-
 import java.util.*;
+
 
 public class MeteorSwarmTest {
     Game game;
@@ -65,7 +65,7 @@ public class MeteorSwarmTest {
     }
 
     @Test
-    void OpenSpaceTest(){
+    void MeteorSwarmTest(){
         assertEquals(bigMeteors, card1.getMeteorList());
         assertEquals(smallMeteors, card2.getMeteorList());
 
