@@ -55,11 +55,6 @@ public class ChooseToAttackState extends SmugglersState {
     }
 
     @Override
-    public void addCargo(Player player, int indexChosen, CargoHold cargoHold) {
-
-    }
-
-    @Override
     public void addCargos(Player player, List<MutablePair<Point, Color>> addedCargo) {
 
     }
@@ -175,11 +170,6 @@ public class ChooseToAttackState extends SmugglersState {
     }
 
     @Override
-    public void endCard(Player player) {
-
-    }
-
-    @Override
     public void finishAction(Player player) {
 
     }
@@ -236,11 +226,6 @@ public class ChooseToAttackState extends SmugglersState {
 
     @Override
     public void shiftClockWise90(Player player, int idComponent) {
-
-    }
-
-    @Override
-    public void selectSmooth(Player player, Point coordinates) {
 
     }
 

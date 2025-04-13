@@ -7,6 +7,10 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.example.Components.BatteryComponent;
+import org.example.Components.Component;
+import org.example.Components.Empty;
+import org.example.Components.NotPlaceble;
 import org.example.Components.*;
 import org.example.DataStructures.MutablePair;
 
@@ -60,7 +64,7 @@ public abstract class Ship {
 
     // Ship making:
     public void putComponent(int row, int col, Component component){
-        shipMatrix[row][col] = component;
+        this.shipMatrix[row][col] = component;
         MutablePair<Component, Point> addedComponent = new MutablePair<>(component, new Point(row, col));
         componentTypeLists.computeIfAbsent(component.getClass(), k -> new ArrayList<>()).add(addedComponent);
     }
@@ -72,7 +76,9 @@ public abstract class Ship {
 
     // Getters:
     public int getNumAstronaut(){return this.numAstronaut;}
-    public int getNumBatteries(){return this.numBatteries;}
+    public int getNumBatteries(){
+        return this.numBatteries;
+    }
     public Component getComponent(Point p) {return this.shipMatrix[p.x][p.y];}
     public Component getComponent(int x, int y) {return this.shipMatrix[x][y];}
 

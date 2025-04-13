@@ -65,11 +65,6 @@ public class DefeatSlaversState extends SlaversState{
     }
 
     @Override
-    public void addCargo(Player player, int indexChosen, CargoHold cargoHold) {
-
-    }
-
-    @Override
     public void ready(Player player) {
         if(!allowedToChoose(player, currentPlayer)) {
             throw new IllegalStateException("Not your turn!");
@@ -201,11 +196,6 @@ public class DefeatSlaversState extends SlaversState{
     }
 
     @Override
-    public void endCard(Player player) {
-
-    }
-
-    @Override
     public void finishAction(Player player) {
 
     }
@@ -266,11 +256,6 @@ public class DefeatSlaversState extends SlaversState{
 
     @Override
     public void shiftClockWise90(Player player, int idComponent) {
-
-    }
-
-    @Override
-    public void selectSmooth(Player player, Point coordinates) {
 
     }
 

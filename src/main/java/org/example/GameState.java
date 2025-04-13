@@ -27,7 +27,6 @@ public abstract class GameState {
     public abstract void addAstronaut(Player player, Cabine cabin);
     public abstract void addBattery(Player player, BatteryComponent batteryComponent);
     public abstract void addCargo(Player player, Color color, CargoHold cargoHold);
-    public abstract void addCargo(Player player, int indexChosen, CargoHold cargoHold); //da eliminare
     public abstract void addCargos(Player player, List<MutablePair<Point, Color>> addedCargo);
 
     public abstract void bookComponent(Player player, int idComponent);
@@ -53,7 +52,6 @@ public abstract class GameState {
     public abstract void deselectDoubleCannon(Player player, DoubleCannon cannon, BatteryComponent battery);
     public abstract void deselectDoubleEngine(Player player, DoubleEngine engine, BatteryComponent component);
     public abstract void drawCard(Player player);
-    public abstract void endCard(Player player);
     public abstract void endState(Player player);
     public abstract void finishAction(Player player);
     public abstract void goBack(Player player);
@@ -69,7 +67,6 @@ public abstract class GameState {
     public abstract void removeBattery(Player player, BatteryComponent battery);
     public abstract void removeCargo(Player player, Color color, CargoHold cargoHold);
     public abstract void removeCargo(Player player, int indexCargo1, CargoHold cargoHold1, int indexCargo2, CargoHold cargoHold2);
-    public abstract void selectSmooth(Player player, Point coordinates); //da eliminare
     public abstract void shiftClockWise90(Player player, int idComponent);
     public abstract void takeComponent(Player player, int idComponent);
     public abstract void throwDices(Player player);

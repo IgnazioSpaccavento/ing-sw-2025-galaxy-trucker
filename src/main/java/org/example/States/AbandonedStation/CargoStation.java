@@ -40,27 +40,6 @@ public class CargoStation extends AbandonedStationState {
     public void removeAstronaut(Player player, Cabine cabine) {
 
     }
-    @Override
-    public void addCargo(Player player, int indexChosenCargo, CargoHold c) {
-        if(!allowedToChoose(player, landingPlayer))
-            throw new IllegalStateException("Not your turn!");
-        if(availableCargos.get(indexChosenCargo) != null){
-            Color chosenCargo = availableCargos.get(indexChosenCargo);
-
-            if(chosenCargo != Color.RED && c.getAvailableSpace() > 0){
-                c.addCargo(chosenCargo);
-                availableCargos.add(indexChosenCargo, null);
-                chosenCargosList.add(chosenCargo);
-            }
-            else if(chosenCargo == Color.RED && c.getSpecial() && c.getAvailableSpace() > 0){
-                c.addCargo(chosenCargo);
-                availableCargos.add(indexChosenCargo, null);
-                chosenCargosList.add(chosenCargo);
-            }
-            else System.out.println("Try again!");
-        }
-
-    }
 
     @Override
     public void addCargos(Player player, List<MutablePair<Point, Color>> addedCargo) {
@@ -116,7 +95,20 @@ public class CargoStation extends AbandonedStationState {
 
     @Override
     public void addCargo(Player player, Color color, CargoHold cargoHold) {
-
+        if(!allowedToChoose(player, landingPlayer)) {
+            throw new IllegalStateException("Not your turn!");
+        }
+        if (color.equals(Color.RED) && !cargoHold.getSpecial()) {
+            throw new IllegalArgumentException(player.getNickname() + ", you didn't select a correct cargoHold");
+        }
+        if (cargoHold.getCargo().size() == cargoHold.getSize()) {
+            throw new IllegalArgumentException(player.getNickname() + ", you didn't select an available cargoHold");
+        }
+        if (!availableCargos.contains(color)) {
+            throw new IllegalArgumentException(player.getNickname() + ", you didn't select a correct color");
+        }
+        cargoHold.addCargo(color);
+        availableCargos.remove(color);
     }
 
 
@@ -228,12 +220,6 @@ public class CargoStation extends AbandonedStationState {
 
     }
 
-
-    @Override
-    public void endCard(Player player) {
-
-    }
-
     @Override
     public void finishAction(Player player) {
 
@@ -274,15 +260,8 @@ public class CargoStation extends AbandonedStationState {
 
     }
 
-
-
     @Override
     public void shiftClockWise90(Player player, int idComponent) {
-
-    }
-
-    @Override
-    public void selectSmooth(Player player, Point coordinates) {
 
     }
 

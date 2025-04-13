@@ -171,11 +171,6 @@ public class DeclareCannonPowerState extends PiratesState{
     }
 
     @Override
-    public void endCard(Player player) {
-
-    }
-
-    @Override
     public void finishAction(Player player) {
 
     }
@@ -251,17 +246,7 @@ public class DeclareCannonPowerState extends PiratesState{
     }
 
     @Override
-    public void addCargo(Player player, int indexChosen, CargoHold cargoHold) {
-
-    }
-
-    @Override
     public void shiftClockWise90(Player player, int idComponent) {
-
-    }
-
-    @Override
-    public void selectSmooth(Player player, Point coordinates) {
 
     }
 

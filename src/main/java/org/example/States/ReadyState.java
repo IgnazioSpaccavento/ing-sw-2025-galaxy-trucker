@@ -35,11 +35,6 @@ public class ReadyState extends GameState {
     }
 
     @Override
-    public void addCargo(Player player, int indexChosen, CargoHold cargoHold) {
-
-    }
-
-    @Override
     public void addCargos(Player player, List<MutablePair<Point, Color>> addedCargo) {
 
     }
@@ -150,11 +145,6 @@ public class ReadyState extends GameState {
     }
 
     @Override
-    public void endCard(Player player) {
-
-    }
-
-    @Override
     public void endState(Player player) {
 
     }
@@ -226,11 +216,6 @@ public class ReadyState extends GameState {
 
     @Override
     public void removeCargo(Player player, int indexCargo1, CargoHold cargoHold1, int indexCargo2, CargoHold cargoHold2) {
-
-    }
-
-    @Override
-    public void selectSmooth(Player player, Point coordinates) {
 
     }
 

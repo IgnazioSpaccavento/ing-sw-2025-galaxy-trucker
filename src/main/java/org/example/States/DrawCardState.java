@@ -10,11 +10,8 @@ import java.awt.*;
 import java.util.List;
 
 public class DrawCardState extends GameState {
-    private Game game;
-
     public DrawCardState(Game game) {
         super(game);
-        this.game = getGame();
     }
 
 
@@ -30,11 +27,6 @@ public class DrawCardState extends GameState {
 
     @Override
     public void addCargo(Player player, Color color, CargoHold cargoHold) {
-
-    }
-
-    @Override
-    public void addCargo(Player player, int indexChosen, CargoHold cargoHold) {
 
     }
 
@@ -127,9 +119,6 @@ public class DrawCardState extends GameState {
     public void throwDices(Player player) {
 
     }
-
-    @Override
-    public void selectSmooth(Player player, Point coordinates) {}
     @Override
     public void declareCabines(Player player, java.util.List<Point> hitCabin){}
 
@@ -212,6 +201,4 @@ public class DrawCardState extends GameState {
 
     @Override
     public void chooseToAttack(Player player, boolean choice) {}
-    @Override
-    public void endCard(Player player) {}
 }

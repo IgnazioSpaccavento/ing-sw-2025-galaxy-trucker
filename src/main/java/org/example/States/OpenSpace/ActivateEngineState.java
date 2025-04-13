@@ -1,5 +1,6 @@
 package org.example.States.OpenSpace;
 import org.example.Components.*;
+import org.example.Components.BatteryComponent;
 import org.example.Components.Component;
 import org.example.DataStructures.MutablePair;
 import org.example.Game;
@@ -209,11 +210,6 @@ public class ActivateEngineState extends OpenSpaceState{
     }
 
     @Override
-    public void endCard(Player player) {
-
-    }
-
-    @Override
     public void finishAction(Player player) {
 
     }
@@ -282,17 +278,7 @@ public class ActivateEngineState extends OpenSpaceState{
     }
 
     @Override
-    public void addCargo(Player player, int indexChosen, CargoHold cargoHold) {
-
-    }
-
-    @Override
     public void shiftClockWise90(Player player, int idComponent) {
-
-    }
-
-    @Override
-    public void selectSmooth(Player player, Point coordinates) {
 
     }
 
@@ -305,8 +291,6 @@ public class ActivateEngineState extends OpenSpaceState{
     public void uncoverComponent(Player player, int idComponent) {
 
     }
-
-
 
     @Override
     public void endState(Player player) {

@@ -31,11 +31,6 @@ public class NoActionState extends GameState {
     }
 
     @Override
-    public void addCargo(Player player, int indexChosen, CargoHold cargoHold) {
-
-    }
-
-    @Override
     public void addCargos(Player player, java.util.List<MutablePair<Point, Color>> addedCargo) {
 
     }
@@ -151,11 +146,6 @@ public class NoActionState extends GameState {
     }
 
     @Override
-    public void endCard(Player player) {
-
-    }
-
-    @Override
     public void endState(Player player) {
 
     }
@@ -227,11 +217,6 @@ public class NoActionState extends GameState {
 
     @Override
     public void removeCargo(Player player, int indexCargo1, CargoHold cargoHold1, int indexCargo2, CargoHold cargoHold2) {
-
-    }
-
-    @Override
-    public void selectSmooth(Player player, Point coordinates) {
 
     }
 

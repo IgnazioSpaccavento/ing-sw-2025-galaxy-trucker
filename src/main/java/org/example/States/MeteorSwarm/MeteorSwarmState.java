@@ -1,70 +1,106 @@
 package org.example.States.MeteorSwarm;
 import org.example.*;
 import org.example.Components.BatteryComponent;
+import org.example.Components.Component;
+import org.example.DataStructures.MutablePair;
+import org.example.Ship.Ship;
 
 import javax.imageio.plugins.tiff.BaselineTIFFTagSet;
+import java.awt.*;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 
 
 
 public abstract class MeteorSwarmState extends GameState {
     List<Integer> defended;
-    List<Player> ready;
-    List<BatteryComponent> usedComponent;
-    int diceResult;
+    List<Integer> ready;
+    List<MutablePair<Player, BatteryComponent>> usedComponent;
+    Point diceResult;
 
 
     /// CONSTRUCTOR:
     public MeteorSwarmState(Game game){super(game);}
 
-    /// METHODS:
-    public void setDefended(int index, int defended){
-        if(this.defended != null)
-            this.defended.add(index, defended);
-        else{
-            this.defended = new ArrayList<>();
-            this.defended.add(index, defended);
-        }
-    }
-    public List<Integer> getDefended(){return this.defended;}
-    public int getDefended(int i){return this.defended.get(i);}
 
-    public void setReady(int index, Player player){
-        if(ready != null)
-            ready.add(index, player);
-        else {
-            ready = new ArrayList<>();
-            ready.add(index, player);
-        }
-    }
-    public List<Player> getReady(){return this.ready;}
-    public int getReadySize(){
-        if(ready != null) return ready.size();
-        else return 0;
+    public boolean allReady(){
+        for(int i = 0; i < getReadySize(); i++)
+            if(ready.get(i) == -1)
+                return false;
+
+        return true;
     }
 
-    public void refreshDefended(){
-        defended.clear();;
+    // defend:
+    public void initDefended(){
+        defended = new ArrayList<>();
+        for(int i = 0; i < game.getRanking().size(); i++)
+            defended.add(0);
     }
-    public void refreshReady(){ready.clear();}
+    public void setDefended(int index, int defended){this.defended.set(index, defended);}
+    public List<Integer> getDefended(){return defended;}
+    public int getDefended(int i){return defended.get(i);}
 
-    public void setDiceResult(int diceResult){
-        this.diceResult = diceResult;
+    // ready:
+    public void initReady(){
+        this.ready = new ArrayList<>();
+        for(int i = 0; i < game.getRanking().size(); i++)
+            this.ready.add(-1);
+    }
+    public void setReady(int pIndex){
+        this.ready.set(pIndex, 1);
+    }
+    public List<Integer> getReady(){return ready;}
+    public int getReadySize(){return ready.size();}
+
+    // usedComponent:
+    public void initUsedComponent(){
+        this.usedComponent = new ArrayList<>();
+    }
+    public void setUsedComponent(Player player, BatteryComponent usedComponent){
+        MutablePair<Player, BatteryComponent> newPair = new MutablePair<>(player, usedComponent);
+        this.usedComponent.add(newPair);
+    }
+    public BatteryComponent getUsedComponent(Player player){
+        int i;
+        for(i = 0; i < usedComponent.size(); i++)
+            if(usedComponent.get(i).getKey().equals(player))
+                break;
+
+        return this.usedComponent.get(i).getValue();
+
+    }
+    public List<MutablePair<Player, BatteryComponent>> getListUsedComponent(){return this.usedComponent;}
+    public void removeUsedComponent(Player player){
+        int i;
+        for(i = 0; i < usedComponent.size(); i++)
+            if(usedComponent.get(i).getKey().equals(player))
+                usedComponent.remove(i);
     }
 
-    public int getDiceResult(){return this.diceResult;}
-
-    public void setUsedComponent(int index, BatteryComponent usedComponent){
-        if(this.usedComponent == null)
-            this.usedComponent = new ArrayList<>();
-
-        this.usedComponent.add(index, usedComponent);
-
+    // diceResult
+    public void setDiceResult(){
+        Random rand = new Random();
+        int x = rand.nextInt(6) + 1;
+        int y = rand.nextInt(6) + 1;
+        this.diceResult = new Point(x, y);
     }
-    public BatteryComponent getUsedComponent(int index){
-        return this.usedComponent.get(index);
+    public Point getDiceResult(){return this.diceResult;}
+
+
+    // Just for testing:
+    public void setDiceResult(int x, int y){
+        this.diceResult = new Point(x, y);
     }
 
-    public List<BatteryComponent> getListUsedComponent(){return this.usedComponent;}
+
+    public int getNumBatteries(Ship ship){
+        int res = 0;
+        List<MutablePair<Component, Point>> listBatteries = ship.getComponentType(BatteryComponent.class);
+        for(int h = 0; h < ship.getComponentType(BatteryComponent.class).size(); h++)
+            res += ((BatteryComponent) listBatteries.get(h).getKey()).getAvailability();
+
+        return res;
+    }
 }

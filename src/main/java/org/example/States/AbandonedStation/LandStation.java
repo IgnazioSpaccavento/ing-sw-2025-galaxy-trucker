@@ -105,11 +105,6 @@ public class LandStation extends AbandonedStationState {
     }
 
     @Override
-    public void addCargo(Player player, int indexChosen, CargoHold cargoHold) {
-
-    }
-
-    @Override
     public void drawCard(Player player) {
 
     }
@@ -225,11 +220,6 @@ public class LandStation extends AbandonedStationState {
     }
 
     @Override
-    public void selectSmooth(Player player, Point coordinates) {
-
-    }
-
-    @Override
     public void declareCabines(Player player, List<Point> hitCabin) {
 
     }
@@ -271,11 +261,6 @@ public class LandStation extends AbandonedStationState {
 
     @Override
     public void chooseToAttack(Player player, boolean choice) {
-
-    }
-
-    @Override
-    public void endCard(Player player) {
 
     }
 

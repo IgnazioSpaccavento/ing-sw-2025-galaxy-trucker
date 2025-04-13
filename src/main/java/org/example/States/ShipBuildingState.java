@@ -40,11 +40,6 @@ public class ShipBuildingState extends GameState {
     }
 
     @Override
-    public void addCargo(Player player, int indexChosen, CargoHold cargoHold) {
-
-    }
-
-    @Override
     public void addCargos(Player player, List<MutablePair<Point, Color>> addedCargo) {
 
     }
@@ -131,11 +126,6 @@ public class ShipBuildingState extends GameState {
     public void shiftClockWise90(Player player, int idComponent) {
         Component comp = this.allTheComponents.get(idComponent);
         comp.shiftClockWise90();
-    }
-
-    @Override
-    public void selectSmooth(Player player, Point coordinates) {
-
     }
 
     @Override
@@ -251,12 +241,6 @@ public class ShipBuildingState extends GameState {
 
     @Override
     public void declareCabines(Player player, List<Point> hitCabin) {
-
-    }
-
-
-    @Override
-    public void endCard(Player player) {
 
     }
 

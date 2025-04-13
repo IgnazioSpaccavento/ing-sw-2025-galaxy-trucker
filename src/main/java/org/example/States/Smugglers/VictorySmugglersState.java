@@ -43,7 +43,7 @@ public class VictorySmugglersState extends SmugglersState {
             throw new IllegalStateException("Not your turn!");
         }
         if (color.equals(Color.RED) && !cargoHold.getSpecial()) {
-            throw new IllegalArgumentException(player.getNickname() + ", you didn't select an available cargoHold");
+            throw new IllegalArgumentException(player.getNickname() + ", you didn't select a correct cargoHold");
         }
         if (cargoHold.getCargo().size() == cargoHold.getSize()) {
             throw new IllegalArgumentException(player.getNickname() + ", you didn't select an available cargoHold");
@@ -54,12 +54,6 @@ public class VictorySmugglersState extends SmugglersState {
         cargoHold.addCargo(color);
         cargoToAdd.remove(color);
     }
-
-    @Override
-    public void addCargo(Player player, int indexChosen, CargoHold cargoHold) {
-
-    }
-
 
     @Override
     public void removeCargo(Player player, Color color, CargoHold cargoHold) {
@@ -204,11 +198,6 @@ public class VictorySmugglersState extends SmugglersState {
     }
 
     @Override
-    public void endCard(Player player) {
-
-    }
-
-    @Override
     public void finishAction(Player player) {
 
     }
@@ -275,11 +264,6 @@ public class VictorySmugglersState extends SmugglersState {
 
     @Override
     public void shiftClockWise90(Player player, int idComponent) {
-
-    }
-
-    @Override
-    public void selectSmooth(Player player, Point coordinates) {
 
     }
 

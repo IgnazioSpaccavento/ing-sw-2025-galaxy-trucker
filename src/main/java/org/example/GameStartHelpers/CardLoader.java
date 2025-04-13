@@ -3,9 +3,7 @@ package org.example.GameStartHelpers;
 import java.awt.Color;
 import java.io.FileReader;
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
+import java.util.*;
 
 import org.example.AdventureCard.AbandonedShip;
 import org.example.AdventureCard.AbandonedStation;
@@ -396,7 +394,7 @@ public class CardLoader {
             
             // Caricamento dell'array di meteore
             JSONArray meteorsArray = (JSONArray) cardObject.get("meteor");
-            List<Meteor> meteors = new ArrayList<>();
+            Deque<Meteor> meteors = new ArrayDeque<>();
             
             for (Object meteorObj : meteorsArray) {
                 JSONObject meteorObject = (JSONObject) meteorObj;

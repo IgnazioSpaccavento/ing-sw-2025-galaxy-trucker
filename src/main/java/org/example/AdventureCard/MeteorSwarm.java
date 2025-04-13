@@ -9,41 +9,44 @@ import org.example.EnumerationType.Dimension;
 import org.example.Game;
 import org.example.GameState;
 import org.example.States.DrawCardState;
-import org.example.States.MeteorSwarm.DefendBigMeteor;
-import org.example.States.MeteorSwarm.DefendSmallMeteor;
+import org.example.States.MeteorSwarm.*;
+
+import static org.example.EnumerationType.Dimension.*;
+import static org.example.EnumerationType.Direction.*;
 
 public class MeteorSwarm extends AdventureCard{
-    private List<Meteor> meteors;
-    private Deque<GameState> phases;
-    
-    public MeteorSwarm(List<Meteor> meteors, int id, int level){
+    private Deque<Meteor> meteors;
+
+    public MeteorSwarm(Deque<Meteor> meteors, int id, int level){
         super(id, level);
-        this.meteors = new ArrayList<>();
-        this.meteors.addAll(meteors);
-        this.phases = new ArrayDeque<>();
+        this.meteors = meteors;
     }
 
     @Override
     public void playCard(Game game) {
         this.game = game;
-        for(int i = 0; i < meteors.size(); i++){
-            if(meteors.get(i).getDimension() == Dimension.SMALL)
-                phases.add(new DefendSmallMeteor(game, meteors.get(i).getDirection(), this));
-            else
-                phases.add(new DefendBigMeteor(game, meteors.get(i).getDirection(), this));
-        }
-
         nextState();
     }
 
     @Override
     public void nextState() {
-        if(phases.peek() != null)
-            game.setNewGameState(phases.pop());
-        else game.setNewGameState(new DrawCardState(game));
+        if(!meteors.isEmpty()){
+            Meteor currMet = meteors.pop();
+            if (currMet.getDimension().equals(SMALL)){
+                DefendSmallMeteor state = new DefendSmallMeteor(this.game, currMet.getDirection(), this);
+                game.setNewGameState(state);
+                state.start();
+            }
+            else if(currMet.getDimension() == BIG){
+                DefendBigMeteor state = new DefendBigMeteor(this.game, currMet.getDirection(), this);
+                game.setNewGameState(state);
+            }
+        }
+        else
+            game.setNewGameState(new DrawCardState(this.game));
     }
 
     // Getters:
-    public List<Meteor> getMeteorList(){return meteors;}
+    public Deque<Meteor> getMeteorList(){return meteors;}
 
 }
