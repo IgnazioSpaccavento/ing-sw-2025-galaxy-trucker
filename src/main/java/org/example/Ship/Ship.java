@@ -1,6 +1,6 @@
 package org.example.Ship;
 
-import java.awt.Point;
+import java.awt.*;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -142,6 +142,11 @@ public abstract class Ship {
                 result += 2;
             }
         }
+        return result;
+    }
+
+    public List<Color> getCargoToRemove(int num) {
+        List<Color> result = new ArrayList<>();
         return result;
     }
 
