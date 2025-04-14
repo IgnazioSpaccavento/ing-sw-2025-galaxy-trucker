@@ -44,6 +44,9 @@ public class Game {
     public int getLevel(){
         return this.level;
     }
+    public void setLevel(int level){
+        this.level = level;
+    }
 
     public void setNewGameState(GameState newState){
         this.currState = newState;
@@ -54,15 +57,15 @@ public class Game {
     }
 
     public Stack<AdventureCard> getDeck(){return this.deck;}
-    
+
     public void setDeck(Stack<AdventureCard> deck) {this.deck = deck;}
-    
+
     public Stack<Component> getAvailableComponents() {return this.availableComponent;}
-    
+
     public void setAvailableComponents(Stack<Component> components) {this.availableComponent = components;}
-    
+
     public List<List<AdventureCard>> getSmallDecks() {return this.smallDecks;}
-    
+
     public void setSmallDecks(List<List<AdventureCard>> smallDecks) {this.smallDecks = smallDecks;}
 
     public void stepForward(Player player, int steps){
@@ -128,7 +131,7 @@ public class Game {
 
             SetGame setGame = new SetGame();
             setGame.initializeGame(this);
-            
+
         } catch (IOException | ParseException e) {
             System.err.println("Error during the initialization of the game: " + e.getMessage());
             e.printStackTrace();
