@@ -12,18 +12,20 @@ import java.util.List;
 
 public class DefeatSmugglersState extends SmugglersState {
     Smugglers card;
-    int lostCargo;
     int removedBatteries;
+    int batteriesToRemove;
     List<Color> removedCargos;
+    List<Color> cargoToRemove;
     int currentPlayer;
 
     public DefeatSmugglersState(Game game, Smugglers card, int currentPlayer, int lostCargo) {
         super(game);
         this.card = card;
-        this.lostCargo = lostCargo;
         this.currentPlayer = currentPlayer;
         this.removedBatteries = 0;
         this.removedCargos = new ArrayList<>();
+        this.cargoToRemove = game.getRanking().get(currentPlayer).getKey().getShip().getCargoToRemove(lostCargo);
+        this.batteriesToRemove = lostCargo - cargoToRemove.size();
     }
 
     @Override
@@ -31,11 +33,15 @@ public class DefeatSmugglersState extends SmugglersState {
         if(!allowedToChoose(player, currentPlayer)) {
             throw new IllegalStateException("Not your turn!");
         }
+        if (!cargoToRemove.contains(color)) {
+            throw new IllegalArgumentException(player.getNickname() + ", you didn't select a correct cargo to remove");
+        }
         if(!cargoHold.getCargo().contains(color)) {
             throw new IllegalArgumentException(player.getNickname() + ", you didn't select a correct cargoHold");
         }
         cargoHold.removeCargo(color);
         removedCargos.add(color);
+        cargoToRemove.remove(color);
     }
 
     @Override
@@ -51,6 +57,7 @@ public class DefeatSmugglersState extends SmugglersState {
         }
         cargoHold.addCargo(color);
         removedCargos.remove(color);
+        cargoToRemove.add(color);
     }
 
     @Override
@@ -63,11 +70,15 @@ public class DefeatSmugglersState extends SmugglersState {
         if(!allowedToChoose(player, currentPlayer)) {
             throw new IllegalStateException("Not your turn!");
         }
+        if (batteriesToRemove == 0) {
+            throw new IllegalArgumentException(player.getNickname() + ", you don't have to remove a battery");
+        }
         if(battery.getAvailability() == 0) {
             throw new IllegalArgumentException(player.getNickname() + ", you didn't select a correct batteryComponent");
         }
         battery.removeBattery();
         removedBatteries++;
+        batteriesToRemove--;
     }
 
     @Override
@@ -83,6 +94,7 @@ public class DefeatSmugglersState extends SmugglersState {
         }
         battery.setAvailable(battery.getAvailability()+1);
         removedBatteries--;
+        batteriesToRemove++;
     }
 
 
@@ -90,7 +102,7 @@ public class DefeatSmugglersState extends SmugglersState {
     public void ready(Player player) {
         if(!allowedToChoose(player, currentPlayer))
             throw new IllegalStateException("Not your turn!");
-        if ((removedBatteries + removedCargos.size() != lostCargo)) {
+        if (batteriesToRemove != 0 || !cargoToRemove.isEmpty()) {
             throw new IllegalStateException(player.getNickname() + ", you didn't removed all cargos");
         }
         card.nextPlayer();

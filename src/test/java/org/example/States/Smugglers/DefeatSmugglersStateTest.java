@@ -27,8 +27,8 @@ class DefeatSmugglersStateTest {
     DefeatSmugglersState state;
     List<MutablePair<Player, Integer>> ranking;
     CargoHold cargoHold;
+    CargoHold cargoHold2;
     BatteryComponent battery;
-
 
     @BeforeEach
     public void setup() {
@@ -39,12 +39,20 @@ class DefeatSmugglersStateTest {
         ranking.add(new MutablePair<>(player1, 0));
         ranking.add(new MutablePair<>(player2, 1));
         game.setRanking(ranking);
+
         smugglers = new Smugglers(2, 3, Arrays.asList(Color.RED, Color.BLUE), 2, 1, 2);
+
         cargoHold = new CargoHold(SMOOTH, SMOOTH, SMOOTH, UNIVERSAL, 2, true, 2);
+        cargoHold2 = new CargoHold(SMOOTH, SMOOTH, SMOOTH, UNIVERSAL, 2, true, 2);
         battery = new BatteryComponent(SMOOTH, SMOOTH, SMOOTH, UNIVERSAL, 1, 2);
+
         player1.getShip().putComponent(1, 1, cargoHold);
         player1.getShip().putComponent(1, 2, battery);
+
+        cargoHold.addCargo(Color.RED);
+
         state = new DefeatSmugglersState(game, smugglers, 0, 2);
+
         smugglers.playCard(game);
         smugglers.setDefeat(0);
         smugglers.nextState();
@@ -52,7 +60,6 @@ class DefeatSmugglersStateTest {
 
     @Test
     public void removeCargo_removesCorrectly() {
-        cargoHold.addCargo(Color.RED);
         assertEquals(1, cargoHold.getNumOfCargoByColor(Color.RED));
         state.removeCargo(player1, Color.RED, cargoHold);
         assertEquals(0, cargoHold.getNumOfCargoByColor(Color.RED));
@@ -60,7 +67,13 @@ class DefeatSmugglersStateTest {
 
     @Test
     public void removeCargoThrowsIfColorNotPresent() {
-    assertThrows(IllegalArgumentException.class, () -> state.removeCargo(player1, Color.RED, cargoHold));
+        state.removeCargo(player1, Color.RED, cargoHold);
+        assertThrows(IllegalArgumentException.class, () -> state.removeCargo(player1, Color.RED, cargoHold));
+    }
+
+    @Test
+    public void removeCargoThrowsIfColorNotPresentInCargoHold() {
+        assertThrows(IllegalArgumentException.class, () -> state.removeCargo(player1, Color.RED, cargoHold2));
     }
 
     @Test
@@ -70,7 +83,6 @@ class DefeatSmugglersStateTest {
 
     @Test
     public void addCargoAddsCorrectly() {
-        cargoHold.addCargo(Color.RED);
         state.removeCargo(player1, Color.RED, cargoHold);
         state.addCargo(player1, Color.RED, cargoHold);
         assertEquals(1, cargoHold.getNumOfCargoByColor(Color.RED));
@@ -83,7 +95,6 @@ class DefeatSmugglersStateTest {
 
     @Test
     public void addCargoIfCargoHoldFull() {
-        cargoHold.addCargo(Color.RED);
         state.removeCargo(player1, Color.RED, cargoHold);
         cargoHold.addCargo(Color.RED);
         cargoHold.addCargo(Color.RED);
@@ -92,17 +103,25 @@ class DefeatSmugglersStateTest {
 
     @Test
     public void addCargoWrongPlayer() {
+        state.removeCargo(player1, Color.RED, cargoHold);
         assertThrows(IllegalStateException.class, () -> state.addCargo(player2, Color.RED, cargoHold));
     }
 
     @Test
-    public void removeBattery_removesCorrectly() {
+    public void removeBatteryRemovesCorrectly() {
+        assertEquals(2, battery.getAvailability());
         state.removeBattery(player1, battery);
         assertEquals(1, battery.getAvailability());
     }
 
     @Test
-    void removeBatteryFailsIfZero() {
+    void removeBatteryToRemoveZero() {
+        state.removeBattery(player1, battery);
+        assertThrows(IllegalArgumentException.class, () -> state.removeBattery(player1, battery));
+    }
+
+    @Test
+    void removeBatteryComponentEmpty() {
         battery.removeBattery();
         battery.removeBattery();
         assertThrows(IllegalArgumentException.class, () -> state.removeBattery(player1, battery));
@@ -133,19 +152,24 @@ class DefeatSmugglersStateTest {
 
     @Test
     public void addBatteryWrongPlayer() {
+        state.removeBattery(player1, battery);
         assertThrows(IllegalStateException.class, () -> state.addBattery(player2, battery));
     }
 
     @Test
-    void readyFailsIfNotAllRemoved() {
-        cargoHold.addCargo(Color.RED);
+    void readyFailsIfNotAllBatteriesRemoved() {
         state.removeCargo(player1, Color.RED, cargoHold);
         assertThrows(IllegalStateException.class, () -> state.ready(player1));
     }
 
     @Test
+    void readyFailsIfNotAllCargosRemoved() {
+        state.removeBattery(player1, battery);
+        assertThrows(IllegalStateException.class, () -> state.ready(player1));
+    }
+
+    @Test
     void readySucceedsIfAllRemoved() {
-        cargoHold.addCargo(Color.RED);
         state.removeCargo(player1, Color.RED, cargoHold);
         state.removeBattery(player1, battery);
         assertDoesNotThrow(() -> state.ready(player1));
