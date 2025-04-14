@@ -144,7 +144,7 @@
       <recent name="org.example.EnumerationType" />
     </key>
   </component>
-  <component name="RunManager" selected="JUnit.DefeatSmugglersStateTest">
+  <component name="RunManager">
     <configuration name="RMIServer" type="Application" factoryName="Application" singleton="false" temporary="true" nameIsGenerated="true">
       <option name="MAIN_CLASS_NAME" value="org.example.RMI.RMIServer" />
       <module name="untitled" />
@@ -392,7 +392,7 @@
     <SUITE FILE_PATH="coverage/sw_2025$PlanetsTest.ic" NAME="PlanetsTest Coverage Results" MODIFIED="1744274308343" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
       <FILTER>org.example.AdventureCard.*</FILTER>
     </SUITE>
-    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$DefeatSmugglersStateTest.ic" NAME="DefeatSmugglersStateTest Coverage Results" MODIFIED="1744646889547" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
+    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$DefeatSmugglersStateTest.ic" NAME="DefeatSmugglersStateTest Coverage Results" MODIFIED="1744647250522" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
       <FILTER>org.example.States.Smugglers.*</FILTER>
     </SUITE>
     <SUITE FILE_PATH="coverage/sw_2025$StarDustTest.ic" NAME="StarDustTest Coverage Results" MODIFIED="1744191457040" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">

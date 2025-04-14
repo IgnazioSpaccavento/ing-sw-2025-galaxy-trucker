@@ -147,7 +147,6 @@ public abstract class Ship {
 
     public List<Color> getCargoToRemove(int num) {
         List<Color> result = new ArrayList<>();
-        result.add(Color.RED);
         return result;
     }
 
