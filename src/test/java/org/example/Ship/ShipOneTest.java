@@ -25,8 +25,8 @@ public class ShipOneTest{
         Component singleCannon = new SingleCannon(FUNCTION, UNIVERSAL, SMOOTH, SMOOTH, 12);
         Component doubleCannon = new DoubleCannon(FUNCTION, UNIVERSAL, UNIVERSAL, SMOOTH, 13);
 
-        ship.putComponent(8, 9, singleCannon);
-        ship.putComponent(8, 8, doubleCannon);
+        ship.putComponent(7, 9, singleCannon);
+        ship.putComponent(7, 8, doubleCannon);
 
         List<MutablePair<Component, Point>> listSingleCannons = ship.getComponentType(SingleCannon.class);
         List<MutablePair<Component, Point>> listDoubleCannons = ship.getComponentType(DoubleCannon.class);
