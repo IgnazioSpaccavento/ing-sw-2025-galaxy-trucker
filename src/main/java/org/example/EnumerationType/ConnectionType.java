@@ -17,6 +17,10 @@ public enum ConnectionType {
         throw new IllegalArgumentException("Not valid!");
     }
 
+    public boolean checkCompatibility(ConnectionType type) {
+        return this == UNIVERSAL || type == UNIVERSAL || this == type;
+    }
+
     // Getters:
     public String getValue() {
         return value;

@@ -1,19 +1,22 @@
 package org.example.Ship;
 
-import java.awt.*;
+import java.awt.Color;
+import java.awt.Point;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Queue;
 
-import org.example.Components.BatteryComponent;
+import org.example.Components.Cabine;
 import org.example.Components.Component;
 import org.example.Components.Empty;
 import org.example.Components.NotPlaceble;
-import org.example.Components.*;
+import org.example.Components.SingleCannon;
+import org.example.Components.SingleEngine;
 import org.example.DataStructures.MutablePair;
-
 import static org.example.EnumerationType.ConnectionType.FUNCTION;
 import static org.example.EnumerationType.ConnectionType.SMOOTH;
 
@@ -24,21 +27,24 @@ public abstract class Ship {
     private Map<Integer, Integer> vulnerableBack;
     private Map<Integer, Integer> vulnerableLeft;
 
-    private int numLostComponent;
+    private List<Component> lostComponents;
     private int numBatteries;
     private int numAstronaut;
     private int bookableComponent;
     private List<Integer> bookedComponents;
     protected Component shipMatrix[][];
 
+    Map<Point, List<Point>> adjacencyList;
+
     public Ship() {
-        this.numLostComponent = 0;
+        this.lostComponents = new ArrayList<>();
         this.numBatteries = 0;
         this.numAstronaut = 0;
         this.bookableComponent = 2;
         bookedComponents = new ArrayList<>();
         this.shipMatrix = new Component[11][12];
         this.componentTypeLists = new HashMap<>();
+        this.adjacencyList = new HashMap<>();
     }
 
     // Ship initialization:
@@ -63,11 +69,6 @@ public abstract class Ship {
     }
 
     // Ship making:
-    public void putComponent(int row, int col, Component component){
-        this.shipMatrix[row][col] = component;
-        MutablePair<Component, Point> addedComponent = new MutablePair<>(component, new Point(row, col));
-        componentTypeLists.computeIfAbsent(component.getClass(), k -> new ArrayList<>()).add(addedComponent);
-    }
 
     public void bookComponent(int id){
         bookedComponents.add(id);
@@ -92,23 +93,77 @@ public abstract class Ship {
         this.numAstronaut = numAstronaut;
     }
 
-    /**
-     * Removes the component in position (x, y) and increases numLostComponent
-     * @param x the x coordinate
-     * @param y the x coordinate
-     */
     public void loseComponent(int x, int y) {
-        numLostComponent++;
+        lostComponents.add(shipMatrix[x][y]);
         shipMatrix[x][y] = new Empty(SMOOTH,SMOOTH,SMOOTH,SMOOTH,-2);
-        chainLoss(x, y);
+        chainLoss();
     }
 
-    /**
-     * Manages the chain loss caused by the removals of one component from the ship
-     * @param x
-     * @param y
-     */
-    public void chainLoss(int x, int y){
+    public void putComponent(int x, int y, Component component){
+        shipMatrix[x][y] = component;
+        MutablePair<Component, Point> addedComponent = new MutablePair<>(component, new Point(x, y));
+        componentTypeLists.computeIfAbsent(component.getClass(), k -> new ArrayList<>()).add(addedComponent);
+        addAdjacency(new Point(x, y));
+    }
+
+    public void putComponent(Point p, Component component){
+        shipMatrix[p.x][p.y] = component;
+        MutablePair<Component, Point> addedComponent = new MutablePair<>(component, p);
+        componentTypeLists.computeIfAbsent(component.getClass(), k -> new ArrayList<>()).add(addedComponent);
+        addAdjacency(p);
+    }
+
+    public void addAdjacency(Point p){
+        Component component = getComponent(p);
+        Component topComponent = getComponent(p.x-1, p.y);
+        Component leftComponent = getComponent(p.x, p.y-1);
+        Component bottomComponent = getComponent(p.x+1, p.y);
+        Component rightComponent = getComponent(p.x, p.y+1);
+
+        if(component.getFront().checkCompatibility(topComponent.getBack()))
+            adjacencyList.computeIfAbsent(p, k -> new ArrayList<>()).add(new Point(p.x-1,p.y));
+
+        if(component.getBack().checkCompatibility(bottomComponent.getFront()))
+            adjacencyList.computeIfAbsent(p, k -> new ArrayList<>()).add(new Point(p.x+1,p.y));
+
+        if(component.getLeft().checkCompatibility(leftComponent.getRight()))
+            adjacencyList.computeIfAbsent(p, k -> new ArrayList<>()).add(new Point(p.x,p.y-1));
+
+        if(component.getRight().checkCompatibility(rightComponent.getLeft()))
+            adjacencyList.computeIfAbsent(p, k -> new ArrayList<>()).add(new Point(p.x,p.y+1));
+
+    }
+
+    public void chainLoss(){
+        List<Point> visited = new ArrayList<>();
+        Queue<Point> queue = new ArrayDeque<>();
+        Point p = new Point(7, 7);
+        queue.add(p);
+
+        while(!queue.isEmpty()){
+            Point current = queue.remove();
+
+            if(!visited.contains(current)){
+                visited.add(current);
+                queue.addAll(adjacencyList.get(current));
+            }
+        }
+
+        for (int i = 0; i < shipMatrix.length; i++) {
+            for (int j = 0; j < shipMatrix[i].length; j++) {
+                Point currentPoint = new Point(i, j);
+                Component currentComponent = shipMatrix[i][j];
+                if (!visited.contains(currentPoint) && currentComponent != null &&
+                        !getComponentType(NotPlaceble.class).stream()
+                                .anyMatch(pair -> pair.getKey().equals(currentComponent)) &&
+                        !getComponentType(Empty.class).stream()
+                                .anyMatch(pair -> pair.getKey().equals(currentComponent))) {
+
+                    loseComponent(i, j);
+
+                }
+            }
+        }
     }
 
     public double getCannonStrength() {

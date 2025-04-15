@@ -45,7 +45,7 @@ public class DefendSmallMeteorTest {
 
         // Player 2 could defend himself thanks to Shield + Battery Component ==> defended(1) = 2
         Ship ship2 = new ShipOne();
-        ship2.putComponent(8, 6, new Shield(UNIVERSAL,UNIVERSAL, UNIVERSAL, UNIVERSAL, 12, 0, 1));
+        ship2.putComponent(8, 6, new Shield(UNIVERSAL,UNIVERSAL, UNIVERSAL, UNIVERSAL, 12));
         ship2.putComponent(8, 7, new BatteryComponent(UNIVERSAL, UNIVERSAL, UNIVERSAL, UNIVERSAL, 13, 3));
         ship2.putComponent(8, 8, new BatteryComponent(UNIVERSAL, UNIVERSAL, UNIVERSAL, UNIVERSAL, 116, 3));
         player2 = new Player("Ignazio", yellow, 1);
@@ -126,7 +126,7 @@ public class DefendSmallMeteorTest {
 
         // Player 2 could defend himself thanks to Shield + Battery Component ==> defended(1) = 2
         Ship ship2 = new ShipOne();
-        ship2.putComponent(8, 6, new Shield(UNIVERSAL,UNIVERSAL, UNIVERSAL, UNIVERSAL, 12, 0, 1));
+        ship2.putComponent(8, 6, new Shield(UNIVERSAL,UNIVERSAL, UNIVERSAL, UNIVERSAL, 12));
         ship2.putComponent(8, 7, new BatteryComponent(UNIVERSAL, UNIVERSAL, UNIVERSAL, UNIVERSAL, 13, 3));
         ship2.putComponent(8, 8, new BatteryComponent(UNIVERSAL, UNIVERSAL, UNIVERSAL, UNIVERSAL, 116, 3));
         player2 = new Player("Ignazio", yellow, 1);
@@ -220,7 +220,7 @@ public class DefendSmallMeteorTest {
 
         // Player 2 could defend himself thanks to Shield + Battery Component ==> defended(1) = 2
         Ship ship2 = new ShipOne();
-        Shield shield = new Shield(UNIVERSAL, UNIVERSAL, UNIVERSAL, UNIVERSAL, 12, 0, 1);
+        Shield shield = new Shield(UNIVERSAL, UNIVERSAL, UNIVERSAL, UNIVERSAL, 12);
         shield.shiftClockWise90();
         ship2.putComponent(8, 6, shield);
         ship2.putComponent(8, 7, new BatteryComponent(UNIVERSAL, UNIVERSAL, UNIVERSAL, UNIVERSAL, 13, 3));
@@ -288,7 +288,7 @@ public class DefendSmallMeteorTest {
 
         // Player 2 could defend himself thanks to Shield + Battery Component ==> defended(1) = 2
         Ship ship2 = new ShipOne();
-        Shield shield = new Shield(UNIVERSAL, UNIVERSAL, UNIVERSAL, UNIVERSAL, 12, 0, 1);
+        Shield shield = new Shield(UNIVERSAL, UNIVERSAL, UNIVERSAL, UNIVERSAL, 12);
         shield.shiftClockWise90();
         shield.shiftClockWise90();
         ship2.putComponent(8, 6, shield);

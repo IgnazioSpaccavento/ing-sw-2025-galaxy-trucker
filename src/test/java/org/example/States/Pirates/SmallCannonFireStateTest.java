@@ -166,7 +166,7 @@ public class SmallCannonFireStateTest {
 
     @Test
     public void activateWithValidShieldAndBatteryWorks() {
-        shield = new Shield(SMOOTH, SMOOTH, UNIVERSAL, SINGLE, 2, 0, 1);
+        shield = new Shield(SMOOTH, SMOOTH, UNIVERSAL, SINGLE, 2);
         player1.getShip().putComponent(5, 5, shield);
         battery.setAvailable(1);
         state.activate(player1, battery);
@@ -175,7 +175,7 @@ public class SmallCannonFireStateTest {
 
     @Test
     public void activateWithValidShieldAndBatteryWorks2() {
-        shield = new Shield(SMOOTH, SMOOTH, UNIVERSAL, SINGLE, 2, 1, 0);
+        shield = new Shield(SMOOTH, SMOOTH, UNIVERSAL, SINGLE, 2);
         player1.getShip().putComponent(5, 5, shield);
         battery.setAvailable(1);
         state.activate(player1, battery);
@@ -189,7 +189,7 @@ public class SmallCannonFireStateTest {
 
     @Test
     public void activateIfNoBattery() {
-        shield = new Shield(SMOOTH, SMOOTH, UNIVERSAL, SINGLE, 2, 1, 2);
+        shield = new Shield(SMOOTH, SMOOTH, UNIVERSAL, SINGLE, 2);
         player1.getShip().putComponent(5, 5, shield);
         battery.setAvailable(0);
         assertThrows(IllegalArgumentException.class, () -> state.activate(player1, battery));
@@ -197,7 +197,7 @@ public class SmallCannonFireStateTest {
 
     @Test
     public void activateIfNoShieldInDirection() {
-        Shield shield2 = new Shield(SMOOTH, SMOOTH, UNIVERSAL, SINGLE, 2, 3, 2);
+        Shield shield2 = new Shield(SMOOTH, SMOOTH, UNIVERSAL, SINGLE, 2);
         player1.getShip().putComponent(5, 5, shield2);
         assertThrows(IllegalArgumentException.class, () -> state.activate(player1, battery));
     }

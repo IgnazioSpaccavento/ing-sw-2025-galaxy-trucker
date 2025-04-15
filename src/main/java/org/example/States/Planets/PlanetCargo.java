@@ -17,6 +17,7 @@ import org.example.Components.SingleCannon;
 import org.example.DataStructures.MutablePair;
 import org.example.Game;
 import org.example.Player;
+import org.example.States.DrawCardState;
 
 public class PlanetCargo extends PlanetsState{
     List<Player> readyPlayer;
@@ -78,7 +79,7 @@ public class PlanetCargo extends PlanetsState{
         }
         readyPlayer.add(player);
         if(readyPlayer.size() == choices.size()){
-            card.nextState();
+            game.setNewGameState(new DrawCardState(game));
         }
     }
 

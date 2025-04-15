@@ -6,10 +6,10 @@ import org.example.EnumerationType.Direction;
 public class Shield extends Component{
     int dir1;
     int dir2;
-    public Shield(ConnectionType front, ConnectionType left, ConnectionType right, ConnectionType back, int id, int dir1, int dir2) {
+    public Shield(ConnectionType front, ConnectionType left, ConnectionType right, ConnectionType back, int id) {
         super(front, left, right, back, id);
-        this.dir1 = dir1;
-        this.dir2 = dir2;
+        this.dir1 = 0;
+        this.dir2 = 1;
     }
 
     @Override
