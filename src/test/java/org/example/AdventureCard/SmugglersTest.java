@@ -17,10 +17,19 @@ import static org.junit.jupiter.api.Assertions.*;
 class SmugglersTest {
     private Smugglers smugglers;
     private Game game;
+    Player player1;
+    Player player2;
+    List<MutablePair<Player, Integer>> ranking;
 
     @BeforeEach
     void setUp() {
         game = new Game(1);
+        player1 = new Player("Giovanni", Color.RED, 1);
+        player2 = new Player("Allegra", Color.GREEN, 1);
+        ranking = new ArrayList<>();
+        ranking.add(new MutablePair<>(player1, 0));
+        ranking.add(new MutablePair<>(player2, 1));
+        game.setRanking(ranking);
         smugglers = new Smugglers(2, 3, Arrays.asList(Color.RED, Color.BLUE), 5, 1, 2);
     }
 
