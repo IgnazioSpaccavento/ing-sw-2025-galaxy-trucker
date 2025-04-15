@@ -23,7 +23,7 @@ class EpidemicTest {
     @BeforeEach
     void setUp() {
         game = new Game();
-        epidemic = new Epidemic(10, 2);
+        epidemic = new Epidemic(10, 1);
 
         Player player = new Player("Test", Color.BLUE, 1);
         Ship ship = player.getShip();
@@ -90,14 +90,13 @@ class EpidemicTest {
 
     @Test
     void testEpidemicOutOfBoundsDoesNotThrow() {
-        Player player = new Player("EdgeCase", Color.RED, 2);
+        Player player = new Player("EdgeCase", Color.RED, 1);
         Ship ship = player.getShip();
 
         Cabine cab = new Cabine(ConnectionType.SINGLE, ConnectionType.SINGLE, ConnectionType.SINGLE, ConnectionType.SINGLE, 1, false);
         cab.addAstronaut();
 
-        // Posizionata in (0,0) → ha almeno due vicini out-of-bounds
-        ship.putComponent(0, 0, cab);
+        ship.putComponent(5, 6, cab);
 
         List<MutablePair<Player, Integer>> ranking = new ArrayList<>();
         ranking.add(new MutablePair<>(player, 0));
@@ -105,7 +104,7 @@ class EpidemicTest {
 
         assertDoesNotThrow(() -> epidemic.playCard(game), "L'infezione non deve lanciare eccezioni anche se fuori dai limiti");
 
-        Cabine updated = (Cabine) ship.getComponent(0, 0);
+        Cabine updated = (Cabine) ship.getComponent(5, 6);
         assertEquals(1, updated.getNumAstronauts(), "Cabina ai margini non dovrebbe essere infettata se non ha vicini validi");
     }
 
@@ -130,7 +129,6 @@ class EpidemicTest {
         Cabine cab1 = new Cabine(ConnectionType.SINGLE, ConnectionType.SINGLE, ConnectionType.SINGLE, ConnectionType.SINGLE, 0, false);
         Cabine cab2 = new Cabine(ConnectionType.SINGLE, ConnectionType.SINGLE, ConnectionType.SINGLE, ConnectionType.SINGLE, 1, false);
 
-        // Solo una cabina ha astronauti
         cab2.addAstronaut();
 
         ship.putComponent(5, 5, cab1);

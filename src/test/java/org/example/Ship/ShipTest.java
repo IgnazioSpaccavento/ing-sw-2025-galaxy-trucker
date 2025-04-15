@@ -10,4 +10,5 @@ public class ShipTest {
     void setup(){
         ship = new ShipOne();
     }
+
 }
