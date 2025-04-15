@@ -24,7 +24,7 @@ public class ChooseToAttackStateTest {
 
     @BeforeEach
     public void setup() {
-        game = new Game(1);
+        game = new Game();
         Slavers = new Slavers(2, 3, 5, 5, 1, 2);
         player1 = new Player("Giovanni", Color.RED, 1);
         player2 = new Player("Allegra", Color.GREEN, 1);

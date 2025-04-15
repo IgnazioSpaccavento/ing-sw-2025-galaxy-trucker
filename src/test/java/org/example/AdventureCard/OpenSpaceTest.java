@@ -22,7 +22,7 @@ public class OpenSpaceTest {
 
     @BeforeEach
     void setup(){
-        game = new Game(1);
+        game = new Game();
         card = new OpenSpace(1, 1);
     }
 

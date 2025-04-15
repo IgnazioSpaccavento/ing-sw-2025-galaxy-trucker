@@ -19,13 +19,13 @@ class SlaversTest {
 
     @BeforeEach
     void setUp() {
-        game = new Game(1);
+        game = new Game();
         slavers = new Slavers(3, 2, 10, 5, 1, 2);
     }
 
     @AfterEach
     void tearDown() {
-        game = new Game(1);
+        game = new Game();
         slavers = null;
     }
 

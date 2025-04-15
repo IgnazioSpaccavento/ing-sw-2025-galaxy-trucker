@@ -17,7 +17,7 @@ public class AbandonedStationStateTest {
 
     @BeforeEach
     void setup(){
-        game = new Game(1);
+        game = new Game();
         List<Color> cargos = new ArrayList<>();
         cargos.add(Color.red);
         cargos.add(Color.yellow);

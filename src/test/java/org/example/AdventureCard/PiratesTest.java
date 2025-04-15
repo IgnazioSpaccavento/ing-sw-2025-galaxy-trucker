@@ -24,13 +24,13 @@ class PiratesTest {
 
     @BeforeEach
     void setUp() {
-        game = new Game(1);
+        game = new Game();
         pirates = new Pirates(5, 10, Arrays.asList(new CannonFire(FRONT, BIG), new CannonFire(FRONT, SMALL)), 3, 1, 2);
     }
 
     @AfterEach
     void tearDown() {
-        game = new Game(1);
+        game = new Game();
         pirates = null;
     }
 

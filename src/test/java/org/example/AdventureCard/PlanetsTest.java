@@ -45,14 +45,14 @@ class PlanetsTest {
 
     @Test
     void testPlayCard() {
-        Game game = new Game(1);
+        Game game = new Game();
         planet.playCard(game);
         assertNotNull(planet.getPhases());
     }
 
     @Test
     void testNextState() {
-        Game game = new Game(1);
+        Game game = new Game();
         planet.playCard(game);
         planet.nextState();
         assertTrue(planet.getPhases().isEmpty());

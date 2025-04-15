@@ -27,7 +27,7 @@ public class AbandonedStationTest {
         MutablePair<Player, Integer> player2 = new MutablePair<>(new Player("Alessandro", Color.GREEN, 1), 2);
         MutablePair<Player, Integer> player3 = new MutablePair<>(new Player("Greta", Color.YELLOW, 1), 3);
         MutablePair<Player, Integer> player4 = new MutablePair<>(new Player("Ignazio", Color.BLUE, 1), 4);
-        game = new Game(1);
+        game = new Game();
         game.getRanking().add(0, player1);
         game.getRanking().add(1, player2);
         game.getRanking().add(2, player3);

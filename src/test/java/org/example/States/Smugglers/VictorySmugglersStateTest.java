@@ -31,7 +31,7 @@ class VictorySmugglersStateTest {
 
     @BeforeEach
     void setUp() {
-        game = new Game(1);
+        game = new Game();
         player1 = new Player("Giovanni", Color.RED, 1);
         player2 = new Player("Allegra", Color.GREEN, 1);
         ranking = new ArrayList<>();
