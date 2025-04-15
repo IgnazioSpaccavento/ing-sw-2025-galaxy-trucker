@@ -25,8 +25,8 @@ public class ShipOneTest{
         Component singleCannon = new SingleCannon(FUNCTION, UNIVERSAL, SMOOTH, SMOOTH, 12);
         Component doubleCannon = new DoubleCannon(FUNCTION, UNIVERSAL, UNIVERSAL, SMOOTH, 13);
 
-        ship.putComponent(7, 9, singleCannon);
-        ship.putComponent(7, 8, doubleCannon);
+        ship.putComponent(5, 5, singleCannon);
+        ship.putComponent(6, 6, doubleCannon);
 
         List<MutablePair<Component, Point>> listSingleCannons = ship.getComponentType(SingleCannon.class);
         List<MutablePair<Component, Point>> listDoubleCannons = ship.getComponentType(DoubleCannon.class);
@@ -34,15 +34,15 @@ public class ShipOneTest{
         MutablePair<Component, Point> expectedSingle = new MutablePair<>(singleCannon, new Point(8, 9));
         MutablePair<Component, Point> expectedDouble = new MutablePair<>(doubleCannon, new Point(8, 8));
 
-        assertInstanceOf(SingleCannon.class, ship.getComponent(8, 9));
-        assertEquals(singleCannon, ship.getComponent(8, 9));
+        assertInstanceOf(SingleCannon.class, ship.getComponent(5, 5));
+        assertEquals(singleCannon, ship.getComponent(5, 5));
         assertTrue(listSingleCannons.contains(expectedSingle));
-        assertEquals(12, ship.getComponent(8, 9).getId());
+        assertEquals(12, ship.getComponent(5, 5).getId());
 
-        assertInstanceOf(DoubleCannon.class, ship.getComponent(8, 8));
-        assertEquals(doubleCannon, ship.getComponent(8, 8));
+        assertInstanceOf(DoubleCannon.class, ship.getComponent(6, 6));
+        assertEquals(doubleCannon, ship.getComponent(6, 6));
         assertTrue(listDoubleCannons.contains(expectedDouble));
-        assertEquals(13, ship.getComponent(8, 8).getId());
+        assertEquals(13, ship.getComponent(6, 6).getId());
 
         int x = listSingleCannons.get(0).getValue().x;
         int y = listSingleCannons.get(0).getValue().y;
