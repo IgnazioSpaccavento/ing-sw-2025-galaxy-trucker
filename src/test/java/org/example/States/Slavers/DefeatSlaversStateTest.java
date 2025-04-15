@@ -29,7 +29,7 @@ public class DefeatSlaversStateTest {
 
     @BeforeEach
     public void setup() {
-        game = new Game(1);
+        game = new Game();
         slavers = new Slavers(2, 2, 2, 2, 2, 1);
         player1 = new Player("Giovanni", Color.RED, 1);
         player2 = new Player("Allegra", Color.GREEN, 1);

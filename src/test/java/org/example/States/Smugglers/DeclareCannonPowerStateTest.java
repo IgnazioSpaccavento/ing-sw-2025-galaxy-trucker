@@ -32,7 +32,7 @@ public class DeclareCannonPowerStateTest {
 
     @BeforeEach
     public void setup() {
-        game = new Game(1);
+        game = new Game();
         smugglers = new Smugglers(2, 3, Arrays.asList(Color.RED, Color.BLUE), 2, 1, 2);
         player1 = new Player("Giovanni", Color.RED, 1);
         player2 = new Player("Allegra", Color.GREEN, 1);

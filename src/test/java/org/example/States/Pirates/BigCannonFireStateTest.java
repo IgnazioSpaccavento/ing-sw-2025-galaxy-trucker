@@ -36,7 +36,7 @@ public class BigCannonFireStateTest {
 
     @BeforeEach
     public void setUp() {
-        game = new Game(1);
+        game = new Game();
         fireFront = new CannonFire(FRONT, BIG);
         fireRight = new CannonFire(RIGHT, BIG);
         fireLeft = new CannonFire(LEFT, BIG);

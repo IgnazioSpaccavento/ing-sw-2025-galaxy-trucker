@@ -27,7 +27,7 @@ public class GameTest {
 
     @BeforeEach
     void setUp(){
-        game = new Game(1);
+        game = new Game();
         p1 = new Player("Michele", Color.RED, 1);
         p2 = new Player("Ignazio", Color.GREEN, 1);
         p3 = new Player("Greta", Color.BLUE, 1);

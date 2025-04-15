@@ -7,11 +7,9 @@ import org.example.GameState;
 import org.example.Player;
 
 public abstract class SmugglersState extends GameState {
-
     public SmugglersState(Game game) {
         super(game);
     }
-
 }
 
 

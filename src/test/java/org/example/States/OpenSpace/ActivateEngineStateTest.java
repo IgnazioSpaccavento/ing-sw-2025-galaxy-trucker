@@ -28,7 +28,7 @@ public class ActivateEngineStateTest {
 
     @BeforeEach
     void setup(){
-        game = new Game(1);
+        game = new Game();
 
         // Player 1:
         Ship ship1 = new ShipOne();

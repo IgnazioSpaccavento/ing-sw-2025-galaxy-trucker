@@ -31,7 +31,8 @@ public class DefendSmallMeteorTest {
 
     @BeforeEach
     void setup(){
-        game = new Game(1);
+        game = new Game();
+        game.setLevel(1);
     }
 
     @Test

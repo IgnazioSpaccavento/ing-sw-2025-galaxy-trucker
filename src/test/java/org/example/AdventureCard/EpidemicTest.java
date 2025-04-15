@@ -22,7 +22,7 @@ class EpidemicTest {
 
     @BeforeEach
     void setUp() {
-        game = new Game(1);
+        game = new Game();
         epidemic = new Epidemic(10, 2);
 
         Player player = new Player("Test", Color.BLUE, 1);

@@ -3,7 +3,7 @@ package org.example;
 import java.util.Scanner;
 
 public class ServerMain {
-    public static void main(String[] args) {
+    public Game initializeGame(Game game){
         System.out.println("Initializing the game...");
         
         Scanner scanner = new Scanner(System.in);
@@ -20,11 +20,13 @@ public class ServerMain {
                 System.out.println("Invalid input. Please enter 1 or 2.");
             }
         }
+
+        game.setLevel(level);
         
-        Game game = new Game(level);
-        
-        System.out.println("The game is about to start...");
-        
+        System.out.println("The " + "level " + level + " game is about to start...");
+
         scanner.close();
+
+        return game;
     }
 }

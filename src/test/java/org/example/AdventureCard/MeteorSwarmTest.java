@@ -34,7 +34,7 @@ public class MeteorSwarmTest {
     @BeforeEach
     void setUp(){
         // Game:
-        game = new Game(1);
+        game = new Game();
 
         // Player1:
         player1 = new Player("Michele", red, 1);

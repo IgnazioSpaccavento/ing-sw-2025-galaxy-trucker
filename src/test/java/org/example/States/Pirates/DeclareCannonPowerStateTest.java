@@ -35,7 +35,7 @@ public class DeclareCannonPowerStateTest {
 
     @BeforeEach
     public void setup() {
-        game = new Game(1);
+        game = new Game();
         CannonFire fire = new CannonFire(FRONT, BIG);
         pirates = new Pirates(2, 3, Arrays.asList(fire), 3, 1, 2);
         player1 = new Player("Giovanni", Color.RED, 1);

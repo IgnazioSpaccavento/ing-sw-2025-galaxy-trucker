@@ -26,7 +26,7 @@ class StarDustTest {
 
     @BeforeEach
     void setUp() {
-        game = new Game(1);
+        game = new Game();
         starDust = new StarDust(3, 1);
 
         player = new Player("TestPlayer", Color.RED, 1);

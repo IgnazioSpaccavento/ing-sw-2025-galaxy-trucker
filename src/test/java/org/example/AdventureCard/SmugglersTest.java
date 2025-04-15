@@ -20,13 +20,13 @@ class SmugglersTest {
 
     @BeforeEach
     void setUp() {
-        game = new Game(1);
+        game = new Game();
         smugglers = new Smugglers(2, 3, Arrays.asList(Color.RED, Color.BLUE), 5, 1, 2);
     }
 
     @AfterEach
     void tearDown() {
-        game = new Game(1);
+        game = new Game();
         smugglers = null;
     }
 
