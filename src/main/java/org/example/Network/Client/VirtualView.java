@@ -1,4 +1,4 @@
-package org.example.RMI;
+package org.example.Network.Client;
 
 import org.example.AdventureCard.AdventureCard;
 import java.rmi.*;

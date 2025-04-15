@@ -1,17 +1,17 @@
-package org.example.RMI;
+package org.example.Network.Server;
 
 import org.example.Game;
 import org.example.GameController;
 import org.example.Player;
+import org.example.Network.Client.VirtualView;
 
-import java.rmi.Remote;
 import java.rmi.RemoteException;
 import java.rmi.registry.*;
 import java.rmi.server.UnicastRemoteObject;
 import java.util.ArrayList;
 import java.util.List;
 
-public class RMIServer implements VirtualServer{
+public class RMIServer implements VirtualServer {
     final GameController controller;
     final List<VirtualView> clients = new ArrayList<>();
     Game game;

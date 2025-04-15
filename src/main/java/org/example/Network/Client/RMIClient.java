@@ -1,6 +1,7 @@
-package org.example.RMI;
+package org.example.Network.Client;
 
 import org.example.AdventureCard.AdventureCard;
+import org.example.Network.Server.VirtualServer;
 
 import java.rmi.NotBoundException;
 import java.rmi.RemoteException;

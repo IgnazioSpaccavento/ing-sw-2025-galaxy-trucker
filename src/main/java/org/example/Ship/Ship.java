@@ -153,14 +153,8 @@ public abstract class Ship {
             for (int j = 0; j < shipMatrix[i].length; j++) {
                 Point currentPoint = new Point(i, j);
                 Component currentComponent = shipMatrix[i][j];
-                if (!visited.contains(currentPoint) && currentComponent != null &&
-                        !getComponentType(NotPlaceble.class).stream()
-                                .anyMatch(pair -> pair.getKey().equals(currentComponent)) &&
-                        !getComponentType(Empty.class).stream()
-                                .anyMatch(pair -> pair.getKey().equals(currentComponent))) {
-
+                if (!visited.contains(currentPoint) && currentComponent != null ){
                     loseComponent(i, j);
-
                 }
             }
         }

@@ -1,7 +1,7 @@
-package org.example.RMI;
+package org.example.Network.Server;
 
 import org.example.*;
-import org.example.Components.*;
+import org.example.Network.Client.VirtualView;
 
 import java.rmi.Remote;
 import java.rmi.RemoteException;
