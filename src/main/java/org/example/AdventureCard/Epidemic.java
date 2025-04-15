@@ -130,5 +130,3 @@ public class Epidemic extends AdventureCard {
         game.setNewGameState(new DrawCardState(this.game));
     }
 }
-
-//bla bla bla
