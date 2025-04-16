@@ -49,6 +49,9 @@
 /Users/ignazio/Desktop/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Ship/Ship.java
 /Users/ignazio/Desktop/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Ship/ShipOne.java
 /Users/ignazio/Desktop/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Ship/ShipTwo.java
+/Users/ignazio/Desktop/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/States/AbandonedShip/AbandonedShipState.java
+/Users/ignazio/Desktop/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/States/AbandonedShip/LandShip.java
+/Users/ignazio/Desktop/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/States/AbandonedShip/RemoveAstronautState.java
 /Users/ignazio/Desktop/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/States/AbandonedStation/AbandonedStationState.java
 /Users/ignazio/Desktop/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/States/AbandonedStation/CargoStation.java
 /Users/ignazio/Desktop/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/States/AbandonedStation/LandStation.java
