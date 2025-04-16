@@ -86,6 +86,7 @@ public class LandShip extends AbandonedShipState {
             Deque<GameState> phases = card.getPhases();
             phases.addFirst(removeAstronaut);
             card.setPhases(phases);
+            card.playCard(game);
         }
         card.nextState();
     }

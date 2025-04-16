@@ -2,6 +2,7 @@ package org.example.AdventureCard;
 
 import java.util.ArrayList;
 import java.util.Deque;
+import java.util.LinkedList;
 import java.util.List;
 
 import org.example.Components.Cabine;
@@ -9,7 +10,6 @@ import org.example.Game;
 import org.example.GameState;
 import org.example.Player;
 import org.example.Ship.Ship;
-import org.example.States.AbandonedShip.AbandonedShipState;
 import org.example.States.AbandonedShip.LandShip;
 import org.example.States.DrawCardState;
 
@@ -27,6 +27,8 @@ public class AbandonedShip extends AdventureCard {
         this.lostDays = lostDays;
         this.reward = reward;
         this.enoughAstroPlayers = new ArrayList<>();
+        this.phases = new LinkedList<>();
+        this.game = null;
     }
 
     public int getNumNeededAstronaut() {
@@ -65,5 +67,9 @@ public class AbandonedShip extends AdventureCard {
 
     public void setPhases(Deque<GameState> phases) {
         this.phases = phases;
+    }
+
+    public void setGame(Game game) {
+        this.game = game;
     }
 }

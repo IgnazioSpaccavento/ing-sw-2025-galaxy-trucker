@@ -17,7 +17,6 @@ public class Epidemic extends AdventureCard {
     public Epidemic(int id, int level) {
         super(id, level);
     }
-    Game game;
 
     @Override
     public void playCard(Game game) {

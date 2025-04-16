@@ -80,7 +80,6 @@ public abstract class Ship {
     public int getNumBatteries(){
         return this.numBatteries;
     }
-    public Component getComponent(Point p) {return this.shipMatrix[p.x][p.y];}
     public Component getComponent(int x, int y) {return this.shipMatrix[x][y];}
 
     public List<MutablePair<Component, Point>> getComponentType(Class<? extends Component> type) {
@@ -106,15 +105,8 @@ public abstract class Ship {
         addAdjacency(new Point(x, y));
     }
 
-    public void putComponent(Point p, Component component){
-        shipMatrix[p.x][p.y] = component;
-        MutablePair<Component, Point> addedComponent = new MutablePair<>(component, p);
-        componentTypeLists.computeIfAbsent(component.getClass(), k -> new ArrayList<>()).add(addedComponent);
-        addAdjacency(p);
-    }
-
     public void addAdjacency(Point p){
-        Component component = getComponent(p);
+        Component component = getComponent(p.x, p.y);
         Component topComponent = getComponent(p.x-1, p.y);
         Component leftComponent = getComponent(p.x, p.y-1);
         Component bottomComponent = getComponent(p.x+1, p.y);
