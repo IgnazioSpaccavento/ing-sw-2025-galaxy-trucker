@@ -120,10 +120,6 @@ public class DrawCardState extends GameState {
     public void deselectDoubleEngine(Player player, DoubleEngine engine, BatteryComponent component) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void removeAstronaut(Player player, List<MutablePair<Point, Integer>> astronaut){throw new IllegalStateException("Wrong State");}
-
-
-    @Override
     public void removeCargo(Player player, Color color, CargoHold cargoHold) {throw new IllegalStateException("Wrong State");}
 
     @Override

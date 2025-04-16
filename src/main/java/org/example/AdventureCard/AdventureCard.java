@@ -1,6 +1,9 @@
 package org.example.AdventureCard;
 
 import org.example.Game;
+import org.example.States.Planets.PlanetsState;
+
+import java.util.Deque;
 
 public abstract class AdventureCard {
     protected Game game;

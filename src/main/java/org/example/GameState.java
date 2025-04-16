@@ -63,7 +63,6 @@ public abstract class GameState {
     public abstract void putComponent(Player player, int x, int y, int idComponent);
     public abstract void ready(Player player);
     public abstract void removeAstronaut(Player player, Cabine cabine);
-    public abstract void removeAstronaut(Player player, List<MutablePair<Point, Integer>> astronaut);
     public abstract void removeBattery(Player player, BatteryComponent battery);
     public abstract void removeCargo(Player player, Color color, CargoHold cargoHold);
     public abstract void removeCargo(Player player, int indexCargo1, CargoHold cargoHold1, int indexCargo2, CargoHold cargoHold2);

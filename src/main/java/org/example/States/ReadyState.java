@@ -126,9 +126,6 @@ public class ReadyState extends GameState {
     public void removeAstronaut(Player player, Cabine cabine) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void removeAstronaut(Player player, List<MutablePair<Point, Integer>> astronaut) {throw new IllegalStateException("Wrong State");}
-
-    @Override
     public void removeBattery(Player player, BatteryComponent battery) {throw new IllegalStateException("Wrong State");}
 
     @Override

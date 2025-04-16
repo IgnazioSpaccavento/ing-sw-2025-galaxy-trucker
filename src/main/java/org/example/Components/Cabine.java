@@ -1,6 +1,8 @@
 package org.example.Components;
 
-import org.example.EnumerationType.*;
+import java.awt.Color;
+
+import org.example.EnumerationType.ConnectionType;
 
 public class Cabine extends Component {
     private int numAstronauts;
@@ -15,18 +17,29 @@ public class Cabine extends Component {
         purpleAlien = false;
         brownAlien = false;
         this.isCentral = isCentral;
-        infected = false;
     }
+
+    public int getNumAstronauts() {
+        return numAstronauts;
+    }
+
+    public void addAlien(Color color) {
+        if(color.equals(Color.PINK)) {
+            purpleAlien = true;
+        } else if(color.equals(Color.BLACK)) {
+            brownAlien = true;
+        }
+        numAstronauts++;
+    }
+
+    public void setNumAstronauts(int numAstronauts) {
+        this.numAstronauts = numAstronauts;
+    }
+
 
     public boolean getIsCentral(){
         return isCentral;
     }
-
-    public void addAstronaut() {
-        numAstronauts++;
-    }
-    public boolean isInfected(){return infected;}
-    public void infect(){this.infected = true;}
 
     public void removeAstronaut(int numAstronautToRemove) {
         if(purpleAlien == true)
@@ -36,9 +49,6 @@ public class Cabine extends Component {
 
         numAstronauts = numAstronauts - numAstronautToRemove;
     }
-
-    // Astronauts Manager:
-    public int getNumAstronauts() {return numAstronauts;}
 
     // Alien Manager:
     public boolean hasPurpleAlien(){return purpleAlien;}

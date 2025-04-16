@@ -31,8 +31,8 @@ class EpidemicTest {
         Cabine cab1 = new Cabine(ConnectionType.SINGLE, ConnectionType.SINGLE, ConnectionType.SINGLE, ConnectionType.SINGLE, 1, false);
         Cabine cab2 = new Cabine(ConnectionType.SINGLE, ConnectionType.SINGLE, ConnectionType.SINGLE, ConnectionType.SINGLE, 2, false);
 
-        cab1.addAstronaut();
-        cab2.addAstronaut();
+        cab1.setNumAstronauts(cab1.getNumAstronauts() + 1);
+        cab2.setNumAstronauts(cab2.getNumAstronauts() + 1);
 
         ship.putComponent(5, 5, cab1);
         ship.putComponent(5, 6, cab2);
@@ -60,11 +60,11 @@ class EpidemicTest {
         Ship ship = player.getShip();
 
         Cabine cab1 = new Cabine(ConnectionType.SINGLE, ConnectionType.SINGLE, ConnectionType.SMOOTH, ConnectionType.SINGLE, 1, false);
-        cab1.addAstronaut();
+        cab1.setNumAstronauts(cab1.getNumAstronauts() + 1);
         ship.putComponent(5, 5, cab1);
 
         Cabine cab2 = new Cabine(ConnectionType.SINGLE, ConnectionType.SMOOTH, ConnectionType.SINGLE, ConnectionType.SINGLE, 2, false);
-        cab2.addAstronaut();
+        cab2.setNumAstronauts(cab2.getNumAstronauts() + 1);
         ship.putComponent(5, 6, cab2);
 
         epidemic.playCard(game);

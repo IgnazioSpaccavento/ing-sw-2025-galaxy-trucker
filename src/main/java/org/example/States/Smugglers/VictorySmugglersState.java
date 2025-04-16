@@ -182,9 +182,6 @@ public class VictorySmugglersState extends SmugglersState {
     public void removeBattery(Player player, BatteryComponent battery) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void removeAstronaut(Player player, List<MutablePair<Point, Integer>> astronaut) {throw new IllegalStateException("Wrong State");}
-
-    @Override
     public void shiftClockWise90(Player player, int idComponent) {throw new IllegalStateException("Wrong State");}
 
     @Override

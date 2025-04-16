@@ -34,8 +34,8 @@ class LandPlanetTest {
         
         List<MutablePair<Player, Integer>> ranking = new ArrayList<>();
         ranking.add(new MutablePair<>(player1, 0));
-        ranking.add(new MutablePair<>(player2, 0));
-        ranking.add(new MutablePair<>(player3, 0));
+        ranking.add(new MutablePair<>(player2, 1));
+        ranking.add(new MutablePair<>(player3, 2));
         game.setRanking(ranking);
 
         List<HashMap<Color, Integer>> cargoForPlanet = new ArrayList<>();

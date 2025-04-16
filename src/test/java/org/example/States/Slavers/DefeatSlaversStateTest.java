@@ -54,7 +54,7 @@ public class DefeatSlaversStateTest {
 
     @Test
     public void testRemoveAstronautRemovesOne() {
-        cabine.addAstronaut();
+        cabine.setNumAstronauts(cabine.getNumAstronauts() + 1);
         assertEquals(1, cabine.getNumAstronauts());
         state.removeAstronaut(player1, cabine);
         assertEquals(0, cabine.getNumAstronauts());
@@ -67,13 +67,13 @@ public class DefeatSlaversStateTest {
 
     @Test
     public void testAddAstronautWrongPlayer() {
-        cabine.addAstronaut();
+        cabine.setNumAstronauts(cabine.getNumAstronauts() + 1);
         assertThrows(IllegalStateException.class, () -> state.addAstronaut(player2, cabine));
     }
 
     @Test
     public void testAddAstronautAddsBack() {
-        cabine.addAstronaut();
+        cabine.setNumAstronauts(cabine.getNumAstronauts() + 1);
         state.removeAstronaut(player1, cabine);
         state.addAstronaut(player1, cabine);
         assertEquals(1, cabine.getNumAstronauts());
@@ -81,29 +81,28 @@ public class DefeatSlaversStateTest {
 
     @Test
     public void testAddAstronautThrowsIfNoneRemoved() {
-        cabine.addAstronaut();
+        cabine.setNumAstronauts(cabine.getNumAstronauts() + 1);
         assertThrows(IllegalArgumentException.class, () -> state.addAstronaut(player1, cabine));
     }
 
     @Test
     public void testAddAstronautThrowsIfCabinIsFull() {
-        cabine.addAstronaut();
-        cabine.addAstronaut();
+        cabine.setNumAstronauts(cabine.getNumAstronauts() + 2);
         state.removeAstronaut(player1, cabine);
-        cabine.addAstronaut();
+        cabine.setNumAstronauts(cabine.getNumAstronauts() + 1);
         assertThrows(IllegalArgumentException.class, () -> state.addAstronaut(player1, cabine));
     }
 
     @Test
     public void testReadyProceedsIfCorrectlyRemoved() {
-        cabine.addAstronaut();
+        cabine.setNumAstronauts(cabine.getNumAstronauts() + 1);
         state.removeAstronaut(player1, cabine);
         assertDoesNotThrow(() -> state.ready(player1));
     }
 
     @Test
     public void testReadyThrowsIfNotEnoughRemoved() {
-        cabine.addAstronaut();
+        cabine.setNumAstronauts(cabine.getNumAstronauts() + 1);
         assertThrows(IllegalStateException.class, () -> state.ready(player1));
     }
 

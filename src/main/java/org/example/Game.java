@@ -1,8 +1,6 @@
 package org.example;
 
 import java.io.IOException;
-import java.io.Serial;
-import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -25,7 +23,8 @@ public class Game {
 
     private GameState currState;
 
-    public Game(){
+    public Game(int level){
+        this.level = level;
         ranking = new ArrayList<>();
         deck = new Stack<>();
         availableComponent = new Stack<>();
