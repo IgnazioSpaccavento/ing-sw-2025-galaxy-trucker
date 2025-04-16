@@ -23,8 +23,7 @@ public class Game {
 
     private GameState currState;
 
-    public Game(int level){
-        this.level = level;
+    public Game(){
         ranking = new ArrayList<>();
         deck = new Stack<>();
         availableComponent = new Stack<>();
@@ -128,10 +127,8 @@ public class Game {
 
     public void setUpGame() {
         try {
-
             SetGame setGame = new SetGame();
             setGame.initializeGame(this);
-
         } catch (IOException | ParseException e) {
             System.err.println("Error during the initialization of the game: " + e.getMessage());
             e.printStackTrace();

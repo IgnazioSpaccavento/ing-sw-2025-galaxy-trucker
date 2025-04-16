@@ -72,9 +72,6 @@ public class CargoStation extends AbandonedStationState {
     public void addAstronaut(Player player, Cabine cabin) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void removeAstronaut(Player player, List<MutablePair<Point, Integer>> astronaut) {throw new IllegalStateException("Wrong State");}
-
-    @Override
     public void removeCargo(Player player, Color color, CargoHold cargoHold) {throw new IllegalStateException("Wrong State");}
 
     @Override

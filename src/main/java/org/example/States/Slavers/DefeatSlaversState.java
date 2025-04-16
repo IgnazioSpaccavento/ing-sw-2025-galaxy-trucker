@@ -51,7 +51,7 @@ public class DefeatSlaversState extends SlaversState{
         if (removedAstronauts == 0) {
             throw new IllegalArgumentException(player.getNickname() + ", you can't retake astronauts that you didn't removed");
         }
-        cabin.addAstronaut();
+        cabin.setNumAstronauts(cabin.getNumAstronauts() + 1);
         removedAstronauts--;
     }
 
@@ -169,9 +169,6 @@ public class DefeatSlaversState extends SlaversState{
     public void endState(Player player) {throw new IllegalStateException("Wrong State");}
     @Override
     public void removeCargo(Player player, int indexCargo1, CargoHold cargoHold1, int indexCargo2, CargoHold cargoHold2) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void removeAstronaut(Player player, List<MutablePair<Point, Integer>> astronaut) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void removeCargo(Player player, Color color, CargoHold cargoHold) {throw new IllegalStateException("Wrong State");}

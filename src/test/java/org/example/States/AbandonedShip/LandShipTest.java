@@ -31,7 +31,7 @@ class LandShipTest {
 
     @BeforeEach
     void setUp() {
-        game = new Game(1);
+        game = new Game();
         player1 = new Player("Player1", Color.RED, 1);
         player2 = new Player("Player2", Color.BLUE, 1);
         player3 = new Player("Player3", Color.GREEN, 1);

@@ -94,7 +94,7 @@ class EpidemicTest {
         Ship ship = player.getShip();
 
         Cabine cab = new Cabine(ConnectionType.SINGLE, ConnectionType.SINGLE, ConnectionType.SINGLE, ConnectionType.SINGLE, 1, false);
-        cab.addAstronaut();
+        cab.setNumAstronauts(cab.getNumAstronauts() + 1);
 
         ship.putComponent(5, 6, cab);
 
@@ -129,7 +129,7 @@ class EpidemicTest {
         Cabine cab1 = new Cabine(ConnectionType.SINGLE, ConnectionType.SINGLE, ConnectionType.SINGLE, ConnectionType.SINGLE, 0, false);
         Cabine cab2 = new Cabine(ConnectionType.SINGLE, ConnectionType.SINGLE, ConnectionType.SINGLE, ConnectionType.SINGLE, 1, false);
 
-        cab2.addAstronaut();
+        cab2.setNumAstronauts(cab2.getNumAstronauts() + 1);
 
         ship.putComponent(5, 5, cab1);
         ship.putComponent(5, 6, cab2);

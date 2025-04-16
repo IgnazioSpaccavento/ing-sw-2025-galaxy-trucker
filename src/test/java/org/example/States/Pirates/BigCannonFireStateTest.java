@@ -186,7 +186,6 @@ public class BigCannonFireStateTest {
         assertThrows(IllegalStateException.class, () -> stateFront.putComponent(player, 0, 0, 0));
         assertThrows(IllegalStateException.class, () -> stateFront.ready(player));
         assertThrows(IllegalStateException.class, () -> stateFront.removeAstronaut(player, new Cabine(SMOOTH, SMOOTH, SMOOTH, UNIVERSAL, 1, false)));
-        assertThrows(IllegalStateException.class, () -> stateFront.removeAstronaut(player, List.of()));
         assertThrows(IllegalStateException.class, () -> stateFront.removeBattery(player, new BatteryComponent(SMOOTH, SMOOTH, SMOOTH, UNIVERSAL, 1, 2)));
         assertThrows(IllegalStateException.class, () -> stateFront.removeCargo(player, Color.BLUE, new CargoHold(SMOOTH, SMOOTH, SMOOTH, UNIVERSAL, 1, false, 2)));
         assertThrows(IllegalStateException.class, () -> stateFront.removeCargo(player, 0, new CargoHold(SMOOTH, SMOOTH, SMOOTH, UNIVERSAL, 1, false, 2), 1, new CargoHold(SMOOTH, SMOOTH, SMOOTH, UNIVERSAL, 1, false, 2)));

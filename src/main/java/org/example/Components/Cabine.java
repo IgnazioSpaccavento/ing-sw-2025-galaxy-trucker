@@ -36,7 +36,6 @@ public class Cabine extends Component {
         this.numAstronauts = numAstronauts;
     }
 
-
     public boolean getIsCentral(){
         return isCentral;
     }

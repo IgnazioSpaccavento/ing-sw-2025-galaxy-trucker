@@ -65,9 +65,6 @@ public class GameTest {
         assertTrue(game.getDeck().peek() instanceof OpenSpace);
         game.getDeck().pop();
         assertTrue(game.getDeck().isEmpty());
-
-        // Check level initialization:
-        assertEquals(game.getLevel(), 1);
     }
 
     @Test
