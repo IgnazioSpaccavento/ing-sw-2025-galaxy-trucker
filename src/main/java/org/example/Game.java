@@ -11,7 +11,7 @@ import org.example.AdventureCard.AdventureCard;
 import org.example.Components.Component;
 import org.example.DataStructures.MutablePair;
 import org.example.GameStartHelpers.SetGame;
-import org.example.States.ReadyState;
+import org.example.States.NoActionState;
 import org.json.simple.parser.ParseException;
 
 public class Game {
@@ -20,7 +20,6 @@ public class Game {
     private List<List<AdventureCard>> smallDecks;
     private Stack<Component> availableComponent;
     private int level;
-
     private GameState currState;
 
     public Game(){
@@ -28,14 +27,12 @@ public class Game {
         deck = new Stack<>();
         availableComponent = new Stack<>();
         smallDecks = new ArrayList<>();
-        setUpGame();
-        currState = new ReadyState(this);
+        level = 0;
     }
 
     public void setRanking(List<MutablePair<Player, Integer>> ranking){
         this.ranking = ranking;
     }
-
     public List<MutablePair<Player, Integer>> getRanking(){
         return this.ranking;
     }
@@ -44,7 +41,12 @@ public class Game {
         return this.level;
     }
     public void setLevel(int level){
+        if (this.level != 0) {
+            throw new IllegalArgumentException("Level already setted");
+        }
         this.level = level;
+        setUpGame();
+        currState = new NoActionState(this);
     }
 
     public void setNewGameState(GameState newState){
@@ -56,15 +58,11 @@ public class Game {
     }
 
     public Stack<AdventureCard> getDeck(){return this.deck;}
-
     public void setDeck(Stack<AdventureCard> deck) {this.deck = deck;}
-
-    public Stack<Component> getAvailableComponents() {return this.availableComponent;}
 
     public void setAvailableComponents(Stack<Component> components) {this.availableComponent = components;}
 
     public List<List<AdventureCard>> getSmallDecks() {return this.smallDecks;}
-
     public void setSmallDecks(List<List<AdventureCard>> smallDecks) {this.smallDecks = smallDecks;}
 
     public void stepForward(Player player, int steps){

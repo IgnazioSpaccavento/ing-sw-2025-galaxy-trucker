@@ -100,7 +100,7 @@ public class DefendSmallMeteor extends MeteorSwarmState {
             switch(direction.getDirection()){
                 case 0:
                     for(int j = 4; j < 11; j++) {
-                        if (ship.getComponent(j, diceResult).getComponentId() != -1 && ship.getComponent(j, diceResult).getComponentId() != -2) {
+                        if (ship.getComponent(j, diceResult).getId() != -1 && ship.getComponent(j, diceResult).getId() != -2) {
                             variable = j;
                             Component component = ship.getComponent(j, diceResult);
                             if (component.getFront().equals(SMOOTH)) {
@@ -137,7 +137,7 @@ public class DefendSmallMeteor extends MeteorSwarmState {
 
                 case 1:
                     for(int j = 10; j > 3; j--) {
-                        if (ship.getComponent(diceResult, j).getComponentId() != -1 && ship.getComponent(diceResult, j).getComponentId() != -2) {
+                        if (ship.getComponent(diceResult, j).getId() != -1 && ship.getComponent(diceResult, j).getId() != -2) {
                             variable = j;
                             Component component = ship.getComponent(diceResult, j);
                             if (component.getRight().equals(SMOOTH)){

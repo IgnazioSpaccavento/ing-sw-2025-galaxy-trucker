@@ -56,9 +56,7 @@ public class ChooseToAttackStateTest {
 
     @Test
     public void testReadyWithWrongPlayer() {
-        assertThrows(IllegalStateException.class, () -> {
-            state.ready(player2);
-        });
+        assertThrows(IllegalStateException.class, () -> state.ready(player2));
     }
 
     @Test

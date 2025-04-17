@@ -4,6 +4,7 @@ import org.example.AdventureCard.AbandonedShip;
 import org.example.AdventureCard.AbandonedStation;
 import org.example.AdventureCard.AdventureCard;
 import org.example.AdventureCard.OpenSpace;
+import org.example.Components.CargoHold;
 import org.example.DataStructures.MutablePair;
 import org.example.States.AbandonedStation.AbandonedStationState;
 import org.example.States.AbandonedStation.CargoStation;
@@ -18,6 +19,8 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+import static org.example.EnumerationType.ConnectionType.SMOOTH;
+import static org.example.EnumerationType.ConnectionType.UNIVERSAL;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class GameTest {
@@ -58,13 +61,13 @@ public class GameTest {
         assertEquals(game.getRanking().get(1).getKey(), p2);
         assertNotEquals(game.getRanking().get(3).getKey(), p3);
 
-        // Check deck initialization:
-        assertTrue(game.getCurrState() instanceof DrawCardState);
-        assertTrue(game.getDeck().peek() instanceof AbandonedStation);
-        game.getDeck().pop();
-        assertTrue(game.getDeck().peek() instanceof OpenSpace);
-        game.getDeck().pop();
-        assertTrue(game.getDeck().isEmpty());
+    }
+
+    @Test
+    void checkSetLevelAlreadySet() {
+        game.setLevel(1);
+        assertThrows(IllegalArgumentException.class, () -> game.setLevel(1));
+
     }
 
     @Test

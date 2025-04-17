@@ -46,11 +46,9 @@ class DefeatSmugglersStateTest {
         cargoHold = new CargoHold(SMOOTH, SMOOTH, SMOOTH, UNIVERSAL, 2, true, 2);
         cargoHold2 = new CargoHold(SMOOTH, SMOOTH, SMOOTH, UNIVERSAL, 2, true, 2);
         battery = new BatteryComponent(SMOOTH, SMOOTH, SMOOTH, UNIVERSAL, 1, 2);
-
+        cargoHold.addCargo(Color.RED);
         player1.getShip().putComponent(1, 1, cargoHold);
         player1.getShip().putComponent(1, 2, battery);
-
-        cargoHold.addCargo(Color.RED);
 
         state = new DefeatSmugglersState(game, smugglers, 0, 2);
 

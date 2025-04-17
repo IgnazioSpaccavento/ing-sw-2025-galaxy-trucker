@@ -24,6 +24,8 @@ public class ShipBuildingState extends GameState {
         this.smallDeck = new ArrayList<>();
     }
 
+    public void addAllTheComponents(Component component) {this.allTheComponents.add(component);}
+
     @Override
     public void activate(Player player, BatteryComponent batteryComponent) {throw new IllegalStateException("Wrong State");}
 
@@ -57,7 +59,7 @@ public class ShipBuildingState extends GameState {
 
 
     @Override
-    public void goBack(Player player) {}
+    public void goBack(Player player) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void land(Player player) {throw new IllegalStateException("Wrong State");}
@@ -70,8 +72,9 @@ public class ShipBuildingState extends GameState {
 
     @Override
     public void pass(Player player) {throw new IllegalStateException("Wrong State");}
+
     @Override
-    public void finishAction(Player player) {}
+    public void finishAction(Player player) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void ready(Player player) {throw new IllegalStateException("Wrong State");}
@@ -87,7 +90,6 @@ public class ShipBuildingState extends GameState {
 
     @Override
     public void removeCargo(Player player, Color color, CargoHold cargoHold) {throw new IllegalStateException("Wrong State");}
-
 
     @Override
     public void shiftClockWise90(Player player, int idComponent) {
@@ -139,7 +141,6 @@ public class ShipBuildingState extends GameState {
     @Override
     public void choosePlanet(Player player, int indexOfPlanet) {throw new IllegalStateException("Wrong State");}
 
-
     @Override
     public void chooseToAttack(Player player, boolean choice) {throw new IllegalStateException("Wrong State");}
 
@@ -167,7 +168,6 @@ public class ShipBuildingState extends GameState {
     @Override
     public void deselectDoubleEngine(Player player, DoubleEngine engine, BatteryComponent component) {throw new IllegalStateException("Wrong State");}
 
-
     @Override
     public void declareCabines(Player player, List<Point> hitCabin) {throw new IllegalStateException("Wrong State");}
 
@@ -189,6 +189,4 @@ public class ShipBuildingState extends GameState {
         Show mini deck;
          */
     }
-
-
 }

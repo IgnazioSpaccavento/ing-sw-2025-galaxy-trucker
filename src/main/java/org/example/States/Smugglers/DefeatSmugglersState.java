@@ -33,7 +33,6 @@ public class DefeatSmugglersState extends SmugglersState {
         if(!allowedToChoose(player, currentPlayer)) {
             throw new IllegalStateException("Not your turn!");
         }
-        System.out.println(cargoToRemove);
         if (!cargoToRemove.contains(color)) {
             throw new IllegalArgumentException(player.getNickname() + ", you didn't select a correct cargo to remove");
         }

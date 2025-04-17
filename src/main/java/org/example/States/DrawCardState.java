@@ -33,14 +33,13 @@ public class DrawCardState extends GameState {
 
     @Override
     public void drawCard(Player player) {
-        if(!(player.equals(game.getRanking().get(0).getKey())))
-            System.out.println("Only the leader can draw the card!");
-
+        if(!(player.equals(game.getRanking().getFirst().getKey()))) {
+            throw new IllegalStateException("Wrong Player");
+        }
         if(game.getDeck().peek() != null){
             AdventureCard card = game.getDeck().pop();
             card.playCard(game);
         }
-
     }
 
 
