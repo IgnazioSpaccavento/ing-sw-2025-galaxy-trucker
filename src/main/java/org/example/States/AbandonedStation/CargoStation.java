@@ -16,24 +16,56 @@ import java.util.List;
 public class CargoStation extends AbandonedStationState {
     private AbandonedStation card;
     private List<Color> availableCargos;
-    private List<Color> chosenCargosList;
     private int landingPlayer;
 
     public CargoStation(Game game, AbandonedStation card, List<Color> availableCargos){
         super(game);
         this.card = card;
         this.availableCargos = availableCargos;
-        this.chosenCargosList = new ArrayList<>();
         this.landingPlayer = getLandingPlayer();
     }
 
     @Override
     public void ready(Player player) {
-        /*if(!allowedToChoose(player, landingPlayer))
+        if(!allowedToChoose(player, landingPlayer))
             throw new IllegalStateException("Not your turn!");
-        */
         game.stepBack(player, card.getLostDays());
         card.nextState();
+    }
+
+    @Override
+    public void addCargo(Player player, Color color, CargoHold cargoHold) {
+        if(!allowedToChoose(player, landingPlayer)) {
+            throw new IllegalStateException("Not your turn!");
+        }
+        if (color.equals(Color.RED) && !cargoHold.getSpecial()) {
+            throw new IllegalArgumentException(player.getNickname() + ", you didn't select a correct cargoHold");
+        }
+        if (cargoHold.getCargo().size() == cargoHold.getSize()) {
+            throw new IllegalArgumentException(player.getNickname() + ", you didn't select an available cargoHold");
+        }
+        if (!availableCargos.contains(color)) {
+            throw new IllegalArgumentException(player.getNickname() + ", you didn't select a correct color");
+        }
+        cargoHold.addCargo(color);
+        availableCargos.remove(color);
+    }
+
+    @Override
+    public void removeCargo(Player player, Color color, CargoHold cargoHold) {
+        if(!allowedToChoose(player, landingPlayer)) {
+            throw new IllegalStateException("Not your turn!");
+        }
+        if (cargoHold.getNumOfCargoByColor(color) == 0) {
+            throw new IllegalArgumentException(player.getNickname() + "The CargoHold that you selected don't contains that cargo");
+        }
+        cargoHold.removeCargo(color);
+        availableCargos.add(color);
+    }
+
+    @Override
+    public void removeCargo(Player player, int indexCargo1, CargoHold cargoHold1, int indexCargo2, CargoHold cargoHold2) {
+
     }
 
     @Override
@@ -51,22 +83,6 @@ public class CargoStation extends AbandonedStationState {
 
     }
 
-
-    @Override
-    public void removeCargo(Player player, int indexCargo1, CargoHold cargoHold1, int indexCargo2, CargoHold cargoHold2) {
-        if(!allowedToChoose(player, landingPlayer))
-            throw new IllegalStateException("Not your turn!");
-
-        // Removal:
-        if(cargoHold1.equals(cargoHold2))
-            cargoHold1.removeCargo(indexCargo1);
-
-        // Redistribution:
-        Color chosenCargo1 = cargoHold1.getCargo(indexCargo1);
-        Color chosenCargo2 = cargoHold2.getCargo(indexCargo2);
-        cargoHold2.addCargo(chosenCargo1);
-        cargoHold1.addCargo(chosenCargo2);
-    }
 
     @Override
     public void removeBattery(Player player, BatteryComponent battery) {
@@ -88,28 +104,6 @@ public class CargoStation extends AbandonedStationState {
 
     }
 
-    @Override
-    public void removeCargo(Player player, Color color, CargoHold cargoHold) {
-
-    }
-
-    @Override
-    public void addCargo(Player player, Color color, CargoHold cargoHold) {
-        if(!allowedToChoose(player, landingPlayer)) {
-            throw new IllegalStateException("Not your turn!");
-        }
-        if (color.equals(Color.RED) && !cargoHold.getSpecial()) {
-            throw new IllegalArgumentException(player.getNickname() + ", you didn't select a correct cargoHold");
-        }
-        if (cargoHold.getCargo().size() == cargoHold.getSize()) {
-            throw new IllegalArgumentException(player.getNickname() + ", you didn't select an available cargoHold");
-        }
-        if (!availableCargos.contains(color)) {
-            throw new IllegalArgumentException(player.getNickname() + ", you didn't select a correct color");
-        }
-        cargoHold.addCargo(color);
-        availableCargos.remove(color);
-    }
 
 
     /// NOT IMPLEMENTED /////////
