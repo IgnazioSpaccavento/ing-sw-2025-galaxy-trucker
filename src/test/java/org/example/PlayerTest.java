@@ -38,9 +38,13 @@ public class PlayerTest {
 
     @Test
     void checkShip(){
+        Ship ship = new ShipOne();
         assertNotNull(p1.getShip());
         assertInstanceOf(ShipOne.class, p1.getShip());
         assertFalse(p1.getShip() instanceof ShipTwo);
+
+        p1.setShip(ship);
+        assertEquals(ship, p1.getShip());
 
         assertNotNull(p2.getShip());
         assertInstanceOf(ShipTwo.class, p2.getShip());
@@ -49,9 +53,9 @@ public class PlayerTest {
 
     @Test
     void checkColor(){
-        assertEquals(p1.getColor(), Color.RED);
+        assertEquals(Color.RED, p1.getColor());
         assertEquals(p1.getColor(), p3.getColor());
-        assertFalse(p1.getColor().equals(p2.getColor()));
+        assertNotEquals(p1.getColor(), p2.getColor());
     }
 
     @Test
@@ -59,6 +63,39 @@ public class PlayerTest {
         assertEquals("Michele", p1.getNickname());
         assertNotSame("Francesco", p1.getNickname());
         assertEquals("Michele", p1.getNickname());
+    }
+
+    @Test
+    public void equalsReturnsTrueForSameNickname() {
+        Player player1 = new Player("Luca", Color.BLUE, 1);
+        Player player2 = new Player("Luca", Color.RED, 2); // stesso nickname, diverso colore/id
+        assertEquals(player1, player2);
+    }
+
+    @Test
+    public void equalsReturnsFalseForDifferentNickname() {
+        Player player1 = new Player("Luca", Color.BLUE, 1);
+        Player player2 = new Player("Marco", Color.BLUE, 1);
+        assertNotEquals(player1, player2);
+    }
+
+    @Test
+    public void equalsReturnsFalseWhenComparedWithNull() {
+        Player player = new Player("Luca", Color.BLUE, 1);
+        assertNotEquals(player, null);
+    }
+
+    @Test
+    public void equalsReturnsFalseWhenComparedWithDifferentObject() {
+        Player player = new Player("Luca", Color.BLUE, 1);
+        String notAPlayer = "Luca";
+        assertNotEquals(player, notAPlayer);
+    }
+
+    @Test
+    public void equalsReturnsTrueWhenSameReference() {
+        Player player = new Player("Luca", Color.BLUE, 1);
+        assertEquals(player, player);
     }
 
 

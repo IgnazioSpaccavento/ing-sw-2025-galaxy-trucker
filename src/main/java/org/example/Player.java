@@ -46,8 +46,7 @@ public class Player{
 
     @Override
     public boolean equals(Object o) {
-        if (o instanceof Player) {
-            Player p = (Player) o;
+        if (o instanceof Player p) {
             return p.nickname.equals(this.nickname);
         }
         return false;
