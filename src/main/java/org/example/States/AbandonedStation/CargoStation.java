@@ -16,63 +16,22 @@ import java.util.List;
 public class CargoStation extends AbandonedStationState {
     private AbandonedStation card;
     private List<Color> availableCargos;
-    private List<Color> chosenCargosList;
     private int landingPlayer;
 
     public CargoStation(Game game, AbandonedStation card, List<Color> availableCargos){
         super(game);
         this.card = card;
         this.availableCargos = availableCargos;
-        this.chosenCargosList = new ArrayList<>();
         this.landingPlayer = getLandingPlayer();
     }
 
     @Override
     public void ready(Player player) {
-        /*if(!allowedToChoose(player, landingPlayer))
+        if(!allowedToChoose(player, landingPlayer))
             throw new IllegalStateException("Not your turn!");
-        */
         game.stepBack(player, card.getLostDays());
         card.nextState();
     }
-
-    @Override
-    public void removeAstronaut(Player player, Cabine cabine) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void addCargos(Player player, List<MutablePair<Point, Color>> addedCargo) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void addBattery(Player player, BatteryComponent battery) {throw new IllegalStateException("Wrong State");}
-
-
-    @Override
-    public void removeCargo(Player player, int indexCargo1, CargoHold cargoHold1, int indexCargo2, CargoHold cargoHold2) {
-        if(!allowedToChoose(player, landingPlayer))
-            throw new IllegalStateException("Not your turn!");
-
-        // Removal:
-        if(cargoHold1.equals(cargoHold2))
-            cargoHold1.removeCargo(indexCargo1);
-
-        // Redistribution:
-        Color chosenCargo1 = cargoHold1.getCargo(indexCargo1);
-        Color chosenCargo2 = cargoHold2.getCargo(indexCargo2);
-        cargoHold2.addCargo(chosenCargo1);
-        cargoHold1.addCargo(chosenCargo2);
-    }
-
-    @Override
-    public void removeBattery(Player player, BatteryComponent battery) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void activate(Player player, BatteryComponent batteryComponent) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void addAstronaut(Player player, Cabine cabin) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void removeCargo(Player player, Color color, CargoHold cargoHold) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void addCargo(Player player, Color color, CargoHold cargoHold) {
@@ -91,6 +50,43 @@ public class CargoStation extends AbandonedStationState {
         cargoHold.addCargo(color);
         availableCargos.remove(color);
     }
+
+    @Override
+    public void removeCargo(Player player, Color color, CargoHold cargoHold) {
+        if(!allowedToChoose(player, landingPlayer)) {
+            throw new IllegalStateException("Not your turn!");
+        }
+        if (cargoHold.getNumOfCargoByColor(color) == 0) {
+            throw new IllegalArgumentException(player.getNickname() + "The CargoHold that you selected don't contains that cargo");
+        }
+        cargoHold.removeCargo(color);
+        availableCargos.add(color);
+    }
+
+    @Override
+    public void removeCargo(Player player, int indexCargo1, CargoHold cargoHold1, int indexCargo2, CargoHold cargoHold2) {
+
+    }
+
+    @Override
+    public void removeAstronaut(Player player, Cabine cabine) {throw new IllegalStateException("Wrong State");}
+
+    @Override
+    public void addCargos(Player player, List<MutablePair<Point, Color>> addedCargo) {throw new IllegalStateException("Wrong State");}
+
+    @Override
+    public void addBattery(Player player, BatteryComponent battery) {throw new IllegalStateException("Wrong State");}
+
+
+    @Override
+    public void removeBattery(Player player, BatteryComponent battery) {throw new IllegalStateException("Wrong State");}
+
+    @Override
+    public void activate(Player player, BatteryComponent batteryComponent) {throw new IllegalStateException("Wrong State");}
+
+    @Override
+    public void addAstronaut(Player player, Cabine cabin) {throw new IllegalStateException("Wrong State");}
+
 
 
     /// NOT IMPLEMENTED /////////

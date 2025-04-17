@@ -33,8 +33,8 @@ public class AbandonedStation extends AdventureCard {
     @Override
     public void playCard(Game game) {
         this.game = game;
-        phases.add(new LandStation(game, enoughAstroPlayers));
-        phases.add(new CargoStation(game, this, cargos));
+        phases.add(new LandStation(this.game, enoughAstroPlayers));
+        phases.add(new CargoStation(this.game, this, cargos));
         nextState();
     }
 
