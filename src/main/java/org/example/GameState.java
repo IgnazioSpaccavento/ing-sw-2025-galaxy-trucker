@@ -78,8 +78,9 @@ public abstract class GameState {
      * @return true if it is "player"'s turn to perform the action
      */
     public boolean allowedToChoose(Player player, int allowedIndex){
-        Player allowedPlayer = this.game.getRanking().get(allowedIndex).getKey();
-        return player.equals(allowedPlayer);
+        return game.getPlayerIndex(player) == allowedIndex;
+//        Player allowedPlayer = this.game.getRanking().get(allowedIndex).getKey();
+//        return player.equals(allowedPlayer);
     }
 
 }

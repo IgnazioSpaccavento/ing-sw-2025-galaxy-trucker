@@ -18,7 +18,7 @@ public class AbandonedStation extends AdventureCard {
     private List<Color> cargos ;
 
     private Deque<GameState> phases;
-    private List<Integer> enoughAstroPlayers;
+    private Deque<Integer> enoughAstroPlayers;
     
     public AbandonedStation(int neededAstros, int lostDays, List<Color> cargos, int id, int level){
         super(id, level);
@@ -27,23 +27,32 @@ public class AbandonedStation extends AdventureCard {
         this.cargos = new ArrayList<>();
         this.cargos.addAll(cargos);
         this.phases = new ArrayDeque<>();
-        this.enoughAstroPlayers = new ArrayList<>();
+        this.enoughAstroPlayers = new ArrayDeque<>();
     }
 
     @Override
     public void playCard(Game game) {
         this.game = game;
-        phases.add(new LandStation(this.game, enoughAstroPlayers));
-        phases.add(new CargoStation(this.game, this, cargos));
+
+        for(int i = 0; i < game.getRanking().size(); i++)
+            if(game.getRanking().get(i).getKey().getShip().getNumAstronaut() >= this.neededAstros)
+                this.enoughAstroPlayers.add(i);
+
+        if(!enoughAstroPlayers.isEmpty()){
+            phases.add(new LandStation(game, this, enoughAstroPlayers));
+            phases.add(new CargoStation(game, this, cargos));
+        }
         nextState();
     }
 
     @Override
     public void nextState() {
-        if(this.phases.peek() != null)
+        if(this.phases.peek() != null){
             this.game.setNewGameState(this.phases.pop());
+        }
         else game.setNewGameState(new DrawCardState(this.game));
     }
 
+    public List<Color> getCargoList(){return this.cargos;}
     public int getLostDays(){return this.lostDays;}
 }
