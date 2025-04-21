@@ -5,27 +5,40 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="223026be-a803-4eb5-ae1d-d327e9f9168e" name="Changes" comment="merge main into greta">
-      <change afterPath="$PROJECT_DIR$/src/test/java/org/example/States/AbandonedStation/CargoStationTest.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/test/java/org/example/States/AbandonedStation/LandStationTest.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/org/example/Controller/Client/ClientController.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/org/example/Controller/Client/RemoteController.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/org/example/Network/Server/ClientHandler.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/test/java/org/example/States/MeteorSwarm/DefendBigMeteorTest.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/AdventureCard/AbandonedStation.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/AdventureCard/AbandonedStation.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/GameState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/GameState.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Ship/Ship.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Ship/Ship.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Components/BatteryComponent.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Components/BatteryComponent.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Components/Component.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Components/Component.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Main/Client/ClientMain.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Main/Client/ClientMain.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Main/Server/ServerMain.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Main/Server/ServerMain.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Network/Client/RMIClient.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Network/Client/RMIClient.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Network/Client/SocketClient.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Network/Client/SocketClient.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Network/Client/VirtualView.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Network/Client/VirtualView.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Network/Server/RMIServer.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Network/Server/RMIServer.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Network/Server/SocketServer.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Network/Server/SocketServer.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Network/Server/VirtualServer.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Network/Server/VirtualServer.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Player.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Player.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Ship/ShipOne.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Ship/ShipOne.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/States/AbandonedStation/AbandonedStationState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/States/AbandonedStation/AbandonedStationState.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/States/AbandonedStation/CargoStation.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/States/AbandonedStation/CargoStation.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/States/AbandonedStation/LandStation.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/States/AbandonedStation/LandStation.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/test/java/org/example/AdventureCard/AbandonedStationTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/org/example/AdventureCard/AbandonedStationTest.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/test/java/org/example/States/AbandonedStation/AbandonedStationStateTest.java" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/AdventureCard/AbandonedStation.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/AdventureCard/AbandonedStation.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/GameState.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/GameState.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Ship/Ship.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/Ship/Ship.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/test/java/org/example/AdventureCard/MeteorSwarmTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/org/example/AdventureCard/MeteorSwarmTest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/test/java/org/example/States/MeteorSwarm/DefendSmallMeteorTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/org/example/States/MeteorSwarm/DefendSmallMeteorTest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Components/BatteryComponent.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/Components/BatteryComponent.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Components/Component.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/Components/Component.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Main/Client/ClientMain.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/Main/Client/ClientMain.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Main/Server/ServerMain.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/Main/Server/ServerMain.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Network/Client/RMIClient.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/Network/Client/RMIClient.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Network/Client/SocketClient.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/Network/Client/SocketClient.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Network/Client/VirtualView.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/Network/Client/VirtualView.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Network/Server/ClientHandler.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/Network/Server/ClientHandler.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Network/Server/RMIServer.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/Network/Server/RMIServer.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Network/Server/SocketServer.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/Network/Server/SocketServer.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Network/Server/VirtualServer.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/Network/Server/VirtualServer.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Player.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/Player.class" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/target/classes/org/example/Ship/ShipOne.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/Ship/ShipOne.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/States/AbandonedStation/AbandonedStationState.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/States/AbandonedStation/AbandonedStationState.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/States/AbandonedStation/CargoStation.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/States/AbandonedStation/CargoStation.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/States/AbandonedStation/LandStation.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/States/AbandonedStation/LandStation.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/test-classes/org/example/AdventureCard/AbandonedStationTest.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/test-classes/org/example/AdventureCard/AbandonedStationTest.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/test-classes/org/example/States/AbandonedStation/AbandonedStationStateTest.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/test-classes/org/example/AdventureCard/MeteorSwarmTest.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/test-classes/org/example/States/MeteorSwarm/DefendSmallMeteorTest.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/test-classes/org/example/States/MeteorSwarm/DefendSmallMeteorTest.class" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -79,12 +92,16 @@
   </component>
   <component name="PropertiesComponent"><![CDATA[{
   "keyToString": {
+    "Application.ClientMain.executor": "Run",
     "Application.ComponentObject.executor": "Run",
     "Application.GameView.executor": "Run",
     "Application.RMIClient.executor": "Run",
     "Application.RMIServer.executor": "Run",
-    "Application.ServerMain.executor": "Coverage",
+    "Application.ServerMain.executor": "Debug",
     "Application.SetGame.executor": "Run",
+    "Application.SocketClient.executor": "Run",
+    "Application.SocketServer.executor": "Run",
+    "Application.org.example.Network.Server.RMIServer.executor": "Run",
     "JUnit.AbandonedShipTest.executor": "Run",
     "JUnit.AbandonedShipTest.testGiveCredit.executor": "Run",
     "JUnit.AbandonedShipTest.testPlayCard.executor": "Run",
@@ -102,6 +119,7 @@
     "JUnit.DefeatSmugglersStateTest.executor": "Coverage",
     "JUnit.DefendSmallMeteorTest.caseEveryOneCanDefend.executor": "Debug",
     "JUnit.DefendSmallMeteorTest.executor": "Run",
+    "JUnit.EpidemicTest.executor": "Run",
     "JUnit.ExternalAttackTest.executor": "Coverage",
     "JUnit.GameTest.executor": "Run",
     "JUnit.LandPlanetTest.executor": "Coverage",
@@ -125,7 +143,7 @@
     "JUnit.SmallCannonFireStateTest.executor": "Run",
     "JUnit.SmugglersTest.executor": "Coverage",
     "JUnit.StarDustTest.executor": "Run",
-    "JUnit.example in untitled.executor": "Coverage",
+    "JUnit.example in untitled.executor": "Run",
     "RunOnceActivity.ShowReadmeOnStart": "true",
     "RunOnceActivity.git.unshallow": "true",
     "com.intellij.testIntegration.createTest.CreateTestDialog.defaultLibrary": "JUnit5",
@@ -134,6 +152,7 @@
     "git-widget-placeholder": "michele",
     "ignore.virus.scanning.warn.message": "true",
     "kotlin-language-version-configured": "true",
+    "last_directory_selection": "/Users/mike03/ing-sw-2025-spaccavento-selva-severi-shin/target/generated-test-sources/test-annotations",
     "last_opened_file_path": "/Users/ignazio/Desktop/ing-sw-2025-spaccavento-selva-severi-shin",
     "node.js.detected.package.eslint": "true",
     "node.js.detected.package.tslint": "true",
@@ -173,14 +192,14 @@
       <recent name="org.example.EnumerationType" />
     </key>
   </component>
-  <component name="RunManager">
-    <configuration name="RMIServer" type="Application" factoryName="Application" singleton="false" temporary="true" nameIsGenerated="true">
-      <option name="MAIN_CLASS_NAME" value="org.example.RMI.RMIServer" />
+  <component name="RunManager" selected="Application.RMIClient">
+    <configuration name="ClientMain" type="Application" factoryName="Application" temporary="true">
+      <option name="MAIN_CLASS_NAME" value="org.example.Main.Client.ClientMain" />
       <module name="untitled" />
-      <option name="PROGRAM_PARAMETERS" value="127.0.0.1" />
+      <option name="PROGRAM_PARAMETERS" value="rmi" />
       <extension name="coverage">
         <pattern>
-          <option name="PATTERN" value="org.example.RMI.*" />
+          <option name="PATTERN" value="org.example.Main.Client.*" />
           <option name="ENABLED" value="true" />
         </pattern>
       </extension>
@@ -188,32 +207,87 @@
         <option name="Make" enabled="true" />
       </method>
     </configuration>
-    <configuration name="AbandonedStation in untitled" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+    <configuration name="RMIClient" type="Application" factoryName="Application" singleton="false" nameIsGenerated="true">
+      <option name="MAIN_CLASS_NAME" value="org.example.Network.Client.RMIClient" />
       <module name="untitled" />
-      <option name="TEST_OBJECT" value="directory" />
-      <dir value="$PROJECT_DIR$/src/test/java/org/example/States/AbandonedStation" />
-      <method v="2">
-        <option name="Make" enabled="true" />
-      </method>
-    </configuration>
-    <configuration name="All in untitled" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
-      <module name="untitled" />
-      <option name="PACKAGE_NAME" value="" />
-      <option name="TEST_OBJECT" value="package" />
-      <method v="2">
-        <option name="Make" enabled="true" />
-      </method>
-    </configuration>
-    <configuration name="PlayerTest" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
-      <module name="untitled" />
+      <option name="VM_PARAMETERS" value="-Djava.rmi.server.hostname=localhost  " />
       <extension name="coverage">
         <pattern>
-          <option name="PATTERN" value="org.example.*" />
+          <option name="PATTERN" value="org.example.Network.Client.*" />
           <option name="ENABLED" value="true" />
         </pattern>
       </extension>
-      <option name="PACKAGE_NAME" value="org.example" />
-      <option name="MAIN_CLASS_NAME" value="org.example.PlayerTest" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="RMIServer" type="Application" factoryName="Application" nameIsGenerated="true">
+      <option name="MAIN_CLASS_NAME" value="org.example.Network.Server.RMIServer" />
+      <module name="untitled" />
+      <option name="VM_PARAMETERS" value="-Djava.rmi.server.hostname=localhost  " />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="org.example.Network.Server.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="SocketClient" type="Application" factoryName="Application" singleton="false" nameIsGenerated="true">
+      <option name="MAIN_CLASS_NAME" value="org.example.Network.Client.SocketClient" />
+      <module name="untitled" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="org.example.Network.Client.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="ActivateEngineStateTest" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+      <module name="untitled" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="org.example.States.OpenSpace.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <option name="PACKAGE_NAME" value="org.example.States.OpenSpace" />
+      <option name="MAIN_CLASS_NAME" value="org.example.States.OpenSpace.ActivateEngineStateTest" />
+      <option name="TEST_OBJECT" value="class" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="OpenSpaceStateTest" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+      <module name="untitled" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="org.example.States.OpenSpace.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <option name="PACKAGE_NAME" value="org.example.States.OpenSpace" />
+      <option name="MAIN_CLASS_NAME" value="org.example.States.OpenSpace.OpenSpaceStateTest" />
+      <option name="TEST_OBJECT" value="class" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="OpenSpaceTest" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+      <module name="untitled" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="org.example.AdventureCard.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <option name="PACKAGE_NAME" value="org.example.AdventureCard" />
+      <option name="MAIN_CLASS_NAME" value="org.example.AdventureCard.OpenSpaceTest" />
       <option name="TEST_OBJECT" value="class" />
       <method v="2">
         <option name="Make" enabled="true" />
@@ -239,19 +313,22 @@
       <method v="2" />
     </configuration>
     <list>
+      <item itemvalue="Application.RMIClient" />
       <item itemvalue="Application.RMIServer" />
-      <item itemvalue="JUnit.AbandonedStation in untitled" />
-      <item itemvalue="JUnit.PlayerTest" />
+      <item itemvalue="Application.SocketClient" />
+      <item itemvalue="Application.ClientMain" />
+      <item itemvalue="JUnit.ActivateEngineStateTest" />
+      <item itemvalue="JUnit.OpenSpaceStateTest" />
+      <item itemvalue="JUnit.OpenSpaceTest" />
       <item itemvalue="JUnit.example in untitled" />
-      <item itemvalue="JUnit.All in untitled" />
     </list>
     <recent_temporary>
       <list>
-        <item itemvalue="Application.RMIServer" />
-        <item itemvalue="JUnit.AbandonedStation in untitled" />
-        <item itemvalue="JUnit.PlayerTest" />
-        <item itemvalue="JUnit.example in untitled" />
-        <item itemvalue="JUnit.All in untitled" />
+        <item itemvalue="Application.ClientMain" />
+        <item itemvalue="Application.ClientMain" />
+        <item itemvalue="JUnit.OpenSpaceStateTest" />
+        <item itemvalue="JUnit.ActivateEngineStateTest" />
+        <item itemvalue="JUnit.OpenSpaceTest" />
       </list>
     </recent_temporary>
   </component>
@@ -316,7 +393,9 @@
       <workItem from="1744645234856" duration="277000" />
       <workItem from="1744702693620" duration="825000" />
       <workItem from="1744900298624" duration="1458000" />
-      <workItem from="1744960939115" duration="4626000" />
+      <workItem from="1744960939115" duration="17979000" />
+      <workItem from="1745047309942" duration="686000" />
+      <workItem from="1745057109977" duration="15207000" />
     </task>
     <task id="LOCAL-00001" summary="merge main into greta">
       <option name="closed" value="true" />
@@ -359,6 +438,16 @@
     <MESSAGE value="merge main into greta" />
     <option name="LAST_COMMIT_MESSAGE" value="merge main into greta" />
   </component>
+  <component name="XDebuggerManager">
+    <breakpoint-manager>
+      <breakpoints>
+        <breakpoint enabled="true" type="java-exception">
+          <properties class="java.io.IOException" package="java.io" />
+          <option name="timeStamp" value="1" />
+        </breakpoint>
+      </breakpoints>
+    </breakpoint-manager>
+  </component>
   <component name="com.intellij.coverage.CoverageDataManagerImpl">
     <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$AbandonedStationTest.ic" NAME="AbandonedStationTest Coverage Results" MODIFIED="1744907931752" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
       <FILTER>org.example.AdventureCard.*</FILTER>
@@ -375,7 +464,7 @@
     <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$DeclareCannonPowerStateTest.ic" NAME="DeclareCannonPowerStateTest Coverage Results" MODIFIED="1744290067638" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
       <FILTER>org.example.States.Smugglers.*</FILTER>
     </SUITE>
-    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$ActivateEngineStateTest.ic" NAME="ActivateEngineStateTest Coverage Results" MODIFIED="1744462861513" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
+    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$ActivateEngineStateTest.ic" NAME="ActivateEngineStateTest Coverage Results" MODIFIED="1744965848256" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
       <FILTER>org.example.States.OpenSpace.*</FILTER>
     </SUITE>
     <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$EpidemicTest_testInfectionFailsWhenNoAstronautsInCabin.ic" NAME="EpidemicTest.testInfectionFailsWhenNoAstronautsInCabin Coverage Results" MODIFIED="1744719082533" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
@@ -397,7 +486,7 @@
       <FILTER>org.example.AdventureCard.*</FILTER>
     </SUITE>
     <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$AbandonedStation_in_untitled.ic" NAME="AbandonedStation in untitled Coverage Results" MODIFIED="1744912838369" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true" />
-    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$MeteorSwarmTest.ic" NAME="MeteorSwarmTest Coverage Results" MODIFIED="1744530607710" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
+    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$MeteorSwarmTest.ic" NAME="MeteorSwarmTest Coverage Results" MODIFIED="1744966681290" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
       <FILTER>org.example.AdventureCard.*</FILTER>
     </SUITE>
     <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$ServerMain.ic" NAME="ServerMain Coverage Results" MODIFIED="1744714927979" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
@@ -416,7 +505,7 @@
       <FILTER>org.example.AdventureCard.*</FILTER>
     </SUITE>
     <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$All_in_untitled.ic" NAME="All in untitled Coverage Results" MODIFIED="1744818312252" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true" />
-    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$OpenSpaceTest.ic" NAME="OpenSpaceTest Coverage Results" MODIFIED="1744902154074" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
+    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$OpenSpaceTest.ic" NAME="OpenSpaceTest Coverage Results" MODIFIED="1744965833558" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
       <FILTER>org.example.AdventureCard.*</FILTER>
     </SUITE>
     <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$MeteorTest.ic" NAME="MeteorTest Coverage Results" MODIFIED="1744531053512" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
@@ -431,10 +520,10 @@
     <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$StarDustTest.ic" NAME="StarDustTest Coverage Results" MODIFIED="1744721099744" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
       <FILTER>org.example.AdventureCard.*</FILTER>
     </SUITE>
-    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$example_in_untitled.ic" NAME="example in untitled Coverage Results" MODIFIED="1744901051425" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true" />
     <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$LandStationTest.ic" NAME="LandStationTest Coverage Results" MODIFIED="1744965570985" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
       <FILTER>org.example.States.AbandonedStation.*</FILTER>
     </SUITE>
+    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$example_in_untitled.ic" NAME="example in untitled Coverage Results" MODIFIED="1744965644145" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true" />
     <SUITE FILE_PATH="coverage/sw_2025$EpidemicTest.ic" NAME="EpidemicTest Coverage Results" MODIFIED="1744191441456" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
       <FILTER>org.example.AdventureCard.*</FILTER>
     </SUITE>
@@ -459,7 +548,7 @@
     <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$CargoStationTest.ic" NAME="CargoStationTest Coverage Results" MODIFIED="1744965554838" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
       <FILTER>org.example.States.AbandonedStation.*</FILTER>
     </SUITE>
-    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$OpenSpaceStateTest.ic" NAME="OpenSpaceStateTest Coverage Results" MODIFIED="1744541780620" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
+    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$OpenSpaceStateTest.ic" NAME="OpenSpaceStateTest Coverage Results" MODIFIED="1744965862742" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
       <FILTER>org.example.States.OpenSpace.*</FILTER>
     </SUITE>
     <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$ExternalAttackTest.ic" NAME="ExternalAttackTest Coverage Results" MODIFIED="1744531091143" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">

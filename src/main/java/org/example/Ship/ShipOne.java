@@ -22,5 +22,7 @@ public class ShipOne extends Ship{
         setEmptyInRow(6, new int[]{6, 7, 8});
         setEmptyInRow(9, new int[]{5, 6, 8, 9});
         shipMatrix[5][7] = new Empty(SMOOTH,SMOOTH,SMOOTH,SMOOTH,-2);
+
+        shipMatrix[7][7] = new Cabine(UNIVERSAL, UNIVERSAL, UNIVERSAL, UNIVERSAL, 0, true);
     }
 }

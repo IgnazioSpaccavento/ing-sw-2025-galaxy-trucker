@@ -3,6 +3,8 @@ package org.example.Components;
 import org.example.EnumerationType.ConnectionType;
 import org.example.Player;
 
+import java.io.Serializable;
+
 public abstract class Component {
     protected ConnectionType front;
     protected ConnectionType left;

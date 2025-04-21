@@ -9,6 +9,9 @@ import java.rmi.*;
  * This interface is used to contact the Client about new updates
  */
 public interface VirtualView extends Remote {
-    public void showUpdate() throws RemoteException;
+    public int createNewGame() throws RemoteException;
+    public int selectGame() throws RemoteException;
+    public int selectLevel() throws RemoteException;
+    public void receiveMessage(String message) throws RemoteException;
     public void showCard(AdventureCard card) throws RemoteException;
 }
