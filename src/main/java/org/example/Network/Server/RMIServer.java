@@ -8,6 +8,7 @@ import org.example.Network.Client.RMIClient;
 import org.example.Network.Client.VirtualView;
 import org.example.Player;
 
+import java.awt.*;
 import java.rmi.AlreadyBoundException;
 import java.rmi.Remote;
 import java.rmi.RemoteException;
@@ -15,13 +16,17 @@ import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
 import java.rmi.server.UnicastRemoteObject;
 import java.util.*;
+import java.util.List;
 import java.util.Scanner;
+
+import static java.awt.Color.*;
 
 public class RMIServer implements VirtualServer {
     static int PORT = 1352;
     private List<VirtualView> clients;
     private GameController controller;
     private Game game;
+    private List<String> nicknames;
 
     public static void main(String[] args){
         try{
@@ -60,8 +65,8 @@ public class RMIServer implements VirtualServer {
 
     private void createLists(){
         clients = new ArrayList<>();
+        nicknames = new ArrayList<>();
     }
-
 
     @Override
     public void startGame() throws RemoteException {
@@ -74,19 +79,28 @@ public class RMIServer implements VirtualServer {
     public void connect(VirtualView client) throws RemoteException {
         client.receiveMessage("Welcome to Galaxy Trucker");
 
+        client.receiveMessage("Select a nickname: ");
+        String nickname = client.selectNickname();
+        int lvl;
         synchronized (clients){
             if(clients.size() < 4){
                 clients.add(client);
                 if(clients.size() == 1){
                     startGame();
                     client.receiveMessage("Connected!");
-                    int lvl = client.selectLevel();
+                    lvl = client.selectLevel();
                     game.setLevel(lvl);
                 }
             }
         }
-        for(var c : clients)
-            c.receiveMessage("Current clients connected: " + clients.size());
+
+        client.associatePlayer(nickname, clients.size()-1, game.getLevel());
+        nicknames.add(nickname);
+        for(var c : clients){
+            c.receiveMessage("Current clients connected: ");
+            for(String s : nicknames)
+                c.receiveMessage(s);
+        }
 
     }
 

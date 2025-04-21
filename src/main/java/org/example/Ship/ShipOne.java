@@ -2,10 +2,12 @@ package org.example.Ship;
 
 import org.example.Components.*;
 
+import java.io.Serializable;
+
 import static org.example.EnumerationType.ConnectionType.*;
 
 
-public class ShipOne extends Ship{
+public class ShipOne extends Ship implements Serializable {
     public ShipOne(){
         super();
         //Outside:

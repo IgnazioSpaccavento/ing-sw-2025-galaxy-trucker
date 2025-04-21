@@ -2,6 +2,7 @@ package org.example.Ship;
 
 import java.awt.Color;
 import java.awt.Point;
+import java.io.Serializable;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -20,7 +21,7 @@ import org.example.DataStructures.MutablePair;
 import static org.example.EnumerationType.ConnectionType.FUNCTION;
 import static org.example.EnumerationType.ConnectionType.SMOOTH;
 
-public abstract class Ship {
+public abstract class Ship implements Serializable {
     private Map<Class<? extends Component>, List<MutablePair<Component, Point>>> componentTypeLists;
     private Map<Integer, Integer> vulnerableFront;
     private Map<Integer, Integer> vulnerableRight;

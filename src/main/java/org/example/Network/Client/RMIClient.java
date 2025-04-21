@@ -4,6 +4,7 @@ import org.example.AdventureCard.AdventureCard;
 import org.example.Network.Server.VirtualServer;
 import org.example.Player;
 
+import java.awt.*;
 import java.rmi.NotBoundException;
 import java.rmi.RemoteException;
 import java.rmi.registry.LocateRegistry;
@@ -12,10 +13,12 @@ import java.rmi.server.UnicastRemoteObject;
 import java.util.Arrays;
 import java.util.Scanner;
 
+import static java.awt.Color.*;
+
 public class RMIClient extends UnicastRemoteObject implements VirtualView {
     static int PORT = 1352;
     final VirtualServer stub;
-    Player player;
+    Player associatedPlayer;
 
     public static void main(String[] args){
         try{
@@ -51,8 +54,32 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
     }
 
     @Override
-    public int createNewGame() throws RemoteException {
-        return 0;
+    public void associatePlayer(String nick, int color, int level){
+        Color pColor;
+        switch (color){
+            case 0:
+                pColor = red;
+                break;
+            case 1:
+                pColor = green;
+                break;
+            case 2:
+                pColor = blue;
+                break;
+            case 3:
+                pColor = yellow;
+                break;
+            default: pColor = black;
+        }
+
+        this.associatedPlayer = new Player(nick, pColor, level);
+    }
+
+    @Override
+    public String selectNickname(){
+        Scanner scanner = new Scanner(System.in);
+        String name = scanner.nextLine();
+        return name;
     }
 
     @Override
