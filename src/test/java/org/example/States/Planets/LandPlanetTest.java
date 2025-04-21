@@ -12,6 +12,7 @@ import org.example.DataStructures.MutablePair;
 import org.example.Game;
 import org.example.Player;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.BeforeEach;
@@ -96,7 +97,7 @@ class LandPlanetTest {
         landPlanet.choosePlanet(player3, 2);
         landPlanet.ready(player3);
         // Verifica che lo stato sia cambiato a PlanetCargo
-        assertTrue(game.getCurrState() instanceof PlanetCargo);
+        assertEquals(game.getCurrState().getClass(), PlanetCargo.class);
     }
 
     @Test

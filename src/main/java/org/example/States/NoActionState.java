@@ -34,9 +34,6 @@ public class NoActionState extends GameState {
     public void bookComponent(Player player, int idComponent) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void chooseBatteryComponent(Player player, java.util.List<MutablePair<Point, Integer>> batteryComponents) {throw new IllegalStateException("Wrong State");}
-
-    @Override
     public void chooseBrownAlien(Player player, Cabine chosenCabine) {throw new IllegalStateException("Wrong State");}
 
     @Override
@@ -83,6 +80,9 @@ public class NoActionState extends GameState {
 
     @Override
     public void declareSingleCannon(Player player, SingleCannon cannon) {throw new IllegalStateException("Wrong State");}
+
+    @Override
+    public void declareDoubleCannon(Player player, DoubleCannon cannon) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void deselectDoubleCannon(Player player, DoubleCannon cannon, BatteryComponent battery) {throw new IllegalStateException("Wrong State");}

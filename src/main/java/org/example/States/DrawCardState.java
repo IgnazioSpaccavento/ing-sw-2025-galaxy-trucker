@@ -80,9 +80,6 @@ public class DrawCardState extends GameState {
     public void bookComponent(Player player, int idComponent) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void chooseBatteryComponent(Player player, List<MutablePair<Point, Integer>> batteryComponents) {throw new IllegalStateException("Wrong State");}
-
-    @Override
     public void uncoverComponent(Player player, int idComponent) {throw new IllegalStateException("Wrong State");}
     @Override
     public void pickDeck(Player player, int deckIndex) {throw new IllegalStateException("Wrong State");}
@@ -99,6 +96,9 @@ public class DrawCardState extends GameState {
     public void landToShip(Player player, boolean land){throw new IllegalStateException("Wrong State");}
     @Override
     public void declareCannonPower(Player player){throw new IllegalStateException("Wrong State");}
+
+    @Override
+    public void declareDoubleCannon(Player player, DoubleCannon cannon) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void declareDoubleCannon(Player player, DoubleCannon cannon, BatteryComponent battery) {throw new IllegalStateException("Wrong State");}

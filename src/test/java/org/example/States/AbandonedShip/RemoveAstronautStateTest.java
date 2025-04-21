@@ -110,7 +110,7 @@ class RemoveAstronautStateTest {
         removeAstronautState.removeAstronaut(player1, (Cabine) player1.getShip().getComponent(2, 2));
         removeAstronautState.removeAstronaut(player1, (Cabine) player1.getShip().getComponent(1, 2));
         assertDoesNotThrow(() -> removeAstronautState.ready(player1));
-        assertTrue(game.getCurrState() instanceof DrawCardState);
+        assertTrue(game.getCurrState().getClass().equals(DrawCardState.class));
     }
 
     @Test
@@ -124,7 +124,6 @@ class RemoveAstronautStateTest {
         assertThrows(IllegalStateException.class, () -> removeAstronautState.addBattery(player1, null));
         assertThrows(IllegalStateException.class, () -> removeAstronautState.addCargo(player1, Color.RED, null));
         assertThrows(IllegalStateException.class, () -> removeAstronautState.bookComponent(player1, 1));
-        assertThrows(IllegalStateException.class, () -> removeAstronautState.chooseBatteryComponent(player1, null));
         assertThrows(IllegalStateException.class, () -> removeAstronautState.chooseBrownAlien(player1, null));
         assertThrows(IllegalStateException.class, () -> removeAstronautState.chooseCabine(player1, null, 1));
         assertThrows(IllegalStateException.class, () -> removeAstronautState.chooseCabineComponent(player1, null, 1));

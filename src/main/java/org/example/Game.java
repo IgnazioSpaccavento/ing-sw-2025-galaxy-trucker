@@ -132,4 +132,8 @@ public class Game {
             e.printStackTrace();
         }
     }
+
+    public Player getMinAstronautPlayer() {
+        return null;
+    }
 }

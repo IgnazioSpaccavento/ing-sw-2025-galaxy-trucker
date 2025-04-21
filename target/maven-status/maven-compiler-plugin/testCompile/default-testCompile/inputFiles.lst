@@ -15,10 +15,13 @@
 /Users/ignazio/Desktop/ing-sw-2025-spaccavento-selva-severi-shin/src/test/java/org/example/PlayerTest.java
 /Users/ignazio/Desktop/ing-sw-2025-spaccavento-selva-severi-shin/src/test/java/org/example/Ship/ShipOneTest.java
 /Users/ignazio/Desktop/ing-sw-2025-spaccavento-selva-severi-shin/src/test/java/org/example/Ship/ShipTest.java
+/Users/ignazio/Desktop/ing-sw-2025-spaccavento-selva-severi-shin/src/test/java/org/example/Ship/ShipTwoTest.java
 /Users/ignazio/Desktop/ing-sw-2025-spaccavento-selva-severi-shin/src/test/java/org/example/States/AbandonedShip/LandShipTest.java
 /Users/ignazio/Desktop/ing-sw-2025-spaccavento-selva-severi-shin/src/test/java/org/example/States/AbandonedShip/RemoveAstronautStateTest.java
 /Users/ignazio/Desktop/ing-sw-2025-spaccavento-selva-severi-shin/src/test/java/org/example/States/AbandonedStation/AbandonedStationStateTest.java
+/Users/ignazio/Desktop/ing-sw-2025-spaccavento-selva-severi-shin/src/test/java/org/example/States/DrawCardStateTest.java
 /Users/ignazio/Desktop/ing-sw-2025-spaccavento-selva-severi-shin/src/test/java/org/example/States/MeteorSwarm/DefendSmallMeteorTest.java
+/Users/ignazio/Desktop/ing-sw-2025-spaccavento-selva-severi-shin/src/test/java/org/example/States/NoActionStateTest.java
 /Users/ignazio/Desktop/ing-sw-2025-spaccavento-selva-severi-shin/src/test/java/org/example/States/OpenSpace/ActivateEngineStateTest.java
 /Users/ignazio/Desktop/ing-sw-2025-spaccavento-selva-severi-shin/src/test/java/org/example/States/OpenSpace/OpenSpaceStateTest.java
 /Users/ignazio/Desktop/ing-sw-2025-spaccavento-selva-severi-shin/src/test/java/org/example/States/Pirates/BigCannonFireStateTest.java
@@ -27,6 +30,7 @@
 /Users/ignazio/Desktop/ing-sw-2025-spaccavento-selva-severi-shin/src/test/java/org/example/States/Pirates/SmallCannonFireStateTest.java
 /Users/ignazio/Desktop/ing-sw-2025-spaccavento-selva-severi-shin/src/test/java/org/example/States/Planets/LandPlanetTest.java
 /Users/ignazio/Desktop/ing-sw-2025-spaccavento-selva-severi-shin/src/test/java/org/example/States/Planets/PlanetCargoTest.java
+/Users/ignazio/Desktop/ing-sw-2025-spaccavento-selva-severi-shin/src/test/java/org/example/States/ShipBuildingStateTest.java
 /Users/ignazio/Desktop/ing-sw-2025-spaccavento-selva-severi-shin/src/test/java/org/example/States/Slavers/ChooseToAttackStateTest.java
 /Users/ignazio/Desktop/ing-sw-2025-spaccavento-selva-severi-shin/src/test/java/org/example/States/Slavers/DeclareCannonPowerStateTest.java
 /Users/ignazio/Desktop/ing-sw-2025-spaccavento-selva-severi-shin/src/test/java/org/example/States/Slavers/DefeatSlaversStateTest.java

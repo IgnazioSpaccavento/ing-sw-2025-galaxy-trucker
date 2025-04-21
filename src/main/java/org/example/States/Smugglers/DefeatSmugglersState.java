@@ -113,9 +113,6 @@ public class DefeatSmugglersState extends SmugglersState {
     public void bookComponent(Player player, int idComponent) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void chooseBatteryComponent(Player player, List<MutablePair<Point, Integer>> batteryComponents) {throw new IllegalStateException("Wrong State");}
-
-    @Override
     public void chooseBrownAlien(Player player, Cabine chosenCabine) {throw new IllegalStateException("Wrong State");}
 
     @Override
@@ -150,6 +147,9 @@ public class DefeatSmugglersState extends SmugglersState {
 
     @Override
     public void declareCannonPower(Player player) {throw new IllegalStateException("Wrong State");}
+
+    @Override
+    public void declareDoubleCannon(Player player, DoubleCannon cannon) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void declareDoubleCannon(Player player, DoubleCannon cannon, BatteryComponent battery) {throw new IllegalStateException("Wrong State");}

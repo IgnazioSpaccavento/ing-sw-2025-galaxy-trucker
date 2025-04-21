@@ -138,9 +138,6 @@ public class LandStation extends AbandonedStationState {
     public void bookComponent(Player player, int idComponent) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void chooseBatteryComponent(Player player, List<MutablePair<Point, Integer>> batteryComponents) {throw new IllegalStateException("Wrong State");}
-
-    @Override
     public void uncoverComponent(Player player, int idComponent) {throw new IllegalStateException("Wrong State");}
 
     @Override
@@ -157,6 +154,9 @@ public class LandStation extends AbandonedStationState {
 
     @Override
     public void declareCannonPower(Player player) {throw new IllegalStateException("Wrong State");}
+
+    @Override
+    public void declareDoubleCannon(Player player, DoubleCannon cannon) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void declareDoubleCannon(Player player, DoubleCannon cannon, BatteryComponent battery) {throw new IllegalStateException("Wrong State");}

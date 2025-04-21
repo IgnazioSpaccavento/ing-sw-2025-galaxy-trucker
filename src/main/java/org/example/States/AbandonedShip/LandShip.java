@@ -122,11 +122,6 @@ public class LandShip extends AbandonedShipState {
     }
 
     @Override
-    public void chooseBatteryComponent(Player player, List<MutablePair<Point, Integer>> batteryComponents) {
-
-    }
-
-    @Override
     public void chooseBrownAlien(Player player, Cabine chosenCabine) {
 
     }
@@ -185,6 +180,10 @@ public class LandShip extends AbandonedShipState {
     public void declareCannonPower(Player player) {
 
     }
+
+
+    @Override
+    public void declareDoubleCannon(Player player, DoubleCannon cannon) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void declareDoubleCannon(Player player, DoubleCannon cannon, BatteryComponent battery) {
