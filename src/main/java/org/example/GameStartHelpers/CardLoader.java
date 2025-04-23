@@ -3,7 +3,11 @@ package org.example.GameStartHelpers;
 import java.awt.Color;
 import java.io.FileReader;
 import java.io.IOException;
-import java.util.*;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.HashMap;
+import java.util.List;
 
 import org.example.AdventureCard.AbandonedShip;
 import org.example.AdventureCard.AbandonedStation;
@@ -759,11 +763,19 @@ public class CardLoader {
             JSONObject zoneOneObj = (JSONObject) cardObject.get("zoneOne");
             String zoneOneCauseStr = (String) zoneOneObj.get("cause");
             String zoneOneEffectStr = (String) zoneOneObj.get("effect");
+            int days = 0;
+            if (zoneOneObj.containsKey("days")) {
+                days = ((Long) zoneOneObj.get("days")).intValue();
+            }
             
             // Parse Zone Two
             JSONObject zoneTwoObj = (JSONObject) cardObject.get("zoneTwo");
             String zoneTwoCauseStr = (String) zoneTwoObj.get("cause");
             String zoneTwoEffectStr = (String) zoneTwoObj.get("effect");
+            int numZoneTwo = 0;
+            if (zoneTwoObj.containsKey("numZoneTwo")) {
+                numZoneTwo = ((Long) zoneTwoObj.get("numZoneTwo")).intValue();
+            }
             
             // Parse Zone Three
             JSONObject zoneThreeObj = (JSONObject) cardObject.get("zoneThree");
@@ -791,7 +803,7 @@ public class CardLoader {
                         int direction = ((Long) fireObject.get("direction")).intValue();
                         int dimension = ((Long) fireObject.get("dimension")).intValue();
                         
-                        // Converti i valori numerici in enum
+                        // Convert numeric values to enums
                         Direction dir = Direction.values()[direction];
                         Dimension dim = dimension == 0 ? Dimension.SMALL : Dimension.BIG;
                         
@@ -801,11 +813,13 @@ public class CardLoader {
                 }
             }
             
+            // Create the CombatZone card with the new constructor that supports days and numZoneTwo
             CombatZone combatZone = new CombatZone(id, level, 
-                                                   zoneOneCause, zoneOneEffect, 
-                                                   zoneTwoCause, zoneTwoEffect, 
-                                                   zoneThreeCause, zoneThreeEffect, 
-                                                   cannonFires);
+                                                  zoneOneCause, zoneOneEffect, days,
+                                                  zoneTwoCause, zoneTwoEffect, numZoneTwo,
+                                                  zoneThreeCause, zoneThreeEffect, 
+                                                  cannonFires);
+            
             combatZoneCards.add(combatZone);
         }
         

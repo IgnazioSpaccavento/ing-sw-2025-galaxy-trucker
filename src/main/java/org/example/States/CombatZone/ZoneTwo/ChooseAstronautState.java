@@ -8,12 +8,52 @@ import org.example.Player;
 import org.example.States.CombatZone.CombatZoneState;
 
 import java.awt.*;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 
 public class ChooseAstronautState extends CombatZoneState {
+    Player playerWeak;
+    Integer astronautRemoved;
+    HashMap<Cabine, Integer> tempAstronauts;
 
     public ChooseAstronautState(Game game, CombatZone card) {
         super(game, card);
+        playerWeak = card.getPlayerTwo();
+        astronautRemoved = 0;
+        tempAstronauts = new HashMap<>();
+    }
+
+    @Override
+    public void ready(Player player) {
+        if(!playerWeak.equals(player)) {
+            throw new IllegalArgumentException(player.getNickname() + " hasn't landed.");
+        }
+        if(astronautRemoved.equals(card.getNumZoneTwo())) {
+            for(Cabine c : tempAstronauts.keySet()) {
+                c.removeAstronaut(tempAstronauts.get(c));
+            }
+            card.nextState();
+        }else{
+            throw new IllegalStateException(player.getNickname() + " hasn't removed enough astronauts.");
+        }
+    }
+
+    @Override
+    public void removeAstronaut(Player player, Cabine cabine) {
+        if(!playerWeak.equals(player)) {
+            throw new IllegalArgumentException(player.getNickname() + " hasn't landed.");
+        }
+        if (!tempAstronauts.containsKey(cabine)) {
+            tempAstronauts.put(cabine, 0);
+        }
+        if(cabine.getNumAstronauts() == tempAstronauts.get(cabine)) {
+            astronautRemoved -= tempAstronauts.get(cabine);
+            tempAstronauts.put(cabine, 0);
+        }else{
+            astronautRemoved++;
+            tempAstronauts.put(cabine, tempAstronauts.get(cabine) + 1);
+        }
     }
 
     @Override
@@ -35,6 +75,9 @@ public class ChooseAstronautState extends CombatZoneState {
     public void addCargo(Player player, Color color, CargoHold cargoHold) {
 
     }
+
+    @Override
+    public void addCargo(Player player, Color color){throw new IllegalStateException("Wrong State");}
 
     @Override
     public void addCargos(Player player, List<MutablePair<Point, Color>> addedCargo) {
@@ -190,16 +233,6 @@ public class ChooseAstronautState extends CombatZoneState {
 
     @Override
     public void putComponent(Player player, int x, int y, int idComponent) {
-
-    }
-
-    @Override
-    public void ready(Player player) {
-
-    }
-
-    @Override
-    public void removeAstronaut(Player player, Cabine cabine) {
 
     }
 

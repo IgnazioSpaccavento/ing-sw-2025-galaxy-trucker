@@ -133,18 +133,24 @@ public class Game {
         }
     }
 
+    public Player getMinAstronautPlayer() {
+        Player sol = null;
+        Integer min = Integer.MAX_VALUE;
+        for(int i = 0; i < ranking.size(); i++){
+            if(ranking.get(i).getKey().getShip().getNumAstronaut() < min){
+                min = ranking.get(i).getKey().getShip().getNumAstronaut();
+                sol = ranking.get(i).getKey();
+            }
+        }
+        return sol;
+    }
 
     // Serialization:
-
     public Player getPlayerFromNickname(String nickname){
         for(var mp : ranking)
             if(mp.getKey().getNickname().equals(nickname))
                 return mp.getKey();
 
         throw new IllegalStateException("There's no player with that nickname");
-    }
-
-    public Player getMinAstronautPlayer() {
-        return null;
     }
 }

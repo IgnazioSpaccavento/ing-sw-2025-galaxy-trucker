@@ -1,5 +1,6 @@
 package org.example.AdventureCard;
 
+import java.awt.*;
 import java.util.ArrayList;
 import java.util.Deque;
 import java.util.LinkedList;
@@ -13,29 +14,20 @@ import org.example.States.CombatZone.DeclareCannonState;
 import org.example.States.CombatZone.ZoneThree.DefendCannonFireState;
 import org.example.States.CombatZone.ZoneTwo.ChooseAstronautState;
 import org.example.States.CombatZone.ZoneTwo.DeclareEnginePowerState;
+import org.example.States.CombatZone.ZoneTwo.RemoveCargoState;
 import org.example.States.DrawCardState;
 
-/**
- * Rappresenta una carta di tipo Combat Zone nel gioco.
- * Una Combat Zone ha tre zone distinte, ognuna con una causa e un effetto.
- */
+
 public class CombatZone extends AdventureCard {
 
-    /**
-     * Causa possibile in una zona
-     */
     public enum Cause {
         ASTRONAUT, CANNON, ENGINE;
     }
 
-    /**
-     * Effetto possibile in una zona
-     */
     public enum Effect {
         DAY, ASTRONAUT, CARGO, CANNONFIRE;
     }
 
-    // Struttura per rappresentare una zona della carta
     private static class Zone {
         private final Cause cause;
         private final Effect effect;
@@ -71,12 +63,15 @@ public class CombatZone extends AdventureCard {
             return effect;
         }
 
+        public Integer getEffetctParameter() {
+            return effetctParameter;
+        }
+
         public List<CannonFire> getCannonFires() {
             return new ArrayList<>(cannonFires);
         }
     }
 
-    // Le tre zone della carta
     private final Zone zoneOne;
     private final Zone zoneTwo;
     private final Zone zoneThree;
@@ -85,30 +80,17 @@ public class CombatZone extends AdventureCard {
     private Player playerOne;
     private Player playerTwo;
     private Player playerThree;
+    private List<Color> cargoToRemove;
 
-    /**
-     * Costruttore che crea una CombatZone dal JSON
-     * 
-     * @param id identificativo della carta
-     * @param level livello di difficoltà
-     * @param zoneOneCause causa della prima zona
-     * @param zoneOneEffect effetto della prima zona
-     * @param zoneTwoCause causa della seconda zona
-     * @param zoneTwoEffect effetto della seconda zona
-     * @param zoneThreeCause causa della terza zona
-     * @param zoneThreeEffect effetto della terza zona
-     * @param cannonFires lista di attacchi cannon fire (può essere null)
-     */
     public CombatZone(int id, int level, 
-                     Cause zoneOneCause, Effect zoneOneEffect,
-                     Cause zoneTwoCause, Effect zoneTwoEffect,
+                     Cause zoneOneCause, Effect zoneOneEffect, int days,
+                     Cause zoneTwoCause, Effect zoneTwoEffect, int numZoneTwo,
                      Cause zoneThreeCause, Effect zoneThreeEffect,
                      List<CannonFire> cannonFires) {
         super(id, level);
-        this.zoneOne = new Zone(zoneOneCause, zoneOneEffect);
-        this.zoneTwo = new Zone(zoneTwoCause, zoneTwoEffect);
+        this.zoneOne = new Zone(zoneOneCause, zoneOneEffect, days);
+        this.zoneTwo = new Zone(zoneTwoCause, zoneTwoEffect, numZoneTwo);
         
-        // La terza zona può contenere attacchi cannon fire
         if (cannonFires != null && zoneThreeEffect == Effect.CANNONFIRE) {
             this.zoneThree = new Zone(zoneThreeCause, zoneThreeEffect, cannonFires);
         } else {
@@ -116,6 +98,7 @@ public class CombatZone extends AdventureCard {
         }
 
         currentZone = 1;
+        cargoToRemove = new ArrayList<>();
         phases = new LinkedList<>();
     }
 
@@ -134,13 +117,10 @@ public class CombatZone extends AdventureCard {
             game.stepBack(playerOne, zoneOne.effetctParameter);
             createZoneTwo();
         }else if(currentZone == 2) {
-            if(zoneTwo.getEffect() == Effect.CARGO) {
-                playerTwo.getShip().getCargoToRemove(zoneTwo.effetctParameter);
-            }
             currentZone++;
             createZoneThree();
         }else if(currentZone == 3) {
-            phases.add(new DefendCannonFireState(game, this, playerThree));
+            phases.add(new DefendCannonFireState(game, this));
             game.setNewGameState(new DrawCardState(game));
         }
     }
@@ -149,7 +129,7 @@ public class CombatZone extends AdventureCard {
         if(zoneThree.getCause() == Cause.ASTRONAUT) {
             playerThree = game.getMinAstronautPlayer();
         }else{
-            phases.add(new DeclareCannonState(game, this));
+            phases.add(new DeclareCannonState(game, this, 3));
         }
         nextState();
     }
@@ -158,13 +138,16 @@ public class CombatZone extends AdventureCard {
         phases.add(new DeclareEnginePowerState(game, this));
         if(zoneTwo.getEffect() == Effect.ASTRONAUT) {
             phases.add(new ChooseAstronautState(game, this));
+        }else{
+            cargoToRemove = playerTwo.getShip().getCargoToRemove(zoneTwo.effetctParameter);
+            phases.add(new RemoveCargoState(game, this));
         }
         nextState();
     }
 
     private void createZoneOne() {
         if(zoneOne.getCause() == Cause.CANNON) {
-            phases.add(new DeclareCannonState(game, this));
+            phases.add(new DeclareCannonState(game, this, 1));
         }else{
             playerOne=game.getMinAstronautPlayer();
         }
@@ -175,12 +158,32 @@ public class CombatZone extends AdventureCard {
         this.playerThree = player;
     }
 
+    public Player getPlayerThree() {
+        return playerThree;
+    }
+
     public void setPlayerTwo(Player player) {
         this.playerTwo = player;
     }
 
+    public List<Color> getCargoToRemove() {
+        return cargoToRemove;
+    }
+
+    public Player getPlayerTwo() {
+        return playerTwo;
+    }
+
+    public Integer getNumZoneTwo() {
+        return zoneTwo.getEffetctParameter();
+    }
+
     public void setPlayerOne(Player player) {
         this.playerOne = player;
+    }
+
+    public List<CannonFire> getCannonFire(){
+        return zoneThree.getCannonFires();
     }
 
     // Getters

@@ -74,6 +74,9 @@ public class CargoStation extends AbandonedStationState {
     public void addCargos(Player player, List<MutablePair<Point, Color>> addedCargo) {throw new IllegalStateException("Wrong State");}
 
     @Override
+    public void addCargo(Player player, Color color){throw new IllegalStateException("Wrong State");}
+
+    @Override
     public void addBattery(Player player, BatteryComponent battery) {throw new IllegalStateException("Wrong State");}
 
 

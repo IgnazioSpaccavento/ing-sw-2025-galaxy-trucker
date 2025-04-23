@@ -5,6 +5,7 @@ import java.awt.Point;
 import java.io.Serializable;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -12,6 +13,7 @@ import java.util.Map;
 import java.util.Queue;
 
 import org.example.Components.Cabine;
+import org.example.Components.CargoHold;
 import org.example.Components.Component;
 import org.example.Components.Empty;
 import org.example.Components.NotPlaceble;
@@ -23,10 +25,6 @@ import static org.example.EnumerationType.ConnectionType.SMOOTH;
 
 public abstract class Ship implements Serializable {
     private Map<Class<? extends Component>, List<MutablePair<Component, Point>>> componentTypeLists;
-    private Map<Integer, Integer> vulnerableFront;
-    private Map<Integer, Integer> vulnerableRight;
-    private Map<Integer, Integer> vulnerableBack;
-    private Map<Integer, Integer> vulnerableLeft;
 
     private List<Component> lostComponents;
     private int numBatteries;
@@ -196,8 +194,35 @@ public abstract class Ship implements Serializable {
     }
 
     public List<Color> getCargoToRemove(int num) {
+        HashMap<Color, Integer> cargo = getCargoHashMap();
         List<Color> result = new ArrayList<>();
+        
+        List<Color> colorsByValue = Arrays.asList(Color.RED, Color.YELLOW, Color.GREEN, Color.BLUE);
+        
+        for (Color color : colorsByValue) {
+            if (cargo.containsKey(color)) {
+                int count = cargo.get(color);
+                for (int i = 0; i < count && result.size() < num; i++) {
+                    result.add(color);
+                }
+                if (result.size() >= num) {
+                    break;
+                }
+            }
+        }
         return result;
+    }
+
+    private HashMap<Color, Integer> getCargoHashMap() {
+        HashMap<Color, Integer> cargo = new HashMap<>();
+        List<MutablePair<Component, Point>> cargoHold = getComponentType(CargoHold.class);
+        for (MutablePair<Component, Point> pair : cargoHold) {
+            CargoHold c = (CargoHold) pair.getKey();
+            for (Color color : c.getCargo()) {
+                cargo.put(color, cargo.getOrDefault(color, 0) + 1);
+            }
+        }
+        return cargo;
     }
 
 }

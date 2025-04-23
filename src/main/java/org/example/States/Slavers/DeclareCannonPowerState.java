@@ -72,6 +72,9 @@ public class DeclareCannonPowerState extends SlaversState {
         }
     }
 
+    @Override
+    public void addCargo(Player player, Color color){throw new IllegalStateException("Wrong State");}
+
     public double getCannonPower() {return this.cannonPower;}
 
     @Override

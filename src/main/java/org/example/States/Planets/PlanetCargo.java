@@ -84,6 +84,9 @@ public class PlanetCargo extends PlanetsState{
     }
 
     @Override
+    public void addCargo(Player player, Color color){throw new IllegalStateException("Wrong State");}
+
+    @Override
     public void activate(Player player, BatteryComponent battery) {throw new IllegalStateException("Wrong State");}
 
     @Override

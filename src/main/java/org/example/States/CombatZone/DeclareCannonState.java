@@ -18,14 +18,16 @@ public class DeclareCannonState extends CombatZoneState {
     HashMap<Player, List<DoubleCannon>> cannon;
     HashMap<Player, Double> power;
     List<Player> ready;
+    int currentZone;
 
 
-    public DeclareCannonState(Game game, CombatZone card) {
+    public DeclareCannonState(Game game, CombatZone card, int currentZone) {
         super(game, card);
         ready = new ArrayList<>();
         cannon = new HashMap<>();
         power = new HashMap<>();
         battery = new HashMap<>();
+        this.currentZone = currentZone;
         for(int i = 0; i<game.getRanking().size(); i++) {
             Player player = game.getRanking().get(i).getKey();
             List<MutablePair<Component, Point>> singleCannons = player.getShip().getComponentType(SingleCannon.class);
@@ -92,14 +94,18 @@ public class DeclareCannonState extends CombatZoneState {
     @Override
     public void ready(Player player) {
         if(ready.contains(player)){
-            throw new IllegalStateException(player.getNickname() + ", ou are already ready");
+            throw new IllegalStateException(player.getNickname() + ", you are already ready");
         }
         if(battery.get(player).size() != cannon.get(player).size()){
             throw new IllegalStateException(player.getNickname() + ", you don't have selected the same number of batteries and Double cannons");
         }
         ready.add(player);
         if(ready.size() == game.getRanking().size()){
-            card.setPlayerOne(getLessCannonPower());
+            if(currentZone == 1){
+                card.setPlayerOne(getLessCannonPower());
+            }else{
+                card.setPlayerThree(getLessCannonPower());
+            }
             card.nextState();
         }
     }
@@ -130,6 +136,9 @@ public class DeclareCannonState extends CombatZoneState {
     public void addCargo(Player player, Color color, CargoHold cargoHold) {
 
     }
+
+    @Override
+    public void addCargo(Player player, Color color){throw new IllegalStateException("Wrong State");}
 
     @Override
     public void addCargos(Player player, List<MutablePair<Point, Color>> addedCargo) {

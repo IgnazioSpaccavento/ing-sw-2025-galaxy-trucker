@@ -1,27 +1,182 @@
 package org.example.States.CombatZone.ZoneThree;
 
+import java.awt.Color;
+import java.awt.Point;
+import java.util.List;
+import java.util.Random;
+
 import org.example.AdventureCard.CombatZone;
-import org.example.Components.*;
+import org.example.AdventureCard.ExternalAttack.CannonFire;
+import org.example.Components.BatteryComponent;
+import org.example.Components.Cabine;
+import org.example.Components.CargoHold;
+import org.example.Components.Component;
+import org.example.Components.DoubleCannon;
+import org.example.Components.DoubleEngine;
+import org.example.Components.Empty;
+import org.example.Components.NotPlaceble;
+import org.example.Components.Shield;
+import org.example.Components.SingleCannon;
 import org.example.DataStructures.MutablePair;
+import org.example.EnumerationType.ConnectionType;
+import org.example.EnumerationType.Dimension;
+import org.example.EnumerationType.Direction;
 import org.example.Game;
 import org.example.Player;
+import org.example.Ship.Ship;
 import org.example.States.CombatZone.CombatZoneState;
-
-import java.awt.*;
-import java.util.List;
 
 public class DefendCannonFireState extends CombatZoneState {
 
-    Player player;
+    Player playerWeak;
+    List<CannonFire> cannonFireList;
+    CannonFire current;
+    int dices;
 
-    public DefendCannonFireState(Game game, CombatZone card, Player player) {
+    public DefendCannonFireState(Game game, CombatZone card) {
         super(game, card);
-        this.player = player;
+        this.playerWeak = card.getPlayerThree();
+        cannonFireList = card.getCannonFire();
+        current = cannonFireList.getFirst();
+        Random rand = new Random();
+        dices = -1;
     }
 
     @Override
     public void activate(Player player, BatteryComponent batteryComponent) {
+        if(!playerWeak.equals(player)){
+            throw new IllegalArgumentException(player.getNickname() + ", you can't activate your shield now.");
+        }
+        if(dices == -1){
+            throw new IllegalArgumentException(player.getNickname() + ", you can't activate your shield now.");
+        }
+        if(batteryComponent.getAvailability() == 0) {
+            throw new IllegalArgumentException(player.getNickname() + " wrong battery component.");
+        }
+        if (!hasShield()) {
+            throw new IllegalArgumentException(player.getNickname() + ", you don't have a shield in the right direction");
+        }
+        batteryComponent.removeBattery();
+        cannonFireList.removeFirst();
+        current = cannonFireList.getFirst();
+        nextCannonFire();
+    }
 
+    @Override
+    public void throwDices(Player player){
+        if(player.equals(playerWeak)) {
+            throw new IllegalArgumentException(player.getNickname() + ", you can't throw dices now.");
+        }
+        Random rand = new Random();
+        dices = rand.nextInt(6) + rand.nextInt(6) + 2;
+        nextCannonFire();
+    }
+
+    private void nextCannonFire() {
+        while(current.getDimension() == Dimension.BIG || !hasShield()){
+            Point p = getVulnerableComponent(dices, current.getDirection());
+            if(p != null && playerWeak.getShip().getComponent(p.x, p.y).getConnectionType(current.getDirection())!= ConnectionType.SMOOTH){
+                playerWeak.getShip().loseComponent(p.x, p.y);
+            }
+            cannonFireList.removeFirst();
+            current = cannonFireList.getFirst();
+        }
+    }
+
+    private Point getVulnerableComponent(int dices, Direction direction) {
+        Ship ship = playerWeak.getShip();
+        Component[][] shipMatrix = ship.getShipMatrix();
+
+        List<MutablePair<Component, Point>> notPlaceableList = ship.getComponentType(NotPlaceble.class);
+        List<MutablePair<Component, Point>> emptyList = ship.getComponentType(Empty.class);
+        
+        switch (direction) {
+            case FRONT:
+                for (int row = 0; row < shipMatrix.length; row++) {
+                    if (dices >= 0 && dices < shipMatrix[row].length) {
+                        Point currentPoint = new Point(row, dices);
+                        boolean isAComponent = isEmptyOrIsNotPlaceable(currentPoint, notPlaceableList, emptyList);
+                        if (isAComponent) {
+                            return currentPoint;
+                        }
+                    }
+                }
+                break;
+                
+            case BACK:
+                for (int row = shipMatrix.length - 1; row >= 0; row--) {
+                    if (dices >= 0 && dices < shipMatrix[row].length) {
+                        Point currentPoint = new Point(row, dices);
+                        boolean isAComponent = isEmptyOrIsNotPlaceable(currentPoint, notPlaceableList, emptyList);
+                        if (isAComponent) {
+                            return currentPoint;
+                        }
+                    }
+                }
+                break;
+                
+            case LEFT:
+                if (dices >= 0 && dices < shipMatrix.length) {
+                    for (int col = 0; col < shipMatrix[dices].length; col++) {
+                        Point currentPoint = new Point(dices, col);
+                        boolean isAComponent = isEmptyOrIsNotPlaceable(currentPoint, notPlaceableList, emptyList);
+                        if (isAComponent) {
+                            return currentPoint;
+                        }
+                    }
+                }
+                break;
+                
+            case RIGHT:
+                if (dices >= 0 && dices < shipMatrix.length) {
+                    for (int col = shipMatrix[dices].length - 1; col >= 0; col--) {
+                        Point currentPoint = new Point(dices, col);
+                        boolean isAComponent = isEmptyOrIsNotPlaceable(currentPoint, notPlaceableList, emptyList);
+                        if (isAComponent) {
+                            return currentPoint;
+                        }
+                    }
+                }
+                break;
+        }
+        return null;
+    }
+
+    private boolean isEmptyOrIsNotPlaceable(Point currentPoint, List<MutablePair<Component, Point>> notPlaceableList, List<MutablePair<Component, Point>> emptyList) {
+        boolean isAComponent = false;
+        Component component = playerWeak.getShip().getComponent(currentPoint.x, currentPoint.y);
+        if (component == null) {
+            return false;
+        }
+
+        for (MutablePair<Component, Point> pair : notPlaceableList) {
+            if (pair.getValue().equals(currentPoint)) {
+                isAComponent = true;
+                break;
+            }
+        }
+
+        if (!isAComponent) {
+            for (MutablePair<Component, Point> pair : emptyList) {
+                if (pair.getValue().equals(currentPoint)) {
+                    isAComponent = true;
+                    break;
+                }
+            }
+        }
+        return isAComponent;
+    }
+
+    private boolean hasShield() {
+        boolean res = false;
+        List<MutablePair<Component, Point>> listShield = playerWeak.getShip().getComponentType(Shield.class);
+        for(MutablePair<Component, Point> pair : listShield){
+            Shield shield = (Shield) pair.getKey();
+            if (shield.getDir1() == current.getDirection().getDirection() || shield.getDir2() == current.getDirection().getDirection()) {
+                res = true;
+            }
+        }
+        return res;
     }
 
     @Override
@@ -38,6 +193,9 @@ public class DefendCannonFireState extends CombatZoneState {
     public void addCargo(Player player, Color color, CargoHold cargoHold) {
 
     }
+
+    @Override
+    public void addCargo(Player player, Color color){throw new IllegalStateException("Wrong State");}
 
     @Override
     public void addCargos(Player player, List<MutablePair<Point, Color>> addedCargo) {
@@ -227,11 +385,6 @@ public class DefendCannonFireState extends CombatZoneState {
 
     @Override
     public void takeComponent(Player player, int idComponent) {
-
-    }
-
-    @Override
-    public void throwDices(Player player) {
 
     }
 
