@@ -173,15 +173,15 @@ public class CombatZone extends AdventureCard {
         nextState();
     }
 
-    private void setPlayerThree(Player player) {
+    public void setPlayerThree(Player player) {
         this.playerThree = player;
     }
 
-    private void setPlayerTwo(Player player) {
+    public void setPlayerTwo(Player player) {
         this.playerTwo = player;
     }
 
-    private void setPlayerOne(Player player) {
+    public void setPlayerOne(Player player) {
         this.playerOne = player;
     }
 

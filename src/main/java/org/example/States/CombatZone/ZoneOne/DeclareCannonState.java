@@ -45,16 +45,76 @@ public class DeclareCannonState extends CombatZoneState {
 
     @Override
     public void addBattery(Player player, BatteryComponent batteryComponent) {
+        if(ready.contains(player)){
+            throw new IllegalStateException(player.getNickname() + ", you can't add battery when you are ready");
+        }
+        boolean flag = false;
+        List<MutablePair<BatteryComponent, Integer>> batterys = battery.get(player);
+        for(MutablePair<BatteryComponent, Integer> b: batterys){
+            if(b.getKey().equals(batteryComponent)){
+                b.setValue(b.getValue()+1);
+                flag = true;
+            }
+        }
+        if(!flag){
+            batterys.add(new MutablePair<BatteryComponent, Integer>(batteryComponent, 1));
+        }
     }
 
     @Override
-    public void declareDoubleCannon(Player player, DoubleCannon cannon) {
-
+    public void declareDoubleCannon(Player player, DoubleCannon cannonComponent) {
+        if(ready.contains(player)){
+            throw new IllegalStateException(player.getNickname() + ", you can't add Double Cannon when you are ready");
+        }
+        boolean flag = false;
+        List<DoubleCannon> cannons = cannon.get(player);
+        for(DoubleCannon d: cannons){
+            if(cannonComponent.equals(d)){
+                flag = true;
+                if(cannonComponent.getFront() == ConnectionType.FUNCTION){
+                    power.put(player, power.get(player) - 2);
+                }else{
+                    power.put(player, power.get(player) - 1);
+                }
+                cannons.remove(d);
+                break;
+            }
+        }
+        if(!flag){
+            if(cannonComponent.getFront() == ConnectionType.FUNCTION){
+                power.put(player, power.get(player) + 2);
+            }else{
+                power.put(player, power.get(player) + 1);
+            }
+            cannons.add(cannonComponent);
+        }
     }
 
     @Override
     public void ready(Player player) {
+        if(ready.contains(player)){
+            throw new IllegalStateException(player.getNickname() + ", ou are already ready");
+        }
+        if(battery.get(player).size() != cannon.get(player).size()){
+            throw new IllegalStateException(player.getNickname() + ", you don't have selected the same number of batteries and Double cannons");
+        }
+        ready.add(player);
+        if(ready.size() == game.getRanking().size()){
+            card.setPlayerOne(getLessCannonPower());
+            card.nextState();
+        }
+    }
 
+    private Player getLessCannonPower() {
+        Double min = Double.MAX_VALUE;
+        Player result = null;
+        for(int i = 0; i<game.getRanking().size(); i++){
+            if(min > power.get(game.getRanking().get(i).getKey())){
+                min = power.get(game.getRanking().get(i).getKey());
+                result = game.getRanking().get(i).getKey();
+            }
+        }
+        return result;
     }
 
     @Override
