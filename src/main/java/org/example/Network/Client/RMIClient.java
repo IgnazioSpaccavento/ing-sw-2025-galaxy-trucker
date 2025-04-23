@@ -50,9 +50,7 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
             input = in.nextLine();
 
             if (input.equals("drawcard")) {
-                System.out.println("Ale è super mega gay");
                 stub.drawCard(this.associatedPlayer.getNickname());
-
             }
             else if (!input.equals("quit")) {
                 System.out.println("Comando non riconosciuto");

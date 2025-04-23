@@ -1,0 +1,67 @@
+package org.example.Network.Server;
+
+import org.example.Network.Client.ClientHandler;
+
+import java.io.IOException;
+import java.io.PrintWriter;
+import java.net.ServerSocket;
+import java.net.Socket;
+import java.util.*;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+public class TCPServer {
+    private static final int PORT = 1352;
+    private final List<PrintWriter> clientWriters = new ArrayList<>();
+    private final List<String> nicknames = new ArrayList<>();
+    private int maxPlayers = -1;
+    private int level = 1;
+
+    public static void main(String[] args) {
+        new TCPServer().start();
+    }
+
+    public void start() {
+        ExecutorService pool = Executors.newCachedThreadPool();
+
+        try (ServerSocket serverSocket = new ServerSocket(PORT)) {
+            System.out.println("Server TCP avviato sulla porta " + PORT);
+            while (true) {
+                Socket clientSocket = serverSocket.accept();
+                pool.execute(new ClientHandler(clientSocket, this));
+            }
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
+
+    public synchronized boolean isFirstClient() {
+        return nicknames.isEmpty();
+    }
+
+    public synchronized void setMaxPlayers(int maxPlayers) {
+        this.maxPlayers = maxPlayers;
+    }
+
+    public synchronized void setLevel(int level) {this.level = level;}
+    public synchronized int getLevel() {return level;}
+
+    public synchronized void addPlayer(String nickname) {
+        nicknames.add(nickname);
+    }
+
+    public synchronized boolean allPlayersConnected() {
+        return nicknames.size() == maxPlayers;
+    }
+
+    public synchronized void addWriter(PrintWriter writer) {
+        clientWriters.add(writer);
+    }
+
+    public synchronized void broadcast(String message) {
+        for (PrintWriter writer : clientWriters) {
+            writer.println(message);
+        }
+    }
+}
