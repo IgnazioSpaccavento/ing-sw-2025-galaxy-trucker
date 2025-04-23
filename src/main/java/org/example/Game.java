@@ -1,24 +1,26 @@
 package org.example;
 
+import java.awt.*;
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Comparator;
+import java.util.*;
 import java.util.List;
-import java.util.Stack;
 
 import org.example.AdventureCard.AdventureCard;
 import org.example.Components.Component;
 import org.example.DataStructures.MutablePair;
 import org.example.GameStartHelpers.SetGame;
 import org.example.States.NoActionState;
+import org.example.States.ShipBuildingState;
 import org.json.simple.parser.ParseException;
+
+import static java.awt.Color.*;
 
 public class Game {
     private List<MutablePair<Player, Integer>> ranking;
     private Stack<AdventureCard> deck;
     private List<List<AdventureCard>> smallDecks;
     private Stack<Component> availableComponent;
+    private Stack<Color> colors;
     private int level;
     private GameState currState;
 
@@ -28,6 +30,15 @@ public class Game {
         availableComponent = new Stack<>();
         smallDecks = new ArrayList<>();
         level = 0;
+        colors = new Stack<>();
+        colors.push(green);
+        colors.push(blue);
+        colors.push(yellow);
+        colors.push(red);
+    }
+
+    public void start(){
+        this.setNewGameState(new ShipBuildingState(this));
     }
 
     public void setRanking(List<MutablePair<Player, Integer>> ranking){
@@ -147,4 +158,9 @@ public class Game {
     public Player getMinAstronautPlayer() {
         return null;
     }
+
+    public Color getFirstAvailableColor(){
+        return this.colors.pop();
+    }
+
 }
