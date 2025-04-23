@@ -108,6 +108,11 @@ public class LandPlanet extends PlanetsState {
     }
 
     @Override
+    public String stateToString(){
+        return "Land Planet";
+    }
+
+    @Override
     public void activate(Player player, BatteryComponent batteryComponent) {throw new IllegalStateException("Wrong State");}
 
     @Override

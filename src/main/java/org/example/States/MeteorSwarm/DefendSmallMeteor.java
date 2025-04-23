@@ -251,6 +251,11 @@ public class DefendSmallMeteor extends MeteorSwarmState {
     }
 
     @Override
+    public String stateToString(){
+        return "Defend Small Meteor";
+    }
+
+    @Override
     public void addAstronaut(Player player, Cabine cabin) {throw new IllegalStateException("Wrong State");}
 
     @Override

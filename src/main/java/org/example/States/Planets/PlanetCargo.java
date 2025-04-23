@@ -84,6 +84,11 @@ public class PlanetCargo extends PlanetsState{
     }
 
     @Override
+    public String stateToString(){
+        return "Planet Cargo";
+    }
+
+    @Override
     public void activate(Player player, BatteryComponent battery) {throw new IllegalStateException("Wrong State");}
 
     @Override

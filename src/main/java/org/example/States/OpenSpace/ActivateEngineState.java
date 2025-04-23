@@ -89,6 +89,11 @@ public class ActivateEngineState extends OpenSpaceState{
     }
 
     @Override
+    public String stateToString(){
+        return "Activate Engine";
+    }
+
+    @Override
     public void pass(Player player) {throw new IllegalStateException("Wrong State");}
 
     @Override

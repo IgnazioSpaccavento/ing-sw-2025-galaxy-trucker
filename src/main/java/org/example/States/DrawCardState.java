@@ -42,6 +42,10 @@ public class DrawCardState extends GameState {
         }
     }
 
+    @Override
+    public String stateToString(){
+        return "Draw Card";
+    }
 
     @Override
     public void ready(Player player){throw new IllegalStateException("Wrong State");}

@@ -167,32 +167,19 @@ public class RMIServer implements VirtualServer {
     @Override
     public void getGameState() throws RemoteException {
         GameState state = game.getCurrState();
-
-        /*
-        PER EVITARE GLI INSTANCEOF SI PUO METTERE UN METODO
-        ASTRATTO IN GAMESTATE CHE POI VIENE IMPLEMENTATO
-        DA TUTTI GLI STATI
-
-        In GameState:
-        public abstract String stateToString();
-
-        la chiamata poi sarebbe:
-        c.receiveMessage(game.getCurrState.stateToString());
-         */
-
-        if(state instanceof ShipBuildingState)
+        synchronized (clients){
             for(VirtualView c : clients)
-                c.receiveMessage("ship building state");
-        else
-            for(VirtualView c : clients)
-                c.receiveMessage("Current state: null");
+                c.receiveMessage("Current state: " + state.stateToString());
+        }
     }
 
     @Override
-    public void startGame(String nickname){
+    public void startGame(String nickname) throws RemoteException {
         synchronized (clients){
             synchronized (nicknames){
                 if(nickname.equals(nicknames.getFirst())){
+                    for(VirtualView c : clients)
+                        c.receiveMessage(nicknames.getFirst() + " started the Game!");
                     game.start();
                 }
             }

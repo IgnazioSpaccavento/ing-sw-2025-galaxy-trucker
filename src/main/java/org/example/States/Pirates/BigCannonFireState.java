@@ -64,6 +64,11 @@ public class BigCannonFireState extends PiratesState {
     }
 
     @Override
+    public String stateToString(){
+        return "Big Cannon Fire";
+    }
+
+    @Override
     public void addCargos(Player player, List<MutablePair<Point, Color>> addedCargo) {throw new IllegalStateException("Wrong State");}
 
     @Override

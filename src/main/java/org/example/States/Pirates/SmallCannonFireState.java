@@ -99,6 +99,11 @@ public class SmallCannonFireState extends PiratesState{
     }
 
     @Override
+    public String stateToString(){
+        return "Small Cannon Fire";
+    }
+
+    @Override
     public void addAstronaut(Player player, Cabine cabin) {throw new IllegalStateException("Wrong State");}
 
 

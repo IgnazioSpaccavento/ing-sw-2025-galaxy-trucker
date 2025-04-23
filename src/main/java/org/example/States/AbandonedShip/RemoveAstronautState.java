@@ -62,6 +62,11 @@ public class RemoveAstronautState extends AbandonedShipState {
     }
 
     @Override
+    public String stateToString(){
+        return "Remove Astronaut";
+    }
+
+    @Override
     public void activate(Player player, BatteryComponent batteryComponent) {
         throw new IllegalStateException("Wrong State");
     }

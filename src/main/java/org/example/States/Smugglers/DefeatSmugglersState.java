@@ -107,6 +107,11 @@ public class DefeatSmugglersState extends SmugglersState {
     }
 
     @Override
+    public String stateToString(){
+        return "Defeat Smugglers";
+    }
+
+    @Override
     public void throwDices(Player player) {throw new IllegalStateException("Wrong State");}
 
     @Override

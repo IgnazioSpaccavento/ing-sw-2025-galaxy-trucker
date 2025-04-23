@@ -117,6 +117,11 @@ public class DeclareCannonState extends CombatZoneState {
     }
 
     @Override
+    public String stateToString(){
+        return "Declare Cannon";
+    }
+
+    @Override
     public void activate(Player player, BatteryComponent batteryComponent) {
 
     }

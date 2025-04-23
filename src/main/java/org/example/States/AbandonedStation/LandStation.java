@@ -54,6 +54,11 @@ public class LandStation extends AbandonedStationState {
     }
 
     @Override
+    public String stateToString(){
+        return "Land Station";
+    }
+
+    @Override
     public void landOnStation(Player player, boolean land) {throw new IllegalStateException("Wrong State");}
 
     @Override

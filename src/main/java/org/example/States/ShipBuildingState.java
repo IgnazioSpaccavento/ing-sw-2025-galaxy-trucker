@@ -27,6 +27,11 @@ public class ShipBuildingState extends GameState {
     public void addAllTheComponents(Component component) {this.allTheComponents.add(component);}
 
     @Override
+    public String stateToString(){
+        return "Ship Building";
+    }
+
+    @Override
     public void activate(Player player, BatteryComponent batteryComponent) {throw new IllegalStateException("Wrong State");}
 
     @Override

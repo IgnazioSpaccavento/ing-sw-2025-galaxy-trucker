@@ -63,6 +63,11 @@ public class CargoStation extends AbandonedStationState {
     }
 
     @Override
+    public String stateToString(){
+        return "Cargo Station";
+    }
+
+    @Override
     public void removeCargo(Player player, int indexCargo1, CargoHold cargoHold1, int indexCargo2, CargoHold cargoHold2) {
 
     }

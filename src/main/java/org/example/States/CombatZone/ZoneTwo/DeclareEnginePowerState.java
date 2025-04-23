@@ -117,6 +117,11 @@ public class DeclareEnginePowerState extends CombatZoneState {
     }
 
     @Override
+    public String stateToString(){
+        return "Declare Engine Power";
+    }
+
+    @Override
     public void activate(Player player, BatteryComponent batteryComponent) {
 
     }

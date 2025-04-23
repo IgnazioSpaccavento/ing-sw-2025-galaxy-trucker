@@ -70,6 +70,11 @@ public class DefeatSlaversState extends SlaversState{
     }
 
     @Override
+    public String stateToString(){
+        return "Defeat Slavers";
+    }
+
+    @Override
     public void throwDices(Player player) {throw new IllegalStateException("Wrong State");}
 
     @Override

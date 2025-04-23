@@ -16,6 +16,11 @@ public class NoActionState extends GameState {
     }
 
     @Override
+    public String stateToString(){
+        return "No action";
+    }
+
+    @Override
     public void activate(Player player, BatteryComponent battery) {throw new IllegalStateException("Wrong State");}
 
     @Override

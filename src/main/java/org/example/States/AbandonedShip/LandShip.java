@@ -92,6 +92,11 @@ public class LandShip extends AbandonedShipState {
     }
 
     @Override
+    public String stateToString(){
+        return "Land Ship";
+    }
+
+    @Override
     public void activate(Player player, BatteryComponent batteryComponent) {
 
     }

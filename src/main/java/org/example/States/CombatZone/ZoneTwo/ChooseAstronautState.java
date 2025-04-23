@@ -17,6 +17,11 @@ public class ChooseAstronautState extends CombatZoneState {
     }
 
     @Override
+    public String stateToString(){
+        return "Choose Astronaut";
+    }
+
+    @Override
     public void activate(Player player, BatteryComponent batteryComponent) {
 
     }

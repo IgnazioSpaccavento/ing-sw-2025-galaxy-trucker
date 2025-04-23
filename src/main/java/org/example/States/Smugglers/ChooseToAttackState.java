@@ -35,6 +35,11 @@ public class ChooseToAttackState extends SmugglersState {
     }
 
     @Override
+    public String stateToString(){
+        return "Choose To Attack";
+    }
+
+    @Override
     public void removeAstronaut(Player player, Cabine cabine) {throw new IllegalStateException("Wrong State");}
 
     @Override

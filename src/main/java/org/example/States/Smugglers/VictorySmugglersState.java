@@ -73,6 +73,11 @@ public class VictorySmugglersState extends SmugglersState {
     }
 
     @Override
+    public String stateToString(){
+        return "Victory Smugglers";
+    }
+
+    @Override
     public void addCargos(Player player, List<MutablePair<Point, Color>> addedCargo) {throw new IllegalStateException("Wrong State");}
 
     @Override

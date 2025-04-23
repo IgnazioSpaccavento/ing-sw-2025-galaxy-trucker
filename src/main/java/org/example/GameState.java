@@ -83,4 +83,5 @@ public abstract class GameState {
 //        return player.equals(allowedPlayer);
     }
 
+    public abstract String stateToString();
 }

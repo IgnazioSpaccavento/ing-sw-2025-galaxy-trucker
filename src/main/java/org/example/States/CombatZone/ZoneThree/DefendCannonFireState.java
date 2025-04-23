@@ -20,6 +20,11 @@ public class DefendCannonFireState extends CombatZoneState {
     }
 
     @Override
+    public String stateToString(){
+        return "Defend Cannon Fire";
+    }
+
+    @Override
     public void activate(Player player, BatteryComponent batteryComponent) {
 
     }
