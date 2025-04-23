@@ -143,4 +143,8 @@ public class Game {
 
         throw new IllegalStateException("There's no player with that nickname");
     }
+
+    public Player getMinAstronautPlayer() {
+        return null;
+    }
 }

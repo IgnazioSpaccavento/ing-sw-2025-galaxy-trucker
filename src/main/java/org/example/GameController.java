@@ -28,7 +28,6 @@ public class GameController {
     public void addCargos(Player player, List<MutablePair<Point, Color>> addedCargo) {game.getCurrState().addCargos(player, addedCargo);}
     public void addCargo(Player player, Color color, CargoHold cabin) {game.getCurrState().addCargo(player, color, cabin);}
     public void bookComponent(Player player, int idComponent) {game.getCurrState().bookComponent(player, idComponent);}
-    public void chooseBatteryComponent(Player player, List<MutablePair<Point, Integer>> batteryComponents) {game.getCurrState().chooseBatteryComponent(player, batteryComponents);}
     public void chooseBrownAlien(Player player, Cabine chosenCabine) {game.getCurrState().chooseBrownAlien(player, chosenCabine);}
     public void chooseCabine(Player player, Cabine cabine, int chosen) {game.getCurrState().chooseCabine(player, cabine, chosen);}
     public void chooseCabineComponent(Player player, Cabine cabine, int astros) {game.getCurrState().chooseCabineComponent(player, cabine, astros);}

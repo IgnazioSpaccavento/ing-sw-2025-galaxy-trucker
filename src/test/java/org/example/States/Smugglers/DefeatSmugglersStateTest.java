@@ -185,7 +185,6 @@ class DefeatSmugglersStateTest {
         assertThrows(IllegalStateException.class, () -> state.addAstronaut(player, new Cabine(SMOOTH, SMOOTH, SMOOTH, UNIVERSAL, 1, false)));
         assertThrows(IllegalStateException.class, () -> state.addCargos(player, List.of()));
         assertThrows(IllegalStateException.class, () -> state.bookComponent(player, 0));
-        assertThrows(IllegalStateException.class, () -> state.chooseBatteryComponent(player, List.of()));
         assertThrows(IllegalStateException.class, () -> state.chooseBrownAlien(player, new Cabine(SMOOTH, SMOOTH, SMOOTH, UNIVERSAL, 1, false)));
         assertThrows(IllegalStateException.class, () -> state.chooseCabine(player, new Cabine(SMOOTH, SMOOTH, SMOOTH, UNIVERSAL, 1, false), 1));
         assertThrows(IllegalStateException.class, () -> state.chooseCabineComponent(player, new Cabine(SMOOTH, SMOOTH, SMOOTH, UNIVERSAL, 1, false), 1));

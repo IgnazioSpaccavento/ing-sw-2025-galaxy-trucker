@@ -3,11 +3,13 @@
     "id": 8,
     "zoneOne": {
       "cause": "Astronaut",
-      "effect": "Day"
+      "effect": "Day",
+      "days": 3
     },
     "zoneTwo": {
       "cause": "Engine",
-      "effect": "Astronaut"
+      "effect": "Astronaut",
+      "numZoneTwo": 2
     },
     "zoneThree": {
       "cause": "Cannon",
@@ -29,11 +31,14 @@
     "id": 9,
     "zoneOne": {
       "cause": "Cannon",
-      "effect": "Day"
+      "effect": "Day",
+      "days": 4
     },
     "zoneTwo": {
       "cause": "Engine",
-      "effect": "Cargo"
+      "effect": "Cargo",
+      "numZoneTwo": 3
+
     },
     "zoneThree": {
       "cause": "Astronaut",

@@ -112,9 +112,6 @@ public class ShipBuildingState extends GameState {
     }
 
     @Override
-    public void chooseBatteryComponent(Player player, List<MutablePair<Point, Integer>> batteryComponents) {throw new IllegalStateException("Wrong State");}
-
-    @Override
     public void chooseBrownAlien(Player player, Cabine chosenCabine) {throw new IllegalStateException("Wrong State");}
 
     @Override
@@ -151,6 +148,11 @@ public class ShipBuildingState extends GameState {
     public void declareCannonPower(Player player) {throw new IllegalStateException("Wrong State");}
 
     @Override
+    public void declareDoubleCannon(Player player, DoubleCannon cannon) {
+        throw new IllegalStateException("Wrong State");
+    }
+
+    @Override
     public void declareDoubleCannon(Player player, DoubleCannon cannon, BatteryComponent battery) {throw new IllegalStateException("Wrong State");}
 
     @Override
@@ -164,6 +166,9 @@ public class ShipBuildingState extends GameState {
 
     @Override
     public void deselectDoubleCannon(Player player, DoubleCannon cannon, BatteryComponent battery) {throw new IllegalStateException("Wrong State");}
+
+    @Override
+    public void deselectDoubleEngine(Player player, DoubleEngine engineComponent){throw new IllegalStateException("Wrong State");}
 
     @Override
     public void deselectDoubleEngine(Player player, DoubleEngine engine, BatteryComponent component) {throw new IllegalStateException("Wrong State");}
