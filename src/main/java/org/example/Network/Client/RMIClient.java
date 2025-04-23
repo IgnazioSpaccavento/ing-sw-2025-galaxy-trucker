@@ -1,17 +1,14 @@
 package org.example.Network.Client;
 
-import org.example.AdventureCard.AdventureCard;
-import org.example.Network.Server.ClientRequest;
+import org.example.Network.RequestHandlers.*;
 import org.example.Network.Server.VirtualServer;
 import org.example.Player;
 
 import java.awt.*;
-import java.rmi.NotBoundException;
 import java.rmi.RemoteException;
 import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
 import java.rmi.server.UnicastRemoteObject;
-import java.util.Arrays;
 import java.util.Scanner;
 
 import static java.awt.Color.*;
@@ -47,17 +44,20 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
             System.out.print("> ");
             input = in.nextLine();
             switch (input){
+                case "activate":
+                    Scanner id = new Scanner(System.in);
+                    stub.createNewRequest(new ActivateRequest(associatedPlayer.getNickname(), id.nextInt()));
                 case "state":
-                    stub.createNewRequest(new ClientRequest("state", associatedPlayer.getNickname()));
+                    stub.createNewRequest(new GetCurrentStateRequest(associatedPlayer.getNickname()));
                     break;
                 case "start game":
-                    stub.createNewRequest(new ClientRequest("start game", associatedPlayer.getNickname()));
+                    stub.createNewRequest(new StartGameRequest(associatedPlayer.getNickname()));
                     break;
                 case "draw card":
-                    stub.createNewRequest(new ClientRequest("draw card", associatedPlayer.getNickname()));
+                    stub.createNewRequest(new DrawCardRequest(associatedPlayer.getNickname()));
                     break;
                 case "ready":
-                    stub.createNewRequest(new ClientRequest("ready", associatedPlayer.getNickname()));
+                    stub.createNewRequest(new ReadyRequest(associatedPlayer.getNickname()));
                     break;
                 default:
                     stub.chat(associatedPlayer.getNickname(), input);

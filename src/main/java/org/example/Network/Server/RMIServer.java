@@ -1,17 +1,16 @@
 package org.example.Network.Server;
 
-import org.example.DataStructures.MutablePair;
 import org.example.Game;
 import org.example.GameController;
 import org.example.GameState;
 import org.example.Network.Client.VirtualView;
 //import org.example.Network.Lobby.Lobby;
 //import org.example.Network.Lobby.RemoteLobby;
+import org.example.Network.RequestHandlers.ClientRequest;
 import org.example.Player;
 
 import java.awt.*;
 import java.rmi.AlreadyBoundException;
-import java.rmi.Remote;
 import java.rmi.RemoteException;
 import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
@@ -102,24 +101,9 @@ public class RMIServer implements VirtualServer {
     }
 
     public void manageRequest(ClientRequest request) throws RemoteException {
-        String req = request.getRequest();
-        String cli = request.getApplicant();
-
-        switch (req){
-            case "state":
-                getGameState(cli);
-                break;
-            case "start game":
-                startGame(cli);
-                break;
-            case "draw card":
-                drawCard(cli);
-                break;
-            case "ready":
-                ready(cli);
-                break;
-        }
+        request.handle(this);
     }
+
 
     private String colorToString(Color color){
         if (color.equals(Color.red)) return "red";
@@ -139,6 +123,11 @@ public class RMIServer implements VirtualServer {
             requestQueue.add(request);
             requestQueue.notifyAll();
         }
+    }
+
+    @Override
+    public void activate(String nickname, int idComponent) throws RemoteException{
+
     }
 
     @Override
@@ -257,14 +246,14 @@ public class RMIServer implements VirtualServer {
         try{
             Player player = playerMap.get(nickname);
             controller.drawCard(player);
+            synchronized (clients){
+                for(var c : clients)
+                    c.receiveMessage("> " + nickname + " has drawn a card!");
+            }
         } catch (IllegalStateException e){
             clientMap.get(nickname).receiveError(e.getMessage());
         }
 
-        synchronized (clients){
-            for(var c : clients)
-                c.receiveMessage("> " + nickname + " has drawn a card!");
-        }
     }
 
 }

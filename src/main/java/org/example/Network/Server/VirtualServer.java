@@ -2,6 +2,7 @@ package org.example.Network.Server;
 
 import org.example.*;
 import org.example.Network.Client.VirtualView;
+import org.example.Network.RequestHandlers.ClientRequest;
 
 import java.rmi.Remote;
 import java.rmi.RemoteException;
@@ -9,6 +10,7 @@ import java.rmi.RemoteException;
 public interface VirtualServer extends Remote {
     Game getGame() throws RemoteException;
     void createNewRequest(ClientRequest request) throws RemoteException;
+    void activate(String nickname, int idComponent) throws RemoteException;
     void ready(String nickname) throws RemoteException;
     void chat(String nickname, String message) throws RemoteException;
     void getGameState(String nickname) throws RemoteException;
