@@ -34,18 +34,43 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
     }
 
     public void run() throws RemoteException {
-        this.stub.connect(this);
+        try{
+            stub.connect(this);
+        } catch (IllegalAccessException e){
+            e.printStackTrace();
+        }
+
+        System.out.println("Ale è super gay");
+
+        Scanner in = new Scanner(System.in);
+        String input;
+
+        do {
+            System.out.print("> "); // prompt carino
+            input = in.nextLine();
+
+            if (input.equals("drawcard")) {
+                System.out.println("Ale è super mega gay");
+                stub.drawCard(this.associatedPlayer.getNickname());
+
+            }
+            else if (!input.equals("quit")) {
+                System.out.println("Comando non riconosciuto");
+            }
+
+        } while (!input.equals("quit"));
+
+        System.out.println("Uscita dal programma.");
     }
 
     public static void startClient() throws RemoteException {
         try{
             System.setProperty("java.rmi.server.hostname", "localhost");
             Registry registry = LocateRegistry.getRegistry("localhost", PORT);
-            if (registry == null)
-                registry = LocateRegistry.createRegistry(PORT);
 
             //STUB:
             VirtualServer stub = (VirtualServer) registry.lookup("GameServer");
+            System.out.println(registry.list()[0]);
             new RMIClient(stub).run();
         } catch (Exception e){
             System.err.println("Client exception: " + e.toString());
@@ -78,8 +103,8 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
     @Override
     public String selectNickname(){
         Scanner scanner = new Scanner(System.in);
-        String name = scanner.nextLine();
-        return name;
+        String nick = scanner.nextLine();
+        return nick;
     }
 
     @Override

@@ -41,8 +41,8 @@ public class ShipBuildingState extends GameState {
 
     @Override
     public void putComponent(Player player, int x, int y, int idComponent) {
-        Ship currentShip = player.getShip();
-        Component component = allTheComponents.get(idComponent);
+//        Ship currentShip = player.getShip();
+//        Component component = allTheComponents.get(idComponent);
 //        boolean inFrontOfCannonEngine = checkIfInFrontOfCannonEngine(player, x, y);
 //        boolean putable = checkPutableComponent(player, x, y, component);
 //        boolean compatible = checkLinkagesCompatibility(player, x, y, component);

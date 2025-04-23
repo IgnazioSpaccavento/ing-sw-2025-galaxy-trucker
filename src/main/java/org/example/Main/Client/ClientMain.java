@@ -20,7 +20,7 @@ public class ClientMain {
 
         try {
             if (protocol.equals("rmi")) {
-//                RMIClient.startClient();
+                RMIServer.startServer();
             } else if (protocol.equals("tcp")) {
                 System.out.println("Ancora da implementare");
             } else {

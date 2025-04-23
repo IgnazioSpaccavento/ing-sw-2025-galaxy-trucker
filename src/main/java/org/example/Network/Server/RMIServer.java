@@ -9,6 +9,7 @@ import org.example.Network.Client.VirtualView;
 import org.example.Player;
 
 import java.awt.*;
+import java.net.http.WebSocket;
 import java.rmi.AlreadyBoundException;
 import java.rmi.Remote;
 import java.rmi.RemoteException;
@@ -76,11 +77,11 @@ public class RMIServer implements VirtualServer {
     }
 
     @Override
-    public void connect(VirtualView client) throws RemoteException {
+    public void connect(VirtualView client) throws RemoteException, IllegalAccessException {
         client.receiveMessage("Welcome to Galaxy Trucker");
-
         client.receiveMessage("Select a nickname: ");
         String nickname = client.selectNickname();
+
         int lvl;
         synchronized (clients){
             if(clients.size() < 4){
@@ -92,6 +93,7 @@ public class RMIServer implements VirtualServer {
                     game.setLevel(lvl);
                 }
             }
+            else throw new IllegalAccessException("Server full");
         }
 
         client.associatePlayer(nickname, clients.size()-1, game.getLevel());
@@ -101,11 +103,20 @@ public class RMIServer implements VirtualServer {
             for(String s : nicknames)
                 c.receiveMessage(s);
         }
-
     }
 
     @Override
-    public void drawCard(Player player) throws RemoteException {
-        controller.drawCard(player);
+    public void drawCard(String nickname) throws RemoteException {
+        try{
+            synchronized (clients){
+                for(var c : clients){
+                    c.receiveMessage("Card drawn!" + " " + nickname);
+                }
+            }
+//            Player player = game.getPlayerFromNickname(nickname);
+//            controller.drawCard(player);
+        } catch (IllegalStateException e){
+            e.printStackTrace();
+        }
     }
 }
