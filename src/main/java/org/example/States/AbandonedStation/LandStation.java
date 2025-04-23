@@ -1,5 +1,6 @@
 package org.example.States.AbandonedStation;
 
+import org.example.AdventureCard.AbandonedStation;
 import org.example.AdventureCard.AdventureCard;
 import org.example.Components.*;
 import org.example.DataStructures.MutablePair;
@@ -7,21 +8,18 @@ import org.example.Game;
 import org.example.Player;
 
 import java.awt.*;
+import java.util.Deque;
 import java.util.List;
 
 public class LandStation extends AbandonedStationState {
-    AdventureCard card;
-    int currentPlayerIndex;
-    List<Integer> enoughAstroPlayers;
-
+    AbandonedStation card;
+    Deque<Integer> enoughAstroPlayers;
 
     /// CONSTRUCTOR: ////////////////////////////////////////////////
-    public LandStation(Game game, List<Integer> enoughAstroPlayers){
+    public LandStation(Game game, AbandonedStation card, Deque<Integer> enoughAstroPlayers){
         super(game);
         this.card = card;
         this.enoughAstroPlayers = enoughAstroPlayers;
-        while(enoughAstroPlayers.get(currentPlayerIndex) == 0)
-            currentPlayerIndex++;
     }
 
     /**
@@ -35,11 +33,24 @@ public class LandStation extends AbandonedStationState {
     @Override
     public void land(Player player) {
         // is it your turn?
-        if(!allowedToChoose(player, currentPlayerIndex))
+        if(!allowedToChoose(player, enoughAstroPlayers.peek()))
             throw new IllegalStateException(player.getNickname() + " isn't your turn now");
 
-        setLandingPlayer(currentPlayerIndex);
+        setLandingPlayer(game.getPlayerIndex(player));
         card.nextState();
+    }
+
+    @Override
+    public void pass(Player player){
+        // is it your turn?
+        if(!allowedToChoose(player, enoughAstroPlayers.peek()))
+            throw new IllegalStateException(player.getNickname() + " isn't your turn now");
+
+        enoughAstroPlayers.pop();
+        if(enoughAstroPlayers.isEmpty()){
+            card.nextState();
+            card.nextState();
+        }
     }
 
     @Override
@@ -47,16 +58,6 @@ public class LandStation extends AbandonedStationState {
 
     @Override
     public void landToShip(Player player, boolean land) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void pass(Player player){
-        // is it your turn?
-        if(!allowedToChoose(player, currentPlayerIndex))
-            throw new IllegalStateException(player.getNickname() + " isn't your turn now");
-
-        while(enoughAstroPlayers.get(currentPlayerIndex) == 0)
-            currentPlayerIndex++;
-    }
 
     @Override
     public void ready(Player player){

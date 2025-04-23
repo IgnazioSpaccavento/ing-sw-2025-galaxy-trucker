@@ -132,4 +132,15 @@ public class Game {
             e.printStackTrace();
         }
     }
+
+
+    // Serialization:
+
+    public Player getPlayerFromNickname(String nickname){
+        for(var mp : ranking)
+            if(mp.getKey().getNickname().equals(nickname))
+                return mp.getKey();
+
+        throw new IllegalStateException("There's no player with that nickname");
+    }
 }

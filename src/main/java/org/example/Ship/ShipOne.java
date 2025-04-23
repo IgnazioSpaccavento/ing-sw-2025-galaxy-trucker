@@ -2,10 +2,12 @@ package org.example.Ship;
 
 import org.example.Components.*;
 
+import java.io.Serializable;
+
 import static org.example.EnumerationType.ConnectionType.*;
 
 
-public class ShipOne extends Ship{
+public class ShipOne extends Ship implements Serializable {
     public ShipOne(){
         super();
         //Outside:
@@ -18,9 +20,11 @@ public class ShipOne extends Ship{
         shipMatrix[6][9] = new NotPlaceble(SMOOTH,SMOOTH,SMOOTH,SMOOTH,-1);
         shipMatrix[9][7] = new NotPlaceble(SMOOTH,SMOOTH,SMOOTH,SMOOTH,-1);
 
-        setEmptyInRange(5, 9, 7, 8);
-        setEmptyInRow(7, new int[]{5, 6, 8, 9});
+        setEmptyInRange(7, 8, 5, 9);
         setEmptyInRow(6, new int[]{6, 7, 8});
+        setEmptyInRow(9, new int[]{5, 6, 8, 9});
         shipMatrix[5][7] = new Empty(SMOOTH,SMOOTH,SMOOTH,SMOOTH,-2);
+
+        shipMatrix[7][7] = new Cabine(UNIVERSAL, UNIVERSAL, UNIVERSAL, UNIVERSAL, 0, true);
     }
 }

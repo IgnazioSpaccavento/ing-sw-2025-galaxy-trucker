@@ -4,7 +4,7 @@ import org.example.Game;
 import org.example.GameState;
 
 public abstract class AbandonedStationState extends GameState {
-    int landingPlayer;
+    private static int landingPlayer = -1;
 
     public AbandonedStationState(Game game) {
         super(game);
@@ -14,6 +14,6 @@ public abstract class AbandonedStationState extends GameState {
         this.landingPlayer = landingPlayer;
     }
 
-    public int getLandingPlayer(){return this.landingPlayer;}
+    public int getLandingPlayer(){return landingPlayer;}
 }
 

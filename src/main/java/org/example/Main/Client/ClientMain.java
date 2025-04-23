@@ -1,23 +1,34 @@
 package org.example.Main.Client;
 
 import org.example.Network.Client.RMIClient;
+import org.example.Network.Server.RMIServer;
 
+import java.rmi.AlreadyBoundException;
 import java.rmi.NotBoundException;
 import java.rmi.RemoteException;
 import java.util.Scanner;
 
 public class ClientMain {
 
-    public static void main(String[] args) throws RemoteException, NotBoundException {
-        Scanner scanner = new Scanner(System.in);
-        String communication;
+    public static void main(String[] args) {
+        if (args.length == 0) {
+            System.out.println("Specify the communication protocol: [rmi/tcp] as an argument");
+            return;
+        }
 
-        do{
-            System.out.println("Select communication protocol: ");
-            communication = scanner.nextLine().trim().toLowerCase();
-            if(communication.equals("rmi"))
-                RMIClient.start();
+        String protocol = args[0].toLowerCase();
 
-        }while(!communication.equals("rmi") && !communication.equals("tcp"));
+        try {
+            if (protocol.equals("rmi")) {
+                RMIServer.startServer();
+            } else if (protocol.equals("tcp")) {
+                System.out.println("Ancora da implementare");
+            } else {
+                System.out.println("Not valid protocol");
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
+
 }

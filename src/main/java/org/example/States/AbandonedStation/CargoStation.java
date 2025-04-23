@@ -16,28 +16,27 @@ import java.util.List;
 public class CargoStation extends AbandonedStationState {
     private AbandonedStation card;
     private List<Color> availableCargos;
-    private int landingPlayer;
 
     public CargoStation(Game game, AbandonedStation card, List<Color> availableCargos){
         super(game);
         this.card = card;
         this.availableCargos = availableCargos;
-        this.landingPlayer = getLandingPlayer();
     }
 
     @Override
     public void ready(Player player) {
-        if(!allowedToChoose(player, landingPlayer))
+        if(!allowedToChoose(player, getLandingPlayer()))
             throw new IllegalStateException("Not your turn!");
+        setLandingPlayer(-1);
         game.stepBack(player, card.getLostDays());
         card.nextState();
     }
 
     @Override
     public void addCargo(Player player, Color color, CargoHold cargoHold) {
-        if(!allowedToChoose(player, landingPlayer)) {
+        if(!allowedToChoose(player, getLandingPlayer()))
             throw new IllegalStateException("Not your turn!");
-        }
+
         if (color.equals(Color.RED) && !cargoHold.getSpecial()) {
             throw new IllegalArgumentException(player.getNickname() + ", you didn't select a correct cargoHold");
         }
@@ -53,10 +52,10 @@ public class CargoStation extends AbandonedStationState {
 
     @Override
     public void removeCargo(Player player, Color color, CargoHold cargoHold) {
-        if(!allowedToChoose(player, landingPlayer)) {
+        if(!allowedToChoose(player, getLandingPlayer())) {
             throw new IllegalStateException("Not your turn!");
         }
-        if (cargoHold.getNumOfCargoByColor(color) == 0) {
+        if (!cargoHold.getCargo().contains(color)) {
             throw new IllegalArgumentException(player.getNickname() + "The CargoHold that you selected don't contains that cargo");
         }
         cargoHold.removeCargo(color);

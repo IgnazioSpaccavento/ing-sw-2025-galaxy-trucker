@@ -6,9 +6,10 @@ import org.example.Ship.ShipOne;
 import org.example.Ship.ShipTwo;
 
 import java.awt.*;
+import java.io.Serializable;
 import java.util.List;
 
-public class Player{
+public class Player implements Serializable {
     private final String nickname;
     private final Color color;
     private int credit;

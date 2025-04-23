@@ -7,7 +7,7 @@ import java.rmi.Remote;
 import java.rmi.RemoteException;
 
 public interface VirtualServer extends Remote {
-    void startGame(Game game) throws RemoteException;
-    void connect(VirtualView client) throws RemoteException;
-    void drawCard(Player player) throws RemoteException;
+    void startGame() throws RemoteException;
+    void connect(VirtualView client) throws RemoteException, IllegalAccessException;
+    void drawCard(String nickname) throws RemoteException;
 }

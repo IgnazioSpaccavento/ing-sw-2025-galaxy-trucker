@@ -2,7 +2,9 @@ package org.example.Components;
 
 import org.example.EnumerationType.ConnectionType;
 
-public class BatteryComponent extends Component{
+import java.io.Serializable;
+
+public class BatteryComponent extends Component {
     private final int capacity;
     private int available;
 

@@ -2,6 +2,7 @@ package org.example.Ship;
 
 import java.awt.Color;
 import java.awt.Point;
+import java.io.Serializable;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -20,8 +21,8 @@ import org.example.DataStructures.MutablePair;
 import static org.example.EnumerationType.ConnectionType.FUNCTION;
 import static org.example.EnumerationType.ConnectionType.SMOOTH;
 
-public abstract class Ship {
-    private Map<Class<? extends Component>, List<MutablePair<Component, Point>>>componentTypeLists;
+public abstract class Ship implements Serializable {
+    private Map<Class<? extends Component>, List<MutablePair<Component, Point>>> componentTypeLists;
     private Map<Integer, Integer> vulnerableFront;
     private Map<Integer, Integer> vulnerableRight;
     private Map<Integer, Integer> vulnerableBack;
@@ -76,7 +77,15 @@ public abstract class Ship {
     }
 
     // Getters:
-    public int getNumAstronaut(){return this.numAstronaut;}
+    public int getNumAstronaut(){
+        List<MutablePair<Component, Point>> listCabines = this.getComponentType(Cabine.class);
+        int numAstro = 0;
+        for(int i = 0; i < listCabines.size(); i++){
+            Cabine cabine = (Cabine) listCabines.get(i).getKey();
+            numAstro += cabine.getNumAstronauts();
+        }
+        return numAstro;
+    }
     public int getNumBatteries(){
         return this.numBatteries;
     }
