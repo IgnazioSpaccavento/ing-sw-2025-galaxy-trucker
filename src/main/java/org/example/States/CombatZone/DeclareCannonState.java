@@ -1,4 +1,4 @@
-package org.example.States.CombatZone.ZoneOne;
+package org.example.States.CombatZone;
 
 import org.example.AdventureCard.CombatZone;
 import org.example.Components.*;
@@ -7,7 +7,6 @@ import org.example.DataStructures.MutablePair;
 import org.example.EnumerationType.ConnectionType;
 import org.example.Game;
 import org.example.Player;
-import org.example.States.CombatZone.CombatZoneState;
 
 import java.awt.*;
 import java.util.ArrayList;
@@ -231,6 +230,9 @@ public class DeclareCannonState extends CombatZoneState {
     public void deselectDoubleEngine(Player player, DoubleEngine engine, BatteryComponent component) {
 
     }
+
+    @Override
+    public void deselectDoubleEngine(Player player, DoubleEngine engineComponent){throw new IllegalStateException("Wrong State");}
 
     @Override
     public void drawCard(Player player) {

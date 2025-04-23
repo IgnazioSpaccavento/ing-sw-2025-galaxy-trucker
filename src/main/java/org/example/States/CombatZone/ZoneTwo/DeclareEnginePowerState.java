@@ -2,19 +2,118 @@ package org.example.States.CombatZone.ZoneTwo;
 
 import org.example.AdventureCard.CombatZone;
 import org.example.Components.*;
+import org.example.Components.Component;
 import org.example.DataStructures.MutablePair;
+import org.example.EnumerationType.ConnectionType;
 import org.example.Game;
-import org.example.GameState;
 import org.example.Player;
 import org.example.States.CombatZone.CombatZoneState;
 
 import java.awt.*;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 
 public class DeclareEnginePowerState extends CombatZoneState {
+    HashMap<Player, List<MutablePair<BatteryComponent, Integer>>> battery;
+    HashMap<Player, List<DoubleEngine>> engine;
+    HashMap<Player, Double> power;
+    List<Player> ready;
 
     public DeclareEnginePowerState(Game game, CombatZone card) {
         super(game, card);
+        ready = new ArrayList<>();
+        engine = new HashMap<>();
+        power = new HashMap<>();
+        battery = new HashMap<>();
+        for(int i = 0; i<game.getRanking().size(); i++) {
+            Player player = game.getRanking().get(i).getKey();
+            List<MutablePair<Component, Point>> singleCannons = player.getShip().getComponentType(SingleCannon.class);
+            for(MutablePair<Component, Point> p : singleCannons){
+                if(p.getKey().getFront() == ConnectionType.FUNCTION){
+                    power.put(player, power.get(player)+1);
+                }else{
+                    power.put(player, power.get(player)+0.5);
+                }
+            }
+            if(player.getShip().getComponentType(DoubleCannon.class).isEmpty()){
+                ready.add(player);
+            }
+        }
+    }
+
+    @Override
+    public void addBattery(Player player, BatteryComponent batteryComponent) {
+        if(ready.contains(player)){
+            throw new IllegalStateException(player.getNickname() + ", you can't add battery when you are ready");
+        }
+        boolean flag = false;
+        List<MutablePair<BatteryComponent, Integer>> batterys = battery.get(player);
+        for(MutablePair<BatteryComponent, Integer> b: batterys){
+            if(b.getKey().equals(batteryComponent)){
+                b.setValue(b.getValue()+1);
+                flag = true;
+            }
+        }
+        if(!flag){
+            batterys.add(new MutablePair<BatteryComponent, Integer>(batteryComponent, 1));
+        }
+    }
+
+    @Override
+    public void deselectDoubleEngine(Player player, DoubleEngine engineComponent) {
+        if(ready.contains(player)){
+            throw new IllegalStateException(player.getNickname() + ", you can't add Double Cannon when you are ready");
+        }
+        boolean flag = false;
+        List<DoubleEngine> engines = engine.get(player);
+        for(DoubleEngine d: engines){
+            if(engineComponent.equals(d)){
+                flag = true;
+                if(engineComponent.getFront() == ConnectionType.FUNCTION){
+                    power.put(player, power.get(player) - 2);
+                }else{
+                    power.put(player, power.get(player) - 1);
+                }
+                engines.remove(d);
+                break;
+            }
+        }
+        if(!flag){
+            if(engineComponent.getFront() == ConnectionType.FUNCTION){
+                power.put(player, power.get(player) + 2);
+            }else{
+                power.put(player, power.get(player) + 1);
+            }
+            engines.add(engineComponent);
+        }
+    }
+
+    @Override
+    public void ready(Player player) {
+        if(ready.contains(player)){
+            throw new IllegalStateException(player.getNickname() + ", ou are already ready");
+        }
+        if(battery.get(player).size() != engine.get(player).size()){
+            throw new IllegalStateException(player.getNickname() + ", you don't have selected the same number of batteries and Double cannons");
+        }
+        ready.add(player);
+        if(ready.size() == game.getRanking().size()){
+            card.setPlayerOne(getLessEnginePower());
+            card.nextState();
+        }
+    }
+
+    private Player getLessEnginePower() {
+        Double min = Double.MAX_VALUE;
+        Player result = null;
+        for(int i = 0; i<game.getRanking().size(); i++){
+            if(min > power.get(game.getRanking().get(i).getKey())){
+                min = power.get(game.getRanking().get(i).getKey());
+                result = game.getRanking().get(i).getKey();
+            }
+        }
+        return result;
     }
 
     @Override
@@ -24,11 +123,6 @@ public class DeclareEnginePowerState extends CombatZoneState {
 
     @Override
     public void addAstronaut(Player player, Cabine cabin) {
-
-    }
-
-    @Override
-    public void addBattery(Player player, BatteryComponent batteryComponent) {
 
     }
 
@@ -189,11 +283,6 @@ public class DeclareEnginePowerState extends CombatZoneState {
 
     @Override
     public void putComponent(Player player, int x, int y, int idComponent) {
-
-    }
-
-    @Override
-    public void ready(Player player) {
 
     }
 

@@ -143,6 +143,9 @@ public class DefendCannonFireState extends CombatZoneState {
     }
 
     @Override
+    public void deselectDoubleEngine(Player player, DoubleEngine engineComponent){throw new IllegalStateException("Wrong State");}
+
+    @Override
     public void drawCard(Player player) {
 
     }

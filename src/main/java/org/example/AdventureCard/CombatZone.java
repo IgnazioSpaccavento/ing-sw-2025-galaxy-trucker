@@ -9,13 +9,11 @@ import org.example.AdventureCard.ExternalAttack.CannonFire;
 import org.example.Game;
 import org.example.GameState;
 import org.example.Player;
-import org.example.States.CombatZone.ZoneOne.DeclareCannonState;
-import org.example.States.CombatZone.ZoneThree.DeclareCannonPowerState;
+import org.example.States.CombatZone.DeclareCannonState;
 import org.example.States.CombatZone.ZoneThree.DefendCannonFireState;
 import org.example.States.CombatZone.ZoneTwo.ChooseAstronautState;
 import org.example.States.CombatZone.ZoneTwo.DeclareEnginePowerState;
 import org.example.States.DrawCardState;
-import org.example.States.NoActionState;
 
 /**
  * Rappresenta una carta di tipo Combat Zone nel gioco.
@@ -151,7 +149,7 @@ public class CombatZone extends AdventureCard {
         if(zoneThree.getCause() == Cause.ASTRONAUT) {
             playerThree = game.getMinAstronautPlayer();
         }else{
-            phases.add(new DeclareCannonPowerState(game, this));
+            phases.add(new DeclareCannonState(game, this));
         }
         nextState();
     }

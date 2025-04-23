@@ -133,6 +133,9 @@ public class DeclareCannonPowerState extends SlaversState {
     public void declareDoubleCannon(Player player, DoubleCannon cannon) {throw new IllegalStateException("Wrong State");}
 
     @Override
+    public void deselectDoubleEngine(Player player, DoubleEngine engineComponent){throw new IllegalStateException("Wrong State");}
+
+    @Override
     public void finishAction(Player player) {throw new IllegalStateException("Wrong State");}
 
     @Override

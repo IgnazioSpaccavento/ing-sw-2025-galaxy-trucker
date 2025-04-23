@@ -133,6 +133,9 @@ public class DeclareCannonPowerState extends SmugglersState {
     public void declareCabines(Player player, List<Point> hitCabin) {throw new IllegalStateException("Wrong State");}
 
     @Override
+    public void deselectDoubleEngine(Player player, DoubleEngine engineComponent){throw new IllegalStateException("Wrong State");}
+
+    @Override
     public void finishAction(Player player) {throw new IllegalStateException("Wrong State");}
 
     @Override

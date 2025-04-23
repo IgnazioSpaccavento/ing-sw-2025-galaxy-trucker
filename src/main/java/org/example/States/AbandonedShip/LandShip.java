@@ -216,6 +216,9 @@ public class LandShip extends AbandonedShipState {
     }
 
     @Override
+    public void deselectDoubleEngine(Player player, DoubleEngine engineComponent){throw new IllegalStateException("Wrong State");}
+
+    @Override
     public void drawCard(Player player) {
 
     }
