@@ -82,7 +82,9 @@ public class ShipBuildingState extends GameState {
     public void finishAction(Player player) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void ready(Player player) {throw new IllegalStateException("Wrong State");}
+    public void ready(Player player) {
+        throw new IllegalStateException("Wrong state");
+    }
 
     @Override
     public void removeAstronaut(Player player, Cabine cabine) {throw new IllegalStateException("Wrong State");}

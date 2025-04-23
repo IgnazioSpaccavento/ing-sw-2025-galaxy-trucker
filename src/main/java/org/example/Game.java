@@ -21,6 +21,7 @@ public class Game {
     private List<List<AdventureCard>> smallDecks;
     private Stack<Component> availableComponent;
     private Stack<Color> colors;
+    private List<Player> connectedPlayers;
     private int level;
     private GameState currState;
 
@@ -35,9 +36,11 @@ public class Game {
         colors.push(blue);
         colors.push(yellow);
         colors.push(red);
+        connectedPlayers = new ArrayList<>();
     }
 
     public void start(){
+        if(connectedPlayers.size() < 2) throw new IllegalStateException("You are alone!");
         this.setNewGameState(new ShipBuildingState(this));
     }
 
@@ -144,9 +147,15 @@ public class Game {
         }
     }
 
+    public Player getMinAstronautPlayer() {
+        return null;
+    }
+
+    public Color getFirstAvailableColor(){
+        return this.colors.pop();
+    }
 
     // Serialization:
-
     public Player getPlayerFromNickname(String nickname){
         for(var mp : ranking)
             if(mp.getKey().getNickname().equals(nickname))
@@ -155,12 +164,8 @@ public class Game {
         throw new IllegalStateException("There's no player with that nickname");
     }
 
-    public Player getMinAstronautPlayer() {
-        return null;
-    }
-
-    public Color getFirstAvailableColor(){
-        return this.colors.pop();
+    public void setNewPlayer(Player player){
+        connectedPlayers.add(player);
     }
 
 }

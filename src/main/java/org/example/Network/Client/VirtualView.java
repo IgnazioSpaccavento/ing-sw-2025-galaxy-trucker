@@ -14,7 +14,7 @@ public interface VirtualView extends Remote {
     public int selectGame() throws RemoteException;
     public int selectLevel() throws RemoteException;
     public void receiveMessage(String message) throws RemoteException;
-    public void showCard(AdventureCard card) throws RemoteException;
+    public void receiveError(String err) throws RemoteException;
     public String selectNickname() throws RemoteException;
     public void associatePlayer(String nick, String color, int level) throws RemoteException;
 }

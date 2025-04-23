@@ -1,18 +1,15 @@
 package org.example.Network.Server;
 
-import org.example.Controller.Client.ClientController;
-import org.example.Controller.Client.RemoteController;
 import org.example.DataStructures.MutablePair;
 import org.example.Game;
 import org.example.GameController;
 import org.example.GameState;
-import org.example.Network.Client.RMIClient;
 import org.example.Network.Client.VirtualView;
+//import org.example.Network.Lobby.Lobby;
+//import org.example.Network.Lobby.RemoteLobby;
 import org.example.Player;
-import org.example.States.ShipBuildingState;
 
 import java.awt.*;
-import java.net.http.WebSocket;
 import java.rmi.AlreadyBoundException;
 import java.rmi.Remote;
 import java.rmi.RemoteException;
@@ -21,25 +18,26 @@ import java.rmi.registry.Registry;
 import java.rmi.server.UnicastRemoteObject;
 import java.util.*;
 import java.util.List;
-import java.util.Scanner;
-import java.util.concurrent.*;
-
-import static java.awt.Color.*;
 
 public class RMIServer implements VirtualServer {
     static int PORT = 1352;
-    private List<VirtualView> clients;
-    private GameController controller;
+
+    //Model + Controller:
     private Game game;
+    private GameController controller;
+
+    // Data Structures:
+    private Map<String, Player> playerMap;
+    private Map<String, VirtualView> clientMap;
+    private List<VirtualView> clients;
     private List<String> nicknames;
-    private List<Player> connectedPlayers;
     private LinkedList<String> chat;
     private Queue<ClientRequest> requestQueue;
 
     public static void main(String[] args){
         try{
             startServer();
-        } catch (Exception e){
+        } catch (RemoteException | AlreadyBoundException e){
             e.printStackTrace();
         }
     }
@@ -63,7 +61,6 @@ public class RMIServer implements VirtualServer {
         try{
             System.setProperty("java.rmi.server.hostname", "localhost");
             registry.bind("GameServer", stub);
-            System.out.println("Server bound correctly");
         } catch (RemoteException e){
             e.printStackTrace();
         }
@@ -74,8 +71,9 @@ public class RMIServer implements VirtualServer {
     private void createLists(){
         clients = new ArrayList<>();
         nicknames = new ArrayList<>();
-        connectedPlayers = new ArrayList<>();
+        playerMap = new HashMap<>();
         chat = new LinkedList<>();
+        clientMap = new HashMap();
         requestQueue = new LinkedList<>();
 
         new Thread(() -> {
@@ -84,19 +82,16 @@ public class RMIServer implements VirtualServer {
                 synchronized (requestQueue) {
                     while (requestQueue.isEmpty()) {
                         try {
-                            // wait for new requests from clients:
                             requestQueue.wait();
                         } catch (InterruptedException e) {
                             e.printStackTrace();
                         }
                     }
-                    // handle the next client request:
                     request = requestQueue.poll();
                 }
 
                 if (request != null) {
                     try {
-                        // manages to handle the request
                         manageRequest(request);
                     } catch (RemoteException e) {
                         throw new RuntimeException(e);
@@ -112,13 +107,16 @@ public class RMIServer implements VirtualServer {
 
         switch (req){
             case "state":
-                getGameState();
+                getGameState(cli);
                 break;
             case "start game":
                 startGame(cli);
                 break;
             case "draw card":
                 drawCard(cli);
+                break;
+            case "ready":
+                ready(cli);
                 break;
         }
     }
@@ -132,15 +130,24 @@ public class RMIServer implements VirtualServer {
         return "Error";
     }
 
-    private void setNewPlayer(Player player){
-        connectedPlayers.add(player);
-    }
+    @Override
+    public Game getGame(){return game;}
 
     @Override
     public void createNewRequest(ClientRequest request) throws RemoteException{
         synchronized (requestQueue){
             requestQueue.add(request);
             requestQueue.notifyAll();
+        }
+    }
+
+    @Override
+    public void ready(String nickname) throws RemoteException{
+        try{
+            Player player = playerMap.get(nickname);
+            controller.ready(player);
+        } catch (IllegalStateException e){
+            clientMap.get(nickname).receiveError("Non puoi dichiararti pronto in questo stato!");
         }
     }
 
@@ -165,25 +172,23 @@ public class RMIServer implements VirtualServer {
     }
 
     @Override
-    public void getGameState() throws RemoteException {
+    public void getGameState(String nickname) throws RemoteException {
         GameState state = game.getCurrState();
-        synchronized (clients){
-            for(VirtualView c : clients)
-                c.receiveMessage("Current state: " + state.stateToString());
-        }
+        clientMap.get(nickname).receiveMessage("> Current state: " + state.stateToString());
     }
 
     @Override
-    public void startGame(String nickname) throws RemoteException {
-        synchronized (clients){
-            synchronized (nicknames){
-                if(nickname.equals(nicknames.getFirst())){
-                    for(VirtualView c : clients)
-                        c.receiveMessage(nicknames.getFirst() + " started the Game!");
-                    game.start();
-                }
+    public synchronized void startGame(String nickname) throws RemoteException {
+        if(nickname.equals(nicknames.getFirst())){
+            try{
+                game.start();
+                for(VirtualView c : clients)
+                    c.receiveMessage(nicknames.getFirst() + " started the Game!");
+            } catch (IllegalStateException e){
+                clientMap.get(nickname).receiveError(e.getMessage());
             }
         }
+        else clientMap.get(nickname).receiveError("Only " + nicknames.getFirst() + " can start the game!");
     }
 
     @Override
@@ -195,55 +200,71 @@ public class RMIServer implements VirtualServer {
 
     @Override
     public void connect(VirtualView client) throws RemoteException, IllegalAccessException {
-        client.receiveMessage("Welcome to Galaxy Trucker");
-        client.receiveMessage("Select a nickname: ");
-        String nickname = client.selectNickname();
+        client.receiveMessage("Welcome to Galaxy Trucker!");
+        String nickname;
+        do {
+            client.receiveMessage("> Select a nickname: ");
+            nickname = client.selectNickname();
+            synchronized (nicknames){
+                if (nicknames.contains(nickname)) {
+                    client.receiveMessage("> Nickname already taken. Please choose another.");
+                    nickname = null;
+                }
+                else{
+                    nicknames.add(nickname);
+                }
+            }
+        } while (nickname == null);
+
 
         synchronized (clients){
             if(clients.size() < 4){
                 clients.add(client);
-                if(clients.size() == 1){
+                if(clients.size() == 1) {
                     initGame();
-                    client.receiveMessage("Connected!");
-                    client.receiveMessage("Select level: (1 or 2)");
+                    client.receiveMessage("> Select level: (1 or 2)");
                     game.setLevel(client.selectLevel());
                 }
+            } else throw new IllegalAccessException("Server full");
+
+            synchronized (clientMap) {
+                clientMap.put(nickname, client);
             }
-            else throw new IllegalAccessException("Server full");
+
+            client.receiveMessage("> Connected!");
+        }
+
+        synchronized (clients){
+            for(var c : clients)
+                c.receiveMessage(nickname + " joined the Game!");
         }
 
         // Add new Player in the Server:
         Color pColor = game.getFirstAvailableColor();
         Player associatedPlayer = new Player(nickname, pColor, game.getLevel());
-        setNewPlayer(associatedPlayer);
+        synchronized (playerMap){
+            playerMap.put(nickname, associatedPlayer);
+        }
+        game.setNewPlayer(associatedPlayer);
 
         // Passing the parameters to the client:
         String color = colorToString(pColor);
         client.associatePlayer(nickname, color, game.getLevel());
-
-        synchronized (nicknames){
-            nicknames.add(nickname);
-            for(var c : clients){
-                c.receiveMessage("Current clients connected: ");
-                for(String s : nicknames)
-                    c.receiveMessage(s);
-            }
-        }
     }
 
     @Override
     public void drawCard(String nickname) throws RemoteException {
         try{
-            Player player = game.getPlayerFromNickname(nickname);
+            Player player = playerMap.get(nickname);
             controller.drawCard(player);
         } catch (IllegalStateException e){
-            e.printStackTrace();
+            clientMap.get(nickname).receiveError(e.getMessage());
         }
 
         synchronized (clients){
-            for(var c : clients){
-                c.receiveMessage(nickname + " has drawn a card!");
-            }
+            for(var c : clients)
+                c.receiveMessage("> " + nickname + " has drawn a card!");
         }
     }
+
 }

@@ -30,7 +30,6 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
     }
 
     public RMIClient(VirtualServer stub) throws RemoteException {
-        // Fornisco lo stub al Client:
         this.stub = stub;
     }
 
@@ -57,13 +56,16 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
                 case "draw card":
                     stub.createNewRequest(new ClientRequest("draw card", associatedPlayer.getNickname()));
                     break;
+                case "ready":
+                    stub.createNewRequest(new ClientRequest("ready", associatedPlayer.getNickname()));
+                    break;
                 default:
                     stub.chat(associatedPlayer.getNickname(), input);
             }
 
         } while (!input.equals("quit"));
 
-        System.out.println(this.associatedPlayer + " si è disconnesso.");
+        System.out.println("> " + this.associatedPlayer + " si è disconnesso.");
     }
 
     public static void startClient() throws RemoteException {
@@ -73,7 +75,6 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
 
             //STUB:
             VirtualServer stub = (VirtualServer) registry.lookup("GameServer");
-            System.out.println(registry.list()[0]);
             new RMIClient(stub).run();
         } catch (Exception e){
             System.err.println("Client exception: " + e.toString());
@@ -100,8 +101,8 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
     @Override
     public String selectNickname(){
         Scanner scanner = new Scanner(System.in);
-        String nick = scanner.nextLine();
-        return nick;
+        String nickname = scanner.nextLine();
+        return nickname;
     }
 
     @Override
@@ -124,7 +125,8 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
     }
 
     @Override
-    public void showCard(AdventureCard card) throws RemoteException {
-
+    public void receiveError(String err) throws RemoteException{
+        System.err.println("Error: " + err);
     }
+
 }

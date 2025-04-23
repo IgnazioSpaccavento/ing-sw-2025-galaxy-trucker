@@ -33,7 +33,7 @@ public class DrawCardState extends GameState {
 
     @Override
     public void drawCard(Player player) {
-        if(!(player.equals(game.getRanking().getFirst().getKey()))) {
+        if(!allowedToChoose(player, 0)) {
             throw new IllegalStateException("Wrong Player");
         }
         if(game.getDeck().peek() != null){
