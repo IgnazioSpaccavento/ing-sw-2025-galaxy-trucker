@@ -30,7 +30,7 @@ public abstract class GameState {
     public abstract void addCargo(Player player, Color color, CargoHold cargoHold);
     public abstract void addCargos(Player player, List<MutablePair<Point, Color>> addedCargo);
 
-    public abstract void bookComponent(Player player, int idComponent);
+    public abstract void bookComponent(Player player);
     public abstract void chooseBrownAlien(Player player, Cabine chosenCabine);
     public abstract void chooseCabine(Player player, Cabine cabine, int chosen);
     public abstract void chooseCabineComponent(Player player, Cabine cabine, int astros);
@@ -61,16 +61,15 @@ public abstract class GameState {
     public abstract void landToShip(Player player, boolean land);
     public abstract void pass(Player player);
     public abstract List<AdventureCard> pickDeck(Player player, int deckIndex);
-    public abstract void putComponent(Player player, int x, int y, int idComponent);
+    public abstract void putComponent(Player player, int x, int y);
     public abstract void ready(Player player);
     public abstract void removeAstronaut(Player player, Cabine cabine);
     public abstract void removeBattery(Player player, BatteryComponent battery);
     public abstract void removeCargo(Player player, Color color, CargoHold cargoHold);
     public abstract void removeCargo(Player player, int indexCargo1, CargoHold cargoHold1, int indexCargo2, CargoHold cargoHold2);
-    public abstract void shiftClockWise90(Player player, int idComponent);
-    public abstract void takeComponent(Player player, int idComponent);
+    public abstract void shiftClockWise90(Player player);
+    public abstract void takeComponent(Player player) throws IllegalAccessException;
     public abstract void throwDices(Player player);
-    public abstract void uncoverComponent(Player player, int idComponent);
 
     /**
      * Checks if the client who performed the action is actually allowed to

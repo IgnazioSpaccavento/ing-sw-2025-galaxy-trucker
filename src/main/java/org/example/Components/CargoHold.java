@@ -20,6 +20,9 @@ public class CargoHold extends Component{
         this.cargo = new ArrayList<>();
     }
 
+    @Override
+    public String showComponent(){return "Cargo Hold! ID: " + getId();}
+
     public boolean getSpecial() {
         return Special;
     }

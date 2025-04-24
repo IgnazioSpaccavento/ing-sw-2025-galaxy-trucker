@@ -6,4 +6,12 @@ public class SingleEngine extends Component{
     public SingleEngine(ConnectionType front, ConnectionType left, ConnectionType right, ConnectionType back, int id) {
         super(front, left, right, back, id);
     }
+
+    @Override
+    public String showComponent(){return "Single Engine! ID: " + getId();}
+
+    @Override
+    public void shiftClockWise90(){
+        throw new IllegalCallerException("Engines can't rotate!");
+    }
 }

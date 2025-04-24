@@ -102,7 +102,7 @@ public class PlanetCargo extends PlanetsState{
     public void addBattery(Player player, BatteryComponent battery) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void bookComponent(Player player, int idComponent) {throw new IllegalStateException("Wrong State");}
+    public void bookComponent(Player player) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void chooseBrownAlien(Player player, Cabine chosenCabine) {throw new IllegalStateException("Wrong State");}
@@ -192,7 +192,7 @@ public class PlanetCargo extends PlanetsState{
     public List<AdventureCard> pickDeck(Player player, int deckIndex) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void putComponent(Player player, int x, int y, int idComponent) {throw new IllegalStateException("Wrong State");}
+    public void putComponent(Player player, int x, int y) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void removeAstronaut(Player player, Cabine cabine) {throw new IllegalStateException("Wrong State");}
@@ -204,15 +204,12 @@ public class PlanetCargo extends PlanetsState{
     public void removeCargo(Player player, int indexCargo1, CargoHold cargoHold1, int indexCargo2, CargoHold cargoHold2) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void shiftClockWise90(Player player, int idComponent) {throw new IllegalStateException("Wrong State");}
+    public void shiftClockWise90(Player player) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void takeComponent(Player player, int idComponent) {throw new IllegalStateException("Wrong State");}
+    public void takeComponent(Player player) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void throwDices(Player player) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void uncoverComponent(Player player, int idComponent) {throw new IllegalStateException("Wrong State");}
 }
 

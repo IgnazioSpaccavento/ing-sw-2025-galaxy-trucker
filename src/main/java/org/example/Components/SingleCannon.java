@@ -6,4 +6,7 @@ public class SingleCannon extends Component{
     public SingleCannon(ConnectionType front, ConnectionType left, ConnectionType right, ConnectionType back, int id) {
         super(front, left, right, back, id);
     }
+
+    @Override
+    public String showComponent(){return "Single Cannon! ID: " + getId();}
 }

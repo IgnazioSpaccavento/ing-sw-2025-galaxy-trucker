@@ -143,7 +143,7 @@ public class DeclareCannonState extends CombatZoneState {
     }
 
     @Override
-    public void bookComponent(Player player, int idComponent) {
+    public void bookComponent(Player player) {
 
     }
 
@@ -286,7 +286,7 @@ public class DeclareCannonState extends CombatZoneState {
     }
 
     @Override
-    public void putComponent(Player player, int x, int y, int idComponent) {
+    public void putComponent(Player player, int x, int y) {
 
     }
 
@@ -311,22 +311,17 @@ public class DeclareCannonState extends CombatZoneState {
     }
 
     @Override
-    public void shiftClockWise90(Player player, int idComponent) {
+    public void shiftClockWise90(Player player) {
 
     }
 
     @Override
-    public void takeComponent(Player player, int idComponent) {
+    public void takeComponent(Player player) {
 
     }
 
     @Override
     public void throwDices(Player player) {
-
-    }
-
-    @Override
-    public void uncoverComponent(Player player, int idComponent) {
 
     }
 }

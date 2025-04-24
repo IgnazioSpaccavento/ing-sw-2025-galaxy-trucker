@@ -22,6 +22,8 @@ public abstract class Component {
         this.covered = true;
     }
 
+    public abstract String showComponent();
+
     public void shiftClockWise90(){
         ConnectionType temp = front;
         front = left;

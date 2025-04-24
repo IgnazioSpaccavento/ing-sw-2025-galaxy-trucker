@@ -11,6 +11,8 @@ public class VitalSupport extends Component{
         super(front, left, right, back, id);
         this.alienColor = alienColor;
     }
+    @Override
+    public String showComponent(){return "Vital Support! ID: " + getId();}
 
     public Color getAlienColor() {
         return alienColor;

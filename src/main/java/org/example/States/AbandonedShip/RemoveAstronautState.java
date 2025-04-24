@@ -93,7 +93,7 @@ public class RemoveAstronautState extends AbandonedShipState {
     }
 
     @Override
-    public void bookComponent(Player player, int idComponent) {
+    public void bookComponent(Player player) {
         throw new IllegalStateException("Wrong State");
     }
 
@@ -241,7 +241,7 @@ public class RemoveAstronautState extends AbandonedShipState {
     }
 
     @Override
-    public void putComponent(Player player, int x, int y, int idComponent) {
+    public void putComponent(Player player, int x, int y) {
         throw new IllegalStateException("Wrong State");
     }
 
@@ -261,12 +261,12 @@ public class RemoveAstronautState extends AbandonedShipState {
     }
 
     @Override
-    public void shiftClockWise90(Player player, int idComponent) {
+    public void shiftClockWise90(Player player) {
         throw new IllegalStateException("Wrong State");
     }
 
     @Override
-    public void takeComponent(Player player, int idComponent) {
+    public void takeComponent(Player player) {
         throw new IllegalStateException("Wrong State");
     }
 
@@ -275,8 +275,4 @@ public class RemoveAstronautState extends AbandonedShipState {
         throw new IllegalStateException("Wrong State");
     }
 
-    @Override
-    public void uncoverComponent(Player player, int idComponent) {
-        throw new IllegalStateException("Wrong State");
-    }
 }
