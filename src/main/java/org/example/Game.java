@@ -43,6 +43,7 @@ public class Game {
         if(connectedPlayers.size() < 2) throw new IllegalStateException("You are alone!");
         this.setNewGameState(new ShipBuildingState(this));
     }
+    public int getNumPlayers(){return connectedPlayers.size();}
 
     public void setRanking(List<MutablePair<Player, Integer>> ranking){
         this.ranking = ranking;

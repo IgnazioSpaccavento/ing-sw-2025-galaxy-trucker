@@ -23,29 +23,40 @@ import static org.example.EnumerationType.ConnectionType.*;
 public class ShipBuildingState extends GameState {
     private Stack<Component> allTheComponents;
     private List<List<AdventureCard>> smallDecks;
-    private List<Component> uncoveredComponents;
-
+    private List<MutablePair<Player, Integer>> initialRanking;
     public ShipBuildingState(Game game) throws IOException, ParseException {
         super(game);
         SetGame setGame = new SetGame();
         setGame.shuffleAndPrepareComponents(game);
         this.allTheComponents = game.getAllComponents();
         this.smallDecks = game.getSmallDecks();
+        initialRanking = new ArrayList<>();
     }
 
     @Override
-    public String stateToString(){
-        return "Ship Building";
+    public String stateToString(){return "Ship Building";}
+
+    @Override
+    public void ready(Player player) {
+        MutablePair<Player, Integer> readyPlayer;
+        if(initialRanking.size() == 0){
+            initialRanking.add(new MutablePair<>(player, 1));
+        }
+        int size = initialRanking.size();
+        initialRanking.add(new MutablePair<>(player, size));
+
+        if(initialRanking.size() == game.getNumPlayers()){
+            game.setRanking(initialRanking);
+            game.setNewGameState(new DrawCardState(game));
+        }
     }
 
     @Override
     public List<AdventureCard> pickDeck(Player player, int deckIndex) {
-        if(deckIndex == 0){
+        if(deckIndex == 0)
             throw new IllegalArgumentException("This is a secret yet!");
-        }
-        if(deckIndex > 3){
+        if(deckIndex > 3)
             throw new IllegalArgumentException("Not valid index of deck!");
-        }
         return smallDecks.get(deckIndex);
     }
 
@@ -60,7 +71,6 @@ public class ShipBuildingState extends GameState {
             ship.putComponent(x, y, component);
         }
     }
-
 
     @Override
     public void bookComponent(Player player) {
@@ -138,8 +148,6 @@ public class ShipBuildingState extends GameState {
 
 
     // NOT IMPLEMENTED:
-    @Override
-    public void ready(Player player) {throw new IllegalStateException("Wrong state");}
     @Override
     public void activate(Player player, BatteryComponent batteryComponent) {throw new IllegalStateException("Wrong State");}
     @Override
