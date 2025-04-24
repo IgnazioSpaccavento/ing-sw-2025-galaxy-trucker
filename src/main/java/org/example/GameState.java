@@ -3,6 +3,7 @@ import java.awt.Color;
 import java.awt.Point;
 import java.util.List;
 
+import org.example.AdventureCard.AdventureCard;
 import org.example.Components.BatteryComponent;
 import org.example.Components.Cabine;
 import org.example.Components.CargoHold;
@@ -59,7 +60,7 @@ public abstract class GameState {
     public abstract void landOnStation(Player player, boolean land);
     public abstract void landToShip(Player player, boolean land);
     public abstract void pass(Player player);
-    public abstract void pickDeck(Player player, int deckIndex);
+    public abstract List<AdventureCard> pickDeck(Player player, int deckIndex);
     public abstract void putComponent(Player player, int x, int y, int idComponent);
     public abstract void ready(Player player);
     public abstract void removeAstronaut(Player player, Cabine cabine);

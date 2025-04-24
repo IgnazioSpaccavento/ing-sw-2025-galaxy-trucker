@@ -1,5 +1,6 @@
 package org.example.States;
 
+import org.example.AdventureCard.AdventureCard;
 import org.example.Components.*;
 import org.example.DataStructures.MutablePair;
 import org.example.Game;
@@ -123,7 +124,7 @@ public class NoActionState extends GameState {
     public void pass(Player player) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void pickDeck(Player player, int deckIndex) {throw new IllegalStateException("Wrong State");}
+    public List<AdventureCard> pickDeck(Player player, int deckIndex) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void putComponent(Player player, int x, int y, int idComponent) {throw new IllegalStateException("Wrong State");}

@@ -4,6 +4,7 @@ import java.awt.Color;
 import java.awt.Point;
 import java.util.List;
 
+import org.example.AdventureCard.AdventureCard;
 import org.example.Components.BatteryComponent;
 import org.example.Components.Cabine;
 import org.example.Components.CargoHold;
@@ -52,7 +53,7 @@ public class GameController {
     public void landOnStation(Player player, boolean land) {game.getCurrState().landOnStation(player, land);}
     public void landToShip(Player player, boolean land) {game.getCurrState().landToShip(player, land);}
     public void pass(Player player) {game.getCurrState().pass(player);}
-    public void pickDeck(Player player, int deckIndex) {game.getCurrState().pickDeck(player, deckIndex);}
+    public List<AdventureCard> pickDeck(Player player, int deckIndex) {return game.getCurrState().pickDeck(player, deckIndex);}
     public void putComponent(Player player, int x, int y, int idComponent) {game.getCurrState().putComponent(player, x, y, idComponent);}
     public void ready(Player player) {game.getCurrState().ready(player);}
     public void removeAstronaut(Player player, Cabine cabine) {game.getCurrState().removeAstronaut(player, cabine);}

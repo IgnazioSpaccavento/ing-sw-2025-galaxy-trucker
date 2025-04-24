@@ -1,5 +1,6 @@
 package org.example.States.CombatZone.ZoneTwo;
 
+import org.example.AdventureCard.AdventureCard;
 import org.example.AdventureCard.CombatZone;
 import org.example.Components.*;
 import org.example.DataStructures.MutablePair;
@@ -189,8 +190,8 @@ public class ChooseAstronautState extends CombatZoneState {
     }
 
     @Override
-    public void pickDeck(Player player, int deckIndex) {
-
+    public List<AdventureCard> pickDeck(Player player, int deckIndex) {
+        throw new IllegalStateException("Wrong state!");
     }
 
     @Override

@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 
+import org.example.AdventureCard.AdventureCard;
 import org.example.AdventureCard.Planets;
 import org.example.Components.BatteryComponent;
 import org.example.Components.Cabine;
@@ -188,7 +189,7 @@ public class PlanetCargo extends PlanetsState{
     public void pass(Player player) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void pickDeck(Player player, int deckIndex) {throw new IllegalStateException("Wrong State");}
+    public List<AdventureCard> pickDeck(Player player, int deckIndex) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void putComponent(Player player, int x, int y, int idComponent) {throw new IllegalStateException("Wrong State");}

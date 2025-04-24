@@ -1,5 +1,6 @@
 package org.example.States.MeteorSwarm;
 
+import org.example.AdventureCard.AdventureCard;
 import org.example.AdventureCard.MeteorSwarm;
 import org.example.Components.*;
 import org.example.Components.Component;
@@ -350,7 +351,7 @@ public class DefendSmallMeteor extends MeteorSwarmState {
     public void landToShip(Player player, boolean land) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void pickDeck(Player player, int deckIndex) {throw new IllegalStateException("Wrong State");}
+    public List<AdventureCard> pickDeck(Player player, int deckIndex) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void putComponent(Player player, int x, int y, int idComponent) {throw new IllegalStateException("Wrong State");}

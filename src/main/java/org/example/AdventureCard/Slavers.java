@@ -40,6 +40,11 @@ public class Slavers extends AdventureCard {
         this.game.setNewGameState(this.phases.pop());
     }
 
+    @Override
+    public String showCard(){
+        return "Slavers!";
+    }
+
     public void nextState() {
         if (defeat == 1) {  //se slavers sconfitti
             this.phases.pop();

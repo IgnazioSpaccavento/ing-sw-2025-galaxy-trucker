@@ -29,4 +29,10 @@ public class OpenSpace extends AdventureCard {
             game.setNewGameState(phases.pop());
         else game.setNewGameState(new DrawCardState(game));
     }
+
+
+    @Override
+    public String showCard(){
+        return "Open Space!"; 
+    }
 }

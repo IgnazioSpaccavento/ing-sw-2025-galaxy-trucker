@@ -1,5 +1,6 @@
 package org.example.States.Smugglers;
 
+import org.example.AdventureCard.AdventureCard;
 import org.example.AdventureCard.Smugglers;
 import org.example.Components.*;
 import org.example.DataStructures.MutablePair;
@@ -139,7 +140,7 @@ public class ChooseToAttackState extends SmugglersState {
     public void landToShip(Player player, boolean land) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void pickDeck(Player player, int deckIndex) {throw new IllegalStateException("Wrong State");}
+    public List<AdventureCard> pickDeck(Player player, int deckIndex) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void putComponent(Player player, int x, int y, int idComponent) {throw new IllegalStateException("Wrong State");}

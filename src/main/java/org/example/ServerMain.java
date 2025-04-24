@@ -23,10 +23,9 @@ public class ServerMain {
 
         game.setLevel(level);
         
-        System.out.println("The " + "level " + level + " game is about to start...");
+        System.out.println("The level " + level + " Game is about to start!");
 
         scanner.close();
-
         return game;
     }
 }

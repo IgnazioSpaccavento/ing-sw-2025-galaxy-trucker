@@ -39,7 +39,7 @@ public class Game {
         connectedPlayers = new ArrayList<>();
     }
 
-    public void start(){
+    public void start() throws IOException, ParseException {
         if(connectedPlayers.size() < 2) throw new IllegalStateException("You are alone!");
         this.setNewGameState(new ShipBuildingState(this));
     }
@@ -55,9 +55,6 @@ public class Game {
         return this.level;
     }
     public void setLevel(int level){
-        if (this.level != 0) {
-            throw new IllegalArgumentException("Level already setted");
-        }
         this.level = level;
         setUpGame();
         currState = new NoActionState(this);
@@ -74,7 +71,9 @@ public class Game {
     public Stack<AdventureCard> getDeck(){return this.deck;}
     public void setDeck(Stack<AdventureCard> deck) {this.deck = deck;}
 
-    public void setAvailableComponents(Stack<Component> components) {this.availableComponent = components;}
+    public void setAvailableComponents(Stack<Component> components) {availableComponent = components;}
+    public Stack<Component> getAllComponents(){return availableComponent;}
+
 
     public List<List<AdventureCard>> getSmallDecks() {return this.smallDecks;}
     public void setSmallDecks(List<List<AdventureCard>> smallDecks) {this.smallDecks = smallDecks;}

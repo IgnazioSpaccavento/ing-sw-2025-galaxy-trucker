@@ -1,5 +1,6 @@
 package org.example.States.Pirates;
 
+import org.example.AdventureCard.AdventureCard;
 import org.example.AdventureCard.ExternalAttack.CannonFire;
 import org.example.AdventureCard.Pirates;
 import org.example.Components.*;
@@ -195,7 +196,7 @@ public class SmallCannonFireState extends PiratesState{
     public void landToShip(Player player, boolean land) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void pickDeck(Player player, int deckIndex) {throw new IllegalStateException("Wrong State");}
+    public List<AdventureCard> pickDeck(Player player, int deckIndex) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void putComponent(Player player, int x, int y, int idComponent) {throw new IllegalStateException("Wrong State");}

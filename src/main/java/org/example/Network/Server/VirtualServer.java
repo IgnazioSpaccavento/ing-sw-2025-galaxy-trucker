@@ -10,6 +10,7 @@ import java.rmi.RemoteException;
 public interface VirtualServer extends Remote {
     Game getGame() throws RemoteException;
     void createNewRequest(ClientRequest request) throws RemoteException;
+    void pickDeck(String nickname, int deckIndex) throws RemoteException;
     void activate(String nickname, int idComponent) throws RemoteException;
     void ready(String nickname) throws RemoteException;
     void chat(String nickname, String message) throws RemoteException;

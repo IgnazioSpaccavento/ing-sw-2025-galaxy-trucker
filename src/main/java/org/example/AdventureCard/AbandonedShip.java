@@ -31,14 +31,7 @@ public class AbandonedShip extends AdventureCard {
         this.game = null;
     }
 
-    public int getNumNeededAstronaut() {
-        return numNeededAstronaut;
-    }
-
-    public int getLostDays() {
-        return lostDays;
-    }
-
+    @Override
     public void playCard(Game game) {
         this.game = game;
         phases.addFirst(new DrawCardState(game));
@@ -46,30 +39,28 @@ public class AbandonedShip extends AdventureCard {
         nextState();
     }
 
+    @Override
+    public String showCard(){
+        return "Abandoned Ship!";
+    }
+
+    public int getNumNeededAstronaut() {
+        return numNeededAstronaut;
+    }
+    public int getLostDays() {return lostDays;}
     public void nextState(){
         if(this.phases.peek() != null)
             this.game.setNewGameState(this.phases.pop());
         else game.setNewGameState(new DrawCardState(this.game));
     }
-
     public void giveCredit(Player player){
         player.setCredit(player.getCredit() + reward);
     }
-
     public void removeAstronaut(Player player, Cabine cabine){
         Ship ship = player.getShip();
         ship.setNumAstronaut(ship.getNumAstronaut() - 1);
     }
-
-    public Deque<GameState> getPhases() {
-        return phases;
-    }
-
-    public void setPhases(Deque<GameState> phases) {
-        this.phases = phases;
-    }
-
-    public void setGame(Game game) {
-        this.game = game;
-    }
+    public Deque<GameState> getPhases() {return phases;}
+    public void setPhases(Deque<GameState> phases) {this.phases = phases;}
+    public void setGame(Game game) {this.game = game;}
 }

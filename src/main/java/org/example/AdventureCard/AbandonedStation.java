@@ -53,6 +53,16 @@ public class AbandonedStation extends AdventureCard {
         else game.setNewGameState(new DrawCardState(this.game));
     }
 
+    @Override
+    public String showCard(){
+        String s1 = "Abandoned Station!\n";
+        String s2 = "You need " + neededAstros + " (you don't lose them)!\n";
+        String s3 = "You lose: " + lostDays + " days of flight!\n";
+        String s4 = "You can choose between: " + cargos + "!\n";
+
+        return s1 + s2 + s3 +s4;
+    }
+
     public List<Color> getCargoList(){return this.cargos;}
     public int getLostDays(){return this.lostDays;}
 }

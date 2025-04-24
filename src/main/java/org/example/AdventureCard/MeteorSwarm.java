@@ -46,6 +46,12 @@ public class MeteorSwarm extends AdventureCard{
             game.setNewGameState(new DrawCardState(this.game));
     }
 
+
+    @Override
+    public String showCard(){
+        return "Meteor Swarm!\n";
+    }
+
     // Getters:
     public Deque<Meteor> getMeteorList(){return meteors;}
 

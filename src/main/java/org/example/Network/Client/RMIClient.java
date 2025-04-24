@@ -41,22 +41,33 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
         String input;
 
         do {
-            System.out.print("> ");
             input = in.nextLine();
             switch (input){
+                case "pick":
+                    System.out.print("> ");
+                    System.out.println("Select small deck index (0 - 3)");
+                    Scanner deckIndex = new Scanner(System.in);
+                    stub.createNewRequest(new PickSmallDeckRequest(associatedPlayer.getNickname(), deckIndex.nextInt()));
+                    break;
                 case "activate":
+                    System.out.print("> ");
                     Scanner id = new Scanner(System.in);
                     stub.createNewRequest(new ActivateRequest(associatedPlayer.getNickname(), id.nextInt()));
+                    break;
                 case "state":
+                    System.out.print("> ");
                     stub.createNewRequest(new GetCurrentStateRequest(associatedPlayer.getNickname()));
                     break;
                 case "start game":
+                    System.out.print("> ");
                     stub.createNewRequest(new StartGameRequest(associatedPlayer.getNickname()));
                     break;
                 case "draw card":
+                    System.out.print("> ");
                     stub.createNewRequest(new DrawCardRequest(associatedPlayer.getNickname()));
                     break;
                 case "ready":
+                    System.out.print("> ");
                     stub.createNewRequest(new ReadyRequest(associatedPlayer.getNickname()));
                     break;
                 default:

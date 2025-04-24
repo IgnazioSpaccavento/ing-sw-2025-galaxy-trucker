@@ -1,5 +1,6 @@
 package org.example.Network.Server;
 
+import org.example.AdventureCard.AdventureCard;
 import org.example.Game;
 import org.example.GameController;
 import org.example.GameState;
@@ -8,8 +9,10 @@ import org.example.Network.Client.VirtualView;
 //import org.example.Network.Lobby.RemoteLobby;
 import org.example.Network.RequestHandlers.ClientRequest;
 import org.example.Player;
+import org.json.simple.parser.ParseException;
 
 import java.awt.*;
+import java.io.IOException;
 import java.rmi.AlreadyBoundException;
 import java.rmi.RemoteException;
 import java.rmi.registry.LocateRegistry;
@@ -126,6 +129,20 @@ public class RMIServer implements VirtualServer {
     }
 
     @Override
+    public void pickDeck(String nickname, int deckIndex) throws RemoteException{
+        Player player = playerMap.get(deckIndex);
+        VirtualView client = clientMap.get(nickname);
+        try{
+            List<AdventureCard> smallDeck = controller.pickDeck(player, deckIndex);
+            for(AdventureCard ac : smallDeck){
+                client.receiveMessage(ac.showCard());
+            }
+        } catch (IllegalArgumentException | IllegalStateException e){
+            client.receiveError(e.getMessage());
+        }
+    }
+
+    @Override
     public void activate(String nickname, int idComponent) throws RemoteException{
 
     }
@@ -163,18 +180,23 @@ public class RMIServer implements VirtualServer {
     @Override
     public void getGameState(String nickname) throws RemoteException {
         GameState state = game.getCurrState();
-        clientMap.get(nickname).receiveMessage("> Current state: " + state.stateToString());
+        clientMap.get(nickname).receiveMessage("Current state: " + state.stateToString());
     }
 
     @Override
     public synchronized void startGame(String nickname) throws RemoteException {
         if(nickname.equals(nicknames.getFirst())){
             try{
-                game.start();
+                game.start
+                        ();
                 for(VirtualView c : clients)
                     c.receiveMessage(nicknames.getFirst() + " started the Game!");
             } catch (IllegalStateException e){
                 clientMap.get(nickname).receiveError(e.getMessage());
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            } catch (ParseException e) {
+                throw new RuntimeException(e);
             }
         }
         else clientMap.get(nickname).receiveError("Only " + nicknames.getFirst() + " can start the game!");

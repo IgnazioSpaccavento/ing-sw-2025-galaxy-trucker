@@ -6,6 +6,7 @@ import java.util.HashMap;
 import java.util.List;
 
 import org.example.AdventureCard.AbandonedShip;
+import org.example.AdventureCard.AdventureCard;
 import org.example.Components.BatteryComponent;
 import org.example.Components.Cabine;
 import org.example.Components.CargoHold;
@@ -235,7 +236,7 @@ public class RemoveAstronautState extends AbandonedShipState {
     }
 
     @Override
-    public void pickDeck(Player player, int deckIndex) {
+    public List<AdventureCard> pickDeck(Player player, int deckIndex) {
         throw new IllegalStateException("Wrong State");
     }
 
