@@ -129,6 +129,21 @@ public class RMIServer implements VirtualServer {
         }
     }
 
+
+    @Override
+    public void pickDeck(String nickname, int deckIndex) throws RemoteException{
+        Player player = playerMap.get(nickname);
+        VirtualView client = clientMap.get(nickname);
+        try{
+            List<AdventureCard> smallDeck = controller.pickDeck(player, deckIndex);
+            for(AdventureCard ac : smallDeck){
+                client.receiveMessage(ac.showCard());
+            }
+        } catch (IllegalArgumentException | IllegalStateException e){
+            client.receiveError(e.getMessage());
+        }
+    }
+
     @Override
     public void putComponent(String nickname, int row, int col) throws RemoteException {
         Player player = playerMap.get(nickname);
@@ -177,15 +192,25 @@ public class RMIServer implements VirtualServer {
     }
 
     @Override
-    public void pickDeck(String nickname, int deckIndex) throws RemoteException{
+    public void leaveComponent(String nickname) throws RemoteException{
         Player player = playerMap.get(nickname);
         VirtualView client = clientMap.get(nickname);
         try{
-            List<AdventureCard> smallDeck = controller.pickDeck(player, deckIndex);
-            for(AdventureCard ac : smallDeck){
-                client.receiveMessage(ac.showCard());
-            }
-        } catch (IllegalArgumentException | IllegalStateException e){
+            controller.leaveComponent(player);
+            client.receiveMessage("You left the component!");
+        } catch(IllegalStateException | NullPointerException e){
+            client.receiveError(e.getMessage());
+        }
+    }
+
+    @Override
+    public void takeBookedComponent(String nickname, int index) throws RemoteException{
+        Player player = playerMap.get(nickname);
+        VirtualView client = clientMap.get(nickname);
+        try{
+            controller.takeBookedComponent(player, index);
+            client.receiveMessage(player.getShip().getTookComponent().showComponent());
+        } catch(IndexOutOfBoundsException | NullPointerException e){
             client.receiveError(e.getMessage());
         }
     }

@@ -276,6 +276,11 @@ public class DeclareCannonState extends CombatZoneState {
     }
 
     @Override
+    public void leaveComponent(Player player) {
+        throw new IllegalStateException("Wrong State");
+    }
+
+    @Override
     public void pass(Player player) {
 
     }
@@ -318,6 +323,11 @@ public class DeclareCannonState extends CombatZoneState {
     @Override
     public void takeComponent(Player player) {
 
+    }
+
+    @Override
+    public void takeBookedComponent(Player player, int index) {
+        throw new IllegalStateException("Wrong State");
     }
 
     @Override

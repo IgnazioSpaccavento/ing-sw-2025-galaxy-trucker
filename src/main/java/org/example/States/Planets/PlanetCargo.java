@@ -186,6 +186,11 @@ public class PlanetCargo extends PlanetsState{
     public void landToShip(Player player, boolean land) {throw new IllegalStateException("Wrong State");}
 
     @Override
+    public void leaveComponent(Player player) {
+        throw new IllegalStateException("Wrong State");
+    }
+
+    @Override
     public void pass(Player player) {throw new IllegalStateException("Wrong State");}
 
     @Override
@@ -208,6 +213,11 @@ public class PlanetCargo extends PlanetsState{
 
     @Override
     public void takeComponent(Player player) {throw new IllegalStateException("Wrong State");}
+
+    @Override
+    public void takeBookedComponent(Player player, int index) {
+        throw new IllegalStateException("Wrong State");
+    }
 
     @Override
     public void throwDices(Player player) {throw new IllegalStateException("Wrong State");}

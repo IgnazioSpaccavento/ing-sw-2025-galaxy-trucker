@@ -73,7 +73,7 @@ public abstract class GameState {
     public abstract void shiftClockWise90(Player player);
     public abstract String stateToString();
     public abstract void takeComponent(Player player);
-    public abstract void takeComponentFromBooked(Player player, int index);
+    public abstract void takeBookedComponent(Player player, int index);
     public abstract void throwDices(Player player);
 
 

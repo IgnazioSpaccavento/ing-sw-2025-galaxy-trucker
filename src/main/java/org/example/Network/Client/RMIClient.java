@@ -43,6 +43,14 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
         do {
             input = in.nextLine();
             switch (input){
+                case "ready":
+                    System.out.print("> ");
+                    stub.createNewRequest(new ReadyRequest(associatedPlayer.getNickname()));
+                    break;
+                case "pick deck":
+                    System.out.println("> Select small deck index (0 - 3)");
+                    stub.createNewRequest(new PickSmallDeckRequest(associatedPlayer.getNickname(), in.nextInt()));
+                    break;
                 case "put component":
                     System.out.println("> Select row: ");
                     int row = in.nextInt();
@@ -59,9 +67,12 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
                 case "take component":
                     stub.createNewRequest(new TakeComponentRequest(nickname));
                     break;
-                case "pick deck":
-                    System.out.println("> Select small deck index (0 - 3)");
-                    stub.createNewRequest(new PickSmallDeckRequest(associatedPlayer.getNickname(), in.nextInt()));
+                case "leave component":
+                    stub.createNewRequest(new LeaveComponentRequest(nickname));
+                    break;
+                case "take booked component":
+                    System.out.println("Choose index {0, 1}");
+                    stub.createNewRequest(new TakeBookedComponentRequest(nickname, in.nextInt()));
                     break;
                 case "activate":
                     System.out.print("> ");
@@ -78,10 +89,6 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
                 case "draw card":
                     System.out.print("> ");
                     stub.createNewRequest(new DrawCardRequest(associatedPlayer.getNickname()));
-                    break;
-                case "ready":
-                    System.out.print("> ");
-                    stub.createNewRequest(new ReadyRequest(associatedPlayer.getNickname()));
                     break;
                 default:
                     stub.chat(associatedPlayer.getNickname(), input);

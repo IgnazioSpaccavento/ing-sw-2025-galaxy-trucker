@@ -78,6 +78,12 @@ public class DrawCardState extends GameState {
     public void shiftClockWise90(Player player) {throw new IllegalStateException("Wrong State");}
     @Override
     public void takeComponent(Player player) {throw new IllegalStateException("Wrong State");}
+
+    @Override
+    public void takeBookedComponent(Player player, int index) {
+        throw new IllegalStateException("Wrong State");
+    }
+
     @Override
     public void bookComponent(Player player) {throw new IllegalStateException("Wrong State");}
 
@@ -94,6 +100,12 @@ public class DrawCardState extends GameState {
 
 
     public void landToShip(Player player, boolean land){throw new IllegalStateException("Wrong State");}
+
+    @Override
+    public void leaveComponent(Player player) {
+        throw new IllegalStateException("Wrong State");
+    }
+
     @Override
     public void declareCannonPower(Player player){throw new IllegalStateException("Wrong State");}
 

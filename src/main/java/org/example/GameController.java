@@ -52,6 +52,7 @@ public class GameController {
     public void land(Player player) {game.getCurrState().land(player);}
     public void landOnStation(Player player, boolean land) {game.getCurrState().landOnStation(player, land);}
     public void landToShip(Player player, boolean land) {game.getCurrState().landToShip(player, land);}
+    public void leaveComponent(Player player){game.getCurrState().leaveComponent(player);}
     public void pass(Player player) {game.getCurrState().pass(player);}
     public List<AdventureCard> pickDeck(Player player, int deckIndex) {return game.getCurrState().pickDeck(player, deckIndex);}
     public void putComponent(Player player, int x, int y) {game.getCurrState().putComponent(player, x, y);}
@@ -61,6 +62,7 @@ public class GameController {
     public void removeCargo(Player player, Color color, CargoHold cargoHold) {game.getCurrState().removeCargo(player, color, cargoHold);}
     public void removeCargo(Player player, int indexCargo1, CargoHold cargoHold1, int indexCargo2, CargoHold cargoHold2) {game.getCurrState().removeCargo(player, indexCargo1, cargoHold1, indexCargo2, cargoHold2);}
     public void shiftClockWise90(Player player) {game.getCurrState().shiftClockWise90(player);}
+    public void takeBookedComponent(Player player, int index){game.getCurrState().takeBookedComponent(player, index);}
     public void takeComponent(Player player) {game.getCurrState().takeComponent(player);}
     public void throwDices(Player player) {game.getCurrState().throwDices(player);}
 

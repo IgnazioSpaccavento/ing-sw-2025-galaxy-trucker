@@ -231,6 +231,11 @@ public class RemoveAstronautState extends AbandonedShipState {
     }
 
     @Override
+    public void leaveComponent(Player player) {
+        throw new IllegalStateException("Wrong State");
+    }
+
+    @Override
     public void pass(Player player) {
         throw new IllegalStateException("Wrong State");
     }
@@ -267,6 +272,11 @@ public class RemoveAstronautState extends AbandonedShipState {
 
     @Override
     public void takeComponent(Player player) {
+        throw new IllegalStateException("Wrong State");
+    }
+
+    @Override
+    public void takeBookedComponent(Player player, int index) {
         throw new IllegalStateException("Wrong State");
     }
 

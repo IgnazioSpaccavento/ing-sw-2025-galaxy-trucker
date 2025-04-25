@@ -119,14 +119,14 @@ public class ShipBuildingState extends GameState {
 
         if (tookComponent != null)
             uncoveredComponents.add(ship.leaveComponent());
-        else throw new IllegalStateException("You haven't taken any component!");
+        else throw new NullPointerException("You haven't taken any component!");
     }
 
     @Override
-    public void takeComponentFromBooked(Player player, int index){
+    public void takeBookedComponent(Player player, int index){
         Ship ship = player.getShip();
         if(ship.getBookableComponent() == 2)
-            throw new IllegalStateException("You haven't booked any component yet!");
+            throw new NullPointerException("You haven't booked any component yet!");
         if(index != 0 && index != 1)
             throw new IndexOutOfBoundsException("Choose 0 or 1");
         if(ship.getBookedComponent(index) == null)

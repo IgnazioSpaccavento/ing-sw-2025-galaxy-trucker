@@ -260,6 +260,11 @@ public class LandShip extends AbandonedShipState {
     }
 
     @Override
+    public void leaveComponent(Player player) {
+        throw new IllegalStateException("Wrong State");
+    }
+
+    @Override
     public List<AdventureCard> pickDeck(Player player, int deckIndex) {
         throw new IllegalStateException("Wrong state!");
     }
@@ -297,6 +302,11 @@ public class LandShip extends AbandonedShipState {
     @Override
     public void takeComponent(Player player) {
 
+    }
+
+    @Override
+    public void takeBookedComponent(Player player, int index) {
+        throw new IllegalStateException("Wrong State");
     }
 
     @Override
