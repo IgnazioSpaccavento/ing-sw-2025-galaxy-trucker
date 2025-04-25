@@ -1,5 +1,6 @@
 package org.example.States.Smugglers;
 
+import org.example.AdventureCard.AdventureCard;
 import org.example.AdventureCard.Smugglers;
 import org.example.Components.*;
 import org.example.DataStructures.MutablePair;
@@ -7,9 +8,6 @@ import org.example.Game;
 import org.example.Player;
 
 import java.awt.*;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Comparator;
 import java.util.List;
 
 public class VictorySmugglersState extends SmugglersState {
@@ -73,6 +71,11 @@ public class VictorySmugglersState extends SmugglersState {
     }
 
     @Override
+    public String stateToString(){
+        return "Victory Smugglers";
+    }
+
+    @Override
     public void addCargo(Player player, Color color){throw new IllegalStateException("Wrong State");}
 
     @Override
@@ -85,7 +88,7 @@ public class VictorySmugglersState extends SmugglersState {
     public void throwDices(Player player) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void bookComponent(Player player, int idComponent) {throw new IllegalStateException("Wrong State");}
+    public void bookComponent(Player player) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void chooseBrownAlien(Player player, Cabine chosenCabine) {throw new IllegalStateException("Wrong State");}
@@ -167,13 +170,18 @@ public class VictorySmugglersState extends SmugglersState {
     public void landToShip(Player player, boolean land) {throw new IllegalStateException("Wrong State");}
 
     @Override
+    public void leaveComponent(Player player) {
+        throw new IllegalStateException("Wrong State");
+    }
+
+    @Override
     public void pass(Player player) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void pickDeck(Player player, int deckIndex) {throw new IllegalStateException("Wrong State");}
+    public List<AdventureCard> pickDeck(Player player, int deckIndex) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void putComponent(Player player, int x, int y, int idComponent) {throw new IllegalStateException("Wrong State");}
+    public void putComponent(Player player, int x, int y) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void endState(Player player) {throw new IllegalStateException("Wrong State");}
@@ -188,11 +196,14 @@ public class VictorySmugglersState extends SmugglersState {
     public void removeBattery(Player player, BatteryComponent battery) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void shiftClockWise90(Player player, int idComponent) {throw new IllegalStateException("Wrong State");}
+    public void shiftClockWise90(Player player) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void takeComponent(Player player, int idComponent) {throw new IllegalStateException("Wrong State");}
+    public void takeComponent(Player player) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void uncoverComponent(Player player, int idComponent) {throw new IllegalStateException("Wrong State");}
+    public void takeBookedComponent(Player player, int index) {
+        throw new IllegalStateException("Wrong State");
+    }
+
 }

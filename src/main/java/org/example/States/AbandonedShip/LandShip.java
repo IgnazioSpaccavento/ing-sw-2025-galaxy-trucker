@@ -8,6 +8,7 @@ import java.util.Deque;
 import java.util.List;
 
 import org.example.AdventureCard.AbandonedShip;
+import org.example.AdventureCard.AdventureCard;
 import org.example.Components.BatteryComponent;
 import org.example.Components.Cabine;
 import org.example.Components.CargoHold;
@@ -92,6 +93,11 @@ public class LandShip extends AbandonedShipState {
     }
 
     @Override
+    public String stateToString(){
+        return "Land Ship";
+    }
+
+    @Override
     public void activate(Player player, BatteryComponent batteryComponent) {
 
     }
@@ -120,7 +126,7 @@ public class LandShip extends AbandonedShipState {
     }
 
     @Override
-    public void bookComponent(Player player, int idComponent) {
+    public void bookComponent(Player player) {
 
     }
 
@@ -257,12 +263,17 @@ public class LandShip extends AbandonedShipState {
     }
 
     @Override
-    public void pickDeck(Player player, int deckIndex) {
-
+    public void leaveComponent(Player player) {
+        throw new IllegalStateException("Wrong State");
     }
 
     @Override
-    public void putComponent(Player player, int x, int y, int idComponent) {
+    public List<AdventureCard> pickDeck(Player player, int deckIndex) {
+        throw new IllegalStateException("Wrong state!");
+    }
+
+    @Override
+    public void putComponent(Player player, int x, int y) {
 
     }
 
@@ -287,22 +298,22 @@ public class LandShip extends AbandonedShipState {
     }
 
     @Override
-    public void shiftClockWise90(Player player, int idComponent) {
+    public void shiftClockWise90(Player player) {
 
     }
 
     @Override
-    public void takeComponent(Player player, int idComponent) {
+    public void takeComponent(Player player) {
 
+    }
+
+    @Override
+    public void takeBookedComponent(Player player, int index) {
+        throw new IllegalStateException("Wrong State");
     }
 
     @Override
     public void throwDices(Player player) {
-
-    }
-
-    @Override
-    public void uncoverComponent(Player player, int idComponent) {
 
     }
 }

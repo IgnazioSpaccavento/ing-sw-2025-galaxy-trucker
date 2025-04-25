@@ -73,6 +73,11 @@ public class Pirates extends AdventureCard {
         }
     }
 
+    @Override
+    public String showCard(){
+        return "Pirates!";
+    }
+
     public void nextPlayer() {
         currentPlayer++;
         phases = new ArrayDeque<>();

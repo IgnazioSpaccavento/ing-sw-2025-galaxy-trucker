@@ -1,5 +1,6 @@
 package org.example.States.CombatZone.ZoneThree;
 
+import org.example.AdventureCard.AdventureCard;
 import java.awt.Color;
 import java.awt.Point;
 import java.util.List;
@@ -40,6 +41,11 @@ public class DefendCannonFireState extends CombatZoneState {
         current = cannonFireList.getFirst();
         Random rand = new Random();
         dices = -1;
+    }
+
+    @Override
+    public String stateToString(){
+        return "Defend Cannon Fire";
     }
 
     @Override
@@ -89,7 +95,7 @@ public class DefendCannonFireState extends CombatZoneState {
 
         List<MutablePair<Component, Point>> notPlaceableList = ship.getComponentType(NotPlaceble.class);
         List<MutablePair<Component, Point>> emptyList = ship.getComponentType(Empty.class);
-        
+
         switch (direction) {
             case FRONT:
                 for (int row = 0; row < shipMatrix.length; row++) {
@@ -102,7 +108,7 @@ public class DefendCannonFireState extends CombatZoneState {
                     }
                 }
                 break;
-                
+
             case BACK:
                 for (int row = shipMatrix.length - 1; row >= 0; row--) {
                     if (dices >= 0 && dices < shipMatrix[row].length) {
@@ -114,7 +120,7 @@ public class DefendCannonFireState extends CombatZoneState {
                     }
                 }
                 break;
-                
+
             case LEFT:
                 if (dices >= 0 && dices < shipMatrix.length) {
                     for (int col = 0; col < shipMatrix[dices].length; col++) {
@@ -126,7 +132,7 @@ public class DefendCannonFireState extends CombatZoneState {
                     }
                 }
                 break;
-                
+
             case RIGHT:
                 if (dices >= 0 && dices < shipMatrix.length) {
                     for (int col = shipMatrix[dices].length - 1; col >= 0; col--) {
@@ -203,7 +209,7 @@ public class DefendCannonFireState extends CombatZoneState {
     }
 
     @Override
-    public void bookComponent(Player player, int idComponent) {
+    public void bookComponent(Player player) {
 
     }
 
@@ -339,17 +345,22 @@ public class DefendCannonFireState extends CombatZoneState {
     }
 
     @Override
+    public void leaveComponent(Player player) {
+        throw new IllegalStateException("Wrong State");
+    }
+
+    @Override
     public void pass(Player player) {
 
     }
 
     @Override
-    public void pickDeck(Player player, int deckIndex) {
-
+    public List<AdventureCard> pickDeck(Player player, int deckIndex) {
+        throw new IllegalStateException("Wrong state!");
     }
 
     @Override
-    public void putComponent(Player player, int x, int y, int idComponent) {
+    public void putComponent(Player player, int x, int y) {
 
     }
 
@@ -379,17 +390,18 @@ public class DefendCannonFireState extends CombatZoneState {
     }
 
     @Override
-    public void shiftClockWise90(Player player, int idComponent) {
+    public void shiftClockWise90(Player player) {
 
     }
 
     @Override
-    public void takeComponent(Player player, int idComponent) {
+    public void takeComponent(Player player) {
 
     }
 
     @Override
-    public void uncoverComponent(Player player, int idComponent) {
-
+    public void takeBookedComponent(Player player, int index) {
+        throw new IllegalStateException("Wrong State");
     }
+
 }

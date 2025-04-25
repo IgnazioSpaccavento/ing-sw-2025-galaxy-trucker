@@ -1,5 +1,6 @@
 package org.example.States.CombatZone.ZoneTwo;
 
+import org.example.AdventureCard.AdventureCard;
 import org.example.AdventureCard.CombatZone;
 import org.example.Components.*;
 import org.example.DataStructures.MutablePair;
@@ -57,6 +58,11 @@ public class ChooseAstronautState extends CombatZoneState {
     }
 
     @Override
+    public String stateToString(){
+        return "Choose Astronaut";
+    }
+
+    @Override
     public void activate(Player player, BatteryComponent batteryComponent) {
 
     }
@@ -85,7 +91,7 @@ public class ChooseAstronautState extends CombatZoneState {
     }
 
     @Override
-    public void bookComponent(Player player, int idComponent) {
+    public void bookComponent(Player player) {
 
     }
 
@@ -222,17 +228,22 @@ public class ChooseAstronautState extends CombatZoneState {
     }
 
     @Override
+    public void leaveComponent(Player player) {
+        throw new IllegalStateException("Wrong State");
+    }
+
+    @Override
     public void pass(Player player) {
 
     }
 
     @Override
-    public void pickDeck(Player player, int deckIndex) {
-
+    public List<AdventureCard> pickDeck(Player player, int deckIndex) {
+        throw new IllegalStateException("Wrong state!");
     }
 
     @Override
-    public void putComponent(Player player, int x, int y, int idComponent) {
+    public void putComponent(Player player, int x, int y) {
 
     }
 
@@ -252,13 +263,18 @@ public class ChooseAstronautState extends CombatZoneState {
     }
 
     @Override
-    public void shiftClockWise90(Player player, int idComponent) {
+    public void shiftClockWise90(Player player) {
 
     }
 
     @Override
-    public void takeComponent(Player player, int idComponent) {
+    public void takeComponent(Player player) {
 
+    }
+
+    @Override
+    public void takeBookedComponent(Player player, int index) {
+        throw new IllegalStateException("Wrong State");
     }
 
     @Override
@@ -266,8 +282,4 @@ public class ChooseAstronautState extends CombatZoneState {
 
     }
 
-    @Override
-    public void uncoverComponent(Player player, int idComponent) {
-
-    }
 }

@@ -117,7 +117,7 @@ public class DefeatSlaversStateTest {
         assertThrows(IllegalStateException.class, () -> state.addCargo(player, Color.BLUE, new CargoHold(SMOOTH, SMOOTH, SMOOTH, UNIVERSAL, 1, false, 2)));
         assertThrows(IllegalStateException.class, () -> state.addCargos(player, List.of()));
         assertThrows(IllegalStateException.class, () -> state.addBattery(player, new BatteryComponent(SMOOTH, SMOOTH, SMOOTH, UNIVERSAL, 1, 2)));
-        assertThrows(IllegalStateException.class, () -> state.bookComponent(player, 0));
+        assertThrows(IllegalStateException.class, () -> state.bookComponent(player));
         assertThrows(IllegalStateException.class, () -> state.chooseBrownAlien(player, new Cabine(SMOOTH, SMOOTH, SMOOTH, UNIVERSAL, 1, false)));
         assertThrows(IllegalStateException.class, () -> state.chooseCabine(player, new Cabine(SMOOTH, SMOOTH, SMOOTH, UNIVERSAL, 1, false), 1));
         assertThrows(IllegalStateException.class, () -> state.chooseCabineComponent(player, new Cabine(SMOOTH, SMOOTH, SMOOTH, UNIVERSAL, 1, false), 1));
@@ -145,13 +145,12 @@ public class DefeatSlaversStateTest {
         assertThrows(IllegalStateException.class, () -> state.landToShip(player, true));
         assertThrows(IllegalStateException.class, () -> state.pass(player));
         assertThrows(IllegalStateException.class, () -> state.pickDeck(player, 0));
-        assertThrows(IllegalStateException.class, () -> state.putComponent(player, 0, 0, 0));
+        assertThrows(IllegalStateException.class, () -> state.putComponent(player, 0, 0));
         assertThrows(IllegalStateException.class, () -> state.removeBattery(player, new BatteryComponent(SMOOTH, SMOOTH, SMOOTH, UNIVERSAL, 1, 2)));
         assertThrows(IllegalStateException.class, () -> state.removeCargo(player, Color.BLUE, new CargoHold(SMOOTH, SMOOTH, SMOOTH, UNIVERSAL, 1, false, 2)));
         assertThrows(IllegalStateException.class, () -> state.removeCargo(player, 0, new CargoHold(SMOOTH, SMOOTH, SMOOTH, UNIVERSAL, 1, false, 2), 1, new CargoHold(SMOOTH, SMOOTH, SMOOTH, UNIVERSAL, 1, false, 2)));
-        assertThrows(IllegalStateException.class, () -> state.shiftClockWise90(player, 0));
-        assertThrows(IllegalStateException.class, () -> state.takeComponent(player, 0));
+        assertThrows(IllegalStateException.class, () -> state.shiftClockWise90(player));
+        assertThrows(IllegalStateException.class, () -> state.takeComponent(player));
         assertThrows(IllegalStateException.class, () -> state.throwDices(player));
-        assertThrows(IllegalStateException.class, () -> state.uncoverComponent(player, 0));
     }
 }

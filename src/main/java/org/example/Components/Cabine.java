@@ -19,6 +19,9 @@ public class Cabine extends Component {
         this.isCentral = isCentral;
     }
 
+    @Override
+    public String showComponent(){return "Cabine! ID: " + getId();}
+
     public int getNumAstronauts() {
         return numAstronauts;
     }

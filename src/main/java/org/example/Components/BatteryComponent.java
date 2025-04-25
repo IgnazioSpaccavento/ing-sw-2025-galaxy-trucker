@@ -14,6 +14,11 @@ public class BatteryComponent extends Component {
         this.capacity = capacity;
     }
 
+    @Override
+    public String showComponent(){
+        return "Battery Component! ID: " + getId() ;
+    }
+
     public int getAvailableSpace(){return this.capacity - this.available;}
 
     public int getCapacity() {return this.capacity;}

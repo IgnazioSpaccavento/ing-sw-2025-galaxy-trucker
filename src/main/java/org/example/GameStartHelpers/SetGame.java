@@ -313,19 +313,12 @@ public class SetGame {
      * @param game the game for which to create the small decks
      */
     public void createSmallDecks(Game game) {
-        if (game.getLevel() != 2) {
-            return;
-        }
-        
         Stack<AdventureCard> deck = game.getDeck();
-        if (deck.size() != 12) {
-            return;
-        }
-        
+
         // Split cards by level
         List<AdventureCard> level1Cards = new ArrayList<>();
         List<AdventureCard> level2Cards = new ArrayList<>();
-        
+
         for (AdventureCard card : deck) {
             if (card.getLevel() == 1) {
                 level1Cards.add(card);
@@ -334,24 +327,33 @@ public class SetGame {
             }
         }
         
-        // Make sure we have enough cards
-        if (level1Cards.size() < 4 || level2Cards.size() < 8) {
-            return;
-        }
-        
         // Create 4 small decks
         List<List<AdventureCard>> smallDecks = new ArrayList<>();
-        for (int i = 0; i < 4; i++) {
-            List<AdventureCard> smallDeck = new ArrayList<>();
-            // Add 2 level 2 cards
-            smallDeck.add(level2Cards.get(i * 2));
-            smallDeck.add(level2Cards.get(i * 2 + 1));
-            // Add 1 level 1 card
-            smallDeck.add(level1Cards.get(i));
-            
-            smallDecks.add(smallDeck);
+
+        if(game.getLevel() == 1){
+            for(int i = 0; i < 4; i++){
+                List<AdventureCard> smallDeck = new ArrayList<>();
+                // Add only level 1 card:
+                smallDeck.add(level1Cards.get(i * 2));
+                smallDeck.add(level1Cards.get(i * 2 + 1));
+
+                smallDecks.add(smallDeck);
+            }
         }
-        
+        else if(game.getLevel() == 2){
+            for (int i = 0; i < 4; i++) {
+                List<AdventureCard> smallDeck = new ArrayList<>();
+                // Add 2 level 2 cards
+                smallDeck.add(level2Cards.get(i * 2));
+                smallDeck.add(level2Cards.get(i * 2 + 1));
+                // Add 1 level 1 card
+                smallDeck.add(level1Cards.get(i));
+
+                smallDecks.add(smallDeck);
+            }
+        }
+
+
         // Set the small decks in the game
         game.setSmallDecks(smallDecks);
         
@@ -407,17 +409,12 @@ public class SetGame {
         // Shuffle and prepare components
         shuffleAndPrepareComponents(game);
         
-        // If level is 2, create small decks
-        if (game.getLevel() == 2) {
-            createSmallDecks(game);
-        }
+        // Create small decks:
+        createSmallDecks(game);
         
         System.out.println("Game successfully initialized at level " + game.getLevel() + "!");
-        System.out.println("Cards in deck: " + game.getDeck().size());
-        
-        if (game.getLevel() == 2) {
-            System.out.println("Created " + game.getSmallDecks().size() + " small decks for level 2");
-        }
+        System.out.println("Cards in deck: " + game.getDeck().size() + "!");
+        System.out.println("Created " + game.getSmallDecks().size() + " small decks!");
     }
 
     /**

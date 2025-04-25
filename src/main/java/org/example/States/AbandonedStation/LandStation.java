@@ -54,10 +54,20 @@ public class LandStation extends AbandonedStationState {
     }
 
     @Override
+    public String stateToString(){
+        return "Land Station";
+    }
+
+    @Override
     public void landOnStation(Player player, boolean land) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void landToShip(Player player, boolean land) {throw new IllegalStateException("Wrong State");}
+
+    @Override
+    public void leaveComponent(Player player) {
+        throw new IllegalStateException("Wrong State");
+    }
 
     @Override
     public void ready(Player player){
@@ -124,13 +134,18 @@ public class LandStation extends AbandonedStationState {
     public void chooseCargoToAdd(Player player, Color cargo) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void putComponent(Player player, int x, int y, int idComponent) {throw new IllegalStateException("Wrong State");}
+    public void putComponent(Player player, int x, int y) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void shiftClockWise90(Player player, int idComponent) {throw new IllegalStateException("Wrong State");}
+    public void shiftClockWise90(Player player) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void takeComponent(Player player, int idComponent) {throw new IllegalStateException("Wrong State");}
+    public void takeComponent(Player player) {throw new IllegalStateException("Wrong State");}
+
+    @Override
+    public void takeBookedComponent(Player player, int index) {
+        throw new IllegalStateException("Wrong State");
+    }
 
     @Override
     public void addCargos(Player player, List<MutablePair<Point, Color>> addedCargo) {throw new IllegalStateException("Wrong State");}
@@ -139,13 +154,11 @@ public class LandStation extends AbandonedStationState {
     public void addBattery(Player player, BatteryComponent battery) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void bookComponent(Player player, int idComponent) {throw new IllegalStateException("Wrong State");}
+    public void bookComponent(Player player) {throw new IllegalStateException("Wrong State");}
+
 
     @Override
-    public void uncoverComponent(Player player, int idComponent) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void pickDeck(Player player, int deckIndex) {throw new IllegalStateException("Wrong State");}
+    public List<AdventureCard> pickDeck(Player player, int deckIndex) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void endState(Player player) {throw new IllegalStateException("Wrong State");}

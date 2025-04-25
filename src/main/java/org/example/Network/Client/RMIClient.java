@@ -1,16 +1,14 @@
 package org.example.Network.Client;
 
-import org.example.AdventureCard.AdventureCard;
+import org.example.Network.RequestHandlers.*;
 import org.example.Network.Server.VirtualServer;
 import org.example.Player;
 
 import java.awt.*;
-import java.rmi.NotBoundException;
 import java.rmi.RemoteException;
 import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
 import java.rmi.server.UnicastRemoteObject;
-import java.util.Arrays;
 import java.util.Scanner;
 
 import static java.awt.Color.*;
@@ -29,7 +27,6 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
     }
 
     public RMIClient(VirtualServer stub) throws RemoteException {
-        // Fornisco lo stub al Client:
         this.stub = stub;
     }
 
@@ -40,25 +37,67 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
             e.printStackTrace();
         }
 
-        System.out.println("Ale è super gay");
-
         Scanner in = new Scanner(System.in);
         String input;
-
+        String nickname = associatedPlayer.getNickname();
         do {
-            System.out.print("> "); // prompt carino
             input = in.nextLine();
-
-            if (input.equals("drawcard")) {
-                stub.drawCard(this.associatedPlayer.getNickname());
-            }
-            else if (!input.equals("quit")) {
-                System.out.println("Comando non riconosciuto");
+            switch (input){
+                case "ready":
+                    System.out.print("> ");
+                    stub.createNewRequest(new ReadyRequest(associatedPlayer.getNickname()));
+                    break;
+                case "pick deck":
+                    System.out.println("> Select small deck index (0 - 3)");
+                    stub.createNewRequest(new PickSmallDeckRequest(associatedPlayer.getNickname(), in.nextInt()));
+                    break;
+                case "put component":
+                    System.out.println("> Select row: ");
+                    int row = in.nextInt();
+                    System.out.println("> Select column: ");
+                    int col = in.nextInt();
+                    stub.createNewRequest(new PutComponentRequest(nickname, row, col));
+                    break;
+                case "book component":
+                    stub.createNewRequest(new BookComponentRequest(nickname));
+                    break;
+                case "shift component":
+                    stub.createNewRequest(new ShiftComponentRequest(nickname));
+                    break;
+                case "take component":
+                    stub.createNewRequest(new TakeComponentRequest(nickname));
+                    break;
+                case "leave component":
+                    stub.createNewRequest(new LeaveComponentRequest(nickname));
+                    break;
+                case "take booked component":
+                    System.out.println("Choose index {0, 1}");
+                    stub.createNewRequest(new TakeBookedComponentRequest(nickname, in.nextInt()));
+                    break;
+                case "activate":
+                    System.out.print("> ");
+                    stub.createNewRequest(new ActivateRequest(associatedPlayer.getNickname(), in.nextInt()));
+                    break;
+                case "state":
+                    System.out.print("> ");
+                    stub.createNewRequest(new GetCurrentStateRequest(associatedPlayer.getNickname()));
+                    break;
+                case "start game":
+                    System.out.print("> ");
+                    stub.createNewRequest(new StartGameRequest(associatedPlayer.getNickname()));
+                    break;
+                case "draw card":
+                    System.out.print("> ");
+                    stub.createNewRequest(new DrawCardRequest(associatedPlayer.getNickname()));
+                    break;
+                default:
+                    stub.chat(associatedPlayer.getNickname(), input);
+                    break;
             }
 
         } while (!input.equals("quit"));
 
-        System.out.println("Uscita dal programma.");
+        System.out.println("> " + this.associatedPlayer + " si è disconnesso.");
     }
 
     public static void startClient() throws RemoteException {
@@ -68,7 +107,6 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
 
             //STUB:
             VirtualServer stub = (VirtualServer) registry.lookup("GameServer");
-            System.out.println(registry.list()[0]);
             new RMIClient(stub).run();
         } catch (Exception e){
             System.err.println("Client exception: " + e.toString());
@@ -77,23 +115,17 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
     }
 
     @Override
-    public void associatePlayer(String nick, int color, int level){
+    public void associatePlayer(String nick, String color, int level){
         Color pColor;
-        switch (color){
-            case 0:
-                pColor = red;
-                break;
-            case 1:
-                pColor = green;
-                break;
-            case 2:
-                pColor = blue;
-                break;
-            case 3:
-                pColor = yellow;
-                break;
-            default: pColor = black;
-        }
+        if(color.equals("red"))
+            pColor = red;
+        else if(color.equals("green"))
+            pColor = green;
+        else if(color.equals("blue"))
+            pColor = blue;
+        else if(color.equals("yellow"))
+            pColor = yellow;
+        else pColor = black;
 
         this.associatedPlayer = new Player(nick, pColor, level);
     }
@@ -101,8 +133,8 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
     @Override
     public String selectNickname(){
         Scanner scanner = new Scanner(System.in);
-        String nick = scanner.nextLine();
-        return nick;
+        String nickname = scanner.nextLine();
+        return nickname;
     }
 
     @Override
@@ -115,9 +147,7 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
     @Override
     public int selectLevel() throws RemoteException {
         Scanner scanner = new Scanner(System.in);
-        System.out.println("Select level: (1 or 2)");
-        int level = scanner.nextInt();
-        return level;
+        return scanner.nextInt();
     }
 
 
@@ -127,7 +157,8 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
     }
 
     @Override
-    public void showCard(AdventureCard card) throws RemoteException {
-
+    public void receiveError(String err) throws RemoteException{
+        System.err.println("Error: " + err);
     }
+
 }

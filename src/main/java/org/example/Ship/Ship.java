@@ -20,8 +20,9 @@ import org.example.Components.NotPlaceble;
 import org.example.Components.SingleCannon;
 import org.example.Components.SingleEngine;
 import org.example.DataStructures.MutablePair;
-import static org.example.EnumerationType.ConnectionType.FUNCTION;
-import static org.example.EnumerationType.ConnectionType.SMOOTH;
+
+import static org.example.EnumerationType.ConnectionType.*;
+import static org.example.EnumerationType.ConnectionType.UNIVERSAL;
 
 public abstract class Ship implements Serializable {
     private Map<Class<? extends Component>, List<MutablePair<Component, Point>>> componentTypeLists;
@@ -29,8 +30,11 @@ public abstract class Ship implements Serializable {
     private List<Component> lostComponents;
     private int numBatteries;
     private int numAstronaut;
+
+    // Ship building state:
     private int bookableComponent;
-    private List<Integer> bookedComponents;
+    private Component tookComponent;
+    private List<Component> bookedComponents;
     protected Component shipMatrix[][];
 
     Map<Point, List<Point>> adjacencyList;
@@ -40,39 +44,58 @@ public abstract class Ship implements Serializable {
         this.numBatteries = 0;
         this.numAstronaut = 0;
         this.bookableComponent = 2;
-        bookedComponents = new ArrayList<>();
         this.shipMatrix = new Component[11][12];
         this.componentTypeLists = new HashMap<>();
         this.adjacencyList = new HashMap<>();
+
+        bookedComponents = new ArrayList<>();
     }
 
     // Ship initialization:
     public void setNotPlaceableInRange(int startX, int endX, int startY, int endY) {
         for (int i = startX; i <= endX; i++)
             for (int j = startY; j <= endY; j++)
-                shipMatrix[i][j] = new NotPlaceble(SMOOTH,SMOOTH,SMOOTH,SMOOTH,-1);
+                shipMatrix[i][j] = new NotPlaceble(UNIVERSAL,UNIVERSAL,UNIVERSAL,UNIVERSAL,-1);
     }
     public void setNotPlaceableInRow(int row, int[] columns) {
         for (int col : columns)
-            shipMatrix[row][col] = new NotPlaceble(SMOOTH,SMOOTH,SMOOTH,SMOOTH,-1);
-
+            shipMatrix[row][col] = new NotPlaceble(UNIVERSAL,UNIVERSAL,UNIVERSAL,UNIVERSAL,-1);
     }
     public void setEmptyInRange(int startX, int endX, int startY, int endY){
         for(int i = startX; i <= endX; i++)
             for(int j = startY; j <= endY; j++)
-                shipMatrix[i][j] = new Empty(SMOOTH,SMOOTH,SMOOTH,SMOOTH,-2);
+                shipMatrix[i][j] = new Empty(UNIVERSAL,UNIVERSAL,UNIVERSAL,UNIVERSAL,-2);
     }
     public void setEmptyInRow(int row, int[] columns) {
         for (int col : columns)
-            shipMatrix[row][col] = new Empty(SMOOTH,SMOOTH,SMOOTH,SMOOTH,-2);
+            shipMatrix[row][col] = new Empty(UNIVERSAL,UNIVERSAL,UNIVERSAL,UNIVERSAL,-2);
     }
 
     // Ship making:
-
-    public void bookComponent(int id){
-        bookedComponents.add(id);
+    public int getBookableComponent(){return bookableComponent;}
+    public void bookComponent(Component component){
+        bookedComponents.add(component);
         bookableComponent--;
     }
+    public List<Component> getBookedComponents(){return bookedComponents;}
+    public Component getBookedComponent(int i){
+        return bookedComponents.get(i);
+    }
+
+    public void useBookedComponent(Component component){
+        bookableComponent++;
+        bookedComponents.remove(component);
+    }
+
+    public void takeComponent(Component component){
+        tookComponent = component;
+    }
+    public Component leaveComponent(){
+        Component temp = tookComponent;
+        tookComponent = null;
+        return temp;
+    }
+    public Component getTookComponent(){return tookComponent;}
 
     // Getters:
     public int getNumAstronaut(){

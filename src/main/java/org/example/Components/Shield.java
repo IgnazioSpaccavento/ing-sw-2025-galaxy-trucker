@@ -13,6 +13,9 @@ public class Shield extends Component{
     }
 
     @Override
+    public String showComponent(){return "Shield! ID: " + getId();}
+
+    @Override
     public void shiftClockWise90(){
         ConnectionType temp = this.front;
         this.front = this.left;

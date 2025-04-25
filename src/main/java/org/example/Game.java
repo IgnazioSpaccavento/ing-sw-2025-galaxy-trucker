@@ -1,24 +1,27 @@
 package org.example;
 
+import java.awt.*;
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Comparator;
+import java.util.*;
 import java.util.List;
-import java.util.Stack;
 
 import org.example.AdventureCard.AdventureCard;
 import org.example.Components.Component;
 import org.example.DataStructures.MutablePair;
 import org.example.GameStartHelpers.SetGame;
 import org.example.States.NoActionState;
+import org.example.States.ShipBuildingState;
 import org.json.simple.parser.ParseException;
+
+import static java.awt.Color.*;
 
 public class Game {
     private List<MutablePair<Player, Integer>> ranking;
     private Stack<AdventureCard> deck;
     private List<List<AdventureCard>> smallDecks;
     private Stack<Component> availableComponent;
+    private Stack<Color> colors;
+    private List<Player> connectedPlayers;
     private int level;
     private GameState currState;
 
@@ -28,7 +31,19 @@ public class Game {
         availableComponent = new Stack<>();
         smallDecks = new ArrayList<>();
         level = 0;
+        colors = new Stack<>();
+        colors.push(green);
+        colors.push(blue);
+        colors.push(yellow);
+        colors.push(red);
+        connectedPlayers = new ArrayList<>();
     }
+
+    public void start() throws IOException, ParseException {
+        if(connectedPlayers.size() < 2) throw new IllegalStateException("You are alone!");
+        this.setNewGameState(new ShipBuildingState(this));
+    }
+    public int getNumPlayers(){return connectedPlayers.size();}
 
     public void setRanking(List<MutablePair<Player, Integer>> ranking){
         this.ranking = ranking;
@@ -41,9 +56,6 @@ public class Game {
         return this.level;
     }
     public void setLevel(int level){
-        if (this.level != 0) {
-            throw new IllegalArgumentException("Level already setted");
-        }
         this.level = level;
         setUpGame();
         currState = new NoActionState(this);
@@ -60,7 +72,9 @@ public class Game {
     public Stack<AdventureCard> getDeck(){return this.deck;}
     public void setDeck(Stack<AdventureCard> deck) {this.deck = deck;}
 
-    public void setAvailableComponents(Stack<Component> components) {this.availableComponent = components;}
+    public void setAvailableComponents(Stack<Component> components) {availableComponent = components;}
+    public Stack<Component> getAllComponents(){return availableComponent;}
+
 
     public List<List<AdventureCard>> getSmallDecks() {return this.smallDecks;}
     public void setSmallDecks(List<List<AdventureCard>> smallDecks) {this.smallDecks = smallDecks;}
@@ -133,6 +147,10 @@ public class Game {
         }
     }
 
+    public Color getFirstAvailableColor(){
+        return this.colors.pop();
+    }
+
     public Player getMinAstronautPlayer() {
         Player sol = null;
         Integer min = Integer.MAX_VALUE;
@@ -153,4 +171,9 @@ public class Game {
 
         throw new IllegalStateException("There's no player with that nickname");
     }
+
+    public void setNewPlayer(Player player){
+        connectedPlayers.add(player);
+    }
+
 }

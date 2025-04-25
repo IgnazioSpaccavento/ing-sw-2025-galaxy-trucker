@@ -7,4 +7,7 @@ public class DoubleCannon extends Component{
         super(front, left, right, back, id);
 
     }
+
+    @Override
+    public String showComponent(){return "Double Cannon! ID: " + getId();}
 }

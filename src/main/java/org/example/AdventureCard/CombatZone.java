@@ -125,6 +125,12 @@ public class CombatZone extends AdventureCard {
         }
     }
 
+    @Override
+    public String showCard(){
+        String s1 = "Combat Zone!";
+        return s1;
+    }
+
     private void createZoneThree() {
         if(zoneThree.getCause() == Cause.ASTRONAUT) {
             playerThree = game.getMinAstronautPlayer();
