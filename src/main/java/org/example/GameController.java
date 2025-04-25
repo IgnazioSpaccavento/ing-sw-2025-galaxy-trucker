@@ -61,7 +61,7 @@ public class GameController {
     public void removeCargo(Player player, Color color, CargoHold cargoHold) {game.getCurrState().removeCargo(player, color, cargoHold);}
     public void removeCargo(Player player, int indexCargo1, CargoHold cargoHold1, int indexCargo2, CargoHold cargoHold2) {game.getCurrState().removeCargo(player, indexCargo1, cargoHold1, indexCargo2, cargoHold2);}
     public void shiftClockWise90(Player player) {game.getCurrState().shiftClockWise90(player);}
-    public void takeComponent(Player player) throws IllegalAccessException {game.getCurrState().takeComponent(player);}
+    public void takeComponent(Player player) {game.getCurrState().takeComponent(player);}
     public void throwDices(Player player) {game.getCurrState().throwDices(player);}
 
     public void completedShip(Player player){}

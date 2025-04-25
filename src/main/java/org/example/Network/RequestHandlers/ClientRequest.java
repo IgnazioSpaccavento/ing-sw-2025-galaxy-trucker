@@ -6,16 +6,13 @@ import java.io.Serializable;
 import java.rmi.RemoteException;
 
 public abstract class ClientRequest implements Serializable {
-    protected final String applicant;
+    protected final String nickname;
 
-    public ClientRequest(String applicant) {
-        this.applicant = applicant;
-    }
-
-    public String getApplicant() {
-        return applicant;
+    public ClientRequest(String nickname) {
+        this.nickname = nickname;
     }
 
     public abstract void handle(RMIServer server) throws RemoteException;
+    public String getNickname() {return nickname;}
 }
 

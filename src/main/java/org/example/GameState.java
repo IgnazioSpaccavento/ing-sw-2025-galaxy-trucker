@@ -31,6 +31,7 @@ public abstract class GameState {
     public abstract void addCargos(Player player, List<MutablePair<Point, Color>> addedCargo);
 
     public abstract void bookComponent(Player player);
+
     public abstract void chooseBrownAlien(Player player, Cabine chosenCabine);
     public abstract void chooseCabine(Player player, Cabine cabine, int chosen);
     public abstract void chooseCabineComponent(Player player, Cabine cabine, int astros);
@@ -53,12 +54,14 @@ public abstract class GameState {
     public abstract void deselectDoubleEngine(Player player, DoubleEngine engineComponent);
     public abstract void deselectDoubleEngine(Player player, DoubleEngine engine, BatteryComponent component);
     public abstract void drawCard(Player player);
+
     public abstract void endState(Player player);
     public abstract void finishAction(Player player);
     public abstract void goBack(Player player);
     public abstract void land(Player player);
     public abstract void landOnStation(Player player, boolean land);
     public abstract void landToShip(Player player, boolean land);
+    public abstract void leaveComponent(Player player);
     public abstract void pass(Player player);
     public abstract List<AdventureCard> pickDeck(Player player, int deckIndex);
     public abstract void putComponent(Player player, int x, int y);
@@ -68,20 +71,11 @@ public abstract class GameState {
     public abstract void removeCargo(Player player, Color color, CargoHold cargoHold);
     public abstract void removeCargo(Player player, int indexCargo1, CargoHold cargoHold1, int indexCargo2, CargoHold cargoHold2);
     public abstract void shiftClockWise90(Player player);
-    public abstract void takeComponent(Player player) throws IllegalAccessException;
+    public abstract String stateToString();
+    public abstract void takeComponent(Player player);
+    public abstract void takeComponentFromBooked(Player player, int index);
     public abstract void throwDices(Player player);
 
-    /**
-     * Checks if the client who performed the action is actually allowed to
-     * @param player The player who performed the action
-     * @param allowedIndex The player who is actually allowed to perform the action
-     * @return true if it is "player"'s turn to perform the action
-     */
-    public boolean allowedToChoose(Player player, int allowedIndex){
-        return game.getPlayerIndex(player) == allowedIndex;
-//        Player allowedPlayer = this.game.getRanking().get(allowedIndex).getKey();
-//        return player.equals(allowedPlayer);
-    }
 
-    public abstract String stateToString();
+    public boolean allowedToChoose(Player player, int allowedIndex){return game.getPlayerIndex(player) == allowedIndex;}
 }

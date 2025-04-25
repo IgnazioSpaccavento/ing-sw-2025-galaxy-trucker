@@ -6,7 +6,6 @@ import org.example.Components.Component;
 import org.example.DataStructures.MutablePair;
 import org.example.EnumerationType.ConnectionType;
 import org.example.Game;
-import org.example.GameController;
 import org.example.GameStartHelpers.SetGame;
 import org.example.GameState;
 import org.example.Player;
@@ -23,6 +22,7 @@ import static org.example.EnumerationType.ConnectionType.*;
 public class ShipBuildingState extends GameState {
     private Stack<Component> allTheComponents;
     private List<List<AdventureCard>> smallDecks;
+    private List<Component> uncoveredComponents;
     private List<MutablePair<Player, Integer>> initialRanking;
     public ShipBuildingState(Game game) throws IOException, ParseException {
         super(game);
@@ -30,6 +30,7 @@ public class ShipBuildingState extends GameState {
         setGame.shuffleAndPrepareComponents(game);
         this.allTheComponents = game.getAllComponents();
         this.smallDecks = game.getSmallDecks();
+        uncoveredComponents = new ArrayList<>();
         initialRanking = new ArrayList<>();
     }
 
@@ -63,10 +64,18 @@ public class ShipBuildingState extends GameState {
     @Override
     public void putComponent(Player player, int x, int y) {
         Ship ship = player.getShip();
+        Component tookComponent = ship.getTookComponent();
+        if(tookComponent == null)
+            throw new NullPointerException("You haven't taken any component!");
+
         boolean putable = checkPutable(player, x, y);
         boolean compatible = checkCompatibility(player, x, y);
         boolean inFront = inFrontOfCannonEngine(player, x, y);
+
         if(putable && compatible && !inFront){
+            if(ship.getBookedComponents().contains(tookComponent))
+                ship.useBookedComponent(tookComponent);
+
             Component component = ship.leaveComponent();
             ship.putComponent(x, y, component);
         }
@@ -77,24 +86,53 @@ public class ShipBuildingState extends GameState {
         if(player.getShip().getBookableComponent() > 0){
             Ship ship = player.getShip();
             Component component = ship.leaveComponent();
-            ship.bookComponent(component);
+            if(component != null)
+                ship.bookComponent(component);
+            else throw new NullPointerException("You haven't taken any component!");
         }
+        else throw new IllegalCallerException("You have already booked 2 components!");
     }
 
     @Override
     public void shiftClockWise90(Player player) {
-        Component component = player.getShip().leaveComponent();
-        component.shiftClockWise90();
-        player.getShip().takeComponent(component);
+        if(player.getShip().getTookComponent() == null)
+            player.getShip().getTookComponent().shiftClockWise90();
+        else throw new NullPointerException("You haven't taken any component!");
     }
 
     @Override
-    public void takeComponent(Player player) throws IllegalAccessException {
+    public void takeComponent(Player player) {
+        Ship ship = player.getShip();
         if(allTheComponents.peek() != null){
-            Component component = allTheComponents.pop();
-            component.discoverComponent();
-            player.getShip().takeComponent(component);
-        } else throw new IllegalAccessException("No components remained!");
+            if(ship.getTookComponent() == null){
+                Component component = allTheComponents.pop();
+                component.discoverComponent();
+                ship.takeComponent(component);
+            } else throw new IllegalStateException("You've already taken a component! |^ _ ^|");
+        } else throw new NullPointerException("No components remained!");
+    }
+
+    @Override
+    public void leaveComponent(Player player){
+        Ship ship = player.getShip();
+        Component tookComponent = ship.getTookComponent();
+
+        if (tookComponent != null)
+            uncoveredComponents.add(ship.leaveComponent());
+        else throw new IllegalStateException("You haven't taken any component!");
+    }
+
+    @Override
+    public void takeComponentFromBooked(Player player, int index){
+        Ship ship = player.getShip();
+        if(ship.getBookableComponent() == 2)
+            throw new IllegalStateException("You haven't booked any component yet!");
+        if(index != 0 && index != 1)
+            throw new IndexOutOfBoundsException("Choose 0 or 1");
+        if(ship.getBookedComponent(index) == null)
+            throw new NullPointerException("Wrong index");
+
+        ship.takeComponent(ship.getBookedComponent(index));
     }
 
     //////////////////////////////////////////////////////////////////////////////////////////////////
@@ -108,8 +146,9 @@ public class ShipBuildingState extends GameState {
         int leftId = ship.getComponent(x, y-1).getId();
 
         if(ship.getComponent(x, y).getId() != -2 || ((frontId == -1 || frontId == -2) && (rightId == -1 || rightId == -2) && (backId == -1 || backId == -2) && (leftId == -1 || leftId == -2)))
-            return false;
-        else throw new IllegalArgumentException("You can't put a component isolated fromt the ship or outside of it!");
+            throw new IllegalArgumentException("You can't put a component isolated from the ship, outside of it or in a place where a component is already put!");
+
+        return true;
     }
 
     public boolean checkCompatibility(Player player, int x, int y){

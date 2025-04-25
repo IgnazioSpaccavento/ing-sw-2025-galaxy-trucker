@@ -1,6 +1,7 @@
 package org.example.Network.Server;
 
 import org.example.AdventureCard.AdventureCard;
+import org.example.Components.Component;
 import org.example.Game;
 import org.example.GameController;
 import org.example.GameState;
@@ -129,8 +130,55 @@ public class RMIServer implements VirtualServer {
     }
 
     @Override
+    public void putComponent(String nickname, int row, int col) throws RemoteException {
+        Player player = playerMap.get(nickname);
+        VirtualView client = clientMap.get(nickname);
+        try{
+            controller.putComponent(player, row, col);
+        } catch(NullPointerException | IllegalArgumentException | IllegalStateException e){
+            client.receiveError(e.getMessage());
+        }
+    }
+
+    @Override
+    public void bookComponent(String nickname) throws RemoteException{
+        Player player = playerMap.get(nickname);
+        VirtualView client = clientMap.get(nickname);
+        try{
+            controller.bookComponent(player);
+            Component booked = player.getShip().getBookedComponents().getLast();
+            client.receiveMessage("Successfully booked " + booked.showComponent());
+        } catch(IllegalCallerException | NullPointerException e){
+            client.receiveError(e.getMessage());
+        }
+    }
+
+    @Override
+    public void shiftComponent(String nickname) throws RemoteException{
+        Player player = playerMap.get(nickname);
+        VirtualView client = clientMap.get(nickname);
+        try{
+            controller.shiftClockWise90(player);
+        } catch(NullPointerException e){
+            client.receiveError(e.getMessage());
+        }
+    }
+
+    @Override
+    public void takeComponent(String nickname) throws RemoteException{
+        Player player = playerMap.get(nickname);
+        VirtualView client = clientMap.get(nickname);
+        try{
+            controller.takeComponent(player);
+            client.receiveMessage(player.getShip().getTookComponent().showComponent());
+        } catch(IllegalStateException | NullPointerException e){
+            client.receiveError(e.getMessage());
+        }
+    }
+
+    @Override
     public void pickDeck(String nickname, int deckIndex) throws RemoteException{
-        Player player = playerMap.get(deckIndex);
+        Player player = playerMap.get(nickname);
         VirtualView client = clientMap.get(nickname);
         try{
             List<AdventureCard> smallDeck = controller.pickDeck(player, deckIndex);

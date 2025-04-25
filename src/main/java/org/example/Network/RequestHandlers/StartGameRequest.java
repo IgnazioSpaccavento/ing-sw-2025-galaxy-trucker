@@ -5,13 +5,8 @@ import org.example.Network.Server.RMIServer;
 import java.rmi.RemoteException;
 
 public class StartGameRequest extends ClientRequest{
-
-    public StartGameRequest(String applicant) {
-        super(applicant);
-    }
+    public StartGameRequest(String nickname) {super(nickname);}
 
     @Override
-    public void handle(RMIServer server) throws RemoteException {
-        server.startGame(applicant);
-    }
+    public void handle(RMIServer server) throws RemoteException {server.startGame(nickname);}
 }

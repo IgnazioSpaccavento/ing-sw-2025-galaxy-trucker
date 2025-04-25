@@ -46,10 +46,11 @@ public abstract class Ship implements Serializable {
         this.numBatteries = 0;
         this.numAstronaut = 0;
         this.bookableComponent = 2;
-        bookedComponents = new ArrayList<>();
         this.shipMatrix = new Component[11][12];
         this.componentTypeLists = new HashMap<>();
         this.adjacencyList = new HashMap<>();
+
+        bookedComponents = new ArrayList<>();
     }
 
     // Ship initialization:
@@ -61,7 +62,6 @@ public abstract class Ship implements Serializable {
     public void setNotPlaceableInRow(int row, int[] columns) {
         for (int col : columns)
             shipMatrix[row][col] = new NotPlaceble(UNIVERSAL,UNIVERSAL,UNIVERSAL,UNIVERSAL,-1);
-
     }
     public void setEmptyInRange(int startX, int endX, int startY, int endY){
         for(int i = startX; i <= endX; i++)
@@ -80,7 +80,15 @@ public abstract class Ship implements Serializable {
         bookableComponent--;
     }
     public List<Component> getBookedComponents(){return bookedComponents;}
-    public Component useBookedComponent(int i){return bookedComponents.get(i);}
+    public Component getBookedComponent(int i){
+        return bookedComponents.get(i);
+    }
+
+    public void useBookedComponent(Component component){
+        bookableComponent++;
+        bookedComponents.remove(component);
+    }
+
     public void takeComponent(Component component){
         tookComponent = component;
     }
@@ -89,6 +97,7 @@ public abstract class Ship implements Serializable {
         tookComponent = null;
         return temp;
     }
+    public Component getTookComponent(){return tookComponent;}
 
     // Getters:
     public int getNumAstronaut(){

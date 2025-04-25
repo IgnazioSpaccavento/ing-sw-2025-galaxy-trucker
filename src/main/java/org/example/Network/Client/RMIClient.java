@@ -39,20 +39,33 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
 
         Scanner in = new Scanner(System.in);
         String input;
-
+        String nickname = associatedPlayer.getNickname();
         do {
             input = in.nextLine();
             switch (input){
-                case "pick":
-                    System.out.print("> ");
-                    System.out.println("Select small deck index (0 - 3)");
-                    Scanner deckIndex = new Scanner(System.in);
-                    stub.createNewRequest(new PickSmallDeckRequest(associatedPlayer.getNickname(), deckIndex.nextInt()));
+                case "put component":
+                    System.out.println("> Select row: ");
+                    int row = in.nextInt();
+                    System.out.println("> Select column: ");
+                    int col = in.nextInt();
+                    stub.createNewRequest(new PutComponentRequest(nickname, row, col));
+                    break;
+                case "book component":
+                    stub.createNewRequest(new BookComponentRequest(nickname));
+                    break;
+                case "shift component":
+                    stub.createNewRequest(new ShiftComponentRequest(nickname));
+                    break;
+                case "take component":
+                    stub.createNewRequest(new TakeComponentRequest(nickname));
+                    break;
+                case "pick deck":
+                    System.out.println("> Select small deck index (0 - 3)");
+                    stub.createNewRequest(new PickSmallDeckRequest(associatedPlayer.getNickname(), in.nextInt()));
                     break;
                 case "activate":
                     System.out.print("> ");
-                    Scanner id = new Scanner(System.in);
-                    stub.createNewRequest(new ActivateRequest(associatedPlayer.getNickname(), id.nextInt()));
+                    stub.createNewRequest(new ActivateRequest(associatedPlayer.getNickname(), in.nextInt()));
                     break;
                 case "state":
                     System.out.print("> ");
@@ -72,6 +85,7 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
                     break;
                 default:
                     stub.chat(associatedPlayer.getNickname(), input);
+                    break;
             }
 
         } while (!input.equals("quit"));
