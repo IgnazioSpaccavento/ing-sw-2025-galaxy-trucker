@@ -20,6 +20,7 @@ import org.example.Components.NotPlaceble;
 import org.example.Components.SingleCannon;
 import org.example.Components.SingleEngine;
 import org.example.DataStructures.MutablePair;
+import org.example.EnumerationType.Direction;
 
 import static org.example.EnumerationType.ConnectionType.*;
 import static org.example.EnumerationType.ConnectionType.UNIVERSAL;
@@ -246,6 +247,88 @@ public abstract class Ship implements Serializable {
             }
         }
         return cargo;
+    }
+
+    public Point getVulnerableComponent(int dices, Direction direction) {
+
+        List<MutablePair<Component, Point>> notPlaceableList = this.getComponentType(NotPlaceble.class);
+        List<MutablePair<Component, Point>> emptyList = this.getComponentType(Empty.class);
+
+        switch (direction) {
+            case FRONT:
+                for (int row = 0; row < shipMatrix.length; row++) {
+                    if (dices >= 0 && dices < shipMatrix[row].length) {
+                        Point currentPoint = new Point(row, dices);
+                        boolean isAComponent = isEmptyOrIsNotPlaceable(currentPoint, notPlaceableList, emptyList);
+                        if (isAComponent) {
+                            return currentPoint;
+                        }
+                    }
+                }
+                break;
+
+            case BACK:
+                for (int row = shipMatrix.length - 1; row >= 0; row--) {
+                    if (dices >= 0 && dices < shipMatrix[row].length) {
+                        Point currentPoint = new Point(row, dices);
+                        boolean isAComponent = isEmptyOrIsNotPlaceable(currentPoint, notPlaceableList, emptyList);
+                        if (isAComponent) {
+                            return currentPoint;
+                        }
+                    }
+                }
+                break;
+
+            case LEFT:
+                if (dices >= 0 && dices < shipMatrix.length) {
+                    for (int col = 0; col < shipMatrix[dices].length; col++) {
+                        Point currentPoint = new Point(dices, col);
+                        boolean isAComponent = isEmptyOrIsNotPlaceable(currentPoint, notPlaceableList, emptyList);
+                        if (isAComponent) {
+                            return currentPoint;
+                        }
+                    }
+                }
+                break;
+
+            case RIGHT:
+                if (dices >= 0 && dices < shipMatrix.length) {
+                    for (int col = shipMatrix[dices].length - 1; col >= 0; col--) {
+                        Point currentPoint = new Point(dices, col);
+                        boolean isAComponent = isEmptyOrIsNotPlaceable(currentPoint, notPlaceableList, emptyList);
+                        if (isAComponent) {
+                            return currentPoint;
+                        }
+                    }
+                }
+                break;
+        }
+        return null;
+    }
+
+    private boolean isEmptyOrIsNotPlaceable(Point currentPoint, List<MutablePair<Component, Point>> notPlaceableList, List<MutablePair<Component, Point>> emptyList) {
+        boolean isAComponent = false;
+        Component component = this.getComponent(currentPoint.x, currentPoint.y);
+        if (component == null) {
+            return false;
+        }
+
+        for (MutablePair<Component, Point> pair : notPlaceableList) {
+            if (pair.getValue().equals(currentPoint)) {
+                isAComponent = true;
+                break;
+            }
+        }
+
+        if (!isAComponent) {
+            for (MutablePair<Component, Point> pair : emptyList) {
+                if (pair.getValue().equals(currentPoint)) {
+                    isAComponent = true;
+                    break;
+                }
+            }
+        }
+        return isAComponent;
     }
 
 }

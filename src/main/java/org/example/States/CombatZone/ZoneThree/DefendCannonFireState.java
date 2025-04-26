@@ -73,104 +73,19 @@ public class DefendCannonFireState extends CombatZoneState {
         if(player.equals(playerWeak)) {
             throw new IllegalArgumentException(player.getNickname() + ", you can't throw dices now.");
         }
-        Random rand = new Random();
-        dices = rand.nextInt(6) + rand.nextInt(6) + 2;
+        dices = playerWeak.throwDices();
         nextCannonFire();
     }
 
     private void nextCannonFire() {
         while(current.getDimension() == Dimension.BIG || !hasShield()){
-            Point p = getVulnerableComponent(dices, current.getDirection());
+            Point p = playerWeak.getShip().getVulnerableComponent(dices, current.getDirection());
             if(p != null && playerWeak.getShip().getComponent(p.x, p.y).getConnectionType(current.getDirection())!= ConnectionType.SMOOTH){
                 playerWeak.getShip().loseComponent(p.x, p.y);
             }
             cannonFireList.removeFirst();
             current = cannonFireList.getFirst();
         }
-    }
-
-    private Point getVulnerableComponent(int dices, Direction direction) {
-        Ship ship = playerWeak.getShip();
-        Component[][] shipMatrix = ship.getShipMatrix();
-
-        List<MutablePair<Component, Point>> notPlaceableList = ship.getComponentType(NotPlaceble.class);
-        List<MutablePair<Component, Point>> emptyList = ship.getComponentType(Empty.class);
-
-        switch (direction) {
-            case FRONT:
-                for (int row = 0; row < shipMatrix.length; row++) {
-                    if (dices >= 0 && dices < shipMatrix[row].length) {
-                        Point currentPoint = new Point(row, dices);
-                        boolean isAComponent = isEmptyOrIsNotPlaceable(currentPoint, notPlaceableList, emptyList);
-                        if (isAComponent) {
-                            return currentPoint;
-                        }
-                    }
-                }
-                break;
-
-            case BACK:
-                for (int row = shipMatrix.length - 1; row >= 0; row--) {
-                    if (dices >= 0 && dices < shipMatrix[row].length) {
-                        Point currentPoint = new Point(row, dices);
-                        boolean isAComponent = isEmptyOrIsNotPlaceable(currentPoint, notPlaceableList, emptyList);
-                        if (isAComponent) {
-                            return currentPoint;
-                        }
-                    }
-                }
-                break;
-
-            case LEFT:
-                if (dices >= 0 && dices < shipMatrix.length) {
-                    for (int col = 0; col < shipMatrix[dices].length; col++) {
-                        Point currentPoint = new Point(dices, col);
-                        boolean isAComponent = isEmptyOrIsNotPlaceable(currentPoint, notPlaceableList, emptyList);
-                        if (isAComponent) {
-                            return currentPoint;
-                        }
-                    }
-                }
-                break;
-
-            case RIGHT:
-                if (dices >= 0 && dices < shipMatrix.length) {
-                    for (int col = shipMatrix[dices].length - 1; col >= 0; col--) {
-                        Point currentPoint = new Point(dices, col);
-                        boolean isAComponent = isEmptyOrIsNotPlaceable(currentPoint, notPlaceableList, emptyList);
-                        if (isAComponent) {
-                            return currentPoint;
-                        }
-                    }
-                }
-                break;
-        }
-        return null;
-    }
-
-    private boolean isEmptyOrIsNotPlaceable(Point currentPoint, List<MutablePair<Component, Point>> notPlaceableList, List<MutablePair<Component, Point>> emptyList) {
-        boolean isAComponent = false;
-        Component component = playerWeak.getShip().getComponent(currentPoint.x, currentPoint.y);
-        if (component == null) {
-            return false;
-        }
-
-        for (MutablePair<Component, Point> pair : notPlaceableList) {
-            if (pair.getValue().equals(currentPoint)) {
-                isAComponent = true;
-                break;
-            }
-        }
-
-        if (!isAComponent) {
-            for (MutablePair<Component, Point> pair : emptyList) {
-                if (pair.getValue().equals(currentPoint)) {
-                    isAComponent = true;
-                    break;
-                }
-            }
-        }
-        return isAComponent;
     }
 
     private boolean hasShield() {

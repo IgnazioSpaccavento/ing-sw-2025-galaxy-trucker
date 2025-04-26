@@ -8,6 +8,7 @@ import org.example.Ship.ShipTwo;
 import java.awt.*;
 import java.io.Serializable;
 import java.util.List;
+import java.util.Random;
 
 public class Player implements Serializable {
     private final String nickname;
@@ -44,6 +45,11 @@ public class Player implements Serializable {
     // Setters:
     public void setCredit(int credit){this.credit = credit;}
     public void setShip(Ship ship){this.ship = ship;} //per i test
+
+    public int throwDices(){
+        Random rand = new Random();
+        return rand.nextInt(6) + rand.nextInt(6) + 2;
+    }
 
     @Override
     public boolean equals(Object o) {
