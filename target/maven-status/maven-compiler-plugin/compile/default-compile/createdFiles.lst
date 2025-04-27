@@ -11,7 +11,6 @@ org/example/Network/Client/RMIClient.class
 org/example/States/CombatZone/CombatZoneState.class
 org/example/ServerMain.class
 org/example/EnumerationType/Dimension.class
-org/example/GUI/GuiClientView.class
 org/example/GameController.class
 org/example/AdventureCard/Smugglers.class
 org/example/States/OpenSpace/OpenSpaceState.class
@@ -29,6 +28,7 @@ org/example/States/Pirates/DeclareCannonPowerState.class
 org/example/GameStartHelpers/ComponentLoader.class
 org/example/AdventureCard/OpenSpace.class
 org/example/Network/Server/RMIServer.class
+org/example/.DS_Store
 org/example/Network/Client/TCPClient.class
 org/example/Controller/Client/RemoteController.class
 org/example/GameStartHelpers/CardLoader.class
@@ -61,12 +61,13 @@ org/example/States/Planets/PlanetsState.class
 org/example/States/AbandonedShip/RemoveAstronautState.class
 org/example/Player.class
 org/example/Components/StructuralModules.class
+org/example/Components/.DS_Store
 org/example/Controller/Client/ClientController.class
 org/example/GameView.class
 org/example/States/Smugglers/VictorySmugglersState.class
 org/example/FlightDashboard/FlightDashboardTwo.class
 org/example/States/AbandonedStation/LandStation.class
-org/example/Main/Client/ClientMain.class
+.DS_Store
 org/example/Ship/ShipOne.class
 org/example/EnumerationType/Direction.class
 org/example/States/Smugglers/DeclareCannonPowerState.class
@@ -78,6 +79,7 @@ org/example/States/CombatZone/ZoneTwo/DeclareEnginePowerState.class
 org/example/States/Smugglers/DefeatSmugglersState.class
 org/example/AdventureCard/Pirates.class
 org/example/States/CombatZone/ZoneThree/DefendCannonFireState.class
+org/.DS_Store
 org/example/States/Slavers/DefeatSlaversState.class
 org/example/Network/Server/TCPServer.class
 org/example/EnumerationType/ConnectionType.class

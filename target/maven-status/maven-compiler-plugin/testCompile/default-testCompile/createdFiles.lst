@@ -1,3 +1,4 @@
+org/example/States/CombatZone/ZoneTwo/RemoveCargoStateTest.class
 org/example/AdventureCard/SmugglersTest.class
 org/example/GameTest.class
 org/example/States/AbandonedStation/LandStationTest.class
@@ -7,6 +8,7 @@ org/example/AdventureCard/PiratesTest.class
 org/example/States/OpenSpace/OpenSpaceStateTest.class
 org/example/States/Planets/LandPlanetTest.class
 org/example/States/AbandonedStation/CargoStationTest.class
+org/example/States/CombatZone/DeclareCannonStateTest.class
 org/example/AdventureCard/CombatZoneTest.class
 org/example/AdventureCard/EpidemicTest.class
 org/example/Ship/ShipTwoTest.class
