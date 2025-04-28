@@ -18,6 +18,7 @@ org/example/States/MeteorSwarm/DefendBigMeteorTest.class
 org/example/States/AbandonedShip/LandShipTest.class
 org/example/AdventureCard/AbandonedStationTest.class
 org/example/States/ShipBuildingStateTest.class
+org/example/States/CombatZone/ZoneThree/DefendCannonFireStateTest.class
 org/example/States/Slavers/DefeatSlaversStateTest.class
 org/example/AdventureCard/OpenSpaceTest.class
 org/example/States/Smugglers/DefeatSmugglersStateTest.class
@@ -32,6 +33,7 @@ org/example/States/Planets/PlanetCargoTest.class
 org/example/States/DrawCardStateTest.class
 org/example/DataStructures/MutablePairTest.class
 org/example/PlayerTest.class
+org/example/States/CombatZone/ZoneTwo/DeclareEnginePowerStateTest.class
 org/example/AdventureCard/ExternalAttack/ExternalAttackTest.class
 org/example/AdventureCard/PlanetsTest.class
 org/example/Ship/ShipOneTest.class

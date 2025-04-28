@@ -121,20 +121,6 @@ class LandShipTest {
         assertTrue(game.getCurrState().getClass().equals(DrawCardState.class));
     }
 
-//    @Test
-//    void testSetRemoveAstronautState() {
-//        // Test quando un giocatore è pronto
-//        landShip.ready(player1);
-//        assertTrue(game.getCurrState().getClass().equals(RemoveAstronautState.class));
-//
-//
-//        setUp();
-//        // Test quando nessun giocatore è pronto e tutti passano
-//        landShip.pass(player1);
-//        landShip.pass(player3);
-//        assertTrue(game.getCurrState().getClass().equals(DrawCardState.class));
-//    }
-
     @Test
     void testNotEnoughAstronauts() {
         // Test ready con numero insufficiente di astronauti

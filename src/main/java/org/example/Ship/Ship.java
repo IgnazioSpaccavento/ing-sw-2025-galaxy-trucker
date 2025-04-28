@@ -20,10 +20,10 @@ import org.example.Components.NotPlaceble;
 import org.example.Components.SingleCannon;
 import org.example.Components.SingleEngine;
 import org.example.DataStructures.MutablePair;
-import org.example.EnumerationType.Direction;
-
-import static org.example.EnumerationType.ConnectionType.*;
+import static org.example.EnumerationType.ConnectionType.FUNCTION;
+import static org.example.EnumerationType.ConnectionType.SMOOTH;
 import static org.example.EnumerationType.ConnectionType.UNIVERSAL;
+import org.example.EnumerationType.Direction;
 
 public abstract class Ship implements Serializable {
     private Map<Class<? extends Component>, List<MutablePair<Component, Point>>> componentTypeLists;
@@ -260,7 +260,7 @@ public abstract class Ship implements Serializable {
                     if (dices >= 0 && dices < shipMatrix[row].length) {
                         Point currentPoint = new Point(row, dices);
                         boolean isAComponent = isEmptyOrIsNotPlaceable(currentPoint, notPlaceableList, emptyList);
-                        if (isAComponent) {
+                        if (!isAComponent) {
                             return currentPoint;
                         }
                     }
@@ -272,7 +272,7 @@ public abstract class Ship implements Serializable {
                     if (dices >= 0 && dices < shipMatrix[row].length) {
                         Point currentPoint = new Point(row, dices);
                         boolean isAComponent = isEmptyOrIsNotPlaceable(currentPoint, notPlaceableList, emptyList);
-                        if (isAComponent) {
+                        if (!isAComponent) {
                             return currentPoint;
                         }
                     }
@@ -284,7 +284,7 @@ public abstract class Ship implements Serializable {
                     for (int col = 0; col < shipMatrix[dices].length; col++) {
                         Point currentPoint = new Point(dices, col);
                         boolean isAComponent = isEmptyOrIsNotPlaceable(currentPoint, notPlaceableList, emptyList);
-                        if (isAComponent) {
+                        if (!isAComponent) {
                             return currentPoint;
                         }
                     }
@@ -296,7 +296,7 @@ public abstract class Ship implements Serializable {
                     for (int col = shipMatrix[dices].length - 1; col >= 0; col--) {
                         Point currentPoint = new Point(dices, col);
                         boolean isAComponent = isEmptyOrIsNotPlaceable(currentPoint, notPlaceableList, emptyList);
-                        if (isAComponent) {
+                        if (!isAComponent) {
                             return currentPoint;
                         }
                     }

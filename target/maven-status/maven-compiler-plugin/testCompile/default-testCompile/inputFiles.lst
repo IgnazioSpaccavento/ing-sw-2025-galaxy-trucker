@@ -21,6 +21,8 @@
 /Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/test/java/org/example/States/AbandonedStation/CargoStationTest.java
 /Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/test/java/org/example/States/AbandonedStation/LandStationTest.java
 /Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/test/java/org/example/States/CombatZone/DeclareCannonStateTest.java
+/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/test/java/org/example/States/CombatZone/ZoneThree/DefendCannonFireStateTest.java
+/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/test/java/org/example/States/CombatZone/ZoneTwo/DeclareEnginePowerStateTest.java
 /Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/test/java/org/example/States/CombatZone/ZoneTwo/RemoveCargoStateTest.java
 /Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/test/java/org/example/States/DrawCardStateTest.java
 /Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/test/java/org/example/States/MeteorSwarm/DefendBigMeteorTest.java

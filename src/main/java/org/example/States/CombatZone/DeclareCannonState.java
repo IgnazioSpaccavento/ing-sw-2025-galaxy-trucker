@@ -34,19 +34,7 @@ public class DeclareCannonState extends CombatZoneState {
             Player player = game.getRanking().get(i).getKey();
             battery.put(player, new ArrayList<>());
             cannon.put(player, new ArrayList<>());
-            power.put(player, 0.0);
-        }
-
-        for(int i = 0; i < game.getRanking().size(); i++) {
-            Player player = game.getRanking().get(i).getKey();
-            List<MutablePair<Component, Point>> singleCannons = player.getShip().getComponentType(SingleCannon.class);
-            for(MutablePair<Component, Point> p : singleCannons){
-                if(p.getKey().getFront() == ConnectionType.FUNCTION){
-                    power.put(player, power.get(player) + 1);
-                }else{
-                    power.put(player, power.get(player) + 0.5);
-                }
-            }
+            power.put(player, player.getShip().getCannonStrength());
             if(player.getShip().getComponentType(DoubleCannon.class).isEmpty()){
                 ready.add(player);
             }
