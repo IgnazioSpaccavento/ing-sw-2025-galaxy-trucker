@@ -9,7 +9,6 @@ import org.example.Player;
 import org.example.States.CombatZone.CombatZoneState;
 
 import java.awt.*;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 
@@ -23,6 +22,11 @@ public class ChooseAstronautState extends CombatZoneState {
         playerWeak = card.getPlayerTwo();
         astronautRemoved = 0;
         tempAstronauts = new HashMap<>();
+    }
+
+    @Override
+    public String stateToString(){
+        return "Choose Astronaut";
     }
 
     @Override
@@ -41,7 +45,7 @@ public class ChooseAstronautState extends CombatZoneState {
     }
 
     @Override
-    public void removeAstronaut(Player player, Cabine cabine) {
+    public void chooseCabine(Player player, Cabine cabine) {
         if(!playerWeak.equals(player)) {
             throw new IllegalArgumentException(player.getNickname() + " hasn't landed.");
         }
@@ -58,8 +62,7 @@ public class ChooseAstronautState extends CombatZoneState {
     }
 
     @Override
-    public String stateToString(){
-        return "Choose Astronaut";
+    public void removeAstronaut(Player player, Cabine cabine) {
     }
 
     @Override
@@ -193,38 +196,8 @@ public class ChooseAstronautState extends CombatZoneState {
     public void deselectDoubleEngine(Player player, DoubleEngine engineComponent){throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void drawCard(Player player) {
-
-    }
-
-    @Override
-    public void endState(Player player) {
-
-    }
-
-    @Override
-    public void finishAction(Player player) {
-
-    }
-
-    @Override
-    public void goBack(Player player) {
-
-    }
-
-    @Override
-    public void land(Player player) {
-
-    }
-
-    @Override
-    public void landOnStation(Player player, boolean land) {
-
-    }
-
-    @Override
-    public void landToShip(Player player, boolean land) {
-
+    public AdventureCard drawCard(Player player) {
+        throw new IllegalStateException("Wrong State");
     }
 
     @Override

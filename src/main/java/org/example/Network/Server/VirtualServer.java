@@ -9,20 +9,37 @@ import java.rmi.RemoteException;
 
 public interface VirtualServer extends Remote {
     Game getGame() throws RemoteException;
+    void chat(String nickname, String message) throws RemoteException;
+    void connect(VirtualView client) throws RemoteException, IllegalAccessException;
     void createNewRequest(ClientRequest request) throws RemoteException;
+
+    // Card Actions:
+    void activate(String nickname, int x, int y) throws RemoteException;
+    void addBattery(String nickname, int x, int y) throws RemoteException;
+    void addCargo(String nickname, String color, int x, int y) throws RemoteException;
+
+    void bookComponent(String nickname) throws RemoteException;
+
+    void chooseCabine(String nickname, int x, int y) throws RemoteException;
+
+    void drawCard(String nickname) throws RemoteException;
+
+    void getGameState(String nickname) throws RemoteException;
+
+    void leaveComponent(String nickname) throws RemoteException;
+
+    void pass(String nickname) throws RemoteException;
     void pickDeck(String nickname, int deckIndex) throws RemoteException;
     void putComponent(String nickname, int row, int col) throws RemoteException;
-    void bookComponent(String nickname) throws RemoteException;
-    void shiftComponent(String nickname) throws RemoteException;
-    void takeComponent(String nickname) throws RemoteException;
-    void leaveComponent(String nickname) throws RemoteException;
-    void takeBookedComponent(String nickname, int index) throws RemoteException;
-    void activate(String nickname, int idComponent) throws RemoteException;
+
     void ready(String nickname) throws RemoteException;
-    void chat(String nickname, String message) throws RemoteException;
-    void getGameState(String nickname) throws RemoteException;
+    void removeBattery(String nickname, int x, int y) throws RemoteException;
+    void removeCargo(String nickname, String color, int x, int y) throws RemoteException;
+
+    void shiftComponent(String nickname) throws RemoteException;
     void startGame(String nickname) throws RemoteException;
-    void initGame() throws RemoteException;
-    void connect(VirtualView client) throws RemoteException, IllegalAccessException;
-    void drawCard(String nickname) throws RemoteException;
+
+    void takeComponent(String nickname) throws RemoteException;
+    void takeBookedComponent(String nickname, int index) throws RemoteException;
+    void throwDices(String nickname) throws RemoteException;
 }

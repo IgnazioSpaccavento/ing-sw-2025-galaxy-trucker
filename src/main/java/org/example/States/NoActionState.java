@@ -103,7 +103,7 @@ public class NoActionState extends GameState {
     public void deselectDoubleEngine(Player player, DoubleEngine engine, BatteryComponent component) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void drawCard(Player player) {throw new IllegalStateException("Wrong State");}
+    public AdventureCard drawCard(Player player) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void endState(Player player) {throw new IllegalStateException("Wrong State");}
@@ -160,7 +160,7 @@ public class NoActionState extends GameState {
 
     @Override
     public void takeBookedComponent(Player player, int index) {
-
+        throw new IllegalStateException("Wrong State");
     }
 
     @Override

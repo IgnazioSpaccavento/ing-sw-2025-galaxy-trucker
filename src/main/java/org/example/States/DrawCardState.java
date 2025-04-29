@@ -12,6 +12,23 @@ public class DrawCardState extends GameState {
         super(game);
     }
 
+    @Override
+    public AdventureCard drawCard(Player player) {
+        if(!allowedToChoose(player, 0)) {
+            throw new IllegalStateException("Only " + game.getRanking().getFirst().getKey().getNickname() + " can draw the card!");
+        }
+        if(game.getDeck().peek() != null){
+            AdventureCard card = game.getDeck().pop();
+            card.playCard(game);
+            return card;
+        }
+        else throw new NullPointerException("Deck is empty");
+    }
+
+    @Override
+    public String stateToString(){
+        return "Draw Card";
+    }
 
     @Override
     public void activate(Player player, BatteryComponent battery) {throw new IllegalStateException("Wrong State");}
@@ -30,23 +47,6 @@ public class DrawCardState extends GameState {
 
     @Override
     public void addBattery(Player player, BatteryComponent battery) {throw new IllegalStateException("Wrong State");}
-
-
-    @Override
-    public void drawCard(Player player) {
-        if(!allowedToChoose(player, 0)) {
-            throw new IllegalStateException("Wrong Player");
-        }
-        if(game.getDeck().peek() != null){
-            AdventureCard card = game.getDeck().pop();
-            card.playCard(game);
-        }
-    }
-
-    @Override
-    public String stateToString(){
-        return "Draw Card";
-    }
 
     @Override
     public void ready(Player player){throw new IllegalStateException("Wrong State");}

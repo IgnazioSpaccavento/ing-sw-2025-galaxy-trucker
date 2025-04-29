@@ -58,6 +58,11 @@ public class AbandonedStation extends AdventureCard {
         return "Abandoned Station!\n";
     }
 
+    @Override
+    public String showInfo(){
+        return "You need (don't lose): " + neededAstros + " astronauts!\n" + "You lose: " + lostDays + " days of flight!\n" + "You can have: " + cargos + "!\n";
+    }
+
     public List<Color> getCargoList(){return this.cargos;}
     public int getLostDays(){return this.lostDays;}
 }

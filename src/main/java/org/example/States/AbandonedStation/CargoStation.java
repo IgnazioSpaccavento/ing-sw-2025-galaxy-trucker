@@ -105,6 +105,11 @@ public class CargoStation extends AbandonedStationState {
     public void chooseBrownAlien(Player player, Cabine chosenCabine) {throw new IllegalStateException("Wrong State");}
 
     @Override
+    public void chooseCabine(Player player, Cabine cabine) {
+        throw new IllegalStateException("Wrong State");
+    }
+
+    @Override
     public void chooseCabine(Player player, Cabine cabine, int chosen) {throw new IllegalStateException("Wrong State");}
 
     @Override
@@ -133,7 +138,7 @@ public class CargoStation extends AbandonedStationState {
     public void chooseToAttack(Player player, boolean choice) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void drawCard(Player player) {throw new IllegalStateException("Wrong State");}
+    public AdventureCard drawCard(Player player) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void declareCannonPower(Player player) {throw new IllegalStateException("Wrong State");}
@@ -166,21 +171,6 @@ public class CargoStation extends AbandonedStationState {
     public void declareCabines(Player player, List<Point> hitCabin) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void finishAction(Player player) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void goBack(Player player) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void land(Player player) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void landOnStation(Player player, boolean land) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void landToShip(Player player, boolean land) {throw new IllegalStateException("Wrong State");}
-
-    @Override
     public void leaveComponent(Player player) {
         throw new IllegalStateException("Wrong State");
     }
@@ -204,9 +194,6 @@ public class CargoStation extends AbandonedStationState {
     public void takeBookedComponent(Player player, int index) {
         throw new IllegalStateException("Wrong State");
     }
-
-    @Override
-    public void endState(Player player) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void throwDices(Player player) {throw new IllegalStateException("Wrong State");}

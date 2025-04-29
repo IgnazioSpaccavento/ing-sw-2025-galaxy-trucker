@@ -40,6 +40,7 @@ public class MeteorSwarm extends AdventureCard{
             else if(currMet.getDimension() == BIG){
                 DefendBigMeteor state = new DefendBigMeteor(this.game, currMet.getDirection(), this);
                 game.setNewGameState(state);
+                state.start();
             }
         }
         else
@@ -50,6 +51,26 @@ public class MeteorSwarm extends AdventureCard{
     @Override
     public String showCard(){
         return "Meteor Swarm!\n";
+    }
+
+    @Override
+    public String showInfo(){
+        String s = "";
+        for(Meteor m : meteors){
+            if(m.getDimension() == BIG){
+               s = s.concat("Big Meteor ");
+            }
+            else s = s.concat("Small Meteor ");
+
+            switch (m.getDirection().getDirection()){
+                case 0: s = s.concat("from the FRONT!\n");
+                case 1: s = s.concat("from the RIGHT!\n");
+                case 2: s = s.concat("from the BACK!\n");
+                case 3: s = s.concat("from the LEFT!\n");
+            }
+        }
+
+        return s; 
     }
 
     // Getters:

@@ -25,7 +25,7 @@ import org.example.EnumerationType.Direction;
 import static org.example.EnumerationType.ConnectionType.*;
 import static org.example.EnumerationType.ConnectionType.UNIVERSAL;
 
-public abstract class Ship implements Serializable {
+public abstract class Ship{
     private Map<Class<? extends Component>, List<MutablePair<Component, Point>>> componentTypeLists;
 
     private List<Component> lostComponents;
@@ -116,6 +116,15 @@ public abstract class Ship implements Serializable {
     public List<MutablePair<Component, Point>> getComponentType(Class<? extends Component> type) {
         return componentTypeLists.getOrDefault(type, Collections.emptyList());
     }
+
+    public boolean isCorrectComponent(Class<? extends Component> type, Point point) {
+        List<MutablePair<Component, Point>> componentPairs = getComponentType(type);
+        for (MutablePair<Component, Point> pair : componentPairs)
+            if (pair.getValue().equals(point))
+                return true;
+        return false
+    }
+
     public Component[][] getShipMatrix() {return this.shipMatrix;}
 
     //Setters:
@@ -329,6 +338,15 @@ public abstract class Ship implements Serializable {
             }
         }
         return isAComponent;
+    }
+
+    // Verify component by Point
+    public boolean isCabine(int x, int y){
+        List<MutablePair<Component, Point>> cabines = this.getComponentType(Cabine.class);
+        for(MutablePair<Component, Point> p : cabines)
+            if(p.getValue().x == x && p.getValue().y == y)
+                return true;
+        return false;
     }
 
 }

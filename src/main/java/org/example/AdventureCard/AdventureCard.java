@@ -24,6 +24,7 @@ public abstract class AdventureCard {
     }
     
     public abstract void playCard(Game game);
-    public abstract String showCard(); 
+    public abstract String showCard();
+    public abstract String showInfo();
     public abstract void nextState();
 }

@@ -14,17 +14,13 @@ import org.example.Components.CargoHold;
 import org.example.Components.Component;
 import org.example.Components.DoubleCannon;
 import org.example.Components.DoubleEngine;
-import org.example.Components.Empty;
-import org.example.Components.NotPlaceble;
 import org.example.Components.Shield;
 import org.example.Components.SingleCannon;
 import org.example.DataStructures.MutablePair;
 import org.example.EnumerationType.ConnectionType;
 import org.example.EnumerationType.Dimension;
-import org.example.EnumerationType.Direction;
 import org.example.Game;
 import org.example.Player;
-import org.example.Ship.Ship;
 import org.example.States.CombatZone.CombatZoneState;
 
 public class DefendCannonFireState extends CombatZoneState {
@@ -134,6 +130,11 @@ public class DefendCannonFireState extends CombatZoneState {
     }
 
     @Override
+    public void chooseCabine(Player player, Cabine cabine) {
+
+    }
+
+    @Override
     public void chooseCabine(Player player, Cabine cabine, int chosen) {
 
     }
@@ -225,38 +226,8 @@ public class DefendCannonFireState extends CombatZoneState {
     public void deselectDoubleEngine(Player player, DoubleEngine engineComponent){throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void drawCard(Player player) {
-
-    }
-
-    @Override
-    public void endState(Player player) {
-
-    }
-
-    @Override
-    public void finishAction(Player player) {
-
-    }
-
-    @Override
-    public void goBack(Player player) {
-
-    }
-
-    @Override
-    public void land(Player player) {
-
-    }
-
-    @Override
-    public void landOnStation(Player player, boolean land) {
-
-    }
-
-    @Override
-    public void landToShip(Player player, boolean land) {
-
+    public AdventureCard drawCard(Player player) {
+        throw new IllegalStateException("Wrong State");
     }
 
     @Override

@@ -50,6 +50,11 @@ public class Epidemic extends AdventureCard {
         return s1;
     }
 
+    @Override
+    public String showInfo(){
+        return "The adjacent cabines will be infected!";
+    }
+
     public void infectNeighbour(Player player, Cabine cab1, int r1, int c1, int r2, int c2, boolean[][] hit) {
         boolean validPosition = true;
         boolean isConnected = false;

@@ -168,7 +168,7 @@ public class PlanetCargo extends PlanetsState{
     public void deselectDoubleEngine(Player player, DoubleEngine engineComponent){throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void drawCard(Player player) {throw new IllegalStateException("Wrong State");}
+    public AdventureCard drawCard(Player player) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void endState(Player player) {throw new IllegalStateException("Wrong State");}

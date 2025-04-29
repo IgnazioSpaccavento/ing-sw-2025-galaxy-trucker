@@ -54,6 +54,11 @@ public class Planets extends AdventureCard {
         return "Planets!";
     }
 
+    @Override
+    public String showInfo(){
+        return "POI lo sistemo";
+    }
+
     public void setPhases(Deque<PlanetsState> phases) {
         this.phases = phases;
     }

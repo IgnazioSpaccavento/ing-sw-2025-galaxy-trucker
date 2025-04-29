@@ -44,6 +44,11 @@ public class DeclareEnginePowerState extends CombatZoneState {
     }
 
     @Override
+    public String stateToString(){
+        return "Declare Engine Power";
+    }
+
+    @Override
     public void addBattery(Player player, BatteryComponent batteryComponent) {
         if(ready.contains(player)){
             throw new IllegalStateException(player.getNickname() + ", you can't add battery when you are ready");
@@ -118,11 +123,6 @@ public class DeclareEnginePowerState extends CombatZoneState {
     }
 
     @Override
-    public String stateToString(){
-        return "Declare Engine Power";
-    }
-
-    @Override
     public void activate(Player player, BatteryComponent batteryComponent) {
 
     }
@@ -153,6 +153,11 @@ public class DeclareEnginePowerState extends CombatZoneState {
 
     @Override
     public void chooseBrownAlien(Player player, Cabine chosenCabine) {
+
+    }
+
+    @Override
+    public void chooseCabine(Player player, Cabine cabine) {
 
     }
 
@@ -246,38 +251,8 @@ public class DeclareEnginePowerState extends CombatZoneState {
     }
 
     @Override
-    public void drawCard(Player player) {
-
-    }
-
-    @Override
-    public void endState(Player player) {
-
-    }
-
-    @Override
-    public void finishAction(Player player) {
-
-    }
-
-    @Override
-    public void goBack(Player player) {
-
-    }
-
-    @Override
-    public void land(Player player) {
-
-    }
-
-    @Override
-    public void landOnStation(Player player, boolean land) {
-
-    }
-
-    @Override
-    public void landToShip(Player player, boolean land) {
-
+    public AdventureCard drawCard(Player player) {
+        throw new IllegalStateException("Wrong State");
     }
 
     @Override

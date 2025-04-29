@@ -1,7 +1,10 @@
 package org.example.Network.Server;
 
+import jdk.jfr.Percentage;
 import org.example.AdventureCard.AdventureCard;
+import org.example.Components.*;
 import org.example.Components.Component;
+import org.example.DataStructures.MutablePair;
 import org.example.Game;
 import org.example.GameController;
 import org.example.GameState;
@@ -10,8 +13,10 @@ import org.example.Network.Client.VirtualView;
 //import org.example.Network.Lobby.RemoteLobby;
 import org.example.Network.RequestHandlers.ClientRequest;
 import org.example.Player;
+import org.example.Ship.Ship;
 import org.json.simple.parser.ParseException;
 
+import javax.swing.plaf.nimbus.NimbusLookAndFeel;
 import java.awt.*;
 import java.io.IOException;
 import java.rmi.AlreadyBoundException;
@@ -22,10 +27,12 @@ import java.rmi.server.UnicastRemoteObject;
 import java.util.*;
 import java.util.List;
 
+import static java.awt.Color.*;
+
 public class RMIServer implements VirtualServer {
     static int PORT = 1352;
 
-    //Model + Controller:
+    //Model & Controller:
     private Game game;
     private GameController controller;
 
@@ -72,12 +79,12 @@ public class RMIServer implements VirtualServer {
     }
 
     private void createLists(){
+        requestQueue = new LinkedList<>();
         clients = new ArrayList<>();
         nicknames = new ArrayList<>();
         playerMap = new HashMap<>();
+        clientMap = new HashMap<>();
         chat = new LinkedList<>();
-        clientMap = new HashMap();
-        requestQueue = new LinkedList<>();
 
         new Thread(() -> {
             while (true) {
@@ -104,131 +111,35 @@ public class RMIServer implements VirtualServer {
         }).start();
     }
 
-    public void manageRequest(ClientRequest request) throws RemoteException {
+    private void manageRequest(ClientRequest request) throws RemoteException {
         request.handle(this);
     }
 
-
     private String colorToString(Color color){
-        if (color.equals(Color.red)) return "red";
-        else if (color.equals(Color.green)) return "green";
-        else if (color.equals(Color.blue)) return "blue";
-        else if (color.equals(Color.yellow)) return "yellow";
+        if (color.equals(red)) return "red";
+        if (color.equals(green)) return "green";
+        if (color.equals(blue)) return "blue";
+        if (color.equals(yellow)) return "yellow";
 
-        return "Error";
+        throw new IllegalArgumentException("Not an available color!");
+    }
+
+    private Color stringToColor(String color){
+        if(color.equals("r")) return red;
+        if(color.equals("g")) return green;
+        if(color.equals("b")) return blue;
+        if(color.equals("y")) return yellow;
+        throw new IllegalArgumentException("Not an available color");
+    }
+
+    private void initGame() throws RemoteException {
+        System.out.println("New instance of Game created!");
+        game = new Game();
+        controller = new GameController(game);
     }
 
     @Override
     public Game getGame(){return game;}
-
-    @Override
-    public void createNewRequest(ClientRequest request) throws RemoteException{
-        synchronized (requestQueue){
-            requestQueue.add(request);
-            requestQueue.notifyAll();
-        }
-    }
-
-
-    @Override
-    public void pickDeck(String nickname, int deckIndex) throws RemoteException{
-        Player player = playerMap.get(nickname);
-        VirtualView client = clientMap.get(nickname);
-        try{
-            List<AdventureCard> smallDeck = controller.pickDeck(player, deckIndex);
-            for(AdventureCard ac : smallDeck){
-                client.receiveMessage(ac.showCard());
-            }
-        } catch (IllegalArgumentException | IllegalStateException e){
-            client.receiveError(e.getMessage());
-        }
-    }
-
-    @Override
-    public void putComponent(String nickname, int row, int col) throws RemoteException {
-        Player player = playerMap.get(nickname);
-        VirtualView client = clientMap.get(nickname);
-        try{
-            controller.putComponent(player, row, col);
-        } catch(NullPointerException | IllegalArgumentException | IllegalStateException e){
-            client.receiveError(e.getMessage());
-        }
-    }
-
-    @Override
-    public void bookComponent(String nickname) throws RemoteException{
-        Player player = playerMap.get(nickname);
-        VirtualView client = clientMap.get(nickname);
-        try{
-            controller.bookComponent(player);
-            Component booked = player.getShip().getBookedComponents().getLast();
-            client.receiveMessage("Successfully booked " + booked.showComponent());
-        } catch(IllegalCallerException | NullPointerException e){
-            client.receiveError(e.getMessage());
-        }
-    }
-
-    @Override
-    public void shiftComponent(String nickname) throws RemoteException{
-        Player player = playerMap.get(nickname);
-        VirtualView client = clientMap.get(nickname);
-        try{
-            controller.shiftClockWise90(player);
-        } catch(NullPointerException e){
-            client.receiveError(e.getMessage());
-        }
-    }
-
-    @Override
-    public void takeComponent(String nickname) throws RemoteException{
-        Player player = playerMap.get(nickname);
-        VirtualView client = clientMap.get(nickname);
-        try{
-            controller.takeComponent(player);
-            client.receiveMessage(player.getShip().getTookComponent().showComponent());
-        } catch(IllegalStateException | NullPointerException e){
-            client.receiveError(e.getMessage());
-        }
-    }
-
-    @Override
-    public void leaveComponent(String nickname) throws RemoteException{
-        Player player = playerMap.get(nickname);
-        VirtualView client = clientMap.get(nickname);
-        try{
-            controller.leaveComponent(player);
-            client.receiveMessage("You left the component!");
-        } catch(IllegalStateException | NullPointerException e){
-            client.receiveError(e.getMessage());
-        }
-    }
-
-    @Override
-    public void takeBookedComponent(String nickname, int index) throws RemoteException{
-        Player player = playerMap.get(nickname);
-        VirtualView client = clientMap.get(nickname);
-        try{
-            controller.takeBookedComponent(player, index);
-            client.receiveMessage(player.getShip().getTookComponent().showComponent());
-        } catch(IndexOutOfBoundsException | NullPointerException e){
-            client.receiveError(e.getMessage());
-        }
-    }
-
-    @Override
-    public void activate(String nickname, int idComponent) throws RemoteException{
-
-    }
-
-    @Override
-    public void ready(String nickname) throws RemoteException{
-        try{
-            Player player = playerMap.get(nickname);
-            controller.ready(player);
-        } catch (IllegalStateException e){
-            clientMap.get(nickname).receiveError("Non puoi dichiararti pronto in questo stato!");
-        }
-    }
 
     @Override
     public void chat(String nickname, String message) throws RemoteException {
@@ -248,38 +159,6 @@ public class RMIServer implements VirtualServer {
                 }
             }
         }
-    }
-
-    @Override
-    public void getGameState(String nickname) throws RemoteException {
-        GameState state = game.getCurrState();
-        clientMap.get(nickname).receiveMessage("Current state: " + state.stateToString());
-    }
-
-    @Override
-    public synchronized void startGame(String nickname) throws RemoteException {
-        if(nickname.equals(nicknames.getFirst())){
-            try{
-                game.start
-                        ();
-                for(VirtualView c : clients)
-                    c.receiveMessage(nicknames.getFirst() + " started the Game!");
-            } catch (IllegalStateException e){
-                clientMap.get(nickname).receiveError(e.getMessage());
-            } catch (IOException e) {
-                throw new RuntimeException(e);
-            } catch (ParseException e) {
-                throw new RuntimeException(e);
-            }
-        }
-        else clientMap.get(nickname).receiveError("Only " + nicknames.getFirst() + " can start the game!");
-    }
-
-    @Override
-    public void initGame() throws RemoteException {
-        System.out.println("New instance of Game created!");
-        game = new Game();
-        controller = new GameController(game);
     }
 
     @Override
@@ -332,23 +211,271 @@ public class RMIServer implements VirtualServer {
         game.setNewPlayer(associatedPlayer);
 
         // Passing the parameters to the client:
-        String color = colorToString(pColor);
-        client.associatePlayer(nickname, color, game.getLevel());
+        try{
+            String color = colorToString(pColor);
+            client.associatePlayer(nickname, color, game.getLevel());
+        } catch(IllegalArgumentException e){
+            client.receiveError(e.getMessage());
+        }
+    }
+
+    @Override
+    public void createNewRequest(ClientRequest request) throws RemoteException{
+        synchronized (requestQueue){
+            requestQueue.add(request);
+            requestQueue.notifyAll();
+        }
+    }
+
+
+    // Card Actions:
+
+    @Override
+    public void activate(String nickname, int x, int y) throws RemoteException{
+        Player player = playerMap.get(nickname);
+        VirtualView client = clientMap.get(nickname);
+        Ship ship = player.getShip();
+        if(ship.isCorrectComponent(BatteryComponent.class, new Point(x, y))){
+            try{
+                controller.activate(player, (BatteryComponent) ship.getComponent(x, y));
+                client.receiveMessage("Activated battery component in [" + x + ", " + y + "]!");
+            }catch (IllegalStateException | IllegalArgumentException e){
+                client.receiveError(e.getMessage());
+            }
+        }
+    }
+
+    @Override
+    public void addCargo(String nickname, String color, int x, int y) throws RemoteException{
+        Player player = playerMap.get(nickname);
+        VirtualView client = clientMap.get(nickname);
+        Ship ship = player.getShip();
+        Color c = stringToColor(color);
+        Point p = new Point(x, y);
+        if(ship.isCorrectComponent(CargoHold.class, p)){
+            try{
+                controller.addCargo(player, c, (CargoHold) ship.getComponent(x, y));
+                client.receiveMessage("Added " + colorToString(c) + " cargo!");
+            } catch(IllegalStateException | IllegalArgumentException e){
+                client.receiveError(e.getMessage());
+            }
+        }
+        else client.receiveError("You have to choose a Cargo Hold!");
+    }
+
+    @Override
+    public void addBattery(String nickname, int x, int y) throws RemoteException{
+        Player player = playerMap.get(nickname);
+        VirtualView client = clientMap.get(nickname);
+        Ship ship = player.getShip();
+        if(ship.isCorrectComponent(BatteryComponent.class, new Point(x, y))){
+            try{
+                controller.addBattery(player, (BatteryComponent) ship.getComponent(x, y));
+                client.receiveMessage("You correctly added a battery|");
+            }catch(IllegalStateException | IllegalArgumentException e){
+                client.receiveError(e.getMessage());
+            }
+        }
+    }
+
+
+    @Override
+    public void bookComponent(String nickname) throws RemoteException{
+        Player player = playerMap.get(nickname);
+        VirtualView client = clientMap.get(nickname);
+        try{
+            controller.bookComponent(player);
+            Component booked = player.getShip().getBookedComponents().getLast();
+            client.receiveMessage("Successfully booked " + booked.showComponent());
+        } catch(IllegalCallerException | NullPointerException e){
+            client.receiveError(e.getMessage());
+        }
+    }
+
+    @Override
+    public void chooseCabine(String nickname, int x, int y) throws RemoteException {
+        Player player = playerMap.get(nickname);
+        Ship ship = player.getShip();
+        if(ship.isCorrectComponent(Cabine.class, new Point(x, y))){
+            try{
+                controller.chooseCabine(player, (Cabine) ship.getComponent(x, y));
+            }catch (IllegalStateException | IllegalArgumentException e){
+                clientMap.get(nickname).receiveError(e.getMessage());
+            }
+        }
+        else clientMap.get(nickname).receiveError("You must select a cabin!");
     }
 
     @Override
     public void drawCard(String nickname) throws RemoteException {
         try{
             Player player = playerMap.get(nickname);
-            controller.drawCard(player);
+            AdventureCard card = controller.drawCard(player);
             synchronized (clients){
-                for(var c : clients)
-                    c.receiveMessage("> " + nickname + " has drawn a card!");
+                for(var c : clients){
+                    c.receiveMessage(nickname + " has drawn " + card.showCard());
+                    c.receiveMessage(card.showInfo());
+                }
             }
-        } catch (IllegalStateException e){
+        } catch (IllegalStateException | NullPointerException e){
             clientMap.get(nickname).receiveError(e.getMessage());
         }
-
     }
 
+    @Override
+    public void getGameState(String nickname) throws RemoteException {
+        GameState state = game.getCurrState();
+        clientMap.get(nickname).receiveMessage("Current state: " + state.stateToString());
+    }
+
+    @Override
+    public void leaveComponent(String nickname) throws RemoteException{
+        Player player = playerMap.get(nickname);
+        VirtualView client = clientMap.get(nickname);
+        try{
+            controller.leaveComponent(player);
+            client.receiveMessage("You left the component!");
+        } catch(IllegalStateException | NullPointerException e){
+            client.receiveError(e.getMessage());
+        }
+    }
+
+    @Override
+    public void pass(String nickname) throws RemoteException{
+        try{
+            Player player = playerMap.get(nickname);
+            controller.pass(player);
+        } catch (IllegalStateException | IllegalArgumentException e){
+            clientMap.get(nickname).receiveError(e.getMessage());
+        }
+    }
+
+    @Override
+    public void pickDeck(String nickname, int deckIndex) throws RemoteException{
+        Player player = playerMap.get(nickname);
+        VirtualView client = clientMap.get(nickname);
+        try{
+            List<AdventureCard> smallDeck = controller.pickDeck(player, deckIndex);
+            for(AdventureCard ac : smallDeck){
+                client.receiveMessage(ac.showCard());
+            }
+        } catch (IllegalArgumentException | IllegalStateException e){
+            client.receiveError(e.getMessage());
+        }
+    }
+
+    @Override
+    public void putComponent(String nickname, int row, int col) throws RemoteException {
+        Player player = playerMap.get(nickname);
+        VirtualView client = clientMap.get(nickname);
+        try{
+            controller.putComponent(player, row, col);
+        } catch(NullPointerException | IllegalArgumentException | IllegalStateException e){
+            client.receiveError(e.getMessage());
+        }
+    }
+
+    @Override
+    public void ready(String nickname) throws RemoteException{
+        try{
+            Player player = playerMap.get(nickname);
+            controller.ready(player);
+        } catch (IllegalStateException | IllegalArgumentException e){
+            clientMap.get(nickname).receiveError("You can't declare ready in this state!");
+        }
+    }
+
+    @Override
+    public void removeBattery(String nickname, int x, int y) throws RemoteException{
+        Player player = playerMap.get(nickname);
+        Ship ship = player.getShip();
+        if(ship.isCorrectComponent(BatteryComponent.class, new Point(x, y))){
+            try{
+                controller.removeBattery(player, (BatteryComponent) ship.getComponent(x, y));
+            }catch (IllegalStateException | IllegalArgumentException e){
+                clientMap.get(nickname).receiveError(e.getMessage());
+            }
+        }
+        else clientMap.get(nickname).receiveError("You must select a Battery Component!");
+    }
+
+    @Override
+    public void removeCargo(String nickname, String color, int x, int y) throws RemoteException{
+        Player player = playerMap.get(nickname);
+        Ship ship = player.getShip();
+        if(ship.isCorrectComponent(CargoHold.class, new Point(x, y))){
+            try{
+                Color c = stringToColor(color);
+                controller.removeCargo(player, c, (CargoHold) ship.getComponent(x, y));
+            }catch (IllegalStateException | IllegalArgumentException e){
+                clientMap.get(nickname).receiveError(e.getMessage());
+            }
+        }
+        else clientMap.get(nickname).receiveError("You must select a Cargo Hold!");
+    }
+
+    @Override
+    public void shiftComponent(String nickname) throws RemoteException{
+        Player player = playerMap.get(nickname);
+        VirtualView client = clientMap.get(nickname);
+        try{
+            controller.shiftClockWise90(player);
+        } catch(NullPointerException e){
+            client.receiveError(e.getMessage());
+        }
+    }
+
+    @Override
+    public synchronized void startGame(String nickname) throws RemoteException {
+        if(nickname.equals(nicknames.getFirst())){
+            try{
+                game.start
+                        ();
+                for(VirtualView c : clients)
+                    c.receiveMessage(nicknames.getFirst() + " started the Game!");
+            } catch (IllegalStateException e){
+                clientMap.get(nickname).receiveError(e.getMessage());
+            } catch (IOException | ParseException e) {
+                throw new RuntimeException(e);
+            }
+        }
+        else clientMap.get(nickname).receiveError("Only " + nicknames.getFirst() + " can start the game!");
+    }
+
+    @Override
+    public void takeComponent(String nickname) throws RemoteException{
+        Player player = playerMap.get(nickname);
+        VirtualView client = clientMap.get(nickname);
+        try{
+            controller.takeComponent(player);
+            client.receiveMessage(player.getShip().getTookComponent().showComponent());
+        } catch(IllegalStateException | NullPointerException e){
+            client.receiveError(e.getMessage());
+        }
+    }
+
+    @Override
+    public void takeBookedComponent(String nickname, int index) throws RemoteException{
+        Player player = playerMap.get(nickname);
+        VirtualView client = clientMap.get(nickname);
+        try{
+            controller.takeBookedComponent(player, index);
+            client.receiveMessage(player.getShip().getTookComponent().showComponent());
+        } catch(IndexOutOfBoundsException | NullPointerException e){
+            client.receiveError(e.getMessage());
+        }
+    }
+
+    @Override
+    public void throwDices(String nickname) throws RemoteException{
+        Player player = playerMap.get(nickname);
+        VirtualView client = clientMap.get(nickname);
+        try{
+            controller.throwDices(player);
+            for(VirtualView c : clients)
+                c.receiveMessage(nickname + " is throwing dices...");
+        }catch(IllegalArgumentException e){
+            client.receiveError(e.getMessage());
+        }
+    }
 }
