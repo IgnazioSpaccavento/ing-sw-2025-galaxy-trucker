@@ -192,6 +192,9 @@ public class ShipBuildingState extends GameState {
     @Override
     public void addAstronaut(Player player, Cabine cabin) {throw new IllegalStateException("Wrong State");}
     @Override
+    public void addCargo(Player player, Color color){throw new IllegalStateException("Wrong State");}
+
+    @Override
     public void addCargo(Player player, Color color, CargoHold cargoHold) {throw new IllegalStateException("Wrong State");}
     @Override
     public void addCargos(Player player, List<MutablePair<Point, Color>> addedCargo) {throw new IllegalStateException("Wrong State");}

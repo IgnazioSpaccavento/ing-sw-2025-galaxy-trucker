@@ -100,7 +100,7 @@ public class DeclareEnginePowerState extends CombatZoneState {
         }
         ready.add(player);
         if(ready.size() == game.getRanking().size()){
-            card.setPlayerOne(getLessEnginePower());
+            card.setPlayerTwo(getLessEnginePower());
             card.nextState();
         }
     }
@@ -131,6 +131,9 @@ public class DeclareEnginePowerState extends CombatZoneState {
     public void addAstronaut(Player player, Cabine cabin) {
 
     }
+
+    @Override
+    public void addCargo(Player player, Color color){throw new IllegalStateException("Wrong State");}
 
     @Override
     public void addCargo(Player player, Color color, CargoHold cargoHold) {

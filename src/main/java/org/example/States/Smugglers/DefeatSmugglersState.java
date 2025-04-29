@@ -113,6 +113,9 @@ public class DefeatSmugglersState extends SmugglersState {
     }
 
     @Override
+    public void addCargo(Player player, Color color){throw new IllegalStateException("Wrong State");}
+
+    @Override
     public void throwDices(Player player) {throw new IllegalStateException("Wrong State");}
 
     @Override

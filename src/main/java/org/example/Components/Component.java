@@ -1,6 +1,7 @@
 package org.example.Components;
 
 import org.example.EnumerationType.ConnectionType;
+import org.example.EnumerationType.Direction;
 import org.example.Player;
 
 import java.io.Serializable;
@@ -49,5 +50,13 @@ public abstract class Component {
     }
     public ConnectionType getBack() {
         return back;
+    }
+    public ConnectionType getConnectionType(Direction direction) {
+        return switch (direction) {
+            case LEFT -> left;
+            case RIGHT -> right;
+            case BACK -> back;
+            default -> front;
+        };
     }
 }

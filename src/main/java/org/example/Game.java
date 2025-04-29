@@ -147,12 +147,20 @@ public class Game {
         }
     }
 
-    public Player getMinAstronautPlayer() {
-        return null;
-    }
-
     public Color getFirstAvailableColor(){
         return this.colors.pop();
+    }
+
+    public Player getMinAstronautPlayer() {
+        Player sol = null;
+        Integer min = Integer.MAX_VALUE;
+        for(int i = 0; i < ranking.size(); i++){
+            if(ranking.get(i).getKey().getShip().getNumAstronaut() < min){
+                min = ranking.get(i).getKey().getShip().getNumAstronaut();
+                sol = ranking.get(i).getKey();
+            }
+        }
+        return sol;
     }
 
     // Serialization:

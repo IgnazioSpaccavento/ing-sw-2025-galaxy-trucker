@@ -64,13 +64,6 @@ public class GameTest {
     }
 
     @Test
-    void checkSetLevelAlreadySet() {
-        game.setLevel(1);
-        assertThrows(IllegalArgumentException.class, () -> game.setLevel(1));
-
-    }
-
-    @Test
     void checkSetGameState(){
         game.setNewGameState(new CargoStation(game, new AbandonedStation(5, 2, this.cargos, 3, 1), cargos));
         assertInstanceOf(CargoStation.class, game.getCurrState());

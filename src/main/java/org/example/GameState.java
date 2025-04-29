@@ -27,6 +27,7 @@ public abstract class GameState {
     public abstract void activate(Player player, BatteryComponent batteryComponent);
     public abstract void addAstronaut(Player player, Cabine cabin);
     public abstract void addBattery(Player player, BatteryComponent batteryComponent);
+    public abstract void addCargo(Player player, Color color);
     public abstract void addCargo(Player player, Color color, CargoHold cargoHold);
     public abstract void addCargos(Player player, List<MutablePair<Point, Color>> addedCargo);
 

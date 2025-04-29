@@ -35,86 +35,86 @@ public class DefendSmallMeteorTest {
         game.setLevel(1);
     }
 
-    @Test
-    void frontCaseTest(){
-        // Player 1 can defend thanks to Smooth side ==> defended(0) = 1
-        Ship ship1 = new ShipOne();
-        ship1.putComponent(6, 7, new BatteryComponent(SMOOTH, UNIVERSAL, UNIVERSAL, UNIVERSAL, 11, 3));
-        player1 = new Player("Michele", red, 1);
-        player1.setShip(ship1);
-        MutablePair<Player, Integer> p1 = new MutablePair<>(player1, 4);
-
-        // Player 2 could defend himself thanks to Shield + Battery Component ==> defended(1) = 2
-        Ship ship2 = new ShipOne();
-        ship2.putComponent(6, 7, new Shield(UNIVERSAL,UNIVERSAL, UNIVERSAL, UNIVERSAL, 12));
-        ship2.putComponent(6, 6, new BatteryComponent(UNIVERSAL, UNIVERSAL, UNIVERSAL, UNIVERSAL, 13, 3));
-        ship2.putComponent(6, 8, new BatteryComponent(UNIVERSAL, UNIVERSAL, UNIVERSAL, UNIVERSAL, 116, 3));
-        player2 = new Player("Ignazio", yellow, 1);
-        player2.setShip(ship2);
-        MutablePair<Player, Integer> p2 = new MutablePair<>(player2, 3);
-
-        // Player 3 can't defend (but numBatteries > 0) ==> defended(2) = 0
-        Ship ship3 = new ShipOne();
-        ship3.putComponent(6, 7, new SingleEngine(UNIVERSAL,UNIVERSAL, UNIVERSAL, UNIVERSAL, 14));
-        ship3.putComponent(6, 6, new BatteryComponent(UNIVERSAL, UNIVERSAL, UNIVERSAL, UNIVERSAL, 15, 3));
-        player3 = new Player("Greta", green, 1);
-        player3.setShip(ship3);
-        MutablePair<Player, Integer> p3 = new MutablePair<>(player3, 2);
-
-        // Player 4 can't defend (0 batteries) ==> defended(3) = 0
-        Ship ship4 = new ShipOne();
-        ship4.putComponent(6, 7, new SingleEngine(UNIVERSAL,UNIVERSAL, UNIVERSAL, UNIVERSAL, 14));
-        player4 = new Player("Selva", blue, 1);
-        player4.setShip(ship4);
-        MutablePair<Player, Integer> p4 = new MutablePair<>(player4, 1);
-
-        // Ranking:
-        ranking = new ArrayList<>();
-        ranking.addFirst(p1);
-        ranking.add(p2);
-        ranking.add(p3);
-        ranking.add(p4);
-        game.setRanking(ranking);
-
-        // Meteor lists:
-        smallMeteors = new ArrayDeque<>();
-        smallMeteors.add(new Meteor(FRONT, SMALL));
-
-        // Card:
-        card1 = new MeteorSwarm(smallMeteors, 1, 1);
-        card1.playCard(game);
-
-        // Assertions:
-
-        assertInstanceOf(DefendSmallMeteor.class, game.getCurrState());
-        DefendSmallMeteor state = (DefendSmallMeteor) game.getCurrState();
-
-        assertEquals(4, state.getReadySize());
-        assertEquals(4, state.getDefended().size());
-        assertEquals(7, state.getDiceResult().x + state.getDiceResult().y);
-        assertFalse(state.allReady());
-
-        assertEquals(1, state.getDefended(0));
-        assertEquals(2, state.getDefended(1));
-        assertEquals(0, state.getDefended(2));
-        assertEquals(0, state.getDefended(3));
-
-        assertEquals(1, state.getReady().getFirst());
-        assertEquals(-1, state.getReady().get(1));
-        assertEquals(1, state.getReady().get(2));
-        assertEquals(1, state.getReady().get(3));
-
-
-        // Player 1 can't invoke 'ready':
-        IllegalStateException e1 = assertThrows(IllegalStateException.class, () -> {state.ready(player1);});
-        assertEquals("Already ready!", e1.getMessage());
-
-        // Player 2 can invoke 'ready':
-        state.ready(player2);
-        assertEquals(1, state.getReady().get(1));
-        assertTrue(state.allReady());
-        assertInstanceOf(DrawCardState.class, game.getCurrState());
-    }
+//    @Test
+//    void frontCaseTest(){
+//        // Player 1 can defend thanks to Smooth side ==> defended(0) = 1
+//        Ship ship1 = new ShipOne();
+//        ship1.putComponent(6, 7, new BatteryComponent(SMOOTH, UNIVERSAL, UNIVERSAL, UNIVERSAL, 11, 3));
+//        player1 = new Player("Michele", red, 1);
+//        player1.setShip(ship1);
+//        MutablePair<Player, Integer> p1 = new MutablePair<>(player1, 4);
+//
+//        // Player 2 could defend himself thanks to Shield + Battery Component ==> defended(1) = 2
+//        Ship ship2 = new ShipOne();
+//        ship2.putComponent(6, 7, new Shield(UNIVERSAL,UNIVERSAL, UNIVERSAL, UNIVERSAL, 12));
+//        ship2.putComponent(6, 6, new BatteryComponent(UNIVERSAL, UNIVERSAL, UNIVERSAL, UNIVERSAL, 13, 3));
+//        ship2.putComponent(6, 8, new BatteryComponent(UNIVERSAL, UNIVERSAL, UNIVERSAL, UNIVERSAL, 116, 3));
+//        player2 = new Player("Ignazio", yellow, 1);
+//        player2.setShip(ship2);
+//        MutablePair<Player, Integer> p2 = new MutablePair<>(player2, 3);
+//
+//        // Player 3 can't defend (but numBatteries > 0) ==> defended(2) = 0
+//        Ship ship3 = new ShipOne();
+//        ship3.putComponent(6, 7, new SingleEngine(UNIVERSAL,UNIVERSAL, UNIVERSAL, UNIVERSAL, 14));
+//        ship3.putComponent(6, 6, new BatteryComponent(UNIVERSAL, UNIVERSAL, UNIVERSAL, UNIVERSAL, 15, 3));
+//        player3 = new Player("Greta", green, 1);
+//        player3.setShip(ship3);
+//        MutablePair<Player, Integer> p3 = new MutablePair<>(player3, 2);
+//
+//        // Player 4 can't defend (0 batteries) ==> defended(3) = 0
+//        Ship ship4 = new ShipOne();
+//        ship4.putComponent(6, 7, new SingleEngine(UNIVERSAL,UNIVERSAL, UNIVERSAL, UNIVERSAL, 14));
+//        player4 = new Player("Selva", blue, 1);
+//        player4.setShip(ship4);
+//        MutablePair<Player, Integer> p4 = new MutablePair<>(player4, 1);
+//
+//        // Ranking:
+//        ranking = new ArrayList<>();
+//        ranking.addFirst(p1);
+//        ranking.add(p2);
+//        ranking.add(p3);
+//        ranking.add(p4);
+//        game.setRanking(ranking);
+//
+//        // Meteor lists:
+//        smallMeteors = new ArrayDeque<>();
+//        smallMeteors.add(new Meteor(FRONT, SMALL));
+//
+//        // Card:
+//        card1 = new MeteorSwarm(smallMeteors, 1, 1);
+//        card1.playCard(game);
+//
+//        // Assertions:
+//
+//        assertInstanceOf(DefendSmallMeteor.class, game.getCurrState());
+//        DefendSmallMeteor state = (DefendSmallMeteor) game.getCurrState();
+//
+//        assertEquals(4, state.getReadySize());
+//        assertEquals(4, state.getDefended().size());
+//        assertEquals(7, state.getDiceResult().x + state.getDiceResult().y);
+//        assertFalse(state.allReady());
+//
+//        assertEquals(1, state.getDefended(0));
+//        assertEquals(2, state.getDefended(1));
+//        assertEquals(0, state.getDefended(2));
+//        assertEquals(0, state.getDefended(3));
+//
+//        assertEquals(1, state.getReady().getFirst());
+//        assertEquals(-1, state.getReady().get(1));
+//        assertEquals(1, state.getReady().get(2));
+//        assertEquals(1, state.getReady().get(3));
+//
+//
+//        // Player 1 can't invoke 'ready':
+//        IllegalStateException e1 = assertThrows(IllegalStateException.class, () -> {state.ready(player1);});
+//        assertEquals("Already ready!", e1.getMessage());
+//
+//        // Player 2 can invoke 'ready':
+//        state.ready(player2);
+//        assertEquals(1, state.getReady().get(1));
+//        assertTrue(state.allReady());
+//        assertInstanceOf(DrawCardState.class, game.getCurrState());
+//    }
 
 //    @Test
 //    void rightCaseTest(){

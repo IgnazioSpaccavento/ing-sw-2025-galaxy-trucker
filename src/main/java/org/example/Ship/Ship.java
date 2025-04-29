@@ -5,6 +5,7 @@ import java.awt.Point;
 import java.io.Serializable;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -12,22 +13,20 @@ import java.util.Map;
 import java.util.Queue;
 
 import org.example.Components.Cabine;
+import org.example.Components.CargoHold;
 import org.example.Components.Component;
 import org.example.Components.Empty;
 import org.example.Components.NotPlaceble;
 import org.example.Components.SingleCannon;
 import org.example.Components.SingleEngine;
 import org.example.DataStructures.MutablePair;
+import org.example.EnumerationType.Direction;
 
 import static org.example.EnumerationType.ConnectionType.*;
 import static org.example.EnumerationType.ConnectionType.UNIVERSAL;
 
 public abstract class Ship implements Serializable {
     private Map<Class<? extends Component>, List<MutablePair<Component, Point>>> componentTypeLists;
-    private Map<Integer, Integer> vulnerableFront;
-    private Map<Integer, Integer> vulnerableRight;
-    private Map<Integer, Integer> vulnerableBack;
-    private Map<Integer, Integer> vulnerableLeft;
 
     private List<Component> lostComponents;
     private int numBatteries;
@@ -219,8 +218,117 @@ public abstract class Ship implements Serializable {
     }
 
     public List<Color> getCargoToRemove(int num) {
+        HashMap<Color, Integer> cargo = getCargoHashMap();
         List<Color> result = new ArrayList<>();
+        
+        List<Color> colorsByValue = Arrays.asList(Color.RED, Color.YELLOW, Color.GREEN, Color.BLUE);
+        
+        for (Color color : colorsByValue) {
+            if (cargo.containsKey(color)) {
+                int count = cargo.get(color);
+                for (int i = 0; i < count && result.size() < num; i++) {
+                    result.add(color);
+                }
+                if (result.size() >= num) {
+                    break;
+                }
+            }
+        }
         return result;
+    }
+
+    private HashMap<Color, Integer> getCargoHashMap() {
+        HashMap<Color, Integer> cargo = new HashMap<>();
+        List<MutablePair<Component, Point>> cargoHold = getComponentType(CargoHold.class);
+        for (MutablePair<Component, Point> pair : cargoHold) {
+            CargoHold c = (CargoHold) pair.getKey();
+            for (Color color : c.getCargo()) {
+                cargo.put(color, cargo.getOrDefault(color, 0) + 1);
+            }
+        }
+        return cargo;
+    }
+
+    public Point getVulnerableComponent(int dices, Direction direction) {
+
+        List<MutablePair<Component, Point>> notPlaceableList = this.getComponentType(NotPlaceble.class);
+        List<MutablePair<Component, Point>> emptyList = this.getComponentType(Empty.class);
+
+        switch (direction) {
+            case FRONT:
+                for (int row = 0; row < shipMatrix.length; row++) {
+                    if (dices >= 0 && dices < shipMatrix[row].length) {
+                        Point currentPoint = new Point(row, dices);
+                        boolean isAComponent = isEmptyOrIsNotPlaceable(currentPoint, notPlaceableList, emptyList);
+                        if (isAComponent) {
+                            return currentPoint;
+                        }
+                    }
+                }
+                break;
+
+            case BACK:
+                for (int row = shipMatrix.length - 1; row >= 0; row--) {
+                    if (dices >= 0 && dices < shipMatrix[row].length) {
+                        Point currentPoint = new Point(row, dices);
+                        boolean isAComponent = isEmptyOrIsNotPlaceable(currentPoint, notPlaceableList, emptyList);
+                        if (isAComponent) {
+                            return currentPoint;
+                        }
+                    }
+                }
+                break;
+
+            case LEFT:
+                if (dices >= 0 && dices < shipMatrix.length) {
+                    for (int col = 0; col < shipMatrix[dices].length; col++) {
+                        Point currentPoint = new Point(dices, col);
+                        boolean isAComponent = isEmptyOrIsNotPlaceable(currentPoint, notPlaceableList, emptyList);
+                        if (isAComponent) {
+                            return currentPoint;
+                        }
+                    }
+                }
+                break;
+
+            case RIGHT:
+                if (dices >= 0 && dices < shipMatrix.length) {
+                    for (int col = shipMatrix[dices].length - 1; col >= 0; col--) {
+                        Point currentPoint = new Point(dices, col);
+                        boolean isAComponent = isEmptyOrIsNotPlaceable(currentPoint, notPlaceableList, emptyList);
+                        if (isAComponent) {
+                            return currentPoint;
+                        }
+                    }
+                }
+                break;
+        }
+        return null;
+    }
+
+    private boolean isEmptyOrIsNotPlaceable(Point currentPoint, List<MutablePair<Component, Point>> notPlaceableList, List<MutablePair<Component, Point>> emptyList) {
+        boolean isAComponent = false;
+        Component component = this.getComponent(currentPoint.x, currentPoint.y);
+        if (component == null) {
+            return false;
+        }
+
+        for (MutablePair<Component, Point> pair : notPlaceableList) {
+            if (pair.getValue().equals(currentPoint)) {
+                isAComponent = true;
+                break;
+            }
+        }
+
+        if (!isAComponent) {
+            for (MutablePair<Component, Point> pair : emptyList) {
+                if (pair.getValue().equals(currentPoint)) {
+                    isAComponent = true;
+                    break;
+                }
+            }
+        }
+        return isAComponent;
     }
 
 }

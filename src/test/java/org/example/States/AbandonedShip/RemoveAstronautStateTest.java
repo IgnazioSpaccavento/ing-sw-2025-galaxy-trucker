@@ -123,7 +123,7 @@ class RemoveAstronautStateTest {
         assertThrows(IllegalStateException.class, () -> removeAstronautState.addAstronaut(player1, null));
         assertThrows(IllegalStateException.class, () -> removeAstronautState.addBattery(player1, null));
         assertThrows(IllegalStateException.class, () -> removeAstronautState.addCargo(player1, Color.RED, null));
-        assertThrows(IllegalStateException.class, () -> removeAstronautState.bookComponent(player1, 1));
+        assertThrows(IllegalStateException.class, () -> removeAstronautState.bookComponent(player1));
         assertThrows(IllegalStateException.class, () -> removeAstronautState.chooseBrownAlien(player1, null));
         assertThrows(IllegalStateException.class, () -> removeAstronautState.chooseCabine(player1, null, 1));
         assertThrows(IllegalStateException.class, () -> removeAstronautState.chooseCabineComponent(player1, null, 1));
@@ -150,12 +150,11 @@ class RemoveAstronautStateTest {
         assertThrows(IllegalStateException.class, () -> removeAstronautState.landToShip(player1, true));
         assertThrows(IllegalStateException.class, () -> removeAstronautState.pass(player1));
         assertThrows(IllegalStateException.class, () -> removeAstronautState.pickDeck(player1, 1));
-        assertThrows(IllegalStateException.class, () -> removeAstronautState.putComponent(player1, 1, 1, 1));
+        assertThrows(IllegalStateException.class, () -> removeAstronautState.putComponent(player1, 1, 1));
         assertThrows(IllegalStateException.class, () -> removeAstronautState.removeBattery(player1, null));
         assertThrows(IllegalStateException.class, () -> removeAstronautState.removeCargo(player1, Color.RED, null));
-        assertThrows(IllegalStateException.class, () -> removeAstronautState.shiftClockWise90(player1, 1));
-        assertThrows(IllegalStateException.class, () -> removeAstronautState.takeComponent(player1, 1));
+        assertThrows(IllegalStateException.class, () -> removeAstronautState.shiftClockWise90(player1));
+        assertThrows(IllegalStateException.class, () -> removeAstronautState.takeComponent(player1));
         assertThrows(IllegalStateException.class, () -> removeAstronautState.throwDices(player1));
-        assertThrows(IllegalStateException.class, () -> removeAstronautState.uncoverComponent(player1, 1));
     }
 }
