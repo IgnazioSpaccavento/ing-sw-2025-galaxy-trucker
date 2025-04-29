@@ -30,6 +30,7 @@ public class LandShip extends AbandonedShipState {
         passPlayer = new ArrayList<>();
         this.card = card;
         playerWhoChoose = -1;
+        moveToNextPlayer();
     }
 
     @Override
@@ -71,13 +72,15 @@ public class LandShip extends AbandonedShipState {
     }
 
     private void moveToNextPlayer() {
-        do {
+        while (passPlayer.contains(game.getRanking().get(currentPlayer).getKey())
+                || game.getRanking().get(currentPlayer).getKey().getShip().getNumAstronaut() < card.getNumNeededAstronaut()){
+
             currentPlayer++;
             if(currentPlayer >= game.getRanking().size()) {
                 break;
             }
-        } while (passPlayer.contains(game.getRanking().get(currentPlayer).getKey())
-                || game.getRanking().get(currentPlayer).getKey().getShip().getNumAstronaut() < card.getNumNeededAstronaut());
+
+        }
     }
 
     private void setNextState(){
