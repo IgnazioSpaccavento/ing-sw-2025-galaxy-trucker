@@ -8,6 +8,11 @@ public class SingleEngine extends Component{
     }
 
     @Override
+    public String printComponent() {
+        return " 🚂" + printDirection() + " ";
+    }
+
+    @Override
     public String showComponent(){return "Single Engine! ID: " + getId();}
 
     @Override

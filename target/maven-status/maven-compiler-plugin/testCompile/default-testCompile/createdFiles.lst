@@ -13,6 +13,7 @@ org/example/AdventureCard/CombatZoneTest.class
 org/example/AdventureCard/EpidemicTest.class
 org/example/Ship/ShipTwoTest.class
 org/example/States/Pirates/BigCannonFireStateTest.class
+org/example/States/CombatZone/ZoneTwo/ChooseAstronautStateTest.class
 org/example/AdventureCard/StarDustTest.class
 org/example/States/MeteorSwarm/DefendBigMeteorTest.class
 org/example/States/AbandonedShip/LandShipTest.class

@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Queue;
 
+import org.example.Components.BatteryComponent;
 import org.example.Components.Cabine;
 import org.example.Components.CargoHold;
 import org.example.Components.Component;
@@ -45,7 +46,7 @@ public abstract class Ship implements Serializable {
         this.numBatteries = 0;
         this.numAstronaut = 0;
         this.bookableComponent = 2;
-        this.shipMatrix = new Component[11][12];
+        this.shipMatrix = new Component[12][12];
         this.componentTypeLists = new HashMap<>();
         this.adjacencyList = new HashMap<>();
 
@@ -138,23 +139,25 @@ public abstract class Ship implements Serializable {
 
     public void addAdjacency(Point p){
         Component component = getComponent(p.x, p.y);
-        Component topComponent = getComponent(p.x-1, p.y);
-        Component leftComponent = getComponent(p.x, p.y-1);
-        Component bottomComponent = getComponent(p.x+1, p.y);
-        Component rightComponent = getComponent(p.x, p.y+1);
 
-        if(component.getFront().checkCompatibility(topComponent.getBack()))
-            adjacencyList.computeIfAbsent(p, k -> new ArrayList<>()).add(new Point(p.x-1,p.y));
+        Component topComponent = (p.x-1 >= 0) ? getComponent(p.x-1, p.y) : null;
+        Component leftComponent = (p.y-1 >= 0) ? getComponent(p.x, p.y-1) : null;
+        Component bottomComponent = (p.x+1 < shipMatrix.length) ? getComponent(p.x+1, p.y) : null;
+        Component rightComponent = (p.y+1 < shipMatrix[0].length) ? getComponent(p.x, p.y+1) : null;
 
-        if(component.getBack().checkCompatibility(bottomComponent.getFront()))
-            adjacencyList.computeIfAbsent(p, k -> new ArrayList<>()).add(new Point(p.x+1,p.y));
+        adjacencyList.computeIfAbsent(p, k -> new ArrayList<>());
 
-        if(component.getLeft().checkCompatibility(leftComponent.getRight()))
-            adjacencyList.computeIfAbsent(p, k -> new ArrayList<>()).add(new Point(p.x,p.y-1));
+        if(topComponent != null && component.getFront().checkCompatibility(topComponent.getBack()))
+            adjacencyList.get(p).add(new Point(p.x-1, p.y));
 
-        if(component.getRight().checkCompatibility(rightComponent.getLeft()))
-            adjacencyList.computeIfAbsent(p, k -> new ArrayList<>()).add(new Point(p.x,p.y+1));
+        if(bottomComponent != null && component.getBack().checkCompatibility(bottomComponent.getFront()))
+            adjacencyList.get(p).add(new Point(p.x+1, p.y));
 
+        if(leftComponent != null && component.getLeft().checkCompatibility(leftComponent.getRight()))
+            adjacencyList.get(p).add(new Point(p.x, p.y-1));
+
+        if(rightComponent != null && component.getRight().checkCompatibility(rightComponent.getLeft()))
+            adjacencyList.get(p).add(new Point(p.x, p.y+1));
     }
 
     public void chainLoss(){
@@ -168,7 +171,10 @@ public abstract class Ship implements Serializable {
 
             if(!visited.contains(current)){
                 visited.add(current);
-                queue.addAll(adjacencyList.get(current));
+                List<Point> adjacentPoints = adjacencyList.get(current);
+                if (adjacentPoints != null) {
+                    queue.addAll(adjacentPoints);
+                }
             }
         }
 
@@ -331,5 +337,94 @@ public abstract class Ship implements Serializable {
         return isAComponent;
     }
 
+    public void printShip() {
+        System.out.println("Legend:");
+        System.out.println("🛸 - Cabine");
+        System.out.println("🔫 - SingleCannon");
+        System.out.println("🔫🔫 - DoubleCannon");
+        System.out.println("🚂 - SingleEngine");
+        System.out.println("🚂🚂 - DoubleEngine");
+        System.out.println("🔋 - BatteryComponent");
+        System.out.println("🛡️ - Shield");
+        System.out.println("⚙️ - StructuralModules");
+        System.out.println("👽 - VitalSupport");
+        System.out.println("📦 - CargoHold");
+        System.out.println("⬜ - Empty");
+        System.out.println("❌ - NotPlaceble");
+        System.out.println();
+        
+        System.out.print("    ");
+        for (int col = 4; col <= 10; col++) {
+            System.out.print("    " + col + "     ");
+        }
+        System.out.println();
+        
+        System.out.println();
+        
+        for (int row = 5; row <= 9; row++) {
+            System.out.print(row + "  ");
+            
+            for (int col = 4; col <= 10; col++) {
+                Component component = shipMatrix[row][col];
+                String emoji = component != null ? component.printComponent() : "⬜    "; 
+                System.out.print("  " + emoji + "  ");
+            }
+            System.out.println();
+            System.out.println();
+        }
+
+        printBatteryInfo();
+
+        printCabinInfo();
+    }
+
+    private void printBatteryInfo() {
+        System.out.println("\n=== BATTERY STATUS ===");
+        List<MutablePair<Component, Point>> batteries = getComponentType(BatteryComponent.class);
+        
+        if (batteries.isEmpty()) {
+            System.out.println("No batteries found in the ship.");
+            return;
+        }
+        
+        System.out.println("Position | Capacity | Available | Free Space");
+        System.out.println("---------+----------+-----------+------------");
+        
+        for (MutablePair<Component, Point> batteryPair : batteries) {
+            BatteryComponent battery = (BatteryComponent) batteryPair.getKey();
+            Point position = batteryPair.getValue();
+            
+            System.out.printf("(%d, %d)   |    %d     |    %d      |    %d\n", 
+                position.x, position.y, 
+                battery.getCapacity(), 
+                battery.getAvailability(),
+                battery.getAvailableSpace());
+        }
+    }
+
+    private void printCabinInfo() {
+        System.out.println("\n=== CABIN STATUS ===");
+        List<MutablePair<Component, Point>> cabins = getComponentType(Cabine.class);
+        
+        if (cabins.isEmpty()) {
+            System.out.println("No cabins found in the ship.");
+            return;
+        }
+        
+        System.out.println("Position | Central  | Astronauts | Purple Alien | Brown Alien");
+        System.out.println("---------+----------+------------+--------------+------------");
+        
+        for (MutablePair<Component, Point> cabinPair : cabins) {
+            Cabine cabin = (Cabine) cabinPair.getKey();
+            Point position = cabinPair.getValue();
+            
+            System.out.printf("(%d, %d)   |   %s    |     %d      |     %s      |     %s\n",
+                position.x, position.y, 
+                cabin.getIsCentral() ? "Yes" : "No ",
+                cabin.getNumAstronauts(),
+                cabin.hasPurpleAlien() ? "Yes" : "No ",
+                cabin.hasBrownAlien() ? "Yes" : "No ");
+        }
+    }
 }
 

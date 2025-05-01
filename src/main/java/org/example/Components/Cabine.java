@@ -22,6 +22,11 @@ public class Cabine extends Component {
     @Override
     public String showComponent(){return "Cabine! ID: " + getId();}
 
+    @Override
+    public String printComponent() {
+        return " 🛸" + printDirection() + " ";
+    }
+
     public int getNumAstronauts() {
         return numAstronauts;
     }

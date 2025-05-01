@@ -12,6 +12,11 @@ public class Shield extends Component{
     }
 
     @Override
+    public String printComponent() {
+        return " 🛡️" + printDirection() + " ";
+    }
+
+    @Override
     public String showComponent(){return "Shield! ID: " + getId();}
 
     @Override
@@ -24,6 +29,8 @@ public class Shield extends Component{
 
         this.dir1 = (this.dir1 + 1) % 4;
         this.dir2 = (this.dir2 + 1) % 4;
+
+        rotated = (rotated + 1) % 4;
     }
 
     public int getDir1() {return this.dir1;}

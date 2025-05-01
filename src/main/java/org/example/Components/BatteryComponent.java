@@ -2,8 +2,6 @@ package org.example.Components;
 
 import org.example.EnumerationType.ConnectionType;
 
-import java.io.Serializable;
-
 public class BatteryComponent extends Component {
     private final int capacity;
     private int available;
@@ -17,6 +15,11 @@ public class BatteryComponent extends Component {
     @Override
     public String showComponent(){
         return "Battery Component! ID: " + getId() ;
+    }
+
+    @Override
+    public String printComponent() {
+        return " 🔋" + printDirection()+ " ";
     }
 
     public int getAvailableSpace(){return this.capacity - this.available;}

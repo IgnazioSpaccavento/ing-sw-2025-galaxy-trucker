@@ -2,15 +2,13 @@ package org.example.Components;
 
 import org.example.EnumerationType.ConnectionType;
 import org.example.EnumerationType.Direction;
-import org.example.Player;
-
-import java.io.Serializable;
 
 public abstract class Component {
     protected ConnectionType front;
     protected ConnectionType left;
     protected ConnectionType right;
     protected ConnectionType back;
+    protected int rotated;
     private int id;
     private boolean covered;
 
@@ -21,6 +19,7 @@ public abstract class Component {
         this.back = back;
         this.id = id;
         this.covered = true;
+        rotated = 0;
     }
 
     public abstract String showComponent();
@@ -31,6 +30,7 @@ public abstract class Component {
         left = back;
         back = right;
         right = temp;
+        rotated = (rotated + 1) % 4;
     }
     public void discoverComponent(){
         if(covered)
@@ -57,6 +57,18 @@ public abstract class Component {
             case RIGHT -> right;
             case BACK -> back;
             default -> front;
+        };
+    }
+
+    public abstract String printComponent();
+
+    public String printDirection(){
+        return switch (rotated) {
+            case 0 -> "↑ ";
+            case 1 -> "→ ";
+            case 2 -> "↓ ";
+            case 3 -> "← ";
+            default -> "  ";
         };
     }
 }
