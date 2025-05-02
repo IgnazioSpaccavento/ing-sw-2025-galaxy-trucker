@@ -24,6 +24,8 @@ public abstract class GameState {
     public Game getGame() {return this.game;}
 
     /// ABSTRACT METHODS //////////////////////////////////////////////////////
+    public abstract String stateToString();
+
     public abstract void activate(Player player, BatteryComponent batteryComponent);
     public abstract void addAstronaut(Player player, Cabine cabin);
     public abstract void addBattery(Player player, BatteryComponent batteryComponent);
@@ -34,6 +36,7 @@ public abstract class GameState {
     public abstract void bookComponent(Player player);
 
     public abstract void chooseBrownAlien(Player player, Cabine chosenCabine);
+    public abstract void chooseCabine(Player player, Cabine cabine);
     public abstract void chooseCabine(Player player, Cabine cabine, int chosen);
     public abstract void chooseCabineComponent(Player player, Cabine cabine, int astros);
     public abstract void chooseCabineComponent(Player player, List<MutablePair<Point, Integer>> chosenCabAndAstros);
@@ -54,14 +57,7 @@ public abstract class GameState {
     public abstract void deselectDoubleCannon(Player player, DoubleCannon cannon, BatteryComponent battery);
     public abstract void deselectDoubleEngine(Player player, DoubleEngine engineComponent);
     public abstract void deselectDoubleEngine(Player player, DoubleEngine engine, BatteryComponent component);
-    public abstract void drawCard(Player player);
-
-    public abstract void endState(Player player);
-    public abstract void finishAction(Player player);
-    public abstract void goBack(Player player);
-    public abstract void land(Player player);
-    public abstract void landOnStation(Player player, boolean land);
-    public abstract void landToShip(Player player, boolean land);
+    public abstract AdventureCard drawCard(Player player);
     public abstract void leaveComponent(Player player);
     public abstract void pass(Player player);
     public abstract List<AdventureCard> pickDeck(Player player, int deckIndex);
@@ -72,7 +68,6 @@ public abstract class GameState {
     public abstract void removeCargo(Player player, Color color, CargoHold cargoHold);
     public abstract void removeCargo(Player player, int indexCargo1, CargoHold cargoHold1, int indexCargo2, CargoHold cargoHold2);
     public abstract void shiftClockWise90(Player player);
-    public abstract String stateToString();
     public abstract void takeComponent(Player player);
     public abstract void takeBookedComponent(Player player, int index);
     public abstract void throwDices(Player player);

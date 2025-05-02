@@ -122,7 +122,7 @@ public class DeclareCannonPowerState extends PiratesState{
     public void chooseToAttack(Player player, boolean choice) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void drawCard(Player player) {throw new IllegalStateException("Wrong State");}
+    public AdventureCard drawCard(Player player) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void declareEnginePower(Player player, List<Point> engine) {throw new IllegalStateException("Wrong State");}

@@ -28,7 +28,59 @@ public class DefendBigMeteor extends MeteorSwarmState{
         this.direction = direction;
         this.card = card;
         this.level = game.getLevel();
+    }
 
+    @Override
+    public void ready(Player player) {
+        if(getReady().contains(player))
+            throw new IllegalStateException("Already ready");
+
+        int playerIndex = game.getPlayerIndex(player);
+        setReady(playerIndex);
+
+        if(getReadySize() == getDefended().size()){
+            for(int i = 0; i < getReadySize(); i++){
+                Player currentPlayer = game.getRanking().get(playerIndex).getKey();
+                if(getDefended(i) == 0){
+                    if(direction.getDirection() % 2 == 0)
+                        currentPlayer.getShip().loseComponent(variable, diceResult);
+                    else currentPlayer.getShip().loseComponent(diceResult, variable);
+                }
+            }
+            card.nextState();
+        }
+    }
+
+    // The player doesn't want to use the previously selected battery component
+    @Override
+    public void pass(Player player){
+        int playerIndex = game.getPlayerIndex(player);
+        if(getDefended(playerIndex) != 1)
+            throw new IllegalStateException("Not your time to choose");
+
+        BatteryComponent usedComponent = getUsedComponent(player);
+        int oldAvailability = usedComponent.getAvailability();
+        usedComponent.setAvailable(oldAvailability+1);
+        getListUsedComponent().remove(playerIndex);
+
+        setDefended(playerIndex, 2);
+    }
+
+    @Override
+    public void activate(Player player, BatteryComponent batteryComponent) {
+        int playerIndex = game.getPlayerIndex(player);
+        if(getDefended(playerIndex) != 2)
+            throw new IllegalStateException("Not your time to choose");
+        if(!(batteryComponent.getAvailability() > 0))
+            throw new IllegalStateException("Not enough batteries");
+
+        setUsedComponent(player, batteryComponent);
+        batteryComponent.removeBattery();
+
+        setDefended(playerIndex, 1);
+    }
+
+    public void start(){
         // Random dice result:
         setDiceResult();
         Point diceResultPoint = getDiceResult();
@@ -256,56 +308,6 @@ public class DefendBigMeteor extends MeteorSwarmState{
     }
 
     @Override
-    public void ready(Player player) {
-        if(getReady().contains(player))
-            throw new IllegalStateException("Already ready");
-
-        int playerIndex = game.getPlayerIndex(player);
-        setReady(playerIndex);
-
-        if(getReadySize() == getDefended().size()){
-            for(int i = 0; i < getReadySize(); i++){
-                Player currentPlayer = game.getRanking().get(playerIndex).getKey();
-                if(getDefended(i) == 0){
-                    if(direction.getDirection() % 2 == 0)
-                        currentPlayer.getShip().loseComponent(variable, diceResult);
-                    else currentPlayer.getShip().loseComponent(diceResult, variable);
-                }
-            }
-            card.nextState();
-        }
-    }
-
-    // The player doesn't want to use the previously selected battery component
-    @Override
-    public void pass(Player player){
-        int playerIndex = game.getPlayerIndex(player);
-        if(getDefended(playerIndex) != 1)
-            throw new IllegalStateException("Not your time to choose");
-
-        BatteryComponent usedComponent = getUsedComponent(player);
-        int oldAvailability = usedComponent.getAvailability();
-        usedComponent.setAvailable(oldAvailability+1);
-        getListUsedComponent().remove(playerIndex);
-
-        setDefended(playerIndex, 2);
-    }
-
-    @Override
-    public void activate(Player player, BatteryComponent batteryComponent) {
-        int playerIndex = game.getPlayerIndex(player);
-        if(getDefended(playerIndex) != 2)
-            throw new IllegalStateException("Not your time to choose");
-        if(!(batteryComponent.getAvailability() > 0))
-            throw new IllegalStateException("Not enough batteries");
-
-        setUsedComponent(player, batteryComponent);
-        batteryComponent.removeBattery();
-
-        setDefended(playerIndex, 1);
-    }
-
-    @Override
     public String stateToString(){
         return "Defend Big Meteor";
     }
@@ -363,7 +365,7 @@ public class DefendBigMeteor extends MeteorSwarmState{
     public void chooseToAttack(Player player, boolean choice) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void drawCard(Player player) {throw new IllegalStateException("Wrong State");}
+    public AdventureCard drawCard(Player player) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void declareCannonPower(Player player) {throw new IllegalStateException("Wrong State");}

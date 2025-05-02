@@ -127,8 +127,14 @@ public class CombatZone extends AdventureCard {
 
     @Override
     public String showCard(){
-        String s1 = "Combat Zone!";
-        return s1;
+        return "Combat Zone!";
+    }
+
+    @Override
+    public String showInfo(){
+        return "Cause 1: " + this.zoneOne.cause.toString() + "\t Effetct: " + this.zoneOne.effect.toString() + "\n"
+                + "Cause 2: " + this.zoneTwo.cause.toString() + "\t Effect: " + this.zoneTwo.effect.toString() + "\n"
+                + "Cause 2: " + this.zoneThree.cause.toString() + "\t Effect: " + this.zoneThree.effect.toString();
     }
 
     private void createZoneThree() {
@@ -155,7 +161,7 @@ public class CombatZone extends AdventureCard {
         if(zoneOne.getCause() == Cause.CANNON) {
             phases.add(new DeclareCannonState(game, this, 1));
         }else{
-            playerOne=game.getMinAstronautPlayer();
+            playerOne = game.getMinAstronautPlayer();
         }
         nextState();
     }

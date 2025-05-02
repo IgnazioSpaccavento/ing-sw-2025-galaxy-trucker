@@ -36,6 +36,9 @@ public class ActivateEngineState extends OpenSpaceState{
             }
             else setNumDoubleEngines(i, listOfDoubleEngines.size());
         }
+
+        if(getReady().size() == game.getRanking().size())
+            card.nextState();
     }
 
     @Override
@@ -141,7 +144,7 @@ public class ActivateEngineState extends OpenSpaceState{
     public void chooseToAttack(Player player, boolean choice) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void drawCard(Player player) {throw new IllegalStateException("Wrong State");}
+    public AdventureCard drawCard(Player player) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void declareCannonPower(Player player) {throw new IllegalStateException("Wrong State");}

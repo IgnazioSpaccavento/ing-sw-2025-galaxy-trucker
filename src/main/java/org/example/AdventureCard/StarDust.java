@@ -36,6 +36,11 @@ public class StarDust extends AdventureCard {
         return "Stardust!";
     }
 
+    @Override
+    public String showInfo(){
+        return "POI LO SISTEMO";
+    }
+
     private int countExposedConnectors(Ship ship) {
         int exposed = 0;
         Component[][] matrix = ship.getShipMatrix();

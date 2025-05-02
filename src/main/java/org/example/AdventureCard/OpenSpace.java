@@ -30,9 +30,13 @@ public class OpenSpace extends AdventureCard {
         else game.setNewGameState(new DrawCardState(game));
     }
 
-
     @Override
     public String showCard(){
         return "Open Space!"; 
+    }
+
+    @Override
+    public String showInfo(){
+        return "Let's move forward!";
     }
 }

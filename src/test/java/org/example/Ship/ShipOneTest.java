@@ -50,5 +50,11 @@ public class ShipOneTest{
 //        assertEquals(ship.getComponent(x, y).getFront(), FUNCTION);
 //    }
 
-
+    @Test
+    public void testIsCorrectComponent(){
+        Ship ship = new ShipOne();
+        Component c = new SingleEngine(UNIVERSAL, UNIVERSAL, UNIVERSAL, UNIVERSAL, 31);
+        ship.putComponent(7, 8, c);
+        assertTrue(ship.isCorrectComponent(SingleEngine.class, new Point(7, 8)));
+    }
 }

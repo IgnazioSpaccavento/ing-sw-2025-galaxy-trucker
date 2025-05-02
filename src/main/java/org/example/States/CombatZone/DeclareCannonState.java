@@ -51,6 +51,11 @@ public class DeclareCannonState extends CombatZoneState {
     }
 
     @Override
+    public String stateToString(){
+        return "Declare Cannon";
+    }
+
+    @Override
     public void addBattery(Player player, BatteryComponent batteryComponent) {
         if(ready.contains(player)){
             throw new IllegalStateException(player.getNickname() + ", you can't add battery when you are ready");
@@ -133,11 +138,6 @@ public class DeclareCannonState extends CombatZoneState {
     }
 
     @Override
-    public void declareDoubleCannon(Player player, DoubleCannon cannon, BatteryComponent battery) {
-
-    }
-
-    @Override
     public void ready(Player player) {
         if(ready.contains(player)){
             throw new IllegalStateException(player.getNickname() + ", you are already ready");
@@ -169,8 +169,8 @@ public class DeclareCannonState extends CombatZoneState {
     }
 
     @Override
-    public String stateToString(){
-        return "Declare Cannon";
+    public void declareDoubleCannon(Player player, DoubleCannon cannon, BatteryComponent battery) {
+
     }
 
     @Override
@@ -188,6 +188,11 @@ public class DeclareCannonState extends CombatZoneState {
 
     @Override
     public void chooseBrownAlien(Player player, Cabine chosenCabine) {throw new IllegalStateException("Wrong State");}
+
+    @Override
+    public void chooseCabine(Player player, Cabine cabine) {
+
+    }
 
     @Override
     public void chooseCabine(Player player, Cabine cabine, int chosen) {throw new IllegalStateException("Wrong State");}
@@ -218,7 +223,7 @@ public class DeclareCannonState extends CombatZoneState {
     public void chooseToAttack(Player player, boolean choice) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void drawCard(Player player) {throw new IllegalStateException("Wrong State");}
+    public AdventureCard drawCard(Player player) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void declareEnginePower(Player player, List<Point> engine) {throw new IllegalStateException("Wrong State");}
@@ -243,21 +248,6 @@ public class DeclareCannonState extends CombatZoneState {
 
     @Override
     public void deselectDoubleEngine(Player player, DoubleEngine engine, BatteryComponent component) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void finishAction(Player player) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void goBack(Player player) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void land(Player player) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void landOnStation(Player player, boolean land) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void landToShip(Player player, boolean land) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void pass(Player player) {throw new IllegalStateException("Wrong State");}
@@ -314,9 +304,6 @@ public class DeclareCannonState extends CombatZoneState {
 
     @Override
     public void addAstronaut(Player player, Cabine cabin) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void endState(Player player) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void throwDices(Player player) {throw new IllegalStateException("Wrong State");}

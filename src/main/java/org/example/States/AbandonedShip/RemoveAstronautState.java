@@ -29,6 +29,11 @@ public class RemoveAstronautState extends AbandonedShipState {
     }
 
     @Override
+    public String stateToString(){
+        return "Remove Astronaut";
+    }
+
+    @Override
     public void ready(Player player) {
         if(!allowedToChoose(player, playerWhoChoose)){
             throw new IllegalArgumentException(player.getNickname() + " hasn't landed.");
@@ -46,7 +51,7 @@ public class RemoveAstronautState extends AbandonedShipState {
     }
 
     @Override
-    public void removeAstronaut(Player player, Cabine cabine) {
+    public void chooseCabine(Player player, Cabine cabine){
         if(!allowedToChoose(player, playerWhoChoose)){
             throw new IllegalArgumentException(player.getNickname() + " hasn't landed.");
         }
@@ -63,8 +68,8 @@ public class RemoveAstronautState extends AbandonedShipState {
     }
 
     @Override
-    public String stateToString(){
-        return "Remove Astronaut";
+    public void removeAstronaut(Player player, Cabine cabine) {
+        throw new IllegalStateException("Wrong State");
     }
 
     @Override
@@ -199,37 +204,7 @@ public class RemoveAstronautState extends AbandonedShipState {
     public void deselectDoubleEngine(Player player, DoubleEngine engineComponent){throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void drawCard(Player player) {
-        throw new IllegalStateException("Wrong State");
-    }
-
-    @Override
-    public void endState(Player player) {
-        throw new IllegalStateException("Wrong State");
-    }
-
-    @Override
-    public void finishAction(Player player) {
-        throw new IllegalStateException("Wrong State");
-    }
-
-    @Override
-    public void goBack(Player player) {
-        throw new IllegalStateException("Wrong State");
-    }
-
-    @Override
-    public void land(Player player) {
-        throw new IllegalStateException("Wrong State");
-    }
-
-    @Override
-    public void landOnStation(Player player, boolean land) {
-        throw new IllegalStateException("Wrong State");
-    }
-
-    @Override
-    public void landToShip(Player player, boolean land) {
+    public AdventureCard drawCard(Player player) {
         throw new IllegalStateException("Wrong State");
     }
 

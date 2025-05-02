@@ -30,6 +30,7 @@ public class GameController {
     public void addCargo(Player player, Color color, CargoHold cabin) {game.getCurrState().addCargo(player, color, cabin);}
     public void bookComponent(Player player) {game.getCurrState().bookComponent(player);}
     public void chooseBrownAlien(Player player, Cabine chosenCabine) {game.getCurrState().chooseBrownAlien(player, chosenCabine);}
+    public void chooseCabine(Player player, Cabine cabine){game.getCurrState().chooseCabine(player, cabine);}
     public void chooseCabine(Player player, Cabine cabine, int chosen) {game.getCurrState().chooseCabine(player, cabine, chosen);}
     public void chooseCabineComponent(Player player, Cabine cabine, int astros) {game.getCurrState().chooseCabineComponent(player, cabine, astros);}
     public void chooseCabineComponent(Player player, List<MutablePair<Point, Integer>> chosenCabAndAstros) {game.getCurrState().chooseCabineComponent(player, chosenCabAndAstros);}
@@ -45,22 +46,19 @@ public class GameController {
     public void declareEnginePower(Player player, List<Point> engine) {game.getCurrState().declareEnginePower(player, engine);}
     public void declarePurpleAlien(Player player, Cabine cabine) {game.getCurrState().declarePurpleAlien(player, cabine);}
     public void declareSingleCannon(Player player, SingleCannon cannon) {game.getCurrState().declareSingleCannon(player, cannon);}
-    public void drawCard(Player player) {game.getCurrState().drawCard(player);}
-    public void endState(Player player) {game.getCurrState().endState(player);}
-    public void finishAction(Player player) {game.getCurrState().finishAction(player);}
-    public void goBack(Player player) {game.getCurrState().goBack(player);}
-    public void land(Player player) {game.getCurrState().land(player);}
-    public void landOnStation(Player player, boolean land) {game.getCurrState().landOnStation(player, land);}
-    public void landToShip(Player player, boolean land) {game.getCurrState().landToShip(player, land);}
+    public void deselectDoubleEngine(Player player, DoubleEngine engine){game.getCurrState().deselectDoubleEngine(player, engine);}
+    public AdventureCard drawCard(Player player) {return game.getCurrState().drawCard(player);}
     public void leaveComponent(Player player){game.getCurrState().leaveComponent(player);}
     public void pass(Player player) {game.getCurrState().pass(player);}
     public List<AdventureCard> pickDeck(Player player, int deckIndex) {return game.getCurrState().pickDeck(player, deckIndex);}
     public void putComponent(Player player, int x, int y) {game.getCurrState().putComponent(player, x, y);}
+
     public void ready(Player player) {game.getCurrState().ready(player);}
     public void removeAstronaut(Player player, Cabine cabine) {game.getCurrState().removeAstronaut(player, cabine);}
     public void removeBattery(Player player, BatteryComponent battery) {game.getCurrState().removeBattery(player, battery);}
     public void removeCargo(Player player, Color color, CargoHold cargoHold) {game.getCurrState().removeCargo(player, color, cargoHold);}
     public void removeCargo(Player player, int indexCargo1, CargoHold cargoHold1, int indexCargo2, CargoHold cargoHold2) {game.getCurrState().removeCargo(player, indexCargo1, cargoHold1, indexCargo2, cargoHold2);}
+
     public void shiftClockWise90(Player player) {game.getCurrState().shiftClockWise90(player);}
     public void takeBookedComponent(Player player, int index){game.getCurrState().takeBookedComponent(player, index);}
     public void takeComponent(Player player) {game.getCurrState().takeComponent(player);}

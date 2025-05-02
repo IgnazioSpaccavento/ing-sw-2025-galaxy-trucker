@@ -39,6 +39,11 @@ public class DeclareEnginePowerState extends CombatZoneState {
     }
 
     @Override
+    public String stateToString(){
+        return "Declare Engine Power";
+    }
+
+    @Override
     public void addBattery(Player player, BatteryComponent batteryComponent) {
         if(ready.contains(player)){
             throw new IllegalStateException(player.getNickname() + ", you can't add battery when you are ready");
@@ -103,22 +108,17 @@ public class DeclareEnginePowerState extends CombatZoneState {
     private Player getLessEnginePower() {
         Double min = Double.MAX_VALUE;
         Player result = null;
-        
+
         for(int i = 0; i < game.getRanking().size(); i++){
             Player player = game.getRanking().get(i).getKey();
             Double currentPower = power.get(player);
-            
+
             if(currentPower < min){
                 min = currentPower;
                 result = player;
             }
         }
         return result;
-    }
-
-    @Override
-    public String stateToString(){
-        return "Declare Engine Power";
     }
 
     @Override
@@ -135,6 +135,11 @@ public class DeclareEnginePowerState extends CombatZoneState {
 
     @Override
     public void addCargos(Player player, List<MutablePair<Point, Color>> addedCargo) {throw new IllegalStateException("Wrong State");}
+
+    @Override
+    public void chooseCabine(Player player, Cabine cabine) {
+
+    }
 
     @Override
     public void bookComponent(Player player) {throw new IllegalStateException("Wrong State");}
@@ -216,6 +221,11 @@ public class DeclareEnginePowerState extends CombatZoneState {
 
     @Override
     public void landToShip(Player player, boolean land) {throw new IllegalStateException("Wrong State");}
+
+    @Override
+    public AdventureCard drawCard(Player player) {
+        throw new IllegalStateException("Wrong State");
+    }
 
     @Override
     public void leaveComponent(Player player) {

@@ -45,6 +45,11 @@ public class Slavers extends AdventureCard {
         return "Slavers!";
     }
 
+    @Override
+    public String showInfo(){
+        return "POI LO SISTEMO";
+    }
+
     public void nextState() {
         if (defeat == 1) {  //se slavers sconfitti
             this.phases.pop();

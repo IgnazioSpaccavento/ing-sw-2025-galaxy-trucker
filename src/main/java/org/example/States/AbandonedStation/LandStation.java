@@ -22,16 +22,14 @@ public class LandStation extends AbandonedStationState {
         this.enoughAstroPlayers = enoughAstroPlayers;
     }
 
-    /**
-     * Handles a player's decision to land on the abandoned ship or pass.
-     * If the player lands, the state advances to the next phase.
-     * If the player passes, the turn moves to the next player.
-     *
-     * @param player The player making the decision
-     * @throws IllegalStateException If it's not the landing phase or not the player's turn
-     */
+
     @Override
-    public void land(Player player) {
+    public String stateToString(){
+        return "Land Station";
+    }
+
+    @Override
+    public void ready(Player player){
         // is it your turn?
         if(!allowedToChoose(player, enoughAstroPlayers.peek()))
             throw new IllegalStateException(player.getNickname() + " isn't your turn now");
@@ -39,6 +37,7 @@ public class LandStation extends AbandonedStationState {
         setLandingPlayer(game.getPlayerIndex(player));
         card.nextState();
     }
+
 
     @Override
     public void pass(Player player){
@@ -54,23 +53,8 @@ public class LandStation extends AbandonedStationState {
     }
 
     @Override
-    public String stateToString(){
-        return "Land Station";
-    }
-
-    @Override
-    public void landOnStation(Player player, boolean land) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void landToShip(Player player, boolean land) {throw new IllegalStateException("Wrong State");}
-
-    @Override
     public void leaveComponent(Player player) {
         throw new IllegalStateException("Wrong State");
-    }
-
-    @Override
-    public void ready(Player player){
     }
 
     @Override
@@ -98,13 +82,7 @@ public class LandStation extends AbandonedStationState {
     public void addCargo(Player player, Color color, CargoHold cargoHold) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void drawCard(Player player) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void goBack(Player player) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void finishAction(Player player) {throw new IllegalStateException("Wrong State");}
+    public AdventureCard drawCard(Player player) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void choosePlanet(Player player, int indexOfPlanet) {throw new IllegalStateException("Wrong State");}
@@ -117,6 +95,11 @@ public class LandStation extends AbandonedStationState {
 
     @Override
     public void chooseBrownAlien(Player player, Cabine chosenCabine) {throw new IllegalStateException("Wrong State");}
+
+    @Override
+    public void chooseCabine(Player player, Cabine cabine) {
+        throw new IllegalStateException("Wrong State");
+    }
 
     @Override
     public void chooseCabine(Player player, Cabine cabine, int chosen) {throw new IllegalStateException("Wrong State");}
@@ -159,9 +142,6 @@ public class LandStation extends AbandonedStationState {
 
     @Override
     public List<AdventureCard> pickDeck(Player player, int deckIndex) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void endState(Player player) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void throwDices(Player player) {throw new IllegalStateException("Wrong State");}

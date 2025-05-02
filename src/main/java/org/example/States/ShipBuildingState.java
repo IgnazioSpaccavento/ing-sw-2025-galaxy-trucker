@@ -41,10 +41,13 @@ public class ShipBuildingState extends GameState {
     public void ready(Player player) {
         MutablePair<Player, Integer> readyPlayer;
         if(initialRanking.size() == 0){
-            initialRanking.add(new MutablePair<>(player, 1));
+            readyPlayer = new MutablePair<>(player, 0);
+            initialRanking.add(readyPlayer);
         }
-        int size = initialRanking.size();
-        initialRanking.add(new MutablePair<>(player, size));
+        else{
+            int pos = initialRanking.size()+1;
+            initialRanking.add(new MutablePair<>(player, pos));
+        }
 
         if(initialRanking.size() == game.getNumPlayers()){
             game.setRanking(initialRanking);
@@ -92,6 +95,7 @@ public class ShipBuildingState extends GameState {
         }
         else throw new IllegalCallerException("You have already booked 2 components!");
     }
+
 
     @Override
     public void shiftClockWise90(Player player) {
@@ -241,7 +245,7 @@ public class ShipBuildingState extends GameState {
     @Override
     public void chooseToAttack(Player player, boolean choice) {throw new IllegalStateException("Wrong State");}
     @Override
-    public void drawCard(Player player) {throw new IllegalStateException("Wrong State");}
+    public AdventureCard drawCard(Player player) {throw new IllegalStateException("Wrong State");}
     @Override
     public void declareCannonPower(Player player) {throw new IllegalStateException("Wrong State");}
     @Override

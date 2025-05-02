@@ -5,13 +5,14 @@ import org.example.Network.Server.RMIServer;
 import java.rmi.RemoteException;
 
 public class ActivateRequest extends ClientRequest{
-    private final int idComponent;
+    int x, y;
 
-    public ActivateRequest(String nickname, int idComponent) {
+    public ActivateRequest(String nickname, int x, int y) {
         super(nickname);
-        this.idComponent = idComponent;
+        this.x = x;
+        this.y = y;
     }
 
     @Override
-    public void handle(RMIServer server) throws RemoteException {server.activate(nickname, idComponent);}
+    public void handle(RMIServer server) throws RemoteException {server.activate(nickname, x, y);}
 }

@@ -22,7 +22,7 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
         try{
             startClient();
         } catch (Exception e){
-            e.printStackTrace();
+            System.out.println(e.getMessage());
         }
     }
 
@@ -34,7 +34,7 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
         try{
             stub.connect(this);
         } catch (IllegalAccessException e){
-            e.printStackTrace();
+            System.err.println(e.getMessage());
         }
 
         Scanner in = new Scanner(System.in);
@@ -43,61 +43,141 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
         do {
             input = in.nextLine();
             switch (input){
-                case "ready":
+                case "activate":{
+                    System.out.print("> Choose a Battery Component!");
+                    System.out.println("> Choose row: ");
+                    int x = in.nextInt();
+                    System.out.println("> Choose column: ");
+                    int y = in.nextInt();
+                    stub.createNewRequest(new ActivateRequest(associatedPlayer.getNickname(), x, y));
+                    break;
+                }
+                case "add cargo":{
+                    System.out.println("Choose a cargo to add to your Ship!");
+                    System.out.println("Type:\nr --> red\ny --> yellow\ng --> green\n b --> blue");
+                    String color = in.nextLine();
+                    System.out.println("Select row: ");
+                    int x = in.nextInt();
+                    System.out.println("Select column: ");
+                    int y = in.nextInt();
+
+                    stub.createNewRequest(new AddCargoRequest(associatedPlayer.getNickname(), color, x, y));
+                    break;
+                }
+                case "add battery":{
+                    System.out.print("> Choose a Battery Component!");
+                    System.out.println("> Choose row: ");
+                    int x = in.nextInt();
+                    System.out.println("> Choose column: ");
+                    int y = in.nextInt();
+                    stub.createNewRequest(new AddBatteryRequest(associatedPlayer.getNickname(), x, y));
+                    break;
+                }
+                case "book component":{
+                    stub.createNewRequest(new BookComponentRequest(nickname));
+                    break;
+                }
+                case "choose cabin":{
+                    System.out.println("Choose a Cabin from your ship!");
+                    System.out.println("> Select row: ");
+                    int x = in.nextInt();
+                    System.out.println("> Select column: ");
+                    int y = in.nextInt();
+
+                    stub.createNewRequest(new ChooseCabineRequest(associatedPlayer.getNickname(), x, y));
+                    break;
+                }
+                case "draw card":{
                     System.out.print("> ");
-                    stub.createNewRequest(new ReadyRequest(associatedPlayer.getNickname()));
+                    stub.createNewRequest(new DrawCardRequest(associatedPlayer.getNickname()));
                     break;
-                case "pick deck":
+                }
+                case "get state":{
+                    System.out.print("> ");
+                    stub.createNewRequest(new GetCurrentStateRequest(associatedPlayer.getNickname()));
+                    break;
+                }
+                case "leave component":{
+                    stub.createNewRequest(new LeaveComponentRequest(nickname));
+                    break;
+                }
+                case "pass":{
+                    System.out.println("> ");
+                    stub.createNewRequest(new PassRequest(associatedPlayer.getNickname()));
+                    break;
+                }
+                case "pick deck":{
                     System.out.println("> Select small deck index (0 - 3)");
-                    stub.createNewRequest(new PickSmallDeckRequest(associatedPlayer.getNickname(), in.nextInt()));
+                    int index = in.nextInt();
+                    stub.createNewRequest(new PickSmallDeckRequest(associatedPlayer.getNickname(), index));
                     break;
-                case "put component":
+                }
+                case "put component":{
                     System.out.println("> Select row: ");
                     int row = in.nextInt();
                     System.out.println("> Select column: ");
                     int col = in.nextInt();
                     stub.createNewRequest(new PutComponentRequest(nickname, row, col));
                     break;
-                case "book component":
-                    stub.createNewRequest(new BookComponentRequest(nickname));
+                }
+                case "ready":{
+                    System.out.print("> ");
+                    stub.createNewRequest(new ReadyRequest(associatedPlayer.getNickname()));
                     break;
-                case "shift component":
+                }
+                case "remove battery":{
+                    System.out.println("Choose a Battery Component from your ship!");
+                    System.out.println("> Select row: ");
+                    int x = in.nextInt();
+                    System.out.println("> Select column: ");
+                    int y = in.nextInt();
+
+                    stub.createNewRequest(new RemoveBatteryRequest(associatedPlayer.getNickname(), x, y));
+                    break;
+                }
+                case "remove cargo":{
+                    System.out.println("Choose the cargo hold from which you want to remove a cargo!");
+                    System.out.println("Choose row: ");
+                    int x = in.nextInt();
+                    System.out.println("Choose column: ");
+                    int y = in.nextInt();
+                    System.out.println("Choose the cargo color: ");
+                    String color = in.nextLine();
+                    stub.createNewRequest(new RemoveCargoRequest(associatedPlayer.getNickname(), color, x, y));
+                    break;
+                }
+                case "shift component":{
                     stub.createNewRequest(new ShiftComponentRequest(nickname));
                     break;
-                case "take component":
-                    stub.createNewRequest(new TakeComponentRequest(nickname));
-                    break;
-                case "leave component":
-                    stub.createNewRequest(new LeaveComponentRequest(nickname));
-                    break;
-                case "take booked component":
-                    System.out.println("Choose index {0, 1}");
-                    stub.createNewRequest(new TakeBookedComponentRequest(nickname, in.nextInt()));
-                    break;
-                case "activate":
-                    System.out.print("> ");
-                    stub.createNewRequest(new ActivateRequest(associatedPlayer.getNickname(), in.nextInt()));
-                    break;
-                case "state":
-                    System.out.print("> ");
-                    stub.createNewRequest(new GetCurrentStateRequest(associatedPlayer.getNickname()));
-                    break;
-                case "start game":
+                }
+                case "start game":{
                     System.out.print("> ");
                     stub.createNewRequest(new StartGameRequest(associatedPlayer.getNickname()));
                     break;
-                case "draw card":
-                    System.out.print("> ");
-                    stub.createNewRequest(new DrawCardRequest(associatedPlayer.getNickname()));
+                }
+                case "take component":{
+                    stub.createNewRequest(new TakeComponentRequest(nickname));
                     break;
-                default:
+                }
+                case "take booked component":{
+                    System.out.println("Choose index {0, 1}");
+                    int index = in.nextInt();
+                    stub.createNewRequest(new TakeBookedComponentRequest(nickname, index));
+                    break;
+                }
+                case "throw dices":{
+                    stub.createNewRequest(new ThrowDicesRequest(associatedPlayer.getNickname()));
+                    break;
+                }
+                default:{
                     stub.chat(associatedPlayer.getNickname(), input);
                     break;
+                }
             }
 
         } while (!input.equals("quit"));
 
-        System.out.println("> " + this.associatedPlayer + " si è disconnesso.");
+        System.out.println("> " + this.associatedPlayer + " disconnected.");
     }
 
     public static void startClient() throws RemoteException {
@@ -109,23 +189,19 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
             VirtualServer stub = (VirtualServer) registry.lookup("GameServer");
             new RMIClient(stub).run();
         } catch (Exception e){
-            System.err.println("Client exception: " + e.toString());
-            e.printStackTrace();
+            System.err.println("Client exception: " + e.getMessage());
         }
     }
 
     @Override
     public void associatePlayer(String nick, String color, int level){
-        Color pColor;
-        if(color.equals("red"))
-            pColor = red;
-        else if(color.equals("green"))
-            pColor = green;
-        else if(color.equals("blue"))
-            pColor = blue;
-        else if(color.equals("yellow"))
-            pColor = yellow;
-        else pColor = black;
+        Color pColor = switch (color) {
+            case "red" -> red;
+            case "green" -> green;
+            case "blue" -> blue;
+            case "yellow" -> yellow;
+            default -> black;
+        };
 
         this.associatedPlayer = new Player(nick, pColor, level);
     }
@@ -133,8 +209,7 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
     @Override
     public String selectNickname(){
         Scanner scanner = new Scanner(System.in);
-        String nickname = scanner.nextLine();
-        return nickname;
+        return scanner.nextLine();
     }
 
     @Override

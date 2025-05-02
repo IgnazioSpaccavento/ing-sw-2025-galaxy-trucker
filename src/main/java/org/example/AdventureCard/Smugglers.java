@@ -50,6 +50,11 @@ public class Smugglers extends AdventureCard {
         return "Smugglers!";
     }
 
+    @Override
+    public String showInfo(){
+        return "POI LO SISTEMO";
+    }
+
     public int getCurrentPlayer(){return this.currentPlayer;}
     public void setDefeat(int defeat) {this.defeat = defeat;}
     public void setFinishChoose(int pass) {this.finishChoose = pass;}

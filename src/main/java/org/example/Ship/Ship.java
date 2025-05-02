@@ -26,7 +26,7 @@ import static org.example.EnumerationType.ConnectionType.SMOOTH;
 import static org.example.EnumerationType.ConnectionType.UNIVERSAL;
 import org.example.EnumerationType.Direction;
 
-public abstract class Ship implements Serializable {
+public abstract class Ship{
     private Map<Class<? extends Component>, List<MutablePair<Component, Point>>> componentTypeLists;
 
     private List<Component> lostComponents;
@@ -117,6 +117,15 @@ public abstract class Ship implements Serializable {
     public List<MutablePair<Component, Point>> getComponentType(Class<? extends Component> type) {
         return componentTypeLists.getOrDefault(type, Collections.emptyList());
     }
+
+    public boolean isCorrectComponent(Class<? extends Component> type, Point point) {
+        List<MutablePair<Component, Point>> componentPairs = getComponentType(type);
+        for (MutablePair<Component, Point> pair : componentPairs)
+            if (pair.getValue().equals(point))
+                return true;
+        return false
+    }
+
     public Component[][] getShipMatrix() {return this.shipMatrix;}
 
     //Setters:
@@ -352,21 +361,21 @@ public abstract class Ship implements Serializable {
         System.out.println("⬜ - Empty");
         System.out.println("❌ - NotPlaceble");
         System.out.println();
-        
+
         System.out.print("    ");
         for (int col = 4; col <= 10; col++) {
             System.out.print("    " + col + "     ");
         }
         System.out.println();
-        
+
         System.out.println();
-        
+
         for (int row = 5; row <= 9; row++) {
             System.out.print(row + "  ");
-            
+
             for (int col = 4; col <= 10; col++) {
                 Component component = shipMatrix[row][col];
-                String emoji = component != null ? component.printComponent() : "⬜    "; 
+                String emoji = component != null ? component.printComponent() : "⬜    ";
                 System.out.print("  " + emoji + "  ");
             }
             System.out.println();
@@ -381,22 +390,22 @@ public abstract class Ship implements Serializable {
     private void printBatteryInfo() {
         System.out.println("\n=== BATTERY STATUS ===");
         List<MutablePair<Component, Point>> batteries = getComponentType(BatteryComponent.class);
-        
+
         if (batteries.isEmpty()) {
             System.out.println("No batteries found in the ship.");
             return;
         }
-        
+
         System.out.println("Position | Capacity | Available | Free Space");
         System.out.println("---------+----------+-----------+------------");
-        
+
         for (MutablePair<Component, Point> batteryPair : batteries) {
             BatteryComponent battery = (BatteryComponent) batteryPair.getKey();
             Point position = batteryPair.getValue();
-            
-            System.out.printf("(%d, %d)   |    %d     |    %d      |    %d\n", 
-                position.x, position.y, 
-                battery.getCapacity(), 
+
+            System.out.printf("(%d, %d)   |    %d     |    %d      |    %d\n",
+                position.x, position.y,
+                battery.getCapacity(),
                 battery.getAvailability(),
                 battery.getAvailableSpace());
         }
@@ -405,26 +414,35 @@ public abstract class Ship implements Serializable {
     private void printCabinInfo() {
         System.out.println("\n=== CABIN STATUS ===");
         List<MutablePair<Component, Point>> cabins = getComponentType(Cabine.class);
-        
+
         if (cabins.isEmpty()) {
             System.out.println("No cabins found in the ship.");
             return;
         }
-        
+
         System.out.println("Position | Central  | Astronauts | Purple Alien | Brown Alien");
         System.out.println("---------+----------+------------+--------------+------------");
-        
+
         for (MutablePair<Component, Point> cabinPair : cabins) {
             Cabine cabin = (Cabine) cabinPair.getKey();
             Point position = cabinPair.getValue();
-            
+
             System.out.printf("(%d, %d)   |   %s    |     %d      |     %s      |     %s\n",
-                position.x, position.y, 
+                position.x, position.y,
                 cabin.getIsCentral() ? "Yes" : "No ",
                 cabin.getNumAstronauts(),
                 cabin.hasPurpleAlien() ? "Yes" : "No ",
                 cabin.hasBrownAlien() ? "Yes" : "No ");
         }
     }
+    // Verify component by Point
+    public boolean isCabine(int x, int y){
+        List<MutablePair<Component, Point>> cabines = this.getComponentType(Cabine.class);
+        for(MutablePair<Component, Point> p : cabines)
+            if(p.getValue().x == x && p.getValue().y == y)
+                return true;
+        return false;
+    }
+
 }
 
