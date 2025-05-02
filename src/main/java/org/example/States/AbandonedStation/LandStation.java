@@ -94,9 +94,6 @@ public class LandStation extends AbandonedStationState {
     public void chooseEngineComponent(Player player, List<Point> engines) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void chooseBrownAlien(Player player, Cabine chosenCabine) {throw new IllegalStateException("Wrong State");}
-
-    @Override
     public void chooseCabine(Player player, Cabine cabine) {
         throw new IllegalStateException("Wrong State");
     }
@@ -160,12 +157,6 @@ public class LandStation extends AbandonedStationState {
 
     @Override
     public void declareEnginePower(Player player, List<Point> engine) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void declarePurpleAlien(Player player, Cabine cabine) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void declareSingleCannon(Player player, SingleCannon cannon) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void deselectDoubleCannon(Player player, DoubleCannon cannon, BatteryComponent battery) {throw new IllegalStateException("Wrong State");}

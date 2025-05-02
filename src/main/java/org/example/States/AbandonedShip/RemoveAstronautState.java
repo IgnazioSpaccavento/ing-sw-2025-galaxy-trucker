@@ -105,12 +105,6 @@ public class RemoveAstronautState extends AbandonedShipState {
         throw new IllegalStateException("Wrong State");
     }
 
-
-    @Override
-    public void chooseBrownAlien(Player player, Cabine chosenCabine) {
-        throw new IllegalStateException("Wrong State");
-    }
-
     @Override
     public void chooseCabine(Player player, Cabine cabine, int chosen) {
         throw new IllegalStateException("Wrong State");
@@ -175,17 +169,6 @@ public class RemoveAstronautState extends AbandonedShipState {
     public void declareEnginePower(Player player, List<Point> engine) {
         throw new IllegalStateException("Wrong State");
     }
-
-    @Override
-    public void declarePurpleAlien(Player player, Cabine cabine) {
-        throw new IllegalStateException("Wrong State");
-    }
-
-    @Override
-    public void declareSingleCannon(Player player, SingleCannon cannon) {
-        throw new IllegalStateException("Wrong State");
-    }
-
 
     @Override
     public void declareDoubleCannon(Player player, DoubleCannon cannon) {throw new IllegalStateException("Wrong State");}

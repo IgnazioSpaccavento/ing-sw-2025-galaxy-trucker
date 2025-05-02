@@ -7,7 +7,7 @@ import java.util.LinkedList;
 import java.util.List;
 
 import org.example.AdventureCard.AbandonedShip;
-import org.example.Components.Cabine;
+import org.example.Components.*;
 import org.example.DataStructures.MutablePair;
 import org.example.EnumerationType.ConnectionType;
 import org.example.Game;
@@ -15,6 +15,8 @@ import org.example.GameState;
 import org.example.Player;
 import org.example.Ship.Ship;
 import org.example.States.DrawCardState;
+
+import static org.example.EnumerationType.ConnectionType.*;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -114,45 +116,38 @@ class RemoveAstronautStateTest {
     }
 
     @Test
-    void testInvalidOperations() {
-        // Test operazioni non valide in questo stato
-        assertThrows(IllegalStateException.class, () -> removeAstronautState.removeCargo(player1, 0, null, 0, null));
-        assertThrows(IllegalStateException.class, () -> removeAstronautState.chooseCabineComponent(player1, null));
-        assertThrows(IllegalStateException.class, () -> removeAstronautState.addCargos(player1, null));
-        assertThrows(IllegalStateException.class, () -> removeAstronautState.activate(player1, null));
-        assertThrows(IllegalStateException.class, () -> removeAstronautState.addAstronaut(player1, null));
-        assertThrows(IllegalStateException.class, () -> removeAstronautState.addBattery(player1, null));
-        assertThrows(IllegalStateException.class, () -> removeAstronautState.addCargo(player1, Color.RED, null));
+    public void testAllMethodsThrowIllegalStateException() {
+        assertThrows(IllegalStateException.class, () -> removeAstronautState.activate(player1, new BatteryComponent(SMOOTH, SMOOTH, SMOOTH, UNIVERSAL, 1, 2)));
+        assertThrows(IllegalStateException.class, () -> removeAstronautState.addAstronaut(player1, new Cabine(SMOOTH, SMOOTH, SMOOTH, UNIVERSAL, 1, false)));
+        assertThrows(IllegalStateException.class, () -> removeAstronautState.addCargo(player1, Color.BLUE, new CargoHold(SMOOTH, SMOOTH, SMOOTH, UNIVERSAL, 1, false, 2)));
+        assertThrows(IllegalStateException.class, () -> removeAstronautState.addCargos(player1, List.of()));
+        assertThrows(IllegalStateException.class, () -> removeAstronautState.addBattery(player1, new BatteryComponent(SMOOTH, SMOOTH, SMOOTH, UNIVERSAL, 1, 2)));
         assertThrows(IllegalStateException.class, () -> removeAstronautState.bookComponent(player1));
-        assertThrows(IllegalStateException.class, () -> removeAstronautState.chooseBrownAlien(player1, null));
-        assertThrows(IllegalStateException.class, () -> removeAstronautState.chooseCabine(player1, null, 1));
-        assertThrows(IllegalStateException.class, () -> removeAstronautState.chooseCabineComponent(player1, null, 1));
-        assertThrows(IllegalStateException.class, () -> removeAstronautState.chooseCargoHoldComponent(player1, null));
-        assertThrows(IllegalStateException.class, () -> removeAstronautState.chooseCargoToAdd(player1, Color.RED));
-        assertThrows(IllegalStateException.class, () -> removeAstronautState.chooseDoubleEngine(player1, null, null));
-        assertThrows(IllegalStateException.class, () -> removeAstronautState.chooseEngineComponent(player1, null));
-        assertThrows(IllegalStateException.class, () -> removeAstronautState.choosePlanet(player1, 1));
+        assertThrows(IllegalStateException.class, () -> removeAstronautState.chooseCabine(player1, new Cabine(SMOOTH, SMOOTH, SMOOTH, UNIVERSAL, 1, false), 1));
+        assertThrows(IllegalStateException.class, () -> removeAstronautState.chooseCabine(player1, new Cabine(SMOOTH, SMOOTH, SMOOTH, UNIVERSAL, 1, false)));
+        assertThrows(IllegalStateException.class, () -> removeAstronautState.chooseCabineComponent(player1, new Cabine(SMOOTH, SMOOTH, SMOOTH, UNIVERSAL, 1, false), 1));
+        assertThrows(IllegalStateException.class, () -> removeAstronautState.chooseCabineComponent(player1, List.of()));
+        assertThrows(IllegalStateException.class, () -> removeAstronautState.chooseCargoHoldComponent(player1, List.of()));
+        assertThrows(IllegalStateException.class, () -> removeAstronautState.chooseCargoToAdd(player1, Color.BLUE));
+        assertThrows(IllegalStateException.class, () -> removeAstronautState.chooseDoubleEngine(player1, new DoubleEngine(SMOOTH, SMOOTH, SMOOTH, FUNCTION, 1), new BatteryComponent(SMOOTH, SMOOTH, SMOOTH, UNIVERSAL, 1, 2)));
+        assertThrows(IllegalStateException.class, () -> removeAstronautState.chooseEngineComponent(player1, List.of()));
+        assertThrows(IllegalStateException.class, () -> removeAstronautState.choosePlanet(player1, 0));
         assertThrows(IllegalStateException.class, () -> removeAstronautState.chooseToAttack(player1, true));
-        assertThrows(IllegalStateException.class, () -> removeAstronautState.declareCabines(player1, null));
+        assertThrows(IllegalStateException.class, () -> removeAstronautState.declareCabines(player1, List.of()));
         assertThrows(IllegalStateException.class, () -> removeAstronautState.declareCannonPower(player1));
-        assertThrows(IllegalStateException.class, () -> removeAstronautState.declareDoubleCannon(player1, null, null));
-        assertThrows(IllegalStateException.class, () -> removeAstronautState.declareEnginePower(player1, null));
-        assertThrows(IllegalStateException.class, () -> removeAstronautState.declarePurpleAlien(player1, null));
-        assertThrows(IllegalStateException.class, () -> removeAstronautState.declareSingleCannon(player1, null));
-        assertThrows(IllegalStateException.class, () -> removeAstronautState.deselectDoubleCannon(player1, null, null));
-        assertThrows(IllegalStateException.class, () -> removeAstronautState.deselectDoubleEngine(player1, null, null));
+        assertThrows(IllegalStateException.class, () -> removeAstronautState.declareDoubleCannon(player1, new DoubleCannon(FUNCTION, SMOOTH, SMOOTH,SMOOTH, 1), new BatteryComponent(SMOOTH, SMOOTH, SMOOTH, UNIVERSAL, 1, 2)));
+        assertThrows(IllegalStateException.class, () -> removeAstronautState.declareEnginePower(player1, List.of()));
+        assertThrows(IllegalStateException.class, () -> removeAstronautState.deselectDoubleCannon(player1, new DoubleCannon(FUNCTION, SMOOTH, SMOOTH,SMOOTH, 1), new BatteryComponent(SMOOTH, SMOOTH, SMOOTH, UNIVERSAL, 1, 2)));
+        assertThrows(IllegalStateException.class, () -> removeAstronautState.deselectDoubleEngine(player1, new DoubleEngine(SMOOTH, SMOOTH, SMOOTH, FUNCTION, 1), new BatteryComponent(SMOOTH, SMOOTH, SMOOTH, UNIVERSAL, 1, 2)));
         assertThrows(IllegalStateException.class, () -> removeAstronautState.drawCard(player1));
-        assertThrows(IllegalStateException.class, () -> removeAstronautState.endState(player1));
-        assertThrows(IllegalStateException.class, () -> removeAstronautState.finishAction(player1));
-        assertThrows(IllegalStateException.class, () -> removeAstronautState.goBack(player1));
-        assertThrows(IllegalStateException.class, () -> removeAstronautState.land(player1));
-        assertThrows(IllegalStateException.class, () -> removeAstronautState.landOnStation(player1, true));
-        assertThrows(IllegalStateException.class, () -> removeAstronautState.landToShip(player1, true));
         assertThrows(IllegalStateException.class, () -> removeAstronautState.pass(player1));
-        assertThrows(IllegalStateException.class, () -> removeAstronautState.pickDeck(player1, 1));
-        assertThrows(IllegalStateException.class, () -> removeAstronautState.putComponent(player1, 1, 1));
-        assertThrows(IllegalStateException.class, () -> removeAstronautState.removeBattery(player1, null));
-        assertThrows(IllegalStateException.class, () -> removeAstronautState.removeCargo(player1, Color.RED, null));
+        assertThrows(IllegalStateException.class, () -> removeAstronautState.pickDeck(player1, 0));
+        assertThrows(IllegalStateException.class, () -> removeAstronautState.putComponent(player1, 0, 0));
+        assertThrows(IllegalStateException.class, () -> removeAstronautState.ready(player1));
+        assertThrows(IllegalStateException.class, () -> removeAstronautState.removeAstronaut(player1, new Cabine(SMOOTH, SMOOTH, SMOOTH, UNIVERSAL, 1, false)));
+        assertThrows(IllegalStateException.class, () -> removeAstronautState.removeBattery(player1, new BatteryComponent(SMOOTH, SMOOTH, SMOOTH, UNIVERSAL, 1, 2)));
+        assertThrows(IllegalStateException.class, () -> removeAstronautState.removeCargo(player1, Color.BLUE, new CargoHold(SMOOTH, SMOOTH, SMOOTH, UNIVERSAL, 1, false, 2)));
+        assertThrows(IllegalStateException.class, () -> removeAstronautState.removeCargo(player1, 0, new CargoHold(SMOOTH, SMOOTH, SMOOTH, UNIVERSAL, 1, false, 2), 1, new CargoHold(SMOOTH, SMOOTH, SMOOTH, UNIVERSAL, 1, false, 2)));
         assertThrows(IllegalStateException.class, () -> removeAstronautState.shiftClockWise90(player1));
         assertThrows(IllegalStateException.class, () -> removeAstronautState.takeComponent(player1));
         assertThrows(IllegalStateException.class, () -> removeAstronautState.throwDices(player1));

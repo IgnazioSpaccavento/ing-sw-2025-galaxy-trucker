@@ -43,7 +43,7 @@ public class NoActionState extends GameState {
     public void bookComponent(Player player) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void chooseBrownAlien(Player player, Cabine chosenCabine) {throw new IllegalStateException("Wrong State");}
+    public void chooseCabine(Player player, Cabine cabine) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void chooseCabine(Player player, Cabine cabine, int chosen) {throw new IllegalStateException("Wrong State");}
@@ -85,12 +85,6 @@ public class NoActionState extends GameState {
     public void declareEnginePower(Player player, List<Point> engine) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void declarePurpleAlien(Player player, Cabine cabine) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void declareSingleCannon(Player player, SingleCannon cannon) {throw new IllegalStateException("Wrong State");}
-
-    @Override
     public void declareDoubleCannon(Player player, DoubleCannon cannon) {throw new IllegalStateException("Wrong State");}
 
     @Override
@@ -104,24 +98,6 @@ public class NoActionState extends GameState {
 
     @Override
     public AdventureCard drawCard(Player player) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void endState(Player player) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void finishAction(Player player) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void goBack(Player player) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void land(Player player) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void landOnStation(Player player, boolean land) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void landToShip(Player player, boolean land) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void leaveComponent(Player player) {

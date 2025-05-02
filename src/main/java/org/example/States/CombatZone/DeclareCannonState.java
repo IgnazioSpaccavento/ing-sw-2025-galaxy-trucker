@@ -169,9 +169,7 @@ public class DeclareCannonState extends CombatZoneState {
     }
 
     @Override
-    public void declareDoubleCannon(Player player, DoubleCannon cannon, BatteryComponent battery) {
-
-    }
+    public void declareDoubleCannon(Player player, DoubleCannon cannon, BatteryComponent battery) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void addCargo(Player player, Color color){throw new IllegalStateException("Wrong State");}
@@ -180,19 +178,10 @@ public class DeclareCannonState extends CombatZoneState {
     public void addCargos(Player player, List<MutablePair<Point, Color>> addedCargo) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void bookComponent(Player player) {
-
-    }
-
-    public void bookComponent(Player player, int idComponent) {throw new IllegalStateException("Wrong State");}
+    public void bookComponent(Player player) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void chooseBrownAlien(Player player, Cabine chosenCabine) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void chooseCabine(Player player, Cabine cabine) {
-
-    }
+    public void chooseCabine(Player player, Cabine cabine) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void chooseCabine(Player player, Cabine cabine, int chosen) {throw new IllegalStateException("Wrong State");}
@@ -218,7 +207,6 @@ public class DeclareCannonState extends CombatZoneState {
     @Override
     public void choosePlanet(Player player, int indexOfPlanet) {throw new IllegalStateException("Wrong State");}
 
-
     @Override
     public void chooseToAttack(Player player, boolean choice) {throw new IllegalStateException("Wrong State");}
 
@@ -227,12 +215,6 @@ public class DeclareCannonState extends CombatZoneState {
 
     @Override
     public void declareEnginePower(Player player, List<Point> engine) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void declarePurpleAlien(Player player, Cabine cabine) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void declareSingleCannon(Player player, SingleCannon cannon) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void deselectDoubleCannon(Player player, DoubleCannon cannon, BatteryComponent battery) {throw new IllegalStateException("Wrong State");}
@@ -263,9 +245,7 @@ public class DeclareCannonState extends CombatZoneState {
     }
 
     @Override
-    public void putComponent(Player player, int x, int y) {
-
-    }
+    public void putComponent(Player player, int x, int y) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void removeAstronaut(Player player, Cabine cabine) {throw new IllegalStateException("Wrong State");}
@@ -283,14 +263,10 @@ public class DeclareCannonState extends CombatZoneState {
     public void addCargo(Player player, Color color, CargoHold cargoHold) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void shiftClockWise90(Player player) {
-
-    }
+    public void shiftClockWise90(Player player) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void takeComponent(Player player) {
-
-    }
+    public void takeComponent(Player player) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void takeBookedComponent(Player player, int index) {

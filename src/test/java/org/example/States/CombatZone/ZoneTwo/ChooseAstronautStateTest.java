@@ -122,7 +122,6 @@ class ChooseAstronautStateTest {
         assertThrows(IllegalStateException.class, () -> chooseAstronautState.addBattery(player1, null));
         assertThrows(IllegalStateException.class, () -> chooseAstronautState.addCargo(player1, Color.RED, null));
         assertThrows(IllegalStateException.class, () -> chooseAstronautState.bookComponent(player1));
-        assertThrows(IllegalStateException.class, () -> chooseAstronautState.chooseBrownAlien(player1, null));
         assertThrows(IllegalStateException.class, () -> chooseAstronautState.chooseCabine(player1, null, 1));
         assertThrows(IllegalStateException.class, () -> chooseAstronautState.chooseCabineComponent(player1, null, 1));
         assertThrows(IllegalStateException.class, () -> chooseAstronautState.chooseCargoHoldComponent(player1, null));
@@ -135,17 +134,9 @@ class ChooseAstronautStateTest {
         assertThrows(IllegalStateException.class, () -> chooseAstronautState.declareCannonPower(player1));
         assertThrows(IllegalStateException.class, () -> chooseAstronautState.declareDoubleCannon(player1, null, null));
         assertThrows(IllegalStateException.class, () -> chooseAstronautState.declareEnginePower(player1, null));
-        assertThrows(IllegalStateException.class, () -> chooseAstronautState.declarePurpleAlien(player1, null));
-        assertThrows(IllegalStateException.class, () -> chooseAstronautState.declareSingleCannon(player1, null));
         assertThrows(IllegalStateException.class, () -> chooseAstronautState.deselectDoubleCannon(player1, null, null));
         assertThrows(IllegalStateException.class, () -> chooseAstronautState.deselectDoubleEngine(player1, null, null));
         assertThrows(IllegalStateException.class, () -> chooseAstronautState.drawCard(player1));
-        assertThrows(IllegalStateException.class, () -> chooseAstronautState.endState(player1));
-        assertThrows(IllegalStateException.class, () -> chooseAstronautState.finishAction(player1));
-        assertThrows(IllegalStateException.class, () -> chooseAstronautState.goBack(player1));
-        assertThrows(IllegalStateException.class, () -> chooseAstronautState.land(player1));
-        assertThrows(IllegalStateException.class, () -> chooseAstronautState.landOnStation(player1, true));
-        assertThrows(IllegalStateException.class, () -> chooseAstronautState.landToShip(player1, true));
         assertThrows(IllegalStateException.class, () -> chooseAstronautState.pass(player1));
         assertThrows(IllegalStateException.class, () -> chooseAstronautState.pickDeck(player1, 1));
         assertThrows(IllegalStateException.class, () -> chooseAstronautState.putComponent(player1, 1, 1));

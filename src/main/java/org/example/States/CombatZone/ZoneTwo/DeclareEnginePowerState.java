@@ -137,15 +137,10 @@ public class DeclareEnginePowerState extends CombatZoneState {
     public void addCargos(Player player, List<MutablePair<Point, Color>> addedCargo) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void chooseCabine(Player player, Cabine cabine) {
-
-    }
+    public void chooseCabine(Player player, Cabine cabine) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void bookComponent(Player player) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void chooseBrownAlien(Player player, Cabine chosenCabine) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void chooseCabine(Player player, Cabine cabine, int chosen) {throw new IllegalStateException("Wrong State");}
@@ -190,42 +185,13 @@ public class DeclareEnginePowerState extends CombatZoneState {
     public void declareEnginePower(Player player, List<Point> engine) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void declarePurpleAlien(Player player, Cabine cabine) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void declareSingleCannon(Player player, SingleCannon cannon) {throw new IllegalStateException("Wrong State");}
-
-    @Override
     public void deselectDoubleCannon(Player player, DoubleCannon cannon, BatteryComponent battery) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void deselectDoubleEngine(Player player, DoubleEngine engine, BatteryComponent component) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void drawCard(Player player) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void endState(Player player) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void finishAction(Player player) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void goBack(Player player) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void land(Player player) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void landOnStation(Player player, boolean land) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void landToShip(Player player, boolean land) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public AdventureCard drawCard(Player player) {
-        throw new IllegalStateException("Wrong State");
-    }
+    public AdventureCard drawCard(Player player) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void leaveComponent(Player player) {

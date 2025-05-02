@@ -82,7 +82,7 @@ public class BigCannonFireState extends PiratesState {
     public void bookComponent(Player player) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void chooseBrownAlien(Player player, Cabine chosenCabine) {throw new IllegalStateException("Wrong State");}
+    public void chooseCabine(Player player, Cabine cabine) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void chooseCabine(Player player, Cabine cabine, int chosen) {throw new IllegalStateException("Wrong State");}
@@ -127,12 +127,6 @@ public class BigCannonFireState extends PiratesState {
     public void declareEnginePower(Player player, List<Point> engine) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void declarePurpleAlien(Player player, Cabine cabine) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void declareSingleCannon(Player player, SingleCannon cannon) {throw new IllegalStateException("Wrong State");}
-
-    @Override
     public void deselectDoubleCannon(Player player, DoubleCannon cannon, BatteryComponent battery) {throw new IllegalStateException("Wrong State");}
 
     @Override
@@ -143,21 +137,6 @@ public class BigCannonFireState extends PiratesState {
 
     @Override
     public void declareCabines(Player player, List<Point> hitCabin) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void finishAction(Player player) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void goBack(Player player) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void land(Player player) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void landOnStation(Player player, boolean land) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void landToShip(Player player, boolean land) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void leaveComponent(Player player) {
@@ -208,6 +187,4 @@ public class BigCannonFireState extends PiratesState {
     @Override
     public void addAstronaut(Player player, Cabine cabin) {throw new IllegalStateException("Wrong State");}
 
-    @Override
-    public void endState(Player player) {throw new IllegalStateException("Wrong State");}
 }

@@ -133,11 +133,6 @@ public class LandShip extends AbandonedShipState {
     }
 
     @Override
-    public void chooseBrownAlien(Player player, Cabine chosenCabine) {
-        throw new IllegalStateException("Wrong State");
-    }
-
-    @Override
     public void chooseCabine(Player player, Cabine cabine) {
         throw new IllegalStateException("Wrong State");
     }
@@ -207,16 +202,6 @@ public class LandShip extends AbandonedShipState {
 
     @Override
     public void declareEnginePower(Player player, List<Point> engine) {
-        throw new IllegalStateException("Wrong State");
-    }
-
-    @Override
-    public void declarePurpleAlien(Player player, Cabine cabine) {
-        throw new IllegalStateException("Wrong State");
-    }
-
-    @Override
-    public void declareSingleCannon(Player player, SingleCannon cannon) {
         throw new IllegalStateException("Wrong State");
     }
 

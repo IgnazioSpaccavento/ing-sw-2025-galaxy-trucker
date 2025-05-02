@@ -179,7 +179,6 @@ class RemoveCargoStateTest {
         assertThrows(IllegalStateException.class, () -> removeCargoState.addAstronaut(player1, null));
         assertThrows(IllegalStateException.class, () -> removeCargoState.addBattery(player1, null));
         assertThrows(IllegalStateException.class, () -> removeCargoState.bookComponent(player1));
-        assertThrows(IllegalStateException.class, () -> removeCargoState.chooseBrownAlien(player1, null));
         assertThrows(IllegalStateException.class, () -> removeCargoState.chooseCabine(player1, null, 1));
         assertThrows(IllegalStateException.class, () -> removeCargoState.chooseCabineComponent(player1, null, 1));
         assertThrows(IllegalStateException.class, () -> removeCargoState.chooseCargoHoldComponent(player1, null));
@@ -192,17 +191,9 @@ class RemoveCargoStateTest {
         assertThrows(IllegalStateException.class, () -> removeCargoState.declareCannonPower(player1));
         assertThrows(IllegalStateException.class, () -> removeCargoState.declareDoubleCannon(player1, null, null));
         assertThrows(IllegalStateException.class, () -> removeCargoState.declareEnginePower(player1, null));
-        assertThrows(IllegalStateException.class, () -> removeCargoState.declarePurpleAlien(player1, null));
-        assertThrows(IllegalStateException.class, () -> removeCargoState.declareSingleCannon(player1, null));
         assertThrows(IllegalStateException.class, () -> removeCargoState.deselectDoubleCannon(player1, null, null));
         assertThrows(IllegalStateException.class, () -> removeCargoState.deselectDoubleEngine(player1, null, null));
         assertThrows(IllegalStateException.class, () -> removeCargoState.drawCard(player1));
-        assertThrows(IllegalStateException.class, () -> removeCargoState.endState(player1));
-        assertThrows(IllegalStateException.class, () -> removeCargoState.finishAction(player1));
-        assertThrows(IllegalStateException.class, () -> removeCargoState.goBack(player1));
-        assertThrows(IllegalStateException.class, () -> removeCargoState.land(player1));
-        assertThrows(IllegalStateException.class, () -> removeCargoState.landOnStation(player1, true));
-        assertThrows(IllegalStateException.class, () -> removeCargoState.landToShip(player1, true));
         assertThrows(IllegalStateException.class, () -> removeCargoState.pass(player1));
         assertThrows(IllegalStateException.class, () -> removeCargoState.pickDeck(player1, 1));
         assertThrows(IllegalStateException.class, () -> removeCargoState.putComponent(player1, 1, 1));

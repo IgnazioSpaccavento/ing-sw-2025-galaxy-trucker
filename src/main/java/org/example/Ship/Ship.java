@@ -123,7 +123,7 @@ public abstract class Ship{
         for (MutablePair<Component, Point> pair : componentPairs)
             if (pair.getValue().equals(point))
                 return true;
-        return false
+        return false;
     }
 
     public Component[][] getShipMatrix() {return this.shipMatrix;}
