@@ -2,13 +2,18 @@ package org.example.States.CombatZone.ZoneTwo;
 
 import java.awt.Color;
 import java.awt.Point;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 
 import org.example.AdventureCard.AdventureCard;
 import org.example.AdventureCard.CombatZone;
-import org.example.Components.*;
+import org.example.Components.BatteryComponent;
+import org.example.Components.Cabine;
+import org.example.Components.CargoHold;
+import org.example.Components.Component;
+import org.example.Components.DoubleCannon;
+import org.example.Components.DoubleEngine;
+import org.example.Components.SingleCannon;
 import org.example.DataStructures.MutablePair;
 import org.example.Game;
 import org.example.Player;
@@ -18,7 +23,7 @@ public class RemoveCargoState extends CombatZoneState {
     HashMap<Color, Integer> cargoToRemove;
     Player playerWeak;
     HashMap<Color, Integer> cargoRemoved;
-    List<BatteryComponent> batteryRemoved;
+    HashMap<BatteryComponent, Integer> batteryRemoved;
     int batteryToRemove;
     boolean cargoAllRemoved;
 
@@ -27,7 +32,8 @@ public class RemoveCargoState extends CombatZoneState {
         setCargoHashMap();
         playerWeak = card.getPlayerTwo();
         cargoAllRemoved = checkIfCargoIsPresent();
-        batteryRemoved = new ArrayList<>();
+        batteryRemoved = new HashMap<>();
+        cargoRemoved = new HashMap<>();
         batteryToRemove = card.getNumZoneTwo();
         for(Color c : cargoToRemove.keySet()){
             batteryToRemove -= cargoToRemove.get(c);
@@ -65,8 +71,8 @@ public class RemoveCargoState extends CombatZoneState {
         cargoRemoved.put(color, cargoRemoved.get(color) - 1);
         cargoHold.addCargo(color);
         cargoAllRemoved = false;
-        for(BatteryComponent b : batteryRemoved){
-            b.addBattery();
+        for(BatteryComponent b : batteryRemoved.keySet()){
+            b.addBattery(batteryRemoved.get(b));
         }
         batteryRemoved.clear();
     }
@@ -76,11 +82,11 @@ public class RemoveCargoState extends CombatZoneState {
         if(!player.equals(playerWeak)) {
             throw new IllegalArgumentException(player.getNickname() + "aren't able to remove cargo");
         }
-        if(!cargoHold.getCargo().contains(color)) {
-            throw new IllegalArgumentException(color + "aren't able to remove this color of cargo from this Cargo Hold");
-        }
         if(cargoAllRemoved) {
             throw new IllegalArgumentException(player.getNickname() + ", you have to remove batteries");
+        }
+        if(!cargoHold.getCargo().contains(color)) {
+            throw new IllegalArgumentException(color + "aren't able to remove this color of cargo from this Cargo Hold");
         }
         cargoRemoved.put(color, cargoRemoved.getOrDefault(color, 0) + 1);
         cargoHold.removeCargo(color);
@@ -92,11 +98,40 @@ public class RemoveCargoState extends CombatZoneState {
         if(!player.equals(playerWeak)) {
             throw new IllegalArgumentException(player.getNickname() + "aren't able to remove cargo");
         }
+
         if(!cargoAllRemoved) {
             throw new IllegalArgumentException(player.getNickname() + ", you have to remove all cargo before");
         }
-        batteryRemoved.add(battery);
-        battery.removeBattery();
+
+        boolean flag = false;
+
+        List<MutablePair<Component, Point>> playerBattery = player.getShip().getComponentType(BatteryComponent.class);
+        for(MutablePair<Component, Point> p : playerBattery){
+            BatteryComponent b = (BatteryComponent) p.getKey();
+            if(b.equals(battery)){
+                flag = true;
+            }
+        }
+        if(!flag){
+            throw new IllegalArgumentException(player.getNickname() + ", you can't add this battery");
+        }
+
+        flag = false;
+
+        for(BatteryComponent b: batteryRemoved.keySet()){
+            if(b.equals(battery)){
+                if(batteryRemoved.get(b) == b.getAvailability()){
+                    batteryRemoved.put(b, 0);
+                }else{
+                    batteryRemoved.put(b, batteryRemoved.get(b) + 1);
+                }
+                flag = true;
+                break;
+            }
+        }
+        if(!flag){
+            batteryRemoved.put(battery, 1);
+        }
     }
 
     @Override
@@ -109,204 +144,127 @@ public class RemoveCargoState extends CombatZoneState {
                 throw new IllegalArgumentException(player.getNickname() + ", you haven't selected the exact number of " + c + " cargo.");
             }
         }
-        if(batteryRemoved.size() != batteryToRemove) {
+        int lessBattery = 0;
+        for(BatteryComponent b : batteryRemoved.keySet()){
+            lessBattery += batteryRemoved.get(b);
+        }
+        if(lessBattery != batteryToRemove) {
             throw new IllegalArgumentException();
         }
         card.nextState();
     }
 
     @Override
-    public void activate(Player player, BatteryComponent batteryComponent) {
-
+    public String stateToString(){
+        return "Remove Cargo State";
     }
 
     @Override
-    public void addAstronaut(Player player, Cabine cabin) {
-
-    }
+    public void addCargo(Player player, Color color){throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void addBattery(Player player, BatteryComponent batteryComponent) {
-
-    }
+    public void activate(Player player, BatteryComponent battery) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void addCargo(Player player, Color color) {
-
-    }
+    public void addAstronaut(Player player, Cabine cabin) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void addCargos(Player player, List<MutablePair<Point, Color>> addedCargo) {
-
-    }
+    public void addCargos(Player player, List<MutablePair<Point, Color>> addedCargo) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void bookComponent(Player player) {
-
-    }
+    public void addBattery(Player player, BatteryComponent battery) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void chooseBrownAlien(Player player, Cabine chosenCabine) {
-
-    }
+    public void bookComponent(Player player) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void chooseCabine(Player player, Cabine cabine) {
-
-    }
+    public void chooseCabine(Player player, Cabine cabine) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void chooseCabine(Player player, Cabine cabine, int chosen) {
-
-    }
+    public void chooseCabine(Player player, Cabine cabine, int chosen) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void chooseCabineComponent(Player player, Cabine cabine, int astros) {
-
-    }
+    public void chooseCabineComponent(Player player, Cabine cabine, int astros) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void chooseCabineComponent(Player player, List<MutablePair<Point, Integer>> chosenCabAndAstros) {
-
-    }
+    public void chooseCabineComponent(Player player, List<MutablePair<Point, Integer>> chosenCabAndAstros) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void chooseCargoHoldComponent(Player player, List<Point> cargoHolds) {
-
-    }
+    public void chooseCargoHoldComponent(Player player, List<Point> cargoHolds) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void chooseCargoToAdd(Player player, Color cargo) {
-
-    }
+    public void chooseCargoToAdd(Player player, Color cargo) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void chooseDoubleEngine(Player player, DoubleEngine doubleEngine, BatteryComponent batteryComponent) {
-
-    }
+    public void chooseDoubleEngine(Player player, DoubleEngine doubleEngine, BatteryComponent batteryComponent) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void chooseEngineComponent(Player player, List<Point> engines) {
-
-    }
+    public void chooseEngineComponent(Player player, List<Point> engines) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void choosePlanet(Player player, int indexOfPlanet) {
-
-    }
+    public void choosePlanet(Player player, int indexOfPlanet) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void chooseToAttack(Player player, boolean choice) {
-
-    }
+    public void chooseToAttack(Player player, boolean choice) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void declareCabines(Player player, List<Point> hitCabin) {
-
-    }
+    public void declareCabines(Player player, List<Point> hitCabin) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void declareCannonPower(Player player) {
-
-    }
+    public void declareCannonPower(Player player) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void declareDoubleCannon(Player player, DoubleCannon cannon) {
-
-    }
+    public void declareDoubleCannon(Player player, DoubleCannon cannon) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void declareDoubleCannon(Player player, DoubleCannon cannon, BatteryComponent battery) {
-
-    }
+    public void declareDoubleCannon(Player player, DoubleCannon cannon, BatteryComponent battery) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void declareEnginePower(Player player, List<Point> engine) {
-
-    }
+    public void declareEnginePower(Player player, List<Point> engine) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void declarePurpleAlien(Player player, Cabine cabine) {
-
-    }
+    public void deselectDoubleCannon(Player player, DoubleCannon cannon, BatteryComponent battery) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void declareSingleCannon(Player player, SingleCannon cannon) {
-
-    }
+    public void deselectDoubleEngine(Player player, DoubleEngine engine, BatteryComponent component) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void deselectDoubleCannon(Player player, DoubleCannon cannon, BatteryComponent battery) {
-
-    }
+    public AdventureCard drawCard(Player player) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void deselectDoubleEngine(Player player, DoubleEngine engineComponent) {
-
-    }
+    public void deselectDoubleEngine(Player player, DoubleEngine engineComponent){throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void deselectDoubleEngine(Player player, DoubleEngine engine, BatteryComponent component) {
-
-    }
-
-    @Override
-    public AdventureCard drawCard(Player player) {
+    public void leaveComponent(Player player) {
         throw new IllegalStateException("Wrong State");
     }
 
     @Override
-    public void leaveComponent(Player player) {
-
-    }
+    public void pass(Player player) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void pass(Player player) {
-
-    }
+    public List<AdventureCard> pickDeck(Player player, int deckIndex) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public List<AdventureCard> pickDeck(Player player, int deckIndex) {
-        return List.of();
-    }
+    public void putComponent(Player player, int x, int y) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void putComponent(Player player, int x, int y) {
-
-    }
+    public void removeAstronaut(Player player, Cabine cabine) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void removeAstronaut(Player player, Cabine cabine) {
-
-    }
+    public void removeCargo(Player player, int indexCargo1, CargoHold cargoHold1, int indexCargo2, CargoHold cargoHold2) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void removeCargo(Player player, int indexCargo1, CargoHold cargoHold1, int indexCargo2, CargoHold cargoHold2) {
-
-    }
+    public void shiftClockWise90(Player player) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void shiftClockWise90(Player player) {
-
-    }
-
-    @Override
-    public String stateToString() {
-        return "";
-    }
-
-    @Override
-    public void takeComponent(Player player) {
-
-    }
+    public void takeComponent(Player player) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void takeBookedComponent(Player player, int index) {
-
+        throw new IllegalStateException("Wrong State");
     }
 
     @Override
-    public void throwDices(Player player) {
-
-    }
+    public void throwDices(Player player) {throw new IllegalStateException("Wrong State");}
 }

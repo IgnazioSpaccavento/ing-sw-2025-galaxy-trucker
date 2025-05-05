@@ -76,7 +76,7 @@ public class CargoStationTest {
 
         Player p1 = game.getRanking().getFirst().getKey();
         Player p2 = game.getRanking().get(1).getKey();
-        state.land(p1);
+        //state.land(p1);
         assertInstanceOf(CargoStation.class, game.getCurrState());
         CargoStation state1 = (CargoStation) game.getCurrState();
 
@@ -100,7 +100,7 @@ public class CargoStationTest {
         Player p1 = game.getRanking().getFirst().getKey();
         Player p2 = game.getRanking().get(1).getKey();
         Player p3 = game.getRanking().get(2).getKey();
-        state.land(p1);
+        //state.land(p1);
         assertInstanceOf(CargoStation.class, game.getCurrState());
         CargoStation state1 = (CargoStation) game.getCurrState();
 
@@ -140,7 +140,7 @@ public class CargoStationTest {
         Player p1 = game.getRanking().getFirst().getKey();
         Player p2 = game.getRanking().get(1).getKey();
         Player p3 = game.getRanking().get(2).getKey();
-        state.land(p1);
+        //state.land(p1);
         assertInstanceOf(CargoStation.class, game.getCurrState());
         CargoStation state1 = (CargoStation) game.getCurrState();
 

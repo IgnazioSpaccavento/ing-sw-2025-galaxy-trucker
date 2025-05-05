@@ -35,7 +35,6 @@ public abstract class GameState {
 
     public abstract void bookComponent(Player player);
 
-    public abstract void chooseBrownAlien(Player player, Cabine chosenCabine);
     public abstract void chooseCabine(Player player, Cabine cabine);
     public abstract void chooseCabine(Player player, Cabine cabine, int chosen);
     public abstract void chooseCabineComponent(Player player, Cabine cabine, int astros);
@@ -52,8 +51,6 @@ public abstract class GameState {
     public abstract void declareDoubleCannon(Player player, DoubleCannon cannon);
     public abstract void declareDoubleCannon(Player player, DoubleCannon cannon, BatteryComponent battery);
     public abstract void declareEnginePower(Player player, List<Point> engine);
-    public abstract void declarePurpleAlien(Player player, Cabine cabine);
-    public abstract void declareSingleCannon(Player player, SingleCannon cannon);
     public abstract void deselectDoubleCannon(Player player, DoubleCannon cannon, BatteryComponent battery);
     public abstract void deselectDoubleEngine(Player player, DoubleEngine engineComponent);
     public abstract void deselectDoubleEngine(Player player, DoubleEngine engine, BatteryComponent component);

@@ -29,7 +29,6 @@ public class GameController {
     public void addCargos(Player player, List<MutablePair<Point, Color>> addedCargo) {game.getCurrState().addCargos(player, addedCargo);}
     public void addCargo(Player player, Color color, CargoHold cabin) {game.getCurrState().addCargo(player, color, cabin);}
     public void bookComponent(Player player) {game.getCurrState().bookComponent(player);}
-    public void chooseBrownAlien(Player player, Cabine chosenCabine) {game.getCurrState().chooseBrownAlien(player, chosenCabine);}
     public void chooseCabine(Player player, Cabine cabine){game.getCurrState().chooseCabine(player, cabine);}
     public void chooseCabine(Player player, Cabine cabine, int chosen) {game.getCurrState().chooseCabine(player, cabine, chosen);}
     public void chooseCabineComponent(Player player, Cabine cabine, int astros) {game.getCurrState().chooseCabineComponent(player, cabine, astros);}
@@ -44,8 +43,6 @@ public class GameController {
     public void declareCannonPower(Player player) {game.getCurrState().declareCannonPower(player);}
     public void declareDoubleCannon(Player player, DoubleCannon cannon, BatteryComponent battery) {game.getCurrState().declareDoubleCannon(player, cannon, battery);}
     public void declareEnginePower(Player player, List<Point> engine) {game.getCurrState().declareEnginePower(player, engine);}
-    public void declarePurpleAlien(Player player, Cabine cabine) {game.getCurrState().declarePurpleAlien(player, cabine);}
-    public void declareSingleCannon(Player player, SingleCannon cannon) {game.getCurrState().declareSingleCannon(player, cannon);}
     public void deselectDoubleEngine(Player player, DoubleEngine engine){game.getCurrState().deselectDoubleEngine(player, engine);}
     public AdventureCard drawCard(Player player) {return game.getCurrState().drawCard(player);}
     public void leaveComponent(Player player){game.getCurrState().leaveComponent(player);}

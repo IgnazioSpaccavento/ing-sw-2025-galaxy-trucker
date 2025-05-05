@@ -8,5 +8,12 @@ public class SingleCannon extends Component{
     }
 
     @Override
-    public String showComponent(){return "Single Cannon! ID: " + getId();}
+    public String showComponent(){
+        return "Single Cannon! ID: " + getId();
+    }
+    
+    @Override
+    public String printComponent() {
+        return " 🔫" + printDirection() + " ";
+    }
 }

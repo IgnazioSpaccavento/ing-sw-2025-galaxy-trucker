@@ -26,10 +26,11 @@ public class LandShip extends AbandonedShipState {
 
     public LandShip(Game game, AbandonedShip card) {
         super(game);
-        currentPlayer = 0;
+        currentPlayer = -1;
         passPlayer = new ArrayList<>();
         this.card = card;
         playerWhoChoose = -1;
+        moveToNextPlayer();
     }
 
 
@@ -77,7 +78,7 @@ public class LandShip extends AbandonedShipState {
     }
 
     private void moveToNextPlayer() {
-        do {
+       do{
             currentPlayer++;
             if(currentPlayer >= game.getRanking().size()) {
                 break;
@@ -128,11 +129,6 @@ public class LandShip extends AbandonedShipState {
 
     @Override
     public void bookComponent(Player player) {
-        throw new IllegalStateException("Wrong State");
-    }
-
-    @Override
-    public void chooseBrownAlien(Player player, Cabine chosenCabine) {
         throw new IllegalStateException("Wrong State");
     }
 
@@ -206,16 +202,6 @@ public class LandShip extends AbandonedShipState {
 
     @Override
     public void declareEnginePower(Player player, List<Point> engine) {
-        throw new IllegalStateException("Wrong State");
-    }
-
-    @Override
-    public void declarePurpleAlien(Player player, Cabine cabine) {
-        throw new IllegalStateException("Wrong State");
-    }
-
-    @Override
-    public void declareSingleCannon(Player player, SingleCannon cannon) {
         throw new IllegalStateException("Wrong State");
     }
 

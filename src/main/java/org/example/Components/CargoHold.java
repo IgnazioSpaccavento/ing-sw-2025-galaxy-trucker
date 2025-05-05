@@ -23,6 +23,11 @@ public class CargoHold extends Component{
     @Override
     public String showComponent(){return "Cargo Hold! ID: " + getId();}
 
+    @Override
+    public String printComponent() {
+        return " 📦" + printDirection() + " ";
+    }
+
     public boolean getSpecial() {
         return Special;
     }

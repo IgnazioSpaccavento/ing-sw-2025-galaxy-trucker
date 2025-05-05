@@ -16,6 +16,6 @@ public class ChooseCabineRequest extends ClientRequest{
 
     @Override
     public void handle(RMIServer server) throws RemoteException {
-        server.chooseCabin(nickname, x, y);
+        server.chooseCabine(nickname, x, y);
     }
 }

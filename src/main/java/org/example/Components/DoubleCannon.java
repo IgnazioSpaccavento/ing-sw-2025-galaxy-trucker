@@ -9,5 +9,12 @@ public class DoubleCannon extends Component{
     }
 
     @Override
-    public String showComponent(){return "Double Cannon! ID: " + getId();}
+    public String showComponent(){
+        return "Double Cannon! ID: " + getId();
+    }
+    
+    @Override
+    public String printComponent() {
+        return "🔫🔫" + printDirection();
+    }
 }

@@ -11,6 +11,11 @@ public class DoubleEngine extends Component{
     public String showComponent(){return "Double Engine! ID: " + getId();}
 
     @Override
+    public String printComponent() {
+        return "🚂🚂" + printDirection();
+    }
+
+    @Override
     public void shiftClockWise90(){
         throw new IllegalCallerException("Engines can't rotate!");
     }
