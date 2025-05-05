@@ -41,6 +41,7 @@ public class GameController {
     public void chooseToAttack(Player player, boolean choice) {game.getCurrState().chooseToAttack(player, choice);}
     public void declareCabines(Player player, List<Point> hitCabin) {game.getCurrState().declareCabines(player, hitCabin);}
     public void declareCannonPower(Player player) {game.getCurrState().declareCannonPower(player);}
+    public void declareDoubleCannon(Player player, DoubleCannon cannonComponent) {game.getCurrState().declareDoubleCannon(player, cannonComponent);}
     public void declareDoubleCannon(Player player, DoubleCannon cannon, BatteryComponent battery) {game.getCurrState().declareDoubleCannon(player, cannon, battery);}
     public void declareEnginePower(Player player, List<Point> engine) {game.getCurrState().declareEnginePower(player, engine);}
     public void deselectDoubleEngine(Player player, DoubleEngine engine){game.getCurrState().deselectDoubleEngine(player, engine);}

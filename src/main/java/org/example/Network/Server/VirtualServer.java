@@ -21,7 +21,13 @@ public interface VirtualServer extends Remote {
     void bookComponent(String nickname) throws RemoteException;
 
     void chooseCabine(String nickname, int x, int y) throws RemoteException;
+    void chooseDoubleEngine(String nicnkame, int x, int y, int r, int c) throws RemoteException;
+    void choosePlanet(String nickname, int indexOfPlanet) throws RemoteException;
 
+    void declareDoubleCannon(String nickname, int x, int y) throws RemoteException;
+    void declareDoubleCannon2(String nickname, int x, int y, int r, int c) throws RemoteException;
+    void deselectDoubleCannon(String nickname, int x, int y, int r, int c) throws RemoteException;
+    void deselectDoubleEngine(String nickname, int x, int y, int r, int c) throws RemoteException;
     void drawCard(String nickname) throws RemoteException;
 
     void getGameState(String nickname) throws RemoteException;

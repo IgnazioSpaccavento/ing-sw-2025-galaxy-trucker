@@ -335,11 +335,8 @@ public class DefendBigMeteor extends MeteorSwarmState{
     public void bookComponent(Player player) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void chooseCabine(Player player, Cabine cabine) {throw new IllegalStateException("Wrong State");}
-
-    @Override
     public void chooseCabine(Player player, Cabine cabine) {
-
+        throw new IllegalStateException("Wrong state");
     }
 
     @Override
@@ -349,7 +346,9 @@ public class DefendBigMeteor extends MeteorSwarmState{
     public void chooseCabineComponent(Player player, Cabine cabine, int astros) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void Component(Player player, List<MutablePair<Point, Integer>> chosenCabAndAstros) {throw new IllegalStateException("Wrong State");}
+    public void chooseCabineComponent(Player player, List<MutablePair<Point, Integer>> chosenCabAndAstros) {
+
+    }
 
     @Override
     public void chooseCargoHoldComponent(Player player, List<Point> cargoHolds) {throw new IllegalStateException("Wrong State");}

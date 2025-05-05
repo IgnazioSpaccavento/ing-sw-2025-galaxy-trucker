@@ -75,13 +75,16 @@ public class ShipBuildingState extends GameState {
         boolean compatible = checkCompatibility(player, x, y);
         boolean inFront = inFrontOfCannonEngine(player, x, y);
 
-        if(putable && compatible && !inFront){
-            if(ship.getBookedComponents().contains(tookComponent))
-                ship.useBookedComponent(tookComponent);
-
-            Component component = ship.leaveComponent();
-            ship.putComponent(x, y, component);
-        }
+        if(putable){
+            if(compatible){
+                if(!inFront){
+                    if(ship.getBookedComponents().contains(tookComponent))
+                        ship.useBookedComponent(tookComponent);
+                    Component component = ship.leaveComponent();
+                    ship.putComponent(x, y, component);
+                } else throw new IllegalStateException("You can't put a component in front of the [Cannon/Engine] shooter!");
+            } else throw new IllegalStateException("The component's linkages are not compatible to the other components in position: (" + x + ", " + y +")!");
+        } else throw new IllegalArgumentException("You can't put a component isolated from the ship, outside of it or in a place where a component is already put!");
     }
 
     @Override
@@ -102,7 +105,7 @@ public class ShipBuildingState extends GameState {
 
     @Override
     public void shiftClockWise90(Player player) {
-        if(player.getShip().getTookComponent() == null)
+        if(player.getShip().getTookComponent() != null)
             player.getShip().getTookComponent().shiftClockWise90();
         else throw new NullPointerException("You haven't taken any component!");
     }
@@ -152,10 +155,7 @@ public class ShipBuildingState extends GameState {
         int backId = ship.getComponent(x+1, y).getId();
         int leftId = ship.getComponent(x, y-1).getId();
 
-        if(ship.getComponent(x, y).getId() != -2 || ((frontId == -1 || frontId == -2) && (rightId == -1 || rightId == -2) && (backId == -1 || backId == -2) && (leftId == -1 || leftId == -2)))
-            throw new IllegalArgumentException("You can't put a component isolated from the ship, outside of it or in a place where a component is already put!");
-
-        return true;
+        return ship.getComponent(x, y).getId() == -2 && ((frontId != -1 && frontId != -2) || (rightId != -1 && rightId != -2) || (backId != -1 && backId != -2) || (leftId != -1 && leftId != -2));
     }
 
     public boolean checkCompatibility(Player player, int x, int y){
@@ -170,13 +170,13 @@ public class ShipBuildingState extends GameState {
         ConnectionType frontComponentConnection = ship.getComponent(x-1, y).getBack();
         ConnectionType rightComponentConnection = ship.getComponent(x, y+1).getLeft();
         ConnectionType backComponentConnection = ship.getComponent(x+1, y).getFront();
-        ConnectionType leftComponentConnection = ship.getComponent(x, y-1).getBack();
+        ConnectionType leftComponentConnection = ship.getComponent(x, y-1).getRight();
 
         if(front.checkCompatibility(frontComponentConnection) && right.checkCompatibility(rightComponentConnection) && back.checkCompatibility(backComponentConnection) && left.checkCompatibility(leftComponentConnection)) {
             ship.takeComponent(temp);
             return true;
         }
-        else throw new IllegalStateException("The component's linkages are not compatible to the other components in position: (" + x + ", " + y +")!");
+        else return false;
     }
 
     public boolean inFrontOfCannonEngine(Player player, int x, int y){
@@ -187,9 +187,7 @@ public class ShipBuildingState extends GameState {
         ConnectionType backComponentConnection = ship.getComponent(x+1, y).getFront();
         ConnectionType leftComponentConnection = ship.getComponent(x, y-1).getBack();
 
-        if(frontComponentConnection == FUNCTION || rightComponentConnection == FUNCTION || backComponentConnection == FUNCTION || leftComponentConnection == FUNCTION)
-            return true;
-        else throw new IllegalStateException("You can't put a component in front of the [Cannon/Engine] shooter!");
+        return frontComponentConnection == FUNCTION || rightComponentConnection == FUNCTION || backComponentConnection == FUNCTION || leftComponentConnection == FUNCTION;
     }
 
 

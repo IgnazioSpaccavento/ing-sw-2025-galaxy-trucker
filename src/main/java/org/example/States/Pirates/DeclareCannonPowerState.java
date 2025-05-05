@@ -24,6 +24,21 @@ public class DeclareCannonPowerState extends PiratesState{
         this.currentPlayer = currentPlayer;
     }
 
+
+    @Override
+    public void ready(Player player) {
+        if(!allowedToChoose(player, currentPlayer))
+            throw new IllegalStateException("Not your turn!");
+        if (cannonPower + player.getShip().getCannonStrength() > cannonPowerEnemy) {
+            card.nextState();
+        } else if (cannonPower + player.getShip().getCannonStrength()  < cannonPowerEnemy) {
+            card.addDefeatPlayer(player);
+            card.nextPlayer();
+        } else {
+            card.nextPlayer();
+        }
+    }
+
     @Override
     public void declareDoubleCannon(Player player, DoubleCannon cannon, BatteryComponent battery) {
         if(!allowedToChoose(player, currentPlayer))
@@ -55,24 +70,16 @@ public class DeclareCannonPowerState extends PiratesState{
     }
 
     @Override
+    public void declareCannonPower(Player player) {
+
+    }
+
+    @Override
     public void addCargo(Player player, Color color){throw new IllegalStateException("Wrong State");}
 
     @Override
     public void deselectDoubleEngine(Player player, DoubleEngine engine, BatteryComponent component) {throw new IllegalStateException("Wrong State");}
 
-    @Override
-    public void declareCannonPower(Player player) {
-        if(!allowedToChoose(player, currentPlayer))
-            throw new IllegalStateException("Not your turn!");
-        if (cannonPower + player.getShip().getCannonStrength() > cannonPowerEnemy) {
-            card.nextState();
-        } else if (cannonPower + player.getShip().getCannonStrength()  < cannonPowerEnemy) {
-            card.addDefeatPlayer(player);
-            card.nextPlayer();
-        } else {
-            card.nextPlayer();
-        }
-    }
 
     public double getCannonPower() {return this.cannonPower;}
 
@@ -150,8 +157,6 @@ public class DeclareCannonPowerState extends PiratesState{
     @Override
     public void putComponent(Player player, int x, int y) {throw new IllegalStateException("Wrong State");}
 
-    @Override
-    public void ready(Player player) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void removeAstronaut(Player player, Cabine cabine) {throw new IllegalStateException("Wrong State");}

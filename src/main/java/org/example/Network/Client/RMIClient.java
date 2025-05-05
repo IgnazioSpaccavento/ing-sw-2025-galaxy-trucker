@@ -87,12 +87,85 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
                     stub.createNewRequest(new ChooseCabineRequest(associatedPlayer.getNickname(), x, y));
                     break;
                 }
+                case "choose double engine + battery":{
+                    System.out.println("Choose a double engine!");
+                    System.out.println("> Select row: ");
+                    int x = in.nextInt();
+                    System.out.println("> Select column: ");
+                    int y = in.nextInt();
+                    System.out.println("Choose a Battery Component!");
+                    System.out.println("> Select row: ");
+                    int r = in.nextInt();
+                    System.out.println("> Select column: ");
+                    int c = in.nextInt();
+
+                    stub.createNewRequest(new ChooseDoubleEngineRequest(associatedPlayer.getNickname(), x, y, r, c));
+                    break;
+                }
+                case "choose planet":{
+
+                }
+                case "declare double cannon":{
+                    System.out.println("Choose a Double Cannon!");
+                    System.out.println("> Select row: ");
+                    int x = in.nextInt();
+                    System.out.println("> Select column: ");
+                    int y = in.nextInt();
+
+                    stub.createNewRequest(new DeclareDoubleCannonRequest(associatedPlayer.getNickname(), x, y));
+                    break;
+                }
+                case "declare double cannon + battery":{
+                    System.out.println("Choose a Double Cannon!");
+                    System.out.println("> Select row: ");
+                    int x = in.nextInt();
+                    System.out.println("> Select column: ");
+                    int y = in.nextInt();
+                    System.out.println("Choose a Battery Component!");
+                    System.out.println("> Select row: ");
+                    int r = in.nextInt();
+                    System.out.println("> Select column: ");
+                    int c = in.nextInt();
+
+                    stub.createNewRequest(new DeclareDoubleCannon2Request(associatedPlayer.getNickname(), x, y, r, c));
+                    break;
+                }
+                case "deselect double cannon + battery":{
+                    System.out.println("Deselect a Double Cannon!");
+                    System.out.println("> Select row: ");
+                    int x = in.nextInt();
+                    System.out.println("> Select column: ");
+                    int y = in.nextInt();
+                    System.out.println("Choose a Battery Component!");
+                    System.out.println("> Select row: ");
+                    int r = in.nextInt();
+                    System.out.println("> Select column: ");
+                    int c = in.nextInt();
+
+                    stub.createNewRequest(new DeselectDoubleCannonRequest(associatedPlayer.getNickname(), x, y, r, c));
+                    break;
+                }
+                case "deselect double engine + battery":{
+                    System.out.println("Deselect a double engine!");
+                    System.out.println("> Select row: ");
+                    int x = in.nextInt();
+                    System.out.println("> Select column: ");
+                    int y = in.nextInt();
+                    System.out.println("Choose a Battery Component!");
+                    System.out.println("> Select row: ");
+                    int r = in.nextInt();
+                    System.out.println("> Select column: ");
+                    int c = in.nextInt();
+
+                    stub.createNewRequest(new ChooseDoubleEngineRequest(associatedPlayer.getNickname(), x, y, r, c));
+                    break;
+                }
                 case "draw card":{
                     System.out.print("> ");
                     stub.createNewRequest(new DrawCardRequest(associatedPlayer.getNickname()));
                     break;
                 }
-                case "get state":{
+                case "state":{
                     System.out.print("> ");
                     stub.createNewRequest(new GetCurrentStateRequest(associatedPlayer.getNickname()));
                     break;
@@ -169,9 +242,14 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
                     stub.createNewRequest(new ThrowDicesRequest(associatedPlayer.getNickname()));
                     break;
                 }
-                default:{
-                    stub.chat(associatedPlayer.getNickname(), input);
+                case "chat":{
+                    System.out.println("Type a message:");
+                    String message = in.nextLine();
+                    stub.chat(associatedPlayer.getNickname(), message);
                     break;
+                }
+                default: {
+                    System.out.println(input + " command does not exist!");
                 }
             }
 
@@ -222,7 +300,13 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
     @Override
     public int selectLevel() throws RemoteException {
         Scanner scanner = new Scanner(System.in);
-        return scanner.nextInt();
+        int level;
+        do {
+            System.out.print("Select level (1 or 2): ");
+            level = scanner.nextInt();
+        } while (level != 1 && level != 2);
+
+        return level;
     }
 
 

@@ -185,7 +185,6 @@ public class RMIServer implements VirtualServer {
                 clients.add(client);
                 if(clients.size() == 1) {
                     initGame();
-                    client.receiveMessage("> Select level: (1 or 2)");
                     game.setLevel(client.selectLevel());
                 }
             } else throw new IllegalAccessException("Server full");
@@ -276,6 +275,7 @@ public class RMIServer implements VirtualServer {
                 client.receiveError(e.getMessage());
             }
         }
+        else client.receiveError("You must select a battery component!");
     }
 
 
@@ -296,14 +296,110 @@ public class RMIServer implements VirtualServer {
     public void chooseCabine(String nickname, int x, int y) throws RemoteException {
         Player player = playerMap.get(nickname);
         Ship ship = player.getShip();
+        VirtualView client = clientMap.get(nickname);
         if(ship.isCorrectComponent(Cabine.class, new Point(x, y))){
             try{
                 controller.chooseCabine(player, (Cabine) ship.getComponent(x, y));
             }catch (IllegalStateException | IllegalArgumentException e){
-                clientMap.get(nickname).receiveError(e.getMessage());
+                client.receiveError(e.getMessage());
             }
         }
-        else clientMap.get(nickname).receiveError("You must select a cabin!");
+        else client.receiveError("You must select a cabin!");
+    }
+
+    @Override
+    public void chooseDoubleEngine(String nickname, int x, int y, int r, int c) throws RemoteException {
+        Player player = playerMap.get(nickname);
+        Ship ship = player.getShip();
+        VirtualView client = clientMap.get(nickname);
+        if(ship.isCorrectComponent(DoubleEngine.class, new Point(x, y))){
+            if(ship.isCorrectComponent(BatteryComponent.class, new Point(r, c))){
+                try{
+                    controller.chooseDoubleEngine(player, (DoubleEngine) ship.getComponent(x, y), (BatteryComponent) ship.getComponent(r, c));
+                    client.receiveMessage("Correctly selected!");
+                }catch (IllegalStateException | IllegalArgumentException e){
+                    client.receiveError(e.getMessage());
+                }
+            } else client.receiveError("You must select a Battery Component!");
+        } else client.receiveError("You must select a Double Engine!");
+    }
+
+   @Override
+   public void choosePlanet(String nickname, int indexOfPlanet) throws RemoteException{
+       Player player = playerMap.get(nickname);
+       Ship ship = player.getShip();
+       VirtualView client = clientMap.get(nickname);
+       try{
+           controller.choosePlanet(player, indexOfPlanet);
+           client.receiveMessage("Landing on planet " + indexOfPlanet);
+       } catch (IllegalArgumentException e){
+           client.receiveError(e.getMessage());
+       }
+   }
+
+    @Override
+    public void declareDoubleCannon(String nickname, int x, int y) throws RemoteException{
+        Player player = playerMap.get(nickname);
+        Ship ship = player.getShip();
+        VirtualView client = clientMap.get(nickname);
+        if(ship.isCorrectComponent(DoubleCannon.class, new Point(x, y))){
+            try{controller.declareDoubleCannon(player, (DoubleCannon) ship.getComponent(x, y));
+            } catch(IllegalCallerException e){
+                client.receiveError(e.getMessage());
+            }
+        }
+        else client.receiveError("You must select a Double Cannon!");
+    }
+
+    @Override
+    public void declareDoubleCannon2(String nickname, int x, int y, int r, int c) throws RemoteException {
+        Player player = playerMap.get(nickname);
+        Ship ship = player.getShip();
+        VirtualView client = clientMap.get(nickname);
+        if(ship.isCorrectComponent(DoubleCannon.class, new Point(x, y))){
+            if(ship.isCorrectComponent(BatteryComponent.class, new Point(r, c))){
+                try{
+                    controller.declareDoubleCannon(player, (DoubleCannon) ship.getComponent(x, y), (BatteryComponent) ship.getComponent(r, c));
+                    client.receiveMessage("Correctly declared!");
+                }catch (IllegalStateException | IllegalArgumentException e){
+                    client.receiveError(e.getMessage());
+                }
+            } else client.receiveError("You must select a Battery Component!");
+        } else client.receiveError("You must select a Double Cannon!");
+    }
+
+    @Override
+    public void deselectDoubleCannon(String nickname, int x, int y, int r, int c) throws RemoteException {
+        Player player = playerMap.get(nickname);
+        Ship ship = player.getShip();
+        VirtualView client = clientMap.get(nickname);
+        if(ship.isCorrectComponent(DoubleCannon.class, new Point(x, y))){
+            if(ship.isCorrectComponent(BatteryComponent.class, new Point(r, c))){
+                try{
+                    controller.declareDoubleCannon(player, (DoubleCannon) ship.getComponent(x, y), (BatteryComponent) ship.getComponent(r, c));
+                    client.receiveMessage("Correctly deselected!");
+                }catch (IllegalStateException | IllegalArgumentException e){
+                    client.receiveError(e.getMessage());
+                }
+            } else client.receiveError("You must select a Battery Component!");
+        } else client.receiveError("You must select a Double Cannon!");
+    }
+
+    @Override
+    public void deselectDoubleEngine(String nickname, int x, int y, int r, int c) throws RemoteException {
+        Player player = playerMap.get(nickname);
+        Ship ship = player.getShip();
+        VirtualView client = clientMap.get(nickname);
+        if(ship.isCorrectComponent(DoubleEngine.class, new Point(x, y))){
+            if(ship.isCorrectComponent(BatteryComponent.class, new Point(r, c))){
+                try{
+                    controller.chooseDoubleEngine(player, (DoubleEngine) ship.getComponent(x, y), (BatteryComponent) ship.getComponent(r, c));
+                    client.receiveMessage("Correctly deselected!");
+                }catch (IllegalStateException | IllegalArgumentException e){
+                    client.receiveError(e.getMessage());
+                }
+            } else client.receiveError("You must select a Battery Component!");
+        } else client.receiveError("You must select a Double Engine!");
     }
 
     @Override
@@ -370,6 +466,7 @@ public class RMIServer implements VirtualServer {
         VirtualView client = clientMap.get(nickname);
         try{
             controller.putComponent(player, row, col);
+            client.receiveMessage("Successfully added!");
         } catch(NullPointerException | IllegalArgumentException | IllegalStateException e){
             client.receiveError(e.getMessage());
         }
@@ -420,6 +517,7 @@ public class RMIServer implements VirtualServer {
         VirtualView client = clientMap.get(nickname);
         try{
             controller.shiftClockWise90(player);
+            client.receiveMessage("Successfully shifted!");
         } catch(NullPointerException e){
             client.receiveError(e.getMessage());
         }
@@ -448,7 +546,7 @@ public class RMIServer implements VirtualServer {
         VirtualView client = clientMap.get(nickname);
         try{
             controller.takeComponent(player);
-            client.receiveMessage(player.getShip().getTookComponent().showComponent());
+            client.receiveMessage("You picked a: " + player.getShip().getTookComponent().showComponent());
         } catch(IllegalStateException | NullPointerException e){
             client.receiveError(e.getMessage());
         }
@@ -460,7 +558,7 @@ public class RMIServer implements VirtualServer {
         VirtualView client = clientMap.get(nickname);
         try{
             controller.takeBookedComponent(player, index);
-            client.receiveMessage(player.getShip().getTookComponent().showComponent());
+            client.receiveMessage("You took a " + player.getShip().getTookComponent().showComponent() + " from your booked components!");
         } catch(IndexOutOfBoundsException | NullPointerException e){
             client.receiveError(e.getMessage());
         }

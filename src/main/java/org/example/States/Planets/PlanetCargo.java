@@ -108,9 +108,6 @@ public class PlanetCargo extends PlanetsState{
     public void bookComponent(Player player) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void chooseCabine(Player player, Cabine cabine) {throw new IllegalStateException("Wrong State");}
-
-    @Override
     public void chooseCabine(Player player, Cabine cabine) {
 
     }
