@@ -62,21 +62,8 @@ public class DrawCardState extends GameState {
     public void removeBattery(Player player, BatteryComponent battery) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void goBack(Player player) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void land(Player player) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void landOnStation(Player player, boolean land) {throw new IllegalStateException("Wrong State");}
-
-    @Override
     public void pass(Player player) {throw new IllegalStateException("Wrong State");}
 
-    @Override
-    public void finishAction(Player player) {throw new IllegalStateException("Wrong State");}
-    @Override
-    public void putComponent(Player player, int x, int y) {throw new IllegalStateException("Wrong State");}
     @Override
     public void shiftClockWise90(Player player) {throw new IllegalStateException("Wrong State");}
     @Override
@@ -92,6 +79,11 @@ public class DrawCardState extends GameState {
 
     @Override
     public List<AdventureCard> pickDeck(Player player, int deckIndex) {throw new IllegalStateException("Wrong State");}
+
+    @Override
+    public void putComponent(Player player, int x, int y) {
+
+    }
 
     @Override
     public void endState(Player player) {throw new IllegalStateException("Wrong State");}
@@ -149,6 +141,12 @@ public class DrawCardState extends GameState {
 
     @Override
     public void chooseBrownAlien(Player player, Cabine chosenCabine) {throw new IllegalStateException("Wrong State");}
+
+    @Override
+    public void chooseCabine(Player player, Cabine cabine) {
+
+    }
+
     @Override
     public void chooseCabine(Player player, Cabine cabine, int chosen) {throw new IllegalStateException("Wrong State");}
 

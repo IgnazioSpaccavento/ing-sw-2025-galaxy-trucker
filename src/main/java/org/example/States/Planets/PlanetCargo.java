@@ -111,6 +111,11 @@ public class PlanetCargo extends PlanetsState{
     public void chooseBrownAlien(Player player, Cabine chosenCabine) {throw new IllegalStateException("Wrong State");}
 
     @Override
+    public void chooseCabine(Player player, Cabine cabine) {
+
+    }
+
+    @Override
     public void chooseCabine(Player player, Cabine cabine, int chosen) {throw new IllegalStateException("Wrong State");}
 
     @Override
