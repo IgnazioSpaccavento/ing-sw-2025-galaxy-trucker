@@ -26,6 +26,7 @@ import java.rmi.registry.Registry;
 import java.rmi.server.UnicastRemoteObject;
 import java.util.*;
 import java.util.List;
+import java.util.Queue;
 
 import static java.awt.Color.*;
 
@@ -186,6 +187,9 @@ public class RMIServer implements VirtualServer {
                 if(clients.size() == 1) {
                     initGame();
                     game.setLevel(client.selectLevel());
+                    int playersNumber = client.selectPlayersNumber();
+                    game.setNumPlayers(playersNumber);
+                    client.receiveMessage("> Set the number of players: " + playersNumber);
                 }
             } else throw new IllegalAccessException("Server full");
 
@@ -224,6 +228,18 @@ public class RMIServer implements VirtualServer {
             requestQueue.add(request);
             requestQueue.notifyAll();
         }
+    }
+
+    @Override
+    public void getHelp(String nickname) throws RemoteException {
+        Player player = playerMap.get(nickname);
+        VirtualView client = clientMap.get(nickname);
+        GameState currentState = game.getCurrState();
+
+        String helpText = currentState.getAvailableCommands();
+
+        client.receiveMessage("Avaiable Commands: ");
+        client.receiveMessage(helpText);
     }
 
 
@@ -527,8 +543,13 @@ public class RMIServer implements VirtualServer {
     public synchronized void startGame(String nickname) throws RemoteException {
         if(nickname.equals(nicknames.getFirst())){
             try{
-                game.start
-                        ();
+
+                if (clients.size() != game.getNumPlayers()) {
+                    clientMap.get(nickname).receiveMessage("Waiting for " + (game.getNumPlayers() - clients.size()) + " players before the game can start.");
+                    return;
+                }
+
+                game.start();
                 for(VirtualView c : clients)
                     c.receiveMessage(nicknames.getFirst() + " started the Game!");
             } catch (IllegalStateException e){
@@ -575,5 +596,23 @@ public class RMIServer implements VirtualServer {
         }catch(IllegalArgumentException e){
             client.receiveError(e.getMessage());
         }
+    }
+
+    @Override
+    public void printShip(String nickname) throws RemoteException {
+        Player player = playerMap.get(nickname);
+        VirtualView client = clientMap.get(nickname);
+
+        if (player == null) {
+            client.receiveError("Player not found!");
+            return;
+        }
+
+        try{
+            client.receiveMessage(controller.printShip(player));
+        }catch(IllegalArgumentException e){
+            client.receiveError(e.getMessage());
+        }
+
     }
 }

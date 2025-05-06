@@ -6,14 +6,223 @@
   <component name="ChangeListManager">
     <list default="true" id="223026be-a803-4eb5-ae1d-d327e9f9168e" name="Changes" comment="merge main into greta">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Network/Client/TCPClient.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Network/Client/TCPClient.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Network/Server/TCPServer.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Network/Server/TCPServer.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/GameController.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/GameController.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Network/Client/RMIClient.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/Network/Client/RMIClient.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Network/Server/RMIServer.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/Network/Server/RMIServer.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Network/Server/VirtualServer.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/Network/Server/VirtualServer.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/States/MeteorSwarm/DefendBigMeteor.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/States/MeteorSwarm/DefendBigMeteor.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/States/Pirates/DeclareCannonPowerState.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/States/Pirates/DeclareCannonPowerState.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Components/BatteryComponent.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Components/BatteryComponent.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Components/Cabine.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Components/Cabine.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Components/CargoHold.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Components/CargoHold.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Components/Component.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Components/Component.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Components/DoubleCannon.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Components/DoubleCannon.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Components/DoubleEngine.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Components/DoubleEngine.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Components/Shield.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Components/Shield.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Components/SingleCannon.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Components/SingleCannon.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Components/SingleEngine.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Components/SingleEngine.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Components/StructuralModules.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Components/StructuralModules.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Components/VitalSupport.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Components/VitalSupport.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Game.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Game.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/GameController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/GameController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/GameState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/GameState.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Network/Client/RMIClient.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Network/Client/RMIClient.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Network/Client/VirtualView.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Network/Client/VirtualView.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Network/Server/RMIServer.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Network/Server/RMIServer.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Network/Server/VirtualServer.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Network/Server/VirtualServer.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Ship/Ship.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Ship/Ship.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/States/AbandonedShip/LandShip.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/States/AbandonedShip/LandShip.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/States/AbandonedShip/RemoveAstronautState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/States/AbandonedShip/RemoveAstronautState.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/States/AbandonedStation/CargoStation.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/States/AbandonedStation/CargoStation.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/States/AbandonedStation/LandStation.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/States/AbandonedStation/LandStation.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/States/CombatZone/DeclareCannonState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/States/CombatZone/DeclareCannonState.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/States/CombatZone/ZoneThree/DefendCannonFireState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/States/CombatZone/ZoneThree/DefendCannonFireState.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/States/CombatZone/ZoneTwo/ChooseAstronautState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/States/CombatZone/ZoneTwo/ChooseAstronautState.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/States/CombatZone/ZoneTwo/DeclareEnginePowerState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/States/CombatZone/ZoneTwo/DeclareEnginePowerState.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/States/CombatZone/ZoneTwo/RemoveCargoState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/States/CombatZone/ZoneTwo/RemoveCargoState.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/States/DrawCardState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/States/DrawCardState.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/States/MeteorSwarm/DefendBigMeteor.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/States/MeteorSwarm/DefendBigMeteor.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/States/MeteorSwarm/DefendSmallMeteor.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/States/MeteorSwarm/DefendSmallMeteor.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/States/NoActionState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/States/NoActionState.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/States/OpenSpace/ActivateEngineState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/States/OpenSpace/ActivateEngineState.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/States/Pirates/BigCannonFireState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/States/Pirates/BigCannonFireState.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/States/Pirates/ChooseToAttackState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/States/Pirates/ChooseToAttackState.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/States/Pirates/DeclareCannonPowerState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/States/Pirates/DeclareCannonPowerState.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/States/Pirates/SmallCannonFireState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/States/Pirates/SmallCannonFireState.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/States/Planets/LandPlanet.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/States/Planets/LandPlanet.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/States/Planets/PlanetCargo.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/States/Planets/PlanetCargo.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/States/ShipBuildingState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/States/ShipBuildingState.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/States/Slavers/ChooseToAttackState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/States/Slavers/ChooseToAttackState.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/States/Slavers/DeclareCannonPowerState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/States/Slavers/DeclareCannonPowerState.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/States/Slavers/DefeatSlaversState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/States/Slavers/DefeatSlaversState.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/States/Smugglers/ChooseToAttackState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/States/Smugglers/ChooseToAttackState.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/States/Smugglers/DeclareCannonPowerState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/States/Smugglers/DeclareCannonPowerState.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/States/Smugglers/DefeatSmugglersState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/States/Smugglers/DefeatSmugglersState.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/States/Smugglers/VictorySmugglersState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/States/Smugglers/VictorySmugglersState.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/AdventureCard/AbandonedStation.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/AdventureCard/CombatZone$Cause.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/AdventureCard/CombatZone$Effect.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/AdventureCard/CombatZone$Zone.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/AdventureCard/CombatZone.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/AdventureCard/Epidemic.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/AdventureCard/ExternalAttack/CannonFire.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/AdventureCard/ExternalAttack/Meteor.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/AdventureCard/MeteorSwarm.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/AdventureCard/OpenSpace.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/AdventureCard/Pirates.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/AdventureCard/Planets.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/AdventureCard/Slavers.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/AdventureCard/Smugglers.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/AdventureCard/StarDust.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Components/BatteryComponent.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Components/Cabine.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Components/CargoHold.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Components/Component$1.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/Components/Component$1.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Components/Component.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/Components/Component.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Components/DoubleCannon.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Components/DoubleEngine.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Components/Empty.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Components/NotPlaceble.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Components/Shield.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Components/SingleCannon.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Components/SingleEngine.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Components/StructuralModules.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Components/VitalSupport.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Controller/Client/ClientController.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Controller/Client/RemoteController.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/DataStructures/MutablePair.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/EnumerationType/Dimension.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/FlightDashboard/FlightDashboard.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/FlightDashboard/FlightDashboardOne.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/FlightDashboard/FlightDashboardTwo.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Game.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/Game.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/GameController.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/GameStartHelpers/CardLoader.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/GameStartHelpers/ComponentLoader.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/GameStartHelpers/SetGame.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/GameState.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/GameView.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Network/Client/ClientHandler.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Network/Client/RMIClient.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Network/Client/TCPClient.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Network/Client/VirtualView.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Network/Lobby/Lobby.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Network/Lobby/RemoteLobby.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Network/RequestHandlers/ActivateRequest.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Network/RequestHandlers/AddBatteryRequest.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Network/RequestHandlers/AddCargoRequest.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Network/RequestHandlers/BookComponentRequest.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Network/RequestHandlers/ChooseCabineRequest.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Network/RequestHandlers/ChooseDoubleEngineRequest.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Network/RequestHandlers/ClientRequest.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Network/RequestHandlers/DeclareDoubleCannon2Request.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Network/RequestHandlers/DeclareDoubleCannonRequest.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Network/RequestHandlers/DeselectDoubleCannonRequest.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Network/RequestHandlers/DeselectDoubleEngineRequest.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Network/RequestHandlers/DrawCardRequest.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Network/RequestHandlers/GetCurrentStateRequest.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Network/RequestHandlers/LeaveComponentRequest.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Network/RequestHandlers/PassRequest.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Network/RequestHandlers/PickSmallDeckRequest.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Network/RequestHandlers/PutComponentRequest.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Network/RequestHandlers/ReadyRequest.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Network/RequestHandlers/RemoveBatteryRequest.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Network/RequestHandlers/RemoveCargoRequest.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Network/RequestHandlers/ShiftComponentRequest.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Network/RequestHandlers/StartGameRequest.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Network/RequestHandlers/TakeBookedComponentRequest.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Network/RequestHandlers/TakeComponentRequest.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Network/RequestHandlers/ThrowDicesRequest.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Network/Server/RMIServer.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Network/Server/TCPServer.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Network/Server/VirtualServer.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/ProvaDaEliminare.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/ServerMain.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Ship/Ship$1.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Ship/Ship.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Ship/ShipOne.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Ship/ShipTwo.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/ShipPrinter.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/States/AbandonedShip/AbandonedShipState.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/States/AbandonedShip/LandShip.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/States/AbandonedShip/RemoveAstronautState.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/States/AbandonedStation/AbandonedStationState.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/States/AbandonedStation/CargoStation.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/States/AbandonedStation/LandStation.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/States/CombatZone/CombatZoneState.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/States/CombatZone/DeclareCannonState.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/States/CombatZone/ZoneThree/DefendCannonFireState.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/States/CombatZone/ZoneTwo/ChooseAstronautState.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/States/CombatZone/ZoneTwo/DeclareEnginePowerState.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/States/CombatZone/ZoneTwo/RemoveCargoState.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/States/DrawCardState.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/States/MeteorSwarm/DefendBigMeteor.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/States/MeteorSwarm/DefendSmallMeteor.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/States/MeteorSwarm/MeteorSwarmState.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/States/NoActionState.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/States/OpenSpace/ActivateEngineState.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/States/OpenSpace/OpenSpaceState.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/States/Pirates/BigCannonFireState.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/States/Pirates/ChooseToAttackState.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/States/Pirates/DeclareCannonPowerState.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/States/Pirates/PiratesState.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/States/Pirates/SmallCannonFireState.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/States/Planets/LandPlanet.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/States/Planets/PlanetCargo.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/States/Planets/PlanetsState.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/States/ShipBuildingState.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/States/Slavers/ChooseToAttackState.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/States/Slavers/DeclareCannonPowerState.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/States/Slavers/DefeatSlaversState.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/States/Slavers/SlaversState.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/States/Smugglers/ChooseToAttackState.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/States/Smugglers/DeclareCannonPowerState.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/States/Smugglers/DefeatSmugglersState.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/States/Smugglers/SmugglersState.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/States/Smugglers/VictorySmugglersState.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/maven-status/maven-compiler-plugin/compile/default-compile/createdFiles.lst" beforeDir="false" afterPath="$PROJECT_DIR$/target/maven-status/maven-compiler-plugin/compile/default-compile/createdFiles.lst" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/maven-status/maven-compiler-plugin/compile/default-compile/inputFiles.lst" beforeDir="false" afterPath="$PROJECT_DIR$/target/maven-status/maven-compiler-plugin/compile/default-compile/inputFiles.lst" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/test-classes/org/example/AdventureCard/AbandonedShipTest.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/test-classes/org/example/AdventureCard/AbandonedStationTest.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/test-classes/org/example/AdventureCard/CombatZoneTest.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/test-classes/org/example/AdventureCard/EpidemicTest.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/test-classes/org/example/AdventureCard/ExternalAttack/ExternalAttackTest.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/test-classes/org/example/AdventureCard/OpenSpaceTest.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/test-classes/org/example/AdventureCard/PiratesTest.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/test-classes/org/example/AdventureCard/PlanetsTest.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/test-classes/org/example/AdventureCard/SlaversTest.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/test-classes/org/example/AdventureCard/SmugglersTest.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/test-classes/org/example/AdventureCard/StarDustTest.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/test-classes/org/example/DataStructures/MutablePairTest.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/test-classes/org/example/GameTest.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/test-classes/org/example/PlayerTest.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/test-classes/org/example/Ship/ShipOneTest.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/test-classes/org/example/Ship/ShipTest.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/test-classes/org/example/Ship/ShipTwoTest.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/test-classes/org/example/States/AbandonedShip/LandShipTest.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/test-classes/org/example/States/AbandonedShip/RemoveAstronautStateTest.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/test-classes/org/example/States/AbandonedStation/CargoStationTest.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/test-classes/org/example/States/AbandonedStation/LandStationTest.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/test-classes/org/example/States/CombatZone/DeclareCannonStateTest.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/test-classes/org/example/States/CombatZone/ZoneThree/DefendCannonFireStateTest.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/test-classes/org/example/States/CombatZone/ZoneTwo/ChooseAstronautStateTest.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/test-classes/org/example/States/CombatZone/ZoneTwo/DeclareEnginePowerStateTest.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/test-classes/org/example/States/CombatZone/ZoneTwo/RemoveCargoStateTest.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/test-classes/org/example/States/DrawCardStateTest.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/test-classes/org/example/States/MeteorSwarm/DefendBigMeteorTest.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/test-classes/org/example/States/MeteorSwarm/DefendSmallMeteorTest.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/test-classes/org/example/States/NoActionStateTest.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/test-classes/org/example/States/OpenSpace/ActivateEngineStateTest.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/test-classes/org/example/States/OpenSpace/OpenSpaceStateTest.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/test-classes/org/example/States/Pirates/BigCannonFireStateTest.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/test-classes/org/example/States/Pirates/ChooseToAttackStateTest.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/test-classes/org/example/States/Pirates/DeclareCannonPowerStateTest.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/test-classes/org/example/States/Pirates/SmallCannonFireStateTest.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/test-classes/org/example/States/Planets/LandPlanetTest.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/test-classes/org/example/States/Planets/PlanetCargoTest.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/test-classes/org/example/States/ShipBuildingStateTest.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/test-classes/org/example/States/Slavers/ChooseToAttackStateTest.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/test-classes/org/example/States/Slavers/DeclareCannonPowerStateTest.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/test-classes/org/example/States/Slavers/DefeatSlaversStateTest.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/test-classes/org/example/States/Smugglers/ChooseToAttackStateTest.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/test-classes/org/example/States/Smugglers/DeclareCannonPowerStateTest.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/test-classes/org/example/States/Smugglers/DefeatSmugglersStateTest.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/test-classes/org/example/States/Smugglers/VictorySmugglersStateTest.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/untitled-1.0-SNAPSHOT.jar" beforeDir="false" afterPath="$PROJECT_DIR$/target/untitled-1.0-SNAPSHOT.jar" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -48,7 +257,7 @@
   <component name="GithubPullRequestsUISettings">{
   &quot;selectedUrlAndAccountId&quot;: {
     &quot;url&quot;: &quot;https://github.com/IgnazioSpaccavento/ing-sw-2025-spaccavento-selva-severi-shin.git&quot;,
-    &quot;accountId&quot;: &quot;4e78b8fa-e31f-4598-953d-46405ce881ee&quot;
+    &quot;accountId&quot;: &quot;3cc4afec-8ebc-4bf2-980f-36108477634e&quot;
   }
 }</component>
   <component name="ProblemsViewState">
@@ -139,7 +348,7 @@
     &quot;com.intellij.testIntegration.createTest.CreateTestDialog.defaultLibrary&quot;: &quot;JUnit5&quot;,
     &quot;com.intellij.testIntegration.createTest.CreateTestDialog.defaultLibrarySuperClass.JUnit5&quot;: &quot;&quot;,
     &quot;com.intellij.testIntegration.createTest.CreateTestDialog.includeInheritedMembers&quot;: &quot;true&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;alessandro&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;igna&quot;,
     &quot;ignore.virus.scanning.warn.message&quot;: &quot;true&quot;,
     &quot;kotlin-language-version-configured&quot;: &quot;true&quot;,
     &quot;last_directory_selection&quot;: &quot;/Users/mike03/ing-sw-2025-spaccavento-selva-severi-shin/target/generated-test-sources/test-annotations&quot;,
@@ -182,7 +391,7 @@
       <recent name="org.example.EnumerationType" />
     </key>
   </component>
-  <component name="RunManager">
+  <component name="RunManager" selected="Application.RMIServer">
     <configuration name="ClientMain" type="Application" factoryName="Application" singleton="false" temporary="true">
       <option name="MAIN_CLASS_NAME" value="org.example.Main.Client.ClientMain" />
       <module name="untitled" />
@@ -320,8 +529,8 @@
   <component name="SharedIndexes">
     <attachedChunks>
       <set>
-        <option value="bundled-jdk-9823dce3aa75-a94e463ab2e7-intellij.indexing.shared.core-IU-243.25659.39" />
-        <option value="bundled-js-predefined-d6986cc7102b-1632447f56bf-JavaScript-IU-243.25659.39" />
+        <option value="bundled-jdk-9823dce3aa75-125ca727e0f0-intellij.indexing.shared.core-IU-243.24978.46" />
+        <option value="bundled-js-predefined-d6986cc7102b-76f8388c3a79-JavaScript-IU-243.24978.46" />
       </set>
     </attachedChunks>
   </component>
@@ -396,6 +605,7 @@
       <workItem from="1745930158597" duration="57000" />
       <workItem from="1745933759109" duration="95000" />
       <workItem from="1746111529260" duration="3804000" />
+      <workItem from="1746545690591" duration="16000" />
     </task>
     <task id="LOCAL-00001" summary="merge main into greta">
       <option name="closed" value="true" />

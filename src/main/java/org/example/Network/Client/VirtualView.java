@@ -9,6 +9,7 @@ import java.rmi.*;
 public interface VirtualView extends Remote {
     int selectGame() throws RemoteException;
     int selectLevel() throws RemoteException;
+    int selectPlayersNumber() throws RemoteException;
     void receiveMessage(String message) throws RemoteException;
     void receiveError(String err) throws RemoteException;
     String selectNickname() throws RemoteException;

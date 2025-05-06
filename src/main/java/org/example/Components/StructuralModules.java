@@ -9,9 +9,9 @@ public class StructuralModules extends Component{
 
     @Override
     public String printComponent() {
-        return " ⚙️" + printDirection() + " ";
+        return "  ⚙️  ";
     }
 
     @Override
-    public String showComponent(){return "Structural Module! ID: " + getId();}
+    public String showComponent(){return "Structural Module!" + showConnection();}
 }

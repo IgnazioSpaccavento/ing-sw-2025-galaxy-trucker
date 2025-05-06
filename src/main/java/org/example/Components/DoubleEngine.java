@@ -8,7 +8,7 @@ public class DoubleEngine extends Component{
     }
 
     @Override
-    public String showComponent(){return "Double Engine! ID: " + getId();}
+    public String showComponent(){return "Double Engine!" + showConnection();}
 
     @Override
     public String printComponent() {

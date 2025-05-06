@@ -14,12 +14,12 @@ public class BatteryComponent extends Component {
 
     @Override
     public String showComponent(){
-        return "Battery Component! ID: " + getId() ;
+        return "Battery Component!\n" + showConnection() ;
     }
 
     @Override
     public String printComponent() {
-        return " 🔋" + printDirection()+ " ";
+        return "  🔋  ";
     }
 
     public int getAvailableSpace(){return this.capacity - this.available;}

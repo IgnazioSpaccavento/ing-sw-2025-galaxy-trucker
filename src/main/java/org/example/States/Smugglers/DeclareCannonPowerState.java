@@ -25,6 +25,17 @@ public class DeclareCannonPowerState extends SmugglersState {
     }
 
     @Override
+    public String getAvailableCommands() {
+        String commands = super.getAvailableCommands();
+
+        commands += " declare double cannon + battery\n";
+        commands += " deselect double cannon + battery\n";
+        commands += " ready\n";
+
+        return commands;
+    }
+
+    @Override
     public void declareDoubleCannon(Player player, DoubleCannon cannon, BatteryComponent battery) {
         if(!allowedToChoose(player, currentPlayer))
             throw new IllegalStateException("Not your turn!");
@@ -58,19 +69,7 @@ public class DeclareCannonPowerState extends SmugglersState {
     public void deselectDoubleEngine(Player player, DoubleEngine engine, BatteryComponent component) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void declareCannonPower(Player player) {
-        if(!allowedToChoose(player, currentPlayer))
-            throw new IllegalStateException("Not your turn!");
-        if (cannonPower + player.getShip().getCannonStrength() > cannonPowerEnemy) {
-            card.setDefeat(1);
-            card.nextState();
-        } else if (cannonPower + player.getShip().getCannonStrength()  < cannonPowerEnemy) {
-            card.setDefeat(0); //non penso serva
-            card.nextState();
-        } else {
-            card.nextPlayer();
-        }
-    }
+    public void declareCannonPower(Player player) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void addCargo(Player player, Color color){throw new IllegalStateException("Wrong State");}
@@ -152,7 +151,19 @@ public class DeclareCannonPowerState extends SmugglersState {
     public void putComponent(Player player, int x, int y) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void ready(Player player) {throw new IllegalStateException("Wrong State");}
+    public void ready(Player player) {
+        if(!allowedToChoose(player, currentPlayer))
+            throw new IllegalStateException("Not your turn!");
+        if (cannonPower + player.getShip().getCannonStrength() > cannonPowerEnemy) {
+            card.setDefeat(1);
+            card.nextState();
+        } else if (cannonPower + player.getShip().getCannonStrength()  < cannonPowerEnemy) {
+            card.setDefeat(0); //non penso serva
+            card.nextState();
+        } else {
+            card.nextPlayer();
+        }
+    }
 
     @Override
     public void removeAstronaut(Player player, Cabine cabine) {throw new IllegalStateException("Wrong State");}

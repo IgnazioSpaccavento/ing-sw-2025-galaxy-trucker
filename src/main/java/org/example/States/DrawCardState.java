@@ -26,6 +26,15 @@ public class DrawCardState extends GameState {
     }
 
     @Override
+    public String getAvailableCommands() {
+        String commands = super.getAvailableCommands();
+
+        commands += "  draw card       - Take a card from the deck\n";
+
+        return commands;
+    }
+
+    @Override
     public String stateToString(){
         return "Draw Card";
     }

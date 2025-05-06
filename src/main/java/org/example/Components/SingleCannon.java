@@ -9,7 +9,7 @@ public class SingleCannon extends Component{
 
     @Override
     public String showComponent(){
-        return "Single Cannon! ID: " + getId();
+        return "Single Cannon!" + showConnection();
     }
     
     @Override
