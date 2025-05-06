@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Test;
 import java.awt.*;
 
 import static org.example.EnumerationType.ConnectionType.*;
+import static org.example.EnumerationType.Direction.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class ComponentsTest {
@@ -79,7 +80,31 @@ public class ComponentsTest {
 
     @Test
     public void testGetCovered() {
-        assertEquals(true, battery.getCovered());
+        assertTrue(battery.getCovered());
+    }
+
+    @Test
+    public void testDiscoverComponent() {
+        battery.discoverComponent();
+        assertFalse(battery.getCovered());
+    }
+
+    @Test
+    public void testPrintDirection() {
+        battery.shiftClockWise90();
+        assertEquals(" 🔋" + battery.printDirection()+ " ", battery.printComponent());
+        battery.shiftClockWise90();
+        assertEquals(" 🔋" + battery.printDirection()+ " ", battery.printComponent());
+        battery.shiftClockWise90();
+        assertEquals(" 🔋" + battery.printDirection()+ " ", battery.printComponent());
+    }
+
+    @Test
+    public void testGetConnectionType() {
+        assertEquals(SMOOTH, battery.getConnectionType(FRONT));
+        assertEquals(SMOOTH, battery.getConnectionType(LEFT));
+        assertEquals(SMOOTH, battery.getConnectionType(RIGHT));
+        assertEquals(UNIVERSAL, battery.getConnectionType(BACK));
     }
 
     @Test
