@@ -42,34 +42,34 @@ public class ComponentsTest {
 
     @Test
     public void testShowComponent() {
-        assertEquals("Battery Component! ID: " + battery.getId(), battery.showComponent());
-        assertEquals("Cabine! ID: " + cabin.getId(), cabin.showComponent());
-        assertEquals("Cargo Hold! ID: " + cargoHold.getId(), cargoHold.showComponent());
-        assertEquals("Double Cannon! ID: " + doubleCannon.getId(), doubleCannon.showComponent());
-        assertEquals("Double Engine! ID: " + doubleEngine.getId(), doubleEngine.showComponent());
+        assertEquals("Battery Component!\n" + battery.showConnection(), battery.showComponent());
+        assertEquals("Cabine!\n" + cabin.showConnection(), cabin.showComponent());
+        assertEquals("Cargo Hold!\n" + cargoHold.showConnection(), cargoHold.showComponent());
+        assertEquals("Double Cannon!" + doubleCannon.showConnection(), doubleCannon.showComponent());
+        assertEquals("Double Engine!" + doubleEngine.showConnection(), doubleEngine.showComponent());
         assertEquals("Empty", empty.showComponent());
         assertEquals("Not Placeble", notPlaceble.showComponent());
-        assertEquals("Shield! ID: " + shield.getId(), shield.showComponent());
-        assertEquals("Single Cannon! ID: " + singleCannon.getId(), singleCannon.showComponent());
-        assertEquals("Single Engine! ID: " + singleEngine.getId(), singleEngine.showComponent());
-        assertEquals("Structural Module! ID: " + structuralModules.getId(), structuralModules.showComponent());
-        assertEquals("Vital Support! ID: " + vitalSupport.getId(), vitalSupport.showComponent());
+        assertEquals("Shield!" + shield.showConnection(), shield.showComponent());
+        assertEquals("Single Cannon!" + singleCannon.showConnection(), singleCannon.showComponent());
+        assertEquals("Single Engine!\n" + singleEngine.showConnection(), singleEngine.showComponent());
+        assertEquals("Structural Module!" + structuralModules.showConnection(), structuralModules.showComponent());
+        assertEquals("Vital Support!\n" + vitalSupport.showConnection(), vitalSupport.showComponent());
     }
 
     @Test
     public void testPrintComponent() {
-        assertEquals(" 🔋" + battery.printDirection()+ " ", battery.printComponent());
-        assertEquals(" 🛸" + cabin.printDirection() + " ", cabin.printComponent());
-        assertEquals(" 📦" + cargoHold.printDirection() + " ", cargoHold.printComponent());
+        assertEquals("  🔋  ", battery.printComponent());
+        assertEquals("  🛸  ", cabin.printComponent());
+        assertEquals("  📦  ", cargoHold.printComponent());
         assertEquals("🔫🔫" + doubleCannon.printDirection(), doubleCannon.printComponent());
         assertEquals("🚂🚂" + doubleEngine.printDirection(), doubleEngine.printComponent());
         assertEquals("  ⬜  ", empty.printComponent());
         assertEquals("  ❌  ", notPlaceble.printComponent());
-        assertEquals(" 🛡️" + shield.printDirection() + " ", shield.printComponent());
+        assertEquals("  🛡️  ", shield.printComponent());
         assertEquals(" 🔫" + singleCannon.printDirection() + " ", singleCannon.printComponent());
         assertEquals(" 🚂" + singleEngine.printDirection() + " ", singleEngine.printComponent());
-        assertEquals(" ⚙️" + structuralModules.printDirection() + " ", structuralModules.printComponent());
-        assertEquals(" 👽" + vitalSupport.printDirection() + " ", vitalSupport.printComponent());
+        assertEquals("  ⚙️  ", structuralModules.printComponent());
+        assertEquals("  👽  ", vitalSupport.printComponent());
     }
 
     @Test
@@ -91,12 +91,12 @@ public class ComponentsTest {
 
     @Test
     public void testPrintDirection() {
-        battery.shiftClockWise90();
-        assertEquals(" 🔋" + battery.printDirection()+ " ", battery.printComponent());
-        battery.shiftClockWise90();
-        assertEquals(" 🔋" + battery.printDirection()+ " ", battery.printComponent());
-        battery.shiftClockWise90();
-        assertEquals(" 🔋" + battery.printDirection()+ " ", battery.printComponent());
+        singleCannon.shiftClockWise90();
+        assertEquals(" 🚂" + singleEngine.printDirection() + " ", singleEngine.printComponent());
+        singleCannon.shiftClockWise90();
+        assertEquals(" 🚂" + singleEngine.printDirection() + " ", singleEngine.printComponent());
+        singleCannon.shiftClockWise90();
+        assertEquals(" 🚂" + singleEngine.printDirection() + " ", singleEngine.printComponent());
     }
 
     @Test
@@ -112,6 +112,9 @@ public class ComponentsTest {
         battery.removeBattery();
         battery.removeBattery();
         battery.addBattery(2);
+        assertEquals(2, battery.getAvailability());
+        battery.removeBattery();
+        battery.addBattery();
         assertEquals(2, battery.getAvailability());
     }
 
@@ -154,8 +157,14 @@ public class ComponentsTest {
     }
 
     @Test
+    public void testShiftClockWise90Shield() {
+        shield.shiftClockWise90();
+        assertEquals(1, shield.getDir1());
+    }
+
+    @Test
     public void testGetDir1() {
-        assertEquals(1, shield.getDir2());
+        assertEquals(0, shield.getDir1());
     }
 
     @Test

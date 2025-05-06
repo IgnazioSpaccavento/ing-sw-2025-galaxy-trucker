@@ -24,7 +24,7 @@ public abstract class Component {
 
     public abstract String showComponent();
 
-    protected String showConnection(){
+    public String showConnection(){
         return "FRONT: " + front + "\nLEFT: " + left + "\nRIGHT: " + right + "\nBACK: " + back;
     }
 
@@ -36,9 +36,8 @@ public abstract class Component {
         right = temp;
         rotated = (rotated + 1) % 4;
     }
-    public void discoverComponent(){
-        if(covered)
-            covered = false;
+    public void discoverComponent() {
+        covered = false;
     }
 
     public boolean getCovered() {return this.covered;}
