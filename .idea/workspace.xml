@@ -6,8 +6,8 @@
   <component name="ChangeListManager">
     <list default="true" id="223026be-a803-4eb5-ae1d-d327e9f9168e" name="Changes" comment="merge main into greta">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/test/java/org/example/ComponentsTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/org/example/ComponentsTest.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/test-classes/org/example/ComponentsTest.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/test-classes/org/example/ComponentsTest.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/test/java/org/example/States/DrawCardStateTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/org/example/States/DrawCardStateTest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/test-classes/org/example/States/DrawCardStateTest.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/test-classes/org/example/States/DrawCardStateTest.class" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -59,97 +59,98 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent">{
-  &quot;keyToString&quot;: {
-    &quot;Application.ClientMain (2).executor&quot;: &quot;Run&quot;,
-    &quot;Application.ClientMain.executor&quot;: &quot;Run&quot;,
-    &quot;Application.ComponentObject.executor&quot;: &quot;Run&quot;,
-    &quot;Application.GameView.executor&quot;: &quot;Run&quot;,
-    &quot;Application.ProvaDaEliminare.executor&quot;: &quot;Run&quot;,
-    &quot;Application.RMIClient.executor&quot;: &quot;Run&quot;,
-    &quot;Application.RMIServer.executor&quot;: &quot;Run&quot;,
-    &quot;Application.ServerMain.executor&quot;: &quot;Debug&quot;,
-    &quot;Application.SetGame.executor&quot;: &quot;Run&quot;,
-    &quot;Application.ShipPrinter.executor&quot;: &quot;Run&quot;,
-    &quot;Application.SocketClient.executor&quot;: &quot;Run&quot;,
-    &quot;Application.SocketServer.executor&quot;: &quot;Run&quot;,
-    &quot;Application.Suca.executor&quot;: &quot;Run&quot;,
-    &quot;Application.TCPClient.executor&quot;: &quot;Run&quot;,
-    &quot;Application.TCPServer.executor&quot;: &quot;Run&quot;,
-    &quot;Application.org.example.Network.Server.RMIServer.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.AbandonedShipTest.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.AbandonedShipTest.testGiveCredit.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.AbandonedShipTest.testPlayCard.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.AbandonedShipTest.testRemoveAstronaut.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.AbandonedStation in untitled.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.AbandonedStationStateTest.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.AbandonedStationTest.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.ActivateEngineStateTest.executor&quot;: &quot;Coverage&quot;,
-    &quot;JUnit.All in untitled.executor&quot;: &quot;Coverage&quot;,
-    &quot;JUnit.BigCannonFireStateTest.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.CannonTest.executor&quot;: &quot;Coverage&quot;,
-    &quot;JUnit.CargoStationTest.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.ChooseAstronautStateTest.executor&quot;: &quot;Coverage&quot;,
-    &quot;JUnit.ChooseToAttackStateTest.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.CombatZoneTest.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.DeclareCannonPowerStateTest.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.DeclareCannonStateTest.executor&quot;: &quot;Coverage&quot;,
-    &quot;JUnit.DeclareEnginePowerStateTest.executor&quot;: &quot;Coverage&quot;,
-    &quot;JUnit.DefeatSmugglersStateTest.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.DefendCannonFireStateTest.activate.executor&quot;: &quot;Coverage&quot;,
-    &quot;JUnit.DefendCannonFireStateTest.activate_WithValidConditions_RemovesCannonFire.executor&quot;: &quot;Coverage&quot;,
-    &quot;JUnit.DefendCannonFireStateTest.executor&quot;: &quot;Coverage&quot;,
-    &quot;JUnit.DefendSmallMeteorTest.caseEveryOneCanDefend.executor&quot;: &quot;Debug&quot;,
-    &quot;JUnit.DefendSmallMeteorTest.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.EpidemicTest.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.ExternalAttackTest.executor&quot;: &quot;Coverage&quot;,
-    &quot;JUnit.GameTest.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.LandPlanetTest.executor&quot;: &quot;Coverage&quot;,
-    &quot;JUnit.LandPlanetTest.testReady.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.LandShipTest.executor&quot;: &quot;Coverage&quot;,
-    &quot;JUnit.LandStationTest.executor&quot;: &quot;Coverage&quot;,
-    &quot;JUnit.MeteorSwarmStateTest.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.MeteorSwarmTest.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.MeteorTest.executor&quot;: &quot;Coverage&quot;,
-    &quot;JUnit.MutablePairTest.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.NoActionStateTest.executor&quot;: &quot;Coverage&quot;,
-    &quot;JUnit.OpenSpaceStateTest.executor&quot;: &quot;Coverage&quot;,
-    &quot;JUnit.OpenSpaceTest.executor&quot;: &quot;Coverage&quot;,
-    &quot;JUnit.PiratesTest.executor&quot;: &quot;Coverage&quot;,
-    &quot;JUnit.PlanetCargoTest.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.PlanetsTest.executor&quot;: &quot;Coverage&quot;,
-    &quot;JUnit.PlayerTest.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.RemoveAstronautStateTest.executor&quot;: &quot;Coverage&quot;,
-    &quot;JUnit.RemoveCargoStateTest.executor&quot;: &quot;Coverage&quot;,
-    &quot;JUnit.ShipOneTest.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.SlaversTest.executor&quot;: &quot;Coverage&quot;,
-    &quot;JUnit.SmallCannonFireStateTest.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.SmugglersTest.executor&quot;: &quot;Coverage&quot;,
-    &quot;JUnit.StarDustTest.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.VictorySmugglersStateTest.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.example in untitled.executor&quot;: &quot;Coverage&quot;,
-    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
-    &quot;com.intellij.testIntegration.createTest.CreateTestDialog.defaultLibrary&quot;: &quot;JUnit5&quot;,
-    &quot;com.intellij.testIntegration.createTest.CreateTestDialog.defaultLibrarySuperClass.JUnit5&quot;: &quot;&quot;,
-    &quot;com.intellij.testIntegration.createTest.CreateTestDialog.includeInheritedMembers&quot;: &quot;true&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;Merging main&quot;,
-    &quot;ignore.virus.scanning.warn.message&quot;: &quot;true&quot;,
-    &quot;kotlin-language-version-configured&quot;: &quot;true&quot;,
-    &quot;last_directory_selection&quot;: &quot;/Users/mike03/ing-sw-2025-spaccavento-selva-severi-shin/target/generated-test-sources/test-annotations&quot;,
-    &quot;last_opened_file_path&quot;: &quot;/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin&quot;,
-    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
-    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
-    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
-    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
-    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
-    &quot;project.structure.last.edited&quot;: &quot;Modules&quot;,
-    &quot;project.structure.proportion&quot;: &quot;0.15&quot;,
-    &quot;project.structure.side.proportion&quot;: &quot;0.2&quot;,
-    &quot;settings.editor.selected.configurable&quot;: &quot;inlay.hints&quot;,
-    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "Application.ClientMain (2).executor": "Run",
+    "Application.ClientMain.executor": "Run",
+    "Application.ComponentObject.executor": "Run",
+    "Application.GameView.executor": "Run",
+    "Application.ProvaDaEliminare.executor": "Run",
+    "Application.RMIClient.executor": "Run",
+    "Application.RMIServer.executor": "Run",
+    "Application.ServerMain.executor": "Debug",
+    "Application.SetGame.executor": "Run",
+    "Application.ShipPrinter.executor": "Run",
+    "Application.SocketClient.executor": "Run",
+    "Application.SocketServer.executor": "Run",
+    "Application.Suca.executor": "Run",
+    "Application.TCPClient.executor": "Run",
+    "Application.TCPServer.executor": "Run",
+    "Application.org.example.Network.Server.RMIServer.executor": "Run",
+    "JUnit.AbandonedShipTest.executor": "Run",
+    "JUnit.AbandonedShipTest.testGiveCredit.executor": "Run",
+    "JUnit.AbandonedShipTest.testPlayCard.executor": "Run",
+    "JUnit.AbandonedShipTest.testRemoveAstronaut.executor": "Run",
+    "JUnit.AbandonedStation in untitled.executor": "Run",
+    "JUnit.AbandonedStationStateTest.executor": "Run",
+    "JUnit.AbandonedStationTest.executor": "Run",
+    "JUnit.ActivateEngineStateTest.executor": "Coverage",
+    "JUnit.All in untitled.executor": "Coverage",
+    "JUnit.BigCannonFireStateTest.executor": "Run",
+    "JUnit.CannonTest.executor": "Coverage",
+    "JUnit.CargoStationTest.executor": "Run",
+    "JUnit.ChooseAstronautStateTest.executor": "Coverage",
+    "JUnit.ChooseToAttackStateTest.executor": "Run",
+    "JUnit.CombatZoneTest.executor": "Run",
+    "JUnit.DeclareCannonPowerStateTest.executor": "Run",
+    "JUnit.DeclareCannonStateTest.executor": "Coverage",
+    "JUnit.DeclareEnginePowerStateTest.executor": "Coverage",
+    "JUnit.DefeatSmugglersStateTest.executor": "Run",
+    "JUnit.DefendCannonFireStateTest.activate.executor": "Coverage",
+    "JUnit.DefendCannonFireStateTest.activate_WithValidConditions_RemovesCannonFire.executor": "Coverage",
+    "JUnit.DefendCannonFireStateTest.executor": "Coverage",
+    "JUnit.DefendSmallMeteorTest.caseEveryOneCanDefend.executor": "Debug",
+    "JUnit.DefendSmallMeteorTest.executor": "Run",
+    "JUnit.DrawCardStateTest.executor": "Run",
+    "JUnit.EpidemicTest.executor": "Run",
+    "JUnit.ExternalAttackTest.executor": "Coverage",
+    "JUnit.GameTest.executor": "Run",
+    "JUnit.LandPlanetTest.executor": "Coverage",
+    "JUnit.LandPlanetTest.testReady.executor": "Run",
+    "JUnit.LandShipTest.executor": "Coverage",
+    "JUnit.LandStationTest.executor": "Coverage",
+    "JUnit.MeteorSwarmStateTest.executor": "Run",
+    "JUnit.MeteorSwarmTest.executor": "Run",
+    "JUnit.MeteorTest.executor": "Coverage",
+    "JUnit.MutablePairTest.executor": "Run",
+    "JUnit.NoActionStateTest.executor": "Coverage",
+    "JUnit.OpenSpaceStateTest.executor": "Coverage",
+    "JUnit.OpenSpaceTest.executor": "Coverage",
+    "JUnit.PiratesTest.executor": "Coverage",
+    "JUnit.PlanetCargoTest.executor": "Run",
+    "JUnit.PlanetsTest.executor": "Coverage",
+    "JUnit.PlayerTest.executor": "Run",
+    "JUnit.RemoveAstronautStateTest.executor": "Coverage",
+    "JUnit.RemoveCargoStateTest.executor": "Coverage",
+    "JUnit.ShipOneTest.executor": "Run",
+    "JUnit.SlaversTest.executor": "Coverage",
+    "JUnit.SmallCannonFireStateTest.executor": "Run",
+    "JUnit.SmugglersTest.executor": "Coverage",
+    "JUnit.StarDustTest.executor": "Run",
+    "JUnit.VictorySmugglersStateTest.executor": "Run",
+    "JUnit.example in untitled.executor": "Coverage",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "com.intellij.testIntegration.createTest.CreateTestDialog.defaultLibrary": "JUnit5",
+    "com.intellij.testIntegration.createTest.CreateTestDialog.defaultLibrarySuperClass.JUnit5": "",
+    "com.intellij.testIntegration.createTest.CreateTestDialog.includeInheritedMembers": "true",
+    "git-widget-placeholder": "main",
+    "ignore.virus.scanning.warn.message": "true",
+    "kotlin-language-version-configured": "true",
+    "last_directory_selection": "/Users/mike03/ing-sw-2025-spaccavento-selva-severi-shin/target/generated-test-sources/test-annotations",
+    "last_opened_file_path": "/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin",
+    "node.js.detected.package.eslint": "true",
+    "node.js.detected.package.tslint": "true",
+    "node.js.selected.package.eslint": "(autodetect)",
+    "node.js.selected.package.tslint": "(autodetect)",
+    "nodejs_package_manager_path": "npm",
+    "project.structure.last.edited": "Modules",
+    "project.structure.proportion": "0.15",
+    "project.structure.side.proportion": "0.2",
+    "settings.editor.selected.configurable": "inlay.hints",
+    "vue.rearranger.settings.migration": "true"
   }
-}</component>
+}]]></component>
   <component name="RecentsManager">
     <key name="CreateTestDialog.Recents.Supers">
       <recent name="" />
@@ -176,7 +177,7 @@
       <recent name="org.example.EnumerationType" />
     </key>
   </component>
-  <component name="RunManager" selected="JUnit.example in untitled">
+  <component name="RunManager">
     <configuration name="RMIClient" type="Application" factoryName="Application" singleton="false" nameIsGenerated="true">
       <option name="MAIN_CLASS_NAME" value="org.example.Network.Client.RMIClient" />
       <module name="untitled" />
@@ -391,6 +392,7 @@
       <workItem from="1745930158597" duration="57000" />
       <workItem from="1745933759109" duration="95000" />
       <workItem from="1746111529260" duration="3804000" />
+      <workItem from="1746544754294" duration="293000" />
     </task>
     <task id="LOCAL-00001" summary="merge main into greta">
       <option name="closed" value="true" />
@@ -532,7 +534,7 @@
     <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$EpidemicTest_testInfectionFailsWhenNoAstronautsInCabin.ic" NAME="EpidemicTest.testInfectionFailsWhenNoAstronautsInCabin Coverage Results" MODIFIED="1744719082533" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
       <FILTER>org.example.AdventureCard.*</FILTER>
     </SUITE>
-    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$example_in_untitled.ic" NAME="example in untitled Coverage Results" MODIFIED="1746543920293" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true" />
+    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$example_in_untitled.ic" NAME="example in untitled Coverage Results" MODIFIED="1746545050398" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true" />
     <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$PiratesTest_testNextPlayerEnd.ic" NAME="PiratesTest.testNextPlayerEnd Coverage Results" MODIFIED="1743695413336" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
       <FILTER>org.example.AdventureCard.*</FILTER>
     </SUITE>

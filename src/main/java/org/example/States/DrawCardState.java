@@ -17,7 +17,7 @@ public class DrawCardState extends GameState {
         if(!allowedToChoose(player, 0)) {
             throw new IllegalStateException("Only " + game.getRanking().getFirst().getKey().getNickname() + " can draw the card!");
         }
-        if(game.getDeck().peek() != null){
+        if(!game.getDeck().isEmpty()){
             AdventureCard card = game.getDeck().pop();
             card.playCard(game);
             return card;
