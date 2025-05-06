@@ -169,20 +169,26 @@ public abstract class Ship{
             adjacencyList.get(p).add(new Point(p.x, p.y+1));
     }
 
-    public void chainLoss(){
+    public void chainLoss() {
         List<Point> visited = new ArrayList<>();
         Queue<Point> queue = new ArrayDeque<>();
-        Point p = new Point(7, 7);
-        queue.add(p);
 
-        while(!queue.isEmpty()){
+        Point centralCabin = new Point(7, 7);
+        queue.add(centralCabin);
+
+        while (!queue.isEmpty()) {
             Point current = queue.remove();
 
-            if(!visited.contains(current)){
+            if (!visited.contains(current)) {
                 visited.add(current);
+
                 List<Point> adjacentPoints = adjacencyList.get(current);
                 if (adjacentPoints != null) {
-                    queue.addAll(adjacentPoints);
+                    for (Point adjacent : adjacentPoints) {
+                        if (!visited.contains(adjacent)) {
+                            queue.add(adjacent);
+                        }
+                    }
                 }
             }
         }
@@ -191,12 +197,14 @@ public abstract class Ship{
             for (int j = 0; j < shipMatrix[i].length; j++) {
                 Point currentPoint = new Point(i, j);
                 Component currentComponent = shipMatrix[i][j];
-                if (!visited.contains(currentPoint) && currentComponent != null ){
+
+                if (!visited.contains(currentPoint) && currentComponent != null && !(currentComponent instanceof Empty)) {
                     loseComponent(i, j);
                 }
             }
         }
     }
+
 
     public double getCannonStrength() {
         double result = 0;
@@ -443,6 +451,7 @@ public abstract class Ship{
                 return true;
         return false;
     }
+
 
 }
 
