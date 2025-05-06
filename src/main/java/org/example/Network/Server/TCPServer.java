@@ -16,6 +16,7 @@ public class TCPServer {
     private final List<String> nicknames = new ArrayList<>();
     private int maxPlayers = -1;
     private int level = 1;
+    private ServerSocket serverSocket;
 
     public static void main(String[] args) {
         new TCPServer().start();
@@ -23,18 +24,29 @@ public class TCPServer {
 
     public void start() {
         ExecutorService pool = Executors.newCachedThreadPool();
-
-        try (ServerSocket serverSocket = new ServerSocket(PORT)) {
+        try {
+            serverSocket = new ServerSocket(PORT);
             System.out.println("Server TCP avviato sulla porta " + PORT);
-            while (true) {
+            while (!serverSocket.isClosed()) {
                 Socket clientSocket = serverSocket.accept();
                 pool.execute(new ClientHandler(clientSocket, this));
             }
         } catch (IOException e) {
             e.printStackTrace();
+        } finally {
+            shutdownServer();
         }
     }
 
+    public synchronized void shutdownServer() {
+        try {
+            if (serverSocket != null && !serverSocket.isClosed()) {
+                serverSocket.close();
+            }
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
 
     public synchronized boolean isFirstClient() {
         return nicknames.isEmpty();
@@ -43,20 +55,18 @@ public class TCPServer {
     public synchronized void setMaxPlayers(int maxPlayers) {
         this.maxPlayers = maxPlayers;
     }
-
     public synchronized void setLevel(int level) {this.level = level;}
     public synchronized int getLevel() {return level;}
 
     public synchronized void addPlayer(String nickname) {
         nicknames.add(nickname);
     }
+    public synchronized void addWriter(PrintWriter writer) {
+        clientWriters.add(writer);
+    }
 
     public synchronized boolean allPlayersConnected() {
         return nicknames.size() == maxPlayers;
-    }
-
-    public synchronized void addWriter(PrintWriter writer) {
-        clientWriters.add(writer);
     }
 
     public synchronized void broadcast(String message) {
@@ -64,4 +74,8 @@ public class TCPServer {
             writer.println(message);
         }
     }
+
+    // Card Actions
+
+
 }
