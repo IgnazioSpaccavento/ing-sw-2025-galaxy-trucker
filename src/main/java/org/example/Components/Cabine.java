@@ -34,7 +34,7 @@ public class Cabine extends Component {
     public void addAlien(Color color) {
         if(color.equals(Color.PINK)) {
             purpleAlien = true;
-        } else if(color.equals(Color.BLACK)) {
+        } else {
             brownAlien = true;
         }
         numAstronauts++;
@@ -49,9 +49,9 @@ public class Cabine extends Component {
     }
 
     public void removeAstronaut(int numAstronautToRemove) {
-        if(purpleAlien == true)
+        if(purpleAlien)
             purpleAlien = false;
-        else if(brownAlien == true)
+        else if(brownAlien)
             brownAlien = false;
 
         numAstronauts = numAstronauts - numAstronautToRemove;

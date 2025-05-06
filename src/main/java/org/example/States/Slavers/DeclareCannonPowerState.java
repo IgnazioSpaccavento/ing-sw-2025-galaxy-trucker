@@ -55,10 +55,7 @@ public class DeclareCannonPowerState extends SlaversState {
     }
 
     @Override
-    public void deselectDoubleEngine(Player player, DoubleEngine engine, BatteryComponent component) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void declareCannonPower(Player player) {
+    public void ready(Player player) {
         if(!allowedToChoose(player, currentPlayer))
             throw new IllegalStateException("Not your turn!");
         if (cannonPower + player.getShip().getCannonStrength() > cannonPowerEnemy) {
@@ -71,6 +68,12 @@ public class DeclareCannonPowerState extends SlaversState {
             card.nextPlayer();
         }
     }
+
+    @Override
+    public void deselectDoubleEngine(Player player, DoubleEngine engine, BatteryComponent component) {throw new IllegalStateException("Wrong State");}
+
+    @Override
+    public void declareCannonPower(Player player) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void addCargo(Player player, Color color){throw new IllegalStateException("Wrong State");}
@@ -149,9 +152,6 @@ public class DeclareCannonPowerState extends SlaversState {
 
     @Override
     public void putComponent(Player player, int x, int y) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void ready(Player player) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void removeAstronaut(Player player, Cabine cabine) {throw new IllegalStateException("Wrong State");}

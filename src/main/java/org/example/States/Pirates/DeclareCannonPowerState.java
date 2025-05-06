@@ -70,9 +70,7 @@ public class DeclareCannonPowerState extends PiratesState{
     }
 
     @Override
-    public void declareCannonPower(Player player) {
-
-    }
+    public void declareCannonPower(Player player) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void addCargo(Player player, Color color){throw new IllegalStateException("Wrong State");}
