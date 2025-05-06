@@ -33,6 +33,16 @@ public class LandShip extends AbandonedShipState {
         moveToNextPlayer();
     }
 
+    @Override
+    public String getAvailableCommands() {
+        String commands = super.getAvailableCommands();
+
+        commands += " ready\n";
+        commands += " pass\n";
+
+
+        return commands;
+    }
 
     @Override
     public String stateToString(){

@@ -1,17 +1,42 @@
 package org.example.Network.Client;
 
-import org.example.Network.RequestHandlers.*;
-import org.example.Network.Server.VirtualServer;
-import org.example.Player;
-
-import java.awt.*;
+import java.awt.Color;
+import static java.awt.Color.black;
+import static java.awt.Color.blue;
+import static java.awt.Color.green;
+import static java.awt.Color.red;
+import static java.awt.Color.yellow;
 import java.rmi.RemoteException;
 import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
 import java.rmi.server.UnicastRemoteObject;
 import java.util.Scanner;
 
-import static java.awt.Color.*;
+import org.example.Network.RequestHandlers.ActivateRequest;
+import org.example.Network.RequestHandlers.AddBatteryRequest;
+import org.example.Network.RequestHandlers.AddCargoRequest;
+import org.example.Network.RequestHandlers.BookComponentRequest;
+import org.example.Network.RequestHandlers.ChooseCabineRequest;
+import org.example.Network.RequestHandlers.ChooseDoubleEngineRequest;
+import org.example.Network.RequestHandlers.DeclareDoubleCannon2Request;
+import org.example.Network.RequestHandlers.DeclareDoubleCannonRequest;
+import org.example.Network.RequestHandlers.DeselectDoubleCannonRequest;
+import org.example.Network.RequestHandlers.DrawCardRequest;
+import org.example.Network.RequestHandlers.GetCurrentStateRequest;
+import org.example.Network.RequestHandlers.LeaveComponentRequest;
+import org.example.Network.RequestHandlers.PassRequest;
+import org.example.Network.RequestHandlers.PickSmallDeckRequest;
+import org.example.Network.RequestHandlers.PutComponentRequest;
+import org.example.Network.RequestHandlers.ReadyRequest;
+import org.example.Network.RequestHandlers.RemoveBatteryRequest;
+import org.example.Network.RequestHandlers.RemoveCargoRequest;
+import org.example.Network.RequestHandlers.ShiftComponentRequest;
+import org.example.Network.RequestHandlers.StartGameRequest;
+import org.example.Network.RequestHandlers.TakeBookedComponentRequest;
+import org.example.Network.RequestHandlers.TakeComponentRequest;
+import org.example.Network.RequestHandlers.ThrowDicesRequest;
+import org.example.Network.Server.VirtualServer;
+import org.example.Player;
 
 public class RMIClient extends UnicastRemoteObject implements VirtualView {
     static int PORT = 1352;
@@ -43,8 +68,16 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
         do {
             input = in.nextLine();
             switch (input){
+                case "-help":{
+                    stub.getHelp(nickname);
+                    break;
+                }
+                case "print ship":{
+                    stub.printShip(nickname);
+                    break;
+                }
                 case "activate":{
-                    System.out.print("> Choose a Battery Component!");
+                    System.out.print("> Choose a Battery Component!\n");
                     System.out.println("> Choose row: ");
                     int x = in.nextInt();
                     System.out.println("> Choose column: ");
@@ -186,11 +219,13 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
                     break;
                 }
                 case "put component":{
+                    stub.printShip(nickname);
                     System.out.println("> Select row: ");
                     int row = in.nextInt();
                     System.out.println("> Select column: ");
                     int col = in.nextInt();
                     stub.createNewRequest(new PutComponentRequest(nickname, row, col));
+                    stub.printShip(nickname);
                     break;
                 }
                 case "ready":{
@@ -249,7 +284,7 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
                     break;
                 }
                 default: {
-                    System.out.println(input + " command does not exist!");
+                    System.out.println(input + " command does not exist! Type '-help' to see all available commands.");
                 }
             }
 
@@ -308,6 +343,19 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
 
         return level;
     }
+
+    @Override
+    public int selectPlayersNumber() throws RemoteException {
+        Scanner scanner = new Scanner(System.in);
+        int playersNumber;
+        do {
+            System.out.print("Select the number of players (2-4): ");
+            playersNumber = scanner.nextInt();
+        } while (playersNumber < 2 || playersNumber > 4);
+
+        return playersNumber;
+    }
+
 
 
     @Override

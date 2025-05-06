@@ -24,6 +24,16 @@ public class DeclareCannonPowerState extends PiratesState{
         this.currentPlayer = currentPlayer;
     }
 
+    @Override
+    public String getAvailableCommands() {
+        String commands = super.getAvailableCommands();
+
+        commands += " ready\n";
+        commands += " declare double cannon + battery\n";
+        commands += " deselect double cannon + battery\n";
+
+        return commands;
+    }
 
     @Override
     public void ready(Player player) {

@@ -10,7 +10,7 @@ public class DoubleCannon extends Component{
 
     @Override
     public String showComponent(){
-        return "Double Cannon! ID: " + getId();
+        return "Double Cannon!" + showConnection();
     }
     
     @Override

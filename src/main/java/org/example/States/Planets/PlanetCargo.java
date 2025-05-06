@@ -30,6 +30,17 @@ public class PlanetCargo extends PlanetsState{
     }
 
     @Override
+    public String getAvailableCommands() {
+        String commands = super.getAvailableCommands();
+
+        commands += " add cargo\n";
+        commands += " remove cargo\n";
+        commands += " ready\n";
+
+        return commands;
+    }
+
+    @Override
     public void addCargo(Player player, Color color, CargoHold cargoHold) {
         List<MutablePair<Component, Point>> cargoInShip = player.getShip().getComponentType(CargoHold.class);
 

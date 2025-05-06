@@ -24,6 +24,15 @@ public class DefeatSlaversState extends SlaversState{
     }
 
     @Override
+    public String getAvailableCommands() {
+        String commands = super.getAvailableCommands();
+
+        commands += " DA SCRIVERE\n";
+
+        return commands;
+    }
+
+    @Override
     public void removeAstronaut(Player player, Cabine cabin) {
         if(!allowedToChoose(player, currentPlayer)) {
             throw new IllegalStateException("Not your turn!");

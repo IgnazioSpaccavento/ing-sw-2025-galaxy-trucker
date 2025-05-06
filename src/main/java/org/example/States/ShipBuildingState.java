@@ -35,6 +35,21 @@ public class ShipBuildingState extends GameState {
     }
 
     @Override
+    public String getAvailableCommands() {
+        String commands = super.getAvailableCommands();
+
+        commands += "  take component       - Take a component from the deck\n";
+        commands += "  book component       - Book a component\n";
+        commands += "  take booked component - Get a reserved component (requires index)\n";
+        commands += "  put component        - Place a component on the ship (requires coordinates)\n";
+        commands += "  shift component      - Rotate the current component\n";
+        commands += "  leave component      - Discard the current component\n";
+        commands += "  ready                - Report that you have finished building the ship\n";
+
+        return commands;
+    }
+
+    @Override
     public String stateToString(){return "Ship Building";}
 
     @Override

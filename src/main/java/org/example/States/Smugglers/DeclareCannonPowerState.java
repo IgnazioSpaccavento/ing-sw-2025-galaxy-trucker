@@ -25,6 +25,17 @@ public class DeclareCannonPowerState extends SmugglersState {
     }
 
     @Override
+    public String getAvailableCommands() {
+        String commands = super.getAvailableCommands();
+
+        commands += " declare double cannon + battery\n";
+        commands += " deselect double cannon + battery\n";
+        commands += " ready\n";
+
+        return commands;
+    }
+
+    @Override
     public void declareDoubleCannon(Player player, DoubleCannon cannon, BatteryComponent battery) {
         if(!allowedToChoose(player, currentPlayer))
             throw new IllegalStateException("Not your turn!");

@@ -13,7 +13,7 @@ public class SingleEngine extends Component{
     }
 
     @Override
-    public String showComponent(){return "Single Engine! ID: " + getId();}
+    public String showComponent(){return "Single Engine!\n" + showConnection();}
 
     @Override
     public void shiftClockWise90(){

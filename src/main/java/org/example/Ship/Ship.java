@@ -354,95 +354,91 @@ public abstract class Ship{
         return isAComponent;
     }
 
-    public void printShip() {
-        System.out.println("Legend:");
-        System.out.println("🛸 - Cabine");
-        System.out.println("🔫 - SingleCannon");
-        System.out.println("🔫🔫 - DoubleCannon");
-        System.out.println("🚂 - SingleEngine");
-        System.out.println("🚂🚂 - DoubleEngine");
-        System.out.println("🔋 - BatteryComponent");
-        System.out.println("🛡️ - Shield");
-        System.out.println("⚙️ - StructuralModules");
-        System.out.println("👽 - VitalSupport");
-        System.out.println("📦 - CargoHold");
-        System.out.println("⬜ - Empty");
-        System.out.println("❌ - NotPlaceble");
-        System.out.println();
+    public String printShip() {
 
-        System.out.print("    ");
+        String shipPrinting = "";
+        shipPrinting += "Legend:\n";
+        shipPrinting += "🛸 - Cabine\n";
+        shipPrinting += "🔫 - SingleCannon\n";
+        shipPrinting += "🔫🔫 - DoubleCannon\n";
+        shipPrinting += "🚂 - SingleEngine\n";
+        shipPrinting += "🚂🚂 - DoubleEngine\n";
+        shipPrinting += "🔋 - BatteryComponent\n";
+        shipPrinting += "🛡️ - Shield\n";
+        shipPrinting += "⚙️ - StructuralModules\n";
+        shipPrinting += "👽 - VitalSupport\n";
+        shipPrinting += "📦 - CargoHold\n";
+        shipPrinting += "⬜ - Empty\n";
+        shipPrinting += "❌ - NotPlaceble\n\n";
+
+        shipPrinting += "    ";
         for (int col = 4; col <= 10; col++) {
-            System.out.print("    " + col + "     ");
+            shipPrinting += "    " + col + "     ";
         }
-        System.out.println();
-
-        System.out.println();
+        shipPrinting += "\n\n";
 
         for (int row = 5; row <= 9; row++) {
-            System.out.print(row + "  ");
+            shipPrinting += row + "  ";
 
             for (int col = 4; col <= 10; col++) {
                 Component component = shipMatrix[row][col];
                 String emoji = component != null ? component.printComponent() : "⬜    ";
-                System.out.print("  " + emoji + "  ");
+                shipPrinting += "  " + emoji + "  ";
             }
-            System.out.println();
-            System.out.println();
+            shipPrinting += "\n\n";
         }
 
         printBatteryInfo();
 
         printCabinInfo();
+
+        return shipPrinting;
     }
 
-    private void printBatteryInfo() {
-        System.out.println("\n=== BATTERY STATUS ===");
+    private String printBatteryInfo() {
+        String batteryPrinting = "";
+        batteryPrinting += "\n=== BATTERY STATUS ===";
         List<MutablePair<Component, Point>> batteries = getComponentType(BatteryComponent.class);
 
         if (batteries.isEmpty()) {
-            System.out.println("No batteries found in the ship.");
-            return;
+            batteryPrinting += "No batteries found in the ship.";
+            return batteryPrinting;
         }
 
-        System.out.println("Position | Capacity | Available | Free Space");
-        System.out.println("---------+----------+-----------+------------");
+        batteryPrinting += "Position | Capacity | Available | Free Space";
+        batteryPrinting += "---------+----------+-----------+------------";
 
         for (MutablePair<Component, Point> batteryPair : batteries) {
             BatteryComponent battery = (BatteryComponent) batteryPair.getKey();
             Point position = batteryPair.getValue();
 
-            System.out.printf("(%d, %d)   |    %d     |    %d      |    %d\n",
-                position.x, position.y,
-                battery.getCapacity(),
-                battery.getAvailability(),
-                battery.getAvailableSpace());
+            batteryPrinting += "(" + position.x + ", " + position.y + ")   |   " + battery.getCapacity() + "   |   " + battery.getAvailability() + "   |   " + battery.getAvailableSpace()+ "\n";
         }
+        return batteryPrinting;
     }
 
-    private void printCabinInfo() {
-        System.out.println("\n=== CABIN STATUS ===");
+    private String printCabinInfo() {
+        String cabinePrinting = "";
+        cabinePrinting += "\n=== CABIN STATUS ===";
         List<MutablePair<Component, Point>> cabins = getComponentType(Cabine.class);
 
         if (cabins.isEmpty()) {
-            System.out.println("No cabins found in the ship.");
-            return;
+            cabinePrinting += "No cabins found in the ship.";
+            return cabinePrinting;
         }
 
-        System.out.println("Position | Central  | Astronauts | Purple Alien | Brown Alien");
-        System.out.println("---------+----------+------------+--------------+------------");
+        cabinePrinting += "Position | Central  | Astronauts | Purple Alien | Brown Alien";
+        cabinePrinting += "---------+----------+------------+--------------+------------";
 
         for (MutablePair<Component, Point> cabinPair : cabins) {
             Cabine cabin = (Cabine) cabinPair.getKey();
             Point position = cabinPair.getValue();
 
-            System.out.printf("(%d, %d)   |   %s    |     %d      |     %s      |     %s\n",
-                position.x, position.y,
-                cabin.getIsCentral() ? "Yes" : "No ",
-                cabin.getNumAstronauts(),
-                cabin.hasPurpleAlien() ? "Yes" : "No ",
-                cabin.hasBrownAlien() ? "Yes" : "No ");
+            cabinePrinting += "(" + position.x + ", " + position.y + ")   |   " + (cabin.getIsCentral() ? "Yes" : "No") + "   |   " + cabin.getNumAstronauts() + "   |   " + (cabin.hasPurpleAlien() ? "Yes" : "No") + "   |   " + (cabin.hasPurpleAlien() ? "Yes" : "No") + "\n";
         }
+        return cabinePrinting;
     }
+
     // Verify component by Point
     public boolean isCabine(int x, int y){
         List<MutablePair<Component, Point>> cabines = this.getComponentType(Cabine.class);

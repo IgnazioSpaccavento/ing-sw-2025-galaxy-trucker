@@ -24,6 +24,10 @@ public abstract class Component {
 
     public abstract String showComponent();
 
+    protected String showConnection(){
+        return "FRONT: " + front + "\nLEFT: " + left + "\nRIGHT: " + right + "\nBACK: " + back;
+    }
+
     public void shiftClockWise90(){
         ConnectionType temp = front;
         front = left;

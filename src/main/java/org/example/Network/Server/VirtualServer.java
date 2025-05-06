@@ -1,17 +1,18 @@
 package org.example.Network.Server;
 
-import org.example.*;
-import org.example.Network.Client.VirtualView;
-import org.example.Network.RequestHandlers.ClientRequest;
-
 import java.rmi.Remote;
 import java.rmi.RemoteException;
+
+import org.example.Game;
+import org.example.Network.Client.VirtualView;
+import org.example.Network.RequestHandlers.ClientRequest;
 
 public interface VirtualServer extends Remote {
     Game getGame() throws RemoteException;
     void chat(String nickname, String message) throws RemoteException;
     void connect(VirtualView client) throws RemoteException, IllegalAccessException;
     void createNewRequest(ClientRequest request) throws RemoteException;
+    public void getHelp(String nickname) throws RemoteException;
 
     // Card Actions:
     void activate(String nickname, int x, int y) throws RemoteException;
@@ -48,4 +49,6 @@ public interface VirtualServer extends Remote {
     void takeComponent(String nickname) throws RemoteException;
     void takeBookedComponent(String nickname, int index) throws RemoteException;
     void throwDices(String nickname) throws RemoteException;
+
+    void printShip(String nickname) throws RemoteException;
 }
