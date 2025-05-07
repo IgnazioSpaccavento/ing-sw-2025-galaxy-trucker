@@ -50,7 +50,7 @@ public class MeteorSwarm extends AdventureCard{
 
     @Override
     public String showCard(){
-        return "Meteor Swarm!\n";
+        return "Meteor Swarm!";
     }
 
     @Override

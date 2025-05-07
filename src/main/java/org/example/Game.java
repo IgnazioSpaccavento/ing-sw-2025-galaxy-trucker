@@ -172,7 +172,7 @@ public class Game {
 
     public Player getMinAstronautPlayer() {
         Player sol = null;
-        Integer min = Integer.MAX_VALUE;
+        int min = Integer.MAX_VALUE;
         for(int i = 0; i < ranking.size(); i++){
             if(ranking.get(i).getKey().getShip().getNumAstronaut() < min){
                 min = ranking.get(i).getKey().getShip().getNumAstronaut();

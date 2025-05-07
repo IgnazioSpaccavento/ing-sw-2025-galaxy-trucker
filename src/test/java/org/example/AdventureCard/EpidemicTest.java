@@ -43,6 +43,16 @@ class EpidemicTest {
     }
 
     @Test
+    void testShowCard() {
+        assertEquals("Epidemics!", epidemic.showCard());
+    }
+
+    @Test
+    void testShowInfo() {
+        assertEquals("The adjacent cabines will be infected!", epidemic.showInfo());
+    }
+
+    @Test
     void testEpidemicInfectsAdjacentCabins() {
         epidemic.playCard(game);
 

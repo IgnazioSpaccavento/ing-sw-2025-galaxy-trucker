@@ -33,10 +33,14 @@ class SmugglersTest {
         smugglers = new Smugglers(2, 3, Arrays.asList(Color.RED, Color.BLUE), 5, 1, 2);
     }
 
-    @AfterEach
-    void tearDown() {
-        game = new Game();
-        smugglers = null;
+    @Test
+    void testShowCard() {
+        assertEquals("Smugglers!", smugglers.showCard());
+    }
+
+    @Test
+    void testShowInfo() {
+        assertEquals("POI LO SISTEMO", smugglers.showInfo());
     }
 
     @Test
@@ -98,14 +102,6 @@ class SmugglersTest {
         smugglers.playCard(game);
         smugglers.endCard();
         assertEquals("DrawCardState", game.getCurrState().getClass().getSimpleName(), "Lo stato del gioco non è quello corretto.");
-    }
-
-    @Test
-    void setDefeat() {
-    }
-
-    @Test
-    void setFinishChoose() {
     }
 
 }

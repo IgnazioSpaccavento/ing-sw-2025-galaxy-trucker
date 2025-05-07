@@ -45,10 +45,7 @@ public class Epidemic extends AdventureCard {
 
 
     @Override
-    public String showCard(){
-        String s1 = "Epidemics!\n";
-        return s1;
-    }
+    public String showCard(){return "Epidemics!";}
 
     @Override
     public String showInfo(){

@@ -28,7 +28,7 @@ public class CombatZone extends AdventureCard {
         DAY, ASTRONAUT, CARGO, CANNONFIRE;
     }
 
-    private static class Zone {
+    static class Zone {
         private final Cause cause;
         private final Effect effect;
         private final List<CannonFire> cannonFires;
@@ -178,20 +178,24 @@ public class CombatZone extends AdventureCard {
         this.playerTwo = player;
     }
 
-    public List<Color> getCargoToRemove() {
-        return cargoToRemove;
-    }
-
     public Player getPlayerTwo() {
         return playerTwo;
     }
 
-    public Integer getNumZoneTwo() {
-        return zoneTwo.getEffetctParameter();
-    }
-
     public void setPlayerOne(Player player) {
         this.playerOne = player;
+    }
+
+    public Player getPlayerOne() {
+        return playerOne;
+    }
+
+    public List<Color> getCargoToRemove() {
+        return cargoToRemove;
+    }
+
+    public Integer getNumZoneTwo() {
+        return zoneTwo.getEffetctParameter();
     }
 
     public List<CannonFire> getCannonFire(){
