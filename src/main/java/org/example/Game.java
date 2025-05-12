@@ -166,8 +166,37 @@ public class Game {
         }
     }
 
+    /**
+     * Restituisce tutti i colori disponibili in questo momento
+     * @return lista dei colori disponibili
+     */
+    public List<Color> getAvailableColors() {
+        List<Color> available = new ArrayList<>();
+        for (Color color : colors) {
+            available.add(color);
+        }
+        return available;
+    }
+    
+    /**
+     * Restituisce il primo colore disponibile (deprecato, ma manteniamo per compatibilità)
+     * @return il primo colore disponibile
+     */
     public Color getFirstAvailableColor(){
         return this.colors.pop();
+    }
+    
+    /**
+     * Rimuove e restituisce uno specifico colore dalla lista dei colori disponibili
+     * @param color il colore da rimuovere
+     * @return il colore rimosso, o null se il colore non è disponibile
+     */
+    public Color getSpecificColor(Color color) {
+        if (colors.contains(color)) {
+            colors.remove(color);
+            return color;
+        }
+        return null;
     }
 
     public Player getMinAstronautPlayer() {

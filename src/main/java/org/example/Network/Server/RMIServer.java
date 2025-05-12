@@ -1,34 +1,39 @@
 package org.example.Network.Server;
 
-import jdk.jfr.Percentage;
-import org.example.AdventureCard.AdventureCard;
-import org.example.Components.*;
-import org.example.Components.Component;
-import org.example.DataStructures.MutablePair;
-import org.example.Game;
-import org.example.GameController;
-import org.example.GameState;
-import org.example.Network.Client.VirtualView;
-//import org.example.Network.Lobby.Lobby;
-//import org.example.Network.Lobby.RemoteLobby;
-import org.example.Network.RequestHandlers.ClientRequest;
-import org.example.Player;
-import org.example.Ship.Ship;
-import org.json.simple.parser.ParseException;
-
-import javax.swing.plaf.nimbus.NimbusLookAndFeel;
-import java.awt.*;
+import java.awt.Color;
+import static java.awt.Color.blue;
+import static java.awt.Color.green;
+import static java.awt.Color.red;
+import static java.awt.Color.yellow;
+import java.awt.Point;
 import java.io.IOException;
 import java.rmi.AlreadyBoundException;
 import java.rmi.RemoteException;
 import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
 import java.rmi.server.UnicastRemoteObject;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedList;
 import java.util.List;
+import java.util.Map;
 import java.util.Queue;
 
-import static java.awt.Color.*;
+import org.example.AdventureCard.AdventureCard;
+import org.example.Components.BatteryComponent;
+import org.example.Components.Cabine;
+import org.example.Components.CargoHold;
+import org.example.Components.Component;
+import org.example.Components.DoubleCannon;
+import org.example.Components.DoubleEngine;
+import org.example.Game;
+import org.example.GameController;
+import org.example.GameState;
+import org.example.Network.Client.VirtualView;
+import org.example.Network.RequestHandlers.ClientRequest;
+import org.example.Player;
+import org.example.Ship.Ship;
+import org.json.simple.parser.ParseException;
 
 public class RMIServer implements VirtualServer {
     static int PORT = 1352;
@@ -124,6 +129,29 @@ public class RMIServer implements VirtualServer {
 
         throw new IllegalArgumentException("Not an available color!");
     }
+    
+   private List<String> getAvailableColorCodes() {
+        List<String> availableColors = new ArrayList<>();
+        availableColors.add("r");
+        availableColors.add("g");
+        availableColors.add("b");
+        availableColors.add("y");
+        
+        for (Player player : playerMap.values()) {
+            Color playerColor = player.getColor();
+            if (playerColor.equals(red)) {
+                availableColors.remove("r");
+            } else if (playerColor.equals(green)) {
+                availableColors.remove("g");
+            } else if (playerColor.equals(blue)) {
+                availableColors.remove("b");
+            } else if (playerColor.equals(yellow)) {
+                availableColors.remove("y");
+            }
+        }
+        
+        return availableColors;
+    }
 
     private Color stringToColor(String color){
         if(color.equals("r")) return red;
@@ -205,15 +233,20 @@ public class RMIServer implements VirtualServer {
                 c.receiveMessage(nickname + " joined the Game!");
         }
 
-        // Add new Player in the Server:
-        Color pColor = game.getFirstAvailableColor();
-        Player associatedPlayer = new Player(nickname, pColor, game.getLevel());
-        synchronized (playerMap){
+        String colorChoice;
+        Color pColor;
+        
+        synchronized (playerMap) {
+            List<String> availableColors = getAvailableColorCodes();
+            
+            colorChoice = client.selectColor(availableColors);
+            pColor = stringToColor(colorChoice);
+            
+            Player associatedPlayer = new Player(nickname, pColor, game.getLevel());
             playerMap.put(nickname, associatedPlayer);
+            game.setNewPlayer(associatedPlayer);
         }
-        game.setNewPlayer(associatedPlayer);
 
-        // Passing the parameters to the client:
         try{
             String color = colorToString(pColor);
             client.associatePlayer(nickname, color, game.getLevel());
@@ -543,10 +576,21 @@ public class RMIServer implements VirtualServer {
     public synchronized void startGame(String nickname) throws RemoteException {
         if(nickname.equals(nicknames.getFirst())){
             try{
-
                 if (clients.size() != game.getNumPlayers()) {
                     clientMap.get(nickname).receiveMessage("Waiting for " + (game.getNumPlayers() - clients.size()) + " players before the game can start.");
                     return;
+                }
+
+                if (playerMap.size() != game.getNumPlayers()) {
+                    clientMap.get(nickname).receiveMessage("Waiting for all players to choose their color before the game can start.");
+                    return;
+                }
+                
+                for (String playerName : nicknames) {
+                    if (playerMap.get(playerName) == null || playerMap.get(playerName).getColor() == null) {
+                        clientMap.get(nickname).receiveMessage("Waiting for player " + playerName + " to choose a color before the game can start.");
+                        return;
+                    }
                 }
 
                 game.start();

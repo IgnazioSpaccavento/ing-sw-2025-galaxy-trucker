@@ -10,11 +10,11 @@ public class DoubleCannon extends Component{
 
     @Override
     public String showComponent(){
-        return "Double Cannon!" + showConnection();
+        return "Double Cannon!\n\n"  + super.showComponent();
     }
     
     @Override
     public String printComponent() {
-        return "🔫🔫" + printDirection();
+        return "🔫🔫";
     }
 }

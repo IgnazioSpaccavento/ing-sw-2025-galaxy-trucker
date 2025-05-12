@@ -22,10 +22,11 @@ public abstract class Component {
         rotated = 0;
     }
 
-    public abstract String showComponent();
-
-    public String showConnection(){
-        return "FRONT: " + front + "\nLEFT: " + left + "\nRIGHT: " + right + "\nBACK: " + back;
+    public String showComponent(){
+        String result = "    " + getGraphicalConnectionType(front, Direction.FRONT) + "   \n";
+        result += getGraphicalConnectionType(left, Direction.LEFT) + " " + printComponent() + " " + getGraphicalConnectionType(right, Direction.RIGHT) + "\n";
+        result += "    " + getGraphicalConnectionType(back, Direction.BACK) + "   \n";
+        return result;
     }
 
     public void shiftClockWise90(){
@@ -73,5 +74,43 @@ public abstract class Component {
             case 3 -> "← ";
             default -> "  ";
         };
+    }
+
+    public String getGraphicalConnectionType(ConnectionType type, Direction direction) {
+        if (type == null) return " ";
+        
+        if (direction == Direction.FRONT) {
+            return switch (type) {
+                case UNIVERSAL -> "|||";
+                case DOUBLE -> "|| ";
+                case SINGLE -> "|  ";
+                case FUNCTION -> "↑  ";
+                case SMOOTH -> "   ";
+            };
+        } else if (direction == Direction.BACK) {
+            return switch (type) {
+                case UNIVERSAL -> "|||";
+                case DOUBLE -> "|| ";
+                case SINGLE -> "|  ";
+                case FUNCTION -> "↓  ";
+                case SMOOTH -> "   ";
+            };
+        } else if (direction == Direction.LEFT) {
+            return switch (type) {
+                case UNIVERSAL -> "≡ ";
+                case DOUBLE -> "= ";
+                case SINGLE -> "- ";
+                case FUNCTION -> "← ";
+                case SMOOTH -> "  ";
+            };
+        } else { // RIGHT
+            return switch (type) {
+                case UNIVERSAL -> "≡ ";
+                case DOUBLE -> "= ";
+                case SINGLE -> "- ";
+                case FUNCTION -> "→ ";
+                case SMOOTH -> "  ";
+            };
+        }
     }
 }
