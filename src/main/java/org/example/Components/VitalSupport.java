@@ -18,7 +18,9 @@ public class VitalSupport extends Component{
     }
 
     @Override
-    public String showComponent(){return "Vital Support!\n"+ showConnection();}
+    public String showComponent(){
+        return "Vital Support!\n\n"  + super.showComponent();
+    }
 
     public Color getAlienColor() {
         return alienColor;

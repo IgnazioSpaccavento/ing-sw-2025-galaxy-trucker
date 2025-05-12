@@ -13,5 +13,7 @@ public class StructuralModules extends Component{
     }
 
     @Override
-    public String showComponent(){return "Structural Module!" + showConnection();}
+    public String showComponent(){
+        return "Structural Component!\n\n"  + super.showComponent();
+    }
 }

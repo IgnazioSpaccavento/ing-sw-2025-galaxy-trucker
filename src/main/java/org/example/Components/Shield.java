@@ -17,7 +17,7 @@ public class Shield extends Component{
     }
 
     @Override
-    public String showComponent(){return "Shield!" + showConnection();}
+    public String showComponent(){return "Shield!" + super.showComponent();}
 
     @Override
     public void shiftClockWise90(){
