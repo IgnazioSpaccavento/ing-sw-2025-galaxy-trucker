@@ -15,21 +15,20 @@ public class TCPClient {
                 PrintWriter out = new PrintWriter(socket.getOutputStream(), true);
                 Scanner scanner = new Scanner(System.in)
         ) {
-            for (int i = 0; i < 3; i++) {
-                String question = in.readLine();
-                System.out.println(question);
-                String answer = scanner.nextLine();
-                out.println(answer);
-            }
-
             Thread listener = new Thread(() -> {
                 try {
                     String line;
                     while ((line = in.readLine()) != null) {
                         System.out.println(line);
+
+                        while (in.ready()) {
+                            String extraLine = in.readLine();
+                            if (extraLine == null) break;
+                            System.out.println(extraLine);
+                        }
                     }
                 } catch (IOException e) {
-                    System.out.println("Connessione chiusa dal server.");
+                    System.out.println("Server closed connection");
                 }
             });
             listener.start();
@@ -40,10 +39,14 @@ public class TCPClient {
                 if (input.equalsIgnoreCase("quit")) break;
             }
 
-            socket.close();
-            System.out.println("Client terminato.");
+            listener.setDaemon(true);
+            listener.start();
 
-        } catch (IOException e) {
+            while (true) {
+                Thread.sleep(1000);
+            }
+
+        } catch (IOException | InterruptedException e) {
             e.printStackTrace();
         }
     }

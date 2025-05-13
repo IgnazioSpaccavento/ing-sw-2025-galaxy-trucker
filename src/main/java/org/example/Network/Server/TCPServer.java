@@ -17,13 +17,17 @@ import java.util.concurrent.Executors;
 
 public class TCPServer {
     private static final int PORT = 1352;
+
+    private ServerSocket serverSocket;
     private final List<PrintWriter> clientWriters = new ArrayList<>();
     private final List<String> nicknames = new ArrayList<>();
+
+
+    private Game game;
+    private GameController controller;
+
     private int maxPlayers = -1;
-    private int level;
-    private ServerSocket serverSocket;
-    private Game game = new Game();
-    private final GameController controller = new GameController(game);
+    private int level = 1;
 
     public static void main(String[] args) {
         new TCPServer().start();
@@ -31,16 +35,19 @@ public class TCPServer {
 
     public void start() {
         ExecutorService pool = Executors.newCachedThreadPool();
+
         try {
             serverSocket = new ServerSocket(PORT);
-            game = new Game();
             System.out.println("Server TCP avviato sulla porta " + PORT);
+
+            game = new Game();
+            controller = new GameController(game);
+
             while (!serverSocket.isClosed()) {
-                synchronized (nicknames) {
-                    Socket clientSocket = serverSocket.accept();
-                    pool.execute(new ClientHandler(clientSocket, this));
-                }
+                Socket clientSocket = serverSocket.accept();
+                pool.execute(new ClientHandler(clientSocket, this));
             }
+
         } catch (IOException e) {
             e.printStackTrace();
         } finally {
@@ -61,20 +68,31 @@ public class TCPServer {
     public synchronized void setMaxPlayers(int maxPlayers) {
         this.maxPlayers = maxPlayers;
     }
+
     public synchronized void setLevel(int level) {
         this.level = level;
-        game.setLevel(level);
+        if (game != null) {
+            game.setLevel(level);
+        }
     }
-    public synchronized int getLevel() {return level;}
 
-    public synchronized GameController getController() {return controller;}
-    public synchronized Game getGame() {return game;}
+    public synchronized int getLevel() {
+        return level;
+    }
 
+    public synchronized Game getGame() {
+        return game;
+    }
+
+    public synchronized GameController getController() {
+        return controller;
+    }
 
     public synchronized void addPlayer(String nickname, Color color) {
         nicknames.add(nickname);
         game.setNewPlayer(new Player(nickname, color, level));
     }
+
     public synchronized void addWriter(PrintWriter writer) {
         clientWriters.add(writer);
     }
@@ -89,10 +107,25 @@ public class TCPServer {
         }
     }
 
-    public synchronized int getNumPlayers() {return maxPlayers;}
-    public synchronized List<String> getNicknames(){return nicknames;}
+    public synchronized int getNumPlayers() {
+        return maxPlayers;
+    }
 
+    public synchronized List<String> getNicknames() {
+        return nicknames;
+    }
 
+    public synchronized void resetGame() {
+        this.game = new Game();
+        this.game.setLevel(level);
+        this.controller = new GameController(game);
+    }
 
-
+    public synchronized void broadcastExcept(String message, PrintWriter excludeWriter) {
+        for (PrintWriter writer : clientWriters) {
+            if (writer != excludeWriter) {
+                writer.println(message);
+            }
+        }
+    }
 }
