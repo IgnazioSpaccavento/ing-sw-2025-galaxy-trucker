@@ -5,34 +5,20 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="223026be-a803-4eb5-ae1d-d327e9f9168e" name="Changes" comment="merge main into greta">
+      <change afterPath="$PROJECT_DIR$/src/main/java/org/example/Network/RequestHandlers/GetHelpRequest.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/org/example/Network/RequestHandlers/PrintShipRequest.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/AdventureCard/AbandonedStation.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/AdventureCard/AbandonedStation.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/AdventureCard/CombatZone.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/AdventureCard/CombatZone.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/AdventureCard/Epidemic.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/AdventureCard/Epidemic.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/AdventureCard/MeteorSwarm.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/AdventureCard/MeteorSwarm.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/AdventureCard/Pirates.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/AdventureCard/Pirates.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Game.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Game.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/test/java/org/example/AdventureCard/AbandonedShipTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/org/example/AdventureCard/AbandonedShipTest.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/test/java/org/example/AdventureCard/AbandonedStationTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/org/example/AdventureCard/AbandonedStationTest.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/test/java/org/example/AdventureCard/CombatZoneTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/org/example/AdventureCard/CombatZoneTest.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/test/java/org/example/AdventureCard/EpidemicTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/org/example/AdventureCard/EpidemicTest.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/test/java/org/example/AdventureCard/MeteorSwarmTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/org/example/AdventureCard/MeteorSwarmTest.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/test/java/org/example/AdventureCard/OpenSpaceTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/org/example/AdventureCard/OpenSpaceTest.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/test/java/org/example/AdventureCard/PiratesTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/org/example/AdventureCard/PiratesTest.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/test/java/org/example/AdventureCard/PlanetsTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/org/example/AdventureCard/PlanetsTest.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/test/java/org/example/AdventureCard/SlaversTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/org/example/AdventureCard/SlaversTest.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/test/java/org/example/AdventureCard/SmugglersTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/org/example/AdventureCard/SmugglersTest.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/test/java/org/example/AdventureCard/StarDustTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/org/example/AdventureCard/StarDustTest.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/test/java/org/example/GameTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/org/example/GameTest.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/test/java/org/example/States/AbandonedShip/RemoveAstronautStateTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/org/example/States/AbandonedShip/RemoveAstronautStateTest.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/AdventureCard/AbandonedStation.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/AdventureCard/AbandonedStation.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/AdventureCard/CombatZone$Zone.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/AdventureCard/CombatZone$Zone.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/AdventureCard/CombatZone.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/AdventureCard/CombatZone.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/AdventureCard/Epidemic.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/AdventureCard/Epidemic.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/AdventureCard/MeteorSwarm.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/AdventureCard/MeteorSwarm.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/AdventureCard/Pirates.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/AdventureCard/Pirates.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Game.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/Game.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/test-classes/org/example/States/DrawCardStateTest.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/test-classes/org/example/States/DrawCardStateTest.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/EnumerationType/ConnectionType.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/EnumerationType/ConnectionType.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Network/Client/RMIClient.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Network/Client/RMIClient.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Network/Server/RMIServer.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Network/Server/RMIServer.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Network/Server/VirtualServer.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Network/Server/VirtualServer.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Ship/Ship.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Ship/Ship.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/States/ShipBuildingState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/States/ShipBuildingState.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/EnumerationType/ConnectionType.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/EnumerationType/ConnectionType.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Network/Client/RMIClient.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/Network/Client/RMIClient.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Network/Server/RMIServer.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/Network/Server/RMIServer.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Ship/Ship.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/Ship/Ship.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/States/ShipBuildingState.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/States/ShipBuildingState.class" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -161,7 +147,7 @@
     &quot;com.intellij.testIntegration.createTest.CreateTestDialog.defaultLibrary&quot;: &quot;JUnit5&quot;,
     &quot;com.intellij.testIntegration.createTest.CreateTestDialog.defaultLibrarySuperClass.JUnit5&quot;: &quot;&quot;,
     &quot;com.intellij.testIntegration.createTest.CreateTestDialog.includeInheritedMembers&quot;: &quot;true&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;alessandro&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;michele&quot;,
     &quot;ignore.virus.scanning.warn.message&quot;: &quot;true&quot;,
     &quot;kotlin-language-version-configured&quot;: &quot;true&quot;,
     &quot;last_directory_selection&quot;: &quot;/Users/mike03/ing-sw-2025-spaccavento-selva-severi-shin/target/generated-test-sources/test-annotations&quot;,
@@ -341,8 +327,8 @@
   <component name="SharedIndexes">
     <attachedChunks>
       <set>
-        <option value="bundled-jdk-9823dce3aa75-125ca727e0f0-intellij.indexing.shared.core-IU-243.24978.46" />
-        <option value="bundled-js-predefined-d6986cc7102b-76f8388c3a79-JavaScript-IU-243.24978.46" />
+        <option value="bundled-jdk-9823dce3aa75-a94e463ab2e7-intellij.indexing.shared.core-IU-243.25659.59" />
+        <option value="bundled-js-predefined-d6986cc7102b-1632447f56bf-JavaScript-IU-243.25659.59" />
       </set>
     </attachedChunks>
   </component>
@@ -420,6 +406,7 @@
       <workItem from="1746544754294" duration="293000" />
       <workItem from="1746547328467" duration="359000" />
       <workItem from="1746605360621" duration="11628000" />
+      <workItem from="1747135909618" duration="1101000" />
     </task>
     <task id="LOCAL-00001" summary="merge main into greta">
       <option name="closed" value="true" />

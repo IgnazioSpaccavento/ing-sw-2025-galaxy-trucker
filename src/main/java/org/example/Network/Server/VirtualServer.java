@@ -12,7 +12,7 @@ public interface VirtualServer extends Remote {
     void chat(String nickname, String message) throws RemoteException;
     void connect(VirtualView client) throws RemoteException, IllegalAccessException;
     void createNewRequest(ClientRequest request) throws RemoteException;
-    public void getHelp(String nickname) throws RemoteException;
+    void getHelp(String nickname) throws RemoteException;
 
     // Card Actions:
     void activate(String nickname, int x, int y) throws RemoteException;

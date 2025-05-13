@@ -11,7 +11,7 @@ public enum ConnectionType {
 
 
     public boolean checkCompatibility(ConnectionType type) {
-        return (this == UNIVERSAL || type == UNIVERSAL || this == type);
+        return ((this == UNIVERSAL && type != SMOOTH &&  type != FUNCTION) || (type == UNIVERSAL && this != SMOOTH && this != FUNCTION) || (this == type && this != FUNCTION)) ;
     }
 
     // Getters:

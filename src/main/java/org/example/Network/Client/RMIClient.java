@@ -12,29 +12,7 @@ import java.rmi.registry.Registry;
 import java.rmi.server.UnicastRemoteObject;
 import java.util.Scanner;
 
-import org.example.Network.RequestHandlers.ActivateRequest;
-import org.example.Network.RequestHandlers.AddBatteryRequest;
-import org.example.Network.RequestHandlers.AddCargoRequest;
-import org.example.Network.RequestHandlers.BookComponentRequest;
-import org.example.Network.RequestHandlers.ChooseCabineRequest;
-import org.example.Network.RequestHandlers.ChooseDoubleEngineRequest;
-import org.example.Network.RequestHandlers.DeclareDoubleCannon2Request;
-import org.example.Network.RequestHandlers.DeclareDoubleCannonRequest;
-import org.example.Network.RequestHandlers.DeselectDoubleCannonRequest;
-import org.example.Network.RequestHandlers.DrawCardRequest;
-import org.example.Network.RequestHandlers.GetCurrentStateRequest;
-import org.example.Network.RequestHandlers.LeaveComponentRequest;
-import org.example.Network.RequestHandlers.PassRequest;
-import org.example.Network.RequestHandlers.PickSmallDeckRequest;
-import org.example.Network.RequestHandlers.PutComponentRequest;
-import org.example.Network.RequestHandlers.ReadyRequest;
-import org.example.Network.RequestHandlers.RemoveBatteryRequest;
-import org.example.Network.RequestHandlers.RemoveCargoRequest;
-import org.example.Network.RequestHandlers.ShiftComponentRequest;
-import org.example.Network.RequestHandlers.StartGameRequest;
-import org.example.Network.RequestHandlers.TakeBookedComponentRequest;
-import org.example.Network.RequestHandlers.TakeComponentRequest;
-import org.example.Network.RequestHandlers.ThrowDicesRequest;
+import org.example.Network.RequestHandlers.*;
 import org.example.Network.Server.VirtualServer;
 import org.example.Player;
 
@@ -69,11 +47,11 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
             input = in.nextLine();
             switch (input){
                 case "-help":{
-                    stub.getHelp(nickname);
+                    stub.createNewRequest(new GetHelpRequest(associatedPlayer.getNickname()));
                     break;
                 }
                 case "print ship":{
-                    stub.printShip(nickname);
+                    stub.createNewRequest(new PrintShipRequest(associatedPlayer.getNickname()));
                     break;
                 }
                 case "activate":{
@@ -136,7 +114,7 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
                     break;
                 }
                 case "choose planet":{
-
+                    break;
                 }
                 case "declare double cannon":{
                     System.out.println("Choose a Double Cannon!");
@@ -280,11 +258,13 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
                 case "chat":{
                     System.out.println("Type a message:");
                     String message = in.nextLine();
+
                     stub.chat(associatedPlayer.getNickname(), message);
                     break;
                 }
                 default: {
                     System.out.println(input + " command does not exist! Type '-help' to see all available commands.");
+                    break;
                 }
             }
 
@@ -355,8 +335,6 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
 
         return playersNumber;
     }
-
-
 
     @Override
     public void receiveMessage(String message) throws RemoteException{

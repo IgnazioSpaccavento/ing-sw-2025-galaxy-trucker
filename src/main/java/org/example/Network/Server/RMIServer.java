@@ -603,16 +603,10 @@ public class RMIServer implements VirtualServer {
         Player player = playerMap.get(nickname);
         VirtualView client = clientMap.get(nickname);
 
-        if (player == null) {
-            client.receiveError("Player not found!");
-            return;
-        }
-
         try{
             client.receiveMessage(controller.printShip(player));
         }catch(IllegalArgumentException e){
             client.receiveError(e.getMessage());
         }
-
     }
 }

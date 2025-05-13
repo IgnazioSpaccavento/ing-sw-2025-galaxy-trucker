@@ -135,7 +135,7 @@ public abstract class Ship{
 
     public void loseComponent(int x, int y) {
         lostComponents.add(shipMatrix[x][y]);
-        shipMatrix[x][y] = new Empty(SMOOTH,SMOOTH,SMOOTH,SMOOTH,-2);
+            shipMatrix[x][y] = new Empty(UNIVERSAL,UNIVERSAL,UNIVERSAL,UNIVERSAL,-2);
         chainLoss();
     }
 
