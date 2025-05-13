@@ -25,6 +25,16 @@ public class ChooseAstronautState extends CombatZoneState {
     }
 
     @Override
+    public String getAvailableCommands() {
+        String commands = super.getAvailableCommands();
+
+        commands += " ready\n";
+        commands += " choose cabin\n";
+
+        return commands;
+    }
+
+    @Override
     public String stateToString(){
         return "Choose Astronaut";
     }
@@ -62,8 +72,7 @@ public class ChooseAstronautState extends CombatZoneState {
     }
 
     @Override
-    public void removeAstronaut(Player player, Cabine cabine) {
-    }
+    public void removeAstronaut(Player player, Cabine cabine) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void activate(Player player, BatteryComponent batteryComponent) {

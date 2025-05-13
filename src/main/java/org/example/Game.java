@@ -1,9 +1,16 @@
 package org.example;
 
-import java.awt.*;
+import java.awt.Color;
+import static java.awt.Color.blue;
+import static java.awt.Color.green;
+import static java.awt.Color.red;
+import static java.awt.Color.yellow;
 import java.io.IOException;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Stack;
 
 import org.example.AdventureCard.AdventureCard;
 import org.example.Components.Component;
@@ -12,8 +19,6 @@ import org.example.GameStartHelpers.SetGame;
 import org.example.States.NoActionState;
 import org.example.States.ShipBuildingState;
 import org.json.simple.parser.ParseException;
-
-import static java.awt.Color.*;
 
 public class Game {
     private List<MutablePair<Player, Integer>> ranking;
@@ -24,6 +29,7 @@ public class Game {
     private List<Player> connectedPlayers;
     private int level;
     private GameState currState;
+    private int numPlayers;
 
     public Game(){
         ranking = new ArrayList<>();
@@ -37,17 +43,30 @@ public class Game {
         colors.push(yellow);
         colors.push(red);
         connectedPlayers = new ArrayList<>();
+        numPlayers = 4;
     }
 
     public void start() throws IOException, ParseException {
         if(connectedPlayers.size() < 2) throw new IllegalStateException("You are alone!");
         this.setNewGameState(new ShipBuildingState(this));
     }
-    public int getNumPlayers(){return connectedPlayers.size();}
+    public int getConnectedPlayers(){return connectedPlayers.size();}
 
     public void setRanking(List<MutablePair<Player, Integer>> ranking){
         this.ranking = ranking;
     }
+
+    public void setNumPlayers(int numPlayers) {
+        if (numPlayers < 2 || numPlayers > 4) {
+            throw new IllegalArgumentException("The number of players must be between 2 and 4");
+        }
+        this.numPlayers = numPlayers;
+    }
+
+    public int getNumPlayers(){
+        return numPlayers;
+    }
+
     public List<MutablePair<Player, Integer>> getRanking(){
         return this.ranking;
     }
@@ -147,13 +166,42 @@ public class Game {
         }
     }
 
+    /**
+     * Restituisce tutti i colori disponibili in questo momento
+     * @return lista dei colori disponibili
+     */
+    public List<Color> getAvailableColors() {
+        List<Color> available = new ArrayList<>();
+        for (Color color : colors) {
+            available.add(color);
+        }
+        return available;
+    }
+    
+    /**
+     * Restituisce il primo colore disponibile (deprecato, ma manteniamo per compatibilità)
+     * @return il primo colore disponibile
+     */
     public Color getFirstAvailableColor(){
         return this.colors.pop();
+    }
+    
+    /**
+     * Rimuove e restituisce uno specifico colore dalla lista dei colori disponibili
+     * @param color il colore da rimuovere
+     * @return il colore rimosso, o null se il colore non è disponibile
+     */
+    public Color getSpecificColor(Color color) {
+        if (colors.contains(color)) {
+            colors.remove(color);
+            return color;
+        }
+        return null;
     }
 
     public Player getMinAstronautPlayer() {
         Player sol = null;
-        Integer min = Integer.MAX_VALUE;
+        int min = Integer.MAX_VALUE;
         for(int i = 0; i < ranking.size(); i++){
             if(ranking.get(i).getKey().getShip().getNumAstronaut() < min){
                 min = ranking.get(i).getKey().getShip().getNumAstronaut();

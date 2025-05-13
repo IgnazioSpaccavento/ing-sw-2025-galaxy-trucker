@@ -22,6 +22,15 @@ public class LandStation extends AbandonedStationState {
         this.enoughAstroPlayers = enoughAstroPlayers;
     }
 
+    @Override
+    public String getAvailableCommands() {
+        String commands = super.getAvailableCommands();
+
+        commands += " ready\n";
+        commands += " pass\n";
+
+        return commands;
+    }
 
     @Override
     public String stateToString(){

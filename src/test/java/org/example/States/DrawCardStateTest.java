@@ -26,12 +26,10 @@ class DrawCardStateTest {
         game.setLevel(1);
         player = new Player("leader", Color.RED, 1);
         nonLeader = new Player("nonLeader", Color.YELLOW, 1);
-
         ranking = new ArrayList<>();
         ranking.add(new MutablePair<>(player, 0));
         ranking.add(new MutablePair<>(nonLeader, 1));
         game.setRanking(ranking);
-
         state = new DrawCardState(game);
         game.setNewGameState(state);
     }

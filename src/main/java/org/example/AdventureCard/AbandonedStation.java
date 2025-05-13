@@ -55,7 +55,7 @@ public class AbandonedStation extends AdventureCard {
 
     @Override
     public String showCard(){
-        return "Abandoned Station!\n";
+        return "Abandoned Station!";
     }
 
     @Override

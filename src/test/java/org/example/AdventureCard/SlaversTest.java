@@ -23,10 +23,14 @@ class SlaversTest {
         slavers = new Slavers(3, 2, 10, 5, 1, 2);
     }
 
-    @AfterEach
-    void tearDown() {
-        game = new Game();
-        slavers = null;
+    @Test
+    void testShowCard() {
+        assertEquals("Slavers!", slavers.showCard());
+    }
+
+    @Test
+    void testShowInfo() {
+        assertEquals("POI LO SISTEMO", slavers.showInfo());
     }
 
     @Test

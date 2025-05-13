@@ -1,3 +1,4 @@
+org/example/Network/RequestHandlers/RemoveBatteryRequest.class
 org/example/GameStartHelpers/SetGame.class
 org/example/Ship/Ship.class
 org/example/AdventureCard/AbandonedShip.class
@@ -7,7 +8,9 @@ org/example/AdventureCard/CombatZone$Effect.class
 org/example/DataStructures/MutablePair.class
 org/example/AdventureCard/AdventureCard.class
 org/example/Network/RequestHandlers/DrawCardRequest.class
+org/example/Network/RequestHandlers/DeselectDoubleCannonRequest.class
 org/example/Components/BatteryComponent.class
+org/example/Network/RequestHandlers/DeclareDoubleCannon2Request.class
 org/example/Network/RequestHandlers/TakeBookedComponentRequest.class
 org/example/Network/Client/RMIClient.class
 org/example/States/CombatZone/CombatZoneState.class
@@ -15,6 +18,7 @@ org/example/ServerMain.class
 org/example/EnumerationType/Dimension.class
 org/example/GameController.class
 org/example/AdventureCard/Smugglers.class
+org/example/Network/RequestHandlers/RemoveCargoRequest.class
 org/example/States/OpenSpace/OpenSpaceState.class
 org/example/Components/SingleEngine.class
 org/example/Network/RequestHandlers/ActivateRequest.class
@@ -23,6 +27,7 @@ org/example/AdventureCard/StarDust.class
 org/example/AdventureCard/ExternalAttack/Meteor.class
 org/example/AdventureCard/MeteorSwarm.class
 org/example/Network/RequestHandlers/TakeComponentRequest.class
+org/example/Network/RequestHandlers/ChooseDoubleEngineRequest.class
 org/example/States/Pirates/SmallCannonFireState.class
 org/example/Network/Client/VirtualView.class
 org/example/States/Planets/PlanetCargo.class
@@ -37,6 +42,7 @@ org/example/Network/RequestHandlers/ShiftComponentRequest.class
 org/example/Network/Client/TCPClient.class
 org/example/Controller/Client/RemoteController.class
 org/example/GameStartHelpers/CardLoader.class
+org/example/Network/RequestHandlers/DeselectDoubleEngineRequest.class
 org/example/Components/VitalSupport.class
 org/example/Components/NotPlaceble.class
 org/example/States/Slavers/DeclareCannonPowerState.class
@@ -68,6 +74,7 @@ org/example/Components/Cabine.class
 org/example/Game.class
 org/example/AdventureCard/CombatZone$Cause.class
 org/example/States/Planets/PlanetsState.class
+org/example/Network/RequestHandlers/ChooseCabineRequest.class
 org/example/States/AbandonedShip/RemoveAstronautState.class
 org/example/Player.class
 org/example/Network/RequestHandlers/ReadyRequest.class
@@ -84,6 +91,7 @@ org/example/States/Smugglers/DeclareCannonPowerState.class
 org/example/FlightDashboard/FlightDashboardOne.class
 org/example/AdventureCard/Planets.class
 org/example/States/Pirates/BigCannonFireState.class
+org/example/Network/RequestHandlers/AddBatteryRequest.class
 org/example/States/MeteorSwarm/DefendSmallMeteor.class
 org/example/States/CombatZone/ZoneTwo/DeclareEnginePowerState.class
 org/example/States/Smugglers/DefeatSmugglersState.class
@@ -93,16 +101,20 @@ org/example/States/CombatZone/ZoneThree/DefendCannonFireState.class
 org/example/States/Slavers/DefeatSlaversState.class
 org/example/Network/RequestHandlers/LeaveComponentRequest.class
 org/example/Network/Server/TCPServer.class
+org/example/Network/RequestHandlers/DeclareDoubleCannonRequest.class
 org/example/EnumerationType/ConnectionType.class
+org/example/Network/RequestHandlers/PassRequest.class
 org/example/Network/Lobby/Lobby.class
 org/example/Network/Client/ClientHandler.class
 org/example/Components/DoubleCannon.class
 org/example/States/CombatZone/ZoneTwo/ChooseAstronautState.class
 org/example/States/Slavers/SlaversState.class
+org/example/Network/RequestHandlers/ThrowDicesRequest.class
 org/example/States/CombatZone/ZoneTwo/RemoveCargoState.class
 org/example/States/NoActionState.class
 org/example/States/Smugglers/SmugglersState.class
 org/example/Ship/Ship$1.class
+org/example/Network/RequestHandlers/AddCargoRequest.class
 org/example/States/AbandonedStation/CargoStation.class
 org/example/Components/Empty.class
 org/example/States/MeteorSwarm/MeteorSwarmState.class

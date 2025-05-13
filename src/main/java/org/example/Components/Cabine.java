@@ -3,6 +3,7 @@ package org.example.Components;
 import java.awt.Color;
 
 import org.example.EnumerationType.ConnectionType;
+import org.example.EnumerationType.Direction;
 
 public class Cabine extends Component {
     private int numAstronauts;
@@ -20,11 +21,13 @@ public class Cabine extends Component {
     }
 
     @Override
-    public String showComponent(){return "Cabine! ID: " + getId();}
+    public String showComponent(){
+        return "Cabine!\n\n"  + super.showComponent();
+    }
 
     @Override
     public String printComponent() {
-        return " 🛸" + printDirection() + " ";
+        return "  🛸  ";
     }
 
     public int getNumAstronauts() {

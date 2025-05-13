@@ -42,6 +42,17 @@ public class ActivateEngineState extends OpenSpaceState{
     }
 
     @Override
+    public String getAvailableCommands() {
+        String commands = super.getAvailableCommands();
+
+        commands += " choose double engine + battery\n";
+        commands += " deselect double engine + battery\n";
+        commands += " ready\n";
+
+        return commands;
+    }
+
+    @Override
     public void chooseDoubleEngine(Player player, DoubleEngine doubleEngine, BatteryComponent batteryComponent) {
         if(getReady().contains(player))
             throw new IllegalStateException("Not your time to choose!");

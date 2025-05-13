@@ -63,4 +63,6 @@ public class GameController {
     public void throwDices(Player player) {game.getCurrState().throwDices(player);}
 
     public void completedShip(Player player){}
+
+    public String printShip(Player player) {return game.getCurrState().printShip(player);}
 }

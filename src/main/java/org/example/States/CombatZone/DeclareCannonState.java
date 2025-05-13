@@ -51,6 +51,17 @@ public class DeclareCannonState extends CombatZoneState {
     }
 
     @Override
+    public String getAvailableCommands() {
+        String commands = super.getAvailableCommands();
+
+        commands += " add battery\n";
+        commands += " declare double cannon\n";
+        commands += " ready\n";
+
+        return commands;
+    }
+
+    @Override
     public String stateToString(){
         return "Declare Cannon";
     }

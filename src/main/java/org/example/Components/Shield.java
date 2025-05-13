@@ -13,11 +13,11 @@ public class Shield extends Component{
 
     @Override
     public String printComponent() {
-        return " 🛡️" + printDirection() + " ";
+        return "  🛡️  ";
     }
 
     @Override
-    public String showComponent(){return "Shield! ID: " + getId();}
+    public String showComponent(){return "Shield!" + super.showComponent();}
 
     @Override
     public void shiftClockWise90(){

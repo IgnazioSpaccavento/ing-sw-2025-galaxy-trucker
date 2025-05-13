@@ -9,7 +9,6 @@ import org.example.Components.Cabine;
 import org.example.Components.CargoHold;
 import org.example.Components.DoubleCannon;
 import org.example.Components.DoubleEngine;
-import org.example.Components.SingleCannon;
 import org.example.DataStructures.MutablePair;
 
 //Set of actions that the Player can perform
@@ -19,6 +18,17 @@ public abstract class GameState {
     /// CONSTRUCTOR ////////////////////////////////////////////////////////////
     public GameState(Game game) {
         this.game = game;
+    }
+
+    public String getAvailableCommands() {
+        String commands = "";
+
+        commands += "  quit          - Exit the game\n";
+        commands += "  state         - Shows the current game status\n";
+        commands += "  chat          - Send a message to the chat\n";
+        commands += "  print ship    - Display a visualization of your ship\n";
+
+        return commands;
     }
 
     public Game getGame() {return this.game;}
@@ -71,4 +81,8 @@ public abstract class GameState {
 
 
     public boolean allowedToChoose(Player player, int allowedIndex){return game.getPlayerIndex(player) == allowedIndex;}
+
+    public String printShip(Player player) {
+        return player.getShip().printShip();
+    }
 }

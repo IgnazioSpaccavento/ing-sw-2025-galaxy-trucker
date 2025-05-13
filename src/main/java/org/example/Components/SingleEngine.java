@@ -9,11 +9,13 @@ public class SingleEngine extends Component{
 
     @Override
     public String printComponent() {
-        return " 🚂" + printDirection() + " ";
+        return " 🚂" + " ";
     }
 
     @Override
-    public String showComponent(){return "Single Engine! ID: " + getId();}
+    public String showComponent(){
+        return "Single Engine!\n\n"  + super.showComponent();
+    }
 
     @Override
     public void shiftClockWise90(){

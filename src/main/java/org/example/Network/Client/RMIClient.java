@@ -1,17 +1,21 @@
 package org.example.Network.Client;
 
-import org.example.Network.RequestHandlers.*;
-import org.example.Network.Server.VirtualServer;
-import org.example.Player;
-
-import java.awt.*;
+import java.awt.Color;
+import static java.awt.Color.black;
+import static java.awt.Color.blue;
+import static java.awt.Color.green;
+import static java.awt.Color.red;
+import static java.awt.Color.yellow;
 import java.rmi.RemoteException;
 import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
 import java.rmi.server.UnicastRemoteObject;
+import java.util.List;
 import java.util.Scanner;
 
-import static java.awt.Color.*;
+import org.example.Network.RequestHandlers.*;
+import org.example.Network.Server.VirtualServer;
+import org.example.Player;
 
 public class RMIClient extends UnicastRemoteObject implements VirtualView {
     static int PORT = 1352;
@@ -43,8 +47,16 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
         do {
             input = in.nextLine();
             switch (input){
+                case "-help":{
+                    stub.createNewRequest(new GetHelpRequest(associatedPlayer.getNickname()));
+                    break;
+                }
+                case "print ship":{
+                    stub.createNewRequest(new PrintShipRequest(associatedPlayer.getNickname()));
+                    break;
+                }
                 case "activate":{
-                    System.out.print("> Choose a Battery Component!");
+                    System.out.print("> Choose a Battery Component!\n");
                     System.out.println("> Choose row: ");
                     int x = in.nextInt();
                     System.out.println("> Choose column: ");
@@ -186,11 +198,13 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
                     break;
                 }
                 case "put component":{
+                    stub.printShip(nickname);
                     System.out.println("> Select row: ");
                     int row = in.nextInt();
                     System.out.println("> Select column: ");
                     int col = in.nextInt();
                     stub.createNewRequest(new PutComponentRequest(nickname, row, col));
+                    stub.printShip(nickname);
                     break;
                 }
                 case "ready":{
@@ -249,7 +263,8 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
                     break;
                 }
                 default: {
-                    System.out.println(input + " command does not exist!");
+                    System.out.println(input + " command does not exist! Type '-help' to see all available commands.");
+                    break;
                 }
             }
 
@@ -309,6 +324,50 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
         return level;
     }
 
+    @Override
+    public int selectPlayersNumber() throws RemoteException {
+        Scanner scanner = new Scanner(System.in);
+        int playersNumber;
+        do {
+            System.out.print("Select the number of players (2-4): ");
+            playersNumber = scanner.nextInt();
+        } while (playersNumber < 2 || playersNumber > 4);
+
+        return playersNumber;
+    }
+
+    @Override
+    public String selectColor(List<String> availableColors) throws RemoteException {
+        Scanner scanner = new Scanner(System.in);
+        String color;
+        System.out.println("Select player color from available colors: ");
+
+        for (String availableColor : availableColors) {
+            switch (availableColor) {
+                case "r":
+                    System.out.println("r -> red");
+                    break;
+                case "g":
+                    System.out.println("g -> green");
+                    break;
+                case "b":
+                    System.out.println("b -> blue");
+                    break;
+                case "y":
+                    System.out.println("y -> yellow");
+                    break;
+            }
+        }
+
+        do {
+            color = scanner.nextLine().trim().toLowerCase();
+            if (!availableColors.contains(color)) {
+                System.out.println("Color not avaiable. Please choose a valid color.");
+            }
+        } while (!availableColors.contains(color));
+
+        return color;
+    }
 
     @Override
     public void receiveMessage(String message) throws RemoteException{

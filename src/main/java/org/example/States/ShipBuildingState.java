@@ -35,6 +35,21 @@ public class ShipBuildingState extends GameState {
     }
 
     @Override
+    public String getAvailableCommands() {
+        String commands = super.getAvailableCommands();
+
+        commands += "  take component       - Take a component from the deck\n";
+        commands += "  book component       - Book a component\n";
+        commands += "  take booked component - Get a reserved component (requires index)\n";
+        commands += "  put component        - Place a component on the ship (requires coordinates)\n";
+        commands += "  shift component      - Rotate the current component\n";
+        commands += "  leave component      - Discard the current component\n";
+        commands += "  ready                - Report that you have finished building the ship\n";
+
+        return commands;
+    }
+
+    @Override
     public String stateToString(){return "Ship Building";}
 
     @Override
@@ -167,12 +182,35 @@ public class ShipBuildingState extends GameState {
         ConnectionType back = temp.getBack();
         ConnectionType left = temp.getLeft();
 
+        Component frontComponent = ship.getComponent(x-1, y);
+        Component rightComponent = ship.getComponent(x, y+1);
+        Component backComponent = ship.getComponent(x+1, y);
+        Component leftComponent = ship.getComponent(x, y-1);
+
+        int frontId = frontComponent.getId();
+        int rightId = rightComponent.getId();
+        int backId = backComponent.getId();
+        int leftId = leftComponent.getId();
         ConnectionType frontComponentConnection = ship.getComponent(x-1, y).getBack();
         ConnectionType rightComponentConnection = ship.getComponent(x, y+1).getLeft();
         ConnectionType backComponentConnection = ship.getComponent(x+1, y).getFront();
         ConnectionType leftComponentConnection = ship.getComponent(x, y-1).getRight();
 
-        if(front.checkCompatibility(frontComponentConnection) && right.checkCompatibility(rightComponentConnection) && back.checkCompatibility(backComponentConnection) && left.checkCompatibility(leftComponentConnection)) {
+        boolean frontCheck = false;
+        boolean rightCheck = false;
+        boolean backCheck = false;
+        boolean leftCheck = false;
+
+        if(frontId == -1 || frontId == -2)
+            frontCheck = true;
+        if(rightId == -1 || rightId == -2)
+            rightCheck = true;
+        if(backId == -1 || backId == -2)
+            backCheck = true;
+        if(leftId == -1 || leftId == -2)
+            leftCheck = true;
+
+        if((frontCheck || front.checkCompatibility(frontComponentConnection)) && (rightCheck || right.checkCompatibility(rightComponentConnection)) && (backCheck || back.checkCompatibility(backComponentConnection)) && (leftCheck || left.checkCompatibility(leftComponentConnection))) {
             ship.takeComponent(temp);
             return true;
         }

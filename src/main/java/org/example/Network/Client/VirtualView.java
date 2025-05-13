@@ -1,6 +1,8 @@
 package org.example.Network.Client;
 
-import java.rmi.*;
+import java.rmi.Remote;
+import java.rmi.RemoteException;
+import java.util.List;
 
 
 /**
@@ -9,8 +11,10 @@ import java.rmi.*;
 public interface VirtualView extends Remote {
     int selectGame() throws RemoteException;
     int selectLevel() throws RemoteException;
+    int selectPlayersNumber() throws RemoteException;
     void receiveMessage(String message) throws RemoteException;
     void receiveError(String err) throws RemoteException;
     String selectNickname() throws RemoteException;
+    String selectColor(List<String> availableColors) throws RemoteException;
     void associatePlayer(String nick, String color, int level) throws RemoteException;
 }

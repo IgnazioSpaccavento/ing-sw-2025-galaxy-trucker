@@ -27,6 +27,16 @@ class PlanetsTest {
     }
 
     @Test
+    void testShowCard() {
+        assertEquals("Planets!", planet.showCard());
+    }
+
+    @Test
+    void testShowInfo() {
+        assertEquals("POI lo sistemo", planet.showInfo());
+    }
+
+    @Test
     void testConstructor() {
         assertNotNull(planet);
         assertEquals(ID, planet.getId());

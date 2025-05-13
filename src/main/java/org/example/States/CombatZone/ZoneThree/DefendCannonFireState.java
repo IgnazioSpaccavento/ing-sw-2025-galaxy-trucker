@@ -40,6 +40,17 @@ public class DefendCannonFireState extends CombatZoneState {
     }
 
     @Override
+    public String getAvailableCommands() {
+        String commands = super.getAvailableCommands();
+
+        commands += " activate\n";
+        commands += " throw dices\n";
+
+
+        return commands;
+    }
+
+    @Override
     public String stateToString(){
         return "Defend Cannon Fire";
     }

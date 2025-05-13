@@ -14,11 +14,13 @@ public class VitalSupport extends Component{
 
     @Override
     public String printComponent() {
-        return " 👽" + printDirection() + " ";
+        return "  👽  ";
     }
 
     @Override
-    public String showComponent(){return "Vital Support! ID: " + getId();}
+    public String showComponent(){
+        return "Vital Support!\n\n"  + super.showComponent();
+    }
 
     public Color getAlienColor() {
         return alienColor;

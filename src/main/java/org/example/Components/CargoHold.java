@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.example.EnumerationType.ConnectionType;
+import org.example.EnumerationType.Direction;
 
 public class CargoHold extends Component{
     private final int size;
@@ -21,11 +22,13 @@ public class CargoHold extends Component{
     }
 
     @Override
-    public String showComponent(){return "Cargo Hold! ID: " + getId();}
+    public String showComponent(){
+        return "CargoHold!\n\n"  + super.showComponent();
+    }
 
     @Override
     public String printComponent() {
-        return " 📦" + printDirection() + " ";
+        return "  📦  ";
     }
 
     public boolean getSpecial() {

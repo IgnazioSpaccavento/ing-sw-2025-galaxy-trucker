@@ -31,6 +31,17 @@ public class DefendBigMeteor extends MeteorSwarmState{
     }
 
     @Override
+    public String getAvailableCommands() {
+        String commands = super.getAvailableCommands();
+
+        commands += " ready\n";
+        commands += " pass\n";
+        commands += " activate\n";
+
+        return commands;
+    }
+
+    @Override
     public void ready(Player player) {
         if(getReady().contains(player))
             throw new IllegalStateException("Already ready");

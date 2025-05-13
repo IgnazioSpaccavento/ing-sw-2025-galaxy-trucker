@@ -1,6 +1,7 @@
 package org.example.Components;
 
 import org.example.EnumerationType.ConnectionType;
+import org.example.EnumerationType.Direction;
 
 public class BatteryComponent extends Component {
     private final int capacity;
@@ -14,12 +15,12 @@ public class BatteryComponent extends Component {
 
     @Override
     public String showComponent(){
-        return "Battery Component! ID: " + getId() ;
+        return "Battery!\n\n"  + super.showComponent();
     }
 
     @Override
     public String printComponent() {
-        return " 🔋" + printDirection()+ " ";
+        return "  🔋  ";
     }
 
     public int getAvailableSpace(){return this.capacity - this.available;}

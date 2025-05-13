@@ -88,7 +88,7 @@ class RemoveAstronautStateTest {
     @Test
     void testRemoveAstronaut() {
         // Test rimozione astronauta quando non è il turno del giocatore
-        assertThrows(IllegalArgumentException.class, () -> 
+        assertThrows(IllegalStateException.class, () ->
             removeAstronautState.removeAstronaut(player2, (Cabine) player1.getShip().getComponent(2, 2)));
 
         setUp();
