@@ -20,9 +20,9 @@ import org.example.Components.NotPlaceble;
 import org.example.Components.SingleCannon;
 import org.example.Components.SingleEngine;
 import org.example.DataStructures.MutablePair;
-import static org.example.EnumerationType.ConnectionType.FUNCTION;
-import static org.example.EnumerationType.ConnectionType.SMOOTH;
 import org.example.EnumerationType.Direction;
+
+import static org.example.EnumerationType.ConnectionType.*;
 
 public abstract class Ship{
     private Map<Class<? extends Component>, List<MutablePair<Component, Point>>> componentTypeLists;
