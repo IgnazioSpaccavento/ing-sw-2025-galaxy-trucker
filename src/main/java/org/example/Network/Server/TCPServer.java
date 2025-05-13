@@ -1,5 +1,7 @@
 package org.example.Network.Server;
 
+import org.example.Game;
+import org.example.GameController;
 import org.example.Network.Client.ClientHandler;
 
 import java.io.IOException;
@@ -17,6 +19,8 @@ public class TCPServer {
     private int maxPlayers = -1;
     private int level = 1;
     private ServerSocket serverSocket;
+    private Game game = new Game();
+    private GameController controller = new GameController(game);
 
     public static void main(String[] args) {
         new TCPServer().start();
@@ -26,10 +30,12 @@ public class TCPServer {
         ExecutorService pool = Executors.newCachedThreadPool();
         try {
             serverSocket = new ServerSocket(PORT);
+            game = new Game();
             System.out.println("Server TCP avviato sulla porta " + PORT);
             while (!serverSocket.isClosed()) {
                 Socket clientSocket = serverSocket.accept();
                 pool.execute(new ClientHandler(clientSocket, this));
+                game.setLevel(level);
             }
         } catch (IOException e) {
             e.printStackTrace();
@@ -55,8 +61,15 @@ public class TCPServer {
     public synchronized void setMaxPlayers(int maxPlayers) {
         this.maxPlayers = maxPlayers;
     }
-    public synchronized void setLevel(int level) {this.level = level;}
+    public synchronized void setLevel(int level) {
+        this.level = level;
+        game.setLevel(level);
+    }
     public synchronized int getLevel() {return level;}
+
+    public synchronized GameController getController() {return controller;}
+    public synchronized Game getGame() {return game;}
+
 
     public synchronized void addPlayer(String nickname) {
         nicknames.add(nickname);
@@ -75,7 +88,6 @@ public class TCPServer {
         }
     }
 
-    // Card Actions
 
 
 }

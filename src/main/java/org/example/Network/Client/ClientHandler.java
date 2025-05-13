@@ -1,8 +1,11 @@
 package org.example.Network.Client;
 
+import org.example.Components.BatteryComponent;
 import org.example.Network.Server.TCPServer;
+import org.example.Player;
 import org.example.Ship.Ship;
 
+import java.awt.*;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -12,6 +15,8 @@ import java.net.Socket;
 public class ClientHandler implements Runnable {
     private final Socket socket;
     private final TCPServer server;
+    private String nickname;
+
 
     public ClientHandler(Socket socket, TCPServer server) {
         this.socket = socket;
@@ -21,8 +26,8 @@ public class ClientHandler implements Runnable {
     @Override
     public void run() {
         try (
-                var in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
-                var out = new PrintWriter(socket.getOutputStream(), true)
+            var in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
+            var out = new PrintWriter(socket.getOutputStream(), true)
         ) {
             server.addWriter(out);
 
@@ -37,7 +42,7 @@ public class ClientHandler implements Runnable {
             }
 
             out.println("Inserisci il tuo nickname:");
-            String nickname = in.readLine();
+            nickname = in.readLine();
             server.addPlayer(nickname);
 
             server.broadcast("Giocatore connesso: " + nickname);
@@ -48,7 +53,27 @@ public class ClientHandler implements Runnable {
                 while ((line = in.readLine()) != null) {
                     switch (line){
                         case "activate":{
-
+                            out.println("Inserisci la riga della battery:");
+                            int x = Integer.parseInt(in.readLine());
+                            out.println("Inserisci la colonna della battery:");
+                            int y = Integer.parseInt(in.readLine());
+                            Player player = server.getGame().getPlayerFromNickname(nickname);
+                            if (player == null) {
+                                out.println("ERRORE: giocatore non trovato.");
+                                break;
+                            }
+                            Ship ship = player.getShip();
+                            if (ship.isCorrectComponent(BatteryComponent.class, new Point(x, y))) {
+                                try {
+                                    server.getController().activate(player, (BatteryComponent) ship.getComponent(x, y));
+                                    out.println("SUCCESSO: Batteria attivata in [" + x + ", " + y + "]");
+                                } catch (IllegalStateException | IllegalArgumentException e) {
+                                    out.println("ERRORE: " + e.getMessage());
+                                }
+                            } else {
+                                out.println("ERRORE: Componente non valida o non è una batteria in quella posizione.");
+                            }
+                            break;
                         }
                         case "add cargo":{
 
@@ -125,14 +150,15 @@ public class ClientHandler implements Runnable {
                         case "chat":{
 
                         }
+                        case "quit":{
+                            server.broadcast(nickname + " è uscito dalla partita.");
+                            break;
+                        }
                         default: {
                             System.out.println(line + " command does not exist!");
                         }
-                        case "quit":{
-                            System.out.println("uscitaaa");
-                            break;
-                        }
                     }
+
                 }
             }
 
