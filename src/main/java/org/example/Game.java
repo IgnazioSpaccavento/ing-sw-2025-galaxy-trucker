@@ -220,6 +220,13 @@ public class Game {
         throw new IllegalStateException("There's no player with that nickname");
     }
 
+    public Player getPlayerFromNickname2(String nickname){
+        for(Player player : connectedPlayers)
+            if(player.getNickname().equals(nickname))
+                return player;
+        throw new IllegalStateException("There's no player with that nickname");
+    }
+
     public void setNewPlayer(Player player){
         connectedPlayers.add(player);
     }
