@@ -21,11 +21,28 @@ public class TCPClient {
                 String answer = scanner.nextLine();
                 out.println(answer);
             }
-            String line;
-            while ((line = in.readLine()) != null) {
-                System.out.println(line);
-                if (line.contains("Inizio del gioco!")) break;
+
+            Thread listener = new Thread(() -> {
+                try {
+                    String line;
+                    while ((line = in.readLine()) != null) {
+                        System.out.println(line);
+                    }
+                } catch (IOException e) {
+                    System.out.println("Connessione chiusa dal server.");
+                }
+            });
+            listener.start();
+
+            while (true) {
+                String input = scanner.nextLine();
+                out.println(input);
+                if (input.equalsIgnoreCase("quit")) break;
             }
+
+            socket.close();
+            System.out.println("Client terminato.");
+
         } catch (IOException e) {
             e.printStackTrace();
         }
