@@ -10,6 +10,7 @@ import java.rmi.RemoteException;
 import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
 import java.rmi.server.UnicastRemoteObject;
+import java.util.List;
 import java.util.Scanner;
 
 import org.example.Network.RequestHandlers.*;
@@ -114,7 +115,7 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
                     break;
                 }
                 case "choose planet":{
-                    break;
+
                 }
                 case "declare double cannon":{
                     System.out.println("Choose a Double Cannon!");
@@ -258,7 +259,6 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
                 case "chat":{
                     System.out.println("Type a message:");
                     String message = in.nextLine();
-
                     stub.chat(associatedPlayer.getNickname(), message);
                     break;
                 }
@@ -334,6 +334,39 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
         } while (playersNumber < 2 || playersNumber > 4);
 
         return playersNumber;
+    }
+
+    @Override
+    public String selectColor(List<String> availableColors) throws RemoteException {
+        Scanner scanner = new Scanner(System.in);
+        String color;
+        System.out.println("Select player color from available colors: ");
+
+        for (String availableColor : availableColors) {
+            switch (availableColor) {
+                case "r":
+                    System.out.println("r -> red");
+                    break;
+                case "g":
+                    System.out.println("g -> green");
+                    break;
+                case "b":
+                    System.out.println("b -> blue");
+                    break;
+                case "y":
+                    System.out.println("y -> yellow");
+                    break;
+            }
+        }
+
+        do {
+            color = scanner.nextLine().trim().toLowerCase();
+            if (!availableColors.contains(color)) {
+                System.out.println("Color not avaiable. Please choose a valid color.");
+            }
+        } while (!availableColors.contains(color));
+
+        return color;
     }
 
     @Override

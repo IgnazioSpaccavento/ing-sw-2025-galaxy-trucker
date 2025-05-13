@@ -2,7 +2,6 @@ package org.example.Ship;
 
 import java.awt.Color;
 import java.awt.Point;
-import java.io.Serializable;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -23,7 +22,6 @@ import org.example.Components.SingleEngine;
 import org.example.DataStructures.MutablePair;
 import static org.example.EnumerationType.ConnectionType.FUNCTION;
 import static org.example.EnumerationType.ConnectionType.SMOOTH;
-import static org.example.EnumerationType.ConnectionType.UNIVERSAL;
 import org.example.EnumerationType.Direction;
 
 public abstract class Ship{
@@ -57,20 +55,20 @@ public abstract class Ship{
     public void setNotPlaceableInRange(int startX, int endX, int startY, int endY) {
         for (int i = startX; i <= endX; i++)
             for (int j = startY; j <= endY; j++)
-                shipMatrix[i][j] = new NotPlaceble(UNIVERSAL,UNIVERSAL,UNIVERSAL,UNIVERSAL,-1);
+                shipMatrix[i][j] = new NotPlaceble(SMOOTH,SMOOTH,SMOOTH,SMOOTH,-1);
     }
     public void setNotPlaceableInRow(int row, int[] columns) {
         for (int col : columns)
-            shipMatrix[row][col] = new NotPlaceble(UNIVERSAL,UNIVERSAL,UNIVERSAL,UNIVERSAL,-1);
+            shipMatrix[row][col] = new NotPlaceble(SMOOTH,SMOOTH,SMOOTH,SMOOTH,-1);
     }
     public void setEmptyInRange(int startX, int endX, int startY, int endY){
         for(int i = startX; i <= endX; i++)
             for(int j = startY; j <= endY; j++)
-                shipMatrix[i][j] = new Empty(UNIVERSAL,UNIVERSAL,UNIVERSAL,UNIVERSAL,-2);
+                shipMatrix[i][j] = new Empty(SMOOTH,SMOOTH,SMOOTH,SMOOTH,-2);
     }
     public void setEmptyInRow(int row, int[] columns) {
         for (int col : columns)
-            shipMatrix[row][col] = new Empty(UNIVERSAL,UNIVERSAL,UNIVERSAL,UNIVERSAL,-2);
+            shipMatrix[row][col] = new Empty(SMOOTH,SMOOTH,SMOOTH,SMOOTH,-2);
     }
 
     // Ship making:
@@ -370,20 +368,55 @@ public abstract class Ship{
         shipPrinting += "📦 - CargoHold\n";
         shipPrinting += "⬜ - Empty\n";
         shipPrinting += "❌ - NotPlaceble\n\n";
+        
+        shipPrinting += "Connection Types Legend:\n";
+        shipPrinting += "Front/Back: Universal: ||| - Double: || - Single: | - Function: ↑/↓ - Smooth: (Space)\n";
+        shipPrinting += "Left/Right: Universal: ≡ - Double: = - Single: - - Function: ←/→ - Smooth: (Space)\n\n";
 
         shipPrinting += "    ";
         for (int col = 4; col <= 10; col++) {
-            shipPrinting += "    " + col + "     ";
+            shipPrinting += "     " + col + "    ";
         }
         shipPrinting += "\n\n";
 
         for (int row = 5; row <= 9; row++) {
-            shipPrinting += row + "  ";
+            // Numero di riga
+            shipPrinting += row + "   ";
 
             for (int col = 4; col <= 10; col++) {
                 Component component = shipMatrix[row][col];
-                String emoji = component != null ? component.printComponent() : "⬜    ";
-                shipPrinting += "  " + emoji + "  ";
+                if (component != null) {
+                    String frontConnection = component.getGraphicalConnectionType(component.getFront(), Direction.FRONT);
+                    shipPrinting += "    " + frontConnection + "   ";
+                } else {
+                    shipPrinting += "         ";
+                }
+            }
+            shipPrinting += "\n";
+
+            shipPrinting += "    ";
+            for (int col = 4; col <= 10; col++) {
+                Component component = shipMatrix[row][col];
+                if (component != null) {
+                    String leftConnection = component.getGraphicalConnectionType(component.getLeft(), Direction.LEFT);
+                    String emoji = component.printComponent();
+                    String rightConnection = component.getGraphicalConnectionType(component.getRight(), Direction.RIGHT);
+                    shipPrinting += leftConnection + emoji + rightConnection;
+                } else {
+                    shipPrinting += "   ⬜    ";
+                }
+            }
+            shipPrinting += "\n";
+
+            shipPrinting += "    ";
+            for (int col = 4; col <= 10; col++) {
+                Component component = shipMatrix[row][col];
+                if (component != null) {
+                    String backConnection = component.getGraphicalConnectionType(component.getBack(), Direction.BACK);
+                    shipPrinting += "    " + backConnection + "   ";
+                } else {
+                    shipPrinting += "         ";
+                }
             }
             shipPrinting += "\n\n";
         }
