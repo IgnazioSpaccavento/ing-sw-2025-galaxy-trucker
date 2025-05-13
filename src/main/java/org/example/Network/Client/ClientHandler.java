@@ -1,6 +1,7 @@
 package org.example.Network.Client;
 
 import org.example.Network.Server.TCPServer;
+import org.example.Ship.Ship;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -45,14 +46,92 @@ public class ClientHandler implements Runnable {
                 server.broadcast("Tutti i giocatori sono connessi! Inizio del gioco!");
                 String line;
                 while ((line = in.readLine()) != null) {
-                    if (line.equalsIgnoreCase("drawcard")) {
-                        server.broadcast(nickname + " ha pescato una carta!");
-                        // Puoi collegare qui anche il tuo GameController
-                    } else if (line.equalsIgnoreCase("quit")) {
-                        server.broadcast(nickname + " è uscito dalla partita.");
-                        break;
-                    } else {
-                        out.println("Comando non riconosciuto.");
+                    switch (line){
+                        case "activate":{
+
+                        }
+                        case "add cargo":{
+
+                        }
+                        case "add battery":{
+
+                        }
+                        case "book component":{
+
+                        }
+                        case "choose cabin":{
+
+                        }
+                        case "choose double engine + battery":{
+
+                        }
+                        case "choose planet":{
+
+                        }
+                        case "declare double cannon":{
+
+                        }
+                        case "declare double cannon + battery":{
+
+                        }
+                        case "deselect double cannon + battery":{
+
+                        }
+                        case "deselect double engine + battery":{
+
+                        }
+                        case "draw card":{
+
+                        }
+                        case "state":{
+
+                        }
+                        case "leave component":{
+
+                        }
+                        case "pass":{
+
+                        }
+                        case "pick deck":{
+
+                        }
+                        case "put component":{
+
+                        }
+                        case "ready":{
+
+                        }
+                        case "remove battery":{
+
+                        }
+                        case "remove cargo":{
+
+                        }
+                        case "shift component":{
+
+                        }
+                        case "start game":{
+
+                        }
+                        case "take component":{
+
+                        }
+                        case "take booked component":{
+
+                        }
+                        case "throw dices":{
+
+                        }
+                        case "chat":{
+
+                        }
+                        default: {
+                            System.out.println(line + " command does not exist!");
+                        }
+                        case "quit":{
+                            System.out.println("uscitaaa");
+                            break;
+                        }
                     }
                 }
             }
