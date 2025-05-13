@@ -67,6 +67,9 @@ public class TCPServer {
     }
     public synchronized int getLevel() {return level;}
 
+    public synchronized int getNumPlayers() {return maxPlayers;}
+    public synchronized List<String> getNicknames() {return nicknames;}
+
     public synchronized GameController getController() {return controller;}
     public synchronized Game getGame() {return game;}
 
