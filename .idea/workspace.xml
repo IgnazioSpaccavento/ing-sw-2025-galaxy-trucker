@@ -6,25 +6,25 @@
   <component name="ChangeListManager">
     <list default="true" id="223026be-a803-4eb5-ae1d-d327e9f9168e" name="Changes" comment="merge main into greta">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Network/Client/ClientHandler.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Network/Client/ClientHandler.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Network/Client/TCPClient.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Network/Client/TCPClient.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Network/Server/TCPServer.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Network/Server/TCPServer.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Network/Client/ClientHandler.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/Network/Client/ClientHandler.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Network/Client/TCPClient.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/Network/Client/TCPClient.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Network/Server/TCPServer.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/Network/Server/TCPServer.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/test-classes/org/example/ComponentsTest.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/test-classes/org/example/GameTest.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/test-classes/org/example/Ship/ShipOneTest.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/test-classes/org/example/Ship/ShipTest.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/test-classes/org/example/Ship/ShipTwoTest.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/test-classes/org/example/States/AbandonedShip/LandShipTest.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/test-classes/org/example/States/AbandonedShip/RemoveAstronautStateTest.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/test-classes/org/example/States/CombatZone/DeclareCannonStateTest.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/test-classes/org/example/States/CombatZone/ZoneThree/DefendCannonFireStateTest.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/test-classes/org/example/States/CombatZone/ZoneTwo/ChooseAstronautStateTest.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/test-classes/org/example/States/CombatZone/ZoneTwo/DeclareEnginePowerStateTest.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/test-classes/org/example/States/CombatZone/ZoneTwo/RemoveCargoStateTest.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/test-classes/org/example/States/DrawCardStateTest.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/States/AbandonedShip/LandShip.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/States/AbandonedShip/LandShip.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/States/MeteorSwarm/DefendBigMeteor.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/States/MeteorSwarm/DefendBigMeteor.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/test/java/org/example/ComponentsTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/org/example/ComponentsTest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/test/java/org/example/States/AbandonedShip/LandShipTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/org/example/States/AbandonedShip/LandShipTest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/test/java/org/example/States/AbandonedShip/RemoveAstronautStateTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/org/example/States/AbandonedShip/RemoveAstronautStateTest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/test/java/org/example/States/AbandonedStation/CargoStationTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/org/example/States/AbandonedStation/CargoStationTest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/test/java/org/example/States/AbandonedStation/LandStationTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/org/example/States/AbandonedStation/LandStationTest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/test/java/org/example/States/MeteorSwarm/DefendBigMeteorTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/org/example/States/MeteorSwarm/DefendBigMeteorTest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/test/java/org/example/States/MeteorSwarm/DefendSmallMeteorTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/org/example/States/MeteorSwarm/DefendSmallMeteorTest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/test/java/org/example/States/OpenSpace/ActivateEngineStateTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/org/example/States/OpenSpace/ActivateEngineStateTest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/test/java/org/example/States/Planets/LandPlanetTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/org/example/States/Planets/LandPlanetTest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/test/java/org/example/States/Planets/PlanetCargoTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/org/example/States/Planets/PlanetCargoTest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/States/AbandonedShip/LandShip.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/States/AbandonedShip/LandShip.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/States/MeteorSwarm/DefendBigMeteor.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/States/MeteorSwarm/DefendBigMeteor.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/maven-status/maven-compiler-plugin/compile/default-compile/createdFiles.lst" beforeDir="false" afterPath="$PROJECT_DIR$/target/maven-status/maven-compiler-plugin/compile/default-compile/createdFiles.lst" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/maven-status/maven-compiler-plugin/compile/default-compile/inputFiles.lst" beforeDir="false" afterPath="$PROJECT_DIR$/target/maven-status/maven-compiler-plugin/compile/default-compile/inputFiles.lst" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/maven-status/maven-compiler-plugin/testCompile/default-testCompile/createdFiles.lst" beforeDir="false" afterPath="$PROJECT_DIR$/target/maven-status/maven-compiler-plugin/testCompile/default-testCompile/createdFiles.lst" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/maven-status/maven-compiler-plugin/testCompile/default-testCompile/inputFiles.lst" beforeDir="false" afterPath="$PROJECT_DIR$/target/maven-status/maven-compiler-plugin/testCompile/default-testCompile/inputFiles.lst" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/untitled-1.0-SNAPSHOT.jar" beforeDir="false" afterPath="$PROJECT_DIR$/target/untitled-1.0-SNAPSHOT.jar" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -56,12 +56,12 @@
     &quot;assignee&quot;: &quot;Alesselva&quot;
   }
 }</component>
-  <component name="GithubPullRequestsUISettings">{
-  &quot;selectedUrlAndAccountId&quot;: {
-    &quot;url&quot;: &quot;https://github.com/IgnazioSpaccavento/ing-sw-2025-spaccavento-selva-severi-shin.git&quot;,
-    &quot;accountId&quot;: &quot;3cc4afec-8ebc-4bf2-980f-36108477634e&quot;
+  <component name="GithubPullRequestsUISettings"><![CDATA[{
+  "selectedUrlAndAccountId": {
+    "url": "https://github.com/IgnazioSpaccavento/ing-sw-2025-spaccavento-selva-severi-shin.git",
+    "accountId": "a63bccbe-6a8b-4104-9f94-a9320c3cd277"
   }
-}</component>
+}]]></component>
   <component name="ProblemsViewState">
     <option name="selectedTabId" value="CurrentFile" />
   </component>
@@ -94,7 +94,8 @@
     "Application.TCPClient.executor": "Run",
     "Application.TCPServer.executor": "Run",
     "Application.org.example.Network.Server.RMIServer.executor": "Run",
-    "JUnit.AbandonedShipTest.executor": "Run",
+    "JUnit.AbandonedShip in untitled.executor": "Coverage",
+    "JUnit.AbandonedShipTest.executor": "Coverage",
     "JUnit.AbandonedShipTest.testGiveCredit.executor": "Run",
     "JUnit.AbandonedShipTest.testPlayCard.executor": "Run",
     "JUnit.AbandonedShipTest.testRemoveAstronaut.executor": "Run",
@@ -105,20 +106,23 @@
     "JUnit.All in untitled.executor": "Coverage",
     "JUnit.BigCannonFireStateTest.executor": "Run",
     "JUnit.CannonTest.executor": "Coverage",
-    "JUnit.CargoStationTest.executor": "Run",
+    "JUnit.CargoStationTest.executor": "Coverage",
     "JUnit.ChooseAstronautStateTest.executor": "Coverage",
-    "JUnit.ChooseToAttackStateTest.executor": "Run",
+    "JUnit.ChooseToAttackStateTest.executor": "Coverage",
+    "JUnit.CombatZone in untitled.executor": "Coverage",
     "JUnit.CombatZoneTest.executor": "Run",
     "JUnit.ComponentsTest.executor": "Run",
     "JUnit.DeclareCannonPowerStateTest.executor": "Run",
     "JUnit.DeclareCannonStateTest.executor": "Coverage",
     "JUnit.DeclareEnginePowerStateTest.executor": "Coverage",
     "JUnit.DefeatSmugglersStateTest.executor": "Run",
+    "JUnit.DefendBigMeteorTest.executor": "Coverage",
+    "JUnit.DefendBigMeteorTest.testAllMethodsThrowIllegalStateException.executor": "Run",
     "JUnit.DefendCannonFireStateTest.activate.executor": "Coverage",
     "JUnit.DefendCannonFireStateTest.activate_WithValidConditions_RemovesCannonFire.executor": "Coverage",
     "JUnit.DefendCannonFireStateTest.executor": "Coverage",
     "JUnit.DefendSmallMeteorTest.caseEveryOneCanDefend.executor": "Debug",
-    "JUnit.DefendSmallMeteorTest.executor": "Run",
+    "JUnit.DefendSmallMeteorTest.executor": "Coverage",
     "JUnit.DrawCardStateTest.executor": "Run",
     "JUnit.EpidemicTest.executor": "Run",
     "JUnit.ExternalAttackTest.executor": "Coverage",
@@ -134,21 +138,27 @@
     "JUnit.NoActionStateTest.executor": "Coverage",
     "JUnit.OpenSpaceStateTest.executor": "Coverage",
     "JUnit.OpenSpaceTest.executor": "Coverage",
+    "JUnit.Pirates in untitled.executor": "Coverage",
     "JUnit.PiratesTest.executor": "Coverage",
-    "JUnit.PlanetCargoTest.executor": "Run",
+    "JUnit.PlanetCargoTest.executor": "Coverage",
+    "JUnit.Planets in untitled.executor": "Coverage",
     "JUnit.PlanetsTest.executor": "Coverage",
     "JUnit.PlayerTest.executor": "Run",
     "JUnit.RemoveAstronautStateTest.executor": "Coverage",
     "JUnit.RemoveCargoStateTest.executor": "Coverage",
     "JUnit.ShipOneTest.executor": "Coverage",
+    "JUnit.Slavers in untitled.executor": "Coverage",
     "JUnit.SlaversTest.executor": "Coverage",
     "JUnit.SmallCannonFireStateTest.executor": "Run",
+    "JUnit.Smugglers in untitled.executor": "Coverage",
     "JUnit.SmugglersTest.executor": "Coverage",
     "JUnit.StarDustTest.executor": "Run",
     "JUnit.VictorySmugglersStateTest.executor": "Run",
     "JUnit.example in untitled.executor": "Run",
     "JUnit.org.example in untitled.executor": "Coverage",
     "JUnit.org.example.AdventureCard in untitled.executor": "Coverage",
+    "JUnit.org.example.States in untitled.executor": "Coverage",
+    "JUnit.org.example.States.OpenSpace in untitled.executor": "Coverage",
     "RunOnceActivity.ShowReadmeOnStart": "true",
     "RunOnceActivity.git.unshallow": "true",
     "com.intellij.testIntegration.createTest.CreateTestDialog.defaultLibrary": "JUnit5",
@@ -197,7 +207,7 @@
       <recent name="org.example.EnumerationType" />
     </key>
   </component>
-  <component name="RunManager" selected="JUnit.AbandonedShipTest">
+  <component name="RunManager" selected="JUnit.States in untitled">
     <configuration name="RMIClient" type="Application" factoryName="Application" singleton="false" nameIsGenerated="true">
       <option name="MAIN_CLASS_NAME" value="org.example.Network.Client.RMIClient" />
       <module name="untitled" />
@@ -252,75 +262,56 @@
         <option name="Make" enabled="true" />
       </method>
     </configuration>
-    <configuration name="AbandonedShipTest" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+    <configuration name="CombatZone in untitled" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+      <module name="untitled" />
+      <option name="TEST_OBJECT" value="directory" />
+      <dir value="$PROJECT_DIR$/src/test/java/org/example/States/CombatZone" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="DefendBigMeteorTest" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
       <module name="untitled" />
       <extension name="coverage">
         <pattern>
-          <option name="PATTERN" value="org.example.AdventureCard.*" />
+          <option name="PATTERN" value="org.example.States.MeteorSwarm.*" />
           <option name="ENABLED" value="true" />
         </pattern>
       </extension>
-      <option name="PACKAGE_NAME" value="org.example.AdventureCard" />
-      <option name="MAIN_CLASS_NAME" value="org.example.AdventureCard.AbandonedShipTest" />
+      <option name="PACKAGE_NAME" value="org.example.States.MeteorSwarm" />
+      <option name="MAIN_CLASS_NAME" value="org.example.States.MeteorSwarm.DefendBigMeteorTest" />
       <option name="TEST_OBJECT" value="class" />
       <method v="2">
         <option name="Make" enabled="true" />
       </method>
     </configuration>
-    <configuration name="AbandonedStationTest" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+    <configuration name="DefendSmallMeteorTest" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
       <module name="untitled" />
       <extension name="coverage">
         <pattern>
-          <option name="PATTERN" value="org.example.AdventureCard.*" />
+          <option name="PATTERN" value="org.example.States.MeteorSwarm.*" />
           <option name="ENABLED" value="true" />
         </pattern>
       </extension>
-      <option name="PACKAGE_NAME" value="org.example.AdventureCard" />
-      <option name="MAIN_CLASS_NAME" value="org.example.AdventureCard.AbandonedStationTest" />
+      <option name="PACKAGE_NAME" value="org.example.States.MeteorSwarm" />
+      <option name="MAIN_CLASS_NAME" value="org.example.States.MeteorSwarm.DefendSmallMeteorTest" />
       <option name="TEST_OBJECT" value="class" />
       <method v="2">
         <option name="Make" enabled="true" />
       </method>
     </configuration>
-    <configuration name="ShipOneTest" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+    <configuration name="Smugglers in untitled" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
       <module name="untitled" />
-      <extension name="coverage">
-        <pattern>
-          <option name="PATTERN" value="org.example.Ship.*" />
-          <option name="ENABLED" value="true" />
-        </pattern>
-      </extension>
-      <option name="PACKAGE_NAME" value="org.example.Ship" />
-      <option name="MAIN_CLASS_NAME" value="org.example.Ship.ShipOneTest" />
-      <option name="TEST_OBJECT" value="class" />
+      <option name="TEST_OBJECT" value="directory" />
+      <dir value="$PROJECT_DIR$/src/test/java/org/example/States/Smugglers" />
       <method v="2">
         <option name="Make" enabled="true" />
       </method>
     </configuration>
-    <configuration name="org.example in untitled" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+    <configuration name="States in untitled" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
       <module name="untitled" />
-      <extension name="coverage">
-        <pattern>
-          <option name="PATTERN" value="org.example.*" />
-          <option name="ENABLED" value="true" />
-        </pattern>
-      </extension>
-      <option name="PACKAGE_NAME" value="org.example" />
-      <option name="TEST_OBJECT" value="package" />
-      <method v="2">
-        <option name="Make" enabled="true" />
-      </method>
-    </configuration>
-    <configuration name="org.example.AdventureCard in untitled" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
-      <module name="untitled" />
-      <extension name="coverage">
-        <pattern>
-          <option name="PATTERN" value="org.example.AdventureCard.*" />
-          <option name="ENABLED" value="true" />
-        </pattern>
-      </extension>
-      <option name="PACKAGE_NAME" value="org.example.AdventureCard" />
-      <option name="TEST_OBJECT" value="package" />
+      <option name="TEST_OBJECT" value="directory" />
+      <dir value="$PROJECT_DIR$/src/test/java/org/example/States" />
       <method v="2">
         <option name="Make" enabled="true" />
       </method>
@@ -341,19 +332,19 @@
       <item itemvalue="Application.RMIClient" />
       <item itemvalue="Application.RMIServer" />
       <item itemvalue="Application.SocketClient" />
-      <item itemvalue="JUnit.AbandonedShipTest" />
-      <item itemvalue="JUnit.AbandonedStationTest" />
-      <item itemvalue="JUnit.ShipOneTest" />
-      <item itemvalue="JUnit.org.example.AdventureCard in untitled" />
-      <item itemvalue="JUnit.org.example in untitled" />
+      <item itemvalue="JUnit.CombatZone in untitled" />
+      <item itemvalue="JUnit.DefendBigMeteorTest" />
+      <item itemvalue="JUnit.DefendSmallMeteorTest" />
+      <item itemvalue="JUnit.Smugglers in untitled" />
+      <item itemvalue="JUnit.States in untitled" />
     </list>
     <recent_temporary>
       <list>
-        <item itemvalue="JUnit.AbandonedShipTest" />
-        <item itemvalue="JUnit.ShipOneTest" />
-        <item itemvalue="JUnit.AbandonedStationTest" />
-        <item itemvalue="JUnit.org.example.AdventureCard in untitled" />
-        <item itemvalue="JUnit.org.example in untitled" />
+        <item itemvalue="JUnit.States in untitled" />
+        <item itemvalue="JUnit.DefendBigMeteorTest" />
+        <item itemvalue="JUnit.CombatZone in untitled" />
+        <item itemvalue="JUnit.DefendSmallMeteorTest" />
+        <item itemvalue="JUnit.Smugglers in untitled" />
       </list>
     </recent_temporary>
   </component>
@@ -439,6 +430,7 @@
       <workItem from="1746544754294" duration="293000" />
       <workItem from="1746547328467" duration="359000" />
       <workItem from="1746605360621" duration="11628000" />
+      <workItem from="1747207832961" duration="15650000" />
     </task>
     <task id="LOCAL-00001" summary="merge main into greta">
       <option name="closed" value="true" />
@@ -492,54 +484,26 @@
     </breakpoint-manager>
   </component>
   <component name="com.intellij.coverage.CoverageDataManagerImpl">
-    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$NoActionStateTest.ic" NAME="NoActionStateTest Coverage Results" MODIFIED="1746536368561" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
-      <FILTER>org.example.States.*</FILTER>
-    </SUITE>
-    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$ShipOneTest.ic" NAME="ShipOneTest Coverage Results" MODIFIED="1744721954235" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
+    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$ShipTwoTest.ic" NAME="ShipTwoTest Coverage Results" MODIFIED="1744721688924" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
       <FILTER>org.example.Ship.*</FILTER>
-    </SUITE>
-    <SUITE FILE_PATH="coverage/sw_2025$EpidemicTest.ic" NAME="EpidemicTest Coverage Results" MODIFIED="1744191441456" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
-      <FILTER>org.example.AdventureCard.*</FILTER>
     </SUITE>
     <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$org_example_Ship_in_untitled.ic" NAME="org.example.Ship in untitled Coverage Results" MODIFIED="1744721651465" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
       <FILTER>org.example.Ship.*</FILTER>
     </SUITE>
-    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$OpenSpaceStateTest.ic" NAME="OpenSpaceStateTest Coverage Results" MODIFIED="1744965862742" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
-      <FILTER>org.example.States.OpenSpace.*</FILTER>
-    </SUITE>
-    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$ExternalAttackTest.ic" NAME="ExternalAttackTest Coverage Results" MODIFIED="1744531091143" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
-      <FILTER>org.example.AdventureCard.ExternalAttack.*</FILTER>
-    </SUITE>
-    <SUITE FILE_PATH="coverage/sw_2025$LandPlanetTest.ic" NAME="LandPlanetTest Coverage Results" MODIFIED="1744274164140" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
-      <FILTER>org.example.States.Planets.*</FILTER>
-    </SUITE>
-    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$ChooseAstronautStateTest.ic" NAME="ChooseAstronautStateTest Coverage Results" MODIFIED="1745921963735" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
-      <FILTER>org.example.States.CombatZone.ZoneTwo.*</FILTER>
-    </SUITE>
-    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$DefendCannonFireStateTest.ic" NAME="DefendCannonFireStateTest Coverage Results" MODIFIED="1745850984740" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
-      <FILTER>org.example.States.CombatZone.ZoneThree.*</FILTER>
-    </SUITE>
-    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$DefendCannonFireStateTest_activate_WithValidConditions_RemovesCannonFire.ic" NAME="DefendCannonFireStateTest.activate_WithValidConditions_RemovesCannonFire Coverage Results" MODIFIED="1745842492605" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
-      <FILTER>org.example.States.CombatZone.ZoneThree.*</FILTER>
-    </SUITE>
-    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$PiratesTest.ic" NAME="PiratesTest Coverage Results" MODIFIED="1744145824283" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
-      <FILTER>org.example.AdventureCard.*</FILTER>
-    </SUITE>
-    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$EpidemicTest_testEpidemicOutOfBoundsDoesNotThrow.ic" NAME="EpidemicTest.testEpidemicOutOfBoundsDoesNotThrow Coverage Results" MODIFIED="1744718794532" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
-      <FILTER>org.example.AdventureCard.*</FILTER>
-    </SUITE>
-    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$org_example_in_untitled.ic" NAME="org.example in untitled Coverage Results" MODIFIED="1746605460852" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
-      <FILTER>org.example.*</FILTER>
-    </SUITE>
-    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$All_in_untitled.ic" NAME="All in untitled Coverage Results" MODIFIED="1745851629743" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true" />
-    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$LandShipTest.ic" NAME="LandShipTest Coverage Results" MODIFIED="1745921970854" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
+    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$RemoveAstronautStateTest.ic" NAME="RemoveAstronautStateTest Coverage Results" MODIFIED="1747210929468" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
       <FILTER>org.example.States.AbandonedShip.*</FILTER>
     </SUITE>
-    <SUITE FILE_PATH="coverage/sw_2025$StarDustTest.ic" NAME="StarDustTest Coverage Results" MODIFIED="1744191457040" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
+    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$PiratesTest_testNextPlayerEnd.ic" NAME="PiratesTest.testNextPlayerEnd Coverage Results" MODIFIED="1743695413336" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
       <FILTER>org.example.AdventureCard.*</FILTER>
     </SUITE>
-    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$DeclareCannonPowerStateTest.ic" NAME="DeclareCannonPowerStateTest Coverage Results" MODIFIED="1744290067638" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
-      <FILTER>org.example.States.Smugglers.*</FILTER>
+    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$AbandonedStationTest.ic" NAME="AbandonedStationTest Coverage Results" MODIFIED="1744907931752" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
+      <FILTER>org.example.AdventureCard.*</FILTER>
+    </SUITE>
+    <SUITE FILE_PATH="coverage/sw_2025$MutablePairTest.ic" NAME="MutablePairTest Coverage Results" MODIFIED="1743158402368" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
+      <FILTER>org.example.DataStructures.*</FILTER>
+    </SUITE>
+    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$EpidemicTest_testInfectionFailsWhenNoAstronautsInCabin.ic" NAME="EpidemicTest.testInfectionFailsWhenNoAstronautsInCabin Coverage Results" MODIFIED="1744719082533" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
+      <FILTER>org.example.AdventureCard.*</FILTER>
     </SUITE>
     <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$EpidemicTest.ic" NAME="EpidemicTest Coverage Results" MODIFIED="1744720928172" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
       <FILTER>org.example.AdventureCard.*</FILTER>
@@ -547,78 +511,73 @@
     <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$RemoveCargoStateTest.ic" NAME="RemoveCargoStateTest Coverage Results" MODIFIED="1745757565335" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
       <FILTER>org.example.States.CombatZone.ZoneTwo.*</FILTER>
     </SUITE>
-    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$MeteorSwarmTest.ic" NAME="MeteorSwarmTest Coverage Results" MODIFIED="1744966681290" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
+    <SUITE FILE_PATH="coverage/sw_2025$EpidemicTest.ic" NAME="EpidemicTest Coverage Results" MODIFIED="1744191441456" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
       <FILTER>org.example.AdventureCard.*</FILTER>
     </SUITE>
-    <SUITE FILE_PATH="coverage/sw_2025$PlanetCargoTest.ic" NAME="PlanetCargoTest Coverage Results" MODIFIED="1744237707387" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
-      <FILTER>org.example.States.Planets.*</FILTER>
-    </SUITE>
-    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$DeclareEnginePowerStateTest.ic" NAME="DeclareEnginePowerStateTest Coverage Results" MODIFIED="1745847946470" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
-      <FILTER>org.example.States.CombatZone.ZoneTwo.*</FILTER>
-    </SUITE>
-    <SUITE FILE_PATH="coverage/sw_2025$componentObject.ic" NAME="componentObject Coverage Results" MODIFIED="1743258851245" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
-      <FILTER>org.example.InstaceGameObject.*</FILTER>
-    </SUITE>
-    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$ActivateEngineStateTest.ic" NAME="ActivateEngineStateTest Coverage Results" MODIFIED="1744965848256" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
-      <FILTER>org.example.States.OpenSpace.*</FILTER>
-    </SUITE>
-    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$CargoStationTest.ic" NAME="CargoStationTest Coverage Results" MODIFIED="1744965554838" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
-      <FILTER>org.example.States.AbandonedStation.*</FILTER>
-    </SUITE>
-    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$PiratesTest_testNextPlayerCannon.ic" NAME="PiratesTest.testNextPlayerCannon Coverage Results" MODIFIED="1743694722398" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
-      <FILTER>org.example.AdventureCard.*</FILTER>
-    </SUITE>
-    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$SmugglersTest.ic" NAME="SmugglersTest Coverage Results" MODIFIED="1744146004732" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
-      <FILTER>org.example.AdventureCard.*</FILTER>
-    </SUITE>
-    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$ShipTwoTest.ic" NAME="ShipTwoTest Coverage Results" MODIFIED="1744721688924" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
-      <FILTER>org.example.Ship.*</FILTER>
-    </SUITE>
-    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$DefendSmallMeteorTest.ic" NAME="DefendSmallMeteorTest Coverage Results" MODIFIED="1744962022502" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
-      <FILTER>org.example.States.MeteorSwarm.*</FILTER>
-    </SUITE>
-    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$EpidemicTest_testInfectionFailsWhenNoAstronautsInCabin.ic" NAME="EpidemicTest.testInfectionFailsWhenNoAstronautsInCabin Coverage Results" MODIFIED="1744719082533" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
-      <FILTER>org.example.AdventureCard.*</FILTER>
-    </SUITE>
-    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$example_in_untitled.ic" NAME="example in untitled Coverage Results" MODIFIED="1746616276197" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true" />
-    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$PiratesTest_testNextPlayerEnd.ic" NAME="PiratesTest.testNextPlayerEnd Coverage Results" MODIFIED="1743695413336" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
-      <FILTER>org.example.AdventureCard.*</FILTER>
-    </SUITE>
-    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$RemoveAstronautStateTest.ic" NAME="RemoveAstronautStateTest Coverage Results" MODIFIED="1744821318614" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
-      <FILTER>org.example.States.AbandonedShip.*</FILTER>
-    </SUITE>
-    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$PlayerTest.ic" NAME="PlayerTest Coverage Results" MODIFIED="1744901400297" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
-      <FILTER>org.example.*</FILTER>
-    </SUITE>
-    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$OpenSpaceTest.ic" NAME="OpenSpaceTest Coverage Results" MODIFIED="1744965833558" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
-      <FILTER>org.example.AdventureCard.*</FILTER>
-    </SUITE>
-    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$PlanetCargoTest.ic" NAME="PlanetCargoTest Coverage Results" MODIFIED="1744703718226" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
-      <FILTER>org.example.States.Planets.*</FILTER>
-    </SUITE>
-    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$ShipPrinter.ic" NAME="ShipPrinter Coverage Results" MODIFIED="1746115283851" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
-      <FILTER>org.example.*</FILTER>
-    </SUITE>
-    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$StarDustTest.ic" NAME="StarDustTest Coverage Results" MODIFIED="1744721099744" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
-      <FILTER>org.example.AdventureCard.*</FILTER>
+    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$DefendCannonFireStateTest_activate.ic" NAME="DefendCannonFireStateTest.activate Coverage Results" MODIFIED="1745841833246" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
+      <FILTER>org.example.States.CombatZone.ZoneThree.*</FILTER>
     </SUITE>
     <SUITE FILE_PATH="coverage/sw_2025$AbandonedShipTest_testGiveCredit.ic" NAME="AbandonedShipTest.testGiveCredit Coverage Results" MODIFIED="1743159335766" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
       <FILTER>org.example.AdventureCard.*</FILTER>
     </SUITE>
-    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$ServerMain.ic" NAME="ServerMain Coverage Results" MODIFIED="1744714927979" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
+    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$DefendCannonFireStateTest.ic" NAME="DefendCannonFireStateTest Coverage Results" MODIFIED="1745850984740" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
+      <FILTER>org.example.States.CombatZone.ZoneThree.*</FILTER>
+    </SUITE>
+    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$DefendSmallMeteorTest.ic" NAME="DefendSmallMeteorTest Coverage Results" MODIFIED="1747237687599" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
+      <FILTER>org.example.States.MeteorSwarm.*</FILTER>
+    </SUITE>
+    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$org_example_in_untitled.ic" NAME="org.example in untitled Coverage Results" MODIFIED="1747174159925" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
       <FILTER>org.example.*</FILTER>
     </SUITE>
-    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$CannonTest.ic" NAME="CannonTest Coverage Results" MODIFIED="1744530973992" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
-      <FILTER>org.example.AdventureCard.ExternalAttack.*</FILTER>
+    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$DeclareEnginePowerStateTest.ic" NAME="DeclareEnginePowerStateTest Coverage Results" MODIFIED="1745847946470" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
+      <FILTER>org.example.States.CombatZone.ZoneTwo.*</FILTER>
     </SUITE>
-    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$LandStationTest.ic" NAME="LandStationTest Coverage Results" MODIFIED="1744965570985" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
+    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$CargoStationTest.ic" NAME="CargoStationTest Coverage Results" MODIFIED="1747213351376" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
       <FILTER>org.example.States.AbandonedStation.*</FILTER>
     </SUITE>
-    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$AbandonedStation_in_untitled.ic" NAME="AbandonedStation in untitled Coverage Results" MODIFIED="1744912838369" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true" />
-    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$AbandonedStationTest.ic" NAME="AbandonedStationTest Coverage Results" MODIFIED="1744907931752" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
+    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$LandStationTest.ic" NAME="LandStationTest Coverage Results" MODIFIED="1747213896205" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
+      <FILTER>org.example.States.AbandonedStation.*</FILTER>
+    </SUITE>
+    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$MeteorTest.ic" NAME="MeteorTest Coverage Results" MODIFIED="1744531053512" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
+      <FILTER>org.example.AdventureCard.ExternalAttack.*</FILTER>
+    </SUITE>
+    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$LandShipTest.ic" NAME="LandShipTest Coverage Results" MODIFIED="1747210816683" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
+      <FILTER>org.example.States.AbandonedShip.*</FILTER>
+    </SUITE>
+    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$All_in_untitled.ic" NAME="All in untitled Coverage Results" MODIFIED="1745851629743" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true" />
+    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$org_example_AdventureCard_in_untitled.ic" NAME="org.example.AdventureCard in untitled Coverage Results" MODIFIED="1747174318826" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
       <FILTER>org.example.AdventureCard.*</FILTER>
     </SUITE>
-    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$EpidemicTest_testEpidemicDoesNotInfectUnconnectedCabins.ic" NAME="EpidemicTest.testEpidemicDoesNotInfectUnconnectedCabins Coverage Results" MODIFIED="1744718751340" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
+    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$NoActionStateTest.ic" NAME="NoActionStateTest Coverage Results" MODIFIED="1746536368561" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
+      <FILTER>org.example.States.*</FILTER>
+    </SUITE>
+    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$PiratesTest.ic" NAME="PiratesTest Coverage Results" MODIFIED="1744145824283" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
+      <FILTER>org.example.AdventureCard.*</FILTER>
+    </SUITE>
+    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$DefendCannonFireStateTest_activate_WithValidConditions_RemovesCannonFire.ic" NAME="DefendCannonFireStateTest.activate_WithValidConditions_RemovesCannonFire Coverage Results" MODIFIED="1745842492605" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
+      <FILTER>org.example.States.CombatZone.ZoneThree.*</FILTER>
+    </SUITE>
+    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$Pirates_in_untitled.ic" NAME="Pirates in untitled Coverage Results" MODIFIED="1747234786943" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true" />
+    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$DeclareCannonPowerStateTest.ic" NAME="DeclareCannonPowerStateTest Coverage Results" MODIFIED="1744290067638" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
+      <FILTER>org.example.States.Smugglers.*</FILTER>
+    </SUITE>
+    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$StarDustTest.ic" NAME="StarDustTest Coverage Results" MODIFIED="1744721099744" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
+      <FILTER>org.example.AdventureCard.*</FILTER>
+    </SUITE>
+    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$DeclareCannonStateTest.ic" NAME="DeclareCannonStateTest Coverage Results" MODIFIED="1745847663570" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
+      <FILTER>org.example.States.CombatZone.*</FILTER>
+    </SUITE>
+    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$ChooseAstronautStateTest.ic" NAME="ChooseAstronautStateTest Coverage Results" MODIFIED="1745921963735" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
+      <FILTER>org.example.States.CombatZone.ZoneTwo.*</FILTER>
+    </SUITE>
+    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$EpidemicTest_testEpidemicOutOfBoundsDoesNotThrow.ic" NAME="EpidemicTest.testEpidemicOutOfBoundsDoesNotThrow Coverage Results" MODIFIED="1744718794532" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
+      <FILTER>org.example.AdventureCard.*</FILTER>
+    </SUITE>
+    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$AbandonedStation_in_untitled.ic" NAME="AbandonedStation in untitled Coverage Results" MODIFIED="1744912838369" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true" />
+    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$PlayerTest.ic" NAME="PlayerTest Coverage Results" MODIFIED="1744901400297" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
+      <FILTER>org.example.*</FILTER>
+    </SUITE>
+    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$PiratesTest_testNextPlayerCannon.ic" NAME="PiratesTest.testNextPlayerCannon Coverage Results" MODIFIED="1743694722398" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
       <FILTER>org.example.AdventureCard.*</FILTER>
     </SUITE>
     <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$RMIClient.ic" NAME="RMIClient Coverage Results" MODIFIED="1745752761398" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
@@ -627,26 +586,86 @@
     <SUITE FILE_PATH="coverage/sw_2025$PlanetsTest.ic" NAME="PlanetsTest Coverage Results" MODIFIED="1744274308343" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
       <FILTER>org.example.AdventureCard.*</FILTER>
     </SUITE>
-    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$DefeatSmugglersStateTest.ic" NAME="DefeatSmugglersStateTest Coverage Results" MODIFIED="1744647250522" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
+    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$ActivateEngineStateTest.ic" NAME="ActivateEngineStateTest Coverage Results" MODIFIED="1747234760938" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
+      <FILTER>org.example.States.OpenSpace.*</FILTER>
+    </SUITE>
+    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$OpenSpaceStateTest.ic" NAME="OpenSpaceStateTest Coverage Results" MODIFIED="1744965862742" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
+      <FILTER>org.example.States.OpenSpace.*</FILTER>
+    </SUITE>
+    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$ExternalAttackTest.ic" NAME="ExternalAttackTest Coverage Results" MODIFIED="1744531091143" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
+      <FILTER>org.example.AdventureCard.ExternalAttack.*</FILTER>
+    </SUITE>
+    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$org_example_States_in_untitled.ic" NAME="org.example.States in untitled Coverage Results" MODIFIED="1747174481364" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
+      <FILTER>org.example.States.*</FILTER>
+    </SUITE>
+    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$AbandonedShip_in_untitled.ic" NAME="AbandonedShip in untitled Coverage Results" MODIFIED="1747211016147" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true" />
+    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$org_example_States_OpenSpace_in_untitled.ic" NAME="org.example.States.OpenSpace in untitled Coverage Results" MODIFIED="1747234700353" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
+      <FILTER>org.example.States.OpenSpace.*</FILTER>
+    </SUITE>
+    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$DefendBigMeteorTest_testAllMethodsThrowIllegalStateException.ic" NAME="DefendBigMeteorTest.testAllMethodsThrowIllegalStateException Coverage Results" MODIFIED="1747234299490" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
+      <FILTER>org.example.States.MeteorSwarm.*</FILTER>
+    </SUITE>
+    <SUITE FILE_PATH="coverage/sw_2025$StarDustTest.ic" NAME="StarDustTest Coverage Results" MODIFIED="1744191457040" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
+      <FILTER>org.example.AdventureCard.*</FILTER>
+    </SUITE>
+    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$ChooseToAttackStateTest.ic" NAME="ChooseToAttackStateTest Coverage Results" MODIFIED="1747209815844" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
       <FILTER>org.example.States.Smugglers.*</FILTER>
     </SUITE>
-    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$DefendCannonFireStateTest_activate.ic" NAME="DefendCannonFireStateTest.activate Coverage Results" MODIFIED="1745841833246" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
-      <FILTER>org.example.States.CombatZone.ZoneThree.*</FILTER>
+    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$MeteorSwarmTest.ic" NAME="MeteorSwarmTest Coverage Results" MODIFIED="1744966681290" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
+      <FILTER>org.example.AdventureCard.*</FILTER>
     </SUITE>
-    <SUITE FILE_PATH="coverage/sw_2025$MutablePairTest.ic" NAME="MutablePairTest Coverage Results" MODIFIED="1743158402368" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
-      <FILTER>org.example.DataStructures.*</FILTER>
-    </SUITE>
-    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$MeteorTest.ic" NAME="MeteorTest Coverage Results" MODIFIED="1744531053512" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
-      <FILTER>org.example.AdventureCard.ExternalAttack.*</FILTER>
+    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$DefeatSmugglersStateTest.ic" NAME="DefeatSmugglersStateTest Coverage Results" MODIFIED="1744647250522" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
+      <FILTER>org.example.States.Smugglers.*</FILTER>
     </SUITE>
     <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$SlaversTest.ic" NAME="SlaversTest Coverage Results" MODIFIED="1744145920677" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
       <FILTER>org.example.AdventureCard.*</FILTER>
     </SUITE>
-    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$DeclareCannonStateTest.ic" NAME="DeclareCannonStateTest Coverage Results" MODIFIED="1745847663570" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
-      <FILTER>org.example.States.CombatZone.*</FILTER>
+    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$ShipOneTest.ic" NAME="ShipOneTest Coverage Results" MODIFIED="1744721954235" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
+      <FILTER>org.example.Ship.*</FILTER>
     </SUITE>
-    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$LandPlanetTest.ic" NAME="LandPlanetTest Coverage Results" MODIFIED="1744713837215" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
+    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$Planets_in_untitled.ic" NAME="Planets in untitled Coverage Results" MODIFIED="1747234801837" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true" />
+    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$CombatZone_in_untitled.ic" NAME="CombatZone in untitled Coverage Results" MODIFIED="1747237846482" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true" />
+    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$CannonTest.ic" NAME="CannonTest Coverage Results" MODIFIED="1744530973992" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
+      <FILTER>org.example.AdventureCard.ExternalAttack.*</FILTER>
+    </SUITE>
+    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$PlanetCargoTest.ic" NAME="PlanetCargoTest Coverage Results" MODIFIED="1747235045453" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
       <FILTER>org.example.States.Planets.*</FILTER>
+    </SUITE>
+    <SUITE FILE_PATH="coverage/sw_2025$LandPlanetTest.ic" NAME="LandPlanetTest Coverage Results" MODIFIED="1744274164140" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
+      <FILTER>org.example.States.Planets.*</FILTER>
+    </SUITE>
+    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$OpenSpaceTest.ic" NAME="OpenSpaceTest Coverage Results" MODIFIED="1744965833558" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
+      <FILTER>org.example.AdventureCard.*</FILTER>
+    </SUITE>
+    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$ShipPrinter.ic" NAME="ShipPrinter Coverage Results" MODIFIED="1746115283851" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
+      <FILTER>org.example.*</FILTER>
+    </SUITE>
+    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$AbandonedShipTest.ic" NAME="AbandonedShipTest Coverage Results" MODIFIED="1747174108599" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
+      <FILTER>org.example.AdventureCard.*</FILTER>
+    </SUITE>
+    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$Smugglers_in_untitled.ic" NAME="Smugglers in untitled Coverage Results" MODIFIED="1747235069055" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true" />
+    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$DefendBigMeteorTest.ic" NAME="DefendBigMeteorTest Coverage Results" MODIFIED="1747237792266" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
+      <FILTER>org.example.States.MeteorSwarm.*</FILTER>
+    </SUITE>
+    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$example_in_untitled.ic" NAME="example in untitled Coverage Results" MODIFIED="1746616276197" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true" />
+    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$EpidemicTest_testEpidemicDoesNotInfectUnconnectedCabins.ic" NAME="EpidemicTest.testEpidemicDoesNotInfectUnconnectedCabins Coverage Results" MODIFIED="1744718751340" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
+      <FILTER>org.example.AdventureCard.*</FILTER>
+    </SUITE>
+    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$LandPlanetTest.ic" NAME="LandPlanetTest Coverage Results" MODIFIED="1747234949561" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
+      <FILTER>org.example.States.Planets.*</FILTER>
+    </SUITE>
+    <SUITE FILE_PATH="coverage/sw_2025$componentObject.ic" NAME="componentObject Coverage Results" MODIFIED="1743258851245" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
+      <FILTER>org.example.InstaceGameObject.*</FILTER>
+    </SUITE>
+    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$Slavers_in_untitled.ic" NAME="Slavers in untitled Coverage Results" MODIFIED="1747235057666" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true" />
+    <SUITE FILE_PATH="coverage/sw_2025$PlanetCargoTest.ic" NAME="PlanetCargoTest Coverage Results" MODIFIED="1744237707387" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
+      <FILTER>org.example.States.Planets.*</FILTER>
+    </SUITE>
+    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$ServerMain.ic" NAME="ServerMain Coverage Results" MODIFIED="1744714927979" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
+      <FILTER>org.example.*</FILTER>
+    </SUITE>
+    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$SmugglersTest.ic" NAME="SmugglersTest Coverage Results" MODIFIED="1744146004732" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
+      <FILTER>org.example.AdventureCard.*</FILTER>
     </SUITE>
   </component>
 </project>

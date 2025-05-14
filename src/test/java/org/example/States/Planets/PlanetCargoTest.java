@@ -8,12 +8,14 @@ import java.util.Stack;
 
 import org.example.AdventureCard.AdventureCard;
 import org.example.AdventureCard.Planets;
-import org.example.Components.CargoHold;
+import org.example.Components.*;
 import org.example.DataStructures.MutablePair;
 import org.example.EnumerationType.ConnectionType;
 import org.example.Game;
 import org.example.Player;
 import org.example.States.DrawCardState;
+
+import static org.example.EnumerationType.ConnectionType.*;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -23,7 +25,7 @@ import org.junit.jupiter.api.Test;
 
 class PlanetCargoTest {
     private Game game;
-    private PlanetCargo planetCargoState;
+    private PlanetCargo state;
     private Player player1;
     private Player player2;
     private Player player3;
@@ -88,42 +90,42 @@ class PlanetCargoTest {
         landPlanet.ready(player3);
 
         // Ora siamo in PlanetCargo
-        planetCargoState = (PlanetCargo) game.getCurrState();
+        state = (PlanetCargo) game.getCurrState();
         
     }
 
     @Test
     void testAddCargo() {
 
-        assertThrows(IllegalArgumentException.class, () -> planetCargoState.addCargo(player3, Color.BLUE, cargo1));
+        assertThrows(IllegalArgumentException.class, () -> state.addCargo(player3, Color.BLUE, cargo1));
 
-        assertThrows(IllegalArgumentException.class, () -> planetCargoState.addCargo(player2, Color.BLUE, cargo2));
+        assertThrows(IllegalArgumentException.class, () -> state.addCargo(player2, Color.BLUE, cargo2));
 
-        assertThrows(IllegalArgumentException.class, () -> planetCargoState.addCargo(player3, Color.GREEN, cargo3));
+        assertThrows(IllegalArgumentException.class, () -> state.addCargo(player3, Color.GREEN, cargo3));
 
-        planetCargoState.addCargo(player3, Color.BLUE, cargo3);
-        assertThrows(IllegalArgumentException.class, () -> planetCargoState.addCargo(player3, Color.BLUE, cargo3));
+        state.addCargo(player3, Color.BLUE, cargo3);
+        assertThrows(IllegalArgumentException.class, () -> state.addCargo(player3, Color.BLUE, cargo3));
 
-        assertThrows(IllegalArgumentException.class, () -> planetCargoState.addCargo(player3, Color.YELLOW, cargo3));
+        assertThrows(IllegalArgumentException.class, () -> state.addCargo(player3, Color.YELLOW, cargo3));
 
         setUp();
 
-        assertThrows(IllegalArgumentException.class, () -> planetCargoState.addCargo(player3, Color.RED, cargo3));
+        assertThrows(IllegalArgumentException.class, () -> state.addCargo(player3, Color.RED, cargo3));
 
-        assertDoesNotThrow(() -> planetCargoState.addCargo(player1, Color.RED, cargo1));
+        assertDoesNotThrow(() -> state.addCargo(player1, Color.RED, cargo1));
 
         setUp();
 
         // Verifica che il giocatore abbia scelto un pianeta
-        assertTrue(planetCargoState.getChoices().containsKey(player1));
-        int chosenPlanet = planetCargoState.getChoices().get(player1);
+        assertTrue(state.getChoices().containsKey(player1));
+        int chosenPlanet = state.getChoices().get(player1);
         
         // Verifica che il pianeta scelto abbia il carico richiesto
         HashMap<Color, Integer> planetCargo = planetsCard.getCargoPlanet().get(chosenPlanet);
         assertTrue(planetCargo.containsKey(Color.RED) && planetCargo.get(Color.RED) > 0);
         
         // Aggiunge il carico
-        assertDoesNotThrow(() -> this.planetCargoState.addCargo(player1, Color.BLUE, cargo1));
+        assertDoesNotThrow(() -> this.state.addCargo(player1, Color.BLUE, cargo1));
         
         // Verifica che il carico sia stato aggiunto al CargoHold
         assertEquals(1, cargo1.getNumOfCargoByColor(Color.BLUE));
@@ -133,31 +135,63 @@ class PlanetCargoTest {
     @Test
     void testRemoveCargo() {
         // Aggiunge un carico
-        planetCargoState.addCargo(player1, Color.BLUE, cargo1);
+        state.addCargo(player1, Color.BLUE, cargo1);
         
         // Rimuove il carico
-        assertDoesNotThrow(() -> planetCargoState.removeCargo(player1, Color.BLUE, cargo1));
+        assertDoesNotThrow(() -> state.removeCargo(player1, Color.BLUE, cargo1));
         
         // Verifica che il carico sia stato rimosso dal CargoHold
         assertEquals(0, cargo1.getNumOfCargoByColor(Color.BLUE));
         assertEquals(3, cargo1.getAvailableSpace());
 
         // Tenta di rimuovere un carico non presente
-        assertThrows(IllegalArgumentException.class, () -> planetCargoState.removeCargo(player1, Color.BLUE, cargo1));
+        assertThrows(IllegalArgumentException.class, () -> state.removeCargo(player1, Color.BLUE, cargo1));
     }
 
     @Test
     void testReady() {
         // Primo giocatore preme ready
-        assertDoesNotThrow(() -> planetCargoState.ready(player1));
+        assertDoesNotThrow(() -> state.ready(player1));
 
         // Lo stesso giocatore tenta di premere ready di nuovo
-        assertThrows(IllegalArgumentException.class, () -> planetCargoState.ready(player1));
+        assertThrows(IllegalArgumentException.class, () -> state.ready(player1));
 
         // Secondo giocatore preme ready (dovrebbe passare allo stato DrawCardState)
-        assertDoesNotThrow(() -> planetCargoState.ready(player2));
+        assertDoesNotThrow(() -> state.ready(player2));
         
         // Verifica che siamo passati allo stato DrawCardState
         assertEquals(DrawCardState.class, game.getCurrState().getClass());
     }
+    @Test
+    public void testAllMethodsThrowIllegalStateException() {
+        assertThrows(IllegalStateException.class, () -> state.activate(player1, new BatteryComponent(SMOOTH, SMOOTH, SMOOTH, UNIVERSAL, 1, 2)));
+        assertThrows(IllegalStateException.class, () -> state.addAstronaut(player1, new Cabine(SMOOTH, SMOOTH, SMOOTH, UNIVERSAL, 1, false)));
+        assertThrows(IllegalStateException.class, () -> state.addBattery(player1, new BatteryComponent(SMOOTH, SMOOTH, SMOOTH, UNIVERSAL, 1, 2)));
+        assertThrows(IllegalStateException.class, () -> state.bookComponent(player1));
+        assertThrows(IllegalStateException.class, () -> state.chooseCabine(player1, new Cabine(SMOOTH, SMOOTH, SMOOTH, UNIVERSAL, 1, false), 1));
+        assertThrows(IllegalStateException.class, () -> state.chooseCabineComponent(player1, new Cabine(SMOOTH, SMOOTH, SMOOTH, UNIVERSAL, 1, false), 1));
+        assertThrows(IllegalStateException.class, () -> state.chooseCargoHoldComponent(player1, new ArrayList<>()));
+        assertThrows(IllegalStateException.class, () -> state.chooseCargoToAdd(player1, Color.RED));
+        assertThrows(IllegalStateException.class, () -> state.chooseDoubleEngine(player1, new DoubleEngine(SMOOTH, SMOOTH, SMOOTH, FUNCTION, 1), new BatteryComponent(SMOOTH, SMOOTH, SMOOTH, UNIVERSAL, 1, 2)));
+        assertThrows(IllegalStateException.class, () -> state.chooseEngineComponent(player1, new ArrayList<>()));
+        assertThrows(IllegalStateException.class, () -> state.chooseToAttack(player1, true));
+        assertThrows(IllegalStateException.class, () -> state.declareCabines(player1, new ArrayList<>()));
+        assertThrows(IllegalStateException.class, () -> state.declareCannonPower(player1));
+        assertThrows(IllegalStateException.class, () -> state.declareDoubleCannon(player1, new DoubleCannon(FUNCTION, SMOOTH, SMOOTH, SMOOTH, 1)));
+        assertThrows(IllegalStateException.class, () -> state.declareDoubleCannon(player1, new DoubleCannon(FUNCTION, SMOOTH, SMOOTH, SMOOTH, 1), new BatteryComponent(SMOOTH, SMOOTH, SMOOTH, UNIVERSAL, 1, 2)));
+        assertThrows(IllegalStateException.class, () -> state.declareEnginePower(player1, new ArrayList<>()));
+        assertThrows(IllegalStateException.class, () -> state.deselectDoubleCannon(player1, new DoubleCannon(FUNCTION, SMOOTH, SMOOTH, SMOOTH, 1), new BatteryComponent(SMOOTH, SMOOTH, SMOOTH, UNIVERSAL, 1, 2)));
+        assertThrows(IllegalStateException.class, () -> state.deselectDoubleEngine(player1, new DoubleEngine(SMOOTH, SMOOTH, SMOOTH, FUNCTION, 1), new BatteryComponent(SMOOTH, SMOOTH, SMOOTH, UNIVERSAL, 1, 2)));
+        assertThrows(IllegalStateException.class, () -> state.deselectDoubleEngine(player1, new DoubleEngine(SMOOTH, SMOOTH, SMOOTH, FUNCTION, 1)));
+        assertThrows(IllegalStateException.class, () -> state.drawCard(player1));
+        assertThrows(IllegalStateException.class, () -> state.leaveComponent(player1));
+        assertThrows(IllegalStateException.class, () -> state.pickDeck(player1, 0));
+        assertThrows(IllegalStateException.class, () -> state.putComponent(player1, 0, 0));
+        assertThrows(IllegalStateException.class, () -> state.removeAstronaut(player1, new Cabine(SMOOTH, SMOOTH, SMOOTH, UNIVERSAL, 1, false)));
+        assertThrows(IllegalStateException.class, () -> state.removeBattery(player1, new BatteryComponent(SMOOTH, SMOOTH, SMOOTH, UNIVERSAL, 1, 2)));
+        assertThrows(IllegalStateException.class, () -> state.shiftClockWise90(player1));
+        assertThrows(IllegalStateException.class, () -> state.takeComponent(player1));
+        assertThrows(IllegalStateException.class, () -> state.takeBookedComponent(player1, 0));
+    }
+
 }

@@ -32,7 +32,6 @@ org/example/States/Pirates/SmallCannonFireState.class
 org/example/Network/Client/VirtualView.class
 org/example/States/Planets/PlanetCargo.class
 org/example/States/Pirates/PiratesState.class
-org/example/ProvaDaEliminare.class
 org/example/States/OpenSpace/ActivateEngineState.class
 org/example/States/Pirates/DeclareCannonPowerState.class
 org/example/GameStartHelpers/ComponentLoader.class
@@ -85,12 +84,14 @@ org/example/Network/Lobby/RemoteLobby.class
 org/example/States/Smugglers/VictorySmugglersState.class
 org/example/FlightDashboard/FlightDashboardTwo.class
 org/example/States/AbandonedStation/LandStation.class
+org/example/Network/RequestHandlers/GetHelpRequest.class
 org/example/Ship/ShipOne.class
 org/example/EnumerationType/Direction.class
 org/example/States/Smugglers/DeclareCannonPowerState.class
 org/example/FlightDashboard/FlightDashboardOne.class
 org/example/AdventureCard/Planets.class
 org/example/States/Pirates/BigCannonFireState.class
+org/example/Network/RequestHandlers/PrintShipRequest.class
 org/example/Network/RequestHandlers/AddBatteryRequest.class
 org/example/States/MeteorSwarm/DefendSmallMeteor.class
 org/example/States/CombatZone/ZoneTwo/DeclareEnginePowerState.class

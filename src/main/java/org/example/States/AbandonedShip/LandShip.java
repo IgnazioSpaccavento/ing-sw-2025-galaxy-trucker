@@ -67,6 +67,9 @@ public class LandShip extends AbandonedShipState {
     @Override
     public void pass(Player player) {
         int playerIndex = game.getPlayerIndex(player);
+        if (game.getPlayerIndex(player) == playerWhoChoose) {
+            throw new IllegalArgumentException(player.getNickname() + ", you have already chosen.");
+        }
 
         if(playerIndex < currentPlayer) {
             throw new IllegalArgumentException(player.getNickname() + ", you have already choose.");

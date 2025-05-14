@@ -16,7 +16,6 @@ import java.util.List;
 import static org.example.EnumerationType.ConnectionType.*;
 
 public class DefendBigMeteor extends MeteorSwarmState{
-    private Game game;
     private Direction direction;
     private MeteorSwarm card;
     private int diceResult;
