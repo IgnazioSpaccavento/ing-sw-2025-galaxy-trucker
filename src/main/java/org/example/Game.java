@@ -27,6 +27,7 @@ public class Game {
     private Stack<Component> availableComponent;
     private Stack<Color> colors;
     private List<Player> connectedPlayers;
+    private List<MutablePair<Player, Integer>> disconnectedPlayers;
     private int level;
     private GameState currState;
     private int numPlayers;
@@ -43,6 +44,7 @@ public class Game {
         colors.push(yellow);
         colors.push(red);
         connectedPlayers = new ArrayList<>();
+        disconnectedPlayers = new ArrayList<>();
         numPlayers = 4;
     }
 
@@ -231,4 +233,37 @@ public class Game {
         connectedPlayers.add(player);
     }
 
+    public void disconnectPlayer(Player player){
+        for(MutablePair<Player, Integer> p : ranking){
+            if(p.getKey().equals(player)){
+                ranking.remove(p);
+                disconnectedPlayers.add(p);
+            }
+        }
+        connectedPlayers.remove(player);
+    }
+
+    public void reconnectPlayer(Player player){
+        MutablePair<Player, Integer> toReconnect;
+        boolean end = false;
+        for(MutablePair<Player, Integer> p : disconnectedPlayers){
+            if(p.getKey().equals(player)) {
+                toReconnect = p;
+                int oldPosition = p.getValue();
+                disconnectedPlayers.remove(toReconnect);
+                do{
+                    for(int i = 0; i < ranking.size(); i++){
+                        if(oldPosition == ranking.get(i).getValue())
+                            oldPosition++;
+                        else end = true;
+                    }
+                }while(!end);
+                toReconnect.setValue(oldPosition);
+                ranking.add(toReconnect);
+                Collections.sort(ranking, Comparator.comparing(MutablePair<Player, Integer>::getValue).reversed());
+            }
+        }
+        disconnectedPlayers.remove(player);
+        connectedPlayers.add(player);
+    }
 }
