@@ -19,6 +19,7 @@ import org.example.Player;
 
 public class RMIClient extends UnicastRemoteObject implements VirtualView {
     static int PORT = 1352;
+    static int PING = 0;
     final VirtualServer stub;
     Player associatedPlayer;
 
@@ -300,40 +301,18 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
     }
 
     @Override
-    public String selectNickname(){
-        Scanner scanner = new Scanner(System.in);
-        return scanner.nextLine();
+    public void ping() throws RemoteException {
+
     }
 
     @Override
-    public int selectGame(){
-        Scanner scanner = new Scanner(System.in);
-        int selected = scanner.nextInt();
-        return selected-1;
+    public void receiveError(String err) throws RemoteException{
+        System.err.println("Error: " + err);
     }
 
     @Override
-    public int selectLevel() throws RemoteException {
-        Scanner scanner = new Scanner(System.in);
-        int level;
-        do {
-            System.out.print("Select level (1 or 2): ");
-            level = scanner.nextInt();
-        } while (level != 1 && level != 2);
-
-        return level;
-    }
-
-    @Override
-    public int selectPlayersNumber() throws RemoteException {
-        Scanner scanner = new Scanner(System.in);
-        int playersNumber;
-        do {
-            System.out.print("Select the number of players (2-4): ");
-            playersNumber = scanner.nextInt();
-        } while (playersNumber < 2 || playersNumber > 4);
-
-        return playersNumber;
+    public void receiveMessage(String message) throws RemoteException{
+        System.out.println(message);
     }
 
     @Override
@@ -370,13 +349,40 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
     }
 
     @Override
-    public void receiveMessage(String message) throws RemoteException{
-        System.out.println(message);
+    public int selectGame(){
+        Scanner scanner = new Scanner(System.in);
+        int selected = scanner.nextInt();
+        return selected-1;
     }
 
     @Override
-    public void receiveError(String err) throws RemoteException{
-        System.err.println("Error: " + err);
+    public int selectLevel() throws RemoteException {
+        Scanner scanner = new Scanner(System.in);
+        int level;
+        do {
+            System.out.print("Select level (1 or 2): ");
+            level = scanner.nextInt();
+        } while (level != 1 && level != 2);
+
+        return level;
+    }
+
+    @Override
+    public String selectNickname(){
+        Scanner scanner = new Scanner(System.in);
+        return scanner.nextLine();
+    }
+
+    @Override
+    public int selectPlayersNumber() throws RemoteException {
+        Scanner scanner = new Scanner(System.in);
+        int playersNumber;
+        do {
+            System.out.print("Select the number of players (2-4): ");
+            playersNumber = scanner.nextInt();
+        } while (playersNumber < 2 || playersNumber > 4);
+
+        return playersNumber;
     }
 
 }

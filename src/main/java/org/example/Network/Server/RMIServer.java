@@ -12,12 +12,7 @@ import java.rmi.RemoteException;
 import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
 import java.rmi.server.UnicastRemoteObject;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.LinkedList;
-import java.util.List;
-import java.util.Map;
-import java.util.Queue;
+import java.util.*;
 
 import org.example.AdventureCard.AdventureCard;
 import org.example.Components.BatteryComponent;
@@ -37,7 +32,7 @@ import org.json.simple.parser.ParseException;
 
 public class RMIServer implements VirtualServer {
     static int PORT = 1352;
-
+    int serverCapacity = 4;
     //Model & Controller:
     private Game game;
     private GameController controller;
@@ -46,6 +41,9 @@ public class RMIServer implements VirtualServer {
     private Map<String, Player> playerMap;
     private Map<String, VirtualView> clientMap;
     private List<VirtualView> clients;
+    private List<String> disconnectedClientsNickname;
+    private Map<String, Player> disconnectedPlayers;
+    private Map<String, String> disconnectedPlayerColor;
     private List<String> nicknames;
     private LinkedList<String> chat;
     private Queue<ClientRequest> requestQueue;
@@ -87,11 +85,15 @@ public class RMIServer implements VirtualServer {
     private void createLists(){
         requestQueue = new LinkedList<>();
         clients = new ArrayList<>();
+        disconnectedClientsNickname = new ArrayList<>();
+        disconnectedPlayers = new HashMap<>();
+        disconnectedPlayerColor = new HashMap<>();
         nicknames = new ArrayList<>();
         playerMap = new HashMap<>();
         clientMap = new HashMap<>();
         chat = new LinkedList<>();
 
+        // thread for clients' requests
         new Thread(() -> {
             while (true) {
                 ClientRequest request;
@@ -115,7 +117,68 @@ public class RMIServer implements VirtualServer {
                 }
             }
         }).start();
+
+        // in order to check the presence of clients
+        new Thread(() -> {
+            while (true) {
+                synchronized (clients) {
+                    Iterator<VirtualView> iterator = clients.iterator();
+                    while (iterator.hasNext()) {
+                        VirtualView client = iterator.next();
+                        try {
+                            client.ping();
+                        } catch (RemoteException e) {
+                            System.out.println("The client has disconnected!");
+                            iterator.remove();
+                            manageDisconnection(client);
+                        }
+                    }
+                }
+                try {
+                    Thread.sleep(5000);
+                } catch (InterruptedException e) {
+                    e.printStackTrace();
+                }
+            }
+        }).start();
     }
+
+    private synchronized void manageDisconnection(VirtualView client) {
+        String crashedClient = null;
+        for (Map.Entry<String, VirtualView> entry : clientMap.entrySet()) {
+            if (entry.getValue().equals(client)) {
+                crashedClient = entry.getKey();
+                break;
+            }
+        }
+        if (crashedClient != null) {
+            disconnectedClientsNickname.add(crashedClient);
+            disconnectedPlayers.put(crashedClient, playerMap.get(crashedClient));
+            Color color = playerMap.get(crashedClient).getColor();
+            String sColor = null;
+            if(color.equals(red))
+                sColor = "red";
+            if(color.equals(green))
+                sColor = "green";
+            if(color.equals(blue))
+                sColor = "blue";
+            if(color.equals(yellow))
+                sColor = "yellow";
+            disconnectedPlayerColor.put(crashedClient, sColor);
+            game.disconnectPlayer(playerMap.get(crashedClient));
+            clientMap.remove(crashedClient);
+            playerMap.remove(crashedClient);
+            nicknames.remove(crashedClient);
+            for (VirtualView connectedClients : clients) {
+                try {
+                    connectedClients.receiveMessage(crashedClient + " has disconnected...");
+                } catch (RemoteException e) {
+                    e.printStackTrace();
+                }
+            }
+        }
+    }
+
 
     private void manageRequest(ClientRequest request) throws RemoteException {
         request.handle(this);
@@ -198,8 +261,27 @@ public class RMIServer implements VirtualServer {
             client.receiveMessage("> Select a nickname: ");
             nickname = client.selectNickname();
             synchronized (nicknames){
-                if (nicknames.contains(nickname)) {
-                    client.receiveMessage("> Nickname already taken. Please choose another.");
+                if (disconnectedClientsNickname.contains(nickname)) {
+                    Player player = disconnectedPlayers.get(nickname);
+                    String sColor = disconnectedPlayerColor.get(nickname);
+
+                    client.receiveMessage("> We've missed you " + nickname + "!");
+                    client.associatePlayer(nickname, sColor, game.getLevel());
+                    game.reconnectPlayer(player);
+
+                    clientMap.put(nickname, client);
+                    playerMap.put(nickname, player);
+                    nicknames.add(nickname);
+                    clients.add(client);
+
+                    disconnectedClientsNickname.remove(nickname);
+                    disconnectedPlayers.remove(nickname);
+                    disconnectedPlayerColor.remove(nickname);
+                    return;
+                }
+
+                else if(nicknames.contains(nickname)) {
+                    client.receiveMessage("> Nickname already taken and active.");
                     nickname = null;
                 }
                 else{
@@ -208,16 +290,15 @@ public class RMIServer implements VirtualServer {
             }
         } while (nickname == null);
 
-
         synchronized (clients){
-            if(clients.size() < 4){
+            if(clients.size() < serverCapacity){
                 clients.add(client);
                 if(clients.size() == 1) {
                     initGame();
                     game.setLevel(client.selectLevel());
-                    int playersNumber = client.selectPlayersNumber();
-                    game.setNumPlayers(playersNumber);
-                    client.receiveMessage("> Set the number of players: " + playersNumber);
+                    serverCapacity = client.selectPlayersNumber();
+                    game.setNumPlayers(serverCapacity);
+                    client.receiveMessage("> Set the number of players: " + serverCapacity);
                 }
             } else throw new IllegalAccessException("Server full");
 
