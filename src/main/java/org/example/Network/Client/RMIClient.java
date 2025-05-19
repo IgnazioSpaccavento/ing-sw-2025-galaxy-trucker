@@ -19,7 +19,6 @@ import org.example.Player;
 
 public class RMIClient extends UnicastRemoteObject implements VirtualView {
     static int PORT = 1352;
-    static int PING = 0;
     final VirtualServer stub;
     Player associatedPlayer;
 
@@ -43,225 +42,171 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
             System.exit(1);
         }
 
+        String nickname = associatedPlayer.getNickname();
         Scanner in = new Scanner(System.in);
         String input;
-        String nickname = associatedPlayer.getNickname();
         do {
-            input = in.nextLine();
-            switch (input){
+            input = in.nextLine().trim();
+            String[] phrase = input.split("\\s+");
+            if(input.isEmpty())
+                continue;
+
+            String actionToBePerformed = phrase[0];
+
+            switch (actionToBePerformed){
                 case "-help":{
-                    stub.createNewRequest(new GetHelpRequest(associatedPlayer.getNickname()));
+                    stub.createNewRequest(new GetHelpRequest(nickname));
                     break;
                 }
-                case "print ship":{
-                    stub.createNewRequest(new PrintShipRequest(associatedPlayer.getNickname()));
+                case "print":{
+                    if(phrase.length == 2 && phrase[1].equals("ship"))
+                        stub.createNewRequest(new PrintShipRequest(nickname));
                     break;
                 }
                 case "activate":{
-                    System.out.print("> Choose a Battery Component!\n");
-                    System.out.println("> Choose row: ");
-                    int x = in.nextInt();
-                    System.out.println("> Choose column: ");
-                    int y = in.nextInt();
-                    stub.createNewRequest(new ActivateRequest(associatedPlayer.getNickname(), x, y));
+                    if(phrase.length == 3){
+                        int x = Integer.parseInt(phrase[1]);
+                        int y = Integer.parseInt(phrase[2]);
+                        stub.createNewRequest(new ActivateRequest(nickname, x, y));
+                    } else{
+                        System.err.println("Correct input: activate <row> <col>");
+                    }
                     break;
                 }
-                case "add cargo":{
-                    System.out.println("Choose a cargo to add to your Ship!");
-                    System.out.println("Type:\nr --> red\ny --> yellow\ng --> green\n b --> blue");
-                    String color = in.nextLine();
-                    System.out.println("Select row: ");
-                    int x = in.nextInt();
-                    System.out.println("Select column: ");
-                    int y = in.nextInt();
+                case "add":{
+                    if (phrase.length >= 2 && phrase[1].equals("cargo")) {
+                        if (phrase.length == 5)
+                            stub.createNewRequest(new AddCargoRequest(nickname, phrase[2], Integer.parseInt(phrase[3]), Integer.parseInt(phrase[4])));
+                        else
+                            System.err.println("Correct input: add cargo <color> <row> <col>");
+                    } else if (phrase.length == 4 && phrase[1].equals("battery"))
+                        stub.createNewRequest(new AddBatteryRequest(nickname, Integer.parseInt(phrase[2]), Integer.parseInt(phrase[3])));
+                    else
+                        System.err.println("Correct input: add battery <row> <col>");
+                    break;
+                }
+                case "book":{
+                    if(phrase.length == 2 && phrase[1].equals("component"))
+                        stub.createNewRequest(new BookComponentRequest(nickname));
+                    break;
+                }
+                case "choose":{
+                    if (phrase.length >= 2 && phrase[1].equals("cabin") && phrase.length == 4){
+                        stub.createNewRequest(new ChooseCabineRequest(nickname, Integer.parseInt(phrase[2]), Integer.parseInt(phrase[3])));
+                    }
+                    else if (phrase.length == 9 && phrase[1].equals("double") && phrase[2].equals("engine") && phrase[3].equals("+") && phrase[4].equals("phrase")){
+                        stub.createNewRequest(new ChooseDoubleEngineRequest(nickname, Integer.parseInt(phrase[5]), Integer.parseInt(phrase[6]), Integer.parseInt(phrase[7]), Integer.parseInt(phrase[8])));
+                    }
+                    else if (phrase.length == 4 && phrase[1].equals("planet")){
+                        /// ////////////
+                        // DA IMPLEMENTARE
+                        /// ////////////
+                    }
+                    else
+                        System.err.println("Invalid 'choose' command.");
+                    break;
+                }
+                case "declare":{
+                    if (phrase.length >= 3 && phrase[1].equals("double") && phrase[2].equals("cannon")) {
+                        if (phrase.length == 5){
+                            stub.createNewRequest(new DeclareDoubleCannonRequest(nickname, Integer.parseInt(phrase[3]), Integer.parseInt(phrase[4])));
+                        }
+                        else if (phrase.length == 7){
+                            stub.createNewRequest(new DeclareDoubleCannon2Request(nickname, Integer.parseInt(phrase[3]), Integer.parseInt(phrase[4]), Integer.parseInt(phrase[5]), Integer.parseInt(phrase[6])));
+                        }
+                        else{
+                            System.err.println("Correct input: declare double cannon <row> <col> ([+ battery <row> <col>])");
+                        }
+                    }
+                    break;
+                }
+                case "deselect":{
+                    if (phrase.length == 7 && phrase[1].equals("double") && phrase[2].equals("cannon") && phrase[3].equals("+") && phrase[4].equals("battery"))
+                        stub.createNewRequest(new DeselectDoubleCannonRequest(nickname, Integer.parseInt(phrase[5]), Integer.parseInt(phrase[6]), Integer.parseInt(phrase[5]), Integer.parseInt(phrase[6])));
+                    else if (phrase.length == 9 && phrase[1].equals("phrase") && phrase[2].equals("engine") && phrase[3].equals("+") && phrase[4].equals("battery"))
+                        stub.createNewRequest(new ChooseDoubleEngineRequest(nickname, Integer.parseInt(phrase[5]), Integer.parseInt(phrase[6]), Integer.parseInt(phrase[7]), Integer.parseInt(phrase[8])));
+                    else
+                        System.err.println("> Invalid 'deselect' command usage.");
+                    break;
 
-                    stub.createNewRequest(new AddCargoRequest(associatedPlayer.getNickname(), color, x, y));
-                    break;
-                }
-                case "add battery":{
-                    System.out.print("> Choose a Battery Component!");
-                    System.out.println("> Choose row: ");
-                    int x = in.nextInt();
-                    System.out.println("> Choose column: ");
-                    int y = in.nextInt();
-                    stub.createNewRequest(new AddBatteryRequest(associatedPlayer.getNickname(), x, y));
-                    break;
-                }
-                case "book component":{
-                    stub.createNewRequest(new BookComponentRequest(nickname));
-                    break;
-                }
-                case "choose cabin":{
-                    System.out.println("Choose a Cabin from your ship!");
-                    System.out.println("> Select row: ");
-                    int x = in.nextInt();
-                    System.out.println("> Select column: ");
-                    int y = in.nextInt();
-
-                    stub.createNewRequest(new ChooseCabineRequest(associatedPlayer.getNickname(), x, y));
-                    break;
-                }
-                case "choose double engine + battery":{
-                    System.out.println("Choose a double engine!");
-                    System.out.println("> Select row: ");
-                    int x = in.nextInt();
-                    System.out.println("> Select column: ");
-                    int y = in.nextInt();
-                    System.out.println("Choose a Battery Component!");
-                    System.out.println("> Select row: ");
-                    int r = in.nextInt();
-                    System.out.println("> Select column: ");
-                    int c = in.nextInt();
-
-                    stub.createNewRequest(new ChooseDoubleEngineRequest(associatedPlayer.getNickname(), x, y, r, c));
-                    break;
-                }
-                case "choose planet":{
-
-                }
-                case "declare double cannon":{
-                    System.out.println("Choose a Double Cannon!");
-                    System.out.println("> Select row: ");
-                    int x = in.nextInt();
-                    System.out.println("> Select column: ");
-                    int y = in.nextInt();
-
-                    stub.createNewRequest(new DeclareDoubleCannonRequest(associatedPlayer.getNickname(), x, y));
-                    break;
-                }
-                case "declare double cannon + battery":{
-                    System.out.println("Choose a Double Cannon!");
-                    System.out.println("> Select row: ");
-                    int x = in.nextInt();
-                    System.out.println("> Select column: ");
-                    int y = in.nextInt();
-                    System.out.println("Choose a Battery Component!");
-                    System.out.println("> Select row: ");
-                    int r = in.nextInt();
-                    System.out.println("> Select column: ");
-                    int c = in.nextInt();
-
-                    stub.createNewRequest(new DeclareDoubleCannon2Request(associatedPlayer.getNickname(), x, y, r, c));
-                    break;
-                }
-                case "deselect double cannon + battery":{
-                    System.out.println("Deselect a Double Cannon!");
-                    System.out.println("> Select row: ");
-                    int x = in.nextInt();
-                    System.out.println("> Select column: ");
-                    int y = in.nextInt();
-                    System.out.println("Choose a Battery Component!");
-                    System.out.println("> Select row: ");
-                    int r = in.nextInt();
-                    System.out.println("> Select column: ");
-                    int c = in.nextInt();
-
-                    stub.createNewRequest(new DeselectDoubleCannonRequest(associatedPlayer.getNickname(), x, y, r, c));
-                    break;
-                }
-                case "deselect double engine + battery":{
-                    System.out.println("Deselect a double engine!");
-                    System.out.println("> Select row: ");
-                    int x = in.nextInt();
-                    System.out.println("> Select column: ");
-                    int y = in.nextInt();
-                    System.out.println("Choose a Battery Component!");
-                    System.out.println("> Select row: ");
-                    int r = in.nextInt();
-                    System.out.println("> Select column: ");
-                    int c = in.nextInt();
-
-                    stub.createNewRequest(new ChooseDoubleEngineRequest(associatedPlayer.getNickname(), x, y, r, c));
-                    break;
                 }
                 case "draw card":{
-                    System.out.print("> ");
-                    stub.createNewRequest(new DrawCardRequest(associatedPlayer.getNickname()));
+                    if (phrase.length == 2 && phrase[1].equals("card"))
+                        stub.createNewRequest(new DrawCardRequest(nickname));
                     break;
                 }
                 case "state":{
-                    System.out.print("> ");
-                    stub.createNewRequest(new GetCurrentStateRequest(associatedPlayer.getNickname()));
+                    stub.createNewRequest(new GetCurrentStateRequest(nickname));
                     break;
                 }
-                case "leave component":{
-                    stub.createNewRequest(new LeaveComponentRequest(nickname));
+                case "leave":{
+                    if(phrase.length == 2 && phrase[1].equals("component"))
+                        stub.createNewRequest(new LeaveComponentRequest(nickname));
                     break;
                 }
                 case "pass":{
-                    System.out.println("> ");
-                    stub.createNewRequest(new PassRequest(associatedPlayer.getNickname()));
+                    stub.createNewRequest(new PassRequest(nickname));
                     break;
                 }
-                case "pick deck":{
-                    System.out.println("> Select small deck index (0 - 3)");
-                    int index = in.nextInt();
-                    stub.createNewRequest(new PickSmallDeckRequest(associatedPlayer.getNickname(), index));
+                case "pick":{
+                    if(phrase.length == 3 && phrase[1].equals("deck")){
+                        stub.createNewRequest(new PickSmallDeckRequest(nickname, Integer.parseInt(phrase[2])));
+                    }
+                    else
+                        System.err.println("Correct input: pick deck <integer>");
                     break;
                 }
-                case "put component":{
-                    stub.printShip(nickname);
-                    System.out.println("> Select row: ");
-                    int row = in.nextInt();
-                    System.out.println("> Select column: ");
-                    int col = in.nextInt();
-                    stub.createNewRequest(new PutComponentRequest(nickname, row, col));
+                case "put":{
+                    if(phrase.length == 4 && phrase[1].equals("component")){
+                        stub.printShip(nickname);
+                        stub.createNewRequest(new PutComponentRequest(nickname, Integer.parseInt(phrase[2]), Integer.parseInt(phrase[3])));
+                    }
                     stub.printShip(nickname);
                     break;
                 }
                 case "ready":{
-                    System.out.print("> ");
-                    stub.createNewRequest(new ReadyRequest(associatedPlayer.getNickname()));
+                    stub.createNewRequest(new ReadyRequest(nickname));
                     break;
                 }
-                case "remove battery":{
-                    System.out.println("Choose a Battery Component from your ship!");
-                    System.out.println("> Select row: ");
-                    int x = in.nextInt();
-                    System.out.println("> Select column: ");
-                    int y = in.nextInt();
-
-                    stub.createNewRequest(new RemoveBatteryRequest(associatedPlayer.getNickname(), x, y));
+                case "remove":{
+                    if (phrase.length >= 2 && phrase[1].equals("battery") && phrase.length == 4)
+                        stub.createNewRequest(new RemoveBatteryRequest(nickname, Integer.parseInt(phrase[2]), Integer.parseInt(phrase[3])));
+                    else if (phrase[1].equals("cargo") && phrase.length == 5)
+                        stub.createNewRequest(new RemoveCargoRequest(nickname, phrase[2], Integer.parseInt(phrase[3]), Integer.parseInt(phrase[4])));
+                    else
+                        System.err.println("Correct input: > Usage: remove battery <row> <col> OR remove cargo <color> <row> <col>");
                     break;
                 }
-                case "remove cargo":{
-                    System.out.println("Choose the cargo hold from which you want to remove a cargo!");
-                    System.out.println("Choose row: ");
-                    int x = in.nextInt();
-                    System.out.println("Choose column: ");
-                    int y = in.nextInt();
-                    System.out.println("Choose the cargo color: ");
-                    String color = in.nextLine();
-                    stub.createNewRequest(new RemoveCargoRequest(associatedPlayer.getNickname(), color, x, y));
+                case "shift":{
+                    if(phrase.length == 2 && phrase[1].equals("component"))
+                        stub.createNewRequest(new ShiftComponentRequest(nickname));
                     break;
                 }
-                case "shift component":{
-                    stub.createNewRequest(new ShiftComponentRequest(nickname));
+                case "start":{
+                    if(phrase.length == 2 && phrase[1].equals("game"))
+                        stub.createNewRequest(new StartGameRequest(nickname));
                     break;
                 }
-                case "start game":{
-                    System.out.print("> ");
-                    stub.createNewRequest(new StartGameRequest(associatedPlayer.getNickname()));
+                case "take":{
+                    if(phrase.length == 2 && phrase[1].equals("component"))
+                        stub.createNewRequest(new TakeComponentRequest(nickname));
+                    else if(phrase.length == 4 && phrase[1].equals("booked") && phrase[2].equals("component")){
+                        stub.createNewRequest(new TakeBookedComponentRequest(nickname, Integer.parseInt(phrase[3])));
+                    }
                     break;
                 }
-                case "take component":{
-                    stub.createNewRequest(new TakeComponentRequest(nickname));
+                case "throw":{
+                    if(phrase.length == 2 && phrase[1].equals("dices"))
+                        stub.createNewRequest(new ThrowDicesRequest(nickname));
                     break;
                 }
-                case "take booked component":{
-                    System.out.println("Choose index {0, 1}");
-                    int index = in.nextInt();
-                    stub.createNewRequest(new TakeBookedComponentRequest(nickname, index));
-                    break;
-                }
-                case "throw dices":{
-                    stub.createNewRequest(new ThrowDicesRequest(associatedPlayer.getNickname()));
-                    break;
-                }
-                case "chat":{
-                    System.out.println("Type a message:");
-                    String message = in.nextLine();
-                    stub.chat(associatedPlayer.getNickname(), message);
+                case "/chat":{
+                    if (phrase.length >= 2) {
+                        String message = input.substring(input.indexOf(" ") + 1);
+                        stub.chat(nickname, message);
+                    } else {
+                        System.err.println("Correct input: chat <message>");
+                    }
                     break;
                 }
                 default: {
@@ -272,7 +217,8 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
 
         } while (!input.equals("quit"));
 
-        System.out.println("> " + this.associatedPlayer + " disconnected.");
+        // devo mettere un metodo che dica al server che il giocatore ha quittato
+        System.exit(1);
     }
 
     public static void startClient() throws RemoteException {
