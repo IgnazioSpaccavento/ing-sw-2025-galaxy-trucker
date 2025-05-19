@@ -40,6 +40,7 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
             stub.connect(this);
         } catch (IllegalAccessException e){
             System.err.println(e.getMessage());
+            System.exit(1);
         }
 
         Scanner in = new Scanner(System.in);

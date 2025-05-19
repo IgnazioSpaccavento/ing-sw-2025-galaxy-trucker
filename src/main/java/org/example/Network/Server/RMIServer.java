@@ -255,6 +255,9 @@ public class RMIServer implements VirtualServer {
 
     @Override
     public void connect(VirtualView client) throws RemoteException, IllegalAccessException {
+        if(clients.size() == serverCapacity)
+            throw new IllegalAccessException("Server full");
+
         client.receiveMessage("Welcome to Galaxy Trucker!");
         String nickname;
         do {
@@ -291,7 +294,6 @@ public class RMIServer implements VirtualServer {
         } while (nickname == null);
 
         synchronized (clients){
-            if(clients.size() < serverCapacity){
                 clients.add(client);
                 if(clients.size() == 1) {
                     initGame();
@@ -300,7 +302,6 @@ public class RMIServer implements VirtualServer {
                     game.setNumPlayers(serverCapacity);
                     client.receiveMessage("> Set the number of players: " + serverCapacity);
                 }
-            } else throw new IllegalAccessException("Server full");
 
             synchronized (clientMap) {
                 clientMap.put(nickname, client);
