@@ -81,7 +81,11 @@ public class ShipBuildingState extends GameState {
 
     @Override
     public void putComponent(Player player, int x, int y) {
+        if(x >= 10 || x <= 4 || y >= 11 || y <= 3)
+            throw new NullPointerException("That's not even an existing point in the Universe!");
+
         Ship ship = player.getShip();
+
         Component tookComponent = ship.getTookComponent();
         if(tookComponent == null)
             throw new NullPointerException("You haven't taken any component!");
