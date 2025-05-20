@@ -74,6 +74,26 @@ public class BigCannonFireState extends PiratesState {
     }
 
     @Override
+    public String printBookedComponent(Player player) {
+        throw new IllegalStateException("Wrong State");
+    }
+
+    @Override
+    public String printTookComponent(Player player) {
+        throw new IllegalStateException("Wrong State");
+    }
+
+    @Override
+    public String printUncoveredComponent(Player player) {
+        throw new IllegalStateException("Wrong State");
+    }
+
+    @Override
+    public String takeUncoveredComponent(Player player, int index) {
+        throw new IllegalStateException("Wrong State");
+    }
+
+    @Override
     public void addCargo(Player player, Color color){throw new IllegalStateException("Wrong State");}
 
     @Override

@@ -51,4 +51,14 @@ public interface VirtualServer extends Remote {
     void throwDices(String nickname) throws RemoteException;
 
     void printShip(String nickname) throws RemoteException;
+
+    void getShipLegend(String nickname) throws RemoteException;
+
+    void printBookedComponent(String nickname) throws RemoteException;
+
+    void printTookComponent(String nickname) throws RemoteException;
+
+    void showUncoveredComponent(String nickname) throws RemoteException;
+
+    void takeUncoveredComponent(String nickname, int index) throws RemoteException;
 }

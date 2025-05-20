@@ -47,6 +47,21 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
         do {
             input = in.nextLine();
             switch (input){
+                case "take uncovered component":{
+                    //stub.createNewRequest(new TakeUncoveredComponent(associatedPlayer.getNickname()));
+                }
+                case "show uncovered components":{
+                    stub.createNewRequest(new ShowUncoveredComponent(associatedPlayer.getNickname()));
+                    break;
+                }
+                case "show booked components":{
+                    stub.createNewRequest(new PrintBookedComponent(associatedPlayer.getNickname()));
+                    break;
+                }
+                case "print ship legend":{
+                    stub.createNewRequest(new GetShipLegend(associatedPlayer.getNickname()));
+                    break;
+                }
                 case "-help":{
                     stub.createNewRequest(new GetHelpRequest(associatedPlayer.getNickname()));
                     break;

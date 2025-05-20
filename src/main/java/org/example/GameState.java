@@ -23,10 +23,11 @@ public abstract class GameState {
     public String getAvailableCommands() {
         String commands = "";
 
-        commands += "  quit          - Exit the game\n";
-        commands += "  state         - Shows the current game status\n";
-        commands += "  chat          - Send a message to the chat\n";
-        commands += "  print ship    - Display a visualization of your ship\n";
+        commands += "  quit                   - Exit the game\n";
+        commands += "  state                  - Shows the current game status\n";
+        commands += "  chat                   - Send a message to the chat\n";
+        commands += "  print ship             - Display a visualization of your ship\n";
+        commands += "  print ship legend      - Show components legend\n";
 
         return commands;
     }
@@ -85,4 +86,16 @@ public abstract class GameState {
     public String printShip(Player player) {
         return player.getShip().printShip();
     }
+
+    public String printShipLegend(Player player) {
+        return player.getShip().printShipLegend();
+    }
+
+    public abstract String printBookedComponent(Player player);
+
+    public abstract String printTookComponent(Player player);
+
+    public abstract String printUncoveredComponent(Player player);
+
+    public abstract String takeUncoveredComponent(Player player, int index);
 }

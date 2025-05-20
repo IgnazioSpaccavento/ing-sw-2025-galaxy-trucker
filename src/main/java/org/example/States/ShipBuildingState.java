@@ -1,10 +1,22 @@
 package org.example.States;
 
+import java.awt.Color;
+import java.awt.Point;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Stack;
+
 import org.example.AdventureCard.AdventureCard;
-import org.example.Components.*;
+import org.example.Components.BatteryComponent;
+import org.example.Components.Cabine;
+import org.example.Components.CargoHold;
 import org.example.Components.Component;
+import org.example.Components.DoubleCannon;
+import org.example.Components.DoubleEngine;
 import org.example.DataStructures.MutablePair;
 import org.example.EnumerationType.ConnectionType;
+import static org.example.EnumerationType.ConnectionType.FUNCTION;
 import org.example.Game;
 import org.example.GameStartHelpers.SetGame;
 import org.example.GameState;
@@ -12,18 +24,12 @@ import org.example.Player;
 import org.example.Ship.Ship;
 import org.json.simple.parser.ParseException;
 
-import java.awt.*;
-import java.io.IOException;
-import java.util.*;
-import java.util.List;
-
-import static org.example.EnumerationType.ConnectionType.*;
-
 public class ShipBuildingState extends GameState {
     private Stack<Component> allTheComponents;
     private List<List<AdventureCard>> smallDecks;
     private List<Component> uncoveredComponents;
     private List<MutablePair<Player, Integer>> initialRanking;
+
     public ShipBuildingState(Game game) throws IOException, ParseException {
         super(game);
         SetGame setGame = new SetGame();
@@ -38,13 +44,14 @@ public class ShipBuildingState extends GameState {
     public String getAvailableCommands() {
         String commands = super.getAvailableCommands();
 
-        commands += "  take component       - Take a component from the deck\n";
-        commands += "  book component       - Book a component\n";
-        commands += "  take booked component - Get a reserved component (requires index)\n";
-        commands += "  put component        - Place a component on the ship (requires coordinates)\n";
-        commands += "  shift component      - Rotate the current component\n";
-        commands += "  leave component      - Discard the current component\n";
-        commands += "  ready                - Report that you have finished building the ship\n";
+        commands += "  take component            - Take a component from the deck\n";
+        commands += "  book component            - Book a component\n";
+        commands += "  take booked component     - Get a reserved component (requires index)\n";
+        commands += "  put component             - Place a component on the ship (requires coordinates)\n";
+        commands += "  shift component           - Rotate the current component\n";
+        commands += "  leave component           - Discard the current component\n";
+        commands += "  ready                     - Report that you have finished building the ship\n";
+        commands += "  show booked components    - Print booked components\n";
 
         return commands;
     }
@@ -120,9 +127,11 @@ public class ShipBuildingState extends GameState {
 
     @Override
     public void shiftClockWise90(Player player) {
-        if(player.getShip().getTookComponent() != null)
+        if(player.getShip().getTookComponent() != null) {
             player.getShip().getTookComponent().shiftClockWise90();
-        else throw new NullPointerException("You haven't taken any component!");
+        }else{
+            throw new NullPointerException("You haven't taken any component!");
+        }
     }
 
     @Override
@@ -228,6 +237,78 @@ public class ShipBuildingState extends GameState {
         return frontComponentConnection == FUNCTION || rightComponentConnection == FUNCTION || backComponentConnection == FUNCTION || leftComponentConnection == FUNCTION;
     }
 
+    @Override
+    public String printBookedComponent(Player player) {
+        return player.getShip().printBookedComponent();
+    }
+
+    @Override
+    public String printTookComponent(Player player) {
+        return player.getShip().printTookComponent();
+    }
+
+    @Override
+    public String printUncoveredComponent(Player player){
+        StringBuilder printComponent = new StringBuilder();
+        printComponent.append("Componenti scoperti aggiornati:\n");
+        int totalComponents = uncoveredComponents.size();
+        
+        if (totalComponents == 0) {
+            return "Nessun componente scoperto disponibile.";
+        }
+
+        List<List<String>> componentRows = new ArrayList<>();
+        List<String> currentRow = new ArrayList<>();
+        int currentRowCount = 0;
+        
+        for (int i = 0; i < totalComponents; i++) {
+            currentRow.add("Componente #" + i + ":\n" + uncoveredComponents.get(i).showComponent());
+            currentRowCount++;
+            
+            if (currentRowCount == 4 || i == totalComponents - 1) {
+                componentRows.add(new ArrayList<>(currentRow));
+                currentRow.clear();
+                currentRowCount = 0;
+            }
+        }
+
+        for (List<String> row : componentRows) {
+            List<List<String>> componentLines = new ArrayList<>();
+            int maxLines = 0;
+            
+            for (String component : row) {
+                List<String> lines = new ArrayList<>(List.of(component.split("\n")));
+                componentLines.add(lines);
+                maxLines = Math.max(maxLines, lines.size());
+            }
+
+            for (int lineIndex = 0; lineIndex < maxLines; lineIndex++) {
+                for (int compIndex = 0; compIndex < componentLines.size(); compIndex++) {
+                    List<String> lines = componentLines.get(compIndex);
+                    if (lineIndex < lines.size()) {
+                        printComponent.append(lines.get(lineIndex));
+                    } else {
+                        printComponent.append("        ");
+                    }
+
+                    if (compIndex < componentLines.size() - 1) {
+                        printComponent.append("    ");
+                    }
+                }
+                printComponent.append("\n");
+            }
+            
+            printComponent.append("\n");
+        }
+        
+        return printComponent.toString();
+    }
+
+    //DA FARE
+    @Override
+    public String takeUncoveredComponent(Player player, int index) {
+        return "Da fare!!!";
+    }
 
     // NOT IMPLEMENTED:
     @Override
