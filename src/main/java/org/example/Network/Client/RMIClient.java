@@ -71,7 +71,7 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
             // Imposta l'hostname del client per le callback
             // Usa l'indirizzo ZeroTier del client invece dell'indirizzo locale
             // String clientIP = InetAddress.getLocalHost().getHostAddress();
-            String clientIP = "172.24.46.68"; // Inserisci qui l'indirizzo IP ZeroTier del client
+            String clientIP = "172.24.246.82"; // Inserisci qui l'indirizzo IP ZeroTier del client
             System.setProperty("java.rmi.server.hostname", clientIP);
             System.out.println("Indirizzo IP del client impostato a: " + clientIP);
 
