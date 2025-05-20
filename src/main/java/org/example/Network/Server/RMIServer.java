@@ -64,7 +64,7 @@ public class RMIServer implements VirtualServer {
     }
 
     public static void startServer() throws IOException, AlreadyBoundException {
-        String myIP = "172.24.246.82"; // <--- IP ZeroTier del server
+        String myIP = "localhost"; // <--- IP ZeroTier del server
         int PORT = 1099;
 
         // Imposta la proprietà di sistema per l'hostname RMI

@@ -38,23 +38,17 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
 
     public static void startClient() throws RemoteException {
         try{
-            // Indirizzo del server ZeroTier
-            String serverAddress = "172.24.246.82";
+            String serverAddress = "localhost";
             int serverPort = 1099;
 
             System.out.println("Tentativo di connessione al server: " + serverAddress + ":" + serverPort);
 
-            // Imposta l'hostname del client per le callback
-            // Usa l'indirizzo ZeroTier del client invece dell'indirizzo locale
-            // String clientIP = InetAddress.getLocalHost().getHostAddress();
-            String clientIP = "172.24.246.82"; // Inserisci qui l'indirizzo IP ZeroTier del client
+            String clientIP = "localhost";
             System.setProperty("java.rmi.server.hostname", clientIP);
             System.out.println("Indirizzo IP del client impostato a: " + clientIP);
 
-            // Disabilita l'uso esclusivo del codebase locale
             System.setProperty("java.rmi.server.useCodebaseOnly", "false");
 
-            // Usa createRegistry invece di getRegistry per assicurarsi che il registry sia creato
             Registry registry = LocateRegistry.getRegistry(serverAddress, serverPort);
             System.out.println("Registry RMI ottenuto.");
 
@@ -62,7 +56,6 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
             VirtualServer stub = (VirtualServer) registry.lookup("GameServer");
             System.out.println("Connessione al server riuscita!");
 
-            // Crea il client e avvialo
             RMIClient client = new RMIClient(stub);
             System.out.println("Client RMI creato.");
             client.run();
@@ -93,26 +86,13 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
             String actionToBePerformed = phrase[0];
 
             switch (actionToBePerformed){
-                case "take uncovered component":{
-                    //stub.createNewRequest(new TakeUncoveredComponent(associatedPlayer.getNickname()));
-                }
-                case "show uncovered components":{
-                    stub.createNewRequest(new ShowUncoveredComponent(associatedPlayer.getNickname()));
-                    break;
-                }
-                case "show booked components":{
-                    stub.createNewRequest(new PrintBookedComponent(associatedPlayer.getNickname()));
-                    break;
-                }
-                case "print ship legend":{
-                    stub.createNewRequest(new GetShipLegend(associatedPlayer.getNickname()));
-                    break;
-                }
                 case "-help":{
                     stub.createNewRequest(new GetHelpRequest(nickname));
                     break;
                 }
                 case "print":{
+                    if(phrase.length == 3 && phrase[1].equals("ship") && phrase[2].equals("legend"))
+                        stub.createNewRequest(new GetShipLegend(nickname));
                     if(phrase.length == 2 && phrase[1].equals("ship"))
                         stub.createNewRequest(new PrintShipRequest(nickname));
                     break;
@@ -236,12 +216,21 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
                         stub.createNewRequest(new ShiftComponentRequest(nickname));
                     break;
                 }
+                case "show":{
+                    if(phrase.length == 3 && phrase[1].equals("uncovered") && phrase[2].equals("component"))
+                        stub.createNewRequest(new ShowUncoveredComponent(nickname));
+                    if(phrase.length == 3 && phrase[1].equals("booked") && phrase[2].equals("components"))
+                        stub.createNewRequest(new PrintBookedComponent(nickname));
+                    break;
+                }
                 case "start":{
                     if(phrase.length == 2 && phrase[1].equals("game"))
                         stub.createNewRequest(new StartGameRequest(nickname));
                     break;
                 }
                 case "take":{
+                    if(phrase.length == 4 && phrase[1].equals("uncovered") && phrase[2].equals("component"))
+                        stub.createNewRequest(new TakeUncoveredComponent(nickname, Integer.parseInt(phrase[3])));
                     if(phrase.length == 2 && phrase[1].equals("component"))
                         stub.createNewRequest(new TakeComponentRequest(nickname));
                     else if(phrase.length == 4 && phrase[1].equals("booked") && phrase[2].equals("component")){
@@ -268,7 +257,6 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
                     break;
                 }
             }
-
         } while (!input.equals("quit"));
 
         // devo mettere un metodo che dica al server che il giocatore ha quittato

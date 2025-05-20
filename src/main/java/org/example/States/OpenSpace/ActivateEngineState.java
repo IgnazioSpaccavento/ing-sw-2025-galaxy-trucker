@@ -19,7 +19,7 @@ public class ActivateEngineState extends OpenSpaceState{
         this.card = card;
 
         initReadyPlayer();
-        initNumDoubleEngines();
+        initNumDoubleEngines(game.getRanking().size());
         initEnginePower(game.getRanking().size());
         initSelectedEngines(game.getRanking().size());
 
@@ -37,8 +37,15 @@ public class ActivateEngineState extends OpenSpaceState{
             else setNumDoubleEngines(i, listOfDoubleEngines.size());
         }
 
-        if(getReady().size() == game.getRanking().size())
+        if(getReady().size() == game.getRanking().size()){
+            game.stepForwardGroup(getEnginePower());
             card.nextState();
+        }
+    }
+
+    @Override
+    public String stateToString(){
+        return "Activate Engine";
     }
 
     @Override
@@ -53,20 +60,20 @@ public class ActivateEngineState extends OpenSpaceState{
     }
 
     @Override
-    public void chooseDoubleEngine(Player player, DoubleEngine doubleEngine, BatteryComponent batteryComponent) {
+    public void chooseDoubleEngine(Player player, DoubleEngine engine, BatteryComponent batteryComponent) {
         if(getReady().contains(player))
-            throw new IllegalStateException("Not your time to choose!");
+            throw new IllegalStateException("Already ready!");
         if(batteryComponent.getAvailability() <= 0)
-            throw new IllegalStateException("Not enough batteries");
+            throw new IllegalStateException("Not enough batteries in this battery component");
         int playerIndex = game.getPlayerIndex(player);
         int availableDouble = getNumDoubleEngines(playerIndex);
-        if(getSelectedEngines(playerIndex).contains(doubleEngine))
-            throw new IllegalStateException("You have already activated this");
+        if(getSelectedEngines(playerIndex).contains(engine))
+            throw new IllegalStateException("You have already activated this double engine");
 
         int currentPower = getEnginePower(playerIndex);
         setNumDoubleEngines(playerIndex, availableDouble-1);
         setEnginePower(playerIndex, currentPower+2);
-        setSelectedEngines(playerIndex, doubleEngine);
+        setSelectedEngines(playerIndex, engine);
 
         batteryComponent.removeBattery();
     }
@@ -82,6 +89,10 @@ public class ActivateEngineState extends OpenSpaceState{
         if(batteryComponent.getAvailableSpace() <= 0)
             throw new IllegalStateException("Not enough space in this battery component");
 
+        int availableDouble = getNumDoubleEngines(playerIndex);
+        int currentPower = getEnginePower(playerIndex);
+        setNumDoubleEngines(playerIndex, availableDouble+1);
+        setEnginePower(playerIndex, currentPower-2);
         batteryComponent.addBattery();
         getSelectedEngines(playerIndex).remove(engine);
     }
@@ -91,7 +102,6 @@ public class ActivateEngineState extends OpenSpaceState{
         if(getReady().contains(player))
             throw new IllegalStateException("Already ready!");
 
-        int playerIndex = game.getPlayerIndex(player);
         setReady(player);
 
         if(getReady().size() == game.getRanking().size()){
@@ -99,11 +109,6 @@ public class ActivateEngineState extends OpenSpaceState{
             card.nextState();
         }
 
-    }
-
-    @Override
-    public String stateToString(){
-        return "Activate Engine";
     }
 
     @Override

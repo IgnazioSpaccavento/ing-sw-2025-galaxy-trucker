@@ -117,7 +117,7 @@ public class Game {
     }
 
     public void stepForwardGroup(List<Integer> steps){
-        for(int i = 0; i < this.ranking.size(); i++){
+        for(int i = 0; i < ranking.size(); i++){
             for(int j = 0; j < steps.get(i); j++){
                 int currentPosition = ranking.get(i).getValue();
                 currentPosition += 1;
