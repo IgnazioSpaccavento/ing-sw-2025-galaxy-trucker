@@ -38,7 +38,7 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
 
     public static void startClient() throws RemoteException {
         try{
-            Registry registry = LocateRegistry.getRegistry("10.169.158.216", PORT);
+            Registry registry = LocateRegistry.getRegistry("172.24.246.82", 1099);
 
             //STUB:
             VirtualServer stub = (VirtualServer) registry.lookup("GameServer");

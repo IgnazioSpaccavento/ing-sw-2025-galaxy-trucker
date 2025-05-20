@@ -31,7 +31,7 @@ import org.example.Ship.Ship;
 import org.json.simple.parser.ParseException;
 
 public class RMIServer implements VirtualServer {
-    static int PORT = 1352;
+    static int PORT = 8080;
     int serverCapacity = 1;
     int currentlyConnected = 0;
     //Model & Controller:
@@ -60,17 +60,17 @@ public class RMIServer implements VirtualServer {
     public static void startServer() throws RemoteException, AlreadyBoundException {
         VirtualServer stub = null;
         RMIServer obj = new RMIServer();
-        System.setProperty("java.rmi.server.hostname", "10.169.158.216");
+        System.setProperty("java.rmi.server.hostname", "172.24.246.82");
         obj.createLists();
         try {
-            stub = (VirtualServer) UnicastRemoteObject.exportObject(obj, 5001);
+            stub = (VirtualServer) UnicastRemoteObject.exportObject(obj, 0);
         } catch (RemoteException e){
             e.printStackTrace();
         }
 
         Registry registry = null;
         try {
-            registry = LocateRegistry.createRegistry(PORT);
+            registry = LocateRegistry.createRegistry(1099);
         } catch (RemoteException e){
             e.printStackTrace();
         }
