@@ -12,5 +12,6 @@ public class ShiftComponentRequest extends ClientRequest{
     @Override
     public void handle(RMIServer server) throws RemoteException {
         server.shiftComponent(nickname);
+        server.printTookComponent(nickname);
     }
 }

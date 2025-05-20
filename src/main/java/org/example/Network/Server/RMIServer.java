@@ -53,6 +53,7 @@ public class RMIServer implements VirtualServer {
     private List<String> nicknames;
     private LinkedList<String> chat;
     private Queue<ClientRequest> requestQueue;
+    private Map<String, Boolean> monitoringUncoveredComponents;
 
     public static void main(String[] args){
         try{
@@ -116,6 +117,7 @@ public class RMIServer implements VirtualServer {
         playerMap = new HashMap<>();
         clientMap = new HashMap<>();
         chat = new LinkedList<>();
+        monitoringUncoveredComponents = new HashMap<>();
 
         // thread for clients' requests
         new Thread(() -> {
@@ -205,6 +207,13 @@ public class RMIServer implements VirtualServer {
 
 
     private void manageRequest(ClientRequest request) throws RemoteException {
+        if (request != null && request.getNickname() != null) {
+            String nickname = request.getNickname();
+            String requestClassName = request.getClass().getSimpleName();
+            if (!requestClassName.equals("ShowUncoveredComponent")) {
+                monitoringUncoveredComponents.put(nickname, false);
+            }
+        }
         request.handle(this);
     }
 
@@ -587,6 +596,13 @@ public class RMIServer implements VirtualServer {
         try{
             controller.leaveComponent(player);
             client.receiveMessage("You left the component!");
+            
+            String uncoveredComponentsInfo = controller.showUncoveredComponent(player);
+            for(String clientNickname : monitoringUncoveredComponents.keySet()) {
+                VirtualView monitoringClient = clientMap.get(clientNickname);
+                monitoringClient.receiveMessage("Uncovered components updated:");
+                monitoringClient.receiveMessage(uncoveredComponentsInfo);
+            }
         } catch(IllegalStateException | NullPointerException e){
             client.receiveError(e.getMessage());
         }
@@ -756,6 +772,71 @@ public class RMIServer implements VirtualServer {
 
         try{
             client.receiveMessage(controller.printShip(player));
+        }catch(IllegalArgumentException e){
+            client.receiveError(e.getMessage());
+        }
+    }
+
+    @Override
+    public void getShipLegend(String nickname) throws RemoteException{
+        Player player = playerMap.get(nickname);
+        VirtualView client = clientMap.get(nickname);
+
+        try{
+            client.receiveMessage(controller.printShipLegend(player));
+        }catch(IllegalArgumentException e){
+            client.receiveError(e.getMessage());
+        }
+    }
+
+    @Override
+    public void printBookedComponent(String nickname) throws RemoteException {
+        Player player = playerMap.get(nickname);
+        VirtualView client = clientMap.get(nickname);
+
+        try{
+            client.receiveMessage(controller.printBookedComponent(player));
+        }catch(IllegalArgumentException e){
+            client.receiveError(e.getMessage());
+        }
+    }
+
+    @Override
+    public void printTookComponent(String nickname) throws RemoteException {
+        Player player = playerMap.get(nickname);
+        VirtualView client = clientMap.get(nickname);
+
+        try{
+            client.receiveMessage(controller.printTookComponent(player));
+        }catch(IllegalArgumentException e){
+            client.receiveError(e.getMessage());
+        }
+    }
+
+    @Override
+    public void showUncoveredComponent(String nickname) throws RemoteException {
+        Player player = playerMap.get(nickname);
+        VirtualView client = clientMap.get(nickname);
+
+        try{
+            monitoringUncoveredComponents.put(nickname, true);
+            
+            String uncoveredComponentsInfo = controller.showUncoveredComponent(player);
+            client.receiveMessage("Uncovered Components:");
+            client.receiveMessage(uncoveredComponentsInfo);
+            client.receiveMessage("Monitoring is active. You will receive automatic updates until the next command.");
+        }catch(IllegalArgumentException e){
+            client.receiveError(e.getMessage());
+        }
+    }
+
+    @Override
+    public void takeUncoveredComponent(String nickname, int index) throws RemoteException {
+        Player player = playerMap.get(nickname);
+        VirtualView client = clientMap.get(nickname);
+
+        try{
+            client.receiveMessage(controller.takeUncoveredComponent(player, index));
         }catch(IllegalArgumentException e){
             client.receiveError(e.getMessage());
         }

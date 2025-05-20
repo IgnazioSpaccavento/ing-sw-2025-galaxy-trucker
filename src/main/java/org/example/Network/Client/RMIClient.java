@@ -13,31 +13,7 @@ import java.rmi.server.UnicastRemoteObject;
 import java.util.List;
 import java.util.Scanner;
 
-import org.example.Network.RequestHandlers.ActivateRequest;
-import org.example.Network.RequestHandlers.AddBatteryRequest;
-import org.example.Network.RequestHandlers.AddCargoRequest;
-import org.example.Network.RequestHandlers.BookComponentRequest;
-import org.example.Network.RequestHandlers.ChooseCabineRequest;
-import org.example.Network.RequestHandlers.ChooseDoubleEngineRequest;
-import org.example.Network.RequestHandlers.DeclareDoubleCannon2Request;
-import org.example.Network.RequestHandlers.DeclareDoubleCannonRequest;
-import org.example.Network.RequestHandlers.DeselectDoubleCannonRequest;
-import org.example.Network.RequestHandlers.DrawCardRequest;
-import org.example.Network.RequestHandlers.GetCurrentStateRequest;
-import org.example.Network.RequestHandlers.GetHelpRequest;
-import org.example.Network.RequestHandlers.LeaveComponentRequest;
-import org.example.Network.RequestHandlers.PassRequest;
-import org.example.Network.RequestHandlers.PickSmallDeckRequest;
-import org.example.Network.RequestHandlers.PrintShipRequest;
-import org.example.Network.RequestHandlers.PutComponentRequest;
-import org.example.Network.RequestHandlers.ReadyRequest;
-import org.example.Network.RequestHandlers.RemoveBatteryRequest;
-import org.example.Network.RequestHandlers.RemoveCargoRequest;
-import org.example.Network.RequestHandlers.ShiftComponentRequest;
-import org.example.Network.RequestHandlers.StartGameRequest;
-import org.example.Network.RequestHandlers.TakeBookedComponentRequest;
-import org.example.Network.RequestHandlers.TakeComponentRequest;
-import org.example.Network.RequestHandlers.ThrowDicesRequest;
+import org.example.Network.RequestHandlers.*;
 import org.example.Network.Server.VirtualServer;
 import org.example.Player;
 
@@ -117,6 +93,21 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
             String actionToBePerformed = phrase[0];
 
             switch (actionToBePerformed){
+                case "take uncovered component":{
+                    //stub.createNewRequest(new TakeUncoveredComponent(associatedPlayer.getNickname()));
+                }
+                case "show uncovered components":{
+                    stub.createNewRequest(new ShowUncoveredComponent(associatedPlayer.getNickname()));
+                    break;
+                }
+                case "show booked components":{
+                    stub.createNewRequest(new PrintBookedComponent(associatedPlayer.getNickname()));
+                    break;
+                }
+                case "print ship legend":{
+                    stub.createNewRequest(new GetShipLegend(associatedPlayer.getNickname()));
+                    break;
+                }
                 case "-help":{
                     stub.createNewRequest(new GetHelpRequest(nickname));
                     break;
@@ -303,13 +294,40 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
     }
 
     @Override
-    public void receiveError(String err) throws RemoteException{
-        System.err.println("Error: " + err);
+    public String selectNickname(){
+        Scanner scanner = new Scanner(System.in);
+        return scanner.nextLine();
     }
 
     @Override
-    public void receiveMessage(String message) throws RemoteException{
-        System.out.println(message);
+    public int selectGame(){
+        Scanner scanner = new Scanner(System.in);
+        int selected = scanner.nextInt();
+        return selected-1;
+    }
+
+    @Override
+    public int selectLevel() throws RemoteException {
+        Scanner scanner = new Scanner(System.in);
+        int level;
+        do {
+            System.out.print("Select level (1 or 2): ");
+            level = scanner.nextInt();
+        } while (level != 1 && level != 2);
+
+        return level;
+    }
+
+    @Override
+    public int selectPlayersNumber() throws RemoteException {
+        Scanner scanner = new Scanner(System.in);
+        int playersNumber;
+        do {
+            System.out.print("Select the number of players (2-4): ");
+            playersNumber = scanner.nextInt();
+        } while (playersNumber < 2 || playersNumber > 4);
+
+        return playersNumber;
     }
 
     @Override
@@ -346,40 +364,12 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
     }
 
     @Override
-    public int selectGame(){
-        Scanner scanner = new Scanner(System.in);
-        int selected = scanner.nextInt();
-        return selected-1;
+    public void receiveMessage(String message) throws RemoteException{
+        System.out.println(message);
     }
 
     @Override
-    public int selectLevel() throws RemoteException {
-        Scanner scanner = new Scanner(System.in);
-        int level;
-        do {
-            System.out.print("Select level (1 or 2): ");
-            level = scanner.nextInt();
-        } while (level != 1 && level != 2);
-
-        return level;
+    public void receiveError(String err) throws RemoteException {
+        System.err.println("Error: " + err);
     }
-
-    @Override
-    public String selectNickname(){
-        Scanner scanner = new Scanner(System.in);
-        return scanner.nextLine();
-    }
-
-    @Override
-    public int selectPlayersNumber() throws RemoteException {
-        Scanner scanner = new Scanner(System.in);
-        int playersNumber;
-        do {
-            System.out.print("Select the number of players (2-4): ");
-            playersNumber = scanner.nextInt();
-        } while (playersNumber < 2 || playersNumber > 4);
-
-        return playersNumber;
-    }
-
 }

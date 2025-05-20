@@ -133,7 +133,7 @@ public abstract class Ship{
 
     public void loseComponent(int x, int y) {
         lostComponents.add(shipMatrix[x][y]);
-            shipMatrix[x][y] = new Empty(UNIVERSAL,UNIVERSAL,UNIVERSAL,UNIVERSAL,-2);
+            shipMatrix[x][y] = new Empty(SMOOTH,SMOOTH,SMOOTH,SMOOTH,-2);
         chainLoss();
     }
 
@@ -352,9 +352,9 @@ public abstract class Ship{
         return isAComponent;
     }
 
-    public String printShip() {
-
+    public String printShipLegend(){
         String shipPrinting = "";
+
         shipPrinting += "Legend:\n";
         shipPrinting += "🛸 - Cabine\n";
         shipPrinting += "🔫 - SingleCannon\n";
@@ -368,10 +368,17 @@ public abstract class Ship{
         shipPrinting += "📦 - CargoHold\n";
         shipPrinting += "⬜ - Empty\n";
         shipPrinting += "❌ - NotPlaceble\n\n";
-        
+
         shipPrinting += "Connection Types Legend:\n";
         shipPrinting += "Front/Back: Universal: ||| - Double: || - Single: | - Function: ↑/↓ - Smooth: (Space)\n";
         shipPrinting += "Left/Right: Universal: ≡ - Double: = - Single: - - Function: ←/→ - Smooth: (Space)\n\n";
+
+        return shipPrinting;
+    }
+
+    public String printShip() {
+
+        String shipPrinting = "";
 
         shipPrinting += "    ";
         for (int col = 4; col <= 10; col++) {
@@ -482,5 +489,18 @@ public abstract class Ship{
     }
 
 
+    public String printBookedComponent() {
+        String bookedComponent = "";
+
+        for(int i=0; i < bookedComponents.size(); i++){
+            bookedComponent += bookedComponents.get(i).printComponent() + "\n";
+        }
+
+        return bookedComponent;
+    }
+
+    public String printTookComponent() {
+        return getTookComponent().showComponent();
+    }
 }
 
