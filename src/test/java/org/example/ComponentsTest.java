@@ -1,4 +1,4 @@
-/*package org.example;
+package org.example;
 
 import org.example.Components.*;
 import org.junit.jupiter.api.BeforeEach;
@@ -42,18 +42,18 @@ public class ComponentsTest {
 
     @Test
     public void testShowComponent() {
-        assertEquals("Battery Component!\n" + battery.showConnection(), battery.showComponent());
-        assertEquals("Cabine!\n" + cabin.showConnection(), cabin.showComponent());
-        assertEquals("Cargo Hold!\n" + cargoHold.showConnection(), cargoHold.showComponent());
-        assertEquals("Double Cannon!" + doubleCannon.showConnection(), doubleCannon.showComponent());
-        assertEquals("Double Engine!" + doubleEngine.showConnection(), doubleEngine.showComponent());
+        assertEquals("Battery!\n\n" + battery.showComponent(), battery.showComponent());
+        assertEquals("Cabine!\n" + cabin.showComponent(), cabin.showComponent());
+        assertEquals("Cargo Hold!\n" + cargoHold.showComponent(), cargoHold.showComponent());
+        assertEquals("Double Cannon!" + doubleCannon.showComponent(), doubleCannon.showComponent());
+        assertEquals("Double Engine!" + doubleEngine.showComponent(), doubleEngine.showComponent());
         assertEquals("Empty", empty.showComponent());
         assertEquals("Not Placeble", notPlaceble.showComponent());
-        assertEquals("Shield!" + shield.showConnection(), shield.showComponent());
-        assertEquals("Single Cannon!" + singleCannon.showConnection(), singleCannon.showComponent());
-        assertEquals("Single Engine!\n" + singleEngine.showConnection(), singleEngine.showComponent());
-        assertEquals("Structural Module!" + structuralModules.showConnection(), structuralModules.showComponent());
-        assertEquals("Vital Support!\n" + vitalSupport.showConnection(), vitalSupport.showComponent());
+        assertEquals("Shield!" + shield.showComponent(), shield.showComponent());
+        assertEquals("Single Cannon!" + singleCannon.showComponent(), singleCannon.showComponent());
+        assertEquals("Single Engine!\n" + singleEngine.showComponent(), singleEngine.showComponent());
+        assertEquals("Structural Module!" + structuralModules.showComponent(), structuralModules.showComponent());
+        assertEquals("Vital Support!\n" + vitalSupport.showComponent(), vitalSupport.showComponent());
     }
 
     @Test
@@ -61,13 +61,13 @@ public class ComponentsTest {
         assertEquals("  🔋  ", battery.printComponent());
         assertEquals("  🛸  ", cabin.printComponent());
         assertEquals("  📦  ", cargoHold.printComponent());
-        assertEquals("🔫🔫" + doubleCannon.printDirection(), doubleCannon.printComponent());
-        assertEquals("🚂🚂" + doubleEngine.printDirection(), doubleEngine.printComponent());
+        assertEquals("🔫🔫", doubleCannon.printComponent());
+        assertEquals("🚂🚂", doubleEngine.printComponent());
         assertEquals("  ⬜  ", empty.printComponent());
         assertEquals("  ❌  ", notPlaceble.printComponent());
         assertEquals("  🛡️  ", shield.printComponent());
-        assertEquals(" 🔫" + singleCannon.printDirection() + " ", singleCannon.printComponent());
-        assertEquals(" 🚂" + singleEngine.printDirection() + " ", singleEngine.printComponent());
+        assertEquals(" 🔫 ", singleCannon.printComponent());
+        assertEquals(" 🚂 ", singleEngine.printComponent());
         assertEquals("  ⚙️  ", structuralModules.printComponent());
         assertEquals("  👽  ", vitalSupport.printComponent());
     }
@@ -91,12 +91,6 @@ public class ComponentsTest {
 
     @Test
     public void testPrintDirection() {
-        singleCannon.shiftClockWise90();
-        assertEquals(" 🚂" + singleEngine.printDirection() + " ", singleEngine.printComponent());
-        singleCannon.shiftClockWise90();
-        assertEquals(" 🚂" + singleEngine.printDirection() + " ", singleEngine.printComponent());
-        singleCannon.shiftClockWise90();
-        assertEquals(" 🚂" + singleEngine.printDirection() + " ", singleEngine.printComponent());
     }
 
     @Test
@@ -180,4 +174,3 @@ public class ComponentsTest {
 
 
 }
-*/

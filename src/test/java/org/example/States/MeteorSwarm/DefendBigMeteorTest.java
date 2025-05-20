@@ -1,54 +1,99 @@
 package org.example.States.MeteorSwarm;
 
 import org.example.AdventureCard.ExternalAttack.Meteor;
-import org.example.AdventureCard.MeteorSwarm;
 import org.example.Components.*;
 import org.example.DataStructures.MutablePair;
 import org.example.Game;
 import org.example.Player;
 import org.example.Ship.Ship;
-import org.example.Ship.ShipOne;
+import org.example.AdventureCard.MeteorSwarm;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.awt.*;
-import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
+import java.util.LinkedList;
 import java.util.List;
 
-import static java.awt.Color.*;
 import static org.example.EnumerationType.ConnectionType.*;
-import static org.example.EnumerationType.ConnectionType.SMOOTH;
 import static org.example.EnumerationType.Dimension.BIG;
-import static org.example.EnumerationType.Direction.*;
+import static org.example.EnumerationType.Direction.FRONT;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class DefendBigMeteorTest {
-
-    Game game;
-    Player player1, player2, player3, player4;
+    private Game game;
+    private Player player1;
+    private Player player2;
     List<MutablePair<Player, Integer>> ranking;
-    MeteorSwarm card1;
-    Deque<Meteor> bigMeteors;
+    private Ship ship;
     private DefendBigMeteor state;
+    private MeteorSwarm card;
 
     @BeforeEach
-    void setup() {
+    public void setup() {
         game = new Game();
-        game.setLevel(1);
-        state = new DefendBigMeteor(game, FRONT, card1);
+        player1 = new Player("Giovanni", Color.RED, 1);
+        player2 = new Player("Allegra", Color.GREEN, 1);
+        ranking = new ArrayList<>();
+        ranking.add(new MutablePair<>(player1, 0));
+        ranking.add(new MutablePair<>(player2, 1));
+        game.setRanking(ranking);
+        ship = player1.getShip();
+        SingleCannon cannon = new SingleCannon(FUNCTION, SMOOTH, SMOOTH, UNIVERSAL, 1);
+        ship.putComponent(5, 6, cannon);
+        Deque<Meteor> meteors  = new LinkedList<>();
+        meteors.add(new Meteor(FRONT, BIG));
+        card = new MeteorSwarm(meteors, 1, 1);
+        card.playCard(game);
+        state = new DefendBigMeteor(game, FRONT, card);
     }
 
     @Test
-    public void testStateToString() {
-        assertEquals("Defend Big Meteor", state.stateToString());
+    public void testStartDefendsAutomaticallyWithSingleCannon() {
+        state.start();
+        assertEquals(0, state.getDefended(0));
+        assertEquals(2, state.getReadySize());
     }
 
+    @Test
+    public void testActivateThenPass() {
+        state.start();
+        state.setDefended(0, 2);
+        BatteryComponent battery = new BatteryComponent(SMOOTH, SMOOTH, SMOOTH, FUNCTION, 1, 2);
+        battery.setAvailable(1);
+        ship.putComponent(4, 4, battery);
+        state.activate(player1, battery);
+        assertEquals(1, state.getDefended(0));
+        assertEquals(0, battery.getAvailability());
+        state.pass(player1);
+        assertEquals(2, state.getDefended(0));
+        assertEquals(1, battery.getAvailability());
+    }
 
+    @Test
+    public void testReadyWhenAlreadyReadyThrows() {
+        state.start();
+        state.setDefended(0, 1);
+        state.ready(player1);
+        assertThrows(IllegalStateException.class, () -> state.ready(player1));
+    }
 
+    @Test
+    public void testPassWhenInvalidStateThrows() {
+        state.start();
+        state.setDefended(0, 0);
+        assertThrows(IllegalStateException.class, () -> state.pass(player1));
+    }
 
-
+    @Test
+    public void testActivateWithUnavailableBatteryThrows() {
+        state.start();
+        state.setDefended(0, 2);
+        BatteryComponent battery = new BatteryComponent(SMOOTH, SMOOTH, SMOOTH, FUNCTION, 1, 2);
+        battery.setAvailable(0);
+        assertThrows(IllegalStateException.class, () -> state.activate(player1, battery));
+    }
     @Test
     public void testAllMethodsThrowIllegalStateException() {
         assertThrows(IllegalStateException.class, () -> state.addAstronaut(player1, new Cabine(SMOOTH, SMOOTH, SMOOTH, UNIVERSAL, 1, false)));

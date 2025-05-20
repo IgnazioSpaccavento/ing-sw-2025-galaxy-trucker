@@ -45,7 +45,6 @@ public class ChooseToAttackStateTest {
         assertEquals("Choose To Attack",  state.stateToString());
     }
 
-
     @Test
     public void testPassWithWrongPlayer() {
         assertThrows(IllegalStateException.class, () -> {
