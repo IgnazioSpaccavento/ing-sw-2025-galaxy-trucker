@@ -11,14 +11,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Queue;
 
-import org.example.Components.BatteryComponent;
-import org.example.Components.Cabine;
-import org.example.Components.CargoHold;
-import org.example.Components.Component;
-import org.example.Components.Empty;
-import org.example.Components.NotPlaceble;
-import org.example.Components.SingleCannon;
-import org.example.Components.SingleEngine;
+import org.example.Components.*;
 import org.example.DataStructures.MutablePair;
 import org.example.EnumerationType.Direction;
 
@@ -47,7 +40,6 @@ public abstract class Ship{
         this.shipMatrix = new Component[12][12];
         this.componentTypeLists = new HashMap<>();
         this.adjacencyList = new HashMap<>();
-
         bookedComponents = new ArrayList<>();
     }
 
@@ -111,6 +103,8 @@ public abstract class Ship{
         return this.numBatteries;
     }
     public Component getComponent(int x, int y) {return this.shipMatrix[x][y];}
+
+    public List<Component> getLostComponents() {return this.lostComponents;}
 
     public List<MutablePair<Component, Point>> getComponentType(Class<? extends Component> type) {
         return componentTypeLists.getOrDefault(type, Collections.emptyList());
@@ -482,5 +476,47 @@ public abstract class Ship{
     }
 
 
+    public int getExposedConnectors() {
+        int numExposed = 0;
+        for (int i = 0; i < 12; i++) {
+            for (int j = 0; j < 12; j++) {
+                if (i != 11) {
+                    if (((shipMatrix[i + 1][j].getId() == -1) || (shipMatrix[i + 1][j].getId() == -2)) &&
+                            (shipMatrix[i][j].getRight().equals(UNIVERSAL) || shipMatrix[i][j].getRight().equals(SINGLE) || shipMatrix[i][j].getRight().equals(DOUBLE))) {
+                        numExposed++;
+                    }
+                }
+                if (i != 0) {
+                    if (((shipMatrix[i - 1][j].getId() == -1) || (shipMatrix[i - 1][j].getId() == -2)) &&
+                            (shipMatrix[i][j].getLeft().equals(UNIVERSAL) || shipMatrix[i][j].getLeft().equals(SINGLE) || shipMatrix[i][j].getLeft().equals(DOUBLE))) {
+                        numExposed++;
+                    }
+                }
+                if (j != 11) {
+                    if (((shipMatrix[i][j + 1].getId() == -1) || (shipMatrix[i][j + 1].getId() == -2)) &&
+                            (shipMatrix[i][j].getFront().equals(UNIVERSAL) || shipMatrix[i][j].getFront().equals(SINGLE) || shipMatrix[i][j].getFront().equals(DOUBLE))) {
+                        numExposed++;
+                    }
+                }
+                if (j != 0) {
+                    if (((shipMatrix[i][j - 1].getId() == -1) || (shipMatrix[i][j - 1].getId() == -2)) &&
+                            (shipMatrix[i][j].getBack().equals(UNIVERSAL) || shipMatrix[i][j].getBack().equals(SINGLE) || shipMatrix[i][j].getBack().equals(DOUBLE))) {
+                        numExposed++;
+                    }
+                }
+            }
+        }
+        return numExposed;
+    }
+
+    public List<Color> getCargo() {
+        List<Color> cargos = new ArrayList<>();
+        List<MutablePair<Component, Point>> listCargo = getComponentType(CargoHold.class);
+        for(MutablePair<Component, Point> pair : listCargo){
+            CargoHold cargoHold = (CargoHold) pair.getKey();
+            cargos.addAll(cargoHold.getCargo());
+        }
+        return cargos;
+    }
 }
 

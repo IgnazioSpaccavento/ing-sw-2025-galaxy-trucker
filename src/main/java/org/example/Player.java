@@ -1,13 +1,11 @@
 package org.example;
 
-import org.example.Components.*;
 import org.example.Ship.Ship;
 import org.example.Ship.ShipOne;
 import org.example.Ship.ShipTwo;
 
 import java.awt.*;
 import java.io.Serializable;
-import java.util.List;
 import java.util.Random;
 
 public class Player implements Serializable {
