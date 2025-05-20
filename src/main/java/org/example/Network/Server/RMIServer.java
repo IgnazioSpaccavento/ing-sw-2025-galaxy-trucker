@@ -12,7 +12,13 @@ import java.rmi.RemoteException;
 import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
 import java.rmi.server.UnicastRemoteObject;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.LinkedList;
+import java.util.List;
+import java.util.Map;
+import java.util.Queue;
 
 import org.example.AdventureCard.AdventureCard;
 import org.example.Components.BatteryComponent;
@@ -31,7 +37,6 @@ import org.example.Ship.Ship;
 import org.json.simple.parser.ParseException;
 
 public class RMIServer implements VirtualServer {
-    static int PORT = 8080;
     int serverCapacity = 1;
     int currentlyConnected = 0;
     //Model & Controller:
@@ -52,36 +57,54 @@ public class RMIServer implements VirtualServer {
     public static void main(String[] args){
         try{
             startServer();
-        } catch (RemoteException | AlreadyBoundException e){
+        } catch (AlreadyBoundException | IOException e){
             e.printStackTrace();
         }
     }
 
-    public static void startServer() throws RemoteException, AlreadyBoundException {
+    public static void startServer() throws IOException, AlreadyBoundException {
+        String myIP = "172.24.246.82"; // <--- IP ZeroTier del server
+        int PORT = 1099;
+
+        // Imposta la proprietà di sistema per l'hostname RMI
+        System.setProperty("java.rmi.server.hostname", myIP);
+        System.out.println("Server IP impostato a: " + myIP);
+        
+        // Disabilita l'uso esclusivo del codebase locale
+        System.setProperty("java.rmi.server.useCodebaseOnly", "false");
+        
         VirtualServer stub = null;
         RMIServer obj = new RMIServer();
-        System.setProperty("java.rmi.server.hostname", "172.24.246.82");
+
         obj.createLists();
+
         try {
-            stub = (VirtualServer) UnicastRemoteObject.exportObject(obj, 0);
+            // Esporta l'oggetto remoto con una porta specifica
+            stub = (VirtualServer) UnicastRemoteObject.exportObject(obj, PORT);
+            System.out.println("Oggetto server esportato sulla porta: " + PORT);
         } catch (RemoteException e){
+            System.err.println("Errore durante l'esportazione dell'oggetto remoto:");
             e.printStackTrace();
         }
 
         Registry registry = null;
         try {
-            registry = LocateRegistry.createRegistry(1099);
+            registry = LocateRegistry.createRegistry(PORT);
+            System.out.println("Registry RMI creato sulla porta: " + PORT);
         } catch (RemoteException e){
-            e.printStackTrace();
-        }
-        try{
-            registry.bind("GameServer", stub);
-        } catch (RemoteException e){
+            System.err.println("Errore durante la creazione del registry:");
             e.printStackTrace();
         }
 
-        System.out.println("Server ready!");
+        try {
+            registry.bind("GameServer", stub);
+            System.out.println("✅ Server RMI ready on " + myIP + ":" + PORT);
+        } catch (RemoteException e){
+            System.err.println("Errore durante il binding dell'oggetto remoto:");
+            e.printStackTrace();
+        }
     }
+
 
     private void createLists(){
         requestQueue = new LinkedList<>();

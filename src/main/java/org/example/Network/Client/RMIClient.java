@@ -6,8 +6,6 @@ import static java.awt.Color.blue;
 import static java.awt.Color.green;
 import static java.awt.Color.red;
 import static java.awt.Color.yellow;
-
-import java.net.InetAddress;
 import java.rmi.RemoteException;
 import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
@@ -15,7 +13,31 @@ import java.rmi.server.UnicastRemoteObject;
 import java.util.List;
 import java.util.Scanner;
 
-import org.example.Network.RequestHandlers.*;
+import org.example.Network.RequestHandlers.ActivateRequest;
+import org.example.Network.RequestHandlers.AddBatteryRequest;
+import org.example.Network.RequestHandlers.AddCargoRequest;
+import org.example.Network.RequestHandlers.BookComponentRequest;
+import org.example.Network.RequestHandlers.ChooseCabineRequest;
+import org.example.Network.RequestHandlers.ChooseDoubleEngineRequest;
+import org.example.Network.RequestHandlers.DeclareDoubleCannon2Request;
+import org.example.Network.RequestHandlers.DeclareDoubleCannonRequest;
+import org.example.Network.RequestHandlers.DeselectDoubleCannonRequest;
+import org.example.Network.RequestHandlers.DrawCardRequest;
+import org.example.Network.RequestHandlers.GetCurrentStateRequest;
+import org.example.Network.RequestHandlers.GetHelpRequest;
+import org.example.Network.RequestHandlers.LeaveComponentRequest;
+import org.example.Network.RequestHandlers.PassRequest;
+import org.example.Network.RequestHandlers.PickSmallDeckRequest;
+import org.example.Network.RequestHandlers.PrintShipRequest;
+import org.example.Network.RequestHandlers.PutComponentRequest;
+import org.example.Network.RequestHandlers.ReadyRequest;
+import org.example.Network.RequestHandlers.RemoveBatteryRequest;
+import org.example.Network.RequestHandlers.RemoveCargoRequest;
+import org.example.Network.RequestHandlers.ShiftComponentRequest;
+import org.example.Network.RequestHandlers.StartGameRequest;
+import org.example.Network.RequestHandlers.TakeBookedComponentRequest;
+import org.example.Network.RequestHandlers.TakeComponentRequest;
+import org.example.Network.RequestHandlers.ThrowDicesRequest;
 import org.example.Network.Server.VirtualServer;
 import org.example.Player;
 
@@ -29,22 +51,48 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
             startClient();
         } catch (Exception e){
             System.out.println(e.getMessage());
+            e.printStackTrace();
         }
     }
 
     public RMIClient(VirtualServer stub) throws RemoteException {
+        super();
         this.stub = stub;
     }
 
     public static void startClient() throws RemoteException {
         try{
-            Registry registry = LocateRegistry.getRegistry("172.24.246.82", 1099);
+            // Indirizzo del server ZeroTier
+            String serverAddress = "172.24.246.82";
+            int serverPort = 1099;
+
+            System.out.println("Tentativo di connessione al server: " + serverAddress + ":" + serverPort);
+
+            // Imposta l'hostname del client per le callback
+            // Usa l'indirizzo ZeroTier del client invece dell'indirizzo locale
+            // String clientIP = InetAddress.getLocalHost().getHostAddress();
+            String clientIP = "172.24.46.68"; // Inserisci qui l'indirizzo IP ZeroTier del client
+            System.setProperty("java.rmi.server.hostname", clientIP);
+            System.out.println("Indirizzo IP del client impostato a: " + clientIP);
+
+            // Disabilita l'uso esclusivo del codebase locale
+            System.setProperty("java.rmi.server.useCodebaseOnly", "false");
+
+            // Usa createRegistry invece di getRegistry per assicurarsi che il registry sia creato
+            Registry registry = LocateRegistry.getRegistry(serverAddress, serverPort);
+            System.out.println("Registry RMI ottenuto.");
 
             //STUB:
             VirtualServer stub = (VirtualServer) registry.lookup("GameServer");
-            new RMIClient(stub).run();
+            System.out.println("Connessione al server riuscita!");
+
+            // Crea il client e avvialo
+            RMIClient client = new RMIClient(stub);
+            System.out.println("Client RMI creato.");
+            client.run();
         } catch (Exception e){
             System.err.println("Client exception: " + e.getMessage());
+            e.printStackTrace();
         }
     }
 
