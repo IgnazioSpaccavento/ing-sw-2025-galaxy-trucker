@@ -6,6 +6,8 @@ import static java.awt.Color.blue;
 import static java.awt.Color.green;
 import static java.awt.Color.red;
 import static java.awt.Color.yellow;
+
+import java.net.InetAddress;
 import java.rmi.RemoteException;
 import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
@@ -33,6 +35,19 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
     public RMIClient(VirtualServer stub) throws RemoteException {
         this.stub = stub;
     }
+
+    public static void startClient() throws RemoteException {
+        try{
+            Registry registry = LocateRegistry.getRegistry("10.169.158.216", PORT);
+
+            //STUB:
+            VirtualServer stub = (VirtualServer) registry.lookup("GameServer");
+            new RMIClient(stub).run();
+        } catch (Exception e){
+            System.err.println("Client exception: " + e.getMessage());
+        }
+    }
+
 
     public void run() throws RemoteException {
         try{
@@ -94,8 +109,8 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
                     if (phrase.length >= 2 && phrase[1].equals("cabin") && phrase.length == 4){
                         stub.createNewRequest(new ChooseCabineRequest(nickname, Integer.parseInt(phrase[2]), Integer.parseInt(phrase[3])));
                     }
-                    else if (phrase.length == 9 && phrase[1].equals("double") && phrase[2].equals("engine") && phrase[3].equals("+") && phrase[4].equals("phrase")){
-                        stub.createNewRequest(new ChooseDoubleEngineRequest(nickname, Integer.parseInt(phrase[5]), Integer.parseInt(phrase[6]), Integer.parseInt(phrase[7]), Integer.parseInt(phrase[8])));
+                    else if (phrase.length == 9 && phrase[1].equals("double") && phrase[2].equals("engine") && phrase[5].equals("+") && phrase[6].equals("battery")){
+                        stub.createNewRequest(new ChooseDoubleEngineRequest(nickname, Integer.parseInt(phrase[3]), Integer.parseInt(phrase[4]), Integer.parseInt(phrase[7]), Integer.parseInt(phrase[8])));
                     }
                     else if (phrase.length == 4 && phrase[1].equals("planet")){
                         /// ////////////
@@ -112,7 +127,7 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
                             stub.createNewRequest(new DeclareDoubleCannonRequest(nickname, Integer.parseInt(phrase[3]), Integer.parseInt(phrase[4])));
                         }
                         else if (phrase.length == 7){
-                            stub.createNewRequest(new DeclareDoubleCannon2Request(nickname, Integer.parseInt(phrase[3]), Integer.parseInt(phrase[4]), Integer.parseInt(phrase[5]), Integer.parseInt(phrase[6])));
+                            stub.createNewRequest(new DeclareDoubleCannon2Request(nickname, Integer.parseInt(phrase[3]), Integer.parseInt(phrase[4]), Integer.parseInt(phrase[7]), Integer.parseInt(phrase[8])));
                         }
                         else{
                             System.err.println("Correct input: declare double cannon <row> <col> ([+ battery <row> <col>])");
@@ -121,16 +136,16 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
                     break;
                 }
                 case "deselect":{
-                    if (phrase.length == 7 && phrase[1].equals("double") && phrase[2].equals("cannon") && phrase[3].equals("+") && phrase[4].equals("battery"))
-                        stub.createNewRequest(new DeselectDoubleCannonRequest(nickname, Integer.parseInt(phrase[5]), Integer.parseInt(phrase[6]), Integer.parseInt(phrase[5]), Integer.parseInt(phrase[6])));
-                    else if (phrase.length == 9 && phrase[1].equals("phrase") && phrase[2].equals("engine") && phrase[3].equals("+") && phrase[4].equals("battery"))
-                        stub.createNewRequest(new ChooseDoubleEngineRequest(nickname, Integer.parseInt(phrase[5]), Integer.parseInt(phrase[6]), Integer.parseInt(phrase[7]), Integer.parseInt(phrase[8])));
+                    if (phrase.length == 9 && phrase[1].equals("double") && phrase[2].equals("cannon") && phrase[5].equals("+") && phrase[6].equals("battery"))
+                        stub.createNewRequest(new DeselectDoubleCannonRequest(nickname, Integer.parseInt(phrase[3]), Integer.parseInt(phrase[4]), Integer.parseInt(phrase[7]), Integer.parseInt(phrase[8])));
+                    else if (phrase.length == 9 && phrase[1].equals("double") && phrase[2].equals("engine") && phrase[5].equals("+") && phrase[6].equals("battery"))
+                        stub.createNewRequest(new ChooseDoubleEngineRequest(nickname, Integer.parseInt(phrase[3]), Integer.parseInt(phrase[4]), Integer.parseInt(phrase[7]), Integer.parseInt(phrase[8])));
                     else
                         System.err.println("> Invalid 'deselect' command usage.");
                     break;
 
                 }
-                case "draw card":{
+                case "draw":{
                     if (phrase.length == 2 && phrase[1].equals("card"))
                         stub.createNewRequest(new DrawCardRequest(nickname));
                     break;
@@ -200,7 +215,7 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
                         stub.createNewRequest(new ThrowDicesRequest(nickname));
                     break;
                 }
-                case "/chat":{
+                case "-chat":{
                     if (phrase.length >= 2) {
                         String message = input.substring(input.indexOf(" ") + 1);
                         stub.chat(nickname, message);
@@ -219,19 +234,6 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
 
         // devo mettere un metodo che dica al server che il giocatore ha quittato
         System.exit(1);
-    }
-
-    public static void startClient() throws RemoteException {
-        try{
-            System.setProperty("java.rmi.server.hostname", "localhost");
-            Registry registry = LocateRegistry.getRegistry("localhost", PORT);
-
-            //STUB:
-            VirtualServer stub = (VirtualServer) registry.lookup("GameServer");
-            new RMIClient(stub).run();
-        } catch (Exception e){
-            System.err.println("Client exception: " + e.getMessage());
-        }
     }
 
     @Override

@@ -32,7 +32,8 @@ import org.json.simple.parser.ParseException;
 
 public class RMIServer implements VirtualServer {
     static int PORT = 1352;
-    int serverCapacity = 4;
+    int serverCapacity = 1;
+    int currentlyConnected = 0;
     //Model & Controller:
     private Game game;
     private GameController controller;
@@ -59,9 +60,10 @@ public class RMIServer implements VirtualServer {
     public static void startServer() throws RemoteException, AlreadyBoundException {
         VirtualServer stub = null;
         RMIServer obj = new RMIServer();
+        System.setProperty("java.rmi.server.hostname", "10.169.158.216");
         obj.createLists();
         try {
-            stub = (VirtualServer) UnicastRemoteObject.exportObject(obj, PORT);
+            stub = (VirtualServer) UnicastRemoteObject.exportObject(obj, 5001);
         } catch (RemoteException e){
             e.printStackTrace();
         }
@@ -73,7 +75,6 @@ public class RMIServer implements VirtualServer {
             e.printStackTrace();
         }
         try{
-            System.setProperty("java.rmi.server.hostname", "localhost");
             registry.bind("GameServer", stub);
         } catch (RemoteException e){
             e.printStackTrace();
@@ -231,32 +232,10 @@ public class RMIServer implements VirtualServer {
     }
 
     @Override
-    public Game getGame(){return game;}
-
-    @Override
-    public void chat(String nickname, String message) throws RemoteException {
-        String toAdd = nickname + ": " + message;
-        synchronized (chat){
-            if(chat.size() >= 5){
-                chat.removeFirst();
-            }
-            chat.addLast(toAdd);
-            synchronized (clients){
-                for(VirtualView c : clients){
-                    c.receiveMessage("______________");
-                    c.receiveMessage("Chat:");
-                    for(int i = 0; i < chat.size(); i++)
-                        c.receiveMessage(chat.get(i));
-                    c.receiveMessage("______________");
-                }
-            }
-        }
-    }
-
-    @Override
     public void connect(VirtualView client) throws RemoteException, IllegalAccessException {
-        if(clients.size() == serverCapacity)
+        if(currentlyConnected >= serverCapacity)
             throw new IllegalAccessException("Server full");
+        currentlyConnected++;
 
         client.receiveMessage("Welcome to Galaxy Trucker!");
         String nickname;
@@ -294,14 +273,14 @@ public class RMIServer implements VirtualServer {
         } while (nickname == null);
 
         synchronized (clients){
-                clients.add(client);
-                if(clients.size() == 1) {
-                    initGame();
-                    game.setLevel(client.selectLevel());
-                    serverCapacity = client.selectPlayersNumber();
-                    game.setNumPlayers(serverCapacity);
-                    client.receiveMessage("> Set the number of players: " + serverCapacity);
-                }
+            if(clients.isEmpty()) {
+                initGame();
+                game.setLevel(client.selectLevel());
+                serverCapacity = client.selectPlayersNumber();
+                game.setNumPlayers(serverCapacity);
+                client.receiveMessage("> Set the number of players: " + serverCapacity);
+            }
+            clients.add(client);
 
             synchronized (clientMap) {
                 clientMap.put(nickname, client);
@@ -317,13 +296,13 @@ public class RMIServer implements VirtualServer {
 
         String colorChoice;
         Color pColor;
-        
+
         synchronized (playerMap) {
             List<String> availableColors = getAvailableColorCodes();
-            
+
             colorChoice = client.selectColor(availableColors);
             pColor = stringToColor(colorChoice);
-            
+
             Player associatedPlayer = new Player(nickname, pColor, game.getLevel());
             playerMap.put(nickname, associatedPlayer);
             game.setNewPlayer(associatedPlayer);
@@ -334,6 +313,29 @@ public class RMIServer implements VirtualServer {
             client.associatePlayer(nickname, color, game.getLevel());
         } catch(IllegalArgumentException e){
             client.receiveError(e.getMessage());
+        }
+    }
+
+    @Override
+    public Game getGame(){return game;}
+
+    @Override
+    public void chat(String nickname, String message) throws RemoteException {
+        String toAdd = nickname + ": " + message;
+        synchronized (chat){
+            if(chat.size() >= 5){
+                chat.removeFirst();
+            }
+            chat.addLast(toAdd);
+            synchronized (clients){
+                for(VirtualView c : clients){
+                    c.receiveMessage("______________");
+                    c.receiveMessage("Chat:");
+                    for(int i = 0; i < chat.size(); i++)
+                        c.receiveMessage(chat.get(i));
+                    c.receiveMessage("______________");
+                }
+            }
         }
     }
 
@@ -598,7 +600,7 @@ public class RMIServer implements VirtualServer {
         try{
             controller.putComponent(player, row, col);
             client.receiveMessage("Successfully added!");
-        } catch(NullPointerException | IllegalArgumentException | IllegalStateException e){
+        } catch (NullPointerException | IllegalArgumentException | IllegalStateException e){
             client.receiveError(e.getMessage());
         }
     }

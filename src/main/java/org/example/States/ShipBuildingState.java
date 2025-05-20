@@ -227,7 +227,7 @@ public class ShipBuildingState extends GameState {
         ConnectionType frontComponentConnection = ship.getComponent(x-1, y).getBack();
         ConnectionType rightComponentConnection = ship.getComponent(x, y+1).getLeft();
         ConnectionType backComponentConnection = ship.getComponent(x+1, y).getFront();
-        ConnectionType leftComponentConnection = ship.getComponent(x, y-1).getBack();
+        ConnectionType leftComponentConnection = ship.getComponent(x, y-1).getRight();
 
         return frontComponentConnection == FUNCTION || rightComponentConnection == FUNCTION || backComponentConnection == FUNCTION || leftComponentConnection == FUNCTION;
     }
