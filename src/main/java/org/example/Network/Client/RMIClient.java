@@ -22,48 +22,41 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
     final VirtualServer stub;
     Player associatedPlayer;
 
-    public static void main(String[] args){
-        try{
-            startClient();
-        } catch (Exception e){
-            System.out.println(e.getMessage());
-            e.printStackTrace();
-        }
-    }
+//    public static void main(String[] args){
+//        try{
+//            startRMI();
+//        } catch (Exception e){
+//            System.out.println(e.getMessage());
+//            e.printStackTrace();
+//        }
+//    }
 
     public RMIClient(VirtualServer stub) throws RemoteException {
         super();
         this.stub = stub;
     }
 
-    public static void startClient() throws RemoteException {
-        try{
-            String serverAddress = "localhost";
-            int serverPort = 1099;
-
-            System.out.println("Tentativo di connessione al server: " + serverAddress + ":" + serverPort);
-
-            String clientIP = "localhost";
-            System.setProperty("java.rmi.server.hostname", clientIP);
-            System.out.println("Indirizzo IP del client impostato a: " + clientIP);
-
-            System.setProperty("java.rmi.server.useCodebaseOnly", "false");
-
-            Registry registry = LocateRegistry.getRegistry(serverAddress, serverPort);
-            System.out.println("Registry RMI ottenuto.");
-
-            //STUB:
-            VirtualServer stub = (VirtualServer) registry.lookup("GameServer");
-            System.out.println("Connessione al server riuscita!");
-
-            RMIClient client = new RMIClient(stub);
-            System.out.println("Client RMI creato.");
-            client.run();
-        } catch (Exception e){
-            System.err.println("Client exception: " + e.getMessage());
-            e.printStackTrace();
-        }
-    }
+//    public static void startRMI() throws RemoteException {
+//        try{
+//            String serverAddress = "localhost";
+//            int serverPort = 1099;
+//
+//            String clientIP = "localhost";
+//            //System.setProperty("java.rmi.server.hostname", clientIP);
+//
+//            System.setProperty("java.rmi.server.useCodebaseOnly", "false");
+//
+//            Registry registry = LocateRegistry.getRegistry(serverAddress, serverPort);
+//
+//            //STUB:
+//            VirtualServer stub = (VirtualServer) registry.lookup("GameServer");
+//
+//            RMIClient client = new RMIClient(stub);
+//            client.run();
+//        } catch (Exception e){
+//            System.err.println("Client exception: " + e.getMessage());
+//        }
+//    }
 
 
     public void run() throws RemoteException {
@@ -282,6 +275,16 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
     }
 
     @Override
+    public void receiveMessage(String message) throws RemoteException{
+        System.out.println(message);
+    }
+
+    @Override
+    public void receiveError(String err) throws RemoteException {
+        System.err.println("Error: " + err);
+    }
+
+    @Override
     public String selectNickname(){
         Scanner scanner = new Scanner(System.in);
         return scanner.nextLine();
@@ -351,13 +354,5 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
         return color;
     }
 
-    @Override
-    public void receiveMessage(String message) throws RemoteException{
-        System.out.println(message);
-    }
 
-    @Override
-    public void receiveError(String err) throws RemoteException {
-        System.err.println("Error: " + err);
-    }
 }

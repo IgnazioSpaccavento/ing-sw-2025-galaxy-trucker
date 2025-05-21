@@ -5,9 +5,6 @@ import java.rmi.RemoteException;
 import java.util.List;
 
 
-/**
- * This interface is used to contact the Client about new updates
- */
 public interface VirtualView extends Remote {
     void associatePlayer(String nick, String color, int level) throws RemoteException;
 

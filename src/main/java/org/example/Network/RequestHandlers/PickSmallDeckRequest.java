@@ -1,6 +1,6 @@
 package org.example.Network.RequestHandlers;
 
-import org.example.Network.Server.RMIServer;
+import org.example.Main.ServerManager;
 
 import java.rmi.RemoteException;
 
@@ -12,5 +12,5 @@ public class PickSmallDeckRequest extends ClientRequest{
     }
 
     @Override
-    public void handle(RMIServer server) throws RemoteException {server.pickDeck(nickname, deckIndex);}
+    public void handle(ServerManager server) throws RemoteException {server.pickDeck(nickname, deckIndex);}
 }

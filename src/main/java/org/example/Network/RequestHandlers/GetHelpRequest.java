@@ -1,6 +1,6 @@
 package org.example.Network.RequestHandlers;
 
-import org.example.Network.Server.RMIServer;
+import org.example.Main.ServerManager;
 
 import java.rmi.RemoteException;
 
@@ -11,7 +11,7 @@ public class GetHelpRequest extends ClientRequest{
     }
 
     @Override
-    public void handle(RMIServer server) throws RemoteException {
+    public void handle(ServerManager server) throws RemoteException {
         server.getHelp(nickname);
     }
 }
