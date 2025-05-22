@@ -24,7 +24,6 @@ import static java.awt.Color.yellow;
 public class ServerManager {
     // General fields:
     private int serverCapacity = 1;
-    private int currentlyConnected = 0;
 
     // Model + Controller:
     private Game game;
@@ -98,7 +97,7 @@ public class ServerManager {
         }).start();
     }
 
-    private synchronized void manageDisconnection(VirtualView client) {
+    public synchronized void manageDisconnection(VirtualView client) {
         String crashedClient = null;
         for (Map.Entry<String, VirtualView> entry : clientMap.entrySet()) {
             if (entry.getValue().equals(client)) {
@@ -194,27 +193,34 @@ public class ServerManager {
 
 
     public void connect(VirtualView client) throws IllegalAccessException {
-        if(currentlyConnected >= serverCapacity)
-            throw new IllegalAccessException("Server full");
-        currentlyConnected++;
+        synchronized (clients) {
+            if (clients.size() >= serverCapacity) {
+                throw new IllegalAccessException("Server full");
+            }
+        }
 
         try{
             client.receiveMessage("Welcome to Galaxy Trucker!");
         } catch(RemoteException e){
             manageDisconnection(client);
+            return;
         }
+
         String nickname = null;
         do {
             try{
                 client.receiveMessage("> Select a nickname: ");
             }catch (RemoteException e){
                 manageDisconnection(client);
+                return;
             }
             try{
                 nickname = client.selectNickname();
             } catch(RemoteException e){
                 manageDisconnection(client);
+                return;
             }
+
             synchronized (nicknames){
                 if (disconnectedClientsNickname.contains(nickname)) {
                     Player player = disconnectedPlayers.get(nickname);
@@ -248,6 +254,7 @@ public class ServerManager {
                         client.receiveMessage("> Nickname already taken and active.");
                     } catch(RemoteException e){
                         manageDisconnection(client);
+                        return;
                     }
                     nickname = null;
                 }

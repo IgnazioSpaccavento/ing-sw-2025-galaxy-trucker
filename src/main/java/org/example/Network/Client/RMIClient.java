@@ -18,46 +18,13 @@ import org.example.Network.Server.VirtualServer;
 import org.example.Player;
 
 public class RMIClient extends UnicastRemoteObject implements VirtualView {
-    static int PORT = 1352;
     final VirtualServer stub;
     Player associatedPlayer;
-
-//    public static void main(String[] args){
-//        try{
-//            startRMI();
-//        } catch (Exception e){
-//            System.out.println(e.getMessage());
-//            e.printStackTrace();
-//        }
-//    }
 
     public RMIClient(VirtualServer stub) throws RemoteException {
         super();
         this.stub = stub;
     }
-
-//    public static void startRMI() throws RemoteException {
-//        try{
-//            String serverAddress = "localhost";
-//            int serverPort = 1099;
-//
-//            String clientIP = "localhost";
-//            //System.setProperty("java.rmi.server.hostname", clientIP);
-//
-//            System.setProperty("java.rmi.server.useCodebaseOnly", "false");
-//
-//            Registry registry = LocateRegistry.getRegistry(serverAddress, serverPort);
-//
-//            //STUB:
-//            VirtualServer stub = (VirtualServer) registry.lookup("GameServer");
-//
-//            RMIClient client = new RMIClient(stub);
-//            client.run();
-//        } catch (Exception e){
-//            System.err.println("Client exception: " + e.getMessage());
-//        }
-//    }
-
 
     public void run() throws RemoteException {
         try{
@@ -253,6 +220,7 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
         } while (!input.equals("quit"));
 
         // devo mettere un metodo che dica al server che il giocatore ha quittato
+
         System.exit(1);
     }
 

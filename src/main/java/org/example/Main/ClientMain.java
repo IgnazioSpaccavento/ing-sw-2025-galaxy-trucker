@@ -19,8 +19,8 @@ public class ClientMain {
         Scanner sc = new Scanner(System.in);
 
         System.out.println("Choose protocol:");
-        System.out.println("  1) RMI");
-        System.out.println("  2) TCP");
+        System.out.println("1 -> RMI");
+        System.out.println("2 -> TCP");
         int choice = Integer.parseInt(sc.nextLine().trim());
 
         switch (choice) {

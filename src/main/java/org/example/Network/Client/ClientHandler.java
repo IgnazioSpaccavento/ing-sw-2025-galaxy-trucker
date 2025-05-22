@@ -48,14 +48,25 @@ public class ClientHandler implements Runnable, VirtualView {
             try{
                 manager.connect(this);
             } catch (IllegalAccessException e) {
-                System.err.println(e.getMessage());
-                System.exit(1);
+                out.println(e.getMessage());
+                try {
+                    socket.close();
+                } catch (IOException e1) {
+                    System.err.println("Error closing socket: " + e.getMessage());
+                }
+                return;
             }
 
-            Scanner inn = new Scanner(in);
             String input;
             do{
-                input = inn.nextLine().trim();
+                try{
+                    input = in.readLine();
+                } catch (IOException e) {
+                    break;
+                }
+                if(input == null)
+                    break;
+
                 String[] phrase = input.split("\\s+");
                 if(input.isEmpty())
                     continue;
@@ -240,9 +251,11 @@ public class ClientHandler implements Runnable, VirtualView {
         } finally {
             try {
                 socket.close();
-            } catch (IOException ignored) {
             }
-
+            catch (IOException e) {
+                throw new RuntimeException(e);
+            }
+            manager.manageDisconnection(this);
         }
     }
 
@@ -303,11 +316,15 @@ public class ClientHandler implements Runnable, VirtualView {
 
     @Override
     public int selectPlayersNumber() {
-        Scanner scanner = new Scanner(System.in);
         int playersNumber;
         do {
             out.println("Select the number of players (2-4): ");
-            playersNumber = scanner.nextInt();
+            try{
+                String line = in.readLine().trim();
+                playersNumber = Integer.parseInt(line);
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
         } while (playersNumber < 2 || playersNumber > 4);
 
         return playersNumber;
