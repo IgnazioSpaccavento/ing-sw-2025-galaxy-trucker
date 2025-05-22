@@ -246,6 +246,16 @@ public class ServerManager {
                     disconnectedClientsNickname.remove(nickname);
                     disconnectedPlayers.remove(nickname);
                     disconnectedPlayerColor.remove(nickname);
+
+                    synchronized (clients){
+                        for(VirtualView c : clients){
+                            try{
+                                c.receiveMessage(nickname + " rejoined the game!");
+                            } catch (RemoteException e) {
+                                manageDisconnection(c);
+                            }
+                        }
+                    }
                     return;
                 }
 
