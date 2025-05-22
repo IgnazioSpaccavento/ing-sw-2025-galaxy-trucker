@@ -13,6 +13,7 @@ import java.util.Queue;
 
 import org.example.Components.*;
 import org.example.DataStructures.MutablePair;
+import org.example.EnumerationType.ConnectionType;
 import org.example.EnumerationType.Direction;
 
 import static org.example.EnumerationType.ConnectionType.*;
@@ -20,14 +21,14 @@ import static org.example.EnumerationType.ConnectionType.*;
 public abstract class Ship{
     private Map<Class<? extends Component>, List<MutablePair<Component, Point>>> componentTypeLists;
 
-    private List<Component> lostComponents;
-    private int numBatteries;
+    private final List<Component> lostComponents;
+    private final int numBatteries;
     private int numAstronaut;
 
     // Ship building state:
     private int bookableComponent;
     private Component tookComponent;
-    private List<Component> bookedComponents;
+    private final List<Component> bookedComponents;
     protected Component shipMatrix[][];
 
     Map<Point, List<Point>> adjacencyList;

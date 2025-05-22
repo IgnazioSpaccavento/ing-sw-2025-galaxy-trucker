@@ -1,6 +1,7 @@
 package org.example.States;
 import org.example.*;
 import org.example.AdventureCard.AdventureCard;
+import org.example.AdventureCard.CombatZone;
 import org.example.Components.*;
 import org.example.DataStructures.MutablePair;
 
@@ -20,6 +21,9 @@ public class DrawCardState extends GameState {
         game.checkPlayers();
         if(!game.getDeck().isEmpty()){
             AdventureCard card = game.getDeck().pop();
+            if (game.getRanking().size() == 1 && card.getClass() == CombatZone.class) {
+                return drawCard(player);
+            }
             card.playCard(game);
             return card;
         }
@@ -33,6 +37,11 @@ public class DrawCardState extends GameState {
         commands += "  draw card       - Take a card from the deck\n";
 
         return commands;
+    }
+
+    @Override
+    public void pass(Player player) {
+        game.lostPlayer(player); //non so se devo mettere altro
     }
 
     @Override
@@ -69,9 +78,6 @@ public class DrawCardState extends GameState {
 
     @Override
     public void removeBattery(Player player, BatteryComponent battery) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void pass(Player player) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void putComponent(Player player, int x, int y) {throw new IllegalStateException("Wrong State");}

@@ -80,9 +80,7 @@ public class CargoStation extends AbandonedStationState {
     }
 
     @Override
-    public void removeCargo(Player player, int indexCargo1, CargoHold cargoHold1, int indexCargo2, CargoHold cargoHold2) {
-
-    }
+    public void removeCargo(Player player, int indexCargo1, CargoHold cargoHold1, int indexCargo2, CargoHold cargoHold2) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void removeAstronaut(Player player, Cabine cabine) {throw new IllegalStateException("Wrong State");}
@@ -96,7 +94,6 @@ public class CargoStation extends AbandonedStationState {
     @Override
     public void addBattery(Player player, BatteryComponent battery) {throw new IllegalStateException("Wrong State");}
 
-
     @Override
     public void removeBattery(Player player, BatteryComponent battery) {throw new IllegalStateException("Wrong State");}
 
@@ -105,10 +102,6 @@ public class CargoStation extends AbandonedStationState {
 
     @Override
     public void addAstronaut(Player player, Cabine cabin) {throw new IllegalStateException("Wrong State");}
-
-
-
-    /// NOT IMPLEMENTED /////////
 
     @Override
     public void bookComponent(Player player) {throw new IllegalStateException("Wrong State");}
@@ -141,7 +134,6 @@ public class CargoStation extends AbandonedStationState {
 
     @Override
     public void choosePlanet(Player player, int indexOfPlanet) {throw new IllegalStateException("Wrong State");}
-
 
     @Override
     public void chooseToAttack(Player player, boolean choice) {throw new IllegalStateException("Wrong State");}

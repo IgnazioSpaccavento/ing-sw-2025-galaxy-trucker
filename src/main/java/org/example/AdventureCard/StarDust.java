@@ -22,7 +22,7 @@ public class StarDust extends AdventureCard {
 
         for (int i = game.getRanking().size() - 1; i >= 0; i--) {
             Player player = game.getRanking().get(i).getKey();
-            int exposed = countExposedConnectors(player.getShip());
+            int exposed = player.getShip().getExposedConnectors();
             if (exposed > 0) {
                 game.stepBack(player, exposed);
             }
@@ -39,38 +39,6 @@ public class StarDust extends AdventureCard {
     @Override
     public String showInfo(){
         return "POI LO SISTEMO";
-    }
-
-    private int countExposedConnectors(Ship ship) {
-        int exposed = 0;
-        Component[][] matrix = ship.getShipMatrix();
-        int rows = matrix.length;
-        int cols = matrix[0].length;
-
-        for (int r = 1; r < rows - 1; r++) {
-            for (int c = 1; c < cols - 1; c++) {
-                Component comp = matrix[r][c];
-
-                if (isEmpty(comp)) {
-                    if (!isEmpty(matrix[r][c + 1]) && isConnector(matrix[r][c + 1].getRight())) exposed++;
-                    if (!isEmpty(matrix[r][c - 1]) && isConnector(matrix[r][c - 1].getLeft())) exposed++;
-                    if (!isEmpty(matrix[r + 1][c]) && isConnector(matrix[r + 1][c].getFront())) exposed++;
-                    if (!isEmpty(matrix[r - 1][c]) && isConnector(matrix[r - 1][c].getBack())) exposed++;
-                }
-            }
-        }
-        return exposed;
-    }
-
-    private boolean isEmpty(Component comp) {
-        int id = comp.getId();
-        return id == -1 || id == -2;
-    }
-
-    private boolean isConnector(ConnectionType type) {
-        return type == ConnectionType.SINGLE
-                || type == ConnectionType.DOUBLE
-                || type == ConnectionType.UNIVERSAL;
     }
 
     @Override

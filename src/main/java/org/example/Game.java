@@ -25,12 +25,13 @@ public class Game {
     private Stack<AdventureCard> deck;
     private List<List<AdventureCard>> smallDecks;
     private Stack<Component> availableComponent;
-    private Stack<Color> colors;
-    private List<Player> connectedPlayers;
-    private List<MutablePair<Player, Integer>> disconnectedPlayers;
+    private final Stack<Color> colors;
+    private final List<Player> connectedPlayers;
+    private final List<MutablePair<Player, Integer>> disconnectedPlayers;
     private int level;
     private GameState currState;
     private int numPlayers;
+    private final List<Player> eliminatedPlayers = new ArrayList<>();
 
     public Game(){
         ranking = new ArrayList<>();
@@ -184,11 +185,7 @@ public class Game {
      * @return lista dei colori disponibili
      */
     public List<Color> getAvailableColors() {
-        List<Color> available = new ArrayList<>();
-        for (Color color : colors) {
-            available.add(color);
-        }
-        return available;
+        return new ArrayList<>(colors);
     }
     
     /**
@@ -268,18 +265,20 @@ public class Game {
         }
 
         for (Player player : players) {
-            for (Color color : player.getShip().getCargo()) {
-                if (color.equals(Color.RED)) {
-                    player.setCredit(player.getCredit() + 4);
-                }
-                if (color.equals(Color.YELLOW)) {
-                    player.setCredit(player.getCredit() + 3);
-                }
-                if (color.equals(Color.GREEN)) {
-                    player.setCredit(player.getCredit() + 2);
-                }
-                if (color.equals(Color.BLUE)) {
-                    player.setCredit(player.getCredit() + 1);
+            if (!eliminatedPlayers.contains(player)) {
+                for (Color color : player.getShip().getCargo()) {
+                    if (color.equals(Color.RED)) {
+                        player.setCredit(player.getCredit() + 4);
+                    }
+                    if (color.equals(Color.YELLOW)) {
+                        player.setCredit(player.getCredit() + 3);
+                    }
+                    if (color.equals(Color.GREEN)) {
+                        player.setCredit(player.getCredit() + 2);
+                    }
+                    if (color.equals(Color.BLUE)) {
+                        player.setCredit(player.getCredit() + 1);
+                    }
                 }
             }
         }
@@ -323,13 +322,24 @@ public class Game {
            if (player.getShip().getNumAstronaut() == 0) {
                lostPlayer(pair.getKey());
            }
-
         }
     }
 
     public void lostPlayer(Player player) {
-
+        int indexOfPlayer = getPlayerIndex(player);
+        eliminatedPlayers.add(player);
+        ranking.remove(indexOfPlayer);
+        for (Color color : player.getShip().getCargo()) {
+            if (color.equals(Color.RED) || color.equals(Color.YELLOW)) {
+                player.setCredit(player.getCredit() + 2);
+            }
+            if (color.equals(Color.GREEN) || color.equals(Color.BLUE)) {
+                player.setCredit(player.getCredit() + 1);
+            }
+        }
+        player.setCredit(player.getCredit() - player.getShip().getLostComponents().size());
     }
+
     public void disconnectPlayer(Player player){
         for(MutablePair<Player, Integer> p : ranking){
             if(p.getKey().equals(player)){
@@ -349,8 +359,8 @@ public class Game {
                 int oldPosition = p.getValue();
                 disconnectedPlayers.remove(toReconnect);
                 do{
-                    for(int i = 0; i < ranking.size(); i++){
-                        if(oldPosition == ranking.get(i).getValue())
+                    for (MutablePair<Player, Integer> playerIntegerMutablePair : ranking) {
+                        if (oldPosition == playerIntegerMutablePair.getValue())
                             oldPosition++;
                         else end = true;
                     }
