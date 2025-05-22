@@ -34,6 +34,9 @@ public class OpenSpace extends AdventureCard {
         else {
             for(Player player : eliminatedPlayers) {
                 game.lostPlayer(player);
+                List<MutablePair<Player, Integer>> newRanking = game.getRanking();
+                newRanking.remove(game.getPlayerIndex(player));
+                game.setRanking(newRanking);
             }
             game.setNewGameState(new DrawCardState(game));
         }

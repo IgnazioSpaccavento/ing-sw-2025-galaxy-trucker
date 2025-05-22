@@ -27,7 +27,7 @@ public class PopulateShipState extends GameState {
             }
         }
 
-        if (!hasBrownVitalSupport(player, x, y) && !hasPurpleVitalSupport(player, x, y)) {
+        if ((!hasBrownVitalSupport(player, x, y) && !hasPurpleVitalSupport(player, x, y)) || cabin.getIsCentral()) {
             throw new IllegalArgumentException("You can't change the astronauts in this cabin");
         }
         if (cabin.getNumAstronauts() > 1){ //se c'erano astronauti
@@ -40,12 +40,12 @@ public class PopulateShipState extends GameState {
             }
         } else { //se c'è un alieno
             if (cabin.hasBrownAlien()) {
-                cabin.removeBrownAlien();
+                cabin.removeAlien();
                 cabin.addAlien(Color.PINK);
             }
             else {
                 cabin.setNumAstronauts(2);
-                cabin.removePurpleAlien();
+                cabin.removeAlien();
             }
         }
     }

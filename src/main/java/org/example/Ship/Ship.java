@@ -13,29 +13,26 @@ import java.util.Queue;
 
 import org.example.Components.*;
 import org.example.DataStructures.MutablePair;
-import org.example.EnumerationType.ConnectionType;
 import org.example.EnumerationType.Direction;
 
 import static org.example.EnumerationType.ConnectionType.*;
 
 public abstract class Ship{
-    private Map<Class<? extends Component>, List<MutablePair<Component, Point>>> componentTypeLists;
+    private final Map<Class<? extends Component>, List<MutablePair<Component, Point>>> componentTypeLists;
 
     private final List<Component> lostComponents;
-    private final int numBatteries;
     private int numAstronaut;
 
     // Ship building state:
     private int bookableComponent;
     private Component tookComponent;
     private final List<Component> bookedComponents;
-    protected Component shipMatrix[][];
+    protected Component[][] shipMatrix;
 
     Map<Point, List<Point>> adjacencyList;
 
     public Ship() {
         this.lostComponents = new ArrayList<>();
-        this.numBatteries = 0;
         this.numAstronaut = 0;
         this.bookableComponent = 2;
         this.shipMatrix = new Component[12][12];
@@ -66,11 +63,13 @@ public abstract class Ship{
 
     // Ship making:
     public int getBookableComponent(){return bookableComponent;}
+
     public void bookComponent(Component component){
         bookedComponents.add(component);
         bookableComponent--;
     }
     public List<Component> getBookedComponents(){return bookedComponents;}
+
     public Component getBookedComponent(int i){
         return bookedComponents.get(i);
     }
@@ -83,6 +82,7 @@ public abstract class Ship{
     public void takeComponent(Component component){
         tookComponent = component;
     }
+
     public Component leaveComponent(){
         Component temp = tookComponent;
         tookComponent = null;
@@ -91,6 +91,9 @@ public abstract class Ship{
     public Component getTookComponent(){return tookComponent;}
 
     // Getters:
+
+    public Component[][] getShipMatrix() {return this.shipMatrix;}
+
     public int getNumAstronaut(){
         List<MutablePair<Component, Point>> listCabines = this.getComponentType(Cabine.class);
         int numAstro = 0;
@@ -99,9 +102,6 @@ public abstract class Ship{
             numAstro += cabine.getNumAstronauts();
         }
         return numAstro;
-    }
-    public int getNumBatteries(){
-        return this.numBatteries;
     }
     public Component getComponent(int x, int y) {return this.shipMatrix[x][y];}
 
@@ -119,16 +119,38 @@ public abstract class Ship{
         return false;
     }
 
-    public Component[][] getShipMatrix() {return this.shipMatrix;}
-
     //Setters:
     public void setNumAstronaut(int numAstronaut){
         this.numAstronaut = numAstronaut;
     }
 
     public void loseComponent(int x, int y) {
+        List<MutablePair<Component, Point>> vitalSupports = getComponentType(VitalSupport.class);
+        List<MutablePair<Component, Point>> cabins = getComponentType(Cabine.class);
+        for (MutablePair<Component, Point> pair : vitalSupports) {
+            if (pair.getKey().equals(shipMatrix[x][y])) {
+                for (MutablePair<Component, Point> pair2 : cabins) {
+                    if (x != 11 && pair2.getKey().equals(shipMatrix[x+1][y])) {
+                        Cabine cabin = (Cabine) shipMatrix[x+1][y];
+                        cabin.removeAlien();
+                    }
+                    if (x != 0 && pair2.getKey().equals(shipMatrix[x][y-1])) {
+                        Cabine cabin = (Cabine) shipMatrix[x][y-1];
+                        cabin.removeAlien();
+                    }
+                    if (y != 11 && pair2.getKey().equals(shipMatrix[x][y+1])) {
+                        Cabine cabin = (Cabine) shipMatrix[x][y+1];
+                        cabin.removeAlien();
+                    }
+                    if (y != 0 && pair2.getKey().equals(shipMatrix[x][y-1])) {
+                        Cabine cabin = (Cabine) shipMatrix[x][y-1];
+                        cabin.removeAlien();
+                    }
+                }
+            }
+        }
         lostComponents.add(shipMatrix[x][y]);
-            shipMatrix[x][y] = new Empty(SMOOTH,SMOOTH,SMOOTH,SMOOTH,-2);
+        shipMatrix[x][y] = new Empty(SMOOTH,SMOOTH,SMOOTH,SMOOTH,-2);
         chainLoss();
     }
 
@@ -486,9 +508,9 @@ public abstract class Ship{
 
     public int getExposedConnectors() {
         int numExposed = 0;
-        for (int i = 0; i < 12; i++) {
-            for (int j = 0; j < 12; j++) {
-                if (i != 11) {
+        for (int i = 0; i < 11; i++) {
+            for (int j = 0; j < 11; j++) {
+                if (i != 10) {
                     if (((shipMatrix[i + 1][j].getId() == -1) || (shipMatrix[i + 1][j].getId() == -2)) &&
                             (shipMatrix[i][j].getRight().equals(UNIVERSAL) || shipMatrix[i][j].getRight().equals(SINGLE) || shipMatrix[i][j].getRight().equals(DOUBLE))) {
                         numExposed++;
@@ -500,7 +522,7 @@ public abstract class Ship{
                         numExposed++;
                     }
                 }
-                if (j != 11) {
+                if (j != 10) {
                     if (((shipMatrix[i][j + 1].getId() == -1) || (shipMatrix[i][j + 1].getId() == -2)) &&
                             (shipMatrix[i][j].getFront().equals(UNIVERSAL) || shipMatrix[i][j].getFront().equals(SINGLE) || shipMatrix[i][j].getFront().equals(DOUBLE))) {
                         numExposed++;

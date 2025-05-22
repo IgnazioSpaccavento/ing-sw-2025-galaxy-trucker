@@ -46,7 +46,6 @@ public class Planets extends AdventureCard {
     public void nextState() {
         if(this.phases.peek() != null)
             this.game.setNewGameState(this.phases.pop());
-        else game.setNewGameState(new DrawCardState(this.game));
     }
 
     @Override

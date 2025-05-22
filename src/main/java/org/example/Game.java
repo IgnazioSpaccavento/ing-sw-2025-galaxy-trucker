@@ -50,11 +50,23 @@ public class Game {
     }
 
     public void start() throws IOException, ParseException {
-        if(connectedPlayers.size() < 2) throw new IllegalStateException("You are alone!");
+        if(connectedPlayers.size() < 2)
+            throw new IllegalStateException("You are alone!");
         this.setNewGameState(new ShipBuildingState(this));
     }
-    public int getConnectedPlayers(){return connectedPlayers.size();}
 
+    public int getNumPlayers(){
+        return numPlayers;
+    }
+
+    public int getConnectedPlayers(){return connectedPlayers.size();}
+    public void setNewPlayer(Player player){
+        connectedPlayers.add(player);
+    }
+
+    public List<MutablePair<Player, Integer>> getRanking(){
+        return this.ranking;
+    }
     public void setRanking(List<MutablePair<Player, Integer>> ranking){
         this.ranking = ranking;
     }
@@ -64,14 +76,6 @@ public class Game {
             throw new IllegalArgumentException("The number of players must be between 2 and 4");
         }
         this.numPlayers = numPlayers;
-    }
-
-    public int getNumPlayers(){
-        return numPlayers;
-    }
-
-    public List<MutablePair<Player, Integer>> getRanking(){
-        return this.ranking;
     }
 
     public int getLevel(){
@@ -86,10 +90,7 @@ public class Game {
     public void setNewGameState(GameState newState){
         this.currState = newState;
     }
-
-    public GameState getCurrState(){
-        return this.currState;
-    }
+    public GameState getCurrState(){return this.currState;}
 
     public Stack<AdventureCard> getDeck(){return this.deck;}
     public void setDeck(Stack<AdventureCard> deck) {this.deck = deck;}
@@ -119,6 +120,7 @@ public class Game {
         if (ranking.getFirst().getKey().equals(player) && ranking.getFirst().getValue() > num) {
             if (ranking.getFirst().getValue()%num > ranking.getLast().getValue()) {
                 lostPlayer(player);
+                ranking.remove(getPlayerIndex(player));
             } //non so se è giusto
         }
     }
@@ -157,6 +159,7 @@ public class Game {
         if (ranking.getLast().getKey().equals(player) && ranking.getFirst().getValue() > num) {
             if (ranking.getFirst().getValue()%num > newPosition) {
                 lostPlayer(player);
+                ranking.remove(getPlayerIndex(player));
             } //non so se è giusto
         }
     }
@@ -196,18 +199,18 @@ public class Game {
         return this.colors.pop();
     }
     
-    /**
-     * Rimuove e restituisce uno specifico colore dalla lista dei colori disponibili
-     * @param color il colore da rimuovere
-     * @return il colore rimosso, o null se il colore non è disponibile
-     */
-    public Color getSpecificColor(Color color) {
-        if (colors.contains(color)) {
-            colors.remove(color);
-            return color;
-        }
-        return null;
-    }
+//    /**
+//     * Rimuove e restituisce uno specifico colore dalla lista dei colori disponibili
+//     * @param color il colore da rimuovere
+//     * @return il colore rimosso, o null se il colore non è disponibile
+//     */
+//    public Color getSpecificColor(Color color) {
+//        if (colors.contains(color)) {
+//            colors.remove(color);
+//            return color;
+//        }
+//        return null;
+//    }
 
     public Player getMinAstronautPlayer() {
         Player sol = null;
@@ -237,9 +240,6 @@ public class Game {
         throw new IllegalStateException("There's no player with that nickname");
     }
 
-    public void setNewPlayer(Player player){
-        connectedPlayers.add(player);
-    }
 
     public String endGame() {
         List<Player> players = new ArrayList<>(connectedPlayers);
@@ -295,7 +295,7 @@ public class Game {
 
         String result = "";
         for(int i = 0; i < players.size(); i++) {
-            result = result + i + 1 + "^ place : " + players.get(i).getNickname() + "with " + players.get(i).getCredit() + " points";
+            result = result + (i + 1) + "^ place : " + players.get(i).getNickname() + " with " + players.get(i).getCredit() + " points\n";
         }
         return result;
     }
@@ -317,18 +317,19 @@ public class Game {
     }
 
     public void checkPlayers() {
+        List<MutablePair<Player, Integer>> playersToRemove = new ArrayList<>();
         for (MutablePair<Player, Integer> pair : ranking) {
            Player player = pair.getKey();
            if (player.getShip().getNumAstronaut() == 0) {
                lostPlayer(pair.getKey());
+               playersToRemove.add(pair);
            }
         }
+        ranking.removeAll(playersToRemove);
     }
 
     public void lostPlayer(Player player) {
-        int indexOfPlayer = getPlayerIndex(player);
         eliminatedPlayers.add(player);
-        ranking.remove(indexOfPlayer);
         for (Color color : player.getShip().getCargo()) {
             if (color.equals(Color.RED) || color.equals(Color.YELLOW)) {
                 player.setCredit(player.getCredit() + 2);
@@ -351,13 +352,12 @@ public class Game {
     }
 
     public void reconnectPlayer(Player player){
-        MutablePair<Player, Integer> toReconnect;
+        MutablePair<Player, Integer> toReconnect = null;
         boolean end = false;
         for(MutablePair<Player, Integer> p : disconnectedPlayers){
             if(p.getKey().equals(player)) {
                 toReconnect = p;
                 int oldPosition = p.getValue();
-                disconnectedPlayers.remove(toReconnect);
                 do{
                     for (MutablePair<Player, Integer> playerIntegerMutablePair : ranking) {
                         if (oldPosition == playerIntegerMutablePair.getValue())
@@ -370,7 +370,7 @@ public class Game {
                 Collections.sort(ranking, Comparator.comparing(MutablePair<Player, Integer>::getValue).reversed());
             }
         }
-        disconnectedPlayers.remove(player);
+        disconnectedPlayers.remove(toReconnect);
         connectedPlayers.add(player);
     }
 }
