@@ -40,7 +40,7 @@ public class Cabine extends Component {
         } else {
             brownAlien = true;
         }
-        numAstronauts++;
+        numAstronauts = 1;
     }
 
     public void setNumAstronauts(int numAstronauts) {

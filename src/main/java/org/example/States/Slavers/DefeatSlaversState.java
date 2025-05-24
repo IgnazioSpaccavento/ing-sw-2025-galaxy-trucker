@@ -27,7 +27,9 @@ public class DefeatSlaversState extends SlaversState{
     public String getAvailableCommands() {
         String commands = super.getAvailableCommands();
 
-        commands += " DA SCRIVERE\n";
+        commands += "  add astronaut\n";
+        commands += "  remove astronaut\n";
+        commands += "  ready\n";
 
         return commands;
     }

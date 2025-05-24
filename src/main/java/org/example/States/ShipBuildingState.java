@@ -60,7 +60,7 @@ public class ShipBuildingState extends GameState {
         }
     }
 
-    private void tryStartThirdTimer() {
+    public void tryStartThirdTimer() {
         if (readyCalled && secondTimerFinished && !thirdTimerStarted) {
             System.out.println("Third hourglass started");
             thirdTimerStarted = true;
@@ -362,6 +362,14 @@ public class ShipBuildingState extends GameState {
         }
         
         return printComponent.toString();
+    }
+
+    public void setSecondTimerFinished(boolean bool) {
+        this.secondTimerFinished = bool;
+    }
+
+    public boolean getThirdTimerFinished() {
+        return thirdTimerStarted;
     }
 
     //DA FARE

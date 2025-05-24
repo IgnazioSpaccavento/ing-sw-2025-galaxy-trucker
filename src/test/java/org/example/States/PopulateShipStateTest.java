@@ -1,5 +1,7 @@
 package org.example.States;
 
+import org.example.Components.Cabine;
+import org.example.Components.VitalSupport;
 import org.example.DataStructures.MutablePair;
 import org.example.Game;
 import org.example.Player;
@@ -10,13 +12,14 @@ import java.awt.*;
 import java.util.ArrayList;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.example.EnumerationType.ConnectionType.*;
+import static org.junit.jupiter.api.Assertions.*;
 
 public class PopulateShipStateTest {
     Game game;
     PopulateShipState state;
     Player player, player2;
+    Cabine cabin, cabin2, cabinNoAlien;
     List<MutablePair<Player, Integer>> ranking;
 
     @BeforeEach
@@ -26,6 +29,16 @@ public class PopulateShipStateTest {
         game.setNewGameState(state);
         player = new Player("TestPlayer", Color.BLUE, 1);
         player2 = new Player("Giorgio", Color.YELLOW, 1);
+        cabin = new Cabine(UNIVERSAL, SMOOTH, SMOOTH, UNIVERSAL, 1, false);
+        cabin2 = new Cabine(UNIVERSAL, SMOOTH, SMOOTH, UNIVERSAL, 1, false);
+        cabinNoAlien = new Cabine(UNIVERSAL, SMOOTH, SMOOTH, UNIVERSAL, 1, true);
+        VitalSupport supportPurple = new VitalSupport(UNIVERSAL, SMOOTH, SMOOTH, UNIVERSAL, 2, Color.PINK);
+        VitalSupport supportBrown = new VitalSupport(UNIVERSAL, SMOOTH, SMOOTH, UNIVERSAL, 3, Color.BLACK);
+        player.getShip().putComponent(2, 1, cabin);
+        player.getShip().putComponent(1, 1, supportPurple);
+        player.getShip().putComponent(0, 1, cabin2);
+        player.getShip().putComponent(3, 1, supportBrown);
+        player.getShip().putComponent(5, 5, cabinNoAlien);
         ranking = new ArrayList<>();
         ranking.add(new MutablePair<>(player, 1));
         ranking.add(new MutablePair<>(player2, 2));
@@ -35,6 +48,57 @@ public class PopulateShipStateTest {
     @Test
     void testStateToString() {
         assertEquals("Populate Ship State", state.stateToString());
+    }
+
+    @Test
+    void testGetAvailableCommands() {
+        assertEquals("  quit                   - Exit the game\n" +
+                "  state                  - Shows the current game status\n" +
+                "  chat                   - Send a message to the chat\n" +
+                "  print ship             - Display a visualization of your ship\n" +
+                "  print ship legend      - Show components legend\n" +
+                "  chooseCabine - Change from Astronaut to an alien\n" +
+                "  ready\n",state.getAvailableCommands());
+    }
+
+    @Test
+    void testChooseCabin() {
+        assertEquals(2, cabin.getNumAstronauts());
+        assertFalse(cabin.hasPurpleAlien());
+        assertFalse(cabin.hasBrownAlien());
+        state.chooseCabine(player, cabin);
+        assertEquals(1, cabin.getNumAstronauts());
+        assertTrue(cabin.hasBrownAlien());
+        assertFalse(cabin.hasPurpleAlien());
+        state.chooseCabine(player, cabin);
+        assertEquals(1, cabin.getNumAstronauts());
+        assertTrue(cabin.hasPurpleAlien());
+        assertFalse(cabin.hasBrownAlien());
+        state.chooseCabine(player, cabin);
+        assertEquals(2, cabin.getNumAstronauts());
+        assertFalse(cabin.hasPurpleAlien());
+        assertFalse(cabin.hasBrownAlien());
+    }
+
+    @Test
+    void testChooseCabinOnlyPurple() {
+        assertEquals(2, cabin2.getNumAstronauts());
+        assertFalse(cabin2.hasPurpleAlien());
+        assertFalse(cabin2.hasBrownAlien());
+        state.chooseCabine(player, cabin2);
+        assertEquals(1, cabin2.getNumAstronauts());
+        assertFalse(cabin2.hasBrownAlien());
+        assertTrue(cabin2.hasPurpleAlien());
+        state.chooseCabine(player, cabin2);
+        assertEquals(2, cabin2.getNumAstronauts());
+        assertFalse(cabin2.hasPurpleAlien());
+        assertFalse(cabin2.hasBrownAlien());
+
+    }
+
+    @Test
+    void testChooseCabinThrows() {
+        assertThrows(IllegalArgumentException.class, () -> state.chooseCabine(player, cabinNoAlien));
     }
 
     @Test

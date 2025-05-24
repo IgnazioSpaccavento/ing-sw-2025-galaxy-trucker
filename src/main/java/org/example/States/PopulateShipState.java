@@ -31,7 +31,6 @@ public class PopulateShipState extends GameState {
             throw new IllegalArgumentException("You can't change the astronauts in this cabin");
         }
         if (cabin.getNumAstronauts() > 1){ //se c'erano astronauti
-            cabin.setNumAstronauts(1);
             if(hasBrownVitalSupport(player, x, y)) {
                 cabin.addAlien(Color.BLACK);
             }
@@ -44,8 +43,8 @@ public class PopulateShipState extends GameState {
                 cabin.addAlien(Color.PINK);
             }
             else {
-                cabin.setNumAstronauts(2);
                 cabin.removeAlien();
+                cabin.setNumAstronauts(2);
             }
         }
     }
@@ -67,7 +66,7 @@ public class PopulateShipState extends GameState {
         List<VitalSupport> purpleVitalSupports = new ArrayList<>();
         for (MutablePair<Component, Point> pair : list) {
             VitalSupport vitalSupport = (VitalSupport) pair.getKey();
-            if (vitalSupport.getAlienColor().equals(Color.BLACK)) {
+            if (vitalSupport.getAlienColor().equals(Color.PINK)) {
                 purpleVitalSupports.add(vitalSupport);
             }
         }
@@ -85,6 +84,15 @@ public class PopulateShipState extends GameState {
         }
     }
 
+    @Override
+    public String getAvailableCommands() {
+        String commands = super.getAvailableCommands();
+
+        commands += "  chooseCabine - Change from Astronaut to an alien\n" +
+                    "  ready\n";
+
+        return commands;
+    }
 
     @Override
     public String stateToString() {

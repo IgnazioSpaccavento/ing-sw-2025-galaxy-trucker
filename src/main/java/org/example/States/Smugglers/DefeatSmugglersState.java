@@ -33,11 +33,11 @@ public class DefeatSmugglersState extends SmugglersState {
     public String getAvailableCommands() {
         String commands = super.getAvailableCommands();
 
-        commands += " remove cargo\n";
-        commands += " add cargo\n";
-        commands += " ready\n";
-        commands += " add battery\n";
-        commands += " remove battery\n";
+        commands += "  remove cargo\n";
+        commands += "  add cargo\n";
+        commands += "  ready\n";
+        commands += "  add battery\n";
+        commands += "  remove battery\n";
 
         return commands;
     }
