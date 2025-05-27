@@ -26,7 +26,7 @@ public class ClientHandler implements Runnable {
     private final Socket socket;
     private final TCPServer server;
     private boolean isFirstClient = false;
-
+    private PrintWriter out;
 
     public ClientHandler(Socket socket, TCPServer server) {
         this.socket = socket;
@@ -39,7 +39,7 @@ public class ClientHandler implements Runnable {
                 BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
                 PrintWriter out = new PrintWriter(socket.getOutputStream(), true)
         ) {
-            server.addWriter(out);
+            this.out = out;
 
             synchronized (server) {
                 if (server.getNicknames().isEmpty()) {
