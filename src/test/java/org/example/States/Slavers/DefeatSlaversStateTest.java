@@ -4,14 +4,12 @@ import org.example.Components.*;
 import org.example.Game;
 import org.example.Player;
 import org.example.AdventureCard.Slavers;
-import org.example.States.Slavers.DefeatSlaversState;
 import org.example.DataStructures.MutablePair;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.awt.*;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 import static org.example.EnumerationType.ConnectionType.*;
@@ -19,24 +17,19 @@ import static org.junit.jupiter.api.Assertions.*;
 
 public class DefeatSlaversStateTest {
 
-    private Game game;
-    private Slavers slavers;
     private DefeatSlaversState state;
-    private Player player;
-    private Player player1;
-    private Player player2;
+    private Player player, player1, player2;
     private Cabine cabine;
-    private List<MutablePair<Player, Integer>> ranking;
 
     @BeforeEach
-    public void setup() {
-        game = new Game();
-        slavers = new Slavers(2, 2, 2, 2, 2, 1);
+    void setup() {
+        Game game = new Game();
+        Slavers slavers = new Slavers(2, 2, 2, 2, 2, 1);
         player = new Player("TestPlayer", Color.RED, 1);
         player1 = new Player("Giovanni", Color.RED, 1);
         player2 = new Player("Allegra", Color.GREEN, 1);
         cabine = new Cabine(SMOOTH, SMOOTH, SMOOTH, UNIVERSAL,1, false);
-        ranking = new ArrayList<>();
+        List<MutablePair<Player, Integer>> ranking = new ArrayList<>();
         ranking.add(new MutablePair<>(player1, 0));
         ranking.add(new MutablePair<>(player2, 1));
         game.setRanking(ranking);
@@ -48,71 +41,82 @@ public class DefeatSlaversStateTest {
     }
 
     @Test
-    public void testStateToString() {
+    void testStateToString() {
         assertEquals("Defeat Slavers",  state.stateToString());
     }
 
     @Test
-    public void testRemoveAstronautWrongPlayer() {
+    void testGetAvailableCommands() {
+        assertEquals("  quit                   - Exit the game\n" +
+                "  state                  - Shows the current game status\n" +
+                "  chat                   - Send a message to the chat\n" +
+                "  print ship             - Display a visualization of your ship\n" +
+                "  print ship legend      - Show components legend\n" +
+                "  add astronaut\n" +
+                "  remove astronaut\n" +
+                "  ready\n",state.getAvailableCommands());
+    }
+
+    @Test
+    void testRemoveAstronautWrongPlayer() {
         assertThrows(IllegalStateException.class, () -> state.removeAstronaut(player2, cabine));
     }
 
     @Test
-    public void testRemoveAstronautRemovesOne() {
-        cabine.setNumAstronauts(cabine.getNumAstronauts() + 1);
-        assertEquals(1, cabine.getNumAstronauts());
+    void testRemoveAstronautRemovesOne() {
+        assertEquals(2, cabine.getNumAstronauts());
         state.removeAstronaut(player1, cabine);
-        assertEquals(0, cabine.getNumAstronauts());
+        assertEquals(1, cabine.getNumAstronauts());
     }
 
     @Test
-    public void testRemoveAstronautThrowsIfEmpty() {
+    void testRemoveAstronautThrowsIfEmpty() {
+        cabine.setNumAstronauts(0);
         assertThrows(IllegalArgumentException.class, () -> state.removeAstronaut(player1, cabine));
     }
 
     @Test
-    public void testAddAstronautWrongPlayer() {
+    void testAddAstronautWrongPlayer() {
         cabine.setNumAstronauts(cabine.getNumAstronauts() + 1);
         assertThrows(IllegalStateException.class, () -> state.addAstronaut(player2, cabine));
     }
 
     @Test
-    public void testAddAstronautAddsBack() {
-        cabine.setNumAstronauts(cabine.getNumAstronauts() + 1);
+    void testAddAstronautAddsBack() {
+        cabine.setNumAstronauts(cabine.getNumAstronauts() - 1);
         state.removeAstronaut(player1, cabine);
         state.addAstronaut(player1, cabine);
         assertEquals(1, cabine.getNumAstronauts());
     }
 
     @Test
-    public void testAddAstronautThrowsIfNoneRemoved() {
+    void testAddAstronautThrowsIfNoneRemoved() {
         cabine.setNumAstronauts(cabine.getNumAstronauts() + 1);
         assertThrows(IllegalArgumentException.class, () -> state.addAstronaut(player1, cabine));
     }
 
     @Test
-    public void testAddAstronautThrowsIfCabinIsFull() {
-        cabine.setNumAstronauts(cabine.getNumAstronauts() + 2);
+    void testAddAstronautThrowsIfCabinIsFull() {
         state.removeAstronaut(player1, cabine);
         cabine.setNumAstronauts(cabine.getNumAstronauts() + 1);
         assertThrows(IllegalArgumentException.class, () -> state.addAstronaut(player1, cabine));
     }
 
     @Test
-    public void testReadyProceedsIfCorrectlyRemoved() {
+    void testReadyProceedsIfCorrectlyRemoved() {
         cabine.setNumAstronauts(cabine.getNumAstronauts() + 1);
         state.removeAstronaut(player1, cabine);
         assertDoesNotThrow(() -> state.ready(player1));
     }
 
     @Test
-    public void testReadyThrowsIfNotEnoughRemoved() {
+    void testReadyThrowsIfNotEnoughRemoved() {
         cabine.setNumAstronauts(cabine.getNumAstronauts() + 1);
         assertThrows(IllegalStateException.class, () -> state.ready(player1));
     }
 
     @Test
-    public void testReadyThrowsIfWrongPlayer() {
+    void testReadyThrowsIfWrongPlayer() {
         assertThrows(IllegalStateException.class, () -> state.ready(player2));
     }
 
@@ -121,20 +125,20 @@ public class DefeatSlaversStateTest {
         assertThrows(IllegalStateException.class, () -> state.activate(player, null));
         assertThrows(IllegalStateException.class, () -> state.addCargo(player, Color.RED));
         assertThrows(IllegalStateException.class, () -> state.addCargo(player, Color.RED, null));
-        assertThrows(IllegalStateException.class, () -> state.addCargos(player, List.of()));
+        assertThrows(IllegalStateException.class, () -> state.addCargos(player, java.util.List.of()));
         assertThrows(IllegalStateException.class, () -> state.addBattery(player, null));
         assertThrows(IllegalStateException.class, () -> state.bookComponent(player));
         assertThrows(IllegalStateException.class, () -> state.chooseCabine(player, null));
         assertThrows(IllegalStateException.class, () -> state.chooseCabine(player, null, 0));
         assertThrows(IllegalStateException.class, () -> state.chooseCabineComponent(player, null, 1));
-        assertThrows(IllegalStateException.class, () -> state.chooseCabineComponent(player, List.of()));
-        assertThrows(IllegalStateException.class, () -> state.chooseCargoHoldComponent(player, List.of()));
+        assertThrows(IllegalStateException.class, () -> state.chooseCabineComponent(player, java.util.List.of()));
+        assertThrows(IllegalStateException.class, () -> state.chooseCargoHoldComponent(player, java.util.List.of()));
         assertThrows(IllegalStateException.class, () -> state.chooseCargoToAdd(player, Color.YELLOW));
         assertThrows(IllegalStateException.class, () -> state.chooseDoubleEngine(player, null, null));
-        assertThrows(IllegalStateException.class, () -> state.chooseEngineComponent(player, List.of()));
+        assertThrows(IllegalStateException.class, () -> state.chooseEngineComponent(player, java.util.List.of()));
         assertThrows(IllegalStateException.class, () -> state.choosePlanet(player, 1));
         assertThrows(IllegalStateException.class, () -> state.chooseToAttack(player, true));
-        assertThrows(IllegalStateException.class, () -> state.declareCabines(player, List.of()));
+        assertThrows(IllegalStateException.class, () -> state.declareCabines(player, java.util.List.of()));
         assertThrows(IllegalStateException.class, () -> state.declareCannonPower(player));
         assertThrows(IllegalStateException.class, () -> state.declareDoubleCannon(player, null, null));
         assertThrows(IllegalStateException.class, () -> state.declareDoubleCannon(player, null));
@@ -146,6 +150,9 @@ public class DefeatSlaversStateTest {
         assertThrows(IllegalStateException.class, () -> state.leaveComponent(player));
         assertThrows(IllegalStateException.class, () -> state.pass(player));
         assertThrows(IllegalStateException.class, () -> state.pickDeck(player, 0));
+        assertThrows(IllegalStateException.class, () -> state.printBookedComponent(player));
+        assertThrows(IllegalStateException.class, () -> state.printTookComponent(player));
+        assertThrows(IllegalStateException.class, () -> state.printUncoveredComponent(player));
         assertThrows(IllegalStateException.class, () -> state.putComponent(player, 0, 0));
         assertThrows(IllegalStateException.class, () -> state.removeBattery(player, null));
         assertThrows(IllegalStateException.class, () -> state.removeCargo(player, Color.GREEN, null));
@@ -153,6 +160,7 @@ public class DefeatSlaversStateTest {
         assertThrows(IllegalStateException.class, () -> state.shiftClockWise90(player));
         assertThrows(IllegalStateException.class, () -> state.takeComponent(player));
         assertThrows(IllegalStateException.class, () -> state.takeBookedComponent(player, 0));
+        assertThrows(IllegalStateException.class, () -> state.takeUncoveredComponent(player, 0));
         assertThrows(IllegalStateException.class, () -> state.throwDices(player));
     }
 }

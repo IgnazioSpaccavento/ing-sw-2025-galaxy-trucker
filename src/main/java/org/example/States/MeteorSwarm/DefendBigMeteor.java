@@ -16,17 +16,15 @@ import java.util.List;
 import static org.example.EnumerationType.ConnectionType.*;
 
 public class DefendBigMeteor extends MeteorSwarmState{
-    private Direction direction;
-    private MeteorSwarm card;
+    private final Direction direction;
+    private final MeteorSwarm card;
     private int diceResult;
     private int variable;
-    private int level;
 
     public DefendBigMeteor(Game game, Direction direction, MeteorSwarm card){
         super(game);
         this.direction = direction;
         this.card = card;
-        this.level = game.getLevel();
     }
 
     @Override
@@ -42,10 +40,11 @@ public class DefendBigMeteor extends MeteorSwarmState{
 
     @Override
     public void ready(Player player) {
-        if(getReady().contains(player))
+        int playerIndex = game.getPlayerIndex(player);
+        System.out.println(playerIndex);
+        if(getReady().get(playerIndex) == 1)
             throw new IllegalStateException("Already ready");
 
-        int playerIndex = game.getPlayerIndex(player);
         setReady(playerIndex);
 
         if(getReadySize() == getDefended().size()){
@@ -94,7 +93,7 @@ public class DefendBigMeteor extends MeteorSwarmState{
         // Random dice result:
         setDiceResult();
         Point diceResultPoint = getDiceResult();
-        this.diceResult = diceResultPoint.x + diceResultPoint.y;
+        this.diceResult = diceResultPoint.x + diceResultPoint.y - 2;
 
         initDefended();
         initReady();
@@ -325,7 +324,6 @@ public class DefendBigMeteor extends MeteorSwarmState{
     @Override
     public void addAstronaut(Player player, Cabine cabin) {throw new IllegalStateException("Wrong State");}
 
-
     @Override
     public void deselectDoubleEngine(Player player, DoubleEngine engine, BatteryComponent batteryComponent){throw new IllegalStateException("Wrong State");}
 
@@ -356,9 +354,7 @@ public class DefendBigMeteor extends MeteorSwarmState{
     public void chooseCabineComponent(Player player, Cabine cabine, int astros) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void chooseCabineComponent(Player player, List<MutablePair<Point, Integer>> chosenCabAndAstros) {
-
-    }
+    public void chooseCabineComponent(Player player, List<MutablePair<Point, Integer>> chosenCabAndAstros) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void chooseCargoHoldComponent(Player player, List<Point> cargoHolds) {throw new IllegalStateException("Wrong State");}

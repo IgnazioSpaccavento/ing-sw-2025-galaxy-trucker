@@ -82,14 +82,14 @@ public class PlayerTest {
     @Test
     public void equalsReturnsFalseWhenComparedWithNull() {
         Player player = new Player("Luca", Color.BLUE, 1);
-        assertNotEquals(player, null);
+        assertNotEquals(null, player);
     }
 
     @Test
     public void equalsReturnsFalseWhenComparedWithDifferentObject() {
         Player player = new Player("Luca", Color.BLUE, 1);
         String notAPlayer = "Luca";
-        assertNotEquals(player, notAPlayer);
+        assertNotEquals(notAPlayer, player);
     }
 
     @Test
@@ -98,5 +98,9 @@ public class PlayerTest {
         assertEquals(player, player);
     }
 
-
+    @Test
+    public void testThrowDices() {
+        Player player = new Player("Luca", Color.BLUE, 1);
+        assertTrue(player.throwDices() > 1);
+    }
 }

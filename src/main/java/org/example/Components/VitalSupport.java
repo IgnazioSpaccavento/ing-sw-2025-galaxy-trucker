@@ -3,6 +3,7 @@ package org.example.Components;
 import java.awt.Color;
 
 import org.example.EnumerationType.ConnectionType;
+import org.example.EnumerationType.Direction;
 
 public class VitalSupport extends Component{
     private final Color alienColor;
@@ -14,12 +15,27 @@ public class VitalSupport extends Component{
 
     @Override
     public String printComponent() {
-        return "  👽  ";
+        return "👽 ";
+    }
+
+    @Override
+    public String printEnemyComponent() {
+        return "👽";
     }
 
     @Override
     public String showComponent(){
-        return "Vital Support!\n\n"  + super.showComponent();
+        String result = "┌─" + getGraphicalConnectionType(front, Direction.FRONT) + "─┐\n";
+        result += getGraphicalConnectionType(left, Direction.LEFT) + printComponent() + getGraphicalConnectionType(right, Direction.RIGHT) + "\n";
+        result += getEmojiColor() + getGraphicalConnectionType(back, Direction.BACK) + "─┘\n";
+        return result;
+    }
+
+    private String getEmojiColor() {
+        if (alienColor == Color.BLACK) {
+            return "🟤";
+        }
+        return "🟣";
     }
 
     public Color getAlienColor() {

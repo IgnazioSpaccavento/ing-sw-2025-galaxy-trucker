@@ -12,7 +12,7 @@ import java.awt.*;
 import java.util.List;
 
 public class ActivateEngineState extends OpenSpaceState{
-    private OpenSpace card;
+    private final OpenSpace card;
 
     public ActivateEngineState(Game game, OpenSpace card){
         super(game);
@@ -35,6 +35,11 @@ public class ActivateEngineState extends OpenSpaceState{
                 setNumDoubleEngines(i, 0);
             }
             else setNumDoubleEngines(i, listOfDoubleEngines.size());
+
+            List<MutablePair<Component, Point>> listOfBatteries = ship.getComponentType(BatteryComponent.class);
+            if (getEnginePower(i) == 0 && (getNumDoubleEngines(i) == 0 || listOfBatteries.isEmpty())) {
+                card.addEliminatedPlayer(currentPlayer);
+            }
         }
 
         if(getReady().size() == game.getRanking().size()){
@@ -103,7 +108,6 @@ public class ActivateEngineState extends OpenSpaceState{
             throw new IllegalStateException("Already ready!");
 
         setReady(player);
-
         if(getReady().size() == game.getRanking().size()){
             game.stepForwardGroup(getEnginePower());
             card.nextState();

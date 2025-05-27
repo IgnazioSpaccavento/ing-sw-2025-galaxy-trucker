@@ -9,13 +9,18 @@ public class NotPlaceble extends Component {
     }
 
     @Override
-    public String showComponent(){
-        return "Not Placeble";
-    }
-    
-    @Override
     public String printComponent() {
-        return "  ❌  ";
+        return "❌";
+    }
+
+    @Override
+    public String printEnemyComponent() {
+        return "❌";
+    }
+
+    @Override
+    public String showComponent(){
+        return "#####\n#####\n#####\n";
     }
 }
 

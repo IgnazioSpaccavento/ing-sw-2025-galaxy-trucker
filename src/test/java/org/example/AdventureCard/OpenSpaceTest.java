@@ -23,6 +23,7 @@ public class OpenSpaceTest {
     @BeforeEach
     void setup(){
         game = new Game();
+        game.setLevel(1);
         card = new OpenSpace(1, 1);
     }
 

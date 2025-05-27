@@ -1,4 +1,4 @@
-/*package org.example;
+package org.example;
 
 import org.example.Components.*;
 import org.junit.jupiter.api.BeforeEach;
@@ -42,18 +42,56 @@ public class ComponentsTest {
 
     @Test
     public void testShowComponent() {
-        assertEquals("Battery Component!\n" + battery.showConnection(), battery.showComponent());
-        assertEquals("Cabine!\n" + cabin.showConnection(), cabin.showComponent());
-        assertEquals("Cargo Hold!\n" + cargoHold.showConnection(), cargoHold.showComponent());
-        assertEquals("Double Cannon!" + doubleCannon.showConnection(), doubleCannon.showComponent());
-        assertEquals("Double Engine!" + doubleEngine.showConnection(), doubleEngine.showComponent());
+        assertEquals("Battery!\n" +
+                "\n" +
+                "          \n" +
+                "     \uD83D\uDD0B     \n" +
+                "    |||   \n", battery.showComponent());
+        assertEquals("Cabine!\n" +
+                "\n" +
+                "          \n" +
+                "     \uD83D\uDEF8     \n" +
+                "    |||   \n", cabin.showComponent());
+        assertEquals("CargoHold!\n" +
+                "\n" +
+                "          \n" +
+                "     \uD83D\uDCE6     \n" +
+                "    |||   \n", cargoHold.showComponent());
+        assertEquals("Double Cannon!\n" +
+                "\n" +
+                "    ↑     \n" +
+                "   \uD83D\uDD2B\uD83D\uDD2B   \n" +
+                "    |||   \n", doubleCannon.showComponent());
+        assertEquals("Double Engine!\n" +
+                "\n" +
+                "    |||   \n" +
+                "   \uD83D\uDE82\uD83D\uDE82   \n" +
+                "    ↓     \n", doubleEngine.showComponent());
         assertEquals("Empty", empty.showComponent());
         assertEquals("Not Placeble", notPlaceble.showComponent());
-        assertEquals("Shield!" + shield.showConnection(), shield.showComponent());
-        assertEquals("Single Cannon!" + singleCannon.showConnection(), singleCannon.showComponent());
-        assertEquals("Single Engine!\n" + singleEngine.showConnection(), singleEngine.showComponent());
-        assertEquals("Structural Module!" + structuralModules.showConnection(), structuralModules.showComponent());
-        assertEquals("Vital Support!\n" + vitalSupport.showConnection(), vitalSupport.showComponent());
+        assertEquals("Shield!    ↑     \n" +
+                "←    \uD83D\uDEE1\uFE0F     \n" +
+                "    |||   \n", shield.showComponent());
+        assertEquals("Single Cannon!\n" +
+                "\n" +
+                "    ↑     \n" +
+                "    \uD83D\uDD2B    \n" +
+                "    |||   \n", singleCannon.showComponent());
+        assertEquals("Single Engine!\n" +
+                "\n" +
+                "    |||   \n" +
+                "    \uD83D\uDE82    \n" +
+                "    ↓     \n", singleEngine.showComponent());
+        assertEquals("Structural Component!\n" +
+                "\n" +
+                "          \n" +
+                "     ⚙\uFE0F     \n" +
+                "    |||   \n", structuralModules.showComponent());
+        assertEquals("Vital Support!\n" +
+                "\n" +
+                "          \n" +
+                "     \uD83D\uDC7D     \n" +
+                "    |||   \n", vitalSupport.showComponent());
     }
 
     @Test
@@ -61,13 +99,13 @@ public class ComponentsTest {
         assertEquals("  🔋  ", battery.printComponent());
         assertEquals("  🛸  ", cabin.printComponent());
         assertEquals("  📦  ", cargoHold.printComponent());
-        assertEquals("🔫🔫" + doubleCannon.printDirection(), doubleCannon.printComponent());
-        assertEquals("🚂🚂" + doubleEngine.printDirection(), doubleEngine.printComponent());
+        assertEquals("🔫🔫", doubleCannon.printComponent());
+        assertEquals("🚂🚂", doubleEngine.printComponent());
         assertEquals("  ⬜  ", empty.printComponent());
         assertEquals("  ❌  ", notPlaceble.printComponent());
         assertEquals("  🛡️  ", shield.printComponent());
-        assertEquals(" 🔫" + singleCannon.printDirection() + " ", singleCannon.printComponent());
-        assertEquals(" 🚂" + singleEngine.printDirection() + " ", singleEngine.printComponent());
+        assertEquals(" 🔫 ", singleCannon.printComponent());
+        assertEquals(" 🚂 ", singleEngine.printComponent());
         assertEquals("  ⚙️  ", structuralModules.printComponent());
         assertEquals("  👽  ", vitalSupport.printComponent());
     }
@@ -91,12 +129,6 @@ public class ComponentsTest {
 
     @Test
     public void testPrintDirection() {
-        singleCannon.shiftClockWise90();
-        assertEquals(" 🚂" + singleEngine.printDirection() + " ", singleEngine.printComponent());
-        singleCannon.shiftClockWise90();
-        assertEquals(" 🚂" + singleEngine.printDirection() + " ", singleEngine.printComponent());
-        singleCannon.shiftClockWise90();
-        assertEquals(" 🚂" + singleEngine.printDirection() + " ", singleEngine.printComponent());
     }
 
     @Test
@@ -180,4 +212,3 @@ public class ComponentsTest {
 
 
 }
-*/

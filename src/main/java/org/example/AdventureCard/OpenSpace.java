@@ -1,16 +1,21 @@
 package org.example.AdventureCard;
 
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.Deque;
+import java.util.List;
 
+import org.example.DataStructures.MutablePair;
 import org.example.Game;
 import org.example.GameState;
+import org.example.Player;
 import org.example.States.DrawCardState;
 import org.example.States.OpenSpace.ActivateEngineState;
 
 public class OpenSpace extends AdventureCard {
     Deque<GameState> phases;
-    
+    List<Player> eliminatedPlayers = new ArrayList<>();
+
     public OpenSpace(int id, int level){
         super(id, level);
         this.phases = new ArrayDeque<>();
@@ -27,7 +32,19 @@ public class OpenSpace extends AdventureCard {
     public void nextState() {
         if(phases.peek() != null)
             game.setNewGameState(phases.pop());
-        else game.setNewGameState(new DrawCardState(game));
+        else {
+            for(Player player : eliminatedPlayers) {
+                game.lostPlayer(player);
+                List<MutablePair<Player, Integer>> newRanking = game.getRanking();
+                newRanking.remove(game.getPlayerIndex(player));
+                game.setRanking(newRanking);
+            }
+            game.setNewGameState(new DrawCardState(game));
+        }
+    }
+
+    public void addEliminatedPlayer(Player player) {
+        eliminatedPlayers.add(player);
     }
 
     @Override

@@ -11,42 +11,38 @@ import java.util.List;
 import java.util.Map;
 import java.util.Queue;
 
-import org.example.Components.BatteryComponent;
-import org.example.Components.Cabine;
-import org.example.Components.CargoHold;
-import org.example.Components.Component;
-import org.example.Components.Empty;
-import org.example.Components.NotPlaceble;
-import org.example.Components.SingleCannon;
-import org.example.Components.SingleEngine;
+import org.example.Components.*;
 import org.example.DataStructures.MutablePair;
+import static org.example.EnumerationType.ConnectionType.DOUBLE;
+import static org.example.EnumerationType.ConnectionType.FUNCTION;
+import static org.example.EnumerationType.ConnectionType.SINGLE;
+import static org.example.EnumerationType.ConnectionType.SMOOTH;
+import static org.example.EnumerationType.ConnectionType.UNIVERSAL;
 import org.example.EnumerationType.Direction;
 
-import static org.example.EnumerationType.ConnectionType.*;
-
 public abstract class Ship{
-    private Map<Class<? extends Component>, List<MutablePair<Component, Point>>> componentTypeLists;
+    private final Map<Class<? extends Component>, List<MutablePair<Component, Point>>> componentTypeLists;
 
     private List<Component> lostComponents;
-    private int numBatteries;
     private int numAstronaut;
+    private int numBatteries;
 
     // Ship building state:
     private int bookableComponent;
     private Component tookComponent;
-    private List<Component> bookedComponents;
-    protected Component shipMatrix[][];
+    private final List<Component> bookedComponents;
+    protected Component[][] shipMatrix;
 
     Map<Point, List<Point>> adjacencyList;
 
     public Ship() {
         this.lostComponents = new ArrayList<>();
-        this.numBatteries = 0;
         this.numAstronaut = 0;
         this.bookableComponent = 2;
         this.shipMatrix = new Component[12][12];
         this.componentTypeLists = new HashMap<>();
         this.adjacencyList = new HashMap<>();
+        this.numBatteries = 0;
 
         bookedComponents = new ArrayList<>();
     }
@@ -73,11 +69,13 @@ public abstract class Ship{
 
     // Ship making:
     public int getBookableComponent(){return bookableComponent;}
+
     public void bookComponent(Component component){
         bookedComponents.add(component);
         bookableComponent--;
     }
     public List<Component> getBookedComponents(){return bookedComponents;}
+
     public Component getBookedComponent(int i){
         return bookedComponents.get(i);
     }
@@ -90,6 +88,7 @@ public abstract class Ship{
     public void takeComponent(Component component){
         tookComponent = component;
     }
+
     public Component leaveComponent(){
         Component temp = tookComponent;
         tookComponent = null;
@@ -98,6 +97,11 @@ public abstract class Ship{
     public Component getTookComponent(){return tookComponent;}
 
     // Getters:
+
+    public int getNumBatteries() {return this.numBatteries;}
+
+    public Component[][] getShipMatrix() {return this.shipMatrix;}
+
     public int getNumAstronaut(){
         List<MutablePair<Component, Point>> listCabines = this.getComponentType(Cabine.class);
         int numAstro = 0;
@@ -107,10 +111,9 @@ public abstract class Ship{
         }
         return numAstro;
     }
-    public int getNumBatteries(){
-        return this.numBatteries;
-    }
     public Component getComponent(int x, int y) {return this.shipMatrix[x][y];}
+
+    public List<Component> getLostComponents() {return this.lostComponents;}
 
     public List<MutablePair<Component, Point>> getComponentType(Class<? extends Component> type) {
         return componentTypeLists.getOrDefault(type, Collections.emptyList());
@@ -124,16 +127,38 @@ public abstract class Ship{
         return false;
     }
 
-    public Component[][] getShipMatrix() {return this.shipMatrix;}
-
     //Setters:
     public void setNumAstronaut(int numAstronaut){
         this.numAstronaut = numAstronaut;
     }
 
     public void loseComponent(int x, int y) {
+        List<MutablePair<Component, Point>> vitalSupports = getComponentType(VitalSupport.class);
+        List<MutablePair<Component, Point>> cabins = getComponentType(Cabine.class);
+        for (MutablePair<Component, Point> pair : vitalSupports) {
+            if (pair.getKey().equals(shipMatrix[x][y])) {
+                for (MutablePair<Component, Point> pair2 : cabins) {
+                    if (x != 11 && pair2.getKey().equals(shipMatrix[x+1][y])) {
+                        Cabine cabin = (Cabine) shipMatrix[x+1][y];
+                        cabin.removeAlien();
+                    }
+                    if (x != 0 && pair2.getKey().equals(shipMatrix[x][y-1])) {
+                        Cabine cabin = (Cabine) shipMatrix[x][y-1];
+                        cabin.removeAlien();
+                    }
+                    if (y != 11 && pair2.getKey().equals(shipMatrix[x][y+1])) {
+                        Cabine cabin = (Cabine) shipMatrix[x][y+1];
+                        cabin.removeAlien();
+                    }
+                    if (y != 0 && pair2.getKey().equals(shipMatrix[x][y-1])) {
+                        Cabine cabin = (Cabine) shipMatrix[x][y-1];
+                        cabin.removeAlien();
+                    }
+                }
+            }
+        }
         lostComponents.add(shipMatrix[x][y]);
-            shipMatrix[x][y] = new Empty(SMOOTH,SMOOTH,SMOOTH,SMOOTH,-2);
+        shipMatrix[x][y] = new Empty(SMOOTH,SMOOTH,SMOOTH,SMOOTH,-2);
         chainLoss();
     }
 
@@ -203,6 +228,19 @@ public abstract class Ship{
         }
     }
 
+    public double getSingleCannonStrength() {
+        double result = 0;
+        List<MutablePair<Component, Point>> listCannons = getComponentType(SingleCannon.class);
+        for(MutablePair<Component, Point> pair : listCannons){
+            if (pair.getKey().getFront().equals(FUNCTION)) {
+                result++;
+            } else {
+                result += 0.5;
+            }
+        }
+
+        return result;
+    }
 
     public double getCannonStrength() {
         double result = 0;
@@ -224,9 +262,29 @@ public abstract class Ship{
         return result;
     }
 
+    public double getSingleEngineStrength(){
+        double result = 0;
+        List<MutablePair<Component, Point>> listEngines = getComponentType(SingleEngine.class);
+        for(MutablePair<Component, Point> pair : listEngines){
+            if (pair.getKey().getFront().equals(FUNCTION)) {
+                result++;
+            } else {
+                result += 0.5;
+            }
+        }
+        return result;
+    }
+
     public double getEngineStrength() {
         double result = 0;
         List<MutablePair<Component, Point>> listEngines = getComponentType(SingleEngine.class);
+        for(MutablePair<Component, Point> pair : listEngines){
+            if (pair.getKey().getFront().equals(FUNCTION)) {
+                result++;
+            } else {
+                result += 0.5;
+            }
+        }
         result += listEngines.size();
         List<MutablePair<Component, Point>> listCabins = getComponentType(Cabine.class);
         for(MutablePair<Component, Point> pair : listCabins){
@@ -358,9 +416,9 @@ public abstract class Ship{
         shipPrinting += "Legend:\n";
         shipPrinting += "🛸 - Cabine\n";
         shipPrinting += "🔫 - SingleCannon\n";
-        shipPrinting += "🔫🔫 - DoubleCannon\n";
+        shipPrinting += "🔫D - DoubleCannon\n";
         shipPrinting += "🚂 - SingleEngine\n";
-        shipPrinting += "🚂🚂 - DoubleEngine\n";
+        shipPrinting += "🚂D - DoubleEngine\n";
         shipPrinting += "🔋 - BatteryComponent\n";
         shipPrinting += "🛡️ - Shield\n";
         shipPrinting += "⚙️ - StructuralModules\n";
@@ -370,8 +428,22 @@ public abstract class Ship{
         shipPrinting += "❌ - NotPlaceble\n\n";
 
         shipPrinting += "Connection Types Legend:\n";
-        shipPrinting += "Front/Back: Universal: ||| - Double: || - Single: | - Function: ↑/↓ - Smooth: (Space)\n";
-        shipPrinting += "Left/Right: Universal: ≡ - Double: = - Single: - - Function: ←/→ - Smooth: (Space)\n\n";
+        shipPrinting += "Front/Back: Universal: 3 - Double: 2 - Single: 1 - Function: ↑/↓ - Smooth: ─\n";
+        shipPrinting += "Left/Right: Universal: 3 - Double: 2 - Single: 1 - Function: ←/→ - Smooth: │\n\n";
+
+
+        return shipPrinting;
+    }
+
+    public String printEnemyShip(){
+        String shipPrinting = "";
+
+        for (int row = 5; row <= 9; row++) {
+            for (int col = 4; col <= 10; col++) {
+                shipPrinting += shipMatrix[row][col].printEnemyComponent();
+            }
+            shipPrinting += "\n";
+        }
 
         return shipPrinting;
     }
@@ -382,104 +454,45 @@ public abstract class Ship{
 
         shipPrinting += "    ";
         for (int col = 4; col <= 10; col++) {
-            shipPrinting += "     " + col + "    ";
+            shipPrinting += "  " + col + "     ";
         }
-        shipPrinting += "\n\n";
+        shipPrinting += "\n";
 
         for (int row = 5; row <= 9; row++) {
-            // Numero di riga
-            shipPrinting += row + "   ";
+            String[] rowLines = new String[]{"", "", ""};
+
+            rowLines[0] = "    ";
+            rowLines[1] = row + "   ";
+            rowLines[2] = "    ";
 
             for (int col = 4; col <= 10; col++) {
                 Component component = shipMatrix[row][col];
                 if (component != null) {
-                    String frontConnection = component.getGraphicalConnectionType(component.getFront(), Direction.FRONT);
-                    shipPrinting += "    " + frontConnection + "   ";
-                } else {
-                    shipPrinting += "         ";
-                }
-            }
-            shipPrinting += "\n";
+                    String[] componentLines = component.showComponent().split("\n");
 
-            shipPrinting += "    ";
-            for (int col = 4; col <= 10; col++) {
-                Component component = shipMatrix[row][col];
-                if (component != null) {
-                    String leftConnection = component.getGraphicalConnectionType(component.getLeft(), Direction.LEFT);
-                    String emoji = component.printComponent();
-                    String rightConnection = component.getGraphicalConnectionType(component.getRight(), Direction.RIGHT);
-                    shipPrinting += leftConnection + emoji + rightConnection;
+                    for (int i = 0; i < componentLines.length && i < 3; i++) {
+                        rowLines[i] += componentLines[i] + "   ";
+                    }
                 } else {
-                    shipPrinting += "   ⬜    ";
+                    // Spazio vuoto
+                    rowLines[0] += "      " + "   ";
+                    rowLines[1] += "      " + "   ";
+                    rowLines[2] += "      " + "   ";
                 }
             }
-            shipPrinting += "\n";
 
-            shipPrinting += "    ";
-            for (int col = 4; col <= 10; col++) {
-                Component component = shipMatrix[row][col];
-                if (component != null) {
-                    String backConnection = component.getGraphicalConnectionType(component.getBack(), Direction.BACK);
-                    shipPrinting += "    " + backConnection + "   ";
-                } else {
-                    shipPrinting += "         ";
-                }
+            for (String line : rowLines) {
+                shipPrinting += line + "\n";
             }
-            shipPrinting += "\n\n";
+
+            if (row < 9) {
+                shipPrinting += "\n";
+            }
         }
-
-        printBatteryInfo();
-
-        printCabinInfo();
 
         return shipPrinting;
     }
 
-    private String printBatteryInfo() {
-        String batteryPrinting = "";
-        batteryPrinting += "\n=== BATTERY STATUS ===";
-        List<MutablePair<Component, Point>> batteries = getComponentType(BatteryComponent.class);
-
-        if (batteries.isEmpty()) {
-            batteryPrinting += "No batteries found in the ship.";
-            return batteryPrinting;
-        }
-
-        batteryPrinting += "Position | Capacity | Available | Free Space";
-        batteryPrinting += "---------+----------+-----------+------------";
-
-        for (MutablePair<Component, Point> batteryPair : batteries) {
-            BatteryComponent battery = (BatteryComponent) batteryPair.getKey();
-            Point position = batteryPair.getValue();
-
-            batteryPrinting += "(" + position.x + ", " + position.y + ")   |   " + battery.getCapacity() + "   |   " + battery.getAvailability() + "   |   " + battery.getAvailableSpace()+ "\n";
-        }
-        return batteryPrinting;
-    }
-
-    private String printCabinInfo() {
-        String cabinePrinting = "";
-        cabinePrinting += "\n=== CABIN STATUS ===";
-        List<MutablePair<Component, Point>> cabins = getComponentType(Cabine.class);
-
-        if (cabins.isEmpty()) {
-            cabinePrinting += "No cabins found in the ship.";
-            return cabinePrinting;
-        }
-
-        cabinePrinting += "Position | Central  | Astronauts | Purple Alien | Brown Alien";
-        cabinePrinting += "---------+----------+------------+--------------+------------";
-
-        for (MutablePair<Component, Point> cabinPair : cabins) {
-            Cabine cabin = (Cabine) cabinPair.getKey();
-            Point position = cabinPair.getValue();
-
-            cabinePrinting += "(" + position.x + ", " + position.y + ")   |   " + (cabin.getIsCentral() ? "Yes" : "No") + "   |   " + cabin.getNumAstronauts() + "   |   " + (cabin.hasPurpleAlien() ? "Yes" : "No") + "   |   " + (cabin.hasPurpleAlien() ? "Yes" : "No") + "\n";
-        }
-        return cabinePrinting;
-    }
-
-    // Verify component by Point
     public boolean isCabine(int x, int y){
         List<MutablePair<Component, Point>> cabines = this.getComponentType(Cabine.class);
         for(MutablePair<Component, Point> p : cabines)
@@ -488,6 +501,49 @@ public abstract class Ship{
         return false;
     }
 
+
+    public int getExposedConnectors() {
+        int numExposed = 0;
+        for (int i = 0; i < 11; i++) {
+            for (int j = 0; j < 11; j++) {
+                if (i != 10) {
+                    if (((shipMatrix[i + 1][j].getId() == -1) || (shipMatrix[i + 1][j].getId() == -2)) &&
+                            (shipMatrix[i][j].getRight().equals(UNIVERSAL) || shipMatrix[i][j].getRight().equals(SINGLE) || shipMatrix[i][j].getRight().equals(DOUBLE))) {
+                        numExposed++;
+                    }
+                }
+                if (i != 0) {
+                    if (((shipMatrix[i - 1][j].getId() == -1) || (shipMatrix[i - 1][j].getId() == -2)) &&
+                            (shipMatrix[i][j].getLeft().equals(UNIVERSAL) || shipMatrix[i][j].getLeft().equals(SINGLE) || shipMatrix[i][j].getLeft().equals(DOUBLE))) {
+                        numExposed++;
+                    }
+                }
+                if (j != 10) {
+                    if (((shipMatrix[i][j + 1].getId() == -1) || (shipMatrix[i][j + 1].getId() == -2)) &&
+                            (shipMatrix[i][j].getFront().equals(UNIVERSAL) || shipMatrix[i][j].getFront().equals(SINGLE) || shipMatrix[i][j].getFront().equals(DOUBLE))) {
+                        numExposed++;
+                    }
+                }
+                if (j != 0) {
+                    if (((shipMatrix[i][j - 1].getId() == -1) || (shipMatrix[i][j - 1].getId() == -2)) &&
+                            (shipMatrix[i][j].getBack().equals(UNIVERSAL) || shipMatrix[i][j].getBack().equals(SINGLE) || shipMatrix[i][j].getBack().equals(DOUBLE))) {
+                        numExposed++;
+                    }
+                }
+            }
+        }
+        return numExposed;
+    }
+
+    public List<Color> getCargo() {
+        List<Color> cargos = new ArrayList<>();
+        List<MutablePair<Component, Point>> listCargo = getComponentType(CargoHold.class);
+        for(MutablePair<Component, Point> pair : listCargo){
+            CargoHold cargoHold = (CargoHold) pair.getKey();
+            cargos.addAll(cargoHold.getCargo());
+        }
+        return cargos;
+    }
 
     public String printBookedComponent() {
         String bookedComponent = "";
@@ -501,6 +557,70 @@ public abstract class Ship{
 
     public String printTookComponent() {
         return getTookComponent().showComponent();
+    }
+
+    public int getBrownAlien() {
+        int brownAlien = 0;
+        List<MutablePair<Component, Point>> vs = getComponentType(Cabine.class);
+        for(MutablePair<Component, Point> p : vs){
+            Cabine c = (Cabine) p.getKey();
+            if(c.hasBrownAlien()){
+                brownAlien++;
+            }
+        }
+        return brownAlien;
+    }
+
+    public int getPurpleAlien() {
+        int purpleAlien = 0;
+        List<MutablePair<Component, Point>> vs = getComponentType(Cabine.class);
+        for(MutablePair<Component, Point> p : vs){
+            Cabine c = (Cabine) p.getKey();
+            if(c.hasPurpleAlien()){
+                purpleAlien++;
+            }
+        }
+        return purpleAlien;
+    }
+
+    public int getCargoColor(Color color) {
+        int blueCargo = 0;
+        List<MutablePair<Component, Point>> cargos = getComponentType(CargoHold.class);
+
+        for(MutablePair<Component, Point> p : cargos){
+            CargoHold c = (CargoHold) p.getKey();
+            for (Color co : c.getCargo()) {
+                if (co == color) {
+                    blueCargo++;
+                }
+            }
+        }
+        return blueCargo;
+    }
+
+    public String getDirectionShield() {
+        boolean hasN = false, hasE = false, hasS = false, hasO = false;
+        List<MutablePair<Component, Point>> shields = getComponentType(Shield.class);
+
+        for (MutablePair<Component, Point> p : shields) {
+            Shield s = (Shield) p.getKey();
+            if (s.getDir1() == 0 || s.getDir2() == 0) hasN = true;
+            if (s.getDir1() == 1 || s.getDir2() == 1) hasE = true;
+            if (s.getDir1() == 2 || s.getDir2() == 2) hasS = true;
+            if (s.getDir1() == 3 || s.getDir2() == 3) hasO = true;
+        }
+
+        String directionShield = "";
+        if (hasN) directionShield += "N";
+        if (hasS) directionShield += "S";
+        if (hasE) directionShield += "E";
+        if (hasO) directionShield += "O";
+
+        if(directionShield.length() == 0){
+            directionShield = "none";
+        }
+
+        return directionShield;
     }
 }
 

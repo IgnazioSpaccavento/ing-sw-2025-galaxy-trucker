@@ -76,7 +76,7 @@ public class CombatZone extends AdventureCard {
     private final Zone zoneTwo;
     private final Zone zoneThree;
     private int currentZone;
-    private Deque<GameState> phases;
+    private final Deque<GameState> phases;
     private Player playerOne;
     private Player playerTwo;
     private Player playerThree;
@@ -105,6 +105,12 @@ public class CombatZone extends AdventureCard {
     @Override
     public void playCard(Game game) {
         this.game = game;
+        if (zoneOne.getCause() == Cause.ASTRONAUT) {
+            this.playerOne = game.getMinAstronautPlayer();
+        }
+        if (zoneTwo.getCause() == Cause.ENGINE || zoneTwo.getEffect() == Effect.CARGO) {
+            this.playerTwo = game.getMinAstronautPlayer(); // oppure player1
+        }
         createZoneOne();
     }
 
@@ -203,7 +209,5 @@ public class CombatZone extends AdventureCard {
     }
 
     // Getters
-    public int getId() {
-        return id;
-    }
+    public int getId() {return id;}
 }

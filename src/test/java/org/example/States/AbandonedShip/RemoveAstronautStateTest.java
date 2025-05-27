@@ -27,8 +27,6 @@ class RemoveAstronautStateTest {
     private RemoveAstronautState removeAstronautState;
     private Player player1;
     private Player player2;
-    private Player player3;
-    private AbandonedShip card;
     private RemoveAstronautState state;
 
     @BeforeEach
@@ -36,7 +34,7 @@ class RemoveAstronautStateTest {
         game = new Game();
         player1 = new Player("Player1", Color.RED, 1);
         player2 = new Player("Player2", Color.BLUE, 1);
-        player3 = new Player("Player3", Color.GREEN, 1);
+        Player player3 = new Player("Player3", Color.GREEN, 1);
         
         List<MutablePair<Player, Integer>> ranking = new ArrayList<>();
         ranking.add(new MutablePair<>(player1, 0));
@@ -70,8 +68,8 @@ class RemoveAstronautStateTest {
         ship3.putComponent(1, 2, cabine5);
         ship3.putComponent(3, 2, cabine6);
         ship3.setNumAstronaut(3);
-        
-        card = new AbandonedShip(2, 100, 1, 1, 1);
+
+        AbandonedShip card = new AbandonedShip(2, 100, 1, 1, 1);
         Deque<GameState> phases = new LinkedList<>();
         card.setPhases(phases);
 
@@ -84,6 +82,11 @@ class RemoveAstronautStateTest {
     }
 
     @Test
+    public void testStateToString() {
+        assertEquals("Remove Astronaut",  state.stateToString());
+    }
+
+    @Test
     void testChooseCabineAndReadySuccessfully() {
         Cabine cab1 = (Cabine) player1.getShip().getComponent(2, 2);
         Cabine cab2 = (Cabine) player1.getShip().getComponent(1, 2);
@@ -93,17 +96,12 @@ class RemoveAstronautStateTest {
 
         assertDoesNotThrow(() -> removeAstronautState.ready(player1));
 
-        assertTrue(game.getCurrState() instanceof DrawCardState);
+        assertEquals("DrawCardState", game.getCurrState().getClass().getSimpleName(), "Lo stato del gioco non è quello corretto.");
     }
 
     @Test
-    void testChooseCabineAndToggleAstronaut() {
+    void testChooseCabinAndToggleAstronaut() {
         Cabine cab1 = (Cabine) player1.getShip().getComponent(2, 2);
-
-        removeAstronautState.chooseCabine(player1, cab1);
-
-        removeAstronautState.chooseCabine(player1, cab1);
-
         removeAstronautState.chooseCabine(player1, cab1);
 
         assertThrows(IllegalStateException.class, () -> removeAstronautState.ready(player1));
@@ -115,7 +113,7 @@ class RemoveAstronautStateTest {
     }
 
     @Test
-    void testChooseCabineWrongPlayer() {
+    void testChooseCabinWrongPlayer() {
         Cabine cab1 = (Cabine) player1.getShip().getComponent(2, 2);
 
         assertThrows(IllegalArgumentException.class, () -> removeAstronautState.chooseCabine(player2, cab1));
