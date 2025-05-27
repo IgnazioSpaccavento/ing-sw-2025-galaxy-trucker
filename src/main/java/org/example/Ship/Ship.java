@@ -617,7 +617,7 @@ public abstract class Ship{
         if (hasO) directionShield += "O";
 
         if(directionShield.length() == 0){
-            directionShield = "NO";
+            directionShield = "none";
         }
 
         return directionShield;

@@ -1006,10 +1006,100 @@ public class ServerManager {
     public void printShip(String nickname) {
         Player player = playerMap.get(nickname);
         VirtualView client = clientMap.get(nickname);
-
         try{
             try{
-                client.receiveMessage(controller.printShip(player));
+                try {
+                    // Ottieni nave+recap come righe
+                    String[] mainBlock = player.printShipWithRecap().split("\n");
+
+                    // Ottieni le navi degli altri giocatori come blocchi di righe
+                    List<String[]> enemyShips = new ArrayList<>();
+                    List<String> enemyNames = new ArrayList<>();
+                    int maxEnemyRows = 0;
+                    int maxEnemyWidth = 0;
+                    for (Map.Entry<String, Player> entry : playerMap.entrySet()) {
+                        if (!entry.getKey().equals(nickname)) {
+                            String enemyName = entry.getKey() + "'s ship";
+                            String[] enemyRowsRaw = entry.getValue().getShip().printEnemyShip().split("\n");
+                            int enemyWidth = enemyName.length();
+                            for (String s : enemyRowsRaw) enemyWidth = Math.max(enemyWidth, s.length());
+                            for (int i = 0; i < enemyRowsRaw.length; i++) {
+                                if (enemyRowsRaw[i].length() < enemyWidth) {
+                                    enemyRowsRaw[i] = enemyRowsRaw[i] + " ".repeat(enemyWidth - enemyRowsRaw[i].length());
+                                }
+                            }
+                            int totalPad = Math.max(0, enemyWidth - enemyName.length());
+                            int leftPad = totalPad / 2;
+                            int rightPad = totalPad - leftPad;
+                            String nameRow = " ".repeat(leftPad) + enemyName + " ".repeat(rightPad);
+                            String[] enemyBlock = new String[enemyRowsRaw.length + 1];
+                            enemyBlock[0] = nameRow;
+                            for (int i = 0; i < enemyRowsRaw.length; i++) {
+                                enemyBlock[i + 1] = enemyRowsRaw[i];
+                            }
+                            enemyShips.add(enemyBlock);
+                            enemyNames.add(enemyName);
+                            maxEnemyRows = Math.max(maxEnemyRows, enemyBlock.length);
+                            maxEnemyWidth = Math.max(maxEnemyWidth, enemyWidth);
+                        }
+                    }
+
+                    int maxRows = Math.max(mainBlock.length, maxEnemyRows);
+                    int spaceBetween = 6;
+
+                    // Stampa tutto allineato orizzontalmente
+                    StringBuilder result = new StringBuilder();
+                    for (int row = 0; row < maxRows; row++) {
+                        String mainLine = (row < mainBlock.length) ? mainBlock[row] : "";
+                        result.append(mainLine);
+                        if (!enemyShips.isEmpty()) result.append(" ".repeat(spaceBetween));
+                        for (int e = 0; e < enemyShips.size(); e++) {
+                            String[] enemyBlock = enemyShips.get(e);
+                            String enemyLine = (row < enemyBlock.length) ? enemyBlock[row] : " ".repeat(maxEnemyWidth);
+                            result.append(enemyLine);
+                            if (e < enemyShips.size() - 1) result.append(" ".repeat(spaceBetween));
+                        }
+                        result.append("\n");
+                    }
+
+                    // Calcola la posizione orizzontale della legenda (a destra della nave)
+                    int maxLenShip = 0;
+                    for (String l : mainBlock) {
+                        if (l.length() > maxLenShip) maxLenShip = l.length();
+                    }
+                    int padding = 6;
+                    int recapPosition = maxLenShip + padding;
+
+                    // Trova la larghezza massima della recap per l'allineamento
+                    String[] recapLines = player.recap().split("\n");
+                    int recapWidth = 0;
+                    for (String l : recapLines) {
+                        if (l.length() > recapWidth) recapWidth = l.length();
+                    }
+
+                    // Aggiungi il TookComponent sotto la recap, allineato a destra
+                    result.append(" ".repeat(recapPosition));
+                    result.append("Took Component:\n");
+                    String tookComponent = controller.printTookComponent(player);
+                    for (String line : tookComponent.split("\n")) {
+                        result.append(" ".repeat(recapPosition));
+                        result.append(line);
+                        result.append("\n");
+                    }
+
+                    // Stampa gli uncovered component sotto la nave principale
+                    String uncovered = controller.showUncoveredComponent(player);
+                    if (uncovered != null && !uncovered.isBlank()) {
+                        result.append("\nUncovered Components:\n");
+                        result.append(uncovered);
+                    }
+
+                    client.receiveMessage(result.toString());
+                } catch (IllegalArgumentException e) {
+                    client.receiveError(e.getMessage());
+                } catch (RemoteException e) {
+                    throw new RuntimeException(e);
+                }
             }catch (RemoteException e){
                 manageDisconnection(client);
             }

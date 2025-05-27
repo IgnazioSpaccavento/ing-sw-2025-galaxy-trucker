@@ -125,6 +125,7 @@ public class Player implements Serializable {
     public String printShipWithRecap() {
         String[] shipLines = ship.printShip().split("\n");
         String[] recapLines = recap().split("\n");
+        String[] tookComponent = ship.getTookComponent().showComponent().split("\n");
 
         int maxLenShip = 0;
         for (String l : shipLines) {
