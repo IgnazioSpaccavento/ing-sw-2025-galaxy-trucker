@@ -1,13 +1,14 @@
 package org.example.Network.Server;
 
-import org.example.Main.ServerManager;
-import org.example.Network.Client.ClientHandler;
-
 import java.io.IOException;
+import java.net.InetSocketAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+
+import org.example.Main.ServerManager;
+import org.example.Network.Client.ClientHandler;
 
 public class TCPServer {
     ServerManager manager;
@@ -23,7 +24,8 @@ public class TCPServer {
         ExecutorService pool = Executors.newCachedThreadPool();
 
         try {
-            serverSocket = new ServerSocket(PORT);
+            serverSocket = new ServerSocket();
+            serverSocket.bind(new InetSocketAddress("0.0.0.0", PORT));
             System.out.println("TCP activated on port: " + PORT);
 
             while (!serverSocket.isClosed()) {
