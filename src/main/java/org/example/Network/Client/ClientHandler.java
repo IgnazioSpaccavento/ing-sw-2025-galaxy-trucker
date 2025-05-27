@@ -113,6 +113,9 @@ public class ClientHandler implements Runnable, VirtualView {
                         break;
                     }
                     case "choose":{
+                        if (phrase.length == 3 && phrase[1].equals("planet")){
+                            manager.createNewRequest(new ChoosePlanetRequest(nickname, Integer.parseInt(phrase[2])));
+                        }
                         if (phrase.length >= 2 && phrase[1].equals("cabin") && phrase.length == 4){
                             manager.createNewRequest(new ChooseCabineRequest(nickname, Integer.parseInt(phrase[2]), Integer.parseInt(phrase[3])));
                         }

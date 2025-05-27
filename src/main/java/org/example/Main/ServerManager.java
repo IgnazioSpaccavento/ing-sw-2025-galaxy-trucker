@@ -553,7 +553,6 @@ public class ServerManager {
 
     public void choosePlanet(String nickname, int indexOfPlanet) {
         Player player = playerMap.get(nickname);
-        Ship ship = player.getShip();
         VirtualView client = clientMap.get(nickname);
         try{
             controller.choosePlanet(player, indexOfPlanet);

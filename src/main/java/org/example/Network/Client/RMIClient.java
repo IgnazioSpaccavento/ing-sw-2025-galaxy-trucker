@@ -91,10 +91,8 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
                     else if (phrase.length == 9 && phrase[1].equals("double") && phrase[2].equals("engine") && phrase[5].equals("+") && phrase[6].equals("battery")){
                         stub.createNewRequest(new ChooseDoubleEngineRequest(nickname, Integer.parseInt(phrase[3]), Integer.parseInt(phrase[4]), Integer.parseInt(phrase[7]), Integer.parseInt(phrase[8])));
                     }
-                    else if (phrase.length == 4 && phrase[1].equals("planet")){
-                        /// ////////////
-                        // DA IMPLEMENTARE
-                        /// ////////////
+                    else if (phrase.length == 3 && phrase[1].equals("planet")){
+                        stub.createNewRequest(new ChoosePlanetRequest(nickname, Integer.parseInt(phrase[2])));
                     }
                     else
                         System.err.println("Invalid 'choose' command.");
