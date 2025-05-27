@@ -41,7 +41,10 @@ public class DrawCardState extends GameState {
 
     @Override
     public void pass(Player player) {
-        game.lostPlayer(player); //non so se devo mettere altro
+        game.lostPlayer(player);
+        List<MutablePair<Player, Integer>> newRanking = game.getRanking();
+        newRanking.remove(game.getPlayerIndex(player));
+        game.setRanking(newRanking);
     }
 
     @Override

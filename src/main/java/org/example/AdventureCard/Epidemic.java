@@ -80,8 +80,8 @@ public class Epidemic extends AdventureCard {
             if (isCabin) {
                 isConnected = areConnected(cab1, cab2, r1, c1, r2, c2);
 
-                cab1Has = cab1.getNumAstronauts() > 0 || cab1.hasPurpleAlien() || cab1.hasBrownAlien();
-                cab2Has = cab2.getNumAstronauts() > 0 || cab2.hasPurpleAlien() || cab2.hasBrownAlien();
+                cab1Has = cab1.getNumAstronauts() > 0;
+                cab2Has = cab2.getNumAstronauts() > 0;
 
                 if (cab1Has && cab2Has && isConnected) {
                     infectCabin1 = !hit[r1][c1];

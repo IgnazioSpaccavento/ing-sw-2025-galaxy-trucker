@@ -28,9 +28,9 @@ public class DeclareCannonPowerState extends SlaversState {
     public String getAvailableCommands() {
         String commands = super.getAvailableCommands();
 
-        commands += " declare double cannon + battery\n";
-        commands += " deselect double cannon + battery\n";
-        commands += " ready\n";
+        commands += "  declare double cannon + battery\n";
+        commands += "  deselect double cannon + battery\n";
+        commands += "  ready\n";
 
         return commands;
     }

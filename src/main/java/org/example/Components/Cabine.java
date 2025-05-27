@@ -48,7 +48,7 @@ public class Cabine extends Component {
         } else {
             brownAlien = true;
         }
-        numAstronauts++;
+        numAstronauts = 1;
     }
 
     public void setNumAstronauts(int numAstronauts) {
@@ -72,7 +72,9 @@ public class Cabine extends Component {
     public boolean hasPurpleAlien(){return purpleAlien;}
     public boolean hasBrownAlien(){return brownAlien;}
 
-    public void removeBrownAlien(){brownAlien = false;}
-    public void removePurpleAlien(){purpleAlien = false;}
-
+    public void removeAlien(){
+        brownAlien = false;
+        purpleAlien = false;
+        numAstronauts = 0;
+    }
 }

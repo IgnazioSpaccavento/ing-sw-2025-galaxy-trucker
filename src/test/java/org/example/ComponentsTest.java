@@ -42,18 +42,56 @@ public class ComponentsTest {
 
     @Test
     public void testShowComponent() {
-        assertEquals("Battery!\n\n" + battery.showComponent(), battery.showComponent());
-        assertEquals("Cabine!\n" + cabin.showComponent(), cabin.showComponent());
-        assertEquals("Cargo Hold!\n" + cargoHold.showComponent(), cargoHold.showComponent());
-        assertEquals("Double Cannon!" + doubleCannon.showComponent(), doubleCannon.showComponent());
-        assertEquals("Double Engine!" + doubleEngine.showComponent(), doubleEngine.showComponent());
+        assertEquals("Battery!\n" +
+                "\n" +
+                "          \n" +
+                "     \uD83D\uDD0B     \n" +
+                "    |||   \n", battery.showComponent());
+        assertEquals("Cabine!\n" +
+                "\n" +
+                "          \n" +
+                "     \uD83D\uDEF8     \n" +
+                "    |||   \n", cabin.showComponent());
+        assertEquals("CargoHold!\n" +
+                "\n" +
+                "          \n" +
+                "     \uD83D\uDCE6     \n" +
+                "    |||   \n", cargoHold.showComponent());
+        assertEquals("Double Cannon!\n" +
+                "\n" +
+                "    ↑     \n" +
+                "   \uD83D\uDD2B\uD83D\uDD2B   \n" +
+                "    |||   \n", doubleCannon.showComponent());
+        assertEquals("Double Engine!\n" +
+                "\n" +
+                "    |||   \n" +
+                "   \uD83D\uDE82\uD83D\uDE82   \n" +
+                "    ↓     \n", doubleEngine.showComponent());
         assertEquals("Empty", empty.showComponent());
         assertEquals("Not Placeble", notPlaceble.showComponent());
-        assertEquals("Shield!" + shield.showComponent(), shield.showComponent());
-        assertEquals("Single Cannon!" + singleCannon.showComponent(), singleCannon.showComponent());
-        assertEquals("Single Engine!\n" + singleEngine.showComponent(), singleEngine.showComponent());
-        assertEquals("Structural Module!" + structuralModules.showComponent(), structuralModules.showComponent());
-        assertEquals("Vital Support!\n" + vitalSupport.showComponent(), vitalSupport.showComponent());
+        assertEquals("Shield!    ↑     \n" +
+                "←    \uD83D\uDEE1\uFE0F     \n" +
+                "    |||   \n", shield.showComponent());
+        assertEquals("Single Cannon!\n" +
+                "\n" +
+                "    ↑     \n" +
+                "    \uD83D\uDD2B    \n" +
+                "    |||   \n", singleCannon.showComponent());
+        assertEquals("Single Engine!\n" +
+                "\n" +
+                "    |||   \n" +
+                "    \uD83D\uDE82    \n" +
+                "    ↓     \n", singleEngine.showComponent());
+        assertEquals("Structural Component!\n" +
+                "\n" +
+                "          \n" +
+                "     ⚙\uFE0F     \n" +
+                "    |||   \n", structuralModules.showComponent());
+        assertEquals("Vital Support!\n" +
+                "\n" +
+                "          \n" +
+                "     \uD83D\uDC7D     \n" +
+                "    |||   \n", vitalSupport.showComponent());
     }
 
     @Test

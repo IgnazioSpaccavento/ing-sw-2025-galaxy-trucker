@@ -60,7 +60,7 @@ public class ShipBuildingState extends GameState {
         }
     }
 
-    private void tryStartThirdTimer() {
+    public void tryStartThirdTimer() {
         if (readyCalled && secondTimerFinished && !thirdTimerStarted) {
             System.out.println("Third hourglass started");
             thirdTimerStarted = true;
@@ -112,7 +112,7 @@ public class ShipBuildingState extends GameState {
             if(game.getLevel() == 1) {
                 game.setNewGameState(new DrawCardState(game));
             }
-            if (game.getLevel() == 2) {
+            else{
                 game.setNewGameState(new PopulateShipState(game));
             }
         }
@@ -120,9 +120,8 @@ public class ShipBuildingState extends GameState {
 
     @Override
     public List<AdventureCard> pickDeck(Player player, int deckIndex) {
-        if(timeOut) {
+        if(timeOut)
             throw new IllegalStateException("Time out!");
-        }
         if(deckIndex == 0)
             throw new IllegalArgumentException("This is a secret yet!");
         if(deckIndex > 3)
@@ -139,7 +138,6 @@ public class ShipBuildingState extends GameState {
             throw new NullPointerException("That's not even an existing point in the Universe!");
 
         Ship ship = player.getShip();
-
         Component tookComponent = ship.getTookComponent();
         if(tookComponent == null)
             throw new NullPointerException("You haven't taken any component!");
@@ -174,10 +172,6 @@ public class ShipBuildingState extends GameState {
         }
         else throw new IllegalCallerException("You have already booked 2 components!");
     }
-
-    @Override
-    public void chooseCabine(Player player, Cabine cabine) {throw new IllegalStateException("Wrong State");}
-
 
     @Override
     public void shiftClockWise90(Player player) {
@@ -369,6 +363,14 @@ public class ShipBuildingState extends GameState {
         return printComponent.toString();
     }
 
+    public void setSecondTimerFinished(boolean bool) {
+        this.secondTimerFinished = bool;
+    }
+
+    public boolean getThirdTimerFinished() {
+        return thirdTimerStarted;
+    }
+
     //DA FARE
     @Override
     public String takeUncoveredComponent(Player player, int index) {
@@ -376,6 +378,8 @@ public class ShipBuildingState extends GameState {
     }
 
     // NOT IMPLEMENTED:
+    @Override
+    public void chooseCabine(Player player, Cabine cabine) {throw new IllegalStateException("Wrong State");}
     @Override
     public void activate(Player player, BatteryComponent batteryComponent) {throw new IllegalStateException("Wrong State");}
     @Override

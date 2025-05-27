@@ -40,10 +40,11 @@ public class DefendBigMeteor extends MeteorSwarmState{
 
     @Override
     public void ready(Player player) {
-        if(getReady().contains(player))
+        int playerIndex = game.getPlayerIndex(player);
+        System.out.println(playerIndex);
+        if(getReady().get(playerIndex) == 1)
             throw new IllegalStateException("Already ready");
 
-        int playerIndex = game.getPlayerIndex(player);
         setReady(playerIndex);
 
         if(getReadySize() == getDefended().size()){
@@ -92,7 +93,7 @@ public class DefendBigMeteor extends MeteorSwarmState{
         // Random dice result:
         setDiceResult();
         Point diceResultPoint = getDiceResult();
-        this.diceResult = diceResultPoint.x + diceResultPoint.y - 1;
+        this.diceResult = diceResultPoint.x + diceResultPoint.y - 2;
 
         initDefended();
         initReady();

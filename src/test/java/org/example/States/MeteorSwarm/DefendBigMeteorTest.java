@@ -22,17 +22,14 @@ import static org.example.EnumerationType.Direction.FRONT;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class DefendBigMeteorTest {
-    private Game game;
-    private Player player1;
-    private Player player2;
+    private Player player1, player2;
     List<MutablePair<Player, Integer>> ranking;
     private Ship ship;
     private DefendBigMeteor state;
-    private MeteorSwarm card;
 
     @BeforeEach
     public void setup() {
-        game = new Game();
+        Game game = new Game();
         player1 = new Player("Giovanni", Color.RED, 1);
         player2 = new Player("Allegra", Color.GREEN, 1);
         ranking = new ArrayList<>();
@@ -44,21 +41,20 @@ public class DefendBigMeteorTest {
         ship.putComponent(5, 6, cannon);
         Deque<Meteor> meteors  = new LinkedList<>();
         meteors.add(new Meteor(FRONT, BIG));
-        card = new MeteorSwarm(meteors, 1, 1);
+        MeteorSwarm card = new MeteorSwarm(meteors, 1, 1);
         card.playCard(game);
         state = new DefendBigMeteor(game, FRONT, card);
+        state.start();
     }
 
     @Test
     public void testStartDefendsAutomaticallyWithSingleCannon() {
-        state.start();
         assertEquals(0, state.getDefended(0));
         assertEquals(2, state.getReadySize());
     }
 
     @Test
     public void testActivateThenPass() {
-        state.start();
         state.setDefended(0, 2);
         BatteryComponent battery = new BatteryComponent(SMOOTH, SMOOTH, SMOOTH, FUNCTION, 1, 2);
         battery.setAvailable(1);
@@ -73,7 +69,6 @@ public class DefendBigMeteorTest {
 
     @Test
     public void testReadyWhenAlreadyReadyThrows() {
-        state.start();
         state.setDefended(0, 1);
         state.ready(player1);
         assertThrows(IllegalStateException.class, () -> state.ready(player1));
@@ -81,14 +76,12 @@ public class DefendBigMeteorTest {
 
     @Test
     public void testPassWhenInvalidStateThrows() {
-        state.start();
         state.setDefended(0, 0);
         assertThrows(IllegalStateException.class, () -> state.pass(player1));
     }
 
     @Test
     public void testActivateWithUnavailableBatteryThrows() {
-        state.start();
         state.setDefended(0, 2);
         BatteryComponent battery = new BatteryComponent(SMOOTH, SMOOTH, SMOOTH, FUNCTION, 1, 2);
         battery.setAvailable(0);
