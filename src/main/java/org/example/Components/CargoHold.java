@@ -22,13 +22,16 @@ public class CargoHold extends Component{
     }
 
     @Override
-    public String showComponent(){
-        return "CargoHold!\n\n"  + super.showComponent();
+    public String printComponent() {
+        return "📦 ";
     }
 
     @Override
-    public String printComponent() {
-        return "  📦  ";
+    public String showComponent(){
+        String result = getNumOfCargoByColor(Color.BLUE) + "─" + getGraphicalConnectionType(front, Direction.FRONT) + "─" + getNumOfCargoByColor(Color.GREEN)+ "\n";
+        result += getGraphicalConnectionType(left, Direction.LEFT) + printComponent() + getGraphicalConnectionType(right, Direction.RIGHT) + "\n";
+        result += getNumOfCargoByColor(Color.YELLOW) + "─" + getGraphicalConnectionType(back, Direction.BACK) + "─" + getNumOfCargoByColor(Color.RED) +"\n";
+        return result;
     }
 
     public boolean getSpecial() {

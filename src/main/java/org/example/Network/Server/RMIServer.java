@@ -734,7 +734,7 @@ public class RMIServer implements VirtualServer {
         VirtualView client = clientMap.get(nickname);
         try{
             controller.takeComponent(player);
-            client.receiveMessage("You picked a: " + player.getShip().getTookComponent().showComponent());
+            client.receiveMessage("You picked a:\n" + player.getShip().getTookComponent().showComponent());
         } catch(IllegalStateException | NullPointerException e){
             client.receiveError(e.getMessage());
         }
@@ -771,7 +771,7 @@ public class RMIServer implements VirtualServer {
         VirtualView client = clientMap.get(nickname);
 
         try{
-            client.receiveMessage(controller.printShip(player));
+            client.receiveMessage(player.printShipWithRecap());
         }catch(IllegalArgumentException e){
             client.receiveError(e.getMessage());
         }

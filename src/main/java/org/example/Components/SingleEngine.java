@@ -9,12 +9,7 @@ public class SingleEngine extends Component{
 
     @Override
     public String printComponent() {
-        return " 🚂" + " ";
-    }
-
-    @Override
-    public String showComponent(){
-        return "Single Engine!\n\n"  + super.showComponent();
+        return "🚂";
     }
 
     @Override

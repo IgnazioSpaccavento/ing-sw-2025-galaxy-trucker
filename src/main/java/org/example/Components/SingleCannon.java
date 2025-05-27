@@ -8,12 +8,7 @@ public class SingleCannon extends Component{
     }
 
     @Override
-    public String showComponent(){
-        return "Single Cannon!\n\n"  + super.showComponent();
-    }
-    
-    @Override
     public String printComponent() {
-        return " 🔫" + " ";
+        return " 🔫";
     }
 }

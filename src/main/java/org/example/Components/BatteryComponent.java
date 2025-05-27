@@ -14,13 +14,16 @@ public class BatteryComponent extends Component {
     }
 
     @Override
-    public String showComponent(){
-        return "Battery!\n\n"  + super.showComponent();
+    public String printComponent() {
+        return "🔋 ";
     }
 
     @Override
-    public String printComponent() {
-        return "  🔋  ";
+    public String showComponent(){
+        String result = "┌─" + getGraphicalConnectionType(front, Direction.FRONT) + "─┐\n";
+        result += getGraphicalConnectionType(left, Direction.LEFT) + printComponent() + getGraphicalConnectionType(right, Direction.RIGHT) + "\n";
+        result += capacity + "─" + getGraphicalConnectionType(back, Direction.BACK) + "─┘\n";
+        return result;
     }
 
     public int getAvailableSpace(){return this.capacity - this.available;}
