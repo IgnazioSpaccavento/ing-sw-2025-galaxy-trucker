@@ -26,12 +26,12 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
         this.stub = stub;
     }
 
-    public void run() throws RemoteException {
+    public void run() throws RemoteException, IllegalAccessException {
         try{
             stub.connect(this);
         } catch (IllegalAccessException e){
             System.err.println(e.getMessage());
-            System.exit(1);
+            throw new IllegalAccessException("Server full");
         }
 
         String nickname = associatedPlayer.getNickname();

@@ -83,7 +83,6 @@ public class ServerManager {
                             client.ping();
                         } catch (RemoteException e) {
                             System.out.println("The client has disconnected!");
-                            iterator.remove();
                             manageDisconnection(client);
                         }
                     }
@@ -120,6 +119,7 @@ public class ServerManager {
                 sColor = "yellow";
             disconnectedPlayerColor.put(crashedClient, sColor);
             game.disconnectPlayer(playerMap.get(crashedClient));
+            clients.remove(client);
             clientMap.remove(crashedClient);
             playerMap.remove(crashedClient);
             nicknames.remove(crashedClient);
@@ -194,7 +194,7 @@ public class ServerManager {
 
     public void connect(VirtualView client) throws IllegalAccessException {
         synchronized (clients) {
-            if (clients.size() >= serverCapacity) {
+            if (clients.size() == serverCapacity) {
                 throw new IllegalAccessException("Server full");
             }
         }

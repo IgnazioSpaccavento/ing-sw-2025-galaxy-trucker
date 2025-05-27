@@ -252,9 +252,9 @@ public class Game {
                 int oldPosition = p.getValue();
                 disconnectedPlayers.remove(toReconnect);
                 do{
-                    for(int i = 0; i < ranking.size(); i++){
-                        if(oldPosition == ranking.get(i).getValue())
-                            oldPosition++;
+                    for (MutablePair<Player, Integer> playerIntegerMutablePair : ranking) {
+                        if (oldPosition == playerIntegerMutablePair.getValue())
+                            oldPosition--;
                         else end = true;
                     }
                 }while(!end);
@@ -263,7 +263,6 @@ public class Game {
                 Collections.sort(ranking, Comparator.comparing(MutablePair<Player, Integer>::getValue).reversed());
             }
         }
-        disconnectedPlayers.remove(player);
         connectedPlayers.add(player);
     }
 }

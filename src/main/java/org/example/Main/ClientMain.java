@@ -40,7 +40,11 @@ public class ClientMain {
             VirtualServer stub = (VirtualServer) registry.lookup("GameServer");
 
             RMIClient client = new RMIClient(stub);
-            client.run();
+            try{
+                client.run();
+            } catch (IllegalAccessException e) {
+                System.exit(1);
+            }
         } catch (Exception e) {
             System.err.println("Client exception: " + e.getMessage());
         }
