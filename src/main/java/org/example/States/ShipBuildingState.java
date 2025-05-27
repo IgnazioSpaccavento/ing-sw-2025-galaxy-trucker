@@ -330,7 +330,7 @@ public class ShipBuildingState extends GameState {
             currentRow.add("#" + i + ":  \n" + uncoveredComponents.get(i).showComponent());
             currentRowCount++;
             
-            if (currentRowCount == 4 || i == totalComponents - 1) {
+            if (currentRowCount == 14 || i == totalComponents - 1) {
                 componentRows.add(new ArrayList<>(currentRow));
                 currentRow.clear();
                 currentRowCount = 0;

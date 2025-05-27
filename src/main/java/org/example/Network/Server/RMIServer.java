@@ -734,7 +734,7 @@ public class RMIServer implements VirtualServer {
         VirtualView client = clientMap.get(nickname);
         try{
             controller.takeComponent(player);
-            client.receiveMessage("You picked a:\n" + player.getShip().getTookComponent().showComponent());
+            client.receiveMessage("Your hand:\n" + player.getShip().getTookComponent().showComponent());
         } catch(IllegalStateException | NullPointerException e){
             client.receiveError(e.getMessage());
         }
@@ -821,6 +821,31 @@ public class RMIServer implements VirtualServer {
                     result.append(enemyLine);
                     if (e < enemyShips.size() - 1) result.append(" ".repeat(spaceBetween));
                 }
+                result.append("\n");
+            }
+
+            // Calcola la posizione orizzontale della legenda (a destra della nave)
+            int maxLenShip = 0;
+            for (String l : mainBlock) {
+                if (l.length() > maxLenShip) maxLenShip = l.length();
+            }
+            int padding = 6;
+            int recapPosition = maxLenShip + padding;
+
+            // Trova la larghezza massima della recap per l'allineamento
+            String[] recapLines = player.recap().split("\n");
+            int recapWidth = 0;
+            for (String l : recapLines) {
+                if (l.length() > recapWidth) recapWidth = l.length();
+            }
+
+            // Aggiungi il TookComponent sotto la recap, allineato a destra
+            result.append(" ".repeat(recapPosition));
+            result.append("Took Component:\n");
+            String tookComponent = controller.printTookComponent(player);
+            for (String line : tookComponent.split("\n")) {
+                result.append(" ".repeat(recapPosition));
+                result.append(line);
                 result.append("\n");
             }
 

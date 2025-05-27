@@ -30,14 +30,14 @@ import org.example.EnumerationType.Direction;
 public abstract class Ship{
     private Map<Class<? extends Component>, List<MutablePair<Component, Point>>> componentTypeLists;
 
-    private final List<Component> lostComponents;
-    private final int numBatteries;
+    private List<Component> lostComponents;
+    private int numBatteries;
     private int numAstronaut;
 
     // Ship building state:
     private int bookableComponent;
     private Component tookComponent;
-    private final List<Component> bookedComponents;
+    private List<Component> bookedComponents;
     protected Component shipMatrix[][];
 
     Map<Point, List<Point>> adjacencyList;
@@ -597,7 +597,7 @@ public abstract class Ship{
         if (hasO) directionShield += "O";
 
         if(directionShield.length() == 0){
-            directionShield = "NO";
+            directionShield = "none";
         }
 
         return directionShield;

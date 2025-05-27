@@ -1,10 +1,7 @@
 package org.example.AdventureCard;
 
-import org.example.Components.Component;
-import org.example.EnumerationType.ConnectionType;
 import org.example.Game;
 import org.example.Player;
-import org.example.Ship.Ship;
 import org.example.States.DrawCardState;
 import org.example.States.NoActionState;
 
