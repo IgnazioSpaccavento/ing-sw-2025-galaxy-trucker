@@ -6,6 +6,9 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Stack;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
 
 import org.example.AdventureCard.AdventureCard;
 import org.example.Components.BatteryComponent;
@@ -25,10 +28,16 @@ import org.example.Ship.Ship;
 import org.json.simple.parser.ParseException;
 
 public class ShipBuildingState extends GameState {
-    private Stack<Component> allTheComponents;
-    private List<List<AdventureCard>> smallDecks;
-    private List<Component> uncoveredComponents;
-    private List<MutablePair<Player, Integer>> initialRanking;
+    private final Stack<Component> allTheComponents;
+    private final List<List<AdventureCard>> smallDecks;
+    private final List<Component> uncoveredComponents;
+    private final List<MutablePair<Player, Integer>> initialRanking;
+    private final ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(1);
+    private boolean secondTimerFinished = false;
+    private boolean thirdTimerStarted = false;
+    private boolean readyCalled = false;
+    private boolean timeOut = false;
+
 
     public ShipBuildingState(Game game) throws IOException, ParseException {
         super(game);
@@ -38,6 +47,28 @@ public class ShipBuildingState extends GameState {
         this.smallDecks = game.getSmallDecks();
         uncoveredComponents = new ArrayList<>();
         initialRanking = new ArrayList<>();
+        if (game.getLevel() == 2) {
+            scheduler.schedule(() -> {
+                System.out.println("First hourglass finished");
+                System.out.println("Second hourglass started");
+                scheduler.schedule(() -> {
+                    System.out.println("Second hourglass finished");
+                    secondTimerFinished = true;
+                    tryStartThirdTimer();
+                }, 90, TimeUnit.SECONDS);
+            }, 90, TimeUnit.SECONDS);
+        }
+    }
+
+    private void tryStartThirdTimer() {
+        if (readyCalled && secondTimerFinished && !thirdTimerStarted) {
+            System.out.println("Third hourglass started");
+            thirdTimerStarted = true;
+            scheduler.schedule(() -> {
+                System.out.println("Third hourglass finished : TIMEOUT");
+                timeOut = true;
+            }, 90, TimeUnit.SECONDS);
+        }
     }
 
     @Override
@@ -62,7 +93,7 @@ public class ShipBuildingState extends GameState {
     @Override
     public void ready(Player player) {
         MutablePair<Player, Integer> readyPlayer;
-        if(initialRanking.size() == 0){
+        if(initialRanking.isEmpty()){
             readyPlayer = new MutablePair<>(player, 0);
             initialRanking.add(readyPlayer);
         }
@@ -71,14 +102,27 @@ public class ShipBuildingState extends GameState {
             initialRanking.add(new MutablePair<>(player, pos));
         }
 
+        if (game.getLevel() == 2) {
+            readyCalled = true;
+            tryStartThirdTimer();
+        }
+
         if(initialRanking.size() == game.getNumPlayers()){
             game.setRanking(initialRanking);
-            game.setNewGameState(new DrawCardState(game));
+            if(game.getLevel() == 1) {
+                game.setNewGameState(new DrawCardState(game));
+            }
+            if (game.getLevel() == 2) {
+                game.setNewGameState(new PopulateShipState(game));
+            }
         }
     }
 
     @Override
     public List<AdventureCard> pickDeck(Player player, int deckIndex) {
+        if(timeOut) {
+            throw new IllegalStateException("Time out!");
+        }
         if(deckIndex == 0)
             throw new IllegalArgumentException("This is a secret yet!");
         if(deckIndex > 3)
@@ -88,6 +132,9 @@ public class ShipBuildingState extends GameState {
 
     @Override
     public void putComponent(Player player, int x, int y) {
+        if(timeOut) {
+            throw new IllegalStateException("Time out!");
+        }
         if(x >= 10 || x <= 4 || y >= 11 || y <= 3)
             throw new NullPointerException("That's not even an existing point in the Universe!");
 
@@ -115,6 +162,9 @@ public class ShipBuildingState extends GameState {
 
     @Override
     public void bookComponent(Player player) {
+        if(timeOut) {
+            throw new IllegalStateException("Time out!");
+        }
         if(player.getShip().getBookableComponent() > 0){
             Ship ship = player.getShip();
             Component component = ship.leaveComponent();
@@ -131,6 +181,9 @@ public class ShipBuildingState extends GameState {
 
     @Override
     public void shiftClockWise90(Player player) {
+        if(timeOut) {
+            throw new IllegalStateException("Time out!");
+        }
         if(player.getShip().getTookComponent() != null) {
             player.getShip().getTookComponent().shiftClockWise90();
         }else{
@@ -140,6 +193,9 @@ public class ShipBuildingState extends GameState {
 
     @Override
     public void takeComponent(Player player) {
+        if(timeOut) {
+            throw new IllegalStateException("Time out!");
+        }
         Ship ship = player.getShip();
         if(allTheComponents.peek() != null){
             if(ship.getTookComponent() == null){
@@ -152,6 +208,9 @@ public class ShipBuildingState extends GameState {
 
     @Override
     public void leaveComponent(Player player){
+        if(timeOut) {
+            throw new IllegalStateException("Time out!");
+        }
         Ship ship = player.getShip();
         Component tookComponent = ship.getTookComponent();
 
@@ -162,6 +221,9 @@ public class ShipBuildingState extends GameState {
 
     @Override
     public void takeBookedComponent(Player player, int index){
+        if(timeOut) {
+            throw new IllegalStateException("Time out!");
+        }
         Ship ship = player.getShip();
         if(ship.getBookableComponent() == 2)
             throw new NullPointerException("You haven't booked any component yet!");
@@ -321,7 +383,6 @@ public class ShipBuildingState extends GameState {
     public void addAstronaut(Player player, Cabine cabin) {throw new IllegalStateException("Wrong State");}
     @Override
     public void addCargo(Player player, Color color){throw new IllegalStateException("Wrong State");}
-
     @Override
     public void addCargo(Player player, Color color, CargoHold cargoHold) {throw new IllegalStateException("Wrong State");}
     @Override

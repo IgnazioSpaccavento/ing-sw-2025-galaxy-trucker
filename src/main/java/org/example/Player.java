@@ -8,6 +8,10 @@ import org.example.Ship.Ship;
 import org.example.Ship.ShipOne;
 import org.example.Ship.ShipTwo;
 
+import java.awt.*;
+import java.io.Serializable;
+import java.util.Random;
+
 public class Player implements Serializable {
     private final String nickname;
     private final Color color;
@@ -65,7 +69,7 @@ public class Player implements Serializable {
         int labelWidth = 5;
         // Definisco la larghezza fissa per i valori
         int valueWidth = 5;
-        
+
         // Preparo i dati: etichette e valori
         String[][] data = new String[][]{
             {"🔫", String.valueOf(ship.getSingleCannonStrength())},
@@ -81,44 +85,44 @@ public class Player implements Serializable {
             {"💰", String.valueOf(credit)},
             {"🛡️", ship.getDirectionShield()}
         };
-        
+
         // Calcolo la larghezza totale della tabella (bordo a bordo)
         int totalWidth = labelWidth + valueWidth + 4; // +4 per i padding interni e bordi
-        
+
         // Creo la tabella
         StringBuilder recapShip = new StringBuilder();
-        
+
         // Bordo superiore
         recapShip.append("┌");
         for (int i = 0; i < totalWidth - 2; i++) recapShip.append("─");
         recapShip.append("┐\n");
-        
+
         // Righe con dati
         for (String[] row : data) {
             recapShip.append("│ ");
-            
+
             // Etichetta (emoji + :)
             recapShip.append(row[0]).append(": ");
-            
+
             // Padding tra etichetta e valore per allineare i valori
             int labelPadding = labelWidth - (row[0].length() + 2); // +2 per ": "
             for (int i = 0; i < labelPadding; i++) recapShip.append(" ");
-            
+
             // Valore allineato
             recapShip.append(row[1]);
-            
+
             // Padding finale per arrivare al bordo destro
             int valuePadding = valueWidth - row[1].length();
             for (int i = 0; i < valuePadding; i++) recapShip.append(" ");
-            
+
             recapShip.append(" │\n");
         }
-        
+
         // Bordo inferiore
         recapShip.append("└");
         for (int i = 0; i < totalWidth - 2; i++) recapShip.append("─");
         recapShip.append("┘\n");
-        
+
         return recapShip.toString();
     }
 
@@ -141,23 +145,23 @@ public class Player implements Serializable {
 
         for (int i = 0; i < maxLines; i++) {
             StringBuilder line = new StringBuilder();
-            
+
             if (i < shipLines.length) {
                 line.append(shipLines[i]);
             }
-            
+
             int spacesToAdd = recapPosition - line.length();
             for (int j = 0; j < spacesToAdd; j++) {
                 line.append(" ");
             }
-            
+
             if (i < recapLines.length) {
                 line.append(recapLines[i]);
             }
-            
+
             result.append(line).append("\n");
         }
-        
+
         return result.toString();
     }
 

@@ -24,17 +24,19 @@ import static org.example.EnumerationType.ConnectionType.FUNCTION;
 import static org.example.EnumerationType.ConnectionType.SMOOTH;
 import org.example.EnumerationType.Direction;
 
+import static org.example.EnumerationType.ConnectionType.*;
+
 public abstract class Ship{
     private Map<Class<? extends Component>, List<MutablePair<Component, Point>>> componentTypeLists;
 
-    private List<Component> lostComponents;
-    private int numBatteries;
+    private final List<Component> lostComponents;
+    private final int numBatteries;
     private int numAstronaut;
 
     // Ship building state:
     private int bookableComponent;
     private Component tookComponent;
-    private List<Component> bookedComponents;
+    private final List<Component> bookedComponents;
     protected Component shipMatrix[][];
 
     Map<Point, List<Point>> adjacencyList;
@@ -111,6 +113,8 @@ public abstract class Ship{
         return this.numBatteries;
     }
     public Component getComponent(int x, int y) {return this.shipMatrix[x][y];}
+
+    public List<Component> getLostComponents() {return this.lostComponents;}
 
     public List<MutablePair<Component, Point>> getComponentType(Class<? extends Component> type) {
         return componentTypeLists.getOrDefault(type, Collections.emptyList());
@@ -399,6 +403,8 @@ public abstract class Ship{
         shipPrinting += "⚙️ - StructuralModules\n";
         shipPrinting += "👽 - VitalSupport\n";
         shipPrinting += "📦 - CargoHold\n";
+        shipPrinting += "⬜ - Empty\n";
+        shipPrinting += "❌ - NotPlaceble\n\n";
 
         shipPrinting += "Connection Types Legend:\n";
         shipPrinting += "Front/Back: Universal: 3 - Double: 2 - Single: 1 - Function: ↑/↓ - Smooth: ─\n";
@@ -421,7 +427,7 @@ public abstract class Ship{
         for (int row = 5; row <= 9; row++) {
             // Array per memorizzare le 3 righe di ogni componente
             String[] rowLines = new String[]{"", "", ""};
-            
+
             // Aggiungiamo il numero di riga all'inizio della prima riga
             rowLines[0] = row + "   ";
             rowLines[1] = "    ";
@@ -432,7 +438,7 @@ public abstract class Ship{
                 if (component != null) {
                     // Otteniamo la rappresentazione del componente
                     String[] componentLines = component.showComponent().split("\n");
-                    
+
                     // Aggiungiamo ogni riga alla riga corrispondente
                     for (int i = 0; i < componentLines.length && i < 3; i++) {
                         rowLines[i] += componentLines[i] + "   ";
@@ -444,12 +450,12 @@ public abstract class Ship{
                     rowLines[2] += "      " + "   ";
                 }
             }
-            
+
             // Aggiungiamo le righe al risultato finale
             for (String line : rowLines) {
                 shipPrinting += line + "\n";
             }
-            
+
             // Aggiungiamo uno spazio vuoto solo se non siamo all'ultima riga
             if (row < 9) {
                 shipPrinting += "\n";
@@ -470,6 +476,49 @@ public abstract class Ship{
         return false;
     }
 
+
+    public int getExposedConnectors() {
+        int numExposed = 0;
+        for (int i = 0; i < 12; i++) {
+            for (int j = 0; j < 12; j++) {
+                if (i != 11) {
+                    if (((shipMatrix[i + 1][j].getId() == -1) || (shipMatrix[i + 1][j].getId() == -2)) &&
+                            (shipMatrix[i][j].getRight().equals(UNIVERSAL) || shipMatrix[i][j].getRight().equals(SINGLE) || shipMatrix[i][j].getRight().equals(DOUBLE))) {
+                        numExposed++;
+                    }
+                }
+                if (i != 0) {
+                    if (((shipMatrix[i - 1][j].getId() == -1) || (shipMatrix[i - 1][j].getId() == -2)) &&
+                            (shipMatrix[i][j].getLeft().equals(UNIVERSAL) || shipMatrix[i][j].getLeft().equals(SINGLE) || shipMatrix[i][j].getLeft().equals(DOUBLE))) {
+                        numExposed++;
+                    }
+                }
+                if (j != 11) {
+                    if (((shipMatrix[i][j + 1].getId() == -1) || (shipMatrix[i][j + 1].getId() == -2)) &&
+                            (shipMatrix[i][j].getFront().equals(UNIVERSAL) || shipMatrix[i][j].getFront().equals(SINGLE) || shipMatrix[i][j].getFront().equals(DOUBLE))) {
+                        numExposed++;
+                    }
+                }
+                if (j != 0) {
+                    if (((shipMatrix[i][j - 1].getId() == -1) || (shipMatrix[i][j - 1].getId() == -2)) &&
+                            (shipMatrix[i][j].getBack().equals(UNIVERSAL) || shipMatrix[i][j].getBack().equals(SINGLE) || shipMatrix[i][j].getBack().equals(DOUBLE))) {
+                        numExposed++;
+                    }
+                }
+            }
+        }
+        return numExposed;
+    }
+
+    public List<Color> getCargo() {
+        List<Color> cargos = new ArrayList<>();
+        List<MutablePair<Component, Point>> listCargo = getComponentType(CargoHold.class);
+        for(MutablePair<Component, Point> pair : listCargo){
+            CargoHold cargoHold = (CargoHold) pair.getKey();
+            cargos.addAll(cargoHold.getCargo());
+        }
+        return cargos;
+    }
 
     public String printBookedComponent() {
         String bookedComponent = "";

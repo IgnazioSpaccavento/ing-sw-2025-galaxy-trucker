@@ -39,7 +39,6 @@ public abstract class OpenSpaceState extends GameState{
             selectedEngines.add(i, new ArrayList<>());
     }
 
-
     // readyPlayer:
     public void setReady(Player player){
         readyPlayer.add(player);

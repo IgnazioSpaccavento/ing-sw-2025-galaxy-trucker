@@ -9,12 +9,12 @@ public class Cabine extends Component {
     private int numAstronauts;
     private boolean purpleAlien;
     private boolean brownAlien;
-    private boolean isCentral;
+    private final boolean isCentral;
     private boolean infected;
 
     public Cabine(ConnectionType front, ConnectionType left, ConnectionType right, ConnectionType back, int id, boolean isCentral) {
         super(front, left, right, back, id);
-        numAstronauts = 0;
+        numAstronauts = 2;
         purpleAlien = false;
         brownAlien = false;
         this.isCentral = isCentral;
@@ -66,5 +66,8 @@ public class Cabine extends Component {
     // Alien Manager:
     public boolean hasPurpleAlien(){return purpleAlien;}
     public boolean hasBrownAlien(){return brownAlien;}
+
+    public void removeBrownAlien(){brownAlien = false;}
+    public void removePurpleAlien(){purpleAlien = false;}
 
 }
