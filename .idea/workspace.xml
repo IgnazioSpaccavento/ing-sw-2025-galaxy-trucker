@@ -6,48 +6,14 @@
   <component name="ChangeListManager">
     <list default="true" id="223026be-a803-4eb5-ae1d-d327e9f9168e" name="Changes" comment="merge main into greta">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/AdventureCard/StarDust.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/AdventureCard/StarDust.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Main/ServerManager.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Main/ServerManager.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Player.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Player.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Ship/Ship.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Ship/Ship.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/States/ShipBuildingState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/States/ShipBuildingState.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/AdventureCard/StarDust.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/AdventureCard/StarDust.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Main/ServerManager.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/Main/ServerManager.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Player.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/Player.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Ship/Ship.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/Ship/Ship.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/States/ShipBuildingState.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/States/ShipBuildingState.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/test-classes/org/example/AdventureCard/AbandonedShipTest.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/test-classes/org/example/AdventureCard/AbandonedStationTest.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/test-classes/org/example/AdventureCard/CombatZoneTest.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/test-classes/org/example/AdventureCard/ExternalAttack/ExternalAttackTest.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/test-classes/org/example/AdventureCard/MeteorSwarmTest.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/test-classes/org/example/AdventureCard/PiratesTest.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/test-classes/org/example/AdventureCard/PlanetsTest.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/test-classes/org/example/AdventureCard/SlaversTest.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/test-classes/org/example/AdventureCard/SmugglersTest.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/test-classes/org/example/AdventureCard/StarDustTest.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/test-classes/org/example/Components/ComponentTest.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/test-classes/org/example/DataStructures/MutablePairTest.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/test-classes/org/example/Ship/ShipOneTest.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/test-classes/org/example/Ship/ShipTest.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/test-classes/org/example/Ship/ShipTwoTest.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/test-classes/org/example/States/AbandonedShip/LandShipTest.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/test-classes/org/example/States/AbandonedStation/CargoStationTest.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/test-classes/org/example/States/AbandonedStation/LandStationTest.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/test-classes/org/example/States/CombatZone/DeclareCannonStateTest.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/test-classes/org/example/States/CombatZone/ZoneThree/DefendCannonFireStateTest.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/test-classes/org/example/States/CombatZone/ZoneTwo/ChooseAstronautStateTest.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/test-classes/org/example/States/CombatZone/ZoneTwo/DeclareEnginePowerStateTest.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/test-classes/org/example/States/CombatZone/ZoneTwo/RemoveCargoStateTest.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/test-classes/org/example/States/MeteorSwarm/DefendSmallMeteorTest.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/test-classes/org/example/States/OpenSpace/ActivateEngineStateTest.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/test-classes/org/example/States/OpenSpace/OpenSpaceStateTest.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/test-classes/org/example/States/Pirates/BigCannonFireStateTest.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/test-classes/org/example/States/Pirates/ChooseToAttackStateTest.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/test-classes/org/example/States/Pirates/DeclareCannonPowerStateTest.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/test-classes/org/example/States/Pirates/SmallCannonFireStateTest.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/test-classes/org/example/States/Planets/LandPlanetTest.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/test-classes/org/example/States/Planets/PlanetCargoTest.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Main/ClientMain.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Main/ClientMain.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Main/ServerMain.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Main/ServerMain.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Network/Client/ClientHandler.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Network/Client/ClientHandler.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Network/Lobby/Lobby.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Network/Lobby/Lobby.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Main/ClientMain.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/Main/ClientMain.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Main/ServerMain.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/Main/ServerMain.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Network/Client/ClientHandler.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/Network/Client/ClientHandler.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Network/Lobby/Lobby.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/Network/Lobby/Lobby.class" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -190,7 +156,7 @@
     "com.intellij.testIntegration.createTest.CreateTestDialog.defaultLibrary": "JUnit5",
     "com.intellij.testIntegration.createTest.CreateTestDialog.defaultLibrarySuperClass.JUnit5": "",
     "com.intellij.testIntegration.createTest.CreateTestDialog.includeInheritedMembers": "true",
-    "git-widget-placeholder": "Merging main",
+    "git-widget-placeholder": "michele",
     "ignore.virus.scanning.warn.message": "true",
     "kotlin-language-version-configured": "true",
     "last_directory_selection": "/Users/mike03/ing-sw-2025-spaccavento-selva-severi-shin/target/generated-test-sources/test-annotations",
@@ -234,7 +200,7 @@
     </key>
   </component>
   <component name="RunManager" selected="Application.ClientMain">
-    <configuration name="ClientMain" type="Application" factoryName="Application" temporary="true" nameIsGenerated="true">
+    <configuration name="ClientMain" type="Application" factoryName="Application" singleton="false" temporary="true" nameIsGenerated="true">
       <option name="MAIN_CLASS_NAME" value="org.example.Main.ClientMain" />
       <module name="untitled" />
       <extension name="coverage">
@@ -294,6 +260,19 @@
       <extension name="coverage">
         <pattern>
           <option name="PATTERN" value="org.example.Network.Server.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="ServerMain" type="Application" factoryName="Application" nameIsGenerated="true">
+      <option name="MAIN_CLASS_NAME" value="org.example.Main.ServerMain" />
+      <module name="untitled" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="org.example.Main.*" />
           <option name="ENABLED" value="true" />
         </pattern>
       </extension>
@@ -363,6 +342,7 @@
       <method v="2" />
     </configuration>
     <list>
+      <item itemvalue="Application.ServerMain" />
       <item itemvalue="Application.TCPClient" />
       <item itemvalue="Application.RMIClient" />
       <item itemvalue="Application.RMIServer" />

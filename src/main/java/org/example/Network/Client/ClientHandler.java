@@ -113,19 +113,14 @@ public class ClientHandler implements Runnable, VirtualView {
                         break;
                     }
                     case "choose":{
-                        if (phrase.length == 3 && phrase[1].equals("planet")){
-                            manager.createNewRequest(new ChoosePlanetRequest(nickname, Integer.parseInt(phrase[2])));
-                        }
                         if (phrase.length >= 2 && phrase[1].equals("cabin") && phrase.length == 4){
                             manager.createNewRequest(new ChooseCabineRequest(nickname, Integer.parseInt(phrase[2]), Integer.parseInt(phrase[3])));
                         }
                         else if (phrase.length == 9 && phrase[1].equals("double") && phrase[2].equals("engine") && phrase[5].equals("+") && phrase[6].equals("battery")){
                             manager.createNewRequest(new ChooseDoubleEngineRequest(nickname, Integer.parseInt(phrase[3]), Integer.parseInt(phrase[4]), Integer.parseInt(phrase[7]), Integer.parseInt(phrase[8])));
                         }
-                        else if (phrase.length == 4 && phrase[1].equals("planet")){
-                            /// ////////////
-                            // DA IMPLEMENTARE
-                            /// ////////////
+                        else if (phrase.length == 3 && phrase[1].equals("planet")){
+                            manager.createNewRequest(new ChoosePlanetRequest(nickname, Integer.parseInt(phrase[2])));
                         }
                         else
                             System.err.println("Invalid 'choose' command.");

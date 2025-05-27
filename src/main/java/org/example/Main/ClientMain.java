@@ -1,6 +1,7 @@
 package org.example.Main;
 
 import org.example.Network.Client.RMIClient;
+import org.example.Network.Lobby.Lobby;
 import org.example.Network.Server.VirtualServer;
 
 import java.io.BufferedReader;
@@ -23,17 +24,44 @@ public class ClientMain {
         System.out.println("2 -> TCP");
         int choice = Integer.parseInt(sc.nextLine().trim());
 
+//        System.out.println("1 -> View active games");
+//        System.out.println("2 -> New Game");
+//        int choice2 = Integer.parseInt(sc.nextLine().trim());
+
+//        switch (choice2) {
+//            case 1: {
+//                for(String gameName : ServerMain.lobby.getActiveGames())
+//                    System.out.println("Room: " + gameName);
+//
+//                break;
+//            }
+//            case 2: {
+//                System.out.println("Choose a name for your room");
+//                ServerMain.lobby.createNewServerManager(sc.nextLine());
+//                break;
+//            }
+//        }
+
         switch (choice) {
-            case 1 -> startRMI();
-            case 2 -> startTCP();
-            default -> System.err.println("Invalid choice");
+            case 1: {
+                startRMI();
+                break;
+            }
+            case 2: {
+                startTCP();
+                break;
+            }
+            default: {
+                System.err.println("Invalid choice");
+                break;
+            }
         }
     }
 
     private static void startRMI() {
         try {
             String serverHost = "localhost";
-            int    serverPort = 1099;
+            int serverPort = 1099;
 
             System.setProperty("java.rmi.server.useCodebaseOnly", "false");
             Registry registry = LocateRegistry.getRegistry(serverHost, serverPort);
