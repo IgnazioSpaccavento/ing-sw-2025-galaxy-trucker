@@ -18,6 +18,9 @@ public class ClientMain {
     public static void main(String[] args) throws Exception {
         Scanner sc = new Scanner(System.in);
 
+        System.out.print("Inserisci l'indirizzo IP del server: ");
+        String serverIp = sc.nextLine().trim();
+
         System.out.println("Choose protocol:");
         System.out.println("1 -> RMI");
         System.out.println("2 -> TCP");
