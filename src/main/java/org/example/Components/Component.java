@@ -22,6 +22,8 @@ public abstract class Component {
         rotated = 0;
     }
 
+    public abstract String printEnemyComponent();
+
     public String showComponent(){
         String result = "┌─" + getGraphicalConnectionType(front, Direction.FRONT) + "─┐\n";
         result += getGraphicalConnectionType(left, Direction.LEFT) + printComponent() + getGraphicalConnectionType(right, Direction.RIGHT) + "\n";

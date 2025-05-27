@@ -9,6 +9,11 @@ public class SingleEngine extends Component{
 
     @Override
     public String printComponent() {
+        return "🚂 ";
+    }
+
+    @Override
+    public String printEnemyComponent() {
         return "🚂";
     }
 

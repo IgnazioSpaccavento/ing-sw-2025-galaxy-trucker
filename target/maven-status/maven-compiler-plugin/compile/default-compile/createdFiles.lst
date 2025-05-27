@@ -6,6 +6,7 @@ org/example/Components/DoubleEngine.class
 org/example/AdventureCard/Slavers.class
 org/example/AdventureCard/CombatZone$Effect.class
 org/example/DataStructures/MutablePair.class
+org/example/Network/RequestHandlers/TakeUncoveredComponent.class
 org/example/AdventureCard/AdventureCard.class
 org/example/Network/RequestHandlers/DrawCardRequest.class
 org/example/Network/RequestHandlers/DeselectDoubleCannonRequest.class
@@ -48,6 +49,7 @@ org/example/States/Slavers/DeclareCannonPowerState.class
 org/example/Components/SingleCannon.class
 org/example/Network/RequestHandlers/PickSmallDeckRequest.class
 org/example/Components/Component$1.class
+org/example/Network/RequestHandlers/ShowUncoveredComponent.class
 org/example/Components/CargoHold.class
 org/example/AdventureCard/CombatZone$Zone.class
 org/example/States/Slavers/ChooseToAttackState.class
@@ -77,6 +79,7 @@ org/example/Network/RequestHandlers/ChooseCabineRequest.class
 org/example/States/AbandonedShip/RemoveAstronautState.class
 org/example/Player.class
 org/example/Network/RequestHandlers/ReadyRequest.class
+org/example/Network/RequestHandlers/GetShipLegend.class
 org/example/Components/StructuralModules.class
 org/example/Controller/Client/ClientController.class
 org/example/GameView.class
@@ -100,6 +103,7 @@ org/example/AdventureCard/Pirates.class
 org/example/Network/RequestHandlers/BookComponentRequest.class
 org/example/States/CombatZone/ZoneThree/DefendCannonFireState.class
 org/example/States/Slavers/DefeatSlaversState.class
+org/example/Network/RequestHandlers/PrintBookedComponent.class
 org/example/Network/RequestHandlers/LeaveComponentRequest.class
 org/example/Network/Server/TCPServer.class
 org/example/Network/RequestHandlers/DeclareDoubleCannonRequest.class
@@ -115,6 +119,7 @@ org/example/States/CombatZone/ZoneTwo/RemoveCargoState.class
 org/example/States/NoActionState.class
 org/example/States/Smugglers/SmugglersState.class
 org/example/Ship/Ship$1.class
+org/example/States/PopulateShipState.class
 org/example/Network/RequestHandlers/AddCargoRequest.class
 org/example/States/AbandonedStation/CargoStation.class
 org/example/Components/Empty.class

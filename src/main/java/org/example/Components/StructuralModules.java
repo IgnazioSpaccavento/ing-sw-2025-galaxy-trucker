@@ -12,4 +12,9 @@ public class StructuralModules extends Component{
         return "⚙️";
     }
 
+    @Override
+    public String printEnemyComponent() {
+        return "⚙️";
+    }
+
 }

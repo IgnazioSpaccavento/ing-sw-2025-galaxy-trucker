@@ -27,6 +27,11 @@ public class CargoHold extends Component{
     }
 
     @Override
+    public String printEnemyComponent() {
+        return "📦";
+    }
+
+    @Override
     public String showComponent(){
         String result = getNumOfCargoByColor(Color.BLUE) + "─" + getGraphicalConnectionType(front, Direction.FRONT) + "─" + getNumOfCargoByColor(Color.GREEN)+ "\n";
         result += getGraphicalConnectionType(left, Direction.LEFT) + printComponent() + getGraphicalConnectionType(right, Direction.RIGHT) + "\n";

@@ -18,6 +18,11 @@ public class Shield extends Component{
     }
 
     @Override
+    public String printEnemyComponent() {
+        return "🛡️";
+    }
+
+    @Override
     public String showComponent(){
         String result = "┌─" + getGraphicalConnectionType(front, Direction.FRONT) + "─┐\n";
         result += getGraphicalConnectionType(left, Direction.LEFT) + printComponent() + getGraphicalConnectionType(right, Direction.RIGHT) + "\n";

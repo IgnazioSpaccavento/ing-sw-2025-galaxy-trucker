@@ -21,6 +21,7 @@ org/example/Ship/ShipOneTest.class
 org/example/Ship/ShipTest.class
 org/example/States/Slavers/ChooseToAttackStateTest.class
 org/example/AdventureCard/SlaversTest.class
+org/example/ComponentsTest.class
 org/example/States/CombatZone/ZoneTwo/RemoveCargoStateTest.class
 org/example/GameTest.class
 org/example/States/Pirates/SmallCannonFireStateTest.class
@@ -40,6 +41,7 @@ org/example/States/NoActionStateTest.class
 org/example/States/Smugglers/DeclareCannonPowerStateTest.class
 org/example/States/Pirates/ChooseToAttackStateTest.class
 org/example/States/Planets/PlanetCargoTest.class
+org/example/Components/ComponentTest.class
 org/example/AdventureCard/ExternalAttack/ExternalAttackTest.class
 org/example/AdventureCard/PlanetsTest.class
 org/example/States/AbandonedShip/RemoveAstronautStateTest.class

@@ -11,4 +11,9 @@ public class SingleCannon extends Component{
     public String printComponent() {
         return " 🔫";
     }
+
+    @Override
+    public String printEnemyComponent() {
+        return "🔫";
+    }
 }

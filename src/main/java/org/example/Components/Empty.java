@@ -1,7 +1,6 @@
 package org.example.Components;
 
 import org.example.EnumerationType.ConnectionType;
-import org.example.EnumerationType.Direction;
 
 public class Empty extends Component {
 
@@ -11,7 +10,12 @@ public class Empty extends Component {
 
     @Override
     public String printComponent() {
-        return "";
+        return "◻️";
+    }
+
+    @Override
+    public String printEnemyComponent() {
+        return "◻️";
     }
 
     @Override

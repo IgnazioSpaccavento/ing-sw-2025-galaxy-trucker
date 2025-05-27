@@ -20,11 +20,12 @@ import org.example.Components.Shield;
 import org.example.Components.SingleCannon;
 import org.example.Components.SingleEngine;
 import org.example.DataStructures.MutablePair;
+import static org.example.EnumerationType.ConnectionType.DOUBLE;
 import static org.example.EnumerationType.ConnectionType.FUNCTION;
+import static org.example.EnumerationType.ConnectionType.SINGLE;
 import static org.example.EnumerationType.ConnectionType.SMOOTH;
+import static org.example.EnumerationType.ConnectionType.UNIVERSAL;
 import org.example.EnumerationType.Direction;
-
-import static org.example.EnumerationType.ConnectionType.*;
 
 public abstract class Ship{
     private Map<Class<? extends Component>, List<MutablePair<Component, Point>>> componentTypeLists;
@@ -414,32 +415,41 @@ public abstract class Ship{
         return shipPrinting;
     }
 
+    public String printEnemyShip(){
+        String shipPrinting = "";
+
+        for (int row = 5; row <= 9; row++) {
+            for (int col = 4; col <= 10; col++) {
+                shipPrinting += shipMatrix[row][col].printEnemyComponent();
+            }
+            shipPrinting += "\n";
+        }
+
+        return shipPrinting;
+    }
+
     public String printShip() {
 
         String shipPrinting = "";
 
         shipPrinting += "    ";
         for (int col = 4; col <= 10; col++) {
-            shipPrinting += "   " + col + "   ";
+            shipPrinting += "  " + col + "     ";
         }
-        shipPrinting += "\n\n";
+        shipPrinting += "\n";
 
         for (int row = 5; row <= 9; row++) {
-            // Array per memorizzare le 3 righe di ogni componente
             String[] rowLines = new String[]{"", "", ""};
 
-            // Aggiungiamo il numero di riga all'inizio della prima riga
-            rowLines[0] = row + "   ";
-            rowLines[1] = "    ";
+            rowLines[0] = "    ";
+            rowLines[1] = row + "   ";
             rowLines[2] = "    ";
 
             for (int col = 4; col <= 10; col++) {
                 Component component = shipMatrix[row][col];
                 if (component != null) {
-                    // Otteniamo la rappresentazione del componente
                     String[] componentLines = component.showComponent().split("\n");
 
-                    // Aggiungiamo ogni riga alla riga corrispondente
                     for (int i = 0; i < componentLines.length && i < 3; i++) {
                         rowLines[i] += componentLines[i] + "   ";
                     }
@@ -451,12 +461,10 @@ public abstract class Ship{
                 }
             }
 
-            // Aggiungiamo le righe al risultato finale
             for (String line : rowLines) {
                 shipPrinting += line + "\n";
             }
 
-            // Aggiungiamo uno spazio vuoto solo se non siamo all'ultima riga
             if (row < 9) {
                 shipPrinting += "\n";
             }
@@ -465,9 +473,6 @@ public abstract class Ship{
         return shipPrinting;
     }
 
-
-
-    // Verify component by Point
     public boolean isCabine(int x, int y){
         List<MutablePair<Component, Point>> cabines = this.getComponentType(Cabine.class);
         for(MutablePair<Component, Point> p : cabines)

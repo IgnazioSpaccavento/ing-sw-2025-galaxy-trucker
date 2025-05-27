@@ -116,6 +116,7 @@
 /Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/States/Planets/LandPlanet.java
 /Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/States/Planets/PlanetCargo.java
 /Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/States/Planets/PlanetsState.java
+/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/States/PopulateShipState.java
 /Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/States/ShipBuildingState.java
 /Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/States/Slavers/ChooseToAttackState.java
 /Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/States/Slavers/DeclareCannonPowerState.java

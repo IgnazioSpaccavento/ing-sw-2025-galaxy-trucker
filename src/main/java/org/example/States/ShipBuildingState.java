@@ -316,11 +316,10 @@ public class ShipBuildingState extends GameState {
     @Override
     public String printUncoveredComponent(Player player){
         StringBuilder printComponent = new StringBuilder();
-        printComponent.append("Componenti scoperti aggiornati:\n");
         int totalComponents = uncoveredComponents.size();
         
         if (totalComponents == 0) {
-            return "Nessun componente scoperto disponibile.";
+            return "No uncovered components found.";
         }
 
         List<List<String>> componentRows = new ArrayList<>();
@@ -328,7 +327,7 @@ public class ShipBuildingState extends GameState {
         int currentRowCount = 0;
         
         for (int i = 0; i < totalComponents; i++) {
-            currentRow.add("Componente #" + i + ":\n" + uncoveredComponents.get(i).showComponent());
+            currentRow.add("#" + i + ":  \n" + uncoveredComponents.get(i).showComponent());
             currentRowCount++;
             
             if (currentRowCount == 4 || i == totalComponents - 1) {

@@ -8,10 +8,6 @@ import org.example.Ship.Ship;
 import org.example.Ship.ShipOne;
 import org.example.Ship.ShipTwo;
 
-import java.awt.*;
-import java.io.Serializable;
-import java.util.Random;
-
 public class Player implements Serializable {
     private final String nickname;
     private final Color color;
