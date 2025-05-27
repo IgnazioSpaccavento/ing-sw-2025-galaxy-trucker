@@ -11,14 +11,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Queue;
 
-import org.example.Components.Cabine;
-import org.example.Components.CargoHold;
-import org.example.Components.Component;
-import org.example.Components.Empty;
-import org.example.Components.NotPlaceble;
-import org.example.Components.Shield;
-import org.example.Components.SingleCannon;
-import org.example.Components.SingleEngine;
+import org.example.Components.*;
 import org.example.DataStructures.MutablePair;
 import static org.example.EnumerationType.ConnectionType.DOUBLE;
 import static org.example.EnumerationType.ConnectionType.FUNCTION;
@@ -30,8 +23,9 @@ import org.example.EnumerationType.Direction;
 public abstract class Ship{
     private final Map<Class<? extends Component>, List<MutablePair<Component, Point>>> componentTypeLists;
 
-    private final List<Component> lostComponents;
+    private List<Component> lostComponents;
     private int numAstronaut;
+    private int numBatteries;
 
     // Ship building state:
     private int bookableComponent;
@@ -48,6 +42,7 @@ public abstract class Ship{
         this.shipMatrix = new Component[12][12];
         this.componentTypeLists = new HashMap<>();
         this.adjacencyList = new HashMap<>();
+        this.numBatteries = 0;
 
         bookedComponents = new ArrayList<>();
     }
@@ -102,6 +97,8 @@ public abstract class Ship{
     public Component getTookComponent(){return tookComponent;}
 
     // Getters:
+
+    public int getNumBatteries() {return this.numBatteries;}
 
     public Component[][] getShipMatrix() {return this.shipMatrix;}
 
