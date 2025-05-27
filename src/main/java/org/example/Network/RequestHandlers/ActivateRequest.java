@@ -1,6 +1,6 @@
 package org.example.Network.RequestHandlers;
 
-import org.example.Network.Server.RMIServer;
+import org.example.Main.ServerManager;
 
 import java.rmi.RemoteException;
 
@@ -14,5 +14,5 @@ public class ActivateRequest extends ClientRequest{
     }
 
     @Override
-    public void handle(RMIServer server) throws RemoteException {server.activate(nickname, x, y);}
+    public void handle(ServerManager server) throws RemoteException {server.activate(nickname, x, y);}
 }

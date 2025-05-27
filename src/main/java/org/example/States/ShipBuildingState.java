@@ -71,6 +71,27 @@ public class ShipBuildingState extends GameState {
         }
     }
 
+    public void manageShipError(Player player){
+        Ship ship = player.getShip();
+        for(int i = 5; i < 10; i++){
+            for(int j = 4; j < 11; j++){
+                boolean front = ship.getComponent(i-1, j).getId() == -1 || ship.getComponent(i-1, j).getId() == -2;
+                boolean right = ship.getComponent(i, j+1).getId() == -1 || ship.getComponent(i, j+1).getId() == -2;
+                boolean back = ship.getComponent(i+1, j).getId() == -1 || ship.getComponent(i+1, j).getId() == -2;
+                boolean left = ship.getComponent(i, j-1).getId() == -1 || ship.getComponent(i, j-1).getId() == -2;
+
+                if(i != 7 && j != 7 && (ship.getComponent(i, j).getId() != -1 && ship.getComponent(i, j).getId() != -2) && (!front || !right || !back || !left)){
+                    boolean putable = checkPutable(player, i, j);
+                    boolean compatible = checkCompatibility(player, i, j);
+                    boolean inFront = inFrontOfCannonEngine(player, i, j);
+                    if(!putable || !compatible || inFront){
+                        ship.loseComponent(i, j);
+                    }
+                }
+            }
+        }
+    }
+
     @Override
     public String getAvailableCommands() {
         String commands = super.getAvailableCommands();
@@ -101,6 +122,8 @@ public class ShipBuildingState extends GameState {
             int pos = initialRanking.size()+1;
             initialRanking.add(new MutablePair<>(player, pos));
         }
+
+        manageShipError(player);
 
         if (game.getLevel() == 2) {
             readyCalled = true;
@@ -142,20 +165,7 @@ public class ShipBuildingState extends GameState {
         if(tookComponent == null)
             throw new NullPointerException("You haven't taken any component!");
 
-        boolean putable = checkPutable(player, x, y);
-        boolean compatible = checkCompatibility(player, x, y);
-        boolean inFront = inFrontOfCannonEngine(player, x, y);
-
-        if(putable){
-            if(compatible){
-                if(!inFront){
-                    if(ship.getBookedComponents().contains(tookComponent))
-                        ship.useBookedComponent(tookComponent);
-                    Component component = ship.leaveComponent();
-                    ship.putComponent(x, y, component);
-                } else throw new IllegalStateException("You can't put a component in front of the [Cannon/Engine] shooter!");
-            } else throw new IllegalStateException("The component's linkages are not compatible to the other components in position: (" + x + ", " + y +")!");
-        } else throw new IllegalArgumentException("You can't put a component isolated from the ship, outside of it or in a place where a component is already put!");
+        ship.putComponent(x, y, ship.leaveComponent());
     }
 
     @Override

@@ -1,5 +1,6 @@
 package org.example.Network.RequestHandlers;
 
+import org.example.Main.ServerManager;
 import org.example.Network.Server.RMIServer;
 
 import java.io.Serializable;
@@ -12,7 +13,7 @@ public abstract class ClientRequest implements Serializable {
         this.nickname = nickname;
     }
 
-    public abstract void handle(RMIServer server) throws RemoteException;
+    public abstract void handle(ServerManager server) throws RemoteException;
     public String getNickname() {return nickname;}
 }
 

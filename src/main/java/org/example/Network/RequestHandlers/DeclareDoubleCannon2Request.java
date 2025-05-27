@@ -1,6 +1,6 @@
 package org.example.Network.RequestHandlers;
 
-import org.example.Network.Server.RMIServer;
+import org.example.Main.ServerManager;
 
 import java.rmi.RemoteException;
 
@@ -16,7 +16,7 @@ public class DeclareDoubleCannon2Request extends ClientRequest{
     }
 
     @Override
-    public void handle(RMIServer server) throws RemoteException {
+    public void handle(ServerManager server) throws RemoteException {
         server.declareDoubleCannon2(nickname, x, y, r, c);
     }
 }

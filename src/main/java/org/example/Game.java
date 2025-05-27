@@ -126,7 +126,7 @@ public class Game {
     }
 
     public void stepForwardGroup(List<Integer> steps){
-        for(int i = 0; i < this.ranking.size(); i++){
+        for(int i = 0; i < ranking.size(); i++){
             for(int j = 0; j < steps.get(i); j++){
                 int currentPosition = ranking.get(i).getValue();
                 currentPosition += 1;
@@ -199,18 +199,18 @@ public class Game {
         return this.colors.pop();
     }
     
-//    /**
-//     * Rimuove e restituisce uno specifico colore dalla lista dei colori disponibili
-//     * @param color il colore da rimuovere
-//     * @return il colore rimosso, o null se il colore non è disponibile
-//     */
-//    public Color getSpecificColor(Color color) {
-//        if (colors.contains(color)) {
-//            colors.remove(color);
-//            return color;
-//        }
-//        return null;
-//    }
+    /**
+     * Rimuove e restituisce uno specifico colore dalla lista dei colori disponibili
+     * @param color il colore da rimuovere
+     * @return il colore rimosso, o null se il colore non è disponibile
+     */
+    public Color getSpecificColor(Color color) {
+        if (colors.contains(color)) {
+            colors.remove(color);
+            return color;
+        }
+        return null;
+    }
 
     public Player getMinAstronautPlayer() {
         Player sol = null;
