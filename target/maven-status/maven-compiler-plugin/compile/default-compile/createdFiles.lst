@@ -119,6 +119,7 @@ org/example/States/CombatZone/ZoneTwo/RemoveCargoState.class
 org/example/States/NoActionState.class
 org/example/States/Smugglers/SmugglersState.class
 org/example/Ship/Ship$1.class
+org/example/States/PopulateShipState.class
 org/example/Network/RequestHandlers/AddCargoRequest.class
 org/example/States/AbandonedStation/CargoStation.class
 org/example/Components/Empty.class

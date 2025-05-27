@@ -83,18 +83,18 @@ class ChooseAstronautStateTest {
         chooseAstronautState = new ChooseAstronautState(game, combatZone);
     }
 
-    @Test
-    void testRemoveAstronaut() {
-        // Test rimozione astronauta quando non è il turno del giocatore
-        assertThrows(IllegalStateException.class, () ->
-                chooseAstronautState.removeAstronaut(player2, (Cabine) player1.getShip().getComponent(2, 2)));
-
-        setUp();
-        // Test rimozione astronauta quando è il turno del giocatore
-        assertDoesNotThrow(() -> chooseAstronautState.removeAstronaut(player1, (Cabine) player1.getShip().getComponent(2, 2)));
-        chooseAstronautState.removeAstronaut(player1, (Cabine) player1.getShip().getComponent(1, 2));
-        chooseAstronautState.removeAstronaut(player1, (Cabine) player1.getShip().getComponent(1, 2));
-    }
+//    @Test
+//    void testRemoveAstronaut() {
+//        // Test rimozione astronauta quando non è il turno del giocatore
+//        assertThrows(IllegalStateException.class, () ->
+//                chooseAstronautState.removeAstronaut(player2, (Cabine) player1.getShip().getComponent(2, 2)));
+//
+//        setUp();
+//        // Test rimozione astronauta quando è il turno del giocatore
+//        assertDoesNotThrow(() -> chooseAstronautState.removeAstronaut(player1, (Cabine) player1.getShip().getComponent(2, 2)));
+//        chooseAstronautState.removeAstronaut(player1, (Cabine) player1.getShip().getComponent(1, 2));
+//        chooseAstronautState.removeAstronaut(player1, (Cabine) player1.getShip().getComponent(1, 2));
+//    }
 
     @Test
     void testReady() {

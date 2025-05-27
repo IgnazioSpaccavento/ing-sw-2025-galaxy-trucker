@@ -1,6 +1,7 @@
 package org.example.Components;
 
 import org.example.EnumerationType.ConnectionType;
+import org.example.EnumerationType.Direction;
 
 public class DoubleCannon extends Component{
     public DoubleCannon(ConnectionType front, ConnectionType left, ConnectionType right, ConnectionType back, int id) {
@@ -9,12 +10,20 @@ public class DoubleCannon extends Component{
     }
 
     @Override
-    public String showComponent(){
-        return "Double Cannon!\n\n"  + super.showComponent();
-    }
-    
-    @Override
     public String printComponent() {
-        return "🔫🔫";
+        return "🔫";
+    }
+
+    @Override
+    public String printEnemyComponent() {
+        return "🔫";
+    }
+
+    @Override
+    public String showComponent(){
+        String result = "D─" + getGraphicalConnectionType(front, Direction.FRONT) + "─┐\n";
+        result += getGraphicalConnectionType(left, Direction.LEFT) + printComponent() + getGraphicalConnectionType(right, Direction.RIGHT) + "\n";
+        result += "└─" + getGraphicalConnectionType(back, Direction.BACK) + "─┘\n";
+        return result;
     }
 }

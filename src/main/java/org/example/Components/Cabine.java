@@ -9,25 +9,33 @@ public class Cabine extends Component {
     private int numAstronauts;
     private boolean purpleAlien;
     private boolean brownAlien;
-    private boolean isCentral;
+    private final boolean isCentral;
     private boolean infected;
 
     public Cabine(ConnectionType front, ConnectionType left, ConnectionType right, ConnectionType back, int id, boolean isCentral) {
         super(front, left, right, back, id);
-        numAstronauts = 0;
+        numAstronauts = 2;
         purpleAlien = false;
         brownAlien = false;
         this.isCentral = isCentral;
     }
 
     @Override
-    public String showComponent(){
-        return "Cabine!\n\n"  + super.showComponent();
+    public String printComponent() {
+        return "🛸 ";
     }
 
     @Override
-    public String printComponent() {
-        return "  🛸  ";
+    public String printEnemyComponent() {
+        return "🛸";
+    }
+
+    @Override
+    public String showComponent(){
+        String result = "┌─" + getGraphicalConnectionType(front, Direction.FRONT) + "─┐\n";
+        result += getGraphicalConnectionType(left, Direction.LEFT) + printComponent() + getGraphicalConnectionType(right, Direction.RIGHT) + "\n";
+        result += numAstronauts + "─" + getGraphicalConnectionType(back, Direction.BACK) + "─┘\n";
+        return result;
     }
 
     public int getNumAstronauts() {
@@ -40,7 +48,7 @@ public class Cabine extends Component {
         } else {
             brownAlien = true;
         }
-        numAstronauts++;
+        numAstronauts = 1;
     }
 
     public void setNumAstronauts(int numAstronauts) {
@@ -64,4 +72,9 @@ public class Cabine extends Component {
     public boolean hasPurpleAlien(){return purpleAlien;}
     public boolean hasBrownAlien(){return brownAlien;}
 
+    public void removeAlien(){
+        brownAlien = false;
+        purpleAlien = false;
+        numAstronauts = 0;
+    }
 }

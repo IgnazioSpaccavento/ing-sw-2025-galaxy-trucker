@@ -1,6 +1,7 @@
 package org.example.Components;
 
 import org.example.EnumerationType.ConnectionType;
+import org.example.EnumerationType.Direction;
 
 public class Shield extends Component{
     int dir1;
@@ -13,11 +14,21 @@ public class Shield extends Component{
 
     @Override
     public String printComponent() {
-        return "  🛡️  ";
+        return "🛡️";
     }
 
     @Override
-    public String showComponent(){return "Shield!" + super.showComponent();}
+    public String printEnemyComponent() {
+        return "🛡️";
+    }
+
+    @Override
+    public String showComponent(){
+        String result = "┌─" + getGraphicalConnectionType(front, Direction.FRONT) + "─┐\n";
+        result += getGraphicalConnectionType(left, Direction.LEFT) + printComponent() + getGraphicalConnectionType(right, Direction.RIGHT) + "\n";
+        result += "└─" + getGraphicalConnectionType(back, Direction.BACK) + "─┘\n";
+        return result;
+    }
 
     @Override
     public void shiftClockWise90(){

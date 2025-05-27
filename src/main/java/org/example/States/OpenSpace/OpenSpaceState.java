@@ -14,7 +14,7 @@ import java.util.ArrayList;
 
 public abstract class OpenSpaceState extends GameState{
     protected List<Player> readyPlayer;
-    protected List<Integer> numDoubleEngines;
+    protected List<Integer> numDoubleEngines; // tells the number of double engines for each player
     protected List<Integer> enginePower;
     protected List<List<DoubleEngine>> selectedEngines;
 
@@ -25,8 +25,10 @@ public abstract class OpenSpaceState extends GameState{
     public void initReadyPlayer(){
         readyPlayer = new ArrayList<>();
     }
-    public void initNumDoubleEngines(){
+    public void initNumDoubleEngines(int size){
         numDoubleEngines = new ArrayList<>();
+        for(int i = 0; i < size; i++)
+            numDoubleEngines.add(i, 0);
     }
     public void initEnginePower(int size){
         enginePower = new ArrayList<>();
@@ -38,7 +40,6 @@ public abstract class OpenSpaceState extends GameState{
         for(int i = 0; i < size; i++)
             selectedEngines.add(i, new ArrayList<>());
     }
-
 
     // readyPlayer:
     public void setReady(Player player){
@@ -59,14 +60,14 @@ public abstract class OpenSpaceState extends GameState{
     public void setEnginePower(int index, int power){
         this.enginePower.add(index, power);
     }
-    public int getEnginePower(int index){return this.enginePower.get(index);}
-    public List<Integer> getEnginePower(){return this.enginePower;}
+    public int getEnginePower(int index){return enginePower.get(index);}
+    public List<Integer> getEnginePower(){return enginePower;}
 
     // selectedEngines:
     public void setSelectedEngines(int index, DoubleEngine selected){
         selectedEngines.get(index).add(selected);
     }
     public List<DoubleEngine> getSelectedEngines(int index){
-        return this.selectedEngines.get(index);
+        return selectedEngines.get(index);
     }
 }

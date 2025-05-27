@@ -14,7 +14,6 @@ import org.example.Components.CargoHold;
 import org.example.Components.Component;
 import org.example.Components.DoubleCannon;
 import org.example.Components.DoubleEngine;
-import org.example.Components.SingleCannon;
 import org.example.DataStructures.MutablePair;
 import org.example.Game;
 import org.example.Player;
@@ -44,11 +43,11 @@ public class PlanetCargo extends PlanetsState{
     public void addCargo(Player player, Color color, CargoHold cargoHold) {
         List<MutablePair<Component, Point>> cargoInShip = player.getShip().getComponentType(CargoHold.class);
 
-        boolean cargoHoldPresente = cargoInShip.stream()
-                .map(pair -> pair.getKey())
+        boolean cargoHoldPresent = cargoInShip.stream()
+                .map(MutablePair::getKey)
                 .anyMatch(component -> component == cargoHold);
 
-        if (!cargoHoldPresente) {
+        if (!cargoHoldPresent) {
             throw new IllegalArgumentException(player.getNickname() + ", this cargo hold is not in your ship.");
         }
 
@@ -91,6 +90,9 @@ public class PlanetCargo extends PlanetsState{
         }
         readyPlayer.add(player);
         if(readyPlayer.size() == choices.size()){
+            for (int i = readyPlayer.size() - 1;  i >= 0; i--) {
+                game.stepBack(readyPlayer.get(i), card.getLostDays());
+            }
             game.setNewGameState(new DrawCardState(game));
         }
     }
@@ -119,9 +121,7 @@ public class PlanetCargo extends PlanetsState{
     public void bookComponent(Player player) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void chooseCabine(Player player, Cabine cabine) {
-
-    }
+    public void chooseCabine(Player player, Cabine cabine) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void chooseCabine(Player player, Cabine cabine, int chosen) {throw new IllegalStateException("Wrong State");}

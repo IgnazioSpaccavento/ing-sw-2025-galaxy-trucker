@@ -6,6 +6,8 @@ import org.example.Components.Component;
 import org.example.GameState;
 import org.example.Components.BatteryComponent;
 import org.example.Components.CargoHold;
+import org.example.Main.ServerManager;
+import org.example.Network.RequestHandlers.*;
 import org.example.Network.Server.TCPServer;
 import org.example.Player;
 import org.example.Ship.Ship;
@@ -16,544 +18,360 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.PrintWriter;
 import java.net.Socket;
+import java.rmi.RemoteException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Scanner;
 
 import static java.awt.Color.*;
 import static java.awt.Color.yellow;
 
-public class ClientHandler implements Runnable {
+public class ClientHandler implements Runnable, VirtualView {
     private final Socket socket;
-    private final TCPServer server;
-    private boolean isFirstClient = false;
-    private PrintWriter out;
+    ServerManager manager;
+    String nickname;
+    Player associatedPlayer;
+    BufferedReader in;
+    PrintWriter out;
 
-    public ClientHandler(Socket socket, TCPServer server) {
+    public ClientHandler(Socket socket, ServerManager manager) {
         this.socket = socket;
-        this.server = server;
+        this.manager = manager;
     }
 
     @Override
     public void run() {
-        try (
-                BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
-                PrintWriter out = new PrintWriter(socket.getOutputStream(), true)
-        ) {
-            this.out = out;
+        try {
+            in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
+            out = new PrintWriter(socket.getOutputStream(), true);
 
-            synchronized (server) {
-                if (server.getNicknames().isEmpty()) {
-                    out.println("Welcome to Galaxy Trucker!");
-                    out.println("> Select the number of players (2-4):");
-                    int maxPlayers = Integer.parseInt(in.readLine().trim());
-                    server.setMaxPlayers(maxPlayers);
-
-                    int level;
-                    do {
-                        out.println("Select level (1 or 2):");
-                        level = Integer.parseInt(in.readLine().trim());
-                    } while (level != 1 && level != 2);
-                    server.setLevel(level);
-                    out.println("> Game setup completed.");
+            try{
+                manager.connect(this);
+            } catch (IllegalAccessException e) {
+                out.println(e.getMessage());
+                try {
+                    socket.close();
+                } catch (IOException e1) {
+                    System.err.println("Error closing socket: " + e.getMessage());
                 }
+                return;
             }
 
-            String nickname;
-            do {
-                out.println("> Select a nickname:");
-                nickname = in.readLine();
-                if (nickname == null) return;
-
-                nickname = nickname.trim();
-
-                synchronized (server.getNicknames()) {
-                    if (server.getNicknames().contains(nickname)) {
-                        out.println("> Nickname already taken. Please choose another.");
-                        nickname = null;
-                    } else {
-                        server.getNicknames().add(nickname);
-                    }
+            String input;
+            do{
+                try{
+                    input = in.readLine();
+                } catch (IOException e) {
+                    break;
                 }
-            } while (nickname == null);
-            out.println("> Nickname accepted: " + nickname);
+                if(input == null)
+                    break;
 
-            List<String> availableColors;
-            Color chosenColor;
-            do {
-                availableColors = getAvailableColorCodes();
-                out.println("Select player color from available colors:");
-                for (String c : availableColors) {
-                    switch (c) {
-                        case "r" -> out.println("r -> red");
-                        case "g" -> out.println("g -> green");
-                        case "b" -> out.println("b -> blue");
-                        case "y" -> out.println("y -> yellow");
-                    }
-                }
-
-                out.flush();
-
-                String colorCode = in.readLine().trim().toLowerCase();
-
-                if (!availableColors.contains(colorCode)) {
-                    out.println("Color not available. Please choose a valid color.");
+                String[] phrase = input.split("\\s+");
+                if(input.isEmpty())
                     continue;
-                }
 
-                chosenColor = stringToColor(colorCode);
-                break;
+                String actionToBePerformed = phrase[0];
 
-            } while (true);
-
-            server.addPlayer(nickname, chosenColor);
-            Player player = server.getGame().getPlayerFromNickname2(nickname);
-            Ship ship = player.getShip();
-
-            out.println("> Connected!");
-            server.broadcastExcept(nickname + " joined the Game!", out);
-
-            String line;
-            while ((line = in.readLine()) != null) {
-                switch (line) {
-                    case "-help": {
-                        GameState currentState = server.getGame().getCurrState();
-                        String helpText = currentState.getAvailableCommands();
-
-                        out.println("Available Commands:");
-                        out.println(helpText);
+                switch(actionToBePerformed){
+                    case "-help":{
+                        manager.createNewRequest(new GetHelpRequest(nickname));
                         break;
                     }
-
+                    case "print":{
+                        if(phrase.length == 3 && phrase[1].equals("ship") && phrase[2].equals("legend"))
+                            manager.createNewRequest(new GetShipLegend(nickname));
+                        if(phrase.length == 2 && phrase[1].equals("ship"))
+                            manager.createNewRequest(new PrintShipRequest(nickname));
+                        break;
+                    }
                     case "activate":{
-                        out.println("Select row: ");
-                        int x = Integer.parseInt(in.readLine());
-                        out.println("Select column: ");
-                        int y = Integer.parseInt(in.readLine());
-
-                        if (ship.isCorrectComponent(BatteryComponent.class, new Point(x, y))) {
-                            try {
-                                server.getController().activate(player, (BatteryComponent) ship.getComponent(x, y));
-                                out.println("SUCCESS: Battery activated in [" + x + ", " + y + "]");
-                            } catch (IllegalStateException | IllegalArgumentException e) {
-                                out.println("ERROR: " + e.getMessage());
-                            }
-                        } else {
-                            out.println("ERROR: Component not valid or there isn't a battery in that position.");
+                        if(phrase.length == 3){
+                            int x = Integer.parseInt(phrase[1]);
+                            int y = Integer.parseInt(phrase[2]);
+                            manager.createNewRequest(new ActivateRequest(nickname, x, y));
+                        } else{
+                            System.err.println("Correct input: activate <row> <col>");
                         }
                         break;
                     }
-                    case "add cargo":{
-                        out.println("Choose a cargo to add to your Ship!");
-                        out.println("Type:\nr --> red\ny --> yellow\ng --> green\n b --> blue");
-                        String color = in.readLine();
-                        out.println("Select row: ");
-                        int x = Integer.parseInt(in.readLine());
-                        out.println("Select column: ");
-                        int y = Integer.parseInt(in.readLine());
-                        Color c = stringToColor(color);
-                        if(ship.isCorrectComponent(CargoHold.class, new Point(x, y))){
-                            try{
-                                server.getController().addCargo(player, c, (CargoHold) ship.getComponent(x, y));
-                                out.println("SUCCESS: Cargo" + color + "added in [" + x + ", " + y + "]");
-                            } catch(IllegalStateException | IllegalArgumentException e){
-                                out.println("ERROR: " + e.getMessage());
-                            }
+                    case "add":{
+                        if (phrase.length >= 2 && phrase[1].equals("cargo")) {
+                            if (phrase.length == 5)
+                                manager.createNewRequest(new AddCargoRequest(nickname, phrase[2], Integer.parseInt(phrase[3]), Integer.parseInt(phrase[4])));
+                            else
+                                System.err.println("Correct input: add cargo <color> <row> <col>");
+                        } else if (phrase.length == 4 && phrase[1].equals("battery"))
+                            manager.createNewRequest(new AddBatteryRequest(nickname, Integer.parseInt(phrase[2]), Integer.parseInt(phrase[3])));
+                        else
+                            System.err.println("Correct input: add battery <row> <col>");
+                        break;
+                    }
+                    case "book":{
+                        if(phrase.length == 2 && phrase[1].equals("component"))
+                            manager.createNewRequest(new BookComponentRequest(nickname));
+                        break;
+                    }
+                    case "choose":{
+                        if (phrase.length == 3 && phrase[1].equals("planet")){
+                            manager.createNewRequest(new ChoosePlanetRequest(nickname, Integer.parseInt(phrase[2])));
+                        }
+                        if (phrase.length >= 2 && phrase[1].equals("cabin") && phrase.length == 4){
+                            manager.createNewRequest(new ChooseCabineRequest(nickname, Integer.parseInt(phrase[2]), Integer.parseInt(phrase[3])));
+                        }
+                        else if (phrase.length == 9 && phrase[1].equals("double") && phrase[2].equals("engine") && phrase[5].equals("+") && phrase[6].equals("battery")){
+                            manager.createNewRequest(new ChooseDoubleEngineRequest(nickname, Integer.parseInt(phrase[3]), Integer.parseInt(phrase[4]), Integer.parseInt(phrase[7]), Integer.parseInt(phrase[8])));
+                        }
+                        else if (phrase.length == 4 && phrase[1].equals("planet")){
+                            /// ////////////
+                            // DA IMPLEMENTARE
+                            /// ////////////
                         }
                         else
-                            out.println("ERROR: Component not valid or there isn't a cargo hold in that position.");
+                            System.err.println("Invalid 'choose' command.");
                         break;
                     }
-                    case "add battery":{
-                        out.print("Select a Battery Component!");
-                        out.println("Select row: ");
-                        int x = Integer.parseInt(in.readLine());
-                        out.println("Select column: ");
-                        int y = Integer.parseInt(in.readLine());
-                        if(ship.isCorrectComponent(BatteryComponent.class, new Point(x, y))){
-                            try{
-                                server.getController().addBattery(player, (BatteryComponent) ship.getComponent(x, y));
-                                out.println("You correctly added a battery|");
-                            }catch(IllegalStateException | IllegalArgumentException e){
-                                out.println("ERROR: " + e.getMessage());
+                    case "declare":{
+                        if (phrase.length >= 3 && phrase[1].equals("double") && phrase[2].equals("cannon")) {
+                            if (phrase.length == 5){
+                                manager.createNewRequest(new DeclareDoubleCannonRequest(nickname, Integer.parseInt(phrase[3]), Integer.parseInt(phrase[4])));
+                            }
+                            else if (phrase.length == 7){
+                                manager.createNewRequest(new DeclareDoubleCannon2Request(nickname, Integer.parseInt(phrase[3]), Integer.parseInt(phrase[4]), Integer.parseInt(phrase[7]), Integer.parseInt(phrase[8])));
+                            }
+                            else{
+                                System.err.println("Correct input: declare double cannon <row> <col> ([+ battery <row> <col>])");
                             }
                         }
-                        else out.println("You must select a battery component!");
                         break;
                     }
-                    case "book component":{
-                        try{
-                            server.getController().bookComponent(player);
-                            Component booked = player.getShip().getBookedComponents().getLast();
-                            out.println("Successfully booked " + booked.showComponent());
-                        } catch(IllegalCallerException | NullPointerException e){
-                            out.println("ERROR: " + e.getMessage());
-                        }
+                    case "deselect":{
+                        if (phrase.length == 9 && phrase[1].equals("double") && phrase[2].equals("cannon") && phrase[5].equals("+") && phrase[6].equals("battery"))
+                            manager.createNewRequest(new DeselectDoubleCannonRequest(nickname, Integer.parseInt(phrase[3]), Integer.parseInt(phrase[4]), Integer.parseInt(phrase[7]), Integer.parseInt(phrase[8])));
+                        else if (phrase.length == 9 && phrase[1].equals("double") && phrase[2].equals("engine") && phrase[5].equals("+") && phrase[6].equals("battery"))
+                            manager.createNewRequest(new ChooseDoubleEngineRequest(nickname, Integer.parseInt(phrase[3]), Integer.parseInt(phrase[4]), Integer.parseInt(phrase[7]), Integer.parseInt(phrase[8])));
+                        else
+                            System.err.println("> Invalid 'deselect' command usage.");
                         break;
+
                     }
-                    case "choose cabin":{
-                        out.println("Choose a Cabin from your ship!");
-                        out.println("Select row: ");
-                        int x = Integer.parseInt(in.readLine());
-                        out.println("Select column: ");
-                        int y = Integer.parseInt(in.readLine());
-                        if(ship.isCorrectComponent(Cabine.class, new Point(x, y))){
-                            try{
-                                server.getController().chooseCabine(player, (Cabine) ship.getComponent(x, y));
-                            }catch (IllegalStateException | IllegalArgumentException e){
-                                out.println("ERROR: " + e.getMessage());
-                            }
-                        }
-                        else out.println("You must select a cabin!");
-                        break;
-                    }
-                    case "choose double engine + battery":{
-                        out.println("Choose a double engine!");
-                        out.println("elect row: ");
-                        int x = Integer.parseInt(in.readLine());
-                        out.println("Select column: ");
-                        int y = Integer.parseInt(in.readLine());
-                        out.println("Choose a Battery Component!");
-                        out.println("Select row: ");
-                        int r = Integer.parseInt(in.readLine());
-                        out.println("Select column: ");
-                        int c = Integer.parseInt(in.readLine());
-                        if(ship.isCorrectComponent(DoubleEngine.class, new Point(x, y))){
-                            if(ship.isCorrectComponent(BatteryComponent.class, new Point(r, c))){
-                                try{
-                                    server.getController().chooseDoubleEngine(player, (DoubleEngine) ship.getComponent(x, y), (BatteryComponent) ship.getComponent(r, c));
-                                    out.println("Correctly selected!");
-                                }catch (IllegalStateException | IllegalArgumentException e){
-                                    out.println("ERROR: " + e.getMessage());
-                                }
-                            } else out.println("You must select a Battery Component!");
-                        } else out.println("You must select a Double Engine!");
-                        break;
-                    }
-                    case "choose planet":{
-                        out.println("Select index of planet: ");
-                        int indexOfPlanet = Integer.parseInt(in.readLine());
-                        try{
-                            server.getController().choosePlanet(player, indexOfPlanet);
-                            out.println("Landing on planet " + indexOfPlanet);
-                        } catch (IllegalArgumentException e){
-                            out.println("ERROR: " + e.getMessage());
-                        }
-                        break;
-                    }
-                    case "declare double cannon":{
-                        out.println("Choose a Double Cannon!");
-                        out.println("Select row: ");
-                        int x = Integer.parseInt(in.readLine());
-                        System.out.println("Select column: ");
-                        int y = Integer.parseInt(in.readLine());
-                        if(ship.isCorrectComponent(DoubleCannon.class, new Point(x, y))){
-                            try{
-                                server.getController().declareDoubleCannon(player, (DoubleCannon) ship.getComponent(x, y));
-                            } catch(IllegalCallerException e){
-                                out.println("ERROR: " + e.getMessage());
-                            }
-                        }
-                        else out.println("You must select a Double Cannon!");
-                        break;
-                    }
-                    case "declare double cannon + battery":{
-                        out.println("Choose a Double Cannon!");
-                        out.println("Select row: ");
-                        int x = Integer.parseInt(in.readLine());
-                        out.println("Select column: ");
-                        int y = Integer.parseInt(in.readLine());
-                        out.println("Choose a Battery Component!");
-                        out.println("Select row: ");
-                        int r = Integer.parseInt(in.readLine());
-                        out.println("Select column: ");
-                        int c = Integer.parseInt(in.readLine());
-                        if(ship.isCorrectComponent(DoubleCannon.class, new Point(x, y))){
-                            if(ship.isCorrectComponent(BatteryComponent.class, new Point(r, c))){
-                                try{
-                                    server.getController().declareDoubleCannon(player, (DoubleCannon) ship.getComponent(x, y), (BatteryComponent) ship.getComponent(r, c));
-                                    out.println("Correctly declared!");
-                                }catch (IllegalStateException | IllegalArgumentException e){
-                                    out.println("ERROR: " + e.getMessage());
-                                }
-                            } else out.println("You must select a Battery Component!");
-                        } else out.println("You must select a Double Cannon!");
-                        break;
-                    }
-                    case "deselect double cannon + battery":{
-                        out.println("Deselect a Double Cannon!");
-                        out.println("> Select row: ");
-                        int x = Integer.parseInt(in.readLine());
-                        out.println("> Select column: ");
-                        int y = Integer.parseInt(in.readLine());
-                        out.println("Choose a Battery Component!");
-                        out.println("> Select row: ");
-                        int r = Integer.parseInt(in.readLine());
-                        out.println("> Select column: ");
-                        int c = Integer.parseInt(in.readLine());
-                        if(ship.isCorrectComponent(DoubleCannon.class, new Point(x, y))){
-                            if(ship.isCorrectComponent(BatteryComponent.class, new Point(r, c))){
-                                try{
-                                    server.getController().declareDoubleCannon(player, (DoubleCannon) ship.getComponent(x, y), (BatteryComponent) ship.getComponent(r, c));
-                                    out.println("Correctly deselected!");
-                                }catch (IllegalStateException | IllegalArgumentException e){
-                                    out.println("ERROR: " + e.getMessage());
-                                }
-                            } else out.println("You must select a Battery Component!");
-                        } else out.println("You must select a Double Cannon!");
-                        break;
-                    }
-                    case "deselect double engine + battery":{
-                        out.println("Deselect a double engine!");
-                        out.println("Select row: ");
-                        int x = Integer.parseInt(in.readLine());
-                        out.println("Select column: ");
-                        int y = Integer.parseInt(in.readLine());
-                        out.println("Choose a Battery Component!");
-                        out.println("Select row: ");
-                        int r = Integer.parseInt(in.readLine());
-                        out.println("Select column: ");
-                        int c = Integer.parseInt(in.readLine());
-                        if(ship.isCorrectComponent(DoubleEngine.class, new Point(x, y))){
-                            if(ship.isCorrectComponent(BatteryComponent.class, new Point(r, c))){
-                                try{
-                                    server.getController().chooseDoubleEngine(player, (DoubleEngine) ship.getComponent(x, y), (BatteryComponent) ship.getComponent(r, c));
-                                    out.println("Correctly deselected!");
-                                }catch (IllegalStateException | IllegalArgumentException e){
-                                    out.println("ERROR: " + e.getMessage());
-                                }
-                            } else out.println("You must select a Battery Component!");
-                        } else out.println("You must select a Double Engine!");
-                        break;
-                    }
-                    case "draw card":{
-                        out.print("> ");
-                        try{
-                            AdventureCard card = server.getController().drawCard(player);
-                            server.broadcast(nickname + " has drawn " + card.showCard());
-                        } catch (IllegalStateException | NullPointerException e){
-                            out.println("ERROR: " + e.getMessage());
-                        }
+                    case "draw":{
+                        if (phrase.length == 2 && phrase[1].equals("card"))
+                            manager.createNewRequest(new DrawCardRequest(nickname));
                         break;
                     }
                     case "state":{
-                        GameState state = server.getGame().getCurrState();
-                        out.println("Current state: " + state.stateToString());
+                        manager.createNewRequest(new GetCurrentStateRequest(nickname));
                         break;
                     }
-                    case "leave component":{
-                        try{
-                            server.getController().leaveComponent(player);
-                            out.println("You left the component!");
-                        } catch(IllegalStateException | NullPointerException e){
-                            out.println("ERROR: " + e.getMessage());
-                        }
+                    case "leave":{
+                        if(phrase.length == 2 && phrase[1].equals("component"))
+                            manager.createNewRequest(new LeaveComponentRequest(nickname));
                         break;
                     }
                     case "pass":{
-                        out.println("> ");
-                        try{
-                            server.getController().pass(player);
-                        } catch (IllegalStateException | IllegalArgumentException e){
-                            out.println("ERROR: " + e.getMessage());
-                        }
+                        manager.createNewRequest(new PassRequest(nickname));
                         break;
                     }
-                    case "pick deck":{
-                        out.println("> Select small deck index (0 - 3)");
-                        int index = Integer.parseInt(in.readLine());
-                        try{
-                            List<AdventureCard> smallDeck = server.getController().pickDeck(player, index);
-                            for(AdventureCard ac : smallDeck){
-                                out.println(ac.showCard());
-                            }
-                        } catch (IllegalArgumentException | IllegalStateException e){
-                            out.println("ERROR: " + e.getMessage());
+                    case "pick":{
+                        if(phrase.length == 3 && phrase[1].equals("deck")){
+                            manager.createNewRequest(new PickSmallDeckRequest(nickname, Integer.parseInt(phrase[2])));
                         }
+                        else
+                            System.err.println("Correct input: pick deck <integer>");
                         break;
                     }
-                    case "put component":{
-                        ship.printShip();
-                        out.println("Select row: ");
-                        int row = Integer.parseInt(in.readLine());
-                        out.println("Select column: ");
-                        int col = Integer.parseInt(in.readLine());
-                        try{
-                            server.getController().putComponent(player, row, col);
-                            out.println("Successfully added!");
-                        } catch(NullPointerException | IllegalArgumentException | IllegalStateException e){
-                            out.println("ERROR: " + e.getMessage());
+                    case "put":{
+                        if(phrase.length == 4 && phrase[1].equals("component")){
+                            manager.printShip(nickname);
+                            manager.createNewRequest(new PutComponentRequest(nickname, Integer.parseInt(phrase[2]), Integer.parseInt(phrase[3])));
                         }
+                        manager.printShip(nickname);
                         break;
                     }
                     case "ready":{
-                        out.print("> ");
-                        try{
-                            server.getController().ready(player);
-                        } catch (IllegalStateException | IllegalArgumentException e){
-                            out.println("ERROR: " + e.getMessage());
+                        manager.createNewRequest(new ReadyRequest(nickname));
+                        break;
+                    }
+                    case "remove":{
+                        if (phrase.length >= 2 && phrase[1].equals("battery") && phrase.length == 4)
+                            manager.createNewRequest(new RemoveBatteryRequest(nickname, Integer.parseInt(phrase[2]), Integer.parseInt(phrase[3])));
+                        else if (phrase[1].equals("cargo") && phrase.length == 5)
+                            manager.createNewRequest(new RemoveCargoRequest(nickname, phrase[2], Integer.parseInt(phrase[3]), Integer.parseInt(phrase[4])));
+                        else
+                            System.err.println("Correct input: > Usage: remove battery <row> <col> OR remove cargo <color> <row> <col>");
+                        break;
+                    }
+                    case "shift":{
+                        if(phrase.length == 2 && phrase[1].equals("component"))
+                            manager.createNewRequest(new ShiftComponentRequest(nickname));
+                        break;
+                    }
+                    case "show":{
+                        if(phrase.length == 3 && phrase[1].equals("uncovered") && phrase[2].equals("component"))
+                            manager.createNewRequest(new ShowUncoveredComponent(nickname));
+                        if(phrase.length == 3 && phrase[1].equals("booked") && phrase[2].equals("components"))
+                            manager.createNewRequest(new PrintBookedComponent(nickname));
+                        break;
+                    }
+                    case "start":{
+                        if(phrase.length == 2 && phrase[1].equals("game"))
+                            manager.createNewRequest(new StartGameRequest(nickname));
+                        break;
+                    }
+                    case "take":{
+                        if(phrase.length == 4 && phrase[1].equals("uncovered") && phrase[2].equals("component"))
+                            manager.createNewRequest(new TakeUncoveredComponent(nickname, Integer.parseInt(phrase[3])));
+                        if(phrase.length == 2 && phrase[1].equals("component"))
+                            manager.createNewRequest(new TakeComponentRequest(nickname));
+                        else if(phrase.length == 4 && phrase[1].equals("booked") && phrase[2].equals("component")){
+                            manager.createNewRequest(new TakeBookedComponentRequest(nickname, Integer.parseInt(phrase[3])));
                         }
                         break;
                     }
-                    case "remove battery":{
-                        out.println("Choose a Battery Component from your ship!");
-                        out.println("Select row: ");
-                        int x = Integer.parseInt(in.readLine());
-                        out.println("Select column: ");
-                        int y = Integer.parseInt(in.readLine());
-                        if(ship.isCorrectComponent(BatteryComponent.class, new Point(x, y))){
-                            try{
-                                server.getController().removeBattery(player, (BatteryComponent) ship.getComponent(x, y));
-                            }catch (IllegalStateException | IllegalArgumentException e){
-                                out.println("ERROR: " + e.getMessage());
-                            }
-                        }
-                        else out.println("You must select a Battery Component!");
+                    case "throw":{
+                        if(phrase.length == 2 && phrase[1].equals("dices"))
+                            manager.createNewRequest(new ThrowDicesRequest(nickname));
                         break;
                     }
-                    case "remove cargo":{
-                        out.println("Select row cargo to remove: ");
-                        int x = Integer.parseInt(in.readLine());
-                        out.println("Select row cargo to remove:");
-                        int y = Integer.parseInt(in.readLine());
-                        out.println("Choose the cargo color: ");
-                        String color = in.readLine();
-
-                        if(ship.isCorrectComponent(CargoHold.class, new Point(x, y))) {
-                            try {
-                                Color c = stringToColor(color);
-                                server.getController().removeCargo(player, c, (CargoHold) ship.getComponent(x, y));
-                            } catch (IllegalStateException | IllegalArgumentException e) {
-                                out.println("ERROR: " + e.getMessage());
-                            }
+                    case "-chat":{
+                        if (phrase.length >= 2) {
+                            String message = input.substring(input.indexOf(" ") + 1);
+                            manager.chat(nickname, message);
+                        } else {
+                            System.err.println("Correct input: chat <message>");
                         }
-                        else out.println("You must select a Cargo Hold!");
-                        break;
-                    }
-                    case "print ship": {
-                        try {
-                            String shipRepresentation = server.getController().printShip(player);
-                            for (String linePart : shipRepresentation.split("\n")) {
-                                out.println(linePart);
-                            }
-                        } catch (Exception e) {
-                            out.println("ERROR: " + e.getMessage());
-                        }
-                        break;
-                    }
-                    case "shift component":{
-                        try{
-                            server.getController().shiftClockWise90(player);
-                            out.println("SUCCES: Component shifted!");
-                        }catch(NullPointerException e){
-                            out.println("ERROR: " + e.getMessage());
-                        }
-                        break;
-                    }
-                    case "start game": {
-                        if (!nickname.equals(server.getNicknames().get(0))) {
-                            out.println("ERROR: Only " + server.getNicknames().get(0) + " can start the game!");
-                            break;
-                        }
-
-                        if (server.getNicknames().size() < server.getNumPlayers()) {
-                            out.println("Waiting for " + (server.getNumPlayers() - server.getNicknames().size()) + " players before starting.");
-                            break;
-                        }
-
-                        try {
-                            server.getGame().start();
-                            server.broadcast(nickname + " started the Game!");
-                        } catch (Exception e) {
-                            out.println("ERROR: " + e.getMessage());
-                        }
-                        break;
-                    }
-                    case "take component":{
-                        synchronized (server.getController()) {
-                            try {
-                                server.getController().takeComponent(player);
-                                out.println("SUCCESS: You picked a: " + player.getShip().getTookComponent().showComponent());
-                            } catch (IllegalStateException | NullPointerException e) {
-                                out.println("ERROR: " + e.getMessage());
-                                break;
-                            }
-                        }
-                        break;
-                    }
-                    case "take booked component": {
-                        out.println("Choose index of component (0 or 1):");
-                        int index;
-                        try {
-                            index = Integer.parseInt(in.readLine());
-                        } catch (NumberFormatException e) {
-                            out.println("ERROR: " + e.getMessage());
-                            break;
-                        }
-                        try {
-                            server.getController().takeBookedComponent(player, index);
-                            out.println("SUCCESS: You took a component" +
-                                    player.getShip().getTookComponent().showComponent() +
-                                    " from booked components!");
-                        } catch (IndexOutOfBoundsException | NullPointerException e) {
-                            out.println("ERROR: " + e.getMessage());
-                        }
-                        break;
-                    }
-                    case "throw dices": {
-                        try {
-                            server.getController().throwDices(player);
-                            server.broadcast(nickname + " is throwing dices...");
-                        } catch (IllegalArgumentException e) {
-                            out.println("ERROR: " + e.getMessage());
-                        }
-                        break;
-                    }
-                    case "chat":{
-                        out.println("Type a message:");
-                        String message =  in.readLine();
-                        server.broadcast(nickname + "said" + message);
-                        break;
-                    }
-                    case "quit":{
-                        server.broadcast(nickname + " è uscito dalla partita.");
                         break;
                     }
                     default: {
-                        System.out.println(line + " command does not exist!");
+                        System.out.println(input + " command does not exist! Type '-help' to see all available commands.");
+                        break;
                     }
                 }
-            }
-
-        } catch (IOException | NumberFormatException e) {
-            e.printStackTrace();
-        }
-    }
-
-    private Color stringToColor(String color){
-        if(color.equals("r")) return red;
-        if(color.equals("g")) return green;
-        if(color.equals("b")) return blue;
-        if(color.equals("y")) return yellow;
-        throw new IllegalArgumentException("Not an available color");
-    }
-
-    private List<String> getAvailableColorCodes() {
-        List<String> availableColors = new ArrayList<>(List.of("r", "g", "b", "y"));
-
-        for (String nickname : server.getNicknames()) {
+            } while(!input.equals("quit"));
+        } catch (IOException e) {
+            System.err.println("IO error with: " + nickname + ": " + e.getMessage());
+        } finally {
             try {
-                Player p = server.getGame().getPlayerFromNickname2(nickname);
-                Color c = p.getColor();
-                if (c.equals(Color.red))    availableColors.remove("r");
-                if (c.equals(Color.green))  availableColors.remove("g");
-                if (c.equals(Color.blue))   availableColors.remove("b");
-                if (c.equals(Color.yellow)) availableColors.remove("y");
-            } catch (IllegalStateException e) {
+                socket.close();
+            }
+            catch (IOException e) {
+                throw new RuntimeException(e);
+            }
+            manager.manageDisconnection(this);
+        }
+    }
+
+    @Override
+    public void associatePlayer(String nick, String color, int level) {
+        this.nickname = nick;
+    }
+
+    @Override
+    public void ping() {
+
+    }
+
+    @Override
+    public void receiveMessage(String message) {
+        out.println(message);
+    }
+
+    @Override
+    public void receiveError(String err) {
+        out.println("Error: " + err);
+    }
+
+    @Override
+    public String selectNickname() {
+        try{
+            return in.readLine();
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    @Override
+    public int selectGame() {
+        try{
+            return in.read()-1;
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    @Override
+    public int selectLevel() {
+        int level;
+        do{
+            out.println("Select level (1 or 2):");
+            try{
+                String line = in.readLine().trim();
+                level = Integer.parseInt(line);
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
+        }while(level != 1 && level != 2);
+
+        return level;
+    }
+
+
+    @Override
+    public int selectPlayersNumber() {
+        int playersNumber;
+        do {
+            out.println("Select the number of players (2-4): ");
+            try{
+                String line = in.readLine().trim();
+                playersNumber = Integer.parseInt(line);
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
+        } while (playersNumber < 2 || playersNumber > 4);
+
+        return playersNumber;
+    }
+    @Override
+    public String selectColor(List<String> availableColors) {
+        out.println("Select player color from available colors:");
+        for (String c : availableColors) {
+            switch (c) {
+                case "r":
+                    out.println("r -> red");
+                    break;
+                case "g":
+                    out.println("g -> green");
+                    break;
+                case "b":
+                    out.println("b -> blue");
+                    break;
+                case "y":
+                    out.println("y -> yellow");
+                    break;
             }
         }
 
-        return availableColors;
-    }
+        String color = null;
+        try {
+            while (true) {
+                String line = in.readLine();
+                if (line == null) {
+                    return availableColors.get(0);
+                }
+                line = line.trim().toLowerCase();
+                if (availableColors.contains(line)) {
+                    color = line;
+                    break;
+                } else {
+                    out.println("Color not available. Please choose a valid color.");
+                }
+            }
+        } catch (IOException e) {
+            return availableColors.get(0);
+        }
 
+        return color;
+    }
 
 }

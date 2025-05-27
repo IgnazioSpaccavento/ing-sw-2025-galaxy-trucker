@@ -14,8 +14,8 @@ import java.util.Random;
 
 
 public abstract class MeteorSwarmState extends GameState {
-    List<Integer> defended;
-    List<Integer> ready;
+    List<Integer> defended = new ArrayList<>();
+    List<Integer> ready = new ArrayList<>();
     List<MutablePair<Player, BatteryComponent>> usedComponent;
     Point diceResult;
 
