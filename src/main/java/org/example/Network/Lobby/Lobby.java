@@ -9,27 +9,19 @@ import java.util.concurrent.ConcurrentHashMap;
 public class Lobby {
     private static final Map<String, ServerManager> games = new ConcurrentHashMap<>();
 
-    public static ServerManager getOrCreate(String roomName, VirtualView client) {
-        synchronized (games){
-            return games.computeIfAbsent(roomName, name -> new ServerManager());
-        }
+    public static synchronized void createNew(String roomName) {
+        games.put(roomName, new ServerManager());
     }
 
-    public static ServerManager get(String roomName) {
-        synchronized (games){
-            return games.get(roomName);
-        }
+    public static synchronized ServerManager getExisting(String roomName) {
+        return games.get(roomName);
     }
 
-    public static void remove(String roomName) {
-        synchronized (games){
-            games.remove(roomName);
-        }
+    public static synchronized void remove(String roomName) {
+        games.remove(roomName);
     }
 
-    public static Set<String> getActiveGames() {
-        synchronized (games){
-            return games.keySet();
-        }
+    public static synchronized Set<String> getActiveGames() {
+        return games.keySet();
     }
 }

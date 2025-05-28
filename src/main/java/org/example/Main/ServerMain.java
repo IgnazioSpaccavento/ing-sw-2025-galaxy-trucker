@@ -19,7 +19,7 @@ public class ServerMain {
         serverRMI.startServer(RMIPort);
 
         // TCP:
-        TCPServer serverTCP = new TCPServer(manager, TCPPort);
+        TCPServer serverTCP = new TCPServer(TCPPort);
         new Thread(() -> {
             try{
                 serverTCP.start();

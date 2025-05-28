@@ -1,32 +1,38 @@
 package org.example.Network.Client;
 
+import static java.awt.Color.*;
+import java.rmi.server.*;
 import java.awt.Color;
-import static java.awt.Color.black;
-import static java.awt.Color.blue;
-import static java.awt.Color.green;
-import static java.awt.Color.red;
-import static java.awt.Color.yellow;
-import java.rmi.RemoteException;
-import java.rmi.registry.LocateRegistry;
-import java.rmi.registry.Registry;
-import java.rmi.server.UnicastRemoteObject;
-import java.util.List;
-import java.util.Scanner;
+import java.util.*;
+import java.rmi.*;
 
 import org.example.Network.RequestHandlers.*;
-import org.example.Network.Server.VirtualServer;
-import org.example.Player;
+import org.example.Network.Server.*;
+import org.example.Network.Lobby.*;
+import org.example.Main.*;
+import org.example.*;
+
 
 public class RMIClient extends UnicastRemoteObject implements VirtualView {
+    ServerManager manager;
     final VirtualServer stub;
     Player associatedPlayer;
 
     public RMIClient(VirtualServer stub) throws RemoteException {
-        super();
         this.stub = stub;
     }
 
     public void run() throws RemoteException, IllegalAccessException {
+        int choice = chooseMode();
+        String gameName;
+        if(choice == 1){
+            gameName = selectGame();
+        }
+        else{
+            gameName = selectGameName();
+        }
+        manager = Lobby.getExisting(gameName);
+
         try{
             stub.connect(this);
         } catch (IllegalAccessException e){
@@ -223,7 +229,7 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
     }
 
     @Override
-    public void associatePlayer(String nick, String color, int level){
+    public void associatePlayer(String nick, String color, int level) throws RemoteException{
         Color pColor = switch (color) {
             case "red" -> red;
             case "green" -> green;
@@ -233,6 +239,22 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
         };
 
         this.associatedPlayer = new Player(nick, pColor, level);
+    }
+
+    @Override
+    public int chooseMode() throws RemoteException {
+        Scanner in = new Scanner(System.in);
+        int choice;
+
+        do{
+            System.out.println("1 -> Join existing game\n2 -> Create new game");
+            choice = in.nextInt();
+            if(choice != 1 && choice != 2){
+                System.err.println("Invalid input");
+            }
+        }while(choice != 1 && choice != 2);
+
+        return choice;
     }
 
     @Override
@@ -251,16 +273,41 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
     }
 
     @Override
-    public String selectNickname(){
+    public String selectNickname() throws RemoteException{
         Scanner scanner = new Scanner(System.in);
         return scanner.nextLine();
     }
 
     @Override
-    public int selectGame(){
-        Scanner scanner = new Scanner(System.in);
-        int selected = scanner.nextInt();
-        return selected-1;
+    public String selectGame() throws RemoteException{
+        Set<String> activeGames = Lobby.getActiveGames();
+        if (activeGames.isEmpty()) {
+            System.err.println("No active games available, create a new one.");
+            return selectGameName();
+        }
+        String gameName;
+        do {
+            System.out.println("Insert the name of the game you want to join in among these:");
+            for (String activeGame : activeGames)
+                System.out.println("Room: " + activeGame);
+
+            Scanner in = new Scanner(System.in);
+            gameName = in.nextLine();
+            if (!activeGames.contains(gameName)) {
+                System.out.println("This game does not exist! Try again.");
+            }
+        } while (!activeGames.contains(gameName));
+
+        return gameName;
+    }
+
+    @Override
+    public String selectGameName() throws RemoteException {
+        System.out.println("Insert your game's name:");
+        Scanner in = new Scanner(System.in);
+        String gameName = in.nextLine();
+        Lobby.createNew(gameName);
+        return gameName;
     }
 
     @Override

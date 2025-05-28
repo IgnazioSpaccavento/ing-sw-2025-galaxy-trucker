@@ -385,7 +385,6 @@ public class ServerManager {
     }
 
     public void getHelp(String nickname) {
-        Player player = playerMap.get(nickname);
         VirtualView client = clientMap.get(nickname);
         GameState currentState = game.getCurrState();
 
@@ -488,7 +487,7 @@ public class ServerManager {
             }catch(RemoteException e){
                 manageDisconnection(client);
             }
-        } catch(IllegalCallerException | NullPointerException e){
+        } catch(IllegalStateException | IllegalCallerException | NullPointerException e){
             try{
                 client.receiveError(e.getMessage());
             }catch(RemoteException e1){
