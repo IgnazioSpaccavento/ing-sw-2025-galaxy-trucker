@@ -23,5 +23,5 @@ public interface VirtualView extends Remote {
     int selectLevel() throws RemoteException;
     String selectNickname() throws RemoteException;
     int selectPlayersNumber() throws RemoteException;
-
+    void setGameName(String gameName) throws RemoteException;
 }

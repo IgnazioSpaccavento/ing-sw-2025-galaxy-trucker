@@ -1,13 +1,11 @@
 package org.example.Network.Lobby;
 
 import org.example.Main.*;
-import org.example.Network.Client.VirtualView;
-
 import java.util.*;
-import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.*;
 
 public class Lobby {
-    private static final Map<String, ServerManager> games = new ConcurrentHashMap<>();
+    private static Map<String, ServerManager> games = new ConcurrentHashMap<>();
 
     public static synchronized void createNew(String roomName) {
         games.put(roomName, new ServerManager());

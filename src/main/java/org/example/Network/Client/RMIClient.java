@@ -14,25 +14,15 @@ import org.example.*;
 
 
 public class RMIClient extends UnicastRemoteObject implements VirtualView {
-    ServerManager manager;
     final VirtualServer stub;
     Player associatedPlayer;
+    private String gameName;
 
     public RMIClient(VirtualServer stub) throws RemoteException {
         this.stub = stub;
     }
 
     public void run() throws RemoteException, IllegalAccessException {
-        int choice = chooseMode();
-        String gameName;
-        if(choice == 1){
-            gameName = selectGame();
-        }
-        else{
-            gameName = selectGameName();
-        }
-        manager = Lobby.getExisting(gameName);
-
         try{
             stub.connect(this);
         } catch (IllegalAccessException e){
@@ -53,21 +43,21 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
 
             switch (actionToBePerformed){
                 case "-help":{
-                    stub.createNewRequest(new GetHelpRequest(nickname));
+                    stub.createNewRequest(gameName, new GetHelpRequest(nickname));
                     break;
                 }
                 case "print":{
                     if(phrase.length == 3 && phrase[1].equals("ship") && phrase[2].equals("legend"))
-                        stub.createNewRequest(new GetShipLegend(nickname));
+                        stub.createNewRequest(gameName, new GetShipLegend(nickname));
                     if(phrase.length == 2 && phrase[1].equals("ship"))
-                        stub.createNewRequest(new PrintShipRequest(nickname));
+                        stub.createNewRequest(gameName, new PrintShipRequest(nickname));
                     break;
                 }
                 case "activate":{
                     if(phrase.length == 3){
                         int x = Integer.parseInt(phrase[1]);
                         int y = Integer.parseInt(phrase[2]);
-                        stub.createNewRequest(new ActivateRequest(nickname, x, y));
+                        stub.createNewRequest(gameName, new ActivateRequest(nickname, x, y));
                     } else{
                         System.err.println("Correct input: activate <row> <col>");
                     }
@@ -76,29 +66,29 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
                 case "add":{
                     if (phrase.length >= 2 && phrase[1].equals("cargo")) {
                         if (phrase.length == 5)
-                            stub.createNewRequest(new AddCargoRequest(nickname, phrase[2], Integer.parseInt(phrase[3]), Integer.parseInt(phrase[4])));
+                            stub.createNewRequest(gameName, new AddCargoRequest(nickname, phrase[2], Integer.parseInt(phrase[3]), Integer.parseInt(phrase[4])));
                         else
                             System.err.println("Correct input: add cargo <color> <row> <col>");
                     } else if (phrase.length == 4 && phrase[1].equals("battery"))
-                        stub.createNewRequest(new AddBatteryRequest(nickname, Integer.parseInt(phrase[2]), Integer.parseInt(phrase[3])));
+                        stub.createNewRequest(gameName, new AddBatteryRequest(nickname, Integer.parseInt(phrase[2]), Integer.parseInt(phrase[3])));
                     else
                         System.err.println("Correct input: add battery <row> <col>");
                     break;
                 }
                 case "book":{
                     if(phrase.length == 2 && phrase[1].equals("component"))
-                        stub.createNewRequest(new BookComponentRequest(nickname));
+                        stub.createNewRequest(gameName, new BookComponentRequest(nickname));
                     break;
                 }
                 case "choose":{
                     if (phrase.length >= 2 && phrase[1].equals("cabin") && phrase.length == 4){
-                        stub.createNewRequest(new ChooseCabineRequest(nickname, Integer.parseInt(phrase[2]), Integer.parseInt(phrase[3])));
+                        stub.createNewRequest(gameName, new ChooseCabineRequest(nickname, Integer.parseInt(phrase[2]), Integer.parseInt(phrase[3])));
                     }
                     else if (phrase.length == 9 && phrase[1].equals("double") && phrase[2].equals("engine") && phrase[5].equals("+") && phrase[6].equals("battery")){
-                        stub.createNewRequest(new ChooseDoubleEngineRequest(nickname, Integer.parseInt(phrase[3]), Integer.parseInt(phrase[4]), Integer.parseInt(phrase[7]), Integer.parseInt(phrase[8])));
+                        stub.createNewRequest(gameName, new ChooseDoubleEngineRequest(nickname, Integer.parseInt(phrase[3]), Integer.parseInt(phrase[4]), Integer.parseInt(phrase[7]), Integer.parseInt(phrase[8])));
                     }
                     else if (phrase.length == 3 && phrase[1].equals("planet")){
-                        stub.createNewRequest(new ChoosePlanetRequest(nickname, Integer.parseInt(phrase[2])));
+                        stub.createNewRequest(gameName, new ChoosePlanetRequest(nickname, Integer.parseInt(phrase[2])));
                     }
                     else
                         System.err.println("Invalid 'choose' command.");
@@ -107,10 +97,10 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
                 case "declare":{
                     if (phrase.length >= 3 && phrase[1].equals("double") && phrase[2].equals("cannon")) {
                         if (phrase.length == 5){
-                            stub.createNewRequest(new DeclareDoubleCannonRequest(nickname, Integer.parseInt(phrase[3]), Integer.parseInt(phrase[4])));
+                            stub.createNewRequest(gameName, new DeclareDoubleCannonRequest(nickname, Integer.parseInt(phrase[3]), Integer.parseInt(phrase[4])));
                         }
                         else if (phrase.length == 7){
-                            stub.createNewRequest(new DeclareDoubleCannon2Request(nickname, Integer.parseInt(phrase[3]), Integer.parseInt(phrase[4]), Integer.parseInt(phrase[7]), Integer.parseInt(phrase[8])));
+                            stub.createNewRequest(gameName, new DeclareDoubleCannon2Request(nickname, Integer.parseInt(phrase[3]), Integer.parseInt(phrase[4]), Integer.parseInt(phrase[7]), Integer.parseInt(phrase[8])));
                         }
                         else{
                             System.err.println("Correct input: declare double cannon <row> <col> ([+ battery <row> <col>])");
@@ -120,9 +110,9 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
                 }
                 case "deselect":{
                     if (phrase.length == 9 && phrase[1].equals("double") && phrase[2].equals("cannon") && phrase[5].equals("+") && phrase[6].equals("battery"))
-                        stub.createNewRequest(new DeselectDoubleCannonRequest(nickname, Integer.parseInt(phrase[3]), Integer.parseInt(phrase[4]), Integer.parseInt(phrase[7]), Integer.parseInt(phrase[8])));
+                        stub.createNewRequest(gameName, new DeselectDoubleCannonRequest(nickname, Integer.parseInt(phrase[3]), Integer.parseInt(phrase[4]), Integer.parseInt(phrase[7]), Integer.parseInt(phrase[8])));
                     else if (phrase.length == 9 && phrase[1].equals("double") && phrase[2].equals("engine") && phrase[5].equals("+") && phrase[6].equals("battery"))
-                        stub.createNewRequest(new ChooseDoubleEngineRequest(nickname, Integer.parseInt(phrase[3]), Integer.parseInt(phrase[4]), Integer.parseInt(phrase[7]), Integer.parseInt(phrase[8])));
+                        stub.createNewRequest(gameName, new ChooseDoubleEngineRequest(nickname, Integer.parseInt(phrase[3]), Integer.parseInt(phrase[4]), Integer.parseInt(phrase[7]), Integer.parseInt(phrase[8])));
                     else
                         System.err.println("> Invalid 'deselect' command usage.");
                     break;
@@ -130,25 +120,25 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
                 }
                 case "draw":{
                     if (phrase.length == 2 && phrase[1].equals("card"))
-                        stub.createNewRequest(new DrawCardRequest(nickname));
+                        stub.createNewRequest(gameName, new DrawCardRequest(nickname));
                     break;
                 }
                 case "state":{
-                    stub.createNewRequest(new GetCurrentStateRequest(nickname));
+                    stub.createNewRequest(gameName, new GetCurrentStateRequest(nickname));
                     break;
                 }
                 case "leave":{
                     if(phrase.length == 2 && phrase[1].equals("component"))
-                        stub.createNewRequest(new LeaveComponentRequest(nickname));
+                        stub.createNewRequest(gameName, new LeaveComponentRequest(nickname));
                     break;
                 }
                 case "pass":{
-                    stub.createNewRequest(new PassRequest(nickname));
+                    stub.createNewRequest(gameName, new PassRequest(nickname));
                     break;
                 }
                 case "pick":{
                     if(phrase.length == 3 && phrase[1].equals("deck")){
-                        stub.createNewRequest(new PickSmallDeckRequest(nickname, Integer.parseInt(phrase[2])));
+                        stub.createNewRequest(gameName, new PickSmallDeckRequest(nickname, Integer.parseInt(phrase[2])));
                     }
                     else
                         System.err.println("Correct input: pick deck <integer>");
@@ -156,61 +146,61 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
                 }
                 case "put":{
                     if(phrase.length == 4 && phrase[1].equals("component")){
-                        stub.printShip(nickname);
-                        stub.createNewRequest(new PutComponentRequest(nickname, Integer.parseInt(phrase[2]), Integer.parseInt(phrase[3])));
+                        stub.printShip(gameName, nickname);
+                        stub.createNewRequest(gameName, new PutComponentRequest(nickname, Integer.parseInt(phrase[2]), Integer.parseInt(phrase[3])));
                     }
-                    stub.printShip(nickname);
+                    stub.printShip(gameName, nickname);
                     break;
                 }
                 case "ready":{
-                    stub.createNewRequest(new ReadyRequest(nickname));
+                    stub.createNewRequest(gameName, new ReadyRequest(nickname));
                     break;
                 }
                 case "remove":{
                     if (phrase.length >= 2 && phrase[1].equals("battery") && phrase.length == 4)
-                        stub.createNewRequest(new RemoveBatteryRequest(nickname, Integer.parseInt(phrase[2]), Integer.parseInt(phrase[3])));
+                        stub.createNewRequest(gameName, new RemoveBatteryRequest(nickname, Integer.parseInt(phrase[2]), Integer.parseInt(phrase[3])));
                     else if (phrase[1].equals("cargo") && phrase.length == 5)
-                        stub.createNewRequest(new RemoveCargoRequest(nickname, phrase[2], Integer.parseInt(phrase[3]), Integer.parseInt(phrase[4])));
+                        stub.createNewRequest(gameName, new RemoveCargoRequest(nickname, phrase[2], Integer.parseInt(phrase[3]), Integer.parseInt(phrase[4])));
                     else
                         System.err.println("Correct input: > Usage: remove battery <row> <col> OR remove cargo <color> <row> <col>");
                     break;
                 }
                 case "shift":{
                     if(phrase.length == 2 && phrase[1].equals("component"))
-                        stub.createNewRequest(new ShiftComponentRequest(nickname));
+                        stub.createNewRequest(gameName, new ShiftComponentRequest(nickname));
                     break;
                 }
                 case "show":{
                     if(phrase.length == 3 && phrase[1].equals("uncovered") && phrase[2].equals("component"))
-                        stub.createNewRequest(new ShowUncoveredComponent(nickname));
+                        stub.createNewRequest(gameName, new ShowUncoveredComponent(nickname));
                     if(phrase.length == 3 && phrase[1].equals("booked") && phrase[2].equals("components"))
-                        stub.createNewRequest(new PrintBookedComponent(nickname));
+                        stub.createNewRequest(gameName, new PrintBookedComponent(nickname));
                     break;
                 }
                 case "start":{
                     if(phrase.length == 2 && phrase[1].equals("game"))
-                        stub.createNewRequest(new StartGameRequest(nickname));
+                        stub.createNewRequest(gameName, new StartGameRequest(nickname));
                     break;
                 }
                 case "take":{
                     if(phrase.length == 4 && phrase[1].equals("uncovered") && phrase[2].equals("component"))
-                        stub.createNewRequest(new TakeUncoveredComponent(nickname, Integer.parseInt(phrase[3])));
+                        stub.createNewRequest(gameName, new TakeUncoveredComponent(nickname, Integer.parseInt(phrase[3])));
                     if(phrase.length == 2 && phrase[1].equals("component"))
-                        stub.createNewRequest(new TakeComponentRequest(nickname));
+                        stub.createNewRequest(gameName, new TakeComponentRequest(nickname));
                     else if(phrase.length == 4 && phrase[1].equals("booked") && phrase[2].equals("component")){
-                        stub.createNewRequest(new TakeBookedComponentRequest(nickname, Integer.parseInt(phrase[3])));
+                        stub.createNewRequest(gameName, new TakeBookedComponentRequest(nickname, Integer.parseInt(phrase[3])));
                     }
                     break;
                 }
                 case "throw":{
                     if(phrase.length == 2 && phrase[1].equals("dices"))
-                        stub.createNewRequest(new ThrowDicesRequest(nickname));
+                        stub.createNewRequest(gameName, new ThrowDicesRequest(nickname));
                     break;
                 }
                 case "-chat":{
                     if (phrase.length >= 2) {
                         String message = input.substring(input.indexOf(" ") + 1);
-                        stub.chat(nickname, message);
+                        stub.chat(gameName, nickname, message);
                     } else {
                         System.err.println("Correct input: chat <message>");
                     }
@@ -226,6 +216,11 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
         // devo mettere un metodo che dica al server che il giocatore ha quittato
 
         System.exit(1);
+    }
+
+    @Override
+    public void setGameName(String gameName) throws RemoteException{
+        this.gameName = gameName;
     }
 
     @Override
@@ -280,33 +275,16 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
 
     @Override
     public String selectGame() throws RemoteException{
-        Set<String> activeGames = Lobby.getActiveGames();
-        if (activeGames.isEmpty()) {
-            System.err.println("No active games available, create a new one.");
-            return selectGameName();
-        }
-        String gameName;
-        do {
-            System.out.println("Insert the name of the game you want to join in among these:");
-            for (String activeGame : activeGames)
-                System.out.println("Room: " + activeGame);
-
-            Scanner in = new Scanner(System.in);
-            gameName = in.nextLine();
-            if (!activeGames.contains(gameName)) {
-                System.out.println("This game does not exist! Try again.");
-            }
-        } while (!activeGames.contains(gameName));
-
-        return gameName;
+        Scanner in = new Scanner(System.in);
+        return in.nextLine();
     }
 
     @Override
     public String selectGameName() throws RemoteException {
         System.out.println("Insert your game's name:");
         Scanner in = new Scanner(System.in);
-        String gameName = in.nextLine();
-        Lobby.createNew(gameName);
+        this.gameName = in.nextLine();
+
         return gameName;
     }
 

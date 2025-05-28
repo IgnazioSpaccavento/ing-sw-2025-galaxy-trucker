@@ -283,7 +283,7 @@ public class ClientHandler implements Runnable, VirtualView {
     }
 
     @Override
-    public int chooseMode() throws RemoteException {
+    public int chooseMode() {
         int choice = -1;
         do {
             out.println("1 -> Join existing game\n2 -> Create new game");
@@ -402,7 +402,7 @@ public class ClientHandler implements Runnable, VirtualView {
     }
 
     @Override
-    public String selectGame() throws RemoteException {
+    public String selectGame(){
         Set<String> activeGames = Lobby.getActiveGames();
         if (activeGames.isEmpty()) {
             out.println(errS + "No active games available, create a new one." + errF);
@@ -428,7 +428,7 @@ public class ClientHandler implements Runnable, VirtualView {
     }
 
     @Override
-    public String selectGameName() throws RemoteException {
+    public String selectGameName(){
         out.println("Insert your game's name:");
         String gameName;
         try {
@@ -438,6 +438,11 @@ public class ClientHandler implements Runnable, VirtualView {
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
+    }
+
+    @Override
+    public void setGameName(String gameName){
+
     }
 
 }

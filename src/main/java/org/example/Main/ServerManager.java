@@ -47,7 +47,6 @@ public class ServerManager {
     }
 
     private void initThreads() {
-        // Client's request handling thread:
         new Thread(() -> {
             while (true) {
                 ClientRequest request;

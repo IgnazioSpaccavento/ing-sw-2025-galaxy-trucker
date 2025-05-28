@@ -12,10 +12,8 @@ public class ServerMain {
         int RMIPort = 1099;
         int TCPPort = 1352;
 
-        ServerManager manager = new ServerManager();
-
         // RMI:
-        RMIServer serverRMI = new RMIServer(manager);
+        RMIServer serverRMI = new RMIServer();
         serverRMI.startServer(RMIPort);
 
         // TCP:
@@ -28,6 +26,6 @@ public class ServerMain {
             }
         }).start();
 
-        System.out.println("Hybrid server activated!");
+        System.out.println("Server activated");
     }
 }

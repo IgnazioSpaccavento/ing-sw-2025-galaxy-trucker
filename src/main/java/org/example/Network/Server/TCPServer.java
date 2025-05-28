@@ -22,7 +22,6 @@ public class TCPServer {
 
         try {
             serverSocket = new ServerSocket(PORT);
-            System.out.println("TCP activated on port: " + PORT);
             while (!serverSocket.isClosed()) {
                 Socket clientSocket = serverSocket.accept();
                 pool.execute(new ClientHandler(clientSocket));

@@ -24,24 +24,6 @@ public class ClientMain {
         System.out.println("2 -> TCP");
         int choice = Integer.parseInt(sc.nextLine().trim());
 
-//        System.out.println("1 -> View active games");
-//        System.out.println("2 -> New Game");
-//        int choice2 = Integer.parseInt(sc.nextLine().trim());
-
-//        switch (choice2) {
-//            case 1: {
-//                for(String gameName : ServerMain.lobby.getActiveGames())
-//                    System.out.println("Room: " + gameName);
-//
-//                break;
-//            }
-//            case 2: {
-//                System.out.println("Choose a name for your room");
-//                ServerMain.lobby.createNewServerManager(sc.nextLine());
-//                break;
-//            }
-//        }
-
         switch (choice) {
             case 1: {
                 startRMI();
@@ -86,7 +68,6 @@ public class ClientMain {
                 Scanner scanner = new Scanner(System.in)
         ) {
 
-            // listens to messages from Server and prints them to Client's CLI
             Thread listener = new Thread(() -> {
                 try {
                     String line;
@@ -110,7 +91,8 @@ public class ClientMain {
             while (true) {
                 String input = scanner.nextLine();
                 out.println(input);
-                if (input.equals("quit")) break;
+                if (input.equals("quit"))
+                    break;
             }
 
         } catch (IOException e) {
