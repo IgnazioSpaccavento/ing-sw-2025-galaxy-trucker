@@ -96,18 +96,34 @@ public class ComponentsTest {
 
     @Test
     public void testPrintComponent() {
-        assertEquals("  🔋  ", battery.printComponent());
-        assertEquals("  🛸  ", cabin.printComponent());
-        assertEquals("  📦  ", cargoHold.printComponent());
-        assertEquals("🔫🔫", doubleCannon.printComponent());
-        assertEquals("🚂🚂", doubleEngine.printComponent());
-        assertEquals("  ⬜  ", empty.printComponent());
-        assertEquals("  ❌  ", notPlaceble.printComponent());
-        assertEquals("  🛡️  ", shield.printComponent());
-        assertEquals(" 🔫 ", singleCannon.printComponent());
-        assertEquals(" 🚂 ", singleEngine.printComponent());
-        assertEquals("  ⚙️  ", structuralModules.printComponent());
-        assertEquals("  👽  ", vitalSupport.printComponent());
+        assertEquals("🔋", battery.printComponent());
+        assertEquals("🛸 ", cabin.printComponent());
+        assertEquals("📦 ", cargoHold.printComponent());
+        assertEquals("🔫", doubleCannon.printComponent());
+        assertEquals("🚂 ", doubleEngine.printComponent());
+        assertEquals("◻️", empty.printComponent());
+        assertEquals("❌", notPlaceble.printComponent());
+        assertEquals("🛡️", shield.printComponent());
+        assertEquals(" 🔫", singleCannon.printComponent());
+        assertEquals("🚂 ", singleEngine.printComponent());
+        assertEquals("⚙️", structuralModules.printComponent());
+        assertEquals("👽 ", vitalSupport.printComponent());
+    }
+
+    @Test
+    public void testPrintEnemyComponent() {
+        assertEquals("🔋", battery.printEnemyComponent());
+        assertEquals("🛸 ", cabin.printEnemyComponent());
+        assertEquals("📦 ", cargoHold.printEnemyComponent());
+        assertEquals("🔫", doubleCannon.printEnemyComponent());
+        assertEquals("🚂 ", doubleEngine.printEnemyComponent());
+        assertEquals("◻️", empty.printEnemyComponent());
+        assertEquals("❌", notPlaceble.printEnemyComponent());
+        assertEquals("🛡️", shield.printEnemyComponent());
+        assertEquals(" 🔫", singleCannon.printEnemyComponent());
+        assertEquals("🚂 ", singleEngine.printEnemyComponent());
+        assertEquals("⚙️", structuralModules.printEnemyComponent());
+        assertEquals("👽 ", vitalSupport.printEnemyComponent());
     }
 
     @Test
