@@ -34,9 +34,9 @@ public class LandPlanet extends PlanetsState {
     public String getAvailableCommands() {
         String commands = super.getAvailableCommands();
 
-        commands += " choose planet {integer}\n";
-        commands += " ready\n";
-        commands += " pass\n";
+        commands += "  choose planet {integer}\n";
+        commands += "  ready\n";
+        commands += "  pass\n";
 
         return commands;
     }

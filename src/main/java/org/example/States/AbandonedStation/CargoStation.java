@@ -27,9 +27,9 @@ public class CargoStation extends AbandonedStationState {
     public String getAvailableCommands() {
         String commands = super.getAvailableCommands();
 
-        commands += " ready\n";
-        commands += " add cargo\n";
-        commands += " remove cargo\n";
+        commands += "  ready\n";
+        commands += "  add cargo\n";
+        commands += "  remove cargo\n";
 
 
         return commands;

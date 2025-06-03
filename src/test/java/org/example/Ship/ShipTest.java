@@ -7,6 +7,7 @@ import org.junit.jupiter.api.*;
 
 import java.awt.Color;
 import java.awt.Point;
+import java.util.ArrayList;
 import java.util.List;
 
 import static org.example.EnumerationType.ConnectionType.*;
@@ -70,11 +71,14 @@ public class ShipTest {
     public void testCannonAndEngineStrength() {
         ship.putComponent(6, 6, new SingleCannon(FUNCTION, FUNCTION, FUNCTION, FUNCTION, 7));
         ship.putComponent(6, 7, new SingleCannon(SMOOTH, FUNCTION, FUNCTION, FUNCTION, 8));
-        assertEquals(1.5, ship.getCannonStrength(), 0.0001);
+        assertEquals(1.5, ship.getCannonStrength());
+        assertEquals(1.5, ship.getSingleCannonStrength());
 
         ship = new ShipOne();
         ship.putComponent(6, 6, new SingleEngine(FUNCTION, FUNCTION, FUNCTION, FUNCTION, 9));
-        assertEquals(1.0, ship.getEngineStrength(), 0.0001);
+        assertEquals(1.0, ship.getEngineStrength());
+        assertEquals(1.0, ship.getSingleEngineStrength());
+
     }
 
     @Test
@@ -84,6 +88,11 @@ public class ShipTest {
         hold.addCargo(Color.GREEN);
         hold.addCargo(Color.RED);
         ship.putComponent(6, 6, hold);
+        List<Color> cargo = new ArrayList<>();
+        cargo.add(Color.RED);
+        cargo.add(Color.GREEN);
+        cargo.add(Color.RED);
+        assertEquals(cargo, ship.getCargo());
 
         List<Color> result = ship.getCargoToRemove(3);
         assertEquals(3, result.size());
@@ -232,12 +241,11 @@ public class ShipTest {
 
     @Test
     public void testComponentIsNull() {
-        Component component = null;
         assertFalse(ship.isCorrectComponent(Cabine.class, new Point(0, 0)));
     }
 
     @Test
-    public void testPrintShip_doesNotThrow() {
+    public void testPrintShipDoesNotThrow() {
         BatteryComponent battery = new BatteryComponent(FUNCTION, FUNCTION, FUNCTION, FUNCTION, 5, 2);
         ship.putComponent(6, 6, battery);
 
@@ -249,16 +257,44 @@ public class ShipTest {
 
     @Test
     public void testCannonAndEngineStrengthWithAliens() {
-        ship.putComponent(6, 6, new SingleCannon(FUNCTION, FUNCTION, FUNCTION, FUNCTION, 7));
-        ship.putComponent(6, 7, new SingleCannon(SMOOTH, FUNCTION, FUNCTION, FUNCTION, 8));
-        ship.putComponent(6, 8, new SingleEngine(FUNCTION, FUNCTION, FUNCTION, FUNCTION, 9));
+        ship.putComponent(6, 6, new SingleCannon(FUNCTION, SMOOTH, SMOOTH, UNIVERSAL, 7));
+        ship.putComponent(6, 7, new SingleCannon(SMOOTH, FUNCTION, SMOOTH, UNIVERSAL, 8));
+        ship.putComponent(6, 8, new SingleEngine(UNIVERSAL, SMOOTH, SMOOTH, FUNCTION, 9));
 
         Cabine cabin = new Cabine(FUNCTION, FUNCTION, FUNCTION, FUNCTION, 10, false);
-        cabin.addAlien(Color.PINK);
         cabin.addAlien(Color.BLACK);
         ship.putComponent(6, 9, cabin);
+        Cabine cabin2 = new Cabine(FUNCTION, FUNCTION, FUNCTION, FUNCTION, 11, false);
+        cabin2.addAlien(Color.PINK);
+        ship.putComponent(5, 9, cabin2);
 
-        assertEquals(3.5, ship.getCannonStrength(), 0.0001);
-        assertEquals(3.0, ship.getEngineStrength(), 0.0001);
+        assertEquals(3.5, ship.getCannonStrength());
+        assertEquals(1, ship.getPurpleAlien());
+        assertEquals(3.0, ship.getEngineStrength());
+        assertEquals(1, ship.getBrownAlien());
+    }
+
+    @Test
+    void testPrintShipLegend() {
+        assertEquals("""
+                Legend:
+                🛸 - Cabine
+                🔫 - SingleCannon
+                🔫D - DoubleCannon
+                🚂 - SingleEngine
+                🚂D - DoubleEngine
+                🔋 - BatteryComponent
+                🛡️ - Shield
+                ⚙️ - StructuralModules
+                👽 - VitalSupport
+                📦 - CargoHold
+                ⬜ - Empty
+                ❌ - NotPlaceble
+                
+                Connection Types Legend:
+                Front/Back: Universal: 3 - Double: 2 - Single: 1 - Function: ↑/↓ - Smooth: ─
+                Left/Right: Universal: 3 - Double: 2 - Single: 1 - Function: ←/→ - Smooth: │
+                
+                """, ship.printShipLegend());
     }
 }

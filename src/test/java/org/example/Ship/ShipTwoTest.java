@@ -48,9 +48,9 @@ class ShipTwoTest {
         assertTrue(listDoubleCannons.contains(expectedDouble));
         assertEquals(13, ship.getComponent(8, 8).getId());
 
-        int x = listSingleCannons.get(0).getValue().x;
-        int y = listSingleCannons.get(0).getValue().y;
+        int x = listSingleCannons.getFirst().getValue().x;
+        int y = listSingleCannons.getFirst().getValue().y;
         assertEquals(singleCannon, ship.getComponent(x, y));
-        assertEquals(ship.getComponent(x, y).getFront(), FUNCTION);
+        assertEquals(FUNCTION, ship.getComponent(x, y).getFront());
     }
 }

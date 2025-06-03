@@ -57,9 +57,9 @@ public class ActivateEngineState extends OpenSpaceState{
     public String getAvailableCommands() {
         String commands = super.getAvailableCommands();
 
-        commands += " choose double engine + battery\n";
-        commands += " deselect double engine + battery\n";
-        commands += " ready\n";
+        commands += "  choose double engine + battery\n";
+        commands += "  deselect double engine + battery\n";
+        commands += "  ready\n";
 
         return commands;
     }
