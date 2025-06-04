@@ -319,58 +319,71 @@ public class ShipBuildingState extends GameState {
 
     @Override
     public String printUncoveredComponent(Player player){
-        StringBuilder printComponent = new StringBuilder();
-        int totalComponents = uncoveredComponents.size();
-        
-        if (totalComponents == 0) {
-            return "No uncovered components found.";
+        if (uncoveredComponents.isEmpty()) {
+            return "";
         }
-
-        List<List<String>> componentRows = new ArrayList<>();
-        List<String> currentRow = new ArrayList<>();
-        int currentRowCount = 0;
-        
-        for (int i = 0; i < totalComponents; i++) {
-            currentRow.add("#" + i + ":  \n" + uncoveredComponents.get(i).showComponent());
-            currentRowCount++;
-            
-            if (currentRowCount == 14 || i == totalComponents - 1) {
-                componentRows.add(new ArrayList<>(currentRow));
-                currentRow.clear();
-                currentRowCount = 0;
+        // Preparo le righe di ogni componente
+        List<String[]> compLines = new ArrayList<>();
+        int maxLines = 0;
+        for (int i = 0; i < uncoveredComponents.size(); i++) {
+            String[] lines = uncoveredComponents.get(i).showComponent().split("\n");
+            compLines.add(lines);
+            maxLines = Math.max(maxLines, lines.length);
+        }
+        // Calcolo la larghezza totale
+        int totalWidth = 0;
+        for (int c = 0; c < compLines.size(); c++) {
+            totalWidth += compLines.get(c)[0].length();
+            if (c < compLines.size() - 1) totalWidth += 4; // 4 spazi tra i componenti
+        }
+        StringBuilder horizontal = new StringBuilder();
+        // Riga titolo Took Component
+        String tookTitle = "Took Component:";
+        int leftPadTitle = (totalWidth - tookTitle.length()) / 2;
+        int rightPadTitle = totalWidth - tookTitle.length() - leftPadTitle;
+        horizontal.append(" ".repeat(Math.max(0, leftPadTitle))).append(tookTitle).append(" ".repeat(Math.max(0, rightPadTitle))).append("\n");
+        // Riga TookComponent
+        if (player.getShip().getTookComponent() != null) {
+            String[] tookLines = player.getShip().getTookComponent().showComponent().split("\n");
+            for (String tookLine : tookLines) {
+                int leftPad = (totalWidth - tookLine.length()) / 2;
+                int rightPad = totalWidth - tookLine.length() - leftPad;
+                horizontal.append(" ".repeat(leftPad)).append(tookLine).append(" ".repeat(rightPad)).append("\n");
+            }
+        } else {
+            // Riga vuota della stessa altezza di un componente (di solito 3 righe)
+            int compHeight = compLines.get(0).length;
+            for (int i = 0; i < compHeight; i++) {
+                horizontal.append(" ".repeat(totalWidth)).append("\n");
             }
         }
-
-        for (List<String> row : componentRows) {
-            List<List<String>> componentLines = new ArrayList<>();
-            int maxLines = 0;
-            
-            for (String component : row) {
-                List<String> lines = new ArrayList<>(List.of(component.split("\n")));
-                componentLines.add(lines);
-                maxLines = Math.max(maxLines, lines.size());
-            }
-
-            for (int lineIndex = 0; lineIndex < maxLines; lineIndex++) {
-                for (int compIndex = 0; compIndex < componentLines.size(); compIndex++) {
-                    List<String> lines = componentLines.get(compIndex);
-                    if (lineIndex < lines.size()) {
-                        printComponent.append(lines.get(lineIndex));
-                    } else {
-                        printComponent.append("        ");
-                    }
-
-                    if (compIndex < componentLines.size() - 1) {
-                        printComponent.append("    ");
-                    }
+        // Riga divisoria
+        horizontal.append("_".repeat(totalWidth)).append("\n");
+        // Riga degli indici
+        for (int c = 0; c < compLines.size(); c++) {
+            String[] lines = compLines.get(c);
+            int width = lines[0].length();
+            String idx = String.valueOf(c);
+            int leftPad = (width - idx.length()) / 2;
+            int rightPad = width - idx.length() - leftPad;
+            horizontal.append(" ".repeat(leftPad)).append(idx).append(" ".repeat(rightPad));
+            if (c < compLines.size() - 1) horizontal.append("    ");
+        }
+        horizontal.append("\n");
+        // Stampa orizzontale dei componenti
+        for (int l = 0; l < maxLines; l++) {
+            for (int c = 0; c < compLines.size(); c++) {
+                String[] lines = compLines.get(c);
+                if (l < lines.length) {
+                    horizontal.append(lines[l]);
+                } else {
+                    horizontal.append(" ".repeat(lines[0].length()));
                 }
-                printComponent.append("\n");
+                if (c < compLines.size() - 1) horizontal.append("    ");
             }
-            
-            printComponent.append("\n");
+            horizontal.append("\n");
         }
-        
-        return printComponent.toString();
+        return horizontal.toString();
     }
 
     public void setSecondTimerFinished(boolean bool) {
