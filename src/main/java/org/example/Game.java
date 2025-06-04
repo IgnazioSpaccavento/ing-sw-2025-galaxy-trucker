@@ -5,6 +5,9 @@ import static java.awt.Color.blue;
 import static java.awt.Color.green;
 import static java.awt.Color.red;
 import static java.awt.Color.yellow;
+
+import java.beans.PropertyChangeListener;
+import java.beans.PropertyChangeSupport;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -21,6 +24,8 @@ import org.example.States.ShipBuildingState;
 import org.json.simple.parser.ParseException;
 
 public class Game {
+    private GameState state;
+    private final PropertyChangeSupport support = new PropertyChangeSupport(this);
     private List<MutablePair<Player, Integer>> ranking;
     private Stack<AdventureCard> deck;
     private List<List<AdventureCard>> smallDecks;
@@ -47,6 +52,24 @@ public class Game {
         connectedPlayers = new ArrayList<>();
         disconnectedPlayers = new ArrayList<>();
         numPlayers = 4;
+    }
+
+    public void setState(GameState newState) {
+        GameState oldState = this.state;
+        this.state = newState;
+        support.firePropertyChange("state", oldState, newState);
+    }
+
+    public GameState getState() {
+        return state;
+    }
+
+    public void addPropertyChangeListener(PropertyChangeListener pcl) {
+        support.addPropertyChangeListener(pcl);
+    }
+
+    public void removePropertyChangeListener(PropertyChangeListener pcl) {
+        support.removePropertyChangeListener(pcl);
     }
 
     public void start() throws IOException, ParseException {
