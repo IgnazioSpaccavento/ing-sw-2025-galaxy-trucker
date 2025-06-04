@@ -273,26 +273,13 @@ public abstract class Ship{
     public double getSingleEngineStrength(){
         double result = 0;
         List<MutablePair<Component, Point>> listEngines = getComponentType(SingleEngine.class);
-        for(MutablePair<Component, Point> pair : listEngines){
-            if (pair.getKey().getFront().equals(FUNCTION)) {
-                result++;
-            } else {
-                result += 0.5;
-            }
-        }
+        result += listEngines.size();
         return result;
     }
 
     public double getEngineStrength() {
         double result = 0;
         List<MutablePair<Component, Point>> listEngines = getComponentType(SingleEngine.class);
-        for(MutablePair<Component, Point> pair : listEngines){
-            if (pair.getKey().getFront().equals(FUNCTION)) {
-                result++;
-            } else {
-                result += 0.5;
-            }
-        }
         result += listEngines.size();
         List<MutablePair<Component, Point>> listCabins = getComponentType(Cabine.class);
         for(MutablePair<Component, Point> pair : listCabins){

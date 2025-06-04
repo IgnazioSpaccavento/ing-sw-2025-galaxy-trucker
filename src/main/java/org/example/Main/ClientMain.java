@@ -1,16 +1,19 @@
 package org.example.Main;
 
+import org.example.Network.Client.RMIClient;
+import org.example.Network.Lobby.Lobby;
+import org.example.Network.Server.VirtualServer;
+
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.PrintWriter;
+import java.util.Scanner;
+
 import java.net.Socket;
 import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
 import java.util.Scanner;
-
-import org.example.Network.Client.RMIClient;
-import org.example.Network.Server.VirtualServer;
 
 public class ClientMain {
     public static void main(String[] args) throws Exception {
@@ -22,27 +25,33 @@ public class ClientMain {
         int choice = Integer.parseInt(sc.nextLine().trim());
 
         switch (choice) {
-            case 1 -> startRMI();
-            case 2 -> startTCP();
-            default -> System.err.println("Invalid choice");
+            case 1: {
+                startRMI();
+                break;
+            }
+            case 2: {
+                startTCP();
+                break;
+            }
+            default: {
+                System.err.println("Invalid choice");
+                break;
+            }
         }
     }
 
     private static void startRMI() {
         try {
             String serverHost = "localhost";
-            int    serverPort = 1099;
+            int serverPort = 1099;
 
             System.setProperty("java.rmi.server.useCodebaseOnly", "false");
             Registry registry = LocateRegistry.getRegistry(serverHost, serverPort);
             VirtualServer stub = (VirtualServer) registry.lookup("GameServer");
 
             RMIClient client = new RMIClient(stub);
-            try{
-                client.run();
-            } catch (IllegalAccessException e) {
-                System.exit(1);
-            }
+
+            client.run();
         } catch (Exception e) {
             System.err.println("Client exception: " + e.getMessage());
         }
@@ -56,7 +65,6 @@ public class ClientMain {
                 Scanner scanner = new Scanner(System.in)
         ) {
 
-            // listens to messages from Server and prints them to Client's CLI
             Thread listener = new Thread(() -> {
                 try {
                     String line;
@@ -80,7 +88,8 @@ public class ClientMain {
             while (true) {
                 String input = scanner.nextLine();
                 out.println(input);
-                if (input.equals("quit")) break;
+                if (input.equals("quit"))
+                    break;
             }
 
         } catch (IOException e) {

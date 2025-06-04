@@ -32,8 +32,8 @@ public class RemoveAstronautState extends AbandonedShipState {
     public String getAvailableCommands() {
         String commands = super.getAvailableCommands();
 
-        commands += " ready\n";
-        commands += " choose cabin\n";
+        commands += "  ready\n";
+        commands += "  choose cabin\n";
 
 
         return commands;

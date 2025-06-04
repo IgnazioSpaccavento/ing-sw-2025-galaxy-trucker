@@ -10,12 +10,10 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 public class TCPServer {
-    ServerManager manager;
     ServerSocket serverSocket;
     int PORT;
 
-    public TCPServer(ServerManager manager, int PORT){
-        this.manager = manager;
+    public TCPServer(int PORT){
         this.PORT = PORT;
     }
 
@@ -24,14 +22,10 @@ public class TCPServer {
 
         try {
             serverSocket = new ServerSocket(PORT);
-            System.out.println("TCP activated on port: " + PORT);
-
             while (!serverSocket.isClosed()) {
                 Socket clientSocket = serverSocket.accept();
-                pool.execute(new ClientHandler(clientSocket, manager));
+                pool.execute(new ClientHandler(clientSocket));
             }
-
-
         } catch (IOException e) {
             e.printStackTrace();
         } finally {

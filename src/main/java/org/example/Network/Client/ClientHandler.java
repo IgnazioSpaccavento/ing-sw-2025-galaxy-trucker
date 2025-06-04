@@ -1,42 +1,29 @@
 package org.example.Network.Client;
 
-import org.example.AdventureCard.AdventureCard;
-import org.example.Components.*;
-import org.example.Components.Component;
-import org.example.GameState;
-import org.example.Components.BatteryComponent;
-import org.example.Components.CargoHold;
 import org.example.Main.ServerManager;
+import org.example.Network.Lobby.Lobby;
 import org.example.Network.RequestHandlers.*;
-import org.example.Network.Server.TCPServer;
 import org.example.Player;
-import org.example.Ship.Ship;
-
-import java.awt.*;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.PrintWriter;
 import java.net.Socket;
-import java.rmi.RemoteException;
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Scanner;
-
-import static java.awt.Color.*;
-import static java.awt.Color.yellow;
+import java.util.Set;
 
 public class ClientHandler implements Runnable, VirtualView {
     private final Socket socket;
     ServerManager manager;
     String nickname;
-    Player associatedPlayer;
     BufferedReader in;
     PrintWriter out;
 
-    public ClientHandler(Socket socket, ServerManager manager) {
+    private static final String errS = "\u001B[31m";
+    private static final String errF = "\u001B[0m";
+
+    public ClientHandler(Socket socket) {
         this.socket = socket;
-        this.manager = manager;
     }
 
     @Override
@@ -45,17 +32,24 @@ public class ClientHandler implements Runnable, VirtualView {
             in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
             out = new PrintWriter(socket.getOutputStream(), true);
 
-            try{
-                manager.connect(this);
-            } catch (IllegalAccessException e) {
-                out.println(e.getMessage());
-                try {
-                    socket.close();
-                } catch (IOException e1) {
-                    System.err.println("Error closing socket: " + e.getMessage());
+            boolean joined = false;
+            do{
+                int choice = chooseMode();
+                String gameName;
+                if (choice == 1)
+                    gameName = selectGame();
+                else
+                    gameName = selectGameName();
+
+                manager = Lobby.getExisting(gameName);
+
+                try{
+                    manager.connect(this);
+                    joined = true;
+                } catch (IllegalAccessException e) {
+                    out.println(errS + e.getMessage() + errF);
                 }
-                return;
-            }
+            }while(!joined);
 
             String input;
             do{
@@ -81,83 +75,67 @@ public class ClientHandler implements Runnable, VirtualView {
                     case "print":{
                         if(phrase.length == 3 && phrase[1].equals("ship") && phrase[2].equals("legend"))
                             manager.createNewRequest(new GetShipLegend(nickname));
-                        if(phrase.length == 2 && phrase[1].equals("ship"))
+                        else if(phrase.length == 2 && phrase[1].equals("ship"))
                             manager.createNewRequest(new PrintShipRequest(nickname));
+                        else out.println(errS + "Correct input: " + errF + "'print ship legend'" + errS + " OR " + errF + "'print ship'" );
                         break;
                     }
                     case "activate":{
-                        if(phrase.length == 3){
-                            int x = Integer.parseInt(phrase[1]);
-                            int y = Integer.parseInt(phrase[2]);
-                            manager.createNewRequest(new ActivateRequest(nickname, x, y));
-                        } else{
-                            System.err.println("Correct input: activate <row> <col>");
-                        }
+                        if(phrase.length == 3 && isInteger(phrase[1]) && isInteger(phrase[2]))
+                            manager.createNewRequest(new ActivateRequest(nickname, Integer.parseInt(phrase[1]), Integer.parseInt(phrase[2])));
+                        else
+                            out.println(errS + "Correct input: " + errF + "'activate <row> <col>'");
                         break;
                     }
                     case "add":{
-                        if (phrase.length >= 2 && phrase[1].equals("cargo")) {
-                            if (phrase.length == 5)
-                                manager.createNewRequest(new AddCargoRequest(nickname, phrase[2], Integer.parseInt(phrase[3]), Integer.parseInt(phrase[4])));
-                            else
-                                System.err.println("Correct input: add cargo <color> <row> <col>");
-                        } else if (phrase.length == 4 && phrase[1].equals("battery"))
+                        if (phrase.length == 5 && phrase[1].equals("cargo") && isColor(phrase[2]) && isInteger(phrase[3]) && isInteger(phrase[4]))
+                            manager.createNewRequest(new AddCargoRequest(nickname, phrase[2], Integer.parseInt(phrase[3]), Integer.parseInt(phrase[4])));
+                        else if (phrase.length == 4 && phrase[1].equals("battery") && isInteger(phrase[2]) && isInteger(phrase[3]) )
                             manager.createNewRequest(new AddBatteryRequest(nickname, Integer.parseInt(phrase[2]), Integer.parseInt(phrase[3])));
                         else
-                            System.err.println("Correct input: add battery <row> <col>");
+                            out.println(errS + "Correct input: " + errF + "'add battery <row> <col>'" + errS + " OR " + errF + "'add cargo <'r' " + errS + " OR " + errF + "'g'" + errS + " OR " + errF + "'b'" + errS + " OR " + errF + "'y'> <row> <col>'");
                         break;
                     }
                     case "book":{
                         if(phrase.length == 2 && phrase[1].equals("component"))
                             manager.createNewRequest(new BookComponentRequest(nickname));
+                        else out.println(errS + "Correct input: " + errF + "'book component'");
                         break;
                     }
                     case "choose":{
-                        if (phrase.length == 3 && phrase[1].equals("planet")){
-                            manager.createNewRequest(new ChoosePlanetRequest(nickname, Integer.parseInt(phrase[2])));
-                        }
-                        if (phrase.length >= 2 && phrase[1].equals("cabin") && phrase.length == 4){
+                        if (phrase.length == 4 && phrase[1].equals("cabin") && isInteger(phrase[2]) && isInteger(phrase[3]))
                             manager.createNewRequest(new ChooseCabineRequest(nickname, Integer.parseInt(phrase[2]), Integer.parseInt(phrase[3])));
-                        }
-                        else if (phrase.length == 9 && phrase[1].equals("double") && phrase[2].equals("engine") && phrase[5].equals("+") && phrase[6].equals("battery")){
+                        else if (phrase.length == 9 && phrase[1].equals("double") && phrase[2].equals("engine") && isInteger(phrase[3]) && isInteger(phrase[4]) && phrase[5].equals("+") && phrase[6].equals("battery") && isInteger(phrase[7]) && isInteger(phrase[8]))
                             manager.createNewRequest(new ChooseDoubleEngineRequest(nickname, Integer.parseInt(phrase[3]), Integer.parseInt(phrase[4]), Integer.parseInt(phrase[7]), Integer.parseInt(phrase[8])));
-                        }
-                        else if (phrase.length == 4 && phrase[1].equals("planet")){
-                            /// ////////////
-                            // DA IMPLEMENTARE
-                            /// ////////////
-                        }
+                        else if (phrase.length == 3 && phrase[1].equals("planet") && isInteger(phrase[2]))
+                            manager.createNewRequest(new ChoosePlanetRequest(nickname, Integer.parseInt(phrase[2])));
                         else
-                            System.err.println("Invalid 'choose' command.");
+                            out.println(errS + "Correct input: " + errF + "'choose cabin <row> <col>'" + errS + " OR " + errF + "'choose double engine <row> <col> + battery <row> <col>'" + errS + " OR " + errF + "'choose planet <integer>'");
                         break;
                     }
                     case "declare":{
-                        if (phrase.length >= 3 && phrase[1].equals("double") && phrase[2].equals("cannon")) {
-                            if (phrase.length == 5){
-                                manager.createNewRequest(new DeclareDoubleCannonRequest(nickname, Integer.parseInt(phrase[3]), Integer.parseInt(phrase[4])));
-                            }
-                            else if (phrase.length == 7){
-                                manager.createNewRequest(new DeclareDoubleCannon2Request(nickname, Integer.parseInt(phrase[3]), Integer.parseInt(phrase[4]), Integer.parseInt(phrase[7]), Integer.parseInt(phrase[8])));
-                            }
-                            else{
-                                System.err.println("Correct input: declare double cannon <row> <col> ([+ battery <row> <col>])");
-                            }
-                        }
+                        if (phrase.length == 5 && phrase[1].equals("double") && phrase[2].equals("cannon") && isInteger(phrase[3]) && isInteger(phrase[4]))
+                            manager.createNewRequest(new DeclareDoubleCannonRequest(nickname, Integer.parseInt(phrase[3]), Integer.parseInt(phrase[4])));
+                        else if (phrase.length == 9 && phrase[1].equals("double") && phrase[2].equals("cannon") && isInteger(phrase[3]) && isInteger(phrase[4]) && phrase[5].equals("+") && phrase[6].equals("battery") && isInteger(phrase[7]) && isInteger(phrase[8]))
+                            manager.createNewRequest(new DeclareDoubleCannon2Request(nickname, Integer.parseInt(phrase[3]), Integer.parseInt(phrase[4]), Integer.parseInt(phrase[7]), Integer.parseInt(phrase[8])));
+                        else
+                            out.println(errS + "Correct input: " + errF + "'declare double cannon <row> <col>'" + errS + " OR " + errF + "'declare double cannon <row> <col> + battery <row> <col>'");
                         break;
                     }
                     case "deselect":{
-                        if (phrase.length == 9 && phrase[1].equals("double") && phrase[2].equals("cannon") && phrase[5].equals("+") && phrase[6].equals("battery"))
+                        if (phrase.length == 9 && phrase[1].equals("double") && phrase[2].equals("cannon") && isInteger(phrase[3]) && isInteger(phrase[4]) && phrase[5].equals("+") && phrase[6].equals("battery") && isInteger(phrase[7]) && isInteger(phrase[8]))
                             manager.createNewRequest(new DeselectDoubleCannonRequest(nickname, Integer.parseInt(phrase[3]), Integer.parseInt(phrase[4]), Integer.parseInt(phrase[7]), Integer.parseInt(phrase[8])));
-                        else if (phrase.length == 9 && phrase[1].equals("double") && phrase[2].equals("engine") && phrase[5].equals("+") && phrase[6].equals("battery"))
+                        else if (phrase.length == 9 && phrase[1].equals("double") && phrase[2].equals("engine") && isInteger(phrase[3]) && isInteger(phrase[4]) && phrase[5].equals("+") && phrase[6].equals("battery") && isInteger(phrase[7]) && isInteger(phrase[8]))
                             manager.createNewRequest(new ChooseDoubleEngineRequest(nickname, Integer.parseInt(phrase[3]), Integer.parseInt(phrase[4]), Integer.parseInt(phrase[7]), Integer.parseInt(phrase[8])));
                         else
-                            System.err.println("> Invalid 'deselect' command usage.");
+                            out.println(errS + "Correct input: " + errF + "'deselect double cannon <row> <col> + battery <row> <col>'" + errS + " OR " + errF + "'deselect double engine <row> <col> + battery <row> <col>'");
                         break;
 
                     }
                     case "draw":{
                         if (phrase.length == 2 && phrase[1].equals("card"))
                             manager.createNewRequest(new DrawCardRequest(nickname));
+                        else out.println(errS + "Correct input: " + errF + "'draw card'");
                         break;
                     }
                     case "state":{
@@ -167,6 +145,7 @@ public class ClientHandler implements Runnable, VirtualView {
                     case "leave":{
                         if(phrase.length == 2 && phrase[1].equals("component"))
                             manager.createNewRequest(new LeaveComponentRequest(nickname));
+                        else out.println(errS + "Correct input: " + errF + "leave component");
                         break;
                     }
                     case "pass":{
@@ -174,19 +153,18 @@ public class ClientHandler implements Runnable, VirtualView {
                         break;
                     }
                     case "pick":{
-                        if(phrase.length == 3 && phrase[1].equals("deck")){
+                        if(phrase.length == 3 && phrase[1].equals("deck") && isInteger(phrase[2]))
                             manager.createNewRequest(new PickSmallDeckRequest(nickname, Integer.parseInt(phrase[2])));
-                        }
                         else
-                            System.err.println("Correct input: pick deck <integer>");
+                            out.println(errS + "Correct input: " + errF + "'pick deck <integer>'");
                         break;
                     }
                     case "put":{
-                        if(phrase.length == 4 && phrase[1].equals("component")){
-                            manager.printShip(nickname);
+                        if(phrase.length == 4 && phrase[1].equals("component") && isInteger(phrase[2]) && isInteger(phrase[3])){
+                            manager.createNewRequest(new PrintShipRequest(nickname));
                             manager.createNewRequest(new PutComponentRequest(nickname, Integer.parseInt(phrase[2]), Integer.parseInt(phrase[3])));
                         }
-                        manager.printShip(nickname);
+                        else out.println(errS + "Correct input: " + errF + "'put component'");
                         break;
                     }
                     case "ready":{
@@ -194,17 +172,18 @@ public class ClientHandler implements Runnable, VirtualView {
                         break;
                     }
                     case "remove":{
-                        if (phrase.length >= 2 && phrase[1].equals("battery") && phrase.length == 4)
+                        if (phrase.length == 4 && phrase[1].equals("battery") && isInteger(phrase[2]) && isInteger(phrase[3]))
                             manager.createNewRequest(new RemoveBatteryRequest(nickname, Integer.parseInt(phrase[2]), Integer.parseInt(phrase[3])));
-                        else if (phrase[1].equals("cargo") && phrase.length == 5)
+                        else if (phrase.length == 5 && phrase[1].equals("cargo") && isColor(phrase[2]) && isInteger(phrase[3]) && isInteger(phrase[4]))
                             manager.createNewRequest(new RemoveCargoRequest(nickname, phrase[2], Integer.parseInt(phrase[3]), Integer.parseInt(phrase[4])));
                         else
-                            System.err.println("Correct input: > Usage: remove battery <row> <col> OR remove cargo <color> <row> <col>");
+                            out.println(errS + "Correct input: " + errF + "'remove battery <row> <col>'" + errS + " OR " + errF + "'remove cargo <color> <row> <col>'");
                         break;
                     }
                     case "shift":{
                         if(phrase.length == 2 && phrase[1].equals("component"))
                             manager.createNewRequest(new ShiftComponentRequest(nickname));
+                        else out.println(errS + "Correct input: " + errF + "shift component");
                         break;
                     }
                     case "show":{
@@ -212,45 +191,48 @@ public class ClientHandler implements Runnable, VirtualView {
                             manager.createNewRequest(new ShowUncoveredComponent(nickname));
                         if(phrase.length == 3 && phrase[1].equals("booked") && phrase[2].equals("components"))
                             manager.createNewRequest(new PrintBookedComponent(nickname));
+                        else out.println(errS + "Correct input: " + errF + "'show uncovered component'" + errS + " OR " + errF + "'show booked components'");
                         break;
                     }
                     case "start":{
                         if(phrase.length == 2 && phrase[1].equals("game"))
                             manager.createNewRequest(new StartGameRequest(nickname));
+                        else out.println(errS + "Correct input: " + errF + "'start game'");
                         break;
                     }
                     case "take":{
-                        if(phrase.length == 4 && phrase[1].equals("uncovered") && phrase[2].equals("component"))
+                        if(phrase.length == 4 && phrase[1].equals("uncovered") && phrase[2].equals("component") && isInteger(phrase[3]))
                             manager.createNewRequest(new TakeUncoveredComponent(nickname, Integer.parseInt(phrase[3])));
                         if(phrase.length == 2 && phrase[1].equals("component"))
                             manager.createNewRequest(new TakeComponentRequest(nickname));
-                        else if(phrase.length == 4 && phrase[1].equals("booked") && phrase[2].equals("component")){
+                        else if(phrase.length == 4 && phrase[1].equals("booked") && phrase[2].equals("component") && isInteger(phrase[3]))
                             manager.createNewRequest(new TakeBookedComponentRequest(nickname, Integer.parseInt(phrase[3])));
-                        }
+                        else out.println(errS + "Correct input: " + errF + "'take uncovered component <integer>'" + errS + " OR " + errF + "'take component'" + errS + " OR " + errF + "'take booked component <integer>'");
                         break;
                     }
                     case "throw":{
                         if(phrase.length == 2 && phrase[1].equals("dices"))
                             manager.createNewRequest(new ThrowDicesRequest(nickname));
+                        else out.println(errS + "Correct input: " + errF + "'throw dices'");
                         break;
                     }
                     case "-chat":{
-                        if (phrase.length >= 2) {
+                        if (phrase.length >= 2){
                             String message = input.substring(input.indexOf(" ") + 1);
                             manager.chat(nickname, message);
-                        } else {
-                            System.err.println("Correct input: chat <message>");
                         }
+                        else
+                            out.println("Correct input: chat <message>");
                         break;
                     }
                     default: {
-                        System.out.println(input + " command does not exist! Type '-help' to see all available commands.");
+                        out.println(errS + input + " command does not exist! Type '-help' to see all available commands." + errF);
                         break;
                     }
                 }
             } while(!input.equals("quit"));
         } catch (IOException e) {
-            System.err.println("IO error with: " + nickname + ": " + e.getMessage());
+            out.println(errS + "Error with: " + nickname + ": " + e.getMessage() + errF);
         } finally {
             try {
                 socket.close();
@@ -262,9 +244,44 @@ public class ClientHandler implements Runnable, VirtualView {
         }
     }
 
+    public boolean isColor(String s){
+        return s.equals("r") || s.equals("b") || s.equals("y") || s.equals("g");
+    }
+
+    public boolean isInteger(String s) {
+        try {
+            Integer.parseInt(s);
+            return true;
+        } catch (NumberFormatException e) {
+            return false;
+        }
+    }
+
+
     @Override
     public void associatePlayer(String nick, String color, int level) {
         this.nickname = nick;
+    }
+
+    @Override
+    public int chooseMode() {
+        int choice = -1;
+        do {
+            out.println("1 -> Join existing game\n2 -> Create new game");
+            try {
+                String line = in.readLine();
+                choice = Integer.parseInt(line.trim());
+                if(choice != 1 && choice != 2)
+                    out.println(errS + "Invalid input" + errF);
+            } catch (NumberFormatException e) {
+                out.println(errS + "Invalid input" + errF);
+            } catch (IOException e) {
+                out.println("Connection error.");
+
+            }
+        } while (choice != 1 && choice != 2);
+
+        return choice;
     }
 
     @Override
@@ -279,22 +296,13 @@ public class ClientHandler implements Runnable, VirtualView {
 
     @Override
     public void receiveError(String err) {
-        out.println("Error: " + err);
+        out.println(errS + "Error: " + err + errF);
     }
 
     @Override
     public String selectNickname() {
         try{
             return in.readLine();
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
-    }
-
-    @Override
-    public int selectGame() {
-        try{
-            return in.read()-1;
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
@@ -364,7 +372,7 @@ public class ClientHandler implements Runnable, VirtualView {
                     color = line;
                     break;
                 } else {
-                    out.println("Color not available. Please choose a valid color.");
+                    out.println(errS + "Color not available. Please choose a valid color." + errF);
                 }
             }
         } catch (IOException e) {
@@ -372,6 +380,50 @@ public class ClientHandler implements Runnable, VirtualView {
         }
 
         return color;
+    }
+
+    @Override
+    public String selectGame(){
+        Set<String> activeGames = Lobby.getActiveGames();
+        if (activeGames.isEmpty()) {
+            out.println(errS + "No active games available, create a new one." + errF);
+            return selectGameName();
+        }
+        String gameName;
+        do {
+            out.println("Insert the name of the game you want to join in among these:");
+            for (String activeGame : activeGames)
+                out.println("Room: " + activeGame);
+
+            try {
+                gameName = in.readLine();
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
+            if (!activeGames.contains(gameName)) {
+                out.println(errS + "This game does not exist! Try again." + errF);
+            }
+        } while (!activeGames.contains(gameName));
+
+        return gameName;
+    }
+
+    @Override
+    public String selectGameName(){
+        out.println("Insert your game's name:");
+        String gameName;
+        try {
+            gameName = in.readLine();
+            Lobby.createNew(gameName);
+            return gameName;
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    @Override
+    public void setGameName(String gameName){
+
     }
 
 }

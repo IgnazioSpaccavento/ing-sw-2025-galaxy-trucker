@@ -32,9 +32,9 @@ public class PlanetCargo extends PlanetsState{
     public String getAvailableCommands() {
         String commands = super.getAvailableCommands();
 
-        commands += " add cargo\n";
-        commands += " remove cargo\n";
-        commands += " ready\n";
+        commands += "  add cargo\n";
+        commands += "  remove cargo\n";
+        commands += "  ready\n";
 
         return commands;
     }

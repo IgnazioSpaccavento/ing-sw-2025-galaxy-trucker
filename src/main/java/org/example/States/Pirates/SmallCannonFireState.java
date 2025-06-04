@@ -32,9 +32,9 @@ public class SmallCannonFireState extends PiratesState{
     public String getAvailableCommands() {
         String commands = super.getAvailableCommands();
 
-        commands += " throw dices\n";
-        commands += " pass\n";
-        commands += " activate\n";
+        commands += "  throw dices\n";
+        commands += "  pass\n";
+        commands += "  activate\n";
 
         return commands;
     }

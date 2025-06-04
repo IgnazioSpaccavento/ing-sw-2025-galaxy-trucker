@@ -28,8 +28,8 @@ public class ChooseToAttackState extends PiratesState{
     public String getAvailableCommands() {
         String commands = super.getAvailableCommands();
 
-        commands += " pass\n";
-        commands += " ready\n";
+        commands += "  pass\n";
+        commands += "  ready\n";
 
         return commands;
     }

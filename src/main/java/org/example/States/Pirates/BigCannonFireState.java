@@ -10,6 +10,7 @@ import org.example.Player;
 
 import java.awt.*;
 import java.util.List;
+import java.util.Random;
 
 import static org.example.EnumerationType.Direction.*;
 
@@ -29,7 +30,7 @@ public class BigCannonFireState extends PiratesState {
     public String getAvailableCommands() {
         String commands = super.getAvailableCommands();
 
-        commands += " throw dices\n";
+        commands += "  throw dices\n";
 
         return commands;
     }
@@ -39,7 +40,8 @@ public class BigCannonFireState extends PiratesState {
         if(!card.checkPlayerCannon(player))
             throw new IllegalStateException("Not your turn!");
         if(card.getDices() == 0) {
-            card.setDices(1); //tiro dadi
+            Random rand = new Random();
+            card.setDices(rand.nextInt(6) + 1);
         }
         int column, line;
         if (cannonFire.getDirection().equals(FRONT)) {

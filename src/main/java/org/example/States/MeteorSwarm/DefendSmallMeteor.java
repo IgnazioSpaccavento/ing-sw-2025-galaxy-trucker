@@ -31,9 +31,9 @@ public class DefendSmallMeteor extends MeteorSwarmState {
     public String getAvailableCommands() {
         String commands = super.getAvailableCommands();
 
-        commands += " ready\n";
-        commands += " pass\n";
-        commands += " activate\n";
+        commands += "  ready\n";
+        commands += "  pass\n";
+        commands += "  activate\n";
 
         return commands;
     }

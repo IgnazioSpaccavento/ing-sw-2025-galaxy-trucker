@@ -58,7 +58,6 @@ public class ServerManager {
     }
 
     private void initThreads() {
-        // Client's request handling thread:
         new Thread(() -> {
             while (true) {
                 ClientRequest request;
@@ -206,7 +205,7 @@ public class ServerManager {
     public void connect(VirtualView client) throws IllegalAccessException {
         synchronized (clients) {
             if (clients.size() == serverCapacity) {
-                throw new IllegalAccessException("Server full");
+                throw new IllegalAccessException("This room is full.\nChoose another room or create a new Game!");
             }
         }
 
@@ -396,7 +395,6 @@ public class ServerManager {
     }
 
     public void getHelp(String nickname) {
-        Player player = playerMap.get(nickname);
         VirtualView client = clientMap.get(nickname);
         GameState currentState = game.getCurrState();
 
@@ -499,7 +497,7 @@ public class ServerManager {
             }catch(RemoteException e){
                 manageDisconnection(client);
             }
-        } catch(IllegalCallerException | NullPointerException e){
+        } catch(IllegalStateException | IllegalCallerException | NullPointerException e){
             try{
                 client.receiveError(e.getMessage());
             }catch(RemoteException e1){
