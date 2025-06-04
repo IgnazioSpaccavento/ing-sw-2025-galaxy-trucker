@@ -26,8 +26,8 @@ public class LandStation extends AbandonedStationState {
     public String getAvailableCommands() {
         String commands = super.getAvailableCommands();
 
-        commands += " ready\n";
-        commands += " pass\n";
+        commands += "  ready\n";
+        commands += "  pass\n";
 
         return commands;
     }

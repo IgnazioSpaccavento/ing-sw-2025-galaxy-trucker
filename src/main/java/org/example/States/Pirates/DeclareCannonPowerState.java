@@ -28,9 +28,9 @@ public class DeclareCannonPowerState extends PiratesState{
     public String getAvailableCommands() {
         String commands = super.getAvailableCommands();
 
-        commands += " ready\n";
-        commands += " declare double cannon + battery\n";
-        commands += " deselect double cannon + battery\n";
+        commands += "  ready\n";
+        commands += "  declare double cannon + battery\n";
+        commands += "  deselect double cannon + battery\n";
 
         return commands;
     }
@@ -165,7 +165,6 @@ public class DeclareCannonPowerState extends PiratesState{
     @Override
     public void putComponent(Player player, int x, int y) {throw new IllegalStateException("Wrong State");}
 
-
     @Override
     public void removeAstronaut(Player player, Cabine cabine) {throw new IllegalStateException("Wrong State");}
 
@@ -203,7 +202,7 @@ public class DeclareCannonPowerState extends PiratesState{
 
     @Override
     public String printBookedComponent(Player player) {
-        return "";
+        throw new IllegalStateException("Wrong State");
     }
 
     @Override

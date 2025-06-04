@@ -37,8 +37,8 @@ public class LandShip extends AbandonedShipState {
     public String getAvailableCommands() {
         String commands = super.getAvailableCommands();
 
-        commands += " ready\n";
-        commands += " pass\n";
+        commands += "  ready\n";
+        commands += "  pass\n";
 
 
         return commands;
