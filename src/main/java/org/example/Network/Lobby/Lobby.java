@@ -1,20 +1,25 @@
 package org.example.Network.Lobby;
 
+import org.example.Main.*;
+import java.util.*;
+import java.util.concurrent.*;
 
-import org.example.Game;
-import java.util.ArrayList;
-import java.util.List;
+public class Lobby {
+    private static Map<String, ServerManager> games = new ConcurrentHashMap<>();
 
-public class Lobby{
-    private List<Game> activeGames;
-
-    public Lobby(){
-        activeGames = new ArrayList<>();
+    public static synchronized void createNew(String roomName) {
+        games.put(roomName, new ServerManager());
     }
 
-    public Game getGame(int index){
-        return activeGames.get(index);
+    public static synchronized ServerManager getExisting(String roomName) {
+        return games.get(roomName);
     }
 
+    public static synchronized void remove(String roomName) {
+        games.remove(roomName);
+    }
 
+    public static synchronized Set<String> getActiveGames() {
+        return games.keySet();
+    }
 }
