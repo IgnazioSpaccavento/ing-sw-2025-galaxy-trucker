@@ -194,7 +194,7 @@ public class ServerManager {
     public void connect(VirtualView client) throws IllegalAccessException {
         synchronized (clients) {
             if (clients.size() == serverCapacity) {
-                throw new IllegalAccessException("Server full");
+                throw new IllegalAccessException("This room is full.\nChoose another room or create a new Game!");
             }
         }
 

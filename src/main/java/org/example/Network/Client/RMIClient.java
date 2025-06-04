@@ -8,8 +8,6 @@ import java.rmi.*;
 
 import org.example.Network.RequestHandlers.*;
 import org.example.Network.Server.*;
-import org.example.Network.Lobby.*;
-import org.example.Main.*;
 import org.example.*;
 
 
@@ -23,12 +21,15 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
     }
 
     public void run() throws RemoteException, IllegalAccessException {
-        try{
-            stub.connect(this);
-        } catch (IllegalAccessException e){
-            System.err.println(e.getMessage());
-            throw new IllegalAccessException("Server full");
-        }
+        boolean joined = false;
+        do{
+            try{
+                stub.connect(this);
+                joined = true;
+            } catch (IllegalAccessException e){
+                receiveError(e.getMessage());
+            }
+        }while(!joined);
 
         String nickname = associatedPlayer.getNickname();
         Scanner in = new Scanner(System.in);

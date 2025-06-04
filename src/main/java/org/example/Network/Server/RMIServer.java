@@ -42,13 +42,35 @@ public class RMIServer implements VirtualServer {
 
     @Override
     public void connect(VirtualView client) throws RemoteException, IllegalAccessException {
-        int choice = client.chooseMode();
-        String gameName;
+            int choice = client.chooseMode();
+            String gameName;
 
-        Set<String> activeGames = Lobby.getActiveGames();
-        if (choice == 1){
-            if (activeGames.isEmpty()) {
-                client.receiveError("No active games available, create a new one.");
+            Set<String> activeGames = Lobby.getActiveGames();
+            if (choice == 1){
+                if (activeGames.isEmpty()) {
+                    client.receiveError("No active games available, create a new one.");
+                    do{
+                        gameName = client.selectGameName();
+                        if(activeGames.contains(gameName))
+                            client.receiveError("This game name is already taken!");
+                    }while(activeGames.contains(gameName));
+                    Lobby.createNew(gameName);
+                }
+                else{
+                    do{
+                        client.receiveMessage("Insert the name of the game you want to join in among these:");
+                        for(String aG : activeGames)
+                            client.receiveMessage("Room: " + aG);
+
+                        gameName = client.selectGame();
+                        if(!activeGames.contains(gameName))
+                            client.receiveError("This game does not exist! Try again.");
+                    }while(!activeGames.contains(gameName));
+                }
+
+                client.setGameName(gameName);
+            }
+            else{
                 do{
                     gameName = client.selectGameName();
                     if(activeGames.contains(gameName))
@@ -56,32 +78,9 @@ public class RMIServer implements VirtualServer {
                 }while(activeGames.contains(gameName));
                 Lobby.createNew(gameName);
             }
-            else{
-                do{
-                    client.receiveMessage("Insert the name of the game you want to join in among these:");
-                    for(String aG : activeGames)
-                        client.receiveMessage("Room: " + aG);
 
-                    gameName = client.selectGame();
-                    if(!activeGames.contains(gameName))
-                        client.receiveError("This game does not exist! Try again.");
-                }while(!activeGames.contains(gameName));
-            }
-
-            client.setGameName(gameName);
-        }
-        else{
-            client.receiveMessage("Choose your game's name!");
-            do{
-                gameName = client.selectGameName();
-                if(activeGames.contains(gameName))
-                    client.receiveError("This game name is already taken!");
-            }while(activeGames.contains(gameName));
-            Lobby.createNew(gameName);
-        }
-
-        ServerManager manager = Lobby.getExisting(gameName);
-        manager.connect(client);
+            ServerManager manager = Lobby.getExisting(gameName);
+            manager.connect(client);
     }
 
     @Override
