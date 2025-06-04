@@ -1,4 +1,4 @@
-package org.example.GUI;
+package org.example.View.GUI;
 
 public class DrawableCard {
     public int cardId;

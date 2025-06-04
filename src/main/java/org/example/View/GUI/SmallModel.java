@@ -1,4 +1,4 @@
-package org.example.GUI;
+package org.example.View.GUI;
 
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;

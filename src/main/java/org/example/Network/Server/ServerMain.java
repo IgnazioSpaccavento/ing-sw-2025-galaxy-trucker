@@ -1,4 +1,6 @@
-package org.example;
+package org.example.Network.Server;
+
+import org.example.Game;
 
 import java.util.Scanner;
 
