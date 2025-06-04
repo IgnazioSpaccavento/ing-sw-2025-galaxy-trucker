@@ -121,47 +121,7 @@ public class Player implements Serializable {
 
         return recapShip.toString();
     }
-
-    public String printShipWithRecap() {
-        String[] shipLines = ship.printShip().split("\n");
-        String[] recapLines = recap().split("\n");
-        String[] tookComponent = ship.getTookComponent().showComponent().split("\n");
-
-        int maxLenShip = 0;
-        for (String l : shipLines) {
-            if (l.length() > maxLenShip) maxLenShip = l.length();
-        }
-
-        int padding = 6;
-        int totalWidth = maxLenShip + padding;
-
-        int maxLines = Math.max(shipLines.length, recapLines.length);
-        StringBuilder result = new StringBuilder();
-
-        int recapPosition = totalWidth;
-
-        for (int i = 0; i < maxLines; i++) {
-            StringBuilder line = new StringBuilder();
-
-            if (i < shipLines.length) {
-                line.append(shipLines[i]);
-            }
-
-            int spacesToAdd = recapPosition - line.length();
-            for (int j = 0; j < spacesToAdd; j++) {
-                line.append(" ");
-            }
-
-            if (i < recapLines.length) {
-                line.append(recapLines[i]);
-            }
-
-            result.append(line).append("\n");
-        }
-
-        return result.toString();
-    }
-
+    
     @Override
     public boolean equals(Object o) {
         if (o instanceof Player p) {

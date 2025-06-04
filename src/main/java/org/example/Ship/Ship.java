@@ -11,7 +11,15 @@ import java.util.List;
 import java.util.Map;
 import java.util.Queue;
 
-import org.example.Components.*;
+import org.example.Components.Cabine;
+import org.example.Components.CargoHold;
+import org.example.Components.Component;
+import org.example.Components.Empty;
+import org.example.Components.NotPlaceble;
+import org.example.Components.Shield;
+import org.example.Components.SingleCannon;
+import org.example.Components.SingleEngine;
+import org.example.Components.VitalSupport;
 import org.example.DataStructures.MutablePair;
 import static org.example.EnumerationType.ConnectionType.DOUBLE;
 import static org.example.EnumerationType.ConnectionType.FUNCTION;
@@ -436,12 +444,11 @@ public abstract class Ship{
     }
 
     public String printShip() {
-
         String shipPrinting = "";
 
         shipPrinting += "    ";
         for (int col = 4; col <= 10; col++) {
-            shipPrinting += "  " + col + "     ";
+            shipPrinting += "  " + col + "  ";
         }
         shipPrinting += "\n";
 
@@ -458,22 +465,18 @@ public abstract class Ship{
                     String[] componentLines = component.showComponent().split("\n");
 
                     for (int i = 0; i < componentLines.length && i < 3; i++) {
-                        rowLines[i] += componentLines[i] + "   ";
+                        rowLines[i] += componentLines[i];
                     }
                 } else {
                     // Spazio vuoto
-                    rowLines[0] += "      " + "   ";
-                    rowLines[1] += "      " + "   ";
-                    rowLines[2] += "      " + "   ";
+                    rowLines[0] += "      ";
+                    rowLines[1] += "      ";
+                    rowLines[2] += "      ";
                 }
             }
 
             for (String line : rowLines) {
                 shipPrinting += line + "\n";
-            }
-
-            if (row < 9) {
-                shipPrinting += "\n";
             }
         }
 

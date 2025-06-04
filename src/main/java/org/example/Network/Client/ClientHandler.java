@@ -1,38 +1,21 @@
 package org.example.Network.Client;
 
-import org.example.AdventureCard.AdventureCard;
-import org.example.Components.*;
-import org.example.Components.Component;
-import org.example.GameState;
-import org.example.Components.BatteryComponent;
-import org.example.Components.CargoHold;
 import org.example.Main.ServerManager;
 import org.example.Network.Lobby.Lobby;
 import org.example.Network.RequestHandlers.*;
-import org.example.Network.Server.TCPServer;
 import org.example.Player;
-import org.example.Ship.Ship;
-
-import java.awt.*;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.PrintWriter;
 import java.net.Socket;
-import java.rmi.RemoteException;
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Scanner;
 import java.util.Set;
-
-import static java.awt.Color.*;
-import static java.awt.Color.yellow;
 
 public class ClientHandler implements Runnable, VirtualView {
     private final Socket socket;
     ServerManager manager;
     String nickname;
-    Player associatedPlayer;
     BufferedReader in;
     PrintWriter out;
 
@@ -49,26 +32,24 @@ public class ClientHandler implements Runnable, VirtualView {
             in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
             out = new PrintWriter(socket.getOutputStream(), true);
 
-            int choice = chooseMode();
-            String gameName;
-            if (choice == 1)
-                gameName = selectGame();
-            else
-                gameName = selectGameName();
+            boolean joined = false;
+            do{
+                int choice = chooseMode();
+                String gameName;
+                if (choice == 1)
+                    gameName = selectGame();
+                else
+                    gameName = selectGameName();
 
-            manager = Lobby.getExisting(gameName);
+                manager = Lobby.getExisting(gameName);
 
-            try{
-                manager.connect(this);
-            } catch (IllegalAccessException e) {
-                out.println(e.getMessage());
-                try {
-                    socket.close();
-                } catch (IOException e1) {
-                    System.err.println("Error closing socket: " + e.getMessage());
+                try{
+                    manager.connect(this);
+                    joined = true;
+                } catch (IllegalAccessException e) {
+                    out.println(errS + e.getMessage() + errF);
                 }
-                return;
-            }
+            }while(!joined);
 
             String input;
             do{
