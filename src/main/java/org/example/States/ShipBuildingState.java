@@ -49,10 +49,10 @@ public class ShipBuildingState extends GameState {
         initialRanking = new ArrayList<>();
         if (game.getLevel() == 2) {
             scheduler.schedule(() -> {
-                System.out.println("First hourglass finished");
-                System.out.println("Second hourglass started");
+                game.fireTuiMessage("First hourglass finished");
+                game.fireTuiMessage("Second hourglass started");
                 scheduler.schedule(() -> {
-                    System.out.println("Second hourglass finished");
+                    game.fireTuiMessage("Second hourglass finished");
                     secondTimerFinished = true;
                     tryStartThirdTimer();
                 }, 90, TimeUnit.SECONDS);
@@ -62,10 +62,10 @@ public class ShipBuildingState extends GameState {
 
     public void tryStartThirdTimer() {
         if (readyCalled && secondTimerFinished && !thirdTimerStarted) {
-            System.out.println("Third hourglass started");
+            game.fireTuiMessage("Third hourglass started");
             thirdTimerStarted = true;
             scheduler.schedule(() -> {
-                System.out.println("Third hourglass finished : TIMEOUT");
+                game.fireTuiMessage("Third hourglass finished : TIMEOUT");
                 timeOut = true;
             }, 90, TimeUnit.SECONDS);
         }

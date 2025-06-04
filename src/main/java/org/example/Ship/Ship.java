@@ -405,83 +405,83 @@ public abstract class Ship{
         return isAComponent;
     }
 
-    public String printShipLegend(){
-        String shipPrinting = "";
+//    public String printShipLegend(){
+//        String shipPrinting = "";
+//
+//        shipPrinting += "Legend:\n";
+//        shipPrinting += "🛸 - Cabine\n";
+//        shipPrinting += "🔫 - SingleCannon\n";
+//        shipPrinting += "🔫D - DoubleCannon\n";
+//        shipPrinting += "🚂 - SingleEngine\n";
+//        shipPrinting += "🚂D - DoubleEngine\n";
+//        shipPrinting += "🔋 - BatteryComponent\n";
+//        shipPrinting += "🛡️ - Shield\n";
+//        shipPrinting += "⚙️ - StructuralModules\n";
+//        shipPrinting += "👽 - VitalSupport\n";
+//        shipPrinting += "📦 - CargoHold\n";
+//        shipPrinting += "⬜ - Empty\n";
+//        shipPrinting += "❌ - NotPlaceble\n\n";
+//
+//        shipPrinting += "Connection Types Legend:\n";
+//        shipPrinting += "Front/Back: Universal: 3 - Double: 2 - Single: 1 - Function: ↑/↓ - Smooth: ─\n";
+//        shipPrinting += "Left/Right: Universal: 3 - Double: 2 - Single: 1 - Function: ←/→ - Smooth: │\n\n";
+//
+//
+//        return shipPrinting;
+//    }
 
-        shipPrinting += "Legend:\n";
-        shipPrinting += "🛸 - Cabine\n";
-        shipPrinting += "🔫 - SingleCannon\n";
-        shipPrinting += "🔫D - DoubleCannon\n";
-        shipPrinting += "🚂 - SingleEngine\n";
-        shipPrinting += "🚂D - DoubleEngine\n";
-        shipPrinting += "🔋 - BatteryComponent\n";
-        shipPrinting += "🛡️ - Shield\n";
-        shipPrinting += "⚙️ - StructuralModules\n";
-        shipPrinting += "👽 - VitalSupport\n";
-        shipPrinting += "📦 - CargoHold\n";
-        shipPrinting += "⬜ - Empty\n";
-        shipPrinting += "❌ - NotPlaceble\n\n";
+//    public String printEnemyShip(){
+//        String shipPrinting = "";
+//
+//        for (int row = 5; row <= 9; row++) {
+//            for (int col = 4; col <= 10; col++) {
+//                shipPrinting += shipMatrix[row][col].printEnemyComponent();
+//            }
+//            shipPrinting += "\n";
+//        }
+//
+//        return shipPrinting;
+//    }
 
-        shipPrinting += "Connection Types Legend:\n";
-        shipPrinting += "Front/Back: Universal: 3 - Double: 2 - Single: 1 - Function: ↑/↓ - Smooth: ─\n";
-        shipPrinting += "Left/Right: Universal: 3 - Double: 2 - Single: 1 - Function: ←/→ - Smooth: │\n\n";
-
-
-        return shipPrinting;
-    }
-
-    public String printEnemyShip(){
-        String shipPrinting = "";
-
-        for (int row = 5; row <= 9; row++) {
-            for (int col = 4; col <= 10; col++) {
-                shipPrinting += shipMatrix[row][col].printEnemyComponent();
-            }
-            shipPrinting += "\n";
-        }
-
-        return shipPrinting;
-    }
-
-    public String printShip() {
-        String shipPrinting = "";
-
-        shipPrinting += "    ";
-        for (int col = 4; col <= 10; col++) {
-            shipPrinting += "  " + col + "  ";
-        }
-        shipPrinting += "\n";
-
-        for (int row = 5; row <= 9; row++) {
-            String[] rowLines = new String[]{"", "", ""};
-
-            rowLines[0] = "    ";
-            rowLines[1] = row + "   ";
-            rowLines[2] = "    ";
-
-            for (int col = 4; col <= 10; col++) {
-                Component component = shipMatrix[row][col];
-                if (component != null) {
-                    String[] componentLines = component.showComponent().split("\n");
-
-                    for (int i = 0; i < componentLines.length && i < 3; i++) {
-                        rowLines[i] += componentLines[i];
-                    }
-                } else {
-                    // Spazio vuoto
-                    rowLines[0] += "      ";
-                    rowLines[1] += "      ";
-                    rowLines[2] += "      ";
-                }
-            }
-
-            for (String line : rowLines) {
-                shipPrinting += line + "\n";
-            }
-        }
-
-        return shipPrinting;
-    }
+//    public String printShip() {
+//        String shipPrinting = "";
+//
+//        shipPrinting += "    ";
+//        for (int col = 4; col <= 10; col++) {
+//            shipPrinting += "  " + col + "  ";
+//        }
+//        shipPrinting += "\n";
+//
+//        for (int row = 5; row <= 9; row++) {
+//            String[] rowLines = new String[]{"", "", ""};
+//
+//            rowLines[0] = "    ";
+//            rowLines[1] = row + "   ";
+//            rowLines[2] = "    ";
+//
+//            for (int col = 4; col <= 10; col++) {
+//                Component component = shipMatrix[row][col];
+//                if (component != null) {
+//                    String[] componentLines = component.showComponent().split("\n");
+//
+//                    for (int i = 0; i < componentLines.length && i < 3; i++) {
+//                        rowLines[i] += componentLines[i];
+//                    }
+//                } else {
+//                    // Spazio vuoto
+//                    rowLines[0] += "      ";
+//                    rowLines[1] += "      ";
+//                    rowLines[2] += "      ";
+//                }
+//            }
+//
+//            for (String line : rowLines) {
+//                shipPrinting += line + "\n";
+//            }
+//        }
+//
+//        return shipPrinting;
+//    }
 
     public boolean isCabine(int x, int y){
         List<MutablePair<Component, Point>> cabines = this.getComponentType(Cabine.class);
@@ -535,19 +535,19 @@ public abstract class Ship{
         return cargos;
     }
 
-    public String printBookedComponent() {
-        String bookedComponent = "";
-
-        for(int i=0; i < bookedComponents.size(); i++){
-            bookedComponent += bookedComponents.get(i).printComponent() + "\n";
-        }
-
-        return bookedComponent;
-    }
-
-    public String printTookComponent() {
-        return getTookComponent().showComponent();
-    }
+//    public String printBookedComponent() {
+//        String bookedComponent = "";
+//
+//        for(int i=0; i < bookedComponents.size(); i++){
+//            bookedComponent += bookedComponents.get(i).printComponent() + "\n";
+//        }
+//
+//        return bookedComponent;
+//    }
+//
+//    public String printTookComponent() {
+//        return getTookComponent().showComponent();
+//    }
 
     public int getBrownAlien() {
         int brownAlien = 0;

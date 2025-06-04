@@ -54,22 +54,16 @@ public class Game {
         numPlayers = 4;
     }
 
-    public void setState(GameState newState) {
-        GameState oldState = this.state;
-        this.state = newState;
-        support.firePropertyChange("state", oldState, newState);
-    }
-
-    public GameState getState() {
-        return state;
-    }
-
     public void addPropertyChangeListener(PropertyChangeListener pcl) {
         support.addPropertyChangeListener(pcl);
     }
 
     public void removePropertyChangeListener(PropertyChangeListener pcl) {
         support.removePropertyChangeListener(pcl);
+    }
+
+    public void fireTuiMessage(String message) {
+        support.firePropertyChange("tuiMessage", null, message);
     }
 
     public void start() throws IOException, ParseException {
@@ -111,8 +105,11 @@ public class Game {
     }
 
     public void setNewGameState(GameState newState){
+        GameState oldState = this.currState;
         this.currState = newState;
+        support.firePropertyChange("gameState", oldState, newState);
     }
+
     public GameState getCurrState(){return this.currState;}
 
     public Stack<AdventureCard> getDeck(){return this.deck;}
@@ -395,5 +392,10 @@ public class Game {
         }
         disconnectedPlayers.remove(toReconnect);
         connectedPlayers.add(player);
+    }
+
+    //test per la GUI :
+    public List<Player> getConnectedPlayersList() {
+        return this.connectedPlayers;
     }
 }
