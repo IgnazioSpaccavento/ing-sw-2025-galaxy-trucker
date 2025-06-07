@@ -33,7 +33,7 @@ class DefeatSmugglersStateTest {
     void setup() {
         game = new Game();
         player = new Player("TestPlayer", Color.RED, 1);
-        player1 = new Player("Giovanni", Color.RED, 1);
+        player1 = new Player("Giovanni", Color.YELLOW, 1);
         player2 = new Player("Allegra", Color.GREEN, 1);
         ranking = new ArrayList<>();
         ranking.add(new MutablePair<>(player1, 0));

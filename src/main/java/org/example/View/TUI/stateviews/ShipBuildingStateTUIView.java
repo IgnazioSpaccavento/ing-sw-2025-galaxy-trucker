@@ -1,7 +1,7 @@
 package org.example.View.TUI.stateviews;
 
 import org.example.Ship.Ship;
-import org.example.View.TUI.ShipTUIView;;
+import org.example.View.TUI.ShipTUIView;
 
 public class ShipBuildingStateTUIView {
     private final Ship ship;

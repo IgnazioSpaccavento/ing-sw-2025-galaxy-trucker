@@ -10,6 +10,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Queue;
+import java.beans.PropertyChangeListener;
+import java.beans.PropertyChangeSupport;
 
 import org.example.Components.Cabine;
 import org.example.Components.CargoHold;
@@ -29,6 +31,7 @@ import static org.example.EnumerationType.ConnectionType.UNIVERSAL;
 import org.example.EnumerationType.Direction;
 
 public abstract class Ship{
+    private final PropertyChangeSupport support = new PropertyChangeSupport(this);
     private final Map<Class<? extends Component>, List<MutablePair<Component, Point>>> componentTypeLists;
 
     private List<Component> lostComponents;
@@ -53,6 +56,14 @@ public abstract class Ship{
         this.numBatteries = 0;
 
         bookedComponents = new ArrayList<>();
+    }
+
+    public void addPropertyChangeListener(PropertyChangeListener pcl) {
+        support.addPropertyChangeListener(pcl);
+    }
+
+    public void removePropertyChangeListener(PropertyChangeListener pcl) {
+        support.removePropertyChangeListener(pcl);
     }
 
     // Ship initialization:
@@ -81,6 +92,7 @@ public abstract class Ship{
     public void bookComponent(Component component){
         bookedComponents.add(component);
         bookableComponent--;
+        support.firePropertyChange("componentBooked", null, component);
     }
     public List<Component> getBookedComponents(){return bookedComponents;}
 
@@ -91,15 +103,18 @@ public abstract class Ship{
     public void useBookedComponent(Component component){
         bookableComponent++;
         bookedComponents.remove(component);
+        support.firePropertyChange("bookedComponentUsed", component, null);
     }
 
     public void takeComponent(Component component){
         tookComponent = component;
+        support.firePropertyChange("tookComponentChanged", null, component);
     }
 
     public Component leaveComponent(){
         Component temp = tookComponent;
         tookComponent = null;
+        support.firePropertyChange("tookComponentChanged", temp, null);
         return temp;
     }
     public Component getTookComponent(){return tookComponent;}
@@ -141,6 +156,7 @@ public abstract class Ship{
     }
 
     public void loseComponent(int x, int y) {
+        support.firePropertyChange("beginBatchRemoval", null, null);
         List<MutablePair<Component, Point>> vitalSupports = getComponentType(VitalSupport.class);
         List<MutablePair<Component, Point>> cabins = getComponentType(Cabine.class);
         for (MutablePair<Component, Point> pair : vitalSupports) {
@@ -168,6 +184,7 @@ public abstract class Ship{
         lostComponents.add(shipMatrix[x][y]);
         shipMatrix[x][y] = new Empty(SMOOTH,SMOOTH,SMOOTH,SMOOTH,-2);
         chainLoss();
+        support.firePropertyChange("endBatchRemoval", null, null);
     }
 
     public void putComponent(int x, int y, Component component){
@@ -175,6 +192,8 @@ public abstract class Ship{
         MutablePair<Component, Point> addedComponent = new MutablePair<>(component, new Point(x, y));
         componentTypeLists.computeIfAbsent(component.getClass(), k -> new ArrayList<>()).add(addedComponent);
         addAdjacency(new Point(x, y));
+
+        support.firePropertyChange("componentAdded", null, new Point(x, y));
     }
 
     public void addAdjacency(Point p){
@@ -405,83 +424,97 @@ public abstract class Ship{
         return isAComponent;
     }
 
-//    public String printShipLegend(){
-//        String shipPrinting = "";
-//
-//        shipPrinting += "Legend:\n";
-//        shipPrinting += "🛸 - Cabine\n";
-//        shipPrinting += "🔫 - SingleCannon\n";
-//        shipPrinting += "🔫D - DoubleCannon\n";
-//        shipPrinting += "🚂 - SingleEngine\n";
-//        shipPrinting += "🚂D - DoubleEngine\n";
-//        shipPrinting += "🔋 - BatteryComponent\n";
-//        shipPrinting += "🛡️ - Shield\n";
-//        shipPrinting += "⚙️ - StructuralModules\n";
-//        shipPrinting += "👽 - VitalSupport\n";
-//        shipPrinting += "📦 - CargoHold\n";
-//        shipPrinting += "⬜ - Empty\n";
-//        shipPrinting += "❌ - NotPlaceble\n\n";
-//
-//        shipPrinting += "Connection Types Legend:\n";
-//        shipPrinting += "Front/Back: Universal: 3 - Double: 2 - Single: 1 - Function: ↑/↓ - Smooth: ─\n";
-//        shipPrinting += "Left/Right: Universal: 3 - Double: 2 - Single: 1 - Function: ←/→ - Smooth: │\n\n";
-//
-//
-//        return shipPrinting;
-//    }
+    public String printShipLegend(){
+        String shipPrinting = "";
 
-//    public String printEnemyShip(){
-//        String shipPrinting = "";
-//
-//        for (int row = 5; row <= 9; row++) {
-//            for (int col = 4; col <= 10; col++) {
-//                shipPrinting += shipMatrix[row][col].printEnemyComponent();
-//            }
-//            shipPrinting += "\n";
-//        }
-//
-//        return shipPrinting;
-//    }
+        shipPrinting += "Legend:\n";
+        shipPrinting += "🛸 - Cabine\n";
+        shipPrinting += "🔫 - SingleCannon\n";
+        shipPrinting += "🔫D - DoubleCannon\n";
+        shipPrinting += "🚂 - SingleEngine\n";
+        shipPrinting += "🚂D - DoubleEngine\n";
+        shipPrinting += "🔋 - BatteryComponent\n";
+        shipPrinting += "🛡️ - Shield\n";
+        shipPrinting += "⚙️ - StructuralModules\n";
+        shipPrinting += "👽 - VitalSupport\n";
+        shipPrinting += "📦 - CargoHold\n";
+        shipPrinting += "⬜ - Empty\n";
+        shipPrinting += "❌ - NotPlaceble\n\n";
 
-//    public String printShip() {
-//        String shipPrinting = "";
-//
-//        shipPrinting += "    ";
-//        for (int col = 4; col <= 10; col++) {
-//            shipPrinting += "  " + col + "  ";
-//        }
-//        shipPrinting += "\n";
-//
-//        for (int row = 5; row <= 9; row++) {
-//            String[] rowLines = new String[]{"", "", ""};
-//
-//            rowLines[0] = "    ";
-//            rowLines[1] = row + "   ";
-//            rowLines[2] = "    ";
-//
-//            for (int col = 4; col <= 10; col++) {
-//                Component component = shipMatrix[row][col];
-//                if (component != null) {
-//                    String[] componentLines = component.showComponent().split("\n");
-//
-//                    for (int i = 0; i < componentLines.length && i < 3; i++) {
-//                        rowLines[i] += componentLines[i];
-//                    }
-//                } else {
-//                    // Spazio vuoto
-//                    rowLines[0] += "      ";
-//                    rowLines[1] += "      ";
-//                    rowLines[2] += "      ";
-//                }
-//            }
-//
-//            for (String line : rowLines) {
-//                shipPrinting += line + "\n";
-//            }
-//        }
-//
-//        return shipPrinting;
-//    }
+        shipPrinting += "Connection Types Legend:\n";
+        shipPrinting += "Front/Back: Universal: 3 - Double: 2 - Single: 1 - Function: ↑/↓ - Smooth: ─\n";
+        shipPrinting += "Left/Right: Universal: 3 - Double: 2 - Single: 1 - Function: ←/→ - Smooth: │\n\n";
+
+
+        return shipPrinting;
+    }
+
+    public String printEnemyShip(){
+        String shipPrinting = "";
+
+        for (int row = 5; row <= 9; row++) {
+            for (int col = 4; col <= 10; col++) {
+                shipPrinting += shipMatrix[row][col].printEnemyComponent();
+            }
+            shipPrinting += "\n";
+        }
+
+        return shipPrinting;
+    }
+
+    public String printShip() {
+        String shipPrinting = "";
+
+        shipPrinting += "    ";
+        for (int col = 4; col <= 10; col++) {
+            shipPrinting += "  " + col + "  ";
+        }
+        shipPrinting += "\n";
+
+        for (int row = 5; row <= 9; row++) {
+            String[] rowLines = new String[]{"", "", ""};
+
+            rowLines[0] = "    ";
+            rowLines[1] = row + "   ";
+            rowLines[2] = "    ";
+
+            for (int col = 4; col <= 10; col++) {
+                Component component = shipMatrix[row][col];
+                if (component != null) {
+                    String[] componentLines = component.showComponent().split("\n");
+
+                    for (int i = 0; i < componentLines.length && i < 3; i++) {
+                        rowLines[i] += componentLines[i];
+                    }
+                } else {
+                    // Spazio vuoto
+                    rowLines[0] += "      ";
+                    rowLines[1] += "      ";
+                    rowLines[2] += "      ";
+                }
+            }
+
+            for (String line : rowLines) {
+                shipPrinting += line + "\n";
+            }
+        }
+
+        return shipPrinting;
+    }
+
+    public String printBookedComponent() {
+        String bookedComponent = "";
+
+        for(int i=0; i < bookedComponents.size(); i++){
+            bookedComponent += bookedComponents.get(i).printComponent() + "\n";
+        }
+
+        return bookedComponent;
+    }
+
+    public String printTookComponent() {
+        return getTookComponent().showComponent();
+    }
 
     public boolean isCabine(int x, int y){
         List<MutablePair<Component, Point>> cabines = this.getComponentType(Cabine.class);
@@ -490,7 +523,6 @@ public abstract class Ship{
                 return true;
         return false;
     }
-
 
     public int getExposedConnectors() {
         int numExposed = 0;
@@ -534,20 +566,6 @@ public abstract class Ship{
         }
         return cargos;
     }
-
-//    public String printBookedComponent() {
-//        String bookedComponent = "";
-//
-//        for(int i=0; i < bookedComponents.size(); i++){
-//            bookedComponent += bookedComponents.get(i).printComponent() + "\n";
-//        }
-//
-//        return bookedComponent;
-//    }
-//
-//    public String printTookComponent() {
-//        return getTookComponent().showComponent();
-//    }
 
     public int getBrownAlien() {
         int brownAlien = 0;
