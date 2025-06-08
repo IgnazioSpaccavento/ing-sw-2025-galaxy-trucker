@@ -2,6 +2,8 @@ package org.example.States.CombatZone.ZoneTwo;
 
 import java.awt.Color;
 import java.awt.Point;
+import java.beans.PropertyChangeListener;
+import java.beans.PropertyChangeSupport;
 import java.util.HashMap;
 import java.util.List;
 
@@ -20,6 +22,7 @@ import org.example.Player;
 import org.example.States.CombatZone.CombatZoneState;
 
 public class RemoveCargoState extends CombatZoneState {
+    private final PropertyChangeSupport support = new PropertyChangeSupport(this);
     HashMap<Color, Integer> cargoToRemove;
     Player playerWeak;
     HashMap<Color, Integer> cargoRemoved;
@@ -38,6 +41,10 @@ public class RemoveCargoState extends CombatZoneState {
         for(Color c : cargoToRemove.keySet()){
             batteryToRemove -= cargoToRemove.get(c);
         }
+    }
+
+    public void addPropertyChangeListener(PropertyChangeListener listener) {
+        support.addPropertyChangeListener(listener);
     }
 
     private boolean checkIfCargoIsPresent() {
@@ -75,6 +82,7 @@ public class RemoveCargoState extends CombatZoneState {
             b.addBattery(batteryRemoved.get(b));
         }
         batteryRemoved.clear();
+        support.firePropertyChange(null, null, null);
     }
 
     @Override
@@ -91,6 +99,7 @@ public class RemoveCargoState extends CombatZoneState {
         cargoRemoved.put(color, cargoRemoved.getOrDefault(color, 0) + 1);
         cargoHold.removeCargo(color);
         cargoAllRemoved = checkIfCargoIsPresent();
+        support.firePropertyChange(null, null, null);
     }
 
     @Override
@@ -132,6 +141,7 @@ public class RemoveCargoState extends CombatZoneState {
         if(!flag){
             batteryRemoved.put(battery, 1);
         }
+        support.firePropertyChange(null, null, null);
     }
 
     @Override
@@ -152,6 +162,7 @@ public class RemoveCargoState extends CombatZoneState {
             throw new IllegalArgumentException();
         }
         card.nextState();
+        support.firePropertyChange(null, null, null);
     }
 
     @Override

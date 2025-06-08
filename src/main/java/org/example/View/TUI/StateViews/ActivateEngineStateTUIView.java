@@ -1,11 +1,7 @@
 package org.example.View.TUI.StateViews;
 
 public class ActivateEngineStateTUIView {
-
-
-    public String renderInstructions() {
-        return "ActivateEngineState State";
-    }
+    private String feedbackMessage = "";
 
     public String renderAvailableCommands() {
         return """
@@ -16,5 +12,17 @@ public class ActivateEngineStateTUIView {
                   deselect double engine + battery
                   ready
                 """;
+    }
+
+    public String renderFeedback() {
+        return feedbackMessage;
+    }
+
+    public void setFeedback(String message) {
+        this.feedbackMessage = message;
+    }
+
+    public void clearFeedback() {
+        this.feedbackMessage = "";
     }
 }

@@ -9,10 +9,13 @@ import org.example.Player;
 import org.example.States.CombatZone.CombatZoneState;
 
 import java.awt.*;
+import java.beans.PropertyChangeListener;
+import java.beans.PropertyChangeSupport;
 import java.util.HashMap;
 import java.util.List;
 
 public class ChooseAstronautState extends CombatZoneState {
+    private final PropertyChangeSupport support = new PropertyChangeSupport(this);
     Player playerWeak;
     Integer astronautRemoved;
     HashMap<Cabine, Integer> tempAstronauts;
@@ -22,6 +25,10 @@ public class ChooseAstronautState extends CombatZoneState {
         playerWeak = card.getPlayerTwo();
         astronautRemoved = 0;
         tempAstronauts = new HashMap<>();
+    }
+
+    public void addPropertyChangeListener(PropertyChangeListener listener) {
+        support.addPropertyChangeListener(listener);
     }
 
     @Override
@@ -42,6 +49,7 @@ public class ChooseAstronautState extends CombatZoneState {
         }else{
             throw new IllegalStateException(player.getNickname() + " hasn't removed enough astronauts.");
         }
+        support.firePropertyChange(null, null, null);
     }
 
     @Override
@@ -59,6 +67,7 @@ public class ChooseAstronautState extends CombatZoneState {
             astronautRemoved++;
             tempAstronauts.put(cabine, tempAstronauts.get(cabine) + 1);
         }
+        support.firePropertyChange(null, null, null);
     }
 
     @Override

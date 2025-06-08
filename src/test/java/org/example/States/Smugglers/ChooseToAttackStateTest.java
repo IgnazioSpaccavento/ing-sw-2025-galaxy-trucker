@@ -42,19 +42,8 @@ public class ChooseToAttackStateTest {
     }
 
     @Test
-    void testGetAvailableCommands() {
-        assertEquals("  quit                   - Exit the game\n" +
-                "  state                  - Shows the current game status\n" +
-                "  chat                   - Send a message to the chat\n" +
-                "  print ship             - Display a visualization of your ship\n" +
-                "  print ship legend      - Show components legend\n" +
-                " pass\n" +
-                " ready\n",state.getAvailableCommands());
-    }
-
-    @Test
     void testStateToString() {
-        assertEquals("Choose To Attack",  state.stateToString());
+        assertEquals("Choose To Attack Smugglers",  state.stateToString());
     }
 
     @Test

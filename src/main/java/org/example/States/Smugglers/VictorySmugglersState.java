@@ -8,9 +8,12 @@ import org.example.Game;
 import org.example.Player;
 
 import java.awt.*;
+import java.beans.PropertyChangeListener;
+import java.beans.PropertyChangeSupport;
 import java.util.List;
 
 public class VictorySmugglersState extends SmugglersState {
+    private final PropertyChangeSupport support = new PropertyChangeSupport(this);
     Smugglers card;
     List<Color> cargoToAdd;
     int currentPlayer;
@@ -22,6 +25,10 @@ public class VictorySmugglersState extends SmugglersState {
         this.cargoToAdd = cargoToAdd;
         this.currentPlayer = currentPlayer;
         this.lostDays = lostDays;
+    }
+
+    public void addPropertyChangeListener(PropertyChangeListener listener) {
+        support.addPropertyChangeListener(listener);
     }
 
     @Override
@@ -46,6 +53,7 @@ public class VictorySmugglersState extends SmugglersState {
         }
         cargoHold.addCargo(color);
         cargoToAdd.remove(color);
+        support.firePropertyChange(null, null, null);
     }
 
     @Override
@@ -58,6 +66,7 @@ public class VictorySmugglersState extends SmugglersState {
         }
         cargoHold.removeCargo(color);
         cargoToAdd.add(color);
+        support.firePropertyChange(null, null, null);
     }
 
     @Override
@@ -67,6 +76,7 @@ public class VictorySmugglersState extends SmugglersState {
         }
         game.stepBack(player, lostDays);
         card.endCard();
+        support.firePropertyChange(null, null, null);
     }
 
     @Override

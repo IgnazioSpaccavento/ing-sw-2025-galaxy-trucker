@@ -9,12 +9,22 @@ import org.example.GameState;
 import org.example.Player;
 
 import java.awt.*;
+import java.beans.PropertyChangeListener;
+import java.beans.PropertyChangeSupport;
 import java.util.ArrayList;
 import java.util.List;
 
 public class PopulateShipState extends GameState {
+    private final PropertyChangeSupport support = new PropertyChangeSupport(this);
     List<Player> playersReady = new ArrayList<>();
-    public PopulateShipState(Game game){super(game);}
+
+    public PopulateShipState(Game game){
+        super(game);
+    }
+
+    public void addPropertyChangeListener(PropertyChangeListener listener) {
+        support.addPropertyChangeListener(listener);
+    }
 
     @Override
     public void chooseCabine(Player player, Cabine cabin) {
@@ -47,6 +57,7 @@ public class PopulateShipState extends GameState {
                 cabin.setNumAstronauts(2);
             }
         }
+        support.firePropertyChange(null, null, null);
     }
 
     private boolean hasBrownVitalSupport(Player player, int x, int y) {
@@ -82,17 +93,8 @@ public class PopulateShipState extends GameState {
         if (playersReady.size() == game.getNumPlayers()) {
             game.setNewGameState(new DrawCardState(game));
         }
+        support.firePropertyChange(null, null, null);
     }
-
-//    @Override
-//    public String getAvailableCommands() {
-//        String commands = super.getAvailableCommands();
-//
-//        commands += "  chooseCabine - Change from Astronaut to an alien\n" +
-//                    "  ready\n";
-//
-//        return commands;
-//    }
 
     @Override
     public String stateToString() {

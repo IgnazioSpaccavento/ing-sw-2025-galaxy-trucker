@@ -8,10 +8,13 @@ import org.example.Game;
 import org.example.Player;
 
 import java.awt.*;
+import java.beans.PropertyChangeListener;
+import java.beans.PropertyChangeSupport;
 import java.util.ArrayList;
 import java.util.List;
 
 public class DefeatSmugglersState extends SmugglersState {
+    private final PropertyChangeSupport support = new PropertyChangeSupport(this);
     Smugglers card;
     int removedBatteries;
     int batteriesToRemove;
@@ -29,6 +32,10 @@ public class DefeatSmugglersState extends SmugglersState {
         this.batteriesToRemove = lostCargo - cargoToRemove.size();
     }
 
+    public void addPropertyChangeListener(PropertyChangeListener listener) {
+        support.addPropertyChangeListener(listener);
+    }
+
     @Override
     public void removeCargo(Player player, Color color, CargoHold cargoHold) {
         if(!allowedToChoose(player, currentPlayer)) {
@@ -43,6 +50,7 @@ public class DefeatSmugglersState extends SmugglersState {
         cargoHold.removeCargo(color);
         removedCargos.add(color);
         cargoToRemove.remove(color);
+        support.firePropertyChange(null, null, null);
     }
 
     @Override
@@ -59,6 +67,7 @@ public class DefeatSmugglersState extends SmugglersState {
         cargoHold.addCargo(color);
         removedCargos.remove(color);
         cargoToRemove.add(color);
+        support.firePropertyChange(null, null, null);
     }
 
     @Override
@@ -78,6 +87,7 @@ public class DefeatSmugglersState extends SmugglersState {
         battery.removeBattery();
         removedBatteries++;
         batteriesToRemove--;
+        support.firePropertyChange(null, null, null);
     }
 
     @Override
@@ -94,6 +104,7 @@ public class DefeatSmugglersState extends SmugglersState {
         battery.setAvailable(battery.getAvailability()+1);
         removedBatteries--;
         batteriesToRemove++;
+        support.firePropertyChange(null, null, null);
     }
 
 
@@ -105,6 +116,7 @@ public class DefeatSmugglersState extends SmugglersState {
             throw new IllegalStateException(player.getNickname() + ", you didn't removed all cargos");
         }
         card.nextPlayer();
+        support.firePropertyChange(null, null, null);
     }
 
     @Override

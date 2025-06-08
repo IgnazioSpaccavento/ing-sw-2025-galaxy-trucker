@@ -8,13 +8,16 @@ import org.example.Game;
 import org.example.Player;
 
 import java.awt.*;
+import java.beans.PropertyChangeListener;
+import java.beans.PropertyChangeSupport;
 import java.util.List;
 
 public class ChooseToAttackState extends PiratesState{
-    Pirates card;
-    int currentPlayer;
-    int lostDays;
-    int credit;
+    private final PropertyChangeSupport support = new PropertyChangeSupport(this);
+    private final Pirates card;
+    private final int currentPlayer;
+    private final int lostDays;
+    private final int credit;
 
     public ChooseToAttackState(Game game, Pirates card, int currentPlayer, int lostDays, int credit) {
         super(game);
@@ -24,11 +27,16 @@ public class ChooseToAttackState extends PiratesState{
         this.lostDays = lostDays;
     }
 
+    public void addPropertyChangeListener(PropertyChangeListener listener) {
+        support.addPropertyChangeListener(listener);
+    }
+
     @Override
     public void pass(Player player) {
         if(!allowedToChoose(player, currentPlayer))
             throw new IllegalStateException("Not your turn!");
         card.nextState();
+        support.firePropertyChange(null, null, null);
     }
 
     @Override
@@ -38,6 +46,7 @@ public class ChooseToAttackState extends PiratesState{
         player.setCredit(player.getCredit() + credit);
         game.stepBack(player, lostDays);
         card.nextState();
+        support.firePropertyChange(null, null, null);
     }
 
     @Override

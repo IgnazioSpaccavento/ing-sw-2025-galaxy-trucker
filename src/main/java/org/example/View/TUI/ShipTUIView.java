@@ -18,8 +18,6 @@ public class ShipTUIView implements PropertyChangeListener {
     @Override
     public void propertyChange(PropertyChangeEvent evt) {
         switch (evt.getPropertyName()) {
-            case "componentAdded":
-            case "componentRemoved":
             case "beginBatchRemoval":
                 beginBatchRemoval();
                 break;

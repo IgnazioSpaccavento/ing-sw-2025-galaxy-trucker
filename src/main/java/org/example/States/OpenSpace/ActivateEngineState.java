@@ -9,9 +9,12 @@ import org.example.Player;
 import org.example.Ship.Ship;
 
 import java.awt.*;
+import java.beans.PropertyChangeListener;
+import java.beans.PropertyChangeSupport;
 import java.util.List;
 
 public class ActivateEngineState extends OpenSpaceState{
+    private final PropertyChangeSupport support = new PropertyChangeSupport(this);
     private final OpenSpace card;
 
     public ActivateEngineState(Game game, OpenSpace card){
@@ -48,6 +51,10 @@ public class ActivateEngineState extends OpenSpaceState{
         }
     }
 
+    public void addPropertyChangeListener(PropertyChangeListener listener) {
+        support.addPropertyChangeListener(listener);
+    }
+
     @Override
     public String stateToString(){
         return "Activate Engine";
@@ -70,6 +77,7 @@ public class ActivateEngineState extends OpenSpaceState{
         setSelectedEngines(playerIndex, engine);
 
         batteryComponent.removeBattery();
+        support.firePropertyChange(null, null, null);
     }
 
     @Override
@@ -89,6 +97,7 @@ public class ActivateEngineState extends OpenSpaceState{
         setEnginePower(playerIndex, currentPower-2);
         batteryComponent.addBattery();
         getSelectedEngines(playerIndex).remove(engine);
+        support.firePropertyChange(null, null, null);
     }
 
     @Override
@@ -101,7 +110,7 @@ public class ActivateEngineState extends OpenSpaceState{
             game.stepForwardGroup(getEnginePower());
             card.nextState();
         }
-
+        support.firePropertyChange(null, null, null);
     }
 
     @Override

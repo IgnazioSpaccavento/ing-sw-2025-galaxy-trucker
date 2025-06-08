@@ -9,9 +9,12 @@ import org.example.Game;
 import org.example.Player;
 
 import java.awt.*;
+import java.beans.PropertyChangeListener;
+import java.beans.PropertyChangeSupport;
 import java.util.List;
 
 public class DeclareCannonPowerState extends PiratesState{
+    private final PropertyChangeSupport support = new PropertyChangeSupport(this);
     Pirates card;
     double cannonPower;
     int cannonPowerEnemy;
@@ -22,6 +25,10 @@ public class DeclareCannonPowerState extends PiratesState{
         this.card = card;
         this.cannonPowerEnemy = cannonPowerEnemy;
         this.currentPlayer = currentPlayer;
+    }
+
+    public void addPropertyChangeListener(PropertyChangeListener listener) {
+        support.addPropertyChangeListener(listener);
     }
 
     @Override
@@ -36,6 +43,7 @@ public class DeclareCannonPowerState extends PiratesState{
         } else {
             card.nextPlayer();
         }
+        support.firePropertyChange(null, null, null);
     }
 
     @Override
@@ -51,6 +59,7 @@ public class DeclareCannonPowerState extends PiratesState{
         } else {
             cannonPower++;
         }
+        support.firePropertyChange(null, null, null);
     }
 
     @Override
@@ -66,6 +75,7 @@ public class DeclareCannonPowerState extends PiratesState{
         } else {
             cannonPower--;
         }
+        support.firePropertyChange(null, null, null);
     }
 
     public double getCannonPower() {return this.cannonPower;}

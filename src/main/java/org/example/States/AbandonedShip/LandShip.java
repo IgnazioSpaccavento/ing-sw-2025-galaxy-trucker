@@ -3,6 +3,8 @@ package org.example.States.AbandonedShip;
 
 import java.awt.Color;
 import java.awt.Point;
+import java.beans.PropertyChangeListener;
+import java.beans.PropertyChangeSupport;
 import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
@@ -21,6 +23,7 @@ import org.example.GameState;
 import org.example.Player;
 
 public class LandShip extends AbandonedShipState {
+    private final PropertyChangeSupport support = new PropertyChangeSupport(this);
     int currentPlayer;
     List<Player> passPlayer;
 
@@ -31,6 +34,10 @@ public class LandShip extends AbandonedShipState {
         this.card = card;
         playerWhoChoose = -1;
         moveToNextPlayer();
+    }
+
+    public void addPropertyChangeListener(PropertyChangeListener listener) {
+        support.addPropertyChangeListener(listener);
     }
 
     @Override
@@ -51,6 +58,7 @@ public class LandShip extends AbandonedShipState {
         playerWhoChoose = game.getPlayerIndex(player);
 
         setNextState();
+        support.firePropertyChange(null, null, null);
     }
 
     @Override
@@ -77,6 +85,7 @@ public class LandShip extends AbandonedShipState {
         if (currentPlayer == game.getRanking().size()) {
             setNextState();
         }
+        support.firePropertyChange(null, null, null);
     }
 
     private void moveToNextPlayer() {

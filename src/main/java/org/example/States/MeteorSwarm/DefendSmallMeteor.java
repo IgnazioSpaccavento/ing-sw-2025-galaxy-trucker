@@ -11,11 +11,14 @@ import org.example.Player;
 import org.example.Ship.Ship;
 
 import java.awt.*;
+import java.beans.PropertyChangeListener;
+import java.beans.PropertyChangeSupport;
 import java.util.List;
 
 import static org.example.EnumerationType.ConnectionType.*;
 
 public class DefendSmallMeteor extends MeteorSwarmState {
+    private final PropertyChangeSupport support = new PropertyChangeSupport(this);
     private final Direction direction;
     private int diceResult;
     private int variable;
@@ -25,6 +28,10 @@ public class DefendSmallMeteor extends MeteorSwarmState {
         super(game);
         this.direction = direction;
         this.card = card;
+    }
+
+    public void addPropertyChangeListener(PropertyChangeListener listener) {
+        support.addPropertyChangeListener(listener);
     }
 
     @Override
@@ -46,6 +53,7 @@ public class DefendSmallMeteor extends MeteorSwarmState {
             }
             card.nextState();
         }
+        support.firePropertyChange(null, null, null);
     }
 
     @Override
@@ -59,6 +67,8 @@ public class DefendSmallMeteor extends MeteorSwarmState {
         removeUsedComponent(player);
 
         setDefended(playerIndex, 2);
+        support.firePropertyChange(null, null, null);
+
     }
 
     @Override
@@ -71,6 +81,7 @@ public class DefendSmallMeteor extends MeteorSwarmState {
         batteryComponent.removeBattery();
 
         setDefended(playerIndex, 1);
+        support.firePropertyChange(null, null, null);
     }
 
     public void start(){

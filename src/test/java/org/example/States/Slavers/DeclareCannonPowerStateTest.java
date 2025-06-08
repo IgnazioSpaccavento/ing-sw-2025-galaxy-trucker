@@ -52,7 +52,7 @@ public class DeclareCannonPowerStateTest {
 
     @Test
     void testStateToString() {
-        assertEquals("Declare Cannon Power",  state.stateToString());
+        assertEquals("Declare Cannon Power Slavers",  state.stateToString());
     }
 
     @Test

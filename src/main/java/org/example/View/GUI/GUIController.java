@@ -13,7 +13,6 @@ public class GUIController {
     public GUIController(Ship ship) {
         this.ship = ship;
         this.shipPanel = new ShipPanel(ship);
-        ship.addPropertyChangeListener(shipPanel);
         createAndShowGUI();
     }
 
