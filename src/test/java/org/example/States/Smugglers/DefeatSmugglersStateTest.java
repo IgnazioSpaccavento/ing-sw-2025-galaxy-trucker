@@ -62,20 +62,6 @@ class DefeatSmugglersStateTest {
     }
 
     @Test
-    void testGetAvailableCommands() {
-        assertEquals("  quit                   - Exit the game\n" +
-                "  state                  - Shows the current game status\n" +
-                "  chat                   - Send a message to the chat\n" +
-                "  print ship             - Display a visualization of your ship\n" +
-                "  print ship legend      - Show components legend\n" +
-                "  remove cargo\n" +
-                "  add cargo\n" +
-                "  ready\n" +
-                "  add battery\n" +
-                "  remove battery\n",state.getAvailableCommands());
-    }
-
-    @Test
     void testRemoveCargo_removesCorrectly() {
         assertEquals(1, cargoHold.getNumOfCargoByColor(Color.RED));
         state.removeCargo(player1, Color.RED, cargoHold);

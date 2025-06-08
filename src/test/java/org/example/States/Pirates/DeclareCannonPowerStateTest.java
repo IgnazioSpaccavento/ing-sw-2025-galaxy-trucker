@@ -60,18 +60,6 @@ public class DeclareCannonPowerStateTest {
     }
 
     @Test
-    void testGetAvailableCommands() {
-        assertEquals("  quit                   - Exit the game\n" +
-                "  state                  - Shows the current game status\n" +
-                "  chat                   - Send a message to the chat\n" +
-                "  print ship             - Display a visualization of your ship\n" +
-                "  print ship legend      - Show components legend\n" +
-                "  ready\n" +
-                "  declare double cannon + battery\n" +
-                "  deselect double cannon + battery\n",state.getAvailableCommands());
-    }
-
-    @Test
     public void testDeclareDoubleCannonWithFunctionFrontAddsTwo() {
         int initialAvailability = battery.getAvailability();
         double initialCannonPower = state.getCannonPower();

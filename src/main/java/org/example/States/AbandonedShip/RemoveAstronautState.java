@@ -29,17 +29,6 @@ public class RemoveAstronautState extends AbandonedShipState {
     }
 
     @Override
-    public String getAvailableCommands() {
-        String commands = super.getAvailableCommands();
-
-        commands += "  ready\n";
-        commands += "  choose cabin\n";
-
-
-        return commands;
-    }
-
-    @Override
     public String stateToString(){
         return "Remove Astronaut";
     }

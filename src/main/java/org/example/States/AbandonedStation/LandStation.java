@@ -23,16 +23,6 @@ public class LandStation extends AbandonedStationState {
     }
 
     @Override
-    public String getAvailableCommands() {
-        String commands = super.getAvailableCommands();
-
-        commands += "  ready\n";
-        commands += "  pass\n";
-
-        return commands;
-    }
-
-    @Override
     public String stateToString(){
         return "Land Station";
     }

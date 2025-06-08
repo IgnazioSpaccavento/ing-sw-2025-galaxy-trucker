@@ -25,6 +25,7 @@ import org.example.GameStartHelpers.SetGame;
 import org.example.GameState;
 import org.example.Player;
 import org.example.Ship.Ship;
+import org.example.View.TUI.StateViews.ShipBuildingStateTUIView;
 import org.json.simple.parser.ParseException;
 
 public class ShipBuildingState extends GameState {
@@ -92,21 +93,21 @@ public class ShipBuildingState extends GameState {
         }
     }
 
-    @Override
-    public String getAvailableCommands() {
-        String commands = super.getAvailableCommands();
-
-        commands += "  take component            - Take a component from the deck\n";
-        commands += "  book component            - Book a component\n";
-        commands += "  take booked component     - Get a reserved component (requires index)\n";
-        commands += "  put component             - Place a component on the ship (requires coordinates)\n";
-        commands += "  shift component           - Rotate the current component\n";
-        commands += "  leave component           - Discard the current component\n";
-        commands += "  ready                     - Report that you have finished building the ship\n";
-        commands += "  show booked components    - Print booked components\n";
-
-        return commands;
-    }
+//    @Override
+//    public String getAvailableCommands() {
+//        String commands = super.getAvailableCommands();
+//
+//        commands += "  take component            - Take a component from the deck\n";
+//        commands += "  book component            - Book a component\n";
+//        commands += "  take booked component     - Get a reserved component (requires index)\n";
+//        commands += "  put component             - Place a component on the ship (requires coordinates)\n";
+//        commands += "  shift component           - Rotate the current component\n";
+//        commands += "  leave component           - Discard the current component\n";
+//        commands += "  ready                     - Report that you have finished building the ship\n";
+//        commands += "  show booked components    - Print booked components\n";
+//
+//        return commands;
+//    }
 
     @Override
     public String stateToString(){return "Ship Building";}
@@ -309,12 +310,12 @@ public class ShipBuildingState extends GameState {
 
     @Override
     public String printBookedComponent(Player player) {
-        return player.getShip().printBookedComponent();
+        return new ShipBuildingStateTUIView(player.getShip()).renderBookedComponent();
     }
 
     @Override
     public String printTookComponent(Player player) {
-        return player.getShip().printTookComponent();
+        return new ShipBuildingStateTUIView(player.getShip()).renderTookComponent();
     }
 
     @Override

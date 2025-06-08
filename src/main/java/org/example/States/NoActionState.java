@@ -16,12 +16,12 @@ public class NoActionState extends GameState {
         super(game);
     }
 
-    @Override
-    public String getAvailableCommands() {
-        String commands = super.getAvailableCommands();
-
-        return commands;
-    }
+//    @Override
+//    public String getAvailableCommands() {
+//        String commands = super.getAvailableCommands();
+//
+//        return commands;
+//    }
 
     @Override
     public String stateToString(){

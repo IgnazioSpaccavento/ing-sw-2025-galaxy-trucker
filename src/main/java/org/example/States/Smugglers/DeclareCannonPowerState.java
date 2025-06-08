@@ -25,17 +25,6 @@ public class DeclareCannonPowerState extends SmugglersState {
     }
 
     @Override
-    public String getAvailableCommands() {
-        String commands = super.getAvailableCommands();
-
-        commands += "  declare double cannon + battery\n";
-        commands += "  deselect double cannon + battery\n";
-        commands += "  ready\n";
-
-        return commands;
-    }
-
-    @Override
     public void declareDoubleCannon(Player player, DoubleCannon cannon, BatteryComponent battery) {
         if(!allowedToChoose(player, currentPlayer))
             throw new IllegalStateException("Not your turn!");
@@ -81,6 +70,13 @@ public class DeclareCannonPowerState extends SmugglersState {
         }
     }
 
+    public double getCannonPower() {return this.cannonPower;}
+
+    @Override
+    public String stateToString(){
+        return "Declare Cannon Power Smugglers";
+    }
+
     @Override
     public void deselectDoubleEngine(Player player, DoubleEngine engine, BatteryComponent component) {throw new IllegalStateException("Wrong State");}
 
@@ -89,13 +85,6 @@ public class DeclareCannonPowerState extends SmugglersState {
 
     @Override
     public void addCargo(Player player, Color color){throw new IllegalStateException("Wrong State");}
-
-    public double getCannonPower() {return this.cannonPower;}
-
-    @Override
-    public String stateToString(){
-        return "Declare Cannon Power";
-    }
 
     @Override
     public void addCargos(Player player, List<MutablePair<Point, Color>> addedCargo) {throw new IllegalStateException("Wrong State");}

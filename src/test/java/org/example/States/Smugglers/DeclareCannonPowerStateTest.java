@@ -53,19 +53,7 @@ public class DeclareCannonPowerStateTest {
 
     @Test
     public void testStateToString() {
-        assertEquals("Declare Cannon Power",  state.stateToString());
-    }
-
-    @Test
-    void testGetAvailableCommands() {
-        assertEquals("  quit                   - Exit the game\n" +
-                "  state                  - Shows the current game status\n" +
-                "  chat                   - Send a message to the chat\n" +
-                "  print ship             - Display a visualization of your ship\n" +
-                "  print ship legend      - Show components legend\n" +
-                "  declare double cannon + battery\n" +
-                "  deselect double cannon + battery\n" +
-                "  ready\n",state.getAvailableCommands());
+        assertEquals("Declare Cannon Power Smugglers",  state.stateToString());
     }
 
     @Test

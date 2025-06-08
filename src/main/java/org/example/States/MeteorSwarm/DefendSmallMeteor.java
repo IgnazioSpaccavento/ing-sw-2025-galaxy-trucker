@@ -28,17 +28,6 @@ public class DefendSmallMeteor extends MeteorSwarmState {
     }
 
     @Override
-    public String getAvailableCommands() {
-        String commands = super.getAvailableCommands();
-
-        commands += "  ready\n";
-        commands += "  pass\n";
-        commands += "  activate\n";
-
-        return commands;
-    }
-
-    @Override
     public void ready(Player player) {
         int playerIndex = game.getPlayerIndex(player);
         if(getReady().get(playerIndex) == 1)

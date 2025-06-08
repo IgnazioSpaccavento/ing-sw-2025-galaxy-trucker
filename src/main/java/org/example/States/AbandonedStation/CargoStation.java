@@ -24,18 +24,6 @@ public class CargoStation extends AbandonedStationState {
     }
 
     @Override
-    public String getAvailableCommands() {
-        String commands = super.getAvailableCommands();
-
-        commands += "  ready\n";
-        commands += "  add cargo\n";
-        commands += "  remove cargo\n";
-
-
-        return commands;
-    }
-
-    @Override
     public void ready(Player player) {
         if(!allowedToChoose(player, getLandingPlayer()))
             throw new IllegalStateException("Not your turn!");

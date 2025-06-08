@@ -63,16 +63,6 @@ public class BigCannonFireStateTest {
         assertEquals("Big Cannon Fire", stateFront.stateToString());
     }
 
-    @Test
-    void testGetAvailableCommands() {
-        assertEquals("  quit                   - Exit the game\n" +
-                "  state                  - Shows the current game status\n" +
-                "  chat                   - Send a message to the chat\n" +
-                "  print ship             - Display a visualization of your ship\n" +
-                "  print ship legend      - Show components legend\n" +
-                "  throw dices\n",stateFront.getAvailableCommands());
-    }
-
 //    @Test
 //    public void throwDicesIfSet() {
 //        pirates.setDices(7);

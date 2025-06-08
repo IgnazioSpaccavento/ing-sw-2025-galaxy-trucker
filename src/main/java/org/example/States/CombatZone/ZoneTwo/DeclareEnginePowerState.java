@@ -39,18 +39,6 @@ public class DeclareEnginePowerState extends CombatZoneState {
     }
 
     @Override
-    public String getAvailableCommands() {
-        String commands = super.getAvailableCommands();
-
-        commands += " add battery\n";
-        commands += " ready\n";
-        commands += " choose double engine (Da associare)\n";
-
-
-        return commands;
-    }
-
-    @Override
     public String stateToString(){
         return "Declare Engine Power";
     }

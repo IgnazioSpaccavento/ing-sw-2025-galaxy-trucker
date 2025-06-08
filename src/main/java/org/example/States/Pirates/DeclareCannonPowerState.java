@@ -25,17 +25,6 @@ public class DeclareCannonPowerState extends PiratesState{
     }
 
     @Override
-    public String getAvailableCommands() {
-        String commands = super.getAvailableCommands();
-
-        commands += "  ready\n";
-        commands += "  declare double cannon + battery\n";
-        commands += "  deselect double cannon + battery\n";
-
-        return commands;
-    }
-
-    @Override
     public void ready(Player player) {
         if(!allowedToChoose(player, currentPlayer))
             throw new IllegalStateException("Not your turn!");
@@ -79,6 +68,13 @@ public class DeclareCannonPowerState extends PiratesState{
         }
     }
 
+    public double getCannonPower() {return this.cannonPower;}
+
+    @Override
+    public String stateToString(){
+        return "Declare Cannon Power Pirates";
+    }
+
     @Override
     public void declareCannonPower(Player player) {throw new IllegalStateException("Wrong State");}
 
@@ -87,15 +83,6 @@ public class DeclareCannonPowerState extends PiratesState{
 
     @Override
     public void deselectDoubleEngine(Player player, DoubleEngine engine, BatteryComponent component) {throw new IllegalStateException("Wrong State");}
-
-
-    public double getCannonPower() {return this.cannonPower;}
-
-
-    @Override
-    public String stateToString(){
-        return "Declare Cannon Power";
-    }
 
     @Override
     public void addCargos(Player player, List<MutablePair<Point, Color>> addedCargo) {throw new IllegalStateException("Wrong State");}

@@ -25,16 +25,6 @@ public class ChooseAstronautState extends CombatZoneState {
     }
 
     @Override
-    public String getAvailableCommands() {
-        String commands = super.getAvailableCommands();
-
-        commands += " ready\n";
-        commands += " choose cabin\n";
-
-        return commands;
-    }
-
-    @Override
     public String stateToString(){
         return "Choose Astronaut";
     }

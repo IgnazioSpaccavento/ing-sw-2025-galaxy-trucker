@@ -53,18 +53,6 @@ public class DefendBigMeteorTest {
     }
 
     @Test
-    void testGetAvailableCommands() {
-        assertEquals("  quit                   - Exit the game\n" +
-                "  state                  - Shows the current game status\n" +
-                "  chat                   - Send a message to the chat\n" +
-                "  print ship             - Display a visualization of your ship\n" +
-                "  print ship legend      - Show components legend\n" +
-                "  ready\n" +
-                "  pass\n" +
-                "  activate\n",state.getAvailableCommands());
-    }
-
-    @Test
     void testStartDefendsAutomaticallyWithSingleCannon() {
         assertEquals(0, state.getDefended(0));
         assertEquals(2, state.getReadySize());

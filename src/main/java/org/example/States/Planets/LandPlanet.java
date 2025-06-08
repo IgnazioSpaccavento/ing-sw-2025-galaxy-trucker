@@ -31,17 +31,6 @@ public class LandPlanet extends PlanetsState {
     }
 
     @Override
-    public String getAvailableCommands() {
-        String commands = super.getAvailableCommands();
-
-        commands += "  choose planet {integer}\n";
-        commands += "  ready\n";
-        commands += "  pass\n";
-
-        return commands;
-    }
-
-    @Override
     public void choosePlanet(Player player, int indexOfPlanet) {
         if(!allowedToChoose(player, currentPlayer)){
             throw new IllegalArgumentException(player.getNickname() + " is not your turn.");

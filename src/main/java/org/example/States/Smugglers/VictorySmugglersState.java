@@ -25,17 +25,6 @@ public class VictorySmugglersState extends SmugglersState {
     }
 
     @Override
-    public String getAvailableCommands() {
-        String commands = super.getAvailableCommands();
-
-        commands += "  add cargo\n";
-        commands += "  remove cargo\n";
-        commands += "  ready\n";
-
-        return commands;
-    }
-
-    @Override
     public void activate(Player player, BatteryComponent battery) {throw new IllegalStateException("Wrong State");}
 
     @Override

@@ -61,18 +61,6 @@ public class RemoveCargoState extends CombatZoneState {
     }
 
     @Override
-    public String getAvailableCommands() {
-        String commands = super.getAvailableCommands();
-
-        commands += " add cargo\n";
-        commands += " remove cargo\n";
-        commands += " remove battery\n";
-        commands += " ready\n";
-
-        return commands;
-    }
-
-    @Override
     public void addCargo(Player player, Color color, CargoHold cargoHold) {
         if(!player.equals(playerWeak)) {
             throw new IllegalArgumentException(player.getNickname() + "aren't able to add cargo");

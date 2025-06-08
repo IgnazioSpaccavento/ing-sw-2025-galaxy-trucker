@@ -29,17 +29,6 @@ public class SmallCannonFireState extends PiratesState{
     }
 
     @Override
-    public String getAvailableCommands() {
-        String commands = super.getAvailableCommands();
-
-        commands += "  throw dices\n";
-        commands += "  pass\n";
-        commands += "  activate\n";
-
-        return commands;
-    }
-
-    @Override
     public void throwDices(Player player){
         if(!card.checkPlayerCannon(player)) {
             throw new IllegalStateException("Not your turn!");

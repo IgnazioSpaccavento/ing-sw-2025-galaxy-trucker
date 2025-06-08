@@ -84,15 +84,15 @@ public class PopulateShipState extends GameState {
         }
     }
 
-    @Override
-    public String getAvailableCommands() {
-        String commands = super.getAvailableCommands();
-
-        commands += "  chooseCabine - Change from Astronaut to an alien\n" +
-                    "  ready\n";
-
-        return commands;
-    }
+//    @Override
+//    public String getAvailableCommands() {
+//        String commands = super.getAvailableCommands();
+//
+//        commands += "  chooseCabine - Change from Astronaut to an alien\n" +
+//                    "  ready\n";
+//
+//        return commands;
+//    }
 
     @Override
     public String stateToString() {

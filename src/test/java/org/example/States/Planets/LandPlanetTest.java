@@ -68,18 +68,6 @@ class LandPlanetTest {
     }
 
     @Test
-    void testGetAvailableCommands() {
-        assertEquals("  quit                   - Exit the game\n" +
-                "  state                  - Shows the current game status\n" +
-                "  chat                   - Send a message to the chat\n" +
-                "  print ship             - Display a visualization of your ship\n" +
-                "  print ship legend      - Show components legend\n" +
-                "  choose planet {integer}\n" +
-                "  ready\n" +
-                "  pass\n",state.getAvailableCommands());
-    }
-
-    @Test
     void testChoosePlanet() {
         // Test scelta valida
         assertDoesNotThrow(() -> state.choosePlanet(player1, 0));

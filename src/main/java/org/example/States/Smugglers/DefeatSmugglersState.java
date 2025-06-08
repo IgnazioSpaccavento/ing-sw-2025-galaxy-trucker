@@ -30,19 +30,6 @@ public class DefeatSmugglersState extends SmugglersState {
     }
 
     @Override
-    public String getAvailableCommands() {
-        String commands = super.getAvailableCommands();
-
-        commands += "  remove cargo\n";
-        commands += "  add cargo\n";
-        commands += "  ready\n";
-        commands += "  add battery\n";
-        commands += "  remove battery\n";
-
-        return commands;
-    }
-
-    @Override
     public void removeCargo(Player player, Color color, CargoHold cargoHold) {
         if(!allowedToChoose(player, currentPlayer)) {
             throw new IllegalStateException("Not your turn!");

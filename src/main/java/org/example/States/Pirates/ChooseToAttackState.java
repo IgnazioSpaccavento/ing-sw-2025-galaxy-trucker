@@ -25,16 +25,6 @@ public class ChooseToAttackState extends PiratesState{
     }
 
     @Override
-    public String getAvailableCommands() {
-        String commands = super.getAvailableCommands();
-
-        commands += "  pass\n";
-        commands += "  ready\n";
-
-        return commands;
-    }
-
-    @Override
     public void pass(Player player) {
         if(!allowedToChoose(player, currentPlayer))
             throw new IllegalStateException("Not your turn!");
@@ -52,7 +42,7 @@ public class ChooseToAttackState extends PiratesState{
 
     @Override
     public String stateToString(){
-        return "Choose To Attack";
+        return "Choose To Attack Pirates";
     }
 
     @Override

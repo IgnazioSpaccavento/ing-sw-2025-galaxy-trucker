@@ -1,4 +1,5 @@
 package org.example.States;
+
 import org.example.*;
 import org.example.AdventureCard.AdventureCard;
 import org.example.AdventureCard.CombatZone;
@@ -30,14 +31,14 @@ public class DrawCardState extends GameState {
         return null;
     }
 
-    @Override
-    public String getAvailableCommands() {
-        String commands = super.getAvailableCommands();
-
-        commands += "  draw card       - Take a card from the deck\n";
-
-        return commands;
-    }
+//    @Override
+//    public String getAvailableCommands() {
+//        String commands = super.getAvailableCommands();
+//
+//        commands += "  draw card       - Take a card from the deck\n";
+//
+//        return commands;
+//    }
 
     @Override
     public void pass(Player player) {

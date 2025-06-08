@@ -30,6 +30,7 @@ import org.example.Network.Client.VirtualView;
 import org.example.Network.RequestHandlers.ClientRequest;
 import org.example.Player;
 import org.example.Ship.Ship;
+import org.example.View.TUI.ShipTUIView;
 import org.json.simple.parser.ParseException;
 
 public class ServerManager {
@@ -1015,108 +1016,93 @@ public class ServerManager {
     public void printShip(String nickname) {
         Player player = playerMap.get(nickname);
         VirtualView client = clientMap.get(nickname);
-        try{
-            try{
+
+        try {
+            try {
                 try {
-                    // Ottengo la rappresentazione della nave e del recap
-                    String shipStr = controller.printShip(player);
+                    // Usa la ShipTUIView per il player
+                    ShipTUIView playerView = new ShipTUIView(player.getShip());
+                    String shipStr = playerView.renderShip();
                     String recapStr = player.recap();
+
                     String uncoveredStr = controller.showUncoveredComponent(player);
                     boolean hasUncovered = uncoveredStr != null && !uncoveredStr.isBlank();
 
-                    // Divido le stringhe in linee
+                    // Divido in linee
                     String[] shipLines = shipStr.split("\n");
                     String[] recapLines = recapStr.split("\n");
                     String[] uncoveredLines = hasUncovered ? uncoveredStr.split("\n") : new String[0];
 
-                    // Calcolo il massimo numero di linee tra nave, recap e uncovered
+                    // Calcolo misure
                     int maxLines = Math.max(shipLines.length, Math.max(recapLines.length, uncoveredLines.length));
-
-                    // Calcolo la larghezza di ogni "colonna"
                     int shipWidth = shipLines[0].length();
                     int recapWidth = recapLines[0].length();
                     int uncoveredWidth = hasUncovered && uncoveredLines.length > 0 ? uncoveredLines[0].length() : 0;
 
-                    // Creo la stringa combinata (nave | recap | uncovered)
                     StringBuilder combined = new StringBuilder();
+
                     for (int i = 0; i < maxLines; i++) {
-                        // La tua nave
-                        if (i < shipLines.length) {
-                            combined.append(shipLines[i]);
-                        } else {
-                            combined.append(" ".repeat(shipWidth));
-                        }
-                        combined.append("    ");
-                        // Il tuo recap
-                        if (i < recapLines.length) {
-                            combined.append(recapLines[i]);
-                        } else {
-                            combined.append(" ".repeat(recapWidth));
-                        }
-                        // Gli uncovered component
+                        combined.append(i < shipLines.length ? shipLines[i] : " ".repeat(shipWidth)).append("    ");
+                        combined.append(i < recapLines.length ? recapLines[i] : " ".repeat(recapWidth));
                         if (hasUncovered) {
                             combined.append("    ");
-                            if (i < uncoveredLines.length) {
-                                combined.append(uncoveredLines[i]);
-                            } else {
-                                combined.append(" ".repeat(uncoveredWidth));
-                            }
+                            combined.append(i < uncoveredLines.length ? uncoveredLines[i] : " ".repeat(uncoveredWidth));
                         }
                         combined.append("\n");
                     }
 
-                    // Riga vuota di separazione
                     combined.append("\n");
 
-                    // Navi degli altri giocatori affiancate
+                    // Navi nemiche
                     List<String[]> enemyShips = new ArrayList<>();
                     List<String> enemyNames = new ArrayList<>();
                     int maxEnemyLines = 0;
                     int enemyWidth = 0;
+
                     for (String key : playerMap.keySet()) {
                         if (!key.equals(nickname)) {
                             Player enemyPlayer = playerMap.get(key);
-                            String[] lines = enemyPlayer.getShip().printEnemyShip().split("\n");
+                            ShipTUIView enemyView = new ShipTUIView(enemyPlayer.getShip());
+                            String[] lines = enemyView.renderEnemyShip().split("\n");
                             enemyShips.add(lines);
                             enemyNames.add(key);
                             for (String l : lines) enemyWidth = Math.max(enemyWidth, l.length());
                             maxEnemyLines = Math.max(maxEnemyLines, lines.length);
                         }
                     }
+
                     if (!enemyShips.isEmpty()) {
-                        // Stampa i nomi centrati sopra ogni nave
-                        for (int i = 0; i < enemyShips.size(); i++) {
-                            String name = enemyNames.get(i);
+                        // Nomi sopra le navi nemiche
+                        for (String name : enemyNames) {
                             combined.append(name);
                             int padding = enemyWidth - name.length();
                             combined.append(" ".repeat(padding + 4));
                         }
                         combined.append("\n");
-                        // Stampa le navi riga per riga affiancate
+
+                        // Riga per riga
                         for (int line = 0; line < maxEnemyLines; line++) {
                             for (int s = 0; s < enemyShips.size(); s++) {
                                 String[] ship = enemyShips.get(s);
-                                if (line < ship.length) {
-                                    combined.append(ship[line]);
-                                }
+                                combined.append(line < ship.length ? ship[line] : " ".repeat(enemyWidth));
                                 if (s < enemyShips.size() - 1) combined.append("    ");
                             }
                             combined.append("\n");
                         }
                     }
 
-                    // Invia il risultato al client
                     client.receiveMessage(combined.toString());
+
                 } catch (IllegalArgumentException e) {
                     client.receiveError(e.getMessage());
                 }
-            }catch (RemoteException e){
+            } catch (RemoteException e) {
                 manageDisconnection(client);
             }
-        }catch(IllegalArgumentException e){
-            try{
+        } catch (IllegalArgumentException e) {
+            try {
                 client.receiveError(e.getMessage());
-            }catch (RemoteException e1){
+            } catch (RemoteException e1) {
                 manageDisconnection(client);
             }
         }
@@ -1128,7 +1114,7 @@ public class ServerManager {
 
         try{
             try{
-                client.receiveMessage(controller.printShipLegend(player));
+                client.receiveMessage(new ShipTUIView(player.getShip()).renderLegend());
             }catch (RemoteException e){
                 manageDisconnection(client);
             }
