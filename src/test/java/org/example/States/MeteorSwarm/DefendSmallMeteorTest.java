@@ -44,18 +44,6 @@ public class DefendSmallMeteorTest {
     }
 
     @Test
-    void testGetAvailableCommands() {
-        assertEquals("  quit                   - Exit the game\n" +
-                "  state                  - Shows the current game status\n" +
-                "  chat                   - Send a message to the chat\n" +
-                "  print ship             - Display a visualization of your ship\n" +
-                "  print ship legend      - Show components legend\n" +
-                "  ready\n" +
-                "  pass\n" +
-                "  activate\n",state.getAvailableCommands());
-    }
-
-    @Test
     void frontCaseTest() {
         // Player 1 can defend thanks to Smooth side ==> defended(0) = 1
         Ship ship1 = new ShipOne();

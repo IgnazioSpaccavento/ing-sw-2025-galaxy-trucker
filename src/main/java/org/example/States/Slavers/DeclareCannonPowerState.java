@@ -9,9 +9,12 @@ import org.example.Game;
 import org.example.Player;
 
 import java.awt.*;
+import java.beans.PropertyChangeListener;
+import java.beans.PropertyChangeSupport;
 import java.util.List;
 
 public class DeclareCannonPowerState extends SlaversState {
+    private final PropertyChangeSupport support = new PropertyChangeSupport(this);
     Slavers card;
     double cannonPower;
     int cannonPowerEnemy;
@@ -24,15 +27,8 @@ public class DeclareCannonPowerState extends SlaversState {
         this.currentPlayer = currentPlayer;
     }
 
-    @Override
-    public String getAvailableCommands() {
-        String commands = super.getAvailableCommands();
-
-        commands += "  declare double cannon + battery\n";
-        commands += "  deselect double cannon + battery\n";
-        commands += "  ready\n";
-
-        return commands;
+    public void addPropertyChangeListener(PropertyChangeListener listener) {
+        support.addPropertyChangeListener(listener);
     }
 
     @Override
@@ -48,6 +44,7 @@ public class DeclareCannonPowerState extends SlaversState {
         } else {
             cannonPower++;
         }
+        support.firePropertyChange(null, null, null);
     }
 
     @Override
@@ -63,6 +60,7 @@ public class DeclareCannonPowerState extends SlaversState {
         } else {
             cannonPower--;
         }
+        support.firePropertyChange(null, null, null);
     }
 
     @Override
@@ -78,6 +76,7 @@ public class DeclareCannonPowerState extends SlaversState {
         } else {
             card.nextPlayer();
         }
+        support.firePropertyChange(null, null, null);
     }
 
     @Override
@@ -93,7 +92,7 @@ public class DeclareCannonPowerState extends SlaversState {
 
     @Override
     public String stateToString(){
-        return "Declare Cannon Power";
+        return "Declare Cannon Power Slavers";
     }
 
     @Override

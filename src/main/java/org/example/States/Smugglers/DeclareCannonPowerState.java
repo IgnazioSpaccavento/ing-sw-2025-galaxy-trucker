@@ -9,9 +9,12 @@ import org.example.Game;
 import org.example.Player;
 
 import java.awt.*;
+import java.beans.PropertyChangeListener;
+import java.beans.PropertyChangeSupport;
 import java.util.List;
 
 public class DeclareCannonPowerState extends SmugglersState {
+    private final PropertyChangeSupport support = new PropertyChangeSupport(this);
     Smugglers card;
     double cannonPower;
     int cannonPowerEnemy;
@@ -24,15 +27,8 @@ public class DeclareCannonPowerState extends SmugglersState {
         this.currentPlayer = currentPlayer;
     }
 
-    @Override
-    public String getAvailableCommands() {
-        String commands = super.getAvailableCommands();
-
-        commands += "  declare double cannon + battery\n";
-        commands += "  deselect double cannon + battery\n";
-        commands += "  ready\n";
-
-        return commands;
+    public void addPropertyChangeListener(PropertyChangeListener listener) {
+        support.addPropertyChangeListener(listener);
     }
 
     @Override
@@ -48,6 +44,7 @@ public class DeclareCannonPowerState extends SmugglersState {
         } else {
             cannonPower++;
         }
+        support.firePropertyChange(null, null, null);
     }
 
     @Override
@@ -63,6 +60,7 @@ public class DeclareCannonPowerState extends SmugglersState {
         } else {
             cannonPower--;
         }
+        support.firePropertyChange(null, null, null);
     }
 
     @Override
@@ -79,6 +77,14 @@ public class DeclareCannonPowerState extends SmugglersState {
         } else {
             card.nextPlayer();
         }
+        support.firePropertyChange(null, null, null);
+    }
+
+    public double getCannonPower() {return this.cannonPower;}
+
+    @Override
+    public String stateToString(){
+        return "Declare Cannon Power Smugglers";
     }
 
     @Override
@@ -89,13 +95,6 @@ public class DeclareCannonPowerState extends SmugglersState {
 
     @Override
     public void addCargo(Player player, Color color){throw new IllegalStateException("Wrong State");}
-
-    public double getCannonPower() {return this.cannonPower;}
-
-    @Override
-    public String stateToString(){
-        return "Declare Cannon Power";
-    }
 
     @Override
     public void addCargos(Player player, List<MutablePair<Point, Color>> addedCargo) {throw new IllegalStateException("Wrong State");}

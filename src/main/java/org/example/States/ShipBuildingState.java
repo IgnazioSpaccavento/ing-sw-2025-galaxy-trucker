@@ -2,6 +2,8 @@ package org.example.States;
 
 import java.awt.Color;
 import java.awt.Point;
+import java.beans.PropertyChangeListener;
+import java.beans.PropertyChangeSupport;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
@@ -25,9 +27,11 @@ import org.example.GameStartHelpers.SetGame;
 import org.example.GameState;
 import org.example.Player;
 import org.example.Ship.Ship;
+import org.example.View.TUI.StateViews.ShipBuildingStateTUIView;
 import org.json.simple.parser.ParseException;
 
 public class ShipBuildingState extends GameState {
+    private final PropertyChangeSupport support = new PropertyChangeSupport(this);
     private final Stack<Component> allTheComponents;
     private final List<List<AdventureCard>> smallDecks;
     private final List<Component> uncoveredComponents;
@@ -49,10 +53,10 @@ public class ShipBuildingState extends GameState {
         initialRanking = new ArrayList<>();
         if (game.getLevel() == 2) {
             scheduler.schedule(() -> {
-                System.out.println("First hourglass finished");
-                System.out.println("Second hourglass started");
+                game.fireTuiMessage("First hourglass finished");
+                game.fireTuiMessage("Second hourglass started");
                 scheduler.schedule(() -> {
-                    System.out.println("Second hourglass finished");
+                    game.fireTuiMessage("Second hourglass finished");
                     secondTimerFinished = true;
                     tryStartThirdTimer();
                 }, 90, TimeUnit.SECONDS);
@@ -60,15 +64,27 @@ public class ShipBuildingState extends GameState {
         }
     }
 
+    public void addPropertyChangeListener(PropertyChangeListener listener) {
+        support.addPropertyChangeListener(listener);
+    }
+
     public void tryStartThirdTimer() {
         if (readyCalled && secondTimerFinished && !thirdTimerStarted) {
-            System.out.println("Third hourglass started");
+            game.fireTuiMessage("Third hourglass started");
             thirdTimerStarted = true;
             scheduler.schedule(() -> {
-                System.out.println("Third hourglass finished : TIMEOUT");
+                game.fireTuiMessage("Third hourglass finished : TIMEOUT");
                 timeOut = true;
             }, 90, TimeUnit.SECONDS);
         }
+    }
+
+    public void setSecondTimerFinished(boolean bool) {
+        this.secondTimerFinished = bool;
+    }
+
+    public boolean getThirdTimerFinished() {
+        return thirdTimerStarted;
     }
 
     public void manageShipError(Player player){
@@ -90,22 +106,6 @@ public class ShipBuildingState extends GameState {
                 }
             }
         }
-    }
-
-    @Override
-    public String getAvailableCommands() {
-        String commands = super.getAvailableCommands();
-
-        commands += "  take component            - Take a component from the deck\n";
-        commands += "  book component            - Book a component\n";
-        commands += "  take booked component     - Get a reserved component (requires index)\n";
-        commands += "  put component             - Place a component on the ship (requires coordinates)\n";
-        commands += "  shift component           - Rotate the current component\n";
-        commands += "  leave component           - Discard the current component\n";
-        commands += "  ready                     - Report that you have finished building the ship\n";
-        commands += "  show booked components    - Print booked components\n";
-
-        return commands;
     }
 
     @Override
@@ -139,6 +139,7 @@ public class ShipBuildingState extends GameState {
                 game.setNewGameState(new PopulateShipState(game));
             }
         }
+        support.firePropertyChange(null, null, null);
     }
 
     @Override
@@ -149,6 +150,7 @@ public class ShipBuildingState extends GameState {
             throw new IllegalArgumentException("This is a secret yet!");
         if(deckIndex > 3)
             throw new IllegalArgumentException("Not valid index of deck!");
+        support.firePropertyChange(null, null, null);
         return smallDecks.get(deckIndex);
     }
 
@@ -166,6 +168,7 @@ public class ShipBuildingState extends GameState {
             throw new NullPointerException("You haven't taken any component!");
 
         ship.putComponent(x, y, ship.leaveComponent());
+        support.firePropertyChange(null, null, null);
     }
 
     @Override
@@ -181,6 +184,7 @@ public class ShipBuildingState extends GameState {
             else throw new NullPointerException("You haven't taken any component!");
         }
         else throw new IllegalCallerException("You have already booked 2 components!");
+        support.firePropertyChange(null, null, null);
     }
 
     @Override
@@ -193,6 +197,7 @@ public class ShipBuildingState extends GameState {
         }else{
             throw new NullPointerException("You haven't taken any component!");
         }
+        support.firePropertyChange(null, null, null);
     }
 
     @Override
@@ -208,6 +213,7 @@ public class ShipBuildingState extends GameState {
                 ship.takeComponent(component);
             } else throw new IllegalStateException("You've already taken a component! |^ _ ^|");
         } else throw new NullPointerException("No components remained!");
+        support.firePropertyChange(null, null, null);
     }
 
     @Override
@@ -221,6 +227,7 @@ public class ShipBuildingState extends GameState {
         if (tookComponent != null)
             uncoveredComponents.add(ship.leaveComponent());
         else throw new NullPointerException("You haven't taken any component!");
+        support.firePropertyChange(null, null, null);
     }
 
     @Override
@@ -237,6 +244,7 @@ public class ShipBuildingState extends GameState {
             throw new NullPointerException("Wrong index");
 
         ship.takeComponent(ship.getBookedComponent(index));
+        support.firePropertyChange(null, null, null);
     }
 
     //////////////////////////////////////////////////////////////////////////////////////////////////
@@ -309,12 +317,12 @@ public class ShipBuildingState extends GameState {
 
     @Override
     public String printBookedComponent(Player player) {
-        return player.getShip().printBookedComponent();
+        return new ShipBuildingStateTUIView(player.getShip()).renderBookedComponent();
     }
 
     @Override
     public String printTookComponent(Player player) {
-        return player.getShip().printTookComponent();
+        return new ShipBuildingStateTUIView(player.getShip()).renderTookComponent();
     }
 
     @Override
@@ -384,14 +392,6 @@ public class ShipBuildingState extends GameState {
             horizontal.append("\n");
         }
         return horizontal.toString();
-    }
-
-    public void setSecondTimerFinished(boolean bool) {
-        this.secondTimerFinished = bool;
-    }
-
-    public boolean getThirdTimerFinished() {
-        return thirdTimerStarted;
     }
 
     //DA FARE

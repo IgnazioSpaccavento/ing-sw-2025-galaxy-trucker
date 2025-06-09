@@ -10,12 +10,16 @@ import org.example.Game;
 import org.example.Player;
 
 import java.awt.*;
+import java.beans.PropertyChangeListener;
+import java.beans.PropertyChangeSupport;
 import java.util.List;
+import java.util.Random;
 
 import static org.example.EnumerationType.Direction.*;
 import static org.example.EnumerationType.Direction.BACK;
 
 public class SmallCannonFireState extends PiratesState{
+    private final PropertyChangeSupport support = new PropertyChangeSupport(this);
     Pirates card;
     int currentPlayer;
     CannonFire cannonFire;
@@ -28,15 +32,8 @@ public class SmallCannonFireState extends PiratesState{
         this.cannonFire = cannonFire;
     }
 
-    @Override
-    public String getAvailableCommands() {
-        String commands = super.getAvailableCommands();
-
-        commands += "  throw dices\n";
-        commands += "  pass\n";
-        commands += "  activate\n";
-
-        return commands;
+    public void addPropertyChangeListener(PropertyChangeListener listener) {
+        support.addPropertyChangeListener(listener);
     }
 
     @Override
@@ -45,8 +42,10 @@ public class SmallCannonFireState extends PiratesState{
             throw new IllegalStateException("Not your turn!");
         }
         if(card.getDices() == 0) {
-            card.setDices(1); //tiro dadi
+            Random rand = new Random();
+            card.setDices(rand.nextInt(6) + 1);
         }
+        support.firePropertyChange(null, null, null);
     }
 
     @Override
@@ -84,6 +83,7 @@ public class SmallCannonFireState extends PiratesState{
             }
         }
         card.nextPlayerCannon();
+        support.firePropertyChange(null, null, null);
     }
 
 
@@ -108,6 +108,7 @@ public class SmallCannonFireState extends PiratesState{
         }
         battery.removeBattery();
         card.nextPlayerCannon();
+        support.firePropertyChange(null, null, null);
     }
 
     @Override

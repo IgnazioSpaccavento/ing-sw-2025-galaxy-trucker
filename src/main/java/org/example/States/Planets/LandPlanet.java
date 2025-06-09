@@ -2,6 +2,8 @@ package org.example.States.Planets;
 
 import java.awt.Color;
 import java.awt.Point;
+import java.beans.PropertyChangeListener;
+import java.beans.PropertyChangeSupport;
 import java.util.ArrayList;
 import java.util.Deque;
 import java.util.HashMap;
@@ -20,6 +22,7 @@ import org.example.Game;
 import org.example.Player;
 
 public class LandPlanet extends PlanetsState {
+    private final PropertyChangeSupport support = new PropertyChangeSupport(this);
     int currentPlayer;
     List<Player> passPlayer;
 
@@ -30,15 +33,8 @@ public class LandPlanet extends PlanetsState {
         choices = new HashMap<>();
     }
 
-    @Override
-    public String getAvailableCommands() {
-        String commands = super.getAvailableCommands();
-
-        commands += "  choose planet {integer}\n";
-        commands += "  ready\n";
-        commands += "  pass\n";
-
-        return commands;
+    public void addPropertyChangeListener(PropertyChangeListener listener) {
+        support.addPropertyChangeListener(listener);
     }
 
     @Override
@@ -53,6 +49,7 @@ public class LandPlanet extends PlanetsState {
             throw new IllegalArgumentException(player.getNickname() + " this planet is already chosen.");
         }
         choices.put(player, indexOfPlanet);
+        support.firePropertyChange(null, null, null);
     }
 
     @Override
@@ -74,6 +71,7 @@ public class LandPlanet extends PlanetsState {
         if(currentPlayer == game.getRanking().size()) {
             setPlanetCargoState();
         }
+        support.firePropertyChange(null, null, null);
     }
 
     @Override
@@ -99,6 +97,7 @@ public class LandPlanet extends PlanetsState {
         if (currentPlayer == game.getRanking().size()) {
             setPlanetCargoState();
         }
+        support.firePropertyChange(null, null, null);
     }
 
     private void setPlanetCargoState(){

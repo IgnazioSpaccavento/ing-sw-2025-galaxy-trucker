@@ -10,11 +10,14 @@ import org.example.Game;
 import org.example.Player;
 
 import java.awt.*;
+import java.beans.PropertyChangeListener;
+import java.beans.PropertyChangeSupport;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 
 public class DeclareCannonState extends CombatZoneState {
+    private final PropertyChangeSupport support = new PropertyChangeSupport(this);
     HashMap<Player, List<MutablePair<BatteryComponent, Integer>>> battery;
     HashMap<Player, List<DoubleCannon>> cannon;
     HashMap<Player, Double> power;
@@ -50,15 +53,8 @@ public class DeclareCannonState extends CombatZoneState {
         }
     }
 
-    @Override
-    public String getAvailableCommands() {
-        String commands = super.getAvailableCommands();
-
-        commands += " add battery\n";
-        commands += " declare double cannon\n";
-        commands += " ready\n";
-
-        return commands;
+    public void addPropertyChangeListener(PropertyChangeListener listener) {
+        support.addPropertyChangeListener(listener);
     }
 
     @Override
@@ -102,6 +98,7 @@ public class DeclareCannonState extends CombatZoneState {
         if(!flag){
             batterys.add(new MutablePair<BatteryComponent, Integer>(batteryComponent, 1));
         }
+        support.firePropertyChange(null, null, null);
     }
 
     @Override
@@ -146,6 +143,7 @@ public class DeclareCannonState extends CombatZoneState {
             }
             cannons.add(cannonComponent);
         }
+        support.firePropertyChange(null, null, null);
     }
 
     @Override
@@ -165,6 +163,7 @@ public class DeclareCannonState extends CombatZoneState {
             }
             card.nextState();
         }
+        support.firePropertyChange(null, null, null);
     }
 
     private Player getLessCannonPower() {

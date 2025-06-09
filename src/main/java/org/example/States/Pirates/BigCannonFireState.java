@@ -9,15 +9,18 @@ import org.example.Game;
 import org.example.Player;
 
 import java.awt.*;
+import java.beans.PropertyChangeListener;
+import java.beans.PropertyChangeSupport;
 import java.util.List;
 import java.util.Random;
 
 import static org.example.EnumerationType.Direction.*;
 
 public class BigCannonFireState extends PiratesState {
-    Pirates card;
+    private final PropertyChangeSupport support = new PropertyChangeSupport(this);
+    private final Pirates card;
     int currentPlayer;
-    CannonFire cannonFire;
+    private final CannonFire cannonFire;
 
     public BigCannonFireState(Game game, Pirates card, int currentPlayer, CannonFire cannonFire) {
         super(game);
@@ -26,13 +29,13 @@ public class BigCannonFireState extends PiratesState {
         this.cannonFire = cannonFire;
     }
 
+    public void addPropertyChangeListener(PropertyChangeListener listener) {
+        support.addPropertyChangeListener(listener);
+    }
+
     @Override
-    public String getAvailableCommands() {
-        String commands = super.getAvailableCommands();
-
-        commands += "  throw dices\n";
-
-        return commands;
+    public String stateToString(){
+        return "Big Cannon Fire";
     }
 
     @Override
@@ -73,6 +76,7 @@ public class BigCannonFireState extends PiratesState {
             }
         }
         card.nextPlayerCannon();
+        support.firePropertyChange(null, null, null);
     }
 
     @Override
@@ -97,11 +101,6 @@ public class BigCannonFireState extends PiratesState {
 
     @Override
     public void addCargo(Player player, Color color){throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public String stateToString(){
-        return "Big Cannon Fire";
-    }
 
     @Override
     public void addCargos(Player player, List<MutablePair<Point, Color>> addedCargo) {throw new IllegalStateException("Wrong State");}

@@ -1,7 +1,5 @@
 package org.example.Network.Client;
 
-import org.example.Main.ServerManager;
-
 import java.rmi.Remote;
 import java.rmi.RemoteException;
 import java.util.List;
