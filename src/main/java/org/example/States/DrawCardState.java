@@ -7,6 +7,7 @@ import org.example.Components.*;
 import org.example.DataStructures.MutablePair;
 
 import java.awt.*;
+import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
 import java.util.List;
 
@@ -14,6 +15,10 @@ public class DrawCardState extends GameState {
     private final PropertyChangeSupport support = new PropertyChangeSupport(this);
     public DrawCardState(Game game) {
         super(game);
+    }
+
+    public void addPropertyChangeListener(PropertyChangeListener listener) {
+        support.addPropertyChangeListener(listener);
     }
 
     @Override
@@ -33,6 +38,7 @@ public class DrawCardState extends GameState {
         }
         return null;
     }
+
     @Override
     public void pass(Player player) {
         game.lostPlayer(player);

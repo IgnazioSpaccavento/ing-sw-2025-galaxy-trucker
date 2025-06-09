@@ -20,11 +20,17 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
         this.stub = stub;
     }
 
-    public void run() throws RemoteException, IllegalAccessException {
+    @Override
+    public void runGUI() throws RemoteException{
+        System.out.println("GUI started");
+    }
+
+    @Override
+    public void runTUI() throws RemoteException {
         boolean joined = false;
         do{
             try{
-                stub.connect(this);
+                stub.connectTUI(this);
                 joined = true;
             } catch (IllegalAccessException e){
                 receiveError(e.getMessage());

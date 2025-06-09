@@ -27,10 +27,50 @@ public class ClientHandler implements Runnable, VirtualView {
     }
 
     @Override
-    public void run() {
+    public void run(){
         try {
             in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
             out = new PrintWriter(socket.getOutputStream(), true);
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+
+        int view = 0;
+        boolean valid = false;
+        do {
+            out.println("Choose protocol:");
+            out.println("1 -> TUI");
+            out.println("2 -> GUI");
+            try {
+                String line = in.readLine(); // <-- Legge l'intera linea
+                view = Integer.parseInt(line.trim()); // <-- Converte in intero
+                valid = true;
+                switch (view) {
+                    case 1: {
+                        runTUI();
+                        break;
+                    }
+                    case 2: {
+                        runGUI();
+                        break;
+                    }
+                    default:
+                        valid = false;
+                        out.println("Invalid choice. Please select 1 or 2.");
+                }
+            } catch (NumberFormatException | IOException e) {
+                out.println("Invalid input. Please enter 1 or 2.");
+            }
+        } while (!valid || (view != 1 && view != 2));
+    }
+
+
+    public void runGUI(){
+
+    }
+
+    public void runTUI() {
+        try {
 
             boolean joined = false;
             do{
@@ -44,7 +84,7 @@ public class ClientHandler implements Runnable, VirtualView {
                 manager = Lobby.getExisting(gameName);
 
                 try{
-                    manager.connect(this);
+                    manager.connectTUI(this);
                     joined = true;
                 } catch (IllegalAccessException e) {
                     out.println(errS + e.getMessage() + errF);
@@ -231,8 +271,6 @@ public class ClientHandler implements Runnable, VirtualView {
                     }
                 }
             } while(!input.equals("quit"));
-        } catch (IOException e) {
-            out.println(errS + "Error with: " + nickname + ": " + e.getMessage() + errF);
         } finally {
             try {
                 socket.close();

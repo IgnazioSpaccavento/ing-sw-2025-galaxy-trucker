@@ -1,7 +1,9 @@
 package org.example.Network.Server;
 
+import java.net.InetAddress;
 import java.rmi.AlreadyBoundException;
 import java.rmi.RemoteException;
+import java.rmi.UnknownHostException;
 import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
 import java.rmi.server.UnicastRemoteObject;
@@ -14,12 +16,27 @@ import org.example.Network.Lobby.Lobby;
 import org.example.Network.RequestHandlers.ClientRequest;
 
 public class RMIServer implements VirtualServer {
-    public void startServer(int PORT) throws AlreadyBoundException {
-        String myIP = "localhost";
+    private String getRealIP() throws UnknownHostException, java.net.UnknownHostException {
+        try {
+            for (java.net.NetworkInterface ni : java.util.Collections.list(java.net.NetworkInterface.getNetworkInterfaces())) {
+                for (InetAddress address : java.util.Collections.list(ni.getInetAddresses())) {
+                    if (!address.isLoopbackAddress() && address instanceof java.net.Inet4Address) {
+                        return address.getHostAddress(); // ← questo è l’IP giusto (es. 172.20.10.4)
+                    }
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return InetAddress.getLocalHost().getHostAddress(); // fallback
+    }
 
+    public void startServer(int PORT) throws AlreadyBoundException, UnknownHostException, java.net.UnknownHostException {
+        String myIP = getRealIP();
         System.setProperty("java.rmi.server.hostname", myIP);
-        System.setProperty("java.rmi.server.useCodebaseOnly", "false");
+        System.out.println("Server IP set to: " + myIP);
 
+        System.setProperty("java.rmi.server.useCodebaseOnly", "false");
         try {
             UnicastRemoteObject.exportObject(this, PORT);
         } catch (RemoteException e){
@@ -41,7 +58,11 @@ public class RMIServer implements VirtualServer {
     }
 
     @Override
-    public void connect(VirtualView client) throws RemoteException, IllegalAccessException {
+    public void connectGUI(VirtualView client) throws RemoteException, IllegalAccessException {
+    }
+
+    @Override
+    public void connectTUI(VirtualView client) throws RemoteException, IllegalAccessException {
             int choice = client.chooseMode();
             String gameName;
 
@@ -80,7 +101,7 @@ public class RMIServer implements VirtualServer {
             }
 
             ServerManager manager = Lobby.getExisting(gameName);
-            manager.connect(client);
+            manager.connectTUI(client);
     }
 
     @Override

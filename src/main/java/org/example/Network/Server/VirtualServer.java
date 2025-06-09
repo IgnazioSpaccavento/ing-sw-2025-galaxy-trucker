@@ -10,9 +10,11 @@ import org.example.Network.RequestHandlers.ClientRequest;
 public interface VirtualServer extends Remote {
     Game getGame(String gameName) throws RemoteException;
     void chat(String gameName, String nickname, String message) throws RemoteException;
-    void connect(VirtualView client) throws RemoteException, IllegalAccessException;
     void createNewRequest(String gameName, ClientRequest request) throws RemoteException;
     void getHelp(String gameName, String nickname) throws RemoteException;
+
+    void connectTUI(VirtualView client) throws RemoteException, IllegalAccessException;
+    void connectGUI(VirtualView client) throws RemoteException, IllegalAccessException;
 
     // Card Actions:
     void activate(String gameName, String nickname, int x, int y) throws RemoteException;

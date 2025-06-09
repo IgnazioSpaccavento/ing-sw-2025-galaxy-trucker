@@ -1,29 +1,21 @@
 package org.example.View.GUI;
 
-import org.example.Ship.Ship;
+import org.example.Game;
+import org.example.Player;
 
-import javax.swing.*;
-import java.awt.*;
+import java.beans.PropertyChangeEvent;
+import java.beans.PropertyChangeListener;
 
-public class GUIController {
+public class GUIController implements PropertyChangeListener {
+    private final GUIView guiView;
 
-    private final Ship ship;
-    private final ShipPanel shipPanel;
-
-    public GUIController(Ship ship) {
-        this.ship = ship;
-        this.shipPanel = new ShipPanel(ship);
-        createAndShowGUI();
+    public GUIController(Game game, Player player) {
+        this.guiView = new GUIView(game, player);
+        game.addPropertyChangeListener(this);
     }
 
-    private void createAndShowGUI() {
-        JFrame frame = new JFrame("Ship GUI");
-        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        frame.setLayout(new BorderLayout());
-
-        frame.add(shipPanel, BorderLayout.CENTER);
-        frame.pack();
-        frame.setLocationRelativeTo(null);
-        frame.setVisible(true);
+    @Override
+    public void propertyChange(PropertyChangeEvent evt) {
+        guiView.renderGame();
     }
 }
