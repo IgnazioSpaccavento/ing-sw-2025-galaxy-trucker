@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.StackPane?>
+
+<StackPane fx:id="rootPane" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.View.GUI.StartGameGUIController">
+
+    <ImageView fx:id="background" pickOnBounds="true" preserveRatio="false">
+        <image>
+            <Image url="@../../../../images/startscreen.jpg" />
+        </image>
+    </ImageView>
+    <AnchorPane>
+        <Button fx:id="startButton"
+                layoutX="430.0" layoutY="580.0"
+                prefWidth="420.0" prefHeight="140.0"
+                opacity="0.0"
+                onAction="#handleStartGame" />
+    </AnchorPane>
+</StackPane>

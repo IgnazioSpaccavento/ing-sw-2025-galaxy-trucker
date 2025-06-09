@@ -4,7 +4,244 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="223026be-a803-4eb5-ae1d-d327e9f9168e" name="Changes" comment="merge main into greta" />
+    <list default="true" id="223026be-a803-4eb5-ae1d-d327e9f9168e" name="Changes" comment="merge main into greta">
+      <change afterPath="$PROJECT_DIR$/src/main/java/org/example/View/GUI/GUIApp.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/org/example/View/GUI/PlayerSetupGUIController.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/org/example/View/GUI/StartGameGUIController.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/org/example/View/GUI/StateViews/ShipBuildingStateGUIView/ShipBuildingStateGUIController.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/resources/images/playersetupbackground.jpg" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/resources/images/startscreen.jpg" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/resources/org/example/View/GUI/PlayerSetupView.fxml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/resources/org/example/View/GUI/StartGameGUIView.fxml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/resources/org/example/View/GUI/StateViews/ShipBuildingStateGUIView/ShipBuildingStateGUIView.fxml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/maven_project_configuration.xml" beforeDir="false" afterPath="$PROJECT_DIR$/maven_project_configuration.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/pom.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/View/GUI/CustomFrame.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/View/GUI/DrawableCard.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/View/GUI/GUIController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/View/GUI/GUIController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/View/GUI/RenderingMessage.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/View/GUI/ShipPanel.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/View/GUI/SmallModel.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-cards_II_IT_01.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-cards_II_IT_0110.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-cards_II_IT_0111.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-cards_II_IT_0112.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-cards_II_IT_0113.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-cards_II_IT_0114.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-cards_II_IT_0115.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-cards_II_IT_0116.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-cards_II_IT_0117.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-cards_II_IT_0118.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-cards_II_IT_0119.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-cards_II_IT_012.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-cards_II_IT_0120.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-cards_II_IT_0121.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-cards_II_IT_013.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-cards_II_IT_014.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-cards_II_IT_015.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-cards_II_IT_016.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-cards_II_IT_017.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-cards_II_IT_018.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-cards_II_IT_019.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-cards_I_IT_01.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-cards_I_IT_0110.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-cards_I_IT_0111.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-cards_I_IT_0112.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-cards_I_IT_0113.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-cards_I_IT_0114.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-cards_I_IT_0115.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-cards_I_IT_0116.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-cards_I_IT_0117.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-cards_I_IT_0118.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-cards_I_IT_0119.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-cards_I_IT_012.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-cards_I_IT_0120.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-cards_I_IT_0121.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-cards_I_IT_013.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-cards_I_IT_014.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-cards_I_IT_015.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-cards_I_IT_016.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-cards_I_IT_017.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-cards_I_IT_018.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-cards_I_IT_019.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web10.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web100.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web101.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web102.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web103.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web104.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web105.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web106.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web107.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web108.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web109.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web11.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web110.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web111.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web112.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web113.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web114.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web115.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web116.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web117.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web118.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web119.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web12.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web120.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web121.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web122.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web123.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web124.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web125.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web126.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web127.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web128.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web129.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web13.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web130.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web131.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web132.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web133.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web134.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web135.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web136.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web137.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web138.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web139.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web14.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web140.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web141.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web142.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web143.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web144.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web145.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web146.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web147.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web148.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web149.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web15.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web150.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web151.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web152.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web153.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web154.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web155.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web156.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web157.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web16.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web17.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web18.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web19.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web2.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web20.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web21.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web22.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web23.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web24.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web25.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web26.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web27.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web28.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web29.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web3.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web30.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web31.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web32.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web33.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web34.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web35.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web36.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web37.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web38.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web39.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web4.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web40.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web41.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web42.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web43.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web44.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web45.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web46.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web47.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web48.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web49.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web5.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web50.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web51.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web52.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web53.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web54.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web55.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web56.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web57.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web58.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web59.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web6.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web60.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web61.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web62.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web63.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web64.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web65.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web66.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web67.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web68.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web69.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web7.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web70.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web71.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web72.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web73.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web74.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web75.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web76.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web77.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web78.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web79.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web8.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web80.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web81.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web82.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web83.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web84.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web85.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web86.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web87.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web88.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web89.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web9.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web90.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web91.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web92.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web93.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web94.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web95.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web96.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web97.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web98.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/GT-new_tiles_16_for web99.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/cardboard-1.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/cardboard-1.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/cardboard-10.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/cardboard-1b.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/cardboard-1b.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/cardboard-2.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/cardboard-3.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/cardboard-4.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/cardboard-5.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/cardboard-6.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/cardboard-7.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/cardboard-8.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/cardboard-9.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Main/ClientMain.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/Main/ClientMain.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Ship/Ship.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/Ship/Ship.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/States/ShipBuildingState.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/States/ShipBuildingState.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/View/GUI/CustomFrame.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/View/GUI/DrawableCard.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/View/GUI/GUIController.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/View/GUI/RenderingMessage.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/View/GUI/SmallModel.class" beforeDir="false" />
+    </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -22,6 +259,7 @@
         <option value="package-info" />
         <option value="Interface" />
         <option value="JUnit5 Test Class" />
+        <option value="FxmlFile" />
         <option value="Class" />
       </list>
     </option>
@@ -57,12 +295,17 @@
   </component>
   <component name="PropertiesComponent"><![CDATA[{
   "keyToString": {
-    "JUnit.org.example in untitled.executor": "Coverage",
-    "git-widget-placeholder": "main",
+    "Application.GUIApp.executor": "Run",
+    "JUnit.org.example in untitled.executor": "Run",
+    "git-widget-placeholder": "greta",
     "node.js.detected.package.eslint": "true",
     "node.js.detected.package.tslint": "true",
     "node.js.selected.package.eslint": "(autodetect)",
-    "node.js.selected.package.tslint": "(autodetect)"
+    "node.js.selected.package.tslint": "(autodetect)",
+    "project.structure.last.edited": "Modules",
+    "project.structure.proportion": "0.0",
+    "project.structure.side.proportion": "0.2",
+    "settings.editor.selected.configurable": "preferences.JavaFX"
   }
 }]]></component>
   <component name="RecentsManager">
@@ -70,9 +313,11 @@
       <recent name="" />
     </key>
     <key name="MoveFile.RECENT_KEYS">
+      <recent name="$PROJECT_DIR$/src/main/resources/images" />
+      <recent name="$PROJECT_DIR$/src/main/resources/org/example/View/GUI" />
+      <recent name="$PROJECT_DIR$/src/main/resources/org/example/View/GUI/StateViews/ShipBuildingStateGUIView" />
       <recent name="$PROJECT_DIR$/src/main/java/org/example/States/Planets" />
       <recent name="$PROJECT_DIR$/src/main/java/org/example/States/OpenSpace" />
-      <recent name="D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\States\SmugglersState" />
     </key>
     <key name="MoveInnerDialog.RECENTS_KEY">
       <recent name="org.example.Ship" />
@@ -91,7 +336,21 @@
       <recent name="org.example.EnumerationType" />
     </key>
   </component>
-  <component name="RunManager">
+  <component name="RunManager" selected="Application.GUIApp">
+    <configuration name="GUIApp" type="Application" factoryName="Application" temporary="true" nameIsGenerated="true">
+      <option name="MAIN_CLASS_NAME" value="org.example.View.GUI.GUIApp" />
+      <module name="untitled" />
+      <option name="VM_PARAMETERS" value="--module-path ~/.m2/repository/org/openjfx/javafx-controls/21/ --add-modules javafx.controls,javafx.fxml " />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="org.example.View.GUI.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
     <configuration name="org.example in untitled" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
       <module name="untitled" />
       <extension name="coverage">
@@ -106,8 +365,13 @@
         <option name="Make" enabled="true" />
       </method>
     </configuration>
+    <list>
+      <item itemvalue="Application.GUIApp" />
+      <item itemvalue="JUnit.org.example in untitled" />
+    </list>
     <recent_temporary>
       <list>
+        <item itemvalue="Application.GUIApp" />
         <item itemvalue="JUnit.org.example in untitled" />
       </list>
     </recent_temporary>
@@ -203,6 +467,7 @@
       <workItem from="1748351270166" duration="6608000" />
       <workItem from="1748369396592" duration="1711000" />
       <workItem from="1748518218922" duration="85000" />
+      <workItem from="1749454681581" duration="21674000" />
     </task>
     <task id="LOCAL-00001" summary="merge main into greta">
       <option name="closed" value="true" />
@@ -254,6 +519,10 @@
         </breakpoint>
       </breakpoints>
     </breakpoint-manager>
+  </component>
+  <component name="XSLT-Support.FileAssociations.UIState">
+    <expand />
+    <select />
   </component>
   <component name="com.intellij.coverage.CoverageDataManagerImpl">
     <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$NoActionStateTest.ic" NAME="NoActionStateTest Coverage Results" MODIFIED="1746536368561" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
