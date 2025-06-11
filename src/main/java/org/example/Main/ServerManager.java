@@ -30,9 +30,7 @@ import org.example.Network.Client.VirtualView;
 import org.example.Network.RequestHandlers.ClientRequest;
 import org.example.Player;
 import org.example.Ship.Ship;
-import org.example.View.GUI.GUIController;
 import org.example.View.TUI.ShipTUIView;
-import org.example.View.TUI.TUIController;
 import org.json.simple.parser.ParseException;
 
 public class ServerManager {
@@ -54,7 +52,6 @@ public class ServerManager {
     private LinkedList<String> chat = new LinkedList<>();
     private Queue<ClientRequest> requestQueue = new LinkedList<>();
     private Map<String, Boolean> monitoringUncoveredComponents = new HashMap<>();
-
 
     public ServerManager() {
         initThreads();
@@ -83,7 +80,6 @@ public class ServerManager {
                 }
             }
         }).start();
-
 
         // ping-check per VirtualView (RMI) e per TCP – da chiamare ping() su ogni view
         new Thread(() -> {
@@ -203,9 +199,7 @@ public class ServerManager {
         controller = new GameController(game);
     }
 
-
-
-    public void connectTUI(VirtualView client) throws IllegalAccessException {
+    public void connect(VirtualView client) throws IllegalAccessException {
         synchronized (clients) {
             if (clients.size() == serverCapacity) {
                 throw new IllegalAccessException("This room is full.\nChoose another room or create a new Game!");
@@ -238,166 +232,6 @@ public class ServerManager {
                 if (disconnectedClientsNickname.contains(nickname)) {
                     Player player = disconnectedPlayers.get(nickname);
                     String sColor = disconnectedPlayerColor.get(nickname);
-                    TUIController TuiController = new TUIController(game, player);
-                    try{
-                        client.receiveMessage("> We've missed you " + nickname + "!");
-                    } catch(RemoteException e){
-                        manageDisconnection(client);
-                    }
-                    try{
-                        client.associatePlayer(nickname, sColor, game.getLevel());
-                    } catch(RemoteException e){
-                        manageDisconnection(client);
-                    }
-                    game.reconnectPlayer(player);
-
-                    clientMap.put(nickname, client);
-                    playerMap.put(nickname, player);
-                    nicknames.add(nickname);
-                    clients.add(client);
-
-                    disconnectedClientsNickname.remove(nickname);
-                    disconnectedPlayers.remove(nickname);
-                    disconnectedPlayerColor.remove(nickname);
-
-                    synchronized (clients){
-                        for(VirtualView c : clients){
-                            try{
-                                c.receiveMessage(nickname + " rejoined the game!");
-                            } catch (RemoteException e) {
-                                manageDisconnection(c);
-                            }
-                        }
-                    }
-                    return;
-                }
-
-                else if(nicknames.contains(nickname)) {
-                    try{
-                        client.receiveMessage("> Nickname already taken and active.");
-                    } catch(RemoteException e){
-                        manageDisconnection(client);
-                        return;
-                    }
-                    nickname = null;
-                }
-                else{
-                    nicknames.add(nickname);
-                }
-            }
-        } while (nickname == null);
-
-        synchronized (clients){
-            if(clients.isEmpty()) {
-                initGame();
-                try{
-                    game.setLevel(client.selectLevel());
-                } catch(RemoteException e){
-                    manageDisconnection(client);
-                }
-                try{
-                    serverCapacity = client.selectPlayersNumber();
-                } catch(RemoteException e){
-                    manageDisconnection(client);
-                }
-                game.setNumPlayers(serverCapacity);
-                try{
-                    client.receiveMessage("> Set the number of players: " + serverCapacity);
-                } catch(RemoteException e){
-                    manageDisconnection(client);
-                }
-            }
-            clients.add(client);
-
-            synchronized (clientMap) {
-                clientMap.put(nickname, client);
-            }
-
-            try{
-                client.receiveMessage("> Connected!");
-            } catch(RemoteException e){
-                manageDisconnection(client);
-            }
-        }
-
-        synchronized (clients){
-            for(var c : clients){
-                try{
-                    c.receiveMessage(nickname + " joined the Game!");
-                } catch(RemoteException e){
-                    manageDisconnection(c);
-                }
-            }
-        }
-
-        String colorChoice = null;
-        Color pColor;
-
-        synchronized (playerMap) {
-            List<String> availableColors = getAvailableColorCodes();
-
-            try{
-                colorChoice = client.selectColor(availableColors);
-            } catch(RemoteException e){
-                manageDisconnection(client);
-            }
-            pColor = stringToColor(colorChoice);
-
-            Player associatedPlayer = new Player(nickname, pColor, game.getLevel());
-            playerMap.put(nickname, associatedPlayer);
-            game.setNewPlayer(associatedPlayer);
-        }
-
-        try{
-            String color = colorToString(pColor);
-            try{
-                client.associatePlayer(nickname, color, game.getLevel());
-            } catch(RemoteException e){
-                manageDisconnection(client);
-            }
-        } catch(IllegalArgumentException e){
-            try{
-                client.receiveError(e.getMessage());
-            } catch(RemoteException e1){
-                manageDisconnection(client);
-            }
-        }
-    }
-
-    public void connectGUI(VirtualView client) throws IllegalAccessException {
-        synchronized (clients) {
-            if (clients.size() == serverCapacity) {
-                throw new IllegalAccessException("This room is full.\nChoose another room or create a new Game!");
-            }
-        }
-
-        try{
-            client.receiveMessage("Welcome to Galaxy Trucker!");
-        } catch(RemoteException e){
-            manageDisconnection(client);
-            return;
-        }
-
-        String nickname;
-        do {
-            try{
-                client.receiveMessage("> Select a nickname: ");
-            }catch (RemoteException e){
-                manageDisconnection(client);
-                return;
-            }
-            try{
-                nickname = client.selectNickname();
-            } catch(RemoteException e){
-                manageDisconnection(client);
-                return;
-            }
-
-            synchronized (nicknames){
-                if (disconnectedClientsNickname.contains(nickname)) {
-                    Player player = disconnectedPlayers.get(nickname);
-                    String sColor = disconnectedPlayerColor.get(nickname);
-                    GUIController GuiController = new GUIController(game, player);
                     try{
                         client.receiveMessage("> We've missed you " + nickname + "!");
                     } catch(RemoteException e){
@@ -563,7 +397,7 @@ public class ServerManager {
         String helpText = currentState.getAvailableCommands();
 
         try{
-            client.receiveMessage("Avaiable Commands: ");
+            client.receiveMessage("Available Commands: ");
             client.receiveMessage(helpText);
         } catch(RemoteException e){
             manageDisconnection(client);
@@ -629,7 +463,7 @@ public class ServerManager {
             try{
                 controller.addBattery(player, (BatteryComponent) ship.getComponent(x, y));
                 try{
-                    client.receiveMessage("You correctly added a battery|");
+                    client.receiveMessage("You correctly added a battery!");
                 }catch(RemoteException e){
                     manageDisconnection(client);
                 }
@@ -1376,8 +1210,6 @@ public class ServerManager {
             }
         }
     }
-
-
 
 }
 

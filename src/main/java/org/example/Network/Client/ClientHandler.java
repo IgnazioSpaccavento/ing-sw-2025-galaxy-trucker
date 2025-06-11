@@ -3,7 +3,6 @@ package org.example.Network.Client;
 import org.example.Main.ServerManager;
 import org.example.Network.Lobby.Lobby;
 import org.example.Network.RequestHandlers.*;
-import org.example.Player;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -27,7 +26,7 @@ public class ClientHandler implements Runnable, VirtualView {
     }
 
     @Override
-    public void run(){
+    public void run() {
         try {
             in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
             out = new PrintWriter(socket.getOutputStream(), true);
@@ -35,43 +34,7 @@ public class ClientHandler implements Runnable, VirtualView {
             throw new RuntimeException(e);
         }
 
-        int view = 0;
-        boolean valid = false;
-        do {
-            out.println("Choose protocol:");
-            out.println("1 -> TUI");
-            out.println("2 -> GUI");
-            try {
-                String line = in.readLine(); // <-- Legge l'intera linea
-                view = Integer.parseInt(line.trim()); // <-- Converte in intero
-                valid = true;
-                switch (view) {
-                    case 1: {
-                        runTUI();
-                        break;
-                    }
-                    case 2: {
-                        runGUI();
-                        break;
-                    }
-                    default:
-                        valid = false;
-                        out.println("Invalid choice. Please select 1 or 2.");
-                }
-            } catch (NumberFormatException | IOException e) {
-                out.println("Invalid input. Please enter 1 or 2.");
-            }
-        } while (!valid || (view != 1 && view != 2));
-    }
-
-
-    public void runGUI(){
-
-    }
-
-    public void runTUI() {
         try {
-
             boolean joined = false;
             do{
                 int choice = chooseMode();
@@ -84,7 +47,7 @@ public class ClientHandler implements Runnable, VirtualView {
                 manager = Lobby.getExisting(gameName);
 
                 try{
-                    manager.connectTUI(this);
+                    manager.connect(this);
                     joined = true;
                 } catch (IllegalAccessException e) {
                     out.println(errS + e.getMessage() + errF);
@@ -133,7 +96,7 @@ public class ClientHandler implements Runnable, VirtualView {
                         else if (phrase.length == 4 && phrase[1].equals("battery") && isInteger(phrase[2]) && isInteger(phrase[3]) )
                             manager.createNewRequest(new AddBatteryRequest(nickname, Integer.parseInt(phrase[2]), Integer.parseInt(phrase[3])));
                         else
-                            out.println(errS + "Correct input: " + errF + "'add battery <row> <col>'" + errS + " OR " + errF + "'add cargo <'r' " + errS + " OR " + errF + "'g'" + errS + " OR " + errF + "'b'" + errS + " OR " + errF + "'y'> <row> <col>'");
+                            out.println(errS + "Correct input: " + errF + "'add battery <row> <col>'" + errS + " OR " + errF + "'add cargo <color> <row> <col>'");
                         break;
                     }
                     case "book":{
@@ -170,7 +133,6 @@ public class ClientHandler implements Runnable, VirtualView {
                         else
                             out.println(errS + "Correct input: " + errF + "'deselect double cannon <row> <col> + battery <row> <col>'" + errS + " OR " + errF + "'deselect double engine <row> <col> + battery <row> <col>'");
                         break;
-
                     }
                     case "draw":{
                         if (phrase.length == 2 && phrase[1].equals("card"))
@@ -185,7 +147,7 @@ public class ClientHandler implements Runnable, VirtualView {
                     case "leave":{
                         if(phrase.length == 2 && phrase[1].equals("component"))
                             manager.createNewRequest(new LeaveComponentRequest(nickname));
-                        else out.println(errS + "Correct input: " + errF + "leave component");
+                        else out.println(errS + "Correct input: " + errF + "'leave component'");
                         break;
                     }
                     case "pass":{
@@ -204,7 +166,7 @@ public class ClientHandler implements Runnable, VirtualView {
                             manager.createNewRequest(new PrintShipRequest(nickname));
                             manager.createNewRequest(new PutComponentRequest(nickname, Integer.parseInt(phrase[2]), Integer.parseInt(phrase[3])));
                         }
-                        else out.println(errS + "Correct input: " + errF + "'put component'");
+                        else out.println(errS + "Correct input: " + errF + "'put component <row> <col>'");
                         break;
                     }
                     case "ready":{
@@ -223,13 +185,13 @@ public class ClientHandler implements Runnable, VirtualView {
                     case "shift":{
                         if(phrase.length == 2 && phrase[1].equals("component"))
                             manager.createNewRequest(new ShiftComponentRequest(nickname));
-                        else out.println(errS + "Correct input: " + errF + "shift component");
+                        else out.println(errS + "Correct input: " + errF + "'shift component'");
                         break;
                     }
                     case "show":{
                         if(phrase.length == 3 && phrase[1].equals("uncovered") && phrase[2].equals("component"))
                             manager.createNewRequest(new ShowUncoveredComponent(nickname));
-                        if(phrase.length == 3 && phrase[1].equals("booked") && phrase[2].equals("components"))
+                        else if(phrase.length == 3 && phrase[1].equals("booked") && phrase[2].equals("components"))
                             manager.createNewRequest(new PrintBookedComponent(nickname));
                         else out.println(errS + "Correct input: " + errF + "'show uncovered component'" + errS + " OR " + errF + "'show booked components'");
                         break;
@@ -243,7 +205,7 @@ public class ClientHandler implements Runnable, VirtualView {
                     case "take":{
                         if(phrase.length == 4 && phrase[1].equals("uncovered") && phrase[2].equals("component") && isInteger(phrase[3]))
                             manager.createNewRequest(new TakeUncoveredComponent(nickname, Integer.parseInt(phrase[3])));
-                        if(phrase.length == 2 && phrase[1].equals("component"))
+                        else if(phrase.length == 2 && phrase[1].equals("component"))
                             manager.createNewRequest(new TakeComponentRequest(nickname));
                         else if(phrase.length == 4 && phrase[1].equals("booked") && phrase[2].equals("component") && isInteger(phrase[3]))
                             manager.createNewRequest(new TakeBookedComponentRequest(nickname, Integer.parseInt(phrase[3])));
@@ -262,7 +224,7 @@ public class ClientHandler implements Runnable, VirtualView {
                             manager.chat(nickname, message);
                         }
                         else
-                            out.println("Correct input: chat <message>");
+                            out.println(errS + "Correct input: " + errF + "'-chat <message>'");
                         break;
                     }
                     default: {
@@ -295,7 +257,6 @@ public class ClientHandler implements Runnable, VirtualView {
         }
     }
 
-
     @Override
     public void associatePlayer(String nick, String color, int level) {
         this.nickname = nick;
@@ -315,7 +276,6 @@ public class ClientHandler implements Runnable, VirtualView {
                 out.println(errS + "Invalid input" + errF);
             } catch (IOException e) {
                 out.println("Connection error.");
-
             }
         } while (choice != 1 && choice != 2);
 
@@ -324,7 +284,7 @@ public class ClientHandler implements Runnable, VirtualView {
 
     @Override
     public void ping() {
-
+        // Empty implementation for TCP - ping is handled differently
     }
 
     @Override
@@ -348,12 +308,17 @@ public class ClientHandler implements Runnable, VirtualView {
 
     @Override
     public int selectLevel() {
-        int level;
+        int level = -1;
         do{
             out.println("Select level (1 or 2):");
             try{
                 String line = in.readLine().trim();
                 level = Integer.parseInt(line);
+                if(level != 1 && level != 2) {
+                    out.println(errS + "Invalid level. Please select 1 or 2." + errF);
+                }
+            } catch (NumberFormatException e) {
+                out.println(errS + "Invalid input. Please enter a number." + errF);
             } catch (IOException e) {
                 throw new RuntimeException(e);
             }
@@ -362,15 +327,19 @@ public class ClientHandler implements Runnable, VirtualView {
         return level;
     }
 
-
     @Override
     public int selectPlayersNumber() {
-        int playersNumber;
+        int playersNumber = -1;
         do {
             out.println("Select the number of players (2-4): ");
             try{
                 String line = in.readLine().trim();
                 playersNumber = Integer.parseInt(line);
+                if(playersNumber < 2 || playersNumber > 4) {
+                    out.println(errS + "Invalid number. Please select between 2 and 4." + errF);
+                }
+            } catch (NumberFormatException e) {
+                out.println(errS + "Invalid input. Please enter a number." + errF);
             } catch (IOException e) {
                 throw new RuntimeException(e);
             }
@@ -378,6 +347,7 @@ public class ClientHandler implements Runnable, VirtualView {
 
         return playersNumber;
     }
+
     @Override
     public String selectColor(List<String> availableColors) {
         out.println("Select player color from available colors:");
@@ -461,7 +431,6 @@ public class ClientHandler implements Runnable, VirtualView {
 
     @Override
     public void setGameName(String gameName){
-
+        // Empty implementation - TCP clients don't need to store game name separately
     }
-
 }

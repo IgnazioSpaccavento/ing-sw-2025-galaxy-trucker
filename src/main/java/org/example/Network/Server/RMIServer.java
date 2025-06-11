@@ -16,12 +16,13 @@ import org.example.Network.Lobby.Lobby;
 import org.example.Network.RequestHandlers.ClientRequest;
 
 public class RMIServer implements VirtualServer {
+
     private String getRealIP() throws UnknownHostException, java.net.UnknownHostException {
         try {
             for (java.net.NetworkInterface ni : java.util.Collections.list(java.net.NetworkInterface.getNetworkInterfaces())) {
                 for (InetAddress address : java.util.Collections.list(ni.getInetAddresses())) {
                     if (!address.isLoopbackAddress() && address instanceof java.net.Inet4Address) {
-                        return address.getHostAddress(); // ← questo è l’IP giusto (es. 172.20.10.4)
+                        return address.getHostAddress(); // ← questo è l'IP giusto (es. 172.20.10.4)
                     }
                 }
             }
@@ -58,40 +59,14 @@ public class RMIServer implements VirtualServer {
     }
 
     @Override
-    public void connectGUI(VirtualView client) throws RemoteException, IllegalAccessException {
-    }
+    public void connect(VirtualView client) throws RemoteException, IllegalAccessException {
+        int choice = client.chooseMode();
+        String gameName;
 
-    @Override
-    public void connectTUI(VirtualView client) throws RemoteException, IllegalAccessException {
-            int choice = client.chooseMode();
-            String gameName;
-
-            Set<String> activeGames = Lobby.getActiveGames();
-            if (choice == 1){
-                if (activeGames.isEmpty()) {
-                    client.receiveError("No active games available, create a new one.");
-                    do{
-                        gameName = client.selectGameName();
-                        if(activeGames.contains(gameName))
-                            client.receiveError("This game name is already taken!");
-                    }while(activeGames.contains(gameName));
-                    Lobby.createNew(gameName);
-                }
-                else{
-                    do{
-                        client.receiveMessage("Insert the name of the game you want to join in among these:");
-                        for(String aG : activeGames)
-                            client.receiveMessage("Room: " + aG);
-
-                        gameName = client.selectGame();
-                        if(!activeGames.contains(gameName))
-                            client.receiveError("This game does not exist! Try again.");
-                    }while(!activeGames.contains(gameName));
-                }
-
-                client.setGameName(gameName);
-            }
-            else{
+        Set<String> activeGames = Lobby.getActiveGames();
+        if (choice == 1){
+            if (activeGames.isEmpty()) {
+                client.receiveError("No active games available, create a new one.");
                 do{
                     gameName = client.selectGameName();
                     if(activeGames.contains(gameName))
@@ -99,9 +74,32 @@ public class RMIServer implements VirtualServer {
                 }while(activeGames.contains(gameName));
                 Lobby.createNew(gameName);
             }
+            else{
+                do{
+                    client.receiveMessage("Insert the name of the game you want to join in among these:");
+                    for(String aG : activeGames)
+                        client.receiveMessage("Room: " + aG);
 
-            ServerManager manager = Lobby.getExisting(gameName);
-            manager.connectTUI(client);
+                    gameName = client.selectGame();
+                    if(!activeGames.contains(gameName))
+                        client.receiveError("This game does not exist! Try again.");
+                }while(!activeGames.contains(gameName));
+            }
+
+            client.setGameName(gameName);
+        }
+        else{
+            do{
+                gameName = client.selectGameName();
+                if(activeGames.contains(gameName))
+                    client.receiveError("This game name is already taken!");
+            }while(activeGames.contains(gameName));
+            Lobby.createNew(gameName);
+            client.setGameName(gameName);
+        }
+
+        ServerManager manager = Lobby.getExisting(gameName);
+        manager.connect(client);
     }
 
     @Override
@@ -154,10 +152,10 @@ public class RMIServer implements VirtualServer {
         Lobby.getExisting(gameName).chooseDoubleEngine(nickname, x, y, r, c);
     }
 
-   @Override
-   public void choosePlanet(String gameName, String nickname, int indexOfPlanet) throws RemoteException{
-       Lobby.getExisting(gameName).choosePlanet(nickname, indexOfPlanet);
-   }
+    @Override
+    public void choosePlanet(String gameName, String nickname, int indexOfPlanet) throws RemoteException{
+        Lobby.getExisting(gameName).choosePlanet(nickname, indexOfPlanet);
+    }
 
     @Override
     public void declareDoubleCannon(String gameName, String nickname, int x, int y) throws RemoteException{

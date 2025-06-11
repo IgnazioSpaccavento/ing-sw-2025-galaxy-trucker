@@ -14,9 +14,7 @@ public interface VirtualView extends Remote {
 
     void receiveError(String err) throws RemoteException;
     void receiveMessage(String message) throws RemoteException;
-
-    void runGUI() throws RemoteException;
-    void runTUI() throws RemoteException;
+    void run() throws RemoteException;
 
     String selectColor(List<String> availableColors) throws RemoteException;
     String selectGame() throws RemoteException;

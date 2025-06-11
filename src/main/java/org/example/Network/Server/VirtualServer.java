@@ -13,8 +13,7 @@ public interface VirtualServer extends Remote {
     void createNewRequest(String gameName, ClientRequest request) throws RemoteException;
     void getHelp(String gameName, String nickname) throws RemoteException;
 
-    void connectTUI(VirtualView client) throws RemoteException, IllegalAccessException;
-    void connectGUI(VirtualView client) throws RemoteException, IllegalAccessException;
+    void connect(VirtualView client) throws RemoteException, IllegalAccessException;
 
     // Card Actions:
     void activate(String gameName, String nickname, int x, int y) throws RemoteException;
