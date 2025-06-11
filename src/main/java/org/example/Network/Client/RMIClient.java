@@ -9,18 +9,21 @@ import java.rmi.*;
 import org.example.Network.RequestHandlers.*;
 import org.example.Network.Server.*;
 import org.example.*;
-
+import org.example.View.ViewController;
 
 public class RMIClient extends UnicastRemoteObject implements VirtualView {
     final VirtualServer stub;
+    final ViewController ui;
     Player associatedPlayer;
     private String gameName;
 
-    public RMIClient(VirtualServer stub) throws RemoteException {
+    public RMIClient(VirtualServer stub, ViewController ui) throws RemoteException {
         this.stub = stub;
+        this.ui = ui;
     }
 
-    public void run() throws RemoteException, IllegalAccessException {
+    @Override
+    public void run() throws RemoteException {
         boolean joined = false;
         do{
             try{
@@ -32,10 +35,9 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
         }while(!joined);
 
         String nickname = associatedPlayer.getNickname();
-        Scanner in = new Scanner(System.in);
         String input;
         do {
-            input = in.nextLine().trim();
+            input = ui.getUserInput("> ");
             String[] phrase = input.split("\\s+");
             if(input.isEmpty())
                 continue;
@@ -50,78 +52,125 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
                 case "print":{
                     if(phrase.length == 3 && phrase[1].equals("ship") && phrase[2].equals("legend"))
                         stub.createNewRequest(gameName, new GetShipLegend(nickname));
-                    if(phrase.length == 2 && phrase[1].equals("ship"))
+                    else if(phrase.length == 2 && phrase[1].equals("ship"))
                         stub.createNewRequest(gameName, new PrintShipRequest(nickname));
+                    else
+                        ui.displayError("Correct input: 'print ship legend' OR 'print ship'");
                     break;
                 }
                 case "activate":{
                     if(phrase.length == 3){
-                        int x = Integer.parseInt(phrase[1]);
-                        int y = Integer.parseInt(phrase[2]);
-                        stub.createNewRequest(gameName, new ActivateRequest(nickname, x, y));
+                        try {
+                            int x = Integer.parseInt(phrase[1]);
+                            int y = Integer.parseInt(phrase[2]);
+                            stub.createNewRequest(gameName, new ActivateRequest(nickname, x, y));
+                        } catch (NumberFormatException e) {
+                            ui.displayError("Correct input: activate <row> <col>");
+                        }
                     } else{
-                        System.err.println("Correct input: activate <row> <col>");
+                        ui.displayError("Correct input: activate <row> <col>");
                     }
                     break;
                 }
                 case "add":{
                     if (phrase.length >= 2 && phrase[1].equals("cargo")) {
-                        if (phrase.length == 5)
-                            stub.createNewRequest(gameName, new AddCargoRequest(nickname, phrase[2], Integer.parseInt(phrase[3]), Integer.parseInt(phrase[4])));
-                        else
-                            System.err.println("Correct input: add cargo <color> <row> <col>");
-                    } else if (phrase.length == 4 && phrase[1].equals("battery"))
-                        stub.createNewRequest(gameName, new AddBatteryRequest(nickname, Integer.parseInt(phrase[2]), Integer.parseInt(phrase[3])));
-                    else
-                        System.err.println("Correct input: add battery <row> <col>");
+                        if (phrase.length == 5) {
+                            try {
+                                stub.createNewRequest(gameName, new AddCargoRequest(nickname, phrase[2], Integer.parseInt(phrase[3]), Integer.parseInt(phrase[4])));
+                            } catch (NumberFormatException e) {
+                                ui.displayError("Correct input: add cargo <color> <row> <col>");
+                            }
+                        } else
+                            ui.displayError("Correct input: add cargo <color> <row> <col>");
+                    } else if (phrase.length == 4 && phrase[1].equals("battery")) {
+                        try {
+                            stub.createNewRequest(gameName, new AddBatteryRequest(nickname, Integer.parseInt(phrase[2]), Integer.parseInt(phrase[3])));
+                        } catch (NumberFormatException e) {
+                            ui.displayError("Correct input: add battery <row> <col>");
+                        }
+                    } else
+                        ui.displayError("Correct input: add battery <row> <col> OR add cargo <color> <row> <col>");
                     break;
                 }
                 case "book":{
                     if(phrase.length == 2 && phrase[1].equals("component"))
                         stub.createNewRequest(gameName, new BookComponentRequest(nickname));
+                    else
+                        ui.displayError("Correct input: book component");
                     break;
                 }
                 case "choose":{
                     if (phrase.length >= 2 && phrase[1].equals("cabin") && phrase.length == 4){
-                        stub.createNewRequest(gameName, new ChooseCabineRequest(nickname, Integer.parseInt(phrase[2]), Integer.parseInt(phrase[3])));
+                        try {
+                            stub.createNewRequest(gameName, new ChooseCabineRequest(nickname, Integer.parseInt(phrase[2]), Integer.parseInt(phrase[3])));
+                        } catch (NumberFormatException e) {
+                            ui.displayError("Invalid coordinates");
+                        }
                     }
                     else if (phrase.length == 9 && phrase[1].equals("double") && phrase[2].equals("engine") && phrase[5].equals("+") && phrase[6].equals("battery")){
-                        stub.createNewRequest(gameName, new ChooseDoubleEngineRequest(nickname, Integer.parseInt(phrase[3]), Integer.parseInt(phrase[4]), Integer.parseInt(phrase[7]), Integer.parseInt(phrase[8])));
+                        try {
+                            stub.createNewRequest(gameName, new ChooseDoubleEngineRequest(nickname, Integer.parseInt(phrase[3]), Integer.parseInt(phrase[4]), Integer.parseInt(phrase[7]), Integer.parseInt(phrase[8])));
+                        } catch (NumberFormatException e) {
+                            ui.displayError("Invalid coordinates");
+                        }
                     }
                     else if (phrase.length == 3 && phrase[1].equals("planet")){
-                        stub.createNewRequest(gameName, new ChoosePlanetRequest(nickname, Integer.parseInt(phrase[2])));
+                        try {
+                            stub.createNewRequest(gameName, new ChoosePlanetRequest(nickname, Integer.parseInt(phrase[2])));
+                        } catch (NumberFormatException e) {
+                            ui.displayError("Invalid planet index");
+                        }
                     }
                     else
-                        System.err.println("Invalid 'choose' command.");
+                        ui.displayError("Invalid 'choose' command.");
                     break;
                 }
                 case "declare":{
                     if (phrase.length >= 3 && phrase[1].equals("double") && phrase[2].equals("cannon")) {
                         if (phrase.length == 5){
-                            stub.createNewRequest(gameName, new DeclareDoubleCannonRequest(nickname, Integer.parseInt(phrase[3]), Integer.parseInt(phrase[4])));
+                            try {
+                                stub.createNewRequest(gameName, new DeclareDoubleCannonRequest(nickname, Integer.parseInt(phrase[3]), Integer.parseInt(phrase[4])));
+                            } catch (NumberFormatException e) {
+                                ui.displayError("Invalid coordinates");
+                            }
                         }
-                        else if (phrase.length == 7){
-                            stub.createNewRequest(gameName, new DeclareDoubleCannon2Request(nickname, Integer.parseInt(phrase[3]), Integer.parseInt(phrase[4]), Integer.parseInt(phrase[7]), Integer.parseInt(phrase[8])));
+                        else if (phrase.length == 9 && phrase[5].equals("+") && phrase[6].equals("battery")){
+                            try {
+                                stub.createNewRequest(gameName, new DeclareDoubleCannon2Request(nickname, Integer.parseInt(phrase[3]), Integer.parseInt(phrase[4]), Integer.parseInt(phrase[7]), Integer.parseInt(phrase[8])));
+                            } catch (NumberFormatException e) {
+                                ui.displayError("Invalid coordinates");
+                            }
                         }
                         else{
-                            System.err.println("Correct input: declare double cannon <row> <col> ([+ battery <row> <col>])");
+                            ui.displayError("Correct input: declare double cannon <row> <col> ([+ battery <row> <col>])");
                         }
+                    } else {
+                        ui.displayError("Correct input: declare double cannon <row> <col> ([+ battery <row> <col>])");
                     }
                     break;
                 }
                 case "deselect":{
-                    if (phrase.length == 9 && phrase[1].equals("double") && phrase[2].equals("cannon") && phrase[5].equals("+") && phrase[6].equals("battery"))
-                        stub.createNewRequest(gameName, new DeselectDoubleCannonRequest(nickname, Integer.parseInt(phrase[3]), Integer.parseInt(phrase[4]), Integer.parseInt(phrase[7]), Integer.parseInt(phrase[8])));
-                    else if (phrase.length == 9 && phrase[1].equals("double") && phrase[2].equals("engine") && phrase[5].equals("+") && phrase[6].equals("battery"))
-                        stub.createNewRequest(gameName, new ChooseDoubleEngineRequest(nickname, Integer.parseInt(phrase[3]), Integer.parseInt(phrase[4]), Integer.parseInt(phrase[7]), Integer.parseInt(phrase[8])));
-                    else
-                        System.err.println("> Invalid 'deselect' command usage.");
+                    if (phrase.length == 9 && phrase[1].equals("double") && phrase[2].equals("cannon") && phrase[5].equals("+") && phrase[6].equals("battery")) {
+                        try {
+                            stub.createNewRequest(gameName, new DeselectDoubleCannonRequest(nickname, Integer.parseInt(phrase[3]), Integer.parseInt(phrase[4]), Integer.parseInt(phrase[7]), Integer.parseInt(phrase[8])));
+                        } catch (NumberFormatException e) {
+                            ui.displayError("Invalid coordinates");
+                        }
+                    } else if (phrase.length == 9 && phrase[1].equals("double") && phrase[2].equals("engine") && phrase[5].equals("+") && phrase[6].equals("battery")) {
+                        try {
+                            stub.createNewRequest(gameName, new ChooseDoubleEngineRequest(nickname, Integer.parseInt(phrase[3]), Integer.parseInt(phrase[4]), Integer.parseInt(phrase[7]), Integer.parseInt(phrase[8])));
+                        } catch (NumberFormatException e) {
+                            ui.displayError("Invalid coordinates");
+                        }
+                    } else
+                        ui.displayError("Invalid 'deselect' command usage.");
                     break;
-
                 }
                 case "draw":{
                     if (phrase.length == 2 && phrase[1].equals("card"))
                         stub.createNewRequest(gameName, new DrawCardRequest(nickname));
+                    else
+                        ui.displayError("Correct input: draw card");
                     break;
                 }
                 case "state":{
@@ -131,6 +180,8 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
                 case "leave":{
                     if(phrase.length == 2 && phrase[1].equals("component"))
                         stub.createNewRequest(gameName, new LeaveComponentRequest(nickname));
+                    else
+                        ui.displayError("Correct input: leave component");
                     break;
                 }
                 case "pass":{
@@ -139,18 +190,27 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
                 }
                 case "pick":{
                     if(phrase.length == 3 && phrase[1].equals("deck")){
-                        stub.createNewRequest(gameName, new PickSmallDeckRequest(nickname, Integer.parseInt(phrase[2])));
+                        try {
+                            stub.createNewRequest(gameName, new PickSmallDeckRequest(nickname, Integer.parseInt(phrase[2])));
+                        } catch (NumberFormatException e) {
+                            ui.displayError("Correct input: pick deck <integer>");
+                        }
                     }
                     else
-                        System.err.println("Correct input: pick deck <integer>");
+                        ui.displayError("Correct input: pick deck <integer>");
                     break;
                 }
                 case "put":{
                     if(phrase.length == 4 && phrase[1].equals("component")){
-                        stub.printShip(gameName, nickname);
-                        stub.createNewRequest(gameName, new PutComponentRequest(nickname, Integer.parseInt(phrase[2]), Integer.parseInt(phrase[3])));
+                        try {
+                            stub.printShip(gameName, nickname);
+                            stub.createNewRequest(gameName, new PutComponentRequest(nickname, Integer.parseInt(phrase[2]), Integer.parseInt(phrase[3])));
+                        } catch (NumberFormatException e) {
+                            ui.displayError("Correct input: put component <row> <col>");
+                        }
+                    } else {
+                        ui.displayError("Correct input: put component <row> <col>");
                     }
-                    stub.printShip(gameName, nickname);
                     break;
                 }
                 case "ready":{
@@ -158,44 +218,69 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
                     break;
                 }
                 case "remove":{
-                    if (phrase.length >= 2 && phrase[1].equals("battery") && phrase.length == 4)
-                        stub.createNewRequest(gameName, new RemoveBatteryRequest(nickname, Integer.parseInt(phrase[2]), Integer.parseInt(phrase[3])));
-                    else if (phrase[1].equals("cargo") && phrase.length == 5)
-                        stub.createNewRequest(gameName, new RemoveCargoRequest(nickname, phrase[2], Integer.parseInt(phrase[3]), Integer.parseInt(phrase[4])));
-                    else
-                        System.err.println("Correct input: > Usage: remove battery <row> <col> OR remove cargo <color> <row> <col>");
+                    if (phrase.length >= 2 && phrase[1].equals("battery") && phrase.length == 4) {
+                        try {
+                            stub.createNewRequest(gameName, new RemoveBatteryRequest(nickname, Integer.parseInt(phrase[2]), Integer.parseInt(phrase[3])));
+                        } catch (NumberFormatException e) {
+                            ui.displayError("Invalid coordinates");
+                        }
+                    } else if (phrase.length >= 2 && phrase[1].equals("cargo") && phrase.length == 5) {
+                        try {
+                            stub.createNewRequest(gameName, new RemoveCargoRequest(nickname, phrase[2], Integer.parseInt(phrase[3]), Integer.parseInt(phrase[4])));
+                        } catch (NumberFormatException e) {
+                            ui.displayError("Invalid coordinates");
+                        }
+                    } else
+                        ui.displayError("Correct input: remove battery <row> <col> OR remove cargo <color> <row> <col>");
                     break;
                 }
                 case "shift":{
                     if(phrase.length == 2 && phrase[1].equals("component"))
                         stub.createNewRequest(gameName, new ShiftComponentRequest(nickname));
+                    else
+                        ui.displayError("Correct input: shift component");
                     break;
                 }
                 case "show":{
                     if(phrase.length == 3 && phrase[1].equals("uncovered") && phrase[2].equals("component"))
                         stub.createNewRequest(gameName, new ShowUncoveredComponent(nickname));
-                    if(phrase.length == 3 && phrase[1].equals("booked") && phrase[2].equals("components"))
+                    else if(phrase.length == 3 && phrase[1].equals("booked") && phrase[2].equals("components"))
                         stub.createNewRequest(gameName, new PrintBookedComponent(nickname));
+                    else
+                        ui.displayError("Correct input: 'show uncovered component' OR 'show booked components'");
                     break;
                 }
                 case "start":{
                     if(phrase.length == 2 && phrase[1].equals("game"))
                         stub.createNewRequest(gameName, new StartGameRequest(nickname));
+                    else
+                        ui.displayError("Correct input: start game");
                     break;
                 }
                 case "take":{
-                    if(phrase.length == 4 && phrase[1].equals("uncovered") && phrase[2].equals("component"))
-                        stub.createNewRequest(gameName, new TakeUncoveredComponent(nickname, Integer.parseInt(phrase[3])));
-                    if(phrase.length == 2 && phrase[1].equals("component"))
+                    if(phrase.length == 4 && phrase[1].equals("uncovered") && phrase[2].equals("component")) {
+                        try {
+                            stub.createNewRequest(gameName, new TakeUncoveredComponent(nickname, Integer.parseInt(phrase[3])));
+                        } catch (NumberFormatException e) {
+                            ui.displayError("Invalid component index");
+                        }
+                    } else if(phrase.length == 2 && phrase[1].equals("component"))
                         stub.createNewRequest(gameName, new TakeComponentRequest(nickname));
                     else if(phrase.length == 4 && phrase[1].equals("booked") && phrase[2].equals("component")){
-                        stub.createNewRequest(gameName, new TakeBookedComponentRequest(nickname, Integer.parseInt(phrase[3])));
-                    }
+                        try {
+                            stub.createNewRequest(gameName, new TakeBookedComponentRequest(nickname, Integer.parseInt(phrase[3])));
+                        } catch (NumberFormatException e) {
+                            ui.displayError("Invalid component index");
+                        }
+                    } else
+                        ui.displayError("Correct input: 'take uncovered component <integer>' OR 'take component' OR 'take booked component <integer>'");
                     break;
                 }
                 case "throw":{
                     if(phrase.length == 2 && phrase[1].equals("dices"))
                         stub.createNewRequest(gameName, new ThrowDicesRequest(nickname));
+                    else
+                        ui.displayError("Correct input: throw dices");
                     break;
                 }
                 case "-chat":{
@@ -203,18 +288,16 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
                         String message = input.substring(input.indexOf(" ") + 1);
                         stub.chat(gameName, nickname, message);
                     } else {
-                        System.err.println("Correct input: chat <message>");
+                        ui.displayError("Correct input: -chat <message>");
                     }
                     break;
                 }
                 default: {
-                    System.out.println(input + " command does not exist! Type '-help' to see all available commands.");
+                    ui.displayMessage(input + " command does not exist! Type '-help' to see all available commands.");
                     break;
                 }
             }
         } while (!input.equals("quit"));
-
-        // devo mettere un metodo che dica al server che il giocatore ha quittato
 
         System.exit(1);
     }
@@ -239,18 +322,8 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
 
     @Override
     public int chooseMode() throws RemoteException {
-        Scanner in = new Scanner(System.in);
-        int choice;
-
-        do{
-            System.out.println("1 -> Join existing game\n2 -> Create new game");
-            choice = in.nextInt();
-            if(choice != 1 && choice != 2){
-                System.err.println("Invalid input");
-            }
-        }while(choice != 1 && choice != 2);
-
-        return choice;
+        List<String> options = Arrays.asList("Join existing game", "Create new game");
+        return ui.selectFromOptions("Choose mode:", options) + 1;
     }
 
     @Override
@@ -260,91 +333,75 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
 
     @Override
     public void receiveMessage(String message) throws RemoteException{
-        System.out.println(message);
+        ui.displayMessage(message);
     }
 
     @Override
     public void receiveError(String err) throws RemoteException {
-        System.err.println("Error: " + err);
+        ui.displayError(err);
     }
 
     @Override
     public String selectNickname() throws RemoteException{
-        Scanner scanner = new Scanner(System.in);
-        return scanner.nextLine();
+        return ui.getUserInput("Select a nickname: ");
     }
 
     @Override
     public String selectGame() throws RemoteException{
-        Scanner in = new Scanner(System.in);
-        return in.nextLine();
+        return ui.getUserInput("Insert the name of the game you want to join: ");
     }
 
     @Override
     public String selectGameName() throws RemoteException {
-        System.out.println("Insert your game's name:");
-        Scanner in = new Scanner(System.in);
-        this.gameName = in.nextLine();
-
+        this.gameName = ui.getUserInput("Insert your game's name: ");
         return gameName;
     }
 
     @Override
     public int selectLevel() throws RemoteException {
-        Scanner scanner = new Scanner(System.in);
         int level;
         do {
-            System.out.print("Select level (1 or 2): ");
-            level = scanner.nextInt();
-        } while (level != 1 && level != 2);
-
-        return level;
+            level = ui.getIntInput("Select level (1 or 2): ");
+            if (level == 1 || level == 2) {
+                return level;
+            }
+            ui.displayError("Invalid level. Please select 1 or 2.");
+        } while (true);
     }
 
     @Override
     public int selectPlayersNumber() throws RemoteException {
-        Scanner scanner = new Scanner(System.in);
         int playersNumber;
         do {
-            System.out.print("Select the number of players (2-4): ");
-            playersNumber = scanner.nextInt();
-        } while (playersNumber < 2 || playersNumber > 4);
-
-        return playersNumber;
+            playersNumber = ui.getIntInput("Select the number of players (2-4): ");
+            if (playersNumber >= 2 && playersNumber <= 4) {
+                return playersNumber;
+            }
+            ui.displayError("Invalid number. Please select between 2 and 4.");
+        } while (true);
     }
 
     @Override
     public String selectColor(List<String> availableColors) throws RemoteException {
-        Scanner scanner = new Scanner(System.in);
-        String color;
-        System.out.println("Select player color from available colors: ");
-
-        for (String availableColor : availableColors) {
-            switch (availableColor) {
+        List<String> colorOptions = new ArrayList<>();
+        for (String color : availableColors) {
+            switch (color) {
                 case "r":
-                    System.out.println("r -> red");
+                    colorOptions.add("red");
                     break;
                 case "g":
-                    System.out.println("g -> green");
+                    colorOptions.add("green");
                     break;
                 case "b":
-                    System.out.println("b -> blue");
+                    colorOptions.add("blue");
                     break;
                 case "y":
-                    System.out.println("y -> yellow");
+                    colorOptions.add("yellow");
                     break;
             }
         }
 
-        do {
-            color = scanner.nextLine().trim().toLowerCase();
-            if (!availableColors.contains(color)) {
-                System.out.println("Color not avaiable. Please choose a valid color.");
-            }
-        } while (!availableColors.contains(color));
-
-        return color;
+        int choice = ui.selectFromOptions("Select player color:", colorOptions);
+        return availableColors.get(choice);
     }
-
-
 }

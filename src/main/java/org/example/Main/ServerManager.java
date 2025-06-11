@@ -53,7 +53,6 @@ public class ServerManager {
     private Queue<ClientRequest> requestQueue = new LinkedList<>();
     private Map<String, Boolean> monitoringUncoveredComponents = new HashMap<>();
 
-
     public ServerManager() {
         initThreads();
     }
@@ -81,7 +80,6 @@ public class ServerManager {
                 }
             }
         }).start();
-
 
         // ping-check per VirtualView (RMI) e per TCP – da chiamare ping() su ogni view
         new Thread(() -> {
@@ -201,8 +199,6 @@ public class ServerManager {
         controller = new GameController(game);
     }
 
-
-
     public void connect(VirtualView client) throws IllegalAccessException {
         synchronized (clients) {
             if (clients.size() == serverCapacity) {
@@ -217,7 +213,7 @@ public class ServerManager {
             return;
         }
 
-        String nickname = null;
+        String nickname;
         do {
             try{
                 client.receiveMessage("> Select a nickname: ");
@@ -236,7 +232,6 @@ public class ServerManager {
                 if (disconnectedClientsNickname.contains(nickname)) {
                     Player player = disconnectedPlayers.get(nickname);
                     String sColor = disconnectedPlayerColor.get(nickname);
-
                     try{
                         client.receiveMessage("> We've missed you " + nickname + "!");
                     } catch(RemoteException e){
@@ -402,7 +397,7 @@ public class ServerManager {
         String helpText = currentState.getAvailableCommands();
 
         try{
-            client.receiveMessage("Avaiable Commands: ");
+            client.receiveMessage("Available Commands: ");
             client.receiveMessage(helpText);
         } catch(RemoteException e){
             manageDisconnection(client);
@@ -468,7 +463,7 @@ public class ServerManager {
             try{
                 controller.addBattery(player, (BatteryComponent) ship.getComponent(x, y));
                 try{
-                    client.receiveMessage("You correctly added a battery|");
+                    client.receiveMessage("You correctly added a battery!");
                 }catch(RemoteException e){
                     manageDisconnection(client);
                 }
@@ -1215,8 +1210,6 @@ public class ServerManager {
             }
         }
     }
-
-
 
 }
 
