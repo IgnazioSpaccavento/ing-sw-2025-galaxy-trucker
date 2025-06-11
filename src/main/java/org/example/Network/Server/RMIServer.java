@@ -277,3 +277,5 @@ public class RMIServer implements VirtualServer {
         Lobby.getExisting(gameName).takeUncoveredComponent(nickname, index);
     }
 }
+
+
