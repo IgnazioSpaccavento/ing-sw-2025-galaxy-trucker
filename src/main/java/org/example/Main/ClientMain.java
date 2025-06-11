@@ -14,8 +14,8 @@ public class ClientMain {
 
         do {
             System.out.println("Choose interface:");
-            System.out.println("1 -> TUI (Text User Interface)");
-            System.out.println("2 -> GUI (Graphical User Interface)");
+            System.out.println("1 -> TUI");
+            System.out.println("2 -> GUI");
             try {
                 view = sc.nextInt();
                 valid = true;
