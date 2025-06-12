@@ -62,4 +62,7 @@ public interface VirtualServer extends Remote {
     void showUncoveredComponent(String gameName, String nickname) throws RemoteException;
 
     void takeUncoveredComponent(String gameName, String nickname, int index) throws RemoteException;
+
+    void registerForUpdates(String gameName, VirtualView view) throws RemoteException;
+    void unregisterFromUpdates(String gameName, VirtualView view) throws RemoteException;
 }
