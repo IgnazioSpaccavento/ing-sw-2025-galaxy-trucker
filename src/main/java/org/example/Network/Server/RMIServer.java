@@ -17,26 +17,33 @@ import org.example.Network.RequestHandlers.ClientRequest;
 public class RMIServer implements VirtualServer {
 
     private String getRealIP() throws UnknownHostException {
+        String fallbackIP = null;
+
         try {
-            for (java.net.NetworkInterface ni : java.util.Collections.list(java.net.NetworkInterface.getNetworkInterfaces())) {
+            for (NetworkInterface ni : java.util.Collections.list(NetworkInterface.getNetworkInterfaces())) {
                 for (InetAddress address : java.util.Collections.list(ni.getInetAddresses())) {
-                    if (!address.isLoopbackAddress() && address instanceof java.net.Inet4Address) {
-                        return address.getHostAddress();
+                    if (!address.isLoopbackAddress() && address instanceof Inet4Address) {
+                        String ip = address.getHostAddress();
+                        if (ip.startsWith("192.168.") || ip.startsWith("172.20.") || ip.startsWith("10."))
+                            return ip;
+                        if (!ip.startsWith("169.254.") && fallbackIP == null)
+                            fallbackIP = ip;
                     }
                 }
             }
         } catch (Exception e) {
             e.printStackTrace();
         }
-        return InetAddress.getLocalHost().getHostAddress();
-    }
 
+        return fallbackIP != null ? fallbackIP : InetAddress.getLocalHost().getHostAddress();
+    }
     public void startServer(int PORT) throws AlreadyBoundException, UnknownHostException {
         String ip = getRealIP();
         System.setProperty("java.rmi.server.hostname", ip);
         System.out.println("Server IP: " + ip);
 
         System.setProperty("java.rmi.server.useCodebaseOnly", "false");
+
         try {
             UnicastRemoteObject.exportObject(this, PORT);
         } catch (RemoteException e){
