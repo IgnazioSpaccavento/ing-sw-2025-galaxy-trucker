@@ -1,6 +1,7 @@
 package org.example.Main;
 
 import org.example.Network.Client.ClientFactory;
+import org.example.View.GUI.GUIView;
 
 import java.util.InputMismatchException;
 import java.util.Scanner;
@@ -26,6 +27,19 @@ public class ClientMain {
         } while (!valid || (view != 1 && view != 2));
 
         boolean useGUI = (view == 2);
+
+        // Se è GUI, avvia JavaFX in un thread separato
+        if (useGUI) {
+            Thread guiThread = new Thread(() -> {
+                GUIView.launchGUI();
+            });
+            guiThread.setDaemon(true);
+            guiThread.start();
+
+            // Aspetta che la GUI sia pronta (il metodo getController() aspetterà automaticamente)
+            GUIView.getController();
+        }
+
         int choice = 0;
         valid = false;
 
