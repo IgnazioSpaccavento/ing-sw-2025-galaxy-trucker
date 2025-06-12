@@ -1,15 +1,43 @@
 package org.example.View.TUI;
 
+import org.example.Game;
+import org.example.Player;
 import org.example.View.ViewController;
 
+import java.beans.PropertyChangeEvent;
 import java.util.List;
 import java.util.Scanner;
 
 public class TUIController implements ViewController {
-    public Scanner scanner = new Scanner(System.in);
+    private final Scanner scanner = new Scanner(System.in);
+    private TUIView tuiView;
+    private Game game;
+    private Player player;
 
     public TUIController() {
+    }
 
+    @Override
+    public void setGameContext(Object game, Object player) {
+        this.game = (Game) game;
+        this.player = (Player) player;
+        this.tuiView = new TUIView(this.game, this.player);
+
+        if (this.game != null) {
+            this.game.addPropertyChangeListener(this);
+        }
+    }
+
+    @Override
+    public void propertyChange(PropertyChangeEvent evt) {
+        updateGameView();
+    }
+
+    @Override
+    public void updateGameView() {
+        if (tuiView != null) {
+            tuiView.renderGame();
+        }
     }
 
     @Override

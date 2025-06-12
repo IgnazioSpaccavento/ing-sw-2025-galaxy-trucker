@@ -1,18 +1,56 @@
 package org.example.View.GUI;
 
+import org.example.Game;
+import org.example.Player;
 import org.example.View.ViewController;
 
 import javax.swing.*;
 import java.awt.*;
+import java.beans.PropertyChangeEvent;
 import java.util.List;
 
 public class GUIController implements ViewController {
     private JFrame mainFrame;
     private JTextArea messageArea;
     private JScrollPane scrollPane;
+    private Game game;
+    private Player player;
 
     public GUIController() {
         initializeGUI();
+    }
+
+    @Override
+    public void setGameContext(Object game, Object player) {
+        this.game = (Game) game;
+        this.player = (Player) player;
+
+        if (this.game != null) {
+            this.game.addPropertyChangeListener(this);
+        }
+
+        if (this.player != null && mainFrame != null) {
+            SwingUtilities.invokeLater(() -> {
+                mainFrame.setTitle("Galaxy Trucker - " + this.player.getNickname());
+            });
+        }
+    }
+
+    @Override
+    public void propertyChange(PropertyChangeEvent evt) {
+        updateGameView();
+    }
+
+    @Override
+    public void updateGameView() {
+        if (game != null && player != null) {
+            SwingUtilities.invokeLater(() -> {
+                displayMessage("=== Game State Updated ===");
+                displayMessage("Current State: " + game.getCurrState().stateToString());
+                displayMessage("Player: " + player.getNickname());
+                displayMessage("==========================");
+            });
+        }
     }
 
     private void initializeGUI() {
@@ -25,6 +63,8 @@ public class GUIController implements ViewController {
             messageArea = new JTextArea();
             messageArea.setEditable(false);
             messageArea.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 12));
+            messageArea.setBackground(Color.BLACK);
+            messageArea.setForeground(Color.GREEN);
 
             scrollPane = new JScrollPane(messageArea);
             scrollPane.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_ALWAYS);
@@ -56,6 +96,7 @@ public class GUIController implements ViewController {
         if (input == null) {
             return "";
         }
+        displayMessage("> " + input);
         return input.trim();
     }
 
@@ -72,7 +113,12 @@ public class GUIController implements ViewController {
                 optionsArray,
                 optionsArray[0]
         );
-        return choice == -1 ? 0 : choice; // Return 0 if cancelled
+
+        if (choice != -1) {
+            displayMessage("> Selected: " + options.get(choice));
+        }
+
+        return choice == -1 ? 0 : choice;
     }
 
     @Override
@@ -82,7 +128,7 @@ public class GUIController implements ViewController {
         do {
             input = getUserInput(prompt);
             if (input.isEmpty()) {
-                return 0; // User cancelled
+                return 0;
             }
             try {
                 result = Integer.parseInt(input);

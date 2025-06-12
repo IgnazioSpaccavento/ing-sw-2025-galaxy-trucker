@@ -46,7 +46,7 @@ public class ServerManager {
     private Map<String, VirtualView> clientMap = new HashMap<>();
     private List<VirtualView> clients = new ArrayList<>();
     private List<String> disconnectedClientsNickname = new ArrayList<>();
-    private Map<String,Player> disconnectedPlayers = new HashMap<>();
+    private Map<String, Player> disconnectedPlayers = new HashMap<>();
     private Map<String, String> disconnectedPlayerColor = new HashMap<>();
     private List<String> nicknames = new ArrayList<>();
     private LinkedList<String> chat = new LinkedList<>();
@@ -118,13 +118,13 @@ public class ServerManager {
             disconnectedPlayers.put(crashedClient, playerMap.get(crashedClient));
             Color color = playerMap.get(crashedClient).getColor();
             String sColor = null;
-            if(color.equals(red))
+            if (color.equals(red))
                 sColor = "red";
-            if(color.equals(green))
+            if (color.equals(green))
                 sColor = "green";
-            if(color.equals(blue))
+            if (color.equals(blue))
                 sColor = "blue";
-            if(color.equals(yellow))
+            if (color.equals(yellow))
                 sColor = "yellow";
             disconnectedPlayerColor.put(crashedClient, sColor);
             game.disconnectPlayer(playerMap.get(crashedClient));
@@ -153,7 +153,7 @@ public class ServerManager {
         request.handle(this);
     }
 
-    private String colorToString(Color color){
+    private String colorToString(Color color) {
         if (color.equals(red)) return "red";
         if (color.equals(green)) return "green";
         if (color.equals(blue)) return "blue";
@@ -185,11 +185,11 @@ public class ServerManager {
         return availableColors;
     }
 
-    private Color stringToColor(String color){
-        if(color.equals("r")) return red;
-        if(color.equals("g")) return green;
-        if(color.equals("b")) return blue;
-        if(color.equals("y")) return yellow;
+    private Color stringToColor(String color) {
+        if (color.equals("r")) return red;
+        if (color.equals("g")) return green;
+        if (color.equals("b")) return blue;
+        if (color.equals("y")) return yellow;
         throw new IllegalArgumentException("Not an available color");
     }
 
@@ -199,6 +199,25 @@ public class ServerManager {
         controller = new GameController(game);
     }
 
+    private void setViewControllerContext(VirtualView client, String nickname) {
+        Player player = playerMap.get(nickname);
+        if (player != null && game != null) {
+            // Se il client è un RMIClient, possiamo accedere al suo ViewController
+            try {
+                // Controlla se è un RMIClient usando il nome della classe
+                if (client.getClass().getSimpleName().equals("RMIClient")) {
+                    // Usa reflection per accedere al ViewController
+                    java.lang.reflect.Field uiField = client.getClass().getDeclaredField("ui");
+                    uiField.setAccessible(true);
+                    org.example.View.ViewController controller = (org.example.View.ViewController) uiField.get(client);
+                    controller.setGameContext(game, player);
+                }
+            } catch (Exception e) {
+                System.err.println("Could not set game context for ViewController: " + e.getMessage());
+            }
+        }
+    }
+
     public void connect(VirtualView client) throws IllegalAccessException {
         synchronized (clients) {
             if (clients.size() == serverCapacity) {
@@ -206,40 +225,40 @@ public class ServerManager {
             }
         }
 
-        try{
+        try {
             client.receiveMessage("Welcome to Galaxy Trucker!");
-        } catch(RemoteException e){
+        } catch (RemoteException e) {
             manageDisconnection(client);
             return;
         }
 
         String nickname;
         do {
-            try{
+            try {
                 client.receiveMessage("> Select a nickname: ");
-            }catch (RemoteException e){
+            } catch (RemoteException e) {
                 manageDisconnection(client);
                 return;
             }
-            try{
+            try {
                 nickname = client.selectNickname();
-            } catch(RemoteException e){
+            } catch (RemoteException e) {
                 manageDisconnection(client);
                 return;
             }
 
-            synchronized (nicknames){
+            synchronized (nicknames) {
                 if (disconnectedClientsNickname.contains(nickname)) {
                     Player player = disconnectedPlayers.get(nickname);
                     String sColor = disconnectedPlayerColor.get(nickname);
-                    try{
+                    try {
                         client.receiveMessage("> We've missed you " + nickname + "!");
-                    } catch(RemoteException e){
+                    } catch (RemoteException e) {
                         manageDisconnection(client);
                     }
-                    try{
+                    try {
                         client.associatePlayer(nickname, sColor, game.getLevel());
-                    } catch(RemoteException e){
+                    } catch (RemoteException e) {
                         manageDisconnection(client);
                     }
                     game.reconnectPlayer(player);
@@ -253,50 +272,51 @@ public class ServerManager {
                     disconnectedPlayers.remove(nickname);
                     disconnectedPlayerColor.remove(nickname);
 
-                    synchronized (clients){
-                        for(VirtualView c : clients){
-                            try{
+                    synchronized (clients) {
+                        for (VirtualView c : clients) {
+                            try {
                                 c.receiveMessage(nickname + " rejoined the game!");
                             } catch (RemoteException e) {
                                 manageDisconnection(c);
                             }
                         }
                     }
-                    return;
-                }
 
-                else if(nicknames.contains(nickname)) {
-                    try{
+                    // Imposta il contesto del ViewController per il client riconnesso
+                    setViewControllerContext(client, nickname);
+
+                    return;
+                } else if (nicknames.contains(nickname)) {
+                    try {
                         client.receiveMessage("> Nickname already taken and active.");
-                    } catch(RemoteException e){
+                    } catch (RemoteException e) {
                         manageDisconnection(client);
                         return;
                     }
                     nickname = null;
-                }
-                else{
+                } else {
                     nicknames.add(nickname);
                 }
             }
         } while (nickname == null);
 
-        synchronized (clients){
-            if(clients.isEmpty()) {
+        synchronized (clients) {
+            if (clients.isEmpty()) {
                 initGame();
-                try{
+                try {
                     game.setLevel(client.selectLevel());
-                } catch(RemoteException e){
+                } catch (RemoteException e) {
                     manageDisconnection(client);
                 }
-                try{
+                try {
                     serverCapacity = client.selectPlayersNumber();
-                } catch(RemoteException e){
+                } catch (RemoteException e) {
                     manageDisconnection(client);
                 }
                 game.setNumPlayers(serverCapacity);
-                try{
+                try {
                     client.receiveMessage("> Set the number of players: " + serverCapacity);
-                } catch(RemoteException e){
+                } catch (RemoteException e) {
                     manageDisconnection(client);
                 }
             }
@@ -306,18 +326,18 @@ public class ServerManager {
                 clientMap.put(nickname, client);
             }
 
-            try{
+            try {
                 client.receiveMessage("> Connected!");
-            } catch(RemoteException e){
+            } catch (RemoteException e) {
                 manageDisconnection(client);
             }
         }
 
-        synchronized (clients){
-            for(var c : clients){
-                try{
+        synchronized (clients) {
+            for (var c : clients) {
+                try {
                     c.receiveMessage(nickname + " joined the Game!");
-                } catch(RemoteException e){
+                } catch (RemoteException e) {
                     manageDisconnection(c);
                 }
             }
@@ -329,9 +349,9 @@ public class ServerManager {
         synchronized (playerMap) {
             List<String> availableColors = getAvailableColorCodes();
 
-            try{
+            try {
                 colorChoice = client.selectColor(availableColors);
-            } catch(RemoteException e){
+            } catch (RemoteException e) {
                 manageDisconnection(client);
             }
             pColor = stringToColor(colorChoice);
@@ -341,41 +361,47 @@ public class ServerManager {
             game.setNewPlayer(associatedPlayer);
         }
 
-        try{
+        try {
             String color = colorToString(pColor);
-            try{
+            try {
                 client.associatePlayer(nickname, color, game.getLevel());
-            } catch(RemoteException e){
+            } catch (RemoteException e) {
                 manageDisconnection(client);
             }
-        } catch(IllegalArgumentException e){
-            try{
+
+            // Imposta il contesto del ViewController per il nuovo client
+            setViewControllerContext(client, nickname);
+
+        } catch (IllegalArgumentException e) {
+            try {
                 client.receiveError(e.getMessage());
-            } catch(RemoteException e1){
+            } catch (RemoteException e1) {
                 manageDisconnection(client);
             }
         }
     }
 
-    public Game getGame(){return game;}
+    public Game getGame() {
+        return game;
+    }
 
     public void chat(String nickname, String message) {
         String toAdd = nickname + ": " + message;
-        synchronized (chat){
-            if(chat.size() >= 5){
+        synchronized (chat) {
+            if (chat.size() >= 5) {
                 chat.removeFirst();
             }
             chat.addLast(toAdd);
 
-            synchronized (clients){
-                for(VirtualView c : clients){
-                    try{
+            synchronized (clients) {
+                for (VirtualView c : clients) {
+                    try {
                         c.receiveMessage("______________");
                         c.receiveMessage("Chat:");
-                        for(int i = 0; i < chat.size(); i++)
+                        for (int i = 0; i < chat.size(); i++)
                             c.receiveMessage(chat.get(i));
                         c.receiveMessage("______________");
-                    } catch(RemoteException e){
+                    } catch (RemoteException e) {
                         manageDisconnection(c);
                     }
                 }
@@ -384,7 +410,7 @@ public class ServerManager {
     }
 
     public void createNewRequest(ClientRequest req) {
-        synchronized(requestQueue) {
+        synchronized (requestQueue) {
             requestQueue.add(req);
             requestQueue.notifyAll();
         }
@@ -396,30 +422,30 @@ public class ServerManager {
 
         String helpText = currentState.getAvailableCommands();
 
-        try{
+        try {
             client.receiveMessage("Available Commands: ");
             client.receiveMessage(helpText);
-        } catch(RemoteException e){
+        } catch (RemoteException e) {
             manageDisconnection(client);
         }
     }
 
-    public void activate(String nickname, int x, int y){
+    public void activate(String nickname, int x, int y) {
         Player player = playerMap.get(nickname);
         VirtualView client = clientMap.get(nickname);
         Ship ship = player.getShip();
-        if(ship.isCorrectComponent(BatteryComponent.class, new Point(x, y))){
-            try{
+        if (ship.isCorrectComponent(BatteryComponent.class, new Point(x, y))) {
+            try {
                 controller.activate(player, (BatteryComponent) ship.getComponent(x, y));
-                try{
+                try {
                     client.receiveMessage("Activated battery component in [" + x + ", " + y + "]!");
-                } catch (RemoteException e){
+                } catch (RemoteException e) {
                     manageDisconnection(client);
                 }
-            }catch (IllegalStateException | IllegalArgumentException e){
-                try{
+            } catch (IllegalStateException | IllegalArgumentException e) {
+                try {
                     client.receiveError(e.getMessage());
-                } catch(RemoteException e2){
+                } catch (RemoteException e2) {
                     manageDisconnection(client);
                 }
             }
@@ -432,71 +458,69 @@ public class ServerManager {
         Ship ship = player.getShip();
         Color c = stringToColor(color);
         Point p = new Point(x, y);
-        if(ship.isCorrectComponent(CargoHold.class, p)){
-            try{
+        if (ship.isCorrectComponent(CargoHold.class, p)) {
+            try {
                 controller.addCargo(player, c, (CargoHold) ship.getComponent(x, y));
-                try{
+                try {
                     client.receiveMessage("Added " + colorToString(c) + " cargo!");
-                } catch (RemoteException e){
+                } catch (RemoteException e) {
                     manageDisconnection(client);
                 }
-            } catch(IllegalStateException | IllegalArgumentException e){
-                try{
+            } catch (IllegalStateException | IllegalArgumentException e) {
+                try {
                     client.receiveError(e.getMessage());
-                } catch(RemoteException e2){
+                } catch (RemoteException e2) {
                     manageDisconnection(client);
                 }
             }
-        }
-        else try{
+        } else try {
             client.receiveError("You have to choose a Cargo Hold!");
-        } catch (RemoteException e){
+        } catch (RemoteException e) {
             manageDisconnection(client);
         }
     }
 
-    public void addBattery(String nickname, int x, int y){
+    public void addBattery(String nickname, int x, int y) {
         Player player = playerMap.get(nickname);
         VirtualView client = clientMap.get(nickname);
         Ship ship = player.getShip();
-        if(ship.isCorrectComponent(BatteryComponent.class, new Point(x, y))){
-            try{
+        if (ship.isCorrectComponent(BatteryComponent.class, new Point(x, y))) {
+            try {
                 controller.addBattery(player, (BatteryComponent) ship.getComponent(x, y));
-                try{
+                try {
                     client.receiveMessage("You correctly added a battery!");
-                }catch(RemoteException e){
+                } catch (RemoteException e) {
                     manageDisconnection(client);
                 }
-            }catch(IllegalStateException | IllegalArgumentException e){
-                try{
+            } catch (IllegalStateException | IllegalArgumentException e) {
+                try {
                     client.receiveError(e.getMessage());
-                }catch(RemoteException e1){
+                } catch (RemoteException e1) {
                     manageDisconnection(client);
                 }
             }
-        }
-        else try{
+        } else try {
             client.receiveError("You must select a battery component!");
-        }catch(RemoteException e){
+        } catch (RemoteException e) {
             manageDisconnection(client);
         }
     }
 
-    public void bookComponent(String nickname){
+    public void bookComponent(String nickname) {
         Player player = playerMap.get(nickname);
         VirtualView client = clientMap.get(nickname);
-        try{
+        try {
             controller.bookComponent(player);
             Component booked = player.getShip().getBookedComponents().getLast();
-            try{
+            try {
                 client.receiveMessage("Successfully booked " + booked.showComponent());
-            }catch(RemoteException e){
+            } catch (RemoteException e) {
                 manageDisconnection(client);
             }
-        } catch(IllegalStateException | IllegalCallerException | NullPointerException e){
-            try{
+        } catch (IllegalStateException | IllegalCallerException | NullPointerException e) {
+            try {
                 client.receiveError(e.getMessage());
-            }catch(RemoteException e1){
+            } catch (RemoteException e1) {
                 manageDisconnection(client);
             }
         }
@@ -506,20 +530,19 @@ public class ServerManager {
         Player player = playerMap.get(nickname);
         Ship ship = player.getShip();
         VirtualView client = clientMap.get(nickname);
-        if(ship.isCorrectComponent(Cabine.class, new Point(x, y))){
-            try{
+        if (ship.isCorrectComponent(Cabine.class, new Point(x, y))) {
+            try {
                 controller.chooseCabine(player, (Cabine) ship.getComponent(x, y));
-            }catch (IllegalStateException | IllegalArgumentException e){
-                try{
+            } catch (IllegalStateException | IllegalArgumentException e) {
+                try {
                     client.receiveError(e.getMessage());
-                }catch(RemoteException e1){
+                } catch (RemoteException e1) {
                     manageDisconnection(client);
                 }
             }
-        }
-        else try{
+        } else try {
             client.receiveError("You must select a cabin!");
-        }catch(RemoteException e){
+        } catch (RemoteException e) {
             manageDisconnection(client);
         }
     }
@@ -528,30 +551,30 @@ public class ServerManager {
         Player player = playerMap.get(nickname);
         Ship ship = player.getShip();
         VirtualView client = clientMap.get(nickname);
-        if(ship.isCorrectComponent(DoubleEngine.class, new Point(x, y))){
-            if(ship.isCorrectComponent(BatteryComponent.class, new Point(r, c))){
-                try{
+        if (ship.isCorrectComponent(DoubleEngine.class, new Point(x, y))) {
+            if (ship.isCorrectComponent(BatteryComponent.class, new Point(r, c))) {
+                try {
                     controller.chooseDoubleEngine(player, (DoubleEngine) ship.getComponent(x, y), (BatteryComponent) ship.getComponent(r, c));
-                    try{
+                    try {
                         client.receiveMessage("Correctly selected!");
-                    }catch(RemoteException e1){
+                    } catch (RemoteException e1) {
                         manageDisconnection(client);
                     }
-                }catch (IllegalStateException | IllegalArgumentException e){
-                    try{
+                } catch (IllegalStateException | IllegalArgumentException e) {
+                    try {
                         client.receiveError(e.getMessage());
-                    }catch(RemoteException e1){
+                    } catch (RemoteException e1) {
                         manageDisconnection(client);
                     }
                 }
-            } else try{
+            } else try {
                 client.receiveError("You must select a Battery Component!");
-            }catch(RemoteException e){
+            } catch (RemoteException e) {
                 manageDisconnection(client);
             }
-        } else try{
+        } else try {
             client.receiveError("You must select a Double Engine!");
-        }catch(RemoteException e){
+        } catch (RemoteException e) {
             manageDisconnection(client);
         }
     }
@@ -559,39 +582,39 @@ public class ServerManager {
     public void choosePlanet(String nickname, int indexOfPlanet) {
         Player player = playerMap.get(nickname);
         VirtualView client = clientMap.get(nickname);
-        try{
+        try {
             controller.choosePlanet(player, indexOfPlanet);
-            try{
+            try {
                 client.receiveMessage("Landing on planet " + indexOfPlanet);
-            }catch (RemoteException e){
+            } catch (RemoteException e) {
                 manageDisconnection(client);
             }
-        } catch (IllegalArgumentException e){
-            try{
+        } catch (IllegalArgumentException e) {
+            try {
                 client.receiveError(e.getMessage());
-            }catch (RemoteException e1){
+            } catch (RemoteException e1) {
                 manageDisconnection(client);
             }
         }
     }
 
-    public void declareDoubleCannon(String nickname, int x, int y){
+    public void declareDoubleCannon(String nickname, int x, int y) {
         Player player = playerMap.get(nickname);
         Ship ship = player.getShip();
         VirtualView client = clientMap.get(nickname);
-        if(ship.isCorrectComponent(DoubleCannon.class, new Point(x, y))){
-            try{controller.declareDoubleCannon(player, (DoubleCannon) ship.getComponent(x, y));
-            } catch(IllegalCallerException e){
-                try{
+        if (ship.isCorrectComponent(DoubleCannon.class, new Point(x, y))) {
+            try {
+                controller.declareDoubleCannon(player, (DoubleCannon) ship.getComponent(x, y));
+            } catch (IllegalCallerException e) {
+                try {
                     client.receiveError(e.getMessage());
-                }catch (RemoteException e1){
+                } catch (RemoteException e1) {
                     manageDisconnection(client);
                 }
             }
-        }
-        else try{
+        } else try {
             client.receiveError("You must select a Double Cannon!");
-        }catch (RemoteException e){
+        } catch (RemoteException e) {
             manageDisconnection(client);
         }
     }
@@ -600,62 +623,62 @@ public class ServerManager {
         Player player = playerMap.get(nickname);
         Ship ship = player.getShip();
         VirtualView client = clientMap.get(nickname);
-        if(ship.isCorrectComponent(DoubleCannon.class, new Point(x, y))){
-            if(ship.isCorrectComponent(BatteryComponent.class, new Point(r, c))){
-                try{
+        if (ship.isCorrectComponent(DoubleCannon.class, new Point(x, y))) {
+            if (ship.isCorrectComponent(BatteryComponent.class, new Point(r, c))) {
+                try {
                     controller.declareDoubleCannon(player, (DoubleCannon) ship.getComponent(x, y), (BatteryComponent) ship.getComponent(r, c));
-                    try{
+                    try {
                         client.receiveMessage("Correctly declared!");
                     } catch (RemoteException e) {
                         manageDisconnection(client);
                     }
-                }catch (IllegalStateException | IllegalArgumentException e){
-                    try{
+                } catch (IllegalStateException | IllegalArgumentException e) {
+                    try {
                         client.receiveError(e.getMessage());
-                    }catch (RemoteException e1){
+                    } catch (RemoteException e1) {
                         manageDisconnection(client);
                     }
                 }
-            } else try{
+            } else try {
                 client.receiveError("You must select a Battery Component!");
-            }catch (RemoteException e){
+            } catch (RemoteException e) {
                 manageDisconnection(client);
             }
-        } else try{
+        } else try {
             client.receiveError("You must select a Double Cannon!");
         } catch (RemoteException e) {
             manageDisconnection(client);
         }
     }
 
-    public void deselectDoubleCannon(String nickname, int x, int y, int r, int c){
+    public void deselectDoubleCannon(String nickname, int x, int y, int r, int c) {
         Player player = playerMap.get(nickname);
         Ship ship = player.getShip();
         VirtualView client = clientMap.get(nickname);
-        if(ship.isCorrectComponent(DoubleCannon.class, new Point(x, y))){
-            if(ship.isCorrectComponent(BatteryComponent.class, new Point(r, c))){
-                try{
+        if (ship.isCorrectComponent(DoubleCannon.class, new Point(x, y))) {
+            if (ship.isCorrectComponent(BatteryComponent.class, new Point(r, c))) {
+                try {
                     controller.declareDoubleCannon(player, (DoubleCannon) ship.getComponent(x, y), (BatteryComponent) ship.getComponent(r, c));
-                    try{
+                    try {
                         client.receiveMessage("Correctly deselected!");
-                    }catch (RemoteException e){
+                    } catch (RemoteException e) {
                         manageDisconnection(client);
                     }
-                }catch (IllegalStateException | IllegalArgumentException e){
-                    try{
+                } catch (IllegalStateException | IllegalArgumentException e) {
+                    try {
                         client.receiveError(e.getMessage());
-                    }catch (RemoteException e1){
+                    } catch (RemoteException e1) {
                         manageDisconnection(client);
                     }
                 }
-            } else try{
+            } else try {
                 client.receiveError("You must select a Battery Component!");
-            }catch (RemoteException e){
+            } catch (RemoteException e) {
                 manageDisconnection(client);
             }
-        } else try{
+        } else try {
             client.receiveError("You must select a Double Cannon!");
-        }catch (RemoteException e){
+        } catch (RemoteException e) {
             manageDisconnection(client);
         }
     }
@@ -664,30 +687,30 @@ public class ServerManager {
         Player player = playerMap.get(nickname);
         Ship ship = player.getShip();
         VirtualView client = clientMap.get(nickname);
-        if(ship.isCorrectComponent(DoubleEngine.class, new Point(x, y))){
-            if(ship.isCorrectComponent(BatteryComponent.class, new Point(r, c))){
-                try{
+        if (ship.isCorrectComponent(DoubleEngine.class, new Point(x, y))) {
+            if (ship.isCorrectComponent(BatteryComponent.class, new Point(r, c))) {
+                try {
                     controller.chooseDoubleEngine(player, (DoubleEngine) ship.getComponent(x, y), (BatteryComponent) ship.getComponent(r, c));
-                    try{
+                    try {
                         client.receiveMessage("Correctly deselected!");
-                    }catch (RemoteException e){
+                    } catch (RemoteException e) {
                         manageDisconnection(client);
                     }
-                }catch (IllegalStateException | IllegalArgumentException e){
-                    try{
+                } catch (IllegalStateException | IllegalArgumentException e) {
+                    try {
                         client.receiveError(e.getMessage());
-                    }catch (RemoteException e1){
+                    } catch (RemoteException e1) {
                         manageDisconnection(client);
                     }
                 }
-            } else try{
+            } else try {
                 client.receiveError("You must select a Battery Component!");
-            }catch (RemoteException e){
+            } catch (RemoteException e) {
                 manageDisconnection(client);
             }
-        } else try{
+        } else try {
             client.receiveError("You must select a Double Engine!");
-        }catch (RemoteException e){
+        } catch (RemoteException e) {
             manageDisconnection(client);
         }
     }
@@ -695,26 +718,26 @@ public class ServerManager {
     public void drawCard(String nickname) {
         Player player = playerMap.get(nickname);
         VirtualView client = clientMap.get(nickname);
-        try{
+        try {
             AdventureCard card = controller.drawCard(player);
-            synchronized (clients){
-                for(var c : clients){
-                    try{
+            synchronized (clients) {
+                for (var c : clients) {
+                    try {
                         c.receiveMessage(nickname + " has drawn " + card.showCard());
-                    }catch(RemoteException e){
+                    } catch (RemoteException e) {
                         manageDisconnection(c);
                     }
-                    try{
+                    try {
                         c.receiveMessage(card.showInfo());
-                    }catch(RemoteException e){
+                    } catch (RemoteException e) {
                         manageDisconnection(c);
                     }
                 }
             }
-        } catch (IllegalStateException | NullPointerException e){
-            try{
+        } catch (IllegalStateException | NullPointerException e) {
+            try {
                 client.receiveError(e.getMessage());
-            }catch (RemoteException e1){
+            } catch (RemoteException e1) {
                 manageDisconnection(client);
             }
         }
@@ -723,42 +746,42 @@ public class ServerManager {
     public void getGameState(String nickname) {
         VirtualView client = clientMap.get(nickname);
         GameState state = game.getCurrState();
-        try{
+        try {
             client.receiveMessage("Current state: " + state.stateToString());
-        }catch(RemoteException e){
+        } catch (RemoteException e) {
             manageDisconnection(client);
         }
     }
 
-    public void leaveComponent(String nickname){
+    public void leaveComponent(String nickname) {
         Player player = playerMap.get(nickname);
         VirtualView client = clientMap.get(nickname);
-        try{
+        try {
             controller.leaveComponent(player);
-            try{
+            try {
                 client.receiveMessage("You left the component!");
-            }catch (RemoteException e){
+            } catch (RemoteException e) {
                 manageDisconnection(client);
             }
 
             String uncoveredComponentsInfo = controller.showUncoveredComponent(player);
-            for(String clientNickname : monitoringUncoveredComponents.keySet()) {
+            for (String clientNickname : monitoringUncoveredComponents.keySet()) {
                 VirtualView monitoringClient = clientMap.get(clientNickname);
-                try{
+                try {
                     monitoringClient.receiveMessage("Uncovered components updated:");
-                }catch (RemoteException e){
+                } catch (RemoteException e) {
                     manageDisconnection(monitoringClient);
                 }
-                try{
+                try {
                     monitoringClient.receiveMessage(uncoveredComponentsInfo);
-                }catch (RemoteException e){
+                } catch (RemoteException e) {
                     manageDisconnection(monitoringClient);
                 }
             }
-        } catch(IllegalStateException | NullPointerException e){
-            try{
+        } catch (IllegalStateException | NullPointerException e) {
+            try {
                 client.receiveError(e.getMessage());
-            }catch (RemoteException e1){
+            } catch (RemoteException e1) {
                 manageDisconnection(client);
             }
         }
@@ -766,34 +789,34 @@ public class ServerManager {
 
     public void pass(String nickname) {
         VirtualView client = clientMap.get(nickname);
-        try{
+        try {
             Player player = playerMap.get(nickname);
             controller.pass(player);
-        } catch (IllegalStateException | IllegalArgumentException e){
-            try{
+        } catch (IllegalStateException | IllegalArgumentException e) {
+            try {
                 client.receiveError(e.getMessage());
-            }catch (RemoteException e1){
+            } catch (RemoteException e1) {
                 manageDisconnection(client);
             }
         }
     }
 
-    public void pickDeck(String nickname, int deckIndex){
+    public void pickDeck(String nickname, int deckIndex) {
         Player player = playerMap.get(nickname);
         VirtualView client = clientMap.get(nickname);
-        try{
+        try {
             List<AdventureCard> smallDeck = controller.pickDeck(player, deckIndex);
-            for(AdventureCard ac : smallDeck){
-                try{
+            for (AdventureCard ac : smallDeck) {
+                try {
                     client.receiveMessage(ac.showCard());
-                }catch (RemoteException e){
+                } catch (RemoteException e) {
                     manageDisconnection(client);
                 }
             }
-        } catch (IllegalArgumentException | IllegalStateException e){
-            try{
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            try {
                 client.receiveError(e.getMessage());
-            }catch (RemoteException e1){
+            } catch (RemoteException e1) {
                 manageDisconnection(client);
             }
         }
@@ -802,31 +825,31 @@ public class ServerManager {
     public void putComponent(String nickname, int row, int col) {
         Player player = playerMap.get(nickname);
         VirtualView client = clientMap.get(nickname);
-        try{
+        try {
             controller.putComponent(player, row, col);
-            try{
+            try {
                 client.receiveMessage("Successfully added!");
-            }catch (RemoteException e){
+            } catch (RemoteException e) {
                 manageDisconnection(client);
             }
-        } catch (NullPointerException | IllegalArgumentException | IllegalStateException e){
-            try{
+        } catch (NullPointerException | IllegalArgumentException | IllegalStateException e) {
+            try {
                 client.receiveError(e.getMessage());
-            }catch (RemoteException e1){
+            } catch (RemoteException e1) {
                 manageDisconnection(client);
             }
         }
     }
 
-    public void ready(String nickname){
+    public void ready(String nickname) {
         VirtualView client = clientMap.get(nickname);
-        try{
+        try {
             Player player = playerMap.get(nickname);
             controller.ready(player);
-        } catch (IllegalStateException | IllegalArgumentException e){
-            try{
+        } catch (IllegalStateException | IllegalArgumentException e) {
+            try {
                 client.receiveError("You can't declare ready in this state!");
-            }catch (RemoteException e1){
+            } catch (RemoteException e1) {
                 manageDisconnection(client);
             }
         }
@@ -836,20 +859,19 @@ public class ServerManager {
         Player player = playerMap.get(nickname);
         VirtualView client = clientMap.get(nickname);
         Ship ship = player.getShip();
-        if(ship.isCorrectComponent(BatteryComponent.class, new Point(x, y))){
-            try{
+        if (ship.isCorrectComponent(BatteryComponent.class, new Point(x, y))) {
+            try {
                 controller.removeBattery(player, (BatteryComponent) ship.getComponent(x, y));
-            }catch (IllegalStateException | IllegalArgumentException e){
-                try{
+            } catch (IllegalStateException | IllegalArgumentException e) {
+                try {
                     client.receiveError(e.getMessage());
-                }catch (RemoteException e1){
+                } catch (RemoteException e1) {
                     manageDisconnection(client);
                 }
             }
-        }
-        else try{
+        } else try {
             client.receiveError("You must select a Battery Component!");
-        }catch (RemoteException e){
+        } catch (RemoteException e) {
             manageDisconnection(client);
         }
     }
@@ -858,21 +880,20 @@ public class ServerManager {
         Player player = playerMap.get(nickname);
         VirtualView client = clientMap.get(nickname);
         Ship ship = player.getShip();
-        if(ship.isCorrectComponent(CargoHold.class, new Point(x, y))){
-            try{
+        if (ship.isCorrectComponent(CargoHold.class, new Point(x, y))) {
+            try {
                 Color c = stringToColor(color);
                 controller.removeCargo(player, c, (CargoHold) ship.getComponent(x, y));
-            }catch (IllegalStateException | IllegalArgumentException e){
-                try{
+            } catch (IllegalStateException | IllegalArgumentException e) {
+                try {
                     client.receiveError(e.getMessage());
-                }catch (RemoteException e1){
+                } catch (RemoteException e1) {
                     manageDisconnection(client);
                 }
             }
-        }
-        else try{
+        } else try {
             client.receiveError("You must select a Cargo Hold!");
-        }catch (RemoteException e){
+        } catch (RemoteException e) {
             manageDisconnection(client);
         }
     }
@@ -880,17 +901,17 @@ public class ServerManager {
     public void shiftComponent(String nickname) {
         Player player = playerMap.get(nickname);
         VirtualView client = clientMap.get(nickname);
-        try{
+        try {
             controller.shiftClockWise90(player);
-            try{
+            try {
                 client.receiveMessage("Successfully shifted!");
-            }catch (RemoteException e){
+            } catch (RemoteException e) {
                 manageDisconnection(client);
             }
-        } catch(NullPointerException e){
-            try{
+        } catch (NullPointerException e) {
+            try {
                 client.receiveError(e.getMessage());
-            }catch (RemoteException e1){
+            } catch (RemoteException e1) {
                 manageDisconnection(client);
             }
         }
@@ -898,21 +919,21 @@ public class ServerManager {
 
     public synchronized void startGame(String nickname) {
         VirtualView client = clientMap.get(nickname);
-        if(nickname.equals(nicknames.getFirst())){
+        if (nickname.equals(nicknames.getFirst())) {
             try {
                 if (clients.size() != game.getNumPlayers()) {
-                    try{
+                    try {
                         client.receiveMessage("Waiting for " + (game.getNumPlayers() - clients.size()) + " players before the game can start.");
-                    }catch (RemoteException e){
+                    } catch (RemoteException e) {
                         manageDisconnection(client);
                     }
                     return;
                 }
 
                 if (playerMap.size() != game.getNumPlayers()) {
-                    try{
+                    try {
                         client.receiveMessage("Waiting for all players to choose their color before the game can start.");
-                    }catch (RemoteException e){
+                    } catch (RemoteException e) {
                         manageDisconnection(client);
                     }
                     return;
@@ -920,9 +941,9 @@ public class ServerManager {
 
                 for (String playerName : nicknames) {
                     if (playerMap.get(playerName) == null || playerMap.get(playerName).getColor() == null) {
-                        try{
+                        try {
                             client.receiveMessage("Waiting for player " + playerName + " to choose a color before the game can start.");
-                        }catch (RemoteException e){
+                        } catch (RemoteException e) {
                             manageDisconnection(client);
                         }
                         return;
@@ -930,39 +951,38 @@ public class ServerManager {
                 }
 
                 game.start();
-                for(VirtualView c : clients)
+                for (VirtualView c : clients)
                     c.receiveMessage(nicknames.getFirst() + " started the Game!");
-            } catch (IllegalStateException e){
-                try{
+            } catch (IllegalStateException e) {
+                try {
                     client.receiveError(e.getMessage());
-                }catch (RemoteException e1){
+                } catch (RemoteException e1) {
                     manageDisconnection(client);
                 }
             } catch (IOException | ParseException e) {
                 throw new RuntimeException(e);
             }
-        }
-        else try{
+        } else try {
             client.receiveError("Only " + nicknames.getFirst() + " can start the game!");
-        }catch(RemoteException e){
+        } catch (RemoteException e) {
             manageDisconnection(client);
         }
     }
 
-    public void takeComponent(String nickname){
+    public void takeComponent(String nickname) {
         Player player = playerMap.get(nickname);
         VirtualView client = clientMap.get(nickname);
-        try{
+        try {
             controller.takeComponent(player);
-            try{
+            try {
                 client.receiveMessage("You picked a:\n" + player.getShip().getTookComponent().showComponent());
-            }catch (RemoteException e){
+            } catch (RemoteException e) {
                 manageDisconnection(client);
             }
-        } catch(IllegalStateException | NullPointerException e){
-            try{
+        } catch (IllegalStateException | NullPointerException e) {
+            try {
                 client.receiveError(e.getMessage());
-            }catch (RemoteException e1){
+            } catch (RemoteException e1) {
                 manageDisconnection(client);
             }
         }
@@ -971,17 +991,17 @@ public class ServerManager {
     public void takeBookedComponent(String nickname, int index) {
         Player player = playerMap.get(nickname);
         VirtualView client = clientMap.get(nickname);
-        try{
+        try {
             controller.takeBookedComponent(player, index);
-            try{
+            try {
                 client.receiveMessage("You took a " + player.getShip().getTookComponent().showComponent() + " from your booked components!");
-            }catch (RemoteException e){
+            } catch (RemoteException e) {
                 manageDisconnection(client);
             }
-        } catch(IndexOutOfBoundsException | NullPointerException e){
-            try{
+        } catch (IndexOutOfBoundsException | NullPointerException e) {
+            try {
                 client.receiveError(e.getMessage());
-            }catch (RemoteException e1){
+            } catch (RemoteException e1) {
                 manageDisconnection(client);
             }
         }
@@ -990,19 +1010,19 @@ public class ServerManager {
     public void throwDices(String nickname) {
         Player player = playerMap.get(nickname);
         VirtualView client = clientMap.get(nickname);
-        try{
+        try {
             controller.throwDices(player);
-            for(VirtualView c : clients){
-                try{
+            for (VirtualView c : clients) {
+                try {
                     c.receiveMessage(nickname + " is throwing dices...");
-                }catch (RemoteException e){
+                } catch (RemoteException e) {
                     manageDisconnection(c);
                 }
             }
-        }catch(IllegalArgumentException e){
-            try{
+        } catch (IllegalArgumentException e) {
+            try {
                 client.receiveError(e.getMessage());
-            }catch (RemoteException e1){
+            } catch (RemoteException e1) {
                 manageDisconnection(client);
             }
         }
@@ -1107,16 +1127,16 @@ public class ServerManager {
         Player player = playerMap.get(nickname);
         VirtualView client = clientMap.get(nickname);
 
-        try{
-            try{
+        try {
+            try {
                 client.receiveMessage(new ShipTUIView(player.getShip()).renderLegend());
-            }catch (RemoteException e){
+            } catch (RemoteException e) {
                 manageDisconnection(client);
             }
-        }catch(IllegalArgumentException e){
-            try{
+        } catch (IllegalArgumentException e) {
+            try {
                 client.receiveError(e.getMessage());
-            }catch (RemoteException e1){
+            } catch (RemoteException e1) {
                 manageDisconnection(client);
             }
         }
@@ -1126,16 +1146,16 @@ public class ServerManager {
         Player player = playerMap.get(nickname);
         VirtualView client = clientMap.get(nickname);
 
-        try{
-            try{
+        try {
+            try {
                 client.receiveMessage(controller.printBookedComponent(player));
-            }catch (RemoteException e){
+            } catch (RemoteException e) {
                 manageDisconnection(client);
             }
-        }catch(IllegalArgumentException e){
-            try{
+        } catch (IllegalArgumentException e) {
+            try {
                 client.receiveError(e.getMessage());
-            }catch (RemoteException e1){
+            } catch (RemoteException e1) {
                 manageDisconnection(client);
             }
         }
@@ -1145,16 +1165,16 @@ public class ServerManager {
         Player player = playerMap.get(nickname);
         VirtualView client = clientMap.get(nickname);
 
-        try{
-            try{
+        try {
+            try {
                 client.receiveMessage(controller.printTookComponent(player));
-            }catch (RemoteException e){
+            } catch (RemoteException e) {
                 manageDisconnection(client);
             }
-        }catch(IllegalArgumentException e){
-            try{
+        } catch (IllegalArgumentException e) {
+            try {
                 client.receiveError(e.getMessage());
-            }catch (RemoteException e1){
+            } catch (RemoteException e1) {
                 manageDisconnection(client);
             }
         }
@@ -1164,29 +1184,29 @@ public class ServerManager {
         Player player = playerMap.get(nickname);
         VirtualView client = clientMap.get(nickname);
 
-        try{
+        try {
             monitoringUncoveredComponents.put(nickname, true);
 
             String uncoveredComponentsInfo = controller.showUncoveredComponent(player);
-            try{
+            try {
                 client.receiveMessage("Uncovered Components:");
-            }catch (RemoteException e){
+            } catch (RemoteException e) {
                 manageDisconnection(client);
             }
-            try{
+            try {
                 client.receiveMessage(uncoveredComponentsInfo);
-            }catch (RemoteException e){
+            } catch (RemoteException e) {
                 manageDisconnection(client);
             }
-            try{
+            try {
                 client.receiveMessage("Monitoring is active. You will receive automatic updates until the next command.");
-            }catch (RemoteException e){
+            } catch (RemoteException e) {
                 manageDisconnection(client);
             }
-        }catch(IllegalArgumentException e){
-            try{
+        } catch (IllegalArgumentException e) {
+            try {
                 client.receiveError(e.getMessage());
-            }catch (RemoteException e1){
+            } catch (RemoteException e1) {
                 manageDisconnection(client);
             }
         }
@@ -1196,20 +1216,18 @@ public class ServerManager {
         Player player = playerMap.get(nickname);
         VirtualView client = clientMap.get(nickname);
 
-        try{
-            try{
+        try {
+            try {
                 client.receiveMessage(controller.takeUncoveredComponent(player, index));
-            }catch (RemoteException e){
+            } catch (RemoteException e) {
                 manageDisconnection(client);
             }
-        }catch(IllegalArgumentException e){
-            try{
+        } catch (IllegalArgumentException e) {
+            try {
                 client.receiveError(e.getMessage());
-            }catch (RemoteException e1){
+            } catch (RemoteException e1) {
                 manageDisconnection(client);
             }
         }
     }
-
 }
-
