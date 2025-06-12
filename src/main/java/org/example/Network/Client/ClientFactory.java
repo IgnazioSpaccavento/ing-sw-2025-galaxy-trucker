@@ -7,19 +7,19 @@ import org.example.View.GUI.GUIController;
 import org.example.View.TUI.TUIController;
 import org.example.View.ViewController;
 
-import java.io.BufferedReader;
 import java.io.IOException;
-import java.io.InputStreamReader;
-import java.io.PrintWriter;
 import java.net.Socket;
 import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
 
 public class ClientFactory {
     public static void createRMIClient(boolean useGUI) throws Exception {
-        ViewController ui = useGUI ? new GUIController() : new TUIController();
+        ViewController ui;
+        if(useGUI)
+            ui = new GUIController();
+        else ui = new TUIController();
 
-        String serverHost = ui.getUserInput("Enter server IP (localhost): ");
+        String serverHost = ui.getUserInput("Enter server IP: ");
         if (serverHost.isEmpty()) {
             serverHost = "localhost";
         }

@@ -1,13 +1,12 @@
 package org.example.Network.Server;
 
-import java.net.InetAddress;
-import java.rmi.AlreadyBoundException;
-import java.rmi.RemoteException;
-import java.rmi.UnknownHostException;
-import java.rmi.registry.LocateRegistry;
-import java.rmi.registry.Registry;
+
+import java.net.UnknownHostException;
+import java.net.*;
 import java.rmi.server.UnicastRemoteObject;
-import java.util.Set;
+import java.rmi.registry.*;
+import java.rmi.*;
+import java.util.*;
 
 import org.example.Game;
 import org.example.Main.ServerManager;
@@ -17,25 +16,25 @@ import org.example.Network.RequestHandlers.ClientRequest;
 
 public class RMIServer implements VirtualServer {
 
-    private String getRealIP() throws UnknownHostException, java.net.UnknownHostException {
+    private String getRealIP() throws UnknownHostException {
         try {
             for (java.net.NetworkInterface ni : java.util.Collections.list(java.net.NetworkInterface.getNetworkInterfaces())) {
                 for (InetAddress address : java.util.Collections.list(ni.getInetAddresses())) {
                     if (!address.isLoopbackAddress() && address instanceof java.net.Inet4Address) {
-                        return address.getHostAddress(); // ← questo è l'IP giusto (es. 172.20.10.4)
+                        return address.getHostAddress();
                     }
                 }
             }
         } catch (Exception e) {
             e.printStackTrace();
         }
-        return InetAddress.getLocalHost().getHostAddress(); // fallback
+        return InetAddress.getLocalHost().getHostAddress();
     }
 
-    public void startServer(int PORT) throws AlreadyBoundException, UnknownHostException, java.net.UnknownHostException {
-        String myIP = getRealIP();
-        System.setProperty("java.rmi.server.hostname", myIP);
-        System.out.println("Server IP set to: " + myIP);
+    public void startServer(int PORT) throws AlreadyBoundException, UnknownHostException {
+        String ip = getRealIP();
+        System.setProperty("java.rmi.server.hostname", ip);
+        System.out.println("Server IP: " + ip);
 
         System.setProperty("java.rmi.server.useCodebaseOnly", "false");
         try {

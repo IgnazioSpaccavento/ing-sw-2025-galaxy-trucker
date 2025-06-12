@@ -17,10 +17,10 @@ public class ServerMain {
         serverRMI.startServer(RMIPort);
 
         // TCP:
-        TCPServer serverTCP = new TCPServer(TCPPort);
+        TCPServer serverTCP = new TCPServer();
         new Thread(() -> {
             try{
-                serverTCP.start();
+                serverTCP.startServer(TCPPort);
             }catch (IOException e){
                 e.printStackTrace();
             }

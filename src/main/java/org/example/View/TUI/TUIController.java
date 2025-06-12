@@ -9,12 +9,13 @@ import java.util.List;
 import java.util.Scanner;
 
 public class TUIController implements ViewController {
-    private final Scanner scanner = new Scanner(System.in);
+    private final Scanner scanner;
     private TUIView tuiView;
     private Game game;
     private Player player;
 
     public TUIController() {
+        scanner = new Scanner(System.in);
     }
 
     @Override
