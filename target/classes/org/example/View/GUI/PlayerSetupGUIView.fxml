@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
+
+<StackPane xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.View.GUI.GUIController">
+
+    <ImageView fx:id="background" pickOnBounds="true" preserveRatio="false">
+        <image>
+            <Image url="@../../../../images/playersetupbackground.jpg" />
+        </image>
+    </ImageView>
+
+    <VBox alignment="CENTER" prefHeight="1364.0" prefWidth="1410.0" spacing="30" style="-fx-padding: 50;">
+        <Label style="-fx-font-size: 36px; -fx-text-fill: yellow; -fx-font-family: 'Baloo Da 2 ExtraBold';" text="Welcome to Galaxy Trucker">
+         <font>
+            <Font size="96.0" />
+         </font></Label>
+
+        <!-- Campo per Server IP -->
+        <VBox alignment="CENTER" spacing="10">
+            <Label style="-fx-text-fill: white; -fx-font-size: 16px; -fx-font-weight: bold;" text="Server IP" />
+            <TextField fx:id="serverIpField" maxWidth="300" promptText="Enter server IP (localhost)" style="-fx-font-size: 14px;" />
+        </VBox>
+
+        <!-- Bottoni iniziali per scegliere modalità -->
+        <HBox fx:id="modeSelectionBox" alignment="CENTER" spacing="20" />
+         <Button fx:id="joinGameButton" onAction="#handleJoinGame" prefHeight="50.0" prefWidth="171.0" style="-fx-background-color: linear-gradient(to bottom, #f7c52c, #e6a800); -fx-text-fill: #0e0c94; -fx-font-size: 16px; -fx-font-family: 'Baloo Da 2 ExtraBold'; -fx-background-radius: 20; -fx-padding: 10 20;" text="Join a game" />
+         <Button fx:id="createGameButton" onAction="#handleCreateGame" style="-fx-background-color: linear-gradient(to bottom, #f7c52c, #e6a800); -fx-text-fill: #0e0c94; -fx-font-size: 16px; -fx-font-family: 'Baloo Da 2 ExtraBold'; -fx-background-radius: 20; -fx-padding: 10 20;" text="Create new game" />
+
+        <!-- Sezione per creare un nuovo gioco -->
+        <VBox fx:id="createGameBox" alignment="CENTER" spacing="15">
+            <Label style="-fx-text-fill: white; -fx-font-size: 18px; -fx-font-weight: bold;" text="Create New Game" />
+
+            <Label style="-fx-text-fill: white; -fx-font-size: 14px;" text="Game Name" />
+            <TextField fx:id="gameNameField" maxWidth="300" promptText="Enter game name" />
+
+            <Label style="-fx-text-fill: white; -fx-font-size: 14px;" text="Number of Players" />
+            <ComboBox fx:id="numPlayersCombo" maxWidth="200" />
+
+            <Label style="-fx-text-fill: white; -fx-font-size: 14px;" text="Your Nickname" />
+            <TextField fx:id="nicknameField" maxWidth="300" promptText="Insert your nickname" />
+
+            <Label style="-fx-text-fill: white; -fx-font-size: 14px;" text="Your Color" />
+            <ComboBox fx:id="colorCombo" maxWidth="200" />
+
+            <Label style="-fx-text-fill: white; -fx-font-size: 14px;" text="Level" />
+            <ComboBox fx:id="levelCombo" maxWidth="200" />
+
+            <HBox alignment="CENTER" spacing="10">
+                <Button fx:id="confirmCreateButton" onAction="#handleConfirmCreate" style="-fx-background-color: linear-gradient(to bottom, #f7c52c, #e6a800); -fx-text-fill: #0e0c94; -fx-font-size: 14px; -fx-font-family: 'Baloo Da 2 ExtraBold'; -fx-background-radius: 20; -fx-padding: 6 18;" text="Create Game" />
+                <Button fx:id="backFromCreateButton" onAction="#handleBack" style="-fx-background-color: linear-gradient(to bottom, #808080, #606060); -fx-text-fill: white; -fx-font-size: 14px; -fx-font-family: 'Baloo Da 2 ExtraBold'; -fx-background-radius: 20; -fx-padding: 6 18;" text="Back" />
+            </HBox>
+        </VBox>
+
+        <!-- Sezione per unirsi a un gioco esistente -->
+        <VBox fx:id="joinGameBox" alignment="CENTER" spacing="15" visible="false">
+            <Label style="-fx-text-fill: white; -fx-font-size: 18px; -fx-font-weight: bold;" text="Join Existing Game" />
+
+            <Label style="-fx-text-fill: white; -fx-font-size: 14px;" text="Available Games" />
+            <ComboBox fx:id="availableGamesCombo" maxWidth="300" onAction="#handleGameSelection" />
+            <Button fx:id="refreshGamesButton" onAction="#handleRefreshGames" style="-fx-background-color: linear-gradient(to bottom, #4CAF50, #45a049); -fx-text-fill: white; -fx-font-size: 12px; -fx-font-family: 'Baloo Da 2 ExtraBold'; -fx-background-radius: 15; -fx-padding: 5 15;" text="Refresh Games" />
+
+            <!-- Dettagli del gioco selezionato -->
+            <VBox fx:id="gameDetailsBox" alignment="CENTER" spacing="10" visible="false">
+                <Label fx:id="gameDetailsLabel" style="-fx-text-fill: white; -fx-font-size: 12px;" text="" />
+
+                <Label style="-fx-text-fill: white; -fx-font-size: 14px;" text="Your Nickname" />
+                <TextField fx:id="joinNicknameField" maxWidth="300" promptText="Insert your nickname" />
+
+                <Label style="-fx-text-fill: white; -fx-font-size: 14px;" text="Available Colors" />
+                <ComboBox fx:id="joinColorCombo" maxWidth="200" />
+
+                <HBox alignment="CENTER" spacing="10">
+                    <Button fx:id="confirmJoinButton" onAction="#handleConfirmJoin" style="-fx-background-color: linear-gradient(to bottom, #f7c52c, #e6a800); -fx-text-fill: #0e0c94; -fx-font-size: 14px; -fx-font-family: 'Baloo Da 2 ExtraBold'; -fx-background-radius: 20; -fx-padding: 6 18;" text="Join Game" />
+                    <Button fx:id="backFromJoinButton" onAction="#handleBack" style="-fx-background-color: linear-gradient(to bottom, #808080, #606060); -fx-text-fill: white; -fx-font-size: 14px; -fx-font-family: 'Baloo Da 2 ExtraBold'; -fx-background-radius: 20; -fx-padding: 6 18;" text="Back" />
+                </HBox>
+            </VBox>
+        </VBox>
+
+        <!-- Messaggio di stato -->
+        <Label fx:id="statusLabel" style="-fx-text-fill: white; -fx-font-size: 14px; -fx-background-color: rgba(0,0,0,0.5); -fx-padding: 10;" text="" visible="false" />
+      <StackPane.margin>
+         <Insets top="500.0" />
+      </StackPane.margin>
+    </VBox>
+</StackPane>

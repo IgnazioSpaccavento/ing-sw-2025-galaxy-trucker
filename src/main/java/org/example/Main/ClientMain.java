@@ -27,19 +27,6 @@ public class ClientMain {
         } while (!valid || (view != 1 && view != 2));
 
         boolean useGUI = (view == 2);
-
-        // Se è GUI, avvia JavaFX in un thread separato
-        if (useGUI) {
-            Thread guiThread = new Thread(() -> {
-                GUIView.launchGUI();
-            });
-            guiThread.setDaemon(true);
-            guiThread.start();
-
-            // Aspetta che la GUI sia pronta (il metodo getController() aspetterà automaticamente)
-            GUIView.getController();
-        }
-
         int choice = 0;
         valid = false;
 
@@ -57,6 +44,18 @@ public class ClientMain {
         } while (!valid || (choice != 1 && choice != 2));
 
         try {
+            // Se è GUI, avvia JavaFX SOLO quando necessario
+            if (useGUI) {
+                Thread guiThread = new Thread(() -> {
+                    GUIView.launchGUI();
+                });
+                guiThread.setDaemon(true);
+                guiThread.start();
+
+                // Aspetta che la GUI sia pronta
+                GUIView.getController();
+            }
+
             switch (choice) {
                 case 1: {
                     ClientFactory.createRMIClient(useGUI);

@@ -35,6 +35,7 @@
 /Users/gretaseveri/Desktop/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Network/RequestHandlers/AddCargoRequest.java
 /Users/gretaseveri/Desktop/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/GameStartHelpers/SetGame.java
 /Users/gretaseveri/Desktop/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Network/RequestHandlers/ActivateRequest.java
+/Users/gretaseveri/Desktop/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Network/Client/ClientFactory.java
 /Users/gretaseveri/Desktop/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/States/Pirates/SmallCannonFireState.java
 /Users/gretaseveri/Desktop/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/View/TUI/StateViews/DrawCardStateTUIView.java
 /Users/gretaseveri/Desktop/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/View/TUI/StateViews/LandShipTUIView.java
@@ -78,6 +79,7 @@
 /Users/gretaseveri/Desktop/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/States/Smugglers/ChooseToAttackState.java
 /Users/gretaseveri/Desktop/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Ship/ShipTwo.java
 /Users/gretaseveri/Desktop/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Network/RequestHandlers/PassRequest.java
+/Users/gretaseveri/Desktop/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Network/Client/TCPClient.java
 /Users/gretaseveri/Desktop/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Components/NotPlaceble.java
 /Users/gretaseveri/Desktop/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Network/RequestHandlers/PutComponentRequest.java
 /Users/gretaseveri/Desktop/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Network/RequestHandlers/ReadyRequest.java
@@ -96,16 +98,15 @@
 /Users/gretaseveri/Desktop/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/View/TUI/StateViews/PopulateShipStateTUIView.java
 /Users/gretaseveri/Desktop/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/View/TUI/StateViews/LandStationTUIView.java
 /Users/gretaseveri/Desktop/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/States/AbandonedShip/RemoveAstronautState.java
+/Users/gretaseveri/Desktop/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/View/GUI/GUIView.java
 /Users/gretaseveri/Desktop/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/States/Planets/PlanetsState.java
 /Users/gretaseveri/Desktop/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Network/RequestHandlers/RemoveBatteryRequest.java
 /Users/gretaseveri/Desktop/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/States/AbandonedShip/AbandonedShipState.java
 /Users/gretaseveri/Desktop/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/View/TUI/StateViews/DefendSmallMeteorTUIView.java
-/Users/gretaseveri/Desktop/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/View/GUI/StartGameGUIController.java
 /Users/gretaseveri/Desktop/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/EnumerationType/ConnectionType.java
 /Users/gretaseveri/Desktop/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Network/Server/TCPServer.java
 /Users/gretaseveri/Desktop/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/States/Planets/LandPlanet.java
 /Users/gretaseveri/Desktop/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/States/Pirates/ChooseToAttackState.java
-/Users/gretaseveri/Desktop/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/View/GUI/PlayerSetupGUIController.java
 /Users/gretaseveri/Desktop/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/View/TUI/StateViews/ShipBuildingStateTUIView.java
 /Users/gretaseveri/Desktop/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Controller/Client/ClientController.java
 /Users/gretaseveri/Desktop/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Components/DoubleEngine.java
@@ -120,6 +121,7 @@
 /Users/gretaseveri/Desktop/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/View/TUI/StateViews/PlanetCargoTUIView.java
 /Users/gretaseveri/Desktop/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Network/RequestHandlers/ChooseDoubleEngineRequest.java
 /Users/gretaseveri/Desktop/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Network/RequestHandlers/AddBatteryRequest.java
+/Users/gretaseveri/Desktop/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/View/ViewController.java
 /Users/gretaseveri/Desktop/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Network/Lobby/Lobby.java
 /Users/gretaseveri/Desktop/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/States/CombatZone/CombatZoneState.java
 /Users/gretaseveri/Desktop/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/States/AbandonedStation/CargoStation.java
@@ -150,7 +152,6 @@
 /Users/gretaseveri/Desktop/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/AdventureCard/OpenSpace.java
 /Users/gretaseveri/Desktop/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Network/RequestHandlers/TakeBookedComponentRequest.java
 /Users/gretaseveri/Desktop/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/States/CombatZone/ZoneTwo/DeclareEnginePowerState.java
-/Users/gretaseveri/Desktop/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/View/GUI/GUIApp.java
 /Users/gretaseveri/Desktop/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Network/RequestHandlers/TakeUncoveredComponent.java
 /Users/gretaseveri/Desktop/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Network/RequestHandlers/ThrowDicesRequest.java
 /Users/gretaseveri/Desktop/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/States/NoActionState.java
