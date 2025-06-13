@@ -24,9 +24,25 @@ public class Shield extends Component{
 
     @Override
     public String showComponent(){
-        String result = "┌─" + getGraphicalConnectionType(front, Direction.FRONT) + "─┐\n";
+        String topLeft = "┌";
+        String topRight = "┐";
+        String bottomLeft = "└";
+        String bottomRight = "┘";
+        String greenX = "\u001B[32mX\u001B[0m";
+
+        if (dir1 == 0 && dir2 == 1) {
+            topRight = greenX;
+        } else if (dir1 == 1 && dir2 == 2) {
+            bottomRight = greenX;
+        } else if (dir1 == 2 && dir2 == 3) {
+            bottomLeft = greenX;
+        } else if (dir1 == 3 && dir2 == 0) {
+            topLeft = greenX;
+        }
+
+        String result = topLeft + "─" + getGraphicalConnectionType(front, Direction.FRONT) + "─" + topRight + "\n";
         result += getGraphicalConnectionType(left, Direction.LEFT) + printComponent() + getGraphicalConnectionType(right, Direction.RIGHT) + "\n";
-        result += "└─" + getGraphicalConnectionType(back, Direction.BACK) + "─┘\n";
+        result += bottomLeft + "─" + getGraphicalConnectionType(back, Direction.BACK) + "─" + bottomRight + "\n";
         return result;
     }
 

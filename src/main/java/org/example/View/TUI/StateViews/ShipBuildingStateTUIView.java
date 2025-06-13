@@ -41,4 +41,55 @@ public class ShipBuildingStateTUIView {
                 """;
     }
 
+    public String renderSmallDecks(int numSmallDecks) {
+        StringBuilder sb = new StringBuilder();
+        
+        // Prima riga dei rettangoli
+        for (int i = 0; i < numSmallDecks && i < 3; i++) {
+            sb.append("┌─────────┐");
+            if (i < numSmallDecks - 1 && i < 2) {
+                sb.append("  ");
+            }
+        }
+        sb.append("\n");
+        
+        // Seconda riga vuota
+        for (int i = 0; i < numSmallDecks && i < 3; i++) {
+            sb.append("│         │");
+            if (i < numSmallDecks - 1 && i < 2) {
+                sb.append("  ");
+            }
+        }
+        sb.append("\n");
+        
+        // Terza riga con gli indici
+        for (int i = 0; i < numSmallDecks && i < 3; i++) {
+            sb.append("│    ").append(i).append("    │");
+            if (i < numSmallDecks - 1 && i < 2) {
+                sb.append("  ");
+            }
+        }
+        sb.append("\n");
+        
+        // Quarta riga vuota
+        for (int i = 0; i < numSmallDecks && i < 3; i++) {
+            sb.append("│         │");
+            if (i < numSmallDecks - 1 && i < 2) {
+                sb.append("  ");
+            }
+        }
+        sb.append("\n");
+        
+        // Quinta riga dei rettangoli
+        for (int i = 0; i < numSmallDecks && i < 3; i++) {
+            sb.append("└─────────┘");
+            if (i < numSmallDecks - 1 && i < 2) {
+                sb.append("  ");
+            }
+        }
+        sb.append("\n");
+        
+        return sb.toString();
+    }
+
 }
