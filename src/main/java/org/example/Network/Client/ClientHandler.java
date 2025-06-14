@@ -8,6 +8,7 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.PrintWriter;
 import java.net.Socket;
+import java.rmi.RemoteException;
 import java.util.List;
 import java.util.Set;
 
@@ -432,5 +433,30 @@ public class ClientHandler implements Runnable, VirtualView {
     @Override
     public void setGameName(String gameName){
         // Empty implementation - TCP clients don't need to store game name separately
+    }
+
+    @Override
+    public void onGameStateChanged(String newStateName) throws RemoteException {
+
+    }
+
+    @Override
+    public void onPlayerAction(String playerNick, String action, String details) throws RemoteException {
+
+    }
+
+    @Override
+    public void onShipUpdated(String playerNick) throws RemoteException {
+
+    }
+
+    @Override
+    public void onComponentsUpdated() throws RemoteException {
+
+    }
+
+    @Override
+    public void refreshView() throws RemoteException {
+
     }
 }

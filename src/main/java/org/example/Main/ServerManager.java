@@ -282,7 +282,6 @@ public class ServerManager {
                         }
                     }
 
-                    // Imposta il contesto del ViewController per il client riconnesso
                     setViewControllerContext(client, nickname);
 
                     return;
