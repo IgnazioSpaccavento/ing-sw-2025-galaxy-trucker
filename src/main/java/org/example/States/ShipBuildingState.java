@@ -226,9 +226,6 @@ public class ShipBuildingState extends GameState {
             Component component = allTheComponents.pop();
             component.discoverComponent();
             ship.takeComponent(component);
-
-            game.fireTuiMessage("You picked a:");
-            game.fireTuiMessage(component.showComponent());
         });
 
         game.notifyComponentsUpdated();

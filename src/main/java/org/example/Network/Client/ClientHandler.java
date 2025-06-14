@@ -206,8 +206,11 @@ public class ClientHandler implements Runnable, VirtualView {
                     case "take":{
                         if(phrase.length == 4 && phrase[1].equals("uncovered") && phrase[2].equals("component") && isInteger(phrase[3]))
                             manager.createNewRequest(new TakeUncoveredComponent(nickname, Integer.parseInt(phrase[3])));
-                        else if(phrase.length == 2 && phrase[1].equals("component"))
+                        else if(phrase.length == 2 && phrase[1].equals("component")){
+                            out.println("Taking component...");
                             manager.createNewRequest(new TakeComponentRequest(nickname));
+                            manager.createNewRequest(new PrintShipRequest(nickname));
+                        }
                         else if(phrase.length == 4 && phrase[1].equals("booked") && phrase[2].equals("component") && isInteger(phrase[3]))
                             manager.createNewRequest(new TakeBookedComponentRequest(nickname, Integer.parseInt(phrase[3])));
                         else out.println(errS + "Correct input: " + errF + "'take uncovered component <integer>'" + errS + " OR " + errF + "'take component'" + errS + " OR " + errF + "'take booked component <integer>'");
@@ -289,16 +292,6 @@ public class ClientHandler implements Runnable, VirtualView {
     }
 
     @Override
-    public void receiveMessage(String message) {
-        out.println(message);
-    }
-
-    @Override
-    public void receiveError(String err) {
-        out.println(errS + "Error: " + err + errF);
-    }
-
-    @Override
     public String selectNickname() {
         try{
             return in.readLine();
@@ -374,7 +367,7 @@ public class ClientHandler implements Runnable, VirtualView {
             while (true) {
                 String line = in.readLine();
                 if (line == null) {
-                    return availableColors.get(0);
+                    return availableColors.getFirst();
                 }
                 line = line.trim().toLowerCase();
                 if (availableColors.contains(line)) {
@@ -385,7 +378,7 @@ public class ClientHandler implements Runnable, VirtualView {
                 }
             }
         } catch (IOException e) {
-            return availableColors.get(0);
+            return availableColors.getFirst();
         }
 
         return color;
@@ -437,26 +430,36 @@ public class ClientHandler implements Runnable, VirtualView {
 
     @Override
     public void onGameStateChanged(String newStateName) throws RemoteException {
-
+        out.println("GAME_STATE:" + newStateName);
     }
 
     @Override
     public void onPlayerAction(String playerNick, String action, String details) throws RemoteException {
-
+        out.println("PLAYER_ACTION:" + playerNick + "|" + action + "|" + (details != null ? details : ""));
     }
 
     @Override
     public void onShipUpdated(String playerNick) throws RemoteException {
-
+        out.println("SHIP_UPDATE:" + playerNick);
     }
 
     @Override
     public void onComponentsUpdated() throws RemoteException {
-
+        out.println("COMPONENTS_UPDATE");
     }
 
     @Override
     public void refreshView() throws RemoteException {
+        out.println("REFRESH_VIEW");
+    }
 
+    @Override
+    public void receiveMessage(String message) {
+        out.println("NOTIFICATION:" + message);
+    }
+
+    @Override
+    public void receiveError(String err) {
+        out.println("ERROR:" + err);
     }
 }

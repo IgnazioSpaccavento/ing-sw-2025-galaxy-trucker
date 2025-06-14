@@ -134,7 +134,6 @@ public class Game {
             }
         }
 
-        // Rimuovi client disconnessi
         if (!toRemove.isEmpty()) {
             connectedViews.removeAll(toRemove);
             System.out.println("Removed " + toRemove.size() + " disconnected clients");
