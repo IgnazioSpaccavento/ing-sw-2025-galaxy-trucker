@@ -226,12 +226,16 @@ public class RMIServer implements VirtualServer {
 
                 List<ComponentData> bookedComponents = new ArrayList<>();
                 try {
-                    if (player.getShip().getBookableComponent() < 2) {
-                        for (int i = 0; i < 2; i++) {
+                    int bookedCount = 2 - player.getShip().getBookableComponent();
+
+                    for (int i = 0; i < bookedCount && i < 2; i++) {
+                        try {
                             var component = player.getShip().getBookedComponent(i);
                             if (component != null) {
                                 bookedComponents.add(convertComponentToData(component));
                             }
+                        } catch (Exception e) {
+                            break;
                         }
                     }
                 } catch (Exception e) {
@@ -311,6 +315,13 @@ public class RMIServer implements VirtualServer {
                     System.err.println("Error setting took component: " + e.getMessage());
                     e.printStackTrace();
                 }
+
+                try {
+                    shipData.setBookableComponentsLeft(player.getShip().getBookableComponent());
+                } catch (Exception e) {
+                    System.err.println("Error checking booked components: " + e.getMessage());
+                    e.printStackTrace();
+                }
             }
 
         } catch (Exception e) {
@@ -324,7 +335,6 @@ public class RMIServer implements VirtualServer {
         if (shipMatrix == null) return new ComponentData[15][15];
 
         ComponentData[][] grid = new ComponentData[15][15];
-
         int maxRows = Math.min(15, shipMatrix.length);
 
         for (int i = 0; i < maxRows; i++) {

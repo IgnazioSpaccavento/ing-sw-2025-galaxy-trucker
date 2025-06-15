@@ -80,7 +80,6 @@ public class ShipBuildingStateTUIView {
                             result.append(" L:").append(String.format("%-3s", left));
                             result.append(" │\n");
                         } catch (Exception e) {
-                            // Ignora errori delle connessioni
                         }
                     }
 
@@ -171,14 +170,15 @@ public class ShipBuildingStateTUIView {
     public String renderAvailableCommands() {
         return """
                ═══ SHIP BUILDING COMMANDS ═══
+               │ take uncovered component │
                │ take component           │
                │ put component <r> <c>    │
                │ book component           │
+               │ take booked component    │
                │ leave component          │
                │ shift component          │
                │ ready                    │
-               │ show took component      │
-               │ show booked components   │
+               │ refresh                  │
                ═══════════════════════════
                """;
     }

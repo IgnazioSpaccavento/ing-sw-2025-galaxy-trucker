@@ -6,6 +6,7 @@ import java.util.*;
 import java.rmi.*;
 
 import org.example.Components.Component;
+import org.example.Network.DTO.ComponentData;
 import org.example.Network.RequestHandlers.*;
 import org.example.Network.Server.*;
 import org.example.*;
@@ -200,7 +201,6 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
                 case "pick" -> handlePickCommand(phrase, nickname);
                 case "ready" -> stub.createNewRequest(gameName, new ReadyRequest(nickname));
                 case "remove" -> handleRemoveCommand(phrase, nickname);
-                case "show" -> handleShowCommand(phrase, nickname);
                 case "start" -> handleStartCommand(phrase, nickname);
                 case "throw" -> handleThrowCommand(phrase, nickname);
                 case "-chat" -> handleChatCommand(input, nickname);
@@ -231,8 +231,7 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
             stub.createNewRequest(gameName, new TakeComponentRequest(nickname));
         } else if (phrase.length == 4 && phrase[1].equals("booked") && phrase[2].equals("component")) {
             try {
-                stub.createNewRequest(gameName, new TakeBookedComponentRequest(nickname,
-                        Integer.parseInt(phrase[3])));
+                stub.createNewRequest(gameName, new TakeBookedComponentRequest(nickname, Integer.parseInt(phrase[3])));
             } catch (NumberFormatException e) {
                 ui.displayError("Usage: take booked component <integer>");
             }
@@ -257,7 +256,34 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
     private void handleBookCommand(String[] phrase, String nickname) throws RemoteException {
         if (phrase.length == 2 && phrase[1].equals("component")) {
             ui.displayMessage("Booking component...");
+
+            Component currentComponent = associatedPlayer.getShip().getTookComponent();
+
             stub.createNewRequest(gameName, new BookComponentRequest(nickname));
+
+            new Thread(() -> {
+                try {
+                    Thread.sleep(200);
+
+                    if (currentComponent != null) {
+                        try {
+                            associatedPlayer.getShip().bookComponent(currentComponent);
+
+                            if (ui instanceof TUIController) {
+                                ((TUIController) ui).forceUpdate();
+                            } else {
+                                updateUIView();
+                            }
+
+                        } catch (Exception e) {
+                            ui.displayError("Error in local book simulation: " + e.getMessage());
+                        }
+                    }
+
+                } catch (Exception e) {
+                    ui.displayError("Error in local book simulation: " + e.getMessage());
+                }
+            }).start();
         } else {
             ui.displayError("Usage: book component");
         }
@@ -288,18 +314,6 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
             updateUIView();
         } else {
             ui.displayError("Usage: 'print ship' or 'print ship legend'");
-        }
-    }
-
-    private void handleShowCommand(String[] phrase, String nickname) throws RemoteException {
-        if (phrase.length == 3 && phrase[1].equals("uncovered") && phrase[2].equals("component")) {
-            stub.createNewRequest(gameName, new ShowUncoveredComponent(nickname));
-        } else if (phrase.length == 3 && phrase[1].equals("booked") && phrase[2].equals("components")) {
-            updateUIView();
-        } else if (phrase.length == 3 && phrase[1].equals("took") && phrase[2].equals("component")) {
-            updateUIView();
-        } else {
-            ui.displayError("Usage: 'show uncovered component', 'show booked components', or 'show took component'");
         }
     }
 
@@ -524,20 +538,6 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
                         (details != null && !details.isEmpty() ? " - " + details : ""));
             }
         }
-
-        // Sync solo per azioni di componenti del player corrente, ma con delay per evitare conflitti
-        if (playerNick.equals(associatedPlayer.getNickname())) {
-            switch (action) {
-                case "takeComponent":
-                case "putComponent":
-                case "bookComponent":
-                case "leaveComponent":
-                case "shiftComponent":
-                    // Usa un delay maggiore per permettere al server di completare l'operazione
-                    scheduleDelayedSyncWithDelay(200);
-                    break;
-            }
-        }
     }
 
     @Override
@@ -552,10 +552,8 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
             }
         }
 
-        // Non fare sync automatico qui - sarà gestito da onPlayerAction
-        // Solo per altri player
-        if (!playerNick.equals(associatedPlayer.getNickname())) {
-            scheduleDelayedSync();
+        if (playerNick.equals(associatedPlayer.getNickname())) {
+            scheduleDelayedSyncWithDelay(150);
         }
     }
 
@@ -605,8 +603,6 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
                             associatedPlayer.getShip().leaveComponent();
                         }
                         associatedPlayer.getShip().takeComponent(serverComponent);
-                        ui.displayMessage("You picked a:");
-                        ui.displayMessage(serverComponent.showComponent());
                     }
                 }
             } else if (!serverHasTook && localTook != null) {
@@ -620,29 +616,8 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
                 }
             }
 
-            syncBookedComponents(shipData);
-
         } catch (Exception e) {
             ui.displayError("Error updating player: " + e.getMessage());
-        }
-    }
-
-    private void syncBookedComponents(PlayerShipData shipData) {
-        try {
-            if (shipData.getBookedComponents() != null) {
-                List<Integer> bookedComponentIds = shipData.getBookedComponents();
-                for (int i = 0; i < Math.min(2, bookedComponentIds.size()); i++) {
-                    Integer componentId = bookedComponentIds.get(i);
-                    if (componentId != null) {
-                        Component bookedComponent = createSimpleMockComponentFromId(componentId);
-                        if (bookedComponent != null) {
-                            associatedPlayer.getShip().forceSetBookedComponent(i, bookedComponent);
-                        }
-                    }
-                }
-            }
-        } catch (Exception e) {
-            ui.displayError("Error syncing booked components: " + e.getMessage());
         }
     }
 
@@ -703,7 +678,6 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
 
             } catch (Exception e) {
                 ui.displayError("Error syncing game state: " + e.getMessage());
-                e.printStackTrace();
             }
         }
     }
@@ -739,7 +713,8 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
     }
 
     private void setupTUIAfterConnection() throws RemoteException {
-        if (tuiSetupDone) return;
+        if (tuiSetupDone)
+            return;
 
         try {
             this.localGame = new Game();
@@ -749,7 +724,6 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
             ui.setGameContext(localGame, associatedPlayer);
 
             tuiSetupDone = true;
-            ui.displayMessage("TUI setup completed successfully");
 
         } catch (Exception e) {
             ui.displayError("Error setting up client: " + e.getMessage());

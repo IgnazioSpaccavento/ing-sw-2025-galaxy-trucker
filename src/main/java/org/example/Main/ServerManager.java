@@ -845,6 +845,7 @@ public class ServerManager {
         VirtualView client = clientMap.get(nickname);
         try {
             controller.putComponent(player, row, col);
+            game.notifyShipUpdated(nickname);
             try {
                 client.receiveMessage("Successfully added!");
             } catch (RemoteException e) {
@@ -988,15 +989,10 @@ public class ServerManager {
     }
 
     public void takeComponent(String nickname) throws RemoteException {
-        System.out.println("DEBUG: takeComponent called for: " + nickname);
-        System.out.println("DEBUG: playerMap keys: " + playerMap.keySet());
 
         try {
             Player player = playerMap.get(nickname);
             VirtualView client = clientMap.get(nickname);
-
-            System.out.println("DEBUG: player found: " + (player != null));
-            System.out.println("DEBUG: client found: " + (client != null));
 
             if (player == null) {
                 throw new IllegalStateException("Player not found: " + nickname);
@@ -1006,12 +1002,9 @@ public class ServerManager {
                 throw new IllegalStateException("Client not found: " + nickname);
             }
 
-            System.out.println("DEBUG: About to call game.getCurrState().takeComponent()");
             game.getCurrState().takeComponent(player);
-            System.out.println("DEBUG: takeComponent() completed successfully");
 
             Component tookComponent = player.getShip().getTookComponent();
-            System.out.println("DEBUG: Took component: " + (tookComponent != null ? tookComponent.getId() : "null"));
 
             if (tookComponent != null) {
                 if (client instanceof org.example.Network.Client.ClientHandler) {
@@ -1020,7 +1013,6 @@ public class ServerManager {
             }
 
         } catch (Exception e) {
-            System.out.println("DEBUG: Exception in takeComponent: " + e.getMessage());
             VirtualView client = clientMap.get(nickname);
             if (client != null) {
                 client.receiveError(e.getMessage());
