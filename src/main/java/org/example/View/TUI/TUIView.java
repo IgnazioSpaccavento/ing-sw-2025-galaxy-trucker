@@ -20,21 +20,40 @@ public class TUIView {
 
     public void renderGame() {
         try {
+
+            if ("No action".equals(game.getCurrState().stateToString()) && game.getConnectedPlayers() < game.getNumPlayers()) {
+                renderWaitingScreen();
+                return;
+            }
+
             if (shipView != null) {
                 System.out.println(shipView.renderShip());
                 System.out.println(shipView.renderEnemyShip());
                 System.out.println(shipView.renderLegend());
             }
             renderStateView();
+
         } catch (Exception e) {
             System.err.println("Error rendering game: " + e.getMessage());
             System.out.println("Unable to render game view due to an error.");
         }
     }
 
-    public void renderState(String stateName) {
-        System.out.println("Current State: " + stateName);
+    private void renderWaitingScreen() {
+        System.out.println("╔════════════════════════════════════════════════════════════════════════════════╗");
+        System.out.println("║                          WAITING FOR PLAYERS                                   ║");
+        System.out.println("╚════════════════════════════════════════════════════════════════════════════════╝");
+        System.out.println();
+        System.out.println("   Players connected: " + game.getConnectedPlayers() + "/" + game.getNumPlayers());
+        System.out.println("   Waiting for " + (game.getNumPlayers() - game.getConnectedPlayers()) + " more players...");
+        System.out.println();
+        System.out.println("Available commands:");
+        System.out.println("   -chat <message>    - Send a message to other players");
+        System.out.println("   state              - Check current game status");
+        System.out.println("   quit               - Exit the game");
+        System.out.println();
     }
+
 
     private void renderStateView() {
         try {
@@ -45,9 +64,16 @@ public class TUIView {
             }
 
             String stateName = game.getCurrState().stateToString();
-            renderState(stateName);
 
             switch (stateName) {
+                case "No Action" -> {
+                    try {
+                        NoActionStateTUIView view = new NoActionStateTUIView();
+                        System.out.println(view.renderAvailableCommands());
+                    } catch (Exception e) {
+                        System.out.println("No Action state - waiting for game to start");
+                    }
+                }
                 case "Ship Building" -> {
                     try {
                         ShipBuildingStateTUIView view = new ShipBuildingStateTUIView(player.getShip());
@@ -80,14 +106,6 @@ public class TUIView {
                         System.out.println(view.renderAvailableCommands());
                     } catch (Exception e) {
                         System.out.println("Populate Ship state - populate your ship");
-                    }
-                }
-                case "No Action" -> {
-                    try {
-                        NoActionStateTUIView view = new NoActionStateTUIView();
-                        System.out.println(view.renderAvailableCommands());
-                    } catch (Exception e) {
-                        System.out.println("No Action state - waiting for game to start");
                     }
                 }
                 case "Declare Cannon Power Smugglers" -> {

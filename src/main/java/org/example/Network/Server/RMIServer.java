@@ -28,7 +28,7 @@ import java.util.HashMap;
 
 public class RMIServer implements VirtualServer {
 
-    private String getRealIP() throws UnknownHostException, java.net.UnknownHostException {
+    private String getRealIP() throws java.net.UnknownHostException {
         try {
             for (java.net.NetworkInterface ni : java.util.Collections.list(java.net.NetworkInterface.getNetworkInterfaces())) {
                 for (InetAddress address : java.util.Collections.list(ni.getInetAddresses())) {
@@ -147,9 +147,6 @@ public class RMIServer implements VirtualServer {
             }
 
             GameStateSnapshot snapshot = createGameSnapshot(game, player);
-
-            System.out.println("Created snapshot for player " + playerNickname +
-                    " in game " + gameName + " - State: " + snapshot.getStateName());
 
             return snapshot;
 
@@ -305,10 +302,14 @@ public class RMIServer implements VirtualServer {
                 }
 
                 try {
-                    shipData.setBookableComponentsLeft(player.getShip().getBookableComponent());
-                    shipData.setHasTookComponent(player.getShip().getTookComponent() != null);
+                    if (player.getShip().getTookComponent() != null) {
+                        shipData.setTookComponent(player.getShip().getTookComponent().getId());
+                    } else {
+                        shipData.setTookComponent(null);
+                    }
                 } catch (Exception e) {
-                    System.err.println("Error getting component states: " + e.getMessage());
+                    System.err.println("Error setting took component: " + e.getMessage());
+                    e.printStackTrace();
                 }
             }
 
@@ -324,7 +325,6 @@ public class RMIServer implements VirtualServer {
 
         ComponentData[][] grid = new ComponentData[15][15];
 
-        // La ship matrix può essere di dimensioni diverse, gestisci dinamicamente
         int maxRows = Math.min(15, shipMatrix.length);
 
         for (int i = 0; i < maxRows; i++) {
@@ -342,12 +342,13 @@ public class RMIServer implements VirtualServer {
     }
 
     private ComponentData convertComponentToData(org.example.Components.Component component) {
-        if (component == null) return null;
+        if (component == null)
+            return null;
 
         try {
             ComponentData data = new ComponentData();
             data.setId(component.getId());
-            data.setDiscovered(!component.getCovered()); // Nota: getCovered() è probabilmente il contrario di discovered
+            data.setDiscovered(!component.getCovered());
 
             String type = component.getClass().getSimpleName();
             data.setType(type);
@@ -586,7 +587,6 @@ public class RMIServer implements VirtualServer {
             if (manager != null) {
                 Game game = manager.getGame();
                 if (game != null) {
-                    // Usa il nuovo metodo del Game migliorato
                     game.removeConnectedView(view);
                     System.out.println("View unregistered from updates in game: " + gameName);
                 } else {

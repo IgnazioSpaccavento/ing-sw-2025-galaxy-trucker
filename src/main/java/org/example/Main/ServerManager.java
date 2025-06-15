@@ -370,26 +370,10 @@ public class ServerManager {
             playerMap.put(nickname, associatedPlayer);
             game.setNewPlayer(associatedPlayer);
 
-            // Registra il client per le notifiche del Game
             if (game != null) {
                 game.addConnectedView(client);
-                System.out.println("Client registered for game notifications: " + (client instanceof ClientHandler ? "TCP" : "RMI"));
             }
 
-            // DEBUG: Verifica che il player sia stato aggiunto correttamente
-            try {
-                Player testPlayer = game.getPlayerFromNickname(nickname);
-                System.out.println("✅ Player " + nickname + " successfully registered in Game");
-            } catch (Exception e) {
-                System.err.println("❌ Failed to register player " + nickname + " in Game: " + e.getMessage());
-                // Prova con getPlayerFromNickname2
-                try {
-                    Player testPlayer2 = game.getPlayerFromNickname2(nickname);
-                    System.out.println("✅ Player " + nickname + " found via getPlayerFromNickname2");
-                } catch (Exception e2) {
-                    System.err.println("❌ Player " + nickname + " not found in Game at all: " + e2.getMessage());
-                }
-            }
         }
 
         try {
@@ -1004,22 +988,40 @@ public class ServerManager {
     }
 
     public void takeComponent(String nickname) throws RemoteException {
-        try {
-            Player player = game.getPlayerFromNickname(nickname);
-            VirtualView client = getClientByNickname(nickname);
+        System.out.println("DEBUG: takeComponent called for: " + nickname);
+        System.out.println("DEBUG: playerMap keys: " + playerMap.keySet());
 
+        try {
+            Player player = playerMap.get(nickname);
+            VirtualView client = clientMap.get(nickname);
+
+            System.out.println("DEBUG: player found: " + (player != null));
+            System.out.println("DEBUG: client found: " + (client != null));
+
+            if (player == null) {
+                throw new IllegalStateException("Player not found: " + nickname);
+            }
+
+            if (client == null) {
+                throw new IllegalStateException("Client not found: " + nickname);
+            }
+
+            System.out.println("DEBUG: About to call game.getCurrState().takeComponent()");
             game.getCurrState().takeComponent(player);
+            System.out.println("DEBUG: takeComponent() completed successfully");
 
             Component tookComponent = player.getShip().getTookComponent();
-            if (tookComponent != null && client != null) {
+            System.out.println("DEBUG: Took component: " + (tookComponent != null ? tookComponent.getId() : "null"));
 
+            if (tookComponent != null) {
                 if (client instanceof org.example.Network.Client.ClientHandler) {
                     client.receiveMessage("COMPONENT_TAKEN:" + tookComponent.showComponent());
                 }
             }
 
         } catch (Exception e) {
-            VirtualView client = getClientByNickname(nickname);
+            System.out.println("DEBUG: Exception in takeComponent: " + e.getMessage());
+            VirtualView client = clientMap.get(nickname);
             if (client != null) {
                 client.receiveError(e.getMessage());
             }
@@ -1074,7 +1076,6 @@ public class ServerManager {
         try {
             try {
                 try {
-                    // Usa la ShipTUIView per il player
                     ShipTUIView playerView = new ShipTUIView(player.getShip());
                     String shipStr = playerView.renderShip();
                     String recapStr = player.recap();
@@ -1082,12 +1083,10 @@ public class ServerManager {
                     String uncoveredStr = controller.showUncoveredComponent(player);
                     boolean hasUncovered = uncoveredStr != null && !uncoveredStr.isBlank();
 
-                    // Divido in linee
                     String[] shipLines = shipStr.split("\n");
                     String[] recapLines = recapStr.split("\n");
                     String[] uncoveredLines = hasUncovered ? uncoveredStr.split("\n") : new String[0];
 
-                    // Calcolo misure
                     int maxLines = Math.max(shipLines.length, Math.max(recapLines.length, uncoveredLines.length));
                     int shipWidth = shipLines[0].length();
                     int recapWidth = recapLines[0].length();
@@ -1107,7 +1106,6 @@ public class ServerManager {
 
                     combined.append("\n");
 
-                    // Navi nemiche
                     List<String[]> enemyShips = new ArrayList<>();
                     List<String> enemyNames = new ArrayList<>();
                     int maxEnemyLines = 0;
@@ -1126,7 +1124,6 @@ public class ServerManager {
                     }
 
                     if (!enemyShips.isEmpty()) {
-                        // Nomi sopra le navi nemiche
                         for (String name : enemyNames) {
                             combined.append(name);
                             int padding = enemyWidth - name.length();
@@ -1134,7 +1131,6 @@ public class ServerManager {
                         }
                         combined.append("\n");
 
-                        // Riga per riga
                         for (int line = 0; line < maxEnemyLines; line++) {
                             for (int s = 0; s < enemyShips.size(); s++) {
                                 String[] ship = enemyShips.get(s);

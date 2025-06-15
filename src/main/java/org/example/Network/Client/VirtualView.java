@@ -1,5 +1,7 @@
 package org.example.Network.Client;
 
+import org.example.Player;
+
 import java.rmi.Remote;
 import java.rmi.RemoteException;
 import java.util.List;
@@ -29,4 +31,5 @@ public interface VirtualView extends Remote {
     void onShipUpdated(String playerNick) throws RemoteException;
     void onComponentsUpdated() throws RemoteException;
     void refreshView() throws RemoteException;
+
 }

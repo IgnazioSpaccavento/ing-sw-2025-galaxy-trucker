@@ -88,20 +88,15 @@ public class Game {
     public void addConnectedView(VirtualView view) {
         if (!connectedViews.contains(view)) {
             connectedViews.add(view);
-            System.out.println("View registered for updates. Total views: " + connectedViews.size());
         }
     }
 
     public void removeConnectedView(VirtualView view) {
         connectedViews.remove(view);
-        System.out.println("View unregistered from updates. Total views: " + connectedViews.size());
     }
 
     public void notifyAllViews(String eventType, String... params) {
         List<VirtualView> toRemove = new ArrayList<>();
-
-        System.out.println("Notifying " + connectedViews.size() +
-                " views of event: " + eventType + " with params: " + Arrays.toString(params));
 
         for (VirtualView view : connectedViews) {
             try {
@@ -136,7 +131,6 @@ public class Game {
 
         if (!toRemove.isEmpty()) {
             connectedViews.removeAll(toRemove);
-            System.out.println("Removed " + toRemove.size() + " disconnected clients");
         }
     }
 
@@ -149,7 +143,6 @@ public class Game {
     }
 
     public void fireTuiMessage(String message) {
-        System.out.println("TUI Message: " + message);
         fireEvent(EventType.TUI_MESSAGE, message);
     }
 
@@ -171,10 +164,6 @@ public class Game {
         this.currState = newState;
 
         if (oldState == null || !oldState.stateToString().equals(newState.stateToString())) {
-            System.out.println("Game state changed from " +
-                    (oldState != null ? oldState.stateToString() : "null") +
-                    " to " + newState.stateToString());
-
             notifyGameStateChanged();
         }
     }
@@ -444,7 +433,6 @@ public class Game {
             result = result + (i + 1) + "^ place : " + players.get(i).getNickname() + " with " + players.get(i).getCredit() + " points\n";
         }
 
-        // Notifica fine partita
         fireEvent(EventType.GAME_ENDED, result);
 
         return result;
@@ -532,24 +520,6 @@ public class Game {
         return this.connectedPlayers;
     }
 
-    public void printGameState() {
-        System.out.println("=== GAME STATE DEBUG ===");
-        System.out.println("Current State: " + (currState != null ? currState.stateToString() : "null"));
-        System.out.println("Connected Players: " + connectedPlayers.size());
-        System.out.println("Connected Views: " + connectedViews.size());
-        System.out.println("Level: " + level);
-        System.out.println("Num Players: " + numPlayers);
-        if (ranking != null && !ranking.isEmpty()) {
-            System.out.println("Ranking:");
-            for (int i = 0; i < ranking.size(); i++) {
-                MutablePair<Player, Integer> pair = ranking.get(i);
-                System.out.println("  " + (i+1) + ". " + pair.getKey().getNickname() +
-                        " (pos: " + pair.getValue() + ")");
-            }
-        }
-        System.out.println("========================");
-    }
-
     public void fireEvent(EventType eventType, String... params) {
         switch (eventType) {
             case GAME_STATE_CHANGED:
@@ -597,8 +567,6 @@ public class Game {
 
     public void processPlayerAction(String playerNick, String action, Runnable actionCode) {
         try {
-            System.out.println("Processing action: " + action + " for player: " + playerNick);
-
             actionCode.run();
 
             notifyPlayerAction(playerNick, action, "Action completed successfully");

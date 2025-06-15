@@ -13,7 +13,6 @@ import org.example.View.ViewController;
 import org.example.View.TUI.TUIController;
 import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Network.DTO.PlayerShipData;
-import org.example.Network.DTO.ComponentData;
 import org.example.States.NoActionState;
 
 public class RMIClient extends UnicastRemoteObject implements VirtualView {
@@ -62,7 +61,6 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
                 }
             }
         } while (!joined);
-
         runCommandLoop();
     }
 
@@ -72,15 +70,15 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
             return;
         }
 
-        String nickname = associatedPlayer.getNickname();
         String input;
 
-        ui.displayMessage("🎮 Connected! Type '-help' for available commands or 'quit' to exit.");
+        ui.displayMessage("Connected! Type '-help' for available commands or 'quit' to exit.");
 
         do {
             try {
                 input = ui.getUserInput("> ");
-                if (input == null || input.trim().isEmpty()) continue;
+                if (input == null || input.trim().isEmpty())
+                    continue;
 
                 input = input.trim();
 
@@ -88,7 +86,7 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
                     break;
                 }
 
-                processCommand(input, nickname);
+                processCommand(input, associatedPlayer.getNickname());
 
             } catch (Exception e) {
                 ui.displayError("Command failed: " + e.getMessage());
@@ -102,6 +100,10 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
     }
 
     private void scheduleDelayedSync() {
+        scheduleDelayedSyncWithDelay(100);
+    }
+
+    private void scheduleDelayedSyncWithDelay(long delayMs) {
         synchronized (syncLock) {
             if (pendingSyncTask != null) {
                 pendingSyncTask.cancel();
@@ -118,7 +120,7 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
                 }
             };
 
-            syncTimer.schedule(pendingSyncTask, 100);
+            syncTimer.schedule(pendingSyncTask, delayMs);
         }
     }
 
@@ -137,7 +139,6 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
                     syncLocalGameWithSnapshot(snapshot);
                     lastSyncTime = currentTime;
                     updateUIView();
-                    ui.displayMessage("🔄 Synchronized");
                 }
             }
         }
@@ -152,7 +153,6 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
                         syncLocalGameWithSnapshot(snapshot);
                         updateUIView();
                         lastSyncTime = System.currentTimeMillis();
-                        ui.displayMessage("🔄 Synchronized");
                     }
                 } catch (Exception e) {
                     ui.displayError("Sync error: " + e.getMessage());
@@ -170,28 +170,25 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
                 case "-help" -> stub.createNewRequest(gameName, new GetHelpRequest(nickname));
 
                 case "print" -> handlePrintCommand(phrase, nickname);
+
                 case "activate" -> handleActivateCommand(phrase, nickname);
+
                 case "add" -> handleAddCommand(phrase, nickname);
 
                 case "book" -> {
                     handleBookCommand(phrase, nickname);
-                    performImmediateSync();
                 }
                 case "leave" -> {
                     handleLeaveCommand(phrase, nickname);
-                    performImmediateSync();
                 }
                 case "put" -> {
                     handlePutCommand(phrase, nickname);
-                    performImmediateSync();
                 }
                 case "shift" -> {
                     handleShiftCommand(phrase, nickname);
-                    performImmediateSync();
                 }
                 case "take" -> {
                     handleTakeCommand(phrase, nickname);
-                    performImmediateSync();
                 }
 
                 case "choose" -> handleChooseCommand(phrase, nickname);
@@ -209,8 +206,8 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
                 case "-chat" -> handleChatCommand(input, nickname);
 
                 case "refresh" -> {
-                    performSync();
-                    ui.displayMessage("🔄 Manual refresh completed");
+                    performImmediateSync();
+                    ui.displayMessage("Manual refresh completed");
                 }
                 case "status" -> handleStatusCommand(nickname);
 
@@ -225,8 +222,7 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
     private void handleTakeCommand(String[] phrase, String nickname) throws RemoteException {
         if (phrase.length == 4 && phrase[1].equals("uncovered") && phrase[2].equals("component")) {
             try {
-                stub.createNewRequest(gameName, new TakeUncoveredComponent(nickname,
-                        Integer.parseInt(phrase[3])));
+                stub.createNewRequest(gameName, new TakeUncoveredComponent(nickname, Integer.parseInt(phrase[3])));
             } catch (NumberFormatException e) {
                 ui.displayError("Usage: take uncovered component <integer>");
             }
@@ -249,8 +245,7 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
         if (phrase.length == 4 && phrase[1].equals("component")) {
             try {
                 ui.displayMessage("Placing component...");
-                stub.createNewRequest(gameName, new PutComponentRequest(nickname,
-                        Integer.parseInt(phrase[2]), Integer.parseInt(phrase[3])));
+                stub.createNewRequest(gameName, new PutComponentRequest(nickname, Integer.parseInt(phrase[2]), Integer.parseInt(phrase[3])));
             } catch (NumberFormatException e) {
                 ui.displayError("Usage: put component <row> <col>");
             }
@@ -322,6 +317,7 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
             if (snapshot.getPlayerShip() != null) {
                 PlayerShipData shipData = snapshot.getPlayerShip();
                 ui.displayMessage("Has took component: " + shipData.isHasTookComponent());
+                ui.displayMessage("Took component ID: " + shipData.getTookComponent());
                 ui.displayMessage("Bookable slots left: " + shipData.getBookableComponentsLeft());
                 ui.displayMessage("Astronauts: " + shipData.getNumAstronaut());
             }
@@ -513,12 +509,7 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
 
     @Override
     public void onGameStateChanged(String newStateName) throws RemoteException {
-        ui.displayMessage("🎮 Game state changed to: " + newStateName);
         scheduleDelayedSync();
-
-        if (ui instanceof TUIController) {
-            ((TUIController) ui).onGameStateChanged(newStateName);
-        }
     }
 
     @Override
@@ -527,13 +518,14 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
             ((TUIController) ui).onPlayerAction(playerNick, action, details);
         } else {
             if (playerNick.equals("SYSTEM")) {
-                ui.displayMessage("📢 " + details);
+                ui.displayMessage(details);
             } else if (!playerNick.equals(associatedPlayer.getNickname())) {
-                ui.displayMessage("👤 " + playerNick + " " + action +
+                ui.displayMessage(playerNick + " " + action +
                         (details != null && !details.isEmpty() ? " - " + details : ""));
             }
         }
 
+        // Sync solo per azioni di componenti del player corrente, ma con delay per evitare conflitti
         if (playerNick.equals(associatedPlayer.getNickname())) {
             switch (action) {
                 case "takeComponent":
@@ -541,7 +533,8 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
                 case "bookComponent":
                 case "leaveComponent":
                 case "shiftComponent":
-                    performImmediateSync();
+                    // Usa un delay maggiore per permettere al server di completare l'operazione
+                    scheduleDelayedSyncWithDelay(200);
                     break;
             }
         }
@@ -549,18 +542,20 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
 
     @Override
     public void onShipUpdated(String playerNick) throws RemoteException {
-        if (playerNick.equals(associatedPlayer.getNickname())) {
-            performImmediateSync();
-        }
-
         if (ui instanceof TUIController) {
             ((TUIController) ui).onShipUpdated(playerNick);
         } else {
             if (playerNick.equals(associatedPlayer.getNickname())) {
-                ui.displayMessage("🚀 Your ship has been updated!");
+                ui.displayMessage("Your ship has been updated!");
             } else {
-                ui.displayMessage("🚀 " + playerNick + "'s ship has been updated");
+                ui.displayMessage(playerNick + "'s ship has been updated");
             }
+        }
+
+        // Non fare sync automatico qui - sarà gestito da onPlayerAction
+        // Solo per altri player
+        if (!playerNick.equals(associatedPlayer.getNickname())) {
+            scheduleDelayedSync();
         }
     }
 
@@ -569,7 +564,7 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
         if (ui instanceof TUIController) {
             ((TUIController) ui).onComponentsUpdated();
         } else {
-            ui.displayMessage("📦 Available components updated");
+            ui.displayMessage("Available components updated");
         }
     }
 
@@ -600,7 +595,7 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
             boolean serverHasTook = shipData.isHasTookComponent();
             Component localTook = associatedPlayer.getShip().getTookComponent();
 
-            if (serverHasTook && shipData.getTookComponent() != null) {
+            if (shipData.getTookComponent() != null) {
                 Integer serverComponentId = shipData.getTookComponent();
 
                 if (localTook == null || localTook.getId() != serverComponentId) {
@@ -752,10 +747,9 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
 
             syncLocalGameWithSnapshot(snapshot);
             ui.setGameContext(localGame, associatedPlayer);
-            updateUIView();
 
             tuiSetupDone = true;
-            ui.displayMessage("✅ TUI setup completed successfully");
+            ui.displayMessage("TUI setup completed successfully");
 
         } catch (Exception e) {
             ui.displayError("Error setting up client: " + e.getMessage());
@@ -779,7 +773,7 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
                 ((TUIController) ui).cleanup();
             }
 
-            ui.displayMessage("👋 Disconnected from server. Goodbye!");
+            ui.displayMessage("Disconnected from server. Goodbye!");
 
         } catch (RemoteException e) {
             System.err.println("Error during cleanup: " + e.getMessage());
@@ -791,14 +785,14 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
     @Override
     public void setGameName(String gameName) throws RemoteException {
         this.gameName = gameName;
-        ui.displayMessage("🎮 Game name set to: " + gameName);
+        ui.displayMessage("Game name set to: " + gameName);
     }
 
     @Override
     public void associatePlayer(String nick, String color, int level) throws RemoteException {
         Color pColor = getColorFromString(color);
         this.associatedPlayer = new Player(nick, pColor, level);
-        ui.displayMessage("👤 Player associated: " + nick + " (" + color + ", Level " + level + ")");
+        ui.displayMessage("Player associated: " + nick + " (" + color + ", Level " + level + ")");
     }
 
     @Override

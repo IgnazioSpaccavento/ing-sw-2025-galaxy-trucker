@@ -16,9 +16,7 @@ public class TUIController implements ViewController {
 
     private boolean isRemoteClient = false;
     private boolean isInitialized = false;
-
-    private long lastUpdateTime = 0;
-    private static final long UPDATE_COOLDOWN = 500;
+    private boolean suppressUpdate = false;
 
     public TUIController() {
     }
@@ -38,7 +36,7 @@ public class TUIController implements ViewController {
                 }
 
                 isInitialized = true;
-                displayMessage("✅ Game context initialized for player: " + this.player.getNickname());
+                displayMessage("Game context initialized for player: " + this.player.getNickname());
                 updateGameView();
             } else {
                 displayError("Failed to initialize game context: null game or player");
@@ -53,15 +51,15 @@ public class TUIController implements ViewController {
     public void setRemoteClient(boolean isRemote) {
         this.isRemoteClient = isRemote;
         if (isRemote) {
-            displayMessage("🌐 TUI Controller set to remote client mode");
+            displayMessage("TUI Controller set to remote client mode");
         } else {
-            displayMessage("🏠 TUI Controller set to local mode");
+            displayMessage("TUI Controller set to local mode");
         }
     }
 
     @Override
     public void propertyChange(PropertyChangeEvent evt) {
-        if (!isInitialized || isRemoteClient) return;
+        if (!isInitialized || isRemoteClient || suppressUpdate) return;
 
         String propertyName = evt.getPropertyName();
 
@@ -74,7 +72,7 @@ public class TUIController implements ViewController {
                     }
                     break;
                 case "tuiMessage":
-                    displayMessage("📢 " + evt.getNewValue());
+                    displayMessage("" + evt.getNewValue());
                     break;
                 case "playerAction":
                     handlePlayerAction(evt);
@@ -83,7 +81,7 @@ public class TUIController implements ViewController {
                     handleShipUpdated(evt);
                     break;
                 case "componentsUpdated":
-                    displayMessage("📦 Available components updated");
+                    displayMessage("Available components updated");
                     forceUpdate();
                     break;
                 default:
@@ -102,15 +100,21 @@ public class TUIController implements ViewController {
             String details = (String) args[2];
 
             if ("SYSTEM".equals(playerNick)) {
-                displayMessage("📢 " + details);
+                displayMessage(details);
                 if ("gameInitialized".equals(action)) {
                     forceUpdate();
                 }
             } else if (player != null && playerNick.equals(player.getNickname())) {
-                displayMessage("✅ " + action + " completed");
-                forceUpdate();
+                // Per azioni di componenti del player corrente, non mostrare messaggi né fare update
+                // L'update verrà gestito dal sync remoto
+                if (!action.contains("Component") && !action.equals("takeComponent") &&
+                        !action.equals("putComponent") && !action.equals("bookComponent") &&
+                        !action.equals("leaveComponent") && !action.equals("shiftComponent")) {
+                    displayMessage(action + " completed");
+                    forceUpdate();
+                }
             } else {
-                displayMessage("👤 " + playerNick + " " + action +
+                displayMessage(playerNick + " " + action +
                         (details != null && !details.isEmpty() ? " - " + details : ""));
             }
         }
@@ -121,30 +125,25 @@ public class TUIController implements ViewController {
         if (shipArgs != null && shipArgs.length >= 1) {
             String playerNick = (String) shipArgs[0];
             if (player != null && playerNick.equals(player.getNickname())) {
-                displayMessage("🚀 Your ship has been updated!");
-                forceUpdate();
+                displayMessage("Your ship has been updated!");
+                // Non fare update automatico qui per evitare triple stampe
             } else {
-                displayMessage("🚀 " + playerNick + "'s ship has been updated");
+                displayMessage(playerNick + "'s ship has been updated");
             }
         }
     }
 
-    public void onGameStateChanged(String newStateName) {
-        if (!isRemoteClient) return;
-
-        displayMessage("🎮 Game state changed to: " + newStateName);
-        forceUpdate();
-    }
-
+    // Metodi per client remoto - gestiscono le notifiche dal server
     public void onPlayerAction(String playerNick, String action, String details) {
         if (!isRemoteClient) return;
 
         if (playerNick.equals("SYSTEM")) {
-            displayMessage("📢 " + details);
+            displayMessage(details);
             return;
         }
 
         if (player != null && playerNick.equals(player.getNickname())) {
+            // Non mostrare le proprie azioni per evitare duplicati
             return;
         }
 
@@ -156,15 +155,23 @@ public class TUIController implements ViewController {
         if (!isRemoteClient) return;
 
         if (player != null && playerNick.equals(player.getNickname())) {
+            // Aggiorna la vista solo per la nostra nave, ma senza messaggi di conferma
+            // Usiamo un piccolo delay per evitare conflitti con altri sync
+            try {
+                Thread.sleep(50); // Piccolo delay per evitare race conditions
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
             forceUpdate();
             return;
         }
 
-        displayMessage("🚀 " + playerNick + "'s ship has been updated");
+        displayMessage(playerNick + "'s ship has been updated");
     }
 
     public void onComponentsUpdated() {
         if (!isRemoteClient) return;
+        // Non fare nulla per evitare spam di aggiornamenti
     }
 
     public void refreshView() {
@@ -181,7 +188,6 @@ public class TUIController implements ViewController {
             if (isInitialized && tuiView != null && game != null && player != null) {
                 if (game.getCurrState() != null) {
                     updateGameViewInternal();
-                    lastUpdateTime = System.currentTimeMillis();
                 }
             }
         } catch (Exception e) {
@@ -191,6 +197,7 @@ public class TUIController implements ViewController {
 
     private void updateGameViewInternal() {
         try {
+            suppressUpdate = true; // Previeni aggiornamenti ricorsivi
             clearScreen();
             printHeader();
             tuiView.renderGame();
@@ -198,7 +205,8 @@ public class TUIController implements ViewController {
         } catch (Exception e) {
             displayError("Error rendering game view: " + e.getMessage());
             System.err.println("TUIController updateGameView error: " + e.getMessage());
-            e.printStackTrace();
+        } finally {
+            suppressUpdate = false;
         }
     }
 
@@ -228,7 +236,7 @@ public class TUIController implements ViewController {
     @Override
     public void displayError(String error) {
         if (error != null && !error.trim().isEmpty()) {
-            System.err.println("❌ Error: " + error);
+            System.err.println("Error: " + error);
         }
     }
 
@@ -321,24 +329,12 @@ public class TUIController implements ViewController {
         }
     }
 
-    public boolean isRemoteClient() {
-        return isRemoteClient;
-    }
-
-    public boolean isInitialized() {
-        return isInitialized;
-    }
-
     public Game getGame() {
         return game;
     }
 
     public Player getPlayer() {
         return player;
-    }
-
-    public long getLastUpdateTime() {
-        return lastUpdateTime;
     }
 
     public boolean isReady() {
