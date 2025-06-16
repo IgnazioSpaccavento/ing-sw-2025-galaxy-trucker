@@ -2,6 +2,8 @@ package org.example.States.CombatZone.ZoneThree;
 
 import java.awt.Color;
 import java.awt.Point;
+import java.beans.PropertyChangeListener;
+import java.beans.PropertyChangeSupport;
 import java.util.List;
 import java.util.Random;
 
@@ -24,7 +26,7 @@ import org.example.Player;
 import org.example.States.CombatZone.CombatZoneState;
 
 public class DefendCannonFireState extends CombatZoneState {
-
+    private final PropertyChangeSupport support = new PropertyChangeSupport(this);
     Player playerWeak;
     List<CannonFire> cannonFireList;
     CannonFire current;
@@ -39,15 +41,8 @@ public class DefendCannonFireState extends CombatZoneState {
         dices = -1;
     }
 
-    @Override
-    public String getAvailableCommands() {
-        String commands = super.getAvailableCommands();
-
-        commands += " activate\n";
-        commands += " throw dices\n";
-
-
-        return commands;
+    public void addPropertyChangeListener(PropertyChangeListener listener) {
+        support.addPropertyChangeListener(listener);
     }
 
     @Override
@@ -74,6 +69,7 @@ public class DefendCannonFireState extends CombatZoneState {
             current = cannonFireList.getFirst();
         }
         dices = -1;
+        support.firePropertyChange(null, null, null);
     }
 
     @Override
@@ -86,6 +82,7 @@ public class DefendCannonFireState extends CombatZoneState {
         }
         dices = playerWeak.throwDices();
         nextCannonFire();
+        support.firePropertyChange(null, null, null);
     }
 
     private void nextCannonFire() {

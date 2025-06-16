@@ -8,9 +8,12 @@ import org.example.Game;
 import org.example.Player;
 
 import java.awt.*;
+import java.beans.PropertyChangeListener;
+import java.beans.PropertyChangeSupport;
 import java.util.List;
 
 public class DefeatSlaversState extends SlaversState{
+    private final PropertyChangeSupport support = new PropertyChangeSupport(this);
     int lostAstronauts;
     Slavers card;
     int removedAstronauts = 0;
@@ -23,15 +26,8 @@ public class DefeatSlaversState extends SlaversState{
         this.lostAstronauts = lostAstronauts;
     }
 
-    @Override
-    public String getAvailableCommands() {
-        String commands = super.getAvailableCommands();
-
-        commands += "  add astronaut\n";
-        commands += "  remove astronaut\n";
-        commands += "  ready\n";
-
-        return commands;
+    public void addPropertyChangeListener(PropertyChangeListener listener) {
+        support.addPropertyChangeListener(listener);
     }
 
     @Override
@@ -44,6 +40,7 @@ public class DefeatSlaversState extends SlaversState{
         }
         cabin.removeAstronaut(1);
         removedAstronauts++;
+        support.firePropertyChange(null, null, null);
     }
 
     @Override
@@ -65,6 +62,7 @@ public class DefeatSlaversState extends SlaversState{
         }
         cabin.setNumAstronauts(cabin.getNumAstronauts() + 1);
         removedAstronauts--;
+        support.firePropertyChange(null, null, null);
     }
 
     @Override
@@ -79,6 +77,7 @@ public class DefeatSlaversState extends SlaversState{
             throw new IllegalStateException(player.getNickname() + ", you didn't removed all astronauts");
         }
         card.nextPlayer();
+        support.firePropertyChange(null, null, null);
     }
 
     @Override

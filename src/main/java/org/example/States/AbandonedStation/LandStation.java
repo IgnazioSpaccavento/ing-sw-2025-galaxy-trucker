@@ -8,10 +8,13 @@ import org.example.Game;
 import org.example.Player;
 
 import java.awt.*;
+import java.beans.PropertyChangeListener;
+import java.beans.PropertyChangeSupport;
 import java.util.Deque;
 import java.util.List;
 
 public class LandStation extends AbandonedStationState {
+    private final PropertyChangeSupport support = new PropertyChangeSupport(this);
     AbandonedStation card;
     Deque<Integer> enoughAstroPlayers;
 
@@ -22,14 +25,8 @@ public class LandStation extends AbandonedStationState {
         this.enoughAstroPlayers = enoughAstroPlayers;
     }
 
-    @Override
-    public String getAvailableCommands() {
-        String commands = super.getAvailableCommands();
-
-        commands += "  ready\n";
-        commands += "  pass\n";
-
-        return commands;
+    public void addPropertyChangeListener(PropertyChangeListener listener) {
+        support.addPropertyChangeListener(listener);
     }
 
     @Override
@@ -45,6 +42,7 @@ public class LandStation extends AbandonedStationState {
 
         setLandingPlayer(game.getPlayerIndex(player));
         card.nextState();
+        support.firePropertyChange(null, null, null);
     }
 
 
@@ -59,6 +57,7 @@ public class LandStation extends AbandonedStationState {
             card.nextState();
             card.nextState();
         }
+        support.firePropertyChange(null, null, null);
     }
 
     @Override

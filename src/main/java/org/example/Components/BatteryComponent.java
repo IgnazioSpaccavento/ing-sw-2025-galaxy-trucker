@@ -15,7 +15,7 @@ public class BatteryComponent extends Component {
 
     @Override
     public String printComponent() {
-        return "🔋";
+        return "🔋 ";
     }
 
     @Override
@@ -27,7 +27,8 @@ public class BatteryComponent extends Component {
     public String showComponent(){
         String result = "┌─" + getGraphicalConnectionType(front, Direction.FRONT) + "─┐\n";
         result += getGraphicalConnectionType(left, Direction.LEFT) + printComponent() + getGraphicalConnectionType(right, Direction.RIGHT) + "\n";
-        result += capacity + "─" + getGraphicalConnectionType(back, Direction.BACK) + "─┘\n";
+        String greenCapacity = "\u001B[32m" + capacity + "\u001B[0m";
+        result += greenCapacity + "─" + getGraphicalConnectionType(back, Direction.BACK) + "─┘\n";
         return result;
     }
 

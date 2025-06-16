@@ -8,9 +8,12 @@ import org.example.Game;
 import org.example.Player;
 
 import java.awt.*;
+import java.beans.PropertyChangeListener;
+import java.beans.PropertyChangeSupport;
 import java.util.List;
 
 public class ChooseToAttackState extends SlaversState {
+    private final PropertyChangeSupport support = new PropertyChangeSupport(this);
     Slavers card;
     int currentPlayer;
     int lostDays;
@@ -24,14 +27,8 @@ public class ChooseToAttackState extends SlaversState {
         this.credit = credit;
     }
 
-    @Override
-    public String getAvailableCommands() {
-        String commands = super.getAvailableCommands();
-
-        commands += "  pass\n";
-        commands += "  ready\n";
-
-        return commands;
+    public void addPropertyChangeListener(PropertyChangeListener listener) {
+        support.addPropertyChangeListener(listener);
     }
 
     @Override
@@ -39,6 +36,7 @@ public class ChooseToAttackState extends SlaversState {
         if(!allowedToChoose(player, currentPlayer))
             throw new IllegalStateException("Not your turn!");
         card.endCard();
+        support.firePropertyChange(null, null, null);
     }
 
     @Override
@@ -48,11 +46,12 @@ public class ChooseToAttackState extends SlaversState {
         player.setCredit(player.getCredit() + credit);
         game.stepBack(player, lostDays);
         card.endCard();
+        support.firePropertyChange(null, null, null);
     }
 
     @Override
     public String stateToString(){
-        return "Choose To Attack";
+        return "Choose To Attack Slavers";
     }
 
     @Override

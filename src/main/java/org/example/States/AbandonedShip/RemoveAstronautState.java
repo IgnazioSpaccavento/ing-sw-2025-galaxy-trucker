@@ -2,6 +2,8 @@ package org.example.States.AbandonedShip;
 
 import java.awt.Color;
 import java.awt.Point;
+import java.beans.PropertyChangeListener;
+import java.beans.PropertyChangeSupport;
 import java.util.HashMap;
 import java.util.List;
 
@@ -18,6 +20,7 @@ import org.example.Game;
 import org.example.Player;
 
 public class RemoveAstronautState extends AbandonedShipState {
+    private final PropertyChangeSupport support = new PropertyChangeSupport(this);
     int astronautRemoved;
     HashMap<Cabine, Integer> tempAstronauts;
 
@@ -28,15 +31,8 @@ public class RemoveAstronautState extends AbandonedShipState {
         tempAstronauts = new HashMap<>();
     }
 
-    @Override
-    public String getAvailableCommands() {
-        String commands = super.getAvailableCommands();
-
-        commands += "  ready\n";
-        commands += "  choose cabin\n";
-
-
-        return commands;
+    public void addPropertyChangeListener(PropertyChangeListener listener) {
+        support.addPropertyChangeListener(listener);
     }
 
     @Override
@@ -59,6 +55,7 @@ public class RemoveAstronautState extends AbandonedShipState {
         }else{
             throw new IllegalStateException(player.getNickname() + " hasn't removed enough astronauts.");
         }
+        support.firePropertyChange(null, null, null);
     }
 
     @Override
@@ -76,6 +73,7 @@ public class RemoveAstronautState extends AbandonedShipState {
             astronautRemoved++;
             tempAstronauts.put(cabine, tempAstronauts.get(cabine) + 1);
         }
+        support.firePropertyChange(null, null, null);
     }
 
     @Override
@@ -84,9 +82,7 @@ public class RemoveAstronautState extends AbandonedShipState {
     }
 
     @Override
-    public void activate(Player player, BatteryComponent batteryComponent) {
-        throw new IllegalStateException("Wrong State");
-    }
+    public void activate(Player player, BatteryComponent batteryComponent) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void addAstronaut(Player player, Cabine cabin) {
@@ -94,22 +90,16 @@ public class RemoveAstronautState extends AbandonedShipState {
     }
 
     @Override
-    public void addBattery(Player player, BatteryComponent batteryComponent) {
-        throw new IllegalStateException("Wrong State");
-    }
+    public void addBattery(Player player, BatteryComponent batteryComponent) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void addCargo(Player player, Color color, CargoHold cargoHold) {
-        throw new IllegalStateException("Wrong State");
-    }
+    public void addCargo(Player player, Color color, CargoHold cargoHold) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void addCargo(Player player, Color color){throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void addCargos(Player player, List<MutablePair<Point, Color>> addedCargo) {
-        throw new IllegalStateException("Wrong State");
-    }
+    public void addCargos(Player player, List<MutablePair<Point, Color>> addedCargo) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void bookComponent(Player player) {
@@ -117,9 +107,7 @@ public class RemoveAstronautState extends AbandonedShipState {
     }
 
     @Override
-    public void chooseCabine(Player player, Cabine cabine, int chosen) {
-        throw new IllegalStateException("Wrong State");
-    }
+    public void chooseCabine(Player player, Cabine cabine, int chosen) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void chooseCabineComponent(Player player, Cabine cabine, int astros) {

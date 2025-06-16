@@ -83,14 +83,6 @@ public abstract class GameState {
 
     public boolean allowedToChoose(Player player, int allowedIndex){return game.getPlayerIndex(player) == allowedIndex;}
 
-    public String printShip(Player player) {
-        return player.getShip().printShip();
-    }
-
-    public String printShipLegend(Player player) {
-        return player.getShip().printShipLegend();
-    }
-
     public abstract String printBookedComponent(Player player);
 
     public abstract String printTookComponent(Player player);

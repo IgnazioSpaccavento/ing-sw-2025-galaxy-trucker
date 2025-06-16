@@ -52,6 +52,9 @@ public class AbandonedShip extends AdventureCard {
     public int getNumNeededAstronaut() {
         return numNeededAstronaut;
     }
+    public int getReward() {
+        return reward;
+    }
     public int getLostDays() {return lostDays;}
     public void nextState(){
         if(this.phases.peek() != null)

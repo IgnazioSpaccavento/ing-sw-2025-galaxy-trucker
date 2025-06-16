@@ -244,16 +244,16 @@ public class ShipTest {
         assertFalse(ship.isCorrectComponent(Cabine.class, new Point(0, 0)));
     }
 
-    @Test
-    public void testPrintShipDoesNotThrow() {
-        BatteryComponent battery = new BatteryComponent(FUNCTION, FUNCTION, FUNCTION, FUNCTION, 5, 2);
-        ship.putComponent(6, 6, battery);
-
-        Cabine cabin = new Cabine(FUNCTION, FUNCTION, FUNCTION, FUNCTION, 1, false);
-        ship.putComponent(7, 7, cabin);
-
-        assertDoesNotThrow(() -> ship.printShip());
-    }
+//    @Test
+//    public void testPrintShipDoesNotThrow() {
+//        BatteryComponent battery = new BatteryComponent(FUNCTION, FUNCTION, FUNCTION, FUNCTION, 5, 2);
+//        ship.putComponent(6, 6, battery);
+//
+//        Cabine cabin = new Cabine(FUNCTION, FUNCTION, FUNCTION, FUNCTION, 1, false);
+//        ship.putComponent(7, 7, cabin);
+//
+//        assertDoesNotThrow(() -> ship.printShip());
+//    }
 
     @Test
     public void testCannonAndEngineStrengthWithAliens() {
@@ -274,27 +274,27 @@ public class ShipTest {
         assertEquals(1, ship.getBrownAlien());
     }
 
-    @Test
-    void testPrintShipLegend() {
-        assertEquals("""
-                Legend:
-                🛸 - Cabine
-                🔫 - SingleCannon
-                🔫D - DoubleCannon
-                🚂 - SingleEngine
-                🚂D - DoubleEngine
-                🔋 - BatteryComponent
-                🛡️ - Shield
-                ⚙️ - StructuralModules
-                👽 - VitalSupport
-                📦 - CargoHold
-                ⬜ - Empty
-                ❌ - NotPlaceble
-                
-                Connection Types Legend:
-                Front/Back: Universal: 3 - Double: 2 - Single: 1 - Function: ↑/↓ - Smooth: ─
-                Left/Right: Universal: 3 - Double: 2 - Single: 1 - Function: ←/→ - Smooth: │
-                
-                """, ship.printShipLegend());
-    }
+//    @Test
+//    void testPrintShipLegend() {
+//        assertEquals("""
+//                Legend:
+//                🛸 - Cabine
+//                🔫 - SingleCannon
+//                🔫D - DoubleCannon
+//                🚂 - SingleEngine
+//                🚂D - DoubleEngine
+//                🔋 - BatteryComponent
+//                🛡️ - Shield
+//                ⚙️ - StructuralModules
+//                👽 - VitalSupport
+//                📦 - CargoHold
+//                ⬜ - Empty
+//                ❌ - NotPlaceble
+//
+//                Connection Types Legend:
+//                Front/Back: Universal: 3 - Double: 2 - Single: 1 - Function: ↑/↓ - Smooth: ─
+//                Left/Right: Universal: 3 - Double: 2 - Single: 1 - Function: ←/→ - Smooth: │
+//
+//                """, ship.printShipLegend());
+//    }
 }

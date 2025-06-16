@@ -43,23 +43,6 @@ public class ShipBuildingStateTest {
     }
 
     @Test
-    void testGetAvailableCommands() {
-        assertEquals("  quit                   - Exit the game\n" +
-                "  state                  - Shows the current game status\n" +
-                "  chat                   - Send a message to the chat\n" +
-                "  print ship             - Display a visualization of your ship\n" +
-                "  print ship legend      - Show components legend\n" +
-                "  take component            - Take a component from the deck\n" +
-                "  book component            - Book a component\n" +
-                "  take booked component     - Get a reserved component (requires index)\n" +
-                "  put component             - Place a component on the ship (requires coordinates)\n" +
-                "  shift component           - Rotate the current component\n" +
-                "  leave component           - Discard the current component\n" +
-                "  ready                     - Report that you have finished building the ship\n" +
-                "  show booked components    - Print booked components\n",state.getAvailableCommands());
-    }
-
-    @Test
     void testShiftClockWise90Throws() {
         assertThrows(NullPointerException.class, () ->state.shiftClockWise90(player));
     }

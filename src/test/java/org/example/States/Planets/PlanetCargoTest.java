@@ -100,18 +100,6 @@ class PlanetCargoTest {
     }
 
     @Test
-    void testGetAvailableCommands() {
-        assertEquals("  quit                   - Exit the game\n" +
-                "  state                  - Shows the current game status\n" +
-                "  chat                   - Send a message to the chat\n" +
-                "  print ship             - Display a visualization of your ship\n" +
-                "  print ship legend      - Show components legend\n" +
-                "  add cargo\n" +
-                "  remove cargo\n" +
-                "  ready\n",state.getAvailableCommands());
-    }
-
-    @Test
     void testAddCargo() {
 
         assertThrows(IllegalArgumentException.class, () -> state.addCargo(player3, Color.BLUE, cargo1));

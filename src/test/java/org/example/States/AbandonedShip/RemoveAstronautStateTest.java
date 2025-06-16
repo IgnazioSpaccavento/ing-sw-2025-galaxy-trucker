@@ -130,14 +130,6 @@ class RemoveAstronautStateTest {
     }
 
     @Test
-    public void testGetAvailableCommands() {
-        String commands = state.getAvailableCommands();
-
-        assertTrue(commands.contains("ready\n"));
-        assertTrue(commands.contains("choose cabin\n"));
-    }
-
-    @Test
     void testAllMethodsThrowIllegalStateException() {
         assertThrows(IllegalStateException.class, () -> state.activate(player1, null));
         assertThrows(IllegalStateException.class, () -> state.addAstronaut(player1, null));

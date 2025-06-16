@@ -1,4 +1,5 @@
 package org.example.States;
+
 import org.example.*;
 import org.example.AdventureCard.AdventureCard;
 import org.example.AdventureCard.CombatZone;
@@ -6,11 +7,18 @@ import org.example.Components.*;
 import org.example.DataStructures.MutablePair;
 
 import java.awt.*;
+import java.beans.PropertyChangeListener;
+import java.beans.PropertyChangeSupport;
 import java.util.List;
 
 public class DrawCardState extends GameState {
+    private final PropertyChangeSupport support = new PropertyChangeSupport(this);
     public DrawCardState(Game game) {
         super(game);
+    }
+
+    public void addPropertyChangeListener(PropertyChangeListener listener) {
+        support.addPropertyChangeListener(listener);
     }
 
     @Override
@@ -25,18 +33,10 @@ public class DrawCardState extends GameState {
                 return drawCard(player);
             }
             card.playCard(game);
+            support.firePropertyChange(null, null, null);
             return card;
         }
         return null;
-    }
-
-    @Override
-    public String getAvailableCommands() {
-        String commands = super.getAvailableCommands();
-
-        commands += "  draw card       - Take a card from the deck\n";
-
-        return commands;
     }
 
     @Override
@@ -45,6 +45,7 @@ public class DrawCardState extends GameState {
         List<MutablePair<Player, Integer>> newRanking = game.getRanking();
         newRanking.remove(game.getPlayerIndex(player));
         game.setRanking(newRanking);
+        support.firePropertyChange(null, null, null);
     }
 
     @Override

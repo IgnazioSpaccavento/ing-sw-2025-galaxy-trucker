@@ -47,22 +47,9 @@ public class LandShipTest {
         state = new LandShip(game, card);
     }
 
-
-
     @Test
     public void testStateToString() {
         assertEquals("Land Ship", state.stateToString());
-    }
-
-    @Test
-    void testGetAvailableCommands() {
-        assertEquals("  quit                   - Exit the game\n" +
-                "  state                  - Shows the current game status\n" +
-                "  chat                   - Send a message to the chat\n" +
-                "  print ship             - Display a visualization of your ship\n" +
-                "  print ship legend      - Show components legend\n" +
-                "  ready\n" +
-                "  pass\n",state.getAvailableCommands());
     }
 
     @Test

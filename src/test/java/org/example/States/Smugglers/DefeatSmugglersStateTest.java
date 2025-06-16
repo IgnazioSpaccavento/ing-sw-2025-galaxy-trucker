@@ -33,7 +33,7 @@ class DefeatSmugglersStateTest {
     void setup() {
         game = new Game();
         player = new Player("TestPlayer", Color.RED, 1);
-        player1 = new Player("Giovanni", Color.RED, 1);
+        player1 = new Player("Giovanni", Color.YELLOW, 1);
         player2 = new Player("Allegra", Color.GREEN, 1);
         ranking = new ArrayList<>();
         ranking.add(new MutablePair<>(player1, 0));
@@ -59,20 +59,6 @@ class DefeatSmugglersStateTest {
     @Test
     void testStateToString() {
         assertEquals("Defeat Smugglers",  state.stateToString());
-    }
-
-    @Test
-    void testGetAvailableCommands() {
-        assertEquals("  quit                   - Exit the game\n" +
-                "  state                  - Shows the current game status\n" +
-                "  chat                   - Send a message to the chat\n" +
-                "  print ship             - Display a visualization of your ship\n" +
-                "  print ship legend      - Show components legend\n" +
-                "  remove cargo\n" +
-                "  add cargo\n" +
-                "  ready\n" +
-                "  add battery\n" +
-                "  remove battery\n",state.getAvailableCommands());
     }
 
     @Test

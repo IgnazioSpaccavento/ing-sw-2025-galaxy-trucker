@@ -1,7 +1,9 @@
 package org.example.Network.Server;
 
+import java.net.InetAddress;
 import java.rmi.AlreadyBoundException;
 import java.rmi.RemoteException;
+import java.rmi.UnknownHostException;
 import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
 import java.rmi.server.UnicastRemoteObject;
@@ -13,13 +15,40 @@ import org.example.Network.Client.VirtualView;
 import org.example.Network.Lobby.Lobby;
 import org.example.Network.RequestHandlers.ClientRequest;
 
+import org.example.Network.DTO.GameStateSnapshot;
+import org.example.Network.DTO.PlayerShipData;
+import org.example.Network.DTO.ComponentData;
+import org.example.Player;
+
+import java.awt.Color;
+import java.util.List;
+import java.util.ArrayList;
+import java.util.Map;
+import java.util.HashMap;
+
 public class RMIServer implements VirtualServer {
-    public void startServer(int PORT) throws AlreadyBoundException {
-        String myIP = "localhost";
 
+    private String getRealIP() throws java.net.UnknownHostException {
+        try {
+            for (java.net.NetworkInterface ni : java.util.Collections.list(java.net.NetworkInterface.getNetworkInterfaces())) {
+                for (InetAddress address : java.util.Collections.list(ni.getInetAddresses())) {
+                    if (!address.isLoopbackAddress() && address instanceof java.net.Inet4Address) {
+                        return address.getHostAddress();
+                    }
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return InetAddress.getLocalHost().getHostAddress();
+    }
+
+    public void startServer(int PORT) throws AlreadyBoundException, UnknownHostException, java.net.UnknownHostException {
+        String myIP = getRealIP();
         System.setProperty("java.rmi.server.hostname", myIP);
-        System.setProperty("java.rmi.server.useCodebaseOnly", "false");
+        System.out.println("Server IP set to: " + myIP);
 
+        System.setProperty("java.rmi.server.useCodebaseOnly", "false");
         try {
             UnicastRemoteObject.exportObject(this, PORT);
         } catch (RemoteException e){
@@ -42,35 +71,13 @@ public class RMIServer implements VirtualServer {
 
     @Override
     public void connect(VirtualView client) throws RemoteException, IllegalAccessException {
-            int choice = client.chooseMode();
-            String gameName;
+        int choice = client.chooseMode();
+        String gameName;
 
-            Set<String> activeGames = Lobby.getActiveGames();
-            if (choice == 1){
-                if (activeGames.isEmpty()) {
-                    client.receiveError("No active games available, create a new one.");
-                    do{
-                        gameName = client.selectGameName();
-                        if(activeGames.contains(gameName))
-                            client.receiveError("This game name is already taken!");
-                    }while(activeGames.contains(gameName));
-                    Lobby.createNew(gameName);
-                }
-                else{
-                    do{
-                        client.receiveMessage("Insert the name of the game you want to join in among these:");
-                        for(String aG : activeGames)
-                            client.receiveMessage("Room: " + aG);
-
-                        gameName = client.selectGame();
-                        if(!activeGames.contains(gameName))
-                            client.receiveError("This game does not exist! Try again.");
-                    }while(!activeGames.contains(gameName));
-                }
-
-                client.setGameName(gameName);
-            }
-            else{
+        Set<String> activeGames = Lobby.getActiveGames();
+        if (choice == 1){
+            if (activeGames.isEmpty()) {
+                client.receiveError("No active games available, create a new one.");
                 do{
                     gameName = client.selectGameName();
                     if(activeGames.contains(gameName))
@@ -78,14 +85,317 @@ public class RMIServer implements VirtualServer {
                 }while(activeGames.contains(gameName));
                 Lobby.createNew(gameName);
             }
+            else{
+                do{
+                    client.receiveMessage("Insert the name of the game you want to join in among these:");
+                    for(String aG : activeGames)
+                        client.receiveMessage("Room: " + aG);
 
-            ServerManager manager = Lobby.getExisting(gameName);
-            manager.connect(client);
+                    gameName = client.selectGame();
+                    if(!activeGames.contains(gameName))
+                        client.receiveError("This game does not exist! Try again.");
+                }while(!activeGames.contains(gameName));
+            }
+
+            client.setGameName(gameName);
+        }
+        else{
+            do{
+                gameName = client.selectGameName();
+                if(activeGames.contains(gameName))
+                    client.receiveError("This game name is already taken!");
+            }while(activeGames.contains(gameName));
+            Lobby.createNew(gameName);
+            client.setGameName(gameName);
+        }
+
+        ServerManager manager = Lobby.getExisting(gameName);
+        manager.connect(client);
     }
 
     @Override
-    public Game getGame(String gameName) throws RemoteException {
-        return Lobby.getExisting(gameName).getGame();
+    public GameStateSnapshot getGameSnapshot(String gameName, String playerNickname) throws RemoteException {
+        try {
+            ServerManager manager = Lobby.getExisting(gameName);
+            if (manager == null) {
+                throw new RemoteException("Game not found: " + gameName);
+            }
+
+            Game game = manager.getGame();
+            if (game == null) {
+                throw new RemoteException("Game object is null for: " + gameName);
+            }
+
+            Player player = null;
+
+            try {
+                player = game.getPlayerFromNickname(playerNickname);
+            } catch (IllegalStateException e) {
+                try {
+                    player = game.getPlayerFromNickname2(playerNickname);
+                } catch (IllegalStateException e2) {
+                    for (Player connectedPlayer : game.getConnectedPlayersList()) {
+                        if (connectedPlayer.getNickname().equals(playerNickname)) {
+                            player = connectedPlayer;
+                            break;
+                        }
+                    }
+                    if (player == null) {
+                        throw new RemoteException("Player not found: " + playerNickname);
+                    }
+                }
+            }
+
+            GameStateSnapshot snapshot = createGameSnapshot(game, player);
+
+            return snapshot;
+
+        } catch (Exception e) {
+            System.err.println("Error creating game snapshot for " + playerNickname +
+                    " in game " + gameName + ": " + e.getMessage());
+            e.printStackTrace();
+            throw new RemoteException("Error creating game snapshot: " + e.getMessage());
+        }
+    }
+
+    private GameStateSnapshot createGameSnapshot(Game game, Player player) {
+        GameStateSnapshot snapshot = new GameStateSnapshot();
+
+        try {
+            snapshot.setLevel(game.getLevel());
+            snapshot.setNumPlayers(game.getNumPlayers());
+            snapshot.setStateName(game.getCurrState() != null ? game.getCurrState().stateToString() : "Unknown");
+
+            PlayerShipData playerShipData = convertPlayerToShipData(player);
+            snapshot.setPlayerShip(playerShipData);
+
+            Map<String, PlayerShipData> allPlayersData = new HashMap<>();
+            Map<String, PlayerShipData> otherPlayersShips = new HashMap<>();
+
+            List<Player> allPlayers = game.getConnectedPlayersList();
+
+            for (Player p : allPlayers) {
+                PlayerShipData shipData = convertPlayerToShipData(p);
+                allPlayersData.put(p.getNickname(), shipData);
+
+                if (!p.getNickname().equals(player.getNickname())) {
+                    otherPlayersShips.put(p.getNickname(), shipData);
+                }
+            }
+
+            snapshot.setAllPlayersData(allPlayersData);
+            snapshot.setOtherPlayersShips(otherPlayersShips);
+
+            try {
+                var ranking = game.getRanking();
+                if (ranking != null && !ranking.isEmpty()) {
+                    for (var rankEntry : ranking) {
+                        Player rankedPlayer = rankEntry.getKey();
+                        int position = rankEntry.getValue();
+
+                        PlayerShipData existingData = allPlayersData.get(rankedPlayer.getNickname());
+                        if (existingData != null) {
+                            existingData.setPosition(position);
+                        }
+                    }
+                }
+            } catch (Exception e) {
+                System.err.println("Error processing ranking: " + e.getMessage());
+            }
+
+            try {
+                addStateSpecificData(snapshot, game, player);
+            } catch (Exception e) {
+                System.err.println("Error adding state-specific data: " + e.getMessage());
+            }
+
+        } catch (Exception e) {
+            System.err.println("Error creating snapshot: " + e.getMessage());
+            e.printStackTrace();
+        }
+
+        return snapshot;
+    }
+
+    private void addStateSpecificData(GameStateSnapshot snapshot, Game game, Player player) {
+        try {
+            String stateName = game.getCurrState().stateToString();
+
+            if ("Ship Building".equals(stateName)) {
+                snapshot.setComponentsCount(game.getAllComponents().size());
+
+                List<ComponentData> bookedComponents = new ArrayList<>();
+                try {
+                    int bookedCount = 2 - player.getShip().getBookableComponent();
+
+                    for (int i = 0; i < bookedCount && i < 2; i++) {
+                        try {
+                            var component = player.getShip().getBookedComponent(i);
+                            if (component != null) {
+                                bookedComponents.add(convertComponentToData(component));
+                            }
+                        } catch (Exception e) {
+                            break;
+                        }
+                    }
+                } catch (Exception e) {
+                    System.err.println("Error getting booked components: " + e.getMessage());
+                }
+                snapshot.setBookedComponents(bookedComponents);
+
+                try {
+                    if (player.getShip().getTookComponent() != null) {
+                        snapshot.setTookComponent(convertComponentToData(player.getShip().getTookComponent()));
+                    }
+                } catch (Exception e) {
+                    System.err.println("Error getting took component: " + e.getMessage());
+                }
+            }
+
+            try {
+                var smallDecks = game.getSmallDecks();
+                if (smallDecks != null) {
+                    snapshot.setDecksCount(smallDecks.size());
+                }
+            } catch (Exception e) {
+                System.err.println("Error getting decks info: " + e.getMessage());
+            }
+
+        } catch (Exception e) {
+            System.err.println("Error in addStateSpecificData: " + e.getMessage());
+        }
+    }
+
+    private PlayerShipData convertPlayerToShipData(Player player) {
+        PlayerShipData shipData = new PlayerShipData();
+
+        try {
+            shipData.setPlayerNickname(player.getNickname());
+            shipData.setPlayerColor(getColorString(player.getColor()));
+            shipData.setCredit(player.getCredit());
+
+            if (player.getShip() != null) {
+                shipData.setNumAstronaut(player.getShip().getNumAstronaut());
+                shipData.setExposedConnectors(player.getShip().getExposedConnectors());
+
+                try {
+                    List<String> cargoStrings = new ArrayList<>();
+                    for (Color color : player.getShip().getCargo()) {
+                        cargoStrings.add(getColorString(color));
+                    }
+                    shipData.setCargoList(cargoStrings);
+                } catch (Exception e) {
+                    System.err.println("Error converting cargo: " + e.getMessage());
+                }
+
+                try {
+                    ComponentData[][] grid = convertShipGrid(player.getShip().getShipMatrix());
+                    shipData.setShipGrid(grid);
+                } catch (Exception e) {
+                    System.err.println("Error converting ship grid: " + e.getMessage());
+                }
+
+                try {
+                    List<ComponentData> lostComponents = new ArrayList<>();
+                    for (var comp : player.getShip().getLostComponents()) {
+                        lostComponents.add(convertComponentToData(comp));
+                    }
+                    shipData.setLostComponents(lostComponents);
+                } catch (Exception e) {
+                    System.err.println("Error converting lost components: " + e.getMessage());
+                }
+
+                try {
+                    if (player.getShip().getTookComponent() != null) {
+                        shipData.setTookComponent(player.getShip().getTookComponent().getId());
+                    } else {
+                        shipData.setTookComponent(null);
+                    }
+                } catch (Exception e) {
+                    System.err.println("Error setting took component: " + e.getMessage());
+                    e.printStackTrace();
+                }
+
+                try {
+                    shipData.setBookableComponentsLeft(player.getShip().getBookableComponent());
+                } catch (Exception e) {
+                    System.err.println("Error checking booked components: " + e.getMessage());
+                    e.printStackTrace();
+                }
+            }
+
+        } catch (Exception e) {
+            System.err.println("Error converting player to ship data: " + e.getMessage());
+        }
+
+        return shipData;
+    }
+
+    private ComponentData[][] convertShipGrid(org.example.Components.Component[][] shipMatrix) {
+        if (shipMatrix == null) return new ComponentData[15][15];
+
+        ComponentData[][] grid = new ComponentData[15][15];
+        int maxRows = Math.min(15, shipMatrix.length);
+
+        for (int i = 0; i < maxRows; i++) {
+            if (shipMatrix[i] != null) {
+                int maxCols = Math.min(15, shipMatrix[i].length);
+                for (int j = 0; j < maxCols; j++) {
+                    if (shipMatrix[i][j] != null) {
+                        grid[i][j] = convertComponentToData(shipMatrix[i][j]);
+                    }
+                }
+            }
+        }
+
+        return grid;
+    }
+
+    private ComponentData convertComponentToData(org.example.Components.Component component) {
+        if (component == null)
+            return null;
+
+        try {
+            ComponentData data = new ComponentData();
+            data.setId(component.getId());
+            data.setDiscovered(!component.getCovered());
+
+            String type = component.getClass().getSimpleName();
+            data.setType(type);
+            data.setName(type);
+
+            if (component.getFront() != null) {
+                data.setFrontConnection(component.getFront().toString());
+            }
+            if (component.getRight() != null) {
+                data.setRightConnection(component.getRight().toString());
+            }
+            if (component.getBack() != null) {
+                data.setBackConnection(component.getBack().toString());
+            }
+            if (component.getLeft() != null) {
+                data.setLeftConnection(component.getLeft().toString());
+            }
+
+            return data;
+
+        } catch (Exception e) {
+            System.err.println("Error converting component to data: " + e.getMessage());
+            return null;
+        }
+    }
+
+    private String getColorString(Color color) {
+        if (color == null) return "unknown";
+
+        if (color.equals(Color.RED)) return "red";
+        if (color.equals(Color.BLUE)) return "blue";
+        if (color.equals(Color.GREEN)) return "green";
+        if (color.equals(Color.YELLOW)) return "yellow";
+        if (color.equals(Color.BLACK)) return "black";
+        if (color.equals(Color.WHITE)) return "white";
+
+        return "unknown";
     }
 
     @Override
@@ -133,10 +443,10 @@ public class RMIServer implements VirtualServer {
         Lobby.getExisting(gameName).chooseDoubleEngine(nickname, x, y, r, c);
     }
 
-   @Override
-   public void choosePlanet(String gameName, String nickname, int indexOfPlanet) throws RemoteException{
-       Lobby.getExisting(gameName).choosePlanet(nickname, indexOfPlanet);
-   }
+    @Override
+    public void choosePlanet(String gameName, String nickname, int indexOfPlanet) throws RemoteException{
+        Lobby.getExisting(gameName).choosePlanet(nickname, indexOfPlanet);
+    }
 
     @Override
     public void declareDoubleCannon(String gameName, String nickname, int x, int y) throws RemoteException{
@@ -256,5 +566,71 @@ public class RMIServer implements VirtualServer {
     @Override
     public void takeUncoveredComponent(String gameName, String nickname, int index) throws RemoteException {
         Lobby.getExisting(gameName).takeUncoveredComponent(nickname, index);
+    }
+
+    @Override
+    public void registerForUpdates(String gameName, VirtualView view) throws RemoteException {
+        try {
+            ServerManager manager = Lobby.getExisting(gameName);
+            if (manager != null) {
+                Game game = manager.getGame();
+                if (game != null) {
+                    game.addConnectedView(view);
+                    System.out.println("View registered for updates in game: " + gameName +
+                            " (Total views: " + game.getConnectedPlayersList().size() + ")");
+                } else {
+                    throw new RemoteException("Game object is null for: " + gameName);
+                }
+            } else {
+                throw new RemoteException("Game not found: " + gameName);
+            }
+        } catch (Exception e) {
+            System.err.println("Error registering view for updates: " + e.getMessage());
+            throw new RemoteException("Failed to register for updates: " + e.getMessage());
+        }
+    }
+
+    @Override
+    public void unregisterFromUpdates(String gameName, VirtualView view) throws RemoteException {
+        try {
+            ServerManager manager = Lobby.getExisting(gameName);
+            if (manager != null) {
+                Game game = manager.getGame();
+                if (game != null) {
+                    game.removeConnectedView(view);
+                    System.out.println("View unregistered from updates in game: " + gameName);
+                } else {
+                    System.err.println("Game object is null for unregistration: " + gameName);
+                }
+            } else {
+                System.err.println("Game not found for unregistration: " + gameName);
+            }
+        } catch (Exception e) {
+            System.err.println("Error unregistering view: " + e.getMessage());
+        }
+    }
+
+    public void printServerStatus() {
+        System.out.println("=== RMI SERVER STATUS ===");
+        Set<String> activeGames = Lobby.getActiveGames();
+        System.out.println("Active games: " + activeGames.size());
+
+        for (String gameName : activeGames) {
+            try {
+                ServerManager manager = Lobby.getExisting(gameName);
+                if (manager != null) {
+                    Game game = manager.getGame();
+                    if (game != null) {
+                        System.out.println("Game: " + gameName +
+                                " - Players: " + game.getConnectedPlayers() +
+                                " - State: " + (game.getCurrState() != null ?
+                                game.getCurrState().stateToString() : "null"));
+                    }
+                }
+            } catch (Exception e) {
+                System.err.println("Error getting status for game " + gameName + ": " + e.getMessage());
+            }
+        }
+        System.out.println("========================");
     }
 }
