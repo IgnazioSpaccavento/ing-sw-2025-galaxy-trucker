@@ -546,6 +546,7 @@ public abstract class Ship{
         }
     }
 
+
     public void forceClearTookComponent() {
         this.tookComponent = null;
     }

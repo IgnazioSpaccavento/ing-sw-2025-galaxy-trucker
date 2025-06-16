@@ -9,6 +9,7 @@ import java.rmi.registry.Registry;
 import java.rmi.server.UnicastRemoteObject;
 import java.util.Set;
 
+import org.example.Components.Component;
 import org.example.Game;
 import org.example.Main.ServerManager;
 import org.example.Network.Client.VirtualView;
@@ -224,10 +225,10 @@ public class RMIServer implements VirtualServer {
             if ("Ship Building".equals(stateName)) {
                 snapshot.setComponentsCount(game.getAllComponents().size());
 
+                // Componenti prenotati
                 List<ComponentData> bookedComponents = new ArrayList<>();
                 try {
                     int bookedCount = 2 - player.getShip().getBookableComponent();
-
                     for (int i = 0; i < bookedCount && i < 2; i++) {
                         try {
                             var component = player.getShip().getBookedComponent(i);
@@ -244,11 +245,24 @@ public class RMIServer implements VirtualServer {
                 snapshot.setBookedComponents(bookedComponents);
 
                 try {
-                    if (player.getShip().getTookComponent() != null) {
-                        snapshot.setTookComponent(convertComponentToData(player.getShip().getTookComponent()));
+                    Component tookComponent = player.getShip().getTookComponent();
+                    if (tookComponent != null) {
+                        ComponentData tookComponentData = convertComponentToData(tookComponent);
+                        snapshot.setTookComponent(tookComponentData);
+
+                        System.err.println("SERVER: Sending took component ID " + tookComponent.getId() +
+                                " type " + tookComponent.getClass().getSimpleName());
+                        System.err.println("SERVER: Front=" + tookComponent.getFront() +
+                                " Right=" + tookComponent.getRight() +
+                                " Back=" + tookComponent.getBack() +
+                                " Left=" + tookComponent.getLeft());
+                    } else {
+                        snapshot.setTookComponent(null);
+                        System.err.println("SERVER: No took component for player " + player.getNickname());
                     }
                 } catch (Exception e) {
                     System.err.println("Error getting took component: " + e.getMessage());
+                    e.printStackTrace();
                 }
             }
 
@@ -263,6 +277,7 @@ public class RMIServer implements VirtualServer {
 
         } catch (Exception e) {
             System.err.println("Error in addStateSpecificData: " + e.getMessage());
+            e.printStackTrace();
         }
     }
 
@@ -364,6 +379,9 @@ public class RMIServer implements VirtualServer {
             data.setType(type);
             data.setName(type);
 
+            System.err.println("SERVER: Converting component ID " + component.getId() +
+                    " type " + type + " class " + component.getClass().getName());
+
             if (component.getFront() != null) {
                 data.setFrontConnection(component.getFront().toString());
             }
@@ -381,6 +399,7 @@ public class RMIServer implements VirtualServer {
 
         } catch (Exception e) {
             System.err.println("Error converting component to data: " + e.getMessage());
+            e.printStackTrace();
             return null;
         }
     }
