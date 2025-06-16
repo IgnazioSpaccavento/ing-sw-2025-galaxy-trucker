@@ -1,7 +1,7 @@
 package org.example.Network.Client;
 
 import org.example.Network.Server.VirtualServer;
-import org.example.View.GUI.GUIController;
+import org.example.View.GUI.GUIView;
 import org.example.View.TUI.TUIController;
 import org.example.View.ViewController;
 
@@ -15,7 +15,8 @@ import java.rmi.registry.Registry;
 
 public class ClientFactory {
     public static void createRMIClient(boolean useGUI) throws Exception {
-        ViewController ui = useGUI ? new GUIController() : new TUIController();
+        // CORREZIONE: Usa il controller dell'FXML invece di crearne uno nuovo
+        ViewController ui = useGUI ? GUIView.getController() : new TUIController();
 
         String serverHost = ui.getUserInput("Enter server IP (localhost): ");
         if (serverHost.isEmpty()) {
@@ -30,7 +31,8 @@ public class ClientFactory {
     }
 
     public static void createTCPClient(boolean useGUI) throws Exception {
-        ViewController ui = useGUI ? new GUIController() : new TUIController();
+        // CORREZIONE: Usa il controller dell'FXML invece di crearne uno nuovo
+        ViewController ui = useGUI ? GUIView.getController() : new TUIController();
 
         String serverHost = ui.getUserInput("Enter server IP (localhost): ");
         if (serverHost.isEmpty()) {
