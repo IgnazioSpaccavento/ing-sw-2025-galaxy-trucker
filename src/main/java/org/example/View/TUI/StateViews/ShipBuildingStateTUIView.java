@@ -2,6 +2,8 @@ package org.example.View.TUI.StateViews;
 
 import org.example.Components.Component;
 import org.example.Ship.Ship;
+import org.example.EnumerationType.ConnectionType;
+import org.example.EnumerationType.Direction;
 
 public class ShipBuildingStateTUIView {
     private final Ship ship;
@@ -108,10 +110,10 @@ public class ShipBuildingStateTUIView {
 
         StringBuilder sb = new StringBuilder();
 
-        String frontConn = getConnectionSymbol(component.getFront());
-        String rightConn = getConnectionSymbol(component.getRight());
-        String backConn = getConnectionSymbol(component.getBack());
-        String leftConn = getConnectionSymbol(component.getLeft());
+        String frontConn = getGraphicalConnectionType(component.getFront(), Direction.FRONT);
+        String rightConn = getGraphicalConnectionType(component.getRight(), Direction.RIGHT);
+        String backConn = getGraphicalConnectionType(component.getBack(), Direction.BACK);
+        String leftConn = getGraphicalConnectionType(component.getLeft(), Direction.LEFT);
         String componentSymbol = getComponentTypeSymbol(component);
 
         sb.append("┌─").append(frontConn).append("─┐\n");
@@ -121,19 +123,42 @@ public class ShipBuildingStateTUIView {
         return sb.toString();
     }
 
-    private String getConnectionSymbol(org.example.EnumerationType.ConnectionType connectionType) {
-        if (connectionType == null) {
-            return "?";
-        }
+    private String getGraphicalConnectionType(ConnectionType type, Direction direction) {
+        if (type == null) return " ";
 
-        return switch (connectionType) {
-            case UNIVERSAL -> "3";
-            case DOUBLE -> "2";
-            case SINGLE -> "1";
-            case FUNCTION -> "F";
-            case SMOOTH -> "─";
-            default -> "?";
-        };
+        if (direction == Direction.FRONT) {
+            return switch (type) {
+                case UNIVERSAL -> "3";
+                case DOUBLE -> "2";
+                case SINGLE -> "1";
+                case FUNCTION -> "↑";
+                case SMOOTH -> "─";
+            };
+        } else if (direction == Direction.BACK) {
+            return switch (type) {
+                case UNIVERSAL -> "3";
+                case DOUBLE -> "2";
+                case SINGLE -> "1";
+                case FUNCTION -> "↓";
+                case SMOOTH -> "─";
+            };
+        } else if (direction == Direction.LEFT) {
+            return switch (type) {
+                case UNIVERSAL -> "3";
+                case DOUBLE -> "2";
+                case SINGLE -> "1";
+                case FUNCTION -> "←";
+                case SMOOTH -> "│";
+            };
+        } else { // RIGHT
+            return switch (type) {
+                case UNIVERSAL -> "3";
+                case DOUBLE -> "2";
+                case SINGLE -> "1";
+                case FUNCTION -> "→";
+                case SMOOTH -> "│";
+            };
+        }
     }
 
     private String getComponentTypeSymbol(Component component) {

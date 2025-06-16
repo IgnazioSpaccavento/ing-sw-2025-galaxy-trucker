@@ -24,7 +24,6 @@ public class TUIView {
 
     public void renderGame() {
         try {
-
             if ("No action".equals(game.getCurrState().stateToString()) && game.getConnectedPlayers() < game.getNumPlayers()) {
                 renderWaitingScreen();
                 return;
@@ -35,6 +34,15 @@ public class TUIView {
                 renderEnemyShips();
                 System.out.println(shipView.renderLegend());
             }
+
+            if (player.getShip().getTookComponent() != null) {
+                Component took = player.getShip().getTookComponent();
+                System.out.println("DEBUG: Took component found - ID: " + took.getId() +
+                        ", Type: " + took.getClass().getSimpleName());
+            } else {
+                System.out.println("DEBUG: No took component found");
+            }
+
             renderStateView();
 
         } catch (Exception e) {

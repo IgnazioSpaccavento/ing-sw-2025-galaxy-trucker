@@ -52,7 +52,6 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
                 setupTUIAfterConnection();
                 joined = true;
                 isConnected = true;
-                ui.displayMessage("✅ Successfully connected to server!");
             } catch (IllegalAccessException e) {
                 receiveError("Connection failed: " + e.getMessage());
                 try {
@@ -169,7 +168,6 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
         try {
             switch (actionToBePerformed) {
                 case "-help" -> stub.createNewRequest(gameName, new GetHelpRequest(nickname));
-                case "print" -> handlePrintCommand(phrase, nickname);
                 case "activate" -> handleActivateCommand(phrase, nickname);
                 case "add" -> handleAddCommand(phrase, nickname);
                 case "book" -> handleBookCommand(phrase, nickname);
@@ -203,21 +201,27 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
     }
 
     private void handleTakeCommand(String[] phrase, String nickname) throws RemoteException {
-        if (phrase.length == 4 && phrase[1].equals("uncovered") && phrase[2].equals("component")) {
-            try {
-                stub.createNewRequest(gameName, new TakeUncoveredComponent(nickname, Integer.parseInt(phrase[3])));
-            } catch (NumberFormatException e) {
-                ui.displayError("Usage: take uncovered component <integer>");
-            }
-        } else if (phrase.length == 2 && phrase[1].equals("component")) {
+        if (phrase.length == 2 && phrase[1].equals("component")) {
+            System.out.println("DEBUG: Sending take component request for " + nickname);
+
             stub.createNewRequest(gameName, new TakeComponentRequest(nickname));
+
+            Component beforeTook = associatedPlayer.getShip().getTookComponent();
+            System.out.println("DEBUG: Before sync - took component: " +
+                    (beforeTook != null ? beforeTook.getId() : "null"));
 
             new Thread(() -> {
                 try {
                     Thread.sleep(300);
+                    System.out.println("DEBUG: Starting sync after take...");
                     performImmediateSync();
+
+                    Component afterTook = associatedPlayer.getShip().getTookComponent();
+                    System.out.println("DEBUG: After sync - took component: " +
+                            (afterTook != null ? afterTook.getId() : "null"));
                 } catch (Exception e) {
                     ui.displayError("Error syncing after take: " + e.getMessage());
+                    e.printStackTrace();
                 }
             }).start();
 
@@ -228,7 +232,7 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
                 ui.displayError("Usage: take booked component <integer>");
             }
         } else {
-            ui.displayError("Usage: 'take uncovered component <integer>' or 'take component' or 'take booked component <integer>'");
+            ui.displayError("Usage: 'take component' or 'take booked component <integer>'");
         }
     }
 
@@ -296,16 +300,6 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
             stub.createNewRequest(gameName, new ShiftComponentRequest(nickname));
         } else {
             ui.displayError("Usage: shift component");
-        }
-    }
-
-    private void handlePrintCommand(String[] phrase, String nickname) throws RemoteException {
-        if (phrase.length == 3 && phrase[1].equals("ship") && phrase[2].equals("legend")) {
-            stub.createNewRequest(gameName, new GetShipLegend(nickname));
-        } else if (phrase.length == 2 && phrase[1].equals("ship")) {
-            updateUIView();
-        } else {
-            ui.displayError("Usage: 'print ship' or 'print ship legend'");
         }
     }
 
@@ -637,26 +631,127 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
             System.err.println("CLIENT: Creating component ID " + data.getId() +
                     " type '" + data.getType() + "' name '" + data.getName() + "'");
 
-            Component component = new Component(front, right, back, left, data.getId()) {
-                @Override
-                public String printEnemyComponent() {
-                    return getComponentSymbol(data.getType());
-                }
+            Component component = null;
 
-                @Override
-                public String printComponent() {
-                    return getComponentSymbol(data.getType()) + data.getId();
-                }
+            switch (data.getType()) {
+                case "SingleEngine":
+                    component = new org.example.Components.SingleEngine(front, left, right, back, data.getId());
+                    break;
+                case "DoubleEngine":
+                    component = new org.example.Components.DoubleEngine(front, left, right, back, data.getId());
+                    break;
+                case "SingleCannon":
+                    component = new org.example.Components.SingleCannon(front, left, right, back, data.getId());
+                    break;
+                case "DoubleCannon":
+                    component = new org.example.Components.DoubleCannon(front, left, right, back, data.getId());
+                    break;
+                case "Cabine":
+                    boolean isCentral = data.isCentral();
+                    System.err.println("CLIENT: Cabine - isCentral: " + isCentral);
 
-                @Override
-                public String toString() {
-                    return data.getType() != null ? data.getType() : "Component";
-                }
-            };
+                    org.example.Components.Cabine cabine = new org.example.Components.Cabine(
+                            front, left, right, back, data.getId(), isCentral);
 
-            if (data.isDiscovered()) {
+                    if (data.getNumAstronauts() > 0) {
+                        cabine.setNumAstronauts(data.getNumAstronauts());
+
+                        if (data.isHasPurpleAlien()) {
+                            cabine.addAlien(Color.PINK);
+                            System.err.println("CLIENT: Added purple alien to Cabine");
+                        } else if (data.isHasBrownAlien()) {
+                            cabine.addAlien(Color.BLACK); // o il colore appropriato per brown
+                            System.err.println("CLIENT: Added brown alien to Cabine");
+                        }
+                    }
+
+                    component = cabine;
+                    break;
+                case "BatteryComponent":
+                    int capacity = data.getBatteryCapacity() > 0 ? data.getBatteryCapacity() : 3; // default capacity 3
+                    System.err.println("CLIENT: BatteryComponent - capacity: " + capacity);
+
+                    org.example.Components.BatteryComponent batteryComp = new org.example.Components.BatteryComponent(
+                            front, left, right, back, data.getId(), capacity);
+
+                    if (data.getBatteryAvailable() >= 0) {
+                        batteryComp.setAvailable(data.getBatteryAvailable());
+                        System.err.println("CLIENT: Set battery available to: " + data.getBatteryAvailable());
+                    }
+
+                    component = batteryComp;
+                    break;
+                case "Shield":
+                    component = new org.example.Components.Shield(front, left, right, back, data.getId());
+                    break;
+                case "StructuralModules":
+                    component = new org.example.Components.StructuralModules(front, left, right, back, data.getId());
+                    break;
+                case "VitalSupport":
+                    Color alienColor = Color.BLACK;
+                    if (data.getAlienColor() != null) {
+                        alienColor = getColorFromString(data.getAlienColor());
+                        System.err.println("CLIENT: VitalSupport using alien color: " + data.getAlienColor());
+                    } else {
+                        System.err.println("CLIENT: VitalSupport using default color (BLACK)");
+                    }
+                    component = new org.example.Components.VitalSupport(front, left, right, back, data.getId(), alienColor);
+                    break;
+                case "CargoHold":
+                    boolean isSpecial = data.isSpecialCargo();
+                    int size = data.getCargoSize() > 0 ? data.getCargoSize() : 2; // default size 2
+
+                    System.err.println("CLIENT: CargoHold - isSpecial: " + isSpecial + ", size: " + size);
+
+                    org.example.Components.CargoHold cargoHold = new org.example.Components.CargoHold(
+                            front, left, right, back, data.getId(), isSpecial, size);
+
+                    if (data.getCargoColors() != null && !data.getCargoColors().isEmpty()) {
+                        System.err.println("CLIENT: Adding " + data.getCargoColors().size() + " cargo items");
+                        for (String colorStr : data.getCargoColors()) {
+                            Color cargoColor = getColorFromString(colorStr);
+                            cargoHold.addCargo(cargoColor);
+                            System.err.println("CLIENT: Added cargo color: " + colorStr);
+                        }
+                    } else {
+                        System.err.println("CLIENT: No cargo to add");
+                    }
+
+                    component = cargoHold;
+                    break;
+                case "NotPlaceble":
+                    component = new org.example.Components.NotPlaceble(front, left, right, back, data.getId());
+                    break;
+                case "Empty":
+                    component = new org.example.Components.Empty(front, left, right, back, data.getId());
+                    break;
+                default:
+                    System.err.println("WARNING: Unknown component type: " + data.getType() + ", creating generic Component");
+                    component = new Component(front, left, right, back, data.getId()) {
+                        @Override
+                        public String printEnemyComponent() {
+                            return getComponentSymbol(data.getType());
+                        }
+
+                        @Override
+                        public String printComponent() {
+                            return getComponentSymbol(data.getType()) + data.getId();
+                        }
+
+                        @Override
+                        public String toString() {
+                            return data.getType() != null ? data.getType() : "Component";
+                        }
+                    };
+            }
+
+            if (component != null && data.isDiscovered()) {
                 component.discoverComponent();
             }
+
+            System.err.println("CLIENT: Successfully created component - ID: " +
+                    (component != null ? component.getId() : "null") +
+                    " Class: " + (component != null ? component.getClass().getSimpleName() : "null"));
 
             return component;
 
@@ -840,13 +935,21 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
     }
 
     private Color getColorFromString(String colorStr) {
-        if (colorStr == null) return Color.BLACK;
+        if (colorStr == null || colorStr.trim().isEmpty() || "unknown".equals(colorStr)) {
+            return Color.BLACK;
+        }
+
         return switch (colorStr.toLowerCase()) {
             case "red" -> Color.RED;
             case "green" -> Color.GREEN;
             case "blue" -> Color.BLUE;
             case "yellow" -> Color.YELLOW;
-            default -> Color.BLACK;
+            case "black" -> Color.BLACK;
+            case "pink" -> Color.PINK;
+            default -> {
+                System.err.println("CLIENT: Unknown color string: " + colorStr + ", using BLACK");
+                yield Color.BLACK;
+            }
         };
     }
 

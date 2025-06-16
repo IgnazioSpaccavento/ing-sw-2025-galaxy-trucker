@@ -24,12 +24,12 @@ public abstract class Component {
 
     public abstract String printEnemyComponent();
 
-    public String showComponent(){
-        String result = "┌─" + getGraphicalConnectionType(front, Direction.FRONT) + "─┐\n";
-        result += getGraphicalConnectionType(left, Direction.LEFT) + printComponent() + getGraphicalConnectionType(right, Direction.RIGHT) + "\n";
-        result += "└─" + getGraphicalConnectionType(back, Direction.BACK) + "─┘\n";
-        return result;
-    }
+//    public String showComponent(){
+//        String result = "┌─" + getGraphicalConnectionType(front, Direction.FRONT) + "─┐\n";
+//        result += getGraphicalConnectionType(left, Direction.LEFT) + printComponent() + getGraphicalConnectionType(right, Direction.RIGHT) + "\n";
+//        result += "└─" + getGraphicalConnectionType(back, Direction.BACK) + "─┘\n";
+//        return result;
+//    }
 
     public void shiftClockWise90(){
         ConnectionType temp = front;
@@ -68,51 +68,51 @@ public abstract class Component {
 
     public abstract String printComponent();
 
-    public String printDirection(){
-        return switch (rotated) {
-            case 0 -> "↑";
-            case 1 -> "→";
-            case 2 -> "↓";
-            case 3 -> "←";
-            default -> "  ";
-        };
-    }
+//    public String printDirection(){
+//        return switch (rotated) {
+//            case 0 -> "↑";
+//            case 1 -> "→";
+//            case 2 -> "↓";
+//            case 3 -> "←";
+//            default -> "  ";
+//        };
+//    }
 
-    public String getGraphicalConnectionType(ConnectionType type, Direction direction) {
-        if (type == null) return " ";
-        
-        if (direction == Direction.FRONT) {
-            return switch (type) {
-                case UNIVERSAL -> "3";
-                case DOUBLE -> "2";
-                case SINGLE -> "1";
-                case FUNCTION -> "↑";
-                case SMOOTH -> "─";
-            };
-        } else if (direction == Direction.BACK) {
-            return switch (type) {
-                case UNIVERSAL -> "3";
-                case DOUBLE -> "2";
-                case SINGLE -> "1";
-                case FUNCTION -> "↓";
-                case SMOOTH -> "─";
-            };
-        } else if (direction == Direction.LEFT) {
-            return switch (type) {
-                case UNIVERSAL -> "3";
-                case DOUBLE -> "2";
-                case SINGLE -> "1";
-                case FUNCTION -> "←";
-                case SMOOTH -> "│";
-            };
-        } else { // RIGHT
-            return switch (type) {
-                case UNIVERSAL -> "3";
-                case DOUBLE -> "2";
-                case SINGLE -> "1";
-                case FUNCTION -> "→";
-                case SMOOTH -> "│";
-            };
-        }
-    }
+//    public String getGraphicalConnectionType(ConnectionType type, Direction direction) {
+//        if (type == null) return " ";
+//
+//        if (direction == Direction.FRONT) {
+//            return switch (type) {
+//                case UNIVERSAL -> "3";
+//                case DOUBLE -> "2";
+//                case SINGLE -> "1";
+//                case FUNCTION -> "↑";
+//                case SMOOTH -> "─";
+//            };
+//        } else if (direction == Direction.BACK) {
+//            return switch (type) {
+//                case UNIVERSAL -> "3";
+//                case DOUBLE -> "2";
+//                case SINGLE -> "1";
+//                case FUNCTION -> "↓";
+//                case SMOOTH -> "─";
+//            };
+//        } else if (direction == Direction.LEFT) {
+//            return switch (type) {
+//                case UNIVERSAL -> "3";
+//                case DOUBLE -> "2";
+//                case SINGLE -> "1";
+//                case FUNCTION -> "←";
+//                case SMOOTH -> "│";
+//            };
+//        } else { // RIGHT
+//            return switch (type) {
+//                case UNIVERSAL -> "3";
+//                case DOUBLE -> "2";
+//                case SINGLE -> "1";
+//                case FUNCTION -> "→";
+//                case SMOOTH -> "│";
+//            };
+//        }
+//    }
 }

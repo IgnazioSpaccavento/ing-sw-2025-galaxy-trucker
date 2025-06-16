@@ -64,16 +64,6 @@ public class GameController {
 
     public void completedShip(Player player){}
 
-    public String printBookedComponent(Player player) {return game.getCurrState().printBookedComponent(player);}
-
-    public String printTookComponent(Player player) {
-        return game.getCurrState().printTookComponent(player);
-    }
-
-    public String showUncoveredComponent(Player player) {
-        return game.getCurrState().printUncoveredComponent(player);
-    }
-
     public String takeUncoveredComponent(Player player, int index) {
         return game.getCurrState().takeUncoveredComponent(player, index);
     }

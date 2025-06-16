@@ -29,21 +29,16 @@ import org.example.GameState;
 import org.example.Network.Client.ClientHandler;
 import org.example.Network.Client.VirtualView;
 import org.example.Network.RequestHandlers.ClientRequest;
-import org.example.Network.RequestHandlers.TakeComponentRequest;
 import org.example.Player;
 import org.example.Ship.Ship;
-import org.example.View.TUI.ShipTUIView;
 import org.json.simple.parser.ParseException;
 
 public class ServerManager {
-    // General fields:
     private int serverCapacity = 1;
 
-    // Model + Controller:
     private Game game;
     private GameController controller;
 
-    // Data Structures:
     private final Map<String, Player> playerMap = new HashMap<>();
     private final Map<String, VirtualView> clientMap = new HashMap<>();
     private final List<VirtualView> clients = new ArrayList<>();
@@ -53,7 +48,6 @@ public class ServerManager {
     private final List<String> nicknames = new ArrayList<>();
     private final LinkedList<String> chat = new LinkedList<>();
     private final Queue<ClientRequest> requestQueue = new LinkedList<>();
-    private final Map<String, Boolean> monitoringUncoveredComponents = new HashMap<>();
 
     public ServerManager() {
         initThreads();
@@ -145,18 +139,6 @@ public class ServerManager {
                 }
             }
         }
-    }
-
-    private void manageRequest(ClientRequest request) throws RemoteException {
-        if (request != null && request.getNickname() != null) {
-            String nickname = request.getNickname();
-            String requestClassName = request.getClass().getSimpleName();
-            if (!requestClassName.equals("ShowUncoveredComponent")) {
-                monitoringUncoveredComponents.put(nickname, false);
-            }
-        }
-        assert request != null;
-        request.handle(this);
     }
 
     private String colorToString(Color color) {
@@ -423,10 +405,6 @@ public class ServerManager {
         }
     }
 
-    private VirtualView getClientByNickname(String nickname) {
-        return clientMap.get(nickname);
-    }
-
     public void createNewRequest(ClientRequest req) {
         synchronized (requestQueue) {
             requestQueue.add(req);
@@ -529,9 +507,8 @@ public class ServerManager {
         VirtualView client = clientMap.get(nickname);
         try {
             controller.bookComponent(player);
-            Component booked = player.getShip().getBookedComponents().getLast();
             try {
-                client.receiveMessage("Successfully booked " + booked.showComponent());
+                client.receiveMessage("Component booked successfully!");
             } catch (RemoteException e) {
                 manageDisconnection(client);
             }
@@ -741,12 +718,7 @@ public class ServerManager {
             synchronized (clients) {
                 for (var c : clients) {
                     try {
-                        c.receiveMessage(nickname + " has drawn " + card.showCard());
-                    } catch (RemoteException e) {
-                        manageDisconnection(c);
-                    }
-                    try {
-                        c.receiveMessage(card.showInfo());
+                        c.receiveMessage(nickname + " has drawn a card: " + card.getClass().getSimpleName());
                     } catch (RemoteException e) {
                         manageDisconnection(c);
                     }
@@ -777,24 +749,9 @@ public class ServerManager {
         try {
             controller.leaveComponent(player);
             try {
-                client.receiveMessage("You left the component!");
+                client.receiveMessage("Component left successfully!");
             } catch (RemoteException e) {
                 manageDisconnection(client);
-            }
-
-            String uncoveredComponentsInfo = controller.showUncoveredComponent(player);
-            for (String clientNickname : monitoringUncoveredComponents.keySet()) {
-                VirtualView monitoringClient = clientMap.get(clientNickname);
-                try {
-                    monitoringClient.receiveMessage("Uncovered components updated:");
-                } catch (RemoteException e) {
-                    manageDisconnection(monitoringClient);
-                }
-                try {
-                    monitoringClient.receiveMessage(uncoveredComponentsInfo);
-                } catch (RemoteException e) {
-                    manageDisconnection(monitoringClient);
-                }
             }
         } catch (IllegalStateException | NullPointerException e) {
             try {
@@ -826,7 +783,7 @@ public class ServerManager {
             List<AdventureCard> smallDeck = controller.pickDeck(player, deckIndex);
             for (AdventureCard ac : smallDeck) {
                 try {
-                    client.receiveMessage(ac.showCard());
+                    client.receiveMessage("Card: " + ac.getClass().getSimpleName());
                 } catch (RemoteException e) {
                     manageDisconnection(client);
                 }
@@ -847,7 +804,7 @@ public class ServerManager {
             controller.putComponent(player, row, col);
             game.notifyShipUpdated(nickname);
             try {
-                client.receiveMessage("Successfully added!");
+                client.receiveMessage("Component placed successfully!");
             } catch (RemoteException e) {
                 manageDisconnection(client);
             }
@@ -923,7 +880,7 @@ public class ServerManager {
         try {
             controller.shiftClockWise90(player);
             try {
-                client.receiveMessage("Successfully shifted!");
+                client.receiveMessage("Component rotated successfully!");
             } catch (RemoteException e) {
                 manageDisconnection(client);
             }
@@ -989,7 +946,6 @@ public class ServerManager {
     }
 
     public void takeComponent(String nickname) throws RemoteException {
-
         try {
             Player player = playerMap.get(nickname);
             VirtualView client = clientMap.get(nickname);
@@ -1008,7 +964,8 @@ public class ServerManager {
 
             if (tookComponent != null) {
                 if (client instanceof org.example.Network.Client.ClientHandler) {
-                    client.receiveMessage("COMPONENT_TAKEN:" + tookComponent.showComponent());
+                    client.receiveMessage("COMPONENT_TAKEN:" + tookComponent.getClass().getSimpleName() +
+                            "_ID:" + tookComponent.getId());
                 }
             }
 
@@ -1027,7 +984,9 @@ public class ServerManager {
         try {
             controller.takeBookedComponent(player, index);
             try {
-                client.receiveMessage("You took a " + player.getShip().getTookComponent().showComponent() + " from your booked components!");
+                Component tookComponent = player.getShip().getTookComponent();
+                client.receiveMessage("Booked component taken successfully! ID: " + tookComponent.getId() +
+                        " (" + tookComponent.getClass().getSimpleName() + ")");
             } catch (RemoteException e) {
                 manageDisconnection(client);
             }
@@ -1061,195 +1020,18 @@ public class ServerManager {
         }
     }
 
-    public void printShip(String nickname) {
-        Player player = playerMap.get(nickname);
-        VirtualView client = clientMap.get(nickname);
-
-        try {
-            try {
-                try {
-                    ShipTUIView playerView = new ShipTUIView(player.getShip());
-                    String shipStr = playerView.renderShip();
-                    String recapStr = player.recap();
-
-                    String uncoveredStr = controller.showUncoveredComponent(player);
-                    boolean hasUncovered = uncoveredStr != null && !uncoveredStr.isBlank();
-
-                    String[] shipLines = shipStr.split("\n");
-                    String[] recapLines = recapStr.split("\n");
-                    String[] uncoveredLines = hasUncovered ? uncoveredStr.split("\n") : new String[0];
-
-                    int maxLines = Math.max(shipLines.length, Math.max(recapLines.length, uncoveredLines.length));
-                    int shipWidth = shipLines[0].length();
-                    int recapWidth = recapLines[0].length();
-                    int uncoveredWidth = hasUncovered && uncoveredLines.length > 0 ? uncoveredLines[0].length() : 0;
-
-                    StringBuilder combined = new StringBuilder();
-
-                    for (int i = 0; i < maxLines; i++) {
-                        combined.append(i < shipLines.length ? shipLines[i] : " ".repeat(shipWidth)).append("    ");
-                        combined.append(i < recapLines.length ? recapLines[i] : " ".repeat(recapWidth));
-                        if (hasUncovered) {
-                            combined.append("    ");
-                            combined.append(i < uncoveredLines.length ? uncoveredLines[i] : " ".repeat(uncoveredWidth));
-                        }
-                        combined.append("\n");
-                    }
-
-                    combined.append("\n");
-
-                    List<String[]> enemyShips = new ArrayList<>();
-                    List<String> enemyNames = new ArrayList<>();
-                    int maxEnemyLines = 0;
-                    int enemyWidth = 0;
-
-                    for (String key : playerMap.keySet()) {
-                        if (!key.equals(nickname)) {
-                            Player enemyPlayer = playerMap.get(key);
-                            ShipTUIView enemyView = new ShipTUIView(enemyPlayer.getShip());
-//                            String[] lines = enemyView.renderEnemyShip().split("\n");
-//                            enemyShips.add(lines);
-//                            enemyNames.add(key);
-//                            for (String l : lines) enemyWidth = Math.max(enemyWidth, l.length());
-//                            maxEnemyLines = Math.max(maxEnemyLines, lines.length);
-                        }
-                    }
-
-                    if (!enemyShips.isEmpty()) {
-                        for (String name : enemyNames) {
-                            combined.append(name);
-                            int padding = enemyWidth - name.length();
-                            combined.append(" ".repeat(padding + 4));
-                        }
-                        combined.append("\n");
-
-                        for (int line = 0; line < maxEnemyLines; line++) {
-                            for (int s = 0; s < enemyShips.size(); s++) {
-                                String[] ship = enemyShips.get(s);
-                                combined.append(line < ship.length ? ship[line] : " ".repeat(enemyWidth));
-                                if (s < enemyShips.size() - 1) combined.append("    ");
-                            }
-                            combined.append("\n");
-                        }
-                    }
-
-                    client.receiveMessage(combined.toString());
-
-                } catch (IllegalArgumentException e) {
-                    client.receiveError(e.getMessage());
-                }
-            } catch (RemoteException e) {
-                manageDisconnection(client);
-            }
-        } catch (IllegalArgumentException e) {
-            try {
-                client.receiveError(e.getMessage());
-            } catch (RemoteException e1) {
-                manageDisconnection(client);
-            }
-        }
-    }
-
-    public void getShipLegend(String nickname) {
-        Player player = playerMap.get(nickname);
-        VirtualView client = clientMap.get(nickname);
-
-        try {
-            try {
-                client.receiveMessage(new ShipTUIView(player.getShip()).renderLegend());
-            } catch (RemoteException e) {
-                manageDisconnection(client);
-            }
-        } catch (IllegalArgumentException e) {
-            try {
-                client.receiveError(e.getMessage());
-            } catch (RemoteException e1) {
-                manageDisconnection(client);
-            }
-        }
-    }
-
-    public void printBookedComponent(String nickname) {
-        Player player = playerMap.get(nickname);
-        VirtualView client = clientMap.get(nickname);
-
-        try {
-            try {
-                client.receiveMessage(controller.printBookedComponent(player));
-            } catch (RemoteException e) {
-                manageDisconnection(client);
-            }
-        } catch (IllegalArgumentException e) {
-            try {
-                client.receiveError(e.getMessage());
-            } catch (RemoteException e1) {
-                manageDisconnection(client);
-            }
-        }
-    }
-
-    public void printTookComponent(String nickname) {
-        Player player = playerMap.get(nickname);
-        VirtualView client = clientMap.get(nickname);
-
-        try {
-            try {
-                client.receiveMessage(controller.printTookComponent(player));
-            } catch (RemoteException e) {
-                manageDisconnection(client);
-            }
-        } catch (IllegalArgumentException e) {
-            try {
-                client.receiveError(e.getMessage());
-            } catch (RemoteException e1) {
-                manageDisconnection(client);
-            }
-        }
-    }
-
-    public void showUncoveredComponent(String nickname) {
-        Player player = playerMap.get(nickname);
-        VirtualView client = clientMap.get(nickname);
-
-        try {
-            monitoringUncoveredComponents.put(nickname, true);
-
-            String uncoveredComponentsInfo = controller.showUncoveredComponent(player);
-            try {
-                client.receiveMessage("Uncovered Components:");
-            } catch (RemoteException e) {
-                manageDisconnection(client);
-            }
-            try {
-                client.receiveMessage(uncoveredComponentsInfo);
-            } catch (RemoteException e) {
-                manageDisconnection(client);
-            }
-            try {
-                client.receiveMessage("Monitoring is active. You will receive automatic updates until the next command.");
-            } catch (RemoteException e) {
-                manageDisconnection(client);
-            }
-        } catch (IllegalArgumentException e) {
-            try {
-                client.receiveError(e.getMessage());
-            } catch (RemoteException e1) {
-                manageDisconnection(client);
-            }
-        }
-    }
-
     public void takeUncoveredComponent(String nickname, int index) {
         Player player = playerMap.get(nickname);
         VirtualView client = clientMap.get(nickname);
 
         try {
+            String result = game.getCurrState().takeUncoveredComponent(player, index);
             try {
-                client.receiveMessage(controller.takeUncoveredComponent(player, index));
+                client.receiveMessage(result);
             } catch (RemoteException e) {
                 manageDisconnection(client);
             }
-        } catch (IllegalArgumentException e) {
+        } catch (IllegalArgumentException | IllegalStateException e) {
             try {
                 client.receiveError(e.getMessage());
             } catch (RemoteException e1) {

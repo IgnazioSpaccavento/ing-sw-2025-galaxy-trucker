@@ -11,11 +11,9 @@ import org.example.Components.DoubleCannon;
 import org.example.Components.DoubleEngine;
 import org.example.DataStructures.MutablePair;
 
-//Set of actions that the Player can perform
 public abstract class GameState {
     public Game game;
 
-    /// CONSTRUCTOR ////////////////////////////////////////////////////////////
     public GameState(Game game) {
         this.game = game;
     }
@@ -26,15 +24,13 @@ public abstract class GameState {
         commands += "  quit                   - Exit the game\n";
         commands += "  state                  - Shows the current game status\n";
         commands += "  chat                   - Send a message to the chat\n";
-        commands += "  print ship             - Display a visualization of your ship\n";
-        commands += "  print ship legend      - Show components legend\n";
 
         return commands;
     }
 
     public Game getGame() {return this.game;}
 
-    /// ABSTRACT METHODS //////////////////////////////////////////////////////
+    // METODI ABSTRACT ESISTENTI
     public abstract String stateToString();
 
     public abstract void activate(Player player, BatteryComponent batteryComponent);
@@ -78,16 +74,8 @@ public abstract class GameState {
     public abstract void shiftClockWise90(Player player);
     public abstract void takeComponent(Player player);
     public abstract void takeBookedComponent(Player player, int index);
+    public abstract String takeUncoveredComponent(Player player, int index);
     public abstract void throwDices(Player player);
 
-
     public boolean allowedToChoose(Player player, int allowedIndex){return game.getPlayerIndex(player) == allowedIndex;}
-
-    public abstract String printBookedComponent(Player player);
-
-    public abstract String printTookComponent(Player player);
-
-    public abstract String printUncoveredComponent(Player player);
-
-    public abstract String takeUncoveredComponent(Player player, int index);
 }

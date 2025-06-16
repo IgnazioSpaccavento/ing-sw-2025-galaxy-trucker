@@ -18,10 +18,10 @@ public class NotPlaceble extends Component {
         return "❌";
     }
 
-    @Override
-    public String showComponent(){
-        return "#####\n#####\n#####\n";
-    }
+//    @Override
+//    public String showComponent(){
+//        return "#####\n#####\n#####\n";
+//    }
 }
 
 
