@@ -33,6 +33,7 @@ public class GUIController implements ViewController, Initializable {
     @FXML private Label gameDetailsLabel;
     @FXML private TextField joinNicknameField;
     @FXML private ComboBox<String> joinColorCombo;
+    @FXML private TextField serverIpField; // Aggiunto il campo IP
     @FXML private ImageView background;
     @FXML private Label statusLabel;
 
@@ -45,6 +46,7 @@ public class GUIController implements ViewController, Initializable {
     private volatile String savedLevel;
     private volatile String savedGameName;
     private volatile String savedNumPlayers;
+    private volatile String savedServerIp; // Aggiunta variabile per IP
     private volatile boolean creatingGame = false;
     private volatile boolean setupComplete = false;
 
@@ -64,6 +66,10 @@ public class GUIController implements ViewController, Initializable {
         if (numPlayersCombo != null) {
             numPlayersCombo.setItems(FXCollections.observableArrayList("2", "3", "4"));
             numPlayersCombo.setValue("2");
+        }
+        // Imposta un valore di default per il server IP
+        if (serverIpField != null) {
+            serverIpField.setText("localhost");
         }
     }
 
@@ -100,9 +106,15 @@ public class GUIController implements ViewController, Initializable {
     public String getUserInput(String prompt) {
         System.out.println("getUserInput: " + prompt);
 
-        // Se è per il server IP, mostra sempre il dialog
+        // Se è per il server IP, prendi il valore dal campo di testo
         if (prompt.toLowerCase().contains("server") || prompt.toLowerCase().contains("ip")) {
-            return showInputDialog(prompt);
+            String serverIp = getFieldValue(serverIpField);
+            if (serverIp.isEmpty()) {
+                serverIp = "localhost"; // Valore di default
+            }
+            savedServerIp = serverIp;
+            System.out.println("Returning server IP from field: " + serverIp);
+            return serverIp;
         }
 
         // Se è per il nickname e abbiamo il dato dalla GUI
@@ -211,14 +223,13 @@ public class GUIController implements ViewController, Initializable {
         } while (true);
     }
 
-    // === GESTIONE EVENTI FXML (opzionale, per ora non interferisce) ===
+    // === GESTIONE EVENTI FXML ===
 
     @FXML
     private void handleCreateGame() {
         System.out.println("handleCreateGame called");
         creatingGame = true;
         showSection("create");
-        // Non completare subito il setup, aspetta che l'utente riempia il form
     }
 
     @FXML
@@ -226,7 +237,6 @@ public class GUIController implements ViewController, Initializable {
         System.out.println("handleJoinGame called");
         creatingGame = false;
         showSection("join");
-        // Non completare subito il setup, aspetta che l'utente riempia il form
     }
 
     @FXML
@@ -243,10 +253,15 @@ public class GUIController implements ViewController, Initializable {
         String nickname = getFieldValue(nicknameField);
         String color = colorCombo != null ? colorCombo.getValue() : null;
         String level = levelCombo != null ? levelCombo.getValue() : null;
+        String serverIp = getFieldValue(serverIpField);
 
         if (gameName.isEmpty() || nickname.isEmpty() || color == null || level == null) {
             displayMessage("Please fill all fields!");
             return;
+        }
+
+        if (serverIp.isEmpty()) {
+            serverIp = "localhost"; // Default value
         }
 
         // Salva i dati
@@ -255,10 +270,11 @@ public class GUIController implements ViewController, Initializable {
         savedNickname = nickname;
         savedColor = color;
         savedLevel = level;
+        savedServerIp = serverIp;
 
         displayMessage("Setup completed! Starting game...");
         System.out.println("Data saved: Game=" + gameName + ", Players=" + numPlayers +
-                ", Nick=" + nickname + ", Color=" + color + ", Level=" + level);
+                ", Nick=" + nickname + ", Color=" + color + ", Level=" + level + ", Server=" + serverIp);
 
         // Notifica che il setup è completo
         notifySetupComplete();
@@ -270,18 +286,24 @@ public class GUIController implements ViewController, Initializable {
         String selectedGame = availableGamesCombo != null ? availableGamesCombo.getValue() : null;
         String nickname = getFieldValue(joinNicknameField);
         String color = joinColorCombo != null ? joinColorCombo.getValue() : null;
+        String serverIp = getFieldValue(serverIpField);
 
         if (selectedGame == null || nickname.isEmpty() || color == null) {
             displayMessage("Please fill all fields!");
             return;
         }
 
+        if (serverIp.isEmpty()) {
+            serverIp = "localhost"; // Default value
+        }
+
         // Salva i dati
         savedNickname = nickname;
         savedColor = color;
+        savedServerIp = serverIp;
 
         displayMessage("Setup completed! Joining game...");
-        System.out.println("Data saved: Game=" + selectedGame + ", Nick=" + nickname + ", Color=" + color);
+        System.out.println("Data saved: Game=" + selectedGame + ", Nick=" + nickname + ", Color=" + color + ", Server=" + serverIp);
 
         // Notifica che il setup è completo
         notifySetupComplete();
