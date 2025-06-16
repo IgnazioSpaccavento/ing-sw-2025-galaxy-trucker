@@ -5,8 +5,41 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="223026be-a803-4eb5-ae1d-d327e9f9168e" name="Changes" comment="merge main into greta">
+      <change afterPath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/StateViews/AbandonedShipTUIView.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/test/java/org/example/View/TUI/ShipTUIViewTest.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Network/Server/RMIServer.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/Network/Server/RMIServer.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/AdventureCard/AbandonedShip.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/AdventureCard/AbandonedShip.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Components/BatteryComponent.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Components/BatteryComponent.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Components/Cabine.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Components/Cabine.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Components/CargoHold.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Components/CargoHold.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Components/DoubleCannon.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Components/DoubleCannon.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Components/DoubleEngine.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Components/DoubleEngine.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Components/Shield.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Components/Shield.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Components/SingleCannon.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Components/SingleCannon.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Components/SingleEngine.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Components/SingleEngine.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Components/StructuralModules.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Components/StructuralModules.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/StateViews/PlanetCargoTUIView.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/StateViews/PlanetCargoTUIView.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/StateViews/ShipBuildingStateTUIView.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/StateViews/ShipBuildingStateTUIView.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/images/playersetup.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/images/playersetupbackground.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/images/startscreen.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/AdventureCard/AbandonedShip.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/AdventureCard/AbandonedShip.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Components/BatteryComponent.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/Components/BatteryComponent.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Components/Cabine.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/Components/Cabine.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Components/CargoHold.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/Components/CargoHold.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Components/DoubleCannon.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/Components/DoubleCannon.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Components/DoubleEngine.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/Components/DoubleEngine.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Components/Shield.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/Components/Shield.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Components/SingleCannon.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/Components/SingleCannon.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Components/SingleEngine.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/Components/SingleEngine.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Components/StructuralModules.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/Components/StructuralModules.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Main/ClientMain.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/Main/ClientMain.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/View/GUI/GUIView.fxml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/View/GUI/startscreen.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/View/TUI/TUIView.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/View/TUI/TUIView.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/ShipBuildingStateTUIView.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/ShipBuildingStateTUIView.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/maven-status/maven-compiler-plugin/compile/default-compile/createdFiles.lst" beforeDir="false" afterPath="$PROJECT_DIR$/target/maven-status/maven-compiler-plugin/compile/default-compile/createdFiles.lst" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/maven-status/maven-compiler-plugin/compile/default-compile/inputFiles.lst" beforeDir="false" afterPath="$PROJECT_DIR$/target/maven-status/maven-compiler-plugin/compile/default-compile/inputFiles.lst" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -23,8 +56,8 @@
     <option name="RECENT_TEMPLATES">
       <list>
         <option value="package-info" />
-        <option value="JUnit5 Test Class" />
         <option value="Interface" />
+        <option value="JUnit5 Test Class" />
         <option value="Class" />
       </list>
     </option>
@@ -41,7 +74,7 @@
   <component name="GithubPullRequestsUISettings">{
   &quot;selectedUrlAndAccountId&quot;: {
     &quot;url&quot;: &quot;https://github.com/IgnazioSpaccavento/ing-sw-2025-spaccavento-selva-severi-shin.git&quot;,
-    &quot;accountId&quot;: &quot;4e78b8fa-e31f-4598-953d-46405ce881ee&quot;
+    &quot;accountId&quot;: &quot;3cc4afec-8ebc-4bf2-980f-36108477634e&quot;
   }
 }</component>
   <component name="ProblemsViewState">
@@ -62,10 +95,15 @@
   &quot;keyToString&quot;: {
     &quot;Application.ClientMain.executor&quot;: &quot;Run&quot;,
     &quot;Application.ServerMain.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.AbandonedShipTUIViewTest.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.TUIViewTest.executor&quot;: &quot;Run&quot;,
     &quot;JUnit.org.example in untitled.executor&quot;: &quot;Debug&quot;,
     &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;michele&quot;,
+    &quot;com.intellij.testIntegration.createTest.CreateTestDialog.defaultLibrary&quot;: &quot;JUnit5&quot;,
+    &quot;com.intellij.testIntegration.createTest.CreateTestDialog.defaultLibrarySuperClass.JUnit5&quot;: &quot;&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;igna&quot;,
     &quot;kotlin-language-version-configured&quot;: &quot;true&quot;,
+    &quot;last_directory_selection&quot;: &quot;/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/test/java/org/example&quot;,
     &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
     &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
     &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
@@ -90,17 +128,17 @@
       <recent name="org.example" />
     </key>
     <key name="CreateTestDialog.RecentsKey">
+      <recent name="org.example.View.TUI" />
       <recent name="org.example.Components" />
       <recent name="org.example.States.CombatZone.ZoneTwo" />
       <recent name="org.example.States.CombatZone.ZoneThree" />
       <recent name="org.example.States.CombatZone" />
-      <recent name="org.example.States.AbandonedShip" />
     </key>
     <key name="CopyClassDialog.RECENTS_KEY">
       <recent name="org.example.EnumerationType" />
     </key>
   </component>
-  <component name="RunManager" selected="Application.ClientMain">
+  <component name="RunManager" selected="Application.ServerMain">
     <configuration name="ClientMain" type="Application" factoryName="Application" singleton="false" nameIsGenerated="true">
       <option name="MAIN_CLASS_NAME" value="org.example.Main.ClientMain" />
       <module name="untitled" />
@@ -155,8 +193,8 @@
   <component name="SharedIndexes">
     <attachedChunks>
       <set>
-        <option value="bundled-jdk-9823dce3aa75-a94e463ab2e7-intellij.indexing.shared.core-IU-243.25659.59" />
-        <option value="bundled-js-predefined-d6986cc7102b-1632447f56bf-JavaScript-IU-243.25659.59" />
+        <option value="bundled-jdk-9823dce3aa75-a94e463ab2e7-intellij.indexing.shared.core-IU-243.25659.39" />
+        <option value="bundled-js-predefined-d6986cc7102b-1632447f56bf-JavaScript-IU-243.25659.39" />
       </set>
     </attachedChunks>
   </component>
@@ -244,8 +282,6 @@
       <workItem from="1748369396592" duration="1711000" />
       <workItem from="1748518218922" duration="85000" />
       <workItem from="1749469897254" duration="4442000" />
-      <workItem from="1749715915822" duration="158000" />
-      <workItem from="1749718306942" duration="4985000" />
     </task>
     <task id="LOCAL-00001" summary="merge main into greta">
       <option name="closed" value="true" />

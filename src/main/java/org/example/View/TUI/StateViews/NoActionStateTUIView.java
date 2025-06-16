@@ -7,9 +7,14 @@ public class NoActionStateTUIView {
 
     public String renderAvailableCommands() {
         return """
-                  quit                   - Exit the game
-                  state                  - Shows the current game status
-                  chat                   - Send a message to the chat
+                ═══ GAME READY ═══
+                All players connected - waiting for game to start
+                
+                Available commands:
+                  start game            - Start the game (only first player)
+                  state                 - Shows the current game status
+                  -chat <message>       - Send a message to the chat
+                  quit                  - Exit the game
                 """;
     }
 }

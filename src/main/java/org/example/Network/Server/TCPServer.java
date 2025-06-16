@@ -1,6 +1,5 @@
 package org.example.Network.Server;
 
-import org.example.Main.ServerManager;
 import org.example.Network.Client.ClientHandler;
 
 import java.io.IOException;

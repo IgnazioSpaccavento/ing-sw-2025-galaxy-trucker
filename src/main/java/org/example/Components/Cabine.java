@@ -14,7 +14,7 @@ public class Cabine extends Component {
 
     public Cabine(ConnectionType front, ConnectionType left, ConnectionType right, ConnectionType back, int id, boolean isCentral) {
         super(front, left, right, back, id);
-        numAstronauts = 2;
+        numAstronauts = 0;
         purpleAlien = false;
         brownAlien = false;
         this.isCentral = isCentral;
@@ -32,9 +32,18 @@ public class Cabine extends Component {
 
     @Override
     public String showComponent(){
-        String result = "┌─" + getGraphicalConnectionType(front, Direction.FRONT) + "─┐\n";
+        String angolo;
+        if (brownAlien) {
+            angolo = "\u001B[38;5;94mA\u001B[0m"; // marrone
+        } else if (purpleAlien) {
+            angolo = "\u001B[35mA\u001B[0m"; // viola
+        } else {
+            angolo = "┌";
+        }
+        String result = angolo + "─" + getGraphicalConnectionType(front, Direction.FRONT) + "─┐\n";
         result += getGraphicalConnectionType(left, Direction.LEFT) + printComponent() + getGraphicalConnectionType(right, Direction.RIGHT) + "\n";
-        result += numAstronauts + "─" + getGraphicalConnectionType(back, Direction.BACK) + "─┘\n";
+        String greenAstronauts = "\u001B[32m" + numAstronauts + "\u001B[0m";
+        result += greenAstronauts + "─" + getGraphicalConnectionType(back, Direction.BACK) + "─┘\n";
         return result;
     }
 

@@ -10,7 +10,7 @@ public class DoubleEngine extends Component{
 
     @Override
     public String printComponent() {
-        return "🚂 ";
+        return "🚂";
     }
 
     @Override
@@ -20,9 +20,16 @@ public class DoubleEngine extends Component{
 
     @Override
     public String showComponent(){
-        String result = "D─" + getGraphicalConnectionType(front, Direction.FRONT) + "─┐\n";
-        result += getGraphicalConnectionType(left, Direction.LEFT) + printComponent() + getGraphicalConnectionType(right, Direction.RIGHT) + "\n";
-        result += "└─" + getGraphicalConnectionType(back, Direction.BACK) + "─┘\n";
+        String redD = "\u001B[31mD\u001B[0m";
+        String frontStr = getGraphicalConnectionType(front, Direction.FRONT);
+        frontStr = frontStr.replace("↑", "\u001B[33m↑\u001B[0m").replace("↓", "\u001B[33m↓\u001B[0m");
+        String result = redD + "─" + frontStr + "─┐\n";
+        String leftStr = getGraphicalConnectionType(left, Direction.LEFT).replace("←", "\u001B[33m←\u001B[0m").replace("→", "\u001B[33m→\u001B[0m");
+        String rightStr = getGraphicalConnectionType(right, Direction.RIGHT).replace("←", "\u001B[33m←\u001B[0m").replace("→", "\u001B[33m→\u001B[0m");
+        result += leftStr + printComponent() + rightStr + "\n";
+        String backStr = getGraphicalConnectionType(back, Direction.BACK);
+        backStr = backStr.replace("↑", "\u001B[33m↑\u001B[0m").replace("↓", "\u001B[33m↓\u001B[0m");
+        result += "└─" + backStr + "─┘\n";
         return result;
     }
 

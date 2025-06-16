@@ -9,7 +9,7 @@ public class StructuralModules extends Component{
 
     @Override
     public String printComponent() {
-        return "⚙️";
+        return "⚙️ ";
     }
 
     @Override

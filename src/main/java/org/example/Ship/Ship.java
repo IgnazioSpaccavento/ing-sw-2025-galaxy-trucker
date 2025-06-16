@@ -530,5 +530,28 @@ public abstract class Ship{
 
         return directionShield;
     }
+
+    public void forceSetBookedComponent(int index, Component component) {
+        if (index >= 0 && index < 2) {
+            this.bookedComponents.set(index, component);
+            if (component != null) {
+                this.bookableComponent = Math.max(0, this.bookableComponent - 1);
+            }
+        }
+    }
+
+    public void forceSetComponent(int row, int col, Component component) {
+        if (row >= 0 && row < shipMatrix.length && col >= 0 && col < shipMatrix[0].length) {
+            this.shipMatrix[row][col] = component;
+        }
+    }
+
+    public void forceClearTookComponent() {
+        this.tookComponent = null;
+    }
+
+    public void forceSetTookComponent(Component component) {
+        this.tookComponent = component;
+    }
 }
 

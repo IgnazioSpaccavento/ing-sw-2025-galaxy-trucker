@@ -9,11 +9,25 @@ public class SingleCannon extends Component{
 
     @Override
     public String printComponent() {
-        return " 🔫";
+        return " 🔫 ";
     }
 
     @Override
     public String printEnemyComponent() {
         return "🔫";
+    }
+
+    @Override
+    public String showComponent(){
+        String frontStr = getGraphicalConnectionType(front, org.example.EnumerationType.Direction.FRONT);
+        frontStr = frontStr.replace("↑", "\u001B[33m↑\u001B[0m").replace("↓", "\u001B[33m↓\u001B[0m");
+        String result = " ─" + frontStr + "─┐\n";
+        String leftStr = getGraphicalConnectionType(left, org.example.EnumerationType.Direction.LEFT).replace("←", "\u001B[33m←\u001B[0m").replace("→", "\u001B[33m→\u001B[0m");
+        String rightStr = getGraphicalConnectionType(right, org.example.EnumerationType.Direction.RIGHT).replace("←", "\u001B[33m←\u001B[0m").replace("→", "\u001B[33m→\u001B[0m");
+        result += leftStr + printComponent() + rightStr + "\n";
+        String backStr = getGraphicalConnectionType(back, org.example.EnumerationType.Direction.BACK);
+        backStr = backStr.replace("↑", "\u001B[33m↑\u001B[0m").replace("↓", "\u001B[33m↓\u001B[0m");
+        result += "└─" + backStr + "─┘\n";
+        return result;
     }
 }

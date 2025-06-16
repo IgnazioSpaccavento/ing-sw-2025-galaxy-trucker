@@ -26,8 +26,10 @@ import org.example.Components.DoubleEngine;
 import org.example.Game;
 import org.example.GameController;
 import org.example.GameState;
+import org.example.Network.Client.ClientHandler;
 import org.example.Network.Client.VirtualView;
 import org.example.Network.RequestHandlers.ClientRequest;
+import org.example.Network.RequestHandlers.TakeComponentRequest;
 import org.example.Player;
 import org.example.Ship.Ship;
 import org.example.View.TUI.ShipTUIView;
@@ -42,16 +44,16 @@ public class ServerManager {
     private GameController controller;
 
     // Data Structures:
-    private Map<String, Player> playerMap = new HashMap<>();
-    private Map<String, VirtualView> clientMap = new HashMap<>();
-    private List<VirtualView> clients = new ArrayList<>();
-    private List<String> disconnectedClientsNickname = new ArrayList<>();
-    private Map<String, Player> disconnectedPlayers = new HashMap<>();
-    private Map<String, String> disconnectedPlayerColor = new HashMap<>();
-    private List<String> nicknames = new ArrayList<>();
-    private LinkedList<String> chat = new LinkedList<>();
-    private Queue<ClientRequest> requestQueue = new LinkedList<>();
-    private Map<String, Boolean> monitoringUncoveredComponents = new HashMap<>();
+    private final Map<String, Player> playerMap = new HashMap<>();
+    private final Map<String, VirtualView> clientMap = new HashMap<>();
+    private final List<VirtualView> clients = new ArrayList<>();
+    private final List<String> disconnectedClientsNickname = new ArrayList<>();
+    private final Map<String, Player> disconnectedPlayers = new HashMap<>();
+    private final Map<String, String> disconnectedPlayerColor = new HashMap<>();
+    private final List<String> nicknames = new ArrayList<>();
+    private final LinkedList<String> chat = new LinkedList<>();
+    private final Queue<ClientRequest> requestQueue = new LinkedList<>();
+    private final Map<String, Boolean> monitoringUncoveredComponents = new HashMap<>();
 
     public ServerManager() {
         initThreads();
@@ -81,7 +83,6 @@ public class ServerManager {
             }
         }).start();
 
-        // ping-check per VirtualView (RMI) e per TCP – da chiamare ping() su ogni view
         new Thread(() -> {
             while (true) {
                 synchronized (clients) {
@@ -106,6 +107,10 @@ public class ServerManager {
     }
 
     public synchronized void manageDisconnection(VirtualView client) {
+        if (game != null) {
+            game.removeConnectedView(client);
+            System.out.println("Client unregistered from game notifications");
+        }
         String crashedClient = null;
         for (Map.Entry<String, VirtualView> entry : clientMap.entrySet()) {
             if (entry.getValue().equals(client)) {
@@ -150,6 +155,7 @@ public class ServerManager {
                 monitoringUncoveredComponents.put(nickname, false);
             }
         }
+        assert request != null;
         request.handle(this);
     }
 
@@ -186,11 +192,13 @@ public class ServerManager {
     }
 
     private Color stringToColor(String color) {
-        if (color.equals("r")) return red;
-        if (color.equals("g")) return green;
-        if (color.equals("b")) return blue;
-        if (color.equals("y")) return yellow;
-        throw new IllegalArgumentException("Not an available color");
+        return switch (color) {
+            case "r" -> red;
+            case "g" -> green;
+            case "b" -> blue;
+            case "y" -> yellow;
+            default -> throw new IllegalArgumentException("Not an available color");
+        };
     }
 
     private void initGame() {
@@ -202,11 +210,8 @@ public class ServerManager {
     private void setViewControllerContext(VirtualView client, String nickname) {
         Player player = playerMap.get(nickname);
         if (player != null && game != null) {
-            // Se il client è un RMIClient, possiamo accedere al suo ViewController
             try {
-                // Controlla se è un RMIClient usando il nome della classe
                 if (client.getClass().getSimpleName().equals("RMIClient")) {
-                    // Usa reflection per accedere al ViewController
                     java.lang.reflect.Field uiField = client.getClass().getDeclaredField("ui");
                     uiField.setAccessible(true);
                     org.example.View.ViewController controller = (org.example.View.ViewController) uiField.get(client);
@@ -250,6 +255,11 @@ public class ServerManager {
             synchronized (nicknames) {
                 if (disconnectedClientsNickname.contains(nickname)) {
                     Player player = disconnectedPlayers.get(nickname);
+
+                    if (game != null) {
+                        game.addConnectedView(client);
+                        System.out.println("Client registered for game notifications: " + (client instanceof ClientHandler ? "TCP" : "RMI"));
+                    }
                     String sColor = disconnectedPlayerColor.get(nickname);
                     try {
                         client.receiveMessage("> We've missed you " + nickname + "!");
@@ -282,7 +292,6 @@ public class ServerManager {
                         }
                     }
 
-                    // Imposta il contesto del ViewController per il client riconnesso
                     setViewControllerContext(client, nickname);
 
                     return;
@@ -354,11 +363,17 @@ public class ServerManager {
             } catch (RemoteException e) {
                 manageDisconnection(client);
             }
+            assert colorChoice != null;
             pColor = stringToColor(colorChoice);
 
             Player associatedPlayer = new Player(nickname, pColor, game.getLevel());
             playerMap.put(nickname, associatedPlayer);
             game.setNewPlayer(associatedPlayer);
+
+            if (game != null) {
+                game.addConnectedView(client);
+            }
+
         }
 
         try {
@@ -369,7 +384,6 @@ public class ServerManager {
                 manageDisconnection(client);
             }
 
-            // Imposta il contesto del ViewController per il nuovo client
             setViewControllerContext(client, nickname);
 
         } catch (IllegalArgumentException e) {
@@ -398,8 +412,8 @@ public class ServerManager {
                     try {
                         c.receiveMessage("______________");
                         c.receiveMessage("Chat:");
-                        for (int i = 0; i < chat.size(); i++)
-                            c.receiveMessage(chat.get(i));
+                        for (String s : chat)
+                            c.receiveMessage(s);
                         c.receiveMessage("______________");
                     } catch (RemoteException e) {
                         manageDisconnection(c);
@@ -407,6 +421,10 @@ public class ServerManager {
                 }
             }
         }
+    }
+
+    private VirtualView getClientByNickname(String nickname) {
+        return clientMap.get(nickname);
     }
 
     public void createNewRequest(ClientRequest req) {
@@ -827,6 +845,7 @@ public class ServerManager {
         VirtualView client = clientMap.get(nickname);
         try {
             controller.putComponent(player, row, col);
+            game.notifyShipUpdated(nickname);
             try {
                 client.receiveMessage("Successfully added!");
             } catch (RemoteException e) {
@@ -969,22 +988,36 @@ public class ServerManager {
         }
     }
 
-    public void takeComponent(String nickname) {
-        Player player = playerMap.get(nickname);
-        VirtualView client = clientMap.get(nickname);
+    public void takeComponent(String nickname) throws RemoteException {
+
         try {
-            controller.takeComponent(player);
-            try {
-                client.receiveMessage("You picked a:\n" + player.getShip().getTookComponent().showComponent());
-            } catch (RemoteException e) {
-                manageDisconnection(client);
+            Player player = playerMap.get(nickname);
+            VirtualView client = clientMap.get(nickname);
+
+            if (player == null) {
+                throw new IllegalStateException("Player not found: " + nickname);
             }
-        } catch (IllegalStateException | NullPointerException e) {
-            try {
+
+            if (client == null) {
+                throw new IllegalStateException("Client not found: " + nickname);
+            }
+
+            game.getCurrState().takeComponent(player);
+
+            Component tookComponent = player.getShip().getTookComponent();
+
+            if (tookComponent != null) {
+                if (client instanceof org.example.Network.Client.ClientHandler) {
+                    client.receiveMessage("COMPONENT_TAKEN:" + tookComponent.showComponent());
+                }
+            }
+
+        } catch (Exception e) {
+            VirtualView client = clientMap.get(nickname);
+            if (client != null) {
                 client.receiveError(e.getMessage());
-            } catch (RemoteException e1) {
-                manageDisconnection(client);
             }
+            throw new RemoteException("Error taking component: " + e.getMessage());
         }
     }
 
@@ -1035,7 +1068,6 @@ public class ServerManager {
         try {
             try {
                 try {
-                    // Usa la ShipTUIView per il player
                     ShipTUIView playerView = new ShipTUIView(player.getShip());
                     String shipStr = playerView.renderShip();
                     String recapStr = player.recap();
@@ -1043,12 +1075,10 @@ public class ServerManager {
                     String uncoveredStr = controller.showUncoveredComponent(player);
                     boolean hasUncovered = uncoveredStr != null && !uncoveredStr.isBlank();
 
-                    // Divido in linee
                     String[] shipLines = shipStr.split("\n");
                     String[] recapLines = recapStr.split("\n");
                     String[] uncoveredLines = hasUncovered ? uncoveredStr.split("\n") : new String[0];
 
-                    // Calcolo misure
                     int maxLines = Math.max(shipLines.length, Math.max(recapLines.length, uncoveredLines.length));
                     int shipWidth = shipLines[0].length();
                     int recapWidth = recapLines[0].length();
@@ -1068,7 +1098,6 @@ public class ServerManager {
 
                     combined.append("\n");
 
-                    // Navi nemiche
                     List<String[]> enemyShips = new ArrayList<>();
                     List<String> enemyNames = new ArrayList<>();
                     int maxEnemyLines = 0;
@@ -1087,7 +1116,6 @@ public class ServerManager {
                     }
 
                     if (!enemyShips.isEmpty()) {
-                        // Nomi sopra le navi nemiche
                         for (String name : enemyNames) {
                             combined.append(name);
                             int padding = enemyWidth - name.length();
@@ -1095,7 +1123,6 @@ public class ServerManager {
                         }
                         combined.append("\n");
 
-                        // Riga per riga
                         for (int line = 0; line < maxEnemyLines; line++) {
                             for (int s = 0; s < enemyShips.size(); s++) {
                                 String[] ship = enemyShips.get(s);

@@ -1,2 +1,4 @@
 org/example/View/GUI/PlayerSetupGUIController.class
+org/example/Ship/Ship$1.class
+org/example/Components/Component$1.class
 org/example/View/GUI/StartGameGUIController.class
