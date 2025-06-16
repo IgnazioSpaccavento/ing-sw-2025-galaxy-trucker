@@ -202,23 +202,15 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
 
     private void handleTakeCommand(String[] phrase, String nickname) throws RemoteException {
         if (phrase.length == 2 && phrase[1].equals("component")) {
-            System.out.println("DEBUG: Sending take component request for " + nickname);
 
             stub.createNewRequest(gameName, new TakeComponentRequest(nickname));
 
             Component beforeTook = associatedPlayer.getShip().getTookComponent();
-            System.out.println("DEBUG: Before sync - took component: " +
-                    (beforeTook != null ? beforeTook.getId() : "null"));
 
             new Thread(() -> {
                 try {
                     Thread.sleep(300);
-                    System.out.println("DEBUG: Starting sync after take...");
                     performImmediateSync();
-
-                    Component afterTook = associatedPlayer.getShip().getTookComponent();
-                    System.out.println("DEBUG: After sync - took component: " +
-                            (afterTook != null ? afterTook.getId() : "null"));
                 } catch (Exception e) {
                     ui.displayError("Error syncing after take: " + e.getMessage());
                     e.printStackTrace();

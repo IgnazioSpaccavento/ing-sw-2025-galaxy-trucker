@@ -17,11 +17,7 @@ public class NotPlaceble extends Component {
     public String printEnemyComponent() {
         return "❌";
     }
-
-//    @Override
-//    public String showComponent(){
-//        return "#####\n#####\n#####\n";
-//    }
 }
+
 
 

@@ -35,14 +35,6 @@ public class TUIView {
                 System.out.println(shipView.renderLegend());
             }
 
-            if (player.getShip().getTookComponent() != null) {
-                Component took = player.getShip().getTookComponent();
-                System.out.println("DEBUG: Took component found - ID: " + took.getId() +
-                        ", Type: " + took.getClass().getSimpleName());
-            } else {
-                System.out.println("DEBUG: No took component found");
-            }
-
             renderStateView();
 
         } catch (Exception e) {
@@ -110,6 +102,7 @@ public class TUIView {
                 }
                 shipDisplay.append("\n");
             }
+            System.out.println(shipDisplay);
 
         } catch (Exception e) {
             System.err.println("Error rendering compact enemy ship: " + e.getMessage());
@@ -117,22 +110,22 @@ public class TUIView {
     }
 
     private String getCompactComponentSymbol(Component comp) {
-        if (comp == null) return "◻️";
-
         String className = comp.getClass().getSimpleName();
 
         return switch (className) {
             case "Cabine" -> "🛸";
             case "SingleCannon" -> "🔫";
-            case "DoubleCannon" -> "🔫";
+            case "DoubleCannon" -> "🔫D";
             case "SingleEngine" -> "🚂";
-            case "DoubleEngine" -> "🚂";
+            case "DoubleEngine" -> "🚂D";
             case "BatteryComponent" -> "🔋";
             case "Shield" -> "🛡";
             case "StructuralModules" -> "⚙";
             case "VitalSupport" -> "👽";
             case "CargoHold" -> "📦";
-            default -> "⚙";
+            case "Empty" -> "📦";
+            case "NotPlaceble" -> "◻️";
+            default -> " ";
         };
     }
 

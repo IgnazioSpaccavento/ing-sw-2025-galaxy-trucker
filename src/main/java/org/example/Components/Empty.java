@@ -18,8 +18,4 @@ public class Empty extends Component {
         return "◻️";
     }
 
-//    @Override
-//    public String showComponent(){
-//        return ".....\n.....\n.....\n";
-//    }
 }

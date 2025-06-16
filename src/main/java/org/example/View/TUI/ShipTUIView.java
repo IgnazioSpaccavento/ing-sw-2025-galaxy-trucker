@@ -64,7 +64,7 @@ public class ShipTUIView implements PropertyChangeListener {
             for (int col = 4; col <= 10; col++) {
                 Component component = ship.getComponent(row, col);
                 if (component != null) {
-                    String[] compLines = getComponentSymbol(component).split("\n");
+                    String[] compLines = renderComponent(component).split("\n");
                     for (int i = 0; i < 3; i++) {
                         rowLines[i] += compLines[i];
                     }
@@ -138,9 +138,32 @@ public class ShipTUIView implements PropertyChangeListener {
             case "VitalSupport" -> "👽";
             case "CargoHold" -> "📦";
             case "Empty" -> "⬜";
-            case "NotPlaceble" -> "❌";
+            case "NotPlaceable" -> "❌";
             default -> "";
         };
+    }
+
+    private String renderComponent(Component component) {
+        if (component == null)
+            return "      \n      \n      ";
+
+        try {
+            if (component.getClass().getSimpleName().equals("Empty")) {
+                return ".....\n.....\n.....\n";
+            }
+            if (component.getClass().getSimpleName().equals("NotPlaceble")) {
+                return "#####\n#####\n#####\n";
+            }
+
+            String result = "┌─" + getGraphicalConnectionType(component.getFront(), Direction.FRONT) + "─┐\n";
+            result += getGraphicalConnectionType(component.getLeft(), Direction.LEFT) + getComponentSymbol(component) + getGraphicalConnectionType(component.getRight(), Direction.RIGHT) + "\n";
+            result += "└─" + getGraphicalConnectionType(component.getBack(), Direction.BACK) + "─┘";
+
+            return result;
+        } catch (Exception e) {
+            System.err.println("CLIENT ERROR: Failed to render component: " + e.getMessage());
+            return "┌────┐\n│ ER │\n└────┘";
+        }
     }
 
     public String renderLegend() {

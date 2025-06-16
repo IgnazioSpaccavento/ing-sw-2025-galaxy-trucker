@@ -221,16 +221,13 @@ public class RMIServer implements VirtualServer {
     private void addStateSpecificData(GameStateSnapshot snapshot, Game game, Player player) {
         try {
             String stateName = game.getCurrState().stateToString();
-            System.err.println("SERVER DEBUG: Adding state data for state: " + stateName);
 
             if ("Ship Building".equals(stateName)) {
                 snapshot.setComponentsCount(game.getAllComponents().size());
-                System.err.println("SERVER DEBUG: Components count: " + game.getAllComponents().size());
 
                 List<ComponentData> bookedComponents = new ArrayList<>();
                 try {
                     int bookedCount = 2 - player.getShip().getBookableComponent();
-                    System.err.println("SERVER DEBUG: Booked count: " + bookedCount);
                     for (int i = 0; i < bookedCount && i < 2; i++) {
                         try {
                             var component = player.getShip().getBookedComponent(i);
@@ -248,20 +245,10 @@ public class RMIServer implements VirtualServer {
 
                 try {
                     Component tookComponent = player.getShip().getTookComponent();
-                    System.err.println("SERVER DEBUG: Player " + player.getNickname() +
-                            " took component: " + (tookComponent != null ?
-                            "ID=" + tookComponent.getId() + " Type=" + tookComponent.getClass().getSimpleName() : "NULL"));
 
                     if (tookComponent != null) {
                         ComponentData tookComponentData = convertComponentToData(tookComponent);
                         snapshot.setTookComponent(tookComponentData);
-
-                        System.err.println("SERVER: Sending took component ID " + tookComponent.getId() +
-                                " type " + tookComponent.getClass().getSimpleName());
-                        System.err.println("SERVER: Front=" + tookComponent.getFront() +
-                                " Right=" + tookComponent.getRight() +
-                                " Back=" + tookComponent.getBack() +
-                                " Left=" + tookComponent.getLeft());
                     } else {
                         snapshot.setTookComponent(null);
                         System.err.println("SERVER: No took component for player " + player.getNickname());
@@ -385,10 +372,6 @@ public class RMIServer implements VirtualServer {
             data.setType(type);
             data.setName(type);
 
-            System.err.println("SERVER: Converting component ID " + component.getId() +
-                    " type " + type + " class " + component.getClass().getName());
-
-            // Connessioni standard
             if (component.getFront() != null) {
                 data.setFrontConnection(component.getFront().toString());
             }
@@ -402,27 +385,20 @@ public class RMIServer implements VirtualServer {
                 data.setLeftConnection(component.getLeft().toString());
             }
 
-            // Gestione componenti speciali
             if (component instanceof org.example.Components.VitalSupport) {
                 org.example.Components.VitalSupport vitalSupport = (org.example.Components.VitalSupport) component;
                 data.setAlienColor(getColorString(vitalSupport.getAlienColor()));
-                System.err.println("SERVER: VitalSupport alien color: " + getColorString(vitalSupport.getAlienColor()));
 
             } else if (component instanceof org.example.Components.CargoHold) {
                 org.example.Components.CargoHold cargoHold = (org.example.Components.CargoHold) component;
                 data.setSpecialCargo(cargoHold.getSpecial());
                 data.setCargoSize(cargoHold.getSize());
 
-                // Converti la lista di cargo
                 List<String> cargoColors = new ArrayList<>();
                 for (Color color : cargoHold.getCargo()) {
                     cargoColors.add(getColorString(color));
                 }
                 data.setCargoColors(cargoColors);
-
-                System.err.println("SERVER: CargoHold - isSpecial: " + cargoHold.getSpecial() +
-                        ", size: " + cargoHold.getSize() +
-                        ", cargo items: " + cargoColors.size());
 
             } else if (component instanceof org.example.Components.Cabine) {
                 org.example.Components.Cabine cabine = (org.example.Components.Cabine) component;
@@ -431,18 +407,10 @@ public class RMIServer implements VirtualServer {
                 data.setHasPurpleAlien(cabine.hasPurpleAlien());
                 data.setHasBrownAlien(cabine.hasBrownAlien());
 
-                System.err.println("SERVER: Cabine - isCentral: " + cabine.getIsCentral() +
-                        ", astronauts: " + cabine.getNumAstronauts() +
-                        ", purpleAlien: " + cabine.hasPurpleAlien() +
-                        ", brownAlien: " + cabine.hasBrownAlien());
-
             } else if (component instanceof org.example.Components.BatteryComponent) {
                 org.example.Components.BatteryComponent battery = (org.example.Components.BatteryComponent) component;
                 data.setBatteryCapacity(battery.getCapacity());
                 data.setBatteryAvailable(battery.getAvailability());
-
-                System.err.println("SERVER: BatteryComponent - capacity: " + battery.getCapacity() +
-                        ", available: " + battery.getAvailability());
             }
 
             return data;
@@ -678,28 +646,4 @@ public class RMIServer implements VirtualServer {
             System.err.println("Error unregistering view: " + e.getMessage());
         }
     }
-
-//    public void printServerStatus() {
-//        System.out.println("=== RMI SERVER STATUS ===");
-//        Set<String> activeGames = Lobby.getActiveGames();
-//        System.out.println("Active games: " + activeGames.size());
-//
-//        for (String gameName : activeGames) {
-//            try {
-//                ServerManager manager = Lobby.getExisting(gameName);
-//                if (manager != null) {
-//                    Game game = manager.getGame();
-//                    if (game != null) {
-//                        System.out.println("Game: " + gameName +
-//                                " - Players: " + game.getConnectedPlayers() +
-//                                " - State: " + (game.getCurrState() != null ?
-//                                game.getCurrState().stateToString() : "null"));
-//                    }
-//                }
-//            } catch (Exception e) {
-//                System.err.println("Error getting status for game " + gameName + ": " + e.getMessage());
-//            }
-//        }
-//        System.out.println("========================");
-//    }
 }
