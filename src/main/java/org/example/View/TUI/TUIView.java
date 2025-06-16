@@ -1,9 +1,13 @@
 package org.example.View.TUI;
 
+import org.example.Components.Component;
 import org.example.Game;
 import org.example.Player;
 import org.example.Ship.Ship;
 import org.example.View.TUI.StateViews.*;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class TUIView {
     private final ShipTUIView shipView;
@@ -20,7 +24,6 @@ public class TUIView {
 
     public void renderGame() {
         try {
-
             if ("No action".equals(game.getCurrState().stateToString()) && game.getConnectedPlayers() < game.getNumPlayers()) {
                 renderWaitingScreen();
                 return;
@@ -28,15 +31,102 @@ public class TUIView {
 
             if (shipView != null) {
                 System.out.println(shipView.renderShip());
-                System.out.println(shipView.renderEnemyShip());
+                renderEnemyShips();
                 System.out.println(shipView.renderLegend());
             }
+
             renderStateView();
 
         } catch (Exception e) {
             System.err.println("Error rendering game: " + e.getMessage());
             System.out.println("Unable to render game view due to an error.");
         }
+    }
+
+    private void renderEnemyShips() {
+        try {
+            List<Player> allPlayers = game.getConnectedPlayersList();
+            List<Player> otherPlayers = new ArrayList<>();
+
+            for (Player p : allPlayers) {
+                if (!p.getNickname().equals(player.getNickname())) {
+                    otherPlayers.add(p);
+                }
+            }
+
+            if (otherPlayers.isEmpty()) {
+                System.out.println("No other players to display");
+                return;
+            }
+
+            for (Player otherPlayer : otherPlayers) {
+                System.out.println("\n" + otherPlayer.getNickname() + "'s ship:");
+                renderCompactEnemyShip(otherPlayer);
+            }
+
+        } catch (Exception e) {
+            System.err.println("Error rendering enemy ships: " + e.getMessage());
+        }
+    }
+
+    private void renderCompactEnemyShip(Player enemyPlayer) {
+        try {
+            if (enemyPlayer == null || enemyPlayer.getShip() == null) {
+                System.out.println("Ship not available");
+                return;
+            }
+
+            Ship enemyShip = enemyPlayer.getShip();
+            Component[][] matrix = enemyShip.getShipMatrix();
+
+            StringBuilder shipDisplay = new StringBuilder();
+
+            for (int i = 5; i <= 9; i++) {
+                for (int j = 4; j <= 10; j++) {
+                    if (matrix != null && i < matrix.length && j < matrix[i].length) {
+                        Component comp = matrix[i][j];
+                        if (comp != null) {
+                            if (comp.getId() == -1) {
+                                shipDisplay.append("❌");
+                            } else if (comp.getId() == -2) {
+                                shipDisplay.append("◻️");
+                            } else {
+                                shipDisplay.append(getCompactComponentSymbol(comp));
+                            }
+                        } else {
+                            shipDisplay.append("◻️");
+                        }
+                    } else {
+                        shipDisplay.append("◻️");
+                    }
+                }
+                shipDisplay.append("\n");
+            }
+            System.out.println(shipDisplay);
+
+        } catch (Exception e) {
+            System.err.println("Error rendering compact enemy ship: " + e.getMessage());
+        }
+    }
+
+    private String getCompactComponentSymbol(Component comp) {
+        String className = comp.getClass().getSimpleName();
+
+        return switch (className) {
+            case "Cabine" -> "🛸";
+            case "SingleCannon" -> "🔫";
+            case "DoubleCannon" -> "🔫D";
+            case "SingleEngine" -> "🚂";
+            case "DoubleEngine" -> "🚂D";
+            case "BatteryComponent" -> "🔋";
+            case "Shield" -> "🛡";
+            case "StructuralModules" -> "⚙";
+            case "VitalSupport" -> "👽";
+            case "CargoHold" -> "📦";
+            case "Empty" -> "📦";
+            case "NotPlaceble" -> "◻️";
+            default -> " ";
+        };
     }
 
     private void renderWaitingScreen() {

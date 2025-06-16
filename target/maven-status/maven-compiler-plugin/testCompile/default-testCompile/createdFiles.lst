@@ -1,1 +1,13 @@
-ShipTUIViewTest.class
+org/example/States/Planets/LandPlanetTest.class
+org/example/States/Slavers/DefeatSlaversStateTest.class
+org/example/States/Smugglers/DefeatSmugglersStateTest.class
+org/example/States/Smugglers/ChooseToAttackStateTest.class
+org/example/States/Slavers/ChooseToAttackStateTest.class
+org/example/States/PopulateShipStateTest.class
+org/example/States/Pirates/SmallCannonFireStateTest.class
+org/example/States/Slavers/DeclareCannonPowerStateTest.class
+org/example/States/ShipBuildingStateTest.class
+org/example/States/Smugglers/VictorySmugglersStateTest.class
+org/example/States/Smugglers/DeclareCannonPowerStateTest.class
+org/example/States/Planets/PlanetCargoTest.class
+org/example/States/Pirates/DeclareCannonPowerStateTest.class

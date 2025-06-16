@@ -76,14 +76,6 @@ public class ClientHandler implements Runnable, VirtualView {
                         manager.createNewRequest(new GetHelpRequest(nickname));
                         break;
                     }
-                    case "print":{
-                        if(phrase.length == 3 && phrase[1].equals("ship") && phrase[2].equals("legend"))
-                            manager.createNewRequest(new GetShipLegend(nickname));
-                        else if(phrase.length == 2 && phrase[1].equals("ship"))
-                            manager.createNewRequest(new PrintShipRequest(nickname));
-                        else out.println(errS + "Correct input: " + errF + "'print ship legend'" + errS + " OR " + errF + "'print ship'" );
-                        break;
-                    }
                     case "activate":{
                         if(phrase.length == 3 && isInteger(phrase[1]) && isInteger(phrase[2]))
                             manager.createNewRequest(new ActivateRequest(nickname, Integer.parseInt(phrase[1]), Integer.parseInt(phrase[2])));
@@ -164,7 +156,6 @@ public class ClientHandler implements Runnable, VirtualView {
                     }
                     case "put":{
                         if(phrase.length == 4 && phrase[1].equals("component") && isInteger(phrase[2]) && isInteger(phrase[3])){
-                            manager.createNewRequest(new PrintShipRequest(nickname));
                             manager.createNewRequest(new PutComponentRequest(nickname, Integer.parseInt(phrase[2]), Integer.parseInt(phrase[3])));
                         }
                         else out.println(errS + "Correct input: " + errF + "'put component <row> <col>'");
@@ -189,14 +180,6 @@ public class ClientHandler implements Runnable, VirtualView {
                         else out.println(errS + "Correct input: " + errF + "'shift component'");
                         break;
                     }
-                    case "show":{
-                        if(phrase.length == 3 && phrase[1].equals("uncovered") && phrase[2].equals("component"))
-                            manager.createNewRequest(new ShowUncoveredComponent(nickname));
-                        else if(phrase.length == 3 && phrase[1].equals("booked") && phrase[2].equals("components"))
-                            manager.createNewRequest(new PrintBookedComponent(nickname));
-                        else out.println(errS + "Correct input: " + errF + "'show uncovered component'" + errS + " OR " + errF + "'show booked components'");
-                        break;
-                    }
                     case "start":{
                         if(phrase.length == 2 && phrase[1].equals("game"))
                             manager.createNewRequest(new StartGameRequest(nickname));
@@ -209,7 +192,6 @@ public class ClientHandler implements Runnable, VirtualView {
                         else if(phrase.length == 2 && phrase[1].equals("component")){
                             out.println("Taking component...");
                             manager.createNewRequest(new TakeComponentRequest(nickname));
-                            manager.createNewRequest(new PrintShipRequest(nickname));
                         }
                         else if(phrase.length == 4 && phrase[1].equals("booked") && phrase[2].equals("component") && isInteger(phrase[3]))
                             manager.createNewRequest(new TakeBookedComponentRequest(nickname, Integer.parseInt(phrase[3])));

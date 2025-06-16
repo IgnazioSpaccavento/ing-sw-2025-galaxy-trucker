@@ -1,6 +1,7 @@
 package org.example.Main;
 
 import org.example.Network.Client.ClientFactory;
+import org.example.View.GUI.GUIView;
 
 import java.util.InputMismatchException;
 import java.util.Scanner;
@@ -44,6 +45,18 @@ public class ClientMain {
         } while (!valid || (choice != 1 && choice != 2));
 
         try {
+            // Se è GUI, avvia JavaFX SOLO quando necessario
+            if (useGUI) {
+                Thread guiThread = new Thread(() -> {
+                    GUIView.launchGUI();
+                });
+                guiThread.setDaemon(true);
+                guiThread.start();
+
+                // Aspetta che la GUI sia pronta
+                GUIView.getController();
+            }
+
             switch (choice) {
                 case 1: {
                     ClientFactory.createRMIClient(useGUI);

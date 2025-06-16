@@ -436,54 +436,6 @@ public class ShipBuildingState extends GameState {
     }
 
     @Override
-    public String printBookedComponent(Player player) {
-        try {
-            if (player == null || player.getShip() == null) {
-                return "No player or ship available.";
-            }
-
-            return new ShipBuildingStateTUIView(player.getShip()).renderBookedComponent();
-        } catch (Exception e) {
-            return "Error displaying booked components: " + e.getMessage();
-        }
-    }
-
-    @Override
-    public String printTookComponent(Player player) {
-        try {
-            if (player == null || player.getShip() == null) {
-                return "No player or ship available.";
-            }
-
-            Component tookComponent = player.getShip().getTookComponent();
-            if (tookComponent == null) {
-                return "No component currently taken.";
-            }
-
-            return new ShipBuildingStateTUIView(player.getShip()).renderTookComponent();
-        } catch (Exception e) {
-            return "Error displaying took component: " + e.getMessage();
-        }
-    }
-
-    @Override
-    public String printUncoveredComponent(Player player) {
-        if (uncoveredComponents.isEmpty()) {
-            return "No uncovered components available.";
-        }
-
-        StringBuilder result = new StringBuilder();
-        result.append("=== UNCOVERED COMPONENTS ===\n");
-
-        for (int i = 0; i < uncoveredComponents.size(); i++) {
-            result.append("Index ").append(i).append(": ");
-            result.append(uncoveredComponents.get(i).showComponent()).append("\n");
-        }
-
-        return result.toString();
-    }
-
-    @Override
     public String takeUncoveredComponent(Player player, int index) {
         if (timeOut) {
             throw new IllegalStateException("Time out!");

@@ -10,6 +10,7 @@ import org.example.Network.DTO.ComponentData;
 import org.example.Network.RequestHandlers.*;
 import org.example.Network.Server.*;
 import org.example.*;
+import org.example.Ship.Ship;
 import org.example.View.ViewController;
 import org.example.View.TUI.TUIController;
 import org.example.Network.DTO.GameStateSnapshot;
@@ -51,7 +52,6 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
                 setupTUIAfterConnection();
                 joined = true;
                 isConnected = true;
-                ui.displayMessage("✅ Successfully connected to server!");
             } catch (IllegalAccessException e) {
                 receiveError("Connection failed: " + e.getMessage());
                 try {
@@ -72,7 +72,6 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
         }
 
         String input;
-
         ui.displayMessage("Connected! Type '-help' for available commands or 'quit' to exit.");
 
         do {
@@ -169,29 +168,13 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
         try {
             switch (actionToBePerformed) {
                 case "-help" -> stub.createNewRequest(gameName, new GetHelpRequest(nickname));
-
-                case "print" -> handlePrintCommand(phrase, nickname);
-
                 case "activate" -> handleActivateCommand(phrase, nickname);
-
                 case "add" -> handleAddCommand(phrase, nickname);
-
-                case "book" -> {
-                    handleBookCommand(phrase, nickname);
-                }
-                case "leave" -> {
-                    handleLeaveCommand(phrase, nickname);
-                }
-                case "put" -> {
-                    handlePutCommand(phrase, nickname);
-                }
-                case "shift" -> {
-                    handleShiftCommand(phrase, nickname);
-                }
-                case "take" -> {
-                    handleTakeCommand(phrase, nickname);
-                }
-
+                case "book" -> handleBookCommand(phrase, nickname);
+                case "leave" -> handleLeaveCommand(phrase, nickname);
+                case "put" -> handlePutCommand(phrase, nickname);
+                case "shift" -> handleShiftCommand(phrase, nickname);
+                case "take" -> handleTakeCommand(phrase, nickname);
                 case "choose" -> handleChooseCommand(phrase, nickname);
                 case "declare" -> handleDeclareCommand(phrase, nickname);
                 case "deselect" -> handleDeselectCommand(phrase, nickname);
@@ -204,13 +187,11 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
                 case "start" -> handleStartCommand(phrase, nickname);
                 case "throw" -> handleThrowCommand(phrase, nickname);
                 case "-chat" -> handleChatCommand(input, nickname);
-
                 case "refresh" -> {
                     performImmediateSync();
                     ui.displayMessage("Manual refresh completed");
                 }
                 case "status" -> handleStatusCommand(nickname);
-
                 default -> ui.displayMessage("Unknown command: " + input + ". Type '-help' for available commands.");
             }
         } catch (RemoteException e) {
@@ -220,15 +201,22 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
     }
 
     private void handleTakeCommand(String[] phrase, String nickname) throws RemoteException {
-        if (phrase.length == 4 && phrase[1].equals("uncovered") && phrase[2].equals("component")) {
-            try {
-                stub.createNewRequest(gameName, new TakeUncoveredComponent(nickname, Integer.parseInt(phrase[3])));
-            } catch (NumberFormatException e) {
-                ui.displayError("Usage: take uncovered component <integer>");
-            }
-        } else if (phrase.length == 2 && phrase[1].equals("component")) {
-            ui.displayMessage("Taking component...");
+        if (phrase.length == 2 && phrase[1].equals("component")) {
+
             stub.createNewRequest(gameName, new TakeComponentRequest(nickname));
+
+            Component beforeTook = associatedPlayer.getShip().getTookComponent();
+
+            new Thread(() -> {
+                try {
+                    Thread.sleep(300);
+                    performImmediateSync();
+                } catch (Exception e) {
+                    ui.displayError("Error syncing after take: " + e.getMessage());
+                    e.printStackTrace();
+                }
+            }).start();
+
         } else if (phrase.length == 4 && phrase[1].equals("booked") && phrase[2].equals("component")) {
             try {
                 stub.createNewRequest(gameName, new TakeBookedComponentRequest(nickname, Integer.parseInt(phrase[3])));
@@ -236,15 +224,24 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
                 ui.displayError("Usage: take booked component <integer>");
             }
         } else {
-            ui.displayError("Usage: 'take uncovered component <integer>' or 'take component' or 'take booked component <integer>'");
+            ui.displayError("Usage: 'take component' or 'take booked component <integer>'");
         }
     }
 
     private void handlePutCommand(String[] phrase, String nickname) throws RemoteException {
         if (phrase.length == 4 && phrase[1].equals("component")) {
             try {
-                ui.displayMessage("Placing component...");
                 stub.createNewRequest(gameName, new PutComponentRequest(nickname, Integer.parseInt(phrase[2]), Integer.parseInt(phrase[3])));
+
+                new Thread(() -> {
+                    try {
+                        Thread.sleep(200);
+                        performImmediateSync();
+                    } catch (Exception e) {
+                        ui.displayError("Error syncing after put: " + e.getMessage());
+                    }
+                }).start();
+
             } catch (NumberFormatException e) {
                 ui.displayError("Usage: put component <row> <col>");
             }
@@ -255,31 +252,24 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
 
     private void handleBookCommand(String[] phrase, String nickname) throws RemoteException {
         if (phrase.length == 2 && phrase[1].equals("component")) {
-            ui.displayMessage("Booking component...");
-
             Component currentComponent = associatedPlayer.getShip().getTookComponent();
-
             stub.createNewRequest(gameName, new BookComponentRequest(nickname));
 
             new Thread(() -> {
                 try {
                     Thread.sleep(200);
-
                     if (currentComponent != null) {
                         try {
                             associatedPlayer.getShip().bookComponent(currentComponent);
-
                             if (ui instanceof TUIController) {
                                 ((TUIController) ui).forceUpdate();
                             } else {
                                 updateUIView();
                             }
-
                         } catch (Exception e) {
                             ui.displayError("Error in local book simulation: " + e.getMessage());
                         }
                     }
-
                 } catch (Exception e) {
                     ui.displayError("Error in local book simulation: " + e.getMessage());
                 }
@@ -291,7 +281,6 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
 
     private void handleLeaveCommand(String[] phrase, String nickname) throws RemoteException {
         if (phrase.length == 2 && phrase[1].equals("component")) {
-            ui.displayMessage("Leaving component...");
             stub.createNewRequest(gameName, new LeaveComponentRequest(nickname));
         } else {
             ui.displayError("Usage: leave component");
@@ -300,20 +289,9 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
 
     private void handleShiftCommand(String[] phrase, String nickname) throws RemoteException {
         if (phrase.length == 2 && phrase[1].equals("component")) {
-            ui.displayMessage("Rotating component...");
             stub.createNewRequest(gameName, new ShiftComponentRequest(nickname));
         } else {
             ui.displayError("Usage: shift component");
-        }
-    }
-
-    private void handlePrintCommand(String[] phrase, String nickname) throws RemoteException {
-        if (phrase.length == 3 && phrase[1].equals("ship") && phrase[2].equals("legend")) {
-            stub.createNewRequest(gameName, new GetShipLegend(nickname));
-        } else if (phrase.length == 2 && phrase[1].equals("ship")) {
-            updateUIView();
-        } else {
-            ui.displayError("Usage: 'print ship' or 'print ship legend'");
         }
     }
 
@@ -380,17 +358,14 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
     private void handleChooseCommand(String[] phrase, String nickname) throws RemoteException {
         if (phrase.length >= 2 && phrase[1].equals("cabin") && phrase.length == 4) {
             try {
-                stub.createNewRequest(gameName, new ChooseCabineRequest(nickname,
-                        Integer.parseInt(phrase[2]), Integer.parseInt(phrase[3])));
+                stub.createNewRequest(gameName, new ChooseCabineRequest(nickname, Integer.parseInt(phrase[2]), Integer.parseInt(phrase[3])));
             } catch (NumberFormatException e) {
                 ui.displayError("Usage: choose cabin <row> <col>");
             }
         } else if (phrase.length == 9 && phrase[1].equals("double") && phrase[2].equals("engine")
                 && phrase[5].equals("+") && phrase[6].equals("battery")) {
             try {
-                stub.createNewRequest(gameName, new ChooseDoubleEngineRequest(nickname,
-                        Integer.parseInt(phrase[3]), Integer.parseInt(phrase[4]),
-                        Integer.parseInt(phrase[7]), Integer.parseInt(phrase[8])));
+                stub.createNewRequest(gameName, new ChooseDoubleEngineRequest(nickname, Integer.parseInt(phrase[3]), Integer.parseInt(phrase[4]), Integer.parseInt(phrase[7]), Integer.parseInt(phrase[8])));
             } catch (NumberFormatException e) {
                 ui.displayError("Usage: choose double engine <r> <c> + battery <r> <c>");
             }
@@ -410,8 +385,7 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
         if (phrase.length >= 3 && phrase[1].equals("double") && phrase[2].equals("cannon")) {
             if (phrase.length == 5) {
                 try {
-                    stub.createNewRequest(gameName, new DeclareDoubleCannonRequest(nickname,
-                            Integer.parseInt(phrase[3]), Integer.parseInt(phrase[4])));
+                    stub.createNewRequest(gameName, new DeclareDoubleCannonRequest(nickname, Integer.parseInt(phrase[3]), Integer.parseInt(phrase[4])));
                 } catch (NumberFormatException e) {
                     ui.displayError("Usage: declare double cannon <row> <col>");
                 }
@@ -590,23 +564,8 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
             associatedPlayer.setCredit(shipData.getCredit());
             associatedPlayer.getShip().setNumAstronaut(shipData.getNumAstronaut());
 
-            boolean serverHasTook = shipData.isHasTookComponent();
-            Component localTook = associatedPlayer.getShip().getTookComponent();
-
-            if (shipData.getTookComponent() != null) {
-                Integer serverComponentId = shipData.getTookComponent();
-
-                if (localTook == null || localTook.getId() != serverComponentId) {
-                    Component serverComponent = createSimpleMockComponentFromId(serverComponentId);
-                    if (serverComponent != null) {
-                        if (localTook != null) {
-                            associatedPlayer.getShip().leaveComponent();
-                        }
-                        associatedPlayer.getShip().takeComponent(serverComponent);
-                    }
-                }
-            } else if (!serverHasTook && localTook != null) {
-                associatedPlayer.getShip().leaveComponent();
+            if (shipData.getShipGrid() != null) {
+                updateShipGrid(shipData.getShipGrid());
             }
 
             if (shipData.getCargoList() != null) {
@@ -621,29 +580,214 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
         }
     }
 
-    private Component createSimpleMockComponentFromId(Integer componentId) {
-        if (componentId == null) return null;
+    private void updateShipGrid(ComponentData[][] serverGrid) {
+        if (serverGrid == null || associatedPlayer == null || associatedPlayer.getShip() == null) {
+            return;
+        }
 
         try {
-            Component mock = new Component(null, null, null, null, componentId) {
-                @Override
-                public String printEnemyComponent() {
-                    return "⚙️";
-                }
+            Ship ship = associatedPlayer.getShip();
+            Component[][] localGrid = ship.getShipMatrix();
 
-                @Override
-                public String printComponent() {
-                    return "⚙️" + componentId;
-                }
-            };
+            for (int i = 0; i < Math.min(serverGrid.length, localGrid.length); i++) {
+                if (serverGrid[i] != null && localGrid[i] != null) {
+                    for (int j = 0; j < Math.min(serverGrid[i].length, localGrid[i].length); j++) {
+                        ComponentData serverComponent = serverGrid[i][j];
 
-            mock.discoverComponent();
-            return mock;
+                        if (serverComponent != null && serverComponent.getId() > 0) {
+                            if (localGrid[i][j] == null || localGrid[i][j].getId() != serverComponent.getId()) {
+                                Component newComponent = createComponentFromData(serverComponent);
+                                if (newComponent != null) {
+                                    ship.forceSetComponent(i, j, newComponent);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
 
         } catch (Exception e) {
-            ui.displayError("Error creating mock component: " + e.getMessage());
+            ui.displayError("Error updating ship grid: " + e.getMessage());
+        }
+    }
+
+    private Component createComponentFromData(ComponentData data) {
+        if (data == null) return null;
+
+        try {
+            org.example.EnumerationType.ConnectionType front = parseConnectionType(data.getFrontConnection());
+            org.example.EnumerationType.ConnectionType right = parseConnectionType(data.getRightConnection());
+            org.example.EnumerationType.ConnectionType back = parseConnectionType(data.getBackConnection());
+            org.example.EnumerationType.ConnectionType left = parseConnectionType(data.getLeftConnection());
+
+            System.err.println("CLIENT: Creating component ID " + data.getId() +
+                    " type '" + data.getType() + "' name '" + data.getName() + "'");
+
+            Component component = null;
+
+            switch (data.getType()) {
+                case "SingleEngine":
+                    component = new org.example.Components.SingleEngine(front, left, right, back, data.getId());
+                    break;
+                case "DoubleEngine":
+                    component = new org.example.Components.DoubleEngine(front, left, right, back, data.getId());
+                    break;
+                case "SingleCannon":
+                    component = new org.example.Components.SingleCannon(front, left, right, back, data.getId());
+                    break;
+                case "DoubleCannon":
+                    component = new org.example.Components.DoubleCannon(front, left, right, back, data.getId());
+                    break;
+                case "Cabine":
+                    boolean isCentral = data.isCentral();
+                    System.err.println("CLIENT: Cabine - isCentral: " + isCentral);
+
+                    org.example.Components.Cabine cabine = new org.example.Components.Cabine(
+                            front, left, right, back, data.getId(), isCentral);
+
+                    if (data.getNumAstronauts() > 0) {
+                        cabine.setNumAstronauts(data.getNumAstronauts());
+
+                        if (data.isHasPurpleAlien()) {
+                            cabine.addAlien(Color.PINK);
+                            System.err.println("CLIENT: Added purple alien to Cabine");
+                        } else if (data.isHasBrownAlien()) {
+                            cabine.addAlien(Color.BLACK); // o il colore appropriato per brown
+                            System.err.println("CLIENT: Added brown alien to Cabine");
+                        }
+                    }
+
+                    component = cabine;
+                    break;
+                case "BatteryComponent":
+                    int capacity = data.getBatteryCapacity() > 0 ? data.getBatteryCapacity() : 3; // default capacity 3
+                    System.err.println("CLIENT: BatteryComponent - capacity: " + capacity);
+
+                    org.example.Components.BatteryComponent batteryComp = new org.example.Components.BatteryComponent(
+                            front, left, right, back, data.getId(), capacity);
+
+                    if (data.getBatteryAvailable() >= 0) {
+                        batteryComp.setAvailable(data.getBatteryAvailable());
+                        System.err.println("CLIENT: Set battery available to: " + data.getBatteryAvailable());
+                    }
+
+                    component = batteryComp;
+                    break;
+                case "Shield":
+                    component = new org.example.Components.Shield(front, left, right, back, data.getId());
+                    break;
+                case "StructuralModules":
+                    component = new org.example.Components.StructuralModules(front, left, right, back, data.getId());
+                    break;
+                case "VitalSupport":
+                    Color alienColor = Color.BLACK;
+                    if (data.getAlienColor() != null) {
+                        alienColor = getColorFromString(data.getAlienColor());
+                        System.err.println("CLIENT: VitalSupport using alien color: " + data.getAlienColor());
+                    } else {
+                        System.err.println("CLIENT: VitalSupport using default color (BLACK)");
+                    }
+                    component = new org.example.Components.VitalSupport(front, left, right, back, data.getId(), alienColor);
+                    break;
+                case "CargoHold":
+                    boolean isSpecial = data.isSpecialCargo();
+                    int size = data.getCargoSize() > 0 ? data.getCargoSize() : 2; // default size 2
+
+                    System.err.println("CLIENT: CargoHold - isSpecial: " + isSpecial + ", size: " + size);
+
+                    org.example.Components.CargoHold cargoHold = new org.example.Components.CargoHold(
+                            front, left, right, back, data.getId(), isSpecial, size);
+
+                    if (data.getCargoColors() != null && !data.getCargoColors().isEmpty()) {
+                        System.err.println("CLIENT: Adding " + data.getCargoColors().size() + " cargo items");
+                        for (String colorStr : data.getCargoColors()) {
+                            Color cargoColor = getColorFromString(colorStr);
+                            cargoHold.addCargo(cargoColor);
+                            System.err.println("CLIENT: Added cargo color: " + colorStr);
+                        }
+                    } else {
+                        System.err.println("CLIENT: No cargo to add");
+                    }
+
+                    component = cargoHold;
+                    break;
+                case "NotPlaceble":
+                    component = new org.example.Components.NotPlaceble(front, left, right, back, data.getId());
+                    break;
+                case "Empty":
+                    component = new org.example.Components.Empty(front, left, right, back, data.getId());
+                    break;
+                default:
+                    System.err.println("WARNING: Unknown component type: " + data.getType() + ", creating generic Component");
+                    component = new Component(front, left, right, back, data.getId()) {
+                        @Override
+                        public String printEnemyComponent() {
+                            return getComponentSymbol(data.getType());
+                        }
+
+                        @Override
+                        public String printComponent() {
+                            return getComponentSymbol(data.getType()) + data.getId();
+                        }
+
+                        @Override
+                        public String toString() {
+                            return data.getType() != null ? data.getType() : "Component";
+                        }
+                    };
+            }
+
+            if (component != null && data.isDiscovered()) {
+                component.discoverComponent();
+            }
+
+            System.err.println("CLIENT: Successfully created component - ID: " +
+                    (component != null ? component.getId() : "null") +
+                    " Class: " + (component != null ? component.getClass().getSimpleName() : "null"));
+
+            return component;
+
+        } catch (Exception e) {
+            ui.displayError("Error creating component from data: " + e.getMessage());
+            e.printStackTrace();
             return null;
         }
+    }
+
+    private org.example.EnumerationType.ConnectionType parseConnectionType(String connectionStr) {
+        if (connectionStr == null || connectionStr.trim().isEmpty()) {
+            return org.example.EnumerationType.ConnectionType.SMOOTH;
+        }
+
+        try {
+            return org.example.EnumerationType.ConnectionType.valueOf(connectionStr.toUpperCase());
+        } catch (IllegalArgumentException e) {
+            return org.example.EnumerationType.ConnectionType.SMOOTH;
+        }
+    }
+
+    private String getComponentSymbol(String componentType) {
+        if (componentType == null || componentType.trim().isEmpty()) {
+            System.err.println("WARNING: Component type is null or empty!");
+            return "";
+        }
+
+        return switch (componentType.toLowerCase()) {
+            case "cabine" -> "🛸";
+            case "singlecannon" -> "🔫";
+            case "doublecannon" -> "🔫D";
+            case "singleengine" -> "🚂";
+            case "doubleengine" -> "🚂D";
+            case "batterycomponent" -> "🔋";
+            case "shield" -> "🛡️";
+            case "structuralmodules" -> "⚙️";
+            case "vitalsupport" -> "👽";
+            case "cargohold" -> "📦";
+            default -> {
+                System.err.println("WARNING: Unknown component type: " + componentType);
+                yield "⚙️";
+            }
+        };
     }
 
     private void syncLocalGameWithSnapshot(GameStateSnapshot snapshot) {
@@ -660,15 +804,17 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
                 if (snapshot.getPlayerShip() != null) {
                     updatePlayerFromSnapshot(snapshot.getPlayerShip());
                     localGame.setNewPlayer(associatedPlayer);
+
+                    syncTookComponentFromSnapshot(snapshot);
                 }
 
                 if (snapshot.getOtherPlayersShips() != null) {
                     for (Map.Entry<String, PlayerShipData> entry : snapshot.getOtherPlayersShips().entrySet()) {
                         if (!entry.getKey().equals(associatedPlayer.getNickname())) {
-                            Player otherPlayer = new Player(entry.getValue().getPlayerNickname(),
-                                    getColorFromString(entry.getValue().getPlayerColor()),
-                                    localGame.getLevel());
-                            localGame.setNewPlayer(otherPlayer);
+                            Player otherPlayer = createPlayerFromShipData(entry.getValue());
+                            if (otherPlayer != null) {
+                                localGame.setNewPlayer(otherPlayer);
+                            }
                         }
                     }
                 }
@@ -682,14 +828,120 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
         }
     }
 
+    private void syncTookComponentFromSnapshot(GameStateSnapshot snapshot) {
+        try {
+            Ship playerShip = associatedPlayer.getShip();
+            Component currentTookComponent = playerShip.getTookComponent();
+
+            if (snapshot.getTookComponent() != null) {
+                ComponentData serverTookData = snapshot.getTookComponent();
+
+                System.err.println("CLIENT: Server took component data - ID: " + serverTookData.getId() +
+                        " Type: '" + serverTookData.getType() +
+                        "' Name: '" + serverTookData.getName() + "'");
+
+                if (currentTookComponent == null || currentTookComponent.getId() != serverTookData.getId()) {
+                    if (currentTookComponent != null) {
+                        playerShip.leaveComponent();
+                    }
+
+                    Component realComponent = createComponentFromData(serverTookData);
+                    if (realComponent != null) {
+                        playerShip.takeComponent(realComponent);
+
+                        System.err.println("CLIENT: Created component - ID: " + realComponent.getId() +
+                                " Class: " + realComponent.getClass().getSimpleName());
+                    }
+                }
+            } else {
+                if (currentTookComponent != null) {
+                    playerShip.leaveComponent();
+                }
+            }
+
+        } catch (Exception e) {
+            ui.displayError("Error syncing took component: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+
+    private Player createPlayerFromShipData(PlayerShipData shipData) {
+        try {
+            Player player = new Player(
+                    shipData.getPlayerNickname(),
+                    getColorFromString(shipData.getPlayerColor()),
+                    localGame.getLevel()
+            );
+
+            player.setCredit(shipData.getCredit());
+
+            if (player.getShip() != null) {
+                player.getShip().setNumAstronaut(shipData.getNumAstronaut());
+
+                if (shipData.getShipGrid() != null) {
+                    updateOtherPlayerShipGrid(player.getShip(), shipData.getShipGrid());
+                }
+
+                if (shipData.getCargoList() != null) {
+                    player.getShip().getCargo().clear();
+                    for (String colorStr : shipData.getCargoList()) {
+                        player.getShip().getCargo().add(getColorFromString(colorStr));
+                    }
+                }
+            }
+
+            return player;
+
+        } catch (Exception e) {
+            ui.displayError("Error creating player from ship data: " + e.getMessage());
+            return null;
+        }
+    }
+
+    private void updateOtherPlayerShipGrid(Ship ship, ComponentData[][] serverGrid) {
+        if (serverGrid == null || ship == null) {
+            return;
+        }
+
+        try {
+            Component[][] localGrid = ship.getShipMatrix();
+
+            for (int i = 0; i < Math.min(serverGrid.length, localGrid.length); i++) {
+                if (serverGrid[i] != null && localGrid[i] != null) {
+                    for (int j = 0; j < Math.min(serverGrid[i].length, localGrid[i].length); j++) {
+                        ComponentData serverComponent = serverGrid[i][j];
+
+                        if (serverComponent != null && serverComponent.getId() > 0) {
+                            Component newComponent = createComponentFromData(serverComponent);
+                            if (newComponent != null) {
+                                ship.forceSetComponent(i, j, newComponent);
+                            }
+                        }
+                    }
+                }
+            }
+
+        } catch (Exception e) {
+            ui.displayError("Error updating other player ship grid: " + e.getMessage());
+        }
+    }
+
     private Color getColorFromString(String colorStr) {
-        if (colorStr == null) return Color.BLACK;
+        if (colorStr == null || colorStr.trim().isEmpty() || "unknown".equals(colorStr)) {
+            return Color.BLACK;
+        }
+
         return switch (colorStr.toLowerCase()) {
             case "red" -> Color.RED;
             case "green" -> Color.GREEN;
             case "blue" -> Color.BLUE;
             case "yellow" -> Color.YELLOW;
-            default -> Color.BLACK;
+            case "black" -> Color.BLACK;
+            case "pink" -> Color.PINK;
+            default -> {
+                System.err.println("CLIENT: Unknown color string: " + colorStr + ", using BLACK");
+                yield Color.BLACK;
+            }
         };
     }
 
