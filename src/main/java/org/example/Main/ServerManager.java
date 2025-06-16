@@ -1107,11 +1107,11 @@ public class ServerManager {
                         if (!key.equals(nickname)) {
                             Player enemyPlayer = playerMap.get(key);
                             ShipTUIView enemyView = new ShipTUIView(enemyPlayer.getShip());
-                            String[] lines = enemyView.renderEnemyShip().split("\n");
-                            enemyShips.add(lines);
-                            enemyNames.add(key);
-                            for (String l : lines) enemyWidth = Math.max(enemyWidth, l.length());
-                            maxEnemyLines = Math.max(maxEnemyLines, lines.length);
+//                            String[] lines = enemyView.renderEnemyShip().split("\n");
+//                            enemyShips.add(lines);
+//                            enemyNames.add(key);
+//                            for (String l : lines) enemyWidth = Math.max(enemyWidth, l.length());
+//                            maxEnemyLines = Math.max(maxEnemyLines, lines.length);
                         }
                     }
 

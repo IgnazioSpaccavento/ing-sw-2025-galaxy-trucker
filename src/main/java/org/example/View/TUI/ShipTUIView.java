@@ -44,7 +44,8 @@ public class ShipTUIView implements PropertyChangeListener {
         }
     }
 
-    public String renderShip() { StringBuilder sb = new StringBuilder();
+    public String renderShip() {
+        StringBuilder sb = new StringBuilder();
 
         sb.append("    ");
         for (int col = 4; col <= 10; col++) {
@@ -80,18 +81,6 @@ public class ShipTUIView implements PropertyChangeListener {
 
         return sb.toString();
     }
-
-    public String renderEnemyShip() {
-        String shipPrinting = "";
-
-        for (int row = 5; row <= 9; row++) {
-            for (int col = 4; col <= 10; col++) {
-                shipPrinting += ship.getShipMatrix()[row][col].printEnemyComponent();
-            }
-            shipPrinting += "\n";
-        }
-
-        return shipPrinting; }
 
     public String renderLegend() {
         return """
