@@ -18,17 +18,6 @@ public abstract class GameState {
         this.game = game;
     }
 
-    //da togliere
-    public String getAvailableCommands() {
-        String commands = "";
-
-        commands += "  quit                   - Exit the game\n";
-        commands += "  state                  - Shows the current game status\n";
-        commands += "  chat                   - Send a message to the chat\n";
-
-        return commands;
-    }
-
     public Game getGame() {return this.game;}
 
     // METODI ABSTRACT ESISTENTI

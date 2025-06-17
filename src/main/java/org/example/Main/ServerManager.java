@@ -398,18 +398,15 @@ public class ServerManager {
     public void getHelp(String nickname) {
         VirtualView client = clientMap.get(nickname);
         GameState currentState = game.getCurrState();
-        String helpText = currentState.getAvailableCommands();
+        //String helpText = currentState.getAvailableCommands();
 
         try {
             client.receiveMessage("Available Commands: ");
-            client.receiveMessage(helpText);
+            //client.receiveMessage(helpText);
         } catch (RemoteException e) {
             manageDisconnection(client);
         }
     }
-
-    // [RESTO DEI METODI RIMANGONO IDENTICI - li ometto per brevità]
-    // activate, addCargo, addBattery, bookComponent, etc...
 
     public void activate(String nickname, int x, int y) {
         Player player = playerMap.get(nickname);
