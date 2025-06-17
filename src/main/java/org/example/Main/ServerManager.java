@@ -100,7 +100,6 @@ public class ServerManager {
     public synchronized void manageDisconnection(VirtualView client) {
         if (game != null) {
             game.removeConnectedView(client);
-            System.out.println("Client unregistered from game notifications");
         }
         String crashedClient = null;
         for (Map.Entry<String, VirtualView> entry : clientMap.entrySet()) {
@@ -231,7 +230,6 @@ public class ServerManager {
 
                     if (game != null) {
                         game.addConnectedView(client);
-                        System.out.println("Client registered for game notifications: " + (client instanceof ClientHandler ? "TCP" : "RMI"));
                     }
                     String sColor = disconnectedPlayerColor.get(nickname);
 
@@ -262,7 +260,6 @@ public class ServerManager {
                     }
 
                     setViewControllerContext(client, nickname);
-
                     return;
                 } else if (nicknames.contains(nickname)) {
                     try {
@@ -342,7 +339,6 @@ public class ServerManager {
             if (game != null) {
                 game.addConnectedView(client);
             }
-
         }
 
         try {
@@ -402,7 +398,6 @@ public class ServerManager {
     public void getHelp(String nickname) {
         VirtualView client = clientMap.get(nickname);
         GameState currentState = game.getCurrState();
-
         String helpText = currentState.getAvailableCommands();
 
         try {
@@ -412,6 +407,9 @@ public class ServerManager {
             manageDisconnection(client);
         }
     }
+
+    // [RESTO DEI METODI RIMANGONO IDENTICI - li ometto per brevità]
+    // activate, addCargo, addBattery, bookComponent, etc...
 
     public void activate(String nickname, int x, int y) {
         Player player = playerMap.get(nickname);
@@ -948,15 +946,13 @@ public class ServerManager {
             game.getCurrState().takeComponent(player);
 
             game.notifyShipUpdated(nickname);
-            game.notifyComponentsUpdated();
 
+            // Messaggio informativo per il client
             Component tookComponent = player.getShip().getTookComponent();
             if (tookComponent != null && client instanceof org.example.Network.Client.ClientHandler) {
                 client.receiveMessage("COMPONENT_TAKEN:" + tookComponent.getClass().getSimpleName() +
                         "_ID:" + tookComponent.getId());
             }
-
-            game.notifyAllViews("refresh");
 
         } catch (Exception e) {
             VirtualView client = clientMap.get(nickname);
@@ -966,6 +962,7 @@ public class ServerManager {
             throw new RemoteException("Error taking component: " + e.getMessage());
         }
     }
+
     public void takeBookedComponent(String nickname, int index) {
         Player player = playerMap.get(nickname);
         VirtualView client = clientMap.get(nickname);

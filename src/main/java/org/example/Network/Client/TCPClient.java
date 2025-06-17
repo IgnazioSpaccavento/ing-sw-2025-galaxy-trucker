@@ -1,5 +1,6 @@
 package org.example.Network.Client;
 
+import org.example.Components.*;
 import org.example.View.ViewController;
 import org.example.View.TUI.TUIController;
 import org.example.Game;
@@ -20,21 +21,17 @@ public class TCPClient {
     private final PrintWriter out;
     private boolean isConnected = false;
 
-    // Per la TUI e sincronizzazione base
     private Game localGame;
     private Player associatedPlayer;
     private String gameName;
     private boolean gameContextSet = false;
 
-    // Timer per sync periodico
-    private final Timer syncTimer;
 
     public TCPClient(Socket socket, ViewController ui) throws IOException {
         this.socket = socket;
         this.ui = ui;
         this.in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
         this.out = new PrintWriter(socket.getOutputStream(), true);
-        this.syncTimer = new Timer(true);
 
         if (ui instanceof TUIController) {
             ((TUIController) ui).setRemoteClient(true);
@@ -44,17 +41,13 @@ public class TCPClient {
     public void run() throws IOException {
         isConnected = true;
 
-        // Thread per ascoltare messaggi dal server
         Thread listener = new Thread(this::listenToServer);
         listener.setDaemon(true);
         listener.start();
 
-        // Avvia sync periodico
-        startPeriodicSync();
 
         ui.displayMessage("Connected! Type commands or 'quit' to exit.");
 
-        // Loop principale dei comandi
         String input;
         do {
             input = ui.getUserInput("> ");
@@ -83,28 +76,47 @@ public class TCPClient {
     }
 
     private void handleServerMessage(String message) {
-        // Gestisce i messaggi dal server
         if (message.startsWith("NOTIFICATION:")) {
-            ui.displayMessage(message.substring(13));
+            String notificationContent = message.substring(13);
+
+            if (notificationContent.startsWith("COMPONENT_TAKEN:")) {
+                String componentInfo = notificationContent.substring(16);
+                ui.displayMessage("Component taken: " + componentInfo);
+
+                new Thread(() -> {
+                    try {
+                        Thread.sleep(500);
+                        requestGameSnapshot();
+                    } catch (InterruptedException e) {
+                        Thread.currentThread().interrupt();
+                    }
+                }).start();
+            } else {
+                ui.displayMessage(notificationContent);
+            }
         } else if (message.startsWith("ERROR:")) {
             ui.displayError(message.substring(6));
         } else if (message.startsWith("GAME_STATE:")) {
             String newState = message.substring(11);
-            ui.displayMessage("🎮 Game state: " + newState);
-
-            // AGGIUNTO: Aggiorna lo stato del game locale
-            if (localGame != null) {
+            ui.displayMessage("Game state: " + newState);
+            updateLocalGameState(newState);
+            new Thread(() -> {
                 try {
-                    // Simula il cambio di stato nel game locale
-                    updateLocalGameState(newState);
-                } catch (Exception e) {
-                    ui.displayError("Error updating local game state: " + e.getMessage());
+                    Thread.sleep(300);
+                    requestGameSnapshot();
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
                 }
-            }
-
-            updateUI();
+            }).start();
         } else if (message.startsWith("SHIP_UPDATE:")) {
-            updateUI();
+            String playerNick = message.substring(12);
+
+            if (associatedPlayer != null && playerNick.equals(associatedPlayer.getNickname())) {
+            } else {
+                ui.displayMessage("Ship updated for: " + playerNick);
+                requestGameSnapshot();
+                updateUI();
+            }
         } else if (message.startsWith("COMPONENTS_UPDATE")) {
             ui.displayMessage("Components updated");
             updateUI();
@@ -126,16 +138,12 @@ public class TCPClient {
         } else if (message.startsWith("REFRESH_VIEW")) {
             updateUI();
         } else if (message.startsWith("GAME_SNAPSHOT:")) {
-            // Gestisce snapshot di base - per ora solo triggera update
             handleGameSnapshot(message.substring(14));
         } else if (message.startsWith("PLAYER_ASSOCIATED:")) {
             handlePlayerAssociation(message.substring(18));
         } else if (message.startsWith("GAME_NAME_SET:")) {
             String gameNameFromMessage = message.substring(14);
             setupGameContext(gameNameFromMessage);
-        } else {
-            // Messaggio generico
-            ui.displayMessage(message);
         }
     }
 
@@ -147,19 +155,24 @@ public class TCPClient {
                 String colorStr = parts[1];
                 int level = Integer.parseInt(parts[2]);
 
-                // Crea il player locale
                 Color playerColor = getColorFromString(colorStr);
                 this.associatedPlayer = new Player(nickname, playerColor, level);
 
                 ui.displayMessage("Player associated: " + nickname + " (" + colorStr + ", Level " + level + ")");
 
-                // Se abbiamo sia player che game, setup del context
                 if (localGame != null && !gameContextSet) {
                     ui.setGameContext(localGame, associatedPlayer);
                     gameContextSet = true;
                     ui.displayMessage("Game context initialized for player: " + nickname);
-                    // Richiedi snapshot
-                    requestGameSnapshot();
+
+                    new Thread(() -> {
+                        try {
+                            Thread.sleep(1000);
+                            requestGameSnapshot();
+                        } catch (InterruptedException e) {
+                            Thread.currentThread().interrupt();
+                        }
+                    }).start();
                 }
             }
         } catch (Exception e) {
@@ -170,16 +183,23 @@ public class TCPClient {
     private void setupGameContext(String gameNameFromMessage) {
         try {
             this.gameName = gameNameFromMessage;
-            // Crea il game locale
             this.localGame = new Game();
 
-            // Se abbiamo sia player che game, setup del context
+            ui.displayMessage("Game name set: " + gameNameFromMessage);
+
             if (associatedPlayer != null && !gameContextSet) {
                 ui.setGameContext(localGame, associatedPlayer);
                 gameContextSet = true;
                 ui.displayMessage("Game context initialized for player: " + associatedPlayer.getNickname());
-                // Richiedi snapshot
-                requestGameSnapshot();
+
+                new Thread(() -> {
+                    try {
+                        Thread.sleep(1000);
+                        requestGameSnapshot();
+                    } catch (InterruptedException e) {
+                        Thread.currentThread().interrupt();
+                    }
+                }).start();
             }
         } catch (Exception e) {
             ui.displayError("Error setting up game context: " + e.getMessage());
@@ -188,11 +208,13 @@ public class TCPClient {
 
     private void handleGameSnapshot(String snapshotData) {
         try {
-            // Deserializza il JSON semplificato
             if (snapshotData.startsWith("{") && snapshotData.endsWith("}")) {
+                String stateName = extractJsonValue(snapshotData, "stateName");
+
                 parseAndApplySnapshot(snapshotData);
+            } else if (snapshotData.contains("error")) {
+                ui.displayError("Snapshot error: " + snapshotData);
             } else {
-                // Fallback per il formato vecchio
                 ui.displayMessage("Received legacy snapshot format");
             }
             updateUI();
@@ -203,57 +225,55 @@ public class TCPClient {
 
     private void parseAndApplySnapshot(String json) {
         try {
-            // Parsing JSON molto semplice (senza librerie)
             if (localGame != null && associatedPlayer != null) {
 
-                // Estrai level
                 String levelStr = extractJsonValue(json, "level");
                 if (levelStr != null) {
                     localGame.setLevel(Integer.parseInt(levelStr));
                 }
 
-                // Estrai numPlayers
                 String numPlayersStr = extractJsonValue(json, "numPlayers");
                 if (numPlayersStr != null) {
                     localGame.setNumPlayers(Integer.parseInt(numPlayersStr));
                 }
 
-                // Estrai state name
                 String stateName = extractJsonValue(json, "stateName");
                 if (stateName != null) {
-                    // Aggiorna lo stato locale
-                    updateLocalGameState(stateName.replace("\"", ""));
+                    String cleanStateName = stateName.replace("\"", "");
+                    updateLocalGameState(cleanStateName);
+                    ui.displayMessage("State synchronized: " + cleanStateName);
                 }
 
-                // Gestisci componente preso
-                String tookComponentStr = extractJsonValue(json, "tookComponent");
-                if (tookComponentStr != null && !tookComponentStr.equals("null")) {
-                    // Ha un componente preso
-                    String componentType = extractJsonValue(tookComponentStr, "type");
-                    if (componentType != null) {
-                        // Simula l'aggiunta del componente preso
-                        simulateTookComponent(componentType.replace("\"", ""));
-                    }
-                } else {
-                    // Non ha componenti presi
-                    if (associatedPlayer.getShip().getTookComponent() != null) {
-                        associatedPlayer.getShip().leaveComponent();
+                String playerShipStr = extractJsonValue(json, "playerShip");
+                if (playerShipStr != null) {
+                    String tookComponentStr = extractJsonValue(playerShipStr, "tookComponent");
+
+                    if (tookComponentStr != null && !tookComponentStr.equals("null")) {
+                        String componentType = extractJsonValue(tookComponentStr, "type");
+                        String componentId = extractJsonValue(tookComponentStr, "id");
+
+                        if (componentType != null) {
+                            String cleanType = componentType.replace("\"", "");
+                            simulateTookComponent(cleanType);
+                        }
+                    } else {
+                        if (associatedPlayer.getShip().getTookComponent() != null) {
+                            associatedPlayer.getShip().leaveComponent();
+                        }
                     }
                 }
 
-                // Assicurati che il player sia nel game
                 localGame.clearPlayers();
                 localGame.setNewPlayer(associatedPlayer);
 
-                // Aggiungi altri players per evitare "WAITING FOR PLAYERS"
                 addOtherPlayersFromJson(json);
+
             }
         } catch (Exception e) {
             ui.displayError("Error parsing snapshot: " + e.getMessage());
         }
     }
 
-    // Utility per estrarre valori da JSON semplice
     private String extractJsonValue(String json, String key) {
         String searchKey = "\"" + key + "\":";
         int startIndex = json.indexOf(searchKey);
@@ -262,7 +282,6 @@ public class TCPClient {
         startIndex += searchKey.length();
         int endIndex;
 
-        // Se il valore inizia con {, trova la } corrispondente
         if (json.charAt(startIndex) == '{') {
             int braceCount = 1;
             endIndex = startIndex + 1;
@@ -272,7 +291,6 @@ public class TCPClient {
                 endIndex++;
             }
         } else {
-            // Trova la prossima virgola o }
             endIndex = startIndex;
             while (endIndex < json.length() && json.charAt(endIndex) != ',' && json.charAt(endIndex) != '}') {
                 endIndex++;
@@ -284,56 +302,54 @@ public class TCPClient {
 
     private void simulateTookComponent(String componentType) {
         try {
-            // Crea un componente mock del tipo specificato
-            org.example.Components.Component mockComponent = createMockComponent(componentType);
+            Component mockComponent = createMockComponent(componentType);
             if (mockComponent != null) {
+                if (associatedPlayer.getShip().getTookComponent() != null) {
+                    associatedPlayer.getShip().leaveComponent();
+                }
+
                 associatedPlayer.getShip().takeComponent(mockComponent);
+
+                ui.displayMessage("Took component updated: " + componentType);
             }
         } catch (Exception e) {
             ui.displayError("Error simulating took component: " + e.getMessage());
         }
     }
 
-    private org.example.Components.Component createMockComponent(String componentType) {
+    private Component createMockComponent(String componentType) {
         try {
-            // Crea componenti mock per la visualizzazione
-            switch (componentType) {
-                case "BatteryComponent":
-                    return new org.example.Components.BatteryComponent(
-                            org.example.EnumerationType.ConnectionType.SMOOTH,
-                            org.example.EnumerationType.ConnectionType.SMOOTH,
-                            org.example.EnumerationType.ConnectionType.SMOOTH,
-                            org.example.EnumerationType.ConnectionType.SMOOTH,
-                            999, 3
-                    );
-                case "CargoHold":
-                    return new org.example.Components.CargoHold(
-                            org.example.EnumerationType.ConnectionType.SMOOTH,
-                            org.example.EnumerationType.ConnectionType.SMOOTH,
-                            org.example.EnumerationType.ConnectionType.SMOOTH,
-                            org.example.EnumerationType.ConnectionType.SMOOTH,
-                            999, false, 2
-                    );
-                case "SingleEngine":
-                    return new org.example.Components.SingleEngine(
-                            org.example.EnumerationType.ConnectionType.SMOOTH,
-                            org.example.EnumerationType.ConnectionType.SMOOTH,
-                            org.example.EnumerationType.ConnectionType.SMOOTH,
-                            org.example.EnumerationType.ConnectionType.SMOOTH,
-                            999
-                    );
-                case "DoubleEngine":
-                    return new org.example.Components.DoubleEngine(
-                            org.example.EnumerationType.ConnectionType.SMOOTH,
-                            org.example.EnumerationType.ConnectionType.SMOOTH,
-                            org.example.EnumerationType.ConnectionType.SMOOTH,
-                            org.example.EnumerationType.ConnectionType.SMOOTH,
-                            999
-                    );
-                // Aggiungi altri tipi se necessario
-                default:
-                    return null;
-            }
+            return switch (componentType) {
+                case "BatteryComponent" -> new BatteryComponent(
+                        org.example.EnumerationType.ConnectionType.SMOOTH,
+                        org.example.EnumerationType.ConnectionType.SMOOTH,
+                        org.example.EnumerationType.ConnectionType.SMOOTH,
+                        org.example.EnumerationType.ConnectionType.SMOOTH,
+                        999, 3
+                );
+                case "CargoHold" -> new CargoHold(
+                        org.example.EnumerationType.ConnectionType.SMOOTH,
+                        org.example.EnumerationType.ConnectionType.SMOOTH,
+                        org.example.EnumerationType.ConnectionType.SMOOTH,
+                        org.example.EnumerationType.ConnectionType.SMOOTH,
+                        999, false, 2
+                );
+                case "SingleEngine" -> new SingleEngine(
+                        org.example.EnumerationType.ConnectionType.SMOOTH,
+                        org.example.EnumerationType.ConnectionType.SMOOTH,
+                        org.example.EnumerationType.ConnectionType.SMOOTH,
+                        org.example.EnumerationType.ConnectionType.SMOOTH,
+                        999
+                );
+                case "DoubleEngine" -> new DoubleEngine(
+                        org.example.EnumerationType.ConnectionType.SMOOTH,
+                        org.example.EnumerationType.ConnectionType.SMOOTH,
+                        org.example.EnumerationType.ConnectionType.SMOOTH,
+                        org.example.EnumerationType.ConnectionType.SMOOTH,
+                        999
+                );
+                default -> null;
+            };
         } catch (Exception e) {
             return null;
         }
@@ -341,10 +357,8 @@ public class TCPClient {
 
     private void addOtherPlayersFromJson(String json) {
         try {
-            // Estrai la lista di altri players
             String otherPlayersStr = extractJsonValue(json, "otherPlayers");
             if (otherPlayersStr != null && !otherPlayersStr.equals("[]")) {
-                // Per semplicità, aggiungi un player mock
                 Player mockPlayer = new Player("OtherPlayer", Color.GREEN, localGame.getLevel());
                 localGame.setNewPlayer(mockPlayer);
             }
@@ -353,20 +367,10 @@ public class TCPClient {
         }
     }
 
-    private void startPeriodicSync() {
-        syncTimer.scheduleAtFixedRate(new TimerTask() {
-            @Override
-            public void run() {
-                if (isConnected && associatedPlayer != null && gameName != null) {
-                    requestGameSnapshot();
-                }
-            }
-        }, 30000, 30000); // Sync ogni 30 secondi
-    }
-
     private void requestGameSnapshot() {
         if (associatedPlayer != null && gameName != null) {
-            out.println("REQUEST_SNAPSHOT:" + gameName + ":" + associatedPlayer.getNickname());
+            String command = "REQUEST_SNAPSHOT " + gameName + " " + associatedPlayer.getNickname();
+            out.println(command);
         }
     }
 
@@ -404,13 +408,51 @@ public class TCPClient {
         };
     }
 
+    private void updateLocalGameState(String stateName) {
+        try {
+
+            if (localGame != null) {
+                localGame.setLevel(1);
+                localGame.setNumPlayers(2);
+
+                if (associatedPlayer != null) {
+                    localGame.clearPlayers();
+                    localGame.setNewPlayer(associatedPlayer);
+
+                    if ("Ship Building".equals(stateName) || "No action".equals(stateName)) {
+                        try {
+                            Player mockPlayer = new Player("OtherPlayer", java.awt.Color.GREEN, 1);
+                            localGame.setNewPlayer(mockPlayer);
+                        } catch (Exception e) {
+                            System.err.println("Error adding mock player: " + e.getMessage());
+                        }
+                    }
+                }
+
+                if (ui instanceof org.example.View.TUI.TUIController) {
+                    try {
+                        org.example.GameState mockState = new org.example.States.NoActionState(localGame) {
+                            @Override
+                            public String stateToString() {
+                                return stateName != null ? stateName : "Unknown";
+                            }
+                        };
+
+                        localGame.forceUpdateGameState(mockState);
+
+                    } catch (Exception e) {
+                        System.err.println("Error updating game state: " + e.getMessage());
+                    }
+                }
+            }
+        } catch (Exception e) {
+            ui.displayError("Error in updateLocalGameState: " + e.getMessage());
+        }
+    }
     private void cleanup() {
         isConnected = false;
 
         try {
-            if (syncTimer != null) {
-                syncTimer.cancel();
-            }
 
             if (socket != null && !socket.isClosed()) {
                 socket.close();
@@ -425,37 +467,5 @@ public class TCPClient {
         }
 
         ui.displayMessage("Disconnected from server. Goodbye!");
-    }
-
-    private void updateLocalGameState(String stateName) {
-        try {
-            // Simula un cambio di stato nel game locale
-            // Non abbiamo accesso alle classi di stato specifiche, quindi usiamo un mock
-            if (localGame != null) {
-                // Per ora, se il server dice "Ship Building", almeno aggiorniamo il game locale
-                // per non mostrare "WAITING FOR PLAYERS"
-                localGame.setLevel(1);
-                localGame.setNumPlayers(2);
-
-                // Assicurati che il player sia presente
-                if (associatedPlayer != null) {
-                    localGame.clearPlayers();
-                    localGame.setNewPlayer(associatedPlayer);
-
-                    // Se c'è un secondo player (gg), aggiungilo come mock
-                    if (stateName.equals("Ship Building")) {
-                        try {
-                            // Crea un secondo player fittizio per rimuovere "WAITING FOR PLAYERS"
-                            Player mockPlayer = new Player("gg", Color.GREEN, 1);
-                            localGame.setNewPlayer(mockPlayer);
-                        } catch (Exception e) {
-                            // Se fallisce, non è grave
-                        }
-                    }
-                }
-            }
-        } catch (Exception e) {
-            ui.displayError("Error in updateLocalGameState: " + e.getMessage());
-        }
     }
 }
