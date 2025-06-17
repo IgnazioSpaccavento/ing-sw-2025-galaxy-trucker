@@ -16,9 +16,9 @@ import java.util.List;
 
 public class ChooseAstronautState extends CombatZoneState {
     private final PropertyChangeSupport support = new PropertyChangeSupport(this);
-    Player playerWeak;
-    Integer astronautRemoved;
-    HashMap<Cabine, Integer> tempAstronauts;
+    private final Player playerWeak;
+    private Integer astronautRemoved;
+    private final HashMap<Cabine, Integer> tempAstronauts;
 
     public ChooseAstronautState(Game game, CombatZone card) {
         super(game, card);

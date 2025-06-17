@@ -13,12 +13,11 @@ import org.example.States.AbandonedStation.LandStation;
 import org.example.States.DrawCardState;
 
 public class AbandonedStation extends AdventureCard {
-    private int neededAstros;
-    private int lostDays;
-    private List<Color> cargos ;
-
-    private Deque<GameState> phases;
-    private Deque<Integer> enoughAstroPlayers;
+    private final int neededAstros;
+    private final int lostDays;
+    private final List<Color> cargos ;
+    private final Deque<GameState> phases;
+    private final Deque<Integer> enoughAstroPlayers;
     
     public AbandonedStation(int neededAstros, int lostDays, List<Color> cargos, int id, int level){
         super(id, level);

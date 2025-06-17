@@ -15,16 +15,15 @@ import org.example.States.Pirates.SmallCannonFireState;
 
 import static org.example.EnumerationType.Dimension.BIG;
 
-
 public class Pirates extends AdventureCard {
-    Game game;
-    Deque<GameState> phases;
+    private Game game;
+    private Deque<GameState> phases;
     private final int cannonStrength;
     private final int credit;
     private final List<CannonFire> fire;
     private final int lostDays;
     private int currentPlayer;
-    private List<Player> defeatedPlayers;
+    private final List<Player> defeatedPlayers;
     private int currentPlayerCannon;
     private int dices;
 

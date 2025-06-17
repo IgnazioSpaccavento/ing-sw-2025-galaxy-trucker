@@ -22,7 +22,7 @@ public class DefendSmallMeteor extends MeteorSwarmState {
     private final Direction direction;
     private int diceResult;
     private int variable;
-    private MeteorSwarm card;
+    private final MeteorSwarm card;
 
     public DefendSmallMeteor(Game game, Direction direction, MeteorSwarm card){
         super(game);

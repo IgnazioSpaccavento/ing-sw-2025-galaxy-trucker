@@ -10,7 +10,6 @@ import java.io.IOException;
 import java.rmi.RemoteException;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
@@ -80,9 +79,7 @@ public class ServerManager {
         new Thread(() -> {
             while (true) {
                 synchronized (clients) {
-                    Iterator<VirtualView> iterator = clients.iterator();
-                    while (iterator.hasNext()) {
-                        VirtualView client = iterator.next();
+                    for (VirtualView client : clients) {
                         try {
                             client.ping();
                         } catch (RemoteException e) {

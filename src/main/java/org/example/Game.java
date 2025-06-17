@@ -11,7 +11,6 @@ import java.beans.PropertyChangeSupport;
 import java.io.IOException;
 import java.rmi.RemoteException;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
@@ -105,8 +104,7 @@ public class Game {
                         view.onGameStateChanged(params[0]);
                         break;
                     case "playerAction":
-                        view.onPlayerAction(params[0], params[1],
-                                params.length > 2 ? params[2] : "");
+                        view.onPlayerAction(params[0], params[1], params.length > 2 ? params[2] : "");
                         break;
                     case "shipUpdated":
                         view.onShipUpdated(params[0]);
@@ -125,7 +123,6 @@ public class Game {
                 toRemove.add(view);
             } catch (Exception e) {
                 System.err.println("Error notifying view: " + e.getMessage());
-                e.printStackTrace();
             }
         }
 
@@ -352,10 +349,10 @@ public class Game {
     public Player getMinAstronautPlayer() {
         Player sol = null;
         int min = Integer.MAX_VALUE;
-        for(int i = 0; i < ranking.size(); i++){
-            if(ranking.get(i).getKey().getShip().getNumAstronaut() < min){
-                min = ranking.get(i).getKey().getShip().getNumAstronaut();
-                sol = ranking.get(i).getKey();
+        for (MutablePair<Player, Integer> pair : ranking) {
+            if (pair.getKey().getShip().getNumAstronaut() < min) {
+                min = pair.getKey().getShip().getNumAstronaut();
+                sol = pair.getKey();
             }
         }
         return sol;

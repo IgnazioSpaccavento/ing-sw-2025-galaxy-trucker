@@ -6,8 +6,8 @@ import org.example.EnumerationType.Direction;
 import java.util.Objects;
 
 public class Meteor {
-    private Direction direction;
-    private Dimension dim;
+    private final Direction direction;
+    private final Dimension dim;
 
 
     public Meteor(Direction direction, Dimension dim){

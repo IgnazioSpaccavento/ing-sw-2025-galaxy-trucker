@@ -23,7 +23,7 @@ import org.example.States.DrawCardState;
 
 public class PlanetCargo extends PlanetsState{
     private final PropertyChangeSupport support = new PropertyChangeSupport(this);
-    List<Player> readyPlayer;
+    private final List<Player> readyPlayer;
 
     public PlanetCargo(Game game, Planets card) {
         super(game, card);

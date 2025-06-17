@@ -1,4 +1,3 @@
-// GameStateSnapshot.java
 package org.example.Network.DTO;
 
 import java.io.Serializable;
@@ -9,7 +8,6 @@ import java.util.ArrayList;
 
 public class GameStateSnapshot implements Serializable {
     private static final long serialVersionUID = 1L;
-
     private int level;
     private int numPlayers;
     private String stateName;
@@ -18,8 +16,6 @@ public class GameStateSnapshot implements Serializable {
     private Map<String, PlayerShipData> otherPlayersShips;
     private Map<String, PlayerShipData> allPlayersData;
     private long timestamp;
-
-    // Campi aggiunti per risolvere gli errori
     private int componentsCount;
     private List<ComponentData> bookedComponents;
     private ComponentData tookComponent;
@@ -36,7 +32,6 @@ public class GameStateSnapshot implements Serializable {
         this.decksCount = 0;
     }
 
-    // Getters and Setters base
     public int getLevel() {
         return level;
     }
@@ -101,7 +96,6 @@ public class GameStateSnapshot implements Serializable {
         this.timestamp = timestamp;
     }
 
-    // Metodi aggiunti per risolvere gli errori
     public int getComponentsCount() {
         return componentsCount;
     }
@@ -142,7 +136,6 @@ public class GameStateSnapshot implements Serializable {
         this.decksCount = decksCount;
     }
 
-    // Utility methods
     public PlayerShipData getPlayerData(String nickname) {
         return allPlayersData.get(nickname);
     }

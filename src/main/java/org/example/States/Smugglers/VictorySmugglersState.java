@@ -14,10 +14,10 @@ import java.util.List;
 
 public class VictorySmugglersState extends SmugglersState {
     private final PropertyChangeSupport support = new PropertyChangeSupport(this);
-    Smugglers card;
-    List<Color> cargoToAdd;
-    int currentPlayer;
-    int lostDays;
+    private final Smugglers card;
+    private final List<Color> cargoToAdd;
+    private final int currentPlayer;
+    private final int lostDays;
 
     public VictorySmugglersState(Game game, Smugglers card, int currentPlayer, List<Color> cargoToAdd, int lostDays) {
         super(game);
@@ -30,12 +30,6 @@ public class VictorySmugglersState extends SmugglersState {
     public void addPropertyChangeListener(PropertyChangeListener listener) {
         support.addPropertyChangeListener(listener);
     }
-
-    @Override
-    public void activate(Player player, BatteryComponent battery) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void addAstronaut(Player player, Cabine cabin) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void addCargo(Player player, Color color, CargoHold cargoHold) {
@@ -83,6 +77,12 @@ public class VictorySmugglersState extends SmugglersState {
     public String stateToString(){
         return "Victory Smugglers";
     }
+
+    @Override
+    public void activate(Player player, BatteryComponent battery) {throw new IllegalStateException("Wrong State");}
+
+    @Override
+    public void addAstronaut(Player player, Cabine cabin) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void addCargo(Player player, Color color){throw new IllegalStateException("Wrong State");}

@@ -1,21 +1,16 @@
 package org.example.AdventureCard;
-import java.util.ArrayDeque;
-import java.util.ArrayList;
+
 import java.util.Deque;
-import java.util.List;
 
 import org.example.AdventureCard.ExternalAttack.Meteor;
-import org.example.EnumerationType.Dimension;
 import org.example.Game;
-import org.example.GameState;
 import org.example.States.DrawCardState;
 import org.example.States.MeteorSwarm.*;
 
 import static org.example.EnumerationType.Dimension.*;
-import static org.example.EnumerationType.Direction.*;
 
 public class MeteorSwarm extends AdventureCard{
-    private Deque<Meteor> meteors;
+    private final Deque<Meteor> meteors;
 
     public MeteorSwarm(Deque<Meteor> meteors, int id, int level){
         super(id, level);
@@ -47,7 +42,6 @@ public class MeteorSwarm extends AdventureCard{
             game.setNewGameState(new DrawCardState(this.game));
     }
 
-
     @Override
     public String showCard(){
         return "Meteor Swarm!";
@@ -75,5 +69,4 @@ public class MeteorSwarm extends AdventureCard{
 
     // Getters:
     public Deque<Meteor> getMeteorList(){return meteors;}
-
 }

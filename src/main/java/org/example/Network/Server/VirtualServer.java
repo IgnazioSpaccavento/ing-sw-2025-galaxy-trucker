@@ -53,16 +53,6 @@ public interface VirtualServer extends Remote {
     void takeBookedComponent(String gameName, String nickname, int index) throws RemoteException;
     void throwDices(String gameName, String nickname) throws RemoteException;
 
-    void printShip(String gameName, String nickname) throws RemoteException;
-
-    void getShipLegend(String gameName, String nickname) throws RemoteException;
-
-    void printBookedComponent(String gameName, String nickname) throws RemoteException;
-
-    void printTookComponent(String gameName, String nickname) throws RemoteException;
-
-    void showUncoveredComponent(String gameName, String nickname) throws RemoteException;
-
     void takeUncoveredComponent(String gameName, String nickname, int index) throws RemoteException;
 
     void registerForUpdates(String gameName, VirtualView view) throws RemoteException;

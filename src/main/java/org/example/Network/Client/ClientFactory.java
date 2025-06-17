@@ -15,7 +15,6 @@ import java.rmi.registry.Registry;
 
 public class ClientFactory {
     public static void createRMIClient(boolean useGUI) throws Exception {
-        // CORREZIONE: Usa il controller dell'FXML invece di crearne uno nuovo
         ViewController ui = useGUI ? GUIView.getController() : new TUIController();
 
         String serverHost = ui.getUserInput("Enter server IP (localhost): ");
@@ -31,7 +30,6 @@ public class ClientFactory {
     }
 
     public static void createTCPClient(boolean useGUI) throws Exception {
-        // CORREZIONE: Usa il controller dell'FXML invece di crearne uno nuovo
         ViewController ui = useGUI ? GUIView.getController() : new TUIController();
 
         String serverHost = ui.getUserInput("Enter server IP (localhost): ");

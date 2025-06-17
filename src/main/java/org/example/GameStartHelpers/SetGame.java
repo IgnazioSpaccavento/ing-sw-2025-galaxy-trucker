@@ -59,7 +59,7 @@ import org.json.simple.parser.ParseException;
  */
 public class SetGame {
     // Components
-    private List<Component> allComponents;
+    private final List<Component> allComponents;
     private List<BatteryComponent> batteryComponents;
     private List<CargoHold> cargoHoldComponents;
     private List<VitalSupport> vitalSupportComponents;
@@ -72,7 +72,7 @@ public class SetGame {
     private List<Shield> shieldComponents;
     
     // Cards
-    private List<AdventureCard> allCards;
+    private final List<AdventureCard> allCards;
     private List<AbandonedShip> abandonedShipCards;
     private List<AbandonedStation> abandonedStationCards;
     private List<CombatZone> combatZoneCards;

@@ -15,8 +15,8 @@ import java.util.List;
 
 public class LandStation extends AbandonedStationState {
     private final PropertyChangeSupport support = new PropertyChangeSupport(this);
-    AbandonedStation card;
-    Deque<Integer> enoughAstroPlayers;
+    private final AbandonedStation card;
+    private final Deque<Integer> enoughAstroPlayers;
 
     /// CONSTRUCTOR: ////////////////////////////////////////////////
     public LandStation(Game game, AbandonedStation card, Deque<Integer> enoughAstroPlayers){

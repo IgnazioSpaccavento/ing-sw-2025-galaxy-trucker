@@ -17,7 +17,6 @@ import org.example.States.CombatZone.ZoneTwo.DeclareEnginePowerState;
 import org.example.States.CombatZone.ZoneTwo.RemoveCargoState;
 import org.example.States.DrawCardState;
 
-
 public class CombatZone extends AdventureCard {
 
     public enum Cause {

@@ -13,8 +13,8 @@ import org.example.States.DrawCardState;
 import org.example.States.OpenSpace.ActivateEngineState;
 
 public class OpenSpace extends AdventureCard {
-    Deque<GameState> phases;
-    List<Player> eliminatedPlayers = new ArrayList<>();
+    private final Deque<GameState> phases;
+    private final List<Player> eliminatedPlayers = new ArrayList<>();
 
     public OpenSpace(int id, int level){
         super(id, level);

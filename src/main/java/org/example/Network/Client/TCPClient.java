@@ -38,7 +38,7 @@ public class TCPClient {
         listener.setDaemon(true);
         listener.start();
 
-        ui.displayMessage("🎮 Connected! Type your commands or 'quit' to exit.");
+        ui.displayMessage("Connected! Type your commands or 'quit' to exit.");
 
         String input;
         do {
@@ -62,7 +62,7 @@ public class TCPClient {
         } else if (message.startsWith("GAME_STATE:")) {
             handleGameStateChange(message.substring(11));
         } else if (message.startsWith("SHIP_UPDATE:")) {
-            handleShipUpdate(message.substring(12));
+            handleShipUpdate();
         } else if (message.startsWith("COMPONENTS_UPDATE")) {
             handleComponentsUpdate();
         } else if (message.startsWith("PLAYER_ACTION:")) {
@@ -73,16 +73,15 @@ public class TCPClient {
     }
 
     private void handleNotification(String notification) {
-        ui.displayMessage("📢 " + notification);
+        ui.displayMessage(notification);
     }
 
     private void handleGameStateChange(String newState) {
-        ui.displayMessage("🎮 Game state changed to: " + newState);
+        ui.displayMessage("Game state changed to: " + newState);
         ui.updateGameView();
     }
 
-    private void handleShipUpdate(String playerNick) {
-        ui.displayMessage("🚀 " + playerNick + "'s ship has been updated!");
+    private void handleShipUpdate() {
         ui.updateGameView();
     }
 
@@ -98,9 +97,9 @@ public class TCPClient {
             String details = parts.length > 2 ? parts[2] : "";
 
             if ("SYSTEM".equals(playerNick)) {
-                ui.displayMessage("📢 " + details);
+                ui.displayMessage(details);
             } else {
-                ui.displayMessage("👤 " + playerNick + " " + action +
+                ui.displayMessage(playerNick + " " + action +
                         (details.isEmpty() ? "" : " - " + details));
             }
         }
@@ -115,8 +114,8 @@ public class TCPClient {
         try {
             if (in != null) in.close();
             if (out != null) out.close();
-        } catch (IOException e) {
+        } catch (IOException _) {
         }
-        ui.displayMessage("👋 Disconnected from server. Goodbye!");
+        ui.displayMessage("Disconnected from server. Goodbye!");
     }
 }

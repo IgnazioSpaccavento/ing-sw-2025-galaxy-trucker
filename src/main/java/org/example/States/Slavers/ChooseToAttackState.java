@@ -14,10 +14,10 @@ import java.util.List;
 
 public class ChooseToAttackState extends SlaversState {
     private final PropertyChangeSupport support = new PropertyChangeSupport(this);
-    Slavers card;
-    int currentPlayer;
-    int lostDays;
-    int credit;
+    private final Slavers card;
+    private final int currentPlayer;
+    private final int lostDays;
+    private final int credit;
 
     public ChooseToAttackState(Game game, Slavers card, int currentPlayer, int lostDays, int credit) {
         super(game);

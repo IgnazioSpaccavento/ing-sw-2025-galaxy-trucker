@@ -16,15 +16,14 @@ import org.example.Components.Cabine;
 import org.example.Components.CargoHold;
 import org.example.Components.DoubleCannon;
 import org.example.Components.DoubleEngine;
-import org.example.Components.SingleCannon;
 import org.example.DataStructures.MutablePair;
 import org.example.Game;
 import org.example.Player;
 
 public class LandPlanet extends PlanetsState {
     private final PropertyChangeSupport support = new PropertyChangeSupport(this);
-    int currentPlayer;
-    List<Player> passPlayer;
+    private final List<Player> passPlayer;
+    private int currentPlayer;
 
     public LandPlanet(Game game, Planets card) {
         super(game, card);

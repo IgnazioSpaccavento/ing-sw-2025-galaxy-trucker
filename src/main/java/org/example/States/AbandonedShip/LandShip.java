@@ -24,8 +24,8 @@ import org.example.Player;
 
 public class LandShip extends AbandonedShipState {
     private final PropertyChangeSupport support = new PropertyChangeSupport(this);
-    int currentPlayer;
-    List<Player> passPlayer;
+    private int currentPlayer;
+    private final List<Player> passPlayer;
 
     public LandShip(Game game, AbandonedShip card) {
         super(game);

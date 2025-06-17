@@ -4,8 +4,6 @@ import org.example.Network.Server.RMIServer;
 import org.example.Network.Server.TCPServer;
 
 import java.io.IOException;
-import java.util.HashMap;
-import java.util.Map;
 
 public class ServerMain {
     public static void main(String[] args) throws Exception {

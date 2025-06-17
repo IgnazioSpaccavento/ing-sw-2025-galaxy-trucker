@@ -10,7 +10,6 @@ import org.example.Components.Cabine;
 import org.example.Components.CargoHold;
 import org.example.Components.DoubleCannon;
 import org.example.Components.DoubleEngine;
-import org.example.Components.SingleCannon;
 import org.example.DataStructures.MutablePair;
 
 public class GameController {

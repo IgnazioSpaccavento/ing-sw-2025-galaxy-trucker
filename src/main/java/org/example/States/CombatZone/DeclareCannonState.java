@@ -18,11 +18,11 @@ import java.util.List;
 
 public class DeclareCannonState extends CombatZoneState {
     private final PropertyChangeSupport support = new PropertyChangeSupport(this);
-    HashMap<Player, List<MutablePair<BatteryComponent, Integer>>> battery;
-    HashMap<Player, List<DoubleCannon>> cannon;
-    HashMap<Player, Double> power;
-    List<Player> ready;
-    int currentZone;
+    private final HashMap<Player, List<MutablePair<BatteryComponent, Integer>>> battery;
+    private final HashMap<Player, List<DoubleCannon>> cannon;
+    private final HashMap<Player, Double> power;
+    public final List<Player> ready;
+    private final int currentZone;
 
 
     public DeclareCannonState(Game game, CombatZone card, int currentZone) {

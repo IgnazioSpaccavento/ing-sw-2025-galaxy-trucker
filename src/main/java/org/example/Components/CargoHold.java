@@ -5,7 +5,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.example.EnumerationType.ConnectionType;
-import org.example.EnumerationType.Direction;
 
 public class CargoHold extends Component{
     private final int size;

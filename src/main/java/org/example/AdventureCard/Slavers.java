@@ -12,13 +12,13 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 
 public class Slavers extends AdventureCard {
-    private int numLostAstronauts;
-    private int lostDays;
-    private int credit;
-    private int cannonStrength;
-    Deque<GameState> phases;
-    int currentPlayer;
-    int defeat;
+    private final int numLostAstronauts;
+    private final int lostDays;
+    private final int credit;
+    private final int cannonStrength;
+    private Deque<GameState> phases;
+    private int currentPlayer;
+    private int defeat;
 
     public Slavers(int numLostAstronauts, int lostDays, int credit, int cannonStrength, int id, int level){
         super(id, level);
@@ -74,7 +74,6 @@ public class Slavers extends AdventureCard {
     }
 
     public void setDefeat(int defeat) {this.defeat = defeat;}
-
 
     public void endCard() {this.game.setNewGameState(new DrawCardState(game));}
 

@@ -48,14 +48,6 @@ public class ShipBuildingStateTest {
     }
 
     @Test
-    void testTakeComponentAndLeaveComponent() {
-        state.takeComponent(player);
-        state.leaveComponent(player);
-        String output = state.printUncoveredComponent(player);
-        assert output.contains("Componenti scoperti aggiornati:");
-    }
-
-    @Test
     void testBookComponentLimits() {
         state.takeComponent(player);
         state.bookComponent(player);
@@ -94,26 +86,6 @@ public class ShipBuildingStateTest {
         state.ready(player2);
         assertEquals("DrawCardState", game.getCurrState().getClass().getSimpleName(), "Lo stato del gioco non è quello corretto.");
     }
-
-//    @Test
-//    void testPrintTookComponent() {
-//        state.takeComponent(player);
-//        String out = state.printTookComponent(player);
-//    }
-//
-//    @Test
-//    void testPrintBookedComponent() {
-//        state.takeComponent(player);
-//        state.bookComponent(player);
-//        String out = state.printBookedComponent(player);
-//    }
-//
-//    @Test
-//    void testTakeBookedComponentSuccessfully() {
-//        state.takeComponent(player);
-//        state.bookComponent(player);
-//        state.takeBookedComponent(player, 0);
-//    }
 
     @Test
     void testPutComponentSuccess() {

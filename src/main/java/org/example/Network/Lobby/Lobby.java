@@ -5,7 +5,7 @@ import java.util.*;
 import java.util.concurrent.*;
 
 public class Lobby {
-    private static Map<String, ServerManager> games = new ConcurrentHashMap<>();
+    private static final Map<String, ServerManager> games = new ConcurrentHashMap<>();
 
     public static synchronized void createNew(String roomName) {
         games.put(roomName, new ServerManager());

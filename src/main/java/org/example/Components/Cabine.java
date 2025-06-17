@@ -3,7 +3,6 @@ package org.example.Components;
 import java.awt.Color;
 
 import org.example.EnumerationType.ConnectionType;
-import org.example.EnumerationType.Direction;
 
 public class Cabine extends Component {
     private int numAstronauts;
@@ -14,7 +13,7 @@ public class Cabine extends Component {
 
     public Cabine(ConnectionType front, ConnectionType left, ConnectionType right, ConnectionType back, int id, boolean isCentral) {
         super(front, left, right, back, id);
-        numAstronauts = 0;
+        numAstronauts = 2;
         purpleAlien = false;
         brownAlien = false;
         this.isCentral = isCentral;

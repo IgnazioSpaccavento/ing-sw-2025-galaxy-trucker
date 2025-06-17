@@ -17,8 +17,8 @@ import java.util.List;
  */
 public class CargoStation extends AbandonedStationState {
     private final PropertyChangeSupport support = new PropertyChangeSupport(this);
-    private AbandonedStation card;
-    private List<Color> availableCargos;
+    private final AbandonedStation card;
+    private final List<Color> availableCargos;
 
     public CargoStation(Game game, AbandonedStation card, List<Color> availableCargos){
         super(game);

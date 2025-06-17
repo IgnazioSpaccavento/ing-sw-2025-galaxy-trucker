@@ -1,4 +1,5 @@
 package org.example.States.OpenSpace;
+
 import org.example.Components.*;
 import org.example.Components.BatteryComponent;
 import org.example.Components.Component;
@@ -56,11 +57,6 @@ public class ActivateEngineState extends OpenSpaceState{
     }
 
     @Override
-    public String stateToString(){
-        return "Activate Engine";
-    }
-
-    @Override
     public void chooseDoubleEngine(Player player, DoubleEngine engine, BatteryComponent batteryComponent) {
         if(getReady().contains(player))
             throw new IllegalStateException("Already ready!");
@@ -111,6 +107,11 @@ public class ActivateEngineState extends OpenSpaceState{
             card.nextState();
         }
         support.firePropertyChange(null, null, null);
+    }
+
+    @Override
+    public String stateToString(){
+        return "Activate Engine";
     }
 
     @Override

@@ -14,10 +14,10 @@ import java.util.Set;
 
 public class ClientHandler implements Runnable, VirtualView {
     private final Socket socket;
-    ServerManager manager;
-    String nickname;
-    BufferedReader in;
-    PrintWriter out;
+    private ServerManager manager;
+    private String nickname;
+    private BufferedReader in;
+    private PrintWriter out;
 
     private static final String errS = "\u001B[31m";
     private static final String errF = "\u001B[0m";
@@ -344,7 +344,7 @@ public class ClientHandler implements Runnable, VirtualView {
             }
         }
 
-        String color = null;
+        String color;
         try {
             while (true) {
                 String line = in.readLine();

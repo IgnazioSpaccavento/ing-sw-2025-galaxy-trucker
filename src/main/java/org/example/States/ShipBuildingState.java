@@ -27,9 +27,6 @@ import org.example.GameStartHelpers.SetGame;
 import org.example.GameState;
 import org.example.Player;
 import org.example.Ship.Ship;
-import org.example.View.TUI.StateViews.ShipBuildingStateTUIView;
-import org.example.States.DrawCardState;
-import org.example.States.PopulateShipState;
 import org.json.simple.parser.ParseException;
 
 public class ShipBuildingState extends GameState {
@@ -247,15 +244,15 @@ public class ShipBuildingState extends GameState {
                 throw new NullPointerException("You haven't taken any component!");
 
             if (!checkPutable(player, x, y)) {
-                throw new IllegalStateException("Cannot place component at this position!");
+                throw new IllegalArgumentException("Cannot place component at this position!");
             }
 
             if (!checkCompatibility(player, x, y)) {
-                throw new IllegalStateException("Component is not compatible with adjacent components!");
+                throw new IllegalArgumentException("Component is not compatible with adjacent components!");
             }
 
             if (inFrontOfCannonEngine(player, x, y)) {
-                throw new IllegalStateException("Cannot place component in front of cannon or engine!");
+                throw new IllegalArgumentException("Cannot place component in front of cannon or engine!");
             }
 
             ship.putComponent(x, y, ship.leaveComponent());
@@ -484,7 +481,7 @@ public class ShipBuildingState extends GameState {
     }
 
     public void cleanup() {
-        if (scheduler != null && !scheduler.isShutdown()) {
+        if (!scheduler.isShutdown()) {
             scheduler.shutdown();
             try {
                 if (!scheduler.awaitTermination(1, TimeUnit.SECONDS)) {
