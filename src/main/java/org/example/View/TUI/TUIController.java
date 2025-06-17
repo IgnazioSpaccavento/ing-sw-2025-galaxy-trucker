@@ -87,6 +87,7 @@ public class TUIController implements ViewController {
                     displayMessage("Available components updated");
                     forceUpdate();
                     break;
+
                 default:
                     break;
             }
@@ -145,8 +146,7 @@ public class TUIController implements ViewController {
             return;
         }
 
-        displayMessage("👤 " + playerNick + " " + action +
-                (details != null && !details.isEmpty() ? " - " + details : ""));
+        displayMessage(playerNick + " " + action);
     }
 
     public void onShipUpdated(String playerNick) {
@@ -247,7 +247,7 @@ public class TUIController implements ViewController {
     @Override
     public String getUserInput(String prompt) {
         if (prompt != null && !prompt.isEmpty()) {
-            System.out.print(prompt);
+            System.out.println(prompt);
         }
         String input = scanner.nextLine();
         return input != null ? input.trim() : "";

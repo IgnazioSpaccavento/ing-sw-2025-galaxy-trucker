@@ -219,12 +219,6 @@ public class ServerManager {
         String nickname;
         do {
             try {
-                client.receiveMessage("> Select a nickname: ");
-            } catch (RemoteException e) {
-                manageDisconnection(client);
-                return;
-            }
-            try {
                 nickname = client.selectNickname();
             } catch (RemoteException e) {
                 manageDisconnection(client);
@@ -240,11 +234,7 @@ public class ServerManager {
                         System.out.println("Client registered for game notifications: " + (client instanceof ClientHandler ? "TCP" : "RMI"));
                     }
                     String sColor = disconnectedPlayerColor.get(nickname);
-                    try {
-                        client.receiveMessage("> We've missed you " + nickname + "!");
-                    } catch (RemoteException e) {
-                        manageDisconnection(client);
-                    }
+
                     try {
                         client.associatePlayer(nickname, sColor, game.getLevel());
                     } catch (RemoteException e) {
@@ -276,7 +266,7 @@ public class ServerManager {
                     return;
                 } else if (nicknames.contains(nickname)) {
                     try {
-                        client.receiveMessage("> Nickname already taken and active.");
+                        client.receiveError("> Nickname already taken and active.");
                     } catch (RemoteException e) {
                         manageDisconnection(client);
                         return;
@@ -957,14 +947,16 @@ public class ServerManager {
 
             game.getCurrState().takeComponent(player);
 
-            Component tookComponent = player.getShip().getTookComponent();
+            game.notifyShipUpdated(nickname);
+            game.notifyComponentsUpdated();
 
-            if (tookComponent != null) {
-                if (client instanceof org.example.Network.Client.ClientHandler) {
-                    client.receiveMessage("COMPONENT_TAKEN:" + tookComponent.getClass().getSimpleName() +
-                            "_ID:" + tookComponent.getId());
-                }
+            Component tookComponent = player.getShip().getTookComponent();
+            if (tookComponent != null && client instanceof org.example.Network.Client.ClientHandler) {
+                client.receiveMessage("COMPONENT_TAKEN:" + tookComponent.getClass().getSimpleName() +
+                        "_ID:" + tookComponent.getId());
             }
+
+            game.notifyAllViews("refresh");
 
         } catch (Exception e) {
             VirtualView client = clientMap.get(nickname);
@@ -974,7 +966,6 @@ public class ServerManager {
             throw new RemoteException("Error taking component: " + e.getMessage());
         }
     }
-
     public void takeBookedComponent(String nickname, int index) {
         Player player = playerMap.get(nickname);
         VirtualView client = clientMap.get(nickname);

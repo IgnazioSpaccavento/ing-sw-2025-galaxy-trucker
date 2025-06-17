@@ -97,7 +97,7 @@ public class RMIServer implements VirtualServer {
             }
             else{
                 do{
-                    client.receiveMessage("Insert the name of the game you want to join in among these:");
+                    client.receiveMessage("Active rooms:");
                     for(String aG : activeGames)
                         client.receiveMessage("Room: " + aG);
 

@@ -224,9 +224,9 @@ public class ShipBuildingState extends GameState {
             component.discoverComponent();
             ship.takeComponent(component);
         });
-
         game.notifyComponentsUpdated();
         support.firePropertyChange("componentTaken", null, player);
+
     }
 
     @Override
