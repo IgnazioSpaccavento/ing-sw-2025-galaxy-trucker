@@ -92,6 +92,7 @@ public abstract class Ship{
         bookedComponents.add(component);
         bookableComponent--;
     }
+
     public List<Component> getBookedComponents(){return bookedComponents;}
 
     public Component getBookedComponent(int i){

@@ -7,6 +7,7 @@ import static java.awt.Color.red;
 import static java.awt.Color.yellow;
 import java.awt.Point;
 import java.io.IOException;
+import java.rmi.Remote;
 import java.rmi.RemoteException;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -494,11 +495,10 @@ public class ServerManager {
         VirtualView client = clientMap.get(nickname);
         try {
             controller.bookComponent(player);
-            try {
-                client.receiveMessage("Component booked successfully!");
-            } catch (RemoteException e) {
-                manageDisconnection(client);
-            }
+
+            game.notifyShipUpdated(nickname);
+            game.notifyComponentsUpdated();
+            game.notifyAllViews("refresh");
         } catch (IllegalStateException | IllegalCallerException | NullPointerException e) {
             try {
                 client.receiveError(e.getMessage());
@@ -933,37 +933,20 @@ public class ServerManager {
     }
 
     public void takeComponent(String nickname) throws RemoteException {
+        Player player = playerMap.get(nickname);
+        VirtualView client = clientMap.get(nickname);
         try {
-            Player player = playerMap.get(nickname);
-            VirtualView client = clientMap.get(nickname);
-
-            if (player == null) {
-                throw new IllegalStateException("Player not found: " + nickname);
-            }
-
-            if (client == null) {
-                throw new IllegalStateException("Client not found: " + nickname);
-            }
-
-            game.getCurrState().takeComponent(player);
+            controller.takeComponent(player);
 
             game.notifyShipUpdated(nickname);
             game.notifyComponentsUpdated();
-
-            Component tookComponent = player.getShip().getTookComponent();
-            if (tookComponent != null && client instanceof org.example.Network.Client.ClientHandler) {
-                client.receiveMessage("COMPONENT_TAKEN:" + tookComponent.getClass().getSimpleName() +
-                        "_ID:" + tookComponent.getId());
-            }
-
             game.notifyAllViews("refresh");
-
-        } catch (Exception e) {
-            VirtualView client = clientMap.get(nickname);
-            if (client != null) {
+        } catch (IllegalStateException | NullPointerException e) {
+            try{
                 client.receiveError(e.getMessage());
+            }catch(RemoteException e1){
+                manageDisconnection(client);
             }
-            throw new RemoteException("Error taking component: " + e.getMessage());
         }
     }
     public void takeBookedComponent(String nickname, int index) {

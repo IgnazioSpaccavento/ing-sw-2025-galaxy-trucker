@@ -226,7 +226,6 @@ public class ShipBuildingState extends GameState {
         });
         game.notifyComponentsUpdated();
         support.firePropertyChange("componentTaken", null, player);
-
     }
 
     @Override
@@ -282,7 +281,7 @@ public class ShipBuildingState extends GameState {
             ship.bookComponent(ship.leaveComponent());
             game.fireTuiMessage("Component booked successfully (ID: " + component.getId() + ")");
         });
-
+        game.notifyComponentsUpdated();
         support.firePropertyChange("componentBooked", null, player);
     }
 
@@ -304,7 +303,6 @@ public class ShipBuildingState extends GameState {
             game.fireTuiMessage("Component left successfully (ID: " + tookComponent.getId() + ")");
         });
 
-        game.notifyComponentsUpdated();
         support.firePropertyChange("componentLeft", null, player);
     }
 

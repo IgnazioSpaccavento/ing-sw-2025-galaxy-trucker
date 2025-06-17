@@ -163,7 +163,6 @@ public class TUIController implements ViewController {
             }).start();
             return;
         }
-
         displayMessage(playerNick + "'s ship has been updated");
     }
 

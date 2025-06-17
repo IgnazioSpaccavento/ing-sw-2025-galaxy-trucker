@@ -14,7 +14,7 @@ public class PlayerShipData implements Serializable {
     private int credit;
     private int numAstronaut;
     private Integer tookComponent;
-    private List<Integer> bookedComponents;
+    private List<ComponentData> bookedComponents;
     private ComponentData[][] shipGrid;
     private boolean isReady;
     private int position;
@@ -87,11 +87,11 @@ public class PlayerShipData implements Serializable {
         this.tookComponent = tookComponent;
     }
 
-    public List<Integer> getBookedComponents() {
+    public List<ComponentData> getBookedComponents() {
         return bookedComponents;
     }
 
-    public void setBookedComponents(List<Integer> bookedComponents) {
+    public void setBookedComponents(List<ComponentData> bookedComponents) {
         this.bookedComponents = bookedComponents != null ? bookedComponents : new ArrayList<>();
     }
 
@@ -167,12 +167,12 @@ public class PlayerShipData implements Serializable {
         this.hasTookComponent = hasTookComponent;
     }
 
-    public void addBookedComponent(int componentId) {
+    public void addBookedComponent(ComponentData component) {
         if (bookedComponents == null) {
             bookedComponents = new ArrayList<>();
         }
-        if (!bookedComponents.contains(componentId)) {
-            bookedComponents.add(componentId);
+        if (!bookedComponents.contains(component)) {
+            bookedComponents.add(component);
         }
     }
 

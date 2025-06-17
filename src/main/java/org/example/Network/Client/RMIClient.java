@@ -552,21 +552,26 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
             return;
         }
 
+        Ship ship = associatedPlayer.getShip();
+
         try {
             associatedPlayer.setCredit(shipData.getCredit());
-            associatedPlayer.getShip().setNumAstronaut(shipData.getNumAstronaut());
+            ship.setNumAstronaut(shipData.getNumAstronaut());
+            ship.getBookedComponents().clear();
+            for(ComponentData cd : shipData.getBookedComponents()){
+                ship.bookComponent(createComponentFromData(cd));
+            }
 
             if (shipData.getShipGrid() != null) {
                 updateShipGrid(shipData.getShipGrid());
             }
 
             if (shipData.getCargoList() != null) {
-                associatedPlayer.getShip().getCargo().clear();
+                ship.getCargo().clear();
                 for (String colorStr : shipData.getCargoList()) {
-                    associatedPlayer.getShip().getCargo().add(getColorFromString(colorStr));
+                    ship.getCargo().add(getColorFromString(colorStr));
                 }
             }
-
         } catch (Exception e) {
             ui.displayError("Error updating player: " + e.getMessage());
         }

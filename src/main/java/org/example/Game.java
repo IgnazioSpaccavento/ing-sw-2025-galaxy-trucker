@@ -224,6 +224,7 @@ public class Game {
     public void setDeck(Stack<AdventureCard> deck) {this.deck = deck;}
 
     public void setAvailableComponents(Stack<Component> components) {
+
         availableComponent = components;
         if (gameInitialized) {
             notifyComponentsUpdated();
