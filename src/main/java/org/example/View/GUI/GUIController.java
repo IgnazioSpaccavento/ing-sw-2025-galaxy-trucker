@@ -1,430 +1,670 @@
 package org.example.View.GUI;
 
+import javafx.animation.FadeTransition;
 import javafx.application.Platform;
 import javafx.collections.FXCollections;
+import javafx.event.ActionEvent;
+import javafx.event.EventHandler;
 import javafx.fxml.FXML;
-import javafx.fxml.Initializable;
 import javafx.scene.control.*;
-import javafx.scene.control.Alert.AlertType;
-import javafx.scene.image.ImageView;
-import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Region;
 import javafx.stage.Stage;
+import javafx.util.Duration;
 import org.example.View.ViewController;
 
-import java.net.URL;
 import java.util.List;
-import java.util.Optional;
-import java.util.ResourceBundle;
+import java.util.ArrayList;
+import java.util.concurrent.CompletableFuture;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.Set;
 
-public class GUIController implements ViewController, Initializable {
+public class GUIController implements ViewController {
 
-    // Componenti FXML
-    @FXML private HBox modeSelectionBox;
+    @FXML private VBox serverIpVBox;
+    @FXML private TextField serverIpField;
     @FXML private VBox createGameBox;
-    @FXML private VBox joinGameBox;
-    @FXML private VBox gameDetailsBox;
     @FXML private TextField gameNameField;
-    @FXML private ComboBox<String> numPlayersCombo;
     @FXML private TextField nicknameField;
-    @FXML private ComboBox<String> colorCombo;
-    @FXML private ComboBox<String> levelCombo;
+    @FXML private VBox joinGameBox;
     @FXML private ComboBox<String> availableGamesCombo;
+    @FXML private VBox gameDetailsBox;
     @FXML private Label gameDetailsLabel;
     @FXML private TextField joinNicknameField;
-    @FXML private ComboBox<String> joinColorCombo;
-    @FXML private TextField serverIpField; // Aggiunto il campo IP
-    @FXML private ImageView background;
     @FXML private Label statusLabel;
+    @FXML private HBox modeSelectionBox;
 
+    @FXML private VBox genericInputBox;
+    @FXML private Label inputPromptLabel;
+    @FXML private TextField inputTextField;
+    @FXML private ComboBox<String> inputOptionsComboBox;
+
+    @FXML private HBox numPlayersButtonsBox;
+    @FXML private Button numPlayers2Button;
+    @FXML private Button numPlayers3Button;
+    @FXML private Button numPlayers4Button;
+    @FXML private HBox createColorButtonsBox;
+
+    @FXML private HBox joinColorButtonsBox;
+
+    @FXML private VBox selectNicknameBox;
+    @FXML private Label selectNicknamePromptLabel;
+    @FXML private TextField selectNicknameField;
+
+    @FXML private VBox selectGameNameInputBox;
+    @FXML private Label selectGameNameInputPromptLabel;
+    @FXML private TextField selectGameNameTextField;
+    @FXML private ComboBox<String> selectGameNameComboBox;
+
+    @FXML private VBox selectLevelBox;
+    @FXML private Label selectLevelPromptLabel;
+    @FXML private HBox selectLevelButtonsBox;
+    @FXML private Button level1Button;
+    @FXML private Button level2Button;
+
+    @FXML private VBox selectPlayersNumberBox;
+    @FXML private Label selectPlayersNumberPromptLabel;
+    @FXML private HBox selectPlayersNumberButtonsBox;
+    @FXML private Button players2Button;
+    @FXML private Button players3Button;
+    @FXML private Button players4Button;
+
+    @FXML private VBox selectColorBox;
+    @FXML private Label selectColorPromptLabel;
+    @FXML private HBox selectColorButtonsBox;
+    @FXML private Label welcomeLabel;
+
+    // Stage reference
     private Stage stage;
-    private final List<String> allColors = List.of("RED", "BLUE", "GREEN", "YELLOW");
 
-    // Variabili per salvare i dati dall'interfaccia FXML
-    private volatile String savedNickname;
-    private volatile String savedColor;
-    private volatile String savedLevel;
-    private volatile String savedGameName;
-    private volatile String savedNumPlayers;
-    private volatile String savedServerIp; // Aggiunta variabile per IP
-    private volatile boolean creatingGame = false;
-    private volatile boolean setupComplete = false;
+    private CompletableFuture<String> userInputFuture;
+    private CompletableFuture<Integer> intInputFuture;
+    private CompletableFuture<Integer> selectOptionFuture;
+    private CompletableFuture<Integer> gameModeSelectionFuture;
 
-    @Override
-    public void initialize(URL location, ResourceBundle resources) {
-        System.out.println("=== initialize() called on controller: " + this.hashCode() + " ===");
+    private Integer selectedNumPlayers;
+    private String selectedCreateColor;
+    private String selectedJoinColor;
 
-        if (colorCombo != null) {
-            colorCombo.setItems(FXCollections.observableArrayList(allColors));
+    private Integer selectedLevelInput;
+    private Integer selectedPlayersNumberInput;
+    private String selectedGeneralColorInput;
+    private List<String> currentSelectColorOptions;
+
+    private List<Region> allMainContentPanes;
+
+    private Set<String> activeGameNames = new HashSet<>();
+
+    @FXML
+    public void initialize() {
+        allMainContentPanes = new ArrayList<>(Arrays.asList(
+                serverIpVBox, modeSelectionBox, createGameBox, joinGameBox, genericInputBox,
+                selectNicknameBox, selectGameNameInputBox, selectLevelBox, selectPlayersNumberBox, selectColorBox,
+                statusLabel
+        ));
+
+        for (Region pane : allMainContentPanes) {
+            pane.setVisible(false);
+            pane.setManaged(false);
+
         }
-        if (joinColorCombo != null) {
-            joinColorCombo.setItems(FXCollections.observableArrayList(allColors));
-        }
-        if (levelCombo != null) {
-            levelCombo.setItems(FXCollections.observableArrayList("1", "2", "Test flight"));
-        }
-        if (numPlayersCombo != null) {
-            numPlayersCombo.setItems(FXCollections.observableArrayList("2", "3", "4"));
-            numPlayersCombo.setValue("2");
-        }
-        // Imposta un valore di default per il server IP
-        if (serverIpField != null) {
-            serverIpField.setText("localhost");
-        }
+
+        selectedNumPlayers = null;
+        selectedCreateColor = null;
+        selectedJoinColor = null;
+        selectedLevelInput = null;
+        selectedPlayersNumberInput = null;
+        selectedGeneralColorInput = null;
+
+        populateButtons(createColorButtonsBox, Arrays.asList("Red", "Blue", "Green", "Yellow"), this::handleCreateColorSelection);
+        populateButtons(joinColorButtonsBox, Arrays.asList("Orange", "Purple", "Cyan", "White"), this::handleJoinGameColorSelection);
+        populateButtons(selectColorButtonsBox, Arrays.asList("Red", "Green", "Blue", "Yellow", "Orange", "Purple"), this::handleSelectPlayerColorSelection);
+
+        String buttonStyle = "-fx-background-color: linear-gradient(to bottom, #f7c52c, #e6a800); -fx-text-fill: #0e0c94; -fx-font-size: 14px; -fx-font-family: 'Baloo Da 2 ExtraBold'; -fx-background-radius: 15; -fx-padding: 5 15;";
+        numPlayers2Button.setStyle(buttonStyle);
+        numPlayers3Button.setStyle(buttonStyle);
+        numPlayers4Button.setStyle(buttonStyle);
+        level1Button.setStyle(buttonStyle);
+        level2Button.setStyle(buttonStyle);
+        players2Button.setStyle(buttonStyle);
+        players3Button.setStyle(buttonStyle);
+        players4Button.setStyle(buttonStyle);
+
+        inputTextField.textProperty().addListener((observable, oldValue, newValue) -> {
+            if (intInputFuture != null && !intInputFuture.isDone()) {
+                if (!newValue.matches("\\d*")) {
+                    Platform.runLater(() -> inputTextField.setText(oldValue));
+                }
+            }
+        });
+        selectNicknameField.textProperty().addListener((observable, oldValue, newValue) -> {
+        });
+        selectGameNameTextField.textProperty().addListener((observable, oldValue, newValue) -> {
+        });
+
+        serverIpVBox.setVisible(true);
+        serverIpVBox.setManaged(true);
+        modeSelectionBox.setVisible(true);
+        modeSelectionBox.setManaged(true);
     }
 
     public void setStage(Stage stage) {
         this.stage = stage;
     }
 
-    // === IMPLEMENTAZIONE VIEWCONTROLLER (come il controller originale) ===
+    private void showOnlySection(Region sectionToShow) {
+        for (Region pane : allMainContentPanes) {
+            pane.setVisible(false);
+            pane.setManaged(false);
+        }
 
-    @Override
-    public void displayMessage(String message) {
+        sectionToShow.setVisible(true);
+        sectionToShow.setManaged(true);
+    }
+
+    private void transitionToSection(Region sectionToShow) {
         Platform.runLater(() -> {
-            if (statusLabel != null) {
-                statusLabel.setText(message);
-                statusLabel.setVisible(true);
-            }
+            showOnlySection(sectionToShow);
+
+            FadeTransition fadeIn = new FadeTransition(Duration.millis(300), sectionToShow);
+            fadeIn.setFromValue(0.0);
+            fadeIn.setToValue(1.0);
+            fadeIn.setOnFinished(event -> {
+                sectionToShow.setOpacity(1.0);
+            });
+            fadeIn.play();
         });
     }
 
-    @Override
-    public void displayError(String error) {
+    private void showStatusMessage(String message, boolean isError) {
         Platform.runLater(() -> {
-            Alert alert = new Alert(AlertType.ERROR);
-            alert.setTitle("Error");
-            alert.setContentText("ERROR: " + error);
-            if (stage != null) {
-                alert.initOwner(stage);
-            }
-            alert.show();
+            statusLabel.setText(message);
+            statusLabel.setStyle("-fx-text-fill: " + (isError ? "red" : "white") + "; -fx-background-color: rgba(0,0,0,0.5); -fx-padding: 10;");
+            statusLabel.setVisible(true);
+            statusLabel.setManaged(true);
         });
     }
-
-    @Override
-    public String getUserInput(String prompt) {
-        System.out.println("getUserInput: " + prompt);
-
-        // Se è per il server IP, prendi il valore dal campo di testo
-        if (prompt.toLowerCase().contains("server") || prompt.toLowerCase().contains("ip")) {
-            String serverIp = getFieldValue(serverIpField);
-            if (serverIp.isEmpty()) {
-                serverIp = "localhost"; // Valore di default
-            }
-            savedServerIp = serverIp;
-            System.out.println("Returning server IP from field: " + serverIp);
-            return serverIp;
-        }
-
-        // Se è per il nickname e abbiamo il dato dalla GUI
-        if (prompt.toLowerCase().contains("nickname") && savedNickname != null && !savedNickname.isEmpty()) {
-            System.out.println("Returning saved nickname: " + savedNickname);
-            return savedNickname;
-        }
-
-        // Se è per il nome del gioco
-        if (prompt.toLowerCase().contains("game") && prompt.toLowerCase().contains("name") && savedGameName != null) {
-            System.out.println("Returning saved game name: " + savedGameName);
-            return savedGameName;
-        }
-
-        // Se è per il numero di giocatori
-        if ((prompt.toLowerCase().contains("player") || prompt.toLowerCase().contains("number")) && savedNumPlayers != null) {
-            System.out.println("Returning saved num players: " + savedNumPlayers);
-            return savedNumPlayers;
-        }
-
-        // Se è per il livello
-        if (prompt.toLowerCase().contains("level") && savedLevel != null) {
-            System.out.println("Returning saved level: " + savedLevel);
-            return savedLevel;
-        }
-
-        // Per tutto il resto, mostra dialog
-        return showInputDialog(prompt);
-    }
-
-    @Override
-    public int selectFromOptions(String prompt, List<String> options) {
-        System.out.println("selectFromOptions: " + prompt + " - Options: " + options);
-
-        // Se è per la modalità (create/join)
-        if (prompt.toLowerCase().contains("mode") || prompt.toLowerCase().contains("create") || prompt.toLowerCase().contains("join")) {
-            // Aspetta che l'utente scelga nell'interfaccia
-            if (!setupComplete) {
-                Platform.runLater(() -> displayMessage("Please choose Create or Join a game"));
-                waitForSetup();
-            }
-            int result = creatingGame ? 1 : 0; // 1 = Create, 0 = Join
-            System.out.println("Returning mode: " + (creatingGame ? "CREATE" : "JOIN"));
-            return result;
-        }
-
-        // Se è per il colore e abbiamo il dato dalla GUI
-        if (prompt.toLowerCase().contains("color") && savedColor != null && !savedColor.isEmpty()) {
-            for (int i = 0; i < options.size(); i++) {
-                if (options.get(i).equalsIgnoreCase(savedColor)) {
-                    System.out.println("Returning saved color: " + savedColor + " at index " + i);
-                    return i;
-                }
-            }
-        }
-
-        // Per tutto il resto, mostra dialog
-        return showChoiceDialog(prompt, options);
-    }
-
-    private void waitForSetup() {
-        System.out.println("=== waitForSetup() START ===");
-        System.out.println("Controller instance: " + this.hashCode());
-        System.out.println("setupComplete initial value: " + setupComplete);
-
-        // Polling semplice invece di wait/notify
-        int attempts = 0;
-        while (!setupComplete) {
-            try {
-                Thread.sleep(100); // Aspetta 100ms
-                attempts++;
-                if (attempts % 10 == 0) { // Log ogni secondo
-                    System.out.println("Still waiting... setupComplete = " + setupComplete + " (attempt " + attempts + ") - Controller: " + this.hashCode());
-                }
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-                break;
-            }
-        }
-        System.out.println("=== waitForSetup() END - setupComplete = " + setupComplete + " ===");
-    }
-
-    private void notifySetupComplete() {
-        System.out.println("=== notifySetupComplete() START ===");
-        System.out.println("Controller instance: " + this.hashCode());
-        System.out.println("setupComplete before: " + setupComplete);
-        setupComplete = true;
-        System.out.println("setupComplete after: " + setupComplete);
-        System.out.println("=== notifySetupComplete() END ===");
-    }
-
-    @Override
-    public int getIntInput(String prompt) {
-        int result;
-        do {
-            try {
-                String input = getUserInput(prompt);
-                if (input.isEmpty()) {
-                    return 0;
-                }
-                result = Integer.parseInt(input);
-                return result;
-            } catch (NumberFormatException e) {
-                displayError("Invalid input. Please enter a number.");
-            }
-        } while (true);
-    }
-
-    // === GESTIONE EVENTI FXML ===
 
     @FXML
     private void handleCreateGame() {
-        System.out.println("handleCreateGame called");
-        creatingGame = true;
-        showSection("create");
+        transitionToSection(createGameBox);
+        serverIpVBox.setVisible(false);
+        serverIpVBox.setManaged(false);
+        welcomeLabel.setVisible(false);
+        gameNameField.clear();
+        nicknameField.clear();
+        resetButtonSelection(numPlayersButtonsBox);
+        resetButtonSelection(createColorButtonsBox);
+        selectedNumPlayers = null;
+        selectedCreateColor = null;
+
+        if (gameModeSelectionFuture != null && !gameModeSelectionFuture.isDone()) {
+            gameModeSelectionFuture.complete(1);
+        }
     }
 
     @FXML
     private void handleJoinGame() {
-        System.out.println("handleJoinGame called");
-        creatingGame = false;
-        showSection("join");
-    }
+        transitionToSection(joinGameBox);
+        serverIpVBox.setVisible(false);
+        serverIpVBox.setManaged(false);
+        welcomeLabel.setVisible(false);
+        availableGamesCombo.getSelectionModel().clearSelection();
+        gameDetailsBox.setVisible(false);
+        gameDetailsBox.setManaged(false);
+        joinNicknameField.clear();
+        resetButtonSelection(joinColorButtonsBox);
+        selectedJoinColor = null;
 
-    @FXML
-    private void handleBack() {
-        showSection("main");
-        setupComplete = false; // Reset setup
+        if (gameModeSelectionFuture != null && !gameModeSelectionFuture.isDone()) {
+            gameModeSelectionFuture.complete(0); // 0 for "Join existing game"
+        }
     }
 
     @FXML
     private void handleConfirmCreate() {
-        System.out.println("handleConfirmCreate called");
-        String gameName = getFieldValue(gameNameField);
-        String numPlayers = numPlayersCombo != null ? numPlayersCombo.getValue() : "2";
-        String nickname = getFieldValue(nicknameField);
-        String color = colorCombo != null ? colorCombo.getValue() : null;
-        String level = levelCombo != null ? levelCombo.getValue() : null;
-        String serverIp = getFieldValue(serverIpField);
+        String serverIp = serverIpField.getText();
+        String gameName = gameNameField.getText();
+        Integer numPlayers = selectedNumPlayers;
+        String nickname = nicknameField.getText();
+        String color = selectedCreateColor;
 
-        if (gameName.isEmpty() || nickname.isEmpty() || color == null || level == null) {
-            displayMessage("Please fill all fields!");
+        if (serverIp.isEmpty() || gameName.isEmpty() || numPlayers == null || nickname.isEmpty() || color == null) {
+            displayError("Please fill in all fields (including selections) to create a game.");
             return;
         }
 
-        if (serverIp.isEmpty()) {
-            serverIp = "localhost"; // Default value
-        }
-
-        // Salva i dati
-        savedGameName = gameName;
-        savedNumPlayers = numPlayers;
-        savedNickname = nickname;
-        savedColor = color;
-        savedLevel = level;
-        savedServerIp = serverIp;
-
-        displayMessage("Setup completed! Starting game...");
-        System.out.println("Data saved: Game=" + gameName + ", Players=" + numPlayers +
-                ", Nick=" + nickname + ", Color=" + color + ", Level=" + level + ", Server=" + serverIp);
-
-        // Notifica che il setup è completo
-        notifySetupComplete();
+        displayMessage("Attempting to create game: " + gameName + " with " + numPlayers + " players, nickname " + nickname + ", color " + color + " on server " + serverIp);
+        createGameBox.setVisible(false);
+        createGameBox.setManaged(false);
+        welcomeLabel.setVisible(false);
     }
 
     @FXML
     private void handleConfirmJoin() {
-        System.out.println("handleConfirmJoin called");
-        String selectedGame = availableGamesCombo != null ? availableGamesCombo.getValue() : null;
-        String nickname = getFieldValue(joinNicknameField);
-        String color = joinColorCombo != null ? joinColorCombo.getValue() : null;
-        String serverIp = getFieldValue(serverIpField);
+        String serverIp = serverIpField.getText(); // Read server IP one last time before it's hidden
+        String selectedGame = availableGamesCombo.getValue();
+        String nickname = joinNicknameField.getText();
+        String color = selectedJoinColor;
 
-        if (selectedGame == null || nickname.isEmpty() || color == null) {
-            displayMessage("Please fill all fields!");
+        if (serverIp.isEmpty() || selectedGame == null || nickname.isEmpty() || color == null) {
+            displayError("Please select a game, enter your nickname, and choose a color to join.");
             return;
         }
 
-        if (serverIp.isEmpty()) {
-            serverIp = "localhost"; // Default value
-        }
-
-        // Salva i dati
-        savedNickname = nickname;
-        savedColor = color;
-        savedServerIp = serverIp;
-
-        displayMessage("Setup completed! Joining game...");
-        System.out.println("Data saved: Game=" + selectedGame + ", Nick=" + nickname + ", Color=" + color + ", Server=" + serverIp);
-
-        // Notifica che il setup è completo
-        notifySetupComplete();
-    }
-
-    @FXML
-    private void handleGameSelection() {
-        String selectedGame = availableGamesCombo != null ? availableGamesCombo.getValue() : null;
-        if (selectedGame != null && gameDetailsBox != null) {
-            gameDetailsBox.setVisible(true);
-            if (gameDetailsLabel != null) {
-                gameDetailsLabel.setText("Selected: " + selectedGame);
-            }
-        }
+        displayMessage("Attempting to join game: " + selectedGame + " with nickname " + nickname + ", color " + color + " on server " + serverIp);
+        joinGameBox.setVisible(false);
+        joinGameBox.setManaged(false);
     }
 
     @FXML
     private void handleRefreshGames() {
-        displayMessage("Refreshing games...");
-    }
-
-    // === METODI PRIVATI ===
-
-    private void showSection(String section) {
+        displayMessage("Refreshing available games...");
+        List<String> games = List.of("Game A (3/4 players)", "Game B (1/2 players)", "Game C (0/3 players)");
         Platform.runLater(() -> {
-            if (modeSelectionBox != null) modeSelectionBox.setVisible("main".equals(section));
-            if (createGameBox != null) createGameBox.setVisible("create".equals(section));
-            if (joinGameBox != null) joinGameBox.setVisible("join".equals(section));
-            if (gameDetailsBox != null) gameDetailsBox.setVisible(false);
+            availableGamesCombo.setItems(FXCollections.observableArrayList(games));
+            if (!games.isEmpty()) {
+                displayMessage("Games refreshed. Select one from the dropdown.");
+            } else {
+                displayMessage("No games available. Try creating one!");
+            }
         });
     }
 
-    private String getFieldValue(TextField field) {
-        return field != null ? field.getText().trim() : "";
-    }
-
-    private String showInputDialog(String prompt) {
-        if (!Platform.isFxApplicationThread()) {
-            final String[] result = new String[1];
-            final boolean[] done = new boolean[1];
-
-            Platform.runLater(() -> {
-                TextInputDialog dialog = new TextInputDialog();
-                dialog.setTitle("Input Required");
-                dialog.setContentText(prompt);
-                if (stage != null) dialog.initOwner(stage);
-
-                Optional<String> input = dialog.showAndWait();
-                result[0] = input.orElse("").trim();
-
-                synchronized (done) {
-                    done[0] = true;
-                    done.notify();
-                }
-            });
-
-            synchronized (done) {
-                while (!done[0]) {
-                    try {
-                        done.wait();
-                    } catch (InterruptedException e) {
-                        Thread.currentThread().interrupt();
-                        return "";
-                    }
-                }
-            }
-
-            return result[0];
+    @FXML
+    private void handleGameSelection() {
+        String selectedGame = availableGamesCombo.getValue();
+        if (selectedGame != null && !selectedGame.isEmpty()) {
+            String details = "Details for " + selectedGame + ":\n" +
+                    "Players: " + (selectedGame.contains("Game A") ? "3/4" : selectedGame.contains("Game B") ? "1/2" : "0/3") + "\n" +
+                    "Level: " + (selectedGame.contains("Game A") ? "Normal" : "Easy") + "\n" +
+                    "Status: Waiting for players";
+            gameDetailsLabel.setText(details);
+            gameDetailsBox.setVisible(true);
+            gameDetailsBox.setManaged(true);
+            List<String> availableColors = List.of("Orange", "Purple", "Cyan", "White");
+            populateButtons(joinColorButtonsBox, availableColors, this::handleJoinGameColorSelection); // Use specific handler
+            selectedJoinColor = null; // Reset color selection for new game details
         } else {
-            TextInputDialog dialog = new TextInputDialog();
-            dialog.setTitle("Input Required");
-            dialog.setContentText(prompt);
-            if (stage != null) dialog.initOwner(stage);
-
-            Optional<String> result = dialog.showAndWait();
-            return result.orElse("").trim();
+            gameDetailsBox.setVisible(false);
+            gameDetailsBox.setManaged(false);
         }
     }
 
-    private int showChoiceDialog(String prompt, List<String> options) {
-        if (!Platform.isFxApplicationThread()) {
-            final int[] result = new int[1];
-            final boolean[] done = new boolean[1];
+    @FXML
+    private void handleBack() {
+        transitionToSection(modeSelectionBox);
+        serverIpVBox.setVisible(true); // Re-show server IP as we are back to the initial splash screen
+        serverIpVBox.setManaged(true);
+    }
 
-            Platform.runLater(() -> {
-                ChoiceDialog<String> dialog = new ChoiceDialog<>(options.get(0), options);
-                dialog.setTitle("Select Option");
-                dialog.setHeaderText(prompt);
-                dialog.setContentText("Choose an option:");
-                if (stage != null) dialog.initOwner(stage);
+    @FXML
+    private void handleSelectNicknameConfirm() {
+        if (userInputFuture != null && !userInputFuture.isDone()) {
+            userInputFuture.complete(selectNicknameField.getText());
+            System.out.println("DEBUG: Nickname confirmed: " + selectNicknameField.getText());
+        }
+        selectNicknameBox.setVisible(false);
+        selectNicknameBox.setManaged(false);
+    }
 
-                Optional<String> choice = dialog.showAndWait();
-                result[0] = choice.isPresent() ? options.indexOf(choice.get()) : 0;
+    @FXML
+    private void handleSelectGameNameInputConfirm() {
+        String selectedValue = null;
+        if (selectGameNameTextField.isVisible()) { // If TextField is visible, it's for creating a new name
+            selectedValue = selectGameNameTextField.getText();
+            System.out.println("DEBUG: Game Name to create confirmed: " + selectedValue);
+        } else if (selectGameNameComboBox.isVisible()) { // If ComboBox is visible, it's for joining
+            selectedValue = selectGameNameComboBox.getValue();
+            System.out.println("DEBUG: Game selected to join: " + selectedValue);
+        }
 
-                synchronized (done) {
-                    done[0] = true;
-                    done.notify();
+        if (userInputFuture != null && !userInputFuture.isDone()) {
+            userInputFuture.complete(selectedValue != null ? selectedValue : ""); // Complete with selected value or empty string
+        }
+        selectGameNameInputBox.setVisible(false);
+        selectGameNameInputBox.setManaged(false);
+    }
+
+    @FXML
+    private void handleSelectLevelInput(ActionEvent event) {
+        Button sourceButton = (Button) event.getSource();
+        selectedLevelInput = Integer.parseInt(sourceButton.getText());
+        highlightSelectedButton(selectLevelButtonsBox, sourceButton);
+        System.out.println("DEBUG: Level button clicked: " + selectedLevelInput);
+        if (intInputFuture != null && !intInputFuture.isDone()) {
+            intInputFuture.complete(selectedLevelInput);
+        }
+        selectLevelBox.setVisible(false);
+        selectLevelBox.setManaged(false);
+    }
+
+    @FXML
+    private void handlePlayersNumberSelectionInput(ActionEvent event) {
+        Button sourceButton = (Button) event.getSource();
+        selectedPlayersNumberInput = Integer.parseInt(sourceButton.getText());
+        highlightSelectedButton(selectPlayersNumberButtonsBox, sourceButton);
+        System.out.println("DEBUG: Players Number button clicked: " + selectedPlayersNumberInput);
+        if (intInputFuture != null && !intInputFuture.isDone()) {
+            intInputFuture.complete(selectedPlayersNumberInput);
+        }
+        selectPlayersNumberBox.setVisible(false);
+        selectPlayersNumberBox.setManaged(false);
+    }
+
+    @FXML
+    private void handleSelectColorConfirm() {
+        System.out.println("DEBUG: handleSelectColorConfirm called. selectedGeneralColorInput: " + selectedGeneralColorInput);
+        if (selectOptionFuture != null && !selectOptionFuture.isDone()) {
+            if (selectedGeneralColorInput != null) {
+                int index = currentSelectColorOptions.indexOf(selectedGeneralColorInput);
+                if (index != -1) {
+                    selectOptionFuture.complete(index);
+                    System.out.println("DEBUG: Color confirmed: " + selectedGeneralColorInput + ", index: " + index);
+                } else {
+                    displayError("Selected color '" + selectedGeneralColorInput + "' not found in available options. Please re-select.");
+                    System.out.println("DEBUG: Selected color '" + selectedGeneralColorInput + "' not found in currentSelectColorOptions. Options were: " + currentSelectColorOptions);
+                    return;
                 }
-            });
+            } else {
+                displayError("Please select a color before confirming.");
+                System.out.println("DEBUG: selectedGeneralColorInput is NULL, displaying error.");
+                return;
+            }
+        }
+        selectColorBox.setVisible(false);
+        selectColorBox.setManaged(false);
+    }
 
-            synchronized (done) {
-                while (!done[0]) {
-                    try {
-                        done.wait();
-                    } catch (InterruptedException e) {
-                        Thread.currentThread().interrupt();
-                        return 0;
-                    }
+    @FXML
+    private void handleSelectColorCancel() {
+        System.out.println("DEBUG: handleSelectColorCancel called.");
+        if (selectOptionFuture != null && !selectOptionFuture.isDone()) {
+            selectOptionFuture.complete(-1);
+        }
+        selectColorBox.setVisible(false);
+        selectColorBox.setManaged(false);
+    }
+
+    @FXML
+    private void handleGenericConfirm() {
+        System.out.println("DEBUG: handleGenericConfirm called.");
+        if (userInputFuture != null && !userInputFuture.isDone()) {
+            userInputFuture.complete(inputTextField.getText());
+        } else if (intInputFuture != null && !intInputFuture.isDone()) {
+            try {
+                int value = Integer.parseInt(inputTextField.getText());
+                intInputFuture.complete(value);
+            } catch (NumberFormatException e) {
+                displayError("Invalid number. Please enter a valid integer.");
+                return;
+            }
+        } else if (selectOptionFuture != null && !selectOptionFuture.isDone()) {
+            String selected = inputOptionsComboBox.getValue();
+            if (selected != null) {
+                int index = inputOptionsComboBox.getItems().indexOf(selected);
+                selectOptionFuture.complete(index);
+            } else {
+                displayError("Please select an option.");
+                return;
+            }
+        }
+        genericInputBox.setVisible(false);
+        genericInputBox.setManaged(false);
+    }
+
+    @FXML
+    private void handleGenericCancel() {
+        System.out.println("DEBUG: handleGenericCancel called.");
+        if (userInputFuture != null && !userInputFuture.isDone()) {
+            userInputFuture.complete("");
+        } else if (intInputFuture != null && !intInputFuture.isDone()) {
+            intInputFuture.complete(-1);
+        } else if (selectOptionFuture != null && !selectOptionFuture.isDone()) {
+            selectOptionFuture.complete(-1);
+        }
+        genericInputBox.setVisible(false);
+        genericInputBox.setManaged(false);
+    }
+
+    @FXML
+    private void handleNumPlayersSelection(ActionEvent event) {
+        Button sourceButton = (Button) event.getSource();
+        selectedNumPlayers = Integer.parseInt(sourceButton.getText());
+        highlightSelectedButton(numPlayersButtonsBox, sourceButton);
+        System.out.println("DEBUG: Create Game - Num Players selected: " + selectedNumPlayers);
+    }
+
+    private void handleCreateColorSelection(ActionEvent event) {
+        Button sourceButton = (Button) event.getSource();
+        selectedCreateColor = sourceButton.getText();
+        highlightSelectedButton(createColorButtonsBox, sourceButton);
+        System.out.println("DEBUG: Create Game - Color selected: " + selectedCreateColor);
+    }
+
+    private void handleJoinGameColorSelection(ActionEvent event) {
+        Button sourceButton = (Button) event.getSource();
+        selectedJoinColor = sourceButton.getText();
+        highlightSelectedButton(joinColorButtonsBox, sourceButton);
+        System.out.println("DEBUG: Join Game - Color selected: " + selectedJoinColor);
+    }
+
+    private void handleSelectPlayerColorSelection(ActionEvent event) {
+        Button sourceButton = (Button) event.getSource();
+        selectedGeneralColorInput = sourceButton.getText(); // This is the correct variable for generic color input
+        highlightSelectedButton(selectColorButtonsBox, sourceButton);
+        System.out.println("DEBUG: Generic Color Input selected: " + selectedGeneralColorInput);
+    }
+
+    private void populateButtons(HBox hbox, List<String> options, EventHandler<ActionEvent> handler) {
+        hbox.getChildren().clear(); // Clear existing buttons to avoid duplicates
+        String buttonStyle = "-fx-background-color: linear-gradient(to bottom, #f7c52c, #e6a800); -fx-text-fill: #0e0c94; -fx-font-size: 14px; -fx-font-family: 'Baloo Da 2 ExtraBold'; -fx-background-radius: 15; -fx-padding: 5 15;";
+
+        for (String option : options) {
+            Button button = new Button(option);
+            button.setStyle(buttonStyle); // Apply default style
+            button.setUserData(option); // Store the option as user data if needed later
+            button.setOnAction(handler); // Assign the common handler
+            hbox.getChildren().add(button);
+        }
+        System.out.println("DEBUG: Populated HBox '" + hbox.getId() + "' with " + options.size() + " buttons.");
+    }
+
+    private void highlightSelectedButton(HBox parentHBox, Button selectedButton) {
+        // Define default and selected button styles for visual feedback
+        String defaultStyle = "-fx-background-color: linear-gradient(to bottom, #f7c52c, #e6a800); -fx-text-fill: #0e0c94; -fx-font-size: 14px; -fx-font-family: 'Baloo Da 2 ExtraBold'; -fx-background-radius: 15; -fx-padding: 5 15;";
+        String selectedStyle = "-fx-background-color: linear-gradient(to bottom, #e6a800, #f7c52c); -fx-text-fill: #8B0000; -fx-font-size: 14px; -fx-font-family: 'Baloo Da 2 ExtraBold'; -fx-background-radius: 15; -fx-padding: 5 15; -fx-border-color: #FFD700; -fx-border-width: 2;"; // Darker background, red text, gold border
+
+        for (javafx.scene.Node node : parentHBox.getChildren()) {
+            if (node instanceof Button) {
+                Button button = (Button) node;
+                if (button == selectedButton) {
+                    button.setStyle(selectedStyle); // Apply selected style to the clicked button
+                } else {
+                    button.setStyle(defaultStyle); // Apply default style to all other buttons in the group
                 }
             }
-
-            return result[0];
-        } else {
-            ChoiceDialog<String> dialog = new ChoiceDialog<>(options.get(0), options);
-            dialog.setTitle("Select Option");
-            dialog.setHeaderText(prompt);
-            dialog.setContentText("Choose an option:");
-            if (stage != null) dialog.initOwner(stage);
-
-            Optional<String> result = dialog.showAndWait();
-            return result.isPresent() ? options.indexOf(result.get()) : 0;
         }
+        System.out.println("DEBUG: Button '" + selectedButton.getText() + "' highlighted in HBox '" + parentHBox.getId() + "'.");
+    }
+
+    private void resetButtonSelection(HBox parentHBox) {
+        String defaultStyle = "-fx-background-color: linear-gradient(to bottom, #f7c52c, #e6a800); -fx-text-fill: #0e0c94; -fx-font-size: 14px; -fx-font-family: 'Baloo Da 2 ExtraBold'; -fx-background-radius: 15; -fx-padding: 5 15;";
+        for (javafx.scene.Node node : parentHBox.getChildren()) {
+            if (node instanceof Button) {
+                ((Button) node).setStyle(defaultStyle); // Reset style to default
+            }
+        }
+        System.out.println("DEBUG: Buttons in HBox '" + parentHBox.getId() + "' reset to default style.");
+    }
+
+    @Override
+    public void displayMessage(String message) {
+        // Accumulate "Room: " messages for active games list
+        if (message.startsWith("Room: ")) {
+            String gameName = message.substring("Room: ".length()).trim();
+            Platform.runLater(() -> {
+                activeGameNames.add(gameName);
+                System.out.println("DEBUG: Added active game: " + gameName);
+            });
+        }
+        showStatusMessage(message, false);
+    }
+
+    @Override
+    public void displayError(String error) {
+        showStatusMessage("Error: " + error, true);
+    }
+
+    @Override
+    public String getUserInput(String prompt) {
+        userInputFuture = new CompletableFuture<>();
+        Platform.runLater(() -> {
+            System.out.println("DEBUG: getUserInput called with prompt: '" + prompt + "'"); // CRITICAL DEBUG PRINT
+            switch (prompt) {
+                case "Select a nickname: ":
+                    transitionToSection(selectNicknameBox);
+                    selectNicknamePromptLabel.setText(prompt);
+                    selectNicknameField.clear();
+                    break;
+                // Corrected prompt string for joining an existing game (added trailing space)
+                case "Insert the name of the game you want to join: ":
+                    transitionToSection(selectGameNameInputBox);
+                    selectGameNameInputPromptLabel.setText(prompt);
+                    // Ensure only ComboBox is visible
+                    selectGameNameTextField.setVisible(false);
+                    selectGameNameTextField.setManaged(false);
+                    selectGameNameComboBox.setVisible(true);
+                    selectGameNameComboBox.setManaged(true);
+                    // Populate ComboBox with accumulated active game names
+                    selectGameNameComboBox.setItems(FXCollections.observableArrayList(activeGameNames));
+                    selectGameNameComboBox.getSelectionModel().clearSelection();
+                    // Clear accumulated active games after displaying them, as they are now in the ComboBox
+                    activeGameNames.clear();
+                    break;
+                case "Insert your game's name: ": // This prompt is for CREATING a new game (TextField)
+                    transitionToSection(selectGameNameInputBox);
+                    selectGameNameInputPromptLabel.setText(prompt);
+                    // Ensure only TextField is visible
+                    selectGameNameTextField.setVisible(true);
+                    selectGameNameTextField.setManaged(true);
+                    selectGameNameTextField.clear();
+                    selectGameNameComboBox.setVisible(false);
+                    selectGameNameComboBox.setManaged(false);
+                    break;
+                default:
+                    // Fallback for any other unexpected or truly generic text input
+                    transitionToSection(genericInputBox);
+                    inputPromptLabel.setText(prompt);
+                    inputTextField.setVisible(true);
+                    inputTextField.setManaged(true);
+                    inputTextField.clear();
+                    inputOptionsComboBox.setVisible(false);
+                    inputOptionsComboBox.setManaged(false);
+                    break;
+            }
+        });
+        try {
+            return userInputFuture.get(); // Blocks until the specific confirm handler completes it
+        } catch (Exception e) {
+            System.err.println("Error getting user input for prompt '" + prompt + "': " + e.getMessage());
+            Thread.currentThread().interrupt();
+            return "";
+        }
+    }
+
+    @Override
+    public int getIntInput(String prompt) {
+        intInputFuture = new CompletableFuture<>();
+        Platform.runLater(() -> {
+            System.out.println("DEBUG: getIntInput called with prompt: '" + prompt + "'");
+            switch (prompt) {
+                case "Select level (1 or 2): ":
+                    transitionToSection(selectLevelBox);
+                    selectLevelPromptLabel.setText(prompt);
+                    resetButtonSelection(selectLevelButtonsBox); // Clear previous selection visuals
+                    selectedLevelInput = null; // Reset internal state
+                    break;
+                case "Select the number of players (2-4): ":
+                    transitionToSection(selectPlayersNumberBox);
+                    selectPlayersNumberPromptLabel.setText(prompt);
+                    resetButtonSelection(selectPlayersNumberButtonsBox); // Clear previous selection visuals
+                    selectedPlayersNumberInput = null; // Reset internal state
+                    break;
+                default:
+                    // Fallback for any other unexpected or truly generic integer input
+                    transitionToSection(genericInputBox);
+                    inputPromptLabel.setText(prompt);
+                    inputTextField.setVisible(true);
+                    inputTextField.setManaged(true);
+                    inputTextField.clear();
+                    inputOptionsComboBox.setVisible(false);
+                    inputOptionsComboBox.setManaged(false);
+                    break;
+            }
+        });
+        try {
+            return intInputFuture.get(); // Blocks until specific confirm handler completes it
+        } catch (Exception e) {
+            System.err.println("Error getting integer input for prompt '" + prompt + "': " + e.getMessage());
+            Thread.currentThread().interrupt();
+            return -1;
+        }
+    }
+
+    @Override
+    public int selectFromOptions(String prompt, List<String> options) {
+        selectOptionFuture = new CompletableFuture<>();
+        Platform.runLater(() -> {
+            System.out.println("DEBUG: selectFromOptions called with prompt: '" + prompt + "' and options: " + options);
+            switch (prompt) {
+                case "Choose mode:":
+                    transitionToSection(modeSelectionBox); // Transition directly to mode selection buttons
+                    serverIpVBox.setVisible(true); // Server IP is part of the initial mode selection screen
+                    serverIpVBox.setManaged(true);
+                    break;
+                case "Select player color:":
+                    transitionToSection(selectColorBox);
+                    selectColorPromptLabel.setText(prompt);
+                    List<String> displayColors = new java.util.ArrayList<>();
+                    for (String opt : options) {
+                        displayColors.add(opt);
+                    }
+                    populateButtons(selectColorButtonsBox, displayColors, this::handleSelectPlayerColorSelection);
+                    selectedGeneralColorInput = null; // Reset internal state BEFORE selection
+                    currentSelectColorOptions = options; // Store original options from RMIClient to map back index
+                    break;
+                default:
+                    transitionToSection(genericInputBox);
+                    inputPromptLabel.setText(prompt);
+                    inputTextField.setVisible(false);
+                    inputTextField.setManaged(false);
+                    inputOptionsComboBox.setVisible(true);
+                    inputOptionsComboBox.setManaged(true);
+                    inputOptionsComboBox.setItems(FXCollections.observableArrayList(options));
+                    inputOptionsComboBox.getSelectionModel().clearSelection();
+                    break;
+            }
+        });
+        try {
+            if ("Choose mode:".equals(prompt)) {
+                return getGameModeSelection().get(); // Special future for mode selection
+            } else {
+                return selectOptionFuture.get(); // Generic future for other selectFromOptions
+            }
+        } catch (Exception e) {
+            System.err.println("Error selecting from options for prompt '" + prompt + "': " + e.getMessage());
+            Thread.currentThread().interrupt();
+            return -1;
+        }
+    }
+
+    public CompletableFuture<Integer> getGameModeSelection() {
+        if (gameModeSelectionFuture == null || gameModeSelectionFuture.isDone()) {
+            gameModeSelectionFuture = new CompletableFuture<>();
+        }
+        return gameModeSelectionFuture;
     }
 }
