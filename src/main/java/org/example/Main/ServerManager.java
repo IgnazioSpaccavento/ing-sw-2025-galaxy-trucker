@@ -957,14 +957,17 @@ public class ServerManager {
 
             game.getCurrState().takeComponent(player);
 
+            game.notifyShipUpdated(nickname);
+            game.notifyComponentsUpdated();
+
             Component tookComponent = player.getShip().getTookComponent();
 
             if (tookComponent != null) {
                 if (client instanceof org.example.Network.Client.ClientHandler) {
-                    client.receiveMessage("COMPONENT_TAKEN:" + tookComponent.getClass().getSimpleName() +
-                            "_ID:" + tookComponent.getId());
+                    client.receiveMessage("COMPONENT_TAKEN:" + tookComponent.getClass().getSimpleName() + "_ID:" + tookComponent.getId());
                 }
             }
+            game.notifyAllViews("refresh");
 
         } catch (Exception e) {
             VirtualView client = clientMap.get(nickname);
