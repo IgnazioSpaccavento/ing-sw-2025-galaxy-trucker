@@ -1,6 +1,5 @@
 package org.example.States.AbandonedShip;
 
-
 import java.awt.Color;
 import java.awt.Point;
 import java.beans.PropertyChangeListener;
@@ -29,9 +28,9 @@ public class LandShip extends AbandonedShipState {
 
     public LandShip(Game game, AbandonedShip card) {
         super(game);
+        this.card = card;
         currentPlayer = -1;
         passPlayer = new ArrayList<>();
-        this.card = card;
         playerWhoChoose = -1;
         moveToNextPlayer();
     }

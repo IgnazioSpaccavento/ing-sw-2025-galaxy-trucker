@@ -908,6 +908,14 @@ public class ServerManager {
                     }
                 }
 
+                if (!game.getCurrState().stateToString().equals("No action")) {
+                    try {
+                        client.receiveMessage("Game already started!");
+                    } catch (RemoteException e) {
+                        manageDisconnection(client);
+                    } return;
+                }
+
                 game.start();
                 for (VirtualView c : clients)
                     c.receiveMessage(nicknames.getFirst() + " started the Game!");
