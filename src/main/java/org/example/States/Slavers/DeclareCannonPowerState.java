@@ -15,10 +15,10 @@ import java.util.List;
 
 public class DeclareCannonPowerState extends SlaversState {
     private final PropertyChangeSupport support = new PropertyChangeSupport(this);
-    Slavers card;
-    double cannonPower;
-    int cannonPowerEnemy;
-    int currentPlayer;
+    private final Slavers card;
+    private double cannonPower;
+    private final int cannonPowerEnemy;
+    private final int currentPlayer;
 
     public DeclareCannonPowerState(Game game,  Slavers card, int currentPlayer, int cannonPowerEnemy) {
         super(game);
@@ -79,6 +79,13 @@ public class DeclareCannonPowerState extends SlaversState {
         support.firePropertyChange(null, null, null);
     }
 
+    public double getCannonPower() {return this.cannonPower;}
+
+    @Override
+    public String stateToString(){
+        return "Declare Cannon Power Slavers";
+    }
+
     @Override
     public void deselectDoubleEngine(Player player, DoubleEngine engine, BatteryComponent component) {throw new IllegalStateException("Wrong State");}
 
@@ -87,13 +94,6 @@ public class DeclareCannonPowerState extends SlaversState {
 
     @Override
     public void addCargo(Player player, Color color){throw new IllegalStateException("Wrong State");}
-
-    public double getCannonPower() {return this.cannonPower;}
-
-    @Override
-    public String stateToString(){
-        return "Declare Cannon Power Slavers";
-    }
 
     @Override
     public void addCargos(Player player, List<MutablePair<Point, Color>> addedCargo) {throw new IllegalStateException("Wrong State");}

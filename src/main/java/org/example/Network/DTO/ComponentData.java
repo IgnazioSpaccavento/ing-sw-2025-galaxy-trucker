@@ -5,7 +5,6 @@ import java.util.List;
 
 public class ComponentData implements Serializable {
     private static final long serialVersionUID = 1L;
-
     private int id;
     private String type;
     private String name;
@@ -14,7 +13,6 @@ public class ComponentData implements Serializable {
     private String rightConnection;
     private String backConnection;
     private String leftConnection;
-
     private String alienColor;
     private boolean isSpecialCargo;
     private int cargoSize;
@@ -23,7 +21,6 @@ public class ComponentData implements Serializable {
     private int numAstronauts;
     private boolean hasPurpleAlien;
     private boolean hasBrownAlien;
-
     private int batteryCapacity;
     private int batteryAvailable;
 

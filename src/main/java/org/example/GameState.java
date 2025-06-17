@@ -18,6 +18,7 @@ public abstract class GameState {
         this.game = game;
     }
 
+    //da togliere
     public String getAvailableCommands() {
         String commands = "";
 

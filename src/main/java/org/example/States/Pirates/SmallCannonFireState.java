@@ -20,9 +20,9 @@ import static org.example.EnumerationType.Direction.BACK;
 
 public class SmallCannonFireState extends PiratesState{
     private final PropertyChangeSupport support = new PropertyChangeSupport(this);
-    Pirates card;
-    int currentPlayer;
-    CannonFire cannonFire;
+    private final Pirates card;
+    private final int currentPlayer;
+    private final CannonFire cannonFire;
 
     public SmallCannonFireState(Game game, Pirates card, int currentPlayer, CannonFire cannonFire) {
         super(game);

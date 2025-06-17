@@ -120,18 +120,18 @@ public class ActivateEngineStateTest {
         DoubleEngine engine1 = (DoubleEngine) player1.getShip().getComponent(7, 8);
         BatteryComponent battery1 = (BatteryComponent) player1.getShip().getComponent(6, 7);
         IllegalStateException e1 = assertThrows(IllegalStateException.class, ()->{state.chooseDoubleEngine(player1, engine1, battery1);});
-        assertEquals("Not your time to choose!", e1.getMessage());
+        assertEquals("Already ready!", e1.getMessage());
 
         // Player 2 hasn't got any battery anymore, so he can't call the chooseDoubleEngine method
         IllegalStateException e2 = assertThrows(IllegalStateException.class, () -> {state.chooseDoubleEngine(player2, engine2, battery2);});
-        assertEquals("Not enough batteries", e2.getMessage());
+        assertEquals("Not enough batteries in this battery component", e2.getMessage());
 
         // Player 4 chooses twice the same double engine
         DoubleEngine engine4 = (DoubleEngine) player4.getShip().getComponent(7, 8);
         BatteryComponent battery4 = (BatteryComponent) player4.getShip().getComponent(9, 5);
         state.chooseDoubleEngine(player4, engine4, battery4);
         IllegalStateException e3 = assertThrows(IllegalStateException.class, ()->{state.chooseDoubleEngine(player4, engine4, battery4);});
-        assertEquals("You have already activated this", e3.getMessage());
+        assertEquals("You have already activated this double engine", e3.getMessage());
     }
 
     @Test
@@ -243,9 +243,6 @@ public class ActivateEngineStateTest {
         assertThrows(IllegalStateException.class, () -> state.leaveComponent(player1));
         assertThrows(IllegalStateException.class, () -> state.pass(player1));
         assertThrows(IllegalStateException.class, () -> state.pickDeck(player1, 0));
-        assertThrows(IllegalStateException.class, () -> state.printBookedComponent(player1));
-        assertThrows(IllegalStateException.class, () -> state.printTookComponent(player1));
-        assertThrows(IllegalStateException.class, () -> state.printUncoveredComponent(player1));
         assertThrows(IllegalStateException.class, () -> state.putComponent(player1, 0, 0));
         assertThrows(IllegalStateException.class, () -> state.removeAstronaut(player1, null));
         assertThrows(IllegalStateException.class, () -> state.removeBattery(player1, null));

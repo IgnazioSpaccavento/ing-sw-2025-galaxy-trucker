@@ -17,7 +17,7 @@ public class Smugglers extends AdventureCard {
     private final int lostDays;
     private final List<Color> cargo;
     private final int cannonStrength;
-    Deque<GameState> phases;
+    private Deque<GameState> phases;
     private int currentPlayer;
     private int defeat;
     private int finishChoose;

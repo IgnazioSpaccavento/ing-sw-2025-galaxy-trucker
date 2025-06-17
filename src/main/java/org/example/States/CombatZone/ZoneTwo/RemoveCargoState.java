@@ -23,12 +23,12 @@ import org.example.States.CombatZone.CombatZoneState;
 
 public class RemoveCargoState extends CombatZoneState {
     private final PropertyChangeSupport support = new PropertyChangeSupport(this);
-    HashMap<Color, Integer> cargoToRemove;
-    Player playerWeak;
-    HashMap<Color, Integer> cargoRemoved;
-    HashMap<BatteryComponent, Integer> batteryRemoved;
-    int batteryToRemove;
-    boolean cargoAllRemoved;
+    private HashMap<Color, Integer> cargoToRemove;
+    private final Player playerWeak;
+    public HashMap<Color, Integer> cargoRemoved;
+    private final HashMap<BatteryComponent, Integer> batteryRemoved;
+    private int batteryToRemove;
+    public boolean cargoAllRemoved;
 
     public RemoveCargoState(Game game, CombatZone card) {
         super(game, card);

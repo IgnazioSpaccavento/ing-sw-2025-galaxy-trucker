@@ -15,10 +15,11 @@ import java.util.List;
 
 public class DeclareCannonPowerState extends SmugglersState {
     private final PropertyChangeSupport support = new PropertyChangeSupport(this);
-    Smugglers card;
-    double cannonPower;
-    int cannonPowerEnemy;
-    int currentPlayer;
+    private final Smugglers card;
+    private final int cannonPowerEnemy;
+    private final int currentPlayer;
+    private double cannonPower;
+
 
     public DeclareCannonPowerState(Game game,  Smugglers card, int currentPlayer, int cannonPowerEnemy) {
         super(game);

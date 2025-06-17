@@ -5,7 +5,8 @@ import java.awt.Color;
 import java.util.*;
 import java.rmi.*;
 
-import org.example.Components.Component;
+import org.example.Components.*;
+import org.example.EnumerationType.ConnectionType;
 import org.example.Network.DTO.ComponentData;
 import org.example.Network.RequestHandlers.*;
 import org.example.Network.Server.*;
@@ -204,8 +205,6 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
         if (phrase.length == 2 && phrase[1].equals("component")) {
 
             stub.createNewRequest(gameName, new TakeComponentRequest(nickname));
-
-            Component beforeTook = associatedPlayer.getShip().getTookComponent();
 
             new Thread(() -> {
                 try {
@@ -508,8 +507,7 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
             if (playerNick.equals("SYSTEM")) {
                 ui.displayMessage(details);
             } else if (!playerNick.equals(associatedPlayer.getNickname())) {
-                ui.displayMessage(playerNick + " " + action +
-                        (details != null && !details.isEmpty() ? " - " + details : ""));
+                ui.displayMessage(playerNick + " " + action + (details != null && !details.isEmpty() ? " - " + details : ""));
             }
         }
     }
@@ -518,12 +516,6 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
     public void onShipUpdated(String playerNick) throws RemoteException {
         if (ui instanceof TUIController) {
             ((TUIController) ui).onShipUpdated(playerNick);
-        } else {
-            if (playerNick.equals(associatedPlayer.getNickname())) {
-                ui.displayMessage("Your ship has been updated!");
-            } else {
-                ui.displayMessage(playerNick + "'s ship has been updated");
-            }
         }
 
         if (playerNick.equals(associatedPlayer.getNickname())) {
@@ -615,107 +607,87 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
         if (data == null) return null;
 
         try {
-            org.example.EnumerationType.ConnectionType front = parseConnectionType(data.getFrontConnection());
-            org.example.EnumerationType.ConnectionType right = parseConnectionType(data.getRightConnection());
-            org.example.EnumerationType.ConnectionType back = parseConnectionType(data.getBackConnection());
-            org.example.EnumerationType.ConnectionType left = parseConnectionType(data.getLeftConnection());
+            ConnectionType front = parseConnectionType(data.getFrontConnection());
+            ConnectionType right = parseConnectionType(data.getRightConnection());
+            ConnectionType back = parseConnectionType(data.getBackConnection());
+            ConnectionType left = parseConnectionType(data.getLeftConnection());
 
-            System.err.println("CLIENT: Creating component ID " + data.getId() +
-                    " type '" + data.getType() + "' name '" + data.getName() + "'");
-
-            Component component = null;
+            Component component;
 
             switch (data.getType()) {
                 case "SingleEngine":
-                    component = new org.example.Components.SingleEngine(front, left, right, back, data.getId());
+                    component = new SingleEngine(front, left, right, back, data.getId());
                     break;
                 case "DoubleEngine":
-                    component = new org.example.Components.DoubleEngine(front, left, right, back, data.getId());
+                    component = new DoubleEngine(front, left, right, back, data.getId());
                     break;
                 case "SingleCannon":
-                    component = new org.example.Components.SingleCannon(front, left, right, back, data.getId());
+                    component = new SingleCannon(front, left, right, back, data.getId());
                     break;
                 case "DoubleCannon":
-                    component = new org.example.Components.DoubleCannon(front, left, right, back, data.getId());
+                    component = new DoubleCannon(front, left, right, back, data.getId());
                     break;
                 case "Cabine":
                     boolean isCentral = data.isCentral();
-                    System.err.println("CLIENT: Cabine - isCentral: " + isCentral);
 
-                    org.example.Components.Cabine cabine = new org.example.Components.Cabine(
-                            front, left, right, back, data.getId(), isCentral);
+                    Cabine cabine = new Cabine(front, left, right, back, data.getId(), isCentral);
 
                     if (data.getNumAstronauts() > 0) {
                         cabine.setNumAstronauts(data.getNumAstronauts());
 
                         if (data.isHasPurpleAlien()) {
                             cabine.addAlien(Color.PINK);
-                            System.err.println("CLIENT: Added purple alien to Cabine");
                         } else if (data.isHasBrownAlien()) {
-                            cabine.addAlien(Color.BLACK); // o il colore appropriato per brown
-                            System.err.println("CLIENT: Added brown alien to Cabine");
+                            cabine.addAlien(Color.BLACK);
                         }
                     }
 
                     component = cabine;
                     break;
                 case "BatteryComponent":
-                    int capacity = data.getBatteryCapacity() > 0 ? data.getBatteryCapacity() : 3; // default capacity 3
-                    System.err.println("CLIENT: BatteryComponent - capacity: " + capacity);
+                    int capacity = data.getBatteryCapacity() > 0 ? data.getBatteryCapacity() : 3;
 
-                    org.example.Components.BatteryComponent batteryComp = new org.example.Components.BatteryComponent(
-                            front, left, right, back, data.getId(), capacity);
+                    BatteryComponent batteryComp = new BatteryComponent(front, left, right, back, data.getId(), capacity);
 
                     if (data.getBatteryAvailable() >= 0) {
                         batteryComp.setAvailable(data.getBatteryAvailable());
-                        System.err.println("CLIENT: Set battery available to: " + data.getBatteryAvailable());
                     }
 
                     component = batteryComp;
                     break;
                 case "Shield":
-                    component = new org.example.Components.Shield(front, left, right, back, data.getId());
+                    component = new Shield(front, left, right, back, data.getId());
                     break;
                 case "StructuralModules":
-                    component = new org.example.Components.StructuralModules(front, left, right, back, data.getId());
+                    component = new StructuralModules(front, left, right, back, data.getId());
                     break;
                 case "VitalSupport":
                     Color alienColor = Color.BLACK;
                     if (data.getAlienColor() != null) {
                         alienColor = getColorFromString(data.getAlienColor());
-                        System.err.println("CLIENT: VitalSupport using alien color: " + data.getAlienColor());
-                    } else {
-                        System.err.println("CLIENT: VitalSupport using default color (BLACK)");
-                    }
-                    component = new org.example.Components.VitalSupport(front, left, right, back, data.getId(), alienColor);
+                    } 
+                    component = new VitalSupport(front, left, right, back, data.getId(), alienColor);
                     break;
                 case "CargoHold":
                     boolean isSpecial = data.isSpecialCargo();
-                    int size = data.getCargoSize() > 0 ? data.getCargoSize() : 2; // default size 2
+                    int size = data.getCargoSize() > 0 ? data.getCargoSize() : 2;
 
-                    System.err.println("CLIENT: CargoHold - isSpecial: " + isSpecial + ", size: " + size);
-
-                    org.example.Components.CargoHold cargoHold = new org.example.Components.CargoHold(
-                            front, left, right, back, data.getId(), isSpecial, size);
+                    CargoHold cargoHold = new CargoHold(front, left, right, back, data.getId(), isSpecial, size);
 
                     if (data.getCargoColors() != null && !data.getCargoColors().isEmpty()) {
-                        System.err.println("CLIENT: Adding " + data.getCargoColors().size() + " cargo items");
                         for (String colorStr : data.getCargoColors()) {
                             Color cargoColor = getColorFromString(colorStr);
                             cargoHold.addCargo(cargoColor);
-                            System.err.println("CLIENT: Added cargo color: " + colorStr);
                         }
-                    } else {
-                        System.err.println("CLIENT: No cargo to add");
-                    }
+                    } 
 
                     component = cargoHold;
                     break;
                 case "NotPlaceble":
-                    component = new org.example.Components.NotPlaceble(front, left, right, back, data.getId());
+                    component = new NotPlaceble(front, left, right, back, data.getId());
                     break;
                 case "Empty":
-                    component = new org.example.Components.Empty(front, left, right, back, data.getId());
+                    component = new Empty(front, left, right, back, data.getId());
                     break;
                 default:
                     System.err.println("WARNING: Unknown component type: " + data.getType() + ", creating generic Component");
@@ -737,32 +709,27 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
                     };
             }
 
-            if (component != null && data.isDiscovered()) {
+            if (data.isDiscovered()) {
                 component.discoverComponent();
             }
-
-            System.err.println("CLIENT: Successfully created component - ID: " +
-                    (component != null ? component.getId() : "null") +
-                    " Class: " + (component != null ? component.getClass().getSimpleName() : "null"));
 
             return component;
 
         } catch (Exception e) {
             ui.displayError("Error creating component from data: " + e.getMessage());
-            e.printStackTrace();
             return null;
         }
     }
 
-    private org.example.EnumerationType.ConnectionType parseConnectionType(String connectionStr) {
+    private ConnectionType parseConnectionType(String connectionStr) {
         if (connectionStr == null || connectionStr.trim().isEmpty()) {
-            return org.example.EnumerationType.ConnectionType.SMOOTH;
+            return ConnectionType.SMOOTH;
         }
 
         try {
-            return org.example.EnumerationType.ConnectionType.valueOf(connectionStr.toUpperCase());
+            return ConnectionType.valueOf(connectionStr.toUpperCase());
         } catch (IllegalArgumentException e) {
-            return org.example.EnumerationType.ConnectionType.SMOOTH;
+            return ConnectionType.SMOOTH;
         }
     }
 
@@ -836,10 +803,6 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
             if (snapshot.getTookComponent() != null) {
                 ComponentData serverTookData = snapshot.getTookComponent();
 
-                System.err.println("CLIENT: Server took component data - ID: " + serverTookData.getId() +
-                        " Type: '" + serverTookData.getType() +
-                        "' Name: '" + serverTookData.getName() + "'");
-
                 if (currentTookComponent == null || currentTookComponent.getId() != serverTookData.getId()) {
                     if (currentTookComponent != null) {
                         playerShip.leaveComponent();
@@ -848,9 +811,6 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
                     Component realComponent = createComponentFromData(serverTookData);
                     if (realComponent != null) {
                         playerShip.takeComponent(realComponent);
-
-                        System.err.println("CLIENT: Created component - ID: " + realComponent.getId() +
-                                " Class: " + realComponent.getClass().getSimpleName());
                     }
                 }
             } else {
@@ -861,7 +821,6 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
 
         } catch (Exception e) {
             ui.displayError("Error syncing took component: " + e.getMessage());
-            e.printStackTrace();
         }
     }
 
@@ -938,10 +897,7 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
             case "yellow" -> Color.YELLOW;
             case "black" -> Color.BLACK;
             case "pink" -> Color.PINK;
-            default -> {
-                System.err.println("CLIENT: Unknown color string: " + colorStr + ", using BLACK");
-                yield Color.BLACK;
-            }
+            default -> throw new IllegalStateException("Unexpected value: " + colorStr.toLowerCase());
         };
     }
 
@@ -1125,25 +1081,5 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
 
         int choice = ui.selectFromOptions("Select player color:", colorOptions);
         return availableColors.get(choice);
-    }
-
-    public boolean isConnected() {
-        return isConnected;
-    }
-
-    public boolean isTuiSetupDone() {
-        return tuiSetupDone;
-    }
-
-    public Player getAssociatedPlayer() {
-        return associatedPlayer;
-    }
-
-    public String getGameName() {
-        return gameName;
-    }
-
-    public long getLastSyncTime() {
-        return lastSyncTime;
     }
 }

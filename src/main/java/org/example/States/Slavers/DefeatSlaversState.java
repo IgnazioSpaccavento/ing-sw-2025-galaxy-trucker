@@ -14,10 +14,10 @@ import java.util.List;
 
 public class DefeatSlaversState extends SlaversState{
     private final PropertyChangeSupport support = new PropertyChangeSupport(this);
-    int lostAstronauts;
-    Slavers card;
-    int removedAstronauts = 0;
-    int currentPlayer = 0;
+    private final int lostAstronauts;
+    private final Slavers card;
+    private int removedAstronauts = 0;
+    private final int currentPlayer;
 
     public DefeatSlaversState(Game game, Slavers card, int currentPlayer, int lostAstronauts) {
         super(game);
@@ -44,12 +44,6 @@ public class DefeatSlaversState extends SlaversState{
     }
 
     @Override
-    public void removeBattery(Player player, BatteryComponent battery) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void activate(Player player, BatteryComponent battery) {throw new IllegalStateException("Wrong State");}
-
-    @Override
     public void addAstronaut(Player player, Cabine cabin) {
         if(!allowedToChoose(player, currentPlayer)) {
             throw new IllegalStateException("Not your turn!");
@@ -66,9 +60,6 @@ public class DefeatSlaversState extends SlaversState{
     }
 
     @Override
-    public void addCargo(Player player, Color color, CargoHold cargoHold) {throw new IllegalStateException("Wrong State");}
-
-    @Override
     public void ready(Player player) {
         if(!allowedToChoose(player, currentPlayer)) {
             throw new IllegalStateException("Not your turn!");
@@ -81,12 +72,21 @@ public class DefeatSlaversState extends SlaversState{
     }
 
     @Override
-    public void addCargo(Player player, Color color){throw new IllegalStateException("Wrong State");}
-
-    @Override
     public String stateToString(){
         return "Defeat Slavers";
     }
+
+    @Override
+    public void removeBattery(Player player, BatteryComponent battery) {throw new IllegalStateException("Wrong State");}
+
+    @Override
+    public void activate(Player player, BatteryComponent battery) {throw new IllegalStateException("Wrong State");}
+
+    @Override
+    public void addCargo(Player player, Color color, CargoHold cargoHold) {throw new IllegalStateException("Wrong State");}
+
+    @Override
+    public void addCargo(Player player, Color color){throw new IllegalStateException("Wrong State");}
 
     @Override
     public void throwDices(Player player) {throw new IllegalStateException("Wrong State");}

@@ -21,8 +21,8 @@ import org.example.Player;
 
 public class RemoveAstronautState extends AbandonedShipState {
     private final PropertyChangeSupport support = new PropertyChangeSupport(this);
-    int astronautRemoved;
-    HashMap<Cabine, Integer> tempAstronauts;
+    private int astronautRemoved;
+    private final HashMap<Cabine, Integer> tempAstronauts;
 
     public RemoveAstronautState(Game game, AbandonedShip card) {
         super(game);

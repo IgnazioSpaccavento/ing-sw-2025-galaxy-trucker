@@ -1,7 +1,6 @@
 package org.example.Components;
 
 import org.example.EnumerationType.ConnectionType;
-import org.example.EnumerationType.Direction;
 
 public class DoubleCannon extends Component{
     public DoubleCannon(ConnectionType front, ConnectionType left, ConnectionType right, ConnectionType back, int id) {

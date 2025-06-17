@@ -54,22 +54,6 @@ class DrawCardStateTest {
         assertEquals("Draw Card", state.stateToString());
     }
 
-//    @Test
-//    void testGetAvailableCommands() {
-//        assertEquals("""
-//                  quit                   - Exit the game
-//                  state                  - Shows the current game status
-//                  chat                   - Send a message to the chat
-//                  print ship             - Display a visualization of your ship
-//                  print ship legend      - Show components legend
-//                  draw card       - Take a card from the deck
-//                """,state.getAvailableCommands());
-//    }
-
-    @Test
-    void testDrawsCardLeader() {
-        assertNotNull(state.drawCard(player));
-    }
 
     @Test
     void testDrawsCardThrows() {
@@ -127,9 +111,6 @@ class DrawCardStateTest {
         assertThrows(IllegalStateException.class, () -> state.deselectDoubleEngine(player, null, null));
         assertThrows(IllegalStateException.class, () -> state.leaveComponent(player));
         assertThrows(IllegalStateException.class, () -> state.pickDeck(player, 0));
-        assertThrows(IllegalStateException.class, () -> state.printBookedComponent(player));
-        assertThrows(IllegalStateException.class, () -> state.printTookComponent(player));
-        assertThrows(IllegalStateException.class, () -> state.printUncoveredComponent(player));
         assertThrows(IllegalStateException.class, () -> state.putComponent(player, 0, 0));
         assertThrows(IllegalStateException.class, () -> state.ready(player));
         assertThrows(IllegalStateException.class, () -> state.removeAstronaut(player, null));

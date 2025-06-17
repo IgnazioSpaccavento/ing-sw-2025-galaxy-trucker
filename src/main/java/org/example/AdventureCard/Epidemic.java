@@ -127,10 +127,7 @@ public class Epidemic extends AdventureCard {
         if (conn1 == ConnectionType.SINGLE && conn2 == ConnectionType.SINGLE)
             return true;
 
-        if (conn1 == ConnectionType.DOUBLE && conn2 == ConnectionType.DOUBLE)
-            return true;
-
-        return false;
+        return conn1 == ConnectionType.DOUBLE && conn2 == ConnectionType.DOUBLE;
     }
 
     @Override

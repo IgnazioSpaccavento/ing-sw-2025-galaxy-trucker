@@ -33,18 +33,14 @@ import org.example.EnumerationType.Direction;
 public abstract class Ship{
     private final PropertyChangeSupport support = new PropertyChangeSupport(this);
     private final Map<Class<? extends Component>, List<MutablePair<Component, Point>>> componentTypeLists;
-
     private final List<Component> lostComponents;
     private int numAstronaut;
     private final int numBatteries;
-
-    // Ship building state:
     private int bookableComponent;
     private Component tookComponent;
     private final List<Component> bookedComponents;
     protected Component[][] shipMatrix;
-
-    Map<Point, List<Point>> adjacencyList;
+    private final Map<Point, List<Point>> adjacencyList;
 
     public Ship() {
         this.lostComponents = new ArrayList<>();
@@ -72,15 +68,18 @@ public abstract class Ship{
             for (int j = startY; j <= endY; j++)
                 shipMatrix[i][j] = new NotPlaceble(SMOOTH,SMOOTH,SMOOTH,SMOOTH,-1);
     }
+
     public void setNotPlaceableInRow(int row, int[] columns) {
         for (int col : columns)
             shipMatrix[row][col] = new NotPlaceble(SMOOTH,SMOOTH,SMOOTH,SMOOTH,-1);
     }
+
     public void setEmptyInRange(int startX, int endX, int startY, int endY){
         for(int i = startX; i <= endX; i++)
             for(int j = startY; j <= endY; j++)
                 shipMatrix[i][j] = new Empty(SMOOTH,SMOOTH,SMOOTH,SMOOTH,-2);
     }
+
     public void setEmptyInRow(int row, int[] columns) {
         for (int col : columns)
             shipMatrix[row][col] = new Empty(SMOOTH,SMOOTH,SMOOTH,SMOOTH,-2);
@@ -113,29 +112,44 @@ public abstract class Ship{
         tookComponent = null;
         return temp;
     }
-    public Component getTookComponent(){return tookComponent;}
+    public Component getTookComponent(){
+        return tookComponent;
+    }
 
     // Getters:
+    public int getNumBatteries() {
+        return this.numBatteries;
+    }
 
-    public int getNumBatteries() {return this.numBatteries;}
-
-    public Component[][] getShipMatrix() {return this.shipMatrix;}
+    public Component[][] getShipMatrix() {
+        return this.shipMatrix;
+    }
 
     public int getNumAstronaut(){
-        List<MutablePair<Component, Point>> listCabines = this.getComponentType(Cabine.class);
+        List<MutablePair<Component, Point>> listCabins = this.getComponentType(Cabine.class);
         int numAstro = 0;
-        for(int i = 0; i < listCabines.size(); i++){
-            Cabine cabine = (Cabine) listCabines.get(i).getKey();
+        for (MutablePair<Component, Point> cabin : listCabins) {
+            Cabine cabine = (Cabine) cabin.getKey();
             numAstro += cabine.getNumAstronauts();
         }
         return numAstro;
     }
-    public Component getComponent(int x, int y) {return this.shipMatrix[x][y];}
 
-    public List<Component> getLostComponents() {return this.lostComponents;}
+    public Component getComponent(int x, int y) {
+        return this.shipMatrix[x][y];
+    }
+
+    public List<Component> getLostComponents() {
+        return this.lostComponents;
+    }
 
     public List<MutablePair<Component, Point>> getComponentType(Class<? extends Component> type) {
         return componentTypeLists.getOrDefault(type, Collections.emptyList());
+    }
+
+    //Setters:
+    public void setNumAstronaut(int numAstronaut){
+        this.numAstronaut = numAstronaut;
     }
 
     public boolean isCorrectComponent(Class<? extends Component> type, Point point) {
@@ -144,11 +158,6 @@ public abstract class Ship{
             if (pair.getValue().equals(point))
                 return true;
         return false;
-    }
-
-    //Setters:
-    public void setNumAstronaut(int numAstronaut){
-        this.numAstronaut = numAstronaut;
     }
 
     public void loseComponent(int x, int y) {
@@ -524,7 +533,7 @@ public abstract class Ship{
         if (hasE) directionShield += "E";
         if (hasO) directionShield += "O";
 
-        if(directionShield.length() == 0){
+        if(directionShield.isEmpty()){
             directionShield = "none";
         }
 
@@ -544,15 +553,6 @@ public abstract class Ship{
         if (row >= 0 && row < shipMatrix.length && col >= 0 && col < shipMatrix[0].length) {
             this.shipMatrix[row][col] = component;
         }
-    }
-
-
-    public void forceClearTookComponent() {
-        this.tookComponent = null;
-    }
-
-    public void forceSetTookComponent(Component component) {
-        this.tookComponent = component;
     }
 }
 

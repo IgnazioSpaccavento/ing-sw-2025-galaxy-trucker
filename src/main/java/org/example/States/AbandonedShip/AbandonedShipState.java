@@ -10,9 +10,6 @@ public abstract class AbandonedShipState extends GameState {
 
     public AbandonedShipState(Game game) {
         super(game);
-        if (card != null) {
-            card.setGame(game);
-        }
     }
 
     protected void setPlayerWhoChoose(int indexOfPlayer) {

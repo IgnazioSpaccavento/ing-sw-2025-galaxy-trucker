@@ -183,9 +183,6 @@ public class BigCannonFireStateTest {
         assertThrows(IllegalStateException.class, () -> stateFront.leaveComponent(player));
         assertThrows(IllegalStateException.class, () -> stateFront.pass(player));
         assertThrows(IllegalStateException.class, () -> stateFront.pickDeck(player, 0));
-        assertThrows(IllegalStateException.class, () -> stateFront.printBookedComponent(player));
-        assertThrows(IllegalStateException.class, () -> stateFront.printTookComponent(player));
-        assertThrows(IllegalStateException.class, () -> stateFront.printUncoveredComponent(player));
         assertThrows(IllegalStateException.class, () -> stateFront.putComponent(player, 0, 0));
         assertThrows(IllegalStateException.class, () -> stateFront.ready(player));
         assertThrows(IllegalStateException.class, () -> stateFront.removeAstronaut(player, null));

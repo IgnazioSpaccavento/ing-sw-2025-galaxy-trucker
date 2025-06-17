@@ -8,10 +8,8 @@ import java.util.HashMap;
 import java.util.List;
 
 import org.example.Game;
-import org.example.States.DrawCardState;
 import org.example.States.Planets.LandPlanet;
 import org.example.States.Planets.PlanetsState;
-
 
 public class Planets extends AdventureCard {
     private final List<HashMap<Color, Integer>> cargoPlanet;

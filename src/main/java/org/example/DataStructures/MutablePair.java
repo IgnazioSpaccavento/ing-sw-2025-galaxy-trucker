@@ -3,7 +3,7 @@ package org.example.DataStructures;
 import java.util.*;
 
 public class MutablePair<K, V> {
-    private K key;
+    private final K key;
     private V value;
 
     public MutablePair(K key, V value) {

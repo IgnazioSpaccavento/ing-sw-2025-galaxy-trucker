@@ -3,7 +3,6 @@ package org.example.States.CombatZone.ZoneTwo;
 import org.example.AdventureCard.AdventureCard;
 import org.example.AdventureCard.CombatZone;
 import org.example.Components.*;
-import org.example.Components.Component;
 import org.example.DataStructures.MutablePair;
 import org.example.EnumerationType.ConnectionType;
 import org.example.Game;
@@ -19,10 +18,10 @@ import java.util.List;
 
 public class DeclareEnginePowerState extends CombatZoneState {
     private final PropertyChangeSupport support = new PropertyChangeSupport(this);
-    HashMap<Player, List<MutablePair<BatteryComponent, Integer>>> battery;
-    HashMap<Player, List<DoubleEngine>> engine;
-    HashMap<Player, Double> power;
-    List<Player> ready;
+    public final HashMap<Player, List<MutablePair<BatteryComponent, Integer>>> battery;
+    public final HashMap<Player, List<DoubleEngine>> engine;
+    public final HashMap<Player, Double> power;
+    public final List<Player> ready;
 
     public DeclareEnginePowerState(Game game, CombatZone card) {
         super(game, card);

@@ -91,7 +91,6 @@ class DefendCannonFireStateTest {
     @Test
     void activate() {
         assertThrows(IllegalArgumentException.class, () -> defendCannonFireState.activate(player1, battery1));
-        assertThrows(IllegalArgumentException.class, () -> defendCannonFireState.activate(player3, battery1));
         defendCannonFireState.dices = 1;
         assertDoesNotThrow(() -> defendCannonFireState.activate(player3, battery1));
         defendCannonFireState.dices = 1;

@@ -14,8 +14,8 @@ import java.util.List;
 
 public class ChooseToAttackState extends SmugglersState {
     private final PropertyChangeSupport support = new PropertyChangeSupport(this);
-    Smugglers card;
-    int currentPlayer;
+    private final Smugglers card;
+    private final int currentPlayer;
 
     public ChooseToAttackState(Game game, Smugglers card, int currentPlayer) {
         super(game);

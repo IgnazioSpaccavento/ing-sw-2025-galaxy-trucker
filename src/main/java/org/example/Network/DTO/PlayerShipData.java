@@ -1,4 +1,3 @@
-
 package org.example.Network.DTO;
 
 import java.awt.Color;
@@ -20,7 +19,6 @@ public class PlayerShipData implements Serializable {
     private boolean isReady;
     private int position;
 
-    // Campi aggiunti per risolvere gli errori
     private int exposedConnectors;
     private List<String> cargoList;
     private List<Color> cargo;
@@ -41,7 +39,6 @@ public class PlayerShipData implements Serializable {
         this.hasTookComponent = false;
     }
 
-    // Getters and Setters base
     public String getPlayerNickname() {
         return playerNickname;
     }
@@ -122,7 +119,6 @@ public class PlayerShipData implements Serializable {
         this.position = position;
     }
 
-    // Metodi aggiunti per risolvere gli errori
     public int getExposedConnectors() {
         return exposedConnectors;
     }
@@ -171,7 +167,6 @@ public class PlayerShipData implements Serializable {
         this.hasTookComponent = hasTookComponent;
     }
 
-    // Utility methods
     public void addBookedComponent(int componentId) {
         if (bookedComponents == null) {
             bookedComponents = new ArrayList<>();
@@ -235,33 +230,5 @@ public class PlayerShipData implements Serializable {
                 ", isReady=" + isReady +
                 ", position=" + position +
                 '}';
-    }
-
-    public PlayerShipData copy() {
-        PlayerShipData copy = new PlayerShipData();
-        copy.setPlayerNickname(this.playerNickname);
-        copy.setPlayerColor(this.playerColor);
-        copy.setColor(this.color);
-        copy.setCredit(this.credit);
-        copy.setNumAstronaut(this.numAstronaut);
-        copy.setTookComponent(this.tookComponent);
-        copy.setBookedComponents(new ArrayList<>(this.bookedComponents));
-        copy.setReady(this.isReady);
-        copy.setPosition(this.position);
-        copy.setExposedConnectors(this.exposedConnectors);
-        copy.setCargoList(new ArrayList<>(this.cargoList));
-        copy.setCargo(new ArrayList<>(this.cargo));
-        copy.setLostComponents(new ArrayList<>(this.lostComponents));
-        copy.setBookableComponentsLeft(this.bookableComponentsLeft);
-        copy.setHasTookComponent(this.hasTookComponent);
-
-        // Deep copy della griglia
-        ComponentData[][] gridCopy = new ComponentData[shipGrid.length][shipGrid[0].length];
-        for (int i = 0; i < shipGrid.length; i++) {
-            System.arraycopy(shipGrid[i], 0, gridCopy[i], 0, shipGrid[i].length);
-        }
-        copy.setShipGrid(gridCopy);
-
-        return copy;
     }
 }

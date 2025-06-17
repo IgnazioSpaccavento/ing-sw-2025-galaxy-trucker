@@ -3,13 +3,12 @@ package org.example.Network.Server;
 import java.net.InetAddress;
 import java.rmi.AlreadyBoundException;
 import java.rmi.RemoteException;
-import java.rmi.UnknownHostException;
 import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
 import java.rmi.server.UnicastRemoteObject;
 import java.util.Set;
 
-import org.example.Components.Component;
+import org.example.Components.*;
 import org.example.Game;
 import org.example.Main.ServerManager;
 import org.example.Network.Client.VirtualView;
@@ -44,7 +43,7 @@ public class RMIServer implements VirtualServer {
         return InetAddress.getLocalHost().getHostAddress();
     }
 
-    public void startServer(int PORT) throws AlreadyBoundException, UnknownHostException, java.net.UnknownHostException {
+    public void startServer(int PORT) throws AlreadyBoundException, java.net.UnknownHostException {
         String myIP = getRealIP();
         System.setProperty("java.rmi.server.hostname", myIP);
         System.out.println("Server IP set to: " + myIP);
@@ -147,9 +146,7 @@ public class RMIServer implements VirtualServer {
                 }
             }
 
-            GameStateSnapshot snapshot = createGameSnapshot(game, player);
-
-            return snapshot;
+            return createGameSnapshot(game, player);
 
         } catch (Exception e) {
             System.err.println("Error creating game snapshot for " + playerNickname +
@@ -385,32 +382,30 @@ public class RMIServer implements VirtualServer {
                 data.setLeftConnection(component.getLeft().toString());
             }
 
-            if (component instanceof org.example.Components.VitalSupport) {
-                org.example.Components.VitalSupport vitalSupport = (org.example.Components.VitalSupport) component;
-                data.setAlienColor(getColorString(vitalSupport.getAlienColor()));
+            switch (component) {
+                case VitalSupport vitalSupport -> data.setAlienColor(getColorString(vitalSupport.getAlienColor()));
+                case CargoHold cargoHold -> {
+                    data.setSpecialCargo(cargoHold.getSpecial());
+                    data.setCargoSize(cargoHold.getSize());
 
-            } else if (component instanceof org.example.Components.CargoHold) {
-                org.example.Components.CargoHold cargoHold = (org.example.Components.CargoHold) component;
-                data.setSpecialCargo(cargoHold.getSpecial());
-                data.setCargoSize(cargoHold.getSize());
-
-                List<String> cargoColors = new ArrayList<>();
-                for (Color color : cargoHold.getCargo()) {
-                    cargoColors.add(getColorString(color));
+                    List<String> cargoColors = new ArrayList<>();
+                    for (Color color : cargoHold.getCargo()) {
+                        cargoColors.add(getColorString(color));
+                    }
+                    data.setCargoColors(cargoColors);
                 }
-                data.setCargoColors(cargoColors);
-
-            } else if (component instanceof org.example.Components.Cabine) {
-                org.example.Components.Cabine cabine = (org.example.Components.Cabine) component;
-                data.setCentral(cabine.getIsCentral());
-                data.setNumAstronauts(cabine.getNumAstronauts());
-                data.setHasPurpleAlien(cabine.hasPurpleAlien());
-                data.setHasBrownAlien(cabine.hasBrownAlien());
-
-            } else if (component instanceof org.example.Components.BatteryComponent) {
-                org.example.Components.BatteryComponent battery = (org.example.Components.BatteryComponent) component;
-                data.setBatteryCapacity(battery.getCapacity());
-                data.setBatteryAvailable(battery.getAvailability());
+                case Cabine cabine -> {
+                    data.setCentral(cabine.getIsCentral());
+                    data.setNumAstronauts(cabine.getNumAstronauts());
+                    data.setHasPurpleAlien(cabine.hasPurpleAlien());
+                    data.setHasBrownAlien(cabine.hasBrownAlien());
+                }
+                case BatteryComponent battery -> {
+                    data.setBatteryCapacity(battery.getCapacity());
+                    data.setBatteryAvailable(battery.getAvailability());
+                }
+                default -> {
+                }
             }
 
             return data;
@@ -576,33 +571,8 @@ public class RMIServer implements VirtualServer {
     }
 
     @Override
-    public void printShip(String gameName, String nickname) throws RemoteException {
-        //Lobby.getExisting(gameName).printShip(nickname);
-    }
-
-    @Override
-    public void getShipLegend(String gameName, String nickname) throws RemoteException{
-        //Lobby.getExisting(gameName).getShipLegend(nickname);
-    }
-
-    @Override
-    public void printBookedComponent(String gameName, String nickname) throws RemoteException {
-        //Lobby.getExisting(gameName).printBookedComponent(nickname);
-    }
-
-    @Override
-    public void printTookComponent(String gameName, String nickname) throws RemoteException {
-        //Lobby.getExisting(gameName).printTookComponent(nickname);
-    }
-
-    @Override
-    public void showUncoveredComponent(String gameName, String nickname) throws RemoteException {
-        //Lobby.getExisting(gameName).showUncoveredComponent(nickname);
-    }
-
-    @Override
     public void takeUncoveredComponent(String gameName, String nickname, int index) throws RemoteException {
-        //Lobby.getExisting(gameName).takeUncoveredComponent(nickname, index);
+        Lobby.getExisting(gameName).takeUncoveredComponent(nickname, index);
     }
 
     @Override

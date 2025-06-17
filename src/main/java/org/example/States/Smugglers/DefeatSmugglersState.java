@@ -15,12 +15,12 @@ import java.util.List;
 
 public class DefeatSmugglersState extends SmugglersState {
     private final PropertyChangeSupport support = new PropertyChangeSupport(this);
-    Smugglers card;
-    int removedBatteries;
-    int batteriesToRemove;
-    List<Color> removedCargos;
-    List<Color> cargoToRemove;
-    int currentPlayer;
+    private final Smugglers card;
+    private int removedBatteries;
+    private int batteriesToRemove;
+    private final List<Color> removedCargos;
+    private final List<Color> cargoToRemove;
+    private final int currentPlayer;
 
     public DefeatSmugglersState(Game game, Smugglers card, int currentPlayer, int lostCargo) {
         super(game);

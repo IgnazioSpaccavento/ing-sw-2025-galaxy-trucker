@@ -4,8 +4,8 @@ import org.example.EnumerationType.Dimension;
 import org.example.EnumerationType.Direction;
 
 public class CannonFire {
-    private Direction direction;
-    private Dimension dim;
+    private final Direction direction;
+    private final Dimension dim;
 
     public CannonFire(Direction direction, Dimension dim){
         this.dim = dim;

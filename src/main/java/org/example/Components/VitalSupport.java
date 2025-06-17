@@ -3,8 +3,6 @@ package org.example.Components;
 import java.awt.Color;
 
 import org.example.EnumerationType.ConnectionType;
-import org.example.EnumerationType.Direction;
-
 public class VitalSupport extends Component{
     private final Color alienColor;
 
