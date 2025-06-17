@@ -10,9 +10,9 @@ public class ClientMain {
     public static void main(String[] args) {
         Scanner sc = new Scanner(System.in);
 
+        // Interface choice:
         int view = 0;
         boolean valid = false;
-
         do {
             System.out.println("Choose interface:");
             System.out.println("1 -> TUI");
@@ -25,11 +25,12 @@ public class ClientMain {
                 sc.nextLine();
             }
         } while (!valid || (view != 1 && view != 2));
-
         boolean useGUI = (view == 2);
+
+
+        // Communication protocol choice:
         int choice = 0;
         valid = false;
-
         do {
             System.out.println("Choose protocol:");
             System.out.println("1 -> RMI");
