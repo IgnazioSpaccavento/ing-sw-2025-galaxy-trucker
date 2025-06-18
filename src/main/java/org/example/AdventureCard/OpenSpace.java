@@ -47,13 +47,4 @@ public class OpenSpace extends AdventureCard {
         eliminatedPlayers.add(player);
     }
 
-    @Override
-    public String showCard(){
-        return "Open Space!"; 
-    }
-
-    @Override
-    public String showInfo(){
-        return "Let's move forward!";
-    }
 }

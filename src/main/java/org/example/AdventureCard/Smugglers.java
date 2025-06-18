@@ -44,17 +44,6 @@ public class Smugglers extends AdventureCard {
         phases.add(new VictorySmugglersState(game, this, currentPlayer, cargo, lostDays));
         this.game.setNewGameState(this.phases.pop());
     }
-
-    @Override
-    public String showCard(){
-        return "Smugglers!";
-    }
-
-    @Override
-    public String showInfo(){
-        return "POI LO SISTEMO";
-    }
-
     public int getCurrentPlayer(){return this.currentPlayer;}
     public void setDefeat(int defeat) {this.defeat = defeat;}
     public void setFinishChoose(int pass) {this.finishChoose = pass;}

@@ -27,17 +27,6 @@ public class StarDust extends AdventureCard {
 
         nextState();
     }
-
-    @Override
-    public String showCard(){
-        return "Stardust!";
-    }
-
-    @Override
-    public String showInfo(){
-        return "POI LO SISTEMO";
-    }
-
     @Override
     public void nextState() {
         game.setNewGameState(new DrawCardState(this.game));

@@ -130,17 +130,17 @@ public class CombatZone extends AdventureCard {
         }
     }
 
-    @Override
-    public String showCard(){
-        return "Combat Zone!";
-    }
-
-    @Override
-    public String showInfo(){
-        return "Cause 1: " + this.zoneOne.cause.toString() + "\t Effetct: " + this.zoneOne.effect.toString() + "\n"
-                + "Cause 2: " + this.zoneTwo.cause.toString() + "\t Effect: " + this.zoneTwo.effect.toString() + "\n"
-                + "Cause 2: " + this.zoneThree.cause.toString() + "\t Effect: " + this.zoneThree.effect.toString();
-    }
+//    @Override
+//    public String showCard(){
+//        return "Combat Zone!";
+//    }
+//
+//    @Override
+//    public String showInfo(){
+//        return "Cause 1: " + this.zoneOne.cause.toString() + "\t Effetct: " + this.zoneOne.effect.toString() + "\n"
+//                + "Cause 2: " + this.zoneTwo.cause.toString() + "\t Effect: " + this.zoneTwo.effect.toString() + "\n"
+//                + "Cause 2: " + this.zoneThree.cause.toString() + "\t Effect: " + this.zoneThree.effect.toString();
+//    }
 
     private void createZoneThree() {
         if(zoneThree.getCause() == Cause.ASTRONAUT) {

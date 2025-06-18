@@ -51,11 +51,6 @@ public class CombatZoneTest {
     }
 
     @Test
-    void testShowCard() {
-        assertEquals("Combat Zone!", combatZone.showCard());
-    }
-
-    @Test
     void testPlayerThree() {
         combatZone.setPlayerThree(player1);
         assertEquals(player1, combatZone.getPlayerThree());
@@ -84,18 +79,6 @@ public class CombatZoneTest {
         combatZone.setPlayerTwo(player1);
         combatZone.nextState();
         assertNotNull(combatZone.getCargoToRemove());
-    }
-
-    @Test
-    void testShowInfo() {
-        combatZone = new CombatZone(5, 2,
-                Cause.CANNON, Effect.DAY, 3,
-                Cause.ASTRONAUT, Effect.ASTRONAUT, 2,
-                Cause.ENGINE, Effect.CARGO, new ArrayList<>());
-
-        String info = combatZone.showInfo();
-        assertTrue(info.contains("Cause 1: CANNON"));
-        assertTrue(info.contains("Effetct: DAY"));  // Sì, c'è un typo "Effetct" anche nel codice sorgente
     }
 
     @Test

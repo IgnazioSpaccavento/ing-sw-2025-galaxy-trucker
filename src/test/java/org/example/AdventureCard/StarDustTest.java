@@ -47,17 +47,6 @@ class StarDustTest {
         ranking.add(new MutablePair<>(player, 0));
         game.setRanking(ranking);
     }
-
-    @Test
-    void testShowCard() {
-        assertEquals("Stardust!", starDust.showCard());
-    }
-
-    @Test
-    void testShowInfo() {
-        assertEquals("POI LO SISTEMO", starDust.showInfo());
-    }
-
     @Test
     void testPlayerStepsBackBasedOnExposedConnectors() {
         Component[][] matrix = player.getShip().getShipMatrix();

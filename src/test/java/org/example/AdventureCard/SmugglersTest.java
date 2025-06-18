@@ -34,16 +34,6 @@ class SmugglersTest {
     }
 
     @Test
-    void testShowCard() {
-        assertEquals("Smugglers!", smugglers.showCard());
-    }
-
-    @Test
-    void testShowInfo() {
-        assertEquals("POI LO SISTEMO", smugglers.showInfo());
-    }
-
-    @Test
     void testPlayCardInitializesPhasesCorrectly() {
         smugglers.playCard(game);
         assertEquals("DeclareCannonPowerState", game.getCurrState().getClass().getSimpleName(), "Lo stato del gioco non è quello corretto.");

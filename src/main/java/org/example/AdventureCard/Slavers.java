@@ -39,17 +39,6 @@ public class Slavers extends AdventureCard {
         phases.add(new ChooseToAttackState(game, this, currentPlayer, lostDays, credit));
         this.game.setNewGameState(this.phases.pop());
     }
-
-    @Override
-    public String showCard(){
-        return "Slavers!";
-    }
-
-    @Override
-    public String showInfo(){
-        return "POI LO SISTEMO";
-    }
-
     public void nextState() {
         if (defeat == 1) {  //se slavers sconfitti
             this.phases.pop();

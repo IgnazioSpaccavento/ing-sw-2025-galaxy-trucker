@@ -29,19 +29,6 @@ class PiratesTest {
     }
 
     @Test
-    void testShowCard() {
-        assertEquals("Pirates!", pirates.showCard());
-    }
-
-    @Test
-    void testShowInfo() {
-        assertEquals("You need at least " + 5 + " of cannon strength!\n" +
-                "If you don't have this strength take these... " + pirates.getFire() + "\n" +
-                "If you win, you can take " + 10 + " galaxy credits" +
-                "but you will lose: " + 3 + " days of flight!", pirates.showInfo());
-    }
-
-    @Test
     void testPlayCardInitializesPhasesCorrectly() {
         pirates.playCard(game);
         assertEquals("DeclareCannonPowerState", game.getCurrState().getClass().getSimpleName(), "Il primo stato dovrebbe essere DeclareCannonPowerState");

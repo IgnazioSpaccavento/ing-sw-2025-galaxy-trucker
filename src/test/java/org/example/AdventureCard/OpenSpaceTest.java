@@ -26,17 +26,6 @@ public class OpenSpaceTest {
         game.setLevel(1);
         card = new OpenSpace(1, 1);
     }
-
-    @Test
-    void testShowCard() {
-        assertEquals("Open Space!", card.showCard());
-    }
-
-    @Test
-    void testShowInfo() {
-        assertEquals("Let's move forward!", card.showInfo());
-    }
-
     @Test
     void testPlayCard(){
         card.playCard(game);

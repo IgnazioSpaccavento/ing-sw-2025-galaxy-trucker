@@ -24,16 +24,6 @@ class SlaversTest {
     }
 
     @Test
-    void testShowCard() {
-        assertEquals("Slavers!", slavers.showCard());
-    }
-
-    @Test
-    void testShowInfo() {
-        assertEquals("POI LO SISTEMO", slavers.showInfo());
-    }
-
-    @Test
     void testPlayCardInitializesPhasesCorrectly() {
         slavers.playCard(game);
         assertEquals("DeclareCannonPowerState", game.getCurrState().getClass().getSimpleName(), "La fase iniziale dovrebbe essere DefeatSlaversState.");

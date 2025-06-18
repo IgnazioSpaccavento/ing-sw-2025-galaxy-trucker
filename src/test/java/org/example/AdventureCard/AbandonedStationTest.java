@@ -43,16 +43,6 @@ public class AbandonedStationTest {
     }
 
     @Test
-    void testShowCard() {
-        assertEquals("Abandoned Station!", card.showCard());
-    }
-
-    @Test
-    void testShowInfo() {
-        assertEquals("You need (don't lose): " + 1 + " astronauts!\n" + "You lose: " + card.getLostDays() + " days of flight!\n" + "You can have: " + card.getCargoList() + "!\n", card.showInfo());
-    }
-
-    @Test
     void testPlayCard(){
         card.playCard(this.game);
         assertInstanceOf(DrawCardState.class, game.getCurrState());

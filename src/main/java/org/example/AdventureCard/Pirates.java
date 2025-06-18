@@ -72,18 +72,18 @@ public class Pirates extends AdventureCard {
         }
     }
 
-    @Override
-    public String showCard(){
-        return "Pirates!";
-    }
-
-    @Override
-    public String showInfo(){
-        return "You need at least " + cannonStrength + " of cannon strength!\n" +
-                "If you don't have this strength take these... " + fire + "\n" +
-                "If you win, you can take " + credit + " galaxy credits" +
-                "but you will lose: " + lostDays + " days of flight!";
-    }
+//    @Override
+//    public String showCard(){
+//        return "Pirates!";
+//    }
+//
+//    @Override
+//    public String showInfo(){
+//        return "You need at least " + cannonStrength + " of cannon strength!\n" +
+//                "If you don't have this strength take these... " + fire + "\n" +
+//                "If you win, you can take " + credit + " galaxy credits" +
+//                "but you will lose: " + lostDays + " days of flight!";
+//    }
 
     public void nextPlayer() {
         currentPlayer++;

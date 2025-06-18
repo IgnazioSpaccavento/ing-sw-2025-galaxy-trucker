@@ -17,16 +17,4 @@ class AbandonedShipTest {
         card.playCard(game);
     }
 
-    @Test
-    void testShowCard() {
-        assertEquals("Abandoned Ship!", card.showCard());
-    }
-
-    @Test
-    void testShowInfo() {
-        assertEquals("You lose: " + 2 + " astronauts!"+ "\n" + "You lose: " + 2 + " days of flight!" + "\n" + "You win " + 1 + " galaxy credits!", card.showInfo());
-    }
-
-
-
 }

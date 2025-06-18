@@ -45,19 +45,6 @@ class MeteorSwarmTest {
     }
 
     @Test
-    void testShowCard() {
-        assertEquals("Meteor Swarm!", card.showCard());
-    }
-
-    @Test
-    void testShowInfo() {
-        String info = card.showInfo();
-        assertTrue(info.contains("Big Meteor"));
-        assertTrue(info.contains("Small Meteor"));
-        assertTrue(info.contains("from the"));
-    }
-
-    @Test
     void testGetMeteorList() {
         assertEquals(2, card.getMeteorList().size());
     }
