@@ -324,6 +324,7 @@ public class ShipBuildingState extends GameState {
             game.fireTuiMessage("Component rotated 90° (ID: " + tookComponent.getId() + ")");
         });
 
+        game.notifyComponentsUpdated();
         support.firePropertyChange("componentRotated", null, player);
     }
 
@@ -359,12 +360,10 @@ public class ShipBuildingState extends GameState {
             throw new NullPointerException("Wrong index");
 
         Component bookedComponent = ship.getBookedComponent(index);
+        ship.useBookedComponent(bookedComponent);
         ship.takeComponent(bookedComponent);
 
-        game.notifyAllViews("playerAction",
-                player.getNickname(),
-                "takeBookedComponent",
-                "Booked component taken (Index: " + index + ", ID: " + bookedComponent.getId() + ")");
+        game.notifyAllViews("playerAction", player.getNickname(), "takeBookedComponent", "Booked component taken (Index: " + index + ", ID: " + bookedComponent.getId() + ")");
         game.notifyAllViews("shipUpdated", player.getNickname());
 
         support.firePropertyChange("bookedComponentTaken", null, index);

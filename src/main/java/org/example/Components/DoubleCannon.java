@@ -8,15 +8,15 @@ public class DoubleCannon extends Component{
 
     }
 
-    @Override
-    public String printComponent() {
-        return "🔫 ";
-    }
-
-    @Override
-    public String printEnemyComponent() {
-        return "🔫";
-    }
+//    @Override
+//    public String printComponent() {
+//        return "🔫 ";
+//    }
+//
+//    @Override
+//    public String printEnemyComponent() {
+//        return "🔫";
+//    }
 
 //    @Override
 //    public String showComponent(){

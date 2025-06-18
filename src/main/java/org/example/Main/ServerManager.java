@@ -397,7 +397,6 @@ public class ServerManager {
 
     public void getHelp(String nickname) {
         VirtualView client = clientMap.get(nickname);
-        GameState currentState = game.getCurrState();
         //String helpText = currentState.getAvailableCommands();
 
         try {
@@ -730,6 +729,7 @@ public class ServerManager {
         VirtualView client = clientMap.get(nickname);
         try {
             controller.leaveComponent(player);
+            game.notifyShipUpdated(nickname);
             try {
                 client.receiveMessage("Component left successfully!");
             } catch (RemoteException e) {
@@ -861,6 +861,7 @@ public class ServerManager {
         VirtualView client = clientMap.get(nickname);
         try {
             controller.shiftClockWise90(player);
+            game.notifyShipUpdated(nickname);
             try {
                 client.receiveMessage("Component rotated successfully!");
             } catch (RemoteException e) {
@@ -879,6 +880,14 @@ public class ServerManager {
         VirtualView client = clientMap.get(nickname);
         if (nickname.equals(nicknames.getFirst())) {
             try {
+                if (!game.getCurrState().stateToString().equals("No action")) {
+                    try {
+                        client.receiveMessage("Game already started!");
+                    } catch (RemoteException e) {
+                        manageDisconnection(client);
+                    } return;
+                }
+
                 if (clients.size() != game.getNumPlayers()) {
                     try {
                         client.receiveMessage("Waiting for " + (game.getNumPlayers() - clients.size()) + " players before the game can start.");
@@ -906,14 +915,6 @@ public class ServerManager {
                         }
                         return;
                     }
-                }
-
-                if (!game.getCurrState().stateToString().equals("No action")) {
-                    try {
-                        client.receiveMessage("Game already started!");
-                    } catch (RemoteException e) {
-                        manageDisconnection(client);
-                    } return;
                 }
 
                 game.start();
@@ -948,16 +949,9 @@ public class ServerManager {
                 throw new IllegalStateException("Client not found: " + nickname);
             }
 
-            game.getCurrState().takeComponent(player);
+            controller.takeComponent(player);
 
             game.notifyShipUpdated(nickname);
-
-            // Messaggio informativo per il client
-            Component tookComponent = player.getShip().getTookComponent();
-            if (tookComponent != null && client instanceof org.example.Network.Client.ClientHandler) {
-                client.receiveMessage("COMPONENT_TAKEN:" + tookComponent.getClass().getSimpleName() +
-                        "_ID:" + tookComponent.getId());
-            }
 
         } catch (Exception e) {
             VirtualView client = clientMap.get(nickname);
@@ -973,13 +967,6 @@ public class ServerManager {
         VirtualView client = clientMap.get(nickname);
         try {
             controller.takeBookedComponent(player, index);
-            try {
-                Component tookComponent = player.getShip().getTookComponent();
-                client.receiveMessage("Booked component taken successfully! ID: " + tookComponent.getId() +
-                        " (" + tookComponent.getClass().getSimpleName() + ")");
-            } catch (RemoteException e) {
-                manageDisconnection(client);
-            }
         } catch (IndexOutOfBoundsException | NullPointerException e) {
             try {
                 client.receiveError(e.getMessage());
@@ -1015,7 +1002,7 @@ public class ServerManager {
         VirtualView client = clientMap.get(nickname);
 
         try {
-            String result = game.getCurrState().takeUncoveredComponent(player, index);
+            String result = controller.takeUncoveredComponent(player, index);
             try {
                 client.receiveMessage(result);
             } catch (RemoteException e) {

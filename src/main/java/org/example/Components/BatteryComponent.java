@@ -13,15 +13,15 @@ public class BatteryComponent extends Component {
         this.capacity = capacity;
     }
 
-    @Override
-    public String printComponent() {
-        return "🔋 ";
-    }
-
-    @Override
-    public String printEnemyComponent() {
-        return "🔋";
-    }
+//    @Override
+//    public String printComponent() {
+//        return "🔋 ";
+//    }
+//
+//    @Override
+//    public String printEnemyComponent() {
+//        return "🔋";
+//    }
 
 //    @Override
 //    public String showComponent(){

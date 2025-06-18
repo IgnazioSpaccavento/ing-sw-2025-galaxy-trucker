@@ -11,15 +11,15 @@ public class Shield extends Component{
         this.dir2 = 1;
     }
 
-    @Override
-    public String printComponent() {
-        return "🛡️";
-    }
-
-    @Override
-    public String printEnemyComponent() {
-        return "🛡️";
-    }
+//    @Override
+//    public String printComponent() {
+//        return "🛡️";
+//    }
+//
+//    @Override
+//    public String printEnemyComponent() {
+//        return "🛡️";
+//    }
 
 //    @Override
 //    public String showComponent(){
