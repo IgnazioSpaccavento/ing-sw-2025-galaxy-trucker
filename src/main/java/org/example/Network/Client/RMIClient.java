@@ -30,6 +30,7 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
 
     private long lastSyncTime = 0;
     private static final long MIN_SYNC_INTERVAL = 1000;
+    private static final long STANDARD_SYNC_DELAY = 100;
     private final Timer syncTimer;
     private TimerTask pendingSyncTask = null;
 
@@ -104,25 +105,33 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
         scheduleDelayedSyncWithDelay(100);
     }
 
-    private void scheduleDelayedSyncWithDelay(long delayMs) {
-        synchronized (syncLock) {
-            if (pendingSyncTask != null) {
-                pendingSyncTask.cancel();
+    private void scheduleDelayedSyncWithDelay(long delay) {
+        new Thread(() -> {
+            try {
+                Thread.sleep(delay);
+                performImmediateSync();
+            } catch (Exception e) {
+                ui.displayError("Sync error: " + e.getMessage());
             }
-
-            pendingSyncTask = new TimerTask() {
-                @Override
-                public void run() {
-                    try {
-                        performSync();
-                    } catch (Exception e) {
-                        ui.displayError("Sync error: " + e.getMessage());
-                    }
-                }
-            };
-
-            syncTimer.schedule(pendingSyncTask, delayMs);
-        }
+        }).start();
+//        synchronized (syncLock) {
+//            if (pendingSyncTask != null) {
+//                pendingSyncTask.cancel();
+//            }
+//
+//            pendingSyncTask = new TimerTask() {
+//                @Override
+//                public void run() {
+//                    try {
+//                        performSync();
+//                    } catch (Exception e) {
+//                        ui.displayError("Sync error: " + e.getMessage());
+//                    }
+//                }
+//            };
+//
+//            syncTimer.schedule(pendingSyncTask, delay);
+//        }
     }
 
     private void performSync() throws RemoteException {
@@ -204,29 +213,31 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
     private void handleTakeCommand(String[] phrase, String nickname) throws RemoteException {
         if (phrase.length == 2 && phrase[1].equals("component")) {
             stub.createNewRequest(gameName, new TakeComponentRequest(nickname));
+            scheduleDelayedSyncWithDelay(STANDARD_SYNC_DELAY);
+        }
+//            new Thread(() -> {
+//                try {
+//                    Thread.sleep(300);
+//                    performImmediateSync();
+//                } catch (Exception e) {
+//                    ui.displayError("Error syncing after take: " + e.getMessage());
+//                    e.printStackTrace();
+//                }
+//            }).start();
 
-            new Thread(() -> {
-                try {
-                    Thread.sleep(300);
-                    performImmediateSync();
-                } catch (Exception e) {
-                    ui.displayError("Error syncing after take: " + e.getMessage());
-                    e.printStackTrace();
-                }
-            }).start();
-
-        } else if (phrase.length == 4 && phrase[1].equals("booked") && phrase[2].equals("component")) {
+        else if (phrase.length == 4 && phrase[1].equals("booked") && phrase[2].equals("component")) {
             try {
                 stub.createNewRequest(gameName, new TakeBookedComponentRequest(nickname, Integer.parseInt(phrase[3])));
+                scheduleDelayedSyncWithDelay(STANDARD_SYNC_DELAY);
 
-                new Thread(() -> {
-                    try {
-                        Thread.sleep(200);
-                        performImmediateSync();
-                    } catch (Exception e) {
-                        ui.displayError("Error syncing after take booked: " + e.getMessage());
-                    }
-                }).start();
+//                new Thread(() -> {
+//                    try {
+//                        Thread.sleep(200);
+//                        performImmediateSync();
+//                    } catch (Exception e) {
+//                        ui.displayError("Error syncing after take booked: " + e.getMessage());
+//                    }
+//                }).start();
 
             } catch (NumberFormatException e) {
                 ui.displayError("Usage: take booked component <integer>");
@@ -240,15 +251,16 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
         if (phrase.length == 4 && phrase[1].equals("component")) {
             try {
                 stub.createNewRequest(gameName, new PutComponentRequest(nickname, Integer.parseInt(phrase[2]), Integer.parseInt(phrase[3])));
-
-                new Thread(() -> {
-                    try {
-                        Thread.sleep(200);
-                        performImmediateSync();
-                    } catch (Exception e) {
-                        ui.displayError("Error syncing after put: " + e.getMessage());
-                    }
-                }).start();
+                scheduleDelayedSyncWithDelay(STANDARD_SYNC_DELAY);
+//
+//                new Thread(() -> {
+//                    try {
+//                        Thread.sleep(200);
+//                        performImmediateSync();
+//                    } catch (Exception e) {
+//                        ui.displayError("Error syncing after put: " + e.getMessage());
+//                    }
+//                }).start();
 
             } catch (NumberFormatException e) {
                 ui.displayError("Usage: put component <row> <col>");
@@ -262,26 +274,26 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
         if (phrase.length == 2 && phrase[1].equals("component")) {
             Component currentComponent = associatedPlayer.getShip().getTookComponent();
             stub.createNewRequest(gameName, new BookComponentRequest(nickname));
-
-            new Thread(() -> {
-                try {
-                    Thread.sleep(200);
-                    if (currentComponent != null) {
-                        try {
-                            associatedPlayer.getShip().bookComponent(currentComponent);
-                            if (ui instanceof TUIController) {
-                                ((TUIController) ui).forceUpdate();
-                            } else {
-                                updateUIView();
-                            }
-                        } catch (Exception e) {
-                            ui.displayError("Error in local book simulation: " + e.getMessage());
-                        }
-                    }
-                } catch (Exception e) {
-                    ui.displayError("Error in local book simulation: " + e.getMessage());
-                }
-            }).start();
+            scheduleDelayedSyncWithDelay(STANDARD_SYNC_DELAY);
+//            new Thread(() -> {
+//                try {
+//                    Thread.sleep(200);
+//                    if (currentComponent != null) {
+//                        try {
+//                            associatedPlayer.getShip().bookComponent(currentComponent);
+//                            if (ui instanceof TUIController) {
+//                                ((TUIController) ui).forceUpdate();
+//                            } else {
+//                                updateUIView();
+//                            }
+//                        } catch (Exception e) {
+//                            ui.displayError("Error in local book simulation: " + e.getMessage());
+//                        }
+//                    }
+//                } catch (Exception e) {
+//                    ui.displayError("Error in local book simulation: " + e.getMessage());
+//                }
+//            }).start();
         } else {
             ui.displayError("Usage: book component");
         }

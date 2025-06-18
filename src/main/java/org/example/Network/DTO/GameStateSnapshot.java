@@ -152,6 +152,15 @@ public class GameStateSnapshot implements Serializable {
                 level > 0 && numPlayers > 0;
     }
 
+    public boolean isConsistent() {
+        if (playerShip == null) return false;
+
+        if (tookComponent != null && playerShip.getTookComponent() == null)
+            return false;
+
+        return true;
+    }
+
     @Override
     public String toString() {
         return "GameStateSnapshot{" +

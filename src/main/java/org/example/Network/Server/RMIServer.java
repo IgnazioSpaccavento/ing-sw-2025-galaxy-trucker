@@ -232,37 +232,36 @@ public class RMIServer implements VirtualServer {
             if ("Ship Building".equals(stateName)) {
                 snapshot.setComponentsCount(game.getAllComponents().size());
 
-                List<Integer> bookedComponents = new ArrayList<>();
+                // CORRETTO: Gestione componenti prenotati
+                List<Integer> bookedComponentIds = new ArrayList<>();
                 try {
-                    int bookedCount = 2 - player.getShip().getBookableComponent();
-                    for (int i = 0; i < bookedCount && i < 2; i++) {
-                        try {
-                            var component = player.getShip().getBookedComponent(i);
+                    List<Component> bookedComponents = player.getShip().getBookedComponents();
+                    if (bookedComponents != null) {
+                        for (Component component : bookedComponents) {
                             if (component != null) {
-                                bookedComponents.add(bookedComponents.get(bookedCount));
+                                bookedComponentIds.add(component.getId());
                             }
-                        } catch (Exception e) {
-                            break;
                         }
                     }
                 } catch (Exception e) {
                     System.err.println("Error getting booked components: " + e.getMessage());
                 }
-                snapshot.setBookedComponents(bookedComponents);
+                snapshot.setBookedComponents(bookedComponentIds);
 
                 try {
                     Component tookComponent = player.getShip().getTookComponent();
-
                     if (tookComponent != null) {
                         ComponentData tookComponentData = convertComponentToData(tookComponent);
                         snapshot.setTookComponent(tookComponentData);
+                        System.out.println("SERVER: Set took component for player " + player.getNickname() +
+                                ": " + tookComponent.getId());
                     } else {
                         snapshot.setTookComponent(null);
-                        System.err.println("SERVER: No took component for player " + player.getNickname());
+                        System.out.println("SERVER: No took component for player " + player.getNickname());
                     }
                 } catch (Exception e) {
                     System.err.println("Error getting took component: " + e.getMessage());
-                    e.printStackTrace();
+                    snapshot.setTookComponent(null);
                 }
             }
 
@@ -293,36 +292,51 @@ public class RMIServer implements VirtualServer {
                 shipData.setNumAstronaut(player.getShip().getNumAstronaut());
                 shipData.setExposedConnectors(player.getShip().getExposedConnectors());
 
+                // Gestione cargo
                 try {
                     List<String> cargoStrings = new ArrayList<>();
+                    List<Color> cargoColors = new ArrayList<>();
                     for (Color color : player.getShip().getCargo()) {
                         cargoStrings.add(getColorString(color));
+                        cargoColors.add(color);
                     }
                     shipData.setCargoList(cargoStrings);
+                    shipData.setCargo(cargoColors);
                 } catch (Exception e) {
                     System.err.println("Error converting cargo: " + e.getMessage());
                 }
 
+                // CORRETTO: Conversione griglia con dimensione corretta
                 try {
                     ComponentData[][] grid = convertShipGrid(player.getShip().getShipMatrix());
                     shipData.setShipGrid(grid);
                 } catch (Exception e) {
                     System.err.println("Error converting ship grid: " + e.getMessage());
+                    e.printStackTrace();
                 }
 
+                // Gestione componenti persi
                 try {
                     List<ComponentData> lostComponents = new ArrayList<>();
                     for (var comp : player.getShip().getLostComponents()) {
-                        lostComponents.add(convertComponentToData(comp));
+                        ComponentData convertedComp = convertComponentToData(comp);
+                        if (convertedComp != null) {
+                            lostComponents.add(convertedComp);
+                        }
                     }
                     shipData.setLostComponents(lostComponents);
                 } catch (Exception e) {
                     System.err.println("Error converting lost components: " + e.getMessage());
                 }
 
+                // CORRETTO: Gestione unificata del componente preso
                 try {
-                    if (player.getShip().getTookComponent() != null) {
-                        shipData.setTookComponent(player.getShip().getTookComponent().getId());
+                    Component tookComponent = player.getShip().getTookComponent();
+                    if (tookComponent != null) {
+                        ComponentData tookComponentData = convertComponentToData(tookComponent);
+                        shipData.setTookComponent(tookComponentData);
+                        System.out.println("SERVER: Player " + player.getNickname() +
+                                " has took component: " + tookComponent.getId());
                     } else {
                         shipData.setTookComponent(null);
                     }
@@ -331,33 +345,58 @@ public class RMIServer implements VirtualServer {
                     e.printStackTrace();
                 }
 
+                // CORRETTO: Gestione componenti prenotati
                 try {
+                    List<Component> bookedComponents = player.getShip().getBookedComponents();
+                    List<ComponentData> bookedComponentsData = new ArrayList<>();
+
+                    if (bookedComponents != null) {
+                        for (Component component : bookedComponents) {
+                            if (component != null) {
+                                ComponentData componentData = convertComponentToData(component);
+                                if (componentData != null) {
+                                    bookedComponentsData.add(componentData);
+                                }
+                            }
+                        }
+                    }
+
+                    shipData.setBookedComponents(bookedComponentsData);
                     shipData.setBookableComponentsLeft(player.getShip().getBookableComponent());
                 } catch (Exception e) {
-                    System.err.println("Error checking booked components: " + e.getMessage());
+                    System.err.println("Error setting booked components: " + e.getMessage());
                     e.printStackTrace();
                 }
             }
 
         } catch (Exception e) {
             System.err.println("Error converting player to ship data: " + e.getMessage());
+            e.printStackTrace();
         }
 
         return shipData;
     }
 
     private ComponentData[][] convertShipGrid(org.example.Components.Component[][] shipMatrix) {
-        if (shipMatrix == null) return new ComponentData[15][15];
+        if (shipMatrix == null) return new ComponentData[12][12];
 
-        ComponentData[][] grid = new ComponentData[15][15];
-        int maxRows = Math.min(15, shipMatrix.length);
+        ComponentData[][] grid = new ComponentData[12][12];
+
+        int maxRows = Math.min(12, shipMatrix.length);
 
         for (int i = 0; i < maxRows; i++) {
             if (shipMatrix[i] != null) {
-                int maxCols = Math.min(15, shipMatrix[i].length);
+                int maxCols = Math.min(12, shipMatrix[i].length);
                 for (int j = 0; j < maxCols; j++) {
-                    if (shipMatrix[i][j] != null) {
-                        grid[i][j] = convertComponentToData(shipMatrix[i][j]);
+                    try {
+                        if (shipMatrix[i][j] != null) {
+                            ComponentData convertedComponent = convertComponentToData(shipMatrix[i][j]);
+                            if (convertedComponent != null) {
+                                grid[i][j] = convertedComponent;
+                            }
+                        }
+                    } catch (Exception e) {
+                        System.err.println("Error converting component at [" + i + "," + j + "]: " + e.getMessage());
                     }
                 }
             }
@@ -367,8 +406,9 @@ public class RMIServer implements VirtualServer {
     }
 
     private ComponentData convertComponentToData(org.example.Components.Component component) {
-        if (component == null)
+        if (component == null) {
             return null;
+        }
 
         try {
             ComponentData data = new ComponentData();
@@ -376,52 +416,66 @@ public class RMIServer implements VirtualServer {
             data.setDiscovered(!component.getCovered());
 
             String type = component.getClass().getSimpleName();
+            System.out.println(type);
             data.setType(type);
             data.setName(type);
 
-            if (component.getFront() != null) {
-                data.setFrontConnection(component.getFront().toString());
-            }
-            if (component.getRight() != null) {
-                data.setRightConnection(component.getRight().toString());
-            }
-            if (component.getBack() != null) {
-                data.setBackConnection(component.getBack().toString());
-            }
-            if (component.getLeft() != null) {
-                data.setLeftConnection(component.getLeft().toString());
-            }
+            data.setFrontConnection(component.getFront() != null ? component.getFront().toString() : "SMOOTH");
+            data.setRightConnection(component.getRight() != null ? component.getRight().toString() : "SMOOTH");
+            data.setBackConnection(component.getBack() != null ? component.getBack().toString() : "SMOOTH");
+            data.setLeftConnection(component.getLeft() != null ? component.getLeft().toString() : "SMOOTH");
 
             switch (component) {
-                case VitalSupport vitalSupport -> data.setAlienColor(getColorString(vitalSupport.getAlienColor()));
-                case CargoHold cargoHold -> {
-                    data.setSpecialCargo(cargoHold.getSpecial());
-                    data.setCargoSize(cargoHold.getSize());
-
-                    List<String> cargoColors = new ArrayList<>();
-                    for (Color color : cargoHold.getCargo()) {
-                        cargoColors.add(getColorString(color));
+                case VitalSupport vitalSupport -> {
+                    try {
+                        data.setAlienColor(getColorString(vitalSupport.getAlienColor()));
+                    } catch (Exception e) {
+                        System.err.println("Error getting alien color: " + e.getMessage());
+                        data.setAlienColor("unknown");
                     }
-                    data.setCargoColors(cargoColors);
+                }
+                case CargoHold cargoHold -> {
+                    try {
+                        data.setSpecialCargo(cargoHold.getSpecial());
+                        data.setCargoSize(cargoHold.getSize());
+
+                        List<String> cargoColors = new ArrayList<>();
+                        for (Color color : cargoHold.getCargo()) {
+                            cargoColors.add(getColorString(color));
+                        }
+                        data.setCargoColors(cargoColors);
+                    } catch (Exception e) {
+                        System.err.println("Error getting cargo data: " + e.getMessage());
+                    }
                 }
                 case Cabine cabine -> {
-                    data.setCentral(cabine.getIsCentral());
-                    data.setNumAstronauts(cabine.getNumAstronauts());
-                    data.setHasPurpleAlien(cabine.hasPurpleAlien());
-                    data.setHasBrownAlien(cabine.hasBrownAlien());
+                    try {
+                        data.setCentral(cabine.getIsCentral());
+                        data.setNumAstronauts(cabine.getNumAstronauts());
+                        data.setHasPurpleAlien(cabine.hasPurpleAlien());
+                        data.setHasBrownAlien(cabine.hasBrownAlien());
+                    } catch (Exception e) {
+                        System.err.println("Error getting cabin data: " + e.getMessage());
+                    }
                 }
                 case BatteryComponent battery -> {
-                    data.setBatteryCapacity(battery.getCapacity());
-                    data.setBatteryAvailable(battery.getAvailability());
+                    try {
+                        data.setBatteryCapacity(battery.getCapacity());
+                        data.setBatteryAvailable(battery.getAvailability());
+                    } catch (Exception e) {
+                        System.err.println("Error getting battery data: " + e.getMessage());
+                    }
                 }
                 default -> {
+
                 }
             }
 
             return data;
 
         } catch (Exception e) {
-            System.err.println("Error converting component to data: " + e.getMessage());
+            System.err.println("Error converting component to data (ID: " +
+                    (component != null ? component.getId() : "null") + "): " + e.getMessage());
             e.printStackTrace();
             return null;
         }

@@ -18,7 +18,7 @@ public class TUIController implements ViewController {
     private boolean isInitialized = false;
     private boolean suppressUpdate = false;
     private long lastUpdateTime = 0;
-    private static final long MIN_UPDATE_INTERVAL = 500;
+    private static final long MIN_UPDATE_INTERVAL =  System.getProperty("os.name").toLowerCase().contains("mac") ? 100 : 500;;
 
     private final Object renderLock = new Object();
     private volatile boolean isRendering = false;
