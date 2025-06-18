@@ -232,14 +232,14 @@ public class RMIServer implements VirtualServer {
             if ("Ship Building".equals(stateName)) {
                 snapshot.setComponentsCount(game.getAllComponents().size());
 
-                List<ComponentData> bookedComponents = new ArrayList<>();
+                List<Integer> bookedComponents = new ArrayList<>();
                 try {
                     int bookedCount = 2 - player.getShip().getBookableComponent();
                     for (int i = 0; i < bookedCount && i < 2; i++) {
                         try {
                             var component = player.getShip().getBookedComponent(i);
                             if (component != null) {
-                                bookedComponents.add(convertComponentToData(component));
+                                bookedComponents.add(bookedComponents.get(bookedCount));
                             }
                         } catch (Exception e) {
                             break;

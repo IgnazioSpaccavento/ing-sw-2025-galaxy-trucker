@@ -557,10 +557,6 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
         try {
             associatedPlayer.setCredit(shipData.getCredit());
             ship.setNumAstronaut(shipData.getNumAstronaut());
-            ship.getBookedComponents().clear();
-            for(ComponentData cd : shipData.getBookedComponents()){
-                ship.bookComponent(createComponentFromData(cd));
-            }
 
             if (shipData.getShipGrid() != null) {
                 updateShipGrid(shipData.getShipGrid());
