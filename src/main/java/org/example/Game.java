@@ -96,7 +96,6 @@ public class Game {
 
     public void notifyAllViews(String eventType, String... params) {
         List<VirtualView> toRemove = new ArrayList<>();
-
         for (VirtualView view : connectedViews) {
             try {
                 switch (eventType) {

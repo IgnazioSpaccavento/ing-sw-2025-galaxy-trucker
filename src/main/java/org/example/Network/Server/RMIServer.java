@@ -232,7 +232,6 @@ public class RMIServer implements VirtualServer {
             if ("Ship Building".equals(stateName)) {
                 snapshot.setComponentsCount(game.getAllComponents().size());
 
-                // CORRETTO: Gestione componenti prenotati
                 List<Integer> bookedComponentIds = new ArrayList<>();
                 try {
                     List<Component> bookedComponents = player.getShip().getBookedComponents();
@@ -292,7 +291,6 @@ public class RMIServer implements VirtualServer {
                 shipData.setNumAstronaut(player.getShip().getNumAstronaut());
                 shipData.setExposedConnectors(player.getShip().getExposedConnectors());
 
-                // Gestione cargo
                 try {
                     List<String> cargoStrings = new ArrayList<>();
                     List<Color> cargoColors = new ArrayList<>();
@@ -306,7 +304,6 @@ public class RMIServer implements VirtualServer {
                     System.err.println("Error converting cargo: " + e.getMessage());
                 }
 
-                // CORRETTO: Conversione griglia con dimensione corretta
                 try {
                     ComponentData[][] grid = convertShipGrid(player.getShip().getShipMatrix());
                     shipData.setShipGrid(grid);
@@ -315,7 +312,6 @@ public class RMIServer implements VirtualServer {
                     e.printStackTrace();
                 }
 
-                // Gestione componenti persi
                 try {
                     List<ComponentData> lostComponents = new ArrayList<>();
                     for (var comp : player.getShip().getLostComponents()) {
@@ -329,7 +325,6 @@ public class RMIServer implements VirtualServer {
                     System.err.println("Error converting lost components: " + e.getMessage());
                 }
 
-                // CORRETTO: Gestione unificata del componente preso
                 try {
                     Component tookComponent = player.getShip().getTookComponent();
                     if (tookComponent != null) {
@@ -345,7 +340,6 @@ public class RMIServer implements VirtualServer {
                     e.printStackTrace();
                 }
 
-                // CORRETTO: Gestione componenti prenotati
                 try {
                     List<Component> bookedComponents = player.getShip().getBookedComponents();
                     List<ComponentData> bookedComponentsData = new ArrayList<>();
@@ -416,7 +410,6 @@ public class RMIServer implements VirtualServer {
             data.setDiscovered(!component.getCovered());
 
             String type = component.getClass().getSimpleName();
-            System.out.println(type);
             data.setType(type);
             data.setName(type);
 

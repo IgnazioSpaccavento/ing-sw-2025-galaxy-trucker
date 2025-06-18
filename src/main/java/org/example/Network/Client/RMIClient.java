@@ -32,7 +32,6 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
     private static final long MIN_SYNC_INTERVAL = 1000;
     private static final long STANDARD_SYNC_DELAY = 100;
     private final Timer syncTimer;
-    private TimerTask pendingSyncTask = null;
 
     public RMIClient(VirtualServer stub, ViewController ui) throws RemoteException {
         this.stub = stub;
@@ -215,56 +214,16 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
             stub.createNewRequest(gameName, new TakeComponentRequest(nickname));
             scheduleDelayedSyncWithDelay(STANDARD_SYNC_DELAY);
         }
-//            new Thread(() -> {
-//                try {
-//                    Thread.sleep(300);
-//                    performImmediateSync();
-//                } catch (Exception e) {
-//                    ui.displayError("Error syncing after take: " + e.getMessage());
-//                    e.printStackTrace();
-//                }
-//            }).start();
-
         else if (phrase.length == 4 && phrase[1].equals("booked") && phrase[2].equals("component")) {
-            try {
-                stub.createNewRequest(gameName, new TakeBookedComponentRequest(nickname, Integer.parseInt(phrase[3])));
-                scheduleDelayedSyncWithDelay(STANDARD_SYNC_DELAY);
-
-//                new Thread(() -> {
-//                    try {
-//                        Thread.sleep(200);
-//                        performImmediateSync();
-//                    } catch (Exception e) {
-//                        ui.displayError("Error syncing after take booked: " + e.getMessage());
-//                    }
-//                }).start();
-
-            } catch (NumberFormatException e) {
-                ui.displayError("Usage: take booked component <integer>");
-            }
-        } else {
-            ui.displayError("Usage: 'take component' or 'take booked component <integer>'");
-        }
+            stub.createNewRequest(gameName, new TakeBookedComponentRequest(nickname, Integer.parseInt(phrase[3])));
+            scheduleDelayedSyncWithDelay(STANDARD_SYNC_DELAY);
+        } else ui.displayError("Usage: 'take component' or 'take booked component <integer>'");
     }
 
     private void handlePutCommand(String[] phrase, String nickname) throws RemoteException {
         if (phrase.length == 4 && phrase[1].equals("component")) {
-            try {
-                stub.createNewRequest(gameName, new PutComponentRequest(nickname, Integer.parseInt(phrase[2]), Integer.parseInt(phrase[3])));
-                scheduleDelayedSyncWithDelay(STANDARD_SYNC_DELAY);
-//
-//                new Thread(() -> {
-//                    try {
-//                        Thread.sleep(200);
-//                        performImmediateSync();
-//                    } catch (Exception e) {
-//                        ui.displayError("Error syncing after put: " + e.getMessage());
-//                    }
-//                }).start();
-
-            } catch (NumberFormatException e) {
-                ui.displayError("Usage: put component <row> <col>");
-            }
+            stub.createNewRequest(gameName, new PutComponentRequest(nickname, Integer.parseInt(phrase[2]), Integer.parseInt(phrase[3])));
+            scheduleDelayedSyncWithDelay(STANDARD_SYNC_DELAY);
         } else {
             ui.displayError("Usage: put component <row> <col>");
         }
@@ -272,28 +231,8 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
 
     private void handleBookCommand(String[] phrase, String nickname) throws RemoteException {
         if (phrase.length == 2 && phrase[1].equals("component")) {
-            Component currentComponent = associatedPlayer.getShip().getTookComponent();
             stub.createNewRequest(gameName, new BookComponentRequest(nickname));
             scheduleDelayedSyncWithDelay(STANDARD_SYNC_DELAY);
-//            new Thread(() -> {
-//                try {
-//                    Thread.sleep(200);
-//                    if (currentComponent != null) {
-//                        try {
-//                            associatedPlayer.getShip().bookComponent(currentComponent);
-//                            if (ui instanceof TUIController) {
-//                                ((TUIController) ui).forceUpdate();
-//                            } else {
-//                                updateUIView();
-//                            }
-//                        } catch (Exception e) {
-//                            ui.displayError("Error in local book simulation: " + e.getMessage());
-//                        }
-//                    }
-//                } catch (Exception e) {
-//                    ui.displayError("Error in local book simulation: " + e.getMessage());
-//                }
-//            }).start();
         } else {
             ui.displayError("Usage: book component");
         }

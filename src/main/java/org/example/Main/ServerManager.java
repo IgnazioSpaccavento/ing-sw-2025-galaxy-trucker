@@ -7,7 +7,6 @@ import static java.awt.Color.red;
 import static java.awt.Color.yellow;
 import java.awt.Point;
 import java.io.IOException;
-import java.rmi.Remote;
 import java.rmi.RemoteException;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -20,13 +19,11 @@ import org.example.AdventureCard.AdventureCard;
 import org.example.Components.BatteryComponent;
 import org.example.Components.Cabine;
 import org.example.Components.CargoHold;
-import org.example.Components.Component;
 import org.example.Components.DoubleCannon;
 import org.example.Components.DoubleEngine;
 import org.example.Game;
 import org.example.GameController;
 import org.example.GameState;
-import org.example.Network.Client.ClientHandler;
 import org.example.Network.Client.VirtualView;
 import org.example.Network.RequestHandlers.ClientRequest;
 import org.example.Player;
@@ -398,11 +395,8 @@ public class ServerManager {
 
     public void getHelp(String nickname) {
         VirtualView client = clientMap.get(nickname);
-        //String helpText = currentState.getAvailableCommands();
-
         try {
             client.receiveMessage("Available Commands: ");
-            //client.receiveMessage(helpText);
         } catch (RemoteException e) {
             manageDisconnection(client);
         }
@@ -489,7 +483,6 @@ public class ServerManager {
         VirtualView client = clientMap.get(nickname);
         try {
             controller.bookComponent(player);
-
             game.notifyShipUpdated(nickname);
             game.notifyComponentsUpdated();
             game.notifyAllViews("refresh");
@@ -942,21 +935,13 @@ public class ServerManager {
             game.notifyShipUpdated(nickname);
             game.notifyComponentsUpdated();
             game.notifyAllViews("refresh");
-
-//            Component tookComponent = player.getShip().getTookComponent();
-//            if (tookComponent != null && client instanceof org.example.Network.Client.ClientHandler) {
-//                client.receiveMessage("COMPONENT_TAKEN:" + tookComponent.getClass().getSimpleName() +
-//                        "_ID:" + tookComponent.getId());
-//            }
-
-        } catch (Exception e) {
+        } catch (NullPointerException | IndexOutOfBoundsException | IllegalStateException e) {
             try{
                 client = clientMap.get(nickname);
                 client.receiveError(e.getMessage());
             }catch(RemoteException e1){
                 manageDisconnection(client);
             }
-            throw new RemoteException("Error taking component: " + e.getMessage());
         }
     }
 

@@ -66,7 +66,7 @@ public class ShipBuildingState extends GameState {
 
     private void startTimers() {
         scheduler.schedule(() -> {
-            game.fireTuiMessage("First hourglass finished");
+            game.fireTuiMessage("First hourglass fi\nished");
             game.fireTuiMessage("Second hourglass started");
             scheduler.schedule(() -> {
                 game.fireTuiMessage("Second hourglass finished");
@@ -245,14 +245,14 @@ public class ShipBuildingState extends GameState {
             if (!checkPutable(player, x, y)) {
                 throw new IllegalArgumentException("Cannot place component at this position!");
             }
-
-            if (!checkCompatibility(player, x, y)) {
-                throw new IllegalArgumentException("Component is not compatible with adjacent components!");
-            }
-
-            if (inFrontOfCannonEngine(player, x, y)) {
-                throw new IllegalArgumentException("Cannot place component in front of cannon or engine!");
-            }
+//
+//            if (!checkCompatibility(player, x, y)) {
+//                throw new IllegalArgumentException("Component is not compatible with adjacent components!");
+//            }
+//
+//            if (inFrontOfCannonEngine(player, x, y)) {
+//                throw new IllegalArgumentException("Cannot place component in front of cannon or engine!");
+//            }
 
             ship.putComponent(x, y, ship.leaveComponent());
             game.fireTuiMessage("Component placed successfully at (" + x + "," + y + ")");
@@ -353,7 +353,7 @@ public class ShipBuildingState extends GameState {
         if (ship.getBookableComponent() == 2)
             throw new NullPointerException("You haven't booked any component yet!");
         if (index != 0 && index != 1)
-            throw new IndexOutOfBoundsException("Choose 0 or 1");
+            throw new IndexOutOfBoundsException("Index must be 0 or 1");
         if (ship.getBookedComponent(index) == null)
             throw new NullPointerException("Wrong index");
 
