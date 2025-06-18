@@ -73,7 +73,7 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
         }
 
         String input;
-        ui.displayMessage("Connected! Type '-help' for available commands or 'quit' to exit.");
+        ui.displayMessage("Connected! Type 'quit' to exit.");
 
         do {
             try {
@@ -168,7 +168,6 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
 
         try {
             switch (actionToBePerformed) {
-                case "-help" -> stub.createNewRequest(gameName, new GetHelpRequest(nickname));
                 case "activate" -> handleActivateCommand(phrase, nickname);
                 case "add" -> handleAddCommand(phrase, nickname);
                 case "book" -> handleBookCommand(phrase, nickname);
@@ -180,20 +179,17 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
                 case "declare" -> handleDeclareCommand(phrase, nickname);
                 case "deselect" -> handleDeselectCommand(phrase, nickname);
                 case "draw" -> handleDrawCommand(phrase, nickname);
-                case "state" -> stub.createNewRequest(gameName, new GetCurrentStateRequest(nickname));
                 case "pass" -> stub.createNewRequest(gameName, new PassRequest(nickname));
                 case "pick" -> handlePickCommand(phrase, nickname);
                 case "ready" -> stub.createNewRequest(gameName, new ReadyRequest(nickname));
                 case "remove" -> handleRemoveCommand(phrase, nickname);
                 case "start" -> handleStartCommand(phrase, nickname);
                 case "throw" -> handleThrowCommand(phrase, nickname);
-                case "-chat" -> handleChatCommand(input, nickname);
                 case "refresh" -> {
                     performImmediateSync();
                     ui.displayMessage("Manual refresh completed");
                 }
-                case "status" -> handleStatusCommand(nickname);
-                default -> ui.displayMessage("Unknown command: " + input + ". Type '-help' for available commands.");
+                default -> ui.displayMessage("Unknown command: " + input);
             }
         } catch (RemoteException e) {
             ui.displayError("Network error: " + e.getMessage());
@@ -221,7 +217,7 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
 
                 new Thread(() -> {
                     try {
-                        Thread.sleep(200);
+                        Thread.sleep(100);
                         performImmediateSync();
                     } catch (Exception e) {
                         ui.displayError("Error syncing after take booked: " + e.getMessage());
@@ -320,32 +316,6 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
 
         } else {
             ui.displayError("Usage: shift component");
-        }
-    }
-
-    private void handleStatusCommand(String nickname) throws RemoteException {
-        try {
-            GameStateSnapshot snapshot = stub.getGameSnapshot(gameName, nickname);
-            ui.displayMessage("\n=== GAME STATUS ===");
-            ui.displayMessage("Game: " + gameName);
-            ui.displayMessage("Player: " + nickname);
-            ui.displayMessage("State: " + snapshot.getStateName());
-            ui.displayMessage("Level: " + snapshot.getLevel());
-            ui.displayMessage("Players: " + snapshot.getNumPlayers());
-            ui.displayMessage("Connected: " + isConnected);
-
-            if (snapshot.getPlayerShip() != null) {
-                PlayerShipData shipData = snapshot.getPlayerShip();
-                ui.displayMessage("Has took component: " + shipData.isHasTookComponent());
-                ui.displayMessage("Took component ID: " + shipData.getTookComponent());
-                ui.displayMessage("Bookable slots left: " + shipData.getBookableComponentsLeft());
-                ui.displayMessage("Astronauts: " + shipData.getNumAstronaut());
-            }
-
-            ui.displayMessage("Last sync: " + (System.currentTimeMillis() - lastSyncTime) + "ms ago");
-            ui.displayMessage("==================");
-        } catch (Exception e) {
-            ui.displayError("Failed to get game status: " + e.getMessage());
         }
     }
 
@@ -544,15 +514,6 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
             stub.createNewRequest(gameName, new ThrowDicesRequest(nickname));
         } else {
             ui.displayError("Usage: throw dices");
-        }
-    }
-
-    private void handleChatCommand(String input, String nickname) throws RemoteException {
-        if (input.length() > 6) {
-            String message = input.substring(6);
-            stub.chat(gameName, nickname, message);
-        } else {
-            ui.displayError("Usage: -chat <message>");
         }
     }
 
@@ -784,30 +745,6 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
         } catch (IllegalArgumentException e) {
             return ConnectionType.SMOOTH;
         }
-    }
-
-    private String getComponentSymbol(String componentType) {
-        if (componentType == null || componentType.trim().isEmpty()) {
-            System.err.println("WARNING: Component type is null or empty!");
-            return "";
-        }
-
-        return switch (componentType.toLowerCase()) {
-            case "cabine" -> "🛸";
-            case "singlecannon" -> "🔫";
-            case "doublecannon" -> "🔫D";
-            case "singleengine" -> "🚂";
-            case "doubleengine" -> "🚂D";
-            case "batterycomponent" -> "🔋";
-            case "shield" -> "🛡️";
-            case "structuralmodules" -> "⚙️";
-            case "vitalsupport" -> "👽";
-            case "cargohold" -> "📦";
-            default -> {
-                System.err.println("WARNING: Unknown component type: " + componentType);
-                yield "⚙️";
-            }
-        };
     }
 
     private void syncLocalGameWithSnapshot(GameStateSnapshot snapshot) {

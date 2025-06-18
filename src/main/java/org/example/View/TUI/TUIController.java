@@ -244,7 +244,7 @@ public class TUIController implements ViewController {
 
     private void printFooter() {
         System.out.println("╔" + "═".repeat(80) + "╗");
-        System.out.println("║ Type '-help' for commands | 'quit' to exit" + " ".repeat(36) + "║");
+        System.out.println("║ Type 'quit' to exit" + " ".repeat(50) + "║");
         System.out.println("╚" + "═".repeat(80) + "╝");
     }
 
@@ -345,7 +345,7 @@ public class TUIController implements ViewController {
             }
 
             isInitialized = false;
-            displayMessage("🧹 TUI Controller cleaned up");
+            displayMessage("TUI Controller cleaned up");
         } catch (Exception e) {
             displayError("Error during cleanup: " + e.getMessage());
         }

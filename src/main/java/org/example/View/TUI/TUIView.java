@@ -408,7 +408,6 @@ public class TUIView {
         } catch (Exception e) {
             System.err.println("Error in renderStateView: " + e.getMessage());
             System.out.println("Current State: Error displaying state");
-            System.out.println("Try typing '-help' for available commands");
         }
     }
 }

@@ -71,10 +71,6 @@ public class ClientHandler implements Runnable, VirtualView {
                 String actionToBePerformed = phrase[0];
 
                 switch(actionToBePerformed){
-                    case "-help":{
-                        manager.createNewRequest(new GetHelpRequest(nickname));
-                        break;
-                    }
                     case "activate":{
                         if(phrase.length == 3 && isInteger(phrase[1]) && isInteger(phrase[2]))
                             manager.createNewRequest(new ActivateRequest(nickname, Integer.parseInt(phrase[1]), Integer.parseInt(phrase[2])));
@@ -130,10 +126,6 @@ public class ClientHandler implements Runnable, VirtualView {
                         if (phrase.length == 2 && phrase[1].equals("card"))
                             manager.createNewRequest(new DrawCardRequest(nickname));
                         else out.println("ERROR:Correct input: 'draw card'");
-                        break;
-                    }
-                    case "state":{
-                        manager.createNewRequest(new GetCurrentStateRequest(nickname));
                         break;
                     }
                     case "leave":{
@@ -202,15 +194,6 @@ public class ClientHandler implements Runnable, VirtualView {
                         else out.println("ERROR:Correct input: 'throw dices'");
                         break;
                     }
-                    case "-chat":{
-                        if (phrase.length >= 2){
-                            String message = input.substring(input.indexOf(" ") + 1);
-                            manager.chat(nickname, message);
-                        }
-                        else
-                            out.println("ERROR:Correct input: '-chat <message>'");
-                        break;
-                    }
                     case "REQUEST_SNAPSHOT": {
                         if (phrase.length >= 3) {
                             String requestedGameName = phrase[1];
@@ -225,7 +208,7 @@ public class ClientHandler implements Runnable, VirtualView {
                         break;
                     }
                     default: {
-                        out.println("ERROR:" + input + " command does not exist! Type '-help' to see all available commands.");
+                        out.println("ERROR:" + input + " command does not exist!");
                         break;
                     }
                 }

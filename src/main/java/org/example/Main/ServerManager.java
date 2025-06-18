@@ -16,16 +16,10 @@ import java.util.Map;
 import java.util.Queue;
 
 import org.example.AdventureCard.AdventureCard;
-import org.example.Components.BatteryComponent;
-import org.example.Components.Cabine;
-import org.example.Components.CargoHold;
-import org.example.Components.Component;
-import org.example.Components.DoubleCannon;
-import org.example.Components.DoubleEngine;
+import org.example.Components.*;
 import org.example.Game;
 import org.example.GameController;
 import org.example.GameState;
-import org.example.Network.Client.ClientHandler;
 import org.example.Network.Client.VirtualView;
 import org.example.Network.RequestHandlers.ClientRequest;
 import org.example.Player;
@@ -45,7 +39,6 @@ public class ServerManager {
     private final Map<String, Player> disconnectedPlayers = new HashMap<>();
     private final Map<String, String> disconnectedPlayerColor = new HashMap<>();
     private final List<String> nicknames = new ArrayList<>();
-    private final LinkedList<String> chat = new LinkedList<>();
     private final Queue<ClientRequest> requestQueue = new LinkedList<>();
 
     public ServerManager() {
@@ -364,46 +357,10 @@ public class ServerManager {
         return game;
     }
 
-    public void chat(String nickname, String message) {
-        String toAdd = nickname + ": " + message;
-        synchronized (chat) {
-            if (chat.size() >= 5) {
-                chat.removeFirst();
-            }
-            chat.addLast(toAdd);
-
-            synchronized (clients) {
-                for (VirtualView c : clients) {
-                    try {
-                        c.receiveMessage("______________");
-                        c.receiveMessage("Chat:");
-                        for (String s : chat)
-                            c.receiveMessage(s);
-                        c.receiveMessage("______________");
-                    } catch (RemoteException e) {
-                        manageDisconnection(c);
-                    }
-                }
-            }
-        }
-    }
-
     public void createNewRequest(ClientRequest req) {
         synchronized (requestQueue) {
             requestQueue.add(req);
             requestQueue.notifyAll();
-        }
-    }
-
-    public void getHelp(String nickname) {
-        VirtualView client = clientMap.get(nickname);
-        //String helpText = currentState.getAvailableCommands();
-
-        try {
-            client.receiveMessage("Available Commands: ");
-            //client.receiveMessage(helpText);
-        } catch (RemoteException e) {
-            manageDisconnection(client);
         }
     }
 
@@ -711,16 +668,6 @@ public class ServerManager {
             } catch (RemoteException e1) {
                 manageDisconnection(client);
             }
-        }
-    }
-
-    public void getGameState(String nickname) {
-        VirtualView client = clientMap.get(nickname);
-        GameState state = game.getCurrState();
-        try {
-            client.receiveMessage("Current state: " + state.stateToString());
-        } catch (RemoteException e) {
-            manageDisconnection(client);
         }
     }
 

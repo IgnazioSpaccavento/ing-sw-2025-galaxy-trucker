@@ -11,9 +11,7 @@ public interface VirtualServer extends Remote {
     GameStateSnapshot getGameSnapshot(String gameName, String playerNickname) throws RemoteException;
 
     // Metodi di comunicazione
-    void chat(String gameName, String nickname, String message) throws RemoteException;
     void createNewRequest(String gameName, ClientRequest request) throws RemoteException;
-    void getHelp(String gameName, String nickname) throws RemoteException;
 
     void connect(VirtualView client) throws RemoteException, IllegalAccessException;
 
@@ -33,8 +31,6 @@ public interface VirtualServer extends Remote {
     void deselectDoubleCannon(String gameName, String nickname, int x, int y, int r, int c) throws RemoteException;
     void deselectDoubleEngine(String gameName, String nickname, int x, int y, int r, int c) throws RemoteException;
     void drawCard(String gameName, String nickname) throws RemoteException;
-
-    void getGameState(String gameName, String nickname) throws RemoteException;
 
     void leaveComponent(String gameName, String nickname) throws RemoteException;
 

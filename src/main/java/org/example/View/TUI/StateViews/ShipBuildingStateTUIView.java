@@ -19,8 +19,6 @@ public class ShipBuildingStateTUIView {
     public String renderAvailableCommands() {
         return """
                   quit                   - Exit the game
-                  state                  - Shows the current game status
-                  chat                   - Send a message to the chat
                   take component            - Take a component from the deck
                   book component            - Book a component
                   take booked component     - Get a reserved component (requires index)

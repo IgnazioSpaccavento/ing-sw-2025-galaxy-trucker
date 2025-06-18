@@ -441,18 +441,8 @@ public class RMIServer implements VirtualServer {
     }
 
     @Override
-    public void chat(String gameName, String nickname, String message) throws RemoteException {
-        Lobby.getExisting(gameName).chat(nickname, message);
-    }
-
-    @Override
     public void createNewRequest(String gameName, ClientRequest request) throws RemoteException{
         Lobby.getExisting(gameName).createNewRequest(request);
-    }
-
-    @Override
-    public void getHelp(String gameName, String nickname) throws RemoteException {
-        Lobby.getExisting(gameName).getHelp(nickname);
     }
 
     @Override
@@ -513,11 +503,6 @@ public class RMIServer implements VirtualServer {
     @Override
     public void drawCard(String gameName, String nickname) throws RemoteException {
         Lobby.getExisting(gameName).drawCard(nickname);
-    }
-
-    @Override
-    public void getGameState(String gameName, String nickname) throws RemoteException {
-        Lobby.getExisting(gameName).getGameState(nickname);
     }
 
     @Override
