@@ -1,18 +1,23 @@
 package org.example.View.TUI;
 
-import org.example.Game;
-import org.example.Player;
-import org.example.View.ViewController;
-
 import java.beans.PropertyChangeEvent;
 import java.util.List;
 import java.util.Scanner;
+
+import org.example.Game;
+import org.example.Player;
+import org.example.View.ViewController;
 
 public class TUIController implements ViewController {
     private final Scanner scanner;
     private TUIView tuiView;
     private Game game;
     private Player player;
+
+    // Nuovo sistema di rendering
+    private TUIRenderer renderer;
+    private TUIRenderThread renderThread;
+    private TUIDebugCommands debugCommands;
 
     private boolean isRemoteClient = false;
     private boolean isInitialized = false;
@@ -22,6 +27,7 @@ public class TUIController implements ViewController {
 
     public TUIController() {
         scanner = new Scanner(System.in);
+        debugCommands = new TUIDebugCommands(this);
     }
 
     @Override
@@ -32,6 +38,9 @@ public class TUIController implements ViewController {
 
             if (this.game != null && this.player != null) {
                 this.tuiView = new TUIView(this.game, this.player);
+
+                // Inizializza il nuovo sistema di rendering
+                initializeRenderingSystem();
 
                 if (!isRemoteClient) {
                     this.game.removePropertyChangeListener(this);
@@ -48,6 +57,38 @@ public class TUIController implements ViewController {
             displayError("Invalid game context objects provided: " + e.getMessage());
         } catch (Exception e) {
             displayError("Error setting game context: " + e.getMessage());
+        }
+    }
+
+    /**
+     * Inizializza il sistema di rendering a 60 FPS
+     */
+    private void initializeRenderingSystem() {
+        try {
+            // Ferma il thread precedente se esiste
+            if (renderThread != null && renderThread.isRunning()) {
+                renderThread.stopRendering();
+                try {
+                    renderThread.join(1000); // Aspetta massimo 1 secondo
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+            }
+
+            // Crea il nuovo renderer e thread
+            renderer = new TUIRenderer(tuiView, game, player);
+            renderThread = new TUIRenderThread(renderer);
+            
+            // Avvia il thread di rendering
+            renderThread.startRendering();
+            
+            displayMessage("Sistema di rendering a 60 FPS inizializzato");
+            
+        } catch (Exception e) {
+            displayError("Errore nell'inizializzazione del sistema di rendering: " + e.getMessage());
+            // Fallback al sistema precedente se il nuovo non funziona
+            renderer = null;
+            renderThread = null;
         }
     }
 
@@ -177,7 +218,10 @@ public class TUIController implements ViewController {
 
     @Override
     public void updateGameView() {
-        forceUpdate();
+        // Usa solo il nuovo sistema di rendering
+        if (renderer != null && renderThread != null && renderThread.isRunning()) {
+            renderer.forceRedraw();
+        }
     }
 
     public void forceUpdate() {
@@ -188,10 +232,18 @@ public class TUIController implements ViewController {
                 return;
             }
 
-            if (isInitialized && tuiView != null && game != null && player != null) {
+            if (isInitialized && game != null && player != null) {
                 if (game.getCurrState() != null) {
                     lastUpdateTime = currentTime;
-                    updateGameViewInternal();
+                    
+                    // Usa SOLO il nuovo sistema di rendering
+                    if (renderer != null && renderThread != null && renderThread.isRunning()) {
+                        renderer.forceRedraw();
+                    } else {
+                        // Se il nuovo sistema non è disponibile, prova a reinizializzarlo
+                        displayError("Sistema di rendering non attivo, tentativo di reinizializzazione...");
+                        initializeRenderingSystem();
+                    }
                 }
             }
         } catch (Exception e) {
@@ -199,47 +251,22 @@ public class TUIController implements ViewController {
         }
     }
 
-    private void updateGameViewInternal() {
-        try {
-            suppressUpdate = true;
-            clearScreen();
-            printHeader();
-            tuiView.renderGame();
-            printFooter();
-        } catch (Exception e) {
-            displayError("Error rendering game view: " + e.getMessage());
-            System.err.println("TUIController updateGameView error: " + e.getMessage());
-        } finally {
-            suppressUpdate = false;
-        }
-    }
-
-    private void printHeader() {
-        String playerInfo = "Player: " + leftPad(player.getNickname(), 15);
-        String stateInfo = "State: " + leftPad(game.getCurrState().stateToString(), 30);
-        String modeInfo = isRemoteClient ? "Remote" : "Local";
-
-        System.out.println("╔" + "═".repeat(80) + "╗");
-        System.out.println("║ " + playerInfo + " | " + stateInfo + " | " + leftPad(modeInfo, 6) + " ║");
-        System.out.println("╚" + "═".repeat(80) + "╝");
-    }
-
-    private void printFooter() {
-        System.out.println("╔" + "═".repeat(80) + "╗");
-        System.out.println("║ Type '-help' for commands | 'quit' to exit" + " ".repeat(36) + "║");
-        System.out.println("╚" + "═".repeat(80) + "╝");
-    }
-
     @Override
     public void displayMessage(String message) {
         if (message != null && !message.trim().isEmpty()) {
-            System.out.println(message);
+            // Stampa i messaggi solo se il sistema di rendering non è attivo
+            // o se sono messaggi di sistema importanti
+            if (renderer == null || renderThread == null || !renderThread.isRunning()) {
+                System.out.println(message);
+            }
+            // I messaggi verranno mostrati nel renderer quando sarà attivo
         }
     }
 
     @Override
     public void displayError(String error) {
         if (error != null && !error.trim().isEmpty()) {
+            // Gli errori vanno sempre mostrati immediatamente
             System.err.println("Error: " + error);
         }
     }
@@ -247,10 +274,36 @@ public class TUIController implements ViewController {
     @Override
     public String getUserInput(String prompt) {
         if (prompt != null && !prompt.isEmpty()) {
-            System.out.println(prompt);
+            // Aggiorna il renderer con il prompt
+            if (renderer != null) {
+                renderer.updateInputText(prompt, "");
+            }
         }
+        
+        // Legge l'input carattere per carattere per aggiornare la barra in tempo reale
+        StringBuilder inputBuilder = new StringBuilder();
+        String finalPrompt = prompt != null ? prompt : "> ";
+        
+        if (renderer != null) {
+            renderer.updateInputText(finalPrompt, "");
+        }
+        
+        // Usa il scanner normale per semplicità, ma aggiorna il renderer
         String input = scanner.nextLine();
-        return input != null ? input.trim() : "";
+        String trimmedInput = input != null ? input.trim() : "";
+        
+        // Pulisce la barra di input dopo aver ricevuto l'input
+        if (renderer != null) {
+            renderer.updateInputText("", "");
+        }
+        
+        // Controlla se è un comando di debug
+        if (TUIDebugCommands.isDebugCommand(trimmedInput)) {
+            debugCommands.processDebugCommand(trimmedInput);
+            return ""; // Restituisce stringa vuota per evitare di processare il comando come input normale
+        }
+        
+        return trimmedInput;
     }
 
     @Override
@@ -322,6 +375,16 @@ public class TUIController implements ViewController {
 
     public void cleanup() {
         try {
+            // Ferma il thread di rendering
+            if (renderThread != null && renderThread.isRunning()) {
+                renderThread.stopRendering();
+                try {
+                    renderThread.join(2000); // Aspetta massimo 2 secondi
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+            }
+
             if (game != null && !isRemoteClient) {
                 game.removePropertyChangeListener(this);
             }
@@ -330,6 +393,48 @@ public class TUIController implements ViewController {
             displayMessage("🧹 TUI Controller cleaned up");
         } catch (Exception e) {
             displayError("Error during cleanup: " + e.getMessage());
+        }
+    }
+
+    /**
+     * Abilita/disabilita le informazioni di debug del renderer
+     */
+    public void setDebugMode(boolean enabled) {
+        if (renderer != null) {
+            renderer.setShowDebugInfo(enabled);
+            displayMessage("Debug mode " + (enabled ? "abilitato" : "disabilitato"));
+        }
+    }
+
+    /**
+     * Ottiene gli FPS correnti del renderer
+     */
+    public int getCurrentFps() {
+        if (renderThread != null && renderThread.isRunning()) {
+            return renderThread.getCurrentFps();
+        }
+        return 0;
+    }
+
+    /**
+     * Verifica se il sistema di rendering a 60 FPS è attivo
+     */
+    public boolean isRenderingSystemActive() {
+        return renderer != null && renderThread != null && renderThread.isRunning();
+    }
+
+    /**
+     * Pausa/riprende il rendering (utile per risparmiare risorse)
+     */
+    public void pauseRendering(boolean pause) {
+        if (renderThread != null) {
+            if (pause) {
+                renderThread.pauseRendering();
+                displayMessage("Rendering in pausa");
+            } else {
+                renderThread.resumeRendering();
+                displayMessage("Rendering ripreso");
+            }
         }
     }
 

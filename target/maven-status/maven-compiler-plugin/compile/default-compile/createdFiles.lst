@@ -17,7 +17,7 @@ org/example/GameStartHelpers/ComponentLoader.class
 org/example/Components/VitalSupport.class
 org/example/States/Slavers/DeclareCannonPowerState.class
 org/example/View/TUI/StateViews/PopulateShipStateTUIView.class
-org/example/Network/RequestHandlers/ShowUncoveredComponent.class
+org/example/Network/Client/RMIClient$3.class
 org/example/Components/CargoHold.class
 org/example/View/TUI/StateViews/ChooseAstronautStateTUIView.class
 org/example/View/GUI/GUIController.class
@@ -34,6 +34,7 @@ org/example/Network/RequestHandlers/ReadyRequest.class
 org/example/States/Smugglers/VictorySmugglersState.class
 org/example/FlightDashboard/FlightDashboardTwo.class
 org/example/Network/RequestHandlers/GetHelpRequest.class
+org/example/View/TUI/StateViews/AbandonedShipTUIView.class
 org/example/Ship/ShipOne.class
 org/example/States/Smugglers/DefeatSmugglersState.class
 org/example/States/Slavers/DefeatSlaversState.class
@@ -58,7 +59,6 @@ org/example/States/Pirates/SmallCannonFireState.class
 org/example/States/Pirates/DeclareCannonPowerState.class
 org/example/AdventureCard/OpenSpace.class
 org/example/View/TUI/StateViews/NoActionStateTUIView.class
-org/example/Controller/Client/RemoteController.class
 org/example/Network/RequestHandlers/PickSmallDeckRequest.class
 org/example/View/TUI/TUIView.class
 org/example/Network/RequestHandlers/ChoosePlanetRequest.class
@@ -74,7 +74,6 @@ org/example/States/AbandonedStation/AbandonedStationState.class
 org/example/View/TUI/StateViews/DefendCannonFireStateTUIView.class
 org/example/States/AbandonedShip/RemoveAstronautState.class
 org/example/Player.class
-org/example/Controller/Client/ClientController.class
 org/example/View/TUI/ShipTUIView.class
 org/example/EnumerationType/Direction.class
 org/example/AdventureCard/Pirates.class
@@ -95,6 +94,7 @@ org/example/States/Planets/LandPlanet.class
 org/example/GameStartHelpers/SetGame.class
 org/example/AdventureCard/AdventureCard.class
 org/example/Components/BatteryComponent.class
+org/example/Network/DTO/GameStateSnapshot.class
 org/example/Network/RequestHandlers/ActivateRequest.class
 org/example/AdventureCard/StarDust.class
 org/example/States/Pirates/PiratesState.class
@@ -105,14 +105,14 @@ org/example/GameStartHelpers/CardLoader.class
 org/example/Network/RequestHandlers/DeselectDoubleEngineRequest.class
 org/example/Components/NotPlaceble.class
 org/example/Components/SingleCannon.class
+org/example/View/TUI/StateViews/ShipBuildingStateTUIView$1.class
 org/example/View/TUI/StateViews/DefeatSlaversStateTUIView.class
-org/example/Network/Server/ServerMain.class
 org/example/Components/Shield.class
 org/example/States/Smugglers/ChooseToAttackState.class
 org/example/AdventureCard/CombatZone.class
 org/example/States/AbandonedShip/LandShip.class
 org/example/AdventureCard/CombatZone$Cause.class
-org/example/Network/RequestHandlers/GetShipLegend.class
+org/example/Network/Client/TCPClient$1.class
 org/example/States/AbandonedStation/LandStation.class
 org/example/States/Smugglers/DeclareCannonPowerState.class
 org/example/View/TUI/StateViews/LandShipTUIView.class
@@ -135,7 +135,9 @@ org/example/Network/RequestHandlers/TakeUncoveredComponent.class
 org/example/Network/RequestHandlers/DrawCardRequest.class
 org/example/Network/RequestHandlers/DeclareDoubleCannon2Request.class
 org/example/Network/Client/RMIClient.class
+org/example/Network/Client/RMIClient$1.class
 org/example/AdventureCard/ExternalAttack/Meteor.class
+org/example/Network/DTO/ComponentData.class
 org/example/Network/RequestHandlers/ShiftComponentRequest.class
 org/example/Components/Component$1.class
 org/example/View/TUI/StateViews/DeclareCannonStateTUIView.class
@@ -144,6 +146,8 @@ org/example/View/TUI/StateViews/DrawCardStateTUIView.class
 org/example/Network/Server/VirtualServer.class
 org/example/Network/RequestHandlers/ClientRequest.class
 org/example/View/TUI/StateViews/ChooseToAttackStatePiratesTUIView.class
+org/example/Network/DTO/PlayerShipData.class
+org/example/Network/Client/RMIClient$2.class
 org/example/States/MeteorSwarm/DefendBigMeteor.class
 org/example/States/CombatZone/DeclareCannonState.class
 org/example/AdventureCard/Epidemic.class
@@ -153,13 +157,12 @@ org/example/View/TUI/StateViews/ChooseToAttackStateSlaversTUIView.class
 org/example/Components/StructuralModules.class
 org/example/View/TUI/StateViews/DefendSmallMeteorTUIView.class
 org/example/View/TUI/StateViews/BigCannonFireStateTUIView.class
+org/example/View/TUI/ShipTUIView$1.class
 org/example/AdventureCard/Planets.class
 org/example/States/Pirates/BigCannonFireState.class
-org/example/Network/RequestHandlers/PrintShipRequest.class
 org/example/View/ViewController.class
 org/example/States/MeteorSwarm/DefendSmallMeteor.class
 org/example/States/CombatZone/ZoneTwo/DeclareEnginePowerState.class
-org/example/Network/RequestHandlers/PrintBookedComponent.class
 org/example/Network/Server/TCPServer.class
 org/example/View/TUI/StateViews/DeclareEnginePowerStateTUIView.class
 org/example/View/TUI/StateViews/LandPlanetTUIView.class
