@@ -16,17 +16,13 @@ import static org.example.EnumerationType.ConnectionType.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class LandShipTest {
-
-    private Game game;
     private Player player1;
     private Player player2;
     private LandShip state;
-    private AbandonedShip card;
-    private List<MutablePair<Player, Integer>> ranking;
 
     @BeforeEach
-    public void setup() {
-        game = new Game();
+    void setup() {
+        Game game = new Game();
         player1 = new Player("Giovanni", Color.RED, 1);
         player2 = new Player("Allegra", Color.BLUE, 1);
 
@@ -36,53 +32,53 @@ public class LandShipTest {
         ((Cabine) player1.getShip().getComponent(6, 6)).setNumAstronauts(2);
         ((Cabine) player2.getShip().getComponent(6, 7)).setNumAstronauts(2);
 
-        ranking = new ArrayList<>();
+        List<MutablePair<Player, Integer>> ranking = new ArrayList<>();
         ranking.add(new MutablePair<>(player1, 10));
         ranking.add(new MutablePair<>(player2, 5));
         game.setRanking(ranking);
 
-        card = new AbandonedShip(1, 2, 3, 4, 5);
+        AbandonedShip card = new AbandonedShip(1, 2, 3, 4, 5);
         card.setPhases(new ArrayDeque<>());
 
         state = new LandShip(game, card);
     }
 
     @Test
-    public void testStateToString() {
+    void testStateToString() {
         assertEquals("Land Ship", state.stateToString());
     }
 
     @Test
-    public void testReadyWithCorrectPlayer() {
+    void testReadyWithCorrectPlayer() {
         state.ready(player1);
     }
 
     @Test
-    public void testReadyWithWrongPlayer() {
+    void testReadyWithWrongPlayer() {
         assertThrows(IllegalArgumentException.class, () -> state.ready(player2));
     }
 
     @Test
-    public void testReadyAfterPassThrows() {
+    void testReadyAfterPassThrows() {
         state.pass(player1);
         assertThrows(IllegalArgumentException.class, () -> state.ready(player1));
     }
 
     @Test
-    public void testPassWithCorrectPlayer() {
+    void testPassWithCorrectPlayer() {
         state.pass(player1);
         assertTrue(true, "Player 1 passed without exception");
     }
 
 
     @Test
-    public void testPassAlreadyPassedThrows() {
+    void testPassAlreadyPassedThrows() {
         state.pass(player2);
         assertThrows(IllegalArgumentException.class, () -> state.pass(player2));
     }
 
     @Test
-    public void testPassAfterChoosingThrows() {
+    void testPassAfterChoosingThrows() {
         state.ready(player1);
         assertThrows(IllegalArgumentException.class, () -> state.pass(player1));
     }

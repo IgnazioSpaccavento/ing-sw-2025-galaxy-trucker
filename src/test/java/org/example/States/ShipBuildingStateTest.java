@@ -17,16 +17,16 @@ import static org.example.EnumerationType.ConnectionType.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class ShipBuildingStateTest {
-    Game game;
+    private Game game;
     private ShipBuildingState state;
-    List<MutablePair<Player, Integer>> ranking;
+    private List<MutablePair<Player, Integer>> ranking;
     private Player player, player2;
-    SingleCannon cannon = new SingleCannon(FUNCTION, SMOOTH, SMOOTH, UNIVERSAL, 0);
 
     @BeforeEach
     void setUp() throws IOException, ParseException {
         game = new Game();
         game.setLevel(1);
+        game.setNumPlayers(2);
         player = new Player("Giacomo", Color.RED, 1);
         player2 = new Player("Paolo", Color.BLUE, 1);
         ranking = new ArrayList<>();
@@ -38,7 +38,7 @@ public class ShipBuildingStateTest {
     }
 
     @Test
-    public void testStateToString() {
+    void testStateToString() {
         assertEquals("Ship Building",  state.stateToString());
     }
 
@@ -81,7 +81,6 @@ public class ShipBuildingStateTest {
 
     @Test
     void testFinishShipAddsToInitialRankingAndChangesState() {
-        game.setNumPlayers(2);
         state.finishShip(player, 1);
         state.finishShip(player2, 2);
         assertEquals("DrawCardState", game.getCurrState().getClass().getSimpleName(), "Lo stato del gioco non è quello corretto.");

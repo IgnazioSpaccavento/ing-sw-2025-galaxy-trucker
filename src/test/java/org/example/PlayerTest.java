@@ -15,14 +15,9 @@ public class PlayerTest {
 
     @BeforeEach
     void setUp(){
-        Player p1 = new Player("Michele", Color.RED, 1);
-        this.p1 = p1;
-
-        Player p2 = new Player("Ignazio", Color.GREEN, 2);
-        this.p2 = p2;
-
-        Player p3 = new Player("Angelo", Color.RED, 1);
-        this.p3 = p3;
+        p1 = new Player("Michele", Color.RED, 1);
+        p2 = new Player("Ignazio", Color.GREEN, 2);
+        p3 = new Player("Angelo", Color.RED, 1);
     }
 
     @Test
@@ -40,15 +35,14 @@ public class PlayerTest {
     void checkShip(){
         Ship ship = new ShipOne();
         assertNotNull(p1.getShip());
-        assertInstanceOf(ShipOne.class, p1.getShip());
-        assertFalse(p1.getShip() instanceof ShipTwo);
+        assertEquals("ShipOne", p1.getShip().getClass().getSimpleName(), "La ship non è quello corretto.");
 
         p1.setShip(ship);
         assertEquals(ship, p1.getShip());
 
         assertNotNull(p2.getShip());
-        assertInstanceOf(ShipTwo.class, p2.getShip());
-        assertFalse(p2.getShip() instanceof ShipOne);
+        assertEquals("ShipTwo", p2.getShip().getClass().getSimpleName(), "La ship non è quello corretta.");
+
     }
 
     @Test
@@ -66,40 +60,40 @@ public class PlayerTest {
     }
 
     @Test
-    public void equalsReturnsTrueForSameNickname() {
+    void equalsReturnsTrueForSameNickname() {
         Player player1 = new Player("Luca", Color.BLUE, 1);
         Player player2 = new Player("Luca", Color.RED, 2); // stesso nickname, diverso colore/id
         assertEquals(player1, player2);
     }
 
     @Test
-    public void equalsReturnsFalseForDifferentNickname() {
+    void equalsReturnsFalseForDifferentNickname() {
         Player player1 = new Player("Luca", Color.BLUE, 1);
         Player player2 = new Player("Marco", Color.BLUE, 1);
         assertNotEquals(player1, player2);
     }
 
     @Test
-    public void equalsReturnsFalseWhenComparedWithNull() {
+    void equalsReturnsFalseWhenComparedWithNull() {
         Player player = new Player("Luca", Color.BLUE, 1);
         assertNotEquals(null, player);
     }
 
     @Test
-    public void equalsReturnsFalseWhenComparedWithDifferentObject() {
+    void equalsReturnsFalseWhenComparedWithDifferentObject() {
         Player player = new Player("Luca", Color.BLUE, 1);
         String notAPlayer = "Luca";
         assertNotEquals(notAPlayer, player);
     }
 
     @Test
-    public void equalsReturnsTrueWhenSameReference() {
+    void equalsReturnsTrueWhenSameReference() {
         Player player = new Player("Luca", Color.BLUE, 1);
         assertEquals(player, player);
     }
 
     @Test
-    public void testThrowDices() {
+    void testThrowDices() {
         Player player = new Player("Luca", Color.BLUE, 1);
         assertTrue(player.throwDices() > 1);
     }

@@ -23,7 +23,6 @@ public class ChooseToAttackStateTest {
     private Player player;
     private Player player1;
     private Player player2;
-    List<MutablePair<Player, Integer>> ranking;
 
     @BeforeEach
     void setup() {
@@ -32,7 +31,7 @@ public class ChooseToAttackStateTest {
         player = new Player("TestPlayer", Color.RED, 1);
         player1 = new Player("Giovanni", Color.RED, 1);
         player2 = new Player("Allegra", Color.GREEN, 1);
-        ranking = new ArrayList<>();
+        List<MutablePair<Player, Integer>> ranking = new ArrayList<>();
         ranking.add(new MutablePair<>(player1, 0));
         ranking.add(new MutablePair<>(player2, 1));
         game.setRanking(ranking);

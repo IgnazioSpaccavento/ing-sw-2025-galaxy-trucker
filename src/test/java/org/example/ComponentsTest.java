@@ -11,32 +11,22 @@ import static org.example.EnumerationType.Direction.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class ComponentsTest {
-    BatteryComponent battery;
-    Cabine cabin;
-    CargoHold cargoHold;
-    DoubleCannon doubleCannon;
-    DoubleEngine doubleEngine;
-    Empty empty;
-    NotPlaceble notPlaceble;
-    Shield shield;
-    SingleCannon singleCannon;
-    SingleEngine singleEngine;
-    StructuralModules structuralModules;
-    VitalSupport vitalSupport;
+    private BatteryComponent battery;
+    private Cabine cabin;
+    private CargoHold cargoHold;
+    private DoubleEngine doubleEngine;
+    private Shield shield;
+    private SingleEngine singleEngine;
+    private VitalSupport vitalSupport;
 
     @BeforeEach
     void setup() {
         battery = new BatteryComponent(SMOOTH, SMOOTH, SMOOTH, UNIVERSAL, 1, 2);
         cabin = new Cabine(SMOOTH, SMOOTH, SMOOTH, UNIVERSAL, 1, false);
         cargoHold = new CargoHold(SMOOTH, SMOOTH, SMOOTH, UNIVERSAL, 1, false, 2);
-        doubleCannon = new DoubleCannon(FUNCTION, SMOOTH, SMOOTH, UNIVERSAL, 1);
         doubleEngine = new DoubleEngine(UNIVERSAL, SMOOTH, SMOOTH, FUNCTION, 1);
-        empty = new Empty(SMOOTH, SMOOTH, SMOOTH, SMOOTH, 1);
-        notPlaceble = new NotPlaceble(SMOOTH, SMOOTH, SMOOTH, SMOOTH, 1);
         shield = new Shield(FUNCTION, FUNCTION, SMOOTH, UNIVERSAL, 1);
-        singleCannon = new SingleCannon(FUNCTION, SMOOTH, SMOOTH, UNIVERSAL, 1);
         singleEngine = new SingleEngine(UNIVERSAL, SMOOTH, SMOOTH, FUNCTION, 1);
-        structuralModules = new StructuralModules(SMOOTH, SMOOTH, SMOOTH, UNIVERSAL, 1);
         vitalSupport = new VitalSupport(SMOOTH, SMOOTH, SMOOTH, UNIVERSAL, 1, Color.BLACK);
     }
     
@@ -114,8 +104,8 @@ public class ComponentsTest {
 
     @Test
     void testShiftClockWise90Engine() {
-        assertThrows(IllegalCallerException.class, () -> {doubleEngine.shiftClockWise90();});
-        assertThrows(IllegalCallerException.class, () -> {singleEngine.shiftClockWise90();});
+        assertThrows(IllegalCallerException.class, () -> doubleEngine.shiftClockWise90());
+        assertThrows(IllegalCallerException.class, () -> singleEngine.shiftClockWise90());
     }
 
     @Test
@@ -138,7 +128,4 @@ public class ComponentsTest {
     void testGetAlienColor() {
         assertEquals(Color.BLACK, vitalSupport.getAlienColor());
     }
-
-
-
 }

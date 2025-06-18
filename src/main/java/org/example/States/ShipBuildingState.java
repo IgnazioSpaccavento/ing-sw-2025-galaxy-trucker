@@ -161,10 +161,10 @@ public class ShipBuildingState extends GameState {
             throw new IllegalStateException("Time out!");
         }
 
-        boolean alreadyReady = initialRanking.stream().anyMatch(pair -> pair.getKey().equals(player));
-
-        if (alreadyReady) {
-            throw new IllegalArgumentException("Player is already ready!");
+        for (MutablePair<Player, Integer> pair : initialRanking) {
+            if (pair != null && pair.getKey().equals(player)) {
+                throw new IllegalArgumentException("Player is already ready!");
+            }
         }
 
         if (position < 1 || position > game.getNumPlayers()) {

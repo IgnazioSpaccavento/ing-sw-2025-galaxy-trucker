@@ -5,7 +5,6 @@ import org.example.Components.*;
 import org.example.DataStructures.MutablePair;
 import org.example.Game;
 import org.example.Player;
-import org.example.States.DrawCardState;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -17,7 +16,6 @@ import static org.example.EnumerationType.ConnectionType.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class CargoStationTest {
-
     private Game game;
     private Player player1;
     private Player player2;
@@ -26,7 +24,7 @@ public class CargoStationTest {
     private List<Color> cargos;
 
     @BeforeEach
-    public void setup() {
+    void setup() {
         game = new Game();
         player1 = new Player("Giovanni", Color.RED, 1);
         player2 = new Player("Allegra", Color.BLUE, 1);
@@ -50,29 +48,29 @@ public class CargoStationTest {
     }
 
     @Test
-    public void testStateToString() {
+    void testStateToString() {
         assertEquals("Cargo Station", state.stateToString());
     }
 
     @Test
-    public void testReadyWithWrongPlayer() {
+    void testReadyWithWrongPlayer() {
         assertThrows(IllegalStateException.class, () -> state.ready(player2));
     }
 
     @Test
-    public void testAddCargoWrongPlayer() {
+    void testAddCargoWrongPlayer() {
         CargoHold hold = (CargoHold) player2.getShip().getComponent(6, 7);
         assertThrows(IllegalStateException.class, () -> state.addCargo(player2, Color.RED, hold));
     }
 
     @Test
-    public void testAddCargoInvalidColor() {
+    void testAddCargoInvalidColor() {
         CargoHold hold = (CargoHold) player1.getShip().getComponent(6, 6);
         assertThrows(IllegalArgumentException.class, () -> state.addCargo(player1, Color.GREEN, hold));
     }
 
     @Test
-    public void testRemoveCargoValid() {
+    void testRemoveCargoValid() {
         CargoHold hold = (CargoHold) player1.getShip().getComponent(6, 6);
         hold.addCargo(Color.RED);
         state.removeCargo(player1, Color.RED, hold);
@@ -81,33 +79,33 @@ public class CargoStationTest {
     }
 
     @Test
-    public void testRemoveCargoWrongPlayer() {
+    void testRemoveCargoWrongPlayer() {
         CargoHold hold = (CargoHold) player1.getShip().getComponent(6, 6);
         hold.addCargo(Color.RED);
         assertThrows(IllegalStateException.class, () -> state.removeCargo(player2, Color.RED, hold));
     }
 
     @Test
-    public void testRemoveCargoInvalid() {
+    void testRemoveCargoInvalid() {
         CargoHold hold = (CargoHold) player1.getShip().getComponent(6, 6);
         assertThrows(IllegalArgumentException.class, () -> state.removeCargo(player1, Color.GREEN, hold));
     }
 
     @Test
-    public void testReadyThrowsIfWrongPlayer() {
+    void testReadyThrowsIfWrongPlayer() {
         state.setLandingPlayer(1);
         assertThrows(IllegalStateException.class, () -> state.ready(player1));
     }
 
     @Test
-    public void testAddCargoThrowsIfWrongPlayer() {
+    void testAddCargoThrowsIfWrongPlayer() {
         state.setLandingPlayer(1);
         CargoHold hold = (CargoHold) player1.getShip().getComponent(6, 6);
         assertThrows(IllegalStateException.class, () -> state.addCargo(player1, Color.RED, hold));
     }
 
     @Test
-    public void testAddCargoThrowsIfNotSpecialWithRed() {
+    void testAddCargoThrowsIfNotSpecialWithRed() {
         CargoHold hold = new CargoHold(SMOOTH, SMOOTH, SMOOTH, UNIVERSAL, 1, false, 3);
         player1.getShip().putComponent(6, 6, hold);
         cargos = new ArrayList<>(List.of(Color.RED));
@@ -118,7 +116,7 @@ public class CargoStationTest {
     }
 
     @Test
-    public void testAddCargoThrowsIfHoldIsFull() {
+    void testAddCargoThrowsIfHoldIsFull() {
         CargoHold hold = new CargoHold(SMOOTH, SMOOTH, SMOOTH, UNIVERSAL, 1, true, 1); // size 1
         hold.addCargo(Color.RED);
         player1.getShip().putComponent(6, 6, hold);
@@ -130,7 +128,7 @@ public class CargoStationTest {
     }
 
     @Test
-    public void testAddCargoThrowsIfColorUnavailable() {
+    void testAddCargoThrowsIfColorUnavailable() {
         CargoHold hold = new CargoHold(SMOOTH, SMOOTH, SMOOTH, UNIVERSAL, 1, true, 3);
         player1.getShip().putComponent(6, 6, hold);
         cargos = new ArrayList<>();

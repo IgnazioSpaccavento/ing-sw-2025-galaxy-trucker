@@ -14,13 +14,12 @@ import static org.junit.jupiter.api.Assertions.*;
 public class GameControllerTest {
 
     private GameController controller;
-    private Game game;
     private MockGameState state;
     private Player player;
 
     @BeforeEach
     void setUp() {
-        game = new Game();
+        Game game = new Game();
         state = new MockGameState(game);
         game.forceUpdateGameState(state);
         controller = new GameController(game);
@@ -36,8 +35,6 @@ public class GameControllerTest {
         DoubleEngine engine = new DoubleEngine(null, null, null, null, 0);
         AdventureCard card = new AdventureCard(0, 0) {
             public void playCard(Game g) {}
-            public String showCard() { return null; }
-            public String showInfo() { return null; }
             public void nextState() {}
         };
 
@@ -78,8 +75,6 @@ public class GameControllerTest {
         controller.throwDices(player);
         controller.drawCard(player);
         controller.takeUncoveredComponent(player, 0);
-
-        // tutte le chiamate sono state fatte, basta che non sollevino eccezioni
         assertTrue(true);
     }
 
@@ -87,8 +82,6 @@ public class GameControllerTest {
     void testDrawCardAndPickDeckReturnValues() {
         AdventureCard expectedCard = new AdventureCard(1,1) {
             public void playCard(Game game) {}
-            public String showCard() { return "X"; }
-            public String showInfo() { return "info"; }
             public void nextState() {}
         };
 
@@ -99,7 +92,7 @@ public class GameControllerTest {
         state.cardsToReturn = List.of(expectedCard);
         List<AdventureCard> deck = controller.pickDeck(player, 1);
         assertEquals(1, deck.size());
-        assertEquals(expectedCard, deck.get(0));
+        assertEquals(expectedCard, deck.getFirst());
 
         state.stringToReturn = "ciao";
         assertEquals("ciao", controller.takeUncoveredComponent(player, 0));
@@ -110,8 +103,9 @@ public class GameControllerTest {
         List<AdventureCard> cardsToReturn;
         String stringToReturn;
 
-        public MockGameState(Game game) { super(game); }
-
+        public MockGameState(Game game) {
+            super(game);
+        }
 
         @Override public void addCargo(Player player, Color color) {}
         @Override public void activate(Player p, BatteryComponent b) {}
@@ -135,19 +129,9 @@ public class GameControllerTest {
         @Override public void declareDoubleCannon(Player p, DoubleCannon c) {}
         @Override public void declareDoubleCannon(Player p, DoubleCannon c, BatteryComponent b) {}
         @Override public void declareEnginePower(Player p, List<Point> l) {}
-
-        @Override
-        public void deselectDoubleCannon(Player player, DoubleCannon cannon, BatteryComponent battery) {
-
-        }
-
+        @Override public void deselectDoubleCannon(Player player, DoubleCannon cannon, BatteryComponent battery) {}
         @Override public void deselectDoubleEngine(Player p, DoubleEngine e) {}
-
-        @Override
-        public void deselectDoubleEngine(Player player, DoubleEngine engine, BatteryComponent component) {
-
-        }
-
+        @Override public void deselectDoubleEngine(Player player, DoubleEngine engine, BatteryComponent component) {}
         @Override public void leaveComponent(Player p) {}
         @Override public void pass(Player p) {}
         @Override public List<AdventureCard> pickDeck(Player p, int i) { return cardsToReturn; }
@@ -162,10 +146,7 @@ public class GameControllerTest {
         @Override public void takeComponent(Player p) {}
         @Override public void throwDices(Player p) {}
         @Override public AdventureCard drawCard(Player p) { return cardToReturn; }
-
-        @Override
-        public void finishShip(Player player, int position) {}
-
+        @Override public void finishShip(Player player, int position) {}
         @Override public String takeUncoveredComponent(Player p, int i) { return stringToReturn; }
         @Override public String stateToString() { return "mock"; }
     }

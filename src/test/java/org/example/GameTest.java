@@ -22,51 +22,50 @@ public class GameTest {
     private Game game;
     private Player player1;
     private Player player2;
-    List<MutablePair<Player, Integer>> ranking;
 
 
     @BeforeEach
-    public void setUp() {
+    void setUp() {
         game = new Game();
         game.setLevel(1);
         player1 = new Player("Giovanni", Color.RED, 1);
         player2 = new Player("Allegra", Color.GREEN, 1);
         player1.setShip(new ShipOne());
         player2.setShip(new ShipOne());
-        ranking = new ArrayList<>();
+        List<MutablePair<Player, Integer>> ranking = new ArrayList<>();
         ranking.add(new MutablePair<>(player1, 1));
         ranking.add(new MutablePair<>(player2, 2));
         game.setRanking(ranking);
     }
 
     @Test
-    public void testAddPlayersAndSetRanking() {
+    void testAddPlayersAndSetRanking() {
         assertEquals(2, game.getRanking().size());
         assertEquals(player1, game.getRanking().getFirst().getKey());
         assertEquals(1, game.getRanking().getFirst().getValue());
     }
 
     @Test
-    public void testStepForward() {
+    void testStepForward() {
         game.stepForward(player1, 1);
         assertEquals(3, game.getRanking().getFirst().getValue());
     }
 
     @Test
-    public void testStepBack() {
+    void testStepBack() {
         game.stepBack(player1, 1);
         assertEquals(2, game.getRanking().getFirst().getValue());
     }
 
     @Test
-    public void testStepForwardGroup() {
+    void testStepForwardGroup() {
         game.stepForwardGroup(List.of(1, 2));
         assertEquals(5, game.getRanking().get(0).getValue());
         assertEquals(3, game.getRanking().get(1).getValue());
     }
 
     @Test
-    public void testGetMinAstronautPlayer() {
+    void testGetMinAstronautPlayer() {
         Cabine cabin1 = new Cabine(SMOOTH, SMOOTH, SMOOTH, UNIVERSAL, 1, true);
         Cabine cabin2 = new Cabine(SMOOTH, SMOOTH, SMOOTH, UNIVERSAL, 2, true);
         cabin1.setNumAstronauts(0);
@@ -78,72 +77,72 @@ public class GameTest {
 
 
     @Test
-    public void testGetPlayerIndex() {
+    void testGetPlayerIndex() {
         assertEquals(0, game.getPlayerIndex(player1));
         assertEquals(1, game.getPlayerIndex(player2));
     }
 
     @Test
-    public void testSetAndGetDeck() {
+    void testSetAndGetDeck() {
         Stack<org.example.AdventureCard.AdventureCard> deck = new Stack<>();
         game.setDeck(deck);
         assertEquals(deck, game.getDeck());
     }
 
     @Test
-    public void testColorAssignment() {
+    void testColorAssignment() {
         Color c1 = game.getFirstAvailableColor();
         Color c2 = game.getFirstAvailableColor();
         assertNotEquals(c1, c2);
     }
 
     @Test
-    public void testGetPlayerFromNickname() {
+    void testGetPlayerFromNickname() {
         assertEquals(player2, game.getPlayerFromNickname("Allegra"));
     }
 
     @Test
-    public void testGetPlayerFromNicknameError() {
+    void testGetPlayerFromNicknameError() {
         assertThrows(IllegalStateException.class, () -> game.getPlayerFromNickname("Gigi"));
     }
 
     @Test
-    public void testSetNumPlayersValid() {
+    void testSetNumPlayersValid() {
         game.setNumPlayers(3);
         assertEquals(3, game.getNumPlayers());
     }
 
     @Test
-    public void testSetNumPlayersInvalid() {
+    void testSetNumPlayersInvalid() {
         assertThrows(IllegalArgumentException.class, () -> game.setNumPlayers(1));
         assertThrows(IllegalArgumentException.class, () -> game.setNumPlayers(5));
     }
 
     @Test
-    public void testGetAvailableColors() {
+    void testGetAvailableColors() {
         List<Color> available = game.getAvailableColors();
         assertTrue(available.contains(Color.RED));
     }
 
     @Test
-    public void testGetPlayerFromNickname2() {
+    void testGetPlayerFromNickname2() {
         game.setNewPlayer(player1);
         assertEquals(player1, game.getPlayerFromNickname2("Giovanni"));
     }
 
     @Test
-    public void testGetPlayerFromNickname2Throws() {
+    void testGetPlayerFromNickname2Throws() {
         assertThrows(IllegalStateException.class, () -> game.getPlayerFromNickname2("Ghost"));
     }
 
     @Test
-    public void testSetLevelInitializesGameAndState() {
+    void testSetLevelInitializesGameAndState() {
         game.setLevel(1);
         assertEquals("NoActionState", game.getCurrState().getClass().getSimpleName(), "Lo stato del gioco non è quello corretto.");
     }
 
     @Test
-    public void testStartWithEnoughPlayers() throws IOException, ParseException {
+    void testStartWithEnoughPlayers() throws IOException, ParseException {
         game.setNewPlayer(player1);
         game.setNewPlayer(player2);
         game.start();
@@ -151,13 +150,13 @@ public class GameTest {
     }
 
     @Test
-    public void testStartWithNotEnoughPlayers() {
+    void testStartWithNotEnoughPlayers() {
         game.setNewPlayer(player1);
         assertThrows(IllegalStateException.class, () -> game.start());
     }
 
     @Test
-    public void testCheckPlayers() {
+    void testCheckPlayers() {
         Cabine cabin = new Cabine(SMOOTH, SMOOTH, SMOOTH, UNIVERSAL, 1, true);
         CargoHold cargoHold = new CargoHold(SMOOTH, SMOOTH, SMOOTH, UNIVERSAL, 2, false, 2);
         CargoHold cargoHold2 = new CargoHold(SMOOTH, SMOOTH, SMOOTH, UNIVERSAL, 3, true, 2);
@@ -174,7 +173,7 @@ public class GameTest {
     }
 
     @Test
-    public void testDisconnectAndReconnectPlayer() {
+    void testDisconnectAndReconnectPlayer() {
         game.setNewPlayer(player1);
         game.setNewPlayer(player2);
         game.disconnectPlayer(player1);
@@ -184,7 +183,7 @@ public class GameTest {
     }
 
     @Test
-    public void testEndGame() {
+    void testEndGame() {
         Player player3 = new Player("Giuseppe", Color.GREEN, 1);
         game.setNewPlayer(player1);
         game.setNewPlayer(player2);

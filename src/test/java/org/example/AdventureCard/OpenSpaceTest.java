@@ -17,8 +17,8 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class OpenSpaceTest {
-    Game game;
-    OpenSpace card;
+    private Game game;
+    private OpenSpace card;
 
     @BeforeEach
     void setup(){
@@ -30,8 +30,8 @@ public class OpenSpaceTest {
     void testPlayCard(){
         card.playCard(game);
 
-        assertInstanceOf(ActivateEngineState.class, game.getCurrState());
+        assertEquals("ActivateEngineState", game.getCurrState().getClass().getSimpleName(), "Lo stato del gioco non è quello corretto.");
         card.nextState();
-        assertInstanceOf(DrawCardState.class, game.getCurrState());
+        assertEquals("DrawCardState", game.getCurrState().getClass().getSimpleName(), "Lo stato del gioco non è quello corretto.");
     }
 }

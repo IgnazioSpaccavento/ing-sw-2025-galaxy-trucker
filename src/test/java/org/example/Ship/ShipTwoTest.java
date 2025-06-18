@@ -16,16 +16,15 @@ import static org.example.EnumerationType.ConnectionType.FUNCTION;
 import static org.junit.jupiter.api.Assertions.*;
 
 class ShipTwoTest {
-
     private ShipTwo ship;
 
     @BeforeEach
-    public void setup(){
+    void setup(){
         ship = new ShipTwo();
     }
 
     @Test
-    public void testPutComponent(){
+    void testPutComponent(){
         Component singleCannon = new SingleCannon(FUNCTION, UNIVERSAL, SMOOTH, SMOOTH, 12);
         Component doubleCannon = new DoubleCannon(FUNCTION, UNIVERSAL, UNIVERSAL, SMOOTH, 13);
 
@@ -38,12 +37,12 @@ class ShipTwoTest {
         MutablePair<Component, Point> expectedSingle = new MutablePair<>(singleCannon, new Point(8, 9));
         MutablePair<Component, Point> expectedDouble = new MutablePair<>(doubleCannon, new Point(8, 8));
 
-        assertInstanceOf(SingleCannon.class, ship.getComponent(8, 9));
+        assertEquals("SingleCannon", ship.getComponent(8, 9).getClass().getSimpleName(), "Il componente non è quello corretto.");
         assertEquals(singleCannon, ship.getComponent(8, 9));
         assertTrue(listSingleCannons.contains(expectedSingle));
         assertEquals(12, ship.getComponent(8, 9).getId());
 
-        assertInstanceOf(DoubleCannon.class, ship.getComponent(8, 8));
+        assertEquals("DoubleCannon", ship.getComponent(8, 8).getClass().getSimpleName(), "Il componente non è quello corretto.");
         assertEquals(doubleCannon, ship.getComponent(8, 8));
         assertTrue(listDoubleCannons.contains(expectedDouble));
         assertEquals(13, ship.getComponent(8, 8).getId());

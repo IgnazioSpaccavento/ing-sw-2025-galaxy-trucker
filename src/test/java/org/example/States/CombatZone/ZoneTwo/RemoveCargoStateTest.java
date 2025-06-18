@@ -18,19 +18,18 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 class RemoveCargoStateTest {
-    private Game game;
     private RemoveCargoState removeCargoState;
-    private Player player1, player2, player3;
-    private CombatZone combatZone;
+    private Player player1;
+    private Player player2;
     private BatteryComponent battery1, battery2, battery3;
     private CargoHold cargoHold1, cargoHold2;
 
     @BeforeEach
     void setUp() {
-        game = new Game();
+        Game game = new Game();
         player1 = new Player("Player1", Color.RED, 1);
         player2 = new Player("Player2", Color.BLUE, 1);
-        player3 = new Player("Player3", Color.GREEN, 1);
+        Player player3 = new Player("Player3", Color.GREEN, 1);
 
         List<MutablePair<Player, Integer>> ranking = new ArrayList<>();
         ranking.add(new MutablePair<>(player1, 0));
@@ -65,8 +64,8 @@ class RemoveCargoStateTest {
         List<Color> cargoToRemove = new ArrayList<>();
         cargoToRemove.add(Color.YELLOW);
         cargoToRemove.add(Color.GREEN);
-        
-        combatZone = new CombatZone(1, 1,
+
+        CombatZone combatZone = new CombatZone(1, 1,
                 CombatZone.Cause.CANNON, CombatZone.Effect.DAY, 2,
                 CombatZone.Cause.ENGINE, CombatZone.Effect.CARGO, 3,
                 CombatZone.Cause.CANNON, CombatZone.Effect.CARGO,

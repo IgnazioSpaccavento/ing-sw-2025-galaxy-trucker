@@ -14,9 +14,7 @@ import org.example.Game;
 import org.example.GameState;
 import org.example.Player;
 import org.example.Ship.Ship;
-import org.example.States.DrawCardState;
 
-import static org.example.EnumerationType.ConnectionType.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -82,7 +80,7 @@ class RemoveAstronautStateTest {
     }
 
     @Test
-    public void testStateToString() {
+    void testStateToString() {
         assertEquals("Remove Astronaut",  state.stateToString());
     }
 
@@ -122,11 +120,6 @@ class RemoveAstronautStateTest {
     @Test
     void testReadyWrongPlayer() {
         assertThrows(IllegalArgumentException.class, () -> removeAstronautState.ready(player2));
-    }
-
-    @Test
-    public void testToStringIsNotNull() {
-        assertNotNull(state.toString());
     }
 
     @Test

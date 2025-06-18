@@ -16,11 +16,10 @@ import static org.example.EnumerationType.ConnectionType.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class PopulateShipStateTest {
-    Game game;
-    PopulateShipState state;
-    Player player, player2;
-    Cabine cabin, cabin2, cabinNoAlien;
-    List<MutablePair<Player, Integer>> ranking;
+    private Game game;
+    private PopulateShipState state;
+    private Player player, player2;
+    private Cabine cabin, cabin2, cabinNoAlien;
 
     @BeforeEach
     void setUp() {
@@ -39,7 +38,7 @@ public class PopulateShipStateTest {
         player.getShip().putComponent(0, 1, cabin2);
         player.getShip().putComponent(3, 1, supportBrown);
         player.getShip().putComponent(5, 5, cabinNoAlien);
-        ranking = new ArrayList<>();
+        List<MutablePair<Player, Integer>> ranking = new ArrayList<>();
         ranking.add(new MutablePair<>(player, 1));
         ranking.add(new MutablePair<>(player2, 2));
         game.setRanking(ranking);

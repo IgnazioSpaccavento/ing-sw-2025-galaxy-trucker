@@ -13,21 +13,9 @@ import java.util.Queue;
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
 
-import org.example.Components.Cabine;
-import org.example.Components.CargoHold;
-import org.example.Components.Component;
-import org.example.Components.Empty;
-import org.example.Components.NotPlaceble;
-import org.example.Components.Shield;
-import org.example.Components.SingleCannon;
-import org.example.Components.SingleEngine;
-import org.example.Components.VitalSupport;
+import org.example.Components.*;
 import org.example.DataStructures.MutablePair;
-import static org.example.EnumerationType.ConnectionType.DOUBLE;
-import static org.example.EnumerationType.ConnectionType.FUNCTION;
-import static org.example.EnumerationType.ConnectionType.SINGLE;
-import static org.example.EnumerationType.ConnectionType.SMOOTH;
-import static org.example.EnumerationType.ConnectionType.UNIVERSAL;
+import static org.example.EnumerationType.ConnectionType.*;
 import org.example.EnumerationType.Direction;
 
 public abstract class Ship{
@@ -35,7 +23,6 @@ public abstract class Ship{
     private final Map<Class<? extends Component>, List<MutablePair<Component, Point>>> componentTypeLists;
     private final List<Component> lostComponents;
     private int numAstronaut;
-    private final int numBatteries;
     private int bookableComponent;
     private Component tookComponent;
     private final List<Component> bookedComponents;
@@ -49,17 +36,13 @@ public abstract class Ship{
         this.shipMatrix = new Component[12][12];
         this.componentTypeLists = new HashMap<>();
         this.adjacencyList = new HashMap<>();
-        this.numBatteries = 0;
+        int numBatteries = 0;
 
         bookedComponents = new ArrayList<>();
     }
 
     public void addPropertyChangeListener(PropertyChangeListener pcl) {
         support.addPropertyChangeListener(pcl);
-    }
-
-    public void removePropertyChangeListener(PropertyChangeListener pcl) {
-        support.removePropertyChangeListener(pcl);
     }
 
     // Ship initialization:
@@ -117,9 +100,6 @@ public abstract class Ship{
     }
 
     // Getters:
-    public int getNumBatteries() {
-        return this.numBatteries;
-    }
 
     public Component[][] getShipMatrix() {
         return this.shipMatrix;
@@ -193,7 +173,7 @@ public abstract class Ship{
     public void putComponent(int x, int y, Component component){
         shipMatrix[x][y] = component;
         MutablePair<Component, Point> addedComponent = new MutablePair<>(component, new Point(x, y));
-        componentTypeLists.computeIfAbsent(component.getClass(), k -> new ArrayList<>()).add(addedComponent);
+        componentTypeLists.computeIfAbsent(component.getClass(), _ -> new ArrayList<>()).add(addedComponent);
         addAdjacency(new Point(x, y));
     }
 
@@ -205,7 +185,7 @@ public abstract class Ship{
         Component bottomComponent = (p.x+1 < shipMatrix.length) ? getComponent(p.x+1, p.y) : null;
         Component rightComponent = (p.y+1 < shipMatrix[0].length) ? getComponent(p.x, p.y+1) : null;
 
-        adjacencyList.computeIfAbsent(p, k -> new ArrayList<>());
+        adjacencyList.computeIfAbsent(p, _ -> new ArrayList<>());
 
         if(topComponent != null && component.getFront().checkCompatibility(topComponent.getBack()))
             adjacencyList.get(p).add(new Point(p.x-1, p.y));
@@ -249,7 +229,7 @@ public abstract class Ship{
                 Point currentPoint = new Point(i, j);
                 Component currentComponent = shipMatrix[i][j];
 
-                if (!visited.contains(currentPoint) && currentComponent != null && !(currentComponent instanceof Empty)) {
+                if (!visited.contains(currentPoint) && currentComponent != null && !(currentComponent.getClass().getSimpleName().equals("Empty"))) {
                     loseComponent(i, j);
                 }
             }
@@ -500,54 +480,54 @@ public abstract class Ship{
         return purpleAlien;
     }
 
-    public int getCargoColor(Color color) {
-        int blueCargo = 0;
-        List<MutablePair<Component, Point>> cargos = getComponentType(CargoHold.class);
+//    public int getCargoColor(Color color) {
+//        int blueCargo = 0;
+//        List<MutablePair<Component, Point>> cargos = getComponentType(CargoHold.class);
+//
+//        for(MutablePair<Component, Point> p : cargos){
+//            CargoHold c = (CargoHold) p.getKey();
+//            for (Color co : c.getCargo()) {
+//                if (co == color) {
+//                    blueCargo++;
+//                }
+//            }
+//        }
+//        return blueCargo;
+//    }
 
-        for(MutablePair<Component, Point> p : cargos){
-            CargoHold c = (CargoHold) p.getKey();
-            for (Color co : c.getCargo()) {
-                if (co == color) {
-                    blueCargo++;
-                }
-            }
-        }
-        return blueCargo;
-    }
-
-    public String getDirectionShield() {
-        boolean hasN = false, hasE = false, hasS = false, hasO = false;
-        List<MutablePair<Component, Point>> shields = getComponentType(Shield.class);
-
-        for (MutablePair<Component, Point> p : shields) {
-            Shield s = (Shield) p.getKey();
-            if (s.getDir1() == 0 || s.getDir2() == 0) hasN = true;
-            if (s.getDir1() == 1 || s.getDir2() == 1) hasE = true;
-            if (s.getDir1() == 2 || s.getDir2() == 2) hasS = true;
-            if (s.getDir1() == 3 || s.getDir2() == 3) hasO = true;
-        }
-
-        String directionShield = "";
-        if (hasN) directionShield += "N";
-        if (hasS) directionShield += "S";
-        if (hasE) directionShield += "E";
-        if (hasO) directionShield += "O";
-
-        if(directionShield.isEmpty()){
-            directionShield = "none";
-        }
-
-        return directionShield;
-    }
-
-    public void forceSetBookedComponent(int index, Component component) {
-        if (index >= 0 && index < 2) {
-            this.bookedComponents.set(index, component);
-            if (component != null) {
-                this.bookableComponent = Math.max(0, this.bookableComponent - 1);
-            }
-        }
-    }
+//    public String getDirectionShield() {
+//        boolean hasN = false, hasE = false, hasS = false, hasO = false;
+//        List<MutablePair<Component, Point>> shields = getComponentType(Shield.class);
+//
+//        for (MutablePair<Component, Point> p : shields) {
+//            Shield s = (Shield) p.getKey();
+//            if (s.getDir1() == 0 || s.getDir2() == 0) hasN = true;
+//            if (s.getDir1() == 1 || s.getDir2() == 1) hasE = true;
+//            if (s.getDir1() == 2 || s.getDir2() == 2) hasS = true;
+//            if (s.getDir1() == 3 || s.getDir2() == 3) hasO = true;
+//        }
+//
+//        String directionShield = "";
+//        if (hasN) directionShield += "N";
+//        if (hasS) directionShield += "S";
+//        if (hasE) directionShield += "E";
+//        if (hasO) directionShield += "O";
+//
+//        if(directionShield.isEmpty()){
+//            directionShield = "none";
+//        }
+//
+//        return directionShield;
+//    }
+//
+//    public void forceSetBookedComponent(int index, Component component) {
+//        if (index >= 0 && index < 2) {
+//            this.bookedComponents.set(index, component);
+//            if (component != null) {
+//                this.bookableComponent = Math.max(0, this.bookableComponent - 1);
+//            }
+//        }
+//    }
 
     public void forceSetComponent(int row, int col, Component component) {
         if (row >= 0 && row < shipMatrix.length && col >= 0 && col < shipMatrix[0].length) {

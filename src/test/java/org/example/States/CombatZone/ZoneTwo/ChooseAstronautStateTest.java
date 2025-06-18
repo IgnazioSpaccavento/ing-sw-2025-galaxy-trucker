@@ -1,6 +1,5 @@
 package org.example.States.CombatZone.ZoneTwo;
 
-import org.example.AdventureCard.AbandonedShip;
 import org.example.AdventureCard.CombatZone;
 import org.example.Components.Cabine;
 import org.example.DataStructures.MutablePair;
@@ -8,7 +7,6 @@ import org.example.EnumerationType.ConnectionType;
 import org.example.Game;
 import org.example.Player;
 import org.example.Ship.Ship;
-import org.example.States.DrawCardState;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -19,19 +17,16 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 class ChooseAstronautStateTest {
-    private Game game;
     private ChooseAstronautState chooseAstronautState;
     private Player player1;
     private Player player2;
-    private Player player3;
-    private CombatZone combatZone;
 
     @BeforeEach
     void setUp() {
-        game = new Game();
+        Game game = new Game();
         player1 = new Player("Player1", Color.RED, 1);
         player2 = new Player("Player2", Color.BLUE, 1);
-        player3 = new Player("Player3", Color.GREEN, 1);
+        Player player3 = new Player("Player3", Color.GREEN, 1);
 
         List<MutablePair<Player, Integer>> ranking = new ArrayList<>();
         ranking.add(new MutablePair<>(player1, 0));
@@ -71,7 +66,7 @@ class ChooseAstronautStateTest {
         ship3.setNumAstronaut(3);
 
         // Inizializzazione della carta CombatZone
-        combatZone = new CombatZone(1, 1,
+        CombatZone combatZone = new CombatZone(1, 1,
                 CombatZone.Cause.CANNON, CombatZone.Effect.DAY, 2,
                 CombatZone.Cause.ENGINE, CombatZone.Effect.CARGO, 2,
                 CombatZone.Cause.CANNON, CombatZone.Effect.CANNONFIRE,

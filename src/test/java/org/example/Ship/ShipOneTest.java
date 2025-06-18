@@ -16,12 +16,12 @@ public class ShipOneTest{
     private ShipOne ship;
 
     @BeforeEach
-    public void setup(){
+    void setup(){
         ship = new ShipOne();
     }
 
     @Test
-    public void testPutComponent() {
+    void testPutComponent() {
         Component singleCannon = new SingleCannon(FUNCTION, UNIVERSAL, SMOOTH, SMOOTH, 21);
         Component doubleCannon = new DoubleCannon(FUNCTION, UNIVERSAL, UNIVERSAL, SMOOTH, 22);
 
@@ -31,7 +31,7 @@ public class ShipOneTest{
         List<MutablePair<Component, Point>> listSingleCannons = ship.getComponentType(SingleCannon.class);
         List<MutablePair<Component, Point>> listDoubleCannons = ship.getComponentType(DoubleCannon.class);
 
-        assertInstanceOf(SingleCannon.class, ship.getComponent(6, 7));
+        assertEquals("SingleCannon", ship.getComponent(6, 7).getClass().getSimpleName(), "Il componente non è quello corretto.");
         assertEquals(singleCannon, ship.getComponent(6, 7));
         assertEquals(21, ship.getComponent(6, 7).getId());
 
@@ -39,7 +39,7 @@ public class ShipOneTest{
                 pair -> pair.getKey().equals(singleCannon) && pair.getValue().equals(new Point(6, 7))
         ));
 
-        assertInstanceOf(DoubleCannon.class, ship.getComponent(7, 7));
+        assertEquals("DoubleCannon", ship.getComponent(7, 7).getClass().getSimpleName(), "Il componente non è quello corretto.");
         assertEquals(doubleCannon, ship.getComponent(7, 7));
         assertEquals(22, ship.getComponent(7, 7).getId());
 
@@ -47,14 +47,14 @@ public class ShipOneTest{
                 pair -> pair.getKey().equals(doubleCannon) && pair.getValue().equals(new Point(7, 7))
         ));
 
-        int x = listSingleCannons.get(0).getValue().x;
-        int y = listSingleCannons.get(0).getValue().y;
+        int x = listSingleCannons.getFirst().getValue().x;
+        int y = listSingleCannons.getFirst().getValue().y;
         assertEquals(singleCannon, ship.getComponent(x, y));
         assertEquals(FUNCTION, ship.getComponent(x, y).getFront());
     }
 
     @Test
-    public void testIsCorrectComponent() {
+    void testIsCorrectComponent() {
         Component c = new SingleEngine(UNIVERSAL, UNIVERSAL, UNIVERSAL, UNIVERSAL, 32);
         ship.putComponent(7, 8, c);
         assertTrue(ship.isCorrectComponent(SingleEngine.class, new Point(7, 8)));

@@ -15,7 +15,6 @@ import org.example.Game;
 import org.example.Player;
 import org.example.States.DrawCardState;
 
-import static org.example.EnumerationType.ConnectionType.*;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -33,7 +32,6 @@ class PlanetCargoTest {
     private CargoHold cargo1;
     private CargoHold cargo2;
     private CargoHold cargo3;
-    private LandPlanet landPlanet;
 
     @BeforeEach
     void setUp() {
@@ -80,7 +78,7 @@ class PlanetCargoTest {
         game.setDeck(deck);
 
         planetsCard.playCard(game);
-        landPlanet = (LandPlanet) game.getCurrState();
+        LandPlanet landPlanet = (LandPlanet) game.getCurrState();
 
         // Simulo le scelte dei giocatori in LandPlanet
         landPlanet.choosePlanet(player1, 0);

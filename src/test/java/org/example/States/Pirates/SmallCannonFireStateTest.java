@@ -11,7 +11,6 @@ import org.junit.jupiter.api.Test;
 
 import java.awt.*;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 import static org.example.EnumerationType.ConnectionType.*;
@@ -20,13 +19,8 @@ import static org.example.EnumerationType.Direction.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class SmallCannonFireStateTest {
-
     private Game game;
     private Pirates pirates;
-    private CannonFire fireFront;
-    private CannonFire fireRight;
-    private CannonFire fireLeft;
-    private CannonFire fireBack;
     private Player player;
     private Player player1;
     private Player player2;
@@ -34,23 +28,21 @@ public class SmallCannonFireStateTest {
     private SmallCannonFireState state2;
     private SmallCannonFireState state3;
     private SmallCannonFireState state4;
-    BatteryComponent battery;
-    Shield shield;
-    List<MutablePair<Player, Integer>> ranking;
-
-
+    private BatteryComponent battery;
+    private Shield shield;
+    
     @BeforeEach
-    public void setUp() {
+    void setUp() {
         game = new Game();
-        fireFront = new CannonFire(FRONT, SMALL);
-        fireRight = new CannonFire(RIGHT, SMALL);
-        fireLeft = new CannonFire(LEFT, SMALL);
-        fireBack = new CannonFire(BACK, SMALL);
-        pirates = new Pirates(2, 3, Arrays.asList(fireFront), 3, 1, 2);
+        CannonFire fireFront = new CannonFire(FRONT, SMALL);
+        CannonFire fireRight = new CannonFire(RIGHT, SMALL);
+        CannonFire fireLeft = new CannonFire(LEFT, SMALL);
+        CannonFire fireBack = new CannonFire(BACK, SMALL);
+        pirates = new Pirates(2, 3, List.of(fireFront), 3, 1, 2);
         player = new Player("TestPlayer", Color.RED, 1);
         player1 = new Player("Giovanni", Color.RED, 1);
         player2 = new Player("Allegra", Color.GREEN, 1);
-        ranking = new ArrayList<>();
+        List<MutablePair<Player, Integer>> ranking = new ArrayList<>();
         ranking.add(new MutablePair<>(player1, 0));
         ranking.add(new MutablePair<>(player2, 1));
         game.setRanking(ranking);
@@ -96,7 +88,7 @@ public class SmallCannonFireStateTest {
     }
 
 //    @Test
-//    public void passHandlesFrontDirectionHitCorrectly() {
+//    void passHandlesFrontDirectionHitCorrectly() {
 //        pirates.setDices(5);
 //        player1.getShip().putComponent(5, 5, battery);
 //        state.pass(player1);
@@ -104,7 +96,7 @@ public class SmallCannonFireStateTest {
 //    }
 
 //    @Test
-//    public void passHandlesRightDirectionHitCorrectly() {
+//    void passHandlesRightDirectionHitCorrectly() {
 //        game.setNewGameState(state2);
 //        pirates.setDices(5);
 //        player1.getShip().putComponent(5, 5, battery);
@@ -113,7 +105,7 @@ public class SmallCannonFireStateTest {
 //    }
 
 //    @Test
-//    public void passHandlesLeftDirectionHitCorrectly() {
+//    void passHandlesLeftDirectionHitCorrectly() {
 //        game.setNewGameState(state3);
 //        pirates.setDices(5);
 //        player1.getShip().putComponent(5, 5, battery);
@@ -122,7 +114,7 @@ public class SmallCannonFireStateTest {
 //    }
 
 //    @Test
-//    public void passHandlesBackDirectionHitCorrectly() {
+//    void passHandlesBackDirectionHitCorrectly() {
 //        game.setNewGameState(state4);
 //        pirates.setDices(1);
 //        player1.getShip().putComponent(1, 1, battery);
@@ -131,7 +123,7 @@ public class SmallCannonFireStateTest {
 //    }
 
     @Test
-    public void passHandlesFrontDirectionMiss() {
+    void passHandlesFrontDirectionMiss() {
         game.setNewGameState(state);
         pirates.setDices(8);
         state.pass(player1);
@@ -141,7 +133,7 @@ public class SmallCannonFireStateTest {
     }
 
     @Test
-    public void passHandlesRightDirectionMiss() {
+    void passHandlesRightDirectionMiss() {
         game.setNewGameState(state2);
         pirates.setDices(5);
         state2.pass(player1);
@@ -151,7 +143,7 @@ public class SmallCannonFireStateTest {
     }
 
     @Test
-    public void passHandlesLeftDirectionMiss() {
+    void passHandlesLeftDirectionMiss() {
         game.setNewGameState(state3);
         pirates.setDices(5);
         state3.pass(player1);
@@ -161,7 +153,7 @@ public class SmallCannonFireStateTest {
     }
 
     @Test
-    public void passHandlesBackDirectionMiss() {
+    void passHandlesBackDirectionMiss() {
         game.setNewGameState(state4);
         pirates.setDices(8);
         state4.pass(player1);
@@ -171,7 +163,7 @@ public class SmallCannonFireStateTest {
     }
 
     @Test
-    public void activateWithValidShieldAndBatteryWorks() {
+    void activateWithValidShieldAndBatteryWorks() {
         shield = new Shield(SMOOTH, SMOOTH, UNIVERSAL, SINGLE, 2);
         player1.getShip().putComponent(5, 5, shield);
         battery.setAvailable(1);
@@ -180,7 +172,7 @@ public class SmallCannonFireStateTest {
     }
 
     @Test
-    public void activateWithValidShieldAndBatteryWorks2() {
+    void activateWithValidShieldAndBatteryWorks2() {
         shield = new Shield(SMOOTH, SMOOTH, UNIVERSAL, SINGLE, 2);
         player1.getShip().putComponent(5, 5, shield);
         battery.setAvailable(1);
@@ -189,12 +181,12 @@ public class SmallCannonFireStateTest {
     }
 
     @Test
-    public void activateWrongPlayer() {
+    void activateWrongPlayer() {
         assertThrows(IllegalStateException.class, () -> state.activate(player2, battery));
     }
 
     @Test
-    public void activateIfNoBattery() {
+    void activateIfNoBattery() {
         shield = new Shield(SMOOTH, SMOOTH, UNIVERSAL, SINGLE, 2);
         player1.getShip().putComponent(5, 5, shield);
         battery.setAvailable(0);
@@ -202,7 +194,7 @@ public class SmallCannonFireStateTest {
     }
 
 //    @Test
-//    public void activateIfNoShieldInDirection() {
+//    void activateIfNoShieldInDirection() {
 //        Shield shield2 = new Shield(SMOOTH, SMOOTH, UNIVERSAL, SINGLE, 2);
 //        player1.getShip().putComponent(5, 5, shield2);
 //        assertThrows(IllegalArgumentException.class, () -> state.activate(player1, battery));

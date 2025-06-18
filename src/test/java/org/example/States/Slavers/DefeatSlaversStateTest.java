@@ -16,7 +16,6 @@ import static org.example.EnumerationType.ConnectionType.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class DefeatSlaversStateTest {
-
     private DefeatSlaversState state;
     private Player player, player1, player2;
     private Cabine cabine;

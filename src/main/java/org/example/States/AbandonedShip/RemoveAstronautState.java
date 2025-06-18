@@ -9,12 +9,7 @@ import java.util.List;
 
 import org.example.AdventureCard.AbandonedShip;
 import org.example.AdventureCard.AdventureCard;
-import org.example.Components.BatteryComponent;
-import org.example.Components.Cabine;
-import org.example.Components.CargoHold;
-import org.example.Components.DoubleCannon;
-import org.example.Components.DoubleEngine;
-import org.example.Components.SingleCannon;
+import org.example.Components.*;
 import org.example.DataStructures.MutablePair;
 import org.example.Game;
 import org.example.Player;

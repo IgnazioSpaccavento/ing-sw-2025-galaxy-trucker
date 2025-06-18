@@ -22,17 +22,16 @@ import static org.example.EnumerationType.Direction.FRONT;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class DefendBigMeteorTest {
-    private Player player1, player2;
-    List<MutablePair<Player, Integer>> ranking;
+    private Player player1;
     private Ship ship;
     private DefendBigMeteor state;
 
     @BeforeEach
-    public void setup() {
+    void setup() {
         Game game = new Game();
         player1 = new Player("Giovanni", Color.RED, 1);
-        player2 = new Player("Allegra", Color.GREEN, 1);
-        ranking = new ArrayList<>();
+        Player player2 = new Player("Allegra", Color.GREEN, 1);
+        List<MutablePair<Player, Integer>> ranking = new ArrayList<>();
         ranking.add(new MutablePair<>(player1, 0));
         ranking.add(new MutablePair<>(player2, 1));
         game.setRanking(ranking);
@@ -74,7 +73,6 @@ public class DefendBigMeteorTest {
 
     @Test
     void testReadyWhenAlreadyReadyThrows() {
-        state.setDefended(0, 1);
         state.ready(player1);
         assertThrows(IllegalStateException.class, () -> state.ready(player1));
     }

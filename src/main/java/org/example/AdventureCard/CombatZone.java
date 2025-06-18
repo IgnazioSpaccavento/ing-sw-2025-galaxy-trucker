@@ -20,11 +20,11 @@ import org.example.States.DrawCardState;
 public class CombatZone extends AdventureCard {
 
     public enum Cause {
-        ASTRONAUT, CANNON, ENGINE;
+        ASTRONAUT, CANNON, ENGINE
     }
 
     public enum Effect {
-        DAY, ASTRONAUT, CARGO, CANNONFIRE;
+        DAY, ASTRONAUT, CARGO, CANNONFIRE
     }
 
     static class Zone {

@@ -19,7 +19,6 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class CombatZoneTest {
-
     private Game game;
     private Player player1;
     private Player player2;
@@ -28,7 +27,7 @@ public class CombatZoneTest {
 
 
     @BeforeEach
-    public void setup() {
+    void setup() {
         game = new Game();
         player1 = new Player("Alice", Color.RED, 1);
         player2 = new Player("Bob", Color.YELLOW, 1);
@@ -69,7 +68,7 @@ public class CombatZoneTest {
     }
 
     @Test
-    public void testPlayCardAdvancesToZoneTwo() {
+    void testPlayCardAdvancesToZoneTwo() {
         combatZone = new CombatZone(1, 1,
                 Cause.ASTRONAUT, Effect.DAY, 0,
                 Cause.ENGINE, Effect.CARGO, 1,

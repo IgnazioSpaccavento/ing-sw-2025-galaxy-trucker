@@ -31,7 +31,6 @@ class DeclareCannonStateTest {
     private CombatZone combatZone;
     private BatteryComponent battery1, battery3, battery2;
     private DoubleCannon doubleCannon1, doubleCannon2, doubleCannon3;
-    private SingleCannon singleCannon, singleCannon1;
 
     @BeforeEach
     void setUp() {
@@ -52,10 +51,10 @@ class DeclareCannonStateTest {
         battery1 = new BatteryComponent(ConnectionType.UNIVERSAL, ConnectionType.UNIVERSAL, ConnectionType.UNIVERSAL, ConnectionType.UNIVERSAL, 1, 2);
         battery2 = new BatteryComponent(ConnectionType.UNIVERSAL, ConnectionType.UNIVERSAL, ConnectionType.UNIVERSAL, ConnectionType.UNIVERSAL, 2, 1);
         doubleCannon1 = new DoubleCannon(ConnectionType.FUNCTION, ConnectionType.UNIVERSAL, ConnectionType.UNIVERSAL, ConnectionType.UNIVERSAL, 3);
-        singleCannon1 = new SingleCannon(ConnectionType.UNIVERSAL, ConnectionType.FUNCTION, ConnectionType.UNIVERSAL, ConnectionType.UNIVERSAL, 5);
+        SingleCannon singleCannon1 = new SingleCannon(ConnectionType.UNIVERSAL, ConnectionType.FUNCTION, ConnectionType.UNIVERSAL, ConnectionType.UNIVERSAL, 5);
         doubleCannon2 = new DoubleCannon(ConnectionType.SMOOTH, ConnectionType.FUNCTION, ConnectionType.UNIVERSAL, ConnectionType.UNIVERSAL, 4);
         doubleCannon3 = new DoubleCannon(ConnectionType.SMOOTH, ConnectionType.FUNCTION, ConnectionType.UNIVERSAL, ConnectionType.UNIVERSAL, 6);
-        singleCannon = new SingleCannon(ConnectionType.FUNCTION, ConnectionType.UNIVERSAL, ConnectionType.UNIVERSAL, ConnectionType.UNIVERSAL, 8);
+        SingleCannon singleCannon = new SingleCannon(ConnectionType.FUNCTION, ConnectionType.UNIVERSAL, ConnectionType.UNIVERSAL, ConnectionType.UNIVERSAL, 8);
 
         // Player1 ha un cannone singolo e un cannone doppio
         player1.getShip().putComponent(1, 1, singleCannon);
@@ -163,7 +162,7 @@ class DeclareCannonStateTest {
     }
 
     @Test
-    public void testAllMethodsThrowIllegalStateException() {
+    void testAllMethodsThrowIllegalStateException() {
 
         assertThrows(IllegalStateException.class, () -> declareCannonState.activate(player1, new BatteryComponent(SMOOTH, SMOOTH, SMOOTH, UNIVERSAL, 1, 2)));
         assertThrows(IllegalStateException.class, () -> declareCannonState.addAstronaut(player1, new Cabine(SMOOTH, SMOOTH, SMOOTH, UNIVERSAL, 1, false)));

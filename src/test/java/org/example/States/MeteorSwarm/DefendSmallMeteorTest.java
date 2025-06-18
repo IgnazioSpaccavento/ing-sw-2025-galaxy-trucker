@@ -5,8 +5,6 @@ import org.example.*;
 import static java.awt.Color.*;
 import static org.junit.jupiter.api.Assertions.*;
 
-import org.example.Components.Component;
-import org.example.States.DrawCardState;
 import org.junit.jupiter.api.*;
 
 import java.awt.*;
@@ -22,13 +20,12 @@ import org.example.Components.*;
 import org.example.DataStructures.*;
 import org.example.Ship.*;
 
-
 public class DefendSmallMeteorTest {
-    Game game;
-    Player player1, player2, player3, player4;
-    List<MutablePair<Player, Integer>> ranking;
-    MeteorSwarm card1;
-    Deque<Meteor> smallMeteors;
+    private Game game;
+    private Player player1, player2, player3, player4;
+    private List<MutablePair<Player, Integer>> ranking;
+    private MeteorSwarm card1;
+    private Deque<Meteor> smallMeteors;
     private DefendSmallMeteor state;
 
     @BeforeEach
@@ -94,7 +91,7 @@ public class DefendSmallMeteorTest {
 
         // Assertions:
 
-        assertInstanceOf(DefendSmallMeteor.class, game.getCurrState());
+        assertEquals("DefendSmallMeteor", game.getCurrState().getClass().getSimpleName(), "Lo stato del gioco non è quello corretto.");
         DefendSmallMeteor state = (DefendSmallMeteor) game.getCurrState();
 
         assertEquals(4, state.getReadySize());
@@ -114,16 +111,14 @@ public class DefendSmallMeteorTest {
 
 
         // Player 1 can't invoke 'ready':
-        IllegalStateException e1 = assertThrows(IllegalStateException.class, () -> {
-            state.ready(player1);
-        });
+        IllegalStateException e1 = assertThrows(IllegalStateException.class, () -> state.ready(player1));
         assertEquals("Already ready!", e1.getMessage());
 
         // Player 2 can invoke 'ready':
         state.ready(player2);
         assertEquals(1, state.getReady().get(1));
         assertTrue(state.allReady());
-        assertInstanceOf(DrawCardState.class, game.getCurrState());
+        assertEquals("DrawCardState", game.getCurrState().getClass().getSimpleName(), "Lo stato del gioco non è quello corretto.");
     }
 
     @Test
@@ -213,9 +208,7 @@ public class DefendSmallMeteorTest {
         assertEquals(1, state.getDefended(1));
 
         // Player 1 can't invoke 'pass'
-        IllegalStateException e2 = assertThrows(IllegalStateException.class, () -> {
-            state.pass(player1);
-        });
+        IllegalStateException e2 = assertThrows(IllegalStateException.class, () -> state.pass(player1));
         assertEquals("Not your time to choose!", e2.getMessage());
 
         // Player 2 can invoke 'pass':
@@ -411,7 +404,7 @@ public class DefendSmallMeteorTest {
 
 
         // Assertions:
-        assertInstanceOf(DrawCardState.class, game.getCurrState());
+        assertEquals("DrawCardState", game.getCurrState().getClass().getSimpleName(), "Lo stato del gioco non è quello corretto.");
         assertTrue(smallMeteors.isEmpty());
     }
 

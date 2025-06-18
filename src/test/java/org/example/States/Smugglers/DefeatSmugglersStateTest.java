@@ -17,30 +17,26 @@ import static org.example.EnumerationType.ConnectionType.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 class DefeatSmugglersStateTest {
-
-    Game game;
-    Player player;
-    Player player1;
-    Player player2;
-    Smugglers smugglers;
-    DefeatSmugglersState state;
-    List<MutablePair<Player, Integer>> ranking;
-    CargoHold cargoHold;
-    CargoHold cargoHold2;
-    BatteryComponent battery;
+    private Player player;
+    private Player player1;
+    private Player player2;
+    private DefeatSmugglersState state;
+    private CargoHold cargoHold;
+    private CargoHold cargoHold2;
+    private BatteryComponent battery;
 
     @BeforeEach
     void setup() {
-        game = new Game();
+        Game game = new Game();
         player = new Player("TestPlayer", Color.RED, 1);
         player1 = new Player("Giovanni", Color.YELLOW, 1);
         player2 = new Player("Allegra", Color.GREEN, 1);
-        ranking = new ArrayList<>();
+        List<MutablePair<Player, Integer>> ranking = new ArrayList<>();
         ranking.add(new MutablePair<>(player1, 0));
         ranking.add(new MutablePair<>(player2, 1));
         game.setRanking(ranking);
 
-        smugglers = new Smugglers(2, 3, Arrays.asList(Color.RED, Color.BLUE), 2, 1, 2);
+        Smugglers smugglers = new Smugglers(2, 3, Arrays.asList(Color.RED, Color.BLUE), 2, 1, 2);
 
         cargoHold = new CargoHold(SMOOTH, SMOOTH, SMOOTH, UNIVERSAL, 2, true, 2);
         cargoHold2 = new CargoHold(SMOOTH, SMOOTH, SMOOTH, UNIVERSAL, 2, true, 2);
@@ -97,7 +93,7 @@ class DefeatSmugglersStateTest {
     }
 
     @Test
-    public void testAddCargoIfCargoHoldFull() {
+    void testAddCargoIfCargoHoldFull() {
         state.removeCargo(player1, Color.RED, cargoHold);
         cargoHold.addCargo(Color.RED);
         cargoHold.addCargo(Color.RED);
@@ -154,7 +150,7 @@ class DefeatSmugglersStateTest {
     }
 
     @Test
-    public void addBatteryWrongPlayer() {
+    void addBatteryWrongPlayer() {
         state.removeBattery(player1, battery);
         assertThrows(IllegalStateException.class, () -> state.addBattery(player2, battery));
     }

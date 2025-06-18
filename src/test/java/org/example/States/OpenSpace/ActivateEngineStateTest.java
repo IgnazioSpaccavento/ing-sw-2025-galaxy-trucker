@@ -4,10 +4,8 @@ import org.example.*;
 import org.example.AdventureCard.OpenSpace;
 import org.example.Components.*;
 import org.example.DataStructures.MutablePair;
-import org.example.EnumerationType.ConnectionType;
 import org.example.Ship.Ship;
 import org.example.Ship.ShipOne;
-import org.example.States.DrawCardState;
 import org.junit.jupiter.api.*;
 
 import static org.example.EnumerationType.ConnectionType.*;
@@ -16,13 +14,11 @@ import static org.junit.jupiter.api.Assertions.*;
 import java.awt.*;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.atomic.DoubleAdder;
 
 public class ActivateEngineStateTest {
-    Game game;
-    Player player1, player2, player3, player4;
-    OpenSpace card;
-    ActivateEngineState state;
+    private Game game;
+    private Player player1, player2, player3, player4;
+    private ActivateEngineState state;
 
     @BeforeEach
     void setup(){
@@ -76,7 +72,7 @@ public class ActivateEngineStateTest {
         ranking.add(3, p4);
 
         game.setRanking(ranking);
-        card = new OpenSpace(3, 1);
+        OpenSpace card = new OpenSpace(3, 1);
         state = new ActivateEngineState(game, card);
         card.playCard(game);
     }
@@ -119,18 +115,18 @@ public class ActivateEngineStateTest {
         state.ready(player1);
         DoubleEngine engine1 = (DoubleEngine) player1.getShip().getComponent(7, 8);
         BatteryComponent battery1 = (BatteryComponent) player1.getShip().getComponent(6, 7);
-        IllegalStateException e1 = assertThrows(IllegalStateException.class, ()->{state.chooseDoubleEngine(player1, engine1, battery1);});
+        IllegalStateException e1 = assertThrows(IllegalStateException.class, ()-> state.chooseDoubleEngine(player1, engine1, battery1));
         assertEquals("Already ready!", e1.getMessage());
 
         // Player 2 hasn't got any battery anymore, so he can't call the chooseDoubleEngine method
-        IllegalStateException e2 = assertThrows(IllegalStateException.class, () -> {state.chooseDoubleEngine(player2, engine2, battery2);});
+        IllegalStateException e2 = assertThrows(IllegalStateException.class, () -> state.chooseDoubleEngine(player2, engine2, battery2));
         assertEquals("Not enough batteries in this battery component", e2.getMessage());
 
         // Player 4 chooses twice the same double engine
         DoubleEngine engine4 = (DoubleEngine) player4.getShip().getComponent(7, 8);
         BatteryComponent battery4 = (BatteryComponent) player4.getShip().getComponent(9, 5);
         state.chooseDoubleEngine(player4, engine4, battery4);
-        IllegalStateException e3 = assertThrows(IllegalStateException.class, ()->{state.chooseDoubleEngine(player4, engine4, battery4);});
+        IllegalStateException e3 = assertThrows(IllegalStateException.class, ()-> state.chooseDoubleEngine(player4, engine4, battery4));
         assertEquals("You have already activated this double engine", e3.getMessage());
     }
 
@@ -140,15 +136,13 @@ public class ActivateEngineStateTest {
         state.ready(player1);
         DoubleEngine engine1 = (DoubleEngine) player1.getShip().getComponent(7, 8);
         BatteryComponent battery1 = (BatteryComponent) player1.getShip().getComponent(6, 7);
-        IllegalStateException e1 = assertThrows(IllegalStateException.class, () -> {
-            state.deselectDoubleEngine(player1, engine1, battery1);
-        });
+        IllegalStateException e1 = assertThrows(IllegalStateException.class, () -> state.deselectDoubleEngine(player1, engine1, battery1));
         assertEquals("Already ready!", e1.getMessage());
 
         // Player 2 hasn't activated any Double Engine, but he calls the deselectDoubleEngine method
         DoubleEngine engine2 = (DoubleEngine) player2.getShip().getComponent(6, 7);
         BatteryComponent battery2 = (BatteryComponent) player2.getShip().getComponent(9, 5);
-        IllegalStateException e2 = assertThrows(IllegalStateException.class, ()->{state.deselectDoubleEngine(player2, engine2, battery2);});
+        IllegalStateException e2 = assertThrows(IllegalStateException.class, ()-> state.deselectDoubleEngine(player2, engine2, battery2));
         assertEquals("You didn't activate this engine", e2.getMessage());
 
         // Player 2 activates then disables the same double engine
@@ -165,21 +159,21 @@ public class ActivateEngineStateTest {
         BatteryComponent battery4 = (BatteryComponent) player4.getShip().getComponent(9, 6);
 
         state.chooseDoubleEngine(player4, engine3, battery3);
-        IllegalStateException e3 = assertThrows(IllegalStateException.class, ()->{state.deselectDoubleEngine(player4, engine3, battery4);});
+        IllegalStateException e3 = assertThrows(IllegalStateException.class, ()-> state.deselectDoubleEngine(player4, engine3, battery4));
         assertEquals("Not enough space in this battery component", e3.getMessage());
     }
 
     @Test
     void readyTest(){
         // Player 3 is already in the readyPlayer list, so when he calls the ready method, an IllegalStateException is thrown:
-        IllegalStateException e1 = assertThrows(IllegalStateException.class, ()->{state.ready(player3);});
+        IllegalStateException e1 = assertThrows(IllegalStateException.class, ()-> state.ready(player3));
         assertEquals("Already ready!", e1.getMessage());
 
         // Player 1 make a call to the ready method, so he is now in the readyPlayer list:
         state.ready(player1);
         assertTrue(state.getReady().contains(player1));
         assertTrue(state.getReady().contains(player3));
-        assertInstanceOf(ActivateEngineState.class, game.getCurrState());
+        assertEquals("ActivateEngineState", game.getCurrState().getClass().getSimpleName(), "Lo stato del gioco non è quello corretto.");
 
         // Player 2 and Player 4 aren't ready yet, so they mustn't be in the readyPlayer list:
         assertFalse(state.getReady().contains(player2));
@@ -191,19 +185,8 @@ public class ActivateEngineStateTest {
         assertTrue(state.getReady().contains(player2));
         assertTrue(state.getReady().contains(player4));
         assertEquals(state.getReady().size(), game.getRanking().size());
-        assertInstanceOf(DrawCardState.class, game.getCurrState());
+        assertEquals("DrawCardState", game.getCurrState().getClass().getSimpleName(), "Lo stato del gioco non è quello corretto.");
 
-        /*
-        1) Player 1 should now be in the position 3 (initial position = 1 + 2 * SingleEngine)
-        2) Player 2 should now be in the position 11 (initial position = 4 + 4 * SingleEngine + 2 * player surpassed)
-        3) Player 3 should now be in the position 8
-        4) Player 4 should now be in the position 6
-        the ranking order should now be
-        1- Player 2 -> 11
-        2- Player 3 -> 8
-        3- Player 4 -> 6
-        4- Player 1 -> 3
-         */
         assertEquals(player2, game.getRanking().getFirst().getKey());
         assertEquals(player3, game.getRanking().get(1).getKey());
         assertEquals(player4, game.getRanking().get(2).getKey());

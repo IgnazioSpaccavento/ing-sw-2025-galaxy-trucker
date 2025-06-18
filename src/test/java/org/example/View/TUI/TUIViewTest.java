@@ -22,7 +22,6 @@ import org.example.Player;
 import org.example.Ship.ShipOne;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.BeforeEach;
@@ -31,18 +30,16 @@ import org.junit.jupiter.api.Test;
 public class TUIViewTest {
     
     private TUIView tuiView;
-    private Game testGame;
-    private Player testPlayer;
     private ShipOne testShip;
     
     @BeforeEach
-    public void setUp() throws Exception {
+    void setUp() throws Exception {
         // Creo un gioco reale
-        testGame = new Game();
+        Game testGame = new Game();
         testGame.setLevel(1);
         
         // Creo un player con una nave
-        testPlayer = new Player("TestPlayer", Color.RED, 1);
+        Player testPlayer = new Player("TestPlayer", Color.RED, 1);
         testShip = new ShipOne();
         testPlayer.setShip(testShip);
         
@@ -103,7 +100,7 @@ public class TUIViewTest {
     }
     
     @Test
-    public void testRenderGameWithAllComponents() {
+    void testRenderGameWithAllComponents() {
         // Cattura l'output della console
         ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
         PrintStream originalOut = System.out;
@@ -140,7 +137,7 @@ public class TUIViewTest {
     }
     
     @Test
-    public void testRenderShipStructure() {
+    void testRenderShipStructure() {
         // Verifica che la nave contenga tutti i componenti inseriti
         assertNotNull(testShip.getComponent(6, 6)); // Battery
         assertNotNull(testShip.getComponent(6, 7)); // Cabin
@@ -155,21 +152,22 @@ public class TUIViewTest {
         assertNotNull(testShip.getComponent(9, 7)); // VitalSupport
         
         // Verifica i tipi dei componenti
-        assertInstanceOf(BatteryComponent.class, testShip.getComponent(6, 6));
-        assertInstanceOf(Cabine.class, testShip.getComponent(6, 7));
-        assertInstanceOf(CargoHold.class, testShip.getComponent(6, 8));
-        assertInstanceOf(DoubleCannon.class, testShip.getComponent(7, 6));
-        assertInstanceOf(Cabine.class, testShip.getComponent(7, 7));
-        assertInstanceOf(DoubleEngine.class, testShip.getComponent(7, 8));
-        assertInstanceOf(Shield.class, testShip.getComponent(8, 6));
-        assertInstanceOf(SingleCannon.class, testShip.getComponent(8, 7));
-        assertInstanceOf(SingleEngine.class, testShip.getComponent(8, 8));
-        assertInstanceOf(StructuralModules.class, testShip.getComponent(9, 6));
-        assertInstanceOf(VitalSupport.class, testShip.getComponent(9, 7));
+        assertEquals("BatteryComponent", testShip.getComponent(6, 6).getClass().getSimpleName(), "Il componente non è quello corretto.");
+        assertEquals("Cabine", testShip.getComponent(6, 7).getClass().getSimpleName(), "Il componente non è quello corretto.");
+        assertEquals("CargoHold", testShip.getComponent(6, 8).getClass().getSimpleName(), "Il componente non è quello corretto.");
+        assertEquals("DoubleCannon", testShip.getComponent(7, 6).getClass().getSimpleName(), "Il componente non è quello corretto.");
+        assertEquals("Cabine", testShip.getComponent(7, 7).getClass().getSimpleName(), "Il componente non è quello corretto.");
+        assertEquals("DoubleEngine", testShip.getComponent(7, 8).getClass().getSimpleName(), "Il componente non è quello corretto.");
+        assertEquals("Shield", testShip.getComponent(8, 6).getClass().getSimpleName(), "Il componente non è quello corretto.");
+        assertEquals("SingleCannon", testShip.getComponent(8, 7).getClass().getSimpleName(), "Il componente non è quello corretto.");
+        assertEquals("SingleEngine", testShip.getComponent(8, 8).getClass().getSimpleName(), "Il componente non è quello corretto.");
+        assertEquals("StructuralModules", testShip.getComponent(9, 6).getClass().getSimpleName(), "Il componente non è quello corretto.");
+        assertEquals("VitalSupport", testShip.getComponent(9, 7).getClass().getSimpleName(), "Il componente non è quello corretto.");
+
     }
     
     @Test
-    public void testComponentFormatting() {
+    void testComponentFormatting() {
 //        // Test per verificare che la formattazione dei componenti sia corretta
 //        BatteryComponent battery = (BatteryComponent) testShip.getComponent(6, 6);
 //        String batteryDisplay = battery.showComponent();
@@ -185,7 +183,7 @@ public class TUIViewTest {
     }
     
     @Test
-    public void testAllComponentsHaveConsistentFormatting() {
+    void testAllComponentsHaveConsistentFormatting() {
         // Test per verificare che tutti i componenti abbiano formattazione consistente
         Component[] components = {
             testShip.getComponent(6, 6), // Battery

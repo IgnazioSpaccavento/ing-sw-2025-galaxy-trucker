@@ -21,24 +21,18 @@ import static org.example.EnumerationType.Direction.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 class MeteorSwarmTest {
-
-    private Deque<Meteor> meteorQueue;
     private MeteorSwarm card;
-    private Game game;
-    Player player1;
-    Player player2;
-    List<MutablePair<Player, Integer>> ranking;
 
     @BeforeEach
     void setUp() {
-        game = new Game();
-        meteorQueue = new ArrayDeque<>();
+        Game game = new Game();
+        Deque<Meteor> meteorQueue = new ArrayDeque<>();
         meteorQueue.add(new Meteor(BACK, BIG));
         meteorQueue.add(new Meteor(FRONT, SMALL));
         card = new MeteorSwarm(new ArrayDeque<>(meteorQueue), 1, 2);
-        player1 = new Player("Giovanni", Color.RED, 1);
-        player2 = new Player("Allegra", Color.GREEN, 1);
-        ranking = new ArrayList<>();
+        Player player1 = new Player("Giovanni", Color.RED, 1);
+        Player player2 = new Player("Allegra", Color.GREEN, 1);
+        List<MutablePair<Player, Integer>> ranking = new ArrayList<>();
         ranking.add(new MutablePair<>(player1, 0));
         ranking.add(new MutablePair<>(player2, 1));
         game.setRanking(ranking);

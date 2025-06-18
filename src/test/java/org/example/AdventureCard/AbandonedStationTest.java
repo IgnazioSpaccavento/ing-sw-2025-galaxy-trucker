@@ -1,14 +1,10 @@
 package org.example.AdventureCard;
+
 import org.example.*;
 import org.example.Components.Cabine;
 import org.example.DataStructures.MutablePair;
-import org.example.EnumerationType.ConnectionType;
 import org.example.Ship.Ship;
 import org.example.Ship.ShipOne;
-import org.example.Ship.ShipTwo;
-import org.example.States.AbandonedStation.CargoStation;
-import org.example.States.AbandonedStation.LandStation;
-import org.example.States.DrawCardState;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -45,7 +41,7 @@ public class AbandonedStationTest {
     @Test
     void testPlayCard(){
         card.playCard(this.game);
-        assertInstanceOf(DrawCardState.class, game.getCurrState());
+        assertEquals("DrawCardState", game.getCurrState().getClass().getSimpleName(), "Lo stato del gioco non è quello corretto.");
     }
 
     @Test
@@ -60,17 +56,15 @@ public class AbandonedStationTest {
 
 
         card.playCard(game);
-        assertInstanceOf(LandStation.class, game.getCurrState());
+        assertEquals("LandStation", game.getCurrState().getClass().getSimpleName(), "Lo stato del gioco non è quello corretto.");
         card.nextState();
-        assertInstanceOf(CargoStation.class, game.getCurrState());
+        assertEquals("CargoStation", game.getCurrState().getClass().getSimpleName(), "Lo stato del gioco non è quello corretto.");
         card.nextState();
-        assertInstanceOf(DrawCardState.class, game.getCurrState());
+        assertEquals("DrawCardState", game.getCurrState().getClass().getSimpleName(), "Lo stato del gioco non è quello corretto.");
     }
 
     @Test
     void getLostDaysTest(){
         assertEquals(1, card.getLostDays());
     }
-
-
 }

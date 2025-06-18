@@ -87,10 +87,6 @@ public class DefendSmallMeteor extends MeteorSwarmState {
     public void start(){
         setDiceResult();
 
-        ////////// ONLY FOR TESTING://///////////
-        setDiceResult(3, 4);
-        ////////////////////////////////////////
-
         Point diceResultPoint = getDiceResult();
         this.diceResult = diceResultPoint.x + diceResultPoint.y;
 
@@ -123,9 +119,9 @@ public class DefendSmallMeteor extends MeteorSwarmState {
                     }
                     if(!defended){
                         if(numBatteries > 0){
-                            for(int k = 0; k < listShields.size(); k++){
-                                Shield shield = (Shield) listShields.get(k).getKey();
-                                if(shield.getDir1() == direction.getDirection() || shield.getDir2() == direction.getDirection()){
+                            for (MutablePair<Component, Point> listShield : listShields) {
+                                Shield shield = (Shield) listShield.getKey();
+                                if (shield.getDir1() == direction.getDirection() || shield.getDir2() == direction.getDirection()) {
                                     setDefended(i, 2);
                                     defended = true;
                                     break;
@@ -160,9 +156,9 @@ public class DefendSmallMeteor extends MeteorSwarmState {
                     }
                     if(!defended){
                         if(numBatteries > 0){
-                            for(int k = 0; k < listShields.size(); k++){
-                                Shield shield = (Shield) listShields.get(k).getKey();
-                                if(shield.getDir1() == direction.getDirection() || shield.getDir2() == direction.getDirection()){
+                            for (MutablePair<Component, Point> listShield : listShields) {
+                                Shield shield = (Shield) listShield.getKey();
+                                if (shield.getDir1() == direction.getDirection() || shield.getDir2() == direction.getDirection()) {
                                     setDefended(i, 2);
                                     defended = true;
                                     break;
@@ -197,9 +193,9 @@ public class DefendSmallMeteor extends MeteorSwarmState {
                     }
                     if(!defended){
                         if(numBatteries > 0){
-                            for(int k = 0; k < listShields.size(); k++){
-                                Shield shield = (Shield) listShields.get(k).getKey();
-                                if(shield.getDir1() == direction.getDirection() || shield.getDir2() == direction.getDirection()){
+                            for (MutablePair<Component, Point> listShield : listShields) {
+                                Shield shield = (Shield) listShield.getKey();
+                                if (shield.getDir1() == direction.getDirection() || shield.getDir2() == direction.getDirection()) {
                                     setDefended(i, 2);
                                     defended = true;
                                     break;
@@ -232,9 +228,9 @@ public class DefendSmallMeteor extends MeteorSwarmState {
                     }
                     if(!defended){
                         if(numBatteries > 0){
-                            for(int k = 0; k < listShields.size(); k++){
-                                Shield shield = (Shield) listShields.get(k).getKey();
-                                if(shield.getDir1() == direction.getDirection() || shield.getDir2() == direction.getDirection()){
+                            for (MutablePair<Component, Point> listShield : listShields) {
+                                Shield shield = (Shield) listShield.getKey();
+                                if (shield.getDir1() == direction.getDirection() || shield.getDir2() == direction.getDirection()) {
                                     setDefended(i, 2);
                                     defended = true;
                                     break;

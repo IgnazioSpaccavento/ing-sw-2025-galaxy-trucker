@@ -11,7 +11,6 @@ import java.beans.PropertyChangeSupport;
 import java.io.IOException;
 import java.rmi.RemoteException;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Stack;
@@ -281,7 +280,7 @@ public class Game {
                 }
             }
         }
-        Collections.sort(ranking, Comparator.comparing(MutablePair<Player, Integer>::getValue).reversed());
+        ranking.sort(Comparator.comparing(MutablePair<Player, Integer>::getValue).reversed());
 
         notifyAllViews("refresh");
     }
@@ -298,7 +297,7 @@ public class Game {
                 }
             }
             ranking.get(indexOfPlayer).setValue(newPosition);
-            Collections.sort(ranking, Comparator.comparing(MutablePair<Player, Integer>::getValue).reversed());
+            ranking.sort(Comparator.comparing(MutablePair<Player, Integer>::getValue).reversed());
 
             int num = 18;
             if(level == 2) {num = 24;}
@@ -326,7 +325,6 @@ public class Game {
             setGame.initializeGame(this);
         } catch (IOException | ParseException e) {
             System.err.println("Error during the initialization of the game: " + e.getMessage());
-            e.printStackTrace();
         }
     }
 
@@ -505,7 +503,7 @@ public class Game {
                 }while(!end);
                 toReconnect.setValue(oldPosition);
                 ranking.add(toReconnect);
-                Collections.sort(ranking, Comparator.comparing(MutablePair<Player, Integer>::getValue).reversed());
+                ranking.sort(Comparator.comparing(MutablePair<Player, Integer>::getValue).reversed());
             }
         }
         disconnectedPlayers.remove(toReconnect);

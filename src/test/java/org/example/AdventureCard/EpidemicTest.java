@@ -16,7 +16,6 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 class EpidemicTest {
-
     private Game game;
     private Epidemic epidemic;
     private Player player;

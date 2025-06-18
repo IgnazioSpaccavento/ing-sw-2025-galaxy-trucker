@@ -14,20 +14,16 @@ import java.util.Arrays;
 import java.util.List;
 
 import static org.example.EnumerationType.ConnectionType.*;
-import static org.example.EnumerationType.ConnectionType.FUNCTION;
 import static org.junit.jupiter.api.Assertions.*;
 
 class VictorySmugglersStateTest {
-
-    Game game;
-    Player player;
-    Player player1;
-    Player player2;
-    Smugglers smugglers;
-    CargoHold specialCargoHold;
-    CargoHold normalCargoHold;
-    VictorySmugglersState state;
-    List<MutablePair<Player, Integer>> ranking;
+    private Game game;
+    private Player player;
+    private Player player1;
+    private Player player2;
+    private CargoHold specialCargoHold;
+    private CargoHold normalCargoHold;
+    private VictorySmugglersState state;
 
 
     @BeforeEach
@@ -36,11 +32,11 @@ class VictorySmugglersStateTest {
         player = new Player("TestPlayer", Color.RED, 1);
         player1 = new Player("Giovanni", Color.RED, 1);
         player2 = new Player("Allegra", Color.GREEN, 1);
-        ranking = new ArrayList<>();
+        List<MutablePair<Player, Integer>> ranking = new ArrayList<>();
         ranking.add(new MutablePair<>(player1, 0));
         ranking.add(new MutablePair<>(player2, 1));
         game.setRanking(ranking);
-        smugglers = new Smugglers(2, 3, Arrays.asList(Color.RED, Color.BLUE), 2, 1, 2);
+        Smugglers smugglers = new Smugglers(2, 3, Arrays.asList(Color.RED, Color.BLUE), 2, 1, 2);
         specialCargoHold = new CargoHold(SMOOTH, SMOOTH, SMOOTH, UNIVERSAL, 2, true, 2);
         normalCargoHold = new CargoHold(SMOOTH, SMOOTH, SMOOTH, UNIVERSAL, 2, false, 2);
         state = new VictorySmugglersState(game, smugglers, 0, new ArrayList<>(List.of(Color.RED, Color.BLUE)), 2);

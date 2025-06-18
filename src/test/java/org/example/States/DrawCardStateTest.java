@@ -29,7 +29,6 @@ class DrawCardStateTest {
     private Game game;
     private Player player, nonLeader;
     private DrawCardState state;
-    List<MutablePair<Player, Integer>> ranking;
 
     @BeforeEach
     void setUp() {
@@ -41,7 +40,7 @@ class DrawCardStateTest {
         Cabine cab2 = new Cabine(SMOOTH, SMOOTH, SMOOTH, SINGLE, 2, false);
         player.getShip().putComponent(4, 8, cab1);
         nonLeader.getShip().putComponent(1, 1, cab2);
-        ranking = new ArrayList<>();
+        List<MutablePair<Player, Integer>> ranking = new ArrayList<>();
         ranking.add(new MutablePair<>(player, 0));
         ranking.add(new MutablePair<>(nonLeader, 1));
         game.setRanking(ranking);
@@ -53,7 +52,6 @@ class DrawCardStateTest {
     void testStateToString() {
         assertEquals("Draw Card", state.stateToString());
     }
-
 
     @Test
     void testDrawsCardThrows() {

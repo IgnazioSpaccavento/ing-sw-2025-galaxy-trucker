@@ -19,13 +19,11 @@ import static org.example.EnumerationType.Direction.*;
 public class BigCannonFireState extends PiratesState {
     private final PropertyChangeSupport support = new PropertyChangeSupport(this);
     private final Pirates card;
-    private final int currentPlayer;
     private final CannonFire cannonFire;
 
     public BigCannonFireState(Game game, Pirates card, int currentPlayer, CannonFire cannonFire) {
         super(game);
         this.card = card;
-        this.currentPlayer = currentPlayer;
         this.cannonFire = cannonFire;
     }
 
