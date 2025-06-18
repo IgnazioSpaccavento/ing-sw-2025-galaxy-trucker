@@ -180,6 +180,7 @@ public class BigCannonFireStateTest {
         assertThrows(IllegalStateException.class, () -> stateFront.deselectDoubleEngine(player, null));
         assertThrows(IllegalStateException.class, () -> stateFront.deselectDoubleEngine(player, null, null));
         assertThrows(IllegalStateException.class, () -> stateFront.drawCard(player));
+        assertThrows(IllegalStateException.class, () -> stateFront.finishShip(player, 0));
         assertThrows(IllegalStateException.class, () -> stateFront.leaveComponent(player));
         assertThrows(IllegalStateException.class, () -> stateFront.pass(player));
         assertThrows(IllegalStateException.class, () -> stateFront.pickDeck(player, 0));

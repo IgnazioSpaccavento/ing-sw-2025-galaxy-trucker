@@ -236,6 +236,7 @@ class DeclareEnginePowerStateTest {
         assertThrows(IllegalStateException.class, () -> declareEnginePowerState.deselectDoubleCannon(player1, null, null));
         assertThrows(IllegalStateException.class, () -> declareEnginePowerState.deselectDoubleEngine(player1, null, null));
         assertThrows(IllegalStateException.class, () -> declareEnginePowerState.drawCard(player1));
+        assertThrows(IllegalStateException.class, () -> declareEnginePowerState.finishShip(player1, 0));
         assertThrows(IllegalStateException.class, () -> declareEnginePowerState.pass(player1));
         assertThrows(IllegalStateException.class, () -> declareEnginePowerState.pickDeck(player1, 1));
         assertThrows(IllegalStateException.class, () -> declareEnginePowerState.putComponent(player1, 1, 1));

@@ -76,7 +76,6 @@ public class GameControllerTest {
         controller.takeBookedComponent(player, 0);
         controller.takeComponent(player);
         controller.throwDices(player);
-        controller.completedShip(player);
         controller.drawCard(player);
         controller.takeUncoveredComponent(player, 0);
 
@@ -163,6 +162,10 @@ public class GameControllerTest {
         @Override public void takeComponent(Player p) {}
         @Override public void throwDices(Player p) {}
         @Override public AdventureCard drawCard(Player p) { return cardToReturn; }
+
+        @Override
+        public void finishShip(Player player, int position) {}
+
         @Override public String takeUncoveredComponent(Player p, int i) { return stringToReturn; }
         @Override public String stateToString() { return "mock"; }
     }

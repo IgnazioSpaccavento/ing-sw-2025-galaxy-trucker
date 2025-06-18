@@ -55,6 +55,7 @@ class NoActionStateTest {
         assertThrows(IllegalStateException.class, () -> state.deselectDoubleEngine(player, null));
         assertThrows(IllegalStateException.class, () -> state.deselectDoubleEngine(player, null, null));
         assertThrows(IllegalStateException.class, () -> state.drawCard(player));
+        assertThrows(IllegalStateException.class, () -> state.finishShip(player, 0));
         assertThrows(IllegalStateException.class, () -> state.leaveComponent(player));
         assertThrows(IllegalStateException.class, () -> state.pass(player));
         assertThrows(IllegalStateException.class, () -> state.pickDeck(player, 0));

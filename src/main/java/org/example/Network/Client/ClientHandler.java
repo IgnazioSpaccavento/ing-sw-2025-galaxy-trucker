@@ -12,6 +12,8 @@ import java.rmi.RemoteException;
 import java.util.List;
 import java.util.Set;
 
+import static java.lang.Integer.parseInt;
+
 public class ClientHandler implements Runnable, VirtualView {
     private final Socket socket;
     private ServerManager manager;
@@ -126,6 +128,12 @@ public class ClientHandler implements Runnable, VirtualView {
                         if (phrase.length == 2 && phrase[1].equals("card"))
                             manager.createNewRequest(new DrawCardRequest(nickname));
                         else out.println("ERROR:Correct input: 'draw card'");
+                        break;
+                    }
+                    case "finish":{
+                        if (phrase.length == 3 && phrase[1].equals("ship"))
+                            manager.createNewRequest(new FinishShipRequest(nickname, parseInt(phrase[2])));
+                        else out.println("ERROR:Correct input: 'finish ship <integer>'");
                         break;
                     }
                     case "leave":{

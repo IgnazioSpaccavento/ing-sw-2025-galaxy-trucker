@@ -45,6 +45,7 @@ public class GameController {
     public void declareEnginePower(Player player, List<Point> engine) {game.getCurrState().declareEnginePower(player, engine);}
     public void deselectDoubleEngine(Player player, DoubleEngine engine){game.getCurrState().deselectDoubleEngine(player, engine);}
     public AdventureCard drawCard(Player player) {return game.getCurrState().drawCard(player);}
+    public void finishShip(Player player, int position) {game.getCurrState().finishShip(player, position);}
     public void leaveComponent(Player player){game.getCurrState().leaveComponent(player);}
     public void pass(Player player) {game.getCurrState().pass(player);}
     public List<AdventureCard> pickDeck(Player player, int deckIndex) {return game.getCurrState().pickDeck(player, deckIndex);}
@@ -61,9 +62,5 @@ public class GameController {
     public void takeComponent(Player player) {game.getCurrState().takeComponent(player);}
     public void throwDices(Player player) {game.getCurrState().throwDices(player);}
 
-    public void completedShip(Player player){}
-
-    public String takeUncoveredComponent(Player player, int index) {
-        return game.getCurrState().takeUncoveredComponent(player, index);
-    }
+    public String takeUncoveredComponent(Player player, int index) {return game.getCurrState().takeUncoveredComponent(player, index);}
 }

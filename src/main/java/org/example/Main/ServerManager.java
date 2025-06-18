@@ -671,6 +671,25 @@ public class ServerManager {
         }
     }
 
+    public void finishShip(String nickname, int position) {
+        Player player = playerMap.get(nickname);
+        VirtualView client = clientMap.get(nickname);
+        try {
+            controller.finishShip(player, position);
+            try {
+                client.receiveMessage("You're ready, you're at " + position + " position");
+            } catch (RemoteException e) {
+                manageDisconnection(client);
+            }
+        } catch (IllegalArgumentException e) {
+            try {
+                client.receiveError(e.getMessage());
+            } catch (RemoteException e1) {
+                manageDisconnection(client);
+            }
+        }
+    }
+
     public void leaveComponent(String nickname) {
         Player player = playerMap.get(nickname);
         VirtualView client = clientMap.get(nickname);

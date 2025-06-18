@@ -72,6 +72,9 @@ public class DrawCardState extends GameState {
     public void addBattery(Player player, BatteryComponent battery) {throw new IllegalStateException("Wrong State");}
 
     @Override
+    public void finishShip(Player player, int position) {throw new IllegalStateException("Wrong State");}
+
+    @Override
     public void ready(Player player){throw new IllegalStateException("Wrong State");}
 
     @Override
@@ -93,9 +96,7 @@ public class DrawCardState extends GameState {
     public void takeComponent(Player player) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void takeBookedComponent(Player player, int index) {
-        throw new IllegalStateException("Wrong State");
-    }
+    public void takeBookedComponent(Player player, int index) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void bookComponent(Player player) {throw new IllegalStateException("Wrong State");}
@@ -113,9 +114,7 @@ public class DrawCardState extends GameState {
     public void declareCabines(Player player, java.util.List<Point> hitCabin){throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void leaveComponent(Player player) {
-        throw new IllegalStateException("Wrong State");
-    }
+    public void leaveComponent(Player player) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void declareCannonPower(Player player){throw new IllegalStateException("Wrong State");}
@@ -169,7 +168,5 @@ public class DrawCardState extends GameState {
     public void chooseToAttack(Player player, boolean choice) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public String takeUncoveredComponent(Player player, int index) {
-        throw new IllegalStateException("Wrong State");
-    }
+    public String takeUncoveredComponent(Player player, int index) {throw new IllegalStateException("Wrong State");}
 }

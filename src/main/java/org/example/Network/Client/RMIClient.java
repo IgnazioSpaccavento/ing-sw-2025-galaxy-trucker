@@ -18,6 +18,8 @@ import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Network.DTO.PlayerShipData;
 import org.example.States.NoActionState;
 
+import static java.lang.Integer.parseInt;
+
 public class RMIClient extends UnicastRemoteObject implements VirtualView {
     private final VirtualServer stub;
     private final ViewController ui;
@@ -185,6 +187,7 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
                 case "remove" -> handleRemoveCommand(phrase, nickname);
                 case "start" -> handleStartCommand(phrase, nickname);
                 case "throw" -> handleThrowCommand(phrase, nickname);
+                case "finish" -> handleFinishCommand(phrase, nickname);
                 case "refresh" -> {
                     performImmediateSync();
                     ui.displayMessage("Manual refresh completed");
@@ -194,6 +197,21 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
         } catch (RemoteException e) {
             ui.displayError("Network error: " + e.getMessage());
             throw e;
+        }
+    }
+
+    private void handleFinishCommand(String[] phrase, String nickname) throws RemoteException {
+        if (phrase.length == 3 && phrase[1].equals("ship")) {
+            try {
+                stub.createNewRequest(gameName, new FinishShipRequest(nickname, parseInt(phrase[2])));
+
+                scheduleDelayedSyncWithDelay(200);
+
+            } catch (NumberFormatException e) {
+                ui.displayError("Usage: finish ship <position>");
+            }
+        } else {
+            ui.displayError("Usage: finish ship");
         }
     }
 
@@ -213,7 +231,7 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
 
         } else if (phrase.length == 4 && phrase[1].equals("booked") && phrase[2].equals("component")) {
             try {
-                stub.createNewRequest(gameName, new TakeBookedComponentRequest(nickname, Integer.parseInt(phrase[3])));
+                stub.createNewRequest(gameName, new TakeBookedComponentRequest(nickname, parseInt(phrase[3])));
 
                 new Thread(() -> {
                     try {
@@ -235,7 +253,7 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
     private void handlePutCommand(String[] phrase, String nickname) throws RemoteException {
         if (phrase.length == 4 && phrase[1].equals("component")) {
             try {
-                stub.createNewRequest(gameName, new PutComponentRequest(nickname, Integer.parseInt(phrase[2]), Integer.parseInt(phrase[3])));
+                stub.createNewRequest(gameName, new PutComponentRequest(nickname, parseInt(phrase[2]), parseInt(phrase[3])));
 
                 new Thread(() -> {
                     try {
@@ -322,8 +340,8 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
     private void handleActivateCommand(String[] phrase, String nickname) throws RemoteException {
         if (phrase.length == 3) {
             try {
-                int x = Integer.parseInt(phrase[1]);
-                int y = Integer.parseInt(phrase[2]);
+                int x = parseInt(phrase[1]);
+                int y = parseInt(phrase[2]);
                 stub.createNewRequest(gameName, new ActivateRequest(nickname, x, y));
 
                 scheduleDelayedSyncWithDelay(250);
@@ -340,7 +358,7 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
         if (phrase.length >= 2 && phrase[1].equals("cargo") && phrase.length == 5) {
             try {
                 stub.createNewRequest(gameName, new AddCargoRequest(nickname, phrase[2],
-                        Integer.parseInt(phrase[3]), Integer.parseInt(phrase[4])));
+                        parseInt(phrase[3]), parseInt(phrase[4])));
 
                 scheduleDelayedSyncWithDelay(200);
 
@@ -350,7 +368,7 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
         } else if (phrase.length == 4 && phrase[1].equals("battery")) {
             try {
                 stub.createNewRequest(gameName, new AddBatteryRequest(nickname,
-                        Integer.parseInt(phrase[2]), Integer.parseInt(phrase[3])));
+                        parseInt(phrase[2]), parseInt(phrase[3])));
 
                 scheduleDelayedSyncWithDelay(200);
 
@@ -365,7 +383,7 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
     private void handleChooseCommand(String[] phrase, String nickname) throws RemoteException {
         if (phrase.length >= 2 && phrase[1].equals("cabin") && phrase.length == 4) {
             try {
-                stub.createNewRequest(gameName, new ChooseCabineRequest(nickname, Integer.parseInt(phrase[2]), Integer.parseInt(phrase[3])));
+                stub.createNewRequest(gameName, new ChooseCabineRequest(nickname, parseInt(phrase[2]), parseInt(phrase[3])));
 
                 scheduleDelayedSyncWithDelay(200);
 
@@ -375,7 +393,7 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
         } else if (phrase.length == 9 && phrase[1].equals("double") && phrase[2].equals("engine")
                 && phrase[5].equals("+") && phrase[6].equals("battery")) {
             try {
-                stub.createNewRequest(gameName, new ChooseDoubleEngineRequest(nickname, Integer.parseInt(phrase[3]), Integer.parseInt(phrase[4]), Integer.parseInt(phrase[7]), Integer.parseInt(phrase[8])));
+                stub.createNewRequest(gameName, new ChooseDoubleEngineRequest(nickname, parseInt(phrase[3]), parseInt(phrase[4]), parseInt(phrase[7]), parseInt(phrase[8])));
 
                 scheduleDelayedSyncWithDelay(200);
 
@@ -385,7 +403,7 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
         } else if (phrase.length == 3 && phrase[1].equals("planet")) {
             try {
                 stub.createNewRequest(gameName, new ChoosePlanetRequest(nickname,
-                        Integer.parseInt(phrase[2])));
+                        parseInt(phrase[2])));
             } catch (NumberFormatException e) {
                 ui.displayError("Usage: choose planet <index>");
             }
@@ -398,7 +416,7 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
         if (phrase.length >= 3 && phrase[1].equals("double") && phrase[2].equals("cannon")) {
             if (phrase.length == 5) {
                 try {
-                    stub.createNewRequest(gameName, new DeclareDoubleCannonRequest(nickname, Integer.parseInt(phrase[3]), Integer.parseInt(phrase[4])));
+                    stub.createNewRequest(gameName, new DeclareDoubleCannonRequest(nickname, parseInt(phrase[3]), parseInt(phrase[4])));
 
                     scheduleDelayedSyncWithDelay(200);
 
@@ -408,8 +426,8 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
             } else if (phrase.length == 9 && phrase[5].equals("+") && phrase[6].equals("battery")) {
                 try {
                     stub.createNewRequest(gameName, new DeclareDoubleCannon2Request(nickname,
-                            Integer.parseInt(phrase[3]), Integer.parseInt(phrase[4]),
-                            Integer.parseInt(phrase[7]), Integer.parseInt(phrase[8])));
+                            parseInt(phrase[3]), parseInt(phrase[4]),
+                            parseInt(phrase[7]), parseInt(phrase[8])));
 
                     scheduleDelayedSyncWithDelay(200);
 
@@ -429,8 +447,8 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
                 && phrase[5].equals("+") && phrase[6].equals("battery")) {
             try {
                 stub.createNewRequest(gameName, new DeselectDoubleCannonRequest(nickname,
-                        Integer.parseInt(phrase[3]), Integer.parseInt(phrase[4]),
-                        Integer.parseInt(phrase[7]), Integer.parseInt(phrase[8])));
+                        parseInt(phrase[3]), parseInt(phrase[4]),
+                        parseInt(phrase[7]), parseInt(phrase[8])));
 
                 scheduleDelayedSyncWithDelay(200);
 
@@ -441,8 +459,8 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
                 && phrase[5].equals("+") && phrase[6].equals("battery")) {
             try {
                 stub.createNewRequest(gameName, new DeselectDoubleEngineRequest(nickname,
-                        Integer.parseInt(phrase[3]), Integer.parseInt(phrase[4]),
-                        Integer.parseInt(phrase[7]), Integer.parseInt(phrase[8])));
+                        parseInt(phrase[3]), parseInt(phrase[4]),
+                        parseInt(phrase[7]), parseInt(phrase[8])));
 
                 scheduleDelayedSyncWithDelay(200);
 
@@ -466,7 +484,7 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
         if (phrase.length == 3 && phrase[1].equals("deck")) {
             try {
                 stub.createNewRequest(gameName, new PickSmallDeckRequest(nickname,
-                        Integer.parseInt(phrase[2])));
+                        parseInt(phrase[2])));
             } catch (NumberFormatException e) {
                 ui.displayError("Usage: pick deck <integer>");
             }
@@ -479,7 +497,7 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
         if (phrase.length >= 2 && phrase[1].equals("battery") && phrase.length == 4) {
             try {
                 stub.createNewRequest(gameName, new RemoveBatteryRequest(nickname,
-                        Integer.parseInt(phrase[2]), Integer.parseInt(phrase[3])));
+                        parseInt(phrase[2]), parseInt(phrase[3])));
 
                 scheduleDelayedSyncWithDelay(200);
 
@@ -489,7 +507,7 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
         } else if (phrase.length >= 2 && phrase[1].equals("cargo") && phrase.length == 5) {
             try {
                 stub.createNewRequest(gameName, new RemoveCargoRequest(nickname, phrase[2],
-                        Integer.parseInt(phrase[3]), Integer.parseInt(phrase[4])));
+                        parseInt(phrase[3]), parseInt(phrase[4])));
 
                 scheduleDelayedSyncWithDelay(200);
 

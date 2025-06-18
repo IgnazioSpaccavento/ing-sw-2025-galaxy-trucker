@@ -6,6 +6,7 @@ import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Stack;
 import java.util.concurrent.Executors;
@@ -57,7 +58,7 @@ public class ShipBuildingState extends GameState {
 
         this.smallDecks = smallDecks1;
         uncoveredComponents = new ArrayList<>();
-        initialRanking = new ArrayList<>();
+        initialRanking = new ArrayList<>(Collections.nCopies(game.getNumPlayers(), null));
 
         if (game.getLevel() == 2) {
             startTimers();
@@ -146,7 +147,6 @@ public class ShipBuildingState extends GameState {
                 }
             }
         }
-
         game.notifyAllViews("shipUpdated", player.getNickname());
     }
 
@@ -156,24 +156,40 @@ public class ShipBuildingState extends GameState {
     }
 
     @Override
-    public void ready(Player player) {
+    public void finishShip(Player player, int position) {
         if (timeOut) {
             throw new IllegalStateException("Time out!");
         }
 
-        boolean alreadyReady = initialRanking.stream()
-                .anyMatch(pair -> pair.getKey().equals(player));
+        boolean alreadyReady = initialRanking.stream().anyMatch(pair -> pair.getKey().equals(player));
+
         if (alreadyReady) {
-            throw new IllegalStateException("Player is already ready!");
+            throw new IllegalArgumentException("Player is already ready!");
         }
 
-        MutablePair<Player, Integer> readyPlayer;
-        if (initialRanking.isEmpty()) {
-            readyPlayer = new MutablePair<>(player, 0);
-            initialRanking.add(readyPlayer);
+        if (position < 1 || position > game.getNumPlayers()) {
+            throw new IllegalArgumentException("Position invalid");
+        }
+
+        if (initialRanking.get(position - 1) != null) {
+            throw new IllegalArgumentException("Position already taken");
+        }
+
+        if (game.getLevel() == 1) {
+            if (position == 1) {
+                initialRanking.set(0, new MutablePair<>(player, 5));
+            } else {
+                initialRanking.set(position - 1, new MutablePair<>(player, 5 - position));
+            }
         } else {
-            int pos = initialRanking.size();
-            initialRanking.add(new MutablePair<>(player, pos));
+            if (position == 1) {
+                initialRanking.set(0, new MutablePair<>(player, 7));
+            } else if(position == 2) {
+                initialRanking.set(1, new MutablePair<>(player, 4));
+            }else {
+                initialRanking.set(position - 1, new MutablePair<>(player, 5 - position));
+            }
+            initialRanking.set(position - 1, new MutablePair<>(player, position + 2));
         }
 
         manageShipError(player);
@@ -186,9 +202,8 @@ public class ShipBuildingState extends GameState {
         game.notifyAllViews("playerAction", player.getNickname(), "ready", "Player is ready");
         game.notifyAllViews("shipUpdated", player.getNickname());
 
-        if (initialRanking.size() == game.getNumPlayers()) {
+        if (!initialRanking.contains(null)) {
             game.setRanking(initialRanking);
-
             try {
                 if (game.getLevel() == 1) {
                     game.setNewGameState(new DrawCardState(game));
@@ -491,6 +506,11 @@ public class ShipBuildingState extends GameState {
                 Thread.currentThread().interrupt();
             }
         }
+    }
+
+    @Override
+    public void ready(Player player) {
+        throw new IllegalStateException("Wrong State: ready not available in Ship Building");
     }
 
     @Override

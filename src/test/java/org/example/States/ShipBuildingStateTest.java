@@ -80,10 +80,10 @@ public class ShipBuildingStateTest {
     }
 
     @Test
-    void testReadyAddsToInitialRankingAndChangesState() {
+    void testFinishShipAddsToInitialRankingAndChangesState() {
         game.setNumPlayers(2);
-        state.ready(player);
-        state.ready(player2);
+        state.finishShip(player, 1);
+        state.finishShip(player2, 2);
         assertEquals("DrawCardState", game.getCurrState().getClass().getSimpleName(), "Lo stato del gioco non è quello corretto.");
     }
 
@@ -95,7 +95,7 @@ public class ShipBuildingStateTest {
     }
 
     @Test
-    void testReadyTriggersThirdTimerWhenConditionsMet() throws IOException, ParseException, InterruptedException {
+    void testFinishShipTriggersThirdTimerWhenConditionsMet() throws IOException, ParseException, InterruptedException {
         game = new Game();
         game.setLevel(2);
         player = new Player("Giacomo", Color.RED, 2);
@@ -107,8 +107,8 @@ public class ShipBuildingStateTest {
         state = new ShipBuildingState(game);
         game.setNewGameState(state);
 
-        state.ready(player);
-        state.ready(player2);
+        state.finishShip(player, 1);
+        state.finishShip(player2, 2);
 
         Thread.sleep(100);
 
@@ -147,6 +147,7 @@ public class ShipBuildingStateTest {
         assertThrows(IllegalStateException.class, () -> state.deselectDoubleEngine(player, null, null));
         assertThrows(IllegalStateException.class, () -> state.drawCard(player));
         assertThrows(IllegalStateException.class, () -> state.pass(player));
+        assertThrows(IllegalStateException.class, () -> state.ready(player));
         assertThrows(IllegalStateException.class, () -> state.removeAstronaut(player, null));
         assertThrows(IllegalStateException.class, () -> state.removeBattery(player, null));
         assertThrows(IllegalStateException.class, () -> state.removeCargo(player, Color.GREEN, null));

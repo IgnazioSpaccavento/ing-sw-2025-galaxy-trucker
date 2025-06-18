@@ -52,6 +52,7 @@ public abstract class GameState {
     public abstract void deselectDoubleEngine(Player player, DoubleEngine engineComponent);
     public abstract void deselectDoubleEngine(Player player, DoubleEngine engine, BatteryComponent component);
     public abstract AdventureCard drawCard(Player player);
+    public abstract void finishShip(Player player, int position);
     public abstract void leaveComponent(Player player);
     public abstract void pass(Player player);
     public abstract List<AdventureCard> pickDeck(Player player, int deckIndex);

@@ -200,6 +200,9 @@ public class LandPlanet extends PlanetsState {
     public AdventureCard drawCard(Player player) {throw new IllegalStateException("Wrong State");}
 
     @Override
+    public void finishShip(Player player, int position) {throw new IllegalStateException("Wrong State");}
+
+    @Override
     public void leaveComponent(Player player) {
         throw new IllegalStateException("Wrong State");
     }

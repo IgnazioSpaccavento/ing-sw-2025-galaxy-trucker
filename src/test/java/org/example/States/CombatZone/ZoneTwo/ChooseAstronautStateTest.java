@@ -142,5 +142,6 @@ class ChooseAstronautStateTest {
         assertThrows(IllegalStateException.class, () -> chooseAstronautState.shiftClockWise90(player1));
         assertThrows(IllegalStateException.class, () -> chooseAstronautState.takeComponent(player1));
         assertThrows(IllegalStateException.class, () -> chooseAstronautState.throwDices(player1));
+        assertThrows(IllegalStateException.class, () -> chooseAstronautState.finishShip(player1, 0));
     }
 }

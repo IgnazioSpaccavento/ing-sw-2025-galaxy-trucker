@@ -194,6 +194,7 @@ class RemoveCargoStateTest {
         assertThrows(IllegalStateException.class, () -> removeCargoState.deselectDoubleCannon(player1, null, null));
         assertThrows(IllegalStateException.class, () -> removeCargoState.deselectDoubleEngine(player1, null, null));
         assertThrows(IllegalStateException.class, () -> removeCargoState.drawCard(player1));
+        assertThrows(IllegalStateException.class, () -> removeCargoState.finishShip(player1, 0));
         assertThrows(IllegalStateException.class, () -> removeCargoState.pass(player1));
         assertThrows(IllegalStateException.class, () -> removeCargoState.pickDeck(player1, 1));
         assertThrows(IllegalStateException.class, () -> removeCargoState.putComponent(player1, 1, 1));

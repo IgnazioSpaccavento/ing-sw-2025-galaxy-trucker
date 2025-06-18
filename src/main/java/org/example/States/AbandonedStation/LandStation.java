@@ -93,6 +93,9 @@ public class LandStation extends AbandonedStationState {
     public AdventureCard drawCard(Player player) {throw new IllegalStateException("Wrong State");}
 
     @Override
+    public void finishShip(Player player, int position) {throw new IllegalStateException("Wrong State");}
+
+    @Override
     public void choosePlanet(Player player, int indexOfPlanet) {throw new IllegalStateException("Wrong State");}
 
     @Override
@@ -143,7 +146,6 @@ public class LandStation extends AbandonedStationState {
 
     @Override
     public void bookComponent(Player player) {throw new IllegalStateException("Wrong State");}
-
 
     @Override
     public List<AdventureCard> pickDeck(Player player, int deckIndex) {throw new IllegalStateException("Wrong State");}
