@@ -20,15 +20,15 @@ public class CargoHold extends Component{
         this.cargo = new ArrayList<>();
     }
 
-    @Override
-    public String printComponent() {
-        return "📦 ";
-    }
-
-    @Override
-    public String printEnemyComponent() {
-        return "📦";
-    }
+//    @Override
+//    public String printComponent() {
+//        return "📦 ";
+//    }
+//
+//    @Override
+//    public String printEnemyComponent() {
+//        return "📦";
+//    }
 
 //    @Override
 //    public String showComponent(){

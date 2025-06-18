@@ -20,6 +20,9 @@ public class TUIController implements ViewController {
     private long lastUpdateTime = 0;
     private static final long MIN_UPDATE_INTERVAL = 500;
 
+    private final Object renderLock = new Object();
+    private volatile boolean isRendering = false;
+
     public TUIController() {
         scanner = new Scanner(System.in);
     }
@@ -70,7 +73,7 @@ public class TUIController implements ViewController {
             switch (propertyName) {
                 case "gameState":
                     if (game != null && game.getCurrState() != null) {
-                        displayMessage("🎮 Game state changed to: " + game.getCurrState().stateToString());
+                        displayMessage("Game state changed to: " + game.getCurrState().stateToString());
                         forceUpdate();
                     }
                     break;
@@ -180,37 +183,52 @@ public class TUIController implements ViewController {
     }
 
     public void forceUpdate() {
-        try {
-            long currentTime = System.currentTimeMillis();
-
-            if (currentTime - lastUpdateTime < MIN_UPDATE_INTERVAL) {
+        synchronized (renderLock) {
+            if (isRendering) {
                 return;
             }
+            try {
+                long currentTime = System.currentTimeMillis();
 
-            if (isInitialized && tuiView != null && game != null && player != null) {
-                if (game.getCurrState() != null) {
-                    lastUpdateTime = currentTime;
-                    updateGameViewInternal();
+                if (currentTime - lastUpdateTime < MIN_UPDATE_INTERVAL) {
+                    return;
                 }
+
+                if (isInitialized && tuiView != null && game != null && player != null) {
+                    if (game.getCurrState() != null) {
+                        isRendering = true;
+                        lastUpdateTime = currentTime;
+                        updateGameViewInternal();
+                    }
+                }
+            } catch (Exception e) {
+                displayError("Error in force update: " + e.getMessage());
+            } finally {
+                isRendering = false;
             }
-        } catch (Exception e) {
-            displayError("Error in force update: " + e.getMessage());
         }
     }
 
     private void updateGameViewInternal() {
-        try {
-            suppressUpdate = true;
-            clearScreen();
-            printHeader();
-            tuiView.renderGame();
-            printFooter();
-        } catch (Exception e) {
-            displayError("Error rendering game view: " + e.getMessage());
-            System.err.println("TUIController updateGameView error: " + e.getMessage());
-        } finally {
-            suppressUpdate = false;
+        clearScreen();
+        printHeader();
+        tuiView.renderGame();
+        printFooter();
+    }
+
+    public void safeAsyncUpdate() {
+        if (System.currentTimeMillis() - lastUpdateTime < MIN_UPDATE_INTERVAL) {
+            return;
         }
+
+        new Thread(() -> {
+            try {
+                Thread.sleep(50);
+                forceUpdate();
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        }).start();
     }
 
     private void printHeader() {

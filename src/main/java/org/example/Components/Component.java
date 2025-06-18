@@ -22,7 +22,7 @@ public abstract class Component {
         rotated = 0;
     }
 
-    public abstract String printEnemyComponent();
+//    public abstract String printEnemyComponent();
 
 //    public String showComponent(){
 //        String result = "┌─" + getGraphicalConnectionType(front, Direction.FRONT) + "─┐\n";
@@ -66,7 +66,7 @@ public abstract class Component {
         };
     }
 
-    public abstract String printComponent();
+//    public abstract String printComponent();
 
 //    public String printDirection(){
 //        return switch (rotated) {

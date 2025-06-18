@@ -84,6 +84,11 @@ public class ShipBuildingStateTUIView {
             return "No component taken";
         }
 
+        System.out.println("LOCAL COMPONENT - Front: " + tookComponent.getFront() +
+                " Right: " + tookComponent.getRight() +
+                " Back: " + tookComponent.getBack() +
+                " Left: " + tookComponent.getLeft());
+
         return renderComponentWithConnections(tookComponent);
     }
 
@@ -126,39 +131,36 @@ public class ShipBuildingStateTUIView {
     private String getGraphicalConnectionType(ConnectionType type, Direction direction) {
         if (type == null) return " ";
 
-        if (direction == Direction.FRONT) {
-            return switch (type) {
-                case UNIVERSAL -> "3";
-                case DOUBLE -> "2";
-                case SINGLE -> "1";
-                case FUNCTION -> "↑";
-                case SMOOTH -> "─";
+        return switch (type) {
+            case UNIVERSAL -> "3";
+            case DOUBLE -> "2";
+            case SINGLE -> "1";
+            case FUNCTION -> switch (direction) {
+                case FRONT -> "↑";
+                case BACK -> "↓";
+                case LEFT -> "←";
+                case RIGHT -> "→";
             };
-        } else if (direction == Direction.BACK) {
-            return switch (type) {
-                case UNIVERSAL -> "3";
-                case DOUBLE -> "2";
-                case SINGLE -> "1";
-                case FUNCTION -> "↓";
-                case SMOOTH -> "─";
+            case SMOOTH -> switch (direction) {
+                case FRONT, BACK -> "─";
+                case LEFT, RIGHT -> "│";
             };
-        } else if (direction == Direction.LEFT) {
-            return switch (type) {
-                case UNIVERSAL -> "3";
-                case DOUBLE -> "2";
-                case SINGLE -> "1";
-                case FUNCTION -> "←";
-                case SMOOTH -> "│";
-            };
-        } else { // RIGHT
-            return switch (type) {
-                case UNIVERSAL -> "3";
-                case DOUBLE -> "2";
-                case SINGLE -> "1";
-                case FUNCTION -> "→";
-                case SMOOTH -> "│";
-            };
+        };
+    }
+
+    public String debugRenderTookComponent() {
+        Component tookComponent = ship.getTookComponent();
+
+        if (tookComponent == null) {
+            return "No component taken";
         }
+
+        System.out.println("DEBUG TUI - Front: " + tookComponent.getFront());
+        System.out.println("DEBUG TUI - Right: " + tookComponent.getRight());
+        System.out.println("DEBUG TUI - Back: " + tookComponent.getBack());
+        System.out.println("DEBUG TUI - Left: " + tookComponent.getLeft());
+
+        return renderComponentWithConnections(tookComponent);
     }
 
     private String getComponentTypeSymbol(Component component) {

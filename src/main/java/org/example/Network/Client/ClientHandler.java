@@ -19,9 +19,6 @@ public class ClientHandler implements Runnable, VirtualView {
     private BufferedReader in;
     private PrintWriter out;
 
-    private static final String errS = "\u001B[31m";
-    private static final String errF = "\u001B[0m";
-
     public ClientHandler(Socket socket) {
         this.socket = socket;
     }
@@ -36,7 +33,6 @@ public class ClientHandler implements Runnable, VirtualView {
         }
 
         try {
-            // Setup connessione (identico all'originale)
             boolean joined = false;
             do{
                 int choice = chooseMode();
@@ -52,14 +48,12 @@ public class ClientHandler implements Runnable, VirtualView {
                     manager.connect(this);
                     joined = true;
                     out.println("NOTIFICATION:Connected to game: " + gameName);
-                    // AGGIUNTO: Invia il nome del gioco al client
                     setGameName(gameName);
                 } catch (IllegalAccessException e) {
                     out.println("ERROR:" + e.getMessage());
                 }
             }while(!joined);
 
-            // Loop comandi (identico all'originale)
             String input;
             do{
                 try{
@@ -215,6 +209,19 @@ public class ClientHandler implements Runnable, VirtualView {
                         }
                         else
                             out.println("ERROR:Correct input: '-chat <message>'");
+                        break;
+                    }
+                    case "REQUEST_SNAPSHOT": {
+                        if (phrase.length >= 3) {
+                            String requestedGameName = phrase[1];
+                            String requestedPlayerNick = phrase[2];
+
+                            if (nickname != null && nickname.equals(requestedPlayerNick)) {
+                                sendGameSnapshot(requestedGameName, requestedPlayerNick);
+                            }
+                        } else {
+                            out.println("ERROR:Invalid REQUEST_SNAPSHOT format");
+                        }
                         break;
                     }
                     default: {
@@ -443,38 +450,41 @@ public class ClientHandler implements Runnable, VirtualView {
         out.println("ERROR:" + err);
     }
 
-    // NUOVO: Metodo per inviare game snapshot al TCP client
     private void sendGameSnapshot(String gameName, String playerNick) {
         try {
             if (manager != null && manager.getGame() != null) {
-                // Ottieni il vero snapshot dal server (come fa RMI)
                 String snapshotJson = createGameSnapshotJson(manager.getGame(), playerNick);
                 out.println("GAME_SNAPSHOT:" + snapshotJson);
             } else {
-                out.println("GAME_SNAPSHOT:error=no_game_data");
+                out.println("GAME_SNAPSHOT:{\"error\":\"no_game_data\"}");
             }
         } catch (Exception e) {
             out.println("ERROR:Failed to send game snapshot: " + e.getMessage());
         }
     }
 
-    // Crea un JSON semplificato con i dati essenziali del gioco
     private String createGameSnapshotJson(org.example.Game game, String playerNick) {
         try {
             StringBuilder json = new StringBuilder();
             json.append("{");
 
-            // Dati base del gioco
             json.append("\"level\":").append(game.getLevel()).append(",");
             json.append("\"numPlayers\":").append(game.getNumPlayers()).append(",");
             json.append("\"stateName\":\"").append(game.getCurrState() != null ? game.getCurrState().stateToString() : "No action").append("\",");
 
-            // Trova il player richiesto
             org.example.Player requestingPlayer = null;
-            for (org.example.Player p : game.getPlayers()) {
-                if (p.getNickname().equals(playerNick)) {
-                    requestingPlayer = p;
-                    break;
+            try {
+                requestingPlayer = game.getPlayerFromNickname(playerNick);
+            } catch (Exception e1) {
+                try {
+                    requestingPlayer = game.getPlayerFromNickname2(playerNick);
+                } catch (Exception e2) {
+                    for (org.example.Player p : game.getConnectedPlayersList()) {
+                        if (p.getNickname().equals(playerNick)) {
+                            requestingPlayer = p;
+                            break;
+                        }
+                    }
                 }
             }
 
@@ -483,42 +493,58 @@ public class ClientHandler implements Runnable, VirtualView {
                 json.append("\"nickname\":\"").append(requestingPlayer.getNickname()).append("\",");
                 json.append("\"color\":\"").append(getColorString(requestingPlayer.getColor())).append("\",");
                 json.append("\"credit\":").append(requestingPlayer.getCredit()).append(",");
-                json.append("\"numAstronaut\":").append(requestingPlayer.getShip().getNumAstronaut()).append(",");
 
-                // Componente preso
-                if (requestingPlayer.getShip().getTookComponent() != null) {
-                    org.example.Components.Component tookComp = requestingPlayer.getShip().getTookComponent();
-                    json.append("\"tookComponent\":{");
-                    json.append("\"type\":\"").append(tookComp.getClass().getSimpleName()).append("\",");
-                    json.append("\"id\":").append(tookComp.getId());
-                    json.append("}");
+                if (requestingPlayer.getShip() != null) {
+                    json.append("\"numAstronaut\":").append(requestingPlayer.getShip().getNumAstronaut()).append(",");
+
+                    try {
+                        if (requestingPlayer.getShip().getTookComponent() != null) {
+                            org.example.Components.Component tookComp = requestingPlayer.getShip().getTookComponent();
+                            json.append("\"tookComponent\":{");
+                            json.append("\"type\":\"").append(tookComp.getClass().getSimpleName()).append("\",");
+                            json.append("\"id\":").append(tookComp.getId());
+                            json.append("}");
+                        } else {
+                            json.append("\"tookComponent\":null");
+                        }
+                    } catch (Exception e) {
+                        json.append("\"tookComponent\":null");
+                    }
                 } else {
+                    json.append("\"numAstronaut\":0,");
                     json.append("\"tookComponent\":null");
                 }
 
                 json.append("},");
 
-                // Altri players
                 json.append("\"otherPlayers\":[");
                 boolean first = true;
-                for (org.example.Player p : game.getPlayers()) {
-                    if (!p.getNickname().equals(playerNick)) {
-                        if (!first) json.append(",");
-                        json.append("{");
-                        json.append("\"nickname\":\"").append(p.getNickname()).append("\",");
-                        json.append("\"color\":\"").append(getColorString(p.getColor())).append("\"");
-                        json.append("}");
-                        first = false;
+                try {
+                    for (org.example.Player p : game.getConnectedPlayersList()) {
+                        if (!p.getNickname().equals(playerNick)) {
+                            if (!first) json.append(",");
+                            json.append("{");
+                            json.append("\"nickname\":\"").append(p.getNickname()).append("\",");
+                            json.append("\"color\":\"").append(getColorString(p.getColor())).append("\"");
+                            json.append("}");
+                            first = false;
+                        }
                     }
+                } catch (Exception e) {
+                    // Non critico
                 }
                 json.append("]");
+            } else {
+                json.append("\"error\":\"player_not_found\",");
+                json.append("\"playerShip\":null,");
+                json.append("\"otherPlayers\":[]");
             }
 
             json.append("}");
             return json.toString();
 
         } catch (Exception e) {
-            return "{\"error\":\"" + e.getMessage() + "\"}";
+            return "{\"error\":\"" + e.getMessage().replace("\"", "'") + "\"}";
         }
     }
 

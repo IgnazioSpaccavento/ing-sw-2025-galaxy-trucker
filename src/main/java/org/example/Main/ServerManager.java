@@ -101,7 +101,6 @@ public class ServerManager {
     public synchronized void manageDisconnection(VirtualView client) {
         if (game != null) {
             game.removeConnectedView(client);
-            System.out.println("Client unregistered from game notifications");
         }
         String crashedClient = null;
         for (Map.Entry<String, VirtualView> entry : clientMap.entrySet()) {
@@ -232,7 +231,6 @@ public class ServerManager {
 
                     if (game != null) {
                         game.addConnectedView(client);
-                        System.out.println("Client registered for game notifications: " + (client instanceof ClientHandler ? "TCP" : "RMI"));
                     }
                     String sColor = disconnectedPlayerColor.get(nickname);
 
@@ -263,7 +261,6 @@ public class ServerManager {
                     }
 
                     setViewControllerContext(client, nickname);
-
                     return;
                 } else if (nicknames.contains(nickname)) {
                     try {
@@ -343,7 +340,6 @@ public class ServerManager {
             if (game != null) {
                 game.addConnectedView(client);
             }
-
         }
 
         try {
@@ -402,13 +398,11 @@ public class ServerManager {
 
     public void getHelp(String nickname) {
         VirtualView client = clientMap.get(nickname);
-        GameState currentState = game.getCurrState();
-
-        String helpText = currentState.getAvailableCommands();
+        //String helpText = currentState.getAvailableCommands();
 
         try {
             client.receiveMessage("Available Commands: ");
-            client.receiveMessage(helpText);
+            //client.receiveMessage(helpText);
         } catch (RemoteException e) {
             manageDisconnection(client);
         }
@@ -884,6 +878,14 @@ public class ServerManager {
         VirtualView client = clientMap.get(nickname);
         if (nickname.equals(nicknames.getFirst())) {
             try {
+                if (!game.getCurrState().stateToString().equals("No action")) {
+                    try {
+                        client.receiveMessage("Game already started!");
+                    } catch (RemoteException e) {
+                        manageDisconnection(client);
+                    } return;
+                }
+
                 if (clients.size() != game.getNumPlayers()) {
                     try {
                         client.receiveMessage("Waiting for " + (game.getNumPlayers() - clients.size()) + " players before the game can start.");
@@ -937,30 +939,32 @@ public class ServerManager {
         VirtualView client = clientMap.get(nickname);
         try {
             controller.takeComponent(player);
-
             game.notifyShipUpdated(nickname);
             game.notifyComponentsUpdated();
             game.notifyAllViews("refresh");
-        } catch (IllegalStateException | NullPointerException e) {
+
+//            Component tookComponent = player.getShip().getTookComponent();
+//            if (tookComponent != null && client instanceof org.example.Network.Client.ClientHandler) {
+//                client.receiveMessage("COMPONENT_TAKEN:" + tookComponent.getClass().getSimpleName() +
+//                        "_ID:" + tookComponent.getId());
+//            }
+
+        } catch (Exception e) {
             try{
+                client = clientMap.get(nickname);
                 client.receiveError(e.getMessage());
             }catch(RemoteException e1){
                 manageDisconnection(client);
             }
+            throw new RemoteException("Error taking component: " + e.getMessage());
         }
     }
+
     public void takeBookedComponent(String nickname, int index) {
         Player player = playerMap.get(nickname);
         VirtualView client = clientMap.get(nickname);
         try {
             controller.takeBookedComponent(player, index);
-            try {
-                Component tookComponent = player.getShip().getTookComponent();
-                client.receiveMessage("Booked component taken successfully! ID: " + tookComponent.getId() +
-                        " (" + tookComponent.getClass().getSimpleName() + ")");
-            } catch (RemoteException e) {
-                manageDisconnection(client);
-            }
         } catch (IndexOutOfBoundsException | NullPointerException e) {
             try {
                 client.receiveError(e.getMessage());
@@ -996,7 +1000,7 @@ public class ServerManager {
         VirtualView client = clientMap.get(nickname);
 
         try {
-            String result = game.getCurrState().takeUncoveredComponent(player, index);
+            String result = controller.takeUncoveredComponent(player, index);
             try {
                 client.receiveMessage(result);
             } catch (RemoteException e) {

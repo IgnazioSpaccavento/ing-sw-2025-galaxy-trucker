@@ -19,15 +19,15 @@ public class Cabine extends Component {
         this.isCentral = isCentral;
     }
 
-    @Override
-    public String printComponent() {
-        return "🛸 ";
-    }
-
-    @Override
-    public String printEnemyComponent() {
-        return "🛸";
-    }
+//    @Override
+//    public String printComponent() {
+//        return "🛸 ";
+//    }
+//
+//    @Override
+//    public String printEnemyComponent() {
+//        return "🛸";
+//    }
 
 //    @Override
 //    public String showComponent(){

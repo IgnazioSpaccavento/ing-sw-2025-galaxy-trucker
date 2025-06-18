@@ -203,7 +203,6 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
 
     private void handleTakeCommand(String[] phrase, String nickname) throws RemoteException {
         if (phrase.length == 2 && phrase[1].equals("component")) {
-
             stub.createNewRequest(gameName, new TakeComponentRequest(nickname));
 
             new Thread(() -> {
@@ -219,6 +218,16 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
         } else if (phrase.length == 4 && phrase[1].equals("booked") && phrase[2].equals("component")) {
             try {
                 stub.createNewRequest(gameName, new TakeBookedComponentRequest(nickname, Integer.parseInt(phrase[3])));
+
+                new Thread(() -> {
+                    try {
+                        Thread.sleep(200);
+                        performImmediateSync();
+                    } catch (Exception e) {
+                        ui.displayError("Error syncing after take booked: " + e.getMessage());
+                    }
+                }).start();
+
             } catch (NumberFormatException e) {
                 ui.displayError("Usage: take booked component <integer>");
             }
@@ -281,6 +290,16 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
     private void handleLeaveCommand(String[] phrase, String nickname) throws RemoteException {
         if (phrase.length == 2 && phrase[1].equals("component")) {
             stub.createNewRequest(gameName, new LeaveComponentRequest(nickname));
+
+            new Thread(() -> {
+                try {
+                    Thread.sleep(150);
+                    performImmediateSync();
+                } catch (Exception e) {
+                    ui.displayError("Error syncing after leave: " + e.getMessage());
+                }
+            }).start();
+
         } else {
             ui.displayError("Usage: leave component");
         }
@@ -289,6 +308,16 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
     private void handleShiftCommand(String[] phrase, String nickname) throws RemoteException {
         if (phrase.length == 2 && phrase[1].equals("component")) {
             stub.createNewRequest(gameName, new ShiftComponentRequest(nickname));
+
+            new Thread(() -> {
+                try {
+                    Thread.sleep(600);
+                    performImmediateSync();
+                } catch (Exception e) {
+                    ui.displayError("Error syncing after shift: " + e.getMessage());
+                }
+            }).start();
+
         } else {
             ui.displayError("Usage: shift component");
         }
@@ -326,6 +355,9 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
                 int x = Integer.parseInt(phrase[1]);
                 int y = Integer.parseInt(phrase[2]);
                 stub.createNewRequest(gameName, new ActivateRequest(nickname, x, y));
+
+                scheduleDelayedSyncWithDelay(250);
+
             } catch (NumberFormatException e) {
                 ui.displayError("Usage: activate <row> <col>");
             }
@@ -339,6 +371,9 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
             try {
                 stub.createNewRequest(gameName, new AddCargoRequest(nickname, phrase[2],
                         Integer.parseInt(phrase[3]), Integer.parseInt(phrase[4])));
+
+                scheduleDelayedSyncWithDelay(200);
+
             } catch (NumberFormatException e) {
                 ui.displayError("Usage: add cargo <color> <row> <col>");
             }
@@ -346,6 +381,9 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
             try {
                 stub.createNewRequest(gameName, new AddBatteryRequest(nickname,
                         Integer.parseInt(phrase[2]), Integer.parseInt(phrase[3])));
+
+                scheduleDelayedSyncWithDelay(200);
+
             } catch (NumberFormatException e) {
                 ui.displayError("Usage: add battery <row> <col>");
             }
@@ -358,6 +396,9 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
         if (phrase.length >= 2 && phrase[1].equals("cabin") && phrase.length == 4) {
             try {
                 stub.createNewRequest(gameName, new ChooseCabineRequest(nickname, Integer.parseInt(phrase[2]), Integer.parseInt(phrase[3])));
+
+                scheduleDelayedSyncWithDelay(200);
+
             } catch (NumberFormatException e) {
                 ui.displayError("Usage: choose cabin <row> <col>");
             }
@@ -365,6 +406,9 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
                 && phrase[5].equals("+") && phrase[6].equals("battery")) {
             try {
                 stub.createNewRequest(gameName, new ChooseDoubleEngineRequest(nickname, Integer.parseInt(phrase[3]), Integer.parseInt(phrase[4]), Integer.parseInt(phrase[7]), Integer.parseInt(phrase[8])));
+
+                scheduleDelayedSyncWithDelay(200);
+
             } catch (NumberFormatException e) {
                 ui.displayError("Usage: choose double engine <r> <c> + battery <r> <c>");
             }
@@ -385,6 +429,9 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
             if (phrase.length == 5) {
                 try {
                     stub.createNewRequest(gameName, new DeclareDoubleCannonRequest(nickname, Integer.parseInt(phrase[3]), Integer.parseInt(phrase[4])));
+
+                    scheduleDelayedSyncWithDelay(200);
+
                 } catch (NumberFormatException e) {
                     ui.displayError("Usage: declare double cannon <row> <col>");
                 }
@@ -393,6 +440,9 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
                     stub.createNewRequest(gameName, new DeclareDoubleCannon2Request(nickname,
                             Integer.parseInt(phrase[3]), Integer.parseInt(phrase[4]),
                             Integer.parseInt(phrase[7]), Integer.parseInt(phrase[8])));
+
+                    scheduleDelayedSyncWithDelay(200);
+
                 } catch (NumberFormatException e) {
                     ui.displayError("Usage: declare double cannon <r> <c> + battery <r> <c>");
                 }
@@ -411,6 +461,9 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
                 stub.createNewRequest(gameName, new DeselectDoubleCannonRequest(nickname,
                         Integer.parseInt(phrase[3]), Integer.parseInt(phrase[4]),
                         Integer.parseInt(phrase[7]), Integer.parseInt(phrase[8])));
+
+                scheduleDelayedSyncWithDelay(200);
+
             } catch (NumberFormatException e) {
                 ui.displayError("Usage: deselect double cannon <r> <c> + battery <r> <c>");
             }
@@ -420,6 +473,9 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
                 stub.createNewRequest(gameName, new DeselectDoubleEngineRequest(nickname,
                         Integer.parseInt(phrase[3]), Integer.parseInt(phrase[4]),
                         Integer.parseInt(phrase[7]), Integer.parseInt(phrase[8])));
+
+                scheduleDelayedSyncWithDelay(200);
+
             } catch (NumberFormatException e) {
                 ui.displayError("Usage: deselect double engine <r> <c> + battery <r> <c>");
             }
@@ -454,6 +510,9 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
             try {
                 stub.createNewRequest(gameName, new RemoveBatteryRequest(nickname,
                         Integer.parseInt(phrase[2]), Integer.parseInt(phrase[3])));
+
+                scheduleDelayedSyncWithDelay(200);
+
             } catch (NumberFormatException e) {
                 ui.displayError("Usage: remove battery <row> <col>");
             }
@@ -461,6 +520,9 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
             try {
                 stub.createNewRequest(gameName, new RemoveCargoRequest(nickname, phrase[2],
                         Integer.parseInt(phrase[3]), Integer.parseInt(phrase[4])));
+
+                scheduleDelayedSyncWithDelay(200);
+
             } catch (NumberFormatException e) {
                 ui.displayError("Usage: remove cargo <color> <row> <col>");
             }
@@ -666,7 +728,7 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
                     Color alienColor = Color.BLACK;
                     if (data.getAlienColor() != null) {
                         alienColor = getColorFromString(data.getAlienColor());
-                    } 
+                    }
                     component = new VitalSupport(front, left, right, back, data.getId(), alienColor);
                     break;
                 case "CargoHold":
@@ -680,7 +742,7 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
                             Color cargoColor = getColorFromString(colorStr);
                             cargoHold.addCargo(cargoColor);
                         }
-                    } 
+                    }
 
                     component = cargoHold;
                     break;
@@ -693,15 +755,6 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
                 default:
                     System.err.println("WARNING: Unknown component type: " + data.getType() + ", creating generic Component");
                     component = new Component(front, left, right, back, data.getId()) {
-                        @Override
-                        public String printEnemyComponent() {
-                            return getComponentSymbol(data.getType());
-                        }
-
-                        @Override
-                        public String printComponent() {
-                            return getComponentSymbol(data.getType()) + data.getId();
-                        }
 
                         @Override
                         public String toString() {
@@ -808,7 +861,12 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
                     if (currentTookComponent != null) {
                         playerShip.leaveComponent();
                     }
-
+                    Component realComponent = createComponentFromData(serverTookData);
+                    if (realComponent != null) {
+                        playerShip.takeComponent(realComponent);
+                    }
+                } else {
+                    playerShip.leaveComponent();
                     Component realComponent = createComponentFromData(serverTookData);
                     if (realComponent != null) {
                         playerShip.takeComponent(realComponent);
@@ -819,7 +877,6 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
                     playerShip.leaveComponent();
                 }
             }
-
         } catch (Exception e) {
             ui.displayError("Error syncing took component: " + e.getMessage());
         }

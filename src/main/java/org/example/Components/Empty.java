@@ -8,14 +8,14 @@ public class Empty extends Component {
         super(front, left, right, back, id);
     }
 
-    @Override
-    public String printComponent() {
-        return "◻️";
-    }
-
-    @Override
-    public String printEnemyComponent() {
-        return "◻️";
-    }
+//    @Override
+//    public String printComponent() {
+//        return "◻️";
+//    }
+//
+//    @Override
+//    public String printEnemyComponent() {
+//        return "◻️";
+//    }
 
 }
