@@ -1073,10 +1073,6 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
 
     @Override
     public String selectColor(List<String> availableColors) throws RemoteException {
-        if (availableColors == null || availableColors.isEmpty()) {
-            throw new RemoteException("No colors available");
-        }
-
         List<String> colorOptions = new ArrayList<>();
         for (String color : availableColors) {
             switch (color) {

@@ -298,12 +298,6 @@ public class ServerManager {
             synchronized (clientMap) {
                 clientMap.put(nickname, client);
             }
-
-            try {
-                client.receiveMessage("> Connected!");
-            } catch (RemoteException e) {
-                manageDisconnection(client);
-            }
         }
 
         synchronized (clients) {

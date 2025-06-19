@@ -1,16 +1,22 @@
 package org.example.Network.Client;
 
-import org.example.Main.ServerManager;
-import org.example.Network.Lobby.Lobby;
-import org.example.Network.RequestHandlers.*;
+import java.awt.*;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.PrintWriter;
 import java.net.Socket;
 import java.rmi.RemoteException;
+import java.util.*;
 import java.util.List;
-import java.util.Set;
+
+import org.example.Components.Component;
+import org.example.Game;
+import org.example.Main.ServerManager;
+import org.example.Network.Lobby.Lobby;
+import org.example.Network.RequestHandlers.*;
+import org.example.Network.TCPCommand.*;
+import org.example.Player;
 
 public class ClientHandler implements Runnable, VirtualView {
     private final Socket socket;
@@ -36,6 +42,7 @@ public class ClientHandler implements Runnable, VirtualView {
             boolean joined = false;
             do{
                 int choice = chooseMode();
+
                 String gameName;
                 if (choice == 1)
                     gameName = selectGame();
@@ -43,14 +50,13 @@ public class ClientHandler implements Runnable, VirtualView {
                     gameName = selectGameName();
 
                 manager = Lobby.getExisting(gameName);
-
                 try{
                     manager.connect(this);
                     joined = true;
-                    out.println("NOTIFICATION:Connected to game: " + gameName);
+                    receiveMessage("Connected to game: " + gameName);
                     setGameName(gameName);
                 } catch (IllegalAccessException e) {
-                    out.println("ERROR:" + e.getMessage());
+                    receiveError(e.getMessage());
                 }
             }while(!joined);
 
@@ -264,16 +270,20 @@ public class ClientHandler implements Runnable, VirtualView {
     public int chooseMode() {
         int choice = -1;
         do {
-            out.println("NOTIFICATION:1 -> Join existing game\n2 -> Create new game");
+            out.println(new ModeSelection().serialize());
+
             try {
                 String line = in.readLine();
                 choice = Integer.parseInt(line.trim());
-                if(choice != 1 && choice != 2)
-                    out.println("ERROR:Invalid input");
+
+                if (choice != 1 && choice != 2) {
+                    receiveError("Invalid input");
+                }
             } catch (NumberFormatException e) {
-                out.println("ERROR:Invalid input");
+                receiveError("Please enter a valid number (1 or 2)");
             } catch (IOException e) {
-                out.println("ERROR:Connection error.");
+                receiveError("Connection error");
+                break;
             }
         } while (choice != 1 && choice != 2);
 
@@ -282,13 +292,13 @@ public class ClientHandler implements Runnable, VirtualView {
 
     @Override
     public void ping() {
-        // Empty implementation for TCP
+
     }
 
     @Override
     public String selectNickname() {
         try{
-            out.println("NOTIFICATION:Enter your nickname:");
+            receiveMessage("Enter your nickname:");
             return in.readLine();
         } catch (IOException e) {
             throw new RuntimeException(e);
@@ -299,15 +309,15 @@ public class ClientHandler implements Runnable, VirtualView {
     public int selectLevel() {
         int level = -1;
         do{
-            out.println("NOTIFICATION:Select level (1 or 2):");
+            receiveMessage("Select level (1 or 2):");
             try{
                 String line = in.readLine().trim();
                 level = Integer.parseInt(line);
                 if(level != 1 && level != 2) {
-                    out.println("ERROR:Invalid level. Please select 1 or 2.");
+                    receiveError("Invalid level. Please select 1 or 2.");
                 }
             } catch (NumberFormatException e) {
-                out.println("ERROR:Invalid input. Please enter a number.");
+                receiveError("Invalid input. Please enter a number.");
             } catch (IOException e) {
                 throw new RuntimeException(e);
             }
@@ -320,15 +330,15 @@ public class ClientHandler implements Runnable, VirtualView {
     public int selectPlayersNumber() {
         int playersNumber = -1;
         do {
-            out.println("NOTIFICATION:Select the number of players (2-4):");
+            receiveMessage("Select the number of players (2-4):");
             try{
                 String line = in.readLine().trim();
                 playersNumber = Integer.parseInt(line);
                 if(playersNumber < 2 || playersNumber > 4) {
-                    out.println("ERROR:Invalid number. Please select between 2 and 4.");
+                    receiveMessage("Invalid number. Please select between 2 and 4.");
                 }
             } catch (NumberFormatException e) {
-                out.println("ERROR:Invalid input. Please enter a number.");
+                receiveMessage("Invalid input. Please enter a number.");
             } catch (IOException e) {
                 throw new RuntimeException(e);
             }
@@ -339,75 +349,86 @@ public class ClientHandler implements Runnable, VirtualView {
 
     @Override
     public String selectColor(List<String> availableColors) {
-        out.println("NOTIFICATION:Select player color from available colors:");
-        for (String c : availableColors) {
-            switch (c) {
-                case "r" -> out.println("NOTIFICATION:r -> red");
-                case "g" -> out.println("NOTIFICATION:g -> green");
-                case "b" -> out.println("NOTIFICATION:b -> blue");
-                case "y" -> out.println("NOTIFICATION:y -> yellow");
-            }
+        Map<String, String> indexToColorCode = new HashMap<>();
+
+        out.println(new ColorSelectionStart().serialize());
+
+        int index = 1;
+        for (String colorCode : availableColors) {
+            indexToColorCode.put(String.valueOf(index), colorCode);
+            out.println(new ColorOptionCommand(index, colorCode).serialize());
+            index++;
         }
 
-        String color;
+        out.println(new ColorSelectionEnd().serialize());
+
         try {
-            while (true) {
-                String line = in.readLine();
-                if (line == null) {
-                    return availableColors.getFirst();
-                }
-                line = line.trim().toLowerCase();
-                if (availableColors.contains(line)) {
-                    color = line;
-                    break;
-                } else {
-                    out.println("ERROR:Color not available. Please choose a valid color.");
-                }
+            String userInput = in.readLine();
+            String selectedColorCode = indexToColorCode.get(userInput);
+
+            if (selectedColorCode != null) {
+                return selectedColorCode;
+            } else {
+                return availableColors.get(0);
             }
         } catch (IOException e) {
-            return availableColors.getFirst();
+            return availableColors.get(0);
         }
-
-        return color;
     }
 
     @Override
-    public String selectGame(){
+    public String selectGame() {
         Set<String> activeGames = Lobby.getActiveGames();
+
         if (activeGames.isEmpty()) {
-            out.println("ERROR:No active games available, create a new one.");
+            receiveError("No active games available, create a new one.");
             return selectGameName();
         }
-        String gameName;
-        do {
-            out.println("NOTIFICATION:Insert the name of the game you want to join among these:");
-            for (String activeGame : activeGames)
-                out.println("NOTIFICATION:Room: " + activeGame);
 
+        out.println(new ActiveGamesStart().serialize());
+        for (String name : activeGames) {
+            receiveMessage("Room: " + name);
+        }
+
+        String gameName = null;
+        do {
+            out.println(new SelectGame().serialize());
             try {
                 gameName = in.readLine();
+                if (!activeGames.contains(gameName)) {
+                    receiveError("This game does not exist! Try again.");
+                    gameName = null;
+                }
             } catch (IOException e) {
-                throw new RuntimeException(e);
+                receiveError(e.getMessage());
             }
-            if (!activeGames.contains(gameName)) {
-                out.println("ERROR:This game does not exist! Try again.");
-            }
-        } while (!activeGames.contains(gameName));
+        } while (gameName == null);
 
         return gameName;
     }
 
     @Override
     public String selectGameName(){
-        out.println("NOTIFICATION:Insert your game's name:");
-        String gameName;
-        try {
-            gameName = in.readLine();
-            Lobby.createNew(gameName);
-            return gameName;
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
+        String gameName = null;
+        Set<String> activeGames = Lobby.getActiveGames();
+
+        do {
+            out.println(new GameNameCommand().serialize());
+
+            try {
+                gameName = in.readLine();
+
+                if (activeGames.contains(gameName)) {
+                    receiveError("This game name is already taken!");
+                    gameName = null;
+                }
+                else Lobby.createNew(gameName);
+            } catch (IOException e) {
+                System.out.println(e.getMessage());
+            }
+        } while (gameName == null);
+
+        return gameName;
     }
 
     @Override
@@ -442,12 +463,12 @@ public class ClientHandler implements Runnable, VirtualView {
 
     @Override
     public void receiveMessage(String message) {
-        out.println("NOTIFICATION:" + message);
+        out.println(new InfoMessage(message).serialize());
     }
 
     @Override
     public void receiveError(String err) {
-        out.println("ERROR:" + err);
+        out.println("ERROR" + err);
     }
 
     private void sendGameSnapshot(String gameName, String playerNick) {
@@ -463,7 +484,7 @@ public class ClientHandler implements Runnable, VirtualView {
         }
     }
 
-    private String createGameSnapshotJson(org.example.Game game, String playerNick) {
+    private String createGameSnapshotJson(Game game, String playerNick) {
         try {
             StringBuilder json = new StringBuilder();
             json.append("{");
@@ -472,14 +493,14 @@ public class ClientHandler implements Runnable, VirtualView {
             json.append("\"numPlayers\":").append(game.getNumPlayers()).append(",");
             json.append("\"stateName\":\"").append(game.getCurrState() != null ? game.getCurrState().stateToString() : "No action").append("\",");
 
-            org.example.Player requestingPlayer = null;
+            Player requestingPlayer = null;
             try {
                 requestingPlayer = game.getPlayerFromNickname(playerNick);
             } catch (Exception e1) {
                 try {
                     requestingPlayer = game.getPlayerFromNickname2(playerNick);
                 } catch (Exception e2) {
-                    for (org.example.Player p : game.getConnectedPlayersList()) {
+                    for (Player p : game.getConnectedPlayersList()) {
                         if (p.getNickname().equals(playerNick)) {
                             requestingPlayer = p;
                             break;
@@ -499,7 +520,7 @@ public class ClientHandler implements Runnable, VirtualView {
 
                     try {
                         if (requestingPlayer.getShip().getTookComponent() != null) {
-                            org.example.Components.Component tookComp = requestingPlayer.getShip().getTookComponent();
+                            Component tookComp = requestingPlayer.getShip().getTookComponent();
                             json.append("\"tookComponent\":{");
                             json.append("\"type\":\"").append(tookComp.getClass().getSimpleName()).append("\",");
                             json.append("\"id\":").append(tookComp.getId());
@@ -520,7 +541,7 @@ public class ClientHandler implements Runnable, VirtualView {
                 json.append("\"otherPlayers\":[");
                 boolean first = true;
                 try {
-                    for (org.example.Player p : game.getConnectedPlayersList()) {
+                    for (Player p : game.getConnectedPlayersList()) {
                         if (!p.getNickname().equals(playerNick)) {
                             if (!first) json.append(",");
                             json.append("{");
@@ -548,11 +569,11 @@ public class ClientHandler implements Runnable, VirtualView {
         }
     }
 
-    private String getColorString(java.awt.Color color) {
-        if (color.equals(java.awt.Color.RED)) return "red";
-        if (color.equals(java.awt.Color.GREEN)) return "green";
-        if (color.equals(java.awt.Color.BLUE)) return "blue";
-        if (color.equals(java.awt.Color.YELLOW)) return "yellow";
+    private String getColorString(Color color) {
+        if (color.equals(Color.RED)) return "red";
+        if (color.equals(Color.GREEN)) return "green";
+        if (color.equals(Color.BLUE)) return "blue";
+        if (color.equals(Color.YELLOW)) return "yellow";
         return "black";
     }
 }
