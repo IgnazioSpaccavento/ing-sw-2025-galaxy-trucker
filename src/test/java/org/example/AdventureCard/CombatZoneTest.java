@@ -34,8 +34,8 @@ public class CombatZoneTest {
 
         player1.setShip(new ShipOne());
         player2.setShip(new ShipOne());
-        player1.getShip().setNumAstronaut(5);
-        player2.getShip().setNumAstronaut(2);
+        //player1.getShip().setNumAstronaut(5);
+        //player2.getShip().setNumAstronaut(2);
 
         List<MutablePair<Player, Integer>> ranking = new ArrayList<>();
         ranking.add(new MutablePair<>(player1, 0));

@@ -50,12 +50,12 @@ class RemoveAstronautStateTest {
         cabine2.addAlien(Color.BLACK);
         ship1.putComponent(2, 2, cabine1);
         ship1.putComponent(1, 2, cabine2);
-        ship1.setNumAstronaut(2);
+        //ship1.setNumAstronaut(2);
 
         Cabine cabine3 = new Cabine(ConnectionType.UNIVERSAL, ConnectionType.UNIVERSAL, ConnectionType.UNIVERSAL, ConnectionType.UNIVERSAL, 3, false);
         cabine3.setNumAstronauts(1);
         ship2.putComponent(2, 2, cabine3);
-        ship2.setNumAstronaut(1);
+        //ship2.setNumAstronaut(1);
 
         Cabine cabine4 = new Cabine(ConnectionType.UNIVERSAL, ConnectionType.UNIVERSAL, ConnectionType.UNIVERSAL, ConnectionType.UNIVERSAL, 4, false);
         Cabine cabine5 = new Cabine(ConnectionType.UNIVERSAL, ConnectionType.UNIVERSAL, ConnectionType.UNIVERSAL, ConnectionType.UNIVERSAL, 5, false);
@@ -65,7 +65,7 @@ class RemoveAstronautStateTest {
         ship3.putComponent(2, 2, cabine4);
         ship3.putComponent(1, 2, cabine5);
         ship3.putComponent(3, 2, cabine6);
-        ship3.setNumAstronaut(3);
+        //ship3.setNumAstronaut(3);
 
         AbandonedShip card = new AbandonedShip(2, 100, 1, 1, 1);
         Deque<GameState> phases = new LinkedList<>();

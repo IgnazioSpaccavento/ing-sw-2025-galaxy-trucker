@@ -46,13 +46,13 @@ class ChooseAstronautStateTest {
         cabine2.addAlien(Color.BLACK); // Astronauta marrone
         ship1.putComponent(2, 2, cabine1);
         ship1.putComponent(1, 2, cabine2);
-        ship1.setNumAstronaut(2);
+        //ship1.setNumAstronaut(2);
 
         // Player2 ha 1 astronauta
         Cabine cabine3 = new Cabine(ConnectionType.UNIVERSAL, ConnectionType.UNIVERSAL, ConnectionType.UNIVERSAL, ConnectionType.UNIVERSAL, 3, false);
         cabine3.setNumAstronauts(1);
         ship2.putComponent(2, 2, cabine3);
-        ship2.setNumAstronaut(1);
+        //ship2.setNumAstronaut(1);
 
         // Player3 ha 3 astronauti
         Cabine cabine4 = new Cabine(ConnectionType.UNIVERSAL, ConnectionType.UNIVERSAL, ConnectionType.UNIVERSAL, ConnectionType.UNIVERSAL, 4, false);
@@ -63,7 +63,7 @@ class ChooseAstronautStateTest {
         ship3.putComponent(2, 2, cabine4);
         ship3.putComponent(1, 2, cabine5);
         ship3.putComponent(3, 2, cabine6);
-        ship3.setNumAstronaut(3);
+        //ship3.setNumAstronaut(3);
 
         // Inizializzazione della carta CombatZone
         CombatZone combatZone = new CombatZone(1, 1,

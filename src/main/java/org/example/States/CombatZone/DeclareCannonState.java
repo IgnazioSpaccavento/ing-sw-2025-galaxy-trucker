@@ -37,7 +37,7 @@ public class DeclareCannonState extends CombatZoneState {
             Player player = game.getRanking().get(i).getKey();
             battery.put(player, new ArrayList<>());
             cannon.put(player, new ArrayList<>());
-            power.put(player, player.getShip().getCannonStrength());
+            power.put(player, player.getShip().getSingleCannonStrength() + player.getShip().getPurpleAlien());
             if(player.getShip().getComponentType(DoubleCannon.class).isEmpty()){
                 ready.add(player);
             }

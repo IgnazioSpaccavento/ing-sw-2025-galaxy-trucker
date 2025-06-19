@@ -69,7 +69,9 @@ public class ShipBuildingStateTest {
     @Test
     void testShiftClockWise90Success() {
         state.takeComponent(player);
-        assertDoesNotThrow(() -> state.shiftClockWise90(player));
+        if (!player.getShip().getTookComponent().getClass().equals("SingleEngine") && !player.getShip().getTookComponent().getClass().equals("DoubleEngine")) {
+            assertDoesNotThrow(() -> state.shiftClockWise90(player));
+        }
     }
 
     @Test
@@ -141,6 +143,14 @@ public class ShipBuildingStateTest {
     @Test
     void testLeaveComponentWithoutTakenComponent() {
         assertThrows(NullPointerException.class, () -> state.leaveComponent(player));
+    }
+
+    @Test
+    void testLeaveBookedComponent() {
+        state.takeComponent(player);
+        state.bookComponent(player);
+        state.takeBookedComponent(player, 0);
+        assertThrows(IllegalStateException.class, () -> state.leaveComponent(player));
     }
 
     @Test

@@ -22,7 +22,6 @@ public abstract class Ship{
     private final PropertyChangeSupport support = new PropertyChangeSupport(this);
     private final Map<Class<? extends Component>, List<MutablePair<Component, Point>>> componentTypeLists;
     private final List<Component> lostComponents;
-    private int numAstronaut;
     private int bookableComponent;
     private Component tookComponent;
     private final List<Component> bookedComponents;
@@ -31,12 +30,10 @@ public abstract class Ship{
 
     public Ship() {
         this.lostComponents = new ArrayList<>();
-        this.numAstronaut = 0;
         this.bookableComponent = 2;
         this.shipMatrix = new Component[12][12];
         this.componentTypeLists = new HashMap<>();
         this.adjacencyList = new HashMap<>();
-        int numBatteries = 0;
 
         bookedComponents = new ArrayList<>(Collections.nCopies(2, null));
     }
@@ -136,9 +133,6 @@ public abstract class Ship{
     }
 
     //Setters:
-    public void setNumAstronaut(int numAstronaut){
-        this.numAstronaut = numAstronaut;
-    }
 
     public boolean isCorrectComponent(Class<? extends Component> type, Point point) {
         List<MutablePair<Component, Point>> componentPairs = getComponentType(type);
@@ -258,26 +252,6 @@ public abstract class Ship{
         return result;
     }
 
-    public double getCannonStrength() {
-        double result = 0;
-        List<MutablePair<Component, Point>> listCannons = getComponentType(SingleCannon.class);
-        for(MutablePair<Component, Point> pair : listCannons){
-            if (pair.getKey().getFront().equals(FUNCTION)) {
-                result++;
-            } else {
-                result += 0.5;
-            }
-        }
-        List<MutablePair<Component, Point>> listCabins = getComponentType(Cabine.class);
-        for(MutablePair<Component, Point> pair : listCabins){
-            Cabine cabin = (Cabine) pair.getKey();
-            if (cabin.hasPurpleAlien()) {
-                result += 2;
-            }
-        }
-        return result;
-    }
-
     public double getSingleEngineStrength(){
         double result = 0;
         List<MutablePair<Component, Point>> listEngines = getComponentType(SingleEngine.class);
@@ -285,16 +259,12 @@ public abstract class Ship{
         return result;
     }
 
-    public double getEngineStrength() {
-        double result = 0;
-        List<MutablePair<Component, Point>> listEngines = getComponentType(SingleEngine.class);
-        result += listEngines.size();
-        List<MutablePair<Component, Point>> listCabins = getComponentType(Cabine.class);
-        for(MutablePair<Component, Point> pair : listCabins){
-            Cabine cabin = (Cabine) pair.getKey();
-            if (cabin.hasBrownAlien()) {
-                result += 2;
-            }
+    public int getNumBatteries() {
+        int result = 0;
+        List<MutablePair<Component, Point>> listBatteriesComponent = getComponentType(BatteryComponent.class);
+        for(MutablePair<Component, Point> pair : listBatteriesComponent){
+            BatteryComponent batteryComponent = (BatteryComponent) pair.getKey();
+            result += batteryComponent.getAvailability();
         }
         return result;
     }
@@ -470,7 +440,7 @@ public abstract class Ship{
         for(MutablePair<Component, Point> p : vs){
             Cabine c = (Cabine) p.getKey();
             if(c.hasBrownAlien()){
-                brownAlien++;
+                brownAlien += 2;
             }
         }
         return brownAlien;
@@ -482,7 +452,7 @@ public abstract class Ship{
         for(MutablePair<Component, Point> p : vs){
             Cabine c = (Cabine) p.getKey();
             if(c.hasPurpleAlien()){
-                purpleAlien++;
+                purpleAlien += 2;
             }
         }
         return purpleAlien;

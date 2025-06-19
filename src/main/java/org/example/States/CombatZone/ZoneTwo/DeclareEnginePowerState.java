@@ -31,7 +31,7 @@ public class DeclareEnginePowerState extends CombatZoneState {
         battery = new HashMap<>();
         for(int i = 0; i<game.getRanking().size(); i++) {
             Player player = game.getRanking().get(i).getKey();
-            power.put(player, player.getShip().getEngineStrength());
+            power.put(player, player.getShip().getSingleEngineStrength() + player.getShip().getBrownAlien());
             engine.put(player, new ArrayList<>());
             battery.put(player, new ArrayList<>());
             if(player.getShip().getComponentType(DoubleEngine.class).isEmpty()){

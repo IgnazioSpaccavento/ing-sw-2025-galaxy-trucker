@@ -41,6 +41,7 @@ public class ShipBuildingState extends GameState {
     private boolean thirdTimerStarted = false;
     private boolean readyCalled = false;
     private boolean timeOut = false;
+    private boolean book = false;
 
     public ShipBuildingState(Game game) throws IOException, ParseException {
         super(game);
@@ -297,6 +298,7 @@ public class ShipBuildingState extends GameState {
             }
 
             ship.putComponent(x, y, ship.leaveComponent());
+            book = false;
             game.fireTuiMessage("Component placed successfully at (" + x + "," + y + ")");
         });
 
@@ -328,6 +330,7 @@ public class ShipBuildingState extends GameState {
 
             ship.bookComponent(ship.leaveComponent());
             game.fireTuiMessage("Component booked successfully (ID: " + component.getId() + ")");
+            book = false;
         });
 
         support.firePropertyChange("componentBooked", null, player);
@@ -343,6 +346,10 @@ public class ShipBuildingState extends GameState {
             if (pair != null && pair.getKey().equals(player)) {
                 throw new IllegalArgumentException(pair.getKey().getNickname() + "you're already ready!");
             }
+        }
+
+        if (book) {
+            throw new IllegalStateException("You cant leave a booked component!");
         }
 
         game.processPlayerAction(player.getNickname(), "leaveComponent", () -> {
@@ -432,6 +439,7 @@ public class ShipBuildingState extends GameState {
         Component bookedComponent = ship.getBookedComponent(index);
         ship.useBookedComponent(bookedComponent);
         ship.takeComponent(bookedComponent);
+        book = true;
 
         game.notifyAllViews("playerAction", player.getNickname(), "takeBookedComponent", "Booked component taken (Index: " + index + ", ID: " + bookedComponent.getId() + ")");
         game.notifyAllViews("shipUpdated", player.getNickname());

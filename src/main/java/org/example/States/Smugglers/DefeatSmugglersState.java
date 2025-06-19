@@ -29,7 +29,12 @@ public class DefeatSmugglersState extends SmugglersState {
         this.removedBatteries = 0;
         this.removedCargos = new ArrayList<>();
         this.cargoToRemove = game.getRanking().get(currentPlayer).getKey().getShip().getCargoToRemove(lostCargo);
-        this.batteriesToRemove = lostCargo - cargoToRemove.size();
+        int availableBatteries = game.getRanking().get(currentPlayer).getKey().getShip().getNumBatteries();
+        if (lostCargo - cargoToRemove.size() > availableBatteries) {
+            this.batteriesToRemove = availableBatteries;
+        } else {
+            this.batteriesToRemove = lostCargo - cargoToRemove.size();
+        }
     }
 
     public void addPropertyChangeListener(PropertyChangeListener listener) {

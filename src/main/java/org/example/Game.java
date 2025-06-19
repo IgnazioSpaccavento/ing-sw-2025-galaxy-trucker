@@ -245,22 +245,26 @@ public class Game {
             int playerIndex = getPlayerIndex(player);
             for(int i = 0; i < steps; i++){
                 int currentPosition = ranking.get(playerIndex).getValue();
-                currentPosition += 1;
+                currentPosition++;
                 ranking.get(playerIndex).setValue(currentPosition);
                 for(int j = 0; j < ranking.size(); j++){
-                    if(j != i && ranking.get(j).getValue() == currentPosition){
+                    if(j != playerIndex && ranking.get(j).getValue() == currentPosition){
                         currentPosition += 1;
                         ranking.get(playerIndex).setValue(currentPosition);
                     }
                 }
             }
+            ranking.sort(Comparator.comparing(MutablePair<Player, Integer>::getValue).reversed());
 
             int num = 18;
             if(level == 2) {num = 24;}
-            if (ranking.getFirst().getKey().equals(player) && ranking.getFirst().getValue() > num) {
-                if (ranking.getFirst().getValue()%num > ranking.getLast().getValue()) {
-                    lostPlayer(player);
-                    ranking.remove(getPlayerIndex(player));
+            if (ranking.getFirst().getKey().equals(player)) {
+                for (int i = ranking.size() - 1; i > 0; i--) {
+                    if (ranking.getFirst().getValue() - ranking.get(i).getValue() >= num) {
+                        lostPlayer(player);
+                        ranking.remove(getPlayerIndex(player));
+                        break;
+                    }
                 }
             }
         });
@@ -301,10 +305,13 @@ public class Game {
 
             int num = 18;
             if(level == 2) {num = 24;}
-            if (ranking.getLast().getKey().equals(player) && ranking.getFirst().getValue() > num) {
-                if (ranking.getFirst().getValue()%num > newPosition) {
-                    lostPlayer(player);
-                    ranking.remove(getPlayerIndex(player));
+            if (ranking.getLast().getKey().equals(player)) {
+                for (int i = 0; i < indexOfPlayer; i++) {
+                    if (ranking.get(i).getValue() - ranking.get(indexOfPlayer).getValue() >= num) {
+                        lostPlayer(player);
+                        ranking.remove(getPlayerIndex(player));
+                        break;
+                    }
                 }
             }
         });
