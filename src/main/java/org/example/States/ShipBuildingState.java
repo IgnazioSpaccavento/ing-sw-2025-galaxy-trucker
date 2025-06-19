@@ -88,35 +88,7 @@ public class ShipBuildingState extends GameState {
             scheduler.schedule(() -> {
                 game.fireTuiMessage("Third hourglass finished : TIMEOUT");
                 timeOut = true;
-                handleTimeout();
             }, 90, TimeUnit.SECONDS);
-        }
-    }
-
-    private void handleTimeout() {
-        for (Player player : game.getPlayers()) {
-            boolean isReady = initialRanking.stream()
-                    .anyMatch(pair -> pair.getKey().equals(player));
-            if (!isReady) {
-                int pos = initialRanking.size() + 1;
-                initialRanking.add(new MutablePair<>(player, pos));
-                manageShipError(player);
-            }
-        }
-
-        game.setRanking(initialRanking);
-        if (game.getLevel() == 1) {
-            try {
-                game.setNewGameState(new DrawCardState(game));
-            } catch (Exception e) {
-                game.fireTuiMessage("Error transitioning to Draw Card state: " + e.getMessage());
-            }
-        } else {
-            try {
-                game.setNewGameState(new PopulateShipState(game));
-            } catch (Exception e) {
-                game.fireTuiMessage("Error transitioning to Populate Ship state: " + e.getMessage());
-            }
         }
     }
 
@@ -142,12 +114,29 @@ public class ShipBuildingState extends GameState {
                     boolean compatible = checkCompatibility(player, i, j);
                     boolean inFront = inFrontOfCannonEngine(player, i, j);
                     if (!putable || !compatible || inFront) {
-                        ship.loseComponent(i, j);
+                        if (game.getLevel() == 1) {
+                            throw new IllegalArgumentException("Ship has an error!");
+                        } else {
+                            ship.loseComponent(i, j);
+                        }
                     }
                 }
             }
         }
         game.notifyAllViews("shipUpdated", player.getNickname());
+    }
+
+    public void correctRanking(int i) {
+        if (i == initialRanking.size()) {
+            return;
+        }
+        Player player = initialRanking.get(i + 1).getKey();
+        if (i == 0) {
+            initialRanking.set(i, new MutablePair<>(player, 5));
+        } else {
+            initialRanking.set(i, new MutablePair<>(player, 4 - i));
+        }
+        correctRanking(i+1);
     }
 
     @Override
@@ -157,13 +146,13 @@ public class ShipBuildingState extends GameState {
 
     @Override
     public void finishShip(Player player, int position) {
-        if (timeOut) {
-            throw new IllegalStateException("Time out!");
+        if (game.getLevel() == 1) {
+            throw new IllegalStateException("Wrong State: finishShip not available in Ship Building in level 1");
         }
 
         for (MutablePair<Player, Integer> pair : initialRanking) {
             if (pair != null && pair.getKey().equals(player)) {
-                throw new IllegalArgumentException("Player is already ready!");
+                throw new IllegalArgumentException(pair.getKey().getNickname() + "you're already ready!");
             }
         }
 
@@ -175,41 +164,29 @@ public class ShipBuildingState extends GameState {
             throw new IllegalArgumentException("Position already taken");
         }
 
-        if (game.getLevel() == 1) {
-            if (position == 1) {
-                initialRanking.set(0, new MutablePair<>(player, 5));
-            } else {
-                initialRanking.set(position - 1, new MutablePair<>(player, 5 - position));
-            }
-        } else {
-            if (position == 1) {
-                initialRanking.set(0, new MutablePair<>(player, 7));
-            } else if(position == 2) {
-                initialRanking.set(1, new MutablePair<>(player, 4));
-            }else {
-                initialRanking.set(position - 1, new MutablePair<>(player, 5 - position));
-            }
-            initialRanking.set(position - 1, new MutablePair<>(player, position + 2));
+        if (position == 1) {
+            initialRanking.set(0, new MutablePair<>(player, 7));
+        } else if(position == 2) {
+            initialRanking.set(1, new MutablePair<>(player, 4));
+        }else {
+            initialRanking.set(position - 1, new MutablePair<>(player, 5 - position));
         }
+        initialRanking.set(position - 1, new MutablePair<>(player, position + 2));
 
-        manageShipError(player);
+        readyCalled = true;
+        tryStartThirdTimer();
 
-        if (game.getLevel() == 2) {
-            readyCalled = true;
-            tryStartThirdTimer();
-        }
 
         game.notifyAllViews("playerAction", player.getNickname(), "ready", "Player is ready");
         game.notifyAllViews("shipUpdated", player.getNickname());
 
         if (!initialRanking.contains(null)) {
+            for (MutablePair<Player, Integer> pair : initialRanking) {
+                manageShipError(pair.getKey());
+            }
             game.setRanking(initialRanking);
             try {
-                if (game.getLevel() == 1) {
-                    game.setNewGameState(new DrawCardState(game));
-                } else {
-                    game.setNewGameState(new PopulateShipState(game));
-                }
+                game.setNewGameState(new PopulateShipState(game));
             } catch (Exception e) {
                 game.fireTuiMessage("Error transitioning to next state: " + e.getMessage());
             }
@@ -219,9 +196,60 @@ public class ShipBuildingState extends GameState {
     }
 
     @Override
+    public void ready(Player player) {
+        if (game.getLevel() == 2) {
+            throw new IllegalStateException("Wrong State: ready not available in Ship Building in level 2");
+        }
+        for (MutablePair<Player, Integer> pair : initialRanking) {
+            if (pair != null && pair.getKey().equals(player)) {
+                throw new IllegalArgumentException(pair.getKey().getNickname() + "you're already ready!");
+            }
+        }
+
+        for (int i = 0; i < initialRanking.size(); i++) {
+            if (initialRanking.get(i) == null) {
+                if (i == 0) {
+                    initialRanking.set(i, new MutablePair<>(player, 5));
+                } else {
+                    initialRanking.set(i, new MutablePair<>(player, 4 - i));
+                }
+            }
+        }
+
+        game.notifyAllViews("playerAction", player.getNickname(), "ready", "Player is ready");
+        game.notifyAllViews("shipUpdated", player.getNickname());
+
+        if (!initialRanking.contains(null)) {
+            for (int i = 0; i < initialRanking.size(); i++) {
+                try {
+                    manageShipError(initialRanking.get(i).getKey());
+                } catch (IllegalArgumentException _) {
+                    initialRanking.set(i, null);
+                    correctRanking(i);
+                    game.fireTuiMessage(initialRanking.get(i).getKey().getNickname() + "Correct your ship!");
+                }
+            }
+            game.setRanking(initialRanking);
+
+            try {
+                game.setNewGameState(new DrawCardState(game));
+            } catch (Exception e) {
+                game.fireTuiMessage("Error transitioning to next state: " + e.getMessage());
+            }
+        }
+        support.firePropertyChange("playerReady", null, player);
+    }
+
+    @Override
     public void takeComponent(Player player) {
         if (timeOut) {
             throw new IllegalStateException("Time out!");
+        }
+
+        for (MutablePair<Player, Integer> pair : initialRanking) {
+            if (pair != null && pair.getKey().equals(player)) {
+                throw new IllegalArgumentException(pair.getKey().getNickname() + "you're already ready!");
+            }
         }
 
         game.processPlayerAction(player.getNickname(), "takeComponent", () -> {
@@ -249,6 +277,13 @@ public class ShipBuildingState extends GameState {
         if (timeOut) {
             throw new IllegalStateException("Time out!");
         }
+
+        for (MutablePair<Player, Integer> pair : initialRanking) {
+            if (pair != null && pair.getKey().equals(player)) {
+                throw new IllegalArgumentException(pair.getKey().getNickname() + "you're already ready!");
+            }
+        }
+
         if (x >= 10 || x <= 4 || y >= 11 || y <= 3)
             throw new NullPointerException("That's not even an existing point in the Universe!");
 
@@ -262,14 +297,6 @@ public class ShipBuildingState extends GameState {
                 throw new IllegalArgumentException("Cannot place component at this position!");
             }
 
-            if (!checkCompatibility(player, x, y)) {
-                throw new IllegalArgumentException("Component is not compatible with adjacent components!");
-            }
-
-            if (inFrontOfCannonEngine(player, x, y)) {
-                throw new IllegalArgumentException("Cannot place component in front of cannon or engine!");
-            }
-
             ship.putComponent(x, y, ship.leaveComponent());
             game.fireTuiMessage("Component placed successfully at (" + x + "," + y + ")");
         });
@@ -281,6 +308,12 @@ public class ShipBuildingState extends GameState {
     public void bookComponent(Player player) {
         if (timeOut) {
             throw new IllegalStateException("Time out!");
+        }
+
+        for (MutablePair<Player, Integer> pair : initialRanking) {
+            if (pair != null && pair.getKey().equals(player)) {
+                throw new IllegalArgumentException(pair.getKey().getNickname() + "you're already ready!");
+            }
         }
 
         game.processPlayerAction(player.getNickname(), "bookComponent", () -> {
@@ -307,6 +340,12 @@ public class ShipBuildingState extends GameState {
             throw new IllegalStateException("Time out!");
         }
 
+        for (MutablePair<Player, Integer> pair : initialRanking) {
+            if (pair != null && pair.getKey().equals(player)) {
+                throw new IllegalArgumentException(pair.getKey().getNickname() + "you're already ready!");
+            }
+        }
+
         game.processPlayerAction(player.getNickname(), "leaveComponent", () -> {
             Ship ship = player.getShip();
             Component tookComponent = ship.getTookComponent();
@@ -329,6 +368,12 @@ public class ShipBuildingState extends GameState {
             throw new IllegalStateException("Time out!");
         }
 
+        for (MutablePair<Player, Integer> pair : initialRanking) {
+            if (pair != null && pair.getKey().equals(player)) {
+                throw new IllegalArgumentException(pair.getKey().getNickname() + "you're already ready!");
+            }
+        }
+
         game.processPlayerAction(player.getNickname(), "shiftComponent", () -> {
             Component tookComponent = player.getShip().getTookComponent();
             if (tookComponent == null) {
@@ -347,6 +392,13 @@ public class ShipBuildingState extends GameState {
     public List<AdventureCard> pickDeck(Player player, int deckIndex) {
         if (timeOut)
             throw new IllegalStateException("Time out!");
+
+        for (MutablePair<Player, Integer> pair : initialRanking) {
+            if (pair != null && pair.getKey().equals(player)) {
+                throw new IllegalArgumentException(pair.getKey().getNickname() + "you're already ready!");
+            }
+        }
+
         if (deckIndex == 0)
             throw new IllegalArgumentException("This is a secret yet!");
         if (deckIndex > 3 || deckIndex < 0)
@@ -366,6 +418,13 @@ public class ShipBuildingState extends GameState {
         if (timeOut) {
             throw new IllegalStateException("Time out!");
         }
+
+        for (MutablePair<Player, Integer> pair : initialRanking) {
+            if (pair != null && pair.getKey().equals(player)) {
+                throw new IllegalArgumentException(pair.getKey().getNickname() + "you're already ready!");
+            }
+        }
+
         Ship ship = player.getShip();
         if (ship.getBookableComponent() == 2)
             throw new NullPointerException("You haven't booked any component yet!");
@@ -506,11 +565,6 @@ public class ShipBuildingState extends GameState {
                 Thread.currentThread().interrupt();
             }
         }
-    }
-
-    @Override
-    public void ready(Player player) {
-        throw new IllegalStateException("Wrong State: ready not available in Ship Building");
     }
 
     @Override
