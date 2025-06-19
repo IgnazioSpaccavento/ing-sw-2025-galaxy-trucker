@@ -89,7 +89,9 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
                     break;
                 }
 
+                System.out.println(associatedPlayer.getNickname());
                 processCommand(input, associatedPlayer.getNickname());
+
 
             } catch (Exception e) {
                 ui.displayError("Command failed: " + e.getMessage());
@@ -201,6 +203,7 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
     }
 
     private void handleFinishCommand(String[] phrase, String nickname) throws RemoteException {
+        System.out.println(nickname + "1");
         if (phrase.length == 3 && phrase[1].equals("ship")) {
             stub.createNewRequest(gameName, new FinishShipRequest(nickname, parseInt(phrase[2])));
 

@@ -610,4 +610,5 @@ public class RMIServer implements VirtualServer {
             System.err.println("Error unregistering view: " + e.getMessage());
         }
     }
+
 }
