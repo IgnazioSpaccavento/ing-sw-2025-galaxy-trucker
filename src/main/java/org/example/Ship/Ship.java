@@ -38,7 +38,7 @@ public abstract class Ship{
         this.adjacencyList = new HashMap<>();
         int numBatteries = 0;
 
-        bookedComponents = new ArrayList<>();
+        bookedComponents = new ArrayList<>(Collections.nCopies(2, null));
     }
 
     public void addPropertyChangeListener(PropertyChangeListener pcl) {
@@ -72,8 +72,12 @@ public abstract class Ship{
     public int getBookableComponent(){return bookableComponent;}
 
     public void bookComponent(Component component){
-        bookedComponents.add(component);
         bookableComponent--;
+        if (bookedComponents.getFirst() == null) {
+            bookedComponents.set(0, component);
+        } else {
+            bookedComponents.set(1, component);
+        }
     }
     public List<Component> getBookedComponents(){return bookedComponents;}
 
@@ -83,7 +87,11 @@ public abstract class Ship{
 
     public void useBookedComponent(Component component){
         bookableComponent++;
-        bookedComponents.remove(component);
+        if (bookedComponents.getFirst() == component) {
+            bookedComponents.set(0, null);
+        } else {
+            bookedComponents.set(1, null);
+        }
     }
 
     public void takeComponent(Component component){

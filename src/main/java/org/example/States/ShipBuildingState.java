@@ -55,7 +55,6 @@ public class ShipBuildingState extends GameState {
             this.allTheComponents = game.getAllComponents();
             smallDecks1 = game.getSmallDecks();
         }
-
         this.smallDecks = smallDecks1;
         uncoveredComponents = new ArrayList<>();
         initialRanking = new ArrayList<>(Collections.nCopies(game.getNumPlayers(), null));
@@ -109,7 +108,7 @@ public class ShipBuildingState extends GameState {
                 boolean back = ship.getComponent(i + 1, j).getId() == -1 || ship.getComponent(i + 1, j).getId() == -2;
                 boolean left = ship.getComponent(i, j - 1).getId() == -1 || ship.getComponent(i, j - 1).getId() == -2;
 
-                if (i != 7 && j != 7 && (ship.getComponent(i, j).getId() != -1 && ship.getComponent(i, j).getId() != -2) && (!front || !right || !back || !left)) {
+                if (!(i == 7 && j == 7) && (ship.getComponent(i, j).getId() != -1 && ship.getComponent(i, j).getId() != -2) && (!front || !right || !back || !left)) {
                     boolean putable = checkPutable(player, i, j);
                     boolean compatible = checkCompatibility(player, i, j);
                     boolean inFront = inFrontOfCannonEngine(player, i, j);
@@ -404,10 +403,7 @@ public class ShipBuildingState extends GameState {
         if (deckIndex > 3 || deckIndex < 0)
             throw new IllegalArgumentException("Not valid index of deck!");
 
-        game.notifyAllViews("playerAction",
-                player.getNickname(),
-                "pickDeck",
-                "Deck " + deckIndex + " picked");
+        game.notifyAllViews("playerAction", player.getNickname(), "pickDeck", "Deck " + deckIndex + " picked");
 
         support.firePropertyChange("deckPicked", null, deckIndex);
         return smallDecks.get(deckIndex);
@@ -428,7 +424,7 @@ public class ShipBuildingState extends GameState {
         Ship ship = player.getShip();
         if (ship.getBookableComponent() == 2)
             throw new NullPointerException("You haven't booked any component yet!");
-        if (index != 0 && index != 1)
+        if (index < 0 || index > 1)
             throw new IndexOutOfBoundsException("Choose 0 or 1");
         if (ship.getBookedComponent(index) == null)
             throw new NullPointerException("Wrong index");
@@ -460,7 +456,6 @@ public class ShipBuildingState extends GameState {
     public boolean checkCompatibility(Player player, int x, int y) {
         Ship ship = player.getShip();
         Component temp = ship.getTookComponent();
-
         if (temp == null) return false;
 
         ConnectionType front = temp.getFront();
@@ -482,6 +477,9 @@ public class ShipBuildingState extends GameState {
         ConnectionType rightComponentConnection = rightComponent.getLeft();
         ConnectionType backComponentConnection = backComponent.getFront();
         ConnectionType leftComponentConnection = leftComponent.getRight();
+
+        System.out.println(left);
+        System.out.println(leftComponentConnection);
 
         boolean frontCheck = (frontId == -1 || frontId == -2) || front.checkCompatibility(frontComponentConnection);
         boolean rightCheck = (rightId == -1 || rightId == -2) || right.checkCompatibility(rightComponentConnection);
@@ -512,7 +510,7 @@ public class ShipBuildingState extends GameState {
         }
 
         if (uncoveredComponents.isEmpty()) {
-            throw new IllegalStateException("No uncovered components available!");
+            throw new IllegalArgumentException("No uncovered components available!");
         }
 
         if (index < 0 || index >= uncoveredComponents.size()) {

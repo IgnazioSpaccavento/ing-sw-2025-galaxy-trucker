@@ -53,4 +53,5 @@ public interface VirtualServer extends Remote {
 
     void registerForUpdates(String gameName, VirtualView view) throws RemoteException;
     void unregisterFromUpdates(String gameName, VirtualView view) throws RemoteException;
+    void finishShip(String gameName, String nickname, int position) throws RemoteException;
 }

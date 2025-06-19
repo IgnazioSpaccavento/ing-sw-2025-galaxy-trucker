@@ -96,7 +96,6 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
             } catch (Exception e) {
                 ui.displayError("Command failed: " + e.getMessage());
                 System.err.println("Command processing error: " + e.getMessage());
-                e.printStackTrace();
             }
 
         } while (true);
@@ -222,7 +221,6 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
                     performImmediateSync();
                 } catch (Exception e) {
                     ui.displayError("Error syncing after take: " + e.getMessage());
-                    e.printStackTrace();
                 }
             }).start();
 

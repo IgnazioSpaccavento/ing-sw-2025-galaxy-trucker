@@ -5,7 +5,6 @@ import org.example.Main.ServerManager;
 import java.rmi.RemoteException;
 
 public class AddCargoRequest extends ClientRequest{
-    String nickname;
     String color;
     int x, y;
 

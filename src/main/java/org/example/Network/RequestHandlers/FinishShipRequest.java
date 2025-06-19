@@ -5,7 +5,6 @@ import org.example.Main.ServerManager;
 import java.rmi.RemoteException;
 
 public class FinishShipRequest extends ClientRequest {
-    String nickname;
     int position;
 
     public FinishShipRequest(String nickname, int position) {

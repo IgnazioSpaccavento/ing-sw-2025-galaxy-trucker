@@ -178,7 +178,6 @@ public class TUIController implements ViewController {
         forceUpdate();
     }
 
-    @Override
     public void updateGameView() {
         forceUpdate();
     }

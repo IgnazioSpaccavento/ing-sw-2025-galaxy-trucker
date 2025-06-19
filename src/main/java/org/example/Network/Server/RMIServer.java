@@ -611,4 +611,9 @@ public class RMIServer implements VirtualServer {
         }
     }
 
+    @Override
+    public void finishShip(String gameName, String nickname, int position) throws RemoteException {
+        Lobby.getExisting(gameName).takeBookedComponent(nickname, position);
+    }
+
 }

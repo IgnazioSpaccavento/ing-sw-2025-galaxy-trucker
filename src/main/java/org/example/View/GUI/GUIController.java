@@ -234,7 +234,6 @@ public class GUIController implements ViewController, Initializable {
 
     }
 
-
     @FXML
     private void handleCreateGame() {
         System.out.println("handleCreateGame called");

@@ -12,4 +12,6 @@ public interface ViewController extends PropertyChangeListener {
 
     void updateGameView();
     void setGameContext(Object game, Object player);
+
+
 }

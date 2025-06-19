@@ -5,7 +5,6 @@ import org.example.Main.ServerManager;
 import java.rmi.RemoteException;
 
 public class RemoveBatteryRequest extends ClientRequest{
-    String nickname;
     int x, y;
 
     public RemoveBatteryRequest(String nickname, int x, int y) {
