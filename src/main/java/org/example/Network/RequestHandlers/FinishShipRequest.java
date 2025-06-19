@@ -14,5 +14,7 @@ public class FinishShipRequest extends ClientRequest {
     }
 
     @Override
-    public void handle(ServerManager server) throws RemoteException {server.finishShip(nickname, position);}
+    public void handle(ServerManager server) throws RemoteException {
+        server.finishShip(nickname, position);
+    }
 }

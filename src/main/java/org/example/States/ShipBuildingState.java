@@ -136,6 +136,7 @@ public class ShipBuildingState extends GameState {
         } else {
             initialRanking.set(i, new MutablePair<>(player, 4 - i));
         }
+        initialRanking.set(i + 1, null);
         correctRanking(i+1);
     }
 
@@ -171,14 +172,12 @@ public class ShipBuildingState extends GameState {
         }else {
             initialRanking.set(position - 1, new MutablePair<>(player, 5 - position));
         }
-        initialRanking.set(position - 1, new MutablePair<>(player, position + 2));
 
         readyCalled = true;
         tryStartThirdTimer();
 
-
-        game.notifyAllViews("playerAction", player.getNickname(), "ready", "Player is ready");
-        game.notifyAllViews("shipUpdated", player.getNickname());
+//        game.notifyAllViews("playerAction", player.getNickname(), "ready", "Player is ready");
+//        game.notifyAllViews("shipUpdated", player.getNickname());
 
         if (!initialRanking.contains(null)) {
             for (MutablePair<Player, Integer> pair : initialRanking) {
@@ -213,6 +212,7 @@ public class ShipBuildingState extends GameState {
                 } else {
                     initialRanking.set(i, new MutablePair<>(player, 4 - i));
                 }
+                break;
             }
         }
 

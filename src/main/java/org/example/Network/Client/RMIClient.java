@@ -202,14 +202,8 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
 
     private void handleFinishCommand(String[] phrase, String nickname) throws RemoteException {
         if (phrase.length == 3 && phrase[1].equals("ship")) {
-            try {
-                stub.createNewRequest(gameName, new FinishShipRequest(nickname, parseInt(phrase[2])));
+            stub.createNewRequest(gameName, new FinishShipRequest(nickname, parseInt(phrase[2])));
 
-                scheduleDelayedSyncWithDelay(200);
-
-            } catch (NumberFormatException e) {
-                ui.displayError("Usage: finish ship <position>");
-            }
         } else {
             ui.displayError("Usage: finish ship");
         }

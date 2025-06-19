@@ -672,16 +672,27 @@ public class ServerManager {
     }
 
     public void finishShip(String nickname, int position) {
-        Player player = playerMap.get(nickname);
-        VirtualView client = clientMap.get(nickname);
         try {
+            Player player = playerMap.get(nickname);
+            VirtualView client = clientMap.get(nickname);
+
+            if (player == null) {
+                throw new IllegalStateException("Player not found: " + nickname);
+            }
+
+            if (client == null) {
+                throw new IllegalStateException("Client not found: " + nickname);
+            }
+
             controller.finishShip(player, position);
+
             try {
                 client.receiveMessage("You're ready, you're at " + position + " position");
             } catch (RemoteException e) {
                 manageDisconnection(client);
             }
         } catch (IllegalArgumentException e) {
+            VirtualView client = clientMap.get(nickname);
             try {
                 client.receiveError(e.getMessage());
             } catch (RemoteException e1) {
@@ -906,7 +917,6 @@ public class ServerManager {
         try {
             Player player = playerMap.get(nickname);
             VirtualView client = clientMap.get(nickname);
-
             if (player == null) {
                 throw new IllegalStateException("Player not found: " + nickname);
             }

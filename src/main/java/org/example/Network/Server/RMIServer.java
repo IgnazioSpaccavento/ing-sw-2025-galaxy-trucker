@@ -258,7 +258,6 @@ public class RMIServer implements VirtualServer {
                         snapshot.setTookComponent(tookComponentData);
                     } else {
                         snapshot.setTookComponent(null);
-                        System.err.println("SERVER: No took component for player " + player.getNickname());
                     }
                 } catch (Exception e) {
                     System.err.println("Error getting took component: " + e.getMessage());
