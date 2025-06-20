@@ -9,23 +9,19 @@ public class TUIScreenBuffer {
     private final int height;
     private final char[][] buffer;
     private final String[][] colorBuffer;
-    private boolean hasChanges;
     
     // Codici colore ANSI
     public static final String COLOR_RESET = "\u001B[0m";
     
-    // Ottimizzazioni per il rendering
+    // StringBuilder riutilizzabile per il rendering per ottimizzare le performance
     private StringBuilder renderBuilder;
-    private String lastRenderedFrame;
     
     public TUIScreenBuffer(int width, int height) {
         this.width = width;
         this.height = height;
         this.buffer = new char[height][width];
         this.colorBuffer = new String[height][width];
-        this.hasChanges = true;
-        this.renderBuilder = new StringBuilder(width * height * 2); // Pre-allocazione
-        this.lastRenderedFrame = "";
+        this.renderBuilder = new StringBuilder(width * height * 2); // Pre-allocazione per performance
         
         // Inizializza il buffer con spazi vuoti
         clear();
@@ -41,7 +37,6 @@ public class TUIScreenBuffer {
                 colorBuffer[y][x] = COLOR_RESET;
             }
         }
-        hasChanges = true;
     }
 
     /**
@@ -54,7 +49,6 @@ public class TUIScreenBuffer {
                 colorBuffer[y][x] = COLOR_RESET;
             }
         }
-        hasChanges = true;
     }
 
     /**
@@ -76,7 +70,6 @@ public class TUIScreenBuffer {
                 if (buffer[y][x + i] != newChar || !color.equals(colorBuffer[y][x + i])) {
                     buffer[y][x + i] = newChar;
                     colorBuffer[y][x + i] = color;
-                    hasChanges = true;
                 }
             }
         }
@@ -171,7 +164,6 @@ public class TUIScreenBuffer {
         }
         
         String result = renderBuilder.toString();
-        lastRenderedFrame = result;
         return result;
     }
 
@@ -182,7 +174,6 @@ public class TUIScreenBuffer {
         if (x >= 0 && x < width && y >= 0 && y < height) {
             if (buffer[y][x] != c) {
                 buffer[y][x] = c;
-                hasChanges = true;
             }
         }
     }
@@ -195,7 +186,6 @@ public class TUIScreenBuffer {
             if (buffer[y][x] != c || !java.util.Objects.equals(colorBuffer[y][x], colorCode)) {
                 buffer[y][x] = c;
                 colorBuffer[y][x] = colorCode;
-                hasChanges = true;
             }
         }
     }
@@ -210,42 +200,11 @@ public class TUIScreenBuffer {
         return ' ';
     }
 
-    /**
-     * Ottiene il codice colore alla posizione specificata
-     */
-    public String getColorCode(int x, int y) {
-        if (x >= 0 && x < width && y >= 0 && y < height) {
-            return colorBuffer[y][x];
-        }
-        return null;
-    }
-
     public int getWidth() {
         return width;
     }
 
     public int getHeight() {
         return height;
-    }
-
-    public boolean hasChanges() {
-        return hasChanges;
-    }
-
-    public void markAsRendered() {
-        hasChanges = false;
-    }
-
-    /**
-     * Copia il contenuto di un altro buffer in questo buffer
-     */
-    public void copyFrom(TUIScreenBuffer other, int offsetX, int offsetY) {
-        for (int y = 0; y < other.height && (offsetY + y) < this.height; y++) {
-            for (int x = 0; x < other.width && (offsetX + x) < this.width; x++) {
-                if (offsetY + y >= 0 && offsetX + x >= 0) {
-                    setChar(offsetX + x, offsetY + y, other.buffer[y][x], other.colorBuffer[y][x]);
-                }
-            }
-        }
     }
 } 

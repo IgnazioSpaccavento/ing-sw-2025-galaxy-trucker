@@ -41,6 +41,7 @@ org/example/States/Slavers/DefeatSlaversState.class
 org/example/Network/RequestHandlers/LeaveComponentRequest.class
 org/example/Network/RequestHandlers/DeclareDoubleCannonRequest.class
 org/example/Network/RequestHandlers/PassRequest.class
+org/example/View/TUI/TUIRenderer.class
 org/example/States/AbandonedStation/CargoStation.class
 org/example/Components/Empty.class
 org/example/View/TUI/StateViews/DeclareCannonPowerStateSlaversTUIView.class
@@ -62,6 +63,7 @@ org/example/View/TUI/StateViews/NoActionStateTUIView.class
 org/example/Network/RequestHandlers/PickSmallDeckRequest.class
 org/example/View/TUI/TUIView.class
 org/example/Network/RequestHandlers/ChoosePlanetRequest.class
+org/example/View/TUI/TUIScreenBuffer.class
 org/example/AdventureCard/CombatZone$Zone.class
 org/example/View/TUI/StateViews/CargoStationTUIView.class
 org/example/AdventureCard/ExternalAttack/CannonFire.class
@@ -71,6 +73,7 @@ org/example/View/GUI/GUIView.class
 org/example/Main/ServerManager.class
 org/example/AdventureCard/AbandonedStation.class
 org/example/States/AbandonedStation/AbandonedStationState.class
+org/example/View/TUI/StateViews/StateTUIView.class
 org/example/View/TUI/StateViews/DefendCannonFireStateTUIView.class
 org/example/States/AbandonedShip/RemoveAstronautState.class
 org/example/Player.class
@@ -114,7 +117,6 @@ org/example/States/AbandonedShip/LandShip.class
 org/example/AdventureCard/CombatZone$Cause.class
 org/example/Network/Client/TCPClient$1.class
 org/example/States/AbandonedStation/LandStation.class
-org/example/States/Smugglers/DeclareCannonPowerState.class
 org/example/View/TUI/StateViews/LandShipTUIView.class
 org/example/FlightDashboard/FlightDashboardOne.class
 org/example/Network/RequestHandlers/AddBatteryRequest.class
@@ -138,6 +140,7 @@ org/example/Network/Client/RMIClient.class
 org/example/Network/Client/RMIClient$1.class
 org/example/AdventureCard/ExternalAttack/Meteor.class
 org/example/Network/DTO/ComponentData.class
+org/example/View/TUI/TUIRenderThread.class
 org/example/Network/RequestHandlers/ShiftComponentRequest.class
 org/example/Components/Component$1.class
 org/example/View/TUI/StateViews/DeclareCannonStateTUIView.class

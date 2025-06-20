@@ -5,9 +5,8 @@ package org.example.View.TUI;
  * Gestisce il loop di rendering e la sincronizzazione con il buffer dello schermo.
  */
 public class TUIRenderThread extends Thread {
-    private static final int TARGET_FPS = 60;
-    private static final long FRAME_TIME_MS = 1000 / TARGET_FPS; // ~16.67ms per frame
-    private static final long FRAME_TIME_NS = 1_000_000_000 / TARGET_FPS; // ~16.67ms in nanosecondi
+    private static final int TARGET_FPS = 15;
+    private static final long FRAME_TIME_NS = 1_000_000_000 / TARGET_FPS;
     
     private final TUIRenderer renderer;
     private volatile boolean running;
@@ -15,7 +14,7 @@ public class TUIRenderThread extends Thread {
     private long frameCount;
     private long lastFpsTime;
     private int currentFps;
-    private long lastFrameTime;
+    private final long targetFrameTime; // Tempo target per frame in nanosecondi (60 FPS = 16.67ms)
 
     public TUIRenderThread(TUIRenderer renderer) {
         this.renderer = renderer;
@@ -24,7 +23,7 @@ public class TUIRenderThread extends Thread {
         this.frameCount = 0;
         this.lastFpsTime = System.nanoTime();
         this.currentFps = 0;
-        this.lastFrameTime = 0;
+        this.targetFrameTime = FRAME_TIME_NS;
         setName("TUI-Render-Thread");
         setDaemon(true); // Thread daemon per non bloccare l'uscita dell'applicazione
     }
@@ -57,9 +56,8 @@ public class TUIRenderThread extends Thread {
                 // Calcola il tempo di attesa per mantenere i 60 FPS
                 long frameEndTime = System.nanoTime();
                 long frameTime = frameEndTime - frameStartTime;
-                lastFrameTime = frameTime;
                 
-                long sleepTime = FRAME_TIME_NS - frameTime;
+                long sleepTime = targetFrameTime - frameTime;
                 if (sleepTime > 0) {
                     try {
                         // Converte nanosecondi in millisecondi e nanosecondi
@@ -137,25 +135,5 @@ public class TUIRenderThread extends Thread {
      */
     public int getCurrentFps() {
         return currentFps;
-    }
-
-    /**
-     * Ottiene il numero totale di frame renderizzati
-     */
-    public long getTotalFrames() {
-        return frameCount;
-    }
-
-    /**
-     * Forza un frame di rendering immediato (utile per debug)
-     */
-    public void forceRender() {
-        if (running && !paused) {
-            try {
-                renderer.render();
-            } catch (Exception e) {
-                System.err.println("Errore nel rendering forzato: " + e.getMessage());
-            }
-        }
     }
 } 
