@@ -20,7 +20,6 @@ import java.util.concurrent.CompletableFuture;
 
 public class GUIController implements ViewController {
 
-    // Elementi FXML principali
     @FXML private VBox serverIpVBox;
     @FXML private TextField serverIpField;
     @FXML private VBox createGameBox;
@@ -34,13 +33,11 @@ public class GUIController implements ViewController {
     @FXML private Label statusLabel;
     @FXML private HBox modeSelectionBox;
 
-    // Elementi per input generico
     @FXML private VBox genericInputBox;
     @FXML private Label inputPromptLabel;
     @FXML private TextField inputTextField;
     @FXML private ComboBox<String> inputOptionsComboBox;
 
-    // Elementi per creazione gioco
     @FXML private HBox numPlayersButtonsBox;
     @FXML private Button numPlayers2Button;
     @FXML private Button numPlayers3Button;
@@ -48,7 +45,6 @@ public class GUIController implements ViewController {
     @FXML private HBox createColorButtonsBox;
     @FXML private HBox joinColorButtonsBox;
 
-    // Elementi per input dedicati
     @FXML private VBox selectNicknameBox;
     @FXML private Label selectNicknamePromptLabel;
     @FXML private TextField selectNicknameField;
@@ -75,17 +71,14 @@ public class GUIController implements ViewController {
     @FXML private Label selectColorPromptLabel;
     @FXML private HBox selectColorButtonsBox;
 
-    // Elementi per lobby
     @FXML private Label welcomeLabel;
     @FXML private VBox gameCreatedBox;
     @FXML private Label gameCreatedLabel;
     @FXML private Button startGameButton;
     @FXML private Label playersWaitingLabel;
 
-    // Elementi opzionali
     @FXML private VBox gameCommandBox;
 
-    // Elementi per Ship Building (aggiunti)
     @FXML private ScrollPane shipTilesScrollPane;
     @FXML private GridPane shipTilesGridPane;
     @FXML private Label shipInfoLabel;
@@ -96,14 +89,12 @@ public class GUIController implements ViewController {
     @FXML private Label selectedTileLabel;
     @FXML private Label componentsCountLabel;
 
-    // Variabili di stato
     private Stage stage;
     private CompletableFuture<String> userInputFuture;
     private CompletableFuture<Integer> intInputFuture;
     private CompletableFuture<Integer> selectOptionFuture;
     private CompletableFuture<Integer> gameModeSelectionFuture;
 
-    // Variabili per selezioni
     private Integer selectedNumPlayers;
     private String selectedCreateColor;
     private String selectedJoinColor;
@@ -112,28 +103,23 @@ public class GUIController implements ViewController {
     private String selectedGeneralColorInput;
     private List<String> currentSelectColorOptions;
 
-    // Strutture dati
     private List<Region> allMainContentPanes;
     private Set<String> activeGameNames = new HashSet<>();
     private boolean gameStarted = false;
 
-    // Finestra Ship Building
     private Stage shipBuildingStage;
 
     @FXML
     public void initialize() {
-        // Inizializza la lista dei pannelli principali
         allMainContentPanes = new ArrayList<>(Arrays.asList(
                 serverIpVBox, modeSelectionBox, createGameBox, joinGameBox, genericInputBox,
                 selectNicknameBox, selectGameNameInputBox, selectLevelBox, selectPlayersNumberBox, selectColorBox,
                 statusLabel
         ));
 
-        // Aggiungi elementi opzionali se esistono
         if (gameCreatedBox != null) allMainContentPanes.add(gameCreatedBox);
         if (gameCommandBox != null) allMainContentPanes.add(gameCommandBox);
 
-        // Nascondi tutti i pannelli inizialmente
         for (Region pane : allMainContentPanes) {
             if (pane != null) {
                 pane.setVisible(false);
@@ -141,7 +127,6 @@ public class GUIController implements ViewController {
             }
         }
 
-        // Inizializza variabili di selezione
         selectedNumPlayers = null;
         selectedCreateColor = null;
         selectedJoinColor = null;
@@ -149,7 +134,6 @@ public class GUIController implements ViewController {
         selectedPlayersNumberInput = null;
         selectedGeneralColorInput = null;
 
-        // Popola i bottoni per i colori
         if (createColorButtonsBox != null) {
             populateButtons(createColorButtonsBox, Arrays.asList("Red", "Blue", "Green", "Yellow"), this::handleCreateColorSelection);
         }
@@ -160,7 +144,6 @@ public class GUIController implements ViewController {
             populateButtons(selectColorButtonsBox, Arrays.asList("Red", "Green", "Blue", "Yellow", "Orange", "Purple"), this::handleSelectPlayerColorSelection);
         }
 
-        // Applica stili ai bottoni
         String buttonStyle = "-fx-background-color: linear-gradient(to bottom, #f7c52c, #e6a800); -fx-text-fill: #0e0c94; -fx-font-size: 14px; -fx-font-family: 'Baloo Da 2 ExtraBold'; -fx-background-radius: 15; -fx-padding: 5 15;";
 
         if (startGameButton != null) startGameButton.setStyle(buttonStyle);
@@ -173,7 +156,6 @@ public class GUIController implements ViewController {
         if (players3Button != null) players3Button.setStyle(buttonStyle);
         if (players4Button != null) players4Button.setStyle(buttonStyle);
 
-        // Aggiungi listener per validazione input
         if (inputTextField != null) {
             inputTextField.textProperty().addListener((observable, oldValue, newValue) -> {
                 if (intInputFuture != null && !intInputFuture.isDone()) {
@@ -184,7 +166,6 @@ public class GUIController implements ViewController {
             });
         }
 
-        // Mostra i pannelli iniziali
         if (serverIpVBox != null) {
             serverIpVBox.setVisible(true);
             serverIpVBox.setManaged(true);
@@ -195,12 +176,10 @@ public class GUIController implements ViewController {
         }
     }
 
-    // Metodi di configurazione
     public void setStage(Stage stage) {
         this.stage = stage;
     }
 
-    // Metodi di utility per UI
     private void showOnlySection(Region sectionToShow) {
         for (Region pane : allMainContentPanes) {
             if (pane != null) {
@@ -238,7 +217,6 @@ public class GUIController implements ViewController {
         });
     }
 
-    // Handler per la selezione modalità
     @FXML
     private void handleCreateGame() {
         transitionToSection(createGameBox);
@@ -248,7 +226,6 @@ public class GUIController implements ViewController {
         }
         if (welcomeLabel != null) welcomeLabel.setVisible(false);
 
-        // Reset campi
         if (gameNameField != null) gameNameField.clear();
         if (nicknameField != null) nicknameField.clear();
         resetButtonSelection(numPlayersButtonsBox);
@@ -270,7 +247,6 @@ public class GUIController implements ViewController {
         }
         if (welcomeLabel != null) welcomeLabel.setVisible(false);
 
-        // Reset campi
         if (availableGamesCombo != null) availableGamesCombo.getSelectionModel().clearSelection();
         if (gameDetailsBox != null) {
             gameDetailsBox.setVisible(false);
@@ -285,7 +261,6 @@ public class GUIController implements ViewController {
         }
     }
 
-    // Handler per creazione gioco
     @FXML
     private void handleConfirmCreate() {
         String serverIp = serverIpField != null ? serverIpField.getText() : "";
@@ -300,14 +275,12 @@ public class GUIController implements ViewController {
 
         displayMessage("Creating game: " + gameName + " with " + selectedNumPlayers + " players...");
 
-        // Nascondi schermata creazione
         if (createGameBox != null) {
             createGameBox.setVisible(false);
             createGameBox.setManaged(false);
         }
         if (welcomeLabel != null) welcomeLabel.setVisible(false);
 
-        // Mostra schermata lobby
         showGameCreatedScreen(gameName, selectedNumPlayers, nickname, selectedCreateColor);
     }
 
@@ -327,7 +300,6 @@ public class GUIController implements ViewController {
         });
     }
 
-    // Handler per join gioco
     @FXML
     private void handleConfirmJoin() {
         String serverIp = serverIpField != null ? serverIpField.getText() : "";
@@ -382,7 +354,6 @@ public class GUIController implements ViewController {
         }
     }
 
-    // Handler per navigazione
     @FXML
     private void handleBack() {
         transitionToSection(modeSelectionBox);
@@ -406,7 +377,6 @@ public class GUIController implements ViewController {
         }
     }
 
-    // Handler per start game - apre finestra separata
     @FXML
     private void handleStartGame() {
         try {
@@ -418,16 +388,13 @@ public class GUIController implements ViewController {
                 startGameButton.setText("Starting...");
             }
 
-            // Marca il gioco come iniziato
             gameStarted = true;
 
-            // Completa il future per il RMIClient
             if (userInputFuture != null && !userInputFuture.isDone()) {
                 System.out.println("DEBUG: Completing userInputFuture with 'start game'");
                 userInputFuture.complete("start game");
             }
 
-            // Apri immediatamente la finestra ship building
             Platform.runLater(() -> {
                 openShipBuildingWindow();
             });
@@ -444,29 +411,20 @@ public class GUIController implements ViewController {
         }
     }
 
-    // Metodo per aprire la finestra di ship building
     private void openShipBuildingWindow() {
         try {
-            System.out.println("DEBUG: Opening ship building window");
-
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/org/example/View/GUI/ShipBuildingGUIView.fxml"));
 
-            // IMPORTANTE: Imposta il controller PRIMA di caricare
             loader.setController(this);
 
             Parent root = loader.load();
-            System.out.println("DEBUG: FXML loaded successfully");
 
-            // Ora fai il debug degli elementi
             debugShipBuildingElements();
 
-            // Crea la nuova finestra
             shipBuildingStage = new Stage();
             shipBuildingStage.setTitle("Galaxy Trucker - Ship Building");
             shipBuildingStage.setScene(new Scene(root, 1200, 800));
             shipBuildingStage.setResizable(true);
-
-            // Quando la finestra viene chiusa, resetta lo stato
             shipBuildingStage.setOnCloseRequest(event -> {
                 gameStarted = false;
                 if (startGameButton != null) {
@@ -475,27 +433,18 @@ public class GUIController implements ViewController {
                 }
             });
 
-            // Mostra la finestra
             shipBuildingStage.show();
-            System.out.println("DEBUG: Ship building window shown");
-
-            // Debug di nuovo dopo aver mostrato la finestra
             Platform.runLater(() -> {
                 try {
-                    Thread.sleep(500); // Aspetta mezzo secondo
-                    System.out.println("DEBUG: After window shown:");
+                    Thread.sleep(500);
                     debugShipBuildingElements();
 
-                    // Se il GridPane è null, prova con lookup
                     if (shipTilesGridPane == null) {
-                        System.out.println("DEBUG: GridPane è null, provo con lookup...");
                         javafx.scene.Node foundGridPane = shipBuildingStage.getScene().lookup("#shipTilesGridPane");
                         if (foundGridPane instanceof GridPane) {
-                            System.out.println("DEBUG: Trovato GridPane con lookup! Inizializzo manualmente...");
                             createTilesGridInPane((GridPane) foundGridPane);
                         }
                     } else {
-                        System.out.println("DEBUG: GridPane OK, inizializzo normalmente...");
                         initializeShipBuilding();
                     }
 
@@ -504,12 +453,8 @@ public class GUIController implements ViewController {
                 }
             });
 
-            System.out.println("DEBUG: Ship building window opened successfully");
-
         } catch (Exception e) {
-            System.err.println("ERROR opening ship building window: " + e.getMessage());
             e.printStackTrace();
-            displayError("Failed to open ship building interface: " + e.getMessage());
 
             gameStarted = false;
             if (startGameButton != null) {
@@ -519,12 +464,10 @@ public class GUIController implements ViewController {
         }
     }
 
-    // Handler per input dedicati
     @FXML
     private void handleSelectNicknameConfirm() {
         if (userInputFuture != null && !userInputFuture.isDone() && selectNicknameField != null) {
             userInputFuture.complete(selectNicknameField.getText());
-            System.out.println("DEBUG: Nickname confirmed: " + selectNicknameField.getText());
         }
         if (selectNicknameBox != null) {
             selectNicknameBox.setVisible(false);
@@ -537,10 +480,8 @@ public class GUIController implements ViewController {
         String selectedValue = null;
         if (selectGameNameTextField != null && selectGameNameTextField.isVisible()) {
             selectedValue = selectGameNameTextField.getText();
-            System.out.println("DEBUG: Game Name to create confirmed: " + selectedValue);
         } else if (selectGameNameComboBox != null && selectGameNameComboBox.isVisible()) {
             selectedValue = selectGameNameComboBox.getValue();
-            System.out.println("DEBUG: Game selected to join: " + selectedValue);
         }
 
         if (userInputFuture != null && !userInputFuture.isDone()) {
@@ -557,7 +498,6 @@ public class GUIController implements ViewController {
         Button sourceButton = (Button) event.getSource();
         selectedLevelInput = Integer.parseInt(sourceButton.getText());
         highlightSelectedButton(selectLevelButtonsBox, sourceButton);
-        System.out.println("DEBUG: Level button clicked: " + selectedLevelInput);
         if (intInputFuture != null && !intInputFuture.isDone()) {
             intInputFuture.complete(selectedLevelInput);
         }
@@ -572,7 +512,6 @@ public class GUIController implements ViewController {
         Button sourceButton = (Button) event.getSource();
         selectedPlayersNumberInput = Integer.parseInt(sourceButton.getText());
         highlightSelectedButton(selectPlayersNumberButtonsBox, sourceButton);
-        System.out.println("DEBUG: Players Number button clicked: " + selectedPlayersNumberInput);
         if (intInputFuture != null && !intInputFuture.isDone()) {
             intInputFuture.complete(selectedPlayersNumberInput);
         }
@@ -584,13 +523,11 @@ public class GUIController implements ViewController {
 
     @FXML
     private void handleSelectColorConfirm() {
-        System.out.println("DEBUG: handleSelectColorConfirm called. selectedGeneralColorInput: " + selectedGeneralColorInput);
         if (selectOptionFuture != null && !selectOptionFuture.isDone()) {
             if (selectedGeneralColorInput != null) {
                 int index = currentSelectColorOptions.indexOf(selectedGeneralColorInput);
                 if (index != -1) {
                     selectOptionFuture.complete(index);
-                    System.out.println("DEBUG: Color confirmed: " + selectedGeneralColorInput + ", index: " + index);
                 } else {
                     displayError("Selected color '" + selectedGeneralColorInput + "' not found in available options. Please re-select.");
                     return;
@@ -608,7 +545,6 @@ public class GUIController implements ViewController {
 
     @FXML
     private void handleSelectColorCancel() {
-        System.out.println("DEBUG: handleSelectColorCancel called.");
         if (selectOptionFuture != null && !selectOptionFuture.isDone()) {
             selectOptionFuture.complete(-1);
         }
@@ -620,7 +556,6 @@ public class GUIController implements ViewController {
 
     @FXML
     private void handleGenericConfirm() {
-        System.out.println("DEBUG: handleGenericConfirm called.");
         if (userInputFuture != null && !userInputFuture.isDone() && inputTextField != null) {
             userInputFuture.complete(inputTextField.getText());
         } else if (intInputFuture != null && !intInputFuture.isDone() && inputTextField != null) {
@@ -649,7 +584,6 @@ public class GUIController implements ViewController {
 
     @FXML
     private void handleGenericCancel() {
-        System.out.println("DEBUG: handleGenericCancel called.");
         if (userInputFuture != null && !userInputFuture.isDone()) {
             userInputFuture.complete("");
         } else if (intInputFuture != null && !intInputFuture.isDone()) {
@@ -663,7 +597,6 @@ public class GUIController implements ViewController {
         }
     }
 
-    // Handler per selezioni
     @FXML
     private void handleNumPlayersSelection(ActionEvent event) {
         Button sourceButton = (Button) event.getSource();
@@ -693,7 +626,6 @@ public class GUIController implements ViewController {
         System.out.println("DEBUG: Generic Color Input selected: " + selectedGeneralColorInput);
     }
 
-    // Metodi di utility per bottoni
     private void populateButtons(HBox hbox, List<String> options, EventHandler<ActionEvent> handler) {
         if (hbox == null) {
             System.err.println("ERROR: HBox is null for options: " + options);
@@ -742,7 +674,6 @@ public class GUIController implements ViewController {
         }
     }
 
-    // Handler opzionali
     @FXML
     private void handleCommandStartGame() {
         handleGameCommand("start game");
@@ -767,7 +698,6 @@ public class GUIController implements ViewController {
         });
     }
 
-    // Metodi pubblici per aggiornamento stato
     public void updatePlayersCount(int currentPlayers, int maxPlayers) {
         Platform.runLater(() -> {
             if (gameCreatedLabel != null && playersWaitingLabel != null && startGameButton != null) {
@@ -789,7 +719,6 @@ public class GUIController implements ViewController {
         });
     }
 
-    // Implementazione ViewController
     @Override
     public void displayMessage(String message) {
         if (message.startsWith("Room: ")) {
@@ -867,27 +796,20 @@ public class GUIController implements ViewController {
                 case "> ":
                     System.out.println("DEBUG: Handling command prompt '> ', gameStarted: " + gameStarted);
 
-                    // Se il gioco è iniziato, il RMIClient aspetta comandi
                     if (gameStarted) {
                         System.out.println("DEBUG: Game started, waiting for commands");
-                        // La finestra ship building dovrebbe essere già aperta
                         if (!isShipBuildingWindowOpen()) {
                             openShipBuildingWindow();
                         }
-                        return; // Non completare il future, aspetta che l'utente faccia qualcosa
+                        return;
                     }
 
-                    // NUOVO: Se il gioco non è ancora iniziato, mostra la lobby per creator
                     if (!gameStarted) {
-                        System.out.println("DEBUG: Game not started, showing lobby interface");
-
-                        // Mostra la schermata lobby/game created
                         Platform.runLater(() -> {
                             if (gameCreatedBox != null) {
-                                // Aggiorna le informazioni nella lobby
                                 if (gameCreatedLabel != null) {
                                     gameCreatedLabel.setText("Game created successfully!\n" +
-                                            "Players: 1/2\n" +  // Assumendo 2 giocatori dal debug
+                                            "Players: 1/2\n" +
                                             "Your nickname: gre\n" +
                                             "Your color: red");
                                 }
@@ -897,14 +819,12 @@ public class GUIController implements ViewController {
                                 }
 
                                 if (startGameButton != null) {
-                                    startGameButton.setDisable(false); // Abilita il bottone Start Game
+                                    startGameButton.setDisable(false);
                                     startGameButton.setText("Start Game");
                                 }
 
-                                // Mostra la schermata lobby
                                 transitionToSection(gameCreatedBox);
                             } else {
-                                // Fallback: mostra la schermata comandi
                                 if (gameCommandBox != null) {
                                     transitionToSection(gameCommandBox);
                                 } else {
@@ -913,7 +833,7 @@ public class GUIController implements ViewController {
                             }
                         });
 
-                        return; // Non completare il future, aspetta che l'utente clicchi Start Game
+                        return;
                     }
 
                     break;
@@ -947,7 +867,6 @@ public class GUIController implements ViewController {
     public int getIntInput(String prompt) {
         intInputFuture = new CompletableFuture<>();
         Platform.runLater(() -> {
-            System.out.println("DEBUG: getIntInput called with prompt: '" + prompt + "'");
             switch (prompt) {
                 case "Select level (1 or 2): ":
                     transitionToSection(selectLevelBox);
@@ -989,7 +908,6 @@ public class GUIController implements ViewController {
     public int selectFromOptions(String prompt, List<String> options) {
         selectOptionFuture = new CompletableFuture<>();
         Platform.runLater(() -> {
-            System.out.println("DEBUG: selectFromOptions called with prompt: '" + prompt + "' and options: " + options);
             switch (prompt) {
                 case "Choose mode:":
                     transitionToSection(modeSelectionBox);
@@ -1032,7 +950,6 @@ public class GUIController implements ViewController {
                 return selectOptionFuture.get();
             }
         } catch (Exception e) {
-            System.err.println("Error selecting from options for prompt '" + prompt + "': " + e.getMessage());
             Thread.currentThread().interrupt();
             return -1;
         }
@@ -1045,7 +962,6 @@ public class GUIController implements ViewController {
         return gameModeSelectionFuture;
     }
 
-    // Metodi di utility finali
     public void closeShipBuildingWindow() {
         if (shipBuildingStage != null) {
             shipBuildingStage.close();
@@ -1057,15 +973,12 @@ public class GUIController implements ViewController {
         return shipBuildingStage != null && shipBuildingStage.isShowing();
     }
 
-    // Metodi per la finestra Ship Building
     @FXML
     private void handleShipFinishBuilding() {
         displayMessage("Ship building completed!");
-        // Completa il future se c'è in attesa
         if (userInputFuture != null && !userInputFuture.isDone()) {
             userInputFuture.complete("finish building");
         }
-        // Chiudi la finestra ship building
         closeShipBuildingWindow();
         gameStarted = false;
         if (startGameButton != null) {
@@ -1077,7 +990,6 @@ public class GUIController implements ViewController {
     @FXML
     private void handleShipResetShip() {
         displayMessage("Ship reset successfully!");
-        // Reset della griglia
         if (shipTilesGridPane != null) {
             createTilesGridInPane(shipTilesGridPane);
         }
@@ -1086,7 +998,6 @@ public class GUIController implements ViewController {
 
     @FXML
     private void handleShipBackToLobby() {
-        // Completa il future se c'è in attesa
         if (userInputFuture != null && !userInputFuture.isDone()) {
             userInputFuture.complete("back to lobby");
         }
@@ -1099,7 +1010,6 @@ public class GUIController implements ViewController {
         displayMessage("Returned to lobby");
     }
 
-    // Metodi per gestire la griglia della ship building
     public void initializeShipBuilding() {
         Platform.runLater(() -> {
             System.out.println("DEBUG: Initializing ship building");
@@ -1108,18 +1018,14 @@ public class GUIController implements ViewController {
             if (shipTilesGridPane != null) {
                 createTilesGridInPane(shipTilesGridPane);
                 updateShipInfo();
-                System.out.println("DEBUG: Ship building initialized successfully");
             } else {
                 System.err.println("ERROR: shipTilesGridPane is null - using lookup fallback");
 
-                // Fallback: usa lookup per trovare il GridPane
                 if (shipBuildingStage != null && shipBuildingStage.getScene() != null) {
                     javafx.scene.Node gridPane = shipBuildingStage.getScene().lookup("#shipTilesGridPane");
                     if (gridPane instanceof GridPane) {
-                        System.out.println("DEBUG: Found GridPane with lookup, initializing...");
                         createTilesGridInPane((GridPane) gridPane);
 
-                        // Aggiorna anche le label con lookup
                         updateShipInfoWithLookup();
                     } else {
                         System.err.println("ERROR: Could not find GridPane even with lookup");
@@ -1189,7 +1095,6 @@ public class GUIController implements ViewController {
         displayMessage("Tile " + (tileIndex + 1) + " clicked - component selection logic here");
         updateShipSelectedTileInfo(tileIndex + 1);
 
-        // Se c'è un future in attesa di comando, completalo con il comando della tessera
         if (userInputFuture != null && !userInputFuture.isDone()) {
             System.out.println("DEBUG: Completing command future with tile selection");
             userInputFuture.complete("tile " + (tileIndex + 1));
@@ -1214,7 +1119,6 @@ public class GUIController implements ViewController {
         }
     }
 
-    // Metodo per forzare la transizione alla ship building quando il RMIClient è pronto
     public void forceShipBuildingTransition() {
         Platform.runLater(() -> {
             System.out.println("DEBUG: Forcing transition to ship building");
@@ -1241,7 +1145,6 @@ public class GUIController implements ViewController {
         if (shipBuildingStage != null && shipBuildingStage.getScene() != null) {
             System.out.println("Scene root: " + shipBuildingStage.getScene().getRoot());
 
-            // Prova a trovare elementi con lookup
             javafx.scene.Node gridPane = shipBuildingStage.getScene().lookup("#shipTilesGridPane");
             System.out.println("GridPane trovato con lookup: " + (gridPane != null ? "OK" : "NULL"));
 
