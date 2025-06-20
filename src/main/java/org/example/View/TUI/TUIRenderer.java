@@ -254,27 +254,26 @@ public class TUIRenderer {
     }
 
     /**
-     * Renderizza il contenuto specifico dello stato corrente usando gli StateView
+     * Rendering del contenuto specifico dello stato corrente con supporto per StateView
      */
-    private void renderStateSpecificContent(int startY, int maxHeight) {
+    private void renderStateSpecificContent(int contentStartY, int contentHeight) {
         try {
             String currentStateName = game.getCurrState().stateToString();
             
-            // Crea l'istanza StateView appropriata per lo stato corrente
+            // Crea la StateView appropriata per lo stato corrente
             org.example.View.TUI.StateViews.StateTUIView stateView = createStateView(currentStateName);
             
             if (stateView != null) {
-                // Usa il sistema StateView per il rendering specifico
-                stateView.render(screenBuffer, game, player, startY, maxHeight);
+                // Usa la StateView specifica
+                stateView.render(screenBuffer, game, player, contentStartY, contentHeight);
             } else {
-                // Fallback al sistema TUIView originale se non c'è uno StateView specifico
-                renderTUIViewContent(startY, maxHeight);
+                // Fallback alla TUIView originale
+                renderTUIViewContent(contentStartY, contentHeight);
             }
             
         } catch (Exception e) {
-            // Fallback in caso di errore
-            screenBuffer.writeString(2, startY, "Errore nel rendering dello stato: " + e.getMessage(), COLOR_RED);
-            renderTUIViewContent(startY, maxHeight);
+            // In caso di errore, usa il fallback TUIView
+            renderTUIViewContent(contentStartY, contentHeight);
         }
     }
 
@@ -285,7 +284,7 @@ public class TUIRenderer {
         try {
             // Controlla lo stato e crea la view appropriata
             switch (stateName) {
-                case "Ship Building State":
+                case "Ship Building":
                     return new org.example.View.TUI.StateViews.ShipBuildingStateTUIView(player.getShip());
                 
                 case "No action":

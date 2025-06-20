@@ -90,35 +90,30 @@ public class ShipBuildingStateTUIView implements StateTUIView {
      * Renderizza la nave a sinistra e il componente preso a destra
      */
     private void renderShipAndTookComponent(TUIScreenBuffer buffer, int startY, int maxY) {
-        // Renderizza il titolo della nave
-        buffer.writeString(2, startY, "🚀 La tua nave:", TUIRenderer.COLOR_BRIGHT_CYAN);
+        // Ottieni le linee per il componente preso
+        String[] componentLines = renderTookComponent().split("\n");
         
-        // Renderizza il titolo del componente preso sulla destra
-        buffer.writeString(70, startY, "🔧 Componente in mano:", TUIRenderer.COLOR_BRIGHT_YELLOW);
+        // Calcola le dimensioni della nave 
+        String[] shipLines = renderShip().split("\n");
         
-        int shipStartY = startY + 1;
-        
-        // Genera la visualizzazione della nave
-        String shipOutput = renderShip();
-        String[] shipLines = shipOutput.split("\n");
-        
-        // Genera la visualizzazione del componente preso
-        String tookComponentOutput = renderTookComponent();
-        String[] componentLines = tookComponentOutput.split("\n");
-        
-        // Renderizza riga per riga, posizionando la nave a sinistra e il componente a destra
+        // Determina il numero di righe da disegnare
         int maxLines = Math.max(shipLines.length, componentLines.length);
+        maxLines = Math.min(maxLines, maxY - startY - 4); // Lascia spazio per titoli
         
-        for (int i = 0; i < maxLines && (shipStartY + i) < maxY; i++) {
-            // Renderizza la riga della nave (a sinistra)
-            if (i < shipLines.length) {
-                buffer.writeString(4, shipStartY + i, shipLines[i], TUIRenderer.COLOR_WHITE);
-            }
-            
-            // Renderizza la riga del componente (a destra)
-            if (i < componentLines.length) {
-                buffer.writeString(72, shipStartY + i, componentLines[i], TUIRenderer.COLOR_BRIGHT_GREEN);
-            }
+        // Renderizza la nave sulla sinistra (colonna 4)
+        // Renderizza il titolo della nave
+        buffer.writeString(4, startY, "🚀 La tua nave:", TUIRenderer.COLOR_BRIGHT_BLUE);
+        
+        for (int i = 0; i < Math.min(shipLines.length, maxLines); i++) {
+            buffer.writeString(4, startY + 2 + i, shipLines[i], TUIRenderer.COLOR_WHITE);
+        }
+        
+        // Renderizza il componente sulla destra (colonna 72)
+        // Renderizza il titolo del componente
+        buffer.writeString(72, startY, "🔧 Componente in mano:", TUIRenderer.COLOR_BRIGHT_GREEN);
+        
+        for (int i = 0; i < Math.min(componentLines.length, maxLines); i++) {
+            buffer.writeString(72, startY + 2 + i, componentLines[i], TUIRenderer.COLOR_BRIGHT_GREEN);
         }
     }
 
@@ -287,12 +282,13 @@ public class ShipBuildingStateTUIView implements StateTUIView {
 
     public String renderTookComponent() {
         Component tookComponent = ship.getTookComponent();
-
-        if (tookComponent == null) {
+        
+        if (tookComponent != null) {
+            String result = renderComponentWithConnections(tookComponent);
+            return result;
+        } else {
             return "Nessun componente in mano";
         }
-
-        return renderComponentWithConnections(tookComponent);
     }
 
     public String renderBookedComponent() {

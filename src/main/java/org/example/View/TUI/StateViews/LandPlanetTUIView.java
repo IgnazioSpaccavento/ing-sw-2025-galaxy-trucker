@@ -1,9 +1,19 @@
 package org.example.View.TUI.StateViews;
 
-public class LandPlanetTUIView {
+import org.example.Game;
+import org.example.Player;
+import org.example.View.TUI.TUIScreenBuffer;
+import org.example.View.TUI.TUIView;
+
+public class LandPlanetTUIView implements StateTUIView {
 
     public String renderInstructions() {
         return "LandPlanet State";
+    }
+
+    @Override
+    public void render(TUIScreenBuffer buffer, Game game, Player player, int startY, int maxHeight) {
+
     }
 
     public String renderAvailableCommands() {
@@ -17,5 +27,10 @@ public class LandPlanetTUIView {
                   ready
                   pass
                 """;
+    }
+
+    @Override
+    public String getStateTitle() {
+        return "";
     }
 }

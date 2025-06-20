@@ -1,8 +1,18 @@
 package org.example.View.TUI.StateViews;
 
-public class DeclareCannonPowerStateSmugglersTUIView {
+import org.example.Game;
+import org.example.Player;
+import org.example.View.TUI.TUIScreenBuffer;
+import org.example.View.TUI.TUIView;
+
+public class DeclareCannonPowerStateSmugglersTUIView implements StateTUIView {
     public String renderInstructions() {
         return "Declare Cannon Power Smugglers";
+    }
+
+    @Override
+    public void render(TUIScreenBuffer buffer, Game game, Player player, int startY, int maxHeight) {
+
     }
 
     public String renderAvailableCommands() {
@@ -14,5 +24,10 @@ public class DeclareCannonPowerStateSmugglersTUIView {
                   deselect double cannon + battery
                   ready
                 """;
+    }
+
+    @Override
+    public String getStateTitle() {
+        return "";
     }
 }

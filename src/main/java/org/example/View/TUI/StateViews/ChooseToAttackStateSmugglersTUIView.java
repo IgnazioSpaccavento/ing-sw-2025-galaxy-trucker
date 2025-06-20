@@ -1,9 +1,18 @@
 package org.example.View.TUI.StateViews;
 
-public class ChooseToAttackStateSmugglersTUIView {
+import org.example.Game;
+import org.example.Player;
+import org.example.View.TUI.TUIScreenBuffer;
+
+public class ChooseToAttackStateSmugglersTUIView implements StateTUIView {
 
     public String renderInstructions() {
         return "ChooseToAttackStateSmugglers State";
+    }
+
+    @Override
+    public void render(TUIScreenBuffer buffer, Game game, Player player, int startY, int maxHeight) {
+        //DA IMPLEMENTARE
     }
 
     public String renderAvailableCommands() {
@@ -16,5 +25,10 @@ public class ChooseToAttackStateSmugglersTUIView {
                   pass
                   ready
                 """;
+    }
+
+    @Override
+    public String getStateTitle() {
+        return "Choose To Attack State Smugglers";
     }
 }

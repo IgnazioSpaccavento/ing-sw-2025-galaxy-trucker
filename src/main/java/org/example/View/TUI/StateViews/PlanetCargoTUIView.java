@@ -4,8 +4,12 @@ import java.awt.Color;
 import java.util.HashMap;
 
 import org.example.AdventureCard.Planets;
+import org.example.Game;
+import org.example.Player;
+import org.example.View.TUI.TUIScreenBuffer;
+import org.example.View.TUI.TUIView;
 
-public class PlanetCargoTUIView {
+public class PlanetCargoTUIView implements StateTUIView {
 
     public String renderPlanetsCard(Planets planets) {
         StringBuilder sb = new StringBuilder();
@@ -135,6 +139,11 @@ public class PlanetCargoTUIView {
         return "PlanetCargo State";
     }
 
+    @Override
+    public void render(TUIScreenBuffer buffer, Game game, Player player, int startY, int maxHeight) {
+
+    }
+
     public String renderAvailableCommands() {
         return """
                   quit                   - Exit the game
@@ -146,5 +155,10 @@ public class PlanetCargoTUIView {
                   remove cargo
                   ready
                 """;
+    }
+
+    @Override
+    public String getStateTitle() {
+        return "";
     }
 }

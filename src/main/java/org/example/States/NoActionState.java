@@ -1,14 +1,19 @@
 package org.example.States;
 
+import java.awt.Color;
+import java.awt.Point;
+import java.util.List;
+
 import org.example.AdventureCard.AdventureCard;
-import org.example.Components.*;
+import org.example.Components.BatteryComponent;
+import org.example.Components.Cabine;
+import org.example.Components.CargoHold;
+import org.example.Components.DoubleCannon;
+import org.example.Components.DoubleEngine;
 import org.example.DataStructures.MutablePair;
 import org.example.Game;
 import org.example.GameState;
 import org.example.Player;
-
-import java.awt.*;
-import java.util.List;
 
 public class NoActionState extends GameState {
 

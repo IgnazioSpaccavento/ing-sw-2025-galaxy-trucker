@@ -1,9 +1,19 @@
 package org.example.View.TUI.StateViews;
 
-public class DefendSmallMeteorTUIView {
+import org.example.Game;
+import org.example.Player;
+import org.example.View.TUI.TUIScreenBuffer;
+import org.example.View.TUI.TUIView;
+
+public class DefendSmallMeteorTUIView implements StateTUIView {
 
     public String renderInstructions() {
         return "DefendSmallMeteor State";
+    }
+
+    @Override
+    public void render(TUIScreenBuffer buffer, Game game, Player player, int startY, int maxHeight) {
+
     }
 
     public String renderAvailableCommands() {
@@ -13,5 +23,10 @@ public class DefendSmallMeteorTUIView {
                   chat                   - Send a message to the chat
                   draw card       - Take a card from the deck
                 """;
+    }
+
+    @Override
+    public String getStateTitle() {
+        return "";
     }
 }

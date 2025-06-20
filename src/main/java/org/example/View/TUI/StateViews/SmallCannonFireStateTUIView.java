@@ -1,9 +1,19 @@
 package org.example.View.TUI.StateViews;
 
-public class SmallCannonFireStateTUIView {
+import org.example.Game;
+import org.example.Player;
+import org.example.View.TUI.TUIScreenBuffer;
+import org.example.View.TUI.TUIView;
+
+public class SmallCannonFireStateTUIView implements StateTUIView {
 
     public String renderInstructions() {
         return "SmallCannonFireState State";
+    }
+
+    @Override
+    public void render(TUIScreenBuffer buffer, Game game, Player player, int startY, int maxHeight) {
+
     }
 
     public String renderAvailableCommands() {
@@ -15,5 +25,10 @@ public class SmallCannonFireStateTUIView {
                   pass
                   activate
                 """;
+    }
+
+    @Override
+    public String getStateTitle() {
+        return "";
     }
 }

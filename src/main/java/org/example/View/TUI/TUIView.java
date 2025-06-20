@@ -1,13 +1,41 @@
 package org.example.View.TUI;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import org.example.Components.Component;
 import org.example.Game;
 import org.example.Player;
 import org.example.Ship.Ship;
-import org.example.View.TUI.StateViews.*;
-
-import java.util.ArrayList;
-import java.util.List;
+import org.example.View.TUI.StateViews.ActivateEngineStateTUIView;
+import org.example.View.TUI.StateViews.BigCannonFireStateTUIView;
+import org.example.View.TUI.StateViews.CargoStationTUIView;
+import org.example.View.TUI.StateViews.ChooseAstronautStateTUIView;
+import org.example.View.TUI.StateViews.ChooseToAttackStatePiratesTUIView;
+import org.example.View.TUI.StateViews.ChooseToAttackStateSlaversTUIView;
+import org.example.View.TUI.StateViews.ChooseToAttackStateSmugglersTUIView;
+import org.example.View.TUI.StateViews.DeclareCannonPowerStatePiratesTUIView;
+import org.example.View.TUI.StateViews.DeclareCannonPowerStateSlaversTUIView;
+import org.example.View.TUI.StateViews.DeclareCannonPowerStateSmugglersTUIView;
+import org.example.View.TUI.StateViews.DeclareCannonStateTUIView;
+import org.example.View.TUI.StateViews.DeclareEnginePowerStateTUIView;
+import org.example.View.TUI.StateViews.DefeatSlaversStateTUIView;
+import org.example.View.TUI.StateViews.DefeatSmugglersStateTUIView;
+import org.example.View.TUI.StateViews.DefendBigMeteorTUIView;
+import org.example.View.TUI.StateViews.DefendCannonFireStateTUIView;
+import org.example.View.TUI.StateViews.DefendSmallMeteorTUIView;
+import org.example.View.TUI.StateViews.DrawCardStateTUIView;
+import org.example.View.TUI.StateViews.LandPlanetTUIView;
+import org.example.View.TUI.StateViews.LandShipTUIView;
+import org.example.View.TUI.StateViews.LandStationTUIView;
+import org.example.View.TUI.StateViews.NoActionStateTUIView;
+import org.example.View.TUI.StateViews.PlanetCargoTUIView;
+import org.example.View.TUI.StateViews.PopulateShipStateTUIView;
+import org.example.View.TUI.StateViews.RemoveAstronautStateTUIView;
+import org.example.View.TUI.StateViews.RemoveCargoStateTUIView;
+import org.example.View.TUI.StateViews.ShipBuildingStateTUIView;
+import org.example.View.TUI.StateViews.SmallCannonFireStateTUIView;
+import org.example.View.TUI.StateViews.VictorySmugglersStateTUIView;
 
 public class TUIView {
     private final ShipTUIView shipView;
