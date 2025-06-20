@@ -124,13 +124,6 @@ public class TUIRenderThread extends Thread {
     }
 
     /**
-     * Verifica se il rendering è in pausa
-     */
-    public boolean isPaused() {
-        return paused;
-    }
-
-    /**
      * Ottiene gli FPS correnti
      */
     public int getCurrentFps() {

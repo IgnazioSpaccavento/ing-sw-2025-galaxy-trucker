@@ -1,24 +1,67 @@
 package org.example.Network.Client;
 
-import java.rmi.server.*;
 import java.awt.Color;
-import java.util.*;
-import java.rmi.*;
+import static java.lang.Integer.parseInt;
+import java.rmi.RemoteException;
+import java.rmi.server.UnicastRemoteObject;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Map;
+import java.util.Timer;
 
-import org.example.Components.*;
+import org.example.Components.BatteryComponent;
+import org.example.Components.Cabine;
+import org.example.Components.CargoHold;
+import org.example.Components.Component;
+import org.example.Components.DoubleCannon;
+import org.example.Components.DoubleEngine;
+import org.example.Components.Empty;
+import org.example.Components.NotPlaceble;
+import org.example.Components.Shield;
+import org.example.Components.SingleCannon;
+import org.example.Components.SingleEngine;
+import org.example.Components.StructuralModules;
+import org.example.Components.VitalSupport;
 import org.example.EnumerationType.ConnectionType;
+import org.example.Game;
+import org.example.GameState;
 import org.example.Network.DTO.ComponentData;
-import org.example.Network.RequestHandlers.*;
-import org.example.Network.Server.*;
-import org.example.*;
-import org.example.Ship.Ship;
-import org.example.View.ViewController;
-import org.example.View.TUI.TUIController;
 import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Network.DTO.PlayerShipData;
+import org.example.Network.RequestHandlers.ActivateRequest;
+import org.example.Network.RequestHandlers.AddBatteryRequest;
+import org.example.Network.RequestHandlers.AddCargoRequest;
+import org.example.Network.RequestHandlers.BookComponentRequest;
+import org.example.Network.RequestHandlers.ChooseCabineRequest;
+import org.example.Network.RequestHandlers.ChooseDoubleEngineRequest;
+import org.example.Network.RequestHandlers.ChoosePartShipRequest;
+import org.example.Network.RequestHandlers.ChoosePlanetRequest;
+import org.example.Network.RequestHandlers.DeclareDoubleCannon2Request;
+import org.example.Network.RequestHandlers.DeclareDoubleCannonRequest;
+import org.example.Network.RequestHandlers.DeselectDoubleCannonRequest;
+import org.example.Network.RequestHandlers.DeselectDoubleEngineRequest;
+import org.example.Network.RequestHandlers.DrawCardRequest;
+import org.example.Network.RequestHandlers.FinishShipRequest;
+import org.example.Network.RequestHandlers.LeaveComponentRequest;
+import org.example.Network.RequestHandlers.PassRequest;
+import org.example.Network.RequestHandlers.PickSmallDeckRequest;
+import org.example.Network.RequestHandlers.PutComponentRequest;
+import org.example.Network.RequestHandlers.ReadyRequest;
+import org.example.Network.RequestHandlers.RemoveBatteryRequest;
+import org.example.Network.RequestHandlers.RemoveCargoRequest;
+import org.example.Network.RequestHandlers.ShiftComponentRequest;
+import org.example.Network.RequestHandlers.StartGameRequest;
+import org.example.Network.RequestHandlers.TakeBookedComponentRequest;
+import org.example.Network.RequestHandlers.TakeComponentRequest;
+import org.example.Network.RequestHandlers.ThrowComponentRequest;
+import org.example.Network.RequestHandlers.ThrowDicesRequest;
+import org.example.Network.Server.VirtualServer;
+import org.example.Player;
+import org.example.Ship.Ship;
 import org.example.States.NoActionState;
-
-import static java.lang.Integer.parseInt;
+import org.example.View.TUI.TUIController;
+import org.example.View.ViewController;
 
 public class RMIClient extends UnicastRemoteObject implements VirtualView {
     private final VirtualServer stub;
@@ -75,7 +118,6 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
         }
 
         String input;
-        ui.displayMessage("Connected! Type 'quit' to exit.");
 
         do {
             try {
@@ -89,9 +131,7 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
                     break;
                 }
 
-                System.out.println(associatedPlayer.getNickname());
                 processCommand(input, associatedPlayer.getNickname());
-
 
             } catch (Exception e) {
                 ui.displayError("Command failed: " + e.getMessage());
@@ -210,7 +250,6 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
     }
 
     private void handleFinishCommand(String[] phrase, String nickname) throws RemoteException {
-        System.out.println(nickname + "1");
         if (phrase.length == 3 && phrase[1].equals("ship")) {
             stub.createNewRequest(gameName, new FinishShipRequest(nickname, parseInt(phrase[2])));
 
@@ -989,7 +1028,8 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
     public String selectNickname() throws RemoteException {
         String nickname;
         do {
-            nickname = ui.getUserInput("Enter your nickname: ");
+            ui.displayMessage("Enter your nickname: ");
+            nickname = ui.getUserInput("");
             if (nickname != null && !nickname.trim().isEmpty()) {
                 return nickname.trim();
             }
@@ -1001,7 +1041,8 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
     public String selectGame() throws RemoteException {
         String gameName;
         do {
-            gameName = ui.getUserInput("Enter game name to join: ");
+            ui.displayMessage("Enter game name to join: ");
+            gameName = ui.getUserInput("");
             if (gameName != null && !gameName.trim().isEmpty()) {
                 return gameName.trim();
             }
@@ -1013,7 +1054,8 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
     public String selectGameName() throws RemoteException {
         String newGameName;
         do {
-            newGameName = ui.getUserInput("Enter new game name: ");
+            ui.displayMessage("Enter new game name: ");
+            newGameName = ui.getUserInput("");
             if (newGameName != null && !newGameName.trim().isEmpty()) {
                 this.gameName = newGameName.trim();
                 return this.gameName;
@@ -1026,7 +1068,8 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
     public int selectLevel() throws RemoteException {
         int level;
         do {
-            level = ui.getIntInput("Select level (1 or 2): ");
+            ui.displayMessage("Select level (1 or 2): ");
+            level = ui.getIntInput("");
             if (level == 1 || level == 2) {
                 return level;
             }
@@ -1038,7 +1081,8 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
     public int selectPlayersNumber() throws RemoteException {
         int playersNumber;
         do {
-            playersNumber = ui.getIntInput("Select number of players (2-4): ");
+            ui.displayMessage("Select number of players (2-4): ");
+            playersNumber = ui.getIntInput("");
             if (playersNumber >= 2 && playersNumber <= 4) {
                 return playersNumber;
             }

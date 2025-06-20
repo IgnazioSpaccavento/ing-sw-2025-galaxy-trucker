@@ -56,11 +56,10 @@ public class TUIController implements ViewController {
                 .build();
 
             useJLine = true;
-            System.out.println("JLine inizializzato per performance ottimali");
 
         } catch (IOException e) {
-            System.err.println("Errore nell'inizializzazione di JLine: " + e.getMessage());
-            System.err.println("Fallback al sistema di input standard");
+            System.err.println("Error initializing JLine: " + e.getMessage());
+            System.err.println("Fallback to standard input system");
             useJLine = false;
             terminal = null;
             lineReader = null;
@@ -96,7 +95,6 @@ public class TUIController implements ViewController {
                 }
 
                 isInitialized = true;
-                displayMessage("Game context initialized for player: " + this.player.getNickname());
                 updateGameView();
             } else {
                 displayError("Failed to initialize game context: null game or player");
@@ -135,10 +133,8 @@ public class TUIController implements ViewController {
             // Avvia il thread di rendering
             renderThread.startRendering();
 
-            displayMessage("Sistema di rendering JLine a 60 FPS inizializzato (" + width + "x" + height + ")");
-
         } catch (Exception e) {
-            displayError("Errore nell'inizializzazione del sistema di rendering: " + e.getMessage());
+            displayError("Error initializing rendering system: " + e.getMessage());
             // Fallback al sistema precedente se il nuovo non funziona
             renderer = null;
             renderThread = null;
@@ -147,11 +143,6 @@ public class TUIController implements ViewController {
 
     public void setRemoteClient(boolean isRemote) {
         this.isRemoteClient = isRemote;
-        if (isRemote) {
-            displayMessage("TUI Controller set to remote client mode");
-        } else {
-            displayMessage("TUI Controller set to local mode");
-        }
     }
 
     @Override
@@ -296,12 +287,20 @@ public class TUIController implements ViewController {
     @Override
     public void displayMessage(String message) {
         if (message != null && !message.trim().isEmpty()) {
-            // Stampa i messaggi solo se il sistema di rendering non è attivo
-            // o se sono messaggi di sistema importanti
-            if (renderer == null || renderThread == null || !renderThread.isRunning()) {
+            // Usa il sistema di messaggi persistenti se il renderer è disponibile
+            if (renderer != null && renderThread != null && renderThread.isRunning()) {
+                renderer.updatePersistentMessage(message, TUIRenderer.COLOR_BRIGHT_WHITE);
+                // Pausa breve per permettere al renderer di mostrare il messaggio
+                try {
+                    Thread.sleep(50);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+            } else {
+                // Fallback per quando il renderer non è ancora inizializzato
                 System.out.println(message);
+                System.out.flush();
             }
-            // I messaggi verranno mostrati nel renderer quando sarà attivo
         }
     }
 
@@ -326,12 +325,16 @@ public class TUIController implements ViewController {
         if (renderer != null) {
             renderer.clearPersistentMessage();
             renderer.updateInputText(finalPrompt, "");
+        } else {
+            // Se il renderer non è disponibile, mostra il prompt direttamente
+            System.out.print(finalPrompt);
+            System.out.flush();
         }
 
         StringBuilder inputBuffer = new StringBuilder();
 
         try {
-            if (useJLine && lineReader != null && terminal != null) {
+            if (useJLine && lineReader != null && terminal != null && renderer != null) {
                 // Usa JLine con gestione carattere per carattere
                 return getJLineInput(finalPrompt, inputBuffer);
             } else {
@@ -339,7 +342,7 @@ public class TUIController implements ViewController {
                 return getStandardInput(finalPrompt, inputBuffer);
             }
         } catch (Exception e) {
-            System.err.println("Errore nella lettura dell'input: " + e.getMessage());
+            System.err.println("Error reading input: " + e.getMessage());
             // Pulisce la barra di input in caso di errore
             if (renderer != null) {
                 renderer.updateInputText("", "");
@@ -389,7 +392,7 @@ public class TUIController implements ViewController {
             }
 
         } catch (Exception e) {
-            System.err.println("Errore nella lettura JLine: " + e.getMessage());
+            System.err.println("Error in JLine input: " + e.getMessage());
         }
 
         String result = inputBuffer.toString().trim();
@@ -410,12 +413,20 @@ public class TUIController implements ViewController {
             // Per il fallback, usiamo il sistema standard ma aggiorniamo comunque il renderer
             if (renderer != null) {
                 renderer.updateInputText(prompt, "");
+            } else {
+                // Se il renderer non è disponibile, assicuriamoci che il prompt sia visibile
+                if (prompt != null && !prompt.trim().isEmpty() && !prompt.equals("> ")) {
+                    System.out.print(prompt);
+                    System.out.flush();
+                }
             }
 
             String input;
             if (useJLine && lineReader != null) {
-                input = lineReader.readLine();
+                // JLine già gestisce la visualizzazione dell'input
+                input = lineReader.readLine("");
             } else {
+                // Scanner standard - l'input sarà visibile normalmente
                 input = scanner.nextLine();
             }
 
@@ -437,6 +448,26 @@ public class TUIController implements ViewController {
         }
     }
 
+    /**
+     * Metodo semplice per input quando il renderer non è disponibile
+     */
+    private String getSimpleInput(String prompt) {
+        if (prompt != null && !prompt.trim().isEmpty()) {
+            System.out.print(prompt);
+            System.out.flush();
+        }
+        
+        try {
+            if (useJLine && lineReader != null) {
+                return lineReader.readLine("").trim();
+            } else {
+                return scanner.nextLine().trim();
+            }
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
     @Override
     public int selectFromOptions(String prompt, List<String> options) {
         if (options == null || options.isEmpty()) {
@@ -444,15 +475,16 @@ public class TUIController implements ViewController {
             return -1;
         }
 
-        System.out.println(prompt);
+        displayMessage(prompt);
         for (int i = 0; i < options.size(); i++) {
-            System.out.println("  " + (i + 1) + ") " + options.get(i));
+            displayMessage("  " + (i + 1) + ") " + options.get(i));
         }
 
         int choice;
         do {
             try {
-                String input = getUserInput("Choose (1-" + options.size() + "): ");
+                displayMessage("Choose (1-" + options.size() + "): ");
+                String input = getUserInput("");
                 choice = Integer.parseInt(input);
                 if (choice >= 1 && choice <= options.size()) {
                     return choice - 1;
@@ -469,7 +501,8 @@ public class TUIController implements ViewController {
         int result;
         do {
             try {
-                String input = getUserInput(prompt);
+                displayMessage(prompt);
+                String input = getUserInput("");
                 if (input.isEmpty()) {
                     displayError("Input cannot be empty.");
                     continue;
@@ -491,7 +524,7 @@ public class TUIController implements ViewController {
                 terminal.close();
             }
         } catch (IOException e) {
-            System.err.println("Errore nella chiusura del terminale JLine: " + e.getMessage());
+            System.err.println("Error closing JLine terminal: " + e.getMessage());
         }
     }
 
@@ -515,7 +548,6 @@ public class TUIController implements ViewController {
             cleanupJLine();
 
             isInitialized = false;
-            displayMessage("TUI Controller cleaned up");
         } catch (Exception e) {
             displayError("Error during cleanup: " + e.getMessage());
         }
@@ -527,7 +559,6 @@ public class TUIController implements ViewController {
     public void setDebugMode(boolean enabled) {
         if (renderer != null) {
             renderer.setShowDebugInfo(enabled);
-            displayMessage("Debug mode " + (enabled ? "abilitato" : "disabilitato"));
         }
     }
 
@@ -555,10 +586,8 @@ public class TUIController implements ViewController {
         if (renderThread != null) {
             if (pause) {
                 renderThread.pauseRendering();
-                displayMessage("Rendering in pausa");
             } else {
                 renderThread.resumeRendering();
-                displayMessage("Rendering ripreso");
             }
         }
     }

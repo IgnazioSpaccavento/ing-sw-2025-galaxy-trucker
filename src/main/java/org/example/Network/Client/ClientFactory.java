@@ -1,20 +1,21 @@
 package org.example.Network.Client;
 
-import org.example.Network.Server.VirtualServer;
-import org.example.View.GUI.GUIView;
-import org.example.View.TUI.TUIController;
-import org.example.View.ViewController;
-
 import java.io.IOException;
 import java.net.Socket;
 import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
 
+import org.example.Network.Server.VirtualServer;
+import org.example.View.GUI.GUIView;
+import org.example.View.TUI.TUIController;
+import org.example.View.ViewController;
+
 public class ClientFactory {
     public static void createRMIClient(boolean useGUI) throws Exception {
         ViewController ui = useGUI ? GUIView.getController() : new TUIController();
 
-        String serverHost = ui.getUserInput("Enter server IP (localhost): ");
+        ui.displayMessage("Enter server IP (localhost): ");
+        String serverHost = ui.getUserInput("");
         if (serverHost.isEmpty()) {
             serverHost = "localhost";
         }
@@ -29,7 +30,8 @@ public class ClientFactory {
     public static void createTCPClient(boolean useGUI) throws Exception {
         ViewController ui = useGUI ? GUIView.getController() : new TUIController();
 
-        String serverHost = ui.getUserInput("Enter server IP (localhost): ");
+        ui.displayMessage("Enter server IP (localhost): ");
+        String serverHost = ui.getUserInput("");
         if (serverHost.isEmpty()) {
             serverHost = "localhost";
         }

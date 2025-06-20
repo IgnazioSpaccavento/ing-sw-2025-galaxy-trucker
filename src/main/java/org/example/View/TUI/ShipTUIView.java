@@ -5,55 +5,34 @@ import org.example.EnumerationType.ConnectionType;
 import org.example.EnumerationType.Direction;
 import org.example.Ship.Ship;
 
-import java.beans.PropertyChangeEvent;
-import java.beans.PropertyChangeListener;
-
-public class ShipTUIView implements PropertyChangeListener {
+/**
+ * View class for rendering ship representation in the TUI
+ */
+public class ShipTUIView {
     private final Ship ship;
-    private boolean batchRemovalMode = false;
-    private boolean removalHappened = false;
 
     public ShipTUIView(Ship ship) {
         this.ship = ship;
-    }
-
-    @Override
-    public void propertyChange(PropertyChangeEvent evt) {
-        switch (evt.getPropertyName()) {
-            case "beginBatchRemoval":
-                beginBatchRemoval();
-                break;
-            case "endBatchRemoval":
-                endBatchRemoval();
-                break;
-        }
     }
 
     public Ship getShip() {
         return ship;
     }
 
-    public void beginBatchRemoval() {
-        batchRemovalMode = true;
-        removalHappened = false;
-    }
+    /**
+     * Renders the complete ship grid with components
+     */
+    public String renderShip() {
+        StringBuilder sb = new StringBuilder();
 
-    public void endBatchRemoval() {
-        batchRemovalMode = false;
-        if (removalHappened) {
-            System.out.println("\n[Ship updated - batch removal complete]");
-            System.out.println(renderShip());
-        }
-    }
-
-    public String renderShip() { StringBuilder sb = new StringBuilder();
-
+        // Header with column numbers
         sb.append("    ");
         for (int col = 4; col <= 10; col++) {
             sb.append("  ").append(col).append("  ");
         }
         sb.append("\n");
 
+        // Ship grid rows
         for (int row = 5; row <= 9; row++) {
             String[] rowLines = new String[]{"", "", ""};
 
@@ -69,9 +48,10 @@ public class ShipTUIView implements PropertyChangeListener {
                         rowLines[i] += compLines[i];
                     }
                 } else {
-                    rowLines[0] += "      ";
-                    rowLines[1] += "      ";
-                    rowLines[2] += "      ";
+                    // Empty space
+                    rowLines[0] += "     ";
+                    rowLines[1] += "     ";
+                    rowLines[2] += "     ";
                 }
             }
 
@@ -83,47 +63,49 @@ public class ShipTUIView implements PropertyChangeListener {
         return sb.toString();
     }
 
+    /**
+     * Gets the graphical representation of connection types based on direction
+     */
     private String getGraphicalConnectionType(ConnectionType type, Direction direction) {
         if (type == null) return " ";
 
-        if (direction == Direction.FRONT) {
-            return switch (type) {
+        return switch (direction) {
+            case FRONT -> switch (type) {
                 case UNIVERSAL -> "3";
                 case DOUBLE -> "2";
                 case SINGLE -> "1";
                 case FUNCTION -> "↑";
                 case SMOOTH -> "─";
             };
-        } else if (direction == Direction.BACK) {
-            return switch (type) {
+            case BACK -> switch (type) {
                 case UNIVERSAL -> "3";
                 case DOUBLE -> "2";
                 case SINGLE -> "1";
                 case FUNCTION -> "↓";
                 case SMOOTH -> "─";
             };
-        } else if (direction == Direction.LEFT) {
-            return switch (type) {
+            case LEFT -> switch (type) {
                 case UNIVERSAL -> "3";
                 case DOUBLE -> "2";
                 case SINGLE -> "1";
                 case FUNCTION -> "←";
                 case SMOOTH -> "│";
             };
-        } else { // RIGHT
-            return switch (type) {
+            case RIGHT -> switch (type) {
                 case UNIVERSAL -> "3";
                 case DOUBLE -> "2";
                 case SINGLE -> "1";
                 case FUNCTION -> "→";
                 case SMOOTH -> "│";
             };
-        }
+        };
     }
 
+    /**
+     * Gets the emoji symbol for a component type
+     */
     private String getComponentSymbol(Component component) {
-        if (component == null)
-            return " ";
+        if (component == null) return " ";
 
         String className = component.getClass().getSimpleName();
         return switch (className) {
@@ -139,52 +121,62 @@ public class ShipTUIView implements PropertyChangeListener {
             case "CargoHold" -> "📦";
             case "Empty" -> "⬜";
             case "NotPlaceable" -> "❌";
-            default -> "";
+            default -> "?";
         };
     }
 
+    /**
+     * Renders a single component with its connections
+     */
     private String renderComponent(Component component) {
-        if (component == null)
-            return "      \n      \n      ";
+        if (component == null) {
+            return "     \n     \n     ";
+        }
 
         try {
-            if (component.getClass().getSimpleName().equals("Empty")) {
-                return ".....\n.....\n.....\n";
+            String className = component.getClass().getSimpleName();
+            
+            // Special cases for Empty and NotPlaceable components
+            if ("Empty".equals(className)) {
+                return ".....\n.....\n.....";
             }
-            if (component.getClass().getSimpleName().equals("NotPlaceble")) {
-                return "#####\n#####\n#####\n";
+            if ("NotPlaceble".equals(className)) {
+                return "#####\n#####\n#####";
             }
 
-            String result = "┌─" + getGraphicalConnectionType(component.getFront(), Direction.FRONT) + "─┐\n";
-            result += getGraphicalConnectionType(component.getLeft(), Direction.LEFT) + getComponentSymbol(component) + getGraphicalConnectionType(component.getRight(), Direction.RIGHT) + "\n";
-            result += "└─" + getGraphicalConnectionType(component.getBack(), Direction.BACK) + "─┘";
+            // Standard component rendering with connections
+            String topLine = "┌─" + getGraphicalConnectionType(component.getFront(), Direction.FRONT) + "─┐";
+            String middleLine = getGraphicalConnectionType(component.getLeft(), Direction.LEFT) + 
+                               getComponentSymbol(component) + 
+                               getGraphicalConnectionType(component.getRight(), Direction.RIGHT);
+            String bottomLine = "└─" + getGraphicalConnectionType(component.getBack(), Direction.BACK) + "─┘";
 
-            return result;
+            return topLine + "\n" + middleLine + "\n" + bottomLine;
+            
         } catch (Exception e) {
-            System.err.println("CLIENT ERROR: Failed to render component: " + e.getMessage());
-            return "┌────┐\n│ ER │\n└────┘";
+            System.err.println("Error rendering component: " + e.getMessage());
+            return "┌───┐\n│ER │\n└───┘";
         }
     }
 
+    /**
+     * Returns the legend explaining component symbols and connection types
+     */
     public String renderLegend() {
         return """
-                Legend:
-                🛸 - Cabine
-                🔫 - SingleCannon
-                🔫D - DoubleCannon
-                🚂 - SingleEngine
-                🚂D - DoubleEngine
-                🔋 - BatteryComponent
-                🛡️ - Shield
-                ⚙️ - StructuralModules
-                👽 - VitalSupport
-                📦 - CargoHold
-                ⬜ - Empty
-                ❌ - NotPlaceble
+                ═══════════════ LEGEND ═══════════════
+                Components:
+                🛸 - Cabine           🔫 - SingleCannon
+                🔫D - DoubleCannon    🚂 - SingleEngine
+                🚂D - DoubleEngine    🔋 - BatteryComponent
+                🛡️ - Shield          ⚙️ - StructuralModules
+                👽 - VitalSupport     📦 - CargoHold
+                ⬜ - Empty            ❌ - NotPlaceable
                 
-                Connection Types Legend:
-                Front/Back: Universal: 3 - Double: 2 - Single: 1 - Function: ↑/↓ - Smooth: ─
-                Left/Right: Universal: 3 - Double: 2 - Single: 1 - Function: ←/→ - Smooth: │
+                Connection Types:
+                Front/Back: 3=Universal 2=Double 1=Single ↑↓=Function ─=Smooth
+                Left/Right: 3=Universal 2=Double 1=Single ←→=Function │=Smooth
+                ═══════════════════════════════════════
                 """;
     }
 }

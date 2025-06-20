@@ -52,13 +52,6 @@ public class TUIScreenBuffer {
     }
 
     /**
-     * Scrive una stringa nel buffer alla posizione specificata
-     */
-    public void writeString(int x, int y, String text) {
-        writeString(x, y, text, COLOR_RESET);
-    }
-
-    /**
      * Scrive una stringa colorata nel buffer alla posizione specificata
      */
     public void writeString(int x, int y, String text, String color) {
@@ -83,13 +76,6 @@ public class TUIScreenBuffer {
         
         int x = Math.max(0, (width - text.length()) / 2);
         writeString(x, y, text, color);
-    }
-
-    /**
-     * Scrive una stringa centrata orizzontalmente senza colore
-     */
-    public void writeCenteredString(int y, String text) {
-        writeCenteredString(y, text, COLOR_RESET);
     }
 
     /**
@@ -168,17 +154,6 @@ public class TUIScreenBuffer {
     }
 
     /**
-     * Scrive un carattere alla posizione specificata
-     */
-    public void setChar(int x, int y, char c) {
-        if (x >= 0 && x < width && y >= 0 && y < height) {
-            if (buffer[y][x] != c) {
-                buffer[y][x] = c;
-            }
-        }
-    }
-
-    /**
      * Scrive un carattere con codice colore alla posizione specificata
      */
     public void setChar(int x, int y, char c, String colorCode) {
@@ -188,16 +163,6 @@ public class TUIScreenBuffer {
                 colorBuffer[y][x] = colorCode;
             }
         }
-    }
-
-    /**
-     * Ottiene il carattere alla posizione specificata
-     */
-    public char getChar(int x, int y) {
-        if (x >= 0 && x < width && y >= 0 && y < height) {
-            return buffer[y][x];
-        }
-        return ' ';
     }
 
     public int getWidth() {

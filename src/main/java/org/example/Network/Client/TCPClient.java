@@ -1,17 +1,21 @@
 package org.example.Network.Client;
 
-import org.example.Components.*;
-import org.example.Network.TCPCommand.TCPCommand;
-import org.example.View.ViewController;
-import org.example.View.TUI.TUIController;
-import org.example.Game;
-import org.example.Player;
 import java.awt.Color;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.PrintWriter;
 import java.net.Socket;
+
+import org.example.Components.BatteryComponent;
+import org.example.Components.CargoHold;
+import org.example.Components.Component;
+import org.example.Components.DoubleEngine;
+import org.example.Components.SingleEngine;
+import org.example.Game;
+import org.example.Player;
+import org.example.View.TUI.TUIController;
+import org.example.View.ViewController;
 
 public class TCPClient {
     private final Socket socket;
@@ -99,7 +103,7 @@ public class TCPClient {
         else if(message.equals("MODE_SELECTION")){
             ui.displayMessage("1 -> Join existing game");
             ui.displayMessage("2 -> Create new game");
-            ui.displayMessage("Choose (1-2)");
+            ui.displayMessage("Choose (1-2):");
         }
         else if (message.equals("GAME_NAME")){
             ui.displayMessage("Enter new game name:");
@@ -137,7 +141,7 @@ public class TCPClient {
                     Thread.currentThread().interrupt();
                 }
             }).start();
-        } else if (message.startsWith("x_UPDATE:")) {
+        } else if (message.startsWith("SHIP_UPDATE:")) {
             String playerNick = message.substring(12);
 
             if (associatedPlayer != null && playerNick.equals(associatedPlayer.getNickname())) {
@@ -192,8 +196,7 @@ public class TCPClient {
                 if (localGame != null && !gameContextSet) {
                     ui.setGameContext(localGame, associatedPlayer);
                     gameContextSet = true;
-                    ui.displayMessage("Game context initialized for player: " + nickname);
-
+                    
                     new Thread(() -> {
                         try {
                             Thread.sleep(1000);

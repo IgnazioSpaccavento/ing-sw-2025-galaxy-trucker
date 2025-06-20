@@ -342,7 +342,7 @@ public class ShipBuildingStateTUIView implements StateTUIView {
                 case FRONT, BACK -> "─";
                 case LEFT, RIGHT -> "│";
             };
-        }
+        };
     }
 
     private String getComponentTypeSymbol(Component component) {

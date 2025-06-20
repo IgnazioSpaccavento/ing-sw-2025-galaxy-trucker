@@ -38,7 +38,6 @@ public class TUIRenderer {
     private final Terminal terminal; // JLine Terminal per output ottimizzato
     
     private long lastRenderTime;
-    private boolean showDebugInfo;
     private String currentInputPrompt = "";
     private String currentInputText = "";
     private boolean showInputBar = true;
@@ -73,7 +72,6 @@ public class TUIRenderer {
         }
         
         this.lastRenderTime = 0;
-        this.showDebugInfo = false;
         this.currentInputPrompt = "> ";
         this.currentInputText = "";
         this.showInputBar = true;
@@ -91,11 +89,6 @@ public class TUIRenderer {
             
             // Renderizza il contenuto del gioco
             renderGameContent();
-            
-            // Aggiunge informazioni di debug se abilitate
-            if (showDebugInfo) {
-                renderDebugInfo();
-            }
             
             // Renderizza il messaggio persistente se presente
             if (hasPersistentMessage) {
@@ -346,16 +339,6 @@ public class TUIRenderer {
     }
 
     /**
-     * Renderizza informazioni di debug
-     */
-    private void renderDebugInfo() {
-        int debugY = screenBuffer.getHeight() - 1;
-        String debugInfo = String.format("FPS: ? | Render: %dms | Buffer: %dx%d", 
-                                        lastRenderTime, screenBuffer.getWidth(), screenBuffer.getHeight());
-        screenBuffer.writeString(0, debugY, debugInfo, COLOR_BRIGHT_BLACK);
-    }
-
-    /**
      * Renderizza un messaggio di errore
      */
     private void renderErrorMessage(String message) {
@@ -436,59 +419,11 @@ public class TUIRenderer {
     }
 
     /**
-     * Ottiene informazioni sul terminale JLine
-     */
-    public String getTerminalInfo() {
-        if (terminal != null) {
-            return String.format("JLine Terminal: %dx%d (Buffer: %dx%d)", 
-                terminal.getWidth(), terminal.getHeight(),
-                screenBuffer.getWidth(), screenBuffer.getHeight());
-        }
-        return String.format("Standard Terminal (Buffer: %dx%d)", 
-            screenBuffer.getWidth(), screenBuffer.getHeight());
-    }
-
-    /**
-     * Verifica se JLine è attivo
-     */
-    public boolean isUsingJLine() {
-        return terminal != null;
-    }
-
-    /**
      * Aggiorna il testo di input corrente
      */
     public void updateInputText(String prompt, String text) {
         this.currentInputPrompt = prompt != null ? prompt : "> ";
         this.currentInputText = text != null ? text : "";
-    }
-
-    /**
-     * Ottiene il buffer dello schermo
-     */
-    public TUIScreenBuffer getScreenBuffer() {
-        return screenBuffer;
-    }
-
-    /**
-     * Ottiene la view TUI associata
-     */
-    public TUIView getTuiView() {
-        return tuiView;
-    }
-
-    /**
-     * Ottiene il tempo dell'ultimo rendering in millisecondi
-     */
-    public long getLastRenderTime() {
-        return lastRenderTime;
-    }
-
-    /**
-     * Abilita/disabilita le informazioni di debug
-     */
-    public void setShowDebugInfo(boolean show) {
-        this.showDebugInfo = show;
     }
 
     /**
@@ -498,27 +433,6 @@ public class TUIRenderer {
         this.persistentMessage = message;
         this.persistentMessageColor = color;
         this.hasPersistentMessage = true;
-    }
-
-    /**
-     * Ottiene il messaggio persistente
-     */
-    public String getPersistentMessage() {
-        return persistentMessage;
-    }
-
-    /**
-     * Ottiene il colore del messaggio persistente
-     */
-    public String getPersistentMessageColor() {
-        return persistentMessageColor;
-    }
-
-    /**
-     * Verifica se c'è un messaggio persistente
-     */
-    public boolean hasPersistentMessage() {
-        return hasPersistentMessage;
     }
 
     /**
