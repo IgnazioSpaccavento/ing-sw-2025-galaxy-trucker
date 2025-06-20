@@ -17,7 +17,6 @@ import javafx.scene.layout.Region;
 import javafx.stage.Stage;
 import javafx.util.Duration;
 import org.example.View.ViewController;
-import org.example.Components.Component;
 
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
@@ -108,7 +107,10 @@ public class GUIController implements ViewController {
     // Strutture dati
     private List<Region> allMainContentPanes;
     private Set<String> activeGameNames = new HashSet<>();
+    private boolean waitingForStart = false;
     private boolean gameStarted = false;
+
+
 
     // Finestra Ship Building
     private Stage shipBuildingStage;
@@ -404,43 +406,37 @@ public class GUIController implements ViewController {
     private void handleStartGame() {
         try {
             System.out.println("DEBUG: handleStartGame called");
-            displayMessage("Starting ship building phase...");
+            displayMessage("Sending 'start game' command to server...");
 
             if (startGameButton != null) {
                 startGameButton.setDisable(true);
                 startGameButton.setText("Starting...");
             }
 
-            // Marca il gioco come iniziato
-            gameStarted = true;
+            // IMPORTANTE: Imposta waitingForStart PRIMA di completare il future
+            waitingForStart = true;
+            System.out.println("DEBUG: waitingForStart set to true");
 
-            // Completa il future per il RMIClient
+            // Completa il future con il comando "start game"
             if (userInputFuture != null && !userInputFuture.isDone()) {
-                System.out.println("DEBUG: Completing userInputFuture with 'start game'");
                 userInputFuture.complete("start game");
+                System.out.println("DEBUG: Completed userInputFuture with 'start game'");
             }
-
-            // Forza immediatamente l'apertura della finestra ship building
-            Platform.runLater(() -> {
-                try {
-                    Thread.sleep(200); // Breve pausa per permettere al RMIClient di processare
-                    forceShipBuildingTransition();
-                } catch (InterruptedException e) {
-                    Thread.currentThread().interrupt();
-                }
-            });
 
         } catch (Exception e) {
             System.err.println("ERROR in handleStartGame: " + e.getMessage());
             e.printStackTrace();
             displayError("Error starting game: " + e.getMessage());
 
+            waitingForStart = false;
             if (startGameButton != null) {
                 startGameButton.setDisable(false);
                 startGameButton.setText("Start Game");
             }
         }
     }
+
+
 
     // Metodo per aprire la finestra di ship building
     private void openShipBuildingWindow() {
@@ -450,33 +446,28 @@ public class GUIController implements ViewController {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/org/example/View/GUI/ShipBuildingGUIView.fxml"));
             Parent root = loader.load();
 
-            // Crea la nuova finestra
+            // Create the new window
             shipBuildingStage = new Stage();
             shipBuildingStage.setTitle("Galaxy Trucker - Ship Building");
             shipBuildingStage.setScene(new Scene(root, 1200, 800));
             shipBuildingStage.setResizable(true);
 
-            // Quando la finestra viene chiusa, resetta lo stato
+            // When the window is closed, reset the state
             shipBuildingStage.setOnCloseRequest(event -> {
                 gameStarted = false;
+                waitingForStart = false;
                 if (startGameButton != null) {
                     startGameButton.setDisable(false);
                     startGameButton.setText("Start Game");
                 }
+                shipBuildingStage = null;
             });
 
-            // Mostra la finestra
+            // Show the window
             shipBuildingStage.show();
 
-            // Inizializza la griglia delle tessere
-            Platform.runLater(() -> {
-                try {
-                    Thread.sleep(100); // Breve pausa per assicurarsi che la finestra sia completamente caricata
-                    initializeShipBuilding();
-                } catch (InterruptedException e) {
-                    Thread.currentThread().interrupt();
-                }
-            });
+            // Initialize the tile grid after the stage is shown
+            Platform.runLater(this::initializeShipBuilding);
 
             System.out.println("DEBUG: Ship building window opened successfully");
 
@@ -486,12 +477,14 @@ public class GUIController implements ViewController {
             displayError("Failed to open ship building interface: " + e.getMessage());
 
             gameStarted = false;
+            waitingForStart = false;
             if (startGameButton != null) {
                 startGameButton.setDisable(false);
                 startGameButton.setText("Start Game");
             }
         }
     }
+
 
     // Handler per input dedicati
     @FXML
@@ -839,50 +832,37 @@ public class GUIController implements ViewController {
                     break;
 
                 case "> ":
-                    System.out.println("DEBUG: Handling command prompt '> ', gameStarted: " + gameStarted);
+                    if (waitingForStart && !gameStarted) {
+                        System.out.println("DEBUG: Ship building should start now!");
+                        gameStarted = true;
+                        waitingForStart = false;
 
-                    // Se il gioco è iniziato, il RMIClient aspetta comandi
-                    if (gameStarted) {
-                        System.out.println("DEBUG: Game started, waiting for commands");
-                        // Non completare il future subito, aspetta che l'utente faccia qualcosa
-                        // La finestra ship building dovrebbe essere già aperta
-                        if (!isShipBuildingWindowOpen()) {
+                        // Apri la finestra di ship building
+                        Platform.runLater(() -> {
                             openShipBuildingWindow();
-                        }
-                        return; // Non completare il future
-                    }
+                        });
 
-                    // Se il gioco non è ancora iniziato ma siamo in lobby
-                    if (!gameStarted && gameCreatedBox != null && gameCreatedBox.isVisible()) {
-                        System.out.println("DEBUG: In lobby, waiting for start game command");
-                        // Mostra la schermata "Ready to Start?" se non è già visibile
-                        if (gameCommandBox != null) {
-                            transitionToSection(gameCommandBox);
-                        }
-                        return; // Non completare il future, aspetta il comando start
-                    }
-
-                    // Fallback: mostra interfaccia comandi
-                    showGameCommandInterface();
-                    return; // Non completare il future
-
-                default:
-                    transitionToSection(genericInputBox);
-                    if (inputPromptLabel != null) inputPromptLabel.setText(prompt);
-                    if (inputTextField != null) {
-                        inputTextField.setVisible(true);
-                        inputTextField.setManaged(true);
-                        inputTextField.clear();
-                    }
-                    if (inputOptionsComboBox != null) {
-                        inputOptionsComboBox.setVisible(false);
-                        inputOptionsComboBox.setManaged(false);
+                        // Completa il future per far continuare l'RMIClient
+                        // con un comando neutro che non farà nulla di particolare
+                        userInputFuture.complete("ship_building_started");
+                    } else {
+                        showGameCommandInterface(); // prompt normale
                     }
                     break;
+
+
+                case "start game":
+                    waitingForStart = true;
+                    userInputFuture.complete("start game");
+                    break;
+
+
             }
         });
 
         try {
+            // Questo è il punto in cui l'RMIClient si blocca in attesa di un input da parte della UI.
+            // Verrà sbloccato solo quando userInputFuture.complete() viene chiamato (es. cliccando un bottone "Confirm" o "Start Game").
             return userInputFuture.get();
         } catch (Exception e) {
             System.err.println("Error getting user input for prompt '" + prompt + "': " + e.getMessage());

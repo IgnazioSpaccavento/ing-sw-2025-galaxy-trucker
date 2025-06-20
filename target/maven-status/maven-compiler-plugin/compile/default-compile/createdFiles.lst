@@ -12,7 +12,6 @@ org/example/Components/SingleEngine.class
 org/example/FlightDashboard/FlightDashboard.class
 org/example/Network/Client/VirtualView.class
 org/example/States/Planets/PlanetCargo.class
-org/example/States/OpenSpace/ActivateEngineState.class
 org/example/GameStartHelpers/ComponentLoader.class
 org/example/Components/VitalSupport.class
 org/example/States/Slavers/DeclareCannonPowerState.class
