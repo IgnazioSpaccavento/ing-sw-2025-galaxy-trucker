@@ -123,7 +123,7 @@ public class TCPClient {
 
         }
         else if (message.equals("COLOR_SELECTION_END")) {
-            ui.displayMessage("Enter your choice (number):");
+            ui.displayMessage("Choose:");
         }
         else if (message.startsWith("GAME_STATE:")) {
             String newState = message.substring(11);
