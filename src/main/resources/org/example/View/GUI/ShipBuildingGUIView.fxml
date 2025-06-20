@@ -1,0 +1,199 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Priority?>
+<?import javafx.scene.layout.RowConstraints?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<StackPane xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1">
+
+    <!-- Sfondo -->
+    <ImageView fx:id="backgroundShipBuilding" pickOnBounds="true" preserveRatio="false">
+        <image>
+            <Image url="@../../../../images/playersetupbackground.jpg" />
+        </image>
+    </ImageView>
+
+    <!-- Container principale -->
+    <VBox alignment="CENTER" spacing="5" style="-fx-background-color: transparent;" prefWidth="1200" prefHeight="800">
+
+        <!-- Titolo principale -->
+        <Label style="-fx-text-fill: yellow; -fx-font-size: 28px; -fx-font-weight: bold; -fx-background-color: rgba(0,0,0,0.8); -fx-padding: 15; -fx-background-radius: 15;"
+               text="Galaxy Trucker - Ship Building Phase">
+            <VBox.margin>
+                <Insets top="10" bottom="10" />
+            </VBox.margin>
+        </Label>
+
+        <!-- Container principale orizzontale -->
+        <HBox alignment="CENTER" spacing="20" prefWidth="1200">
+            <VBox.margin>
+                <Insets left="20" right="20" />
+            </VBox.margin>
+
+            <!-- Pannello sinistro - Griglia tessere -->
+            <VBox alignment="TOP_CENTER" spacing="10" prefWidth="600" maxWidth="600">
+                <HBox.margin>
+                    <Insets />
+                </HBox.margin>
+
+                <!-- Titolo griglia con istruzioni -->
+                <VBox alignment="CENTER" spacing="5"
+                      style="-fx-background-color: rgba(0,0,0,0.8); -fx-padding: 15; -fx-background-radius: 12;">
+                    <Label style="-fx-text-fill: white; -fx-font-size: 18px; -fx-font-weight: bold;"
+                           text="Component Tiles" />
+                    <Label style="-fx-text-fill: #cccccc; -fx-font-size: 12px; -fx-text-alignment: center;"
+                           text="Click on any tile to select a component for your spaceship" />
+                </VBox>
+
+                <!-- ScrollPane per contenere la griglia -->
+                <ScrollPane fx:id="shipTilesScrollPane"
+                            prefWidth="580" prefHeight="600" maxHeight="600"
+                            style="-fx-background: rgba(0,0,0,0.9); -fx-background-color: rgba(0,0,0,0.9); -fx-background-radius: 10;"
+                            fitToWidth="true" fitToHeight="false"
+                            hbarPolicy="NEVER" vbarPolicy="AS_NEEDED"
+                            pannable="false">
+
+                    <!-- GridPane per le tessere (13 colonne x 12 righe = 156 tessere) -->
+                    <GridPane fx:id="shipTilesGridPane"
+                              alignment="CENTER"
+                              hgap="2" vgap="2"
+                              style="-fx-background-color: rgba(0,0,0,0.95); -fx-padding: 15;">
+
+                        <!-- Configurazione delle colonne per un layout uniforme -->
+                        <columnConstraints>
+                            <ColumnConstraints minWidth="40" prefWidth="40" maxWidth="40" />
+                            <ColumnConstraints minWidth="40" prefWidth="40" maxWidth="40" />
+                            <ColumnConstraints minWidth="40" prefWidth="40" maxWidth="40" />
+                            <ColumnConstraints minWidth="40" prefWidth="40" maxWidth="40" />
+                            <ColumnConstraints minWidth="40" prefWidth="40" maxWidth="40" />
+                            <ColumnConstraints minWidth="40" prefWidth="40" maxWidth="40" />
+                            <ColumnConstraints minWidth="40" prefWidth="40" maxWidth="40" />
+                            <ColumnConstraints minWidth="40" prefWidth="40" maxWidth="40" />
+                            <ColumnConstraints minWidth="40" prefWidth="40" maxWidth="40" />
+                            <ColumnConstraints minWidth="40" prefWidth="40" maxWidth="40" />
+                            <ColumnConstraints minWidth="40" prefWidth="40" maxWidth="40" />
+                            <ColumnConstraints minWidth="40" prefWidth="40" maxWidth="40" />
+                            <ColumnConstraints minWidth="40" prefWidth="40" maxWidth="40" />
+                        </columnConstraints>
+
+                        <!-- Le tessere verranno aggiunte dinamicamente dal controller -->
+                    </GridPane>
+
+                </ScrollPane>
+
+            </VBox>
+
+            <!-- Pannello destro - Immagine navicella e controlli -->
+            <VBox alignment="CENTER" spacing="15" prefWidth="500" maxWidth="500">
+                <HBox.margin>
+                    <Insets />
+                </HBox.margin>
+
+                <!-- Titolo navicella -->
+                <Label style="-fx-text-fill: white; -fx-font-size: 20px; -fx-font-weight: bold; -fx-background-color: rgba(0,0,0,0.8); -fx-padding: 12; -fx-background-radius: 12;"
+                       text="Your Spaceship Construction" />
+
+                <!-- Container per l'immagine della navicella -->
+                <VBox alignment="CENTER" spacing="10"
+                      style="-fx-background-color: rgba(0,0,0,0.85); -fx-padding: 20; -fx-background-radius: 15; -fx-border-color: rgba(255,255,255,0.3); -fx-border-width: 1; -fx-border-radius: 15;"
+                      prefWidth="460" prefHeight="520" maxHeight="520">
+
+                    <!-- Immagine della navicella -->
+                    <ImageView fx:id="shipImageView"
+                               fitWidth="400" fitHeight="400"
+                               preserveRatio="true"
+                               smooth="true">
+                        <image>
+                            <Image url="@../../../../images/cardboard-1.jpg" />
+                        </image>
+                    </ImageView>
+
+                    <!-- Info sulla navicella -->
+                    <VBox alignment="CENTER" spacing="8"
+                          style="-fx-background-color: rgba(255,255,255,0.15); -fx-padding: 12; -fx-background-radius: 10;">
+                        <Label fx:id="shipInfoLabel"
+                               style="-fx-text-fill: yellow; -fx-font-size: 14px; -fx-text-alignment: center; -fx-font-weight: bold;"
+                               text="Click on tiles to add components to your ship"
+                               wrapText="true" />
+
+                        <!-- Informazioni aggiuntive -->
+                        <Label style="-fx-text-fill: #aaaaaa; -fx-font-size: 11px; -fx-text-alignment: center;"
+                               text="Build your ship strategically for the upcoming journey!"
+                               wrapText="true" />
+                    </VBox>
+
+                </VBox>
+
+                <!-- Bottoni di controllo -->
+
+
+            </VBox>
+
+        </HBox>
+
+        <!-- Barra di stato in basso migliorata -->
+        <HBox alignment="CENTER" spacing="30"
+              style="-fx-background-color: rgba(0,0,0,0.9); -fx-padding: 15; -fx-background-radius: 10;"
+              prefWidth="1160" maxWidth="1160">
+            <VBox.margin>
+                <Insets top="10" left="20" right="20" bottom="15" />
+            </VBox.margin>
+
+            <!-- Status della costruzione -->
+            <VBox alignment="CENTER" spacing="2">
+                <Label style="-fx-text-fill: #cccccc; -fx-font-size: 10px; -fx-font-weight: bold;"
+                       text="BUILD STATUS" />
+                <Label fx:id="buildingStatusLabel"
+                       style="-fx-text-fill: white; -fx-font-size: 14px; -fx-font-weight: bold;"
+                       text="Ready to build your spaceship!" />
+            </VBox>
+
+            <!-- Separatore visivo -->
+            <Label style="-fx-text-fill: #555555; -fx-font-size: 20px;" text="|" />
+
+            <!-- Tessera selezionata -->
+            <VBox alignment="CENTER" spacing="2">
+                <Label style="-fx-text-fill: #cccccc; -fx-font-size: 10px; -fx-font-weight: bold;"
+                       text="SELECTED TILE" />
+                <Label fx:id="selectedTileLabel"
+                       style="-fx-text-fill: yellow; -fx-font-size: 14px; -fx-font-weight: bold;"
+                       text="No tile selected" />
+            </VBox>
+
+            <!-- Separatore visivo -->
+            <Label style="-fx-text-fill: #555555; -fx-font-size: 20px;" text="|" />
+
+            <!-- Contatore componenti -->
+            <VBox alignment="CENTER" spacing="2">
+                <Label style="-fx-text-fill: #cccccc; -fx-font-size: 10px; -fx-font-weight: bold;"
+                       text="PROGRESS" />
+                <Label fx:id="componentsCountLabel"
+                       style="-fx-text-fill: #4CAF50; -fx-font-size: 14px; -fx-font-weight: bold;"
+                       text="Components used: 0/156" />
+            </VBox>
+
+            <!-- Separatore visivo -->
+            <Label style="-fx-text-fill: #555555; -fx-font-size: 20px;" text="|" />
+
+            <!-- Tempo rimanente (opzionale per future implementazioni) -->
+            <VBox alignment="CENTER" spacing="2">
+                <Label style="-fx-text-fill: #cccccc; -fx-font-size: 10px; -fx-font-weight: bold;"
+                       text="TIME" />
+                <Label style="-fx-text-fill: #FF9800; -fx-font-size: 14px; -fx-font-weight: bold;"
+                       text="Unlimited" />
+            </VBox>
+
+        </HBox>
+
+    </VBox>
+</StackPane>

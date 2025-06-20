@@ -1,155 +1,155 @@
 [
-    {
-        "id": 1,
-        "topConnector": "U",
-        "rightConnector": "S",
-        "bottomConnector": "D",
-        "leftConnector": "SM",
-        "@type": "battery",
-        "chargeSlotCount": 2
-    },
-    {
-        "id": 2,
-        "topConnector": "U",
-        "rightConnector": "D",
-        "bottomConnector": "SM",
-        "leftConnector": "SM",
-        "@type": "battery",
-        "chargeSlotCount": 2
-    },
-    {
-        "id": 3,
-        "topConnector": "U",
-        "rightConnector": "D",
-        "bottomConnector": "S",
-        "leftConnector": "SM",
-        "@type": "battery",
-        "chargeSlotCount": 2
-    },
-    {
-        "id": 4,
-        "topConnector": "D",
-        "rightConnector": "S",
-        "bottomConnector": "D",
-        "leftConnector": "S",
-        "@type": "battery",
-        "chargeSlotCount": 2
-    },
-    {
-        "id": 5,
-        "topConnector": "U",
-        "rightConnector": "SM",
-        "bottomConnector": "SM",
-        "leftConnector": "S",
-        "@type": "battery",
-        "chargeSlotCount": 2
-    },
-    {
-        "id": 6,
-        "topConnector": "U",
-        "rightConnector": "S",
-        "bottomConnector": "S",
-        "leftConnector": "S",
-        "@type": "battery",
-        "chargeSlotCount": 2
-    },
-    {
-        "id": 7,
-        "topConnector": "U",
-        "rightConnector": "D",
-        "bottomConnector": "D",
-        "leftConnector": "D",
-        "@type": "battery",
-        "chargeSlotCount": 2
-    },
-    {
-        "id": 8,
-        "topConnector": "SM",
-        "rightConnector": "SM",
-        "bottomConnector": "SM",
-        "leftConnector": "U",
-        "@type": "battery",
-        "chargeSlotCount": 2
-    },
-    {
-        "id": 9,
-        "topConnector": "SM",
-        "rightConnector": "SM",
-        "bottomConnector": "SM",
-        "leftConnector": "U",
-        "@type": "battery",
-        "chargeSlotCount": 2
-    },
-    {
-        "id": 10,
-        "topConnector": "SM",
-        "rightConnector": "U",
-        "bottomConnector": "SM",
-        "leftConnector": "U",
-        "@type": "battery",
-        "chargeSlotCount": 2
-    },
-    {
-        "id": 11,
-        "topConnector": "U",
-        "rightConnector": "SM",
-        "bottomConnector": "SM",
-        "leftConnector": "U",
-        "@type": "battery",
-        "chargeSlotCount": 2
-    },
-    {
-        "id": 12,
-        "topConnector": "S",
-        "rightConnector": "SM",
-        "bottomConnector": "D",
-        "leftConnector": "SM",
-        "@type": "battery",
-        "chargeSlotCount": 3
-    },
-    {
-        "id": 13,
-        "topConnector": "S",
-        "rightConnector": "S",
-        "bottomConnector": "D",
-        "leftConnector": "SM",
-        "@type": "battery",
-        "chargeSlotCount": 3
-    },
-    {
-        "id": 14,
-        "topConnector": "D",
-        "rightConnector": "SM",
-        "bottomConnector": "SM",
-        "leftConnector": "SM",
-        "@type": "battery",
-        "chargeSlotCount": 3
-    },
-    {
-        "id": 15,
-        "topConnector": "D",
-        "rightConnector": "S",
-        "bottomConnector": "SM",
-        "leftConnector": "SM",
-        "@type": "battery",
-        "chargeSlotCount": 3
-    },
-    {
-        "id": 16,
-        "topConnector": "D",
-        "rightConnector": "D",
-        "bottomConnector": "S",
-        "leftConnector": "SM",
-        "@type": "battery",
-        "chargeSlotCount": 3
-    },
-    {
-        "id": 17,
-        "topConnector": "SM",
-        "rightConnector": "SM",
-        "bottomConnector": "SM",
-        "leftConnector": "S",
-        "@type": "battery",
-        "chargeSlotCount": 3
-    }
+  {
+    "id": 1,
+    "topConnector": "U",
+    "rightConnector": "S",
+    "bottomConnector": "D",
+    "leftConnector": "SM",
+    "@type": "battery",
+    "chargeSlotCount": 2
+  },
+  {
+    "id": 2,
+    "topConnector": "U",
+    "rightConnector": "D",
+    "bottomConnector": "SM",
+    "leftConnector": "SM",
+    "@type": "battery",
+    "chargeSlotCount": 2
+  },
+  {
+    "id": 3,
+    "topConnector": "U",
+    "rightConnector": "D",
+    "bottomConnector": "S",
+    "leftConnector": "SM",
+    "@type": "battery",
+    "chargeSlotCount": 2
+  },
+  {
+    "id": 4,
+    "topConnector": "D",
+    "rightConnector": "S",
+    "bottomConnector": "D",
+    "leftConnector": "S",
+    "@type": "battery",
+    "chargeSlotCount": 2
+  },
+  {
+    "id": 5,
+    "topConnector": "U",
+    "rightConnector": "SM",
+    "bottomConnector": "SM",
+    "leftConnector": "S",
+    "@type": "battery",
+    "chargeSlotCount": 2
+  },
+  {
+    "id": 6,
+    "topConnector": "U",
+    "rightConnector": "S",
+    "bottomConnector": "S",
+    "leftConnector": "S",
+    "@type": "battery",
+    "chargeSlotCount": 2
+  },
+  {
+    "id": 7,
+    "topConnector": "U",
+    "rightConnector": "D",
+    "bottomConnector": "D",
+    "leftConnector": "D",
+    "@type": "battery",
+    "chargeSlotCount": 2
+  },
+  {
+    "id": 8,
+    "topConnector": "SM",
+    "rightConnector": "SM",
+    "bottomConnector": "SM",
+    "leftConnector": "U",
+    "@type": "battery",
+    "chargeSlotCount": 2
+  },
+  {
+    "id": 9,
+    "topConnector": "SM",
+    "rightConnector": "SM",
+    "bottomConnector": "SM",
+    "leftConnector": "U",
+    "@type": "battery",
+    "chargeSlotCount": 2
+  },
+  {
+    "id": 10,
+    "topConnector": "SM",
+    "rightConnector": "U",
+    "bottomConnector": "SM",
+    "leftConnector": "U",
+    "@type": "battery",
+    "chargeSlotCount": 2
+  },
+  {
+    "id": 11,
+    "topConnector": "U",
+    "rightConnector": "SM",
+    "bottomConnector": "SM",
+    "leftConnector": "U",
+    "@type": "battery",
+    "chargeSlotCount": 2
+  },
+  {
+    "id": 12,
+    "topConnector": "S",
+    "rightConnector": "SM",
+    "bottomConnector": "D",
+    "leftConnector": "SM",
+    "@type": "battery",
+    "chargeSlotCount": 3
+  },
+  {
+    "id": 13,
+    "topConnector": "S",
+    "rightConnector": "S",
+    "bottomConnector": "D",
+    "leftConnector": "SM",
+    "@type": "battery",
+    "chargeSlotCount": 3
+  },
+  {
+    "id": 14,
+    "topConnector": "D",
+    "rightConnector": "SM",
+    "bottomConnector": "SM",
+    "leftConnector": "SM",
+    "@type": "battery",
+    "chargeSlotCount": 3
+  },
+  {
+    "id": 15,
+    "topConnector": "D",
+    "rightConnector": "S",
+    "bottomConnector": "SM",
+    "leftConnector": "SM",
+    "@type": "battery",
+    "chargeSlotCount": 3
+  },
+  {
+    "id": 16,
+    "topConnector": "D",
+    "rightConnector": "D",
+    "bottomConnector": "S",
+    "leftConnector": "SM",
+    "@type": "battery",
+    "chargeSlotCount": 3
+  },
+  {
+    "id": 17,
+    "topConnector": "SM",
+    "rightConnector": "SM",
+    "bottomConnector": "SM",
+    "leftConnector": "S",
+    "@type": "battery",
+    "chargeSlotCount": 3
+  }
 ]

@@ -1,0 +1,12 @@
+-------------------------------------------------------------------------------
+Test set: org.example.States.MeteorSwarm.DefendBigMeteorTest
+-------------------------------------------------------------------------------
+Tests run: 7, Failures: 0, Errors: 1, Skipped: 0, Time elapsed: 0.006 s <<< FAILURE! -- in org.example.States.MeteorSwarm.DefendBigMeteorTest
+org.example.States.MeteorSwarm.DefendBigMeteorTest.testReadyWhenAlreadyReadyThrows -- Time elapsed: 0 s <<< ERROR!
+java.lang.IllegalStateException: Already ready
+	at org.example.States.MeteorSwarm.DefendBigMeteor.ready(DefendBigMeteor.java:42)
+	at org.example.States.MeteorSwarm.DefendBigMeteorTest.testReadyWhenAlreadyReadyThrows(DefendBigMeteorTest.java:78)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+

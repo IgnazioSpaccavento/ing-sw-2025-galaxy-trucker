@@ -8,6 +8,7 @@ import javafx.scene.Parent;
 import javafx.stage.Stage;
 import org.example.Game;
 import org.example.Player;
+import org.example.View.ViewController; // Import ViewController for clarity
 
 public class GUIView extends Application {
 
@@ -15,7 +16,6 @@ public class GUIView extends Application {
     private static final Object controllerLock = new Object();
     private static boolean guiReady = false;
 
-    // Variabili per il gioco (come TUIView)
     private Game game;
     private Player player;
 
@@ -40,43 +40,45 @@ public class GUIView extends Application {
     @Override
     public void start(Stage stage) throws Exception {
         try {
-            // Prova diversi percorsi per il file FXML
             FXMLLoader loader = null;
             String[] possiblePaths = {
-                    "/org/example/View/GUI/PlayerSetupGUIView.fxml",
-                    "/PlayerSetupGUIView.fxml",
-                    "PlayerSetupGUIView.fxml",
-                    "/View/GUI/PlayerSetupGUIView.fxml"
+                    "/org/example/View/GUI/PlayerSetupGUIView.fxml"
             };
 
+            // === INIZIO DEBUG FXML LOADING ===
+            System.out.println("--- Tentativo di caricamento FXML ---");
             for (String path : possiblePaths) {
                 try {
                     var resource = getClass().getResource(path);
-                    System.out.println("Trying path: " + path + " -> " + (resource != null ? "FOUND" : "NOT FOUND"));
+                    System.out.println("Tentativo percorso: " + path + " -> Risorsa: " + (resource != null ? resource.toExternalForm() : "NON TROVATA"));
                     if (resource != null) {
                         loader = new FXMLLoader(resource);
-                        System.out.println("Loading FXML from: " + path);
+                        System.out.println("FXML caricato con successo da: " + path);
                         break;
                     }
                 } catch (Exception e) {
-                    System.out.println("Error with path " + path + ": " + e.getMessage());
+                    System.err.println("Errore con percorso " + path + ": " + e.getMessage());
+                    // e.printStackTrace(); // Puoi abilitare questa riga per stack trace più dettagliate se necessario
                 }
             }
+            System.out.println("--- Fine Tentativo di caricamento FXML ---");
+            // === FINE DEBUG FXML LOADING ===
+
 
             if (loader == null) {
-                System.err.println("FXML file not found in any location!");
+                System.err.println("File FXML PlayerSetupGUIView.fxml non trovato in nessun percorso valido!");
                 throw new RuntimeException("File FXML PlayerSetupGUIView.fxml non trovato in nessun percorso");
             }
 
             Parent root = loader.load();
-            System.out.println("FXML loaded successfully");
+            System.out.println("FXML Root caricato dal loader."); // Conferma che load() è andato a buon fine
 
             controller = loader.getController();
-            System.out.println("Controller obtained: " + (controller != null ? "SUCCESS" : "NULL"));
+            System.out.println("Controller ottenuto: " + (controller != null ? "SUCCESS" : "NULL"));
 
             if (controller != null) {
                 controller.setStage(stage);
-                System.out.println("Stage set on controller");
+                System.out.println("Stage impostato sul controller");
             }
 
             Scene scene = new Scene(root, 800, 600);
@@ -86,7 +88,7 @@ public class GUIView extends Application {
 
             stage.setOnCloseRequest(event -> System.exit(0));
             stage.show();
-            System.out.println("Stage shown successfully");
+            System.out.println("Stage visualizzato con successo");
 
             synchronized (controllerLock) {
                 guiReady = true;
@@ -100,8 +102,6 @@ public class GUIView extends Application {
         }
     }
 
-    // === METODI COME TUIVIEW (per il collegamento con il model) ===
-
     public void setGame(Game game) {
         this.game = game;
     }
@@ -112,7 +112,6 @@ public class GUIView extends Application {
 
     public void renderGame() {
         Platform.runLater(() -> {
-            // TODO: Aggiorna la GUI con le informazioni del gioco
             if (controller != null) {
                 controller.displayMessage("Game state updated");
             }
@@ -127,3 +126,4 @@ public class GUIView extends Application {
         });
     }
 }
+    
