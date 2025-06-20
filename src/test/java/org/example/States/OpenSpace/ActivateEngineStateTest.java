@@ -237,5 +237,7 @@ public class ActivateEngineStateTest {
         assertThrows(IllegalStateException.class, () -> state.takeBookedComponent(player1, 0));
         assertThrows(IllegalStateException.class, () -> state.takeUncoveredComponent(player1, 0));
         assertThrows(IllegalStateException.class, () -> state.throwDices(player1));
+        assertThrows(IllegalStateException.class, () -> state.throwComponent(player1));
+        assertThrows(IllegalStateException.class, () -> state.choosePartShip(player1, 0));
     }
 }

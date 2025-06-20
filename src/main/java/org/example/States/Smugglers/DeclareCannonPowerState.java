@@ -211,4 +211,11 @@ public class DeclareCannonPowerState extends SmugglersState {
     public String takeUncoveredComponent(Player player, int index) {
         throw new IllegalStateException("Wrong State");
     }
+
+    @Override
+    public void throwComponent(Player player) {throw new IllegalStateException("Wrong State");}
+
+    @Override
+    public void choosePartShip(Player player, int choice) {throw new IllegalStateException("Wrong State");}
+
 }

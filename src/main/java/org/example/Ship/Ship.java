@@ -132,6 +132,10 @@ public abstract class Ship{
         return componentTypeLists.getOrDefault(type, Collections.emptyList());
     }
 
+    public void addLostComponent(Component component) {
+        this.lostComponents.add(component);
+    }
+    
     //Setters:
 
     public boolean isCorrectComponent(Class<? extends Component> type, Point point) {
@@ -167,9 +171,12 @@ public abstract class Ship{
                 }
             }
         }
+        List<Component> componentsLost = new ArrayList<>();
+        componentsLost.add(shipMatrix[x][y]);
+        chainLoss();
         lostComponents.add(shipMatrix[x][y]);
         shipMatrix[x][y] = new Empty(SMOOTH,SMOOTH,SMOOTH,SMOOTH,-2);
-        chainLoss();
+
     }
 
     public void putComponent(int x, int y, Component component){

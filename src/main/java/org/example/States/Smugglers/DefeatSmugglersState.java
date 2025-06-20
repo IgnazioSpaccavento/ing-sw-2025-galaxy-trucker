@@ -136,6 +136,12 @@ public class DefeatSmugglersState extends SmugglersState {
     public void throwDices(Player player) {throw new IllegalStateException("Wrong State");}
 
     @Override
+    public void throwComponent(Player player) {throw new IllegalStateException("Wrong State");}
+
+    @Override
+    public void choosePartShip(Player player, int choice) {throw new IllegalStateException("Wrong State");}
+
+    @Override
     public void bookComponent(Player player) {throw new IllegalStateException("Wrong State");}
 
     @Override

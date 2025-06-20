@@ -376,7 +376,7 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
     }
 
     private void handleChooseCommand(String[] phrase, String nickname) throws RemoteException {
-        if (phrase.length >= 2 && phrase[1].equals("cabin") && phrase.length == 4) {
+        if (phrase[1].equals("cabin") && phrase.length == 4) {
             try {
                 stub.createNewRequest(gameName, new ChooseCabineRequest(nickname, parseInt(phrase[2]), parseInt(phrase[3])));
 
@@ -401,6 +401,12 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
                         parseInt(phrase[2])));
             } catch (NumberFormatException e) {
                 ui.displayError("Usage: choose planet <index>");
+            }
+        } else if (phrase.length == 4 && phrase[1].equals("part") && phrase[2].equals("ship")) {
+            try {
+                stub.createNewRequest(gameName, new ChoosePartShipRequest(nickname, parseInt(phrase[3])));
+            } catch (NumberFormatException e) {
+                ui.displayError("Usage: choose part ship <choice>");
             }
         } else {
             ui.displayError("Invalid 'choose' command.");
@@ -525,6 +531,8 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
     private void handleThrowCommand(String[] phrase, String nickname) throws RemoteException {
         if (phrase.length == 2 && phrase[1].equals("dices")) {
             stub.createNewRequest(gameName, new ThrowDicesRequest(nickname));
+        } else if (phrase.length == 2 && phrase[1].equals("component")) {
+            stub.createNewRequest(gameName, new ThrowComponentRequest(nickname));
         } else {
             ui.displayError("Usage: throw dices");
         }

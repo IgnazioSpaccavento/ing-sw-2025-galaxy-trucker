@@ -97,6 +97,9 @@ public class VictorySmugglersState extends SmugglersState {
     public void throwDices(Player player) {throw new IllegalStateException("Wrong State");}
 
     @Override
+    public void throwComponent(Player player) {throw new IllegalStateException("Wrong State");}
+
+    @Override
     public void bookComponent(Player player) {throw new IllegalStateException("Wrong State");}
 
     @Override
@@ -128,6 +131,9 @@ public class VictorySmugglersState extends SmugglersState {
 
     @Override
     public void chooseToAttack(Player player, boolean choice) {throw new IllegalStateException("Wrong State");}
+
+    @Override
+    public void choosePartShip(Player player, int choice) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public AdventureCard drawCard(Player player) {throw new IllegalStateException("Wrong State");}

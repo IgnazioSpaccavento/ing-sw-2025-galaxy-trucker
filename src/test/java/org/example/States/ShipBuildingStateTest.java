@@ -483,5 +483,7 @@ public class ShipBuildingStateTest {
         assertThrows(IllegalStateException.class, () -> state.removeCargo(player, Color.GREEN, null));
         assertThrows(IllegalStateException.class, () -> state.removeCargo(player, 0, null, 1, null));
         assertThrows(IllegalStateException.class, () -> state.throwDices(player));
+        assertThrows(IllegalStateException.class, () -> state.throwComponent(player));
+        assertThrows(IllegalStateException.class, () -> state.choosePartShip(player, 0));
     }
 }

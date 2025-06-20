@@ -74,6 +74,12 @@ public class ChooseAstronautState extends CombatZoneState {
     public void removeAstronaut(Player player, Cabine cabine) {throw new IllegalStateException("Wrong State");}
 
     @Override
+    public void throwComponent(Player player) {throw new IllegalStateException("Wrong State");}
+
+    @Override
+    public void choosePartShip(Player player, int choice) {throw new IllegalStateException("Wrong State");}
+
+    @Override
     public void activate(Player player, BatteryComponent batteryComponent) {
         throw new IllegalStateException("Wrong State");
     }

@@ -37,7 +37,7 @@ public class DeclareCannonState extends CombatZoneState {
             Player player = game.getRanking().get(i).getKey();
             battery.put(player, new ArrayList<>());
             cannon.put(player, new ArrayList<>());
-            power.put(player, player.getShip().getSingleCannonStrength() + player.getShip().getPurpleAlien());
+            power.put(player, player.getShip().getSingleCannonStrength());
             if(player.getShip().getComponentType(DoubleCannon.class).isEmpty()){
                 ready.add(player);
             }
@@ -154,6 +154,9 @@ public class DeclareCannonState extends CombatZoneState {
         if(battery.get(player).size() != cannon.get(player).size()){
             throw new IllegalStateException(player.getNickname() + ", you don't have selected the same number of batteries and Double cannons");
         }
+        if (power.get(player) > 0) {
+            power.put(player, power.get(player) + player.getShip().getPurpleAlien());
+        }
         ready.add(player);
         if(ready.size() == game.getRanking().size()){
             if(currentZone == 1){
@@ -177,6 +180,13 @@ public class DeclareCannonState extends CombatZoneState {
         }
         return result;
     }
+
+    @Override
+    public void throwComponent(Player player) {throw new IllegalStateException("Wrong State");}
+
+    @Override
+    public void choosePartShip(Player player, int choice) {throw new IllegalStateException("Wrong State");}
+
 
     @Override
     public void declareDoubleCannon(Player player, DoubleCannon cannon, BatteryComponent battery) {throw new IllegalStateException("Wrong State");}

@@ -105,6 +105,12 @@ public class LandShip extends AbandonedShipState {
     }
 
     @Override
+    public void throwComponent(Player player) {throw new IllegalStateException("Wrong State");}
+
+    @Override
+    public void choosePartShip(Player player, int choice) {throw new IllegalStateException("Wrong State");}
+
+    @Override
     public void activate(Player player, BatteryComponent batteryComponent) {
         throw new IllegalStateException("Wrong State");
     }

@@ -244,5 +244,7 @@ class DeclareEnginePowerStateTest {
         assertThrows(IllegalStateException.class, () -> declareEnginePowerState.shiftClockWise90(player1));
         assertThrows(IllegalStateException.class, () -> declareEnginePowerState.takeComponent(player1));
         assertThrows(IllegalStateException.class, () -> declareEnginePowerState.throwDices(player1));
+        assertThrows(IllegalStateException.class, () -> declareEnginePowerState.throwComponent(player1));
+        assertThrows(IllegalStateException.class, () -> declareEnginePowerState.choosePartShip(player1, 0));
     }
 }

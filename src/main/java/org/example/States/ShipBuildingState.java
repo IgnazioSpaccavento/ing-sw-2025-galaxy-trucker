@@ -42,6 +42,7 @@ public class ShipBuildingState extends GameState {
     private boolean readyCalled = false;
     private boolean timeOut = false;
     private boolean book = false;
+    private List<List<Point>> shipPart;
 
     public ShipBuildingState(Game game) throws IOException, ParseException {
         super(game);
@@ -368,6 +369,41 @@ public class ShipBuildingState extends GameState {
         support.firePropertyChange("componentLeft", null, player);
     }
 
+
+
+    @Override
+    public void throwComponent(Player player) {
+        if (timeOut) {
+            throw new IllegalStateException("Time out!");
+        }
+
+        for (MutablePair<Player, Integer> pair : initialRanking) {
+            if (pair != null && pair.getKey().equals(player)) {
+                throw new IllegalArgumentException(pair.getKey().getNickname() + "you're already ready!");
+            }
+        }
+
+        game.processPlayerAction(player.getNickname(), "throwComponent", () -> {
+            Ship ship = player.getShip();
+            Component tookComponent = ship.getTookComponent();
+
+            if (tookComponent == null) {
+                throw new NullPointerException("You haven't taken any component!");
+            }
+
+            if (!book) {
+                throw new IllegalStateException("You cant throw a component that is not booked!");
+            }
+
+            ship.addLostComponent(ship.leaveComponent());
+            game.fireTuiMessage("Component throw successfully (ID: " + tookComponent.getId() + ")");
+        });
+
+        game.notifyComponentsUpdated();
+        support.firePropertyChange("componentThrow", null, player);
+
+    }
+
     @Override
     public void shiftClockWise90(Player player) {
         if (timeOut) {
@@ -392,6 +428,11 @@ public class ShipBuildingState extends GameState {
 
         game.notifyComponentsUpdated();
         support.firePropertyChange("componentRotated", null, player);
+    }
+
+    @Override
+    public void choosePartShip(Player player, int choice) {
+
     }
 
     @Override

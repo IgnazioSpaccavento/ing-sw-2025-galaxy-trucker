@@ -42,7 +42,7 @@ public abstract class GameState {
     public abstract void chooseEngineComponent(Player player, List<Point> engines);
     public abstract void choosePlanet(Player player, int indexOfPlanet);
     public abstract void chooseToAttack(Player player, boolean choice);
-
+    public abstract void choosePartShip(Player player, int choice);
     public abstract void declareCabines(Player player, List<Point> hitCabin);
     public abstract void declareCannonPower(Player player);
     public abstract void declareDoubleCannon(Player player, DoubleCannon cannon);
@@ -67,6 +67,7 @@ public abstract class GameState {
     public abstract void takeBookedComponent(Player player, int index);
     public abstract String takeUncoveredComponent(Player player, int index);
     public abstract void throwDices(Player player);
+    public abstract void throwComponent(Player player);
 
     public boolean allowedToChoose(Player player, int allowedIndex){return game.getPlayerIndex(player) == allowedIndex;}
 }

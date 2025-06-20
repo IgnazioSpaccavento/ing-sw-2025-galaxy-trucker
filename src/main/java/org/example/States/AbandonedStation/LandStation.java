@@ -61,6 +61,12 @@ public class LandStation extends AbandonedStationState {
     }
 
     @Override
+    public void throwComponent(Player player) {throw new IllegalStateException("Wrong State");}
+
+    @Override
+    public void choosePartShip(Player player, int choice) {throw new IllegalStateException("Wrong State");}
+
+    @Override
     public void leaveComponent(Player player) {
         throw new IllegalStateException("Wrong State");
     }

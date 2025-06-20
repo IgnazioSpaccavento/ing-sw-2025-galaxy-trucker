@@ -31,7 +31,7 @@ public class DeclareEnginePowerState extends CombatZoneState {
         battery = new HashMap<>();
         for(int i = 0; i<game.getRanking().size(); i++) {
             Player player = game.getRanking().get(i).getKey();
-            power.put(player, player.getShip().getSingleEngineStrength() + player.getShip().getBrownAlien());
+            power.put(player, player.getShip().getSingleEngineStrength());
             engine.put(player, new ArrayList<>());
             battery.put(player, new ArrayList<>());
             if(player.getShip().getComponentType(DoubleEngine.class).isEmpty()){
@@ -106,6 +106,9 @@ public class DeclareEnginePowerState extends CombatZoneState {
         if(battery.get(player).size() != engine.get(player).size()){
             throw new IllegalStateException(player.getNickname() + ", you don't have selected the same number of batteries and Double engine");
         }
+        if (power.get(player) > 0) {
+            power.put(player, power.get(player) + player.getShip().getBrownAlien());
+        }
         ready.add(player);
         if(ready.size() == game.getRanking().size()){
             card.setPlayerTwo(getLessEnginePower());
@@ -129,6 +132,12 @@ public class DeclareEnginePowerState extends CombatZoneState {
         }
         return result;
     }
+
+    @Override
+    public void throwComponent(Player player) {throw new IllegalStateException("Wrong State");}
+
+    @Override
+    public void choosePartShip(Player player, int choice) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void addCargo(Player player, Color color){throw new IllegalStateException("Wrong State");}

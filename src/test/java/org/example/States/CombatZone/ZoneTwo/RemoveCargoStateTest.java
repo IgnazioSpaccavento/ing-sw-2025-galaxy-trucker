@@ -200,5 +200,7 @@ class RemoveCargoStateTest {
         assertThrows(IllegalStateException.class, () -> removeCargoState.shiftClockWise90(player1));
         assertThrows(IllegalStateException.class, () -> removeCargoState.takeComponent(player1));
         assertThrows(IllegalStateException.class, () -> removeCargoState.throwDices(player1));
+        assertThrows(IllegalStateException.class, () -> removeCargoState.throwComponent(player1));
+        assertThrows(IllegalStateException.class, () -> removeCargoState.choosePartShip(player1, 0));
     }
 }

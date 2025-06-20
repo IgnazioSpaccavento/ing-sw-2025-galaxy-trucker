@@ -124,6 +124,7 @@ public class GameControllerTest {
         @Override public void chooseEngineComponent(Player p, List<Point> l) {}
         @Override public void choosePlanet(Player p, int i) {}
         @Override public void chooseToAttack(Player p, boolean b) {}
+        @Override public void choosePartShip(Player player, int choice) {}
         @Override public void declareCabines(Player p, List<Point> l) {}
         @Override public void declareCannonPower(Player p) {}
         @Override public void declareDoubleCannon(Player p, DoubleCannon c) {}
@@ -145,6 +146,7 @@ public class GameControllerTest {
         @Override public void takeBookedComponent(Player p, int i) {}
         @Override public void takeComponent(Player p) {}
         @Override public void throwDices(Player p) {}
+        @Override public void throwComponent(Player player) {}
         @Override public AdventureCard drawCard(Player p) { return cardToReturn; }
         @Override public void finishShip(Player player, int position) {}
         @Override public String takeUncoveredComponent(Player p, int i) { return stringToReturn; }

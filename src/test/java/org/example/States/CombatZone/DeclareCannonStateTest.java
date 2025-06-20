@@ -188,5 +188,7 @@ class DeclareCannonStateTest {
         assertThrows(IllegalStateException.class, () -> declareCannonState.removeCargo(player1, Color.BLUE, new CargoHold(SMOOTH, SMOOTH, SMOOTH, UNIVERSAL, 1, false, 2)));
         assertThrows(IllegalStateException.class, () -> declareCannonState.removeCargo(player1, 0, new CargoHold(SMOOTH, SMOOTH, SMOOTH, UNIVERSAL, 1, false, 2), 1, new CargoHold(SMOOTH, SMOOTH, SMOOTH, UNIVERSAL, 1, false, 2)));
         assertThrows(IllegalStateException.class, () -> declareCannonState.throwDices(player1));
+        assertThrows(IllegalStateException.class, () -> declareCannonState.throwComponent(player1));
+        assertThrows(IllegalStateException.class, () -> declareCannonState.choosePartShip(player1, 0));
     }
 }
