@@ -35,13 +35,11 @@ public class GUIController implements ViewController {
     @FXML private Label statusLabel;
     @FXML private HBox modeSelectionBox;
 
-    // Elementi per input generico
     @FXML private VBox genericInputBox;
     @FXML private Label inputPromptLabel;
     @FXML private TextField inputTextField;
     @FXML private ComboBox<String> inputOptionsComboBox;
 
-    // Elementi per creazione gioco
     @FXML private HBox numPlayersButtonsBox;
     @FXML private Button numPlayers2Button;
     @FXML private Button numPlayers3Button;
@@ -76,17 +74,14 @@ public class GUIController implements ViewController {
     @FXML private Label selectColorPromptLabel;
     @FXML private HBox selectColorButtonsBox;
 
-    // Elementi per lobby
     @FXML private Label welcomeLabel;
     @FXML private VBox gameCreatedBox;
     @FXML private Label gameCreatedLabel;
     @FXML private Button startGameButton;
     @FXML private Label playersWaitingLabel;
 
-    // Elementi opzionali
     @FXML private VBox gameCommandBox;
 
-    // Elementi per Ship Building (aggiunti)
     @FXML private ScrollPane shipTilesScrollPane;
     @FXML private GridPane shipTilesGridPane;
     @FXML private Label shipInfoLabel;
@@ -97,7 +92,6 @@ public class GUIController implements ViewController {
     @FXML private Label selectedTileLabel;
     @FXML private Label componentsCountLabel;
 
-    // Variabili di stato
     private Stage stage;
     private CompletableFuture<String> userInputFuture;
     private CompletableFuture<Integer> intInputFuture;
@@ -790,14 +784,12 @@ public class GUIController implements ViewController {
         });
     }
 
-    // Implementazione ViewController
     @Override
     public void displayMessage(String message) {
         if (message.startsWith("Room: ")) {
             String gameName = message.substring("Room: ".length()).trim();
             Platform.runLater(() -> {
                 activeGameNames.add(gameName);
-                System.out.println("DEBUG: Added active game: " + gameName);
             });
         }
         showStatusMessage(message, false);
@@ -1252,7 +1244,6 @@ public class GUIController implements ViewController {
         if (shipBuildingStage != null && shipBuildingStage.getScene() != null) {
             System.out.println("Scene root: " + shipBuildingStage.getScene().getRoot());
 
-            // Prova a trovare elementi con lookup
             javafx.scene.Node gridPane = shipBuildingStage.getScene().lookup("#shipTilesGridPane");
             System.out.println("GridPane trovato con lookup: " + (gridPane != null ? "OK" : "NULL"));
 

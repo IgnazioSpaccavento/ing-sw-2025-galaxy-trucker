@@ -5,40 +5,214 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="223026be-a803-4eb5-ae1d-d327e9f9168e" name="Changes" comment="merge main into greta">
-      <change afterPath="$PROJECT_DIR$/src/main/java/org/example/Network/TCPCommand/ActiveGamesStart.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/java/org/example/Network/TCPCommand/ColorOptionCommand.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/java/org/example/Network/TCPCommand/ColorSelectionEnd.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/java/org/example/Network/TCPCommand/ColorSelectionStart.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/java/org/example/Network/TCPCommand/ErrorMessage.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/java/org/example/Network/TCPCommand/GameNameCommand.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/java/org/example/Network/TCPCommand/InfoMessage.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/java/org/example/Network/TCPCommand/ModeSelection.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/java/org/example/Network/TCPCommand/SelectGame.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/java/org/example/Network/TCPCommand/TCPCommand.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/target/classes/org/example/Network/TCPCommand/ActiveGamesStart.class" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/target/classes/org/example/Network/TCPCommand/ColorOptionCommand.class" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/target/classes/org/example/Network/TCPCommand/ColorSelectionEnd.class" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/target/classes/org/example/Network/TCPCommand/ColorSelectionStart.class" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/target/classes/org/example/Network/TCPCommand/ErrorMessage.class" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/target/classes/org/example/Network/TCPCommand/GameNameCommand.class" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/target/classes/org/example/Network/TCPCommand/InfoMessage.class" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/target/classes/org/example/Network/TCPCommand/ModeSelection.class" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/target/classes/org/example/Network/TCPCommand/SelectGame.class" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/target/classes/org/example/Network/TCPCommand/TCPCommand.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Game.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Game.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Main/ServerManager.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Main/ServerManager.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Network/Client/ClientHandler.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Network/Client/ClientHandler.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Network/Client/RMIClient.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Network/Client/RMIClient.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Network/Client/TCPClient.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Network/Client/TCPClient.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Network/DTO/GameStateSnapshot.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Network/DTO/GameStateSnapshot.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Network/DTO/PlayerShipData.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Network/DTO/PlayerShipData.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Network/Server/RMIServer.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Network/Server/RMIServer.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Ship/Ship.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Ship/Ship.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/TUIController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/TUIController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/View/GUI/GUIController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/View/GUI/GUIController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/View/GUI/StateViews/ShipBuildingStateGUIView/ShipBuildingStateGUIController.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/1.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web10.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/10.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web100.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/100.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web101.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/101.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web102.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/102.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web103.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/103.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web104.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/104.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web105.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/105.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web106.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/106.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web107.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/107.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web108.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/108.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web109.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/109.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web11.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/11.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web110.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/110.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web111.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/111.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web112.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/112.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web113.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/113.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web114.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/114.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web115.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/115.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web116.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/116.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web117.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/117.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web118.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/118.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web119.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/119.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web12.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/12.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web120.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/120.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web121.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/121.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web122.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/122.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web123.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/123.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web124.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/124.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web125.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/125.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web126.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/126.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web127.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/127.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web128.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/128.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web129.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/129.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web13.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/13.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web130.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/130.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web131.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/131.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web132.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/132.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web133.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/133.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web134.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/134.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web135.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/135.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web136.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/136.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web137.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/137.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web138.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/138.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web139.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/139.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web14.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/14.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web140.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/140.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web141.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/141.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web142.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/142.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web143.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/143.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web144.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/144.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web145.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/145.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web146.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/146.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web147.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/147.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web148.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/148.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web149.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/149.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web15.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/15.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web150.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/150.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web151.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/151.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web152.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/152.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web153.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/153.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web154.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/154.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web155.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/155.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web156.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/156.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web157.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/157.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web16.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/16.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web17.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/17.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web18.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/18.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web19.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/19.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web2.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/2.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web20.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/20.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web21.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/21.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web22.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/22.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web23.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/23.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web24.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/24.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web25.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/25.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web26.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/26.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web27.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/27.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web28.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/28.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web29.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/29.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web3.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/3.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web30.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/30.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web31.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/31.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web32.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/32.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web33.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/33.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web34.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/34.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web35.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/35.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web36.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/36.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web37.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/37.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web38.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/38.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web39.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/39.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web4.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/4.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web40.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/40.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web41.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/41.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web42.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/42.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web43.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/43.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web44.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/44.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web45.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/45.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web46.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/46.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web47.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/47.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web48.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/48.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web49.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/49.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web5.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/5.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web50.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/50.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web51.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/51.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web52.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/52.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web53.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/53.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web54.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/54.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web55.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/55.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web56.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/56.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web57.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/57.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web58.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/58.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web59.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/59.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web6.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/6.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web60.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/60.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web61.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/61.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web62.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/62.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web63.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/63.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web64.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/64.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web65.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/65.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web66.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/66.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web67.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/67.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web68.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/68.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web69.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/69.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web7.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/7.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web70.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/70.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web71.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/71.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web72.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/72.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web73.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/73.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web74.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/74.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web75.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/75.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web76.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/76.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web77.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/77.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web78.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/78.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web79.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/79.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web8.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/8.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web80.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/80.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web81.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/81.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web82.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/82.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web83.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/83.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web84.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/84.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web85.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/85.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web86.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/86.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web87.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/87.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web88.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/88.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web89.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/89.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web9.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/9.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web90.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/90.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web91.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/91.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web92.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/92.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web93.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/93.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web94.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/94.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web95.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/95.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web96.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/96.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web97.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/97.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web98.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/98.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/images/GT-new_tiles_16_for web99.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/images/99.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/org/example/View/GUI/PlayerSetupGUIView.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/org/example/View/GUI/PlayerSetupGUIView.fxml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/EnumerationType/Direction.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/EnumerationType/Direction.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/GameStartHelpers/CardLoader.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/GameStartHelpers/CardLoader.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/GameStartHelpers/ComponentLoader.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/GameStartHelpers/ComponentLoader.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Network/Client/RMIClient$1.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/Network/Client/RMIClient$1.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Network/Client/RMIClient$2.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/Network/Client/RMIClient$2.class" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/target/classes/org/example/Network/Client/TCPClient$1.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/Network/Client/TCPClient$1.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Network/Client/TCPClient.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/Network/Client/TCPClient.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Network/DTO/GameStateSnapshot.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/Network/DTO/GameStateSnapshot.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Network/DTO/PlayerShipData.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/Network/DTO/PlayerShipData.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Network/RequestHandlers/ActivateRequest.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/Network/RequestHandlers/ActivateRequest.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Network/RequestHandlers/BookComponentRequest.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/Network/RequestHandlers/BookComponentRequest.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Network/RequestHandlers/ClientRequest.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/Network/RequestHandlers/ClientRequest.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Network/RequestHandlers/DrawCardRequest.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/Network/RequestHandlers/DrawCardRequest.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Network/RequestHandlers/LeaveComponentRequest.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/Network/RequestHandlers/LeaveComponentRequest.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Network/RequestHandlers/PickSmallDeckRequest.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/Network/RequestHandlers/PickSmallDeckRequest.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Network/RequestHandlers/PutComponentRequest.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/Network/RequestHandlers/PutComponentRequest.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Network/RequestHandlers/ReadyRequest.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/Network/RequestHandlers/ReadyRequest.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Network/RequestHandlers/StartGameRequest.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/Network/RequestHandlers/StartGameRequest.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Network/RequestHandlers/TakeBookedComponentRequest.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/Network/RequestHandlers/TakeBookedComponentRequest.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Network/RequestHandlers/TakeComponentRequest.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/Network/RequestHandlers/TakeComponentRequest.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Network/RequestHandlers/TakeUncoveredComponent.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/Network/RequestHandlers/TakeUncoveredComponent.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Ship/ShipOne.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/Ship/ShipOne.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Ship/ShipTwo.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/Ship/ShipTwo.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/States/CombatZone/CombatZoneState.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/States/CombatZone/CombatZoneState.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/States/Planets/PlanetsState.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/States/Planets/PlanetsState.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/ActivateEngineStateTUIView.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/ActivateEngineStateTUIView.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/BigCannonFireStateTUIView.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/BigCannonFireStateTUIView.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/ChooseAstronautStateTUIView.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/ChooseAstronautStateTUIView.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/ChooseToAttackStatePiratesTUIView.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/ChooseToAttackStatePiratesTUIView.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/ChooseToAttackStateSlaversTUIView.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/ChooseToAttackStateSlaversTUIView.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/ChooseToAttackStateSmugglersTUIView.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/ChooseToAttackStateSmugglersTUIView.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/DeclareCannonPowerStatePiratesTUIView.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/DeclareCannonPowerStatePiratesTUIView.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/DeclareCannonPowerStateSlaversTUIView.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/DeclareCannonPowerStateSlaversTUIView.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/DeclareCannonPowerStateSmugglersTUIView.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/DeclareCannonPowerStateSmugglersTUIView.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/DeclareCannonStateTUIView.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/DeclareCannonStateTUIView.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/DeclareEnginePowerStateTUIView.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/DeclareEnginePowerStateTUIView.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/DefeatSlaversStateTUIView.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/DefeatSlaversStateTUIView.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/DefeatSmugglersStateTUIView.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/DefeatSmugglersStateTUIView.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/DefendBigMeteorTUIView.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/DefendBigMeteorTUIView.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/DefendCannonFireStateTUIView.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/DefendCannonFireStateTUIView.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/DefendSmallMeteorTUIView.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/DefendSmallMeteorTUIView.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/DrawCardStateTUIView.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/DrawCardStateTUIView.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/LandPlanetTUIView.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/LandPlanetTUIView.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/LandShipTUIView.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/LandShipTUIView.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/LandStationTUIView.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/LandStationTUIView.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/PopulateShipStateTUIView.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/PopulateShipStateTUIView.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/RemoveAstronautStateTUIView.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/RemoveAstronautStateTUIView.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/RemoveCargoStateTUIView.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/RemoveCargoStateTUIView.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/SmallCannonFireStateTUIView.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/SmallCannonFireStateTUIView.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/VictorySmugglersStateTUIView.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/VictorySmugglersStateTUIView.class" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -90,125 +264,126 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent">{
-  &quot;keyToString&quot;: {
-    &quot;Application.ClientMain (2).executor&quot;: &quot;Run&quot;,
-    &quot;Application.ClientMain.executor&quot;: &quot;Run&quot;,
-    &quot;Application.ComponentObject.executor&quot;: &quot;Run&quot;,
-    &quot;Application.GameView.executor&quot;: &quot;Run&quot;,
-    &quot;Application.PrintShip.executor&quot;: &quot;Run&quot;,
-    &quot;Application.ProvaDaEliminare.executor&quot;: &quot;Run&quot;,
-    &quot;Application.RMIClient.executor&quot;: &quot;Run&quot;,
-    &quot;Application.RMIServer.executor&quot;: &quot;Run&quot;,
-    &quot;Application.RMIServerTest.executor&quot;: &quot;Run&quot;,
-    &quot;Application.ServerMain.executor&quot;: &quot;Run&quot;,
-    &quot;Application.SetGame.executor&quot;: &quot;Run&quot;,
-    &quot;Application.ShipPrinter.executor&quot;: &quot;Run&quot;,
-    &quot;Application.SocketClient.executor&quot;: &quot;Run&quot;,
-    &quot;Application.SocketServer.executor&quot;: &quot;Run&quot;,
-    &quot;Application.Suca.executor&quot;: &quot;Run&quot;,
-    &quot;Application.TCPClient.executor&quot;: &quot;Run&quot;,
-    &quot;Application.TCPServer.executor&quot;: &quot;Run&quot;,
-    &quot;Application.org.example.Network.Server.RMIServer.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.AbandonedShip in untitled.executor&quot;: &quot;Coverage&quot;,
-    &quot;JUnit.AbandonedShipTest.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.AbandonedShipTest.testGiveCredit.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.AbandonedShipTest.testPlayCard.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.AbandonedShipTest.testRemoveAstronaut.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.AbandonedStation in untitled.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.AbandonedStationStateTest.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.AbandonedStationTest.executor&quot;: &quot;Coverage&quot;,
-    &quot;JUnit.ActivateEngineStateTest.executor&quot;: &quot;Coverage&quot;,
-    &quot;JUnit.All in untitled.executor&quot;: &quot;Coverage&quot;,
-    &quot;JUnit.BigCannonFireStateTest.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.CannonTest.executor&quot;: &quot;Coverage&quot;,
-    &quot;JUnit.CargoStationTest.executor&quot;: &quot;Coverage&quot;,
-    &quot;JUnit.ChooseAstronautStateTest.executor&quot;: &quot;Coverage&quot;,
-    &quot;JUnit.ChooseToAttackStateTest.executor&quot;: &quot;Coverage&quot;,
-    &quot;JUnit.CombatZone in untitled.executor&quot;: &quot;Coverage&quot;,
-    &quot;JUnit.CombatZoneTest.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.ComponentTest.showComponent.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.ComponentsTest.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.DeclareCannonPowerStateTest.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.DeclareCannonStateTest.executor&quot;: &quot;Coverage&quot;,
-    &quot;JUnit.DeclareEnginePowerStateTest.executor&quot;: &quot;Coverage&quot;,
-    &quot;JUnit.DefeatSmugglersStateTest.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.DefendBigMeteorTest.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.DefendBigMeteorTest.testAllMethodsThrowIllegalStateException.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.DefendBigMeteorTest.testReadyWhenAlreadyReadyThrows.executor&quot;: &quot;Debug&quot;,
-    &quot;JUnit.DefendCannonFireStateTest.activate.executor&quot;: &quot;Coverage&quot;,
-    &quot;JUnit.DefendCannonFireStateTest.activate_WithValidConditions_RemovesCannonFire.executor&quot;: &quot;Coverage&quot;,
-    &quot;JUnit.DefendCannonFireStateTest.executor&quot;: &quot;Coverage&quot;,
-    &quot;JUnit.DefendSmallMeteorTest.caseEveryOneCanDefend.executor&quot;: &quot;Debug&quot;,
-    &quot;JUnit.DefendSmallMeteorTest.executor&quot;: &quot;Coverage&quot;,
-    &quot;JUnit.DrawCardStateTest.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.EpidemicTest.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.ExternalAttackTest.executor&quot;: &quot;Coverage&quot;,
-    &quot;JUnit.GameControllerTest.executor&quot;: &quot;Coverage&quot;,
-    &quot;JUnit.GameTest.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.LandPlanetTest.executor&quot;: &quot;Coverage&quot;,
-    &quot;JUnit.LandPlanetTest.testReady.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.LandShipTest.executor&quot;: &quot;Coverage&quot;,
-    &quot;JUnit.LandStationTest.executor&quot;: &quot;Coverage&quot;,
-    &quot;JUnit.MeteorSwarmStateTest.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.MeteorSwarmTest.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.MeteorTest.executor&quot;: &quot;Coverage&quot;,
-    &quot;JUnit.MutablePairTest.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.NoActionStateTest.executor&quot;: &quot;Coverage&quot;,
-    &quot;JUnit.OpenSpaceStateTest.executor&quot;: &quot;Coverage&quot;,
-    &quot;JUnit.OpenSpaceTest.executor&quot;: &quot;Coverage&quot;,
-    &quot;JUnit.Pirates in untitled.executor&quot;: &quot;Coverage&quot;,
-    &quot;JUnit.PiratesTest.executor&quot;: &quot;Coverage&quot;,
-    &quot;JUnit.PlanetCargoTest.executor&quot;: &quot;Coverage&quot;,
-    &quot;JUnit.Planets in untitled.executor&quot;: &quot;Coverage&quot;,
-    &quot;JUnit.PlanetsTest.executor&quot;: &quot;Coverage&quot;,
-    &quot;JUnit.PlayerTest.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.RemoveAstronautStateTest.executor&quot;: &quot;Coverage&quot;,
-    &quot;JUnit.RemoveCargoStateTest.executor&quot;: &quot;Coverage&quot;,
-    &quot;JUnit.ShipBuildingStateTest.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.ShipBuildingStateTest.testReadyLevel1WithShipError.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.ShipBuildingStateTest.testTakeBookedComponentWrongIndex.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.ShipOneTest.executor&quot;: &quot;Coverage&quot;,
-    &quot;JUnit.Slavers in untitled.executor&quot;: &quot;Coverage&quot;,
-    &quot;JUnit.SlaversTest.executor&quot;: &quot;Coverage&quot;,
-    &quot;JUnit.SmallCannonFireStateTest.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.Smugglers in untitled.executor&quot;: &quot;Coverage&quot;,
-    &quot;JUnit.SmugglersTest.executor&quot;: &quot;Coverage&quot;,
-    &quot;JUnit.StarDustTest.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.VictorySmugglersStateTest.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.example in untitled.executor&quot;: &quot;Coverage&quot;,
-    &quot;JUnit.java in untitled.executor&quot;: &quot;Coverage&quot;,
-    &quot;JUnit.org.example in untitled.executor&quot;: &quot;Coverage&quot;,
-    &quot;JUnit.org.example.AdventureCard in untitled.executor&quot;: &quot;Coverage&quot;,
-    &quot;JUnit.org.example.States in untitled.executor&quot;: &quot;Coverage&quot;,
-    &quot;JUnit.org.example.States.OpenSpace in untitled.executor&quot;: &quot;Coverage&quot;,
-    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
-    &quot;com.intellij.testIntegration.createTest.CreateTestDialog.defaultLibrary&quot;: &quot;JUnit5&quot;,
-    &quot;com.intellij.testIntegration.createTest.CreateTestDialog.defaultLibrarySuperClass.JUnit5&quot;: &quot;&quot;,
-    &quot;com.intellij.testIntegration.createTest.CreateTestDialog.includeInheritedMembers&quot;: &quot;true&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;Merging main&quot;,
-    &quot;ignore.virus.scanning.warn.message&quot;: &quot;true&quot;,
-    &quot;kotlin-language-version-configured&quot;: &quot;true&quot;,
-    &quot;last_directory_selection&quot;: &quot;/Users/mike03/ing-sw-2025-spaccavento-selva-severi-shin/target/generated-test-sources/test-annotations&quot;,
-    &quot;last_opened_file_path&quot;: &quot;D:/Downloads/Progetto Software/ing-sw-2025-spaccavento-selva-severi-shin&quot;,
-    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
-    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
-    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
-    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
-    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
-    &quot;project.structure.last.edited&quot;: &quot;Modules&quot;,
-    &quot;project.structure.proportion&quot;: &quot;0.15&quot;,
-    &quot;project.structure.side.proportion&quot;: &quot;0.2&quot;,
-    &quot;settings.editor.selected.configurable&quot;: &quot;preferences.pluginManager&quot;,
-    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "Application.ClientMain (2).executor": "Run",
+    "Application.ClientMain.executor": "Run",
+    "Application.ComponentObject.executor": "Run",
+    "Application.GameView.executor": "Run",
+    "Application.PrintShip.executor": "Run",
+    "Application.ProvaDaEliminare.executor": "Run",
+    "Application.RMIClient.executor": "Run",
+    "Application.RMIServer.executor": "Run",
+    "Application.RMIServerTest.executor": "Run",
+    "Application.ServerMain.executor": "Run",
+    "Application.SetGame.executor": "Run",
+    "Application.ShipPrinter.executor": "Run",
+    "Application.SocketClient.executor": "Run",
+    "Application.SocketServer.executor": "Run",
+    "Application.Suca.executor": "Run",
+    "Application.TCPClient.executor": "Run",
+    "Application.TCPServer.executor": "Run",
+    "Application.org.example.Network.Server.RMIServer.executor": "Run",
+    "JUnit.AbandonedShip in untitled.executor": "Coverage",
+    "JUnit.AbandonedShipTest.executor": "Run",
+    "JUnit.AbandonedShipTest.testGiveCredit.executor": "Run",
+    "JUnit.AbandonedShipTest.testPlayCard.executor": "Run",
+    "JUnit.AbandonedShipTest.testRemoveAstronaut.executor": "Run",
+    "JUnit.AbandonedStation in untitled.executor": "Run",
+    "JUnit.AbandonedStationStateTest.executor": "Run",
+    "JUnit.AbandonedStationTest.executor": "Coverage",
+    "JUnit.ActivateEngineStateTest.executor": "Coverage",
+    "JUnit.All in untitled.executor": "Coverage",
+    "JUnit.BigCannonFireStateTest.executor": "Run",
+    "JUnit.CannonTest.executor": "Coverage",
+    "JUnit.CargoStationTest.executor": "Coverage",
+    "JUnit.ChooseAstronautStateTest.executor": "Coverage",
+    "JUnit.ChooseToAttackStateTest.executor": "Coverage",
+    "JUnit.CombatZone in untitled.executor": "Coverage",
+    "JUnit.CombatZoneTest.executor": "Run",
+    "JUnit.ComponentTest.showComponent.executor": "Run",
+    "JUnit.ComponentsTest.executor": "Run",
+    "JUnit.DeclareCannonPowerStateTest.executor": "Run",
+    "JUnit.DeclareCannonStateTest.executor": "Coverage",
+    "JUnit.DeclareEnginePowerStateTest.executor": "Coverage",
+    "JUnit.DefeatSmugglersStateTest.executor": "Run",
+    "JUnit.DefendBigMeteorTest.executor": "Run",
+    "JUnit.DefendBigMeteorTest.testAllMethodsThrowIllegalStateException.executor": "Run",
+    "JUnit.DefendBigMeteorTest.testReadyWhenAlreadyReadyThrows.executor": "Debug",
+    "JUnit.DefendCannonFireStateTest.activate.executor": "Coverage",
+    "JUnit.DefendCannonFireStateTest.activate_WithValidConditions_RemovesCannonFire.executor": "Coverage",
+    "JUnit.DefendCannonFireStateTest.executor": "Coverage",
+    "JUnit.DefendSmallMeteorTest.caseEveryOneCanDefend.executor": "Debug",
+    "JUnit.DefendSmallMeteorTest.executor": "Coverage",
+    "JUnit.DrawCardStateTest.executor": "Run",
+    "JUnit.EpidemicTest.executor": "Run",
+    "JUnit.ExternalAttackTest.executor": "Coverage",
+    "JUnit.GameControllerTest.executor": "Coverage",
+    "JUnit.GameTest.executor": "Run",
+    "JUnit.LandPlanetTest.executor": "Coverage",
+    "JUnit.LandPlanetTest.testReady.executor": "Run",
+    "JUnit.LandShipTest.executor": "Coverage",
+    "JUnit.LandStationTest.executor": "Coverage",
+    "JUnit.MeteorSwarmStateTest.executor": "Run",
+    "JUnit.MeteorSwarmTest.executor": "Run",
+    "JUnit.MeteorTest.executor": "Coverage",
+    "JUnit.MutablePairTest.executor": "Run",
+    "JUnit.NoActionStateTest.executor": "Coverage",
+    "JUnit.OpenSpaceStateTest.executor": "Coverage",
+    "JUnit.OpenSpaceTest.executor": "Coverage",
+    "JUnit.Pirates in untitled.executor": "Coverage",
+    "JUnit.PiratesTest.executor": "Coverage",
+    "JUnit.PlanetCargoTest.executor": "Coverage",
+    "JUnit.Planets in untitled.executor": "Coverage",
+    "JUnit.PlanetsTest.executor": "Coverage",
+    "JUnit.PlayerTest.executor": "Run",
+    "JUnit.RemoveAstronautStateTest.executor": "Coverage",
+    "JUnit.RemoveCargoStateTest.executor": "Coverage",
+    "JUnit.ShipBuildingStateTest.executor": "Run",
+    "JUnit.ShipBuildingStateTest.testReadyLevel1WithShipError.executor": "Run",
+    "JUnit.ShipBuildingStateTest.testTakeBookedComponentWrongIndex.executor": "Run",
+    "JUnit.ShipOneTest.executor": "Coverage",
+    "JUnit.Slavers in untitled.executor": "Coverage",
+    "JUnit.SlaversTest.executor": "Coverage",
+    "JUnit.SmallCannonFireStateTest.executor": "Run",
+    "JUnit.Smugglers in untitled.executor": "Coverage",
+    "JUnit.SmugglersTest.executor": "Coverage",
+    "JUnit.StarDustTest.executor": "Run",
+    "JUnit.VictorySmugglersStateTest.executor": "Run",
+    "JUnit.example in untitled.executor": "Coverage",
+    "JUnit.java in untitled.executor": "Coverage",
+    "JUnit.org.example in untitled.executor": "Coverage",
+    "JUnit.org.example.AdventureCard in untitled.executor": "Coverage",
+    "JUnit.org.example.States in untitled.executor": "Coverage",
+    "JUnit.org.example.States.OpenSpace in untitled.executor": "Coverage",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "com.intellij.testIntegration.createTest.CreateTestDialog.defaultLibrary": "JUnit5",
+    "com.intellij.testIntegration.createTest.CreateTestDialog.defaultLibrarySuperClass.JUnit5": "",
+    "com.intellij.testIntegration.createTest.CreateTestDialog.includeInheritedMembers": "true",
+    "git-widget-placeholder": "tempView",
+    "ignore.virus.scanning.warn.message": "true",
+    "kotlin-language-version-configured": "true",
+    "last_directory_selection": "/Users/mike03/ing-sw-2025-spaccavento-selva-severi-shin/target/generated-test-sources/test-annotations",
+    "last_opened_file_path": "D:/Downloads/Progetto Software/ing-sw-2025-spaccavento-selva-severi-shin",
+    "node.js.detected.package.eslint": "true",
+    "node.js.detected.package.tslint": "true",
+    "node.js.selected.package.eslint": "(autodetect)",
+    "node.js.selected.package.tslint": "(autodetect)",
+    "nodejs_package_manager_path": "npm",
+    "project.structure.last.edited": "Modules",
+    "project.structure.proportion": "0.15",
+    "project.structure.side.proportion": "0.2",
+    "settings.editor.selected.configurable": "preferences.pluginManager",
+    "vue.rearranger.settings.migration": "true"
   }
-}</component>
+}]]></component>
   <component name="RecentsManager">
     <key name="CreateTestDialog.Recents.Supers">
       <recent name="" />
     </key>
     <key name="MoveFile.RECENT_KEYS">
+      <recent name="$PROJECT_DIR$/src/main/resources/images" />
       <recent name="$PROJECT_DIR$/src/main/java/org/example/States/Planets" />
       <recent name="$PROJECT_DIR$/src/main/java/org/example/States/OpenSpace" />
       <recent name="D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\States\SmugglersState" />
@@ -230,9 +405,22 @@
       <recent name="org.example.EnumerationType" />
     </key>
   </component>
-  <component name="RunManager">
+  <component name="RunManager" selected="Application.ServerMain">
     <configuration name="ClientMain" type="Application" factoryName="Application" singleton="false" temporary="true" nameIsGenerated="true">
       <option name="MAIN_CLASS_NAME" value="org.example.Main.ClientMain" />
+      <module name="untitled" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="org.example.Main.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="ServerMain" type="Application" factoryName="Application" nameIsGenerated="true">
+      <option name="MAIN_CLASS_NAME" value="org.example.Main.ServerMain" />
       <module name="untitled" />
       <extension name="coverage">
         <pattern>
@@ -309,6 +497,7 @@
       <method v="2" />
     </configuration>
     <list>
+      <item itemvalue="Application.ServerMain" />
       <item itemvalue="Application.ClientMain" />
       <item itemvalue="JUnit.example in untitled" />
       <item itemvalue="JUnit.ShipBuildingStateTest" />
@@ -475,6 +664,10 @@
         </breakpoint>
       </breakpoints>
     </breakpoint-manager>
+  </component>
+  <component name="XSLT-Support.FileAssociations.UIState">
+    <expand />
+    <select />
   </component>
   <component name="com.intellij.coverage.CoverageDataManagerImpl">
     <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$NoActionStateTest.ic" NAME="NoActionStateTest Coverage Results" MODIFIED="1746536368561" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
