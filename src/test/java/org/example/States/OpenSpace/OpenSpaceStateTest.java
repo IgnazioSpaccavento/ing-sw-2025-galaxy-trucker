@@ -90,12 +90,12 @@ public class OpenSpaceStateTest {
 
         // When all the Players are ready, we go to a new DrawCardState
         state.ready(player1);
-        assertInstanceOf(DrawCardState.class, game.getCurrState());
+        assertEquals("DrawCardState", game.getCurrState().getClass().getSimpleName(), "Lo stato del gioco non è quello corretto.");
     }
 
     @Test
     void checkEngineSelection(){
-        assertInstanceOf(DoubleEngine.class, player2.getShip().getComponent(6, 7));
+        assertEquals("DoubleEngine", player2.getShip().getComponent(6, 7).getClass().getSimpleName(), "Il componente non è quello corretto.");
 
         state.chooseDoubleEngine(player2, (DoubleEngine) player2.getShip().getComponent(6, 7), (BatteryComponent) player2.getShip().getComponent(9, 5));
         assertEquals(1, state.getSelectedEngines(1).size());

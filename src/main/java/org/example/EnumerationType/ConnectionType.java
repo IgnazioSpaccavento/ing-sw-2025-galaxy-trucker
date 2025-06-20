@@ -14,7 +14,6 @@ public enum ConnectionType {
         return ((this == UNIVERSAL && type != SMOOTH &&  type != FUNCTION) || (type == UNIVERSAL && this != SMOOTH && this != FUNCTION) || (this == type && this != FUNCTION)) ;
     }
 
-    // Getters:
     public String getValue() {
         return value;
     }

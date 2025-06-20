@@ -43,15 +43,6 @@ public class Epidemic extends AdventureCard {
         nextState();
     }
 
-
-    @Override
-    public String showCard(){return "Epidemics!";}
-
-    @Override
-    public String showInfo(){
-        return "The adjacent cabines will be infected!";
-    }
-
     public void infectNeighbour(Player player, Cabine cab1, int r1, int c1, int r2, int c2, boolean[][] hit) {
         boolean validPosition = true;
         boolean isConnected = false;
@@ -127,10 +118,7 @@ public class Epidemic extends AdventureCard {
         if (conn1 == ConnectionType.SINGLE && conn2 == ConnectionType.SINGLE)
             return true;
 
-        if (conn1 == ConnectionType.DOUBLE && conn2 == ConnectionType.DOUBLE)
-            return true;
-
-        return false;
+        return conn1 == ConnectionType.DOUBLE && conn2 == ConnectionType.DOUBLE;
     }
 
     @Override

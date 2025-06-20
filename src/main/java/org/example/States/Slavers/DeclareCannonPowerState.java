@@ -15,10 +15,10 @@ import java.util.List;
 
 public class DeclareCannonPowerState extends SlaversState {
     private final PropertyChangeSupport support = new PropertyChangeSupport(this);
-    Slavers card;
-    double cannonPower;
-    int cannonPowerEnemy;
-    int currentPlayer;
+    private final Slavers card;
+    private double cannonPower;
+    private final int cannonPowerEnemy;
+    private final int currentPlayer;
 
     public DeclareCannonPowerState(Game game,  Slavers card, int currentPlayer, int cannonPowerEnemy) {
         super(game);
@@ -67,16 +67,27 @@ public class DeclareCannonPowerState extends SlaversState {
     public void ready(Player player) {
         if(!allowedToChoose(player, currentPlayer))
             throw new IllegalStateException("Not your turn!");
-        if (cannonPower + player.getShip().getCannonStrength() > cannonPowerEnemy) {
+        cannonPower += player.getShip().getSingleCannonStrength();
+        if (cannonPower > 0) {
+            cannonPower += player.getShip().getPurpleAlien();
+        }
+        if (cannonPower > cannonPowerEnemy) {
             card.setDefeat(1);
             card.nextState();
-        } else if (cannonPower + player.getShip().getCannonStrength()  < cannonPowerEnemy) {
+        } else if (cannonPower < cannonPowerEnemy) {
             card.setDefeat(0);
             card.nextState();
         } else {
             card.nextPlayer();
         }
         support.firePropertyChange(null, null, null);
+    }
+
+    public double getCannonPower() {return this.cannonPower;}
+
+    @Override
+    public String stateToString(){
+        return "Declare Cannon Power Slavers";
     }
 
     @Override
@@ -87,13 +98,6 @@ public class DeclareCannonPowerState extends SlaversState {
 
     @Override
     public void addCargo(Player player, Color color){throw new IllegalStateException("Wrong State");}
-
-    public double getCannonPower() {return this.cannonPower;}
-
-    @Override
-    public String stateToString(){
-        return "Declare Cannon Power Slavers";
-    }
 
     @Override
     public void addCargos(Player player, List<MutablePair<Point, Color>> addedCargo) {throw new IllegalStateException("Wrong State");}
@@ -136,6 +140,9 @@ public class DeclareCannonPowerState extends SlaversState {
 
     @Override
     public AdventureCard drawCard(Player player) {throw new IllegalStateException("Wrong State");}
+
+    @Override
+    public void finishShip(Player player, int position) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void declareEnginePower(Player player, List<Point> engine) {throw new IllegalStateException("Wrong State");}
@@ -198,22 +205,14 @@ public class DeclareCannonPowerState extends SlaversState {
     public void throwDices(Player player) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public String printBookedComponent(Player player) {
-        throw new IllegalStateException("Wrong State");
-    }
-
-    @Override
-    public String printTookComponent(Player player) {
-        throw new IllegalStateException("Wrong State");
-    }
-
-    @Override
-    public String printUncoveredComponent(Player player) {
-        throw new IllegalStateException("Wrong State");
-    }
-
-    @Override
     public String takeUncoveredComponent(Player player, int index) {
         throw new IllegalStateException("Wrong State");
     }
+
+    @Override
+    public void throwComponent(Player player) {throw new IllegalStateException("Wrong State");}
+
+    @Override
+    public void choosePartShip(Player player, int choice) {throw new IllegalStateException("Wrong State");}
+
 }

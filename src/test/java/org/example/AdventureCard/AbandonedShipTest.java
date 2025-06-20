@@ -1,14 +1,14 @@
 package org.example.AdventureCard;
 
 import org.example.Game;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
+
 class AbandonedShipTest {
-    Game game;
-    AbandonedShip card;
+    private Game game;
+    private AbandonedShip card;
 
     @BeforeEach
     void setUp() {
@@ -18,15 +18,11 @@ class AbandonedShipTest {
     }
 
     @Test
-    void testShowCard() {
-        assertEquals("Abandoned Ship!", card.showCard());
+    void testPhases(){
+        card.playCard(game);
+        assertEquals("LandShip", game.getCurrState().getClass().getSimpleName(), "Lo stato del gioco non è quello corretto.");
+        card.nextState();
+        assertEquals("DrawCardState", game.getCurrState().getClass().getSimpleName(), "Lo stato del gioco non è quello corretto.");
     }
-
-    @Test
-    void testShowInfo() {
-        assertEquals("You lose: " + 2 + " astronauts!"+ "\n" + "You lose: " + 2 + " days of flight!" + "\n" + "You win " + 1 + " galaxy credits!", card.showInfo());
-    }
-
-
 
 }

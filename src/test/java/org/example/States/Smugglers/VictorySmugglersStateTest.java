@@ -14,20 +14,16 @@ import java.util.Arrays;
 import java.util.List;
 
 import static org.example.EnumerationType.ConnectionType.*;
-import static org.example.EnumerationType.ConnectionType.FUNCTION;
 import static org.junit.jupiter.api.Assertions.*;
 
 class VictorySmugglersStateTest {
-
-    Game game;
-    Player player;
-    Player player1;
-    Player player2;
-    Smugglers smugglers;
-    CargoHold specialCargoHold;
-    CargoHold normalCargoHold;
-    VictorySmugglersState state;
-    List<MutablePair<Player, Integer>> ranking;
+    private Game game;
+    private Player player;
+    private Player player1;
+    private Player player2;
+    private CargoHold specialCargoHold;
+    private CargoHold normalCargoHold;
+    private VictorySmugglersState state;
 
 
     @BeforeEach
@@ -36,11 +32,11 @@ class VictorySmugglersStateTest {
         player = new Player("TestPlayer", Color.RED, 1);
         player1 = new Player("Giovanni", Color.RED, 1);
         player2 = new Player("Allegra", Color.GREEN, 1);
-        ranking = new ArrayList<>();
+        List<MutablePair<Player, Integer>> ranking = new ArrayList<>();
         ranking.add(new MutablePair<>(player1, 0));
         ranking.add(new MutablePair<>(player2, 1));
         game.setRanking(ranking);
-        smugglers = new Smugglers(2, 3, Arrays.asList(Color.RED, Color.BLUE), 2, 1, 2);
+        Smugglers smugglers = new Smugglers(2, 3, Arrays.asList(Color.RED, Color.BLUE), 2, 1, 2);
         specialCargoHold = new CargoHold(SMOOTH, SMOOTH, SMOOTH, UNIVERSAL, 2, true, 2);
         normalCargoHold = new CargoHold(SMOOTH, SMOOTH, SMOOTH, UNIVERSAL, 2, false, 2);
         state = new VictorySmugglersState(game, smugglers, 0, new ArrayList<>(List.of(Color.RED, Color.BLUE)), 2);
@@ -140,12 +136,10 @@ class VictorySmugglersStateTest {
         assertThrows(IllegalStateException.class, () -> state.deselectDoubleEngine(player, null));
         assertThrows(IllegalStateException.class, () -> state.deselectDoubleEngine(player, null, null));
         assertThrows(IllegalStateException.class, () -> state.drawCard(player));
+        assertThrows(IllegalStateException.class, () -> state.finishShip(player, 0));
         assertThrows(IllegalStateException.class, () -> state.leaveComponent(player));
         assertThrows(IllegalStateException.class, () -> state.pass(player));
         assertThrows(IllegalStateException.class, () -> state.pickDeck(player, 0));
-        assertThrows(IllegalStateException.class, () -> state.printBookedComponent(player));
-        assertThrows(IllegalStateException.class, () -> state.printTookComponent(player));
-        assertThrows(IllegalStateException.class, () -> state.printUncoveredComponent(player));
         assertThrows(IllegalStateException.class, () -> state.putComponent(player, 0, 0));
         assertThrows(IllegalStateException.class, () -> state.removeAstronaut(player, null));
         assertThrows(IllegalStateException.class, () -> state.removeBattery(player, null));
@@ -155,5 +149,7 @@ class VictorySmugglersStateTest {
         assertThrows(IllegalStateException.class, () -> state.takeBookedComponent(player, 0));
         assertThrows(IllegalStateException.class, () -> state.takeUncoveredComponent(player, 0));
         assertThrows(IllegalStateException.class, () -> state.throwDices(player));
+        assertThrows(IllegalStateException.class, () -> state.throwComponent(player));
+        assertThrows(IllegalStateException.class, () -> state.choosePartShip(player, 0));
     }
 }

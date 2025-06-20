@@ -17,15 +17,14 @@ import org.example.States.CombatZone.ZoneTwo.DeclareEnginePowerState;
 import org.example.States.CombatZone.ZoneTwo.RemoveCargoState;
 import org.example.States.DrawCardState;
 
-
 public class CombatZone extends AdventureCard {
 
     public enum Cause {
-        ASTRONAUT, CANNON, ENGINE;
+        ASTRONAUT, CANNON, ENGINE
     }
 
     public enum Effect {
-        DAY, ASTRONAUT, CARGO, CANNONFIRE;
+        DAY, ASTRONAUT, CARGO, CANNONFIRE
     }
 
     static class Zone {
@@ -131,17 +130,17 @@ public class CombatZone extends AdventureCard {
         }
     }
 
-    @Override
-    public String showCard(){
-        return "Combat Zone!";
-    }
-
-    @Override
-    public String showInfo(){
-        return "Cause 1: " + this.zoneOne.cause.toString() + "\t Effetct: " + this.zoneOne.effect.toString() + "\n"
-                + "Cause 2: " + this.zoneTwo.cause.toString() + "\t Effect: " + this.zoneTwo.effect.toString() + "\n"
-                + "Cause 2: " + this.zoneThree.cause.toString() + "\t Effect: " + this.zoneThree.effect.toString();
-    }
+//    @Override
+//    public String showCard(){
+//        return "Combat Zone!";
+//    }
+//
+//    @Override
+//    public String showInfo(){
+//        return "Cause 1: " + this.zoneOne.cause.toString() + "\t Effetct: " + this.zoneOne.effect.toString() + "\n"
+//                + "Cause 2: " + this.zoneTwo.cause.toString() + "\t Effect: " + this.zoneTwo.effect.toString() + "\n"
+//                + "Cause 2: " + this.zoneThree.cause.toString() + "\t Effect: " + this.zoneThree.effect.toString();
+//    }
 
     private void createZoneThree() {
         if(zoneThree.getCause() == Cause.ASTRONAUT) {

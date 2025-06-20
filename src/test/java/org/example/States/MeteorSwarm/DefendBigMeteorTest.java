@@ -22,17 +22,16 @@ import static org.example.EnumerationType.Direction.FRONT;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class DefendBigMeteorTest {
-    private Player player1, player2;
-    List<MutablePair<Player, Integer>> ranking;
+    private Player player1;
     private Ship ship;
     private DefendBigMeteor state;
 
     @BeforeEach
-    public void setup() {
+    void setup() {
         Game game = new Game();
         player1 = new Player("Giovanni", Color.RED, 1);
-        player2 = new Player("Allegra", Color.GREEN, 1);
-        ranking = new ArrayList<>();
+        Player player2 = new Player("Allegra", Color.GREEN, 1);
+        List<MutablePair<Player, Integer>> ranking = new ArrayList<>();
         ranking.add(new MutablePair<>(player1, 0));
         ranking.add(new MutablePair<>(player2, 1));
         game.setRanking(ranking);
@@ -74,7 +73,6 @@ public class DefendBigMeteorTest {
 
     @Test
     void testReadyWhenAlreadyReadyThrows() {
-        state.setDefended(0, 1);
         state.ready(player1);
         assertThrows(IllegalStateException.class, () -> state.ready(player1));
     }
@@ -119,11 +117,9 @@ public class DefendBigMeteorTest {
         assertThrows(IllegalStateException.class, () -> state.deselectDoubleEngine(player1, null));
         assertThrows(IllegalStateException.class, () -> state.deselectDoubleEngine(player1, null, null));
         assertThrows(IllegalStateException.class, () -> state.drawCard(player1));
+        assertThrows(IllegalStateException.class, () -> state.finishShip(player1, 0));
         assertThrows(IllegalStateException.class, () -> state.leaveComponent(player1));
         assertThrows(IllegalStateException.class, () -> state.pickDeck(player1, 0));
-        assertThrows(IllegalStateException.class, () -> state.printBookedComponent(player1));
-        assertThrows(IllegalStateException.class, () -> state.printTookComponent(player1));
-        assertThrows(IllegalStateException.class, () -> state.printUncoveredComponent(player1));
         assertThrows(IllegalStateException.class, () -> state.putComponent(player1, 0, 0));
         assertThrows(IllegalStateException.class, () -> state.removeAstronaut(player1, null));
         assertThrows(IllegalStateException.class, () -> state.removeBattery(player1, null));
@@ -134,5 +130,7 @@ public class DefendBigMeteorTest {
         assertThrows(IllegalStateException.class, () -> state.takeBookedComponent(player1, 0));
         assertThrows(IllegalStateException.class, () -> state.takeUncoveredComponent(player1, 0));
         assertThrows(IllegalStateException.class, () -> state.throwDices(player1));
+        assertThrows(IllegalStateException.class, () -> state.throwComponent(player1));
+        assertThrows(IllegalStateException.class, () -> state.choosePartShip(player1, 0));
     }
 }

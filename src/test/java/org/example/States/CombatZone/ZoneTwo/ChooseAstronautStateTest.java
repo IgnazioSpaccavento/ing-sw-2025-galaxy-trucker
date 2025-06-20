@@ -1,6 +1,5 @@
 package org.example.States.CombatZone.ZoneTwo;
 
-import org.example.AdventureCard.AbandonedShip;
 import org.example.AdventureCard.CombatZone;
 import org.example.Components.Cabine;
 import org.example.DataStructures.MutablePair;
@@ -8,7 +7,6 @@ import org.example.EnumerationType.ConnectionType;
 import org.example.Game;
 import org.example.Player;
 import org.example.Ship.Ship;
-import org.example.States.DrawCardState;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -19,19 +17,16 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 class ChooseAstronautStateTest {
-    private Game game;
     private ChooseAstronautState chooseAstronautState;
     private Player player1;
     private Player player2;
-    private Player player3;
-    private CombatZone combatZone;
 
     @BeforeEach
     void setUp() {
-        game = new Game();
+        Game game = new Game();
         player1 = new Player("Player1", Color.RED, 1);
         player2 = new Player("Player2", Color.BLUE, 1);
-        player3 = new Player("Player3", Color.GREEN, 1);
+        Player player3 = new Player("Player3", Color.GREEN, 1);
 
         List<MutablePair<Player, Integer>> ranking = new ArrayList<>();
         ranking.add(new MutablePair<>(player1, 0));
@@ -51,13 +46,13 @@ class ChooseAstronautStateTest {
         cabine2.addAlien(Color.BLACK); // Astronauta marrone
         ship1.putComponent(2, 2, cabine1);
         ship1.putComponent(1, 2, cabine2);
-        ship1.setNumAstronaut(2);
+        //ship1.setNumAstronaut(2);
 
         // Player2 ha 1 astronauta
         Cabine cabine3 = new Cabine(ConnectionType.UNIVERSAL, ConnectionType.UNIVERSAL, ConnectionType.UNIVERSAL, ConnectionType.UNIVERSAL, 3, false);
         cabine3.setNumAstronauts(1);
         ship2.putComponent(2, 2, cabine3);
-        ship2.setNumAstronaut(1);
+        //ship2.setNumAstronaut(1);
 
         // Player3 ha 3 astronauti
         Cabine cabine4 = new Cabine(ConnectionType.UNIVERSAL, ConnectionType.UNIVERSAL, ConnectionType.UNIVERSAL, ConnectionType.UNIVERSAL, 4, false);
@@ -68,10 +63,10 @@ class ChooseAstronautStateTest {
         ship3.putComponent(2, 2, cabine4);
         ship3.putComponent(1, 2, cabine5);
         ship3.putComponent(3, 2, cabine6);
-        ship3.setNumAstronaut(3);
+        //ship3.setNumAstronaut(3);
 
         // Inizializzazione della carta CombatZone
-        combatZone = new CombatZone(1, 1,
+        CombatZone combatZone = new CombatZone(1, 1,
                 CombatZone.Cause.CANNON, CombatZone.Effect.DAY, 2,
                 CombatZone.Cause.ENGINE, CombatZone.Effect.CARGO, 2,
                 CombatZone.Cause.CANNON, CombatZone.Effect.CANNONFIRE,
@@ -142,5 +137,8 @@ class ChooseAstronautStateTest {
         assertThrows(IllegalStateException.class, () -> chooseAstronautState.shiftClockWise90(player1));
         assertThrows(IllegalStateException.class, () -> chooseAstronautState.takeComponent(player1));
         assertThrows(IllegalStateException.class, () -> chooseAstronautState.throwDices(player1));
+        assertThrows(IllegalStateException.class, () -> chooseAstronautState.finishShip(player1, 0));
+        assertThrows(IllegalStateException.class, () -> chooseAstronautState.throwComponent(player1));
+        assertThrows(IllegalStateException.class, () -> chooseAstronautState.choosePartShip(player1, 0));
     }
 }

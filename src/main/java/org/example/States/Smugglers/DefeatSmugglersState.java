@@ -15,12 +15,12 @@ import java.util.List;
 
 public class DefeatSmugglersState extends SmugglersState {
     private final PropertyChangeSupport support = new PropertyChangeSupport(this);
-    Smugglers card;
-    int removedBatteries;
-    int batteriesToRemove;
-    List<Color> removedCargos;
-    List<Color> cargoToRemove;
-    int currentPlayer;
+    private final Smugglers card;
+    private int removedBatteries;
+    private int batteriesToRemove;
+    private final List<Color> removedCargos;
+    private final List<Color> cargoToRemove;
+    private final int currentPlayer;
 
     public DefeatSmugglersState(Game game, Smugglers card, int currentPlayer, int lostCargo) {
         super(game);
@@ -29,7 +29,12 @@ public class DefeatSmugglersState extends SmugglersState {
         this.removedBatteries = 0;
         this.removedCargos = new ArrayList<>();
         this.cargoToRemove = game.getRanking().get(currentPlayer).getKey().getShip().getCargoToRemove(lostCargo);
-        this.batteriesToRemove = lostCargo - cargoToRemove.size();
+        int availableBatteries = game.getRanking().get(currentPlayer).getKey().getShip().getNumBatteries();
+        if (lostCargo - cargoToRemove.size() > availableBatteries) {
+            this.batteriesToRemove = availableBatteries;
+        } else {
+            this.batteriesToRemove = lostCargo - cargoToRemove.size();
+        }
     }
 
     public void addPropertyChangeListener(PropertyChangeListener listener) {
@@ -131,6 +136,12 @@ public class DefeatSmugglersState extends SmugglersState {
     public void throwDices(Player player) {throw new IllegalStateException("Wrong State");}
 
     @Override
+    public void throwComponent(Player player) {throw new IllegalStateException("Wrong State");}
+
+    @Override
+    public void choosePartShip(Player player, int choice) {throw new IllegalStateException("Wrong State");}
+
+    @Override
     public void bookComponent(Player player) {throw new IllegalStateException("Wrong State");}
 
     @Override
@@ -165,6 +176,9 @@ public class DefeatSmugglersState extends SmugglersState {
 
     @Override
     public AdventureCard drawCard(Player player) {throw new IllegalStateException("Wrong State");}
+
+    @Override
+    public void finishShip(Player player, int position) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void declareCannonPower(Player player) {throw new IllegalStateException("Wrong State");}
@@ -224,21 +238,6 @@ public class DefeatSmugglersState extends SmugglersState {
 
     @Override
     public void takeBookedComponent(Player player, int index) {
-        throw new IllegalStateException("Wrong State");
-    }
-
-    @Override
-    public String printBookedComponent(Player player) {
-        throw new IllegalStateException("Wrong State");
-    }
-
-    @Override
-    public String printTookComponent(Player player) {
-        throw new IllegalStateException("Wrong State");
-    }
-
-    @Override
-    public String printUncoveredComponent(Player player) {
         throw new IllegalStateException("Wrong State");
     }
 

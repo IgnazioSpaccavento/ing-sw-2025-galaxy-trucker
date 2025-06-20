@@ -16,7 +16,6 @@ import static org.example.EnumerationType.ConnectionType.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class DefeatSlaversStateTest {
-
     private DefeatSlaversState state;
     private Player player, player1, player2;
     private Cabine cabine;
@@ -135,12 +134,10 @@ public class DefeatSlaversStateTest {
         assertThrows(IllegalStateException.class, () -> state.deselectDoubleEngine(player, null));
         assertThrows(IllegalStateException.class, () -> state.deselectDoubleEngine(player, null, null));
         assertThrows(IllegalStateException.class, () -> state.drawCard(player));
+        assertThrows(IllegalStateException.class, () -> state.finishShip(player, 0));
         assertThrows(IllegalStateException.class, () -> state.leaveComponent(player));
         assertThrows(IllegalStateException.class, () -> state.pass(player));
         assertThrows(IllegalStateException.class, () -> state.pickDeck(player, 0));
-        assertThrows(IllegalStateException.class, () -> state.printBookedComponent(player));
-        assertThrows(IllegalStateException.class, () -> state.printTookComponent(player));
-        assertThrows(IllegalStateException.class, () -> state.printUncoveredComponent(player));
         assertThrows(IllegalStateException.class, () -> state.putComponent(player, 0, 0));
         assertThrows(IllegalStateException.class, () -> state.removeBattery(player, null));
         assertThrows(IllegalStateException.class, () -> state.removeCargo(player, Color.GREEN, null));
@@ -150,5 +147,7 @@ public class DefeatSlaversStateTest {
         assertThrows(IllegalStateException.class, () -> state.takeBookedComponent(player, 0));
         assertThrows(IllegalStateException.class, () -> state.takeUncoveredComponent(player, 0));
         assertThrows(IllegalStateException.class, () -> state.throwDices(player));
+        assertThrows(IllegalStateException.class, () -> state.throwComponent(player));
+        assertThrows(IllegalStateException.class, () -> state.choosePartShip(player, 0));
     }
 }

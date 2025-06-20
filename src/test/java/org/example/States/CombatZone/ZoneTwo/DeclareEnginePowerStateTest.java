@@ -25,10 +25,11 @@ class DeclareEnginePowerStateTest {
     private Game game;
     private DeclareEnginePowerState declareEnginePowerState;
     private Player player1, player2, player3;
-    private CombatZone combatZone;
-    private BatteryComponent battery1, battery2, battery3;
-    private DoubleEngine doubleEngine1, doubleEngine2, doubleEngine3, doubleEngine4;
-    private SingleEngine singleEngine1, singleEngine2;
+    private BatteryComponent battery1;
+    private BatteryComponent battery2;
+    private DoubleEngine doubleEngine1;
+    private DoubleEngine doubleEngine2;
+    private DoubleEngine doubleEngine4;
 
     @BeforeEach
     void setUp() {
@@ -46,15 +47,15 @@ class DeclareEnginePowerStateTest {
         // Inizializzazione componenti
         battery1 = new BatteryComponent(UNIVERSAL, UNIVERSAL, UNIVERSAL, UNIVERSAL, 1, 3);
         battery2 = new BatteryComponent(UNIVERSAL, UNIVERSAL, UNIVERSAL, UNIVERSAL, 2, 2);
-        battery3 = new BatteryComponent(UNIVERSAL, UNIVERSAL, UNIVERSAL, UNIVERSAL, 3, 1);
+        BatteryComponent battery3 = new BatteryComponent(UNIVERSAL, UNIVERSAL, UNIVERSAL, UNIVERSAL, 3, 1);
         
         doubleEngine1 = new DoubleEngine(FUNCTION, UNIVERSAL, UNIVERSAL, UNIVERSAL, 4);
         doubleEngine2 = new DoubleEngine(SMOOTH, UNIVERSAL, FUNCTION, UNIVERSAL, 5);
-        doubleEngine3 = new DoubleEngine(FUNCTION, UNIVERSAL, UNIVERSAL, UNIVERSAL, 6);
+        DoubleEngine doubleEngine3 = new DoubleEngine(FUNCTION, UNIVERSAL, UNIVERSAL, UNIVERSAL, 6);
         doubleEngine4 = new DoubleEngine(FUNCTION, UNIVERSAL, UNIVERSAL, UNIVERSAL, 6);
 
-        singleEngine1 = new SingleEngine(FUNCTION, UNIVERSAL, UNIVERSAL, UNIVERSAL, 7);
-        singleEngine2 = new SingleEngine(SMOOTH, FUNCTION, UNIVERSAL, UNIVERSAL, 8);
+        SingleEngine singleEngine1 = new SingleEngine(FUNCTION, UNIVERSAL, UNIVERSAL, UNIVERSAL, 7);
+        SingleEngine singleEngine2 = new SingleEngine(SMOOTH, FUNCTION, UNIVERSAL, UNIVERSAL, 8);
 
         // Player1 ha motori doppi e batterie
         player1.getShip().putComponent(1, 1, doubleEngine1);
@@ -73,7 +74,7 @@ class DeclareEnginePowerStateTest {
         player3.getShip().putComponent(2, 1, singleEngine2);
 
         // Inizializzazione della carta CombatZone
-        combatZone = new CombatZone(1, 1,
+        CombatZone combatZone = new CombatZone(1, 1,
                 CombatZone.Cause.CANNON, CombatZone.Effect.DAY, 2,
                 CombatZone.Cause.ENGINE, CombatZone.Effect.CARGO, 3,
                 CombatZone.Cause.CANNON, CombatZone.Effect.CARGO,
@@ -105,7 +106,7 @@ class DeclareEnginePowerStateTest {
         assertDoesNotThrow(() -> declareEnginePowerState.addBattery(player1, battery1));
         
         // Verifica che il valore della batteria sia incrementato
-        assertEquals(2, declareEnginePowerState.battery.get(player1).get(0).getValue());
+        assertEquals(2, declareEnginePowerState.battery.get(player1).getFirst().getValue());
     }
 
     @Test
@@ -236,11 +237,14 @@ class DeclareEnginePowerStateTest {
         assertThrows(IllegalStateException.class, () -> declareEnginePowerState.deselectDoubleCannon(player1, null, null));
         assertThrows(IllegalStateException.class, () -> declareEnginePowerState.deselectDoubleEngine(player1, null, null));
         assertThrows(IllegalStateException.class, () -> declareEnginePowerState.drawCard(player1));
+        assertThrows(IllegalStateException.class, () -> declareEnginePowerState.finishShip(player1, 0));
         assertThrows(IllegalStateException.class, () -> declareEnginePowerState.pass(player1));
         assertThrows(IllegalStateException.class, () -> declareEnginePowerState.pickDeck(player1, 1));
         assertThrows(IllegalStateException.class, () -> declareEnginePowerState.putComponent(player1, 1, 1));
         assertThrows(IllegalStateException.class, () -> declareEnginePowerState.shiftClockWise90(player1));
         assertThrows(IllegalStateException.class, () -> declareEnginePowerState.takeComponent(player1));
         assertThrows(IllegalStateException.class, () -> declareEnginePowerState.throwDices(player1));
+        assertThrows(IllegalStateException.class, () -> declareEnginePowerState.throwComponent(player1));
+        assertThrows(IllegalStateException.class, () -> declareEnginePowerState.choosePartShip(player1, 0));
     }
 }

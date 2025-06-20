@@ -20,9 +20,9 @@ import static org.example.EnumerationType.Direction.BACK;
 
 public class SmallCannonFireState extends PiratesState{
     private final PropertyChangeSupport support = new PropertyChangeSupport(this);
-    Pirates card;
-    int currentPlayer;
-    CannonFire cannonFire;
+    private final Pirates card;
+    private final int currentPlayer;
+    private final CannonFire cannonFire;
 
     public SmallCannonFireState(Game game, Pirates card, int currentPlayer, CannonFire cannonFire) {
         super(game);
@@ -165,6 +165,9 @@ public class SmallCannonFireState extends PiratesState{
     public AdventureCard drawCard(Player player) {throw new IllegalStateException("Wrong State");}
 
     @Override
+    public void finishShip(Player player, int position) {throw new IllegalStateException("Wrong State");}
+
+    @Override
     public void declareCannonPower(Player player) {throw new IllegalStateException("Wrong State");}
 
     @Override
@@ -229,23 +232,15 @@ public class SmallCannonFireState extends PiratesState{
     }
 
     @Override
-    public String printBookedComponent(Player player) {
-        throw new IllegalStateException("Wrong State");
-    }
-
-    @Override
-    public String printTookComponent(Player player) {
-        throw new IllegalStateException("Wrong State");
-    }
-
-    @Override
-    public String printUncoveredComponent(Player player) {
-        throw new IllegalStateException("Wrong State");
-    }
-
-    @Override
     public String takeUncoveredComponent(Player player, int index) {
         throw new IllegalStateException("Wrong State");
     }
+
+    @Override
+    public void throwComponent(Player player) {throw new IllegalStateException("Wrong State");}
+
+    @Override
+    public void choosePartShip(Player player, int choice) {throw new IllegalStateException("Wrong State");}
+
 
 }

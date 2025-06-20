@@ -14,10 +14,10 @@ import java.util.List;
 
 public class ChooseToAttackState extends SlaversState {
     private final PropertyChangeSupport support = new PropertyChangeSupport(this);
-    Slavers card;
-    int currentPlayer;
-    int lostDays;
-    int credit;
+    private final Slavers card;
+    private final int currentPlayer;
+    private final int lostDays;
+    private final int credit;
 
     public ChooseToAttackState(Game game, Slavers card, int currentPlayer, int lostDays, int credit) {
         super(game);
@@ -103,6 +103,9 @@ public class ChooseToAttackState extends SlaversState {
     public AdventureCard drawCard(Player player) {throw new IllegalStateException("Wrong State");}
 
     @Override
+    public void finishShip(Player player, int position) {throw new IllegalStateException("Wrong State");}
+
+    @Override
     public void declareCannonPower(Player player) {throw new IllegalStateException("Wrong State");}
 
     @Override
@@ -170,23 +173,15 @@ public class ChooseToAttackState extends SlaversState {
     public void throwDices(Player player) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public String printBookedComponent(Player player) {
-        throw new IllegalStateException("Wrong State");
-    }
-
-    @Override
-    public String printTookComponent(Player player) {
-        throw new IllegalStateException("Wrong State");
-    }
-
-    @Override
-    public String printUncoveredComponent(Player player) {
-        throw new IllegalStateException("Wrong State");
-    }
-
-    @Override
     public String takeUncoveredComponent(Player player, int index) {
         throw new IllegalStateException("Wrong State");
     }
+
+    @Override
+    public void throwComponent(Player player) {throw new IllegalStateException("Wrong State");}
+
+    @Override
+    public void choosePartShip(Player player, int choice) {throw new IllegalStateException("Wrong State");}
+
 
 }

@@ -1,6 +1,8 @@
 package org.example.View.TUI;
 
 import org.example.Components.Component;
+import org.example.EnumerationType.ConnectionType;
+import org.example.EnumerationType.Direction;
 import org.example.Ship.Ship;
 
 import java.beans.PropertyChangeEvent;
@@ -62,7 +64,7 @@ public class ShipTUIView implements PropertyChangeListener {
             for (int col = 4; col <= 10; col++) {
                 Component component = ship.getComponent(row, col);
                 if (component != null) {
-                    String[] compLines = component.showComponent().split("\n");
+                    String[] compLines = renderComponent(component).split("\n");
                     for (int i = 0; i < 3; i++) {
                         rowLines[i] += compLines[i];
                     }
@@ -81,17 +83,88 @@ public class ShipTUIView implements PropertyChangeListener {
         return sb.toString();
     }
 
-    public String renderEnemyShip() {
-        String shipPrinting = "";
+    private String getGraphicalConnectionType(ConnectionType type, Direction direction) {
+        if (type == null) return " ";
 
-        for (int row = 5; row <= 9; row++) {
-            for (int col = 4; col <= 10; col++) {
-                shipPrinting += ship.getShipMatrix()[row][col].printEnemyComponent();
-            }
-            shipPrinting += "\n";
+        if (direction == Direction.FRONT) {
+            return switch (type) {
+                case UNIVERSAL -> "3";
+                case DOUBLE -> "2";
+                case SINGLE -> "1";
+                case FUNCTION -> "↑";
+                case SMOOTH -> "─";
+            };
+        } else if (direction == Direction.BACK) {
+            return switch (type) {
+                case UNIVERSAL -> "3";
+                case DOUBLE -> "2";
+                case SINGLE -> "1";
+                case FUNCTION -> "↓";
+                case SMOOTH -> "─";
+            };
+        } else if (direction == Direction.LEFT) {
+            return switch (type) {
+                case UNIVERSAL -> "3";
+                case DOUBLE -> "2";
+                case SINGLE -> "1";
+                case FUNCTION -> "←";
+                case SMOOTH -> "│";
+            };
+        } else { // RIGHT
+            return switch (type) {
+                case UNIVERSAL -> "3";
+                case DOUBLE -> "2";
+                case SINGLE -> "1";
+                case FUNCTION -> "→";
+                case SMOOTH -> "│";
+            };
         }
+    }
 
-        return shipPrinting; }
+    private String getComponentSymbol(Component component) {
+        if (component == null)
+            return " ";
+
+        String className = component.getClass().getSimpleName();
+        return switch (className) {
+            case "Cabine" -> "🛸";
+            case "SingleCannon" -> "🔫";
+            case "DoubleCannon" -> "🔫D";
+            case "SingleEngine" -> "🚂";
+            case "DoubleEngine" -> "🚂D";
+            case "BatteryComponent" -> "🔋";
+            case "Shield" -> "🛡️";
+            case "StructuralModules" -> "⚙️";
+            case "VitalSupport" -> "👽";
+            case "CargoHold" -> "📦";
+            case "Empty" -> "⬜";
+            case "NotPlaceable" -> "❌";
+            default -> "";
+        };
+    }
+
+    private String renderComponent(Component component) {
+        if (component == null)
+            return "      \n      \n      ";
+
+        try {
+            if (component.getClass().getSimpleName().equals("Empty")) {
+                return ".....\n.....\n.....\n";
+            }
+            if (component.getClass().getSimpleName().equals("NotPlaceble")) {
+                return "#####\n#####\n#####\n";
+            }
+
+            String result = "┌─" + getGraphicalConnectionType(component.getFront(), Direction.FRONT) + "─┐\n";
+            result += getGraphicalConnectionType(component.getLeft(), Direction.LEFT) + getComponentSymbol(component) + getGraphicalConnectionType(component.getRight(), Direction.RIGHT) + "\n";
+            result += "└─" + getGraphicalConnectionType(component.getBack(), Direction.BACK) + "─┘";
+
+            return result;
+        } catch (Exception e) {
+            System.err.println("CLIENT ERROR: Failed to render component: " + e.getMessage());
+            return "┌────┐\n│ ER │\n└────┘";
+        }
+    }
 
     public String renderLegend() {
         return """

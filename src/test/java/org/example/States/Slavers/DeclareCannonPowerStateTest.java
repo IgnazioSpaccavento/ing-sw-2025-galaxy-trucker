@@ -17,7 +17,6 @@ import static org.example.EnumerationType.ConnectionType.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class DeclareCannonPowerStateTest {
-
     private Game game;
     private Slavers slavers;
     private DeclareCannonPowerState state;
@@ -27,7 +26,6 @@ public class DeclareCannonPowerStateTest {
     private BatteryComponent battery;
     private DoubleCannon cannon;
     private DoubleCannon cannon2;
-    List<MutablePair<Player, Integer>> ranking;
 
 
     @BeforeEach
@@ -37,7 +35,7 @@ public class DeclareCannonPowerStateTest {
         player = new Player("TestPlayer", Color.RED, 1);
         player1 = new Player("Giovanni", Color.RED, 1);
         player2 = new Player("Allegra", Color.GREEN, 1);
-        ranking = new ArrayList<>();
+        List<MutablePair<Player, Integer>> ranking = new ArrayList<>();
         ranking.add(new MutablePair<>(player1, 0));
         ranking.add(new MutablePair<>(player2, 1));
         game.setRanking(ranking);
@@ -187,12 +185,10 @@ public class DeclareCannonPowerStateTest {
         assertThrows(IllegalStateException.class, () -> state.deselectDoubleEngine(player, null));
         assertThrows(IllegalStateException.class, () -> state.deselectDoubleEngine(player, null, null));
         assertThrows(IllegalStateException.class, () -> state.drawCard(player));
+        assertThrows(IllegalStateException.class, () -> state.finishShip(player, 0));
         assertThrows(IllegalStateException.class, () -> state.leaveComponent(player));
         assertThrows(IllegalStateException.class, () -> state.pass(player));
         assertThrows(IllegalStateException.class, () -> state.pickDeck(player, 0));
-        assertThrows(IllegalStateException.class, () -> state.printBookedComponent(player));
-        assertThrows(IllegalStateException.class, () -> state.printTookComponent(player));
-        assertThrows(IllegalStateException.class, () -> state.printUncoveredComponent(player));
         assertThrows(IllegalStateException.class, () -> state.putComponent(player, 0, 0));
         assertThrows(IllegalStateException.class, () -> state.removeAstronaut(player, null));
         assertThrows(IllegalStateException.class, () -> state.removeBattery(player, null));
@@ -203,5 +199,7 @@ public class DeclareCannonPowerStateTest {
         assertThrows(IllegalStateException.class, () -> state.takeBookedComponent(player, 0));
         assertThrows(IllegalStateException.class, () -> state.takeUncoveredComponent(player, 0));
         assertThrows(IllegalStateException.class, () -> state.throwDices(player));
+        assertThrows(IllegalStateException.class, () -> state.throwComponent(player));
+        assertThrows(IllegalStateException.class, () -> state.choosePartShip(player, 0));
     }
 }

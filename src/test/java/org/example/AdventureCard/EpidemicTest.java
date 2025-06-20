@@ -16,7 +16,6 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 class EpidemicTest {
-
     private Game game;
     private Epidemic epidemic;
     private Player player;
@@ -42,17 +41,6 @@ class EpidemicTest {
         ranking.add(new MutablePair<>(player, 0));
         game.setRanking(ranking);
     }
-
-    @Test
-    void testShowCard() {
-        assertEquals("Epidemics!", epidemic.showCard());
-    }
-
-    @Test
-    void testShowInfo() {
-        assertEquals("The adjacent cabines will be infected!", epidemic.showInfo());
-    }
-
     @Test
     void testEpidemicInfectsRightCabins() {
         epidemic.playCard(game);

@@ -5,7 +5,6 @@ import org.example.Game;
 import org.example.Player;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.AfterEach;
 
 import java.awt.*;
 import java.util.ArrayList;
@@ -17,30 +16,17 @@ import static org.junit.jupiter.api.Assertions.*;
 class SmugglersTest {
     private Smugglers smugglers;
     private Game game;
-    Player player1;
-    Player player2;
-    List<MutablePair<Player, Integer>> ranking;
 
     @BeforeEach
     void setUp() {
         game = new Game();
-        player1 = new Player("Giovanni", Color.RED, 1);
-        player2 = new Player("Allegra", Color.GREEN, 1);
-        ranking = new ArrayList<>();
+        Player player1 = new Player("Giovanni", Color.RED, 1);
+        Player player2 = new Player("Allegra", Color.GREEN, 1);
+        List<MutablePair<Player, Integer>> ranking = new ArrayList<>();
         ranking.add(new MutablePair<>(player1, 0));
         ranking.add(new MutablePair<>(player2, 1));
         game.setRanking(ranking);
         smugglers = new Smugglers(2, 3, Arrays.asList(Color.RED, Color.BLUE), 5, 1, 2);
-    }
-
-    @Test
-    void testShowCard() {
-        assertEquals("Smugglers!", smugglers.showCard());
-    }
-
-    @Test
-    void testShowInfo() {
-        assertEquals("POI LO SISTEMO", smugglers.showInfo());
     }
 
     @Test

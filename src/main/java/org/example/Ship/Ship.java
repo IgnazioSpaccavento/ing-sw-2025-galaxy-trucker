@@ -13,57 +13,33 @@ import java.util.Queue;
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
 
-import org.example.Components.Cabine;
-import org.example.Components.CargoHold;
-import org.example.Components.Component;
-import org.example.Components.Empty;
-import org.example.Components.NotPlaceble;
-import org.example.Components.Shield;
-import org.example.Components.SingleCannon;
-import org.example.Components.SingleEngine;
-import org.example.Components.VitalSupport;
+import org.example.Components.*;
 import org.example.DataStructures.MutablePair;
-import static org.example.EnumerationType.ConnectionType.DOUBLE;
-import static org.example.EnumerationType.ConnectionType.FUNCTION;
-import static org.example.EnumerationType.ConnectionType.SINGLE;
-import static org.example.EnumerationType.ConnectionType.SMOOTH;
-import static org.example.EnumerationType.ConnectionType.UNIVERSAL;
+import static org.example.EnumerationType.ConnectionType.*;
 import org.example.EnumerationType.Direction;
 
 public abstract class Ship{
     private final PropertyChangeSupport support = new PropertyChangeSupport(this);
     private final Map<Class<? extends Component>, List<MutablePair<Component, Point>>> componentTypeLists;
-
     private final List<Component> lostComponents;
-    private int numAstronaut;
-    private final int numBatteries;
-
-    // Ship building state:
     private int bookableComponent;
     private Component tookComponent;
     private final List<Component> bookedComponents;
     protected Component[][] shipMatrix;
-
-    Map<Point, List<Point>> adjacencyList;
+    private final Map<Point, List<Point>> adjacencyList;
 
     public Ship() {
         this.lostComponents = new ArrayList<>();
-        this.numAstronaut = 0;
         this.bookableComponent = 2;
         this.shipMatrix = new Component[12][12];
         this.componentTypeLists = new HashMap<>();
         this.adjacencyList = new HashMap<>();
-        this.numBatteries = 0;
 
-        bookedComponents = new ArrayList<>();
+        bookedComponents = new ArrayList<>(Collections.nCopies(2, null));
     }
 
     public void addPropertyChangeListener(PropertyChangeListener pcl) {
         support.addPropertyChangeListener(pcl);
-    }
-
-    public void removePropertyChangeListener(PropertyChangeListener pcl) {
-        support.removePropertyChangeListener(pcl);
     }
 
     // Ship initialization:
@@ -72,15 +48,18 @@ public abstract class Ship{
             for (int j = startY; j <= endY; j++)
                 shipMatrix[i][j] = new NotPlaceble(SMOOTH,SMOOTH,SMOOTH,SMOOTH,-1);
     }
+
     public void setNotPlaceableInRow(int row, int[] columns) {
         for (int col : columns)
             shipMatrix[row][col] = new NotPlaceble(SMOOTH,SMOOTH,SMOOTH,SMOOTH,-1);
     }
+
     public void setEmptyInRange(int startX, int endX, int startY, int endY){
         for(int i = startX; i <= endX; i++)
             for(int j = startY; j <= endY; j++)
                 shipMatrix[i][j] = new Empty(SMOOTH,SMOOTH,SMOOTH,SMOOTH,-2);
     }
+
     public void setEmptyInRow(int row, int[] columns) {
         for (int col : columns)
             shipMatrix[row][col] = new Empty(SMOOTH,SMOOTH,SMOOTH,SMOOTH,-2);
@@ -90,9 +69,14 @@ public abstract class Ship{
     public int getBookableComponent(){return bookableComponent;}
 
     public void bookComponent(Component component){
-        bookedComponents.add(component);
         bookableComponent--;
+        if (bookedComponents.getFirst() == null) {
+            bookedComponents.set(0, component);
+        } else {
+            bookedComponents.set(1, component);
+        }
     }
+
     public List<Component> getBookedComponents(){return bookedComponents;}
 
     public Component getBookedComponent(int i){
@@ -101,7 +85,11 @@ public abstract class Ship{
 
     public void useBookedComponent(Component component){
         bookableComponent++;
-        bookedComponents.remove(component);
+        if (bookedComponents.getFirst() == component) {
+            bookedComponents.set(0, null);
+        } else {
+            bookedComponents.set(1, null);
+        }
     }
 
     public void takeComponent(Component component){
@@ -113,30 +101,43 @@ public abstract class Ship{
         tookComponent = null;
         return temp;
     }
-    public Component getTookComponent(){return tookComponent;}
+    public Component getTookComponent(){
+        return tookComponent;
+    }
 
     // Getters:
 
-    public int getNumBatteries() {return this.numBatteries;}
-
-    public Component[][] getShipMatrix() {return this.shipMatrix;}
+    public Component[][] getShipMatrix() {
+        return this.shipMatrix;
+    }
 
     public int getNumAstronaut(){
-        List<MutablePair<Component, Point>> listCabines = this.getComponentType(Cabine.class);
+        List<MutablePair<Component, Point>> listCabins = this.getComponentType(Cabine.class);
         int numAstro = 0;
-        for(int i = 0; i < listCabines.size(); i++){
-            Cabine cabine = (Cabine) listCabines.get(i).getKey();
+        for (MutablePair<Component, Point> cabin : listCabins) {
+            Cabine cabine = (Cabine) cabin.getKey();
             numAstro += cabine.getNumAstronauts();
         }
         return numAstro;
     }
-    public Component getComponent(int x, int y) {return this.shipMatrix[x][y];}
 
-    public List<Component> getLostComponents() {return this.lostComponents;}
+    public Component getComponent(int x, int y) {
+        return this.shipMatrix[x][y];
+    }
+
+    public List<Component> getLostComponents() {
+        return this.lostComponents;
+    }
 
     public List<MutablePair<Component, Point>> getComponentType(Class<? extends Component> type) {
         return componentTypeLists.getOrDefault(type, Collections.emptyList());
     }
+
+    public void addLostComponent(Component component) {
+        this.lostComponents.add(component);
+    }
+    
+    //Setters:
 
     public boolean isCorrectComponent(Class<? extends Component> type, Point point) {
         List<MutablePair<Component, Point>> componentPairs = getComponentType(type);
@@ -144,11 +145,6 @@ public abstract class Ship{
             if (pair.getValue().equals(point))
                 return true;
         return false;
-    }
-
-    //Setters:
-    public void setNumAstronaut(int numAstronaut){
-        this.numAstronaut = numAstronaut;
     }
 
     public void loseComponent(int x, int y) {
@@ -176,15 +172,18 @@ public abstract class Ship{
                 }
             }
         }
+        List<Component> componentsLost = new ArrayList<>();
+        componentsLost.add(shipMatrix[x][y]);
+        chainLoss();
         lostComponents.add(shipMatrix[x][y]);
         shipMatrix[x][y] = new Empty(SMOOTH,SMOOTH,SMOOTH,SMOOTH,-2);
-        chainLoss();
+
     }
 
     public void putComponent(int x, int y, Component component){
         shipMatrix[x][y] = component;
         MutablePair<Component, Point> addedComponent = new MutablePair<>(component, new Point(x, y));
-        componentTypeLists.computeIfAbsent(component.getClass(), k -> new ArrayList<>()).add(addedComponent);
+        componentTypeLists.computeIfAbsent(component.getClass(), _ -> new ArrayList<>()).add(addedComponent);
         addAdjacency(new Point(x, y));
     }
 
@@ -196,7 +195,7 @@ public abstract class Ship{
         Component bottomComponent = (p.x+1 < shipMatrix.length) ? getComponent(p.x+1, p.y) : null;
         Component rightComponent = (p.y+1 < shipMatrix[0].length) ? getComponent(p.x, p.y+1) : null;
 
-        adjacencyList.computeIfAbsent(p, k -> new ArrayList<>());
+        adjacencyList.computeIfAbsent(p, _ -> new ArrayList<>());
 
         if(topComponent != null && component.getFront().checkCompatibility(topComponent.getBack()))
             adjacencyList.get(p).add(new Point(p.x-1, p.y));
@@ -240,7 +239,7 @@ public abstract class Ship{
                 Point currentPoint = new Point(i, j);
                 Component currentComponent = shipMatrix[i][j];
 
-                if (!visited.contains(currentPoint) && currentComponent != null && !(currentComponent instanceof Empty)) {
+                if (!visited.contains(currentPoint) && currentComponent != null && !(currentComponent.getClass().getSimpleName().equals("Empty"))) {
                     loseComponent(i, j);
                 }
             }
@@ -261,26 +260,6 @@ public abstract class Ship{
         return result;
     }
 
-    public double getCannonStrength() {
-        double result = 0;
-        List<MutablePair<Component, Point>> listCannons = getComponentType(SingleCannon.class);
-        for(MutablePair<Component, Point> pair : listCannons){
-            if (pair.getKey().getFront().equals(FUNCTION)) {
-                result++;
-            } else {
-                result += 0.5;
-            }
-        }
-        List<MutablePair<Component, Point>> listCabins = getComponentType(Cabine.class);
-        for(MutablePair<Component, Point> pair : listCabins){
-            Cabine cabin = (Cabine) pair.getKey();
-            if (cabin.hasPurpleAlien()) {
-                result += 2;
-            }
-        }
-        return result;
-    }
-
     public double getSingleEngineStrength(){
         double result = 0;
         List<MutablePair<Component, Point>> listEngines = getComponentType(SingleEngine.class);
@@ -288,16 +267,12 @@ public abstract class Ship{
         return result;
     }
 
-    public double getEngineStrength() {
-        double result = 0;
-        List<MutablePair<Component, Point>> listEngines = getComponentType(SingleEngine.class);
-        result += listEngines.size();
-        List<MutablePair<Component, Point>> listCabins = getComponentType(Cabine.class);
-        for(MutablePair<Component, Point> pair : listCabins){
-            Cabine cabin = (Cabine) pair.getKey();
-            if (cabin.hasBrownAlien()) {
-                result += 2;
-            }
+    public int getNumBatteries() {
+        int result = 0;
+        List<MutablePair<Component, Point>> listBatteriesComponent = getComponentType(BatteryComponent.class);
+        for(MutablePair<Component, Point> pair : listBatteriesComponent){
+            BatteryComponent batteryComponent = (BatteryComponent) pair.getKey();
+            result += batteryComponent.getAvailability();
         }
         return result;
     }
@@ -473,7 +448,7 @@ public abstract class Ship{
         for(MutablePair<Component, Point> p : vs){
             Cabine c = (Cabine) p.getKey();
             if(c.hasBrownAlien()){
-                brownAlien++;
+                brownAlien += 2;
             }
         }
         return brownAlien;
@@ -485,50 +460,65 @@ public abstract class Ship{
         for(MutablePair<Component, Point> p : vs){
             Cabine c = (Cabine) p.getKey();
             if(c.hasPurpleAlien()){
-                purpleAlien++;
+                purpleAlien += 2;
             }
         }
         return purpleAlien;
     }
 
-    public int getCargoColor(Color color) {
-        int blueCargo = 0;
-        List<MutablePair<Component, Point>> cargos = getComponentType(CargoHold.class);
+//    public int getCargoColor(Color color) {
+//        int blueCargo = 0;
+//        List<MutablePair<Component, Point>> cargos = getComponentType(CargoHold.class);
+//
+//        for(MutablePair<Component, Point> p : cargos){
+//            CargoHold c = (CargoHold) p.getKey();
+//            for (Color co : c.getCargo()) {
+//                if (co == color) {
+//                    blueCargo++;
+//                }
+//            }
+//        }
+//        return blueCargo;
+//    }
 
-        for(MutablePair<Component, Point> p : cargos){
-            CargoHold c = (CargoHold) p.getKey();
-            for (Color co : c.getCargo()) {
-                if (co == color) {
-                    blueCargo++;
-                }
-            }
+//    public String getDirectionShield() {
+//        boolean hasN = false, hasE = false, hasS = false, hasO = false;
+//        List<MutablePair<Component, Point>> shields = getComponentType(Shield.class);
+//
+//        for (MutablePair<Component, Point> p : shields) {
+//            Shield s = (Shield) p.getKey();
+//            if (s.getDir1() == 0 || s.getDir2() == 0) hasN = true;
+//            if (s.getDir1() == 1 || s.getDir2() == 1) hasE = true;
+//            if (s.getDir1() == 2 || s.getDir2() == 2) hasS = true;
+//            if (s.getDir1() == 3 || s.getDir2() == 3) hasO = true;
+//        }
+//
+//        String directionShield = "";
+//        if (hasN) directionShield += "N";
+//        if (hasS) directionShield += "S";
+//        if (hasE) directionShield += "E";
+//        if (hasO) directionShield += "O";
+//
+//        if(directionShield.isEmpty()){
+//            directionShield = "none";
+//        }
+//
+//        return directionShield;
+//    }
+//
+//    public void forceSetBookedComponent(int index, Component component) {
+//        if (index >= 0 && index < 2) {
+//            this.bookedComponents.set(index, component);
+//            if (component != null) {
+//                this.bookableComponent = Math.max(0, this.bookableComponent - 1);
+//            }
+//        }
+//    }
+
+    public void forceSetComponent(int row, int col, Component component) {
+        if (row >= 0 && row < shipMatrix.length && col >= 0 && col < shipMatrix[0].length) {
+            this.shipMatrix[row][col] = component;
         }
-        return blueCargo;
-    }
-
-    public String getDirectionShield() {
-        boolean hasN = false, hasE = false, hasS = false, hasO = false;
-        List<MutablePair<Component, Point>> shields = getComponentType(Shield.class);
-
-        for (MutablePair<Component, Point> p : shields) {
-            Shield s = (Shield) p.getKey();
-            if (s.getDir1() == 0 || s.getDir2() == 0) hasN = true;
-            if (s.getDir1() == 1 || s.getDir2() == 1) hasE = true;
-            if (s.getDir1() == 2 || s.getDir2() == 2) hasS = true;
-            if (s.getDir1() == 3 || s.getDir2() == 3) hasO = true;
-        }
-
-        String directionShield = "";
-        if (hasN) directionShield += "N";
-        if (hasS) directionShield += "S";
-        if (hasE) directionShield += "E";
-        if (hasO) directionShield += "O";
-
-        if(directionShield.length() == 0){
-            directionShield = "none";
-        }
-
-        return directionShield;
     }
 }
 

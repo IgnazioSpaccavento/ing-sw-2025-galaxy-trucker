@@ -16,9 +16,9 @@ import java.util.List;
 
 public class ChooseAstronautState extends CombatZoneState {
     private final PropertyChangeSupport support = new PropertyChangeSupport(this);
-    Player playerWeak;
-    Integer astronautRemoved;
-    HashMap<Cabine, Integer> tempAstronauts;
+    private final Player playerWeak;
+    private Integer astronautRemoved;
+    private final HashMap<Cabine, Integer> tempAstronauts;
 
     public ChooseAstronautState(Game game, CombatZone card) {
         super(game, card);
@@ -72,6 +72,12 @@ public class ChooseAstronautState extends CombatZoneState {
 
     @Override
     public void removeAstronaut(Player player, Cabine cabine) {throw new IllegalStateException("Wrong State");}
+
+    @Override
+    public void throwComponent(Player player) {throw new IllegalStateException("Wrong State");}
+
+    @Override
+    public void choosePartShip(Player player, int choice) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void activate(Player player, BatteryComponent batteryComponent) {
@@ -193,6 +199,9 @@ public class ChooseAstronautState extends CombatZoneState {
     }
 
     @Override
+    public void finishShip(Player player, int position) {throw new IllegalStateException("Wrong State");}
+
+    @Override
     public void leaveComponent(Player player) {
         throw new IllegalStateException("Wrong State");
     }
@@ -244,21 +253,6 @@ public class ChooseAstronautState extends CombatZoneState {
 
     @Override
     public void throwDices(Player player) {
-        throw new IllegalStateException("Wrong State");
-    }
-
-    @Override
-    public String printBookedComponent(Player player) {
-        throw new IllegalStateException("Wrong State");
-    }
-
-    @Override
-    public String printTookComponent(Player player) {
-        throw new IllegalStateException("Wrong State");
-    }
-
-    @Override
-    public String printUncoveredComponent(Player player) {
         throw new IllegalStateException("Wrong State");
     }
 

@@ -10,13 +10,13 @@ public class ClientMain {
     public static void main(String[] args) {
         Scanner sc = new Scanner(System.in);
 
+        // Interface choice:
         int view = 0;
         boolean valid = false;
-
         do {
             System.out.println("Choose interface:");
-            System.out.println("1 -> TUI (Text User Interface)");
-            System.out.println("2 -> GUI (Graphical User Interface)");
+            System.out.println("1 -> TUI");
+            System.out.println("2 -> GUI");
             try {
                 view = sc.nextInt();
                 valid = true;
@@ -25,11 +25,12 @@ public class ClientMain {
                 sc.nextLine();
             }
         } while (!valid || (view != 1 && view != 2));
-
         boolean useGUI = (view == 2);
+
+
+        // Communication protocol choice:
         int choice = 0;
         valid = false;
-
         do {
             System.out.println("Choose protocol:");
             System.out.println("1 -> RMI");
@@ -44,15 +45,11 @@ public class ClientMain {
         } while (!valid || (choice != 1 && choice != 2));
 
         try {
-            // Se è GUI, avvia JavaFX SOLO quando necessario
             if (useGUI) {
-                Thread guiThread = new Thread(() -> {
-                    GUIView.launchGUI();
-                });
+                Thread guiThread = new Thread(GUIView::launchGUI);
                 guiThread.setDaemon(true);
                 guiThread.start();
 
-                // Aspetta che la GUI sia pronta
                 GUIView.getController();
             }
 
@@ -68,7 +65,6 @@ public class ClientMain {
             }
         } catch (Exception e) {
             System.err.println("Error starting client: " + e.getMessage());
-            e.printStackTrace();
         }
     }
 }

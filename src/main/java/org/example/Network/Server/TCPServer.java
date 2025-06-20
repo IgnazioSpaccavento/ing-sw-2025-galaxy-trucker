@@ -1,6 +1,5 @@
 package org.example.Network.Server;
 
-import org.example.Main.ServerManager;
 import org.example.Network.Client.ClientHandler;
 
 import java.io.IOException;
@@ -13,11 +12,8 @@ public class TCPServer {
     ServerSocket serverSocket;
     int PORT;
 
-    public TCPServer(int PORT){
+    public void startServer(int PORT) throws IOException{
         this.PORT = PORT;
-    }
-
-    public void start() throws IOException{
         ExecutorService pool = Executors.newCachedThreadPool();
 
         try {

@@ -23,7 +23,6 @@ public class ChooseToAttackStateTest {
     private Player player;
     private Player player1;
     private Player player2;
-    List<MutablePair<Player, Integer>> ranking;
 
     @BeforeEach
     void setup() {
@@ -32,7 +31,7 @@ public class ChooseToAttackStateTest {
         player = new Player("TestPlayer", Color.RED, 1);
         player1 = new Player("Giovanni", Color.RED, 1);
         player2 = new Player("Allegra", Color.GREEN, 1);
-        ranking = new ArrayList<>();
+        List<MutablePair<Player, Integer>> ranking = new ArrayList<>();
         ranking.add(new MutablePair<>(player1, 0));
         ranking.add(new MutablePair<>(player2, 1));
         game.setRanking(ranking);
@@ -102,11 +101,9 @@ public class ChooseToAttackStateTest {
         assertThrows(IllegalStateException.class, () -> state.deselectDoubleEngine(player, null));
         assertThrows(IllegalStateException.class, () -> state.deselectDoubleEngine(player, null, null));
         assertThrows(IllegalStateException.class, () -> state.drawCard(player));
+        assertThrows(IllegalStateException.class, () -> state.finishShip(player, 0));
         assertThrows(IllegalStateException.class, () -> state.leaveComponent(player));
         assertThrows(IllegalStateException.class, () -> state.pickDeck(player, 0));
-        assertThrows(IllegalStateException.class, () -> state.printBookedComponent(player));
-        assertThrows(IllegalStateException.class, () -> state.printTookComponent(player));
-        assertThrows(IllegalStateException.class, () -> state.printUncoveredComponent(player));
         assertThrows(IllegalStateException.class, () -> state.putComponent(player, 0, 0));
         assertThrows(IllegalStateException.class, () -> state.removeAstronaut(player, null));
         assertThrows(IllegalStateException.class, () -> state.removeBattery(player, null));
@@ -117,5 +114,7 @@ public class ChooseToAttackStateTest {
         assertThrows(IllegalStateException.class, () -> state.takeBookedComponent(player, 0));
         assertThrows(IllegalStateException.class, () -> state.takeUncoveredComponent(player, 0));
         assertThrows(IllegalStateException.class, () -> state.throwDices(player));
+        assertThrows(IllegalStateException.class, () -> state.throwComponent(player));
+        assertThrows(IllegalStateException.class, () -> state.choosePartShip(player, 0));
     }
 }

@@ -15,7 +15,6 @@ import org.example.Game;
 import org.example.Player;
 import org.example.States.DrawCardState;
 
-import static org.example.EnumerationType.ConnectionType.*;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -33,7 +32,6 @@ class PlanetCargoTest {
     private CargoHold cargo1;
     private CargoHold cargo2;
     private CargoHold cargo3;
-    private LandPlanet landPlanet;
 
     @BeforeEach
     void setUp() {
@@ -80,7 +78,7 @@ class PlanetCargoTest {
         game.setDeck(deck);
 
         planetsCard.playCard(game);
-        landPlanet = (LandPlanet) game.getCurrState();
+        LandPlanet landPlanet = (LandPlanet) game.getCurrState();
 
         // Simulo le scelte dei giocatori in LandPlanet
         landPlanet.choosePlanet(player1, 0);
@@ -195,12 +193,10 @@ class PlanetCargoTest {
         assertThrows(IllegalStateException.class, () -> state.deselectDoubleEngine(player1, null));
         assertThrows(IllegalStateException.class, () -> state.deselectDoubleEngine(player1, null, null));
         assertThrows(IllegalStateException.class, () -> state.drawCard(player1));
+        assertThrows(IllegalStateException.class, () -> state.finishShip(player1, 0));
         assertThrows(IllegalStateException.class, () -> state.leaveComponent(player1));
         assertThrows(IllegalStateException.class, () -> state.pass(player1));
         assertThrows(IllegalStateException.class, () -> state.pickDeck(player1, 0));
-        assertThrows(IllegalStateException.class, () -> state.printBookedComponent(player1));
-        assertThrows(IllegalStateException.class, () -> state.printTookComponent(player1));
-        assertThrows(IllegalStateException.class, () -> state.printUncoveredComponent(player1));
         assertThrows(IllegalStateException.class, () -> state.putComponent(player1, 0, 0));
         assertThrows(IllegalStateException.class, () -> state.removeAstronaut(player1, null));
         assertThrows(IllegalStateException.class, () -> state.removeBattery(player1, null));
@@ -210,5 +206,7 @@ class PlanetCargoTest {
         assertThrows(IllegalStateException.class, () -> state.takeBookedComponent(player1, 0));
         assertThrows(IllegalStateException.class, () -> state.takeUncoveredComponent(player1, 0));
         assertThrows(IllegalStateException.class, () -> state.throwDices(player1));
+        assertThrows(IllegalStateException.class, () -> state.throwComponent(player1));
+        assertThrows(IllegalStateException.class, () -> state.choosePartShip(player1, 0));
     }
 }

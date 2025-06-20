@@ -3,7 +3,6 @@ package org.example.AdventureCard;
 import org.example.DataStructures.MutablePair;
 import org.example.Game;
 import org.example.Player;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -21,16 +20,6 @@ class SlaversTest {
     void setUp() {
         game = new Game();
         slavers = new Slavers(3, 2, 10, 5, 1, 2);
-    }
-
-    @Test
-    void testShowCard() {
-        assertEquals("Slavers!", slavers.showCard());
-    }
-
-    @Test
-    void testShowInfo() {
-        assertEquals("POI LO SISTEMO", slavers.showInfo());
     }
 
     @Test

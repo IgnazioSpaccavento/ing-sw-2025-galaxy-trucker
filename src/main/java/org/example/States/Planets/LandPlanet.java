@@ -16,15 +16,14 @@ import org.example.Components.Cabine;
 import org.example.Components.CargoHold;
 import org.example.Components.DoubleCannon;
 import org.example.Components.DoubleEngine;
-import org.example.Components.SingleCannon;
 import org.example.DataStructures.MutablePair;
 import org.example.Game;
 import org.example.Player;
 
 public class LandPlanet extends PlanetsState {
     private final PropertyChangeSupport support = new PropertyChangeSupport(this);
-    int currentPlayer;
-    List<Player> passPlayer;
+    private final List<Player> passPlayer;
+    private int currentPlayer;
 
     public LandPlanet(Game game, Planets card) {
         super(game, card);
@@ -201,6 +200,9 @@ public class LandPlanet extends PlanetsState {
     public AdventureCard drawCard(Player player) {throw new IllegalStateException("Wrong State");}
 
     @Override
+    public void finishShip(Player player, int position) {throw new IllegalStateException("Wrong State");}
+
+    @Override
     public void leaveComponent(Player player) {
         throw new IllegalStateException("Wrong State");
     }
@@ -238,22 +240,14 @@ public class LandPlanet extends PlanetsState {
     public void throwDices(Player player) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public String printBookedComponent(Player player) {
-        throw new IllegalStateException("Wrong State");
-    }
-
-    @Override
-    public String printTookComponent(Player player) {
-        throw new IllegalStateException("Wrong State");
-    }
-
-    @Override
-    public String printUncoveredComponent(Player player) {
-        throw new IllegalStateException("Wrong State");
-    }
-
-    @Override
     public String takeUncoveredComponent(Player player, int index) {
         throw new IllegalStateException("Wrong State");
     }
+
+    @Override
+    public void throwComponent(Player player) {throw new IllegalStateException("Wrong State");}
+
+    @Override
+    public void choosePartShip(Player player, int choice) {throw new IllegalStateException("Wrong State");}
+
 }

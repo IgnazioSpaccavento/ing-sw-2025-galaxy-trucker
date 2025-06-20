@@ -15,16 +15,15 @@ import org.example.States.Pirates.SmallCannonFireState;
 
 import static org.example.EnumerationType.Dimension.BIG;
 
-
 public class Pirates extends AdventureCard {
-    Game game;
-    Deque<GameState> phases;
+    private Game game;
+    private Deque<GameState> phases;
     private final int cannonStrength;
     private final int credit;
     private final List<CannonFire> fire;
     private final int lostDays;
     private int currentPlayer;
-    private List<Player> defeatedPlayers;
+    private final List<Player> defeatedPlayers;
     private int currentPlayerCannon;
     private int dices;
 
@@ -73,18 +72,18 @@ public class Pirates extends AdventureCard {
         }
     }
 
-    @Override
-    public String showCard(){
-        return "Pirates!";
-    }
-
-    @Override
-    public String showInfo(){
-        return "You need at least " + cannonStrength + " of cannon strength!\n" +
-                "If you don't have this strength take these... " + fire + "\n" +
-                "If you win, you can take " + credit + " galaxy credits" +
-                "but you will lose: " + lostDays + " days of flight!";
-    }
+//    @Override
+//    public String showCard(){
+//        return "Pirates!";
+//    }
+//
+//    @Override
+//    public String showInfo(){
+//        return "You need at least " + cannonStrength + " of cannon strength!\n" +
+//                "If you don't have this strength take these... " + fire + "\n" +
+//                "If you win, you can take " + credit + " galaxy credits" +
+//                "but you will lose: " + lostDays + " days of flight!";
+//    }
 
     public void nextPlayer() {
         currentPlayer++;

@@ -15,10 +15,10 @@ import java.util.List;
 
 public class DeclareCannonPowerState extends PiratesState{
     private final PropertyChangeSupport support = new PropertyChangeSupport(this);
-    Pirates card;
-    double cannonPower;
-    int cannonPowerEnemy;
-    int currentPlayer;
+    private final Pirates card;
+    private double cannonPower;
+    private final int cannonPowerEnemy;
+    private final int currentPlayer;
 
     public DeclareCannonPowerState(Game game, Pirates card, int currentPlayer, int cannonPowerEnemy) {
         super(game);
@@ -35,9 +35,13 @@ public class DeclareCannonPowerState extends PiratesState{
     public void ready(Player player) {
         if(!allowedToChoose(player, currentPlayer))
             throw new IllegalStateException("Not your turn!");
-        if (cannonPower + player.getShip().getCannonStrength() > cannonPowerEnemy) {
+        cannonPower += player.getShip().getSingleCannonStrength();
+        if (cannonPower > 0) {
+            cannonPower += player.getShip().getPurpleAlien();
+        }
+        if (cannonPower > cannonPowerEnemy) {
             card.nextState();
-        } else if (cannonPower + player.getShip().getCannonStrength()  < cannonPowerEnemy) {
+        } else if (cannonPower < cannonPowerEnemy) {
             card.addDefeatPlayer(player);
             card.nextPlayer();
         } else {
@@ -137,6 +141,9 @@ public class DeclareCannonPowerState extends PiratesState{
     public AdventureCard drawCard(Player player) {throw new IllegalStateException("Wrong State");}
 
     @Override
+    public void finishShip(Player player, int position) {throw new IllegalStateException("Wrong State");}
+
+    @Override
     public void declareEnginePower(Player player, List<Point> engine) {throw new IllegalStateException("Wrong State");}
 
     @Override
@@ -198,23 +205,15 @@ public class DeclareCannonPowerState extends PiratesState{
     public void throwDices(Player player) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public String printBookedComponent(Player player) {
-        throw new IllegalStateException("Wrong State");
-    }
-
-    @Override
-    public String printTookComponent(Player player) {
-        throw new IllegalStateException("Wrong State");
-    }
-
-    @Override
-    public String printUncoveredComponent(Player player) {
-        throw new IllegalStateException("Wrong State");
-    }
-
-    @Override
     public String takeUncoveredComponent(Player player, int index) {
         throw new IllegalStateException("Wrong State");
     }
+
+    @Override
+    public void throwComponent(Player player) {throw new IllegalStateException("Wrong State");}
+
+    @Override
+    public void choosePartShip(Player player, int choice) {throw new IllegalStateException("Wrong State");}
+
 
 }

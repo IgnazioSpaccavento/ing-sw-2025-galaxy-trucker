@@ -4,7 +4,7 @@ import org.example.Game;
 import org.example.GameState;
 
 public abstract class AbandonedStationState extends GameState {
-    private static int landingPlayer = -1;
+    private int landingPlayer = -1;
 
     public AbandonedStationState(Game game) {
         super(game);

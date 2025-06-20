@@ -1,4 +1,5 @@
 package org.example.States.OpenSpace;
+
 import org.example.Components.*;
 import org.example.Components.BatteryComponent;
 import org.example.Components.Component;
@@ -56,11 +57,6 @@ public class ActivateEngineState extends OpenSpaceState{
     }
 
     @Override
-    public String stateToString(){
-        return "Activate Engine";
-    }
-
-    @Override
     public void chooseDoubleEngine(Player player, DoubleEngine engine, BatteryComponent batteryComponent) {
         if(getReady().contains(player))
             throw new IllegalStateException("Already ready!");
@@ -114,6 +110,11 @@ public class ActivateEngineState extends OpenSpaceState{
     }
 
     @Override
+    public String stateToString(){
+        return "Activate Engine";
+    }
+
+    @Override
     public void pass(Player player) {throw new IllegalStateException("Wrong State");}
 
     @Override
@@ -163,6 +164,9 @@ public class ActivateEngineState extends OpenSpaceState{
 
     @Override
     public AdventureCard drawCard(Player player) {throw new IllegalStateException("Wrong State");}
+
+    @Override
+    public void finishShip(Player player, int position) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void declareCannonPower(Player player) {throw new IllegalStateException("Wrong State");}
@@ -226,22 +230,14 @@ public class ActivateEngineState extends OpenSpaceState{
     public void throwDices(Player player) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public String printBookedComponent(Player player) {
-        throw new IllegalStateException("Wrong State");
-    }
-
-    @Override
-    public String printTookComponent(Player player) {
-        throw new IllegalStateException("Wrong State");
-    }
-
-    @Override
-    public String printUncoveredComponent(Player player) {
-        throw new IllegalStateException("Wrong State");
-    }
-
-    @Override
     public String takeUncoveredComponent(Player player, int index) {
         throw new IllegalStateException("Wrong State");
     }
+
+    @Override
+    public void throwComponent(Player player) {throw new IllegalStateException("Wrong State");}
+
+    @Override
+    public void choosePartShip(Player player, int choice) {throw new IllegalStateException("Wrong State");}
+
 }

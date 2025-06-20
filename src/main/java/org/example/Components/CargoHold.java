@@ -5,7 +5,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.example.EnumerationType.ConnectionType;
-import org.example.EnumerationType.Direction;
 
 public class CargoHold extends Component{
     private final int size;
@@ -21,23 +20,28 @@ public class CargoHold extends Component{
         this.cargo = new ArrayList<>();
     }
 
-    @Override
-    public String printComponent() {
-        return "📦 ";
-    }
+//    @Override
+//    public String printComponent() {
+//        return "📦 ";
+//    }
+//
+//    @Override
+//    public String printEnemyComponent() {
+//        return "📦";
+//    }
 
-    @Override
-    public String printEnemyComponent() {
-        return "📦";
-    }
-
-    @Override
-    public String showComponent(){
-        String result = getNumOfCargoByColor(Color.BLUE) + "─" + getGraphicalConnectionType(front, Direction.FRONT) + "─" + getNumOfCargoByColor(Color.GREEN)+ "\n";
-        result += getGraphicalConnectionType(left, Direction.LEFT) + printComponent() + getGraphicalConnectionType(right, Direction.RIGHT) + "\n";
-        result += getNumOfCargoByColor(Color.YELLOW) + "─" + getGraphicalConnectionType(back, Direction.BACK) + "─" + getNumOfCargoByColor(Color.RED) +"\n";
-        return result;
-    }
+//    @Override
+//    public String showComponent(){
+//        String blue = "\u001B[34m" + getNumOfCargoByColor(Color.BLUE) + "\u001B[0m";
+//        String green = "\u001B[32m" + getNumOfCargoByColor(Color.GREEN) + "\u001B[0m";
+//        String yellow = "\u001B[33m" + getNumOfCargoByColor(Color.YELLOW) + "\u001B[0m";
+//        String red = "\u001B[31m" + getNumOfCargoByColor(Color.RED) + "\u001B[0m";
+//
+//        String result = blue + "─" + getGraphicalConnectionType(front, Direction.FRONT) + "─" + green + "\n";
+//        result += getGraphicalConnectionType(left, Direction.LEFT) + printComponent() + getGraphicalConnectionType(right, Direction.RIGHT) + "\n";
+//        result += yellow + "─" + getGraphicalConnectionType(back, Direction.BACK) + "─" + red + "\n";
+//        return result;
+//    }
 
     public boolean getSpecial() {
         return Special;

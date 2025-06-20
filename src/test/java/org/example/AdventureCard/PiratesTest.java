@@ -5,7 +5,6 @@ import org.example.DataStructures.MutablePair;
 import org.example.Game;
 import org.example.Player;
 
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -26,19 +25,6 @@ class PiratesTest {
     void setUp() {
         game = new Game();
         pirates = new Pirates(5, 10, Arrays.asList(new CannonFire(FRONT, BIG), new CannonFire(FRONT, SMALL)), 3, 1, 2);
-    }
-
-    @Test
-    void testShowCard() {
-        assertEquals("Pirates!", pirates.showCard());
-    }
-
-    @Test
-    void testShowInfo() {
-        assertEquals("You need at least " + 5 + " of cannon strength!\n" +
-                "If you don't have this strength take these... " + pirates.getFire() + "\n" +
-                "If you win, you can take " + 10 + " galaxy credits" +
-                "but you will lose: " + 3 + " days of flight!", pirates.showInfo());
     }
 
     @Test

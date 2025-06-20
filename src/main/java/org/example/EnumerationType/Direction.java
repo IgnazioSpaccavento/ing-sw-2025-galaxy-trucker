@@ -5,7 +5,7 @@ public enum Direction {
 
     private int direction;
 
-    private Direction(int dir){
+    Direction(int dir){
         direction = dir;
     }
 

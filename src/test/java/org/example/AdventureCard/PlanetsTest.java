@@ -10,30 +10,19 @@ import java.util.*;
 
 class PlanetsTest {
     private Planets planet;
-    private List<HashMap<Color, Integer>> cargoForPlanet;
     private final int ID = 1;
     private final int LEVEL = 2;
     private final int LOST_DAYS = 3;
 
     @BeforeEach
     void setUp() {
-        cargoForPlanet = new ArrayList<>();
+        List<HashMap<Color, Integer>> cargoForPlanet = new ArrayList<>();
         HashMap<Color, Integer> cargo1 = new HashMap<>();
         cargo1.put(Color.RED, 2);
         cargo1.put(Color.BLUE, 1);
         cargoForPlanet.add(cargo1);
         
         planet = new Planets(1, LOST_DAYS, cargoForPlanet, ID, LEVEL);
-    }
-
-    @Test
-    void testShowCard() {
-        assertEquals("Planets!", planet.showCard());
-    }
-
-    @Test
-    void testShowInfo() {
-        assertEquals("POI lo sistemo", planet.showInfo());
     }
 
     @Test
@@ -49,8 +38,8 @@ class PlanetsTest {
         List<HashMap<Color, Integer>> cargo = planet.getCargoPlanet();
         assertNotNull(cargo);
         assertEquals(1, cargo.size());
-        assertEquals(2, cargo.get(0).get(Color.RED));
-        assertEquals(1, cargo.get(0).get(Color.BLUE));
+        assertEquals(2, cargo.getFirst().get(Color.RED));
+        assertEquals(1, cargo.getFirst().get(Color.BLUE));
     }
 
     @Test

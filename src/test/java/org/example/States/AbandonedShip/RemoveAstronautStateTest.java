@@ -14,9 +14,7 @@ import org.example.Game;
 import org.example.GameState;
 import org.example.Player;
 import org.example.Ship.Ship;
-import org.example.States.DrawCardState;
 
-import static org.example.EnumerationType.ConnectionType.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -52,12 +50,12 @@ class RemoveAstronautStateTest {
         cabine2.addAlien(Color.BLACK);
         ship1.putComponent(2, 2, cabine1);
         ship1.putComponent(1, 2, cabine2);
-        ship1.setNumAstronaut(2);
+        //ship1.setNumAstronaut(2);
 
         Cabine cabine3 = new Cabine(ConnectionType.UNIVERSAL, ConnectionType.UNIVERSAL, ConnectionType.UNIVERSAL, ConnectionType.UNIVERSAL, 3, false);
         cabine3.setNumAstronauts(1);
         ship2.putComponent(2, 2, cabine3);
-        ship2.setNumAstronaut(1);
+        //ship2.setNumAstronaut(1);
 
         Cabine cabine4 = new Cabine(ConnectionType.UNIVERSAL, ConnectionType.UNIVERSAL, ConnectionType.UNIVERSAL, ConnectionType.UNIVERSAL, 4, false);
         Cabine cabine5 = new Cabine(ConnectionType.UNIVERSAL, ConnectionType.UNIVERSAL, ConnectionType.UNIVERSAL, ConnectionType.UNIVERSAL, 5, false);
@@ -67,7 +65,7 @@ class RemoveAstronautStateTest {
         ship3.putComponent(2, 2, cabine4);
         ship3.putComponent(1, 2, cabine5);
         ship3.putComponent(3, 2, cabine6);
-        ship3.setNumAstronaut(3);
+        //ship3.setNumAstronaut(3);
 
         AbandonedShip card = new AbandonedShip(2, 100, 1, 1, 1);
         Deque<GameState> phases = new LinkedList<>();
@@ -82,7 +80,7 @@ class RemoveAstronautStateTest {
     }
 
     @Test
-    public void testStateToString() {
+    void testStateToString() {
         assertEquals("Remove Astronaut",  state.stateToString());
     }
 
@@ -125,11 +123,6 @@ class RemoveAstronautStateTest {
     }
 
     @Test
-    public void testToStringIsNotNull() {
-        assertNotNull(state.toString());
-    }
-
-    @Test
     void testAllMethodsThrowIllegalStateException() {
         assertThrows(IllegalStateException.class, () -> state.activate(player1, null));
         assertThrows(IllegalStateException.class, () -> state.addAstronaut(player1, null));
@@ -156,12 +149,10 @@ class RemoveAstronautStateTest {
         assertThrows(IllegalStateException.class, () -> state.deselectDoubleEngine(player1, null));
         assertThrows(IllegalStateException.class, () -> state.deselectDoubleEngine(player1, null, null));
         assertThrows(IllegalStateException.class, () -> state.drawCard(player1));
+        assertThrows(IllegalStateException.class, () -> state.finishShip(player1, 0));
         assertThrows(IllegalStateException.class, () -> state.leaveComponent(player1));
         assertThrows(IllegalStateException.class, () -> state.pass(player1));
         assertThrows(IllegalStateException.class, () -> state.pickDeck(player1, 0));
-        assertThrows(IllegalStateException.class, () -> state.printBookedComponent(player1));
-        assertThrows(IllegalStateException.class, () -> state.printTookComponent(player1));
-        assertThrows(IllegalStateException.class, () -> state.printUncoveredComponent(player1));
         assertThrows(IllegalStateException.class, () -> state.putComponent(player1, 0, 0));
         assertThrows(IllegalStateException.class, () -> state.removeAstronaut(player1, null));
         assertThrows(IllegalStateException.class, () -> state.removeBattery(player1, null));
@@ -172,5 +163,7 @@ class RemoveAstronautStateTest {
         assertThrows(IllegalStateException.class, () -> state.takeBookedComponent(player1, 0));
         assertThrows(IllegalStateException.class, () -> state.takeUncoveredComponent(player1, 0));
         assertThrows(IllegalStateException.class, () -> state.throwDices(player1));
+        assertThrows(IllegalStateException.class, () -> state.throwComponent(player1));
+        assertThrows(IllegalStateException.class, () -> state.choosePartShip(player1, 0));
     }
 }

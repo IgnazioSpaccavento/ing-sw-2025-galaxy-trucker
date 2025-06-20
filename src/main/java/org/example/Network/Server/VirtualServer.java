@@ -3,15 +3,15 @@ package org.example.Network.Server;
 import java.rmi.Remote;
 import java.rmi.RemoteException;
 
-import org.example.Game;
 import org.example.Network.Client.VirtualView;
 import org.example.Network.RequestHandlers.ClientRequest;
+import org.example.Network.DTO.GameStateSnapshot;
 
 public interface VirtualServer extends Remote {
-    Game getGame(String gameName) throws RemoteException;
-    void chat(String gameName, String nickname, String message) throws RemoteException;
+    GameStateSnapshot getGameSnapshot(String gameName, String playerNickname) throws RemoteException;
+
+    // Metodi di comunicazione
     void createNewRequest(String gameName, ClientRequest request) throws RemoteException;
-    void getHelp(String gameName, String nickname) throws RemoteException;
 
     void connect(VirtualView client) throws RemoteException, IllegalAccessException;
 
@@ -23,7 +23,7 @@ public interface VirtualServer extends Remote {
     void bookComponent(String gameName, String nickname) throws RemoteException;
 
     void chooseCabine(String gameName, String nickname, int x, int y) throws RemoteException;
-    void chooseDoubleEngine(String gameName, String nicnkame, int x, int y, int r, int c) throws RemoteException;
+    void chooseDoubleEngine(String gameName, String nickname, int x, int y, int r, int c) throws RemoteException;
     void choosePlanet(String gameName, String nickname, int indexOfPlanet) throws RemoteException;
 
     void declareDoubleCannon(String gameName, String nickname, int x, int y) throws RemoteException;
@@ -31,8 +31,6 @@ public interface VirtualServer extends Remote {
     void deselectDoubleCannon(String gameName, String nickname, int x, int y, int r, int c) throws RemoteException;
     void deselectDoubleEngine(String gameName, String nickname, int x, int y, int r, int c) throws RemoteException;
     void drawCard(String gameName, String nickname) throws RemoteException;
-
-    void getGameState(String gameName, String nickname) throws RemoteException;
 
     void leaveComponent(String gameName, String nickname) throws RemoteException;
 
@@ -51,15 +49,9 @@ public interface VirtualServer extends Remote {
     void takeBookedComponent(String gameName, String nickname, int index) throws RemoteException;
     void throwDices(String gameName, String nickname) throws RemoteException;
 
-    void printShip(String gameName, String nickname) throws RemoteException;
-
-    void getShipLegend(String gameName, String nickname) throws RemoteException;
-
-    void printBookedComponent(String gameName, String nickname) throws RemoteException;
-
-    void printTookComponent(String gameName, String nickname) throws RemoteException;
-
-    void showUncoveredComponent(String gameName, String nickname) throws RemoteException;
-
     void takeUncoveredComponent(String gameName, String nickname, int index) throws RemoteException;
+
+    void registerForUpdates(String gameName, VirtualView view) throws RemoteException;
+    void unregisterFromUpdates(String gameName, VirtualView view) throws RemoteException;
+    void finishShip(String gameName, String nickname, int position) throws RemoteException;
 }

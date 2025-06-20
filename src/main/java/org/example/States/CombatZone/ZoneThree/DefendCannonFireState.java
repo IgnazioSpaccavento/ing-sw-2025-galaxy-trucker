@@ -17,7 +17,6 @@ import org.example.Components.Component;
 import org.example.Components.DoubleCannon;
 import org.example.Components.DoubleEngine;
 import org.example.Components.Shield;
-import org.example.Components.SingleCannon;
 import org.example.DataStructures.MutablePair;
 import org.example.EnumerationType.ConnectionType;
 import org.example.EnumerationType.Dimension;
@@ -27,18 +26,16 @@ import org.example.States.CombatZone.CombatZoneState;
 
 public class DefendCannonFireState extends CombatZoneState {
     private final PropertyChangeSupport support = new PropertyChangeSupport(this);
-    Player playerWeak;
-    List<CannonFire> cannonFireList;
-    CannonFire current;
-    int dices;
+    private final Player playerWeak;
+    private final List<CannonFire> cannonFireList;
+    private CannonFire current;
+    public int dices;
 
     public DefendCannonFireState(Game game, CombatZone card) {
         super(game, card);
         this.playerWeak = card.getPlayerThree();
         cannonFireList = card.getCannonFire();
         current = cannonFireList.getFirst();
-        Random rand = new Random();
-        dices = -1;
     }
 
     public void addPropertyChangeListener(PropertyChangeListener listener) {
@@ -68,7 +65,8 @@ public class DefendCannonFireState extends CombatZoneState {
         }else{
             current = cannonFireList.getFirst();
         }
-        dices = -1;
+        Random rand = new Random();
+        dices = rand.nextInt(6) + 1;
         support.firePropertyChange(null, null, null);
     }
 
@@ -116,6 +114,12 @@ public class DefendCannonFireState extends CombatZoneState {
         }
         return res;
     }
+
+    @Override
+    public void throwComponent(Player player) {throw new IllegalStateException("Wrong State");}
+
+    @Override
+    public void choosePartShip(Player player, int choice) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void addAstronaut(Player player, Cabine cabin) {
@@ -232,6 +236,9 @@ public class DefendCannonFireState extends CombatZoneState {
     }
 
     @Override
+    public void finishShip(Player player, int position) {throw new IllegalStateException("Wrong State");}
+
+    @Override
     public void deselectDoubleEngine(Player player, DoubleEngine engineComponent){throw new IllegalStateException("Wrong State");}
 
 
@@ -282,21 +289,6 @@ public class DefendCannonFireState extends CombatZoneState {
 
     @Override
     public void takeBookedComponent(Player player, int index) {
-        throw new IllegalStateException("Wrong State");
-    }
-
-    @Override
-    public String printBookedComponent(Player player) {
-        throw new IllegalStateException("Wrong State");
-    }
-
-    @Override
-    public String printTookComponent(Player player) {
-        throw new IllegalStateException("Wrong State");
-    }
-
-    @Override
-    public String printUncoveredComponent(Player player) {
         throw new IllegalStateException("Wrong State");
     }
 

@@ -5,7 +5,7 @@ import org.example.Main.ServerManager;
 import java.rmi.RemoteException;
 
 public class RemoveCargoRequest extends ClientRequest{
-    String nickname, color;
+    String color;
     int x, y;
     public RemoveCargoRequest(String nickname, String color, int x, int y) {
         super(nickname);

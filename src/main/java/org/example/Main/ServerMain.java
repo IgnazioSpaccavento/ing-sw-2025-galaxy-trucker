@@ -4,8 +4,6 @@ import org.example.Network.Server.RMIServer;
 import org.example.Network.Server.TCPServer;
 
 import java.io.IOException;
-import java.util.HashMap;
-import java.util.Map;
 
 public class ServerMain {
     public static void main(String[] args) throws Exception {
@@ -17,10 +15,10 @@ public class ServerMain {
         serverRMI.startServer(RMIPort);
 
         // TCP:
-        TCPServer serverTCP = new TCPServer(TCPPort);
+        TCPServer serverTCP = new TCPServer();
         new Thread(() -> {
             try{
-                serverTCP.start();
+                serverTCP.startServer(TCPPort);
             }catch (IOException e){
                 e.printStackTrace();
             }

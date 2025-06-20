@@ -1,323 +1,964 @@
 package org.example.Network.Client;
 
-import static java.awt.Color.*;
 import java.rmi.server.*;
 import java.awt.Color;
 import java.util.*;
 import java.rmi.*;
 
+import org.example.Components.*;
+import org.example.EnumerationType.ConnectionType;
+import org.example.Network.DTO.ComponentData;
 import org.example.Network.RequestHandlers.*;
 import org.example.Network.Server.*;
 import org.example.*;
+import org.example.Ship.Ship;
 import org.example.View.ViewController;
+import org.example.View.TUI.TUIController;
+import org.example.Network.DTO.GameStateSnapshot;
+import org.example.Network.DTO.PlayerShipData;
+import org.example.States.NoActionState;
+
+import static java.lang.Integer.parseInt;
 
 public class RMIClient extends UnicastRemoteObject implements VirtualView {
-    final VirtualServer stub;
-    final ViewController ui;
-    Player associatedPlayer;
+    private final VirtualServer stub;
+    private final ViewController ui;
+    private Player associatedPlayer;
     private String gameName;
+    private Game localGame;
+    private boolean tuiSetupDone = false;
+    private boolean isConnected = false;
+    private final Object syncLock = new Object();
+
+    private long lastSyncTime = 0;
+    private static final long MIN_SYNC_INTERVAL = 1000;
+    private static final long STANDARD_SYNC_DELAY = 100;
+    private final Timer syncTimer;
 
     public RMIClient(VirtualServer stub, ViewController ui) throws RemoteException {
         this.stub = stub;
         this.ui = ui;
+        this.syncTimer = new Timer(true);
+
+        if (ui instanceof TUIController) {
+            ((TUIController) ui).setRemoteClient(true);
+        }
     }
 
     @Override
     public void run() throws RemoteException {
         boolean joined = false;
-        do{
-            try{
-                stub.connect(this);
-                joined = true;
-            } catch (IllegalAccessException e){
-                receiveError(e.getMessage());
-            }
-        }while(!joined);
-
-        String nickname = associatedPlayer.getNickname();
-        String input;
         do {
-            input = ui.getUserInput("> ");
-            String[] phrase = input.split("\\s+");
-            if(input.isEmpty())
-                continue;
-
-            String actionToBePerformed = phrase[0];
-
-            switch (actionToBePerformed){
-                case "-help":{
-                    stub.createNewRequest(gameName, new GetHelpRequest(nickname));
-                    break;
-                }
-                case "print":{
-                    if(phrase.length == 3 && phrase[1].equals("ship") && phrase[2].equals("legend"))
-                        stub.createNewRequest(gameName, new GetShipLegend(nickname));
-                    else if(phrase.length == 2 && phrase[1].equals("ship"))
-                        stub.createNewRequest(gameName, new PrintShipRequest(nickname));
-                    else
-                        ui.displayError("Correct input: 'print ship legend' OR 'print ship'");
-                    break;
-                }
-                case "activate":{
-                    if(phrase.length == 3){
-                        try {
-                            int x = Integer.parseInt(phrase[1]);
-                            int y = Integer.parseInt(phrase[2]);
-                            stub.createNewRequest(gameName, new ActivateRequest(nickname, x, y));
-                        } catch (NumberFormatException e) {
-                            ui.displayError("Correct input: activate <row> <col>");
-                        }
-                    } else{
-                        ui.displayError("Correct input: activate <row> <col>");
-                    }
-                    break;
-                }
-                case "add":{
-                    if (phrase.length >= 2 && phrase[1].equals("cargo")) {
-                        if (phrase.length == 5) {
-                            try {
-                                stub.createNewRequest(gameName, new AddCargoRequest(nickname, phrase[2], Integer.parseInt(phrase[3]), Integer.parseInt(phrase[4])));
-                            } catch (NumberFormatException e) {
-                                ui.displayError("Correct input: add cargo <color> <row> <col>");
-                            }
-                        } else
-                            ui.displayError("Correct input: add cargo <color> <row> <col>");
-                    } else if (phrase.length == 4 && phrase[1].equals("battery")) {
-                        try {
-                            stub.createNewRequest(gameName, new AddBatteryRequest(nickname, Integer.parseInt(phrase[2]), Integer.parseInt(phrase[3])));
-                        } catch (NumberFormatException e) {
-                            ui.displayError("Correct input: add battery <row> <col>");
-                        }
-                    } else
-                        ui.displayError("Correct input: add battery <row> <col> OR add cargo <color> <row> <col>");
-                    break;
-                }
-                case "book":{
-                    if(phrase.length == 2 && phrase[1].equals("component"))
-                        stub.createNewRequest(gameName, new BookComponentRequest(nickname));
-                    else
-                        ui.displayError("Correct input: book component");
-                    break;
-                }
-                case "choose":{
-                    if (phrase.length >= 2 && phrase[1].equals("cabin") && phrase.length == 4){
-                        try {
-                            stub.createNewRequest(gameName, new ChooseCabineRequest(nickname, Integer.parseInt(phrase[2]), Integer.parseInt(phrase[3])));
-                        } catch (NumberFormatException e) {
-                            ui.displayError("Invalid coordinates");
-                        }
-                    }
-                    else if (phrase.length == 9 && phrase[1].equals("double") && phrase[2].equals("engine") && phrase[5].equals("+") && phrase[6].equals("battery")){
-                        try {
-                            stub.createNewRequest(gameName, new ChooseDoubleEngineRequest(nickname, Integer.parseInt(phrase[3]), Integer.parseInt(phrase[4]), Integer.parseInt(phrase[7]), Integer.parseInt(phrase[8])));
-                        } catch (NumberFormatException e) {
-                            ui.displayError("Invalid coordinates");
-                        }
-                    }
-                    else if (phrase.length == 3 && phrase[1].equals("planet")){
-                        try {
-                            stub.createNewRequest(gameName, new ChoosePlanetRequest(nickname, Integer.parseInt(phrase[2])));
-                        } catch (NumberFormatException e) {
-                            ui.displayError("Invalid planet index");
-                        }
-                    }
-                    else
-                        ui.displayError("Invalid 'choose' command.");
-                    break;
-                }
-                case "declare":{
-                    if (phrase.length >= 3 && phrase[1].equals("double") && phrase[2].equals("cannon")) {
-                        if (phrase.length == 5){
-                            try {
-                                stub.createNewRequest(gameName, new DeclareDoubleCannonRequest(nickname, Integer.parseInt(phrase[3]), Integer.parseInt(phrase[4])));
-                            } catch (NumberFormatException e) {
-                                ui.displayError("Invalid coordinates");
-                            }
-                        }
-                        else if (phrase.length == 9 && phrase[5].equals("+") && phrase[6].equals("battery")){
-                            try {
-                                stub.createNewRequest(gameName, new DeclareDoubleCannon2Request(nickname, Integer.parseInt(phrase[3]), Integer.parseInt(phrase[4]), Integer.parseInt(phrase[7]), Integer.parseInt(phrase[8])));
-                            } catch (NumberFormatException e) {
-                                ui.displayError("Invalid coordinates");
-                            }
-                        }
-                        else{
-                            ui.displayError("Correct input: declare double cannon <row> <col> ([+ battery <row> <col>])");
-                        }
-                    } else {
-                        ui.displayError("Correct input: declare double cannon <row> <col> ([+ battery <row> <col>])");
-                    }
-                    break;
-                }
-                case "deselect":{
-                    if (phrase.length == 9 && phrase[1].equals("double") && phrase[2].equals("cannon") && phrase[5].equals("+") && phrase[6].equals("battery")) {
-                        try {
-                            stub.createNewRequest(gameName, new DeselectDoubleCannonRequest(nickname, Integer.parseInt(phrase[3]), Integer.parseInt(phrase[4]), Integer.parseInt(phrase[7]), Integer.parseInt(phrase[8])));
-                        } catch (NumberFormatException e) {
-                            ui.displayError("Invalid coordinates");
-                        }
-                    } else if (phrase.length == 9 && phrase[1].equals("double") && phrase[2].equals("engine") && phrase[5].equals("+") && phrase[6].equals("battery")) {
-                        try {
-                            stub.createNewRequest(gameName, new ChooseDoubleEngineRequest(nickname, Integer.parseInt(phrase[3]), Integer.parseInt(phrase[4]), Integer.parseInt(phrase[7]), Integer.parseInt(phrase[8])));
-                        } catch (NumberFormatException e) {
-                            ui.displayError("Invalid coordinates");
-                        }
-                    } else
-                        ui.displayError("Invalid 'deselect' command usage.");
-                    break;
-                }
-                case "draw":{
-                    if (phrase.length == 2 && phrase[1].equals("card"))
-                        stub.createNewRequest(gameName, new DrawCardRequest(nickname));
-                    else
-                        ui.displayError("Correct input: draw card");
-                    break;
-                }
-                case "state":{
-                    stub.createNewRequest(gameName, new GetCurrentStateRequest(nickname));
-                    break;
-                }
-                case "leave":{
-                    if(phrase.length == 2 && phrase[1].equals("component"))
-                        stub.createNewRequest(gameName, new LeaveComponentRequest(nickname));
-                    else
-                        ui.displayError("Correct input: leave component");
-                    break;
-                }
-                case "pass":{
-                    stub.createNewRequest(gameName, new PassRequest(nickname));
-                    break;
-                }
-                case "pick":{
-                    if(phrase.length == 3 && phrase[1].equals("deck")){
-                        try {
-                            stub.createNewRequest(gameName, new PickSmallDeckRequest(nickname, Integer.parseInt(phrase[2])));
-                        } catch (NumberFormatException e) {
-                            ui.displayError("Correct input: pick deck <integer>");
-                        }
-                    }
-                    else
-                        ui.displayError("Correct input: pick deck <integer>");
-                    break;
-                }
-                case "put":{
-                    if(phrase.length == 4 && phrase[1].equals("component")){
-                        try {
-                            stub.printShip(gameName, nickname);
-                            stub.createNewRequest(gameName, new PutComponentRequest(nickname, Integer.parseInt(phrase[2]), Integer.parseInt(phrase[3])));
-                        } catch (NumberFormatException e) {
-                            ui.displayError("Correct input: put component <row> <col>");
-                        }
-                    } else {
-                        ui.displayError("Correct input: put component <row> <col>");
-                    }
-                    break;
-                }
-                case "ready":{
-                    stub.createNewRequest(gameName, new ReadyRequest(nickname));
-                    break;
-                }
-                case "remove":{
-                    if (phrase.length >= 2 && phrase[1].equals("battery") && phrase.length == 4) {
-                        try {
-                            stub.createNewRequest(gameName, new RemoveBatteryRequest(nickname, Integer.parseInt(phrase[2]), Integer.parseInt(phrase[3])));
-                        } catch (NumberFormatException e) {
-                            ui.displayError("Invalid coordinates");
-                        }
-                    } else if (phrase.length >= 2 && phrase[1].equals("cargo") && phrase.length == 5) {
-                        try {
-                            stub.createNewRequest(gameName, new RemoveCargoRequest(nickname, phrase[2], Integer.parseInt(phrase[3]), Integer.parseInt(phrase[4])));
-                        } catch (NumberFormatException e) {
-                            ui.displayError("Invalid coordinates");
-                        }
-                    } else
-                        ui.displayError("Correct input: remove battery <row> <col> OR remove cargo <color> <row> <col>");
-                    break;
-                }
-                case "shift":{
-                    if(phrase.length == 2 && phrase[1].equals("component"))
-                        stub.createNewRequest(gameName, new ShiftComponentRequest(nickname));
-                    else
-                        ui.displayError("Correct input: shift component");
-                    break;
-                }
-                case "show":{
-                    if(phrase.length == 3 && phrase[1].equals("uncovered") && phrase[2].equals("component"))
-                        stub.createNewRequest(gameName, new ShowUncoveredComponent(nickname));
-                    else if(phrase.length == 3 && phrase[1].equals("booked") && phrase[2].equals("components"))
-                        stub.createNewRequest(gameName, new PrintBookedComponent(nickname));
-                    else
-                        ui.displayError("Correct input: 'show uncovered component' OR 'show booked components'");
-                    break;
-                }
-                case "start":{
-                    if(phrase.length == 2 && phrase[1].equals("game"))
-                        stub.createNewRequest(gameName, new StartGameRequest(nickname));
-                    else
-                        ui.displayError("Correct input: start game");
-                    break;
-                }
-                case "take":{
-                    if(phrase.length == 4 && phrase[1].equals("uncovered") && phrase[2].equals("component")) {
-                        try {
-                            stub.createNewRequest(gameName, new TakeUncoveredComponent(nickname, Integer.parseInt(phrase[3])));
-                        } catch (NumberFormatException e) {
-                            ui.displayError("Invalid component index");
-                        }
-                    } else if(phrase.length == 2 && phrase[1].equals("component"))
-                        stub.createNewRequest(gameName, new TakeComponentRequest(nickname));
-                    else if(phrase.length == 4 && phrase[1].equals("booked") && phrase[2].equals("component")){
-                        try {
-                            stub.createNewRequest(gameName, new TakeBookedComponentRequest(nickname, Integer.parseInt(phrase[3])));
-                        } catch (NumberFormatException e) {
-                            ui.displayError("Invalid component index");
-                        }
-                    } else
-                        ui.displayError("Correct input: 'take uncovered component <integer>' OR 'take component' OR 'take booked component <integer>'");
-                    break;
-                }
-                case "throw":{
-                    if(phrase.length == 2 && phrase[1].equals("dices"))
-                        stub.createNewRequest(gameName, new ThrowDicesRequest(nickname));
-                    else
-                        ui.displayError("Correct input: throw dices");
-                    break;
-                }
-                case "-chat":{
-                    if (phrase.length >= 2) {
-                        String message = input.substring(input.indexOf(" ") + 1);
-                        stub.chat(gameName, nickname, message);
-                    } else {
-                        ui.displayError("Correct input: -chat <message>");
-                    }
-                    break;
-                }
-                default: {
-                    ui.displayMessage(input + " command does not exist! Type '-help' to see all available commands.");
-                    break;
+            try {
+                stub.connect(this);
+                stub.registerForUpdates(gameName, this);
+                setupTUIAfterConnection();
+                joined = true;
+                isConnected = true;
+            } catch (IllegalAccessException e) {
+                receiveError("Connection failed: " + e.getMessage());
+                try {
+                    Thread.sleep(2000);
+                } catch (InterruptedException ie) {
+                    Thread.currentThread().interrupt();
+                    throw new RemoteException("Connection interrupted", ie);
                 }
             }
-        } while (!input.equals("quit"));
+        } while (!joined);
+        runCommandLoop();
+    }
 
-        System.exit(1);
+    private void runCommandLoop() throws RemoteException {
+        if (associatedPlayer == null) {
+            receiveError("No associated player found!");
+            return;
+        }
+
+        String input;
+        ui.displayMessage("Connected! Type 'quit' to exit.");
+
+        do {
+            try {
+                input = ui.getUserInput("> ");
+                if (input == null || input.trim().isEmpty())
+                    continue;
+
+                input = input.trim();
+
+                if (input.equals("quit")) {
+                    break;
+                }
+
+                System.out.println(associatedPlayer.getNickname());
+                processCommand(input, associatedPlayer.getNickname());
+
+
+            } catch (Exception e) {
+                ui.displayError("Command failed: " + e.getMessage());
+                System.err.println("Command processing error: " + e.getMessage());
+            }
+
+        } while (true);
+
+        cleanup();
+    }
+
+    private void scheduleDelayedSync() {
+        scheduleDelayedSyncWithDelay(100);
+    }
+
+    private void scheduleDelayedSyncWithDelay(long delay) {
+        new Thread(() -> {
+            try {
+                Thread.sleep(delay);
+                performImmediateSync();
+            } catch (Exception e) {
+                ui.displayError("Sync error: " + e.getMessage());
+            }
+        }).start();
+//        synchronized (syncLock) {
+//            if (pendingSyncTask != null) {
+//                pendingSyncTask.cancel();
+//            }
+//
+//            pendingSyncTask = new TimerTask() {
+//                @Override
+//                public void run() {
+//                    try {
+//                        performSync();
+//                    } catch (Exception e) {
+//                        ui.displayError("Sync error: " + e.getMessage());
+//                    }
+//                }
+//            };
+//
+//            syncTimer.schedule(pendingSyncTask, delay);
+//        }
+    }
+
+    private void performSync() throws RemoteException {
+        synchronized (syncLock) {
+            long currentTime = System.currentTimeMillis();
+
+            if (currentTime - lastSyncTime < MIN_SYNC_INTERVAL) {
+                return;
+            }
+
+            if (associatedPlayer != null && gameName != null) {
+                GameStateSnapshot snapshot = stub.getGameSnapshot(gameName, associatedPlayer.getNickname());
+
+                if (snapshot != null) {
+                    syncLocalGameWithSnapshot(snapshot);
+                    lastSyncTime = currentTime;
+                    updateUIView();
+                }
+            }
+        }
+    }
+
+    private void performImmediateSync() throws RemoteException {
+        synchronized (syncLock) {
+            if (associatedPlayer != null && gameName != null) {
+                try {
+                    GameStateSnapshot snapshot = stub.getGameSnapshot(gameName, associatedPlayer.getNickname());
+                    if (snapshot != null) {
+                        syncLocalGameWithSnapshot(snapshot);
+                        updateUIView();
+                        lastSyncTime = System.currentTimeMillis();
+                    }
+                } catch (Exception e) {
+                    ui.displayError("Sync error: " + e.getMessage());
+                }
+            }
+        }
+    }
+
+    private void processCommand(String input, String nickname) throws RemoteException {
+        String[] phrase = input.split("\\s+");
+        String actionToBePerformed = phrase[0];
+
+        try {
+            switch (actionToBePerformed) {
+                case "activate" -> handleActivateCommand(phrase, nickname);
+                case "add" -> handleAddCommand(phrase, nickname);
+                case "book" -> handleBookCommand(phrase, nickname);
+                case "leave" -> handleLeaveCommand(phrase, nickname);
+                case "put" -> handlePutCommand(phrase, nickname);
+                case "shift" -> handleShiftCommand(phrase, nickname);
+                case "take" -> handleTakeCommand(phrase, nickname);
+                case "choose" -> handleChooseCommand(phrase, nickname);
+                case "declare" -> handleDeclareCommand(phrase, nickname);
+                case "deselect" -> handleDeselectCommand(phrase, nickname);
+                case "draw" -> handleDrawCommand(phrase, nickname);
+                case "pass" -> stub.createNewRequest(gameName, new PassRequest(nickname));
+                case "pick" -> handlePickCommand(phrase, nickname);
+                case "ready" -> stub.createNewRequest(gameName, new ReadyRequest(nickname));
+                case "remove" -> handleRemoveCommand(phrase, nickname);
+                case "start" -> handleStartCommand(phrase, nickname);
+                case "throw" -> handleThrowCommand(phrase, nickname);
+                case "finish" -> handleFinishCommand(phrase, nickname);
+                case "refresh" -> {
+                    performImmediateSync();
+                    ui.displayMessage("Manual refresh completed");
+                }
+                default -> ui.displayMessage("Unknown command: " + input);
+            }
+        } catch (RemoteException e) {
+            ui.displayError("Network error: " + e.getMessage());
+            throw e;
+        }
+    }
+
+    private void handleFinishCommand(String[] phrase, String nickname) throws RemoteException {
+        System.out.println(nickname + "1");
+        if (phrase.length == 3 && phrase[1].equals("ship")) {
+            stub.createNewRequest(gameName, new FinishShipRequest(nickname, parseInt(phrase[2])));
+
+        } else {
+            ui.displayError("Usage: finish ship");
+        }
+    }
+
+    private void handleTakeCommand(String[] phrase, String nickname) throws RemoteException {
+        if (phrase.length == 2 && phrase[1].equals("component")) {
+            stub.createNewRequest(gameName, new TakeComponentRequest(nickname));
+            scheduleDelayedSyncWithDelay(STANDARD_SYNC_DELAY);
+        }
+        else if (phrase.length == 4 && phrase[1].equals("booked") && phrase[2].equals("component")) {
+            stub.createNewRequest(gameName, new TakeBookedComponentRequest(nickname, Integer.parseInt(phrase[3])));
+            scheduleDelayedSyncWithDelay(STANDARD_SYNC_DELAY);
+        } else ui.displayError("Usage: 'take component' or 'take booked component <integer>'");
+    }
+
+    private void handlePutCommand(String[] phrase, String nickname) throws RemoteException {
+        if (phrase.length == 4 && phrase[1].equals("component")) {
+            stub.createNewRequest(gameName, new PutComponentRequest(nickname, Integer.parseInt(phrase[2]), Integer.parseInt(phrase[3])));
+            scheduleDelayedSyncWithDelay(STANDARD_SYNC_DELAY);
+            try {
+                stub.createNewRequest(gameName, new PutComponentRequest(nickname, parseInt(phrase[2]), parseInt(phrase[3])));
+
+                new Thread(() -> {
+                    try {
+                        Thread.sleep(200);
+                        performImmediateSync();
+                    } catch (Exception e) {
+                        ui.displayError("Error syncing after put: " + e.getMessage());
+                    }
+                }).start();
+
+            } catch (NumberFormatException e) {
+                ui.displayError("Usage: put component <row> <col>");
+            }
+        } else {
+            ui.displayError("Usage: put component <row> <col>");
+        }
+    }
+
+    private void handleBookCommand(String[] phrase, String nickname) throws RemoteException {
+        if (phrase.length == 2 && phrase[1].equals("component")) {
+            stub.createNewRequest(gameName, new BookComponentRequest(nickname));
+            scheduleDelayedSyncWithDelay(STANDARD_SYNC_DELAY);
+        } else {
+            ui.displayError("Usage: book component");
+        }
+    }
+
+    private void handleLeaveCommand(String[] phrase, String nickname) throws RemoteException {
+        if (phrase.length == 2 && phrase[1].equals("component")) {
+            stub.createNewRequest(gameName, new LeaveComponentRequest(nickname));
+
+            new Thread(() -> {
+                try {
+                    Thread.sleep(150);
+                    performImmediateSync();
+                } catch (Exception e) {
+                    ui.displayError("Error syncing after leave: " + e.getMessage());
+                }
+            }).start();
+
+        } else {
+            ui.displayError("Usage: leave component");
+        }
+    }
+
+    private void handleShiftCommand(String[] phrase, String nickname) throws RemoteException {
+        if (phrase.length == 2 && phrase[1].equals("component")) {
+            stub.createNewRequest(gameName, new ShiftComponentRequest(nickname));
+
+            new Thread(() -> {
+                try {
+                    Thread.sleep(600);
+                    performImmediateSync();
+                } catch (Exception e) {
+                    ui.displayError("Error syncing after shift: " + e.getMessage());
+                }
+            }).start();
+
+        } else {
+            ui.displayError("Usage: shift component");
+        }
+    }
+
+    private void handleActivateCommand(String[] phrase, String nickname) throws RemoteException {
+        if (phrase.length == 3) {
+            try {
+                int x = parseInt(phrase[1]);
+                int y = parseInt(phrase[2]);
+                stub.createNewRequest(gameName, new ActivateRequest(nickname, x, y));
+
+                scheduleDelayedSyncWithDelay(250);
+
+            } catch (NumberFormatException e) {
+                ui.displayError("Usage: activate <row> <col>");
+            }
+        } else {
+            ui.displayError("Usage: activate <row> <col>");
+        }
+    }
+
+    private void handleAddCommand(String[] phrase, String nickname) throws RemoteException {
+        if (phrase.length >= 2 && phrase[1].equals("cargo") && phrase.length == 5) {
+            try {
+                stub.createNewRequest(gameName, new AddCargoRequest(nickname, phrase[2],
+                        parseInt(phrase[3]), parseInt(phrase[4])));
+
+                scheduleDelayedSyncWithDelay(200);
+
+            } catch (NumberFormatException e) {
+                ui.displayError("Usage: add cargo <color> <row> <col>");
+            }
+        } else if (phrase.length == 4 && phrase[1].equals("battery")) {
+            try {
+                stub.createNewRequest(gameName, new AddBatteryRequest(nickname,
+                        parseInt(phrase[2]), parseInt(phrase[3])));
+
+                scheduleDelayedSyncWithDelay(200);
+
+            } catch (NumberFormatException e) {
+                ui.displayError("Usage: add battery <row> <col>");
+            }
+        } else {
+            ui.displayError("Usage: 'add battery <row> <col>' or 'add cargo <color> <row> <col>'");
+        }
+    }
+
+    private void handleChooseCommand(String[] phrase, String nickname) throws RemoteException {
+        if (phrase[1].equals("cabin") && phrase.length == 4) {
+            try {
+                stub.createNewRequest(gameName, new ChooseCabineRequest(nickname, parseInt(phrase[2]), parseInt(phrase[3])));
+
+                scheduleDelayedSyncWithDelay(200);
+
+            } catch (NumberFormatException e) {
+                ui.displayError("Usage: choose cabin <row> <col>");
+            }
+        } else if (phrase.length == 9 && phrase[1].equals("double") && phrase[2].equals("engine")
+                && phrase[5].equals("+") && phrase[6].equals("battery")) {
+            try {
+                stub.createNewRequest(gameName, new ChooseDoubleEngineRequest(nickname, parseInt(phrase[3]), parseInt(phrase[4]), parseInt(phrase[7]), parseInt(phrase[8])));
+
+                scheduleDelayedSyncWithDelay(200);
+
+            } catch (NumberFormatException e) {
+                ui.displayError("Usage: choose double engine <r> <c> + battery <r> <c>");
+            }
+        } else if (phrase.length == 3 && phrase[1].equals("planet")) {
+            try {
+                stub.createNewRequest(gameName, new ChoosePlanetRequest(nickname,
+                        parseInt(phrase[2])));
+            } catch (NumberFormatException e) {
+                ui.displayError("Usage: choose planet <index>");
+            }
+        } else if (phrase.length == 4 && phrase[1].equals("part") && phrase[2].equals("ship")) {
+            try {
+                stub.createNewRequest(gameName, new ChoosePartShipRequest(nickname, parseInt(phrase[3])));
+            } catch (NumberFormatException e) {
+                ui.displayError("Usage: choose part ship <choice>");
+            }
+        } else {
+            ui.displayError("Invalid 'choose' command.");
+        }
+    }
+
+    private void handleDeclareCommand(String[] phrase, String nickname) throws RemoteException {
+        if (phrase.length >= 3 && phrase[1].equals("double") && phrase[2].equals("cannon")) {
+            if (phrase.length == 5) {
+                try {
+                    stub.createNewRequest(gameName, new DeclareDoubleCannonRequest(nickname, parseInt(phrase[3]), parseInt(phrase[4])));
+
+                    scheduleDelayedSyncWithDelay(200);
+
+                } catch (NumberFormatException e) {
+                    ui.displayError("Usage: declare double cannon <row> <col>");
+                }
+            } else if (phrase.length == 9 && phrase[5].equals("+") && phrase[6].equals("battery")) {
+                try {
+                    stub.createNewRequest(gameName, new DeclareDoubleCannon2Request(nickname,
+                            parseInt(phrase[3]), parseInt(phrase[4]),
+                            parseInt(phrase[7]), parseInt(phrase[8])));
+
+                    scheduleDelayedSyncWithDelay(200);
+
+                } catch (NumberFormatException e) {
+                    ui.displayError("Usage: declare double cannon <r> <c> + battery <r> <c>");
+                }
+            } else {
+                ui.displayError("Usage: declare double cannon <r> <c> ([+ battery <r> <c>])");
+            }
+        } else {
+            ui.displayError("Usage: declare double cannon <r> <c> ([+ battery <r> <c>])");
+        }
+    }
+
+    private void handleDeselectCommand(String[] phrase, String nickname) throws RemoteException {
+        if (phrase.length == 9 && phrase[1].equals("double") && phrase[2].equals("cannon")
+                && phrase[5].equals("+") && phrase[6].equals("battery")) {
+            try {
+                stub.createNewRequest(gameName, new DeselectDoubleCannonRequest(nickname,
+                        parseInt(phrase[3]), parseInt(phrase[4]),
+                        parseInt(phrase[7]), parseInt(phrase[8])));
+
+                scheduleDelayedSyncWithDelay(200);
+
+            } catch (NumberFormatException e) {
+                ui.displayError("Usage: deselect double cannon <r> <c> + battery <r> <c>");
+            }
+        } else if (phrase.length == 9 && phrase[1].equals("double") && phrase[2].equals("engine")
+                && phrase[5].equals("+") && phrase[6].equals("battery")) {
+            try {
+                stub.createNewRequest(gameName, new DeselectDoubleEngineRequest(nickname,
+                        parseInt(phrase[3]), parseInt(phrase[4]),
+                        parseInt(phrase[7]), parseInt(phrase[8])));
+
+                scheduleDelayedSyncWithDelay(200);
+
+            } catch (NumberFormatException e) {
+                ui.displayError("Usage: deselect double engine <r> <c> + battery <r> <c>");
+            }
+        } else {
+            ui.displayError("Invalid 'deselect' command usage.");
+        }
+    }
+
+    private void handleDrawCommand(String[] phrase, String nickname) throws RemoteException {
+        if (phrase.length == 2 && phrase[1].equals("card")) {
+            stub.createNewRequest(gameName, new DrawCardRequest(nickname));
+        } else {
+            ui.displayError("Usage: draw card");
+        }
+    }
+
+    private void handlePickCommand(String[] phrase, String nickname) throws RemoteException {
+        if (phrase.length == 3 && phrase[1].equals("deck")) {
+            try {
+                stub.createNewRequest(gameName, new PickSmallDeckRequest(nickname,
+                        parseInt(phrase[2])));
+            } catch (NumberFormatException e) {
+                ui.displayError("Usage: pick deck <integer>");
+            }
+        } else {
+            ui.displayError("Usage: pick deck <integer>");
+        }
+    }
+
+    private void handleRemoveCommand(String[] phrase, String nickname) throws RemoteException {
+        if (phrase.length >= 2 && phrase[1].equals("battery") && phrase.length == 4) {
+            try {
+                stub.createNewRequest(gameName, new RemoveBatteryRequest(nickname,
+                        parseInt(phrase[2]), parseInt(phrase[3])));
+
+                scheduleDelayedSyncWithDelay(200);
+
+            } catch (NumberFormatException e) {
+                ui.displayError("Usage: remove battery <row> <col>");
+            }
+        } else if (phrase.length >= 2 && phrase[1].equals("cargo") && phrase.length == 5) {
+            try {
+                stub.createNewRequest(gameName, new RemoveCargoRequest(nickname, phrase[2],
+                        parseInt(phrase[3]), parseInt(phrase[4])));
+
+                scheduleDelayedSyncWithDelay(200);
+
+            } catch (NumberFormatException e) {
+                ui.displayError("Usage: remove cargo <color> <row> <col>");
+            }
+        } else {
+            ui.displayError("Usage: 'remove battery <row> <col>' or 'remove cargo <color> <row> <col>'");
+        }
+    }
+
+    private void handleStartCommand(String[] phrase, String nickname) throws RemoteException {
+        if (phrase.length == 2 && phrase[1].equals("game")) {
+            stub.createNewRequest(gameName, new StartGameRequest(nickname));
+        } else {
+            ui.displayError("Usage: start game");
+        }
+    }
+
+    private void handleThrowCommand(String[] phrase, String nickname) throws RemoteException {
+        if (phrase.length == 2 && phrase[1].equals("dices")) {
+            stub.createNewRequest(gameName, new ThrowDicesRequest(nickname));
+        } else if (phrase.length == 2 && phrase[1].equals("component")) {
+            stub.createNewRequest(gameName, new ThrowComponentRequest(nickname));
+        } else {
+            ui.displayError("Usage: throw dices");
+        }
     }
 
     @Override
-    public void setGameName(String gameName) throws RemoteException{
-        this.gameName = gameName;
+    public void onGameStateChanged(String newStateName) throws RemoteException {
+        scheduleDelayedSync();
     }
 
     @Override
-    public void associatePlayer(String nick, String color, int level) throws RemoteException{
-        Color pColor = switch (color) {
-            case "red" -> red;
-            case "green" -> green;
-            case "blue" -> blue;
-            case "yellow" -> yellow;
-            default -> black;
+    public void onPlayerAction(String playerNick, String action, String details) throws RemoteException {
+        if (ui instanceof TUIController) {
+            ((TUIController) ui).onPlayerAction(playerNick, action, details);
+        } else {
+            if (playerNick.equals("SYSTEM")) {
+                ui.displayMessage(details);
+            } else if (!playerNick.equals(associatedPlayer.getNickname())) {
+                ui.displayMessage(playerNick + " " + action + (details != null && !details.isEmpty() ? " - " + details : ""));
+            }
+        }
+    }
+
+    @Override
+    public void onShipUpdated(String playerNick) throws RemoteException {
+        if (ui instanceof TUIController) {
+            ((TUIController) ui).onShipUpdated(playerNick);
+        }
+
+        if (playerNick.equals(associatedPlayer.getNickname())) {
+            scheduleDelayedSyncWithDelay(150);
+        }
+    }
+
+    @Override
+    public void onComponentsUpdated() throws RemoteException {
+        if (ui instanceof TUIController) {
+            ((TUIController) ui).onComponentsUpdated();
+        } else {
+            ui.displayMessage("Available components updated");
+        }
+    }
+
+    @Override
+    public void refreshView() throws RemoteException {
+        try {
+            performSync();
+        } catch (Exception e) {
+            ui.displayError("Error refreshing view: " + e.getMessage());
+        }
+
+        if (ui instanceof TUIController) {
+            ((TUIController) ui).refreshView();
+        } else {
+            updateUIView();
+        }
+    }
+
+    private void updatePlayerFromSnapshot(PlayerShipData shipData) {
+        if (shipData == null || associatedPlayer == null || associatedPlayer.getShip() == null) {
+            return;
+        }
+
+        Ship ship = associatedPlayer.getShip();
+
+        try {
+            associatedPlayer.setCredit(shipData.getCredit());
+            //associatedPlayer.getShip().setNumAstronaut(shipData.getNumAstronaut());
+            //ship.setNumAstronaut(shipData.getNumAstronaut());
+
+            if (shipData.getShipGrid() != null) {
+                updateShipGrid(shipData.getShipGrid());
+            }
+
+            if (shipData.getCargoList() != null) {
+                ship.getCargo().clear();
+                for (String colorStr : shipData.getCargoList()) {
+                    ship.getCargo().add(getColorFromString(colorStr));
+                }
+            }
+        } catch (Exception e) {
+            ui.displayError("Error updating player: " + e.getMessage());
+        }
+    }
+
+    private void updateShipGrid(ComponentData[][] serverGrid) {
+        if (serverGrid == null || associatedPlayer == null || associatedPlayer.getShip() == null) {
+            return;
+        }
+
+        try {
+            Ship ship = associatedPlayer.getShip();
+            Component[][] localGrid = ship.getShipMatrix();
+
+            for (int i = 0; i < Math.min(serverGrid.length, localGrid.length); i++) {
+                if (serverGrid[i] != null && localGrid[i] != null) {
+                    for (int j = 0; j < Math.min(serverGrid[i].length, localGrid[i].length); j++) {
+                        ComponentData serverComponent = serverGrid[i][j];
+
+                        if (serverComponent != null && serverComponent.getId() > 0) {
+                            if (localGrid[i][j] == null || localGrid[i][j].getId() != serverComponent.getId()) {
+                                Component newComponent = createComponentFromData(serverComponent);
+                                if (newComponent != null) {
+                                    ship.forceSetComponent(i, j, newComponent);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+        } catch (Exception e) {
+            ui.displayError("Error updating ship grid: " + e.getMessage());
+        }
+    }
+
+    private Component createComponentFromData(ComponentData data) {
+        if (data == null) return null;
+
+        try {
+            ConnectionType front = parseConnectionType(data.getFrontConnection());
+            ConnectionType right = parseConnectionType(data.getRightConnection());
+            ConnectionType back = parseConnectionType(data.getBackConnection());
+            ConnectionType left = parseConnectionType(data.getLeftConnection());
+
+            Component component;
+
+            switch (data.getType()) {
+                case "SingleEngine":
+                    component = new SingleEngine(front, left, right, back, data.getId());
+                    break;
+                case "DoubleEngine":
+                    component = new DoubleEngine(front, left, right, back, data.getId());
+                    break;
+                case "SingleCannon":
+                    component = new SingleCannon(front, left, right, back, data.getId());
+                    break;
+                case "DoubleCannon":
+                    component = new DoubleCannon(front, left, right, back, data.getId());
+                    break;
+                case "Cabine":
+                    boolean isCentral = data.isCentral();
+
+                    Cabine cabine = new Cabine(front, left, right, back, data.getId(), isCentral);
+
+                    if (data.getNumAstronauts() > 0) {
+                        cabine.setNumAstronauts(data.getNumAstronauts());
+
+                        if (data.isHasPurpleAlien()) {
+                            cabine.addAlien(Color.PINK);
+                        } else if (data.isHasBrownAlien()) {
+                            cabine.addAlien(Color.BLACK);
+                        }
+                    }
+
+                    component = cabine;
+                    break;
+                case "BatteryComponent":
+                    int capacity = data.getBatteryCapacity() > 0 ? data.getBatteryCapacity() : 3;
+
+                    BatteryComponent batteryComp = new BatteryComponent(front, left, right, back, data.getId(), capacity);
+
+                    if (data.getBatteryAvailable() >= 0) {
+                        batteryComp.setAvailable(data.getBatteryAvailable());
+                    }
+
+                    component = batteryComp;
+                    break;
+                case "Shield":
+                    component = new Shield(front, left, right, back, data.getId());
+                    break;
+                case "StructuralModules":
+                    component = new StructuralModules(front, left, right, back, data.getId());
+                    break;
+                case "VitalSupport":
+                    Color alienColor = Color.BLACK;
+                    if (data.getAlienColor() != null) {
+                        alienColor = getColorFromString(data.getAlienColor());
+                    }
+                    component = new VitalSupport(front, left, right, back, data.getId(), alienColor);
+                    break;
+                case "CargoHold":
+                    boolean isSpecial = data.isSpecialCargo();
+                    int size = data.getCargoSize() > 0 ? data.getCargoSize() : 2;
+
+                    CargoHold cargoHold = new CargoHold(front, left, right, back, data.getId(), isSpecial, size);
+
+                    if (data.getCargoColors() != null && !data.getCargoColors().isEmpty()) {
+                        for (String colorStr : data.getCargoColors()) {
+                            Color cargoColor = getColorFromString(colorStr);
+                            cargoHold.addCargo(cargoColor);
+                        }
+                    }
+
+                    component = cargoHold;
+                    break;
+                case "NotPlaceble":
+                    component = new NotPlaceble(front, left, right, back, data.getId());
+                    break;
+                case "Empty":
+                    component = new Empty(front, left, right, back, data.getId());
+                    break;
+                default:
+                    System.err.println("WARNING: Unknown component type: " + data.getType() + ", creating generic Component");
+                    component = new Component(front, left, right, back, data.getId()) {
+
+                        @Override
+                        public String toString() {
+                            return data.getType() != null ? data.getType() : "Component";
+                        }
+                    };
+            }
+
+            if (data.isDiscovered()) {
+                component.discoverComponent();
+            }
+
+            return component;
+
+        } catch (Exception e) {
+            ui.displayError("Error creating component from data: " + e.getMessage());
+            return null;
+        }
+    }
+
+    private ConnectionType parseConnectionType(String connectionStr) {
+        if (connectionStr == null || connectionStr.trim().isEmpty()) {
+            return ConnectionType.SMOOTH;
+        }
+
+        try {
+            return ConnectionType.valueOf(connectionStr.toUpperCase());
+        } catch (IllegalArgumentException e) {
+            return ConnectionType.SMOOTH;
+        }
+    }
+
+    private void syncLocalGameWithSnapshot(GameStateSnapshot snapshot) {
+        synchronized (syncLock) {
+            try {
+                if (localGame == null || snapshot == null) {
+                    return;
+                }
+
+                localGame.setLevel(snapshot.getLevel());
+                localGame.setNumPlayers(snapshot.getNumPlayers());
+                localGame.clearPlayers();
+
+                if (snapshot.getPlayerShip() != null) {
+                    updatePlayerFromSnapshot(snapshot.getPlayerShip());
+                    localGame.setNewPlayer(associatedPlayer);
+
+                    syncTookComponentFromSnapshot(snapshot);
+                }
+
+                if (snapshot.getOtherPlayersShips() != null) {
+                    for (Map.Entry<String, PlayerShipData> entry : snapshot.getOtherPlayersShips().entrySet()) {
+                        if (!entry.getKey().equals(associatedPlayer.getNickname())) {
+                            Player otherPlayer = createPlayerFromShipData(entry.getValue());
+                            if (otherPlayer != null) {
+                                localGame.setNewPlayer(otherPlayer);
+                            }
+                        }
+                    }
+                }
+
+                GameState mockState = createMockState(snapshot.getStateName());
+                localGame.forceUpdateGameState(mockState);
+
+            } catch (Exception e) {
+                ui.displayError("Error syncing game state: " + e.getMessage());
+            }
+        }
+    }
+
+    private void syncTookComponentFromSnapshot(GameStateSnapshot snapshot) {
+        try {
+            Ship playerShip = associatedPlayer.getShip();
+            Component currentTookComponent = playerShip.getTookComponent();
+
+            if (snapshot.getTookComponent() != null) {
+                ComponentData serverTookData = snapshot.getTookComponent();
+
+                if (currentTookComponent == null || currentTookComponent.getId() != serverTookData.getId()) {
+                    if (currentTookComponent != null) {
+                        playerShip.leaveComponent();
+                    }
+                    Component realComponent = createComponentFromData(serverTookData);
+                    if (realComponent != null) {
+                        playerShip.takeComponent(realComponent);
+                    }
+                } else {
+                    playerShip.leaveComponent();
+                    Component realComponent = createComponentFromData(serverTookData);
+                    if (realComponent != null) {
+                        playerShip.takeComponent(realComponent);
+                    }
+                }
+            } else {
+                if (currentTookComponent != null) {
+                    playerShip.leaveComponent();
+                }
+            }
+        } catch (Exception e) {
+            ui.displayError("Error syncing took component: " + e.getMessage());
+        }
+    }
+
+    private Player createPlayerFromShipData(PlayerShipData shipData) {
+        try {
+            Player player = new Player(
+                    shipData.getPlayerNickname(),
+                    getColorFromString(shipData.getPlayerColor()),
+                    localGame.getLevel()
+            );
+
+            player.setCredit(shipData.getCredit());
+
+            if (player.getShip() != null) {
+                //player.getShip().setNumAstronaut(shipData.getNumAstronaut());
+
+                if (shipData.getShipGrid() != null) {
+                    updateOtherPlayerShipGrid(player.getShip(), shipData.getShipGrid());
+                }
+
+                if (shipData.getCargoList() != null) {
+                    player.getShip().getCargo().clear();
+                    for (String colorStr : shipData.getCargoList()) {
+                        player.getShip().getCargo().add(getColorFromString(colorStr));
+                    }
+                }
+            }
+
+            return player;
+
+        } catch (Exception e) {
+            ui.displayError("Error creating player from ship data: " + e.getMessage());
+            return null;
+        }
+    }
+
+    private void updateOtherPlayerShipGrid(Ship ship, ComponentData[][] serverGrid) {
+        if (serverGrid == null || ship == null) {
+            return;
+        }
+
+        try {
+            Component[][] localGrid = ship.getShipMatrix();
+
+            for (int i = 0; i < Math.min(serverGrid.length, localGrid.length); i++) {
+                if (serverGrid[i] != null && localGrid[i] != null) {
+                    for (int j = 0; j < Math.min(serverGrid[i].length, localGrid[i].length); j++) {
+                        ComponentData serverComponent = serverGrid[i][j];
+
+                        if (serverComponent != null && serverComponent.getId() > 0) {
+                            Component newComponent = createComponentFromData(serverComponent);
+                            if (newComponent != null) {
+                                ship.forceSetComponent(i, j, newComponent);
+                            }
+                        }
+                    }
+                }
+            }
+
+        } catch (Exception e) {
+            ui.displayError("Error updating other player ship grid: " + e.getMessage());
+        }
+    }
+
+    private Color getColorFromString(String colorStr) {
+        if (colorStr == null || colorStr.trim().isEmpty() || "unknown".equals(colorStr)) {
+            return Color.BLACK;
+        }
+
+        return switch (colorStr.toLowerCase()) {
+            case "red" -> Color.RED;
+            case "green" -> Color.GREEN;
+            case "blue" -> Color.BLUE;
+            case "yellow" -> Color.YELLOW;
+            case "black" -> Color.BLACK;
+            case "pink" -> Color.PINK;
+            default -> throw new IllegalStateException("Unexpected value: " + colorStr.toLowerCase());
         };
+    }
 
+    private GameState createMockState(String stateName) {
+        return new NoActionState(localGame) {
+            @Override
+            public String stateToString() {
+                return stateName != null ? stateName : "Unknown";
+            }
+        };
+    }
+
+    private void updateUIView() {
+        if (ui != null) {
+            try {
+                ui.updateGameView();
+            } catch (Exception e) {
+                ui.displayError("Error updating UI view: " + e.getMessage());
+            }
+        }
+    }
+
+    private void setupTUIAfterConnection() throws RemoteException {
+        if (tuiSetupDone)
+            return;
+
+        try {
+            this.localGame = new Game();
+            GameStateSnapshot snapshot = stub.getGameSnapshot(gameName, associatedPlayer.getNickname());
+
+            syncLocalGameWithSnapshot(snapshot);
+            ui.setGameContext(localGame, associatedPlayer);
+
+            tuiSetupDone = true;
+
+        } catch (Exception e) {
+            ui.displayError("Error setting up client: " + e.getMessage());
+            throw new RemoteException("Setup failed", e);
+        }
+    }
+
+    private void cleanup() {
+        try {
+            isConnected = false;
+
+            if (syncTimer != null) {
+                syncTimer.cancel();
+            }
+
+            if (stub != null && gameName != null) {
+                stub.unregisterFromUpdates(gameName, this);
+            }
+
+            if (ui instanceof TUIController) {
+                ((TUIController) ui).cleanup();
+            }
+
+            ui.displayMessage("Disconnected from server. Goodbye!");
+
+        } catch (RemoteException e) {
+            System.err.println("Error during cleanup: " + e.getMessage());
+        }
+
+        System.exit(0);
+    }
+
+    @Override
+    public void setGameName(String gameName) throws RemoteException {
+        this.gameName = gameName;
+        ui.displayMessage("Game name set to: " + gameName);
+    }
+
+    @Override
+    public void associatePlayer(String nick, String color, int level) throws RemoteException {
+        Color pColor = getColorFromString(color);
         this.associatedPlayer = new Player(nick, pColor, level);
+        ui.displayMessage("Player associated: " + nick + " (" + color + ", Level " + level + ")");
     }
 
     @Override
@@ -328,33 +969,57 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
 
     @Override
     public void ping() throws RemoteException {
-
     }
 
     @Override
-    public void receiveMessage(String message) throws RemoteException{
-        ui.displayMessage(message);
+    public void receiveMessage(String message) throws RemoteException {
+        if (message != null && !message.trim().isEmpty()) {
+            ui.displayMessage(message);
+        }
     }
 
     @Override
     public void receiveError(String err) throws RemoteException {
-        ui.displayError(err);
+        if (err != null && !err.trim().isEmpty()) {
+            ui.displayError(err);
+        }
     }
 
     @Override
-    public String selectNickname() throws RemoteException{
-        return ui.getUserInput("Select a nickname: ");
+    public String selectNickname() throws RemoteException {
+        String nickname;
+        do {
+            nickname = ui.getUserInput("Enter your nickname: ");
+            if (nickname != null && !nickname.trim().isEmpty()) {
+                return nickname.trim();
+            }
+            ui.displayError("Nickname cannot be empty");
+        } while (true);
     }
 
     @Override
-    public String selectGame() throws RemoteException{
-        return ui.getUserInput("Insert the name of the game you want to join: ");
+    public String selectGame() throws RemoteException {
+        String gameName;
+        do {
+            gameName = ui.getUserInput("Enter game name to join: ");
+            if (gameName != null && !gameName.trim().isEmpty()) {
+                return gameName.trim();
+            }
+            ui.displayError("Game name cannot be empty");
+        } while (true);
     }
 
     @Override
     public String selectGameName() throws RemoteException {
-        this.gameName = ui.getUserInput("Insert your game's name: ");
-        return gameName;
+        String newGameName;
+        do {
+            newGameName = ui.getUserInput("Enter new game name: ");
+            if (newGameName != null && !newGameName.trim().isEmpty()) {
+                this.gameName = newGameName.trim();
+                return this.gameName;
+            }
+            ui.displayError("Game name cannot be empty");
+        } while (true);
     }
 
     @Override
@@ -373,7 +1038,7 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
     public int selectPlayersNumber() throws RemoteException {
         int playersNumber;
         do {
-            playersNumber = ui.getIntInput("Select the number of players (2-4): ");
+            playersNumber = ui.getIntInput("Select number of players (2-4): ");
             if (playersNumber >= 2 && playersNumber <= 4) {
                 return playersNumber;
             }
@@ -386,18 +1051,11 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
         List<String> colorOptions = new ArrayList<>();
         for (String color : availableColors) {
             switch (color) {
-                case "r":
-                    colorOptions.add("red");
-                    break;
-                case "g":
-                    colorOptions.add("green");
-                    break;
-                case "b":
-                    colorOptions.add("blue");
-                    break;
-                case "y":
-                    colorOptions.add("yellow");
-                    break;
+                case "r" -> colorOptions.add("red");
+                case "g" -> colorOptions.add("green");
+                case "b" -> colorOptions.add("blue");
+                case "y" -> colorOptions.add("yellow");
+                default -> colorOptions.add(color);
             }
         }
 

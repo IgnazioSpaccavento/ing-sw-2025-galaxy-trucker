@@ -5,7 +5,6 @@ import org.example.Main.ServerManager;
 import java.rmi.RemoteException;
 
 public class DeclareDoubleCannon2Request extends ClientRequest{
-    String nickname;
     int x, y, r, c;
     public DeclareDoubleCannon2Request(String nickname, int x, int y, int r, int c) {
         super(nickname);

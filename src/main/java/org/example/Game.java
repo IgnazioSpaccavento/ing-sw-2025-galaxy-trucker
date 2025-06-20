@@ -9,8 +9,8 @@ import static java.awt.Color.yellow;
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
 import java.io.IOException;
+import java.rmi.RemoteException;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Stack;
@@ -19,12 +19,12 @@ import org.example.AdventureCard.AdventureCard;
 import org.example.Components.Component;
 import org.example.DataStructures.MutablePair;
 import org.example.GameStartHelpers.SetGame;
+import org.example.Network.Client.VirtualView;
 import org.example.States.NoActionState;
 import org.example.States.ShipBuildingState;
 import org.json.simple.parser.ParseException;
 
 public class Game {
-    private GameState state;
     private final PropertyChangeSupport support = new PropertyChangeSupport(this);
     private List<MutablePair<Player, Integer>> ranking;
     private Stack<AdventureCard> deck;
@@ -37,6 +37,35 @@ public class Game {
     private GameState currState;
     private int numPlayers;
     private final List<Player> eliminatedPlayers = new ArrayList<>();
+    private boolean gameInitialized = false;
+    private boolean isInitializing = false;
+
+    private final List<VirtualView> connectedViews = new ArrayList<>();
+
+    public List<Player> getPlayers() {
+        return this.connectedPlayers;
+    }
+
+    public enum EventType {
+        GAME_STATE_CHANGED("stateChanged"),
+        PLAYER_ACTION("playerAction"),
+        SHIP_UPDATED("shipUpdated"),
+        COMPONENTS_UPDATED("componentsUpdated"),
+        PLAYER_ELIMINATED("playerEliminated"),
+        GAME_STARTED("gameStarted"),
+        GAME_ENDED("gameEnded"),
+        TUI_MESSAGE("tuiMessage");
+
+        private final String eventName;
+
+        EventType(String eventName) {
+            this.eventName = eventName;
+        }
+
+        public String getEventName() {
+            return eventName;
+        }
+    }
 
     public Game(){
         ranking = new ArrayList<>();
@@ -54,6 +83,52 @@ public class Game {
         numPlayers = 4;
     }
 
+    public void addConnectedView(VirtualView view) {
+        if (!connectedViews.contains(view)) {
+            connectedViews.add(view);
+        }
+    }
+
+    public void removeConnectedView(VirtualView view) {
+        connectedViews.remove(view);
+    }
+
+    public void notifyAllViews(String eventType, String... params) {
+        List<VirtualView> toRemove = new ArrayList<>();
+        for (VirtualView view : connectedViews) {
+            try {
+                switch (eventType) {
+                    case "stateChanged":
+                        view.onGameStateChanged(params[0]);
+                        break;
+                    case "playerAction":
+                        view.onPlayerAction(params[0], params[1], params.length > 2 ? params[2] : "");
+                        break;
+                    case "shipUpdated":
+                        view.onShipUpdated(params[0]);
+                        break;
+                    case "componentsUpdated":
+                        view.onComponentsUpdated();
+                        break;
+                    case "refresh":
+                        view.refreshView();
+                        break;
+                    default:
+                        System.out.println("Unknown event type: " + eventType);
+                }
+            } catch (RemoteException e) {
+                System.err.println("Client disconnected during notification: " + e.getMessage());
+                toRemove.add(view);
+            } catch (Exception e) {
+                System.err.println("Error notifying view: " + e.getMessage());
+            }
+        }
+
+        if (!toRemove.isEmpty()) {
+            connectedViews.removeAll(toRemove);
+        }
+    }
+
     public void addPropertyChangeListener(PropertyChangeListener pcl) {
         support.addPropertyChangeListener(pcl);
     }
@@ -63,13 +138,33 @@ public class Game {
     }
 
     public void fireTuiMessage(String message) {
-        support.firePropertyChange("tuiMessage", null, message);
+        fireEvent(EventType.TUI_MESSAGE, message);
     }
 
     public void start() throws IOException, ParseException {
         if(connectedPlayers.size() < 2)
             throw new IllegalStateException("You are alone!");
+
+        if (!gameInitialized) {
+            setUpGame();
+            gameInitialized = true;
+            notifyPlayerAction("SYSTEM", "gameInitialized", "Game components and decks initialized");
+        }
+
         this.setNewGameState(new ShipBuildingState(this));
+    }
+
+    public void setNewGameState(GameState newState){
+        GameState oldState = this.currState;
+        this.currState = newState;
+
+        if (oldState == null || !oldState.stateToString().equals(newState.stateToString())) {
+            notifyGameStateChanged();
+        }
+    }
+
+    public void forceUpdateGameState(GameState newState) {
+        this.currState = newState;
     }
 
     public int getNumPlayers(){
@@ -77,15 +172,28 @@ public class Game {
     }
 
     public int getConnectedPlayers(){return connectedPlayers.size();}
+
     public void setNewPlayer(Player player){
-        connectedPlayers.add(player);
+        if (!connectedPlayers.contains(player)) {
+            connectedPlayers.add(player);
+            if (!gameInitialized && !isInitializing) {
+                notifyPlayerAction("SYSTEM", "playerJoined", player.getNickname() + " joined the game");
+            }
+        }
+    }
+
+    public void clearPlayers() {
+        connectedPlayers.clear();
+        notifyPlayerAction("SYSTEM", "playersCleared", "All players cleared");
     }
 
     public List<MutablePair<Player, Integer>> getRanking(){
         return this.ranking;
     }
+
     public void setRanking(List<MutablePair<Player, Integer>> ranking){
         this.ranking = ranking;
+        notifyPlayerAction("SYSTEM", "rankingUpdated", "Ranking has been updated");
     }
 
     public void setNumPlayers(int numPlayers) {
@@ -98,16 +206,14 @@ public class Game {
     public int getLevel(){
         return this.level;
     }
+
     public void setLevel(int level){
         this.level = level;
-        setUpGame();
         currState = new NoActionState(this);
-    }
 
-    public void setNewGameState(GameState newState){
-        GameState oldState = this.currState;
-        this.currState = newState;
-        support.firePropertyChange("gameState", oldState, newState);
+        if (gameInitialized) {
+            notifyPlayerAction("SYSTEM", "levelChanged", "Game level changed to " + level);
+        }
     }
 
     public GameState getCurrState(){return this.currState;}
@@ -115,34 +221,53 @@ public class Game {
     public Stack<AdventureCard> getDeck(){return this.deck;}
     public void setDeck(Stack<AdventureCard> deck) {this.deck = deck;}
 
-    public void setAvailableComponents(Stack<Component> components) {availableComponent = components;}
+    public void setAvailableComponents(Stack<Component> components) {
+
+        availableComponent = components;
+        if (gameInitialized) {
+            notifyComponentsUpdated();
+        }
+    }
+
     public Stack<Component> getAllComponents(){return availableComponent;}
 
-
     public List<List<AdventureCard>> getSmallDecks() {return this.smallDecks;}
-    public void setSmallDecks(List<List<AdventureCard>> smallDecks) {this.smallDecks = smallDecks;}
+
+    public void setSmallDecks(List<List<AdventureCard>> smallDecks) {
+        this.smallDecks = smallDecks;
+        if (gameInitialized) {
+            notifyPlayerAction("SYSTEM", "decksUpdated", "Small decks have been updated");
+        }
+    }
 
     public void stepForward(Player player, int steps){
-        int playerIndex = getPlayerIndex(player);
-        for(int i = 0; i < steps; i++){
-            int currentPosition = ranking.get(playerIndex).getValue();
-            currentPosition += 1;
-            ranking.get(playerIndex).setValue(currentPosition);
-            for(int j = 0; j < ranking.size(); j++){
-                if(j != i && ranking.get(j).getValue() == currentPosition){
-                    currentPosition += 1;
-                    ranking.get(playerIndex).setValue(currentPosition);
+        processPlayerAction(player.getNickname(), "stepForward", () -> {
+            int playerIndex = getPlayerIndex(player);
+            for(int i = 0; i < steps; i++){
+                int currentPosition = ranking.get(playerIndex).getValue();
+                currentPosition++;
+                ranking.get(playerIndex).setValue(currentPosition);
+                for(int j = 0; j < ranking.size(); j++){
+                    if(j != playerIndex && ranking.get(j).getValue() == currentPosition){
+                        currentPosition += 1;
+                        ranking.get(playerIndex).setValue(currentPosition);
+                    }
                 }
             }
-        }
-        int num = 18;
-        if(level == 2) {num = 24;}
-        if (ranking.getFirst().getKey().equals(player) && ranking.getFirst().getValue() > num) {
-            if (ranking.getFirst().getValue()%num > ranking.getLast().getValue()) {
-                lostPlayer(player);
-                ranking.remove(getPlayerIndex(player));
-            } //non so se è giusto
-        }
+            ranking.sort(Comparator.comparing(MutablePair<Player, Integer>::getValue).reversed());
+
+            int num = 18;
+            if(level == 2) {num = 24;}
+            if (ranking.getFirst().getKey().equals(player)) {
+                for (int i = ranking.size() - 1; i > 0; i--) {
+                    if (ranking.getFirst().getValue() - ranking.get(i).getValue() >= num) {
+                        lostPlayer(player);
+                        ranking.remove(getPlayerIndex(player));
+                        break;
+                    }
+                }
+            }
+        });
     }
 
     public void stepForwardGroup(List<Integer> steps){
@@ -159,29 +284,37 @@ public class Game {
                 }
             }
         }
-        Collections.sort(ranking, Comparator.comparing(MutablePair<Player, Integer>::getValue).reversed());
+        ranking.sort(Comparator.comparing(MutablePair<Player, Integer>::getValue).reversed());
+
+        notifyAllViews("refresh");
     }
 
     public void stepBack(Player player, int lostDays){
-        int indexOfPlayer = getPlayerIndex(player);
-        int newPosition = ranking.get(indexOfPlayer).getValue() - lostDays;
-        for(int i = indexOfPlayer + 1; i < ranking.size(); i++){
-            if(ranking.get(i).getValue() >= newPosition){
-                newPosition--;
-            }else{
-                break;
+        processPlayerAction(player.getNickname(), "stepBack", () -> {
+            int indexOfPlayer = getPlayerIndex(player);
+            int newPosition = ranking.get(indexOfPlayer).getValue() - lostDays;
+            for(int i = indexOfPlayer + 1; i < ranking.size(); i++){
+                if(ranking.get(i).getValue() >= newPosition){
+                    newPosition--;
+                }else{
+                    break;
+                }
             }
-        }
-        ranking.get(indexOfPlayer).setValue(newPosition);
-        Collections.sort(ranking, Comparator.comparing(MutablePair<Player, Integer>::getValue).reversed());
-        int num = 18;
-        if(level == 2) {num = 24;}
-        if (ranking.getLast().getKey().equals(player) && ranking.getFirst().getValue() > num) {
-            if (ranking.getFirst().getValue()%num > newPosition) {
-                lostPlayer(player);
-                ranking.remove(getPlayerIndex(player));
-            } //non so se è giusto
-        }
+            ranking.get(indexOfPlayer).setValue(newPosition);
+            ranking.sort(Comparator.comparing(MutablePair<Player, Integer>::getValue).reversed());
+
+            int num = 18;
+            if(level == 2) {num = 24;}
+            if (ranking.getLast().getKey().equals(player)) {
+                for (int i = 0; i < indexOfPlayer; i++) {
+                    if (ranking.get(i).getValue() - ranking.get(indexOfPlayer).getValue() >= num) {
+                        lostPlayer(player);
+                        ranking.remove(getPlayerIndex(player));
+                        break;
+                    }
+                }
+            }
+        });
     }
 
     public int getPlayerIndex(Player player){
@@ -199,31 +332,17 @@ public class Game {
             setGame.initializeGame(this);
         } catch (IOException | ParseException e) {
             System.err.println("Error during the initialization of the game: " + e.getMessage());
-            e.printStackTrace();
         }
     }
 
-    /**
-     * Restituisce tutti i colori disponibili in questo momento
-     * @return lista dei colori disponibili
-     */
     public List<Color> getAvailableColors() {
         return new ArrayList<>(colors);
     }
-    
-    /**
-     * Restituisce il primo colore disponibile (deprecato, ma manteniamo per compatibilità)
-     * @return il primo colore disponibile
-     */
+
     public Color getFirstAvailableColor(){
         return this.colors.pop();
     }
-    
-    /**
-     * Rimuove e restituisce uno specifico colore dalla lista dei colori disponibili
-     * @param color il colore da rimuovere
-     * @return il colore rimosso, o null se il colore non è disponibile
-     */
+
     public Color getSpecificColor(Color color) {
         if (colors.contains(color)) {
             colors.remove(color);
@@ -235,16 +354,15 @@ public class Game {
     public Player getMinAstronautPlayer() {
         Player sol = null;
         int min = Integer.MAX_VALUE;
-        for(int i = 0; i < ranking.size(); i++){
-            if(ranking.get(i).getKey().getShip().getNumAstronaut() < min){
-                min = ranking.get(i).getKey().getShip().getNumAstronaut();
-                sol = ranking.get(i).getKey();
+        for (MutablePair<Player, Integer> pair : ranking) {
+            if (pair.getKey().getShip().getNumAstronaut() < min) {
+                min = pair.getKey().getShip().getNumAstronaut();
+                sol = pair.getKey();
             }
         }
         return sol;
     }
 
-    // Serialization:
     public Player getPlayerFromNickname(String nickname){
         for(var mp : ranking)
             if(mp.getKey().getNickname().equals(nickname))
@@ -259,7 +377,6 @@ public class Game {
                 return player;
         throw new IllegalStateException("There's no player with that nickname");
     }
-
 
     public String endGame() {
         List<Player> players = new ArrayList<>(connectedPlayers);
@@ -317,6 +434,9 @@ public class Game {
         for(int i = 0; i < players.size(); i++) {
             result = result + (i + 1) + "^ place : " + players.get(i).getNickname() + " with " + players.get(i).getCredit() + " points\n";
         }
+
+        fireEvent(EventType.GAME_ENDED, result);
+
         return result;
     }
 
@@ -339,11 +459,11 @@ public class Game {
     public void checkPlayers() {
         List<MutablePair<Player, Integer>> playersToRemove = new ArrayList<>();
         for (MutablePair<Player, Integer> pair : ranking) {
-           Player player = pair.getKey();
-           if (player.getShip().getNumAstronaut() == 0) {
-               lostPlayer(pair.getKey());
-               playersToRemove.add(pair);
-           }
+            Player player = pair.getKey();
+            if (player.getShip().getNumAstronaut() == 0) {
+                lostPlayer(pair.getKey());
+                playersToRemove.add(pair);
+            }
         }
         ranking.removeAll(playersToRemove);
     }
@@ -359,6 +479,8 @@ public class Game {
             }
         }
         player.setCredit(player.getCredit() - player.getShip().getLostComponents().size());
+
+        fireEvent(EventType.PLAYER_ELIMINATED, player.getNickname(), "eliminated", "Player eliminated");
     }
 
     public void disconnectPlayer(Player player){
@@ -369,6 +491,7 @@ public class Game {
             }
         }
         connectedPlayers.remove(player);
+        notifyPlayerAction(player.getNickname(), "disconnected", "Player disconnected");
     }
 
     public void reconnectPlayer(Player player){
@@ -387,15 +510,80 @@ public class Game {
                 }while(!end);
                 toReconnect.setValue(oldPosition);
                 ranking.add(toReconnect);
-                Collections.sort(ranking, Comparator.comparing(MutablePair<Player, Integer>::getValue).reversed());
+                ranking.sort(Comparator.comparing(MutablePair<Player, Integer>::getValue).reversed());
             }
         }
         disconnectedPlayers.remove(toReconnect);
         connectedPlayers.add(player);
+        notifyPlayerAction(player.getNickname(), "reconnected", "Player reconnected");
     }
 
-    //test per la GUI :
     public List<Player> getConnectedPlayersList() {
         return this.connectedPlayers;
+    }
+
+    public void fireEvent(EventType eventType, String... params) {
+        switch (eventType) {
+            case GAME_STATE_CHANGED:
+                support.firePropertyChange("gameState", null, currState);
+                break;
+            case TUI_MESSAGE:
+                support.firePropertyChange("tuiMessage", null, params[0]);
+                break;
+            case PLAYER_ACTION:
+                support.firePropertyChange("playerAction", null, params);
+                break;
+            case SHIP_UPDATED:
+                support.firePropertyChange("shipUpdated", null, params);
+                break;
+            case COMPONENTS_UPDATED:
+                support.firePropertyChange("componentsUpdated", null, null);
+                break;
+        }
+    }
+
+    public void fireRemoteEvent(EventType eventType, String... params) {
+        notifyAllViews(eventType.getEventName(), params);
+    }
+
+    public void fireAllEvent(EventType eventType, String... params) {
+        fireEvent(eventType, params);
+        fireRemoteEvent(eventType, params);
+    }
+
+    public void notifyPlayerAction(String playerNick, String action, String details) {
+        fireAllEvent(EventType.PLAYER_ACTION, playerNick, action, details);
+    }
+
+    public void notifyShipUpdated(String playerNick) {
+        fireAllEvent(EventType.SHIP_UPDATED, playerNick);
+    }
+
+    public void notifyGameStateChanged() {
+        fireAllEvent(EventType.GAME_STATE_CHANGED, currState.stateToString());
+    }
+
+    public void notifyComponentsUpdated() {
+        fireAllEvent(EventType.COMPONENTS_UPDATED);
+    }
+
+    public void processPlayerAction(String playerNick, String action, Runnable actionCode) {
+        try {
+            actionCode.run();
+
+            notifyPlayerAction(playerNick, action, "Action completed successfully");
+
+            if (action.contains("Component") || action.equals("putComponent") ||
+                    action.equals("takeComponent") || action.equals("bookComponent") ||
+                    action.equals("leaveComponent") || action.equals("shiftComponent")) {
+                notifyShipUpdated(playerNick);
+            }
+
+        } catch (Exception e) {
+            System.err.println("Error processing action " + action +
+                    " for player " + playerNick + ": " + e.getMessage());
+            notifyPlayerAction(playerNick, action, "Action failed: " + e.getMessage());
+            throw e;
+        }
     }
 }

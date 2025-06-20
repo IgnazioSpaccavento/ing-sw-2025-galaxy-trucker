@@ -19,13 +19,11 @@ import static org.example.EnumerationType.Direction.*;
 public class BigCannonFireState extends PiratesState {
     private final PropertyChangeSupport support = new PropertyChangeSupport(this);
     private final Pirates card;
-    int currentPlayer;
     private final CannonFire cannonFire;
 
     public BigCannonFireState(Game game, Pirates card, int currentPlayer, CannonFire cannonFire) {
         super(game);
         this.card = card;
-        this.currentPlayer = currentPlayer;
         this.cannonFire = cannonFire;
     }
 
@@ -80,21 +78,6 @@ public class BigCannonFireState extends PiratesState {
     }
 
     @Override
-    public String printBookedComponent(Player player) {
-        throw new IllegalStateException("Wrong State");
-    }
-
-    @Override
-    public String printTookComponent(Player player) {
-        throw new IllegalStateException("Wrong State");
-    }
-
-    @Override
-    public String printUncoveredComponent(Player player) {
-        throw new IllegalStateException("Wrong State");
-    }
-
-    @Override
     public String takeUncoveredComponent(Player player, int index) {
         throw new IllegalStateException("Wrong State");
     }
@@ -143,6 +126,9 @@ public class BigCannonFireState extends PiratesState {
 
     @Override
     public AdventureCard drawCard(Player player) {throw new IllegalStateException("Wrong State");}
+
+    @Override
+    public void finishShip(Player player, int position) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void declareCannonPower(Player player) {throw new IllegalStateException("Wrong State");}
@@ -216,5 +202,12 @@ public class BigCannonFireState extends PiratesState {
 
     @Override
     public void addAstronaut(Player player, Cabine cabin) {throw new IllegalStateException("Wrong State");}
+
+    @Override
+    public void throwComponent(Player player) {throw new IllegalStateException("Wrong State");}
+
+    @Override
+    public void choosePartShip(Player player, int choice) {throw new IllegalStateException("Wrong State");}
+
 
 }

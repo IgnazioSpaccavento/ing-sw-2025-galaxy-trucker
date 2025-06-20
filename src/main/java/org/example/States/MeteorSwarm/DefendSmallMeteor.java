@@ -22,7 +22,7 @@ public class DefendSmallMeteor extends MeteorSwarmState {
     private final Direction direction;
     private int diceResult;
     private int variable;
-    private MeteorSwarm card;
+    private final MeteorSwarm card;
 
     public DefendSmallMeteor(Game game, Direction direction, MeteorSwarm card){
         super(game);
@@ -87,10 +87,6 @@ public class DefendSmallMeteor extends MeteorSwarmState {
     public void start(){
         setDiceResult();
 
-        ////////// ONLY FOR TESTING://///////////
-        setDiceResult(3, 4);
-        ////////////////////////////////////////
-
         Point diceResultPoint = getDiceResult();
         this.diceResult = diceResultPoint.x + diceResultPoint.y;
 
@@ -123,9 +119,9 @@ public class DefendSmallMeteor extends MeteorSwarmState {
                     }
                     if(!defended){
                         if(numBatteries > 0){
-                            for(int k = 0; k < listShields.size(); k++){
-                                Shield shield = (Shield) listShields.get(k).getKey();
-                                if(shield.getDir1() == direction.getDirection() || shield.getDir2() == direction.getDirection()){
+                            for (MutablePair<Component, Point> listShield : listShields) {
+                                Shield shield = (Shield) listShield.getKey();
+                                if (shield.getDir1() == direction.getDirection() || shield.getDir2() == direction.getDirection()) {
                                     setDefended(i, 2);
                                     defended = true;
                                     break;
@@ -160,9 +156,9 @@ public class DefendSmallMeteor extends MeteorSwarmState {
                     }
                     if(!defended){
                         if(numBatteries > 0){
-                            for(int k = 0; k < listShields.size(); k++){
-                                Shield shield = (Shield) listShields.get(k).getKey();
-                                if(shield.getDir1() == direction.getDirection() || shield.getDir2() == direction.getDirection()){
+                            for (MutablePair<Component, Point> listShield : listShields) {
+                                Shield shield = (Shield) listShield.getKey();
+                                if (shield.getDir1() == direction.getDirection() || shield.getDir2() == direction.getDirection()) {
                                     setDefended(i, 2);
                                     defended = true;
                                     break;
@@ -197,9 +193,9 @@ public class DefendSmallMeteor extends MeteorSwarmState {
                     }
                     if(!defended){
                         if(numBatteries > 0){
-                            for(int k = 0; k < listShields.size(); k++){
-                                Shield shield = (Shield) listShields.get(k).getKey();
-                                if(shield.getDir1() == direction.getDirection() || shield.getDir2() == direction.getDirection()){
+                            for (MutablePair<Component, Point> listShield : listShields) {
+                                Shield shield = (Shield) listShield.getKey();
+                                if (shield.getDir1() == direction.getDirection() || shield.getDir2() == direction.getDirection()) {
                                     setDefended(i, 2);
                                     defended = true;
                                     break;
@@ -232,9 +228,9 @@ public class DefendSmallMeteor extends MeteorSwarmState {
                     }
                     if(!defended){
                         if(numBatteries > 0){
-                            for(int k = 0; k < listShields.size(); k++){
-                                Shield shield = (Shield) listShields.get(k).getKey();
-                                if(shield.getDir1() == direction.getDirection() || shield.getDir2() == direction.getDirection()){
+                            for (MutablePair<Component, Point> listShield : listShields) {
+                                Shield shield = (Shield) listShield.getKey();
+                                if (shield.getDir1() == direction.getDirection() || shield.getDir2() == direction.getDirection()) {
                                     setDefended(i, 2);
                                     defended = true;
                                     break;
@@ -264,6 +260,12 @@ public class DefendSmallMeteor extends MeteorSwarmState {
     public String stateToString(){
         return "Defend Small Meteor";
     }
+
+    @Override
+    public void throwComponent(Player player) {throw new IllegalStateException("Wrong State");}
+
+    @Override
+    public void choosePartShip(Player player, int choice) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void addAstronaut(Player player, Cabine cabin) {throw new IllegalStateException("Wrong State");}
@@ -314,31 +316,18 @@ public class DefendSmallMeteor extends MeteorSwarmState {
     public void choosePlanet(Player player, int indexOfPlanet) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public String printBookedComponent(Player player) {
-        throw new IllegalStateException("Wrong State");
-    }
-
-    @Override
-    public String printTookComponent(Player player) {
-        throw new IllegalStateException("Wrong State");
-    }
-
-    @Override
-    public String printUncoveredComponent(Player player) {
-        throw new IllegalStateException("Wrong State");
-    }
-
-    @Override
     public String takeUncoveredComponent(Player player, int index) {
         throw new IllegalStateException("Wrong State");
     }
-
 
     @Override
     public void chooseToAttack(Player player, boolean choice) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public AdventureCard drawCard(Player player) {throw new IllegalStateException("Wrong State");}
+
+    @Override
+    public void finishShip(Player player, int position) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void declareCannonPower(Player player) {throw new IllegalStateException("Wrong State");}

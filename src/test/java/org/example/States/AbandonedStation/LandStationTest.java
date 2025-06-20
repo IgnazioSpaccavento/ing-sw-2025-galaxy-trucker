@@ -2,15 +2,9 @@ package org.example.States.AbandonedStation;
 
 import org.example.AdventureCard.AbandonedStation;
 import org.example.Components.Cabine;
-import org.example.Components.CargoHold;
-import org.example.Components.BatteryComponent;
-import org.example.Components.DoubleEngine;
-import org.example.Components.DoubleCannon;
 import org.example.DataStructures.MutablePair;
-import org.example.EnumerationType.ConnectionType;
 import org.example.Game;
 import org.example.Player;
-import org.example.States.DrawCardState;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -23,21 +17,18 @@ import static org.example.EnumerationType.ConnectionType.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class LandStationTest {
-
     private Game game;
     private AbandonedStation card;
-    private List<MutablePair<Player, Integer>> ranking;
     private Player player1;
     private Player player2;
     private LandStation state;
-    private List<Color> cargos;
 
     @BeforeEach
     void setup() {
         game = new Game();
-        cargos = new ArrayList<>(Arrays.asList(Color.RED, Color.BLUE));
+        List<Color> cargos = new ArrayList<>(Arrays.asList(Color.RED, Color.BLUE));
         card = new AbandonedStation(1, 1, cargos, 32, 1);
-        ranking = new ArrayList<>();
+        List<MutablePair<Player, Integer>> ranking = new ArrayList<>();
         Deque<Integer> enoughAstroPlayers = new ArrayDeque<>();
         enoughAstroPlayers.add(0);
         state = new LandStation(game, card, enoughAstroPlayers);
@@ -72,7 +63,7 @@ public class LandStationTest {
 
         assertDoesNotThrow(() -> state.ready(player1));
         assertEquals(0, state.getLandingPlayer());
-        assertInstanceOf(CargoStation.class, game.getCurrState());
+        assertEquals("CargoStation", game.getCurrState().getClass().getSimpleName(), "Lo stato del gioco non è quello corretto.");
     }
 
     @Test
@@ -90,7 +81,7 @@ public class LandStationTest {
         LandStation state = (LandStation) game.getCurrState();
 
         assertDoesNotThrow(() -> state.pass(player1));
-        assertInstanceOf(DrawCardState.class, game.getCurrState());
+        assertEquals("DrawCardState", game.getCurrState().getClass().getSimpleName(), "Lo stato del gioco non è quello corretto.");
     }
 
     @Test
@@ -130,11 +121,9 @@ public class LandStationTest {
         assertThrows(IllegalStateException.class, () -> state.deselectDoubleEngine(player1, null));
         assertThrows(IllegalStateException.class, () -> state.deselectDoubleEngine(player1, null, null));
         assertThrows(IllegalStateException.class, () -> state.drawCard(player1));
+        assertThrows(IllegalStateException.class, () -> state.finishShip(player1, 0));
         assertThrows(IllegalStateException.class, () -> state.leaveComponent(player1));
         assertThrows(IllegalStateException.class, () -> state.pickDeck(player1, 0));
-        assertThrows(IllegalStateException.class, () -> state.printBookedComponent(player1));
-        assertThrows(IllegalStateException.class, () -> state.printTookComponent(player1));
-        assertThrows(IllegalStateException.class, () -> state.printUncoveredComponent(player1));
         assertThrows(IllegalStateException.class, () -> state.putComponent(player1, 0, 0));
         assertThrows(IllegalStateException.class, () -> state.removeAstronaut(player1, null));
         assertThrows(IllegalStateException.class, () -> state.removeBattery(player1, null));
@@ -145,5 +134,7 @@ public class LandStationTest {
         assertThrows(IllegalStateException.class, () -> state.takeBookedComponent(player1, 0));
         assertThrows(IllegalStateException.class, () -> state.takeUncoveredComponent(player1, 0));
         assertThrows(IllegalStateException.class, () -> state.throwDices(player1));
+        assertThrows(IllegalStateException.class, () -> state.throwComponent(player1));
+        assertThrows(IllegalStateException.class, () -> state.choosePartShip(player1, 0));
     }
 }

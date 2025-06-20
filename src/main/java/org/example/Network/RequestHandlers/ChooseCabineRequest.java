@@ -5,7 +5,6 @@ import org.example.Main.ServerManager;
 import java.rmi.RemoteException;
 
 public class ChooseCabineRequest extends ClientRequest{
-    String nickname;
     int x, y;
 
     public ChooseCabineRequest(String nickname, int x, int y) {

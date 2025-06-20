@@ -5,7 +5,6 @@ import org.example.Main.ServerManager;
 import java.rmi.RemoteException;
 
 public class ChoosePlanetRequest extends ClientRequest{
-    String nickname;
     int planet;
     public ChoosePlanetRequest(String nickname, int planet){
         super(nickname);

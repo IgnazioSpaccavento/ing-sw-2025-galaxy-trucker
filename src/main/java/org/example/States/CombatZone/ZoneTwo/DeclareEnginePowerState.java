@@ -3,7 +3,6 @@ package org.example.States.CombatZone.ZoneTwo;
 import org.example.AdventureCard.AdventureCard;
 import org.example.AdventureCard.CombatZone;
 import org.example.Components.*;
-import org.example.Components.Component;
 import org.example.DataStructures.MutablePair;
 import org.example.EnumerationType.ConnectionType;
 import org.example.Game;
@@ -19,10 +18,10 @@ import java.util.List;
 
 public class DeclareEnginePowerState extends CombatZoneState {
     private final PropertyChangeSupport support = new PropertyChangeSupport(this);
-    HashMap<Player, List<MutablePair<BatteryComponent, Integer>>> battery;
-    HashMap<Player, List<DoubleEngine>> engine;
-    HashMap<Player, Double> power;
-    List<Player> ready;
+    public final HashMap<Player, List<MutablePair<BatteryComponent, Integer>>> battery;
+    public final HashMap<Player, List<DoubleEngine>> engine;
+    public final HashMap<Player, Double> power;
+    public final List<Player> ready;
 
     public DeclareEnginePowerState(Game game, CombatZone card) {
         super(game, card);
@@ -32,7 +31,7 @@ public class DeclareEnginePowerState extends CombatZoneState {
         battery = new HashMap<>();
         for(int i = 0; i<game.getRanking().size(); i++) {
             Player player = game.getRanking().get(i).getKey();
-            power.put(player, player.getShip().getEngineStrength());
+            power.put(player, player.getShip().getSingleEngineStrength());
             engine.put(player, new ArrayList<>());
             battery.put(player, new ArrayList<>());
             if(player.getShip().getComponentType(DoubleEngine.class).isEmpty()){
@@ -107,6 +106,9 @@ public class DeclareEnginePowerState extends CombatZoneState {
         if(battery.get(player).size() != engine.get(player).size()){
             throw new IllegalStateException(player.getNickname() + ", you don't have selected the same number of batteries and Double engine");
         }
+        if (power.get(player) > 0) {
+            power.put(player, power.get(player) + player.getShip().getBrownAlien());
+        }
         ready.add(player);
         if(ready.size() == game.getRanking().size()){
             card.setPlayerTwo(getLessEnginePower());
@@ -130,6 +132,12 @@ public class DeclareEnginePowerState extends CombatZoneState {
         }
         return result;
     }
+
+    @Override
+    public void throwComponent(Player player) {throw new IllegalStateException("Wrong State");}
+
+    @Override
+    public void choosePartShip(Player player, int choice) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void addCargo(Player player, Color color){throw new IllegalStateException("Wrong State");}
@@ -204,6 +212,9 @@ public class DeclareEnginePowerState extends CombatZoneState {
     public AdventureCard drawCard(Player player) {throw new IllegalStateException("Wrong State");}
 
     @Override
+    public void finishShip(Player player, int position) {throw new IllegalStateException("Wrong State");}
+
+    @Override
     public void leaveComponent(Player player) {
         throw new IllegalStateException("Wrong State");
     }
@@ -242,21 +253,6 @@ public class DeclareEnginePowerState extends CombatZoneState {
 
     @Override
     public void throwDices(Player player) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public String printBookedComponent(Player player) {
-        throw new IllegalStateException("Wrong State");
-    }
-
-    @Override
-    public String printTookComponent(Player player) {
-        throw new IllegalStateException("Wrong State");
-    }
-
-    @Override
-    public String printUncoveredComponent(Player player) {
-        throw new IllegalStateException("Wrong State");
-    }
 
     @Override
     public String takeUncoveredComponent(Player player, int index) {

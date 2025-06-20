@@ -19,7 +19,6 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class CombatZoneTest {
-
     private Game game;
     private Player player1;
     private Player player2;
@@ -28,15 +27,15 @@ public class CombatZoneTest {
 
 
     @BeforeEach
-    public void setup() {
+    void setup() {
         game = new Game();
         player1 = new Player("Alice", Color.RED, 1);
         player2 = new Player("Bob", Color.YELLOW, 1);
 
         player1.setShip(new ShipOne());
         player2.setShip(new ShipOne());
-        player1.getShip().setNumAstronaut(5);
-        player2.getShip().setNumAstronaut(2);
+        //player1.getShip().setNumAstronaut(5);
+        //player2.getShip().setNumAstronaut(2);
 
         List<MutablePair<Player, Integer>> ranking = new ArrayList<>();
         ranking.add(new MutablePair<>(player1, 0));
@@ -48,11 +47,6 @@ public class CombatZoneTest {
                 Cause.ENGINE, Effect.CARGO, 1,
                 Cause.CANNON, Effect.CANNONFIRE, fire);
         assertEquals(1, combatZone.getId());
-    }
-
-    @Test
-    void testShowCard() {
-        assertEquals("Combat Zone!", combatZone.showCard());
     }
 
     @Test
@@ -74,7 +68,7 @@ public class CombatZoneTest {
     }
 
     @Test
-    public void testPlayCardAdvancesToZoneTwo() {
+    void testPlayCardAdvancesToZoneTwo() {
         combatZone = new CombatZone(1, 1,
                 Cause.ASTRONAUT, Effect.DAY, 0,
                 Cause.ENGINE, Effect.CARGO, 1,
@@ -84,18 +78,6 @@ public class CombatZoneTest {
         combatZone.setPlayerTwo(player1);
         combatZone.nextState();
         assertNotNull(combatZone.getCargoToRemove());
-    }
-
-    @Test
-    void testShowInfo() {
-        combatZone = new CombatZone(5, 2,
-                Cause.CANNON, Effect.DAY, 3,
-                Cause.ASTRONAUT, Effect.ASTRONAUT, 2,
-                Cause.ENGINE, Effect.CARGO, new ArrayList<>());
-
-        String info = combatZone.showInfo();
-        assertTrue(info.contains("Cause 1: CANNON"));
-        assertTrue(info.contains("Effetct: DAY"));  // Sì, c'è un typo "Effetct" anche nel codice sorgente
     }
 
     @Test

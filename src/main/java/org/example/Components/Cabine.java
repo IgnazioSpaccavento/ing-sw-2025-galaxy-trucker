@@ -3,7 +3,6 @@ package org.example.Components;
 import java.awt.Color;
 
 import org.example.EnumerationType.ConnectionType;
-import org.example.EnumerationType.Direction;
 
 public class Cabine extends Component {
     private int numAstronauts;
@@ -20,23 +19,32 @@ public class Cabine extends Component {
         this.isCentral = isCentral;
     }
 
-    @Override
-    public String printComponent() {
-        return "🛸 ";
-    }
+//    @Override
+//    public String printComponent() {
+//        return "🛸 ";
+//    }
+//
+//    @Override
+//    public String printEnemyComponent() {
+//        return "🛸";
+//    }
 
-    @Override
-    public String printEnemyComponent() {
-        return "🛸";
-    }
-
-    @Override
-    public String showComponent(){
-        String result = "┌─" + getGraphicalConnectionType(front, Direction.FRONT) + "─┐\n";
-        result += getGraphicalConnectionType(left, Direction.LEFT) + printComponent() + getGraphicalConnectionType(right, Direction.RIGHT) + "\n";
-        result += numAstronauts + "─" + getGraphicalConnectionType(back, Direction.BACK) + "─┘\n";
-        return result;
-    }
+//    @Override
+//    public String showComponent(){
+//        String angolo;
+//        if (brownAlien) {
+//            angolo = "\u001B[38;5;94mA\u001B[0m"; // marrone
+//        } else if (purpleAlien) {
+//            angolo = "\u001B[35mA\u001B[0m"; // viola
+//        } else {
+//            angolo = "┌";
+//        }
+//        String result = angolo + "─" + getGraphicalConnectionType(front, Direction.FRONT) + "─┐\n";
+//        result += getGraphicalConnectionType(left, Direction.LEFT) + printComponent() + getGraphicalConnectionType(right, Direction.RIGHT) + "\n";
+//        String greenAstronauts = "\u001B[32m" + numAstronauts + "\u001B[0m";
+//        result += greenAstronauts + "─" + getGraphicalConnectionType(back, Direction.BACK) + "─┘\n";
+//        return result;
+//    }
 
     public int getNumAstronauts() {
         return numAstronauts;

@@ -5,7 +5,6 @@ import org.example.Components.Component;
 import org.example.DataStructures.MutablePair;
 import org.example.Ship.Ship;
 
-import javax.imageio.plugins.tiff.BaselineTIFFTagSet;
 import java.awt.*;
 import java.util.ArrayList;
 import java.util.List;
@@ -14,15 +13,14 @@ import java.util.Random;
 
 
 public abstract class MeteorSwarmState extends GameState {
-    List<Integer> defended = new ArrayList<>();
-    List<Integer> ready = new ArrayList<>();
-    List<MutablePair<Player, BatteryComponent>> usedComponent;
-    Point diceResult;
+    private List<Integer> defended = new ArrayList<>();
+    private List<Integer> ready = new ArrayList<>();
+    private List<MutablePair<Player, BatteryComponent>> usedComponent;
+    private Point diceResult;
 
 
     /// CONSTRUCTOR:
     public MeteorSwarmState(Game game){super(game);}
-
 
     public boolean allReady(){
         for(int i = 0; i < getReadySize(); i++)
@@ -87,12 +85,6 @@ public abstract class MeteorSwarmState extends GameState {
         this.diceResult = new Point(x, y);
     }
     public Point getDiceResult(){return this.diceResult;}
-
-
-    // Just for testing:
-    public void setDiceResult(int x, int y){
-        this.diceResult = new Point(x, y);
-    }
 
 
     public int getNumBatteries(Ship ship){

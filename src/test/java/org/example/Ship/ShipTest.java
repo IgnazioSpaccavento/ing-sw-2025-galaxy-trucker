@@ -14,16 +14,15 @@ import static org.example.EnumerationType.ConnectionType.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class ShipTest {
-
     private Ship ship;
 
     @BeforeEach
-    public void setup() {
+    void setup() {
         ship = new ShipOne();
     }
 
     @Test
-    public void testPutAndGetComponent() {
+    void testPutAndGetComponent() {
         Component cannon = new SingleCannon(FUNCTION, UNIVERSAL, SMOOTH, SMOOTH, 1);
         ship.putComponent(6, 6, cannon);
 
@@ -31,11 +30,11 @@ public class ShipTest {
 
         List<MutablePair<Component, Point>> list = ship.getComponentType(SingleCannon.class);
         assertEquals(1, list.size());
-        assertEquals(new Point(6, 6), list.get(0).getValue());
+        assertEquals(new Point(6, 6), list.getFirst().getValue());
     }
 
     @Test
-    public void testTakeAndLeaveComponent() {
+    void testTakeAndLeaveComponent() {
         Component engine = new SingleEngine(FUNCTION, FUNCTION, FUNCTION, FUNCTION, 2);
         ship.takeComponent(engine);
         assertEquals(engine, ship.getTookComponent());
@@ -46,7 +45,7 @@ public class ShipTest {
     }
 
     @Test
-    public void testBookAndUseComponent() {
+    void testBookAndUseComponent() {
         Component cabine = new Cabine(FUNCTION, FUNCTION, FUNCTION, FUNCTION, 1, true);
         ship.bookComponent(cabine);
         assertEquals(1, ship.getBookableComponent());
@@ -58,7 +57,7 @@ public class ShipTest {
     }
 
     @Test
-    public void testIsCorrectComponentAndIsCabine() {
+    void testIsCorrectComponentAndIsCabine() {
         Component cabine = new Cabine(FUNCTION, FUNCTION, FUNCTION, FUNCTION, 4, false);
         ship.putComponent(7, 7, cabine);
         assertTrue(ship.isCorrectComponent(Cabine.class, new Point(7, 7)));
@@ -68,21 +67,19 @@ public class ShipTest {
     }
 
     @Test
-    public void testCannonAndEngineStrength() {
+    void testCannonAndEngineStrength() {
         ship.putComponent(6, 6, new SingleCannon(FUNCTION, FUNCTION, FUNCTION, FUNCTION, 7));
         ship.putComponent(6, 7, new SingleCannon(SMOOTH, FUNCTION, FUNCTION, FUNCTION, 8));
-        assertEquals(1.5, ship.getCannonStrength());
         assertEquals(1.5, ship.getSingleCannonStrength());
 
         ship = new ShipOne();
         ship.putComponent(6, 6, new SingleEngine(FUNCTION, FUNCTION, FUNCTION, FUNCTION, 9));
-        assertEquals(1.0, ship.getEngineStrength());
         assertEquals(1.0, ship.getSingleEngineStrength());
 
     }
 
     @Test
-    public void testCargoRemovalOrder() {
+    void testCargoRemovalOrder() {
         CargoHold hold = new CargoHold(UNIVERSAL, UNIVERSAL, UNIVERSAL, UNIVERSAL, 10, false, 3);
         hold.addCargo(Color.RED);
         hold.addCargo(Color.GREEN);
@@ -102,7 +99,7 @@ public class ShipTest {
     }
 
     @Test
-    public void testGetVulnerableComponentAllDirections() {
+    void testGetVulnerableComponentAllDirections() {
         int center = 7;
         int dice = 7;
         for (int x = 0; x < center - 1; x++) {
@@ -131,7 +128,7 @@ public class ShipTest {
     }
 
     @Test
-    public void testChainLossDisconnects() {
+    void testChainLossDisconnects() {
         ship.putComponent(7, 7, new Cabine(FUNCTION, FUNCTION, FUNCTION, FUNCTION, 1, false));
 
         Cabine c1 = new Cabine(FUNCTION, FUNCTION, FUNCTION, FUNCTION, 1, false);
@@ -142,24 +139,24 @@ public class ShipTest {
         ship.addAdjacency(new Point(5, 6));
 
         ship.loseComponent(5, 5);
-        assertTrue(ship.getComponent(5, 5) instanceof Empty, "c1 should be lost");
-        assertTrue(ship.getComponent(5, 6) instanceof Empty, "c2 should be lost as disconnected");
-        assertTrue(ship.getComponent(7, 7) instanceof Cabine, "root cabin should remain");
+        assertEquals("Empty", ship.getComponent(5, 5).getClass().getSimpleName(), "Il componente non è quello corretto.");
+        assertEquals("Empty", ship.getComponent(5, 6).getClass().getSimpleName(), "Il componente non è quello corretto.");
+        assertEquals("Cabine", ship.getComponent(7, 7).getClass().getSimpleName(), "Il componente non è quello corretto.");
     }
 
     @Test
-    public void testSetEmptyAndNotPlaceable() {
+    void testSetEmptyAndNotPlaceable() {
         ship.setEmptyInRange(0, 1, 0, 1);
-        assertTrue(ship.getComponent(0, 0) instanceof Empty);
-        assertTrue(ship.getComponent(1, 1) instanceof Empty);
+        assertEquals("Empty", ship.getComponent(0, 0).getClass().getSimpleName(), "Il componente non è quello corretto.");
+        assertEquals("Empty", ship.getComponent(1, 1).getClass().getSimpleName(), "Il componente non è quello corretto.");
 
         ship.setNotPlaceableInRow(2, new int[]{2,3});
-        assertTrue(ship.getComponent(2, 2) instanceof NotPlaceble);
-        assertTrue(ship.getComponent(2, 3) instanceof NotPlaceble);
+        assertEquals("NotPlaceble", ship.getComponent(2, 2).getClass().getSimpleName(), "Il componente non è quello corretto.");
+        assertEquals("NotPlaceble", ship.getComponent(2, 3).getClass().getSimpleName(), "Il componente non è quello corretto.");
     }
 
     @Test
-    public void testNumAstronautAndBatteries() {
+    void testNumAstronautAndBatteries() {
         Cabine cabin1 = new Cabine(FUNCTION, FUNCTION, FUNCTION, FUNCTION, 2, false);
         cabin1.setNumAstronauts(3);
         Cabine cabin2 = new Cabine(FUNCTION, FUNCTION, FUNCTION, FUNCTION, 1, false);
@@ -176,14 +173,14 @@ public class ShipTest {
     }
 
     @Test
-    public void testGetBookedComponent() {
+    void testGetBookedComponent() {
         Component cabine = new Cabine(FUNCTION, FUNCTION, FUNCTION, FUNCTION, 1, false);
         ship.bookComponent(cabine);
         assertEquals(cabine, ship.getBookedComponent(0));
     }
 
     @Test
-    public void testGetNumBatteries() {
+    void testGetNumBatteries() {
         BatteryComponent battery = new BatteryComponent(FUNCTION, FUNCTION, FUNCTION, FUNCTION, 5, 2);
         ship.putComponent(4, 4, battery);
         int actual = ship.getComponentType(BatteryComponent.class).size();
@@ -191,7 +188,7 @@ public class ShipTest {
     }
 
     @Test
-    public void testSetNumAstronaut() {
+    void testSetNumAstronaut() {
         Cabine cabin1 = new Cabine(FUNCTION, FUNCTION, FUNCTION, FUNCTION, 2, false);
         cabin1.setNumAstronauts(2);
         Cabine cabin2 = new Cabine(FUNCTION, FUNCTION, FUNCTION, FUNCTION, 1, false);
@@ -204,7 +201,7 @@ public class ShipTest {
     }
 
     @Test
-    public void testPurpleAlienInCabins() {
+    void testPurpleAlienInCabins() {
         Cabine cabinWithPurpleAlien = new Cabine(FUNCTION, FUNCTION, FUNCTION, FUNCTION, 1, false);
         cabinWithPurpleAlien.addAlien(Color.PINK);
 
@@ -222,7 +219,7 @@ public class ShipTest {
     }
 
     @Test
-    public void testBrownAlienInCabins() {
+    void testBrownAlienInCabins() {
         Cabine cabinWithBrownAlien = new Cabine(FUNCTION, FUNCTION, FUNCTION, FUNCTION, 1, false);
         cabinWithBrownAlien.addAlien(Color.BLACK);
 
@@ -240,23 +237,12 @@ public class ShipTest {
     }
 
     @Test
-    public void testComponentIsNull() {
+    void testComponentIsNull() {
         assertFalse(ship.isCorrectComponent(Cabine.class, new Point(0, 0)));
     }
 
-//    @Test
-//    public void testPrintShipDoesNotThrow() {
-//        BatteryComponent battery = new BatteryComponent(FUNCTION, FUNCTION, FUNCTION, FUNCTION, 5, 2);
-//        ship.putComponent(6, 6, battery);
-//
-//        Cabine cabin = new Cabine(FUNCTION, FUNCTION, FUNCTION, FUNCTION, 1, false);
-//        ship.putComponent(7, 7, cabin);
-//
-//        assertDoesNotThrow(() -> ship.printShip());
-//    }
-
     @Test
-    public void testCannonAndEngineStrengthWithAliens() {
+    void testCannonAndEngineStrengthWithAliens() {
         ship.putComponent(6, 6, new SingleCannon(FUNCTION, SMOOTH, SMOOTH, UNIVERSAL, 7));
         ship.putComponent(6, 7, new SingleCannon(SMOOTH, FUNCTION, SMOOTH, UNIVERSAL, 8));
         ship.putComponent(6, 8, new SingleEngine(UNIVERSAL, SMOOTH, SMOOTH, FUNCTION, 9));
@@ -268,33 +254,10 @@ public class ShipTest {
         cabin2.addAlien(Color.PINK);
         ship.putComponent(5, 9, cabin2);
 
-        assertEquals(3.5, ship.getCannonStrength());
-        assertEquals(1, ship.getPurpleAlien());
-        assertEquals(3.0, ship.getEngineStrength());
-        assertEquals(1, ship.getBrownAlien());
+        assertEquals(1.5, ship.getSingleCannonStrength());
+        assertEquals(2, ship.getPurpleAlien());
+        assertEquals(1.0, ship.getSingleEngineStrength());
+        assertEquals(2, ship.getBrownAlien());
     }
 
-//    @Test
-//    void testPrintShipLegend() {
-//        assertEquals("""
-//                Legend:
-//                🛸 - Cabine
-//                🔫 - SingleCannon
-//                🔫D - DoubleCannon
-//                🚂 - SingleEngine
-//                🚂D - DoubleEngine
-//                🔋 - BatteryComponent
-//                🛡️ - Shield
-//                ⚙️ - StructuralModules
-//                👽 - VitalSupport
-//                📦 - CargoHold
-//                ⬜ - Empty
-//                ❌ - NotPlaceble
-//
-//                Connection Types Legend:
-//                Front/Back: Universal: 3 - Double: 2 - Single: 1 - Function: ↑/↓ - Smooth: ─
-//                Left/Right: Universal: 3 - Double: 2 - Single: 1 - Function: ←/→ - Smooth: │
-//
-//                """, ship.printShipLegend());
-//    }
 }

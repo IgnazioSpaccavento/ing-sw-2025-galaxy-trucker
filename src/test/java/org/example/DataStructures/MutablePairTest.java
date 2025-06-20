@@ -6,16 +6,15 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class MutablePairTest {
-
     private MutablePair<String, Integer> pair;
-    private MutablePair<String, Integer> pairUguale;
-    private MutablePair<String, Integer> pairDiverso;
+    private MutablePair<String, Integer> pairEqual;
+    private MutablePair<String, Integer> pairDifferent;
 
     @BeforeEach
     void setUp() {
         pair = new MutablePair<>("test1", 42);
-        pairUguale = new MutablePair<>("test1", 42);
-        pairDiverso = new MutablePair<>("test2", 24);
+        pairEqual = new MutablePair<>("test1", 42);
+        pairDifferent = new MutablePair<>("test2", 24);
     }
 
     @Test
@@ -42,25 +41,23 @@ class MutablePairTest {
 
     @Test
     void testEquals() {
-        assertTrue(pair.equals(pair));
+        assertEquals(pair, pairEqual);
+        assertEquals(pairEqual, pair);
 
-        assertTrue(pair.equals(pairUguale));
-        assertTrue(pairUguale.equals(pair));
+        assertNotEquals(pair, pairDifferent);
 
-        assertFalse(pair.equals(pairDiverso));
+        assertNotEquals(null, pair);
 
-        assertFalse(pair.equals(null));
-
-        assertFalse(pair.equals("non un pair"));
+        assertNotEquals("non un pair", pair);
     }
 
     @Test
     void testHashCode() {
         assertEquals(pair.hashCode(), pair.hashCode());
 
-        assertEquals(pair.hashCode(), pairUguale.hashCode());
+        assertEquals(pair.hashCode(), pairEqual.hashCode());
 
-        assertNotEquals(pair.hashCode(), pairDiverso.hashCode());
+        assertNotEquals(pair.hashCode(), pairDifferent.hashCode());
     }
 
     @Test

@@ -5,7 +5,6 @@ import org.example.Main.ServerManager;
 import java.rmi.RemoteException;
 
 public class DeselectDoubleCannonRequest extends ClientRequest{
-    String nickname;
     int x, y, r, c;
     public DeselectDoubleCannonRequest(String nickname, int x, int y, int r, int c) {
         super(nickname);

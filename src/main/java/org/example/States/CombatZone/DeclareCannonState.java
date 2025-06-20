@@ -18,11 +18,11 @@ import java.util.List;
 
 public class DeclareCannonState extends CombatZoneState {
     private final PropertyChangeSupport support = new PropertyChangeSupport(this);
-    HashMap<Player, List<MutablePair<BatteryComponent, Integer>>> battery;
-    HashMap<Player, List<DoubleCannon>> cannon;
-    HashMap<Player, Double> power;
-    List<Player> ready;
-    int currentZone;
+    private final HashMap<Player, List<MutablePair<BatteryComponent, Integer>>> battery;
+    private final HashMap<Player, List<DoubleCannon>> cannon;
+    private final HashMap<Player, Double> power;
+    public final List<Player> ready;
+    private final int currentZone;
 
 
     public DeclareCannonState(Game game, CombatZone card, int currentZone) {
@@ -37,7 +37,7 @@ public class DeclareCannonState extends CombatZoneState {
             Player player = game.getRanking().get(i).getKey();
             battery.put(player, new ArrayList<>());
             cannon.put(player, new ArrayList<>());
-            power.put(player, player.getShip().getCannonStrength());
+            power.put(player, player.getShip().getSingleCannonStrength());
             if(player.getShip().getComponentType(DoubleCannon.class).isEmpty()){
                 ready.add(player);
             }
@@ -154,6 +154,9 @@ public class DeclareCannonState extends CombatZoneState {
         if(battery.get(player).size() != cannon.get(player).size()){
             throw new IllegalStateException(player.getNickname() + ", you don't have selected the same number of batteries and Double cannons");
         }
+        if (power.get(player) > 0) {
+            power.put(player, power.get(player) + player.getShip().getPurpleAlien());
+        }
         ready.add(player);
         if(ready.size() == game.getRanking().size()){
             if(currentZone == 1){
@@ -177,6 +180,13 @@ public class DeclareCannonState extends CombatZoneState {
         }
         return result;
     }
+
+    @Override
+    public void throwComponent(Player player) {throw new IllegalStateException("Wrong State");}
+
+    @Override
+    public void choosePartShip(Player player, int choice) {throw new IllegalStateException("Wrong State");}
+
 
     @Override
     public void declareDoubleCannon(Player player, DoubleCannon cannon, BatteryComponent battery) {throw new IllegalStateException("Wrong State");}
@@ -222,6 +232,9 @@ public class DeclareCannonState extends CombatZoneState {
 
     @Override
     public AdventureCard drawCard(Player player) {throw new IllegalStateException("Wrong State");}
+
+    @Override
+    public void finishShip(Player player, int position) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void declareEnginePower(Player player, List<Point> engine) {throw new IllegalStateException("Wrong State");}
@@ -293,21 +306,6 @@ public class DeclareCannonState extends CombatZoneState {
 
     @Override
     public void throwDices(Player player) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public String printBookedComponent(Player player) {
-        throw new IllegalStateException("Wrong State");
-    }
-
-    @Override
-    public String printTookComponent(Player player) {
-        throw new IllegalStateException("Wrong State");
-    }
-
-    @Override
-    public String printUncoveredComponent(Player player) {
-        throw new IllegalStateException("Wrong State");
-    }
 
     @Override
     public String takeUncoveredComponent(Player player, int index) {

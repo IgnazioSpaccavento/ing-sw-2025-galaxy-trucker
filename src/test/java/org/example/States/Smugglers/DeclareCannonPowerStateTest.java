@@ -18,7 +18,6 @@ import static org.example.EnumerationType.ConnectionType.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class DeclareCannonPowerStateTest {
-
     private Game game;
     private Smugglers smugglers;
     private DeclareCannonPowerState state;
@@ -28,17 +27,16 @@ public class DeclareCannonPowerStateTest {
     private BatteryComponent battery;
     private DoubleCannon cannon;
     private DoubleCannon cannon2;
-    List<MutablePair<Player, Integer>> ranking;
 
 
     @BeforeEach
-    public void setup() {
+    void setup() {
         game = new Game();
         smugglers = new Smugglers(2, 3, Arrays.asList(Color.RED, Color.BLUE), 2, 1, 2);
         player = new Player("TestPlayer", Color.RED, 1);
         player1 = new Player("Giovanni", Color.RED, 1);
         player2 = new Player("Allegra", Color.GREEN, 1);
-        ranking = new ArrayList<>();
+        List<MutablePair<Player, Integer>> ranking = new ArrayList<>();
         ranking.add(new MutablePair<>(player1, 0));
         ranking.add(new MutablePair<>(player2, 1));
         game.setRanking(ranking);
@@ -52,12 +50,12 @@ public class DeclareCannonPowerStateTest {
     }
 
     @Test
-    public void testStateToString() {
+    void testStateToString() {
         assertEquals("Declare Cannon Power Smugglers",  state.stateToString());
     }
 
     @Test
-    public void testDeclareDoubleCannonWithFunctionFrontAddsTwo() {
+    void testDeclareDoubleCannonWithFunctionFrontAddsTwo() {
         int initialAvailability = battery.getAvailability();
         double initialCannonPower = state.getCannonPower();
         state.declareDoubleCannon(player1, cannon, battery);
@@ -66,21 +64,21 @@ public class DeclareCannonPowerStateTest {
     }
 
     @Test
-    public void testDeclareDoubleCannonWithFunctionFrontAddsOne() {
+    void testDeclareDoubleCannonWithFunctionFrontAddsOne() {
         double initialCannonPower = state.getCannonPower();
         state.declareDoubleCannon(player1, cannon2, battery);
         assertEquals(initialCannonPower + 1, state.getCannonPower(), "Non aggiunta 2 di Cannon Power");
     }
 
     @Test
-    public void testDeclareDoubleCannonWithWrongPlayer() {
+    void testDeclareDoubleCannonWithWrongPlayer() {
         assertThrows(IllegalStateException.class, () -> {
             state.declareDoubleCannon(player2, cannon, battery);
         });
     }
 
     @Test
-    public void testDeclareDoubleCannonThrowsIfBatteryUnavailable() {
+    void testDeclareDoubleCannonThrowsIfBatteryUnavailable() {
         battery.setAvailable(0);
         assertThrows(IllegalArgumentException.class, () -> {
             state.declareDoubleCannon(player1, cannon, battery);
@@ -88,7 +86,7 @@ public class DeclareCannonPowerStateTest {
     }
 
     @Test
-    public void testDeselectDoubleCannonWithFunctionFrontAddsTwo() {
+    void testDeselectDoubleCannonWithFunctionFrontAddsTwo() {
         battery.setAvailable(1);
         double initialCannonPower = state.getCannonPower();
         state.declareDoubleCannon(player1, cannon, battery);
@@ -97,7 +95,7 @@ public class DeclareCannonPowerStateTest {
     }
 
     @Test
-    public void testDeselectDoubleCannonWithFunctionFrontAddsOne() {
+    void testDeselectDoubleCannonWithFunctionFrontAddsOne() {
         battery.setAvailable(1);
         double initialCannonPower = state.getCannonPower();
         state.declareDoubleCannon(player1, cannon2, battery);
@@ -106,7 +104,7 @@ public class DeclareCannonPowerStateTest {
     }
 
     @Test
-    public void testDeselectDoubleCannonRestoresBattery() {
+    void testDeselectDoubleCannonRestoresBattery() {
         battery.setAvailable(1);
         state.declareDoubleCannon(player1, cannon, battery);
         state.deselectDoubleCannon(player1, cannon, battery);
@@ -114,14 +112,14 @@ public class DeclareCannonPowerStateTest {
     }
 
     @Test
-    public void testDeselectDoubleCannonWithWrongPlayer() {
+    void testDeselectDoubleCannonWithWrongPlayer() {
         assertThrows(IllegalStateException.class, () -> {
             state.deselectDoubleCannon(player2, cannon, battery);
         });
     }
 
     @Test
-    public void testDeselectDoubleCannonThrowsIfBatteryUnavailable() {
+    void testDeselectDoubleCannonThrowsIfBatteryUnavailable() {
         battery.setAvailable(2);
         assertThrows(IllegalArgumentException.class, () -> {
             state.deselectDoubleCannon(player1, cannon, battery);
@@ -129,7 +127,7 @@ public class DeclareCannonPowerStateTest {
     }
 
     @Test
-    public void testReadyTie() {
+    void testReadyTie() {
         smugglers.playCard(game);
         battery.setAvailable(1);
         state.declareDoubleCannon(player1, cannon, battery);
@@ -139,7 +137,7 @@ public class DeclareCannonPowerStateTest {
     }
 
     @Test
-    public void testReadyVictory() {
+    void testReadyVictory() {
         smugglers.playCard(game);
         battery.setAvailable(2);
         state.declareDoubleCannon(player1, cannon, battery);
@@ -149,14 +147,14 @@ public class DeclareCannonPowerStateTest {
     }
 
     @Test
-    public void testReadyDefeat() {
+    void testReadyDefeat() {
         smugglers.playCard(game);
         state.ready(player1);
         assertEquals("DefeatSmugglersState", game.getCurrState().getClass().getSimpleName(), "Lo stato del gioco non è quello corretto.");
     }
 
     @Test
-    public void testReadyWithWrongPlayer() {
+    void testReadyWithWrongPlayer() {
         assertThrows(IllegalStateException.class, () -> {
             state.ready(player2);
         });
@@ -188,12 +186,10 @@ public class DeclareCannonPowerStateTest {
         assertThrows(IllegalStateException.class, () -> state.deselectDoubleEngine(player, null));
         assertThrows(IllegalStateException.class, () -> state.deselectDoubleEngine(player, null, null));
         assertThrows(IllegalStateException.class, () -> state.drawCard(player));
+        assertThrows(IllegalStateException.class, () -> state.finishShip(player, 0));
         assertThrows(IllegalStateException.class, () -> state.leaveComponent(player));
         assertThrows(IllegalStateException.class, () -> state.pass(player));
         assertThrows(IllegalStateException.class, () -> state.pickDeck(player, 0));
-        assertThrows(IllegalStateException.class, () -> state.printBookedComponent(player));
-        assertThrows(IllegalStateException.class, () -> state.printTookComponent(player));
-        assertThrows(IllegalStateException.class, () -> state.printUncoveredComponent(player));
         assertThrows(IllegalStateException.class, () -> state.putComponent(player, 0, 0));
         assertThrows(IllegalStateException.class, () -> state.removeAstronaut(player, null));
         assertThrows(IllegalStateException.class, () -> state.removeBattery(player, null));
@@ -204,5 +200,7 @@ public class DeclareCannonPowerStateTest {
         assertThrows(IllegalStateException.class, () -> state.takeBookedComponent(player, 0));
         assertThrows(IllegalStateException.class, () -> state.takeUncoveredComponent(player, 0));
         assertThrows(IllegalStateException.class, () -> state.throwDices(player));
+        assertThrows(IllegalStateException.class, () -> state.throwComponent(player));
+        assertThrows(IllegalStateException.class, () -> state.choosePartShip(player, 0));
     }
 }

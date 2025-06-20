@@ -23,7 +23,7 @@ import org.example.States.DrawCardState;
 
 public class PlanetCargo extends PlanetsState{
     private final PropertyChangeSupport support = new PropertyChangeSupport(this);
-    List<Player> readyPlayer;
+    private final List<Player> readyPlayer;
 
     public PlanetCargo(Game game, Planets card) {
         super(game, card);
@@ -177,6 +177,9 @@ public class PlanetCargo extends PlanetsState{
     public AdventureCard drawCard(Player player) {throw new IllegalStateException("Wrong State");}
 
     @Override
+    public void finishShip(Player player, int position) {throw new IllegalStateException("Wrong State");}
+
+    @Override
     public void leaveComponent(Player player) {
         throw new IllegalStateException("Wrong State");
     }
@@ -214,23 +217,15 @@ public class PlanetCargo extends PlanetsState{
     public void throwDices(Player player) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public String printBookedComponent(Player player) {
-        throw new IllegalStateException("Wrong State");
-    }
-
-    @Override
-    public String printTookComponent(Player player) {
-        throw new IllegalStateException("Wrong State");
-    }
-
-    @Override
-    public String printUncoveredComponent(Player player) {
-        throw new IllegalStateException("Wrong State");
-    }
-
-    @Override
     public String takeUncoveredComponent(Player player, int index) {
         throw new IllegalStateException("Wrong State");
     }
+
+    @Override
+    public void throwComponent(Player player) {throw new IllegalStateException("Wrong State");}
+
+    @Override
+    public void choosePartShip(Player player, int choice) {throw new IllegalStateException("Wrong State");}
+
 }
 

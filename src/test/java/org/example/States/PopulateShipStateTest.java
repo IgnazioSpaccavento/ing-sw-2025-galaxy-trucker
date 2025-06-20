@@ -16,11 +16,10 @@ import static org.example.EnumerationType.ConnectionType.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class PopulateShipStateTest {
-    Game game;
-    PopulateShipState state;
-    Player player, player2;
-    Cabine cabin, cabin2, cabinNoAlien;
-    List<MutablePair<Player, Integer>> ranking;
+    private Game game;
+    private PopulateShipState state;
+    private Player player, player2;
+    private Cabine cabin, cabin2, cabinNoAlien;
 
     @BeforeEach
     void setUp() {
@@ -39,7 +38,7 @@ public class PopulateShipStateTest {
         player.getShip().putComponent(0, 1, cabin2);
         player.getShip().putComponent(3, 1, supportBrown);
         player.getShip().putComponent(5, 5, cabinNoAlien);
-        ranking = new ArrayList<>();
+        List<MutablePair<Player, Integer>> ranking = new ArrayList<>();
         ranking.add(new MutablePair<>(player, 1));
         ranking.add(new MutablePair<>(player2, 2));
         game.setRanking(ranking);
@@ -49,19 +48,6 @@ public class PopulateShipStateTest {
     void testStateToString() {
         assertEquals("Populate Ship State", state.stateToString());
     }
-
-//    @Test
-//    void testGetAvailableCommands() {
-//        assertEquals("""
-//                  quit                   - Exit the game
-//                  state                  - Shows the current game status
-//                  chat                   - Send a message to the chat
-//                  print ship             - Display a visualization of your ship
-//                  print ship legend      - Show components legend
-//                  chooseCabine - Change from Astronaut to an alien
-//                  ready
-//                """,state.getAvailableCommands());
-//    }
 
     @Test
     void testChooseCabin() {
@@ -139,12 +125,10 @@ public class PopulateShipStateTest {
         assertThrows(IllegalStateException.class, () -> state.deselectDoubleEngine(player, null));
         assertThrows(IllegalStateException.class, () -> state.deselectDoubleEngine(player, null, null));
         assertThrows(IllegalStateException.class, () -> state.drawCard(player));
+        assertThrows(IllegalStateException.class, () -> state.finishShip(player, 0));
         assertThrows(IllegalStateException.class, () -> state.leaveComponent(player));
         assertThrows(IllegalStateException.class, () -> state.pass(player));
         assertThrows(IllegalStateException.class, () -> state.pickDeck(player, 0));
-        assertThrows(IllegalStateException.class, () -> state.printBookedComponent(player));
-        assertThrows(IllegalStateException.class, () -> state.printTookComponent(player));
-        assertThrows(IllegalStateException.class, () -> state.printUncoveredComponent(player));
         assertThrows(IllegalStateException.class, () -> state.putComponent(player, 0, 0));
         assertThrows(IllegalStateException.class, () -> state.removeAstronaut(player, null));
         assertThrows(IllegalStateException.class, () -> state.removeBattery(player, null));

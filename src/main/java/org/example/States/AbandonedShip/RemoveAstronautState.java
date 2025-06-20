@@ -9,20 +9,15 @@ import java.util.List;
 
 import org.example.AdventureCard.AbandonedShip;
 import org.example.AdventureCard.AdventureCard;
-import org.example.Components.BatteryComponent;
-import org.example.Components.Cabine;
-import org.example.Components.CargoHold;
-import org.example.Components.DoubleCannon;
-import org.example.Components.DoubleEngine;
-import org.example.Components.SingleCannon;
+import org.example.Components.*;
 import org.example.DataStructures.MutablePair;
 import org.example.Game;
 import org.example.Player;
 
 public class RemoveAstronautState extends AbandonedShipState {
     private final PropertyChangeSupport support = new PropertyChangeSupport(this);
-    int astronautRemoved;
-    HashMap<Cabine, Integer> tempAstronauts;
+    private int astronautRemoved;
+    private final HashMap<Cabine, Integer> tempAstronauts;
 
     public RemoveAstronautState(Game game, AbandonedShip card) {
         super(game);
@@ -75,6 +70,12 @@ public class RemoveAstronautState extends AbandonedShipState {
         }
         support.firePropertyChange(null, null, null);
     }
+
+    @Override
+    public void throwComponent(Player player) {throw new IllegalStateException("Wrong State");}
+
+    @Override
+    public void choosePartShip(Player player, int choice) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void removeAstronaut(Player player, Cabine cabine) {
@@ -191,6 +192,9 @@ public class RemoveAstronautState extends AbandonedShipState {
     }
 
     @Override
+    public void finishShip(Player player, int position) {throw new IllegalStateException("Wrong State");}
+
+    @Override
     public void leaveComponent(Player player) {
         throw new IllegalStateException("Wrong State");
     }
@@ -242,21 +246,6 @@ public class RemoveAstronautState extends AbandonedShipState {
 
     @Override
     public void throwDices(Player player) {
-        throw new IllegalStateException("Wrong State");
-    }
-
-    @Override
-    public String printBookedComponent(Player player) {
-        throw new IllegalStateException("Wrong State");
-    }
-
-    @Override
-    public String printTookComponent(Player player) {
-        throw new IllegalStateException("Wrong State");
-    }
-
-    @Override
-    public String printUncoveredComponent(Player player) {
         throw new IllegalStateException("Wrong State");
     }
 

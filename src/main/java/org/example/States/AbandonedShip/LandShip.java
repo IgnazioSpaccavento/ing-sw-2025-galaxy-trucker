@@ -1,6 +1,5 @@
 package org.example.States.AbandonedShip;
 
-
 import java.awt.Color;
 import java.awt.Point;
 import java.beans.PropertyChangeListener;
@@ -11,12 +10,7 @@ import java.util.List;
 
 import org.example.AdventureCard.AbandonedShip;
 import org.example.AdventureCard.AdventureCard;
-import org.example.Components.BatteryComponent;
-import org.example.Components.Cabine;
-import org.example.Components.CargoHold;
-import org.example.Components.DoubleCannon;
-import org.example.Components.DoubleEngine;
-import org.example.Components.SingleCannon;
+import org.example.Components.*;
 import org.example.DataStructures.MutablePair;
 import org.example.Game;
 import org.example.GameState;
@@ -24,14 +18,14 @@ import org.example.Player;
 
 public class LandShip extends AbandonedShipState {
     private final PropertyChangeSupport support = new PropertyChangeSupport(this);
-    int currentPlayer;
-    List<Player> passPlayer;
+    private int currentPlayer;
+    private final List<Player> passPlayer;
 
     public LandShip(Game game, AbandonedShip card) {
         super(game);
+        this.card = card;
         currentPlayer = -1;
         passPlayer = new ArrayList<>();
-        this.card = card;
         playerWhoChoose = -1;
         moveToNextPlayer();
     }
@@ -109,6 +103,12 @@ public class LandShip extends AbandonedShipState {
         }
         card.nextState();
     }
+
+    @Override
+    public void throwComponent(Player player) {throw new IllegalStateException("Wrong State");}
+
+    @Override
+    public void choosePartShip(Player player, int choice) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void activate(Player player, BatteryComponent batteryComponent) {
@@ -235,6 +235,9 @@ public class LandShip extends AbandonedShipState {
     }
 
     @Override
+    public void finishShip(Player player, int position) {throw new IllegalStateException("Wrong State");}
+
+    @Override
     public void leaveComponent(Player player) {
         throw new IllegalStateException("Wrong State");
     }
@@ -286,21 +289,6 @@ public class LandShip extends AbandonedShipState {
 
     @Override
     public void throwDices(Player player) {
-        throw new IllegalStateException("Wrong State");
-    }
-
-    @Override
-    public String printBookedComponent(Player player) {
-        throw new IllegalStateException("Wrong State");
-    }
-
-    @Override
-    public String printTookComponent(Player player) {
-        throw new IllegalStateException("Wrong State");
-    }
-
-    @Override
-    public String printUncoveredComponent(Player player) {
         throw new IllegalStateException("Wrong State");
     }
 

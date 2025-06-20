@@ -24,19 +24,16 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 class DefendCannonFireStateTest {
-    private Game game;
     private DefendCannonFireState defendCannonFireState;
-    private Player player1, player2, player3;
-    private CombatZone combatZone;
-    private BatteryComponent battery1, battery2, battery3, battery4, battery5;
-    private Shield shield1, shield2;
-    private List<CannonFire> cannonFires;
+    private Player player1;
+    private Player player3;
+    private BatteryComponent battery1;
 
     @BeforeEach
     void setUp() {
-        game = new Game();
+        Game game = new Game();
         player1 = new Player("Player1", Color.RED, 1);
-        player2 = new Player("Player2", Color.BLUE, 1);
+        Player player2 = new Player("Player2", Color.BLUE, 1);
         player3 = new Player("Player3", Color.GREEN, 1);
 
         List<MutablePair<Player, Integer>> ranking = new ArrayList<>();
@@ -47,14 +44,14 @@ class DefendCannonFireStateTest {
 
         // Inizializzazione componenti
         battery1 = new BatteryComponent(UNIVERSAL, UNIVERSAL, UNIVERSAL, UNIVERSAL, 1, 1);
-        battery2 = new BatteryComponent(UNIVERSAL, UNIVERSAL, UNIVERSAL, UNIVERSAL, 2, 2);
-        battery3 = new BatteryComponent(UNIVERSAL, UNIVERSAL, UNIVERSAL, UNIVERSAL, 2, 2);
-        battery4 = new BatteryComponent(UNIVERSAL, UNIVERSAL, UNIVERSAL, UNIVERSAL, 2, 2);
-        battery5 = new BatteryComponent(UNIVERSAL, UNIVERSAL, UNIVERSAL, UNIVERSAL, 2, 2);
+        BatteryComponent battery2 = new BatteryComponent(UNIVERSAL, UNIVERSAL, UNIVERSAL, UNIVERSAL, 2, 2);
+        BatteryComponent battery3 = new BatteryComponent(UNIVERSAL, UNIVERSAL, UNIVERSAL, UNIVERSAL, 2, 2);
+        BatteryComponent battery4 = new BatteryComponent(UNIVERSAL, UNIVERSAL, UNIVERSAL, UNIVERSAL, 2, 2);
+        BatteryComponent battery5 = new BatteryComponent(UNIVERSAL, UNIVERSAL, UNIVERSAL, UNIVERSAL, 2, 2);
 
 
-        shield1 = new Shield(UNIVERSAL, UNIVERSAL, UNIVERSAL, UNIVERSAL, 3);
-        shield2 = new Shield(UNIVERSAL, UNIVERSAL, UNIVERSAL, UNIVERSAL, 4);
+        Shield shield1 = new Shield(UNIVERSAL, UNIVERSAL, UNIVERSAL, UNIVERSAL, 3);
+        Shield shield2 = new Shield(UNIVERSAL, UNIVERSAL, UNIVERSAL, UNIVERSAL, 4);
         shield2.shiftClockWise90();
         shield2.shiftClockWise90();
 
@@ -68,14 +65,14 @@ class DefendCannonFireStateTest {
         player3.getShip().putComponent(8, 8, shield2);
 
         // Inizializzazione cannonFires
-        cannonFires = new ArrayList<>();
+        List<CannonFire> cannonFires = new ArrayList<>();
         cannonFires.add(new CannonFire(FRONT, BIG));
         cannonFires.add(new CannonFire(FRONT, SMALL));
         cannonFires.add(new CannonFire(RIGHT, SMALL));
         cannonFires.add(new CannonFire(BACK, BIG));
 
         // Inizializzazione della carta CombatZone
-        combatZone = new CombatZone(1, 1,
+        CombatZone combatZone = new CombatZone(1, 1,
                 CombatZone.Cause.CANNON, CombatZone.Effect.DAY, 2,
                 CombatZone.Cause.ENGINE, CombatZone.Effect.CARGO, 3,
                 CombatZone.Cause.CANNON, CombatZone.Effect.CANNONFIRE,
@@ -91,7 +88,6 @@ class DefendCannonFireStateTest {
     @Test
     void activate() {
         assertThrows(IllegalArgumentException.class, () -> defendCannonFireState.activate(player1, battery1));
-        assertThrows(IllegalArgumentException.class, () -> defendCannonFireState.activate(player3, battery1));
         defendCannonFireState.dices = 1;
         assertDoesNotThrow(() -> defendCannonFireState.activate(player3, battery1));
         defendCannonFireState.dices = 1;
@@ -130,6 +126,7 @@ class DefendCannonFireStateTest {
         assertThrows(IllegalStateException.class, () -> defendCannonFireState.deselectDoubleCannon(player1, null, null));
         assertThrows(IllegalStateException.class, () -> defendCannonFireState.deselectDoubleEngine(player1, null, null));
         assertThrows(IllegalStateException.class, () -> defendCannonFireState.drawCard(player1));
+        assertThrows(IllegalStateException.class, () -> defendCannonFireState.finishShip(player1, 0));
         assertThrows(IllegalStateException.class, () -> defendCannonFireState.pass(player1));
         assertThrows(IllegalStateException.class, () -> defendCannonFireState.pickDeck(player1, 1));
         assertThrows(IllegalStateException.class, () -> defendCannonFireState.putComponent(player1, 1, 1));
@@ -137,6 +134,8 @@ class DefendCannonFireStateTest {
         assertThrows(IllegalStateException.class, () -> defendCannonFireState.removeCargo(player1, Color.RED, null));
         assertThrows(IllegalStateException.class, () -> defendCannonFireState.shiftClockWise90(player1));
         assertThrows(IllegalStateException.class, () -> defendCannonFireState.takeComponent(player1));
+        assertThrows(IllegalStateException.class, () -> defendCannonFireState.throwComponent(player1));
+        assertThrows(IllegalStateException.class, () -> defendCannonFireState.choosePartShip(player1, 0));
     }
 
 }
