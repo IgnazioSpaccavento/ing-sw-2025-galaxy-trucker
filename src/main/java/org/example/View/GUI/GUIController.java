@@ -15,6 +15,7 @@ import javafx.stage.Stage;
 import javafx.util.Duration;
 import org.example.View.ViewController;
 
+import java.beans.PropertyChangeEvent;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
 
@@ -986,6 +987,16 @@ public class GUIController implements ViewController {
     }
 
     @Override
+    public void updateGameView() {
+
+    }
+
+    @Override
+    public void setGameContext(Object game, Object player) {
+
+    }
+
+    @Override
     public int selectFromOptions(String prompt, List<String> options) {
         selectOptionFuture = new CompletableFuture<>();
         Platform.runLater(() -> {
@@ -1250,5 +1261,10 @@ public class GUIController implements ViewController {
             }
         }
         System.out.println("=======================================");
+    }
+
+    @Override
+    public void propertyChange(PropertyChangeEvent evt) {
+
     }
 }
