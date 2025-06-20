@@ -19,6 +19,7 @@
 /Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/test/java/org/example/View/TUI/TUIViewTest.java
 /Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/test/java/org/example/States/Slavers/ChooseToAttackStateTest.java
 /Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/test/java/org/example/States/MeteorSwarm/DefendSmallMeteorTest.java
+/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/test/java/org/example/View/TUI/StateViews/ShipBuildingStateTUIViewTest.java
 /Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/test/java/org/example/View/TUI/StateViews/AbandonedShipTUIViewTest.java
 /Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/test/java/org/example/States/AbandonedStation/LandStationTest.java
 /Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/test/java/org/example/States/Pirates/SmallCannonFireStateTest.java

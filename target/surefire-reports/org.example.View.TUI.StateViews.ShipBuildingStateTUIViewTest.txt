@@ -1,0 +1,13 @@
+-------------------------------------------------------------------------------
+Test set: org.example.View.TUI.StateViews.ShipBuildingStateTUIViewTest
+-------------------------------------------------------------------------------
+Tests run: 1, Failures: 0, Errors: 1, Skipped: 0, Time elapsed: 0.053 s <<< FAILURE! -- in org.example.View.TUI.StateViews.ShipBuildingStateTUIViewTest
+org.example.View.TUI.StateViews.ShipBuildingStateTUIViewTest.testShipBuildingStateRendering -- Time elapsed: 0.037 s <<< ERROR!
+java.lang.NullPointerException: Cannot invoke "org.example.States.ShipBuildingState.getUncoveredComponents()" because the return value of "org.example.Game.getCurrState()" is null
+	at org.example.View.TUI.StateViews.ShipBuildingStateTUIView.renderShipAndTookComponent(ShipBuildingStateTUIView.java:100)
+	at org.example.View.TUI.StateViews.ShipBuildingStateTUIView.render(ShipBuildingStateTUIView.java:54)
+	at org.example.View.TUI.StateViews.ShipBuildingStateTUIViewTest.testShipBuildingStateRendering(ShipBuildingStateTUIViewTest.java:37)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1597)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1597)
+

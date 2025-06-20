@@ -43,7 +43,6 @@ org/example/States/Smugglers/DeclareCannonPowerStateTest.class
 org/example/States/Pirates/ChooseToAttackStateTest.class
 org/example/States/Planets/PlanetCargoTest.class
 org/example/GameControllerTest.class
-org/example/Components/ComponentTest.class
 org/example/AdventureCard/ExternalAttack/ExternalAttackTest.class
 org/example/AdventureCard/PlanetsTest.class
 org/example/States/AbandonedShip/RemoveAstronautStateTest.class

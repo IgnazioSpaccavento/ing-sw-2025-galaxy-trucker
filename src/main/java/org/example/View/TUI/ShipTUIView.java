@@ -1,12 +1,12 @@
 package org.example.View.TUI;
 
+import java.beans.PropertyChangeEvent;
+import java.beans.PropertyChangeListener;
+
 import org.example.Components.Component;
 import org.example.EnumerationType.ConnectionType;
 import org.example.EnumerationType.Direction;
 import org.example.Ship.Ship;
-
-import java.beans.PropertyChangeEvent;
-import java.beans.PropertyChangeListener;
 
 /**
  * View class for rendering ship representation in the TUI
