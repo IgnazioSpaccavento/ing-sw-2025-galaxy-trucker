@@ -95,7 +95,6 @@ public class Game {
 
     public void notifyAllViews(String eventType, String... params) {
         List<VirtualView> toRemove = new ArrayList<>();
-
         for (VirtualView view : connectedViews) {
             try {
                 switch (eventType) {
@@ -223,6 +222,7 @@ public class Game {
     public void setDeck(Stack<AdventureCard> deck) {this.deck = deck;}
 
     public void setAvailableComponents(Stack<Component> components) {
+
         availableComponent = components;
         if (gameInitialized) {
             notifyComponentsUpdated();

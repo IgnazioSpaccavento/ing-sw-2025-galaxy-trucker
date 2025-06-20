@@ -76,6 +76,7 @@ public abstract class Ship{
             bookedComponents.set(1, component);
         }
     }
+
     public List<Component> getBookedComponents(){return bookedComponents;}
 
     public Component getBookedComponent(int i){

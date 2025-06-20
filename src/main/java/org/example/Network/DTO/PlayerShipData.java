@@ -2,8 +2,10 @@ package org.example.Network.DTO;
 
 import java.awt.Color;
 import java.io.Serializable;
+import java.util.Arrays;
 import java.util.List;
 import java.util.ArrayList;
+import java.util.Objects;
 
 public class PlayerShipData implements Serializable {
     private static final long serialVersionUID = 1L;
@@ -13,8 +15,8 @@ public class PlayerShipData implements Serializable {
     private Color color;
     private int credit;
     private int numAstronaut;
-    private Integer tookComponent;
-    private List<Integer> bookedComponents;
+    private ComponentData tookComponent;
+    private List<ComponentData> bookedComponents;
     private ComponentData[][] shipGrid;
     private boolean isReady;
     private int position;
@@ -28,7 +30,7 @@ public class PlayerShipData implements Serializable {
 
     public PlayerShipData() {
         this.bookedComponents = new ArrayList<>();
-        this.shipGrid = new ComponentData[15][15];
+        this.shipGrid = new ComponentData[12][12];
         this.isReady = false;
         this.position = -1;
         this.cargoList = new ArrayList<>();
@@ -79,19 +81,19 @@ public class PlayerShipData implements Serializable {
         this.numAstronaut = numAstronaut;
     }
 
-    public Integer getTookComponent() {
+    public ComponentData getTookComponent() {
         return tookComponent;
     }
 
-    public void setTookComponent(Integer tookComponent) {
+    public void setTookComponent(ComponentData tookComponent) {
         this.tookComponent = tookComponent;
     }
 
-    public List<Integer> getBookedComponents() {
+    public List<ComponentData> getBookedComponents() {
         return bookedComponents;
     }
 
-    public void setBookedComponents(List<Integer> bookedComponents) {
+    public void setBookedComponents(List<ComponentData> bookedComponents) {
         this.bookedComponents = bookedComponents != null ? bookedComponents : new ArrayList<>();
     }
 
@@ -160,25 +162,25 @@ public class PlayerShipData implements Serializable {
     }
 
     public boolean isHasTookComponent() {
-        return hasTookComponent;
+        return tookComponent != null;
     }
 
     public void setHasTookComponent(boolean hasTookComponent) {
         this.hasTookComponent = hasTookComponent;
     }
 
-    public void addBookedComponent(int componentId) {
+    public void addBookedComponent(ComponentData component) {
         if (bookedComponents == null) {
             bookedComponents = new ArrayList<>();
         }
-        if (!bookedComponents.contains(componentId)) {
-            bookedComponents.add(componentId);
+        if (!bookedComponents.contains(component)) {
+            bookedComponents.add(component);
         }
     }
 
     public void removeBookedComponent(int componentId) {
         if (bookedComponents != null) {
-            bookedComponents.remove(Integer.valueOf(componentId));
+            bookedComponents.removeIf(comp -> comp.getId() == componentId);
         }
     }
 
@@ -195,8 +197,7 @@ public class PlayerShipData implements Serializable {
     }
 
     public void clearTookComponent() {
-        this.tookComponent = null;
-        this.hasTookComponent = false;
+        tookComponent = null;
     }
 
     public boolean isValidPosition(int x, int y) {
@@ -214,6 +215,18 @@ public class PlayerShipData implements Serializable {
         if (isValidPosition(x, y)) {
             shipGrid[x][y] = component;
         }
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) return true;
+        if (!(obj instanceof PlayerShipData)) return false;
+
+        PlayerShipData other = (PlayerShipData) obj;
+        return Objects.equals(playerNickname, other.playerNickname) &&
+                Objects.equals(tookComponent, other.tookComponent) &&
+                Objects.equals(bookedComponents, other.bookedComponents) &&
+                Arrays.deepEquals(shipGrid, other.shipGrid);
     }
 
     @Override

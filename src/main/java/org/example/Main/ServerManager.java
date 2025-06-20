@@ -17,6 +17,11 @@ import java.util.Queue;
 
 import org.example.AdventureCard.AdventureCard;
 import org.example.Components.*;
+import org.example.Components.BatteryComponent;
+import org.example.Components.Cabine;
+import org.example.Components.CargoHold;
+import org.example.Components.DoubleCannon;
+import org.example.Components.DoubleEngine;
 import org.example.Game;
 import org.example.GameController;
 import org.example.GameState;
@@ -293,12 +298,6 @@ public class ServerManager {
             synchronized (clientMap) {
                 clientMap.put(nickname, client);
             }
-
-            try {
-                client.receiveMessage("> Connected!");
-            } catch (RemoteException e) {
-                manageDisconnection(client);
-            }
         }
 
         synchronized (clients) {
@@ -445,11 +444,9 @@ public class ServerManager {
         VirtualView client = clientMap.get(nickname);
         try {
             controller.bookComponent(player);
-            try {
-                client.receiveMessage("Component booked successfully!");
-            } catch (RemoteException e) {
-                manageDisconnection(client);
-            }
+            game.notifyShipUpdated(nickname);
+            game.notifyComponentsUpdated();
+            game.notifyAllViews("refresh");
         } catch (IllegalStateException | IllegalCallerException | NullPointerException e) {
             try {
                 client.receiveError(e.getMessage());
@@ -725,7 +722,6 @@ public class ServerManager {
         VirtualView client = clientMap.get(nickname);
         try {
             controller.leaveComponent(player);
-            game.notifyShipUpdated(nickname);
             try {
                 client.receiveMessage("Component left successfully!");
             } catch (RemoteException e) {
@@ -857,7 +853,6 @@ public class ServerManager {
         VirtualView client = clientMap.get(nickname);
         try {
             controller.shiftClockWise90(player);
-            game.notifyShipUpdated(nickname);
             try {
                 client.receiveMessage("Component rotated successfully!");
             } catch (RemoteException e) {
@@ -947,7 +942,6 @@ public class ServerManager {
             if (client != null) {
                 client.receiveError(e.getMessage());
             }
-            throw new RemoteException("Error taking component: " + e.getMessage());
         }
     }
 

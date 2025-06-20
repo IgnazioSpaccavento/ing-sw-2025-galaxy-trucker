@@ -1,13 +1,12 @@
 package org.example.Network.Client;
 
 import org.example.Components.*;
+import org.example.Network.TCPCommand.TCPCommand;
 import org.example.View.ViewController;
 import org.example.View.TUI.TUIController;
 import org.example.Game;
 import org.example.Player;
 import java.awt.Color;
-import java.util.Timer;
-import java.util.TimerTask;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -27,6 +26,7 @@ public class TCPClient {
     private boolean gameContextSet = false;
 
 
+
     public TCPClient(Socket socket, ViewController ui) throws IOException {
         this.socket = socket;
         this.ui = ui;
@@ -38,46 +38,44 @@ public class TCPClient {
         }
     }
 
+
     public void run() throws IOException {
         isConnected = true;
 
-        Thread listener = new Thread(this::listenToServer);
-        listener.setDaemon(true);
-        listener.start();
+        // Server/Client
+        new Thread(() -> {
+            try {
+                String message;
+                while (isConnected && (message = in.readLine()) != null) {
+                    handleServerMessage(message);
+                }
+            } catch (IOException e) {
+                if (isConnected) {
+                    ui.displayError("Connection lost: " + e.getMessage());
+                }
+            }
+        }).start();
 
-
-        ui.displayMessage("Connected! Type commands or 'quit' to exit.");
-
+        // Client/Server
         String input;
         do {
-            input = ui.getUserInput("> ");
+            input = ui.getUserInput("");
             if (input != null && !input.isEmpty()) {
                 if (input.equals("quit")) {
                     break;
                 }
-                sendCommand(input);
+                if (isConnected) {
+                    out.println(input);
+                }
             }
         } while (isConnected);
 
         cleanup();
     }
 
-    private void listenToServer() {
-        try {
-            String message;
-            while (isConnected && (message = in.readLine()) != null) {
-                handleServerMessage(message);
-            }
-        } catch (IOException e) {
-            if (isConnected) {
-                ui.displayError("Connection lost: " + e.getMessage());
-            }
-        }
-    }
-
     private void handleServerMessage(String message) {
-        if (message.startsWith("NOTIFICATION:")) {
-            String notificationContent = message.substring(13);
+        if (message.startsWith("NOTIFICATION")) {
+            String notificationContent = message.substring(12);
 
             if (notificationContent.startsWith("COMPONENT_TAKEN:")) {
                 String componentInfo = notificationContent.substring(16);
@@ -94,9 +92,40 @@ public class TCPClient {
             } else {
                 ui.displayMessage(notificationContent);
             }
-        } else if (message.startsWith("ERROR:")) {
-            ui.displayError(message.substring(6));
-        } else if (message.startsWith("GAME_STATE:")) {
+        }
+        else if (message.startsWith("ERROR")) {
+            ui.displayError(message.substring(5));
+        }
+        else if(message.equals("MODE_SELECTION")){
+            ui.displayMessage("1 -> Join existing game");
+            ui.displayMessage("2 -> Create new game");
+            ui.displayMessage("Choose (1-2)");
+        }
+        else if (message.equals("GAME_NAME")){
+            ui.displayMessage("Enter new game name:");
+        }
+        else if (message.equals("ACTIVE_GAMES_START")){
+            ui.displayMessage("Active rooms:");
+        }
+        else if (message.equals("SELECT_GAME")){
+            ui.displayMessage("Enter game name to join:");
+        }
+        else if (message.equals("COLOR_SELECTION_START")) {
+            ui.displayMessage("Please select your color:");
+        }
+        else if (message.startsWith("COLOR_OPTION ")) {
+            String[] parts = message.split(" ", 4);
+            if (parts.length >= 4) {
+                String index = parts[1];
+                String colorName = parts[3];
+                ui.displayMessage(index + " -> " + colorName);
+            }
+
+        }
+        else if (message.equals("COLOR_SELECTION_END")) {
+            ui.displayMessage("Choose:");
+        }
+        else if (message.startsWith("GAME_STATE:")) {
             String newState = message.substring(11);
             ui.displayMessage("Game state: " + newState);
             updateLocalGameState(newState);
@@ -108,7 +137,7 @@ public class TCPClient {
                     Thread.currentThread().interrupt();
                 }
             }).start();
-        } else if (message.startsWith("SHIP_UPDATE:")) {
+        } else if (message.startsWith("x_UPDATE:")) {
             String playerNick = message.substring(12);
 
             if (associatedPlayer != null && playerNick.equals(associatedPlayer.getNickname())) {
@@ -370,12 +399,6 @@ public class TCPClient {
     private void requestGameSnapshot() {
         if (associatedPlayer != null && gameName != null) {
             String command = "REQUEST_SNAPSHOT " + gameName + " " + associatedPlayer.getNickname();
-            out.println(command);
-        }
-    }
-
-    private void sendCommand(String command) {
-        if (isConnected) {
             out.println(command);
         }
     }

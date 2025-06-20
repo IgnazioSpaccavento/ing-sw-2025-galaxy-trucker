@@ -17,7 +17,7 @@ public class GameStateSnapshot implements Serializable {
     private Map<String, PlayerShipData> allPlayersData;
     private long timestamp;
     private int componentsCount;
-    private List<ComponentData> bookedComponents;
+    private List<Integer> bookedComponents;
     private ComponentData tookComponent;
     private List<ComponentData> uncoveredComponents;
     private int decksCount;
@@ -104,11 +104,11 @@ public class GameStateSnapshot implements Serializable {
         this.componentsCount = componentsCount;
     }
 
-    public List<ComponentData> getBookedComponents() {
+    public List<Integer> getBookedComponents() {
         return bookedComponents;
     }
 
-    public void setBookedComponents(List<ComponentData> bookedComponents) {
+    public void setBookedComponents(List<Integer> bookedComponents) {
         this.bookedComponents = bookedComponents != null ? bookedComponents : new ArrayList<>();
     }
 
@@ -150,6 +150,15 @@ public class GameStateSnapshot implements Serializable {
     public boolean isValid() {
         return stateName != null && !stateName.trim().isEmpty() &&
                 level > 0 && numPlayers > 0;
+    }
+
+    public boolean isConsistent() {
+        if (playerShip == null) return false;
+
+        if (tookComponent != null && playerShip.getTookComponent() == null)
+            return false;
+
+        return true;
     }
 
     @Override
