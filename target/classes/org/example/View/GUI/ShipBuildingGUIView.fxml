@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<StackPane xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.View.GUI.GUIController">
+
+    <!-- Sfondo -->
+    <ImageView fx:id="background" pickOnBounds="true" preserveRatio="false">
+        <image>
+            <Image url="@../../../../images/playersetupbackground.jpg" />
+        </image>
+    </ImageView>
+
+    <!-- Container principale -->
+    <VBox alignment="CENTER" spacing="0" style="-fx-background-color: transparent;">
+
+        <!-- Container principale orizzontale -->
+        <HBox alignment="CENTER" spacing="20" prefWidth="1200" prefHeight="800">
+
+            <!-- Pannello sinistro - Griglia tessere -->
+            <VBox alignment="TOP_CENTER" spacing="10" prefWidth="600">
+
+                <!-- Titolo griglia -->
+                <Label style="-fx-text-fill: white; -fx-font-size: 20px; -fx-font-weight: bold; -fx-background-color: rgba(0,0,0,0.7); -fx-padding: 10; -fx-background-radius: 10;"
+                       text="Component Tiles" />
+
+                <!-- ScrollPane per contenere la griglia -->
+                <ScrollPane fx:id="shipTilesScrollPane"
+                            prefWidth="580" prefHeight="700"
+                            style="-fx-background: rgba(0,0,0,0.8); -fx-background-color: rgba(0,0,0,0.8);"
+                            fitToWidth="true" fitToHeight="false"
+                            hbarPolicy="NEVER" vbarPolicy="AS_NEEDED">
+
+                    <!-- GridPane per le tessere (13 colonne x 12 righe = 156 tessere) -->
+                    <GridPane fx:id="shipTilesGridPane"
+                              alignment="CENTER"
+                              hgap="2" vgap="2"
+                              style="-fx-background-color: rgba(0,0,0,0.9); -fx-padding: 10;">
+                        <!-- Le tessere verranno aggiunte dinamicamente dal controller -->
+                    </GridPane>
+
+                </ScrollPane>
+
+            </VBox>
+
+            <!-- Pannello destro - Immagine navicella -->
+            <VBox alignment="CENTER" spacing="15" prefWidth="500">
+
+                <!-- Titolo navicella -->
+                <Label style="-fx-text-fill: white; -fx-font-size: 20px; -fx-font-weight: bold; -fx-background-color: rgba(0,0,0,0.7); -fx-padding: 10; -fx-background-radius: 10;"
+                       text="Your Spaceship" />
+
+                <!-- Container per l'immagine della navicella -->
+                <VBox alignment="CENTER" spacing="10"
+                      style="-fx-background-color: rgba(0,0,0,0.8); -fx-padding: 20; -fx-background-radius: 15;"
+                      prefWidth="450" prefHeight="600">
+
+                    <!-- Immagine della navicella -->
+                    <ImageView fx:id="shipImageView"
+                               fitWidth="400" fitHeight="500"
+                               preserveRatio="true"
+                               smooth="true">
+                        <image>
+                            <Image url="@../../../../images/cardboard-1.jpg" />
+                        </image>
+                    </ImageView>
+
+                    <!-- Info sulla navicella -->
+                    <VBox alignment="CENTER" spacing="5"
+                          style="-fx-background-color: rgba(255,255,255,0.1); -fx-padding: 10; -fx-background-radius: 8;">
+                        <Label fx:id="shipInfoLabel"
+                               style="-fx-text-fill: yellow; -fx-font-size: 14px; -fx-text-alignment: center;"
+                               text="Click on tiles to add components to your ship" />
+                    </VBox>
+
+                </VBox>
+
+                <!-- Bottoni di controllo -->
+                <HBox alignment="CENTER" spacing="15">
+                    <Button fx:id="finishBuildingButton"
+                            text="Finish Building"
+                            onAction="#handleShipFinishBuilding"
+                            style="-fx-background-color: linear-gradient(to bottom, #4CAF50, #45a049); -fx-text-fill: white; -fx-font-size: 14px; -fx-font-family: 'Baloo Da 2 ExtraBold'; -fx-background-radius: 20; -fx-padding: 10 20;" />
+
+                    <Button fx:id="resetShipButton"
+                            text="Reset Ship"
+                            onAction="#handleShipResetShip"
+                            style="-fx-background-color: linear-gradient(to bottom, #FF5722, #E64A19); -fx-text-fill: white; -fx-font-size: 14px; -fx-font-family: 'Baloo Da 2 ExtraBold'; -fx-background-radius: 20; -fx-padding: 10 20;" />
+
+                    <Button fx:id="backToLobbyButton"
+                            text="Back to Lobby"
+                            onAction="#handleShipBackToLobby"
+                            style="-fx-background-color: linear-gradient(to bottom, #808080, #606060); -fx-text-fill: white; -fx-font-size: 14px; -fx-font-family: 'Baloo Da 2 ExtraBold'; -fx-background-radius: 20; -fx-padding: 10 20;" />
+                </HBox>
+
+            </VBox>
+
+        </HBox>
+
+        <!-- Barra di stato in basso -->
+        <HBox alignment="CENTER" spacing="20"
+              style="-fx-background-color: rgba(0,0,0,0.8); -fx-padding: 10;"
+              prefWidth="1200">
+
+            <Label fx:id="buildingStatusLabel"
+                   style="-fx-text-fill: white; -fx-font-size: 14px;"
+                   text="Ready to build your spaceship!" />
+
+            <Label fx:id="selectedTileLabel"
+                   style="-fx-text-fill: yellow; -fx-font-size: 14px;"
+                   text="No tile selected" />
+
+            <Label fx:id="componentsCountLabel"
+                   style="-fx-text-fill: #cccccc; -fx-font-size: 12px;"
+                   text="Components used: 0/156" />
+
+        </HBox>
+
+    </VBox>
+
+</StackPane>
