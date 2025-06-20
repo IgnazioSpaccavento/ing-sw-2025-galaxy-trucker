@@ -31,11 +31,19 @@ public class TUIRenderer {
     public static final String COLOR_BRIGHT_WHITE = "\u001B[97m";
     public static final String COLOR_BRIGHT_BLACK = "\u001B[90m";
     
+    // Sistema operativo detection per ottimizzazioni specifiche
+    private static final boolean IS_WINDOWS = System.getProperty("os.name").toLowerCase().contains("windows");
+    private static final boolean USE_OPTIMIZED_CLEARING = true;
+    
     private final TUIScreenBuffer screenBuffer;
     private final TUIView tuiView;
     private final Game game;
     private final Player player;
     private final Terminal terminal; // JLine Terminal per output ottimizzato
+    
+    // Double buffering per evitare flickering
+    private String lastRenderedContent = "";
+    private boolean firstRender = true;
     
     private long lastRenderTime;
     private String currentInputPrompt = "";
@@ -121,14 +129,22 @@ public class TUIRenderer {
         try {
             if (terminal != null) {
                 // Usa JLine per output ottimizzato
-                clearGameArea();
-                terminal.writer().print(content);
+                if (IS_WINDOWS && USE_OPTIMIZED_CLEARING) {
+                    optimizedWindowsOutput(content);
+                } else {
+                    clearGameArea();
+                    terminal.writer().print(content);
+                }
                 positionCursorForInput();
                 terminal.writer().flush();
             } else {
                 // Fallback al sistema standard
-                clearGameArea();
-                System.out.print(content);
+                if (IS_WINDOWS && USE_OPTIMIZED_CLEARING) {
+                    optimizedWindowsOutput(content);
+                } else {
+                    clearGameArea();
+                    System.out.print(content);
+                }
                 positionCursorForInput();
                 System.out.flush();
             }
@@ -136,6 +152,52 @@ public class TUIRenderer {
             // Fallback in caso di errore
             System.out.print(content);
             System.out.flush();
+        }
+    }
+
+    /**
+     * Output ottimizzato per Windows che minimizza il flickering
+     */
+    private void optimizedWindowsOutput(String content) {
+        try {
+            // Su Windows, evita il clear completo dello schermo
+            if (firstRender || !content.equals(lastRenderedContent)) {
+                if (firstRender) {
+                    // Solo al primo render, pulisce lo schermo
+                    String clearCommand = "\033[2J\033[H";
+                    if (terminal != null) {
+                        terminal.writer().print(clearCommand);
+                    } else {
+                        System.out.print(clearCommand);
+                    }
+                    firstRender = false;
+                } else {
+                    // Nei render successivi, va semplicemente all'inizio
+                    String homeCommand = "\033[H";
+                    if (terminal != null) {
+                        terminal.writer().print(homeCommand);
+                    } else {
+                        System.out.print(homeCommand);
+                    }
+                }
+                
+                // Scrive il nuovo contenuto
+                if (terminal != null) {
+                    terminal.writer().print(content);
+                } else {
+                    System.out.print(content);
+                }
+                
+                lastRenderedContent = content;
+            }
+        } catch (Exception e) {
+            // Fallback al metodo standard
+            clearGameArea();
+            if (terminal != null) {
+                terminal.writer().print(content);
+            } else {
+                System.out.print(content);
+            }
         }
     }
 
@@ -401,16 +463,26 @@ public class TUIRenderer {
     }
 
     /**
-     * Pulisce l'area di gioco mantenendo l'input bar
+     * Pulisce l'area di gioco mantenendo l'input bar (versione ottimizzata per Windows)
      */
     private void clearGameArea() {
         try {
-            String clearCommand = "\033[2J\033[H"; // Pulisce schermo e va all'inizio
-            
-            if (terminal != null) {
-                terminal.writer().print(clearCommand);
+            if (IS_WINDOWS && USE_OPTIMIZED_CLEARING && !firstRender) {
+                // Su Windows, dopo il primo render, usa solo il comando home
+                String homeCommand = "\033[H";
+                if (terminal != null) {
+                    terminal.writer().print(homeCommand);
+                } else {
+                    System.out.print(homeCommand);
+                }
             } else {
-                System.out.print(clearCommand);
+                // Comando completo per altri OS o primo render
+                String clearCommand = "\033[2J\033[H";
+                if (terminal != null) {
+                    terminal.writer().print(clearCommand);
+                } else {
+                    System.out.print(clearCommand);
+                }
             }
         } catch (Exception e) {
             // Fallback: pulisce con metodo standard

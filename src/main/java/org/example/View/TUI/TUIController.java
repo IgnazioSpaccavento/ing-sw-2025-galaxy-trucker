@@ -16,6 +16,10 @@ import org.jline.terminal.Terminal;
 import org.jline.terminal.TerminalBuilder;
 
 public class TUIController implements ViewController {
+    // Ottimizzazioni specifiche per Windows
+    private static final boolean IS_WINDOWS = System.getProperty("os.name").toLowerCase().contains("windows");
+    private boolean useAlternateScreenBuffer = IS_WINDOWS;
+    
     private final Scanner scanner;
     private TUIView tuiView;
     private Game game;
@@ -24,7 +28,7 @@ public class TUIController implements ViewController {
     TUIRenderer renderer;
     TUIRenderThread renderThread;
 
-    // JLine components per performance migliori
+    // JLine components per terminale avanzato
     Terminal terminal;
     private LineReader lineReader;
     private boolean useJLine = true;
@@ -32,10 +36,34 @@ public class TUIController implements ViewController {
     private boolean isRemoteClient = false;
     private boolean isInitialized = false;
 
-
     public TUIController() {
-        scanner = new Scanner(System.in);
+        this.scanner = new Scanner(System.in);
         initializeJLine();
+        
+        // Su Windows, inizializza ottimizzazioni specifiche
+        if (IS_WINDOWS) {
+            initializeWindowsOptimizations();
+        }
+    }
+
+    /**
+     * Inizializza ottimizzazioni specifiche per Windows
+     */
+    private void initializeWindowsOptimizations() {
+        try {
+            if (terminal != null && useAlternateScreenBuffer) {
+                // Attiva il buffer alternativo dello schermo per ridurre il flickering
+                terminal.writer().print("\033[?1049h"); // Entra nel buffer alternativo
+                terminal.writer().flush();
+                
+                // Disabilita il cursore lampeggiante
+                terminal.writer().print("\033[?25l");
+                terminal.writer().flush();
+            }
+        } catch (Exception e) {
+            System.err.println("Warning: Could not initialize Windows optimizations: " + e.getMessage());
+            useAlternateScreenBuffer = false;
+        }
     }
 
     /**
@@ -107,7 +135,7 @@ public class TUIController implements ViewController {
     }
 
     /**
-     * Inizializza il sistema di rendering a 60 FPS con JLine
+     * Inizializza il sistema di rendering a 60 FPS con JLine e ottimizzazioni Windows
      */
     private void initializeRenderingSystem() {
         try {
@@ -125,6 +153,14 @@ public class TUIController implements ViewController {
             int[] terminalSize = getTerminalSize();
             int width = terminalSize[0];
             int height = terminalSize[1] - 1; // -1 per la barra di input
+
+            // Su Windows, applica ottimizzazioni aggiuntive
+            if (IS_WINDOWS && terminal != null) {
+                // Configura il terminale per ridurre il flickering
+                terminal.writer().print("\033[?7h");  // Abilita line wrapping
+                terminal.writer().print("\033[?25l"); // Nasconde il cursore durante il rendering
+                terminal.writer().flush();
+            }
 
             // Crea il nuovo renderer e thread con dimensioni ottimali
             renderer = new TUIRenderer(tuiView, game, player, width, height, terminal);
@@ -516,15 +552,28 @@ public class TUIController implements ViewController {
     }
 
     /**
-     * Pulisce le risorse JLine
+     * Pulizia migliorata con supporto per Windows
      */
     private void cleanupJLine() {
         try {
             if (terminal != null) {
+                // Su Windows, ripristina le impostazioni del terminale
+                if (IS_WINDOWS) {
+                    if (useAlternateScreenBuffer) {
+                        // Esce dal buffer alternativo
+                        terminal.writer().print("\033[?1049l");
+                        terminal.writer().flush();
+                    }
+                    
+                    // Riabilita il cursore
+                    terminal.writer().print("\033[?25h");
+                    terminal.writer().flush();
+                }
+                
                 terminal.close();
             }
         } catch (IOException e) {
-            System.err.println("Error closing JLine terminal: " + e.getMessage());
+            System.err.println("Error during JLine cleanup: " + e.getMessage());
         }
     }
 

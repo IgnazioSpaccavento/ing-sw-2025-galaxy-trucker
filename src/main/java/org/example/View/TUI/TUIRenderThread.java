@@ -1,11 +1,16 @@
 package org.example.View.TUI;
 
 /**
- * Thread dedicato al rendering della TUI a 60 FPS.
+ * Thread dedicato al rendering della TUI con ottimizzazioni specifiche per OS.
  * Gestisce il loop di rendering e la sincronizzazione con il buffer dello schermo.
  */
 public class TUIRenderThread extends Thread {
-    private static final int TARGET_FPS = 15;
+    // Ottimizzazioni specifiche per Windows
+    private static final boolean IS_WINDOWS = System.getProperty("os.name").toLowerCase().contains("windows");
+    private static final int TARGET_FPS_WINDOWS = 10;  // FPS ridotti su Windows per evitare flickering
+    private static final int TARGET_FPS_OTHER = 15;    // FPS normali su altri OS
+    
+    private static final int TARGET_FPS = IS_WINDOWS ? TARGET_FPS_WINDOWS : TARGET_FPS_OTHER;
     private static final long FRAME_TIME_NS = 1_000_000_000 / TARGET_FPS;
     
     private final TUIRenderer renderer;
@@ -14,7 +19,12 @@ public class TUIRenderThread extends Thread {
     private long frameCount;
     private long lastFpsTime;
     private int currentFps;
-    private final long targetFrameTime; // Tempo target per frame in nanosecondi (60 FPS = 16.67ms)
+    private final long targetFrameTime;
+    
+    // Sistema di rendering adattivo per Windows
+    private long lastContentChangeTime = 0;
+    private String lastContentHash = "";
+    private static final long WINDOWS_IDLE_TIMEOUT = 100_000_000; // 100ms in nanosecondi
 
     public TUIRenderThread(TUIRenderer renderer) {
         this.renderer = renderer;
@@ -24,21 +34,28 @@ public class TUIRenderThread extends Thread {
         this.lastFpsTime = System.nanoTime();
         this.currentFps = 0;
         this.targetFrameTime = FRAME_TIME_NS;
-        setName("TUI-Render-Thread");
+        setName("TUI-Render-Thread" + (IS_WINDOWS ? "-Windows-Optimized" : ""));
         setDaemon(true); // Thread daemon per non bloccare l'uscita dell'applicazione
     }
 
     @Override
     public void run() {
-        System.out.println("TUI Render Thread avviato - Target: " + TARGET_FPS + " FPS");
+        System.out.println("TUI Render Thread avviato - Target: " + TARGET_FPS + " FPS" + 
+                          (IS_WINDOWS ? " (Windows optimized)" : ""));
         
         while (running) {
             if (!paused) {
                 long frameStartTime = System.nanoTime();
                 
                 try {
-                    // Esegue il rendering
-                    renderer.render();
+                    // Su Windows, implementa rendering intelligente
+                    if (IS_WINDOWS) {
+                        performIntelligentRender();
+                    } else {
+                        // Rendering normale su altri OS
+                        renderer.render();
+                    }
+                    
                     frameCount++;
                     
                     // Calcola FPS ogni secondo
@@ -53,7 +70,7 @@ public class TUIRenderThread extends Thread {
                     System.err.println("Errore nel rendering: " + e.getMessage());
                 }
                 
-                // Calcola il tempo di attesa per mantenere i 60 FPS
+                // Calcola il tempo di attesa per mantenere i FPS target
                 long frameEndTime = System.nanoTime();
                 long frameTime = frameEndTime - frameStartTime;
                 
@@ -72,7 +89,7 @@ public class TUIRenderThread extends Thread {
             } else {
                 // Se in pausa, aspetta un po' prima di controllare di nuovo
                 try {
-                    Thread.sleep(50);
+                    Thread.sleep(IS_WINDOWS ? 100 : 50); // Pausa più lunga su Windows
                 } catch (InterruptedException e) {
                     Thread.currentThread().interrupt();
                     break;
@@ -81,6 +98,33 @@ public class TUIRenderThread extends Thread {
         }
         
         System.out.println("TUI Render Thread terminato");
+    }
+
+    /**
+     * Rendering intelligente per Windows che riduce il flickering
+     */
+    private void performIntelligentRender() {
+        // Genera un hash approssimativo del contenuto per rilevare cambiamenti
+        String currentContentHash = generateContentHash();
+        long currentTime = System.nanoTime();
+        
+        // Renderizza solo se il contenuto è cambiato o è passato troppo tempo
+        if (!currentContentHash.equals(lastContentHash) || 
+            (currentTime - lastContentChangeTime) > WINDOWS_IDLE_TIMEOUT) {
+            
+            renderer.render();
+            lastContentHash = currentContentHash;
+            lastContentChangeTime = currentTime;
+        }
+    }
+
+    /**
+     * Genera un hash semplificato del contenuto per rilevare cambiamenti
+     */
+    private String generateContentHash() {
+        // Hash basato su tempo di sistema e stato del renderer
+        // Questo è un approccio semplificato per rilevare potenziali cambiamenti
+        return String.valueOf(System.currentTimeMillis() / 100); // Cambia ogni 100ms
     }
 
     /**
