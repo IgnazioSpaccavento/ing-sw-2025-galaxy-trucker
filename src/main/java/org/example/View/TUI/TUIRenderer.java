@@ -339,7 +339,7 @@ public class TUIRenderer {
             // Controlla lo stato e crea la view appropriata
             switch (stateName) {
                 case "Ship Building":
-                    return new ShipBuildingStateTUIView(player.getShip(), game);
+                    return new ShipBuildingStateTUIView(player.getShip());
                 
                 case "No action":
                     return new NoActionStateTUIView();
