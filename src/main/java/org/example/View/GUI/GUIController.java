@@ -110,6 +110,7 @@ public class GUIController implements ViewController {
 
     private Stage shipBuildingStage;
 
+
     @FXML
     public void initialize() {
         allMainContentPanes = new ArrayList<>(Arrays.asList(

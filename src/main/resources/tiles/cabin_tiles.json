@@ -1,0 +1,172 @@
+[
+    {
+        "id": 35,
+        "topConnector": "SM",
+        "rightConnector": "SM",
+        "bottomConnector": "U",
+        "leftConnector": "S",
+        "@type": "cabin",
+        "isCentral": false,
+        "imagePath": "/images/35.jpg"
+    },
+    {
+        "id": 36,
+        "topConnector": "S",
+        "rightConnector": "D",
+        "bottomConnector": "S",
+        "leftConnector": "S",
+        "@type": "cabin",
+        "isCentral": false,
+        "imagePath": "/images/36.jpg"
+    },
+    {
+        "id": 37,
+        "topConnector": "S",
+        "rightConnector": "D",
+        "bottomConnector": "D",
+        "leftConnector": "S",
+        "@type": "cabin",
+        "isCentral": false,
+        "imagePath": "/images/37.jpg"
+    },
+    {
+        "id": 38,
+        "topConnector": "D",
+        "rightConnector": "SM",
+        "bottomConnector": "SM",
+        "leftConnector": "S",
+        "@type": "cabin",
+        "isCentral": false,
+        "imagePath": "/images/38.jpg"
+    },
+    {
+        "id": 39,
+        "topConnector": "D",
+        "rightConnector": "S",
+        "bottomConnector": "SM",
+        "leftConnector": "S",
+        "@type": "cabin",
+        "isCentral": false,
+        "imagePath": "/images/39.jpg"
+    },
+    {
+        "id": 40,
+        "topConnector": "D",
+        "rightConnector": "S",
+        "bottomConnector": "D",
+        "leftConnector": "S",
+        "@type": "cabin",
+        "isCentral": false,
+        "imagePath": "/images/40.jpg"
+    },
+    {
+        "id": 41,
+        "topConnector": "SM",
+        "rightConnector": "S",
+        "bottomConnector": "U",
+        "leftConnector": "D",
+        "@type": "cabin",
+        "isCentral": false,
+        "imagePath": "/images/41.jpg"
+    },
+    {
+        "id": 42,
+        "topConnector": "S",
+        "rightConnector": "D",
+        "bottomConnector": "SM",
+        "leftConnector": "D",
+        "@type": "cabin",
+        "isCentral": false,
+        "imagePath": "/images/42.jpg"
+    },
+    {
+        "id": 43,
+        "topConnector": "D",
+        "rightConnector": "S",
+        "bottomConnector": "D",
+        "leftConnector": "D",
+        "@type": "cabin",
+        "isCentral": false,
+        "imagePath": "/images/43.jpg"
+    },
+    {
+        "id": 44,
+        "topConnector": "U",
+        "rightConnector": "SM",
+        "bottomConnector": "SM",
+        "leftConnector": "D",
+        "@type": "cabin",
+        "isCentral": false,
+        "imagePath": "/images/44.jpg"
+    },
+    {
+        "id": 45,
+        "topConnector": "SM",
+        "rightConnector": "S",
+        "bottomConnector": "SM",
+        "leftConnector": "U",
+        "@type": "cabin",
+        "isCentral": false,
+        "imagePath": "/images/45.jpg"
+    },
+    {
+        "id": 46,
+        "topConnector": "SM",
+        "rightConnector": "S",
+        "bottomConnector": "S",
+        "leftConnector": "U",
+        "@type": "cabin",
+        "isCentral": false,
+        "imagePath": "/images/46.jpg"
+    },
+    {
+        "id": 47,
+        "topConnector": "SM",
+        "rightConnector": "D",
+        "bottomConnector": "SM",
+        "leftConnector": "U",
+        "@type": "cabin",
+        "isCentral": false,
+        "imagePath": "/images/47.jpg"
+    },
+    {
+        "id": 48,
+        "topConnector": "S",
+        "rightConnector": "SM",
+        "bottomConnector": "S",
+        "leftConnector": "U",
+        "@type": "cabin",
+        "isCentral": false,
+        "imagePath": "/images/48.jpg"
+    },
+    {
+        "id": 49,
+        "topConnector": "S",
+        "rightConnector": "SM",
+        "bottomConnector": "D",
+        "leftConnector": "U",
+        "@type": "cabin",
+        "isCentral": false,
+        "imagePath": "/images/49.jpg"
+    },
+    {
+        "id": 50,
+        "topConnector": "D",
+        "rightConnector": "SM",
+        "bottomConnector": "D",
+        "leftConnector": "U",
+        "@type": "cabin",
+        "isCentral": false,
+        "imagePath": "/images/50.jpg"
+    },
+    {
+        "id": 51,
+        "topConnector": "D",
+        "rightConnector": "D",
+        "bottomConnector": "SM",
+        "leftConnector": "U",
+        "@type": "cabin",
+        "isCentral": false,
+        "imagePath": "/images/51.jpg"
+    }
+]
