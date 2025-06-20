@@ -554,15 +554,6 @@ public class TUIController implements ViewController {
     }
 
     /**
-     * Abilita/disabilita le informazioni di debug del renderer
-     */
-    public void setDebugMode(boolean enabled) {
-        if (renderer != null) {
-            renderer.setShowDebugInfo(enabled);
-        }
-    }
-
-    /**
      * Ottiene gli FPS correnti del renderer
      */
     public int getCurrentFps() {

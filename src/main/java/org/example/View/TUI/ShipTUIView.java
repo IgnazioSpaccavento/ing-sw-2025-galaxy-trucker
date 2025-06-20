@@ -5,10 +5,13 @@ import org.example.EnumerationType.ConnectionType;
 import org.example.EnumerationType.Direction;
 import org.example.Ship.Ship;
 
+import java.beans.PropertyChangeEvent;
+import java.beans.PropertyChangeListener;
+
 /**
  * View class for rendering ship representation in the TUI
  */
-public class ShipTUIView {
+public class ShipTUIView implements PropertyChangeListener {
     private final Ship ship;
 
     public ShipTUIView(Ship ship) {
@@ -178,5 +181,10 @@ public class ShipTUIView {
                 Left/Right: 3=Universal 2=Double 1=Single ←→=Function │=Smooth
                 ═══════════════════════════════════════
                 """;
+    }
+
+    @Override
+    public void propertyChange(PropertyChangeEvent evt) {
+
     }
 }
