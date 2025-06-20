@@ -1,15 +1,218 @@
 package org.example.View.TUI.StateViews;
 
 import org.example.Components.Component;
-import org.example.Ship.Ship;
 import org.example.EnumerationType.ConnectionType;
 import org.example.EnumerationType.Direction;
+import org.example.Game;
+import org.example.Player;
+import org.example.Ship.Ship;
+import org.example.View.TUI.TUIRenderer;
+import org.example.View.TUI.TUIScreenBuffer;
 
-public class ShipBuildingStateTUIView {
+public class ShipBuildingStateTUIView implements StateTUIView {
     private final Ship ship;
 
     public ShipBuildingStateTUIView(Ship ship) {
         this.ship = ship;
+    }
+
+    @Override
+    public void render(TUIScreenBuffer buffer, Game game, Player player, int startY, int maxHeight) {
+        int currentY = startY;
+        int maxY = startY + maxHeight - 1;
+
+        // Titolo dello stato
+        buffer.writeString(2, currentY, getStateTitle(), TUIRenderer.COLOR_BRIGHT_CYAN);
+        currentY += 2;
+
+        // Informazioni del giocatore
+        if (currentY < maxY) {
+            String playerInfo = String.format("Giocatore: %s | Crediti: %d | Astronauti: %d",
+                player.getNickname(), player.getCredit(), player.getShip().getNumAstronaut());
+            buffer.writeString(2, currentY, playerInfo, TUIRenderer.COLOR_BRIGHT_WHITE);
+            currentY += 2;
+        }
+
+        // Renderizza la nave e il componente preso side-by-side
+        if (currentY < maxY - 20) {
+            renderShipAndTookComponent(buffer, currentY, maxY);
+            currentY += 20; // Spazio per la nave (circa 15 righe) + margine
+        }
+
+        // Renderizza i small decks disponibili
+        if (currentY < maxY - 5) {
+            buffer.writeString(2, currentY, "📦 Small Decks disponibili:", TUIRenderer.COLOR_YELLOW);
+            currentY++;
+
+            // Assumiamo che ci siano 3 small decks per ora (puoi personalizzare)
+            String smallDecksOutput = renderSmallDecks(3);
+            String[] deckLines = smallDecksOutput.split("\n");
+            for (String line : deckLines) {
+                if (currentY >= maxY) break;
+                buffer.writeString(4, currentY, line, TUIRenderer.COLOR_CYAN);
+                currentY++;
+            }
+            currentY++;
+        }
+
+        // Renderizza i componenti prenotati (se presenti)
+        if (currentY < maxY - 3) {
+            buffer.writeString(2, currentY, "📋 Componenti prenotati:", TUIRenderer.COLOR_BRIGHT_PURPLE);
+            currentY++;
+
+            String bookedComponentOutput = renderBookedComponent();
+            String[] bookedLines = bookedComponentOutput.split("\n");
+            for (String line : bookedLines) {
+                if (currentY >= maxY) break;
+                buffer.writeString(4, currentY, line, TUIRenderer.COLOR_PURPLE);
+                currentY++;
+            }
+            currentY++;
+        }
+
+        // Comandi disponibili (se c'è spazio)
+        if (currentY < maxY - 2) {
+            buffer.writeString(2, currentY, "💡 Comandi:", TUIRenderer.COLOR_BRIGHT_CYAN);
+            currentY++;
+            String commandsOutput = renderAvailableCommands();
+            String[] commandLines = commandsOutput.split("\n");
+            for (String line : commandLines) {
+                if (currentY >= maxY) break;
+                if (!line.trim().isEmpty()) {
+                    buffer.writeString(4, currentY, line.trim(), TUIRenderer.COLOR_GREEN);
+                    currentY++;
+                }
+            }
+        }
+    }
+
+    /**
+     * Renderizza la nave a sinistra e il componente preso a destra
+     */
+    private void renderShipAndTookComponent(TUIScreenBuffer buffer, int startY, int maxY) {
+        // Ottieni le linee per il componente preso
+        String[] componentLines = renderTookComponent().split("\n");
+
+        // Calcola le dimensioni della nave
+        String[] shipLines = renderShip().split("\n");
+
+        // Determina il numero di righe da disegnare
+        int maxLines = Math.max(shipLines.length, componentLines.length);
+        maxLines = Math.min(maxLines, maxY - startY - 4); // Lascia spazio per titoli
+
+        // Renderizza la nave sulla sinistra (colonna 4)
+        // Renderizza il titolo della nave
+        buffer.writeString(4, startY, "🚀 La tua nave:", TUIRenderer.COLOR_BRIGHT_BLUE);
+
+        for (int i = 0; i < Math.min(shipLines.length, maxLines); i++) {
+            buffer.writeString(4, startY + 2 + i, shipLines[i], TUIRenderer.COLOR_WHITE);
+        }
+
+        // Renderizza il componente sulla destra (colonna 72)
+        // Renderizza il titolo del componente
+        buffer.writeString(72, startY, "🔧 Componente in mano:", TUIRenderer.COLOR_BRIGHT_GREEN);
+
+        for (int i = 0; i < Math.min(componentLines.length, maxLines); i++) {
+            buffer.writeString(72, startY + 2 + i, componentLines[i], TUIRenderer.COLOR_BRIGHT_GREEN);
+        }
+    }
+
+    /**
+     * Renderizza la nave utilizzando la stessa logica di ShipTUIView
+     */
+    private String renderShip() {
+        StringBuilder sb = new StringBuilder();
+
+        // Header con le coordinate delle colonne
+        sb.append("    ");
+        for (int col = 4; col <= 10; col++) {
+            sb.append("  ").append(col).append("  ");
+        }
+        sb.append("\n");
+
+        // Renderizza ogni riga della nave
+        for (int row = 5; row <= 9; row++) {
+            String[] rowLines = new String[]{"", "", ""};
+
+            rowLines[0] = "    ";
+            rowLines[1] = row + "   ";
+            rowLines[2] = "    ";
+
+            for (int col = 4; col <= 10; col++) {
+                org.example.Components.Component component = ship.getComponent(row, col);
+                if (component != null) {
+                    String[] compLines = renderComponent(component).split("\n");
+                    for (int i = 0; i < 3; i++) {
+                        rowLines[i] += compLines[i];
+                    }
+                } else {
+                    rowLines[0] += "      ";
+                    rowLines[1] += "      ";
+                    rowLines[2] += "      ";
+                }
+            }
+
+            for (String line : rowLines) {
+                sb.append(line).append("\n");
+            }
+        }
+
+        return sb.toString();
+    }
+
+    /**
+     * Renderizza un singolo componente utilizzando la stessa logica di ShipTUIView
+     */
+    private String renderComponent(org.example.Components.Component component) {
+        if (component == null)
+            return "      \n      \n      ";
+
+        try {
+            if (component.getClass().getSimpleName().equals("Empty")) {
+                return ".....\n.....\n.....\n";
+            }
+            if (component.getClass().getSimpleName().equals("NotPlaceble")) {
+                return "#####\n#####\n#####\n";
+            }
+
+            String result = "┌─" + getGraphicalConnectionType(component.getFront(), Direction.FRONT) + "─┐\n";
+            result += getGraphicalConnectionType(component.getLeft(), Direction.LEFT) + getComponentSymbol(component) + getGraphicalConnectionType(component.getRight(), Direction.RIGHT) + "\n";
+            result += "└─" + getGraphicalConnectionType(component.getBack(), Direction.BACK) + "─┘";
+
+            return result;
+        } catch (Exception e) {
+            return "┌────┐\n│ ER │\n└────┘";
+        }
+    }
+
+    /**
+     * Ottiene il simbolo per un componente
+     */
+    private String getComponentSymbol(org.example.Components.Component component) {
+        if (component == null)
+            return " ";
+
+        String className = component.getClass().getSimpleName();
+        return switch (className) {
+            case "Cabine" -> "🛸";
+            case "SingleCannon" -> "🔫";
+            case "DoubleCannon" -> "🔫D";
+            case "SingleEngine" -> "🚂";
+            case "DoubleEngine" -> "🚂D";
+            case "BatteryComponent" -> "🔋";
+            case "Shield" -> "🛡️";
+            case "StructuralModules" -> "⚙️";
+            case "VitalSupport" -> "👽";
+            case "CargoHold" -> "📦";
+            case "Empty" -> "⬜";
+            case "NotPlaceable" -> "❌";
+            default -> "";
+        };
+    }
+
+    @Override
+    public String getStateTitle() {
+        return "🚀 SHIP BUILDING STATE - Costruisci la tua nave! 🚀";
     }
 
     public String renderInstructions() {
@@ -78,16 +281,12 @@ public class ShipBuildingStateTUIView {
     public String renderTookComponent() {
         Component tookComponent = ship.getTookComponent();
 
-        if (tookComponent == null) {
-            return "No component taken";
+        if (tookComponent != null) {
+            String result = renderComponentWithConnections(tookComponent);
+            return result;
+        } else {
+            return "Nessun componente in mano";
         }
-
-        System.out.println("LOCAL COMPONENT - Front: " + tookComponent.getFront() +
-                " Right: " + tookComponent.getRight() +
-                " Back: " + tookComponent.getBack() +
-                " Left: " + tookComponent.getLeft());
-
-        return renderComponentWithConnections(tookComponent);
     }
 
     public String renderBookedComponent() {
@@ -98,7 +297,7 @@ public class ShipBuildingStateTUIView {
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < ship.getBookedComponents().size(); i++) {
             Component bookedComp = ship.getBookedComponents().get(i);
-            sb.append(renderComponentWithConnections(bookedComp));
+            sb.append(i).append(": ").append(renderComponentWithConnections(bookedComp));
             if (i < ship.getBookedComponents().size() - 1) {
                 sb.append("\n");
             }
@@ -143,22 +342,7 @@ public class ShipBuildingStateTUIView {
                 case FRONT, BACK -> "─";
                 case LEFT, RIGHT -> "│";
             };
-        };
-    }
-
-    public String debugRenderTookComponent() {
-        Component tookComponent = ship.getTookComponent();
-
-        if (tookComponent == null) {
-            return "No component taken";
         }
-
-        System.out.println("DEBUG TUI - Front: " + tookComponent.getFront());
-        System.out.println("DEBUG TUI - Right: " + tookComponent.getRight());
-        System.out.println("DEBUG TUI - Back: " + tookComponent.getBack());
-        System.out.println("DEBUG TUI - Left: " + tookComponent.getLeft());
-
-        return renderComponentWithConnections(tookComponent);
     }
 
     private String getComponentTypeSymbol(Component component) {

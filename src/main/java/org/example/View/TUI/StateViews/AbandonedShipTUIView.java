@@ -1,8 +1,11 @@
 package org.example.View.TUI.StateViews;
 
 import org.example.AdventureCard.AbandonedShip;
+import org.example.Game;
+import org.example.Player;
+import org.example.View.TUI.TUIScreenBuffer;
 
-public class AbandonedShipTUIView {
+public class AbandonedShipTUIView implements StateTUIView {
 
     private String feedbackMessage = "";
 
@@ -109,6 +112,11 @@ public class AbandonedShipTUIView {
         return withoutAnsi.length() + emojiCount;
     }
 
+    @Override
+    public void render(TUIScreenBuffer buffer, Game game, Player player, int startY, int maxHeight) {
+
+    }
+
     public String renderAvailableCommands() {
         return """
                   quit                   - Exit the game
@@ -118,6 +126,11 @@ public class AbandonedShipTUIView {
                   deselect double engine + battery
                   ready
                 """;
+    }
+
+    @Override
+    public String getStateTitle() {
+        return "Abandoned Ship";
     }
 
     public String renderFeedback() {

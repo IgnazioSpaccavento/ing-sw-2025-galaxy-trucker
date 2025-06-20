@@ -1,9 +1,19 @@
 package org.example.View.TUI.StateViews;
 
-public class BigCannonFireStateTUIView {
+import org.example.Game;
+import org.example.Player;
+import org.example.View.TUI.TUIScreenBuffer;
+import org.example.View.TUI.TUIView;
+
+public class BigCannonFireStateTUIView implements StateTUIView{
 
     public String renderInstructions() {
         return "BigCannonFireState State";
+    }
+
+    @Override
+    public void render(TUIScreenBuffer buffer, Game game, Player player, int startY, int maxHeight) {
+
     }
 
     public String renderAvailableCommands() {
@@ -13,5 +23,10 @@ public class BigCannonFireStateTUIView {
                   chat                   - Send a message to the chat
                   throw dices
                 """;
+    }
+
+    @Override
+    public String getStateTitle() {
+        return "";
     }
 }

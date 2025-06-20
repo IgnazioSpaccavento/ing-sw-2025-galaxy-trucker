@@ -1,15 +1,22 @@
 package org.example.States;
 
-import org.example.*;
-import org.example.AdventureCard.AdventureCard;
-import org.example.AdventureCard.CombatZone;
-import org.example.Components.*;
-import org.example.DataStructures.MutablePair;
-
-import java.awt.*;
+import java.awt.Color;
+import java.awt.Point;
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
 import java.util.List;
+
+import org.example.AdventureCard.AdventureCard;
+import org.example.AdventureCard.CombatZone;
+import org.example.Components.BatteryComponent;
+import org.example.Components.Cabine;
+import org.example.Components.CargoHold;
+import org.example.Components.DoubleCannon;
+import org.example.Components.DoubleEngine;
+import org.example.DataStructures.MutablePair;
+import org.example.Game;
+import org.example.GameState;
+import org.example.Player;
 
 public class DrawCardState extends GameState {
     private final PropertyChangeSupport support = new PropertyChangeSupport(this);

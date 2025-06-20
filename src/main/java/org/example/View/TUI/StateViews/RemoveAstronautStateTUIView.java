@@ -1,9 +1,19 @@
 package org.example.View.TUI.StateViews;
 
-public class RemoveAstronautStateTUIView {
+import org.example.Game;
+import org.example.Player;
+import org.example.View.TUI.TUIScreenBuffer;
+import org.example.View.TUI.TUIView;
+
+public class RemoveAstronautStateTUIView implements StateTUIView {
 
     public String renderInstructions() {
         return "RemoveAstronautState State";
+    }
+
+    @Override
+    public void render(TUIScreenBuffer buffer, Game game, Player player, int startY, int maxHeight) {
+
     }
 
     public String renderAvailableCommands() {
@@ -14,5 +24,10 @@ public class RemoveAstronautStateTUIView {
                   ready
                   choose cabin
                 """;
+    }
+
+    @Override
+    public String getStateTitle() {
+        return "";
     }
 }

@@ -1,18 +1,24 @@
 package org.example.States;
 
-import org.example.AdventureCard.AdventureCard;
-import org.example.Components.Component;
-import org.example.Game;
-import org.example.Components.*;
-import org.example.DataStructures.MutablePair;
-import org.example.GameState;
-import org.example.Player;
-
-import java.awt.*;
+import java.awt.Color;
+import java.awt.Point;
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
 import java.util.ArrayList;
 import java.util.List;
+
+import org.example.AdventureCard.AdventureCard;
+import org.example.Components.BatteryComponent;
+import org.example.Components.Cabine;
+import org.example.Components.CargoHold;
+import org.example.Components.Component;
+import org.example.Components.DoubleCannon;
+import org.example.Components.DoubleEngine;
+import org.example.Components.VitalSupport;
+import org.example.DataStructures.MutablePair;
+import org.example.Game;
+import org.example.GameState;
+import org.example.Player;
 
 public class PopulateShipState extends GameState {
     private final PropertyChangeSupport support = new PropertyChangeSupport(this);

@@ -6,6 +6,8 @@ import org.example.Components.*;
 import org.example.DataStructures.MutablePair;
 import org.example.Game;
 import org.example.Player;
+import org.example.View.TUI.StateViews.ChooseToAttackStateSmugglersTUIView;
+import org.example.View.TUI.StateViews.StateTUIView;
 
 import java.awt.*;
 import java.beans.PropertyChangeListener;

@@ -1,7 +1,17 @@
 package org.example.View.TUI.StateViews;
 
-public class ActivateEngineStateTUIView {
+import org.example.Game;
+import org.example.Player;
+import org.example.View.TUI.TUIScreenBuffer;
+import org.example.View.TUI.TUIView;
+
+public class ActivateEngineStateTUIView implements StateTUIView {
     private String feedbackMessage = "";
+
+    @Override
+    public void render(TUIScreenBuffer buffer, Game game, Player player, int startY, int maxHeight) {
+
+    }
 
     public String renderAvailableCommands() {
         return """
@@ -12,6 +22,11 @@ public class ActivateEngineStateTUIView {
                   deselect double engine + battery
                   ready
                 """;
+    }
+
+    @Override
+    public String getStateTitle() {
+        return "";
     }
 
     public String renderFeedback() {
