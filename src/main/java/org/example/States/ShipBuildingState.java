@@ -43,21 +43,14 @@ public class ShipBuildingState extends GameState {
     private boolean timeOut = false;
     private boolean book = false;
     private List<List<Point>> shipPart;
+    private boolean chooseShipPart = false;
 
     public ShipBuildingState(Game game) throws IOException, ParseException {
         super(game);
-        List<List<AdventureCard>> smallDecks1;
 
         this.allTheComponents = game.getAllComponents();
-        smallDecks1 = game.getSmallDecks();
+        this.smallDecks = game.getSmallDecks();
 
-        if (this.allTheComponents.isEmpty() || smallDecks1.isEmpty()) {
-            SetGame setGame = new SetGame();
-            setGame.shuffleAndPrepareComponents(game);
-            this.allTheComponents = game.getAllComponents();
-            smallDecks1 = game.getSmallDecks();
-        }
-        this.smallDecks = smallDecks1;
         uncoveredComponents = new ArrayList<>();
         initialRanking = new ArrayList<>(Collections.nCopies(game.getNumPlayers(), null));
 
@@ -118,7 +111,10 @@ public class ShipBuildingState extends GameState {
                         if (game.getLevel() == 1) {
                             throw new IllegalArgumentException("Ship has an error!");
                         } else {
-                            ship.loseComponent(i, j);
+                            shipPart = ship.loseComponent(i, j);
+                            chooseShipPart = true;
+                            game.fireTuiMessage(player.getNickname() + " you have to choose a part of the ship!");
+                            break;
                         }
                     }
                 }
@@ -181,18 +177,22 @@ public class ShipBuildingState extends GameState {
 //        game.notifyAllViews("shipUpdated", player.getNickname());
 
         if (!initialRanking.contains(null)) {
-            for (MutablePair<Player, Integer> pair : initialRanking) {
-                manageShipError(pair.getKey());
-            }
-            game.setRanking(initialRanking);
-            try {
-                game.setNewGameState(new PopulateShipState(game));
-            } catch (Exception e) {
-                game.fireTuiMessage("Error transitioning to next state: " + e.getMessage());
-            }
+            finishState();
         }
 
         support.firePropertyChange("playerReady", null, player);
+    }
+
+    public void finishState() {
+        for (MutablePair<Player, Integer> pair : initialRanking) {
+            manageShipError(pair.getKey());
+        }
+        game.setRanking(initialRanking);
+        try {
+            game.setNewGameState(new PopulateShipState(game));
+        } catch (Exception e) {
+            game.fireTuiMessage("Error transitioning to next state: " + e.getMessage());
+        }
     }
 
     @Override
@@ -432,6 +432,18 @@ public class ShipBuildingState extends GameState {
 
     @Override
     public void choosePartShip(Player player, int choice) {
+        if (!chooseShipPart) {
+            throw new IllegalStateException("You don't have to choose a part of the ship now!");
+        }
+        if (choice < 0 || choice > shipPart.size()) {
+            throw new IllegalArgumentException("index of the choice invalid");
+        }
+        game.processPlayerAction(player.getNickname(), "choosePartShip", () -> {
+            player.getShip().choosePart(shipPart.get(choice));
+            chooseShipPart = true;
+            game.fireTuiMessage("Part of the ship choose successfully!");
+            finishState();
+        });
 
     }
 

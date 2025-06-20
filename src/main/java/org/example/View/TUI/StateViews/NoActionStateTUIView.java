@@ -65,8 +65,6 @@ public class NoActionStateTUIView implements StateTUIView {
     public String renderAvailableCommands() {
         return """
                 start game            - Avvia il gioco (solo primo giocatore)
-                state                 - Mostra lo stato corrente del gioco
-                -chat <messaggio>     - Invia un messaggio nella chat
                 quit                  - Esci dal gioco
                 """;
     }

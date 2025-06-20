@@ -19,8 +19,6 @@ public class DeclareCannonStateTUIView implements StateTUIView {
     public String renderAvailableCommands() {
         return """
                   quit                   - Exit the game
-                  state                  - Shows the current game status
-                  chat                   - Send a message to the chat
                   add battery
                   declare double cannon
                   ready
