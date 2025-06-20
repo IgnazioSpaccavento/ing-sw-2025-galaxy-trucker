@@ -120,8 +120,6 @@ public class AbandonedShipTUIView implements StateTUIView {
     public String renderAvailableCommands() {
         return """
                   quit                   - Exit the game
-                  state                  - Shows the current game status
-                  chat                   - Send a message to the chat
                   choose double engine + battery
                   deselect double engine + battery
                   ready

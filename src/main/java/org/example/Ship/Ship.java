@@ -16,6 +16,8 @@ import java.beans.PropertyChangeSupport;
 import org.example.Components.*;
 import org.example.DataStructures.MutablePair;
 import static org.example.EnumerationType.ConnectionType.*;
+
+import org.example.EnumerationType.ConnectionType;
 import org.example.EnumerationType.Direction;
 
 public abstract class Ship{
@@ -136,7 +138,7 @@ public abstract class Ship{
     public void addLostComponent(Component component) {
         this.lostComponents.add(component);
     }
-    
+
     //Setters:
 
     public boolean isCorrectComponent(Class<? extends Component> type, Point point) {
@@ -147,9 +149,10 @@ public abstract class Ship{
         return false;
     }
 
-    public void loseComponent(int x, int y) {
+    public List<List<Point>> loseComponent(int x, int y) {
         List<MutablePair<Component, Point>> vitalSupports = getComponentType(VitalSupport.class);
         List<MutablePair<Component, Point>> cabins = getComponentType(Cabine.class);
+
         for (MutablePair<Component, Point> pair : vitalSupports) {
             if (pair.getKey().equals(shipMatrix[x][y])) {
                 for (MutablePair<Component, Point> pair2 : cabins) {
@@ -172,13 +175,89 @@ public abstract class Ship{
                 }
             }
         }
-        List<Component> componentsLost = new ArrayList<>();
-        componentsLost.add(shipMatrix[x][y]);
-        chainLoss();
-        lostComponents.add(shipMatrix[x][y]);
-        shipMatrix[x][y] = new Empty(SMOOTH,SMOOTH,SMOOTH,SMOOTH,-2);
 
+        ConnectionType front = shipMatrix[x][y].getFront();
+        ConnectionType back = shipMatrix[x][y].getBack();
+        ConnectionType left = shipMatrix[x][y].getLeft();
+        ConnectionType right = shipMatrix[x][y].getRight();
+
+        lostComponents.add(shipMatrix[x][y]);
+        shipMatrix[x][y] = new Empty(SMOOTH, SMOOTH, SMOOTH, SMOOTH, -2);
+
+        List<List<Point>> listPoint = new ArrayList<>();
+
+        if (!front.equals(SMOOTH) && !front.equals(FUNCTION) && x > 0 && isComponent(x - 1, y)) {
+            List<Point> newList = chainLoss(new Point(x - 1, y));
+            if (newList != null) listPoint.add(newList);
+        }
+
+        if (!back.equals(SMOOTH) && !back.equals(FUNCTION) && x < 11 && isComponent(x + 1, y)) {
+            List<Point> newList = chainLoss(new Point(x + 1, y));
+            if (newList != null && !isContained(listPoint, newList)) listPoint.add(newList);
+        }
+
+        if (!right.equals(SMOOTH) && !right.equals(FUNCTION) && y < 11 && isComponent(x, y + 1)) {
+            List<Point> newList = chainLoss(new Point(x, y + 1));
+            if (newList != null && !isContained(listPoint, newList)) listPoint.add(newList);
+        }
+
+        if (!left.equals(SMOOTH) && !left.equals(FUNCTION) && y > 0 && isComponent(x, y - 1)) {
+            List<Point> newList = chainLoss(new Point(x, y - 1));
+            if (newList != null && !isContained(listPoint, newList)) listPoint.add(newList);
+        }
+
+        return filterLostParts(listPoint);
     }
+
+    private boolean isComponent(int x, int y) {
+        int id = shipMatrix[x][y].getId();
+        return id != -1 && id != -2;
+    }
+
+    private boolean isContained(List<List<Point>> all, List<Point> candidate) {
+        for (List<Point> list : all) {
+            if (list.containsAll(candidate) && candidate.containsAll(list)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public List<List<Point>> filterLostParts(List<List<Point>> parts) {
+        List<List<Point>> survivingParts = new ArrayList<>();
+
+        if (parts.size() == 1) { // un solo gruppo
+            return parts;
+        }
+
+        List<MutablePair<Component, Point>> allCabins = getComponentType(Cabine.class);
+
+        for (List<Point> part : parts) {
+            boolean hasCabinWithAstronauts = false;
+
+            for (MutablePair<Component, Point> pair : allCabins) {
+                Point cabinPoint = pair.getValue();
+                if (part.contains(cabinPoint)) {
+                    Cabine cab = (Cabine) pair.getKey();
+                    if (cab.getNumAstronauts() > 0) {
+                        hasCabinWithAstronauts = true;
+                        break;
+                    }
+                }
+            }
+
+            if (hasCabinWithAstronauts) {
+                survivingParts.add(part);
+            } else {
+                for (Point p : part) {
+                    lostComponents.add(shipMatrix[p.x][p.y]);
+                    shipMatrix[p.x][p.y] = new Empty(SMOOTH, SMOOTH, SMOOTH, SMOOTH, -2);
+                }
+            }
+        }
+        return survivingParts;
+    }
+
 
     public void putComponent(int x, int y, Component component){
         shipMatrix[x][y] = component;
@@ -210,11 +289,10 @@ public abstract class Ship{
             adjacencyList.get(p).add(new Point(p.x, p.y+1));
     }
 
-    public void chainLoss() {
+    public List<Point> chainLoss(Point centralCabin) {
         List<Point> visited = new ArrayList<>();
         Queue<Point> queue = new ArrayDeque<>();
 
-        Point centralCabin = new Point(7, 7);
         queue.add(centralCabin);
 
         while (!queue.isEmpty()) {
@@ -234,16 +312,7 @@ public abstract class Ship{
             }
         }
 
-        for (int i = 0; i < shipMatrix.length; i++) {
-            for (int j = 0; j < shipMatrix[i].length; j++) {
-                Point currentPoint = new Point(i, j);
-                Component currentComponent = shipMatrix[i][j];
-
-                if (!visited.contains(currentPoint) && currentComponent != null && !(currentComponent.getClass().getSimpleName().equals("Empty"))) {
-                    loseComponent(i, j);
-                }
-            }
-        }
+        return visited;
     }
 
     public double getSingleCannonStrength() {
@@ -280,9 +349,9 @@ public abstract class Ship{
     public List<Color> getCargoToRemove(int num) {
         HashMap<Color, Integer> cargo = getCargoHashMap();
         List<Color> result = new ArrayList<>();
-        
+
         List<Color> colorsByValue = Arrays.asList(Color.RED, Color.YELLOW, Color.GREEN, Color.BLUE);
-        
+
         for (Color color : colorsByValue) {
             if (cargo.containsKey(color)) {
                 int count = cargo.get(color);
@@ -518,6 +587,17 @@ public abstract class Ship{
     public void forceSetComponent(int row, int col, Component component) {
         if (row >= 0 && row < shipMatrix.length && col >= 0 && col < shipMatrix[0].length) {
             this.shipMatrix[row][col] = component;
+        }
+    }
+
+    public void choosePart(List<Point> points) {
+        for (int i = 0; i < 11; i++) {
+            for (int j = 0; j < 11; j++) {
+                if (shipMatrix[i][j].getId() != -1 && !points.contains(new Point(i, j))) {
+                    lostComponents.add(shipMatrix[i][j]);
+                    shipMatrix[i][j] = new Empty(SMOOTH,SMOOTH,SMOOTH,SMOOTH,-2);
+                }
+            }
         }
     }
 }
