@@ -5,30 +5,26 @@ import org.example.Player;
 import org.example.View.TUI.TUIScreenBuffer;
 
 /**
- * Interfaccia comune per tutte le view degli stati TUI.
- * Definisce i metodi standard per il rendering nel buffer dello schermo.
+ * Interface that defines the rendering methods for specific TUI game states.
+ * Each game state can have its own implementation to show specific content.
  */
 public interface StateTUIView {
     
     /**
-     * Renderizza le informazioni specifiche dello stato nel buffer dello schermo
-     * @param buffer Il buffer dello schermo dove scrivere
-     * @param game L'istanza del gioco corrente
-     * @param player Il giocatore corrente
-     * @param startY La riga di inizio dove iniziare a scrivere
-     * @param maxHeight L'altezza massima disponibile per il rendering
+     * Renders the specific state information in the screen buffer
+     * @param buffer The screen buffer to write to
+     * @param game The current game instance
+     * @param player The current player
+     * @param startY The starting Y coordinate for rendering
+     * @param maxHeight The maximum height available for rendering
      */
     void render(TUIScreenBuffer buffer, Game game, Player player, int startY, int maxHeight);
     
-    /**
-     * Restituisce una stringa con i comandi disponibili per questo stato
-     * @return Stringa formattata con i comandi disponibili
-     */
     String renderAvailableCommands();
-    
+
     /**
-     * Restituisce il titolo/descrizione dello stato
-     * @return Stringa con il titolo dello stato
+     * Returns the title/description of the state
+     * @return String with the state title
      */
     String getStateTitle();
 } 

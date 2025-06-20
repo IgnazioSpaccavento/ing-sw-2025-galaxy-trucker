@@ -1,5 +1,8 @@
 package org.example.View.TUI.StateViews;
 
+import java.awt.Color;
+import java.util.List;
+
 import org.example.Components.Component;
 import org.example.EnumerationType.ConnectionType;
 import org.example.EnumerationType.Direction;
@@ -18,13 +21,23 @@ public class ShipBuildingStateTUIView implements StateTUIView {
 
     @Override
     public void render(TUIScreenBuffer buffer, Game game, Player player, int startY, int maxHeight) {
+        Ship ship = player.getShip();
         int currentY = startY;
         int maxY = startY + maxHeight - 1;
 
-        // Titolo dello stato
-        buffer.writeString(2, currentY, getStateTitle(), TUIRenderer.COLOR_BRIGHT_CYAN);
+        // Ship construction header
+        buffer.writeString(2, currentY, "=== SHIP CONSTRUCTION ===", TUIRenderer.COLOR_BRIGHT_CYAN);
         currentY += 2;
-
+        
+        // Available cargo space
+        List<Color> cargo = ship.getCargo();
+        buffer.writeString(2, currentY, "Cargo: " + cargo.size() + " items", TUIRenderer.COLOR_WHITE);
+        currentY += 2;
+        
+        // Components section
+        buffer.writeString(2, currentY, "Ship components:", TUIRenderer.COLOR_BRIGHT_CYAN);
+        currentY++;
+        
         // Informazioni del giocatore
         if (currentY < maxY) {
             String playerInfo = String.format("Giocatore: %s | Crediti: %d | Astronauti: %d",
@@ -70,20 +83,19 @@ public class ShipBuildingStateTUIView implements StateTUIView {
             currentY++;
         }
 
-        // Comandi disponibili (se c'è spazio)
-        if (currentY < maxY - 2) {
-            buffer.writeString(2, currentY, "💡 Comandi:", TUIRenderer.COLOR_BRIGHT_CYAN);
+        // Commands section (if there's space)
+        if (currentY < maxY - 4) {
+            buffer.writeString(2, currentY, "💡 Commands:", TUIRenderer.COLOR_BRIGHT_CYAN);
             currentY++;
-            String commandsOutput = renderAvailableCommands();
-            String[] commandLines = commandsOutput.split("\n");
-            for (String line : commandLines) {
-                if (currentY >= maxY) break;
-                if (!line.trim().isEmpty()) {
-                    buffer.writeString(4, currentY, line.trim(), TUIRenderer.COLOR_GREEN);
-                    currentY++;
-                }
-            }
+            buffer.writeString(4, currentY++, "take <component> - Take a component from the deck", TUIRenderer.COLOR_GREEN);
+            buffer.writeString(4, currentY++, "put <component> - Place a component on the ship", TUIRenderer.COLOR_GREEN);
+            buffer.writeString(4, currentY++, "ready - Finish building the ship", TUIRenderer.COLOR_GREEN);
         }
+    }
+
+    @Override
+    public String renderAvailableCommands() {
+        return "";
     }
 
     /**
@@ -212,24 +224,11 @@ public class ShipBuildingStateTUIView implements StateTUIView {
 
     @Override
     public String getStateTitle() {
-        return "🚀 SHIP BUILDING STATE - Costruisci la tua nave! 🚀";
+        return "🚀 SHIP CONSTRUCTION - Build your ship! 🚀";
     }
 
     public String renderInstructions() {
         return "Ship Building State!";
-    }
-
-    public String renderAvailableCommands() {
-        return """
-                  quit                   - Exit the game
-                  take component            - Take a component from the deck
-                  book component            - Book a component
-                  take booked component     - Get a reserved component (requires index)
-                  put component             - Place a component on the ship (requires coordinates)
-                  shift component           - Rotate the current component
-                  leave component           - Discard the current component
-                  ready                     - Report that you have finished building the ship
-                """;
     }
 
     public String renderSmallDecks(int numSmallDecks) {

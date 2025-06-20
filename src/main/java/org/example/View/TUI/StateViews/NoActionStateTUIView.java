@@ -36,9 +36,9 @@ public class NoActionStateTUIView implements StateTUIView {
             currentY += 2;
         }
         
-        // Comandi disponibili
+        // Available commands (if there's space)
         if (currentY < maxY - 2) {
-            buffer.writeString(2, currentY, "💡 Comandi disponibili:", TUIRenderer.COLOR_BRIGHT_CYAN);
+            buffer.writeString(2, currentY, "💡 Available commands:", TUIRenderer.COLOR_BRIGHT_CYAN);
             currentY++;
             String commandsOutput = renderAvailableCommands();
             String[] commandLines = commandsOutput.split("\n");
@@ -53,21 +53,17 @@ public class NoActionStateTUIView implements StateTUIView {
     }
 
     @Override
+    public String renderAvailableCommands() {
+        return "";
+    }
+
+    @Override
     public String getStateTitle() {
-        return "⏳ NO ACTION STATE - In attesa ⏳";
+        return "⏸️ NO ACTION - Waiting for other players ⏸️";
     }
     
     public String renderInstructions() {
         return "No Action State!";
     }
 
-    @Override
-    public String renderAvailableCommands() {
-        return """
-                start game            - Avvia il gioco (solo primo giocatore)
-                state                 - Mostra lo stato corrente del gioco
-                -chat <messaggio>     - Invia un messaggio nella chat
-                quit                  - Esci dal gioco
-                """;
-    }
 }

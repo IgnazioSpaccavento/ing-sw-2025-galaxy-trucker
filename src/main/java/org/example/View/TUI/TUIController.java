@@ -310,7 +310,7 @@ public class TUIController implements ViewController {
                         // Il rendering avviene automaticamente a 60 FPS
                     } else {
                         // Se il nuovo sistema non è disponibile, prova a reinizializzarlo
-                        displayError("Sistema di rendering non attivo, tentativo di reinizializzazione...");
+                        displayError("Rendering system not active, attempting reinitialization...");
                         initializeRenderingSystem();
                     }
                 }
@@ -379,9 +379,14 @@ public class TUIController implements ViewController {
             }
         } catch (Exception e) {
             System.err.println("Error reading input: " + e.getMessage());
-            // Pulisce la barra di input in caso di errore
-            if (renderer != null) {
-                renderer.updateInputText("", "");
+            // Clear the input bar in case of error
+            if (terminal != null) {
+                try {
+                    terminal.writer().print("\033[" + (terminal.getHeight()) + ";1H\033[K");
+                    terminal.flush();
+                } catch (Exception ex) {
+                    // Ignore cleanup errors
+                }
             }
             return "";
         }
@@ -642,16 +647,5 @@ public class TUIController implements ViewController {
 
     public boolean isReady() {
         return isInitialized && game != null && player != null && tuiView != null;
-    }
-
-    /**
-     * Ottiene le informazioni sul terminale JLine
-     */
-    public String getTerminalInfo() {
-        if (terminal != null) {
-            return String.format("JLine Terminal: %dx%d, Type: %s",
-                terminal.getWidth(), terminal.getHeight(), terminal.getType());
-        }
-        return "Standard Terminal (JLine not available)";
     }
 }
