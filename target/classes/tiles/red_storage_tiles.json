@@ -1,0 +1,101 @@
+[
+    {
+        "id": 62,
+        "topConnector": "SM",
+        "rightConnector": "D",
+        "bottomConnector": "S",
+        "leftConnector": "U",
+        "@type": "cargoHold",
+        "capacity": 1,
+        "isSpecial": true,
+        "imagePath": "/images/62.jpg"
+    },
+    {
+        "id": 63,
+        "topConnector": "SM",
+        "rightConnector": "U",
+        "bottomConnector": "SM",
+        "leftConnector": "U",
+        "@type": "cargoHold",
+        "capacity": 1,
+        "isSpecial": true,
+        "imagePath": "/images/63.jpg"
+    },
+    {
+        "id": 64,
+        "topConnector": "S",
+        "rightConnector": "S",
+        "bottomConnector": "S",
+        "leftConnector": "U",
+        "@type": "cargoHold",
+        "capacity": 1,
+        "isSpecial": true,
+        "imagePath": "/images/64.jpg"
+    },
+    {
+        "id": 65,
+        "topConnector": "D",
+        "rightConnector": "S",
+        "bottomConnector": "SM",
+        "leftConnector": "U",
+        "@type": "cargoHold",
+        "capacity": 1,
+        "isSpecial": true,
+        "imagePath": "/images/65.jpg"
+    },
+    {
+        "id": 66,
+        "topConnector": "D",
+        "rightConnector": "D",
+        "bottomConnector": "D",
+        "leftConnector": "U",
+        "@type": "cargoHold",
+        "capacity": 1,
+        "isSpecial": true,
+        "imagePath": "/images/66.jpg"
+    },
+    {
+        "id": 67,
+        "topConnector": "U",
+        "rightConnector": "SM",
+        "bottomConnector": "SM",
+        "leftConnector": "U",
+        "@type": "cargoHold",
+        "capacity": 1,
+        "isSpecial": true,
+        "imagePath": "/images/67.jpg"
+    },
+    {
+        "id": 68,
+        "topConnector": "SM",
+        "rightConnector": "SM",
+        "bottomConnector": "SM",
+        "leftConnector": "S",
+        "@type": "cargoHold",
+        "capacity": 2,
+        "isSpecial": true,
+        "imagePath": "/images/68.jpg"
+    },
+    {
+        "id": 69,
+        "topConnector": "SM",
+        "rightConnector": "D",
+        "bottomConnector": "SM",
+        "leftConnector": "S",
+        "@type": "cargoHold",
+        "capacity": 2,
+        "isSpecial": true,
+        "imagePath": "/images/69.jpg"
+    },
+    {
+        "id": 70,
+        "topConnector": "SM",
+        "rightConnector": "SM",
+        "bottomConnector": "SM",
+        "leftConnector": "D",
+        "@type": "cargoHold",
+        "capacity": 2,
+        "isSpecial": true,
+        "imagePath": "/images/70.jpg"
+    }
+]

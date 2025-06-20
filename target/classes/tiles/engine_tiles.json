@@ -1,0 +1,302 @@
+[
+    {
+        "id": 71,
+        "topConnector": "SM",
+        "rightConnector": "U",
+        "bottomConnector": "F",
+        "leftConnector": "SM",
+        "@type": "engine",
+        "isDouble": 0,
+        "imagePath": "/images/71.jpg"
+    },
+    {
+        "id": 72,
+        "topConnector": "SM",
+        "rightConnector": "U",
+        "bottomConnector": "F",
+        "leftConnector": "SM",
+        "@type": "engine",
+        "isDouble": 0,
+        "imagePath": "/images/72.jpg"
+    },
+    {
+        "id": 73,
+        "topConnector": "S",
+        "rightConnector": "SM",
+        "bottomConnector": "F",
+        "leftConnector": "SM",
+        "@type": "engine",
+        "isDouble": 0,
+        "imagePath": "/images/73.jpg"
+    },
+    {
+        "id": 74,
+        "topConnector": "S",
+        "rightConnector": "SM",
+        "bottomConnector": "F",
+        "leftConnector": "SM",
+        "@type": "engine",
+        "isDouble": 0,
+        "imagePath": "/images/74.jpg"
+    },
+    {
+        "id": 75,
+        "topConnector": "S",
+        "rightConnector": "S",
+        "bottomConnector": "F",
+        "leftConnector": "SM",
+        "@type": "engine",
+        "isDouble": 0,
+        "imagePath": "/images/75.jpg"
+    },
+    {
+        "id": 76,
+        "topConnector": "D",
+        "rightConnector": "SM",
+        "bottomConnector": "F",
+        "leftConnector": "SM",
+        "@type": "engine",
+        "isDouble": 0,
+        "imagePath": "/images/76.jpg"
+    },
+    {
+        "id": 77,
+        "topConnector": "D",
+        "rightConnector": "SM",
+        "bottomConnector": "F",
+        "leftConnector": "SM",
+        "@type": "engine",
+        "isDouble": 0,
+        "imagePath": "/images/77.jpg"
+    },
+    {
+        "id": 78,
+        "topConnector": "D",
+        "rightConnector": "U",
+        "bottomConnector": "F",
+        "leftConnector": "SM",
+        "@type": "engine",
+        "isDouble": 0,
+        "imagePath": "/images/78.jpg"
+    },
+    {
+        "id": 79,
+        "topConnector": "U",
+        "rightConnector": "D",
+        "bottomConnector": "F",
+        "leftConnector": "SM",
+        "@type": "engine",
+        "isDouble": 0,
+        "imagePath": "/images/79.jpg"
+    },
+    {
+        "id": 80,
+        "topConnector": "SM",
+        "rightConnector": "U",
+        "bottomConnector": "F",
+        "leftConnector": "S",
+        "@type": "engine",
+        "isDouble": 0,
+        "imagePath": "/images/80.jpg"
+    },
+    {
+        "id": 81,
+        "topConnector": "D",
+        "rightConnector": "S",
+        "bottomConnector": "F",
+        "leftConnector": "S",
+        "@type": "engine",
+        "isDouble": 0,
+        "imagePath": "/images/81.jpg"
+    },
+    {
+        "id": 82,
+        "topConnector": "U",
+        "rightConnector": "SM",
+        "bottomConnector": "F",
+        "leftConnector": "S",
+        "@type": "engine",
+        "isDouble": 0,
+        "imagePath": "/images/82.jpg"
+    },
+    {
+        "id": 83,
+        "topConnector": "U",
+        "rightConnector": "D",
+        "bottomConnector": "F",
+        "leftConnector": "S",
+        "@type": "engine",
+        "isDouble": 0,
+        "imagePath": "/images/83.jpg"
+    },
+    {
+        "id": 84,
+        "topConnector": "SM",
+        "rightConnector": "S",
+        "bottomConnector": "F",
+        "leftConnector": "D",
+        "@type": "engine",
+        "isDouble": 0,
+        "imagePath": "/images/84.jpg"
+    },
+    {
+        "id": 85,
+        "topConnector": "S",
+        "rightConnector": "D",
+        "bottomConnector": "F",
+        "leftConnector": "D",
+        "@type": "engine",
+        "isDouble": 0,
+        "imagePath": "/images/85.jpg"
+    },
+    {
+        "id": 86,
+        "topConnector": "D",
+        "rightConnector": "SM",
+        "bottomConnector": "F",
+        "leftConnector": "D",
+        "@type": "engine",
+        "isDouble": 0,
+        "imagePath": "/images/86.jpg"
+    },
+    {
+        "id": 87,
+        "topConnector": "U",
+        "rightConnector": "S",
+        "bottomConnector": "F",
+        "leftConnector": "D",
+        "@type": "engine",
+        "isDouble": 0,
+        "imagePath": "/images/87.jpg"
+    },
+    {
+        "id": 88,
+        "topConnector": "SM",
+        "rightConnector": "SM",
+        "bottomConnector": "F",
+        "leftConnector": "U",
+        "@type": "engine",
+        "isDouble": 0,
+        "imagePath": "/images/88.jpg"
+    },
+    {
+        "id": 89,
+        "topConnector": "SM",
+        "rightConnector": "SM",
+        "bottomConnector": "F",
+        "leftConnector": "U",
+        "@type": "engine",
+        "isDouble": 0,
+        "imagePath": "/images/89.jpg"
+    },
+    {
+        "id": 90,
+        "topConnector": "SM",
+        "rightConnector": "D",
+        "bottomConnector": "F",
+        "leftConnector": "U",
+        "@type": "engine",
+        "isDouble": 0,
+        "imagePath": "/images/90.jpg"
+    },
+    {
+        "id": 91,
+        "topConnector": "S",
+        "rightConnector": "SM",
+        "bottomConnector": "F",
+        "leftConnector": "U",
+        "@type": "engine",
+        "isDouble": 0,
+        "imagePath": "/images/91.jpg"
+    },
+    {
+        "id": 92,
+        "topConnector": "S",
+        "rightConnector": "SM",
+        "bottomConnector": "F",
+        "leftConnector": "SM",
+        "@type": "engine",
+        "isDouble": 1,
+        "imagePath": "/images/92.jpg"
+    },
+    {
+        "id": 93,
+        "topConnector": "S",
+        "rightConnector": "U",
+        "bottomConnector": "F",
+        "leftConnector": "SM",
+        "@type": "engine",
+        "isDouble": 1,
+        "imagePath": "/images/93.jpg"
+    },
+    {
+        "id": 94,
+        "topConnector": "D",
+        "rightConnector": "SM",
+        "bottomConnector": "F",
+        "leftConnector": "SM",
+        "@type": "engine",
+        "isDouble": 1,
+        "imagePath": "/images/94.jpg"
+    },
+    {
+        "id": 95,
+        "topConnector": "U",
+        "rightConnector": "S",
+        "bottomConnector": "F",
+        "leftConnector": "SM",
+        "@type": "engine",
+        "isDouble": 1,
+        "imagePath": "/images/95.jpg"
+    },
+    {
+        "id": 96,
+        "topConnector": "S",
+        "rightConnector": "S",
+        "bottomConnector": "F",
+        "leftConnector": "S",
+        "@type": "engine",
+        "isDouble": 1,
+        "imagePath": "/images/96.jpg"
+    },
+    {
+        "id": 97,
+        "topConnector": "D",
+        "rightConnector": "D",
+        "bottomConnector": "F",
+        "leftConnector": "D",
+        "@type": "engine",
+        "isDouble": 1,
+        "imagePath": "/images/97.jpg"
+    },
+    {
+        "id": 98,
+        "topConnector": "U",
+        "rightConnector": "SM",
+        "bottomConnector": "F",
+        "leftConnector": "D",
+        "@type": "engine",
+        "isDouble": 1,
+        "imagePath": "/images/98.jpg"
+    },
+    {
+        "id": 99,
+        "topConnector": "SM",
+        "rightConnector": "U",
+        "bottomConnector": "F",
+        "leftConnector": "U",
+        "@type": "engine",
+        "isDouble": 1,
+        "imagePath": "/images/99.jpg"
+    },
+    {
+        "id": 100,
+        "topConnector": "D",
+        "rightConnector": "SM",
+        "bottomConnector": "F",
+        "leftConnector": "U",
+        "@type": "engine",
+        "isDouble": 1,
+        "imagePath": "/images/100.jpg"
+    }
+]

@@ -1,0 +1,56 @@
+[
+    {
+        "id": 143,
+        "topConnector": "S",
+        "rightConnector": "D",
+        "bottomConnector": "SM",
+        "leftConnector": "D",
+        "@type": "purpleAlien",
+        "imagePath": "/images/143.jpg"
+    },
+    {
+        "id": 144,
+        "topConnector": "D",
+        "rightConnector": "D",
+        "bottomConnector": "SM",
+        "leftConnector": "D",
+        "@type": "purpleAlien",
+        "imagePath": "/images/144.jpg"
+    },
+    {
+        "id": 145,
+        "topConnector": "SM",
+        "rightConnector": "SM",
+        "bottomConnector": "SM",
+        "leftConnector": "U",
+        "@type": "purpleAlien",
+        "imagePath": "/images/145.jpg"
+    },
+    {
+        "id": 146,
+        "topConnector": "SM",
+        "rightConnector": "SM",
+        "bottomConnector": "D",
+        "leftConnector": "U",
+        "@type": "purpleAlien",
+        "imagePath": "/images/146.jpg"
+    },
+    {
+        "id": 147,
+        "topConnector": "SM",
+        "rightConnector": "S",
+        "bottomConnector": "SM",
+        "leftConnector": "U",
+        "@type": "purpleAlien",
+        "imagePath": "/images/147.jpg"
+    },
+    {
+        "id": 148,
+        "topConnector": "D",
+        "rightConnector": "SM",
+        "bottomConnector": "SM",
+        "leftConnector": "U",
+        "@type": "purpleAlien",
+        "imagePath": "/images/148.jpg"
+    }
+]

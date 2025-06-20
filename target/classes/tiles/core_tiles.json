@@ -1,0 +1,42 @@
+[
+    {
+        "id": 33,
+        "topConnector": "U",
+        "rightConnector": "U",
+        "bottomConnector": "U",
+        "leftConnector": "U",
+        "@type": "cabin",
+        "isCentral": true,
+        "imagePath": "/images/33.jpg"
+    },
+    {
+        "id": 34,
+        "topConnector": "U",
+        "rightConnector": "U",
+        "bottomConnector": "U",
+        "leftConnector": "U",
+        "@type": "cabin",
+        "isCentral": true,
+        "imagePath": "/images/34.jpg"
+    },
+    {
+        "id": 52,
+        "topConnector": "U",
+        "rightConnector": "U",
+        "bottomConnector": "U",
+        "leftConnector": "U",
+        "@type": "cabin",
+        "isCentral": true,
+        "imagePath": "/images/52.jpg"
+    },
+    {
+        "id": 61,
+        "topConnector": "U",
+        "rightConnector": "U",
+        "bottomConnector": "U",
+        "leftConnector": "U",
+        "@type": "cabin",
+        "isCentral": true,
+        "imagePath": "/images/61.jpg"
+    }
+]
