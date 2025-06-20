@@ -10,10 +10,7 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
-import javafx.scene.layout.GridPane;
-import javafx.scene.layout.VBox;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.Region;
+import javafx.scene.layout.*;
 import javafx.stage.Stage;
 import javafx.util.Duration;
 import org.example.View.ViewController;
@@ -87,6 +84,17 @@ public class GUIController implements ViewController {
 
     // Elementi opzionali
     @FXML private VBox gameCommandBox;
+
+    // Elementi per Ship Building (aggiunti)
+    @FXML private ScrollPane shipTilesScrollPane;
+    @FXML private GridPane shipTilesGridPane;
+    @FXML private Label shipInfoLabel;
+    @FXML private Button finishBuildingButton;
+    @FXML private Button resetShipButton;
+    @FXML private Button backToLobbyButton;
+    @FXML private Label buildingStatusLabel;
+    @FXML private Label selectedTileLabel;
+    @FXML private Label componentsCountLabel;
 
     // Variabili di stato
     private Stage stage;
@@ -419,14 +427,9 @@ public class GUIController implements ViewController {
                 userInputFuture.complete("start game");
             }
 
-            // Forza immediatamente l'apertura della finestra ship building
+            // Apri immediatamente la finestra ship building
             Platform.runLater(() -> {
-                try {
-                    Thread.sleep(200); // Breve pausa per permettere al RMIClient di processare
-                    forceShipBuildingTransition();
-                } catch (InterruptedException e) {
-                    Thread.currentThread().interrupt();
-                }
+                openShipBuildingWindow();
             });
 
         } catch (Exception e) {
@@ -447,7 +450,15 @@ public class GUIController implements ViewController {
             System.out.println("DEBUG: Opening ship building window");
 
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/org/example/View/GUI/ShipBuildingGUIView.fxml"));
+
+            // IMPORTANTE: Imposta il controller PRIMA di caricare
+            loader.setController(this);
+
             Parent root = loader.load();
+            System.out.println("DEBUG: FXML loaded successfully");
+
+            // Ora fai il debug degli elementi
+            debugShipBuildingElements();
 
             // Crea la nuova finestra
             shipBuildingStage = new Stage();
@@ -466,12 +477,28 @@ public class GUIController implements ViewController {
 
             // Mostra la finestra
             shipBuildingStage.show();
+            System.out.println("DEBUG: Ship building window shown");
 
-            // Inizializza la griglia delle tessere
+            // Debug di nuovo dopo aver mostrato la finestra
             Platform.runLater(() -> {
                 try {
-                    Thread.sleep(100); // Breve pausa per assicurarsi che la finestra sia completamente caricata
-                    initializeShipBuilding();
+                    Thread.sleep(500); // Aspetta mezzo secondo
+                    System.out.println("DEBUG: After window shown:");
+                    debugShipBuildingElements();
+
+                    // Se il GridPane è null, prova con lookup
+                    if (shipTilesGridPane == null) {
+                        System.out.println("DEBUG: GridPane è null, provo con lookup...");
+                        javafx.scene.Node foundGridPane = shipBuildingStage.getScene().lookup("#shipTilesGridPane");
+                        if (foundGridPane instanceof GridPane) {
+                            System.out.println("DEBUG: Trovato GridPane con lookup! Inizializzo manualmente...");
+                            createTilesGridInPane((GridPane) foundGridPane);
+                        }
+                    } else {
+                        System.out.println("DEBUG: GridPane OK, inizializzo normalmente...");
+                        initializeShipBuilding();
+                    }
+
                 } catch (InterruptedException e) {
                     Thread.currentThread().interrupt();
                 }
@@ -843,27 +870,53 @@ public class GUIController implements ViewController {
                     // Se il gioco è iniziato, il RMIClient aspetta comandi
                     if (gameStarted) {
                         System.out.println("DEBUG: Game started, waiting for commands");
-                        // Non completare il future subito, aspetta che l'utente faccia qualcosa
                         // La finestra ship building dovrebbe essere già aperta
                         if (!isShipBuildingWindowOpen()) {
                             openShipBuildingWindow();
                         }
-                        return; // Non completare il future
+                        return; // Non completare il future, aspetta che l'utente faccia qualcosa
                     }
 
-                    // Se il gioco non è ancora iniziato ma siamo in lobby
-                    if (!gameStarted && gameCreatedBox != null && gameCreatedBox.isVisible()) {
-                        System.out.println("DEBUG: In lobby, waiting for start game command");
-                        // Mostra la schermata "Ready to Start?" se non è già visibile
-                        if (gameCommandBox != null) {
-                            transitionToSection(gameCommandBox);
-                        }
-                        return; // Non completare il future, aspetta il comando start
+                    // NUOVO: Se il gioco non è ancora iniziato, mostra la lobby per creator
+                    if (!gameStarted) {
+                        System.out.println("DEBUG: Game not started, showing lobby interface");
+
+                        // Mostra la schermata lobby/game created
+                        Platform.runLater(() -> {
+                            if (gameCreatedBox != null) {
+                                // Aggiorna le informazioni nella lobby
+                                if (gameCreatedLabel != null) {
+                                    gameCreatedLabel.setText("Game created successfully!\n" +
+                                            "Players: 1/2\n" +  // Assumendo 2 giocatori dal debug
+                                            "Your nickname: gre\n" +
+                                            "Your color: red");
+                                }
+
+                                if (playersWaitingLabel != null) {
+                                    playersWaitingLabel.setText("Ready to start! (Minimum players reached)");
+                                }
+
+                                if (startGameButton != null) {
+                                    startGameButton.setDisable(false); // Abilita il bottone Start Game
+                                    startGameButton.setText("Start Game");
+                                }
+
+                                // Mostra la schermata lobby
+                                transitionToSection(gameCreatedBox);
+                            } else {
+                                // Fallback: mostra la schermata comandi
+                                if (gameCommandBox != null) {
+                                    transitionToSection(gameCommandBox);
+                                } else {
+                                    displayMessage("Game created! Ready to start. Type 'start game' or click Start Game.");
+                                }
+                            }
+                        });
+
+                        return; // Non completare il future, aspetta che l'utente clicchi Start Game
                     }
 
-                    // Fallback: mostra interfaccia comandi
-                    showGameCommandInterface();
-                    return; // Non completare il future
+                    break;
 
                 default:
                     transitionToSection(genericInputBox);
@@ -1008,7 +1061,10 @@ public class GUIController implements ViewController {
     @FXML
     private void handleShipFinishBuilding() {
         displayMessage("Ship building completed!");
-        // TODO: Implementare la logica per finalizzare la nave
+        // Completa il future se c'è in attesa
+        if (userInputFuture != null && !userInputFuture.isDone()) {
+            userInputFuture.complete("finish building");
+        }
         // Chiudi la finestra ship building
         closeShipBuildingWindow();
         gameStarted = false;
@@ -1021,11 +1077,19 @@ public class GUIController implements ViewController {
     @FXML
     private void handleShipResetShip() {
         displayMessage("Ship reset successfully!");
-        // TODO: Implementare la logica per resettare la nave
+        // Reset della griglia
+        if (shipTilesGridPane != null) {
+            createTilesGridInPane(shipTilesGridPane);
+        }
+        updateShipInfo();
     }
 
     @FXML
     private void handleShipBackToLobby() {
+        // Completa il future se c'è in attesa
+        if (userInputFuture != null && !userInputFuture.isDone()) {
+            userInputFuture.complete("back to lobby");
+        }
         closeShipBuildingWindow();
         gameStarted = false;
         if (startGameButton != null) {
@@ -1035,33 +1099,60 @@ public class GUIController implements ViewController {
         displayMessage("Returned to lobby");
     }
 
-    // Metodi per gestire la griglia della ship building (chiamati quando la finestra si apre)
+    // Metodi per gestire la griglia della ship building
     public void initializeShipBuilding() {
-        // Questo metodo verrà chiamato quando la finestra ship building si apre
         Platform.runLater(() -> {
-            createShipTilesGrid();
-            updateShipInfo();
+            System.out.println("DEBUG: Initializing ship building");
+            debugShipBuildingElements();
+
+            if (shipTilesGridPane != null) {
+                createTilesGridInPane(shipTilesGridPane);
+                updateShipInfo();
+                System.out.println("DEBUG: Ship building initialized successfully");
+            } else {
+                System.err.println("ERROR: shipTilesGridPane is null - using lookup fallback");
+
+                // Fallback: usa lookup per trovare il GridPane
+                if (shipBuildingStage != null && shipBuildingStage.getScene() != null) {
+                    javafx.scene.Node gridPane = shipBuildingStage.getScene().lookup("#shipTilesGridPane");
+                    if (gridPane instanceof GridPane) {
+                        System.out.println("DEBUG: Found GridPane with lookup, initializing...");
+                        createTilesGridInPane((GridPane) gridPane);
+
+                        // Aggiorna anche le label con lookup
+                        updateShipInfoWithLookup();
+                    } else {
+                        System.err.println("ERROR: Could not find GridPane even with lookup");
+                    }
+                }
+            }
         });
     }
 
-    private void createShipTilesGrid() {
-        // Ottieni il GridPane dalla finestra ship building
-        if (shipBuildingStage != null) {
-            try {
-                // Trova gli elementi FXML nella finestra ship building
-                javafx.scene.Node shipTilesGridPane = shipBuildingStage.getScene().lookup("#shipTilesGridPane");
+    private void updateShipInfoWithLookup() {
+        if (shipBuildingStage != null && shipBuildingStage.getScene() != null) {
+            javafx.scene.Node shipInfo = shipBuildingStage.getScene().lookup("#shipInfoLabel");
+            javafx.scene.Node buildingStatus = shipBuildingStage.getScene().lookup("#buildingStatusLabel");
+            javafx.scene.Node componentsCount = shipBuildingStage.getScene().lookup("#componentsCountLabel");
 
-                if (shipTilesGridPane instanceof GridPane) {
-                    GridPane gridPane = (GridPane) shipTilesGridPane;
-                    createTilesGridInPane(gridPane);
-                }
-            } catch (Exception e) {
-                System.err.println("Error creating ship tiles grid: " + e.getMessage());
+            if (shipInfo instanceof Label) {
+                ((Label) shipInfo).setText("Click on tiles to select components for your ship");
+            }
+            if (buildingStatus instanceof Label) {
+                ((Label) buildingStatus).setText("Ready to build your spaceship!");
+            }
+            if (componentsCount instanceof Label) {
+                ((Label) componentsCount).setText("Components used: 0/156");
             }
         }
     }
 
     private void createTilesGridInPane(GridPane gridPane) {
+        if (gridPane == null) {
+            System.err.println("ERROR: GridPane is null");
+            return;
+        }
+
         gridPane.getChildren().clear();
 
         int columns = 13;
@@ -1098,8 +1189,7 @@ public class GUIController implements ViewController {
         displayMessage("Tile " + (tileIndex + 1) + " clicked - component selection logic here");
         updateShipSelectedTileInfo(tileIndex + 1);
 
-        // Se c'è un future in attesa di comando, completalo con un comando dummy
-        // Questo permette al RMIClient di continuare il loop
+        // Se c'è un future in attesa di comando, completalo con il comando della tessera
         if (userInputFuture != null && !userInputFuture.isDone()) {
             System.out.println("DEBUG: Completing command future with tile selection");
             userInputFuture.complete("tile " + (tileIndex + 1));
@@ -1107,37 +1197,20 @@ public class GUIController implements ViewController {
     }
 
     private void updateShipInfo() {
-        if (shipBuildingStage != null) {
-            try {
-                javafx.scene.Node shipInfoLabel = shipBuildingStage.getScene().lookup("#shipInfoLabel");
-                javafx.scene.Node buildingStatusLabel = shipBuildingStage.getScene().lookup("#buildingStatusLabel");
-                javafx.scene.Node componentsCountLabel = shipBuildingStage.getScene().lookup("#componentsCountLabel");
-
-                if (shipInfoLabel instanceof Label) {
-                    ((Label) shipInfoLabel).setText("Click on tiles to select components for your ship");
-                }
-                if (buildingStatusLabel instanceof Label) {
-                    ((Label) buildingStatusLabel).setText("Ready to build your spaceship!");
-                }
-                if (componentsCountLabel instanceof Label) {
-                    ((Label) componentsCountLabel).setText("Components used: 0/156");
-                }
-            } catch (Exception e) {
-                System.err.println("Error updating ship info: " + e.getMessage());
-            }
+        if (shipInfoLabel != null) {
+            shipInfoLabel.setText("Click on tiles to select components for your ship");
+        }
+        if (buildingStatusLabel != null) {
+            buildingStatusLabel.setText("Ready to build your spaceship!");
+        }
+        if (componentsCountLabel != null) {
+            componentsCountLabel.setText("Components used: 0/156");
         }
     }
 
     private void updateShipSelectedTileInfo(int tileNumber) {
-        if (shipBuildingStage != null) {
-            try {
-                javafx.scene.Node selectedTileLabel = shipBuildingStage.getScene().lookup("#selectedTileLabel");
-                if (selectedTileLabel instanceof Label) {
-                    ((Label) selectedTileLabel).setText("Selected: Tile " + tileNumber);
-                }
-            } catch (Exception e) {
-                System.err.println("Error updating selected tile info: " + e.getMessage());
-            }
+        if (selectedTileLabel != null) {
+            selectedTileLabel.setText("Selected: Tile " + tileNumber);
         }
     }
 
@@ -1149,11 +1222,33 @@ public class GUIController implements ViewController {
                 openShipBuildingWindow();
             }
             gameStarted = true;
-
-            // Se c'è un future in attesa, completalo con un comando neutro
-            if (userInputFuture != null && !userInputFuture.isDone()) {
-                userInputFuture.complete("ship_building_ready");
-            }
         });
+    }
+
+    private void debugShipBuildingElements() {
+        System.out.println("=== DEBUG SHIP BUILDING ELEMENTS ===");
+        System.out.println("shipTilesScrollPane: " + (shipTilesScrollPane != null ? "OK" : "NULL"));
+        System.out.println("shipTilesGridPane: " + (shipTilesGridPane != null ? "OK" : "NULL"));
+        System.out.println("shipInfoLabel: " + (shipInfoLabel != null ? "OK" : "NULL"));
+        System.out.println("finishBuildingButton: " + (finishBuildingButton != null ? "OK" : "NULL"));
+        System.out.println("resetShipButton: " + (resetShipButton != null ? "OK" : "NULL"));
+        System.out.println("backToLobbyButton: " + (backToLobbyButton != null ? "OK" : "NULL"));
+        System.out.println("buildingStatusLabel: " + (buildingStatusLabel != null ? "OK" : "NULL"));
+        System.out.println("selectedTileLabel: " + (selectedTileLabel != null ? "OK" : "NULL"));
+        System.out.println("componentsCountLabel: " + (componentsCountLabel != null ? "OK" : "NULL"));
+        System.out.println("shipBuildingStage: " + (shipBuildingStage != null ? "OK" : "NULL"));
+
+        if (shipBuildingStage != null && shipBuildingStage.getScene() != null) {
+            System.out.println("Scene root: " + shipBuildingStage.getScene().getRoot());
+
+            // Prova a trovare elementi con lookup
+            javafx.scene.Node gridPane = shipBuildingStage.getScene().lookup("#shipTilesGridPane");
+            System.out.println("GridPane trovato con lookup: " + (gridPane != null ? "OK" : "NULL"));
+
+            if (gridPane != null) {
+                System.out.println("GridPane class: " + gridPane.getClass().getName());
+            }
+        }
+        System.out.println("=======================================");
     }
 }
