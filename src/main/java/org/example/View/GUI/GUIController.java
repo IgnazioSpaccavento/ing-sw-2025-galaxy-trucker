@@ -727,7 +727,6 @@ public class GUIController implements ViewController {
             String gameName = message.substring("Room: ".length()).trim();
             Platform.runLater(() -> {
                 activeGameNames.add(gameName);
-                System.out.println("DEBUG: Added active game: " + gameName);
             });
         }
         showStatusMessage(message, false);
