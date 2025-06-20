@@ -1,0 +1,21 @@
+-------------------------------------------------------------------------------
+Test set: org.example.GameTest
+-------------------------------------------------------------------------------
+Tests run: 21, Failures: 0, Errors: 1, Skipped: 0, Time elapsed: 0.033 s <<< FAILURE! -- in org.example.GameTest
+org.example.GameTest.testStartWithEnoughPlayers -- Time elapsed: 0.015 s <<< ERROR!
+java.io.FileNotFoundException: tiles/shield_tiles.json (No such file or directory)
+	at java.base/java.io.FileInputStream.open0(Native Method)
+	at java.base/java.io.FileInputStream.open(FileInputStream.java:185)
+	at java.base/java.io.FileInputStream.<init>(FileInputStream.java:139)
+	at java.base/java.io.FileInputStream.<init>(FileInputStream.java:109)
+	at java.base/java.io.FileReader.<init>(FileReader.java:60)
+	at org.example.GameStartHelpers.ComponentLoader.loadShieldComponentsFromJson(ComponentLoader.java:466)
+	at org.example.GameStartHelpers.SetGame.loadAllComponents(SetGame.java:175)
+	at org.example.GameStartHelpers.SetGame.<init>(SetGame.java:106)
+	at org.example.States.ShipBuildingState.<init>(ShipBuildingState.java:55)
+	at org.example.Game.start(Game.java:154)
+	at org.example.GameTest.testStartWithEnoughPlayers(GameTest.java:148)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+

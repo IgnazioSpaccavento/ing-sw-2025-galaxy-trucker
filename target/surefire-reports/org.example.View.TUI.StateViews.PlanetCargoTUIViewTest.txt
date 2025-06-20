@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: org.example.View.TUI.StateViews.PlanetCargoTUIViewTest
+-------------------------------------------------------------------------------
+Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in org.example.View.TUI.StateViews.PlanetCargoTUIViewTest
