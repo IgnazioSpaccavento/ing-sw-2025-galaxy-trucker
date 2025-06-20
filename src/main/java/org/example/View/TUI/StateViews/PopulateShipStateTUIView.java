@@ -9,8 +9,6 @@ public class PopulateShipStateTUIView {
     public String renderAvailableCommands() {
         return """
                   quit                   - Exit the game
-                  state                  - Shows the current game status
-                  chat                   - Send a message to the chat
                   chooseCabine - Change from Astronaut to an alien
                   ready
                 """;

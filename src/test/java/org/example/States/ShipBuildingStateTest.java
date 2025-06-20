@@ -34,12 +34,16 @@ public class ShipBuildingStateTest {
         game = new Game();
         game.setNumPlayers(2);
         game.setLevel(1);
+
         player = new Player("Giacomo", Color.RED, 1);
         player2 = new Player("Paolo", Color.BLUE, 1);
         List<MutablePair<Player, Integer>> ranking = new ArrayList<>();
         ranking.add(new MutablePair<>(player, 0));
         ranking.add(new MutablePair<>(player2, 1));
         game.setRanking(ranking);
+        game.setNewPlayer(player);
+        game.setNewPlayer(player2);
+        game.start();
         state = new ShipBuildingState(game);
         game.setNewGameState(state);
 
@@ -483,7 +487,5 @@ public class ShipBuildingStateTest {
         assertThrows(IllegalStateException.class, () -> state.removeCargo(player, Color.GREEN, null));
         assertThrows(IllegalStateException.class, () -> state.removeCargo(player, 0, null, 1, null));
         assertThrows(IllegalStateException.class, () -> state.throwDices(player));
-        assertThrows(IllegalStateException.class, () -> state.throwComponent(player));
-        assertThrows(IllegalStateException.class, () -> state.choosePartShip(player, 0));
     }
 }

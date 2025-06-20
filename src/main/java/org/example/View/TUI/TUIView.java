@@ -194,7 +194,7 @@ public class TUIView {
                 }
                 case "Ship Building" -> {
                     try {
-                        ShipBuildingStateTUIView view = new ShipBuildingStateTUIView(player.getShip());
+                        ShipBuildingStateTUIView view = new ShipBuildingStateTUIView(player.getShip(), game.getLevel());
                         System.out.println(view.renderBookedComponent());
                         System.out.println(view.renderTookComponent());
                         System.out.println(view.renderAvailableCommands());

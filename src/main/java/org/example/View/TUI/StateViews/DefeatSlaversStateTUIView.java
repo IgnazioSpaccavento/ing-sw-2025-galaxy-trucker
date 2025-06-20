@@ -19,8 +19,6 @@ public class DefeatSlaversStateTUIView implements StateTUIView {
     public String renderAvailableCommands() {
         return """
                   quit                   - Exit the game
-                  state                  - Shows the current game status
-                  chat                   - Send a message to the chat
                   add astronaut
                   remove astronaut
                   ready

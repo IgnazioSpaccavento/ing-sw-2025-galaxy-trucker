@@ -316,8 +316,7 @@ public class SetGame {
         Stack<AdventureCard> deck = game.getDeck();
 
         // Split cards by level
-        List<AdventureCard> level1Cards = new ArrayList<>();
-        List<AdventureCard> level2Cards = new ArrayList<>();
+        List<AdventureCard> level1Cards = new ArrayList<>(), level2Cards = new ArrayList<>();
 
         for (AdventureCard card : deck) {
             if (card.getLevel() == 1) {

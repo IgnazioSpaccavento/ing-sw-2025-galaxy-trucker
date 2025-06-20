@@ -11,9 +11,11 @@ import org.example.View.TUI.TUIScreenBuffer;
 
 public class ShipBuildingStateTUIView implements StateTUIView {
     private final Ship ship;
+    private final int level;
 
-    public ShipBuildingStateTUIView(Ship ship) {
+    public ShipBuildingStateTUIView(Ship ship, int level) {
         this.ship = ship;
+        this.level = level;
     }
 
     @Override
@@ -220,16 +222,23 @@ public class ShipBuildingStateTUIView implements StateTUIView {
     }
 
     public String renderAvailableCommands() {
-        return """
+        String result = """
                   quit                   - Exit the game
                   take component            - Take a component from the deck
                   book component            - Book a component
                   take booked component     - Get a reserved component (requires index)
                   put component             - Place a component on the ship (requires coordinates)
                   shift component           - Rotate the current component
-                  leave component           - Discard the current component
-                  ready                     - Report that you have finished building the ship
+                  leave component           - Replace the current component in the uncovered components on the table
+                  throw component           - Add the current component in the discarded components
+                  choose part ship <index>
                 """;
+                if (level == 1) {
+                    result += "finish ship <position>    - Report that you have finished building the ship with the position that you want";
+                } else {
+                    result += "ready                     - Report that you have finished building the ship";
+                }
+                return result;
     }
 
     public String renderSmallDecks(int numSmallDecks) {

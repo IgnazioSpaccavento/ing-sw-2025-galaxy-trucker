@@ -47,18 +47,10 @@ public class ShipBuildingState extends GameState {
 
     public ShipBuildingState(Game game) throws IOException, ParseException {
         super(game);
-        List<List<AdventureCard>> smallDecks1;
 
         this.allTheComponents = game.getAllComponents();
-        smallDecks1 = game.getSmallDecks();
+        this.smallDecks = game.getSmallDecks();
 
-        if (this.allTheComponents.isEmpty() || smallDecks1.isEmpty()) {
-            SetGame setGame = new SetGame();
-            setGame.shuffleAndPrepareComponents(game);
-            this.allTheComponents = game.getAllComponents();
-            smallDecks1 = game.getSmallDecks();
-        }
-        this.smallDecks = smallDecks1;
         uncoveredComponents = new ArrayList<>();
         initialRanking = new ArrayList<>(Collections.nCopies(game.getNumPlayers(), null));
 
