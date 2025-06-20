@@ -5,6 +5,9 @@ import javafx.scene.control.Alert;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 
+import java.util.HashSet;
+import java.util.Set;
+
 public class ShipBuildingStateGUIController {
 
     @FXML
@@ -50,3 +53,4 @@ public class ShipBuildingStateGUIController {
         shipPreview.setImage(img);
     }
 }
+
