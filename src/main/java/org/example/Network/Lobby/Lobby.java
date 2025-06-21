@@ -1,5 +1,6 @@
 package org.example.Network.Lobby;
 
+import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -27,6 +28,10 @@ public class Lobby {
 
     public static synchronized Set<String> getActiveGames() {
         System.out.println("DEBUG: getActiveGames called, returning: " + games.keySet());
-        return games.keySet();
+        // IMPORTANTE: Crea una copia indipendente del Set invece di restituire keySet()
+        // Questo evita problemi di serializzazione RMI
+        Set<String> activeGames = new HashSet<>(games.keySet());
+        System.out.println("DEBUG: Created independent copy: " + activeGames);
+        return activeGames;
     }
 }

@@ -76,7 +76,7 @@ public class GUIView extends Application {
         
         // Cleanup del controller
         if (controller != null) {
-            // TODO: Implementare cleanup se necessario
+            controller.cleanup();
         }
         
         System.out.println("GUI application stopped");

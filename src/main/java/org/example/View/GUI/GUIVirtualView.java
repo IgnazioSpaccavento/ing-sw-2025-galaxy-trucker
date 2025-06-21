@@ -13,55 +13,55 @@ import org.example.View.ViewController;
  * Gestisce l'interazione con il server RMI/TCP
  */
 public class GUIVirtualView implements VirtualView, Serializable {
-    
+
     private static final long serialVersionUID = 1L;
-    
-    private final transient GUIController guiController;
-    private final transient ViewController viewController;
+
+    private transient GUIController guiController;
+    private transient ViewController viewController;
     private final RMIClient rmiClient;
-    
+
     public GUIVirtualView(GUIController guiController, RMIClient rmiClient) {
         this.guiController = guiController;
         this.viewController = guiController;
         this.rmiClient = rmiClient;
     }
-    
+
     @Override
     public void associatePlayer(String nick, String color, int level) throws RemoteException {
         guiController.displayMessage("Player associated: " + nick + " with color " + color + " and level " + level);
     }
-    
+
     @Override
     public int chooseMode() throws RemoteException {
         // 1 = create game, 2 = join game
         guiController.displayMessage("Server requested mode selection");
-        
+
         // Usa la modalità impostata nel GUIController
         int mode = guiController.selectedMode + 1; // Converti da 0/1 a 1/2
         guiController.displayMessage("Using mode: " + (mode == 1 ? "Create new game" : "Join existing game"));
         return mode;
     }
-    
+
     @Override
     public void ping() throws RemoteException {
         // Ping dal server - non fare nulla
     }
-    
+
     @Override
     public void receiveError(String err) throws RemoteException {
         guiController.displayError(err);
     }
-    
+
     @Override
     public void receiveMessage(String message) throws RemoteException {
         guiController.displayMessage(message);
     }
-    
+
     @Override
     public void run() throws RemoteException {
         // Non fare nulla - la GUI è già in esecuzione
     }
-    
+
     @Override
     public String selectColor(List<String> availableColors) throws RemoteException {
         if (availableColors != null && !availableColors.isEmpty()) {
@@ -82,7 +82,7 @@ public class GUIVirtualView implements VirtualView, Serializable {
                 guiController.displayMessage("Server requested color selection (using: yellow)");
                 return "y";
             }
-            
+
             // Se nessun colore è selezionato, mostra le opzioni disponibili
             List<String> colorNames = new java.util.ArrayList<>();
             for (String colorCode : availableColors) {
@@ -94,7 +94,7 @@ public class GUIVirtualView implements VirtualView, Serializable {
                     default -> colorNames.add(colorCode);
                 }
             }
-            
+
             int choice = guiController.selectFromOptions("Select player color:", colorNames);
             guiController.displayMessage("Server requested color selection (using: " + availableColors.get(choice) + ")");
             return availableColors.get(choice);
@@ -105,23 +105,33 @@ public class GUIVirtualView implements VirtualView, Serializable {
 
     @Override
     public String selectGame() throws RemoteException {
-        guiController.displayMessage("Server requested game selection");
-        
-        // Usa il valore dalla ComboBox se disponibile
-        if (guiController.gameComboBox != null && guiController.gameComboBox.getValue() != null) {
-            String selectedGame = guiController.gameComboBox.getValue();
-            guiController.displayMessage("Server requested game selection (using: " + selectedGame + ")");
-            return selectedGame;
+        System.out.println("DEBUG: GUIVirtualView.selectGame() called");
+
+        // Prima di tutto, prova a ottenere dal RMI client
+        if (rmiClient != null && rmiClient.getInitialGameName() != null) {
+            String gameName = rmiClient.getInitialGameName();
+            System.out.println("DEBUG: selectGame using RMI client: " + gameName);
+            guiController.displayMessage("Server requested game selection (using RMI client: " + gameName + ")");
+            return gameName;
         }
-        
-        // Fallback: usa il valore dalla GUI
-        String selectedGame = guiController.getUserInput("game");
-        if (selectedGame != null && !selectedGame.trim().isEmpty()) {
-            guiController.displayMessage("Server requested game selection (using: " + selectedGame + ")");
-            return selectedGame.trim();
+
+        // Poi prova currentGameName
+        if (guiController.getCurrentGameName() != null) {
+            String gameName = guiController.getCurrentGameName();
+            System.out.println("DEBUG: selectGame using currentGameName: " + gameName);
+            guiController.displayMessage("Server requested game selection (using currentGameName: " + gameName + ")");
+            return gameName;
         }
-        guiController.displayError("No game selected");
-        return "Game1"; // Fallback
+
+        System.err.println("DEBUG: selectGame - no game name available!");
+        guiController.displayError("No game name available for selection");
+        throw new RemoteException("No game name available");
+    }
+
+    public void updateController(GUIController newController) {
+        System.out.println("DEBUG: GUIVirtualView updating controller");
+        this.guiController = newController;
+        this.viewController = newController;
     }
 
     public String selectGameName() throws RemoteException {
@@ -139,11 +149,11 @@ public class GUIVirtualView implements VirtualView, Serializable {
         guiController.displayError("No game name provided");
         return "Game" + System.currentTimeMillis() % 1000; // Fallback
     }
-    
+
     @Override
     public int selectLevel() throws RemoteException {
         guiController.displayMessage("Server requested level selection");
-        
+
         // Usa i valori dai ToggleButton se disponibili
         if (guiController.level1Button != null && guiController.level1Button.isSelected()) {
             guiController.displayMessage("Server requested level selection (using: 1)");
@@ -153,7 +163,7 @@ public class GUIVirtualView implements VirtualView, Serializable {
             guiController.displayMessage("Server requested level selection (using: 2)");
             return 2;
         }
-        
+
         // Fallback: usa il valore dalla GUI
         int level = guiController.getIntInput("level");
         if (level == 1 || level == 2) {
@@ -182,11 +192,11 @@ public class GUIVirtualView implements VirtualView, Serializable {
             guiController.displayError("Nickname cannot be empty");
         } while (true);
     }
-    
+
     @Override
     public int selectPlayersNumber() throws RemoteException {
         guiController.displayMessage("Server requested players number");
-        
+
         // Usa i valori dai ToggleButton se disponibili
         if (guiController.players2Button != null && guiController.players2Button.isSelected()) {
             guiController.displayMessage("Server requested players number (using: 2)");
@@ -200,7 +210,7 @@ public class GUIVirtualView implements VirtualView, Serializable {
             guiController.displayMessage("Server requested players number (using: 4)");
             return 4;
         }
-        
+
         // Fallback: usa il valore dalla GUI
         int players = guiController.getIntInput("players");
         if (players >= 2 && players <= 4) {
@@ -210,17 +220,17 @@ public class GUIVirtualView implements VirtualView, Serializable {
         guiController.displayError("Invalid players number, using default: 2");
         return 2;
     }
-    
+
     @Override
     public void setGameName(String gameName) throws RemoteException {
         guiController.displayMessage("Game name set to: " + gameName);
     }
-    
+
     @Override
     public void onGameStateChanged(String newStateName) throws RemoteException {
         guiController.displayMessage("Game state changed to: " + newStateName);
     }
-    
+
     @Override
     public void onPlayerAction(String playerNick, String action, String details) throws RemoteException {
         if (details != null && !details.isEmpty()) {
@@ -229,17 +239,17 @@ public class GUIVirtualView implements VirtualView, Serializable {
             guiController.displayMessage(playerNick + " " + action);
         }
     }
-    
+
     @Override
     public void onShipUpdated(String playerNick) throws RemoteException {
         guiController.displayMessage(playerNick + "'s ship has been updated");
     }
-    
+
     @Override
     public void onComponentsUpdated() throws RemoteException {
         guiController.displayMessage("Available components updated");
     }
-    
+
     @Override
     public void refreshView() throws RemoteException {
         guiController.displayMessage("View refreshed");

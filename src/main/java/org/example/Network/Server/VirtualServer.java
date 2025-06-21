@@ -15,6 +15,9 @@ public interface VirtualServer extends Remote {
 
     void connect(VirtualView client) throws RemoteException, IllegalAccessException;
 
+    // Metodo per ottenere i giochi attivi
+    java.util.Set<String> getActiveGames() throws RemoteException;
+
     // Card Actions:
     void activate(String gameName, String nickname, int x, int y) throws RemoteException;
     void addBattery(String gameName, String nickname, int x, int y) throws RemoteException;

@@ -77,6 +77,13 @@ public class GUIController implements ViewController, PropertyChangeListener {
     public org.example.Network.Client.VirtualView virtualView;
     public org.example.Network.Client.RMIClient rmiClient;
     public org.example.Network.Client.TCPClient tcpClient;
+    private boolean userIsInteracting = false;
+    private long lastUserInteractionTime = 0;
+    private static final long USER_INTERACTION_COOLDOWN = 3000;
+
+    // Auto-refresh timer for games list
+    java.util.Timer autoRefreshTimer;
+    private static final int AUTO_REFRESH_INTERVAL = 5000; // 5 secondi
     
     // ==================== INITIALIZATION ====================
     
@@ -174,6 +181,9 @@ public class GUIController implements ViewController, PropertyChangeListener {
      * Mostra la schermata principale
      */
     public void showMainMenu() {
+        // Ferma l'auto-refresh quando si torna al menu principale
+        stopAutoRefresh();
+        
         if (primaryStage != null) {
             Platform.runLater(() -> {
                 try {
@@ -196,6 +206,9 @@ public class GUIController implements ViewController, PropertyChangeListener {
      * Mostra la schermata di creazione gioco
      */
     public void showCreateGame() {
+        // Ferma l'auto-refresh quando si va alla creazione gioco
+        stopAutoRefresh();
+        
         if (primaryStage != null) {
             Platform.runLater(() -> {
                 try {
@@ -233,24 +246,49 @@ public class GUIController implements ViewController, PropertyChangeListener {
                     Parent root = loader.load();
                     GUIController controller = loader.getController();
                     controller.setPrimaryStage(primaryStage);
-                    
-                    // Passa i riferimenti al nuovo controller
+
+                    // Passa tutti i riferimenti
                     controller.serverStub = this.serverStub;
                     controller.virtualView = this.virtualView;
                     controller.rmiClient = this.rmiClient;
                     controller.tcpClient = this.tcpClient;
                     controller.serverIp = this.serverIp;
                     controller.setCurrentGameName(this.currentGameName);
-                    
+
                     Scene scene = new Scene(root, 600, 500);
                     primaryStage.setScene(scene);
                     primaryStage.setTitle("Galaxy Trucker - Join Game");
-                    
-                    // Aggiorna la lista dei giochi disponibili
-                    controller.refreshAvailableGames();
+
+                    // Setup dei listener di debug
+                    Platform.runLater(() -> {
+                        controller.setupComboBoxDebugListeners();
+                        controller.refreshAvailableGames();
+                        // Non avviare l'auto-refresh per ora per evitare confusione
+                        // controller.startAutoRefresh();
+                    });
+
                 } catch (IOException e) {
                     displayError("Error loading join game: " + e.getMessage());
                 }
+            });
+        }
+    }
+
+    private void setupComboBoxDebugListeners() {
+        if (gameComboBox != null) {
+            // Listener per i cambiamenti di valore
+            gameComboBox.valueProperty().addListener((observable, oldValue, newValue) -> {
+                System.out.println("DEBUG: ComboBox value changed from '" + oldValue + "' to '" + newValue + "'");
+            });
+
+            // Listener per i cambiamenti di selezione
+            gameComboBox.getSelectionModel().selectedItemProperty().addListener((observable, oldValue, newValue) -> {
+                System.out.println("DEBUG: ComboBox selection changed from '" + oldValue + "' to '" + newValue + "'");
+            });
+
+            // Listener per l'azione (quando l'utente sceglie un item)
+            gameComboBox.setOnAction(event -> {
+                System.out.println("DEBUG: ComboBox action triggered, selected: " + gameComboBox.getValue());
             });
         }
     }
@@ -259,6 +297,10 @@ public class GUIController implements ViewController, PropertyChangeListener {
      * Mostra la schermata di attesa
      */
     public void showWaitingRoom() {
+        stopAutoRefresh();
+
+        System.out.println("DEBUG: showWaitingRoom called with currentGameName: " + currentGameName);
+
         if (primaryStage != null) {
             Platform.runLater(() -> {
                 try {
@@ -266,22 +308,34 @@ public class GUIController implements ViewController, PropertyChangeListener {
                     Parent root = loader.load();
                     GUIController controller = loader.getController();
                     controller.setPrimaryStage(primaryStage);
+
+                    // Trasferisci TUTTI i dati necessari
                     controller.currentGameName = this.currentGameName;
-                    
-                    // Passa i riferimenti al nuovo controller
+                    controller.currentNickname = this.currentNickname;
+                    controller.serverIp = this.serverIp;
+                    controller.setCurrentGameName(this.currentGameName);
+                    controller.setCurrentNickname(this.currentNickname);
+
+                    // Passa i riferimenti di rete SENZA modificare la VirtualView
                     controller.serverStub = this.serverStub;
-                    controller.virtualView = this.virtualView;
+                    controller.virtualView = this.virtualView; // Usa la stessa VirtualView
                     controller.rmiClient = this.rmiClient;
                     controller.tcpClient = this.tcpClient;
-                    controller.serverIp = this.serverIp;
-                    
+
+                    System.out.println("DEBUG: Transferred to waiting room:");
+                    System.out.println("DEBUG: - currentGameName: " + controller.getCurrentGameName());
+                    System.out.println("DEBUG: - rmiClient initial game: " +
+                            (controller.rmiClient != null ? controller.rmiClient.getInitialGameName() : "null"));
+
                     Scene scene = new Scene(root, 600, 700);
                     primaryStage.setScene(scene);
                     primaryStage.setTitle("Galaxy Trucker - Waiting Room");
-                    
+
                     controller.updateWaitingRoomInfo();
+
                 } catch (IOException e) {
                     displayError("Error loading waiting room: " + e.getMessage());
+                    e.printStackTrace();
                 }
             });
         }
@@ -294,6 +348,8 @@ public class GUIController implements ViewController, PropertyChangeListener {
      */
     @FXML
     private void handleBackToMain() {
+        // Ferma l'auto-refresh quando si torna al menu principale
+        stopAutoRefresh();
         showMainMenu();
     }
     
@@ -429,21 +485,64 @@ public class GUIController implements ViewController, PropertyChangeListener {
      * Valida i campi per il join del gioco
      */
     private boolean validateJoinGameFields() {
-        if (gameComboBox.getValue() == null) {
-            displayError("Please select a game");
+        System.out.println("DEBUG: validateJoinGameFields called");
+
+        // Debug dettagliato del ComboBox
+        if (gameComboBox != null) {
+            System.out.println("DEBUG: gameComboBox items: " + gameComboBox.getItems());
+            System.out.println("DEBUG: gameComboBox value: " + gameComboBox.getValue());
+            System.out.println("DEBUG: gameComboBox selection model: " + gameComboBox.getSelectionModel().getSelectedItem());
+            System.out.println("DEBUG: gameComboBox selected index: " + gameComboBox.getSelectionModel().getSelectedIndex());
+        } else {
+            System.out.println("DEBUG: gameComboBox is null!");
+        }
+
+        // Prova diversi modi per ottenere la selezione
+        String selectedGame = null;
+
+        if (gameComboBox != null) {
+            // Metodo 1: getValue()
+            selectedGame = gameComboBox.getValue();
+
+            // Metodo 2: Se getValue() è null, prova getSelectedItem()
+            if (selectedGame == null) {
+                selectedGame = gameComboBox.getSelectionModel().getSelectedItem();
+                System.out.println("DEBUG: Using selection model, got: " + selectedGame);
+            }
+
+            // Metodo 3: Se ancora null e c'è solo un gioco, selezionalo automaticamente
+            if (selectedGame == null && gameComboBox.getItems().size() == 1) {
+                selectedGame = gameComboBox.getItems().get(0);
+                gameComboBox.setValue(selectedGame); // Imposta la selezione
+                System.out.println("DEBUG: Auto-selected single game: " + selectedGame);
+            }
+        }
+
+        if (selectedGame == null || selectedGame.trim().isEmpty()) {
+            System.out.println("DEBUG: Game selection validation failed - no game selected");
+            displayError("Please select a game from the dropdown list");
+
+            // Se ci sono giochi disponibili, mostra un suggerimento
+            if (gameComboBox != null && !gameComboBox.getItems().isEmpty()) {
+                displayMessage("Available games: " + gameComboBox.getItems());
+                displayMessage("Please click on the dropdown and select a game");
+            }
             return false;
         }
-        
-        if (nicknameField.getText().trim().isEmpty()) {
+
+        if (nicknameField == null || nicknameField.getText().trim().isEmpty()) {
+            System.out.println("DEBUG: Nickname validation failed");
             displayError("Please enter a nickname");
             return false;
         }
-        
+
         if (getSelectedColor() == null) {
+            System.out.println("DEBUG: Color selection validation failed");
             displayError("Please select a color");
             return false;
         }
-        
+
+        System.out.println("DEBUG: All validations passed - selected game: " + selectedGame);
         return true;
     }
     
@@ -462,6 +561,20 @@ public class GUIController implements ViewController, PropertyChangeListener {
                 int level = getSelectedLevel();
                 int players = getSelectedPlayers();
                 String color = getSelectedColor();
+                
+                // Verifica se il nome del gioco è già in uso
+                try {
+                    if (serverStub != null) {
+                        java.util.Set<String> activeGames = serverStub.getActiveGames();
+                        if (activeGames != null && activeGames.contains(gameName)) {
+                            displayError("Game name '" + gameName + "' is already taken! Please choose a different name.");
+                            return;
+                        }
+                    }
+                } catch (Exception e) {
+                    displayError("Error checking game name availability: " + e.getMessage());
+                    return;
+                }
                 
                 // Salva i dati per l'uso futuro
                 currentGameName = gameName;
@@ -520,51 +633,105 @@ public class GUIController implements ViewController, PropertyChangeListener {
      */
     @FXML
     private void handleConfirmJoin() {
+        System.out.println("DEBUG: handleConfirmJoin called");
+
         if (validateJoinGameFields()) {
             try {
-                // Ottieni i dati dal form
-                String selectedGame = gameComboBox.getValue();
+                // Ottieni tutti i dati
+                String selectedGame = getSelectedGameSafe();
                 String nickname = nicknameField.getText().trim();
                 String color = getSelectedColor();
-                
-                // Salva i dati per l'uso futuro
+
+                System.out.println("DEBUG: Final values - game: " + selectedGame + ", nickname: " + nickname);
+
+                // Imposta i dati in TUTTI i posti possibili
                 currentGameName = selectedGame;
-                
+                setCurrentGameName(selectedGame);
+                currentNickname = nickname;
+                setCurrentNickname(nickname);
+
+                // IMPORTANTE: Imposta i dati nell'RMI client MULTIPLE volte per essere sicuri
+                if (rmiClient != null) {
+                    rmiClient.setInitialGameName(selectedGame);
+                    rmiClient.setInitialNickname(nickname);
+
+                    // Se RMI client ha un metodo per forzare i valori, usalo
+                    System.out.println("DEBUG: RMI client initial game name: " + rmiClient.getInitialGameName());
+                    System.out.println("DEBUG: RMI client initial nickname: " + rmiClient.getInitialNickname());
+                }
+
+                // Verifica che il gioco esista
+                try {
+                    if (serverStub != null) {
+                        java.util.Set<String> activeGames = serverStub.getActiveGames();
+                        if (activeGames == null || !activeGames.contains(selectedGame)) {
+                            displayError("Game '" + selectedGame + "' no longer exists!");
+                            return;
+                        }
+                    }
+                } catch (Exception e) {
+                    displayError("Error verifying game existence: " + e.getMessage());
+                    return;
+                }
+
                 displayMessage("Joining game: " + selectedGame + " as " + nickname);
-                displayMessage("Connecting to server...");
-                
-                // Avvia la connessione RMI se disponibile
+
+                // NON cambiare schermata ancora - lascia che il server gestisca il flow
+                // showWaitingRoom(); // Commenta questa riga temporaneamente
+
+                // Avvia la connessione
                 if (rmiClient != null) {
                     Thread clientThread = new Thread(() -> {
                         try {
+                            System.out.println("DEBUG: RMI client starting with game: " + rmiClient.getInitialGameName());
                             rmiClient.run();
                         } catch (Exception e) {
-                            displayError("Client error: " + e.getMessage());
-                        }
-                    });
-                    clientThread.setDaemon(true);
-                    clientThread.start();
-                } else if (tcpClient != null) {
-                    Thread clientThread = new Thread(() -> {
-                        try {
-                            tcpClient.run();
-                        } catch (Exception e) {
-                            displayError("Client error: " + e.getMessage());
+                            Platform.runLater(() -> displayError("Client error: " + e.getMessage()));
                         }
                     });
                     clientThread.setDaemon(true);
                     clientThread.start();
                 }
-                
-                // Mostra la waiting room
-                showWaitingRoom();
-                
+
             } catch (Exception e) {
                 displayError("Error joining game: " + e.getMessage());
             }
         }
     }
-    
+
+
+    public String getSelectedGameSafe() {
+        if (gameComboBox == null) {
+            System.out.println("DEBUG: getSelectedGameSafe - gameComboBox is null");
+            return currentGameName; // Fallback al currentGameName se ComboBox non disponibile
+        }
+
+        System.out.println("DEBUG: getSelectedGameSafe called");
+        System.out.println("DEBUG: - getValue(): " + gameComboBox.getValue());
+        System.out.println("DEBUG: - getSelectedItem(): " + gameComboBox.getSelectionModel().getSelectedItem());
+
+        String selected = gameComboBox.getValue();
+
+        if (selected == null) {
+            selected = gameComboBox.getSelectionModel().getSelectedItem();
+            System.out.println("DEBUG: Using selection model, got: " + selected);
+        }
+
+        if (selected == null && gameComboBox.getItems().size() == 1) {
+            selected = gameComboBox.getItems().get(0);
+            System.out.println("DEBUG: Using single available game: " + selected);
+        }
+
+        // Se ancora null, usa currentGameName come fallback
+        if (selected == null) {
+            selected = currentGameName;
+            System.out.println("DEBUG: Using currentGameName as fallback: " + selected);
+        }
+
+        System.out.println("DEBUG: getSelectedGameSafe returning: " + selected);
+        return selected;
+    }
+
     // ==================== UTILITY METHODS ====================
     
     /**
@@ -601,13 +768,56 @@ public class GUIController implements ViewController, PropertyChangeListener {
      * Aggiorna la lista dei giochi disponibili
      */
     public void refreshAvailableGames() {
+        System.out.println("DEBUG: refreshAvailableGames called");
+
         if (gameComboBox != null) {
+            // Salva la selezione corrente
+            String currentSelection = gameComboBox.getValue();
+            System.out.println("DEBUG: Current selection before refresh: " + currentSelection);
+
             gameComboBox.getItems().clear();
-            
-            // Per ora, aggiungi alcuni giochi di esempio
-            // In futuro, questo potrebbe essere implementato con un metodo diverso
-            gameComboBox.getItems().addAll("Game1", "Game2", "TestGame");
-            displayMessage("Refreshed games list (showing example games)");
+
+            try {
+                if (serverStub != null) {
+                    System.out.println("DEBUG: Calling getActiveGames()...");
+                    java.util.Set<String> activeGames = serverStub.getActiveGames();
+                    System.out.println("DEBUG: Got activeGames: " + activeGames);
+
+                    if (activeGames != null && !activeGames.isEmpty()) {
+                        Platform.runLater(() -> {
+                            gameComboBox.getItems().addAll(activeGames);
+
+                            // Ripristina la selezione se esiste ancora
+                            if (currentSelection != null && activeGames.contains(currentSelection)) {
+                                gameComboBox.setValue(currentSelection);
+                                System.out.println("DEBUG: Restored selection: " + currentSelection);
+                            }
+                            // Se c'è solo un gioco, selezionalo automaticamente
+                            else if (activeGames.size() == 1) {
+                                String singleGame = activeGames.iterator().next();
+                                gameComboBox.setValue(singleGame);
+                                System.out.println("DEBUG: Auto-selected single game: " + singleGame);
+                            }
+                            // Se la selezione precedente non esiste più ma ci sono giochi, seleziona il primo
+                            else if (currentSelection != null && !activeGames.contains(currentSelection)) {
+                                String firstGame = activeGames.iterator().next();
+                                gameComboBox.setValue(firstGame);
+                                System.out.println("DEBUG: Previous selection gone, selected first available: " + firstGame);
+                            }
+                        });
+                        displayMessage("Refreshed games list - Found " + activeGames.size() + " active games");
+                    } else {
+                        displayMessage("No active games found - Create a new game");
+                    }
+                } else {
+                    System.err.println("DEBUG: serverStub is null!");
+                    displayError("No connection to server");
+                }
+            } catch (Exception e) {
+                System.err.println("DEBUG: Exception in refreshAvailableGames: " + e.getMessage());
+                e.printStackTrace();
+                displayError("Error refreshing games list: " + e.getMessage());
+            }
         }
     }
     
@@ -699,9 +909,11 @@ public class GUIController implements ViewController, PropertyChangeListener {
             System.err.println("GUI Error: " + error);
         });
     }
-    
+
     @Override
     public String getUserInput(String prompt) {
+        System.out.println("DEBUG: getUserInput called with prompt: " + prompt);
+
         // Determina quale campo utilizzare in base al prompt
         if (prompt.toLowerCase().contains("server") || prompt.toLowerCase().contains("ip")) {
             // Usa il campo server IP dal main menu
@@ -714,17 +926,48 @@ public class GUIController implements ViewController, PropertyChangeListener {
             if (gameNameField != null) {
                 return gameNameField.getText().trim();
             }
-            return "NewGame"; // Default
+            // Se non disponibile, usa currentGameName
+            return currentGameName != null ? currentGameName : "NewGame";
+        } else if (prompt.toLowerCase().contains("game")) {
+            System.out.println("DEBUG: getUserInput for game - checking sources...");
+
+            // Prima prova currentGameName
+            if (currentGameName != null && !currentGameName.trim().isEmpty()) {
+                System.out.println("DEBUG: getUserInput returning currentGameName: " + currentGameName);
+                return currentGameName;
+            }
+
+            // Poi prova il ComboBox
+            if (gameComboBox != null && gameComboBox.getValue() != null) {
+                String selected = gameComboBox.getValue();
+                System.out.println("DEBUG: getUserInput returning ComboBox value: " + selected);
+                return selected;
+            }
+
+            // Se ancora niente, prova getSelectedGameSafe
+            try {
+                String selected = getSelectedGameSafe();
+                if (selected != null && !selected.trim().isEmpty()) {
+                    System.out.println("DEBUG: getUserInput returning getSelectedGameSafe: " + selected);
+                    return selected;
+                }
+            } catch (Exception e) {
+                System.err.println("Error in getUserInput calling getSelectedGameSafe: " + e.getMessage());
+            }
+
+            // IMPORTANTE: NON restituire un default fisso, ma null o empty
+            System.err.println("DEBUG: getUserInput for game - no valid selection found!");
+            return null; // Invece di "Game1"
         } else if (prompt.toLowerCase().contains("nickname")) {
             if (nicknameField != null) {
                 return nicknameField.getText().trim();
             }
-            return "Player"; // Default
+            return currentNickname != null ? currentNickname : "Player";
         }
-        
-        // Se nessun campo corrisponde, restituisci un default invece di un popup
+
+        // Se nessun campo corrisponde, restituisci null invece di un default
         displayError("Unhandled input prompt: " + prompt);
-        return "default";
+        return null;
     }
     
     @Override
@@ -932,4 +1175,58 @@ public class GUIController implements ViewController, PropertyChangeListener {
     public void setCurrentNickname(String nickname) {
         this.currentNickname = nickname;
     }
+    
+    /**
+     * Avvia il timer di auto-refresh per la lista dei giochi
+     */
+    private void startAutoRefresh() {
+        if (autoRefreshTimer != null) {
+            autoRefreshTimer.cancel();
+        }
+
+        autoRefreshTimer = new java.util.Timer(true);
+        autoRefreshTimer.scheduleAtFixedRate(new java.util.TimerTask() {
+            @Override
+            public void run() {
+                Platform.runLater(() -> {
+                    try {
+                        // Non fare refresh se l'utente sta interagendo
+                        long currentTime = System.currentTimeMillis();
+                        if (currentTime - lastUserInteractionTime < USER_INTERACTION_COOLDOWN) {
+                            System.out.println("DEBUG: Skipping auto-refresh - user recently interacted");
+                            return;
+                        }
+
+                        if (gameComboBox != null && serverStub != null && !userIsInteracting) {
+                            System.out.println("DEBUG: Auto-refresh executing...");
+                            refreshAvailableGames();
+                        }
+                    } catch (Exception e) {
+                        // Ignora errori di auto-refresh per non disturbare l'utente
+                        System.err.println("Auto-refresh error: " + e.getMessage());
+                    }
+                });
+            }
+        }, AUTO_REFRESH_INTERVAL, AUTO_REFRESH_INTERVAL);
+    }
+
+
+    /**
+     * Ferma il timer di auto-refresh
+     */
+    private void stopAutoRefresh() {
+        if (autoRefreshTimer != null) {
+            autoRefreshTimer.cancel();
+            autoRefreshTimer = null;
+        }
+    }
+    
+    /**
+     * Metodo pubblico per fermare l'auto-refresh (usato dal GUIView)
+     */
+    public void cleanup() {
+        stopAutoRefresh();
+    }
+
+
 }
