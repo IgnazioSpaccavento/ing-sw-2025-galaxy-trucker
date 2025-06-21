@@ -60,12 +60,15 @@ import org.example.Network.Server.VirtualServer;
 import org.example.Player;
 import org.example.Ship.Ship;
 import org.example.States.NoActionState;
+import org.example.View.GUI.GUIController;
+import org.example.View.GUI.GUIVirtualView;
 import org.example.View.TUI.TUIController;
 import org.example.View.ViewController;
 
 public class RMIClient extends UnicastRemoteObject implements VirtualView {
     private final VirtualServer stub;
     private final ViewController ui;
+    private final GUIVirtualView guiVirtualView;
     private Player associatedPlayer;
     private String gameName;
     private Game localGame;
@@ -78,9 +81,20 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
     private static final long STANDARD_SYNC_DELAY = 100;
     private final Timer syncTimer;
 
+    private String initialGameName;
+    private String initialNickname;
+
     public RMIClient(VirtualServer stub, ViewController ui) throws RemoteException {
         this.stub = stub;
         this.ui = ui;
+        
+        // Crea GUIVirtualView solo se ui è un GUIController
+        if (ui instanceof GUIController) {
+            this.guiVirtualView = new GUIVirtualView((GUIController) ui, this);
+        } else {
+            this.guiVirtualView = null;
+        }
+        
         this.syncTimer = new Timer(true);
 
         if (ui instanceof TUIController) {
@@ -93,9 +107,16 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
         boolean joined = false;
         do {
             try {
+                // Usa sempre this per la comunicazione RMI (RMIClient implementa VirtualView)
                 stub.connect(this);
-                stub.registerForUpdates(gameName, this);
-                setupTUIAfterConnection();
+                // Il gameName verrà impostato durante la connessione tramite setGameName()
+                // e la registrazione per gli aggiornamenti verrà fatta automaticamente
+                
+                // Setup TUI solo se necessario
+                if (ui instanceof TUIController) {
+                    setupTUIAfterConnection();
+                }
+                
                 joined = true;
                 isConnected = true;
             } catch (IllegalAccessException e) {
@@ -978,6 +999,24 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
     public void setGameName(String gameName) throws RemoteException {
         this.gameName = gameName;
         ui.displayMessage("Game name set to: " + gameName);
+        
+        // Non registrarsi immediatamente per gli aggiornamenti
+        // La registrazione verrà fatta dopo che il gioco è stato creato
+    }
+
+    /**
+     * Registra il client per gli aggiornamenti del gioco
+     * Questo metodo dovrebbe essere chiamato dopo che il gioco è stato creato
+     */
+    public void registerForUpdates() throws RemoteException {
+        if (stub != null && gameName != null) {
+            try {
+                stub.registerForUpdates(gameName, this);
+                ui.displayMessage("Registered for updates for game: " + gameName);
+            } catch (Exception e) {
+                ui.displayError("Failed to register for updates: " + e.getMessage());
+            }
+        }
     }
 
     @Override
@@ -989,6 +1028,9 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
 
     @Override
     public int chooseMode() throws RemoteException {
+        if (guiVirtualView != null) {
+            return guiVirtualView.chooseMode();
+        }
         List<String> options = Arrays.asList("Join existing game", "Create new game");
         return ui.selectFromOptions("Choose mode:", options) + 1;
     }
@@ -1013,6 +1055,14 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
 
     @Override
     public String selectNickname() throws RemoteException {
+        // Use saved nickname if available
+        if (this.initialNickname != null && !this.initialNickname.isEmpty()) {
+            return this.initialNickname;
+        }
+        
+        if (guiVirtualView != null) {
+            return guiVirtualView.selectNickname();
+        }
         String nickname;
         do {
             ui.displayMessage("Enter your nickname: ");
@@ -1026,6 +1076,9 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
 
     @Override
     public String selectGame() throws RemoteException {
+        if (guiVirtualView != null) {
+            return guiVirtualView.selectGame();
+        }
         String gameName;
         do {
             ui.displayMessage("Enter game name to join: ");
@@ -1039,6 +1092,12 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
 
     @Override
     public String selectGameName() throws RemoteException {
+        if (this.initialGameName != null && !this.initialGameName.isEmpty()) {
+            return this.initialGameName;
+        }
+        if (guiVirtualView != null) {
+            return guiVirtualView.selectGameName();
+        }
         String newGameName;
         do {
             ui.displayMessage("Enter new game name: ");
@@ -1053,6 +1112,9 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
 
     @Override
     public int selectLevel() throws RemoteException {
+        if (guiVirtualView != null) {
+            return guiVirtualView.selectLevel();
+        }
         int level;
         do {
             ui.displayMessage("Select level (1 or 2): ");
@@ -1066,6 +1128,9 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
 
     @Override
     public int selectPlayersNumber() throws RemoteException {
+        if (guiVirtualView != null) {
+            return guiVirtualView.selectPlayersNumber();
+        }
         int playersNumber;
         do {
             ui.displayMessage("Select number of players (2-4): ");
@@ -1079,6 +1144,9 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
 
     @Override
     public String selectColor(List<String> availableColors) throws RemoteException {
+        if (guiVirtualView != null) {
+            return guiVirtualView.selectColor(availableColors);
+        }
         List<String> colorOptions = new ArrayList<>();
         for (String color : availableColors) {
             switch (color) {
@@ -1093,4 +1161,9 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
         int choice = ui.selectFromOptions("Select player color:", colorOptions);
         return availableColors.get(choice);
     }
+
+    public void setInitialGameName(String name) { this.initialGameName = name; }
+    public void setInitialNickname(String nick) { this.initialNickname = nick; }
+    public String getInitialGameName() { return initialGameName; }
+    public String getInitialNickname() { return initialNickname; }
 }

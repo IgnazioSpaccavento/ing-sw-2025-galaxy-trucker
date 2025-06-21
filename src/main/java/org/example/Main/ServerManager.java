@@ -256,6 +256,16 @@ public class ServerManager {
                     }
 
                     setViewControllerContext(client, nickname);
+
+                    // Registra il client per gli aggiornamenti dopo che tutto è stato configurato
+                    if (client instanceof org.example.Network.Client.RMIClient) {
+                        try {
+                            ((org.example.Network.Client.RMIClient) client).registerForUpdates();
+                        } catch (Exception e) {
+                            System.err.println("Failed to register client for updates: " + e.getMessage());
+                        }
+                    }
+
                     return;
                 } else if (nicknames.contains(nickname)) {
                     try {
@@ -272,7 +282,7 @@ public class ServerManager {
         } while (nickname == null);
 
         synchronized (clients) {
-            if (clients.isEmpty()) {
+            if (game == null) {
                 initGame();
                 try {
                     game.setLevel(client.selectLevel());
@@ -312,8 +322,10 @@ public class ServerManager {
         Color pColor;
 
         synchronized (playerMap) {
+            // 1. Calcola i colori disponibili
             List<String> availableColors = getAvailableColorCodes();
 
+            // 2. Chiedi il colore
             try {
                 colorChoice = client.selectColor(availableColors);
             } catch (RemoteException e) {
@@ -322,6 +334,7 @@ public class ServerManager {
             assert colorChoice != null;
             pColor = stringToColor(colorChoice);
 
+            // 3. Crea il player con il colore scelto e aggiungilo
             Player associatedPlayer = new Player(nickname, pColor, game.getLevel());
             playerMap.put(nickname, associatedPlayer);
             game.setNewPlayer(associatedPlayer);
@@ -340,6 +353,15 @@ public class ServerManager {
             }
 
             setViewControllerContext(client, nickname);
+
+            // Registra il client per gli aggiornamenti dopo che tutto è stato configurato
+            if (client instanceof org.example.Network.Client.RMIClient) {
+                try {
+                    ((org.example.Network.Client.RMIClient) client).registerForUpdates();
+                } catch (Exception e) {
+                    System.err.println("Failed to register client for updates: " + e.getMessage());
+                }
+            }
 
         } catch (IllegalArgumentException e) {
             try {

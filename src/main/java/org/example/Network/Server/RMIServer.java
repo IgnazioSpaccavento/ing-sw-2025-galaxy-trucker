@@ -88,40 +88,47 @@ public class RMIServer implements VirtualServer {
         String gameName;
 
         Set<String> activeGames = Lobby.getActiveGames();
-        if (choice == 1){
+        System.out.println("DEBUG: Active games before connection: " + activeGames);
+        
+        if (choice == 1) { // Join existing game
             if (activeGames.isEmpty()) {
                 client.receiveError("No active games available, create a new one.");
-                do{
+                do {
                     gameName = client.selectGameName();
-                    if(activeGames.contains(gameName))
+                    if (activeGames.contains(gameName)) {
                         client.receiveError("This game name is already taken!");
-                }while(activeGames.contains(gameName));
+                    }
+                } while (activeGames.contains(gameName));
                 Lobby.createNew(gameName);
-            }
-            else{
-                do{
+                System.out.println("DEBUG: Created new game: " + gameName);
+            } else {
+                do {
                     client.receiveMessage("Active rooms:");
-                    for(String aG : activeGames)
+                    for (String aG : activeGames) {
                         client.receiveMessage("Room: " + aG);
+                    }
 
                     gameName = client.selectGame();
-                    if(!activeGames.contains(gameName))
+                    if (!activeGames.contains(gameName)) {
                         client.receiveError("This game does not exist! Try again.");
-                }while(!activeGames.contains(gameName));
+                    }
+                } while (!activeGames.contains(gameName));
             }
 
             client.setGameName(gameName);
-        }
-        else{
-            do{
+        } else { // Create new game
+            do {
                 gameName = client.selectGameName();
-                if(activeGames.contains(gameName))
+                if (activeGames.contains(gameName)) {
                     client.receiveError("This game name is already taken!");
-            }while(activeGames.contains(gameName));
+                }
+            } while (activeGames.contains(gameName));
             Lobby.createNew(gameName);
+            System.out.println("DEBUG: Created new game: " + gameName);
             client.setGameName(gameName);
         }
 
+        System.out.println("DEBUG: Active games after connection: " + Lobby.getActiveGames());
         ServerManager manager = Lobby.getExisting(gameName);
         manager.connect(client);
     }
@@ -665,6 +672,13 @@ public class RMIServer implements VirtualServer {
     @Override
     public void finishShip(String gameName, String nickname, int position) throws RemoteException {
         Lobby.getExisting(gameName).takeBookedComponent(nickname, position);
+    }
+
+    @Override
+    public Set<String> getActiveGames() throws RemoteException {
+        Set<String> games = Lobby.getActiveGames();
+        System.out.println("DEBUG: getActiveGames called, returning: " + games);
+        return games;
     }
 
 }

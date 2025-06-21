@@ -39,15 +39,15 @@ public class GUIController implements ViewController, PropertyChangeListener {
     @FXML private TextArea messageArea;
     
     // Create Game elements
-    @FXML private TextField gameNameField;
-    @FXML private TextField nicknameField;
-    @FXML private ToggleButton level1Button, level2Button;
-    @FXML private ToggleButton players2Button, players3Button, players4Button;
-    @FXML private ToggleButton redButton, blueButton, greenButton, yellowButton;
+    @FXML public TextField gameNameField;
+    @FXML public TextField nicknameField;
+    @FXML public ToggleButton level1Button, level2Button;
+    @FXML public ToggleButton players2Button, players3Button, players4Button;
+    @FXML public ToggleButton redButton, blueButton, greenButton, yellowButton;
     @FXML private Button confirmButton, backButton;
     
     // Join Game elements
-    @FXML private ComboBox<String> gameComboBox;
+    @FXML public ComboBox<String> gameComboBox;
     @FXML private Button refreshButton;
     
     // Waiting Room elements
@@ -66,9 +66,17 @@ public class GUIController implements ViewController, PropertyChangeListener {
     private Player player;
     private String serverIp = "localhost";
     private String currentGameName;
+    private String currentNickname;
     private boolean isRemoteClient = false;
     private boolean isInitialized = false;
     private String currentInputRequest = ""; // Aggiungo stato per la richiesta
+    public int selectedMode = 0; // 0 = join, 1 = create
+    
+    // Server communication
+    public org.example.Network.Server.VirtualServer serverStub;
+    public org.example.Network.Client.VirtualView virtualView;
+    public org.example.Network.Client.RMIClient rmiClient;
+    public org.example.Network.Client.TCPClient tcpClient;
     
     // ==================== INITIALIZATION ====================
     
@@ -196,6 +204,14 @@ public class GUIController implements ViewController, PropertyChangeListener {
                     GUIController controller = loader.getController();
                     controller.setPrimaryStage(primaryStage);
                     
+                    // Passa i riferimenti al nuovo controller
+                    controller.serverStub = this.serverStub;
+                    controller.virtualView = this.virtualView;
+                    controller.rmiClient = this.rmiClient;
+                    controller.tcpClient = this.tcpClient;
+                    controller.serverIp = this.serverIp;
+                    controller.setCurrentGameName(this.currentGameName);
+                    
                     Scene scene = new Scene(root, 600, 700);
                     primaryStage.setScene(scene);
                     primaryStage.setTitle("Galaxy Trucker - Create Game");
@@ -217,6 +233,14 @@ public class GUIController implements ViewController, PropertyChangeListener {
                     Parent root = loader.load();
                     GUIController controller = loader.getController();
                     controller.setPrimaryStage(primaryStage);
+                    
+                    // Passa i riferimenti al nuovo controller
+                    controller.serverStub = this.serverStub;
+                    controller.virtualView = this.virtualView;
+                    controller.rmiClient = this.rmiClient;
+                    controller.tcpClient = this.tcpClient;
+                    controller.serverIp = this.serverIp;
+                    controller.setCurrentGameName(this.currentGameName);
                     
                     Scene scene = new Scene(root, 600, 500);
                     primaryStage.setScene(scene);
@@ -243,6 +267,13 @@ public class GUIController implements ViewController, PropertyChangeListener {
                     GUIController controller = loader.getController();
                     controller.setPrimaryStage(primaryStage);
                     controller.currentGameName = this.currentGameName;
+                    
+                    // Passa i riferimenti al nuovo controller
+                    controller.serverStub = this.serverStub;
+                    controller.virtualView = this.virtualView;
+                    controller.rmiClient = this.rmiClient;
+                    controller.tcpClient = this.tcpClient;
+                    controller.serverIp = this.serverIp;
                     
                     Scene scene = new Scene(root, 600, 700);
                     primaryStage.setScene(scene);
@@ -280,6 +311,9 @@ public class GUIController implements ViewController, PropertyChangeListener {
                 }
             }
             
+            // Imposta la modalità per la creazione
+            selectedMode = 1;
+            
             displayMessage("Opening create game form...");
             // Mostra la schermata di creazione gioco
             showCreateGame();
@@ -301,6 +335,9 @@ public class GUIController implements ViewController, PropertyChangeListener {
                     serverIp = "localhost";
                 }
             }
+            
+            // Imposta la modalità per il join
+            selectedMode = 0;
             
             displayMessage("Opening join game form...");
             // Mostra la schermata di join gioco
@@ -415,7 +452,9 @@ public class GUIController implements ViewController, PropertyChangeListener {
      */
     @FXML
     private void handleConfirmCreate() {
+        System.out.println("DEBUG: handleConfirmCreate() called");
         if (validateCreateGameFields()) {
+            System.out.println("DEBUG: Validation passed, proceeding with game creation");
             try {
                 // Ottieni i dati dal form
                 String gameName = gameNameField.getText().trim();
@@ -426,11 +465,48 @@ public class GUIController implements ViewController, PropertyChangeListener {
                 
                 // Salva i dati per l'uso futuro
                 currentGameName = gameName;
+                currentNickname = nickname;
+                setCurrentGameName(gameName);
+                setCurrentNickname(nickname);
+                if (rmiClient != null) {
+                    rmiClient.setInitialGameName(gameName);
+                    rmiClient.setInitialNickname(nickname);
+                }
                 
                 displayMessage("Creating game: " + gameName + " with " + players + " players, level " + level);
+                displayMessage("Connecting to server...");
                 
-                // TODO: Qui dovrebbe essere chiamato il client per creare il gioco
-                // Per ora, mostra la waiting room
+                // Avvia la connessione RMI se disponibile
+                System.out.println("DEBUG: rmiClient is " + (rmiClient != null ? "not null" : "null"));
+                if (rmiClient != null) {
+                    System.out.println("DEBUG: Starting RMIClient thread...");
+                    Thread clientThread = new Thread(() -> {
+                        try {
+                            System.out.println("DEBUG: RMIClient.run() called");
+                            rmiClient.run();
+                            System.out.println("DEBUG: RMIClient.run() completed");
+                        } catch (Exception e) {
+                            System.err.println("DEBUG: RMIClient error: " + e.getMessage());
+                            e.printStackTrace();
+                            displayError("Client error: " + e.getMessage());
+                        }
+                    });
+                    clientThread.setDaemon(true);
+                    clientThread.start();
+                    System.out.println("DEBUG: RMIClient thread started");
+                } else if (tcpClient != null) {
+                    Thread clientThread = new Thread(() -> {
+                        try {
+                            tcpClient.run();
+                        } catch (Exception e) {
+                            displayError("Client error: " + e.getMessage());
+                        }
+                    });
+                    clientThread.setDaemon(true);
+                    clientThread.start();
+                }
+                
+                // Mostra la waiting room
                 showWaitingRoom();
                 
             } catch (Exception e) {
@@ -455,9 +531,32 @@ public class GUIController implements ViewController, PropertyChangeListener {
                 currentGameName = selectedGame;
                 
                 displayMessage("Joining game: " + selectedGame + " as " + nickname);
+                displayMessage("Connecting to server...");
                 
-                // TODO: Qui dovrebbe essere chiamato il client per unirsi al gioco
-                // Per ora, mostra la waiting room
+                // Avvia la connessione RMI se disponibile
+                if (rmiClient != null) {
+                    Thread clientThread = new Thread(() -> {
+                        try {
+                            rmiClient.run();
+                        } catch (Exception e) {
+                            displayError("Client error: " + e.getMessage());
+                        }
+                    });
+                    clientThread.setDaemon(true);
+                    clientThread.start();
+                } else if (tcpClient != null) {
+                    Thread clientThread = new Thread(() -> {
+                        try {
+                            tcpClient.run();
+                        } catch (Exception e) {
+                            displayError("Client error: " + e.getMessage());
+                        }
+                    });
+                    clientThread.setDaemon(true);
+                    clientThread.start();
+                }
+                
+                // Mostra la waiting room
                 showWaitingRoom();
                 
             } catch (Exception e) {
@@ -502,10 +601,20 @@ public class GUIController implements ViewController, PropertyChangeListener {
      * Aggiorna la lista dei giochi disponibili
      */
     public void refreshAvailableGames() {
-        // TODO: Implementare la richiesta al server per ottenere i giochi disponibili
         if (gameComboBox != null) {
             gameComboBox.getItems().clear();
-            gameComboBox.getItems().addAll("Game1", "Game2", "Game3"); // Placeholder
+            
+            if (serverStub != null) {
+                try {
+                    java.util.Set<String> activeGames = serverStub.getActiveGames();
+                    gameComboBox.getItems().addAll(activeGames);
+                    displayMessage("Found " + activeGames.size() + " active games");
+                } catch (Exception e) {
+                    displayError("Failed to get active games: " + e.getMessage());
+                }
+            } else {
+                displayMessage("Server not connected - cannot refresh games");
+            }
         }
     }
     
@@ -647,6 +756,10 @@ public class GUIController implements ViewController, PropertyChangeListener {
                 return (index >= 0) ? index : 0;
             }
             return 0; // Default a 0 (primo gioco)
+        } else if (prompt.toLowerCase().contains("mode")) {
+            // Per la selezione della modalità, usa il valore dalla GUI
+            // 0 = Join existing game, 1 = Create new game
+            return selectedMode;
         }
         
         // Se nessun controllo corrisponde, restituisci 0 invece di un popup
@@ -776,5 +889,54 @@ public class GUIController implements ViewController, PropertyChangeListener {
      */
     public String getCurrentGameName() {
         return currentGameName;
+    }
+    
+    /**
+     * Imposta il server stub per la comunicazione
+     */
+    public void setServerStub(org.example.Network.Server.VirtualServer stub) {
+        this.serverStub = stub;
+    }
+    
+    /**
+     * Imposta la virtual view per la comunicazione
+     */
+    public void setVirtualView(org.example.Network.Client.VirtualView view) {
+        this.virtualView = view;
+    }
+    
+    /**
+     * Imposta il client RMI per la comunicazione
+     */
+    public void setRMIClient(org.example.Network.Client.RMIClient client) {
+        this.rmiClient = client;
+    }
+    
+    /**
+     * Imposta il client TCP per la comunicazione
+     */
+    public void setTCPClient(org.example.Network.Client.TCPClient client) {
+        this.tcpClient = client;
+    }
+    
+    /**
+     * Imposta il nome del gioco corrente
+     */
+    public void setCurrentGameName(String gameName) {
+        this.currentGameName = gameName;
+    }
+    
+    /**
+     * Ottiene il nickname corrente
+     */
+    public String getCurrentNickname() {
+        return currentNickname;
+    }
+    
+    /**
+     * Imposta il nickname corrente
+     */
+    public void setCurrentNickname(String nickname) {
+        this.currentNickname = nickname;
     }
 }
