@@ -81,6 +81,7 @@ public class Game {
         connectedPlayers = new ArrayList<>();
         disconnectedPlayers = new ArrayList<>();
         numPlayers = 4;
+        currState = new NoActionState(this);
     }
 
     public void addConnectedView(VirtualView view) {
@@ -609,22 +610,22 @@ public class Game {
         try {
             // Notifica immediata di refresh per aggiornare gli snapshot
             notifySnapshotUpdated(playerNick, action);
-            
+
             // Aggiunge un piccolo delay per permettere ai client di processare le modifiche
             new Thread(() -> {
                 try {
                     Thread.sleep(25); // 25ms delay ridotto per maggiore reattività
-                    
+
                     // Seconda notifica per assicurare che i client ricevano l'aggiornamento
                     fireRemoteEvent(EventType.COMPONENTS_UPDATED);
-                    
+
                 } catch (InterruptedException e) {
                     Thread.currentThread().interrupt();
                 } catch (Exception e) {
                     System.err.println("Error in forced snapshot update: " + e.getMessage());
                 }
             }).start();
-            
+
         } catch (Exception e) {
             System.err.println("Error forcing snapshot update: " + e.getMessage());
         }

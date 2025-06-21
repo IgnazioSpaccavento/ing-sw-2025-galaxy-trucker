@@ -909,7 +909,7 @@ public class ServerManager {
     public synchronized void startGame(String nickname) {
         VirtualView client = clientMap.get(nickname);
         try {
-            if (!game.getCurrState().stateToString().equals("No Action")) {
+            if (game.getCurrState() == null || !game.getCurrState().stateToString().equals("No Action")) {
                 try {
                     client.receiveMessage("Game already started!");
                 } catch (RemoteException e) {
