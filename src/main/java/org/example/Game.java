@@ -5,7 +5,6 @@ import static java.awt.Color.blue;
 import static java.awt.Color.green;
 import static java.awt.Color.red;
 import static java.awt.Color.yellow;
-
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
 import java.io.IOException;
@@ -54,7 +53,8 @@ public class Game {
         PLAYER_ELIMINATED("playerEliminated"),
         GAME_STARTED("gameStarted"),
         GAME_ENDED("gameEnded"),
-        TUI_MESSAGE("tuiMessage");
+        TUI_MESSAGE("tuiMessage"),
+        SNAPSHOT_UPDATED("snapshotUpdated");
 
         private final String eventName;
 
@@ -81,6 +81,7 @@ public class Game {
         connectedPlayers = new ArrayList<>();
         disconnectedPlayers = new ArrayList<>();
         numPlayers = 4;
+        currState = new NoActionState(this);
     }
 
     public void addConnectedView(VirtualView view) {
@@ -109,6 +110,10 @@ public class Game {
                         break;
                     case "componentsUpdated":
                         view.onComponentsUpdated();
+                        break;
+                    case "snapshotUpdated":
+                        // Forza un refresh immediato della view per snapshot updates
+                        view.refreshView();
                         break;
                     case "refresh":
                         view.refreshView();
@@ -567,6 +572,13 @@ public class Game {
         fireAllEvent(EventType.COMPONENTS_UPDATED);
     }
 
+    /**
+     * Notifica un aggiornamento specifico degli snapshot
+     */
+    public void notifySnapshotUpdated(String playerNick, String action) {
+        fireAllEvent(EventType.SNAPSHOT_UPDATED, playerNick, action);
+    }
+
     public void processPlayerAction(String playerNick, String action, Runnable actionCode) {
         try {
             actionCode.run();
@@ -579,11 +591,43 @@ public class Game {
                 notifyShipUpdated(playerNick);
             }
 
+            // Forza l'aggiornamento degli snapshot dopo ogni azione
+            forceSnapshotUpdate(playerNick, action);
+
         } catch (Exception e) {
             System.err.println("Error processing action " + action +
                     " for player " + playerNick + ": " + e.getMessage());
             notifyPlayerAction(playerNick, action, "Action failed: " + e.getMessage());
             throw e;
+        }
+    }
+
+    /**
+     * Forza l'aggiornamento degli snapshot per tutti i client connessi
+     * dopo un'azione importante del giocatore
+     */
+    public void forceSnapshotUpdate(String playerNick, String action) {
+        try {
+            // Notifica immediata di refresh per aggiornare gli snapshot
+            notifySnapshotUpdated(playerNick, action);
+
+            // Aggiunge un piccolo delay per permettere ai client di processare le modifiche
+            new Thread(() -> {
+                try {
+                    Thread.sleep(25); // 25ms delay ridotto per maggiore reattività
+
+                    // Seconda notifica per assicurare che i client ricevano l'aggiornamento
+                    fireRemoteEvent(EventType.COMPONENTS_UPDATED);
+
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                } catch (Exception e) {
+                    System.err.println("Error in forced snapshot update: " + e.getMessage());
+                }
+            }).start();
+
+        } catch (Exception e) {
+            System.err.println("Error forcing snapshot update: " + e.getMessage());
         }
     }
 }

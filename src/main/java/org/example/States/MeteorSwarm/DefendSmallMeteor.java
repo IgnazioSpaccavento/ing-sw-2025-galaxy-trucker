@@ -7,6 +7,7 @@ import org.example.Components.Component;
 import org.example.DataStructures.MutablePair;
 import org.example.EnumerationType.Direction;
 import org.example.Game;
+import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Player;
 import org.example.Ship.Ship;
 
@@ -330,6 +331,11 @@ public class DefendSmallMeteor extends MeteorSwarmState {
     @Override
     public String stateToString(){
         return "Defend Small Meteor";
+    }
+
+    @Override
+    public void populateStateSnapshot(GameStateSnapshot snapshot) {
+
     }
 
     @Override

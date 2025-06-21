@@ -1,9 +1,17 @@
 package org.example.View.TUI.StateViews;
 
-public class PopulateShipStateTUIView {
+import org.example.Player;
+import org.example.View.TUI.TUIScreenBuffer;
+
+public class PopulateShipStateTUIView implements StateTUIView{
 
     public String renderInstructions() {
         return "Populate Ship State!";
+    }
+
+    @Override
+    public void render(TUIScreenBuffer buffer, Player player, int startY, int maxHeight) {
+
     }
 
     public String renderAvailableCommands() {
@@ -12,5 +20,10 @@ public class PopulateShipStateTUIView {
                   chooseCabine - Change from Astronaut to an alien
                   ready
                 """;
+    }
+
+    @Override
+    public String getStateTitle() {
+        return "";
     }
 }

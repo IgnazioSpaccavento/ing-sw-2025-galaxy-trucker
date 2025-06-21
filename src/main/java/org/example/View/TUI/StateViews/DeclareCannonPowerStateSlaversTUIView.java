@@ -3,7 +3,6 @@ package org.example.View.TUI.StateViews;
 import org.example.Game;
 import org.example.Player;
 import org.example.View.TUI.TUIScreenBuffer;
-import org.example.View.TUI.TUIView;
 
 public class DeclareCannonPowerStateSlaversTUIView implements StateTUIView {
 
@@ -12,7 +11,7 @@ public class DeclareCannonPowerStateSlaversTUIView implements StateTUIView {
     }
 
     @Override
-    public void render(TUIScreenBuffer buffer, Game game, Player player, int startY, int maxHeight) {
+    public void render(TUIScreenBuffer buffer, Player player, int startY, int maxHeight) {
 
     }
 
@@ -27,6 +26,6 @@ public class DeclareCannonPowerStateSlaversTUIView implements StateTUIView {
 
     @Override
     public String getStateTitle() {
-        return "";
+        return "⚡ DECLARE CANNON POWER - Slavers ⚡";
     }
 }

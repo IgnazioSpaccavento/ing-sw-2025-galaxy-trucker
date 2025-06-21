@@ -23,7 +23,7 @@ class NoActionStateTest {
 
     @Test
     void testStateToString() {
-        assertEquals("No action", state.stateToString());
+        assertEquals("No Action", state.stateToString());
     }
 
     @Test

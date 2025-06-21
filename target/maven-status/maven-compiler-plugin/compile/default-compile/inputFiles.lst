@@ -27,6 +27,7 @@ D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\mai
 D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\View\TUI\StateViews\DeclareCannonPowerStatePiratesTUIView.java
 D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\States\Planets\PlanetCargo.java
 D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Network\RequestHandlers\ClientRequest.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Network\DTO\ShipBuildingStateSnapshot.java
 D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\View\TUI\TUIView.java
 D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\View\ViewController.java
 D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Network\Client\VirtualView.java
@@ -62,6 +63,7 @@ D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\mai
 D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Network\Client\ClientHandler.java
 D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Network\Server\VirtualServer.java
 D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\States\Smugglers\SmugglersState.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Network\RequestHandlers\DeselectDoubleCannonRequest.java
 D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Network\Server\TCPServer.java
 D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Components\SingleEngine.java
 D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\DataStructures\MutablePair.java
@@ -80,7 +82,6 @@ D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\mai
 D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\States\Slavers\SlaversState.java
 D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Components\Cabine.java
 D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\View\TUI\StateViews\PlanetCargoTUIView.java
-D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Network\RequestHandlers\ChooseBatteryRequest.java
 D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Ship\Ship.java
 D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Network\RequestHandlers\AddCargoRequest.java
 D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Network\RequestHandlers\LeaveComponentRequest.java
@@ -113,6 +114,7 @@ D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\mai
 D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Network\DTO\GameStateSnapshot.java
 D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Network\Lobby\Lobby.java
 D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\View\TUI\StateViews\NoActionStateTUIView.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Network\DTO\GameSnapshot.java
 D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Player.java
 D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Network\RequestHandlers\PickSmallDeckRequest.java
 D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\View\GUI\GUIView.java
@@ -143,6 +145,7 @@ D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\mai
 D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\States\CombatZone\ZoneTwo\RemoveCargoState.java
 D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\View\GUI\StateViews\ShipBuildingStateGUIView\ShipBuildingStateGUIController.java
 D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\View\TUI\StateViews\StateTUIView.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Network\RequestHandlers\DeclareDoubleCannon2Request.java
 D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\States\MeteorSwarm\MeteorSwarmState.java
 D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\GameStartHelpers\SetGame.java
 D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Components\Component.java
@@ -152,6 +155,7 @@ D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\mai
 D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\States\Pirates\BigCannonFireState.java
 D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Network\RequestHandlers\DrawCardRequest.java
 D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\EnumerationType\Direction.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Network\RequestHandlers\AddBatteryRequest.java
 D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Network\RequestHandlers\RemoveBatteryRequest.java
 D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\GameController.java
 D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\States\Smugglers\ChooseToAttackState.java

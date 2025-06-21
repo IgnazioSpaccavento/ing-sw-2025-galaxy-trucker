@@ -6,6 +6,7 @@ import org.example.Components.*;
 import org.example.DataStructures.MutablePair;
 import org.example.EnumerationType.ConnectionType;
 import org.example.Game;
+import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Player;
 import org.example.States.CombatZone.CombatZoneState;
 
@@ -54,6 +55,11 @@ public class DeclareEnginePowerState extends CombatZoneState {
     @Override
     public String stateToString(){
         return "Declare Engine Power";
+    }
+
+    @Override
+    public void populateStateSnapshot(GameStateSnapshot snapshot) {
+
     }
 
     @Override

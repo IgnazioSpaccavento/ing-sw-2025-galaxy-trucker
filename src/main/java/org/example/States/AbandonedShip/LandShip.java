@@ -14,6 +14,7 @@ import org.example.Components.*;
 import org.example.DataStructures.MutablePair;
 import org.example.Game;
 import org.example.GameState;
+import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Player;
 
 public class LandShip extends AbandonedShipState {
@@ -37,6 +38,11 @@ public class LandShip extends AbandonedShipState {
     @Override
     public String stateToString(){
         return "Land Ship";
+    }
+
+    @Override
+    public void populateStateSnapshot(GameStateSnapshot snapshot) {
+
     }
 
     @Override

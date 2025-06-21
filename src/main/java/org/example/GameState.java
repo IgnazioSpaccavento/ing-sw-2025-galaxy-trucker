@@ -22,6 +22,12 @@ public abstract class GameState {
 
     // METODI ABSTRACT ESISTENTI
     public abstract String stateToString();
+    
+    /**
+     * Popola uno snapshot dello stato specifico per permettere alla TUI di accedere agli attributi dello stato
+     * @param snapshot Lo snapshot del gioco da popolare con informazioni specifiche dello stato
+     */
+    public abstract void populateStateSnapshot(org.example.Network.DTO.GameStateSnapshot snapshot);
 
     public abstract void activate(Player player, BatteryComponent batteryComponent);
     public abstract void addAstronaut(Player player, Cabine cabin);

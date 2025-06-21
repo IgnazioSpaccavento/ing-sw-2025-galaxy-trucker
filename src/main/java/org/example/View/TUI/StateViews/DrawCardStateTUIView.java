@@ -1,9 +1,18 @@
 package org.example.View.TUI.StateViews;
 
-public class DrawCardStateTUIView {
+import org.example.Player;
+import org.example.View.TUI.TUIScreenBuffer;
+import org.example.View.TUI.TUIView;
+
+public class DrawCardStateTUIView implements StateTUIView {
 
     public String renderInstructions() {
         return "Draw Card State!";
+    }
+
+    @Override
+    public void render(TUIScreenBuffer buffer, Player player, int startY, int maxHeight) {
+
     }
 
     public String renderAvailableCommands() {
@@ -11,5 +20,10 @@ public class DrawCardStateTUIView {
                   quit                   - Exit the game
                   draw card       - Take a card from the deck
                 """;
+    }
+
+    @Override
+    public String getStateTitle() {
+        return "";
     }
 }

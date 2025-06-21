@@ -5,6 +5,7 @@ import org.example.AdventureCard.Smugglers;
 import org.example.Components.*;
 import org.example.DataStructures.MutablePair;
 import org.example.Game;
+import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Player;
 
 import java.awt.*;
@@ -123,6 +124,11 @@ public class DefeatSmugglersState extends SmugglersState {
     @Override
     public String stateToString(){
         return "Defeat Smugglers";
+    }
+
+    @Override
+    public void populateStateSnapshot(GameStateSnapshot snapshot) {
+
     }
 
     @Override

@@ -1,14 +1,14 @@
 package org.example.View.TUI;
 
 /**
- * Thread dedicato al rendering della TUI con ottimizzazioni specifiche per OS.
- * Gestisce il loop di rendering e la sincronizzazione con il buffer dello schermo.
+ * Thread dedicated to rendering the TUI with specific optimizations for OS.
+ * Handles the rendering loop and synchronization with the screen buffer.
  */
 public class TUIRenderThread extends Thread {
-    // Ottimizzazioni specifiche per Windows
+    // Specific optimizations for Windows
     private static final boolean IS_WINDOWS = System.getProperty("os.name").toLowerCase().contains("windows");
-    private static final int TARGET_FPS_WINDOWS = 10;  // FPS ridotti su Windows per evitare flickering
-    private static final int TARGET_FPS_OTHER = 15;    // FPS normali su altri OS
+    private static final int TARGET_FPS_WINDOWS = 10;  // Reduced FPS on Windows to avoid flickering
+    private static final int TARGET_FPS_OTHER = 15;    // Normal FPS on other OS
     
     private static final int TARGET_FPS = IS_WINDOWS ? TARGET_FPS_WINDOWS : TARGET_FPS_OTHER;
     private static final long FRAME_TIME_NS = 1_000_000_000 / TARGET_FPS;
@@ -21,7 +21,7 @@ public class TUIRenderThread extends Thread {
     private int currentFps;
     private final long targetFrameTime;
     
-    // Sistema di rendering adattivo per Windows
+    // Adaptive rendering system for Windows
     private long lastContentChangeTime = 0;
     private String lastContentHash = "";
     private static final long WINDOWS_IDLE_TIMEOUT = 100_000_000; // 100ms in nanosecondi
@@ -35,12 +35,12 @@ public class TUIRenderThread extends Thread {
         this.currentFps = 0;
         this.targetFrameTime = FRAME_TIME_NS;
         setName("TUI-Render-Thread" + (IS_WINDOWS ? "-Windows-Optimized" : ""));
-        setDaemon(true); // Thread daemon per non bloccare l'uscita dell'applicazione
+        setDaemon(true); // Daemon thread to not block application exit
     }
 
     @Override
     public void run() {
-        System.out.println("TUI Render Thread avviato - Target: " + TARGET_FPS + " FPS" + 
+        System.out.println("TUI Render Thread started - Target: " + TARGET_FPS + " FPS" + 
                           (IS_WINDOWS ? " (Windows optimized)" : ""));
         
         while (running) {
@@ -48,36 +48,36 @@ public class TUIRenderThread extends Thread {
                 long frameStartTime = System.nanoTime();
                 
                 try {
-                    // Su Windows, implementa rendering intelligente
+                    // On Windows, implement intelligent rendering
                     if (IS_WINDOWS) {
                         performIntelligentRender();
                     } else {
-                        // Rendering normale su altri OS
+                        // Normal rendering on other OS
                         renderer.render();
                     }
                     
                     frameCount++;
                     
-                    // Calcola FPS ogni secondo
+                    // Calculate FPS every second
                     long currentTime = System.nanoTime();
-                    if (currentTime - lastFpsTime >= 1_000_000_000) { // 1 secondo in nanosecondi
+                    if (currentTime - lastFpsTime >= 1_000_000_000) { // 1 second in nanoseconds
                         currentFps = (int) frameCount;
                         frameCount = 0;
                         lastFpsTime = currentTime;
                     }
                     
                 } catch (Exception e) {
-                    System.err.println("Errore nel rendering: " + e.getMessage());
+                    System.err.println("Rendering error: " + e.getMessage());
                 }
                 
-                // Calcola il tempo di attesa per mantenere i FPS target
+                // Calculate the wait time to maintain target FPS
                 long frameEndTime = System.nanoTime();
                 long frameTime = frameEndTime - frameStartTime;
                 
                 long sleepTime = targetFrameTime - frameTime;
                 if (sleepTime > 0) {
                     try {
-                        // Converte nanosecondi in millisecondi e nanosecondi
+                        // Convert nanoseconds to milliseconds and nanoseconds
                         long sleepMs = sleepTime / 1_000_000;
                         int sleepNs = (int) (sleepTime % 1_000_000);
                         Thread.sleep(sleepMs, sleepNs);
@@ -87,9 +87,9 @@ public class TUIRenderThread extends Thread {
                     }
                 }
             } else {
-                // Se in pausa, aspetta un po' prima di controllare di nuovo
+                // If paused, wait a bit before checking again
                 try {
-                    Thread.sleep(IS_WINDOWS ? 100 : 50); // Pausa più lunga su Windows
+                    Thread.sleep(IS_WINDOWS ? 100 : 50); // Longer pause on Windows
                 } catch (InterruptedException e) {
                     Thread.currentThread().interrupt();
                     break;
@@ -97,18 +97,18 @@ public class TUIRenderThread extends Thread {
             }
         }
         
-        System.out.println("TUI Render Thread terminato");
+        System.out.println("TUI Render Thread terminated");
     }
 
     /**
-     * Rendering intelligente per Windows che riduce il flickering
+     * Intelligent rendering for Windows that reduces flickering
      */
     private void performIntelligentRender() {
-        // Genera un hash approssimativo del contenuto per rilevare cambiamenti
+        // Generate a simplified hash of the content to detect changes
         String currentContentHash = generateContentHash();
         long currentTime = System.nanoTime();
         
-        // Renderizza solo se il contenuto è cambiato o è passato troppo tempo
+        // Render only if the content has changed or too much time has passed
         if (!currentContentHash.equals(lastContentHash) || 
             (currentTime - lastContentChangeTime) > WINDOWS_IDLE_TIMEOUT) {
             
@@ -119,16 +119,16 @@ public class TUIRenderThread extends Thread {
     }
 
     /**
-     * Genera un hash semplificato del contenuto per rilevare cambiamenti
+     * Generates a simplified hash of the content to detect changes
      */
     private String generateContentHash() {
-        // Hash basato su tempo di sistema e stato del renderer
-        // Questo è un approccio semplificato per rilevare potenziali cambiamenti
-        return String.valueOf(System.currentTimeMillis() / 100); // Cambia ogni 100ms
+        // Hash based on system time and renderer state
+        // This is a simplified approach to detect potential changes
+        return String.valueOf(System.currentTimeMillis() / 100); // Changes every 100ms
     }
 
     /**
-     * Avvia il thread di rendering
+     * Starts the rendering thread
      */
     public void startRendering() {
         running = true;
@@ -139,7 +139,7 @@ public class TUIRenderThread extends Thread {
     }
 
     /**
-     * Ferma il thread di rendering
+     * Stops the rendering thread
      */
     public void stopRendering() {
         running = false;
@@ -147,28 +147,29 @@ public class TUIRenderThread extends Thread {
     }
 
     /**
-     * Mette in pausa il rendering
+     * Pauses the rendering
      */
     public void pauseRendering() {
         paused = true;
     }
 
     /**
-     * Riprende il rendering
+     * Resumes the rendering
      */
     public void resumeRendering() {
         paused = false;
     }
 
     /**
-     * Verifica se il thread è in esecuzione
+     * Checks if the thread is running
      */
     public boolean isRunning() {
         return running && isAlive();
     }
 
+
     /**
-     * Ottiene gli FPS correnti
+     * Gets the current FPS
      */
     public int getCurrentFps() {
         return currentFps;

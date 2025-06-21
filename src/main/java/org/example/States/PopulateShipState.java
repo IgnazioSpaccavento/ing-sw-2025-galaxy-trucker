@@ -108,6 +108,12 @@ public class PopulateShipState extends GameState {
     }
 
     @Override
+    public void populateStateSnapshot(org.example.Network.DTO.GameStateSnapshot snapshot) {
+        // PopulateShipState non ha informazioni specifiche da aggiungere allo snapshot
+        // Implementazione di default vuota
+    }
+
+    @Override
     public void activate(Player player, BatteryComponent batteryComponent) {throw new IllegalStateException("Wrong State");}
 
     @Override

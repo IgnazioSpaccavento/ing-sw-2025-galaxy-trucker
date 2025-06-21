@@ -56,8 +56,14 @@ public class DrawCardState extends GameState {
     }
 
     @Override
-    public String stateToString(){
+    public String stateToString() {
         return "Draw Card";
+    }
+
+    @Override
+    public void populateStateSnapshot(org.example.Network.DTO.GameStateSnapshot snapshot) {
+        // DrawCardState non ha informazioni specifiche da aggiungere allo snapshot
+        // Implementazione di default vuota
     }
 
     @Override

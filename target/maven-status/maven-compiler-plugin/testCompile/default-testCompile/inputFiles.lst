@@ -1,5 +1,6 @@
 D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\test\java\org\example\PlayerTest.java
 D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\test\java\org\example\AdventureCard\MeteorSwarmTest.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\test\java\org\example\View\TUI\ShipTUIViewTest.java
 D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\test\java\org\example\States\Smugglers\DeclareCannonPowerStateTest.java
 D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\test\java\org\example\States\Pirates\DeclareCannonPowerStateTest.java
 D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\test\java\org\example\ComponentsTest.java
@@ -14,6 +15,7 @@ D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\tes
 D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\test\java\org\example\States\PopulateShipStateTest.java
 D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\test\java\org\example\AdventureCard\StarDustTest.java
 D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\test\java\org\example\States\Slavers\DeclareCannonPowerStateTest.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\test\java\org\example\View\TUI\StateViews\ShipBuildingStateTUIViewTest.java
 D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\test\java\org\example\States\CombatZone\DeclareCannonStateTest.java
 D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\test\java\org\example\AdventureCard\OpenSpaceTest.java
 D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\test\java\org\example\States\AbandonedShip\RemoveAstronautStateTest.java

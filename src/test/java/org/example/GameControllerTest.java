@@ -3,6 +3,7 @@ package org.example;
 import org.example.AdventureCard.AdventureCard;
 import org.example.Components.*;
 import org.example.DataStructures.MutablePair;
+import org.example.Network.DTO.GameStateSnapshot;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -123,5 +124,10 @@ public class GameControllerTest {
         @Override public void finishShip(Player player, int position) {}
         @Override public String takeUncoveredComponent(Player p, int i) { return stringToReturn; }
         @Override public String stateToString() { return "mock"; }
+
+        @Override
+        public void populateStateSnapshot(GameStateSnapshot snapshot) {
+
+        }
     }
 }

@@ -45,7 +45,6 @@ public class TUIRenderer {
     private String lastRenderedContent = "";
     private boolean firstRender = true;
     
-    private long lastRenderTime;
     private String currentInputPrompt = "";
     private String currentInputText = "";
     private boolean showInputBar = true;
@@ -54,6 +53,10 @@ public class TUIRenderer {
     private String persistentMessage = "";
     private String persistentMessageColor = COLOR_RESET;
     private boolean hasPersistentMessage = false;
+    
+    // Snapshot dal server RMI per i client remoti
+    private org.example.Network.DTO.GameStateSnapshot serverSnapshot = null;
+    private long lastSnapshotTime = 0;
 
     public TUIRenderer(TUIView tuiView, Game game, Player player) {
         this(tuiView, game, player, DEFAULT_WIDTH, DEFAULT_HEIGHT);
@@ -79,7 +82,6 @@ public class TUIRenderer {
             this.screenBuffer = new TUIScreenBuffer(width, height);
         }
         
-        this.lastRenderTime = 0;
         this.currentInputPrompt = "> ";
         this.currentInputText = "";
         this.showInputBar = true;
@@ -114,10 +116,8 @@ public class TUIRenderer {
             // Output ottimizzato usando JLine o fallback standard
             outputToTerminal(content);
             
-            lastRenderTime = System.currentTimeMillis() - startTime;
-            
         } catch (Exception e) {
-            System.err.println("Errore durante il rendering: " + e.getMessage());
+            System.err.println("Rendering error: " + e.getMessage());
             e.printStackTrace();
         }
     }
@@ -207,7 +207,7 @@ public class TUIRenderer {
     private void renderGameContent() {
         try {
             if (game == null || player == null) {
-                renderErrorMessage("Gioco non inizializzato");
+                renderErrorMessage("Game not initialized");
                 return;
             }
 
@@ -215,7 +215,7 @@ public class TUIRenderer {
             renderHeader();
             
             // Renderizza il contenuto principale basato sullo stato del gioco
-            if ("No action".equals(game.getCurrState().stateToString()) && 
+            if ("No Action".equals(game.getCurrState().stateToString()) &&
                 game.getConnectedPlayers() < game.getNumPlayers()) {
                 renderWaitingScreen();
             } else {
@@ -226,7 +226,7 @@ public class TUIRenderer {
             renderFooter();
             
         } catch (Exception e) {
-            renderErrorMessage("Errore nel rendering del gioco: " + e.getMessage());
+            renderErrorMessage("Game rendering error: " + e.getMessage());
         }
     }
 
@@ -254,8 +254,8 @@ public class TUIRenderer {
         screenBuffer.drawUnicodeBox(0, footerY, screenBuffer.getWidth(), 3, COLOR_CYAN);
         
         // Informazioni di stato
-        String stateInfo = "Stato: " + (game.getCurrState() != null ? game.getCurrState().stateToString() : "Sconosciuto");
-        String playerInfo = "Giocatori: " + game.getConnectedPlayers() + "/" + game.getNumPlayers();
+        String stateInfo = "State: " + (game.getCurrState() != null ? game.getCurrState().stateToString() : "Unknown");
+        String playerInfo = "Players: " + game.getConnectedPlayers() + "/" + game.getNumPlayers();
         
         screenBuffer.writeString(2, footerY + 1, stateInfo, COLOR_YELLOW);
         screenBuffer.writeString(screenBuffer.getWidth() - playerInfo.length() - 2, footerY + 1, playerInfo, COLOR_GREEN);
@@ -276,12 +276,12 @@ public class TUIRenderer {
         screenBuffer.drawUnicodeBox(boxX, startY, boxWidth, boxHeight, COLOR_YELLOW);
         
         // Contenuto del box
-        screenBuffer.writeCenteredString(startY + 2, "IN ATTESA DI GIOCATORI", COLOR_BRIGHT_YELLOW);
-        screenBuffer.writeCenteredString(startY + 4, "Giocatori connessi: " + game.getConnectedPlayers() + "/" + game.getNumPlayers(), COLOR_WHITE);
-        screenBuffer.writeCenteredString(startY + 5, "In attesa di " + (game.getNumPlayers() - game.getConnectedPlayers()) + " giocatori...", COLOR_CYAN);
+        screenBuffer.writeCenteredString(startY + 2, "WAITING FOR PLAYERS", COLOR_BRIGHT_YELLOW);
+        screenBuffer.writeCenteredString(startY + 4, "Connected players: " + game.getConnectedPlayers() + "/" + game.getNumPlayers(), COLOR_WHITE);
+        screenBuffer.writeCenteredString(startY + 5, "Waiting for " + (game.getNumPlayers() - game.getConnectedPlayers()) + " more players...", COLOR_CYAN);
         
         // Comandi disponibili
-        screenBuffer.writeCenteredString(startY + 7, "Comandi: -chat <messaggio> | state | quit", COLOR_GREEN);
+        screenBuffer.writeCenteredString(startY + 7, "Commands: -chat <message> | state | quit", COLOR_GREEN);
     }
 
     /**
@@ -300,11 +300,11 @@ public class TUIRenderer {
                 renderTUIViewContent(contentStartY, contentHeight);
             } else {
                 screenBuffer.writeCenteredString(contentStartY + contentHeight/2, 
-                    "TUI View non disponibile", COLOR_RED);
+                    "TUI View not available", COLOR_RED);
             }
         } catch (Exception e) {
             screenBuffer.writeCenteredString(contentStartY + contentHeight/2, 
-                "Errore nel rendering del gioco: " + e.getMessage(), COLOR_RED);
+                "Game rendering error: " + e.getMessage(), COLOR_RED);
         }
     }
 
@@ -320,7 +320,7 @@ public class TUIRenderer {
             
             if (stateView != null) {
                 // Usa la StateView specifica
-                stateView.render(screenBuffer, game, player, contentStartY, contentHeight);
+                stateView.render(screenBuffer, player, contentStartY, contentHeight);
             } else {
                 // Fallback alla TUIView originale
                 renderTUIViewContent(contentStartY, contentHeight);
@@ -340,10 +340,26 @@ public class TUIRenderer {
             // Controlla lo stato e crea la view appropriata
             switch (stateName) {
                 case "Ship Building":
-                    return new org.example.View.TUI.StateViews.ShipBuildingStateTUIView(player.getShip(), game.getLevel());
+                    org.example.View.TUI.StateViews.ShipBuildingStateTUIView shipBuildingView = 
+                        new org.example.View.TUI.StateViews.ShipBuildingStateTUIView(player.getShip(), game.getLevel());
+                    
+                    // SOLO snapshot dal server - nessun fallback locale
+                    if (hasValidServerSnapshot()) {
+                        shipBuildingView.setGameSnapshot(serverSnapshot);
+                    }
+                    
+                    return shipBuildingView;
                 
-                case "No action":
-                    return new org.example.View.TUI.StateViews.NoActionStateTUIView();
+                case "No Action":
+                    org.example.View.TUI.StateViews.NoActionStateTUIView noActionView = 
+                        new org.example.View.TUI.StateViews.NoActionStateTUIView();
+                    
+                    // SOLO snapshot dal server - nessun fallback locale
+                    if (hasValidServerSnapshot()) {
+                        noActionView.setGameSnapshot(serverSnapshot);
+                    }
+                    
+                    return noActionView;
                 
                 // Aggiungi altri stati qui quando implementi le relative StateView
                 // case "Planet Cargo State":
@@ -354,7 +370,7 @@ public class TUIRenderer {
                     return null;
             }
         } catch (Exception e) {
-            System.err.println("Errore nella creazione della StateView per " + stateName + ": " + e.getMessage());
+            System.err.println("Error creating StateView for " + stateName + ": " + e.getMessage());
             return null;
         }
     }
@@ -396,7 +412,7 @@ public class TUIRenderer {
             }
             
         } catch (Exception e) {
-            screenBuffer.writeString(2, startY, "Errore nel rendering TUIView: " + e.getMessage(), COLOR_RED);
+            screenBuffer.writeString(2, startY, "TUIView rendering error: " + e.getMessage(), COLOR_RED);
         }
     }
 
@@ -405,7 +421,7 @@ public class TUIRenderer {
      */
     private void renderErrorMessage(String message) {
         int centerY = screenBuffer.getHeight() / 2;
-        screenBuffer.writeCenteredString(centerY, "ERRORE: " + message, COLOR_BRIGHT_RED);
+        screenBuffer.writeCenteredString(centerY, "ERROR: " + message, COLOR_BRIGHT_RED);
     }
 
     /**
@@ -545,5 +561,44 @@ public class TUIRenderer {
         
         // Scrive il messaggio persistente
         screenBuffer.writeString(0, messageY, fullMessage, persistentMessageColor);
+    }
+
+    /**
+     * Verifica se abbiamo uno snapshot dal server valido
+     * Aumentato il tempo di validità per evitare perdite di sincronizzazione
+     */
+    public boolean hasValidServerSnapshot() {
+        return serverSnapshot != null && 
+               (System.currentTimeMillis() - lastSnapshotTime) < 10000; // 10 secondi di validità (aumentato)
+    }
+
+    /**
+     * Aggiorna lo snapshot ricevuto dal server (per client RMI)
+     * Forza il rendering immediato quando riceve un nuovo snapshot
+     */
+    public void updateServerSnapshot(org.example.Network.DTO.GameStateSnapshot snapshot) {
+        if (snapshot != null) {
+            this.serverSnapshot = snapshot;
+            this.lastSnapshotTime = System.currentTimeMillis();
+            try {
+                render();
+            } catch (Exception e) {
+                System.err.println("Error during forced render after snapshot update: " + e.getMessage());
+            }
+        }
+    }
+
+    /**
+     * Getter per lo snapshot corrente (per debug)
+     */
+    public org.example.Network.DTO.GameStateSnapshot getCurrentServerSnapshot() {
+        return serverSnapshot;
+    }
+
+    /**
+     * Invalida lo snapshot corrente (utile per forzare un refresh)
+     */
+    public void invalidateSnapshot() {
+        this.lastSnapshotTime = 0;
     }
 } 

@@ -7,6 +7,7 @@ import org.example.DataStructures.MutablePair;
 import org.example.EnumerationType.ConnectionType;
 import org.example.Game;
 import org.example.AdventureCard.*;
+import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Player;
 import org.example.Ship.Ship;
 
@@ -137,6 +138,11 @@ public class ActivateEngineState extends OpenSpaceState{
     @Override
     public String stateToString(){
         return "Activate Engine";
+    }
+
+    @Override
+    public void populateStateSnapshot(GameStateSnapshot snapshot) {
+
     }
 
     @Override

@@ -46,7 +46,6 @@ public class GUIView extends Application {
             };
 
             // === INIZIO DEBUG FXML LOADING ===
-            System.out.println("--- Tentativo di caricamento FXML ---");
             for (String path : possiblePaths) {
                 try {
                     var resource = getClass().getResource(path);
@@ -74,7 +73,6 @@ public class GUIView extends Application {
             System.out.println("FXML Root caricato dal loader."); // Conferma che load() è andato a buon fine
 
             controller = loader.getController();
-            System.out.println("Controller ottenuto: " + (controller != null ? "SUCCESS" : "NULL"));
 
             if (controller != null) {
                 controller.setStage(stage);

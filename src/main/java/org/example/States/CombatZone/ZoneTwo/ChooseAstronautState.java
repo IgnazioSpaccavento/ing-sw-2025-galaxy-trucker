@@ -5,6 +5,7 @@ import org.example.AdventureCard.CombatZone;
 import org.example.Components.*;
 import org.example.DataStructures.MutablePair;
 import org.example.Game;
+import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Player;
 import org.example.States.CombatZone.CombatZoneState;
 
@@ -34,6 +35,11 @@ public class ChooseAstronautState extends CombatZoneState {
     @Override
     public String stateToString(){
         return "Choose Astronaut";
+    }
+
+    @Override
+    public void populateStateSnapshot(GameStateSnapshot snapshot) {
+
     }
 
     @Override

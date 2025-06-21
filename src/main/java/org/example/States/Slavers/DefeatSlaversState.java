@@ -5,6 +5,7 @@ import org.example.AdventureCard.Slavers;
 import org.example.Components.*;
 import org.example.DataStructures.MutablePair;
 import org.example.Game;
+import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Player;
 
 import java.awt.*;
@@ -77,6 +78,11 @@ public class DefeatSlaversState extends SlaversState{
     @Override
     public String stateToString(){
         return "Defeat Slavers";
+    }
+
+    @Override
+    public void populateStateSnapshot(GameStateSnapshot snapshot) {
+
     }
 
     @Override

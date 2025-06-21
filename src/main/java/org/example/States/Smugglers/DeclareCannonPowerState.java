@@ -7,6 +7,7 @@ import org.example.Components.Component;
 import org.example.DataStructures.MutablePair;
 import org.example.EnumerationType.ConnectionType;
 import org.example.Game;
+import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Player;
 
 import java.awt.*;
@@ -154,6 +155,11 @@ public class DeclareCannonPowerState extends SmugglersState {
     @Override
     public String stateToString(){
         return "Declare Cannon Power Smugglers";
+    }
+
+    @Override
+    public void populateStateSnapshot(GameStateSnapshot snapshot) {
+
     }
 
     @Override

@@ -52,7 +52,7 @@ public class TUIView {
 
     public void renderGame() {
         try {
-            if ("No action".equals(game.getCurrState().stateToString()) && game.getConnectedPlayers() < game.getNumPlayers()) {
+            if ("No Action".equals(game.getCurrState().stateToString()) && game.getConnectedPlayers() < game.getNumPlayers()) {
                 renderWaitingScreen();
                 return;
             }

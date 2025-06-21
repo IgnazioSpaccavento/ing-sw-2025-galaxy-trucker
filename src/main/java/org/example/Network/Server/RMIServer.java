@@ -1,33 +1,36 @@
 package org.example.Network.Server;
 
 
-import java.net.UnknownHostException;
-import java.net.*;
+import java.awt.Color;
+import java.net.Inet4Address;
 import java.net.InetAddress;
+import java.net.NetworkInterface;
+import java.net.UnknownHostException;
 import java.rmi.AlreadyBoundException;
 import java.rmi.RemoteException;
 import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
 import java.rmi.server.UnicastRemoteObject;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
-import org.example.Components.*;
+import org.example.Components.BatteryComponent;
+import org.example.Components.Cabine;
+import org.example.Components.CargoHold;
+import org.example.Components.Component;
+import org.example.Components.VitalSupport;
 import org.example.Game;
 import org.example.Main.ServerManager;
 import org.example.Network.Client.VirtualView;
-import org.example.Network.Lobby.Lobby;
-import org.example.Network.RequestHandlers.ClientRequest;
-
+import org.example.Network.DTO.ComponentData;
 import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Network.DTO.PlayerShipData;
-import org.example.Network.DTO.ComponentData;
+import org.example.Network.Lobby.Lobby;
+import org.example.Network.RequestHandlers.ClientRequest;
 import org.example.Player;
-
-import java.awt.Color;
-import java.util.List;
-import java.util.ArrayList;
-import java.util.Map;
-import java.util.HashMap;
 
 public class RMIServer implements VirtualServer {
 
@@ -173,6 +176,7 @@ public class RMIServer implements VirtualServer {
             snapshot.setLevel(game.getLevel());
             snapshot.setNumPlayers(game.getNumPlayers());
             snapshot.setStateName(game.getCurrState() != null ? game.getCurrState().stateToString() : "Unknown");
+            snapshot.setPlayerNickname(player.getNickname());
 
             PlayerShipData playerShipData = convertPlayerToShipData(player);
             snapshot.setPlayerShip(playerShipData);
@@ -211,14 +215,17 @@ public class RMIServer implements VirtualServer {
                 System.err.println("Error processing ranking: " + e.getMessage());
             }
 
-            try {
-                addStateSpecificData(snapshot, game, player);
-            } catch (Exception e) {
-                System.err.println("Error adding state-specific data: " + e.getMessage());
+            addStateSpecificData(snapshot, game, player);
+
+            // Imposta sempre il flag forceUpdate per ShipBuildingState 
+            // poiché ogni azione è critica per l'esperienza utente
+            if (game.getCurrState() != null && 
+                game.getCurrState().stateToString().equals("Ship Building")) {
+                snapshot.setForceUpdate(true);
             }
 
         } catch (Exception e) {
-            System.err.println("Error creating snapshot: " + e.getMessage());
+            System.err.println("Error creating game snapshot: " + e.getMessage());
             e.printStackTrace();
         }
 
@@ -252,11 +259,8 @@ public class RMIServer implements VirtualServer {
                     if (tookComponent != null) {
                         ComponentData tookComponentData = convertComponentToData(tookComponent);
                         snapshot.setTookComponent(tookComponentData);
-                        System.out.println("SERVER: Set took component for player " + player.getNickname() +
-                                ": " + tookComponent.getId());
                     } else {
                         snapshot.setTookComponent(null);
-                        System.out.println("SERVER: No took component for player " + player.getNickname());
                     }
                 } catch (Exception e) {
                     System.err.println("Error getting took component: " + e.getMessage());
@@ -271,6 +275,15 @@ public class RMIServer implements VirtualServer {
                 }
             } catch (Exception e) {
                 System.err.println("Error getting decks info: " + e.getMessage());
+            }
+
+            try {
+                if (game.getCurrState() != null) {
+                    game.getCurrState().populateStateSnapshot(snapshot);
+                }
+            } catch (Exception e) {
+                System.err.println("Error calling populateStateSnapshot for " + stateName + ": " + e.getMessage());
+                e.printStackTrace();
             }
 
         } catch (Exception e) {
@@ -330,8 +343,6 @@ public class RMIServer implements VirtualServer {
                     if (tookComponent != null) {
                         ComponentData tookComponentData = convertComponentToData(tookComponent);
                         shipData.setTookComponent(tookComponentData);
-                        System.out.println("SERVER: Player " + player.getNickname() +
-                                " has took component: " + tookComponent.getId());
                     } else {
                         shipData.setTookComponent(null);
                     }
@@ -615,8 +626,6 @@ public class RMIServer implements VirtualServer {
                 Game game = manager.getGame();
                 if (game != null) {
                     game.addConnectedView(view);
-                    System.out.println("View registered for updates in game: " + gameName +
-                            " (Total views: " + game.getConnectedPlayersList().size() + ")");
                 } else {
                     throw new RemoteException("Game object is null for: " + gameName);
                 }
@@ -637,7 +646,6 @@ public class RMIServer implements VirtualServer {
                 Game game = manager.getGame();
                 if (game != null) {
                     game.removeConnectedView(view);
-                    System.out.println("View unregistered from updates in game: " + gameName);
                 } else {
                     System.err.println("Game object is null for unregistration: " + gameName);
                 }

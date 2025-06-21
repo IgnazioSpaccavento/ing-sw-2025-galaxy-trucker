@@ -16,7 +16,6 @@ import java.util.Map;
 import java.util.Queue;
 
 import org.example.AdventureCard.AdventureCard;
-import org.example.Components.*;
 import org.example.Components.BatteryComponent;
 import org.example.Components.Cabine;
 import org.example.Components.CargoHold;
@@ -24,7 +23,6 @@ import org.example.Components.DoubleCannon;
 import org.example.Components.DoubleEngine;
 import org.example.Game;
 import org.example.GameController;
-import org.example.GameState;
 import org.example.Network.Client.VirtualView;
 import org.example.Network.RequestHandlers.ClientRequest;
 import org.example.Player;
@@ -258,6 +256,27 @@ public class ServerManager {
                     }
 
                     setViewControllerContext(client, nickname);
+
+                    // Invia uno snapshot a tutti i client per aggiornare il conteggio dei giocatori
+                    synchronized (clients) {
+                        System.out.println("SERVER: Sending snapshots to " + clients.size() + " clients after player " + nickname + " joined");
+                        for (VirtualView c : clients) {
+                            try {
+                                if (c instanceof org.example.Network.Client.ClientHandler) {
+                                    org.example.Network.Client.ClientHandler tcpClient = (org.example.Network.Client.ClientHandler) c;
+                                    String clientNickname = tcpClient.getNickname();
+                                    String clientGameName = tcpClient.getGameName();
+                                    if (clientNickname != null && clientGameName != null) {
+                                        System.out.println("SERVER: Sending snapshot to client " + clientNickname + " in game " + clientGameName);
+                                        tcpClient.sendGameSnapshot(clientGameName, clientNickname);
+                                    }
+                                }
+                            } catch (Exception e) {
+                                System.err.println("Error sending snapshot to client: " + e.getMessage());
+                            }
+                        }
+                    }
+
                     return;
                 } else if (nicknames.contains(nickname)) {
                     try {
@@ -342,6 +361,26 @@ public class ServerManager {
             }
 
             setViewControllerContext(client, nickname);
+
+            // Invia uno snapshot a tutti i client per aggiornare il conteggio dei giocatori
+            synchronized (clients) {
+                System.out.println("SERVER: Sending snapshots to " + clients.size() + " clients after player " + nickname + " joined");
+                for (VirtualView c : clients) {
+                    try {
+                        if (c instanceof org.example.Network.Client.ClientHandler) {
+                            org.example.Network.Client.ClientHandler tcpClient = (org.example.Network.Client.ClientHandler) c;
+                            String clientNickname = tcpClient.getNickname();
+                            String clientGameName = tcpClient.getGameName();
+                            if (clientNickname != null && clientGameName != null) {
+                                System.out.println("SERVER: Sending snapshot to client " + clientNickname + " in game " + clientGameName);
+                                tcpClient.sendGameSnapshot(clientGameName, clientNickname);
+                            }
+                        }
+                    } catch (Exception e) {
+                        System.err.println("Error sending snapshot to client: " + e.getMessage());
+                    }
+                }
+            }
 
         } catch (IllegalArgumentException e) {
             try {
@@ -806,7 +845,7 @@ public class ServerManager {
     public synchronized void startGame(String nickname) {
         VirtualView client = clientMap.get(nickname);
         try {
-            if (!game.getCurrState().stateToString().equals("No action")) {
+            if (game.getCurrState() == null || !game.getCurrState().stateToString().equals("No Action")) {
                 try {
                     client.receiveMessage("Game already started!");
                 } catch (RemoteException e) {

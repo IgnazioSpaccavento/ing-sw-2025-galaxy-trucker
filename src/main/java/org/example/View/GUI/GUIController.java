@@ -1,5 +1,15 @@
 package org.example.View.GUI;
 
+import java.beans.PropertyChangeEvent;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.concurrent.CompletableFuture;
+
+import org.example.View.ViewController;
+
 import javafx.animation.FadeTransition;
 import javafx.application.Platform;
 import javafx.collections.FXCollections;
@@ -9,15 +19,17 @@ import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
-import javafx.scene.control.*;
-import javafx.scene.layout.*;
+import javafx.scene.control.Button;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
+import javafx.scene.control.TextField;
+import javafx.scene.layout.GridPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Region;
+import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import javafx.util.Duration;
-import org.example.View.ViewController;
-
-import java.beans.PropertyChangeEvent;
-import java.util.*;
-import java.util.concurrent.CompletableFuture;
 
 public class GUIController implements ViewController {
 
@@ -120,6 +132,9 @@ public class GUIController implements ViewController {
 
     // Finestra Ship Building
     private Stage shipBuildingStage;
+    
+    // Variabile per tenere traccia dell'ultimo messaggio visualizzato
+    private String lastDisplayedMessage;
 
     @FXML
     public void initialize() {
@@ -411,7 +426,6 @@ public class GUIController implements ViewController {
     @FXML
     private void handleStartGame() {
         try {
-            System.out.println("DEBUG: handleStartGame called");
             displayMessage("Starting ship building phase...");
 
             if (startGameButton != null) {
@@ -424,7 +438,6 @@ public class GUIController implements ViewController {
 
             // Completa il future per il RMIClient
             if (userInputFuture != null && !userInputFuture.isDone()) {
-                System.out.println("DEBUG: Completing userInputFuture with 'start game'");
                 userInputFuture.complete("start game");
             }
 
@@ -448,7 +461,6 @@ public class GUIController implements ViewController {
     // Metodo per aprire la finestra di ship building
     private void openShipBuildingWindow() {
         try {
-            System.out.println("DEBUG: Opening ship building window");
 
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/org/example/View/GUI/ShipBuildingGUIView.fxml"));
 
@@ -456,7 +468,6 @@ public class GUIController implements ViewController {
             loader.setController(this);
 
             Parent root = loader.load();
-            System.out.println("DEBUG: FXML loaded successfully");
 
             // Ora fai il debug degli elementi
             debugShipBuildingElements();
@@ -478,25 +489,20 @@ public class GUIController implements ViewController {
 
             // Mostra la finestra
             shipBuildingStage.show();
-            System.out.println("DEBUG: Ship building window shown");
 
             // Debug di nuovo dopo aver mostrato la finestra
             Platform.runLater(() -> {
                 try {
                     Thread.sleep(500); // Aspetta mezzo secondo
-                    System.out.println("DEBUG: After window shown:");
                     debugShipBuildingElements();
 
                     // Se il GridPane è null, prova con lookup
                     if (shipTilesGridPane == null) {
-                        System.out.println("DEBUG: GridPane è null, provo con lookup...");
                         javafx.scene.Node foundGridPane = shipBuildingStage.getScene().lookup("#shipTilesGridPane");
                         if (foundGridPane instanceof GridPane) {
-                            System.out.println("DEBUG: Trovato GridPane con lookup! Inizializzo manualmente...");
                             createTilesGridInPane((GridPane) foundGridPane);
                         }
                     } else {
-                        System.out.println("DEBUG: GridPane OK, inizializzo normalmente...");
                         initializeShipBuilding();
                     }
 
@@ -801,6 +807,7 @@ public class GUIController implements ViewController {
             });
         }
         showStatusMessage(message, false);
+        lastDisplayedMessage = message;
     }
 
     @Override
@@ -812,8 +819,27 @@ public class GUIController implements ViewController {
     public String getUserInput(String prompt) {
         userInputFuture = new CompletableFuture<>();
         Platform.runLater(() -> {
-            System.out.println("DEBUG: getUserInput called with prompt: '" + prompt + "'");
-            switch (prompt) {
+            
+            // Se il prompt è vuoto o è solo "> ", usa l'ultimo messaggio visualizzato come prompt
+            String effectivePrompt = prompt;
+            if (prompt == null || prompt.trim().isEmpty() || prompt.equals("> ")) {
+                // Cerca nel messaggio precedente se contiene un prompt di input
+                if (lastDisplayedMessage != null) {
+                    if (lastDisplayedMessage.contains("Enter server IP")) {
+                        effectivePrompt = "Enter server IP (localhost): ";
+                    } else if (lastDisplayedMessage.contains("Enter your nickname")) {
+                        effectivePrompt = "Enter your nickname: ";
+                    } else if (lastDisplayedMessage.contains("Enter game name to join")) {
+                        effectivePrompt = "Enter game name to join: ";
+                    } else if (lastDisplayedMessage.contains("Enter new game name")) {
+                        effectivePrompt = "Enter new game name: ";
+                    } else {
+                        effectivePrompt = lastDisplayedMessage;
+                    }
+                }
+            }
+            
+            switch (effectivePrompt) {
                 case "Enter server IP (localhost): ":
                     transitionToSection(genericInputBox);
                     if (inputPromptLabel != null) inputPromptLabel.setText("Enter server IP:");
@@ -829,31 +855,32 @@ public class GUIController implements ViewController {
                     }
                     break;
 
+                case "Enter your nickname: ":
                 case "Select a nickname: ":
                     transitionToSection(selectNicknameBox);
-                    if (selectNicknamePromptLabel != null) selectNicknamePromptLabel.setText(prompt);
+                    if (selectNicknamePromptLabel != null) selectNicknamePromptLabel.setText("Enter your nickname:");
                     if (selectNicknameField != null) selectNicknameField.clear();
                     break;
 
-                case "Insert the name of the game you want to join: ":
+                case "Enter game name to join: ":
                     transitionToSection(selectGameNameInputBox);
-                    if (selectGameNameInputPromptLabel != null) selectGameNameInputPromptLabel.setText(prompt);
+                    if (selectGameNameInputPromptLabel != null) selectGameNameInputPromptLabel.setText("Enter game name to join:");
+                    if (selectGameNameComboBox != null) {
+                        selectGameNameComboBox.setVisible(true);
+                        selectGameNameComboBox.setManaged(true);
+                        selectGameNameComboBox.getItems().clear();
+                        // Qui potresti aggiungere giochi disponibili se li hai
+                        selectGameNameComboBox.getItems().addAll("Game1", "Game2", "TestGame");
+                    }
                     if (selectGameNameTextField != null) {
                         selectGameNameTextField.setVisible(false);
                         selectGameNameTextField.setManaged(false);
                     }
-                    if (selectGameNameComboBox != null) {
-                        selectGameNameComboBox.setVisible(true);
-                        selectGameNameComboBox.setManaged(true);
-                        selectGameNameComboBox.setItems(FXCollections.observableArrayList(activeGameNames));
-                        selectGameNameComboBox.getSelectionModel().clearSelection();
-                    }
-                    activeGameNames.clear();
                     break;
 
-                case "Insert your game's name: ":
+                case "Enter new game name: ":
                     transitionToSection(selectGameNameInputBox);
-                    if (selectGameNameInputPromptLabel != null) selectGameNameInputPromptLabel.setText(prompt);
+                    if (selectGameNameInputPromptLabel != null) selectGameNameInputPromptLabel.setText("Enter new game name:");
                     if (selectGameNameTextField != null) {
                         selectGameNameTextField.setVisible(true);
                         selectGameNameTextField.setManaged(true);
@@ -865,63 +892,9 @@ public class GUIController implements ViewController {
                     }
                     break;
 
-                case "> ":
-                    System.out.println("DEBUG: Handling command prompt '> ', gameStarted: " + gameStarted);
-
-                    // Se il gioco è iniziato, il RMIClient aspetta comandi
-                    if (gameStarted) {
-                        System.out.println("DEBUG: Game started, waiting for commands");
-                        // La finestra ship building dovrebbe essere già aperta
-                        if (!isShipBuildingWindowOpen()) {
-                            openShipBuildingWindow();
-                        }
-                        return; // Non completare il future, aspetta che l'utente faccia qualcosa
-                    }
-
-                    // NUOVO: Se il gioco non è ancora iniziato, mostra la lobby per creator
-                    if (!gameStarted) {
-                        System.out.println("DEBUG: Game not started, showing lobby interface");
-
-                        // Mostra la schermata lobby/game created
-                        Platform.runLater(() -> {
-                            if (gameCreatedBox != null) {
-                                // Aggiorna le informazioni nella lobby
-                                if (gameCreatedLabel != null) {
-                                    gameCreatedLabel.setText("Game created successfully!\n" +
-                                            "Players: 1/2\n" +  // Assumendo 2 giocatori dal debug
-                                            "Your nickname: gre\n" +
-                                            "Your color: red");
-                                }
-
-                                if (playersWaitingLabel != null) {
-                                    playersWaitingLabel.setText("Ready to start! (Minimum players reached)");
-                                }
-
-                                if (startGameButton != null) {
-                                    startGameButton.setDisable(false); // Abilita il bottone Start Game
-                                    startGameButton.setText("Start Game");
-                                }
-
-                                // Mostra la schermata lobby
-                                transitionToSection(gameCreatedBox);
-                            } else {
-                                // Fallback: mostra la schermata comandi
-                                if (gameCommandBox != null) {
-                                    transitionToSection(gameCommandBox);
-                                } else {
-                                    displayMessage("Game created! Ready to start. Type 'start game' or click Start Game.");
-                                }
-                            }
-                        });
-
-                        return; // Non completare il future, aspetta che l'utente clicchi Start Game
-                    }
-
-                    break;
-
                 default:
                     transitionToSection(genericInputBox);
-                    if (inputPromptLabel != null) inputPromptLabel.setText(prompt);
+                    if (inputPromptLabel != null) inputPromptLabel.setText(effectivePrompt.isEmpty() ? "Input Required" : effectivePrompt);
                     if (inputTextField != null) {
                         inputTextField.setVisible(true);
                         inputTextField.setManaged(true);
@@ -949,22 +922,38 @@ public class GUIController implements ViewController {
         intInputFuture = new CompletableFuture<>();
         Platform.runLater(() -> {
             System.out.println("DEBUG: getIntInput called with prompt: '" + prompt + "'");
-            switch (prompt) {
+            
+            // Se il prompt è vuoto, usa l'ultimo messaggio visualizzato come prompt
+            String effectivePrompt = prompt;
+            if (prompt == null || prompt.trim().isEmpty()) {
+                if (lastDisplayedMessage != null) {
+                    if (lastDisplayedMessage.contains("Select level")) {
+                        effectivePrompt = "Select level (1 or 2): ";
+                    } else if (lastDisplayedMessage.contains("Select number of players") || lastDisplayedMessage.contains("Select the number of players")) {
+                        effectivePrompt = "Select number of players (2-4): ";
+                    } else {
+                        effectivePrompt = lastDisplayedMessage;
+                    }
+                }
+            }
+            
+            switch (effectivePrompt) {
                 case "Select level (1 or 2): ":
                     transitionToSection(selectLevelBox);
-                    if (selectLevelPromptLabel != null) selectLevelPromptLabel.setText(prompt);
+                    if (selectLevelPromptLabel != null) selectLevelPromptLabel.setText("Select level (1 or 2):");
                     resetButtonSelection(selectLevelButtonsBox);
                     selectedLevelInput = null;
                     break;
+                case "Select number of players (2-4): ":
                 case "Select the number of players (2-4): ":
                     transitionToSection(selectPlayersNumberBox);
-                    if (selectPlayersNumberPromptLabel != null) selectPlayersNumberPromptLabel.setText(prompt);
+                    if (selectPlayersNumberPromptLabel != null) selectPlayersNumberPromptLabel.setText("Select number of players (2-4):");
                     resetButtonSelection(selectPlayersNumberButtonsBox);
                     selectedPlayersNumberInput = null;
                     break;
                 default:
                     transitionToSection(genericInputBox);
-                    if (inputPromptLabel != null) inputPromptLabel.setText(prompt);
+                    if (inputPromptLabel != null) inputPromptLabel.setText(effectivePrompt.isEmpty() ? "Enter a number" : effectivePrompt);
                     if (inputTextField != null) {
                         inputTextField.setVisible(true);
                         inputTextField.setManaged(true);
