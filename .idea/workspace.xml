@@ -5,40 +5,11 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="223026be-a803-4eb5-ae1d-d327e9f9168e" name="Changes" comment="merge main into greta">
-      <change beforePath="$PROJECT_DIR$/.gitignore" beforeDir="false" afterPath="$PROJECT_DIR$/.gitignore" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/pom.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/org/example/GameStartHelpers/CardLoader.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/GameStartHelpers/CardLoader.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/org/example/GameStartHelpers/ComponentLoader.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/GameStartHelpers/ComponentLoader.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Main/ServerManager.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Main/ServerManager.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Network/Client/ClientFactory.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Network/Client/ClientFactory.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Network/Client/RMIClient.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Network/Client/RMIClient.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Network/Server/RMIServer.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Network/Server/RMIServer.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Network/Server/VirtualServer.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Network/Server/VirtualServer.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/View/GUI/GUIController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/View/GUI/GUIController.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/View/GUI/GUIVirtualView.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/View/GUI/GUIVirtualView.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/cards/abandonedShip.json" beforeDir="false" afterPath="$PROJECT_DIR$/cards/abandonedShip.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/cards/abandonedStation.json" beforeDir="false" afterPath="$PROJECT_DIR$/cards/abandonedStation.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/cards/combatZone.json" beforeDir="false" afterPath="$PROJECT_DIR$/cards/combatZone.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/cards/epidemic.json" beforeDir="false" afterPath="$PROJECT_DIR$/cards/epidemic.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/cards/meteorSwarm.json" beforeDir="false" afterPath="$PROJECT_DIR$/cards/meteorSwarm.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/cards/openSpace.json" beforeDir="false" afterPath="$PROJECT_DIR$/cards/openSpace.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/cards/pirates.json" beforeDir="false" afterPath="$PROJECT_DIR$/cards/pirates.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/cards/planets.json" beforeDir="false" afterPath="$PROJECT_DIR$/cards/planets.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/cards/slavers.json" beforeDir="false" afterPath="$PROJECT_DIR$/cards/slavers.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/cards/smugglers.json" beforeDir="false" afterPath="$PROJECT_DIR$/cards/smugglers.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/cards/stardust.json" beforeDir="false" afterPath="$PROJECT_DIR$/cards/stardust.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/tiles/battery_tiles.json" beforeDir="false" afterPath="$PROJECT_DIR$/tiles/battery_tiles.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/tiles/blue_storage_tiles.json" beforeDir="false" afterPath="$PROJECT_DIR$/tiles/blue_storage_tiles.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/tiles/brown_crew_tiles.json" beforeDir="false" afterPath="$PROJECT_DIR$/tiles/brown_crew_tiles.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/tiles/cabin_tiles.json" beforeDir="false" afterPath="$PROJECT_DIR$/tiles/cabin_tiles.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/tiles/cannon_tiles.json" beforeDir="false" afterPath="$PROJECT_DIR$/tiles/cannon_tiles.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/tiles/changeJSON.py" beforeDir="false" afterPath="$PROJECT_DIR$/tiles/changeJSON.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/tiles/core_tiles.json" beforeDir="false" afterPath="$PROJECT_DIR$/tiles/core_tiles.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/tiles/engine_tiles.json" beforeDir="false" afterPath="$PROJECT_DIR$/tiles/engine_tiles.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/tiles/purple_crew_tiles.json" beforeDir="false" afterPath="$PROJECT_DIR$/tiles/purple_crew_tiles.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/tiles/red_storage_tiles.json" beforeDir="false" afterPath="$PROJECT_DIR$/tiles/red_storage_tiles.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/tiles/shield_tiles.json" beforeDir="false" afterPath="$PROJECT_DIR$/tiles/shield_tiles.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/tiles/structural_tiles.json" beforeDir="false" afterPath="$PROJECT_DIR$/tiles/structural_tiles.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/GameStartHelpers/SetGame.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/GameStartHelpers/SetGame.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -211,6 +182,7 @@
     </key>
     <key name="MoveFile.RECENT_KEYS">
       <recent name="$PROJECT_DIR$" />
+      <recent name="$PROJECT_DIR$/src/main/resources" />
       <recent name="$PROJECT_DIR$/src/main/java/org/example/States/Planets" />
       <recent name="$PROJECT_DIR$/src/main/java/org/example/States/OpenSpace" />
       <recent name="D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\States\SmugglersState" />
