@@ -147,6 +147,155 @@ public class ShipBuildingState extends GameState {
     }
 
     @Override
+    public void populateStateSnapshot(org.example.Network.DTO.GameStateSnapshot snapshot) {
+        long startTime = System.currentTimeMillis();
+        try {
+            // Aggiorna il timestamp dello snapshot
+            snapshot.setTimestamp(startTime);
+            
+            // Crea il DTO specifico per ShipBuildingState
+            org.example.Network.DTO.ShipBuildingStateSnapshot shipBuildingSnapshot = 
+                new org.example.Network.DTO.ShipBuildingStateSnapshot();
+            
+            // Popola i componenti rimanenti nel deck
+            if (allTheComponents != null) {
+                shipBuildingSnapshot.setComponentsCount(allTheComponents.size());
+                snapshot.setComponentsCount(allTheComponents.size());
+            }
+            
+            // Popola gli uncovered components
+            if (uncoveredComponents != null) {
+                List<org.example.Network.DTO.ComponentData> uncoveredData = new ArrayList<>();
+                for (org.example.Components.Component component : uncoveredComponents) {
+                    if (component != null) {
+                        org.example.Network.DTO.ComponentData componentData = convertComponentToData(component);
+                        if (componentData != null) {
+                            uncoveredData.add(componentData);
+                        }
+                    }
+                }
+                shipBuildingSnapshot.setUncoveredComponents(uncoveredData);
+                
+                // Aggiorna anche il campo legacy per compatibilità
+                snapshot.setUncoveredComponents(uncoveredData);
+                
+                System.out.println("SERVER: Updated " + uncoveredData.size() + " uncovered components in snapshot");
+            }
+            
+            // Popola il ranking iniziale (chi è pronto)
+            if (initialRanking != null) {
+                List<Integer> rankingData = new ArrayList<>();
+                int readyPlayersCount = 0;
+                for (org.example.DataStructures.MutablePair<Player, Integer> pair : initialRanking) {
+                    if (pair != null) {
+                        rankingData.add(pair.getValue());
+                        readyPlayersCount++;
+                    } else {
+                        rankingData.add(-1); // Indica posizione non occupata
+                    }
+                }
+                shipBuildingSnapshot.setInitialRanking(rankingData);
+                System.out.println("SERVER: " + readyPlayersCount + " players ready in ranking");
+            }
+            
+            // Popola le informazioni sui timer
+            shipBuildingSnapshot.setSecondTimerFinished(secondTimerFinished);
+            shipBuildingSnapshot.setThirdTimerStarted(thirdTimerStarted);
+            shipBuildingSnapshot.setTimeOut(timeOut);
+            shipBuildingSnapshot.setLevel(game.getLevel());
+            
+            // Popola le informazioni sui small decks
+            if (smallDecks != null) {
+                List<Integer> decksCount = new ArrayList<>();
+                for (List<org.example.AdventureCard.AdventureCard> deck : smallDecks) {
+                    decksCount.add(deck != null ? deck.size() : 0);
+                }
+                shipBuildingSnapshot.setSmallDecksCount(decksCount);
+            }
+            
+            // Aggiunge il snapshot specifico al snapshot generale
+            snapshot.setShipBuildingStateSnapshot(shipBuildingSnapshot);
+            
+            long endTime = System.currentTimeMillis();
+            System.out.println("SERVER: ShipBuildingState snapshot populated in " + (endTime - startTime) + "ms");
+            
+        } catch (Exception e) {
+            System.err.println("Errore nel popolare ShipBuildingStateSnapshot: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+    
+    /**
+     * Converte un Component in ComponentData per il DTO
+     */
+    private org.example.Network.DTO.ComponentData convertComponentToData(org.example.Components.Component component) {
+        if (component == null) {
+            return null;
+        }
+        
+        try {
+            org.example.Network.DTO.ComponentData data = new org.example.Network.DTO.ComponentData();
+            data.setId(component.getId());
+            data.setDiscovered(!component.getCovered());
+            
+            String type = component.getClass().getSimpleName();
+            data.setType(type);
+            data.setName(type);
+            
+            data.setFrontConnection(component.getFront() != null ? component.getFront().toString() : "SMOOTH");
+            data.setRightConnection(component.getRight() != null ? component.getRight().toString() : "SMOOTH");
+            data.setBackConnection(component.getBack() != null ? component.getBack().toString() : "SMOOTH");
+            data.setLeftConnection(component.getLeft() != null ? component.getLeft().toString() : "SMOOTH");
+            
+            // Aggiungi informazioni specifiche per tipo di componente se necessario
+            if (component instanceof org.example.Components.VitalSupport vitalSupport) {
+                try {
+                    data.setAlienColor(getColorString(vitalSupport.getAlienColor()));
+                } catch (Exception e) {
+                    data.setAlienColor("unknown");
+                }
+            } else if (component instanceof org.example.Components.CargoHold cargoHold) {
+                try {
+                    data.setSpecialCargo(cargoHold.getSpecial());
+                    data.setCargoSize(cargoHold.getSize());
+                } catch (Exception e) {
+                    // Ignora errori specifici del componente
+                }
+            } else if (component instanceof org.example.Components.BatteryComponent battery) {
+                try {
+                    data.setBatteryCapacity(battery.getCapacity());
+                    data.setBatteryAvailable(battery.getAvailability());
+                } catch (Exception e) {
+                    // Ignora errori specifici del componente
+                }
+            }
+            
+            return data;
+            
+        } catch (Exception e) {
+            System.err.println("Errore nella conversione del componente ID " + 
+                              (component != null ? component.getId() : "null") + ": " + e.getMessage());
+            return null;
+        }
+    }
+    
+    /**
+     * Converte un Color in stringa
+     */
+    private String getColorString(java.awt.Color color) {
+        if (color == null) return "unknown";
+        
+        if (color.equals(java.awt.Color.RED)) return "red";
+        if (color.equals(java.awt.Color.BLUE)) return "blue";
+        if (color.equals(java.awt.Color.GREEN)) return "green";
+        if (color.equals(java.awt.Color.YELLOW)) return "yellow";
+        if (color.equals(java.awt.Color.BLACK)) return "black";
+        if (color.equals(java.awt.Color.WHITE)) return "white";
+        
+        return "unknown";
+    }
+
+    @Override
     public void finishShip(Player player, int position) {
         if (game.getLevel() == 1) {
             throw new IllegalStateException("Wrong State: finishShip not available in Ship Building in level 1");
@@ -177,8 +326,8 @@ public class ShipBuildingState extends GameState {
         readyCalled = true;
         tryStartThirdTimer();
 
-//        game.notifyAllViews("playerAction", player.getNickname(), "ready", "Player is ready");
-//        game.notifyAllViews("shipUpdated", player.getNickname());
+        // Forza l'aggiornamento immediato degli snapshot
+        game.forceSnapshotUpdate(player.getNickname(), "finishShip");
 
         if (!initialRanking.contains(null)) {
             for (MutablePair<Player, Integer> pair : initialRanking) {
@@ -219,6 +368,9 @@ public class ShipBuildingState extends GameState {
 
         game.notifyAllViews("playerAction", player.getNickname(), "ready", "Player is ready");
         game.notifyAllViews("shipUpdated", player.getNickname());
+        
+        // Forza l'aggiornamento immediato degli snapshot
+        game.forceSnapshotUpdate(player.getNickname(), "ready");
 
         if (!initialRanking.contains(null)) {
             for (int i = 0; i < initialRanking.size(); i++) {
@@ -268,9 +420,11 @@ public class ShipBuildingState extends GameState {
             component.discoverComponent();
             ship.takeComponent(component);
         });
+        
+        // Forza l'aggiornamento immediato degli snapshot
         game.notifyComponentsUpdated();
+        game.forceSnapshotUpdate(player.getNickname(), "takeComponent");
         support.firePropertyChange("componentTaken", null, player);
-
     }
 
     @Override
@@ -303,6 +457,8 @@ public class ShipBuildingState extends GameState {
             game.fireTuiMessage("Component placed successfully at (" + x + "," + y + ")");
         });
 
+        // Forza l'aggiornamento immediato degli snapshot
+        game.forceSnapshotUpdate(player.getNickname(), "putComponent");
         support.firePropertyChange("componentPlaced", null, new int[]{x, y});
     }
 
@@ -334,6 +490,8 @@ public class ShipBuildingState extends GameState {
             book = false;
         });
 
+        // Forza l'aggiornamento immediato degli snapshot
+        game.forceSnapshotUpdate(player.getNickname(), "bookComponent");
         support.firePropertyChange("componentBooked", null, player);
     }
 
@@ -365,11 +523,11 @@ public class ShipBuildingState extends GameState {
             game.fireTuiMessage("Component left successfully (ID: " + tookComponent.getId() + ")");
         });
 
+        // Forza l'aggiornamento immediato degli snapshot
         game.notifyComponentsUpdated();
+        game.forceSnapshotUpdate(player.getNickname(), "leaveComponent");
         support.firePropertyChange("componentLeft", null, player);
     }
-
-
 
     @Override
     public void throwComponent(Player player) {
@@ -399,9 +557,10 @@ public class ShipBuildingState extends GameState {
             game.fireTuiMessage("Component throw successfully (ID: " + tookComponent.getId() + ")");
         });
 
+        // Forza l'aggiornamento immediato degli snapshot
         game.notifyComponentsUpdated();
+        game.forceSnapshotUpdate(player.getNickname(), "throwComponent");
         support.firePropertyChange("componentThrow", null, player);
-
     }
 
     @Override
@@ -426,7 +585,9 @@ public class ShipBuildingState extends GameState {
             game.fireTuiMessage("Component rotated 90° (ID: " + tookComponent.getId() + ")");
         });
 
+        // Forza l'aggiornamento immediato degli snapshot
         game.notifyComponentsUpdated();
+        game.forceSnapshotUpdate(player.getNickname(), "shiftComponent");
         support.firePropertyChange("componentRotated", null, player);
     }
 
@@ -485,6 +646,9 @@ public class ShipBuildingState extends GameState {
         game.notifyAllViews("playerAction", player.getNickname(), "takeBookedComponent", "Booked component taken (Index: " + index + ", ID: " + bookedComponent.getId() + ")");
         game.notifyAllViews("shipUpdated", player.getNickname());
 
+        // Forza l'aggiornamento immediato degli snapshot
+        game.forceSnapshotUpdate(player.getNickname(), "takeBookedComponent");
+        
         support.firePropertyChange("bookedComponentTaken", null, index);
     }
 
@@ -580,6 +744,9 @@ public class ShipBuildingState extends GameState {
                 "Uncovered component taken (Index: " + index + ", ID: " + component.getId() + ")");
         game.notifyAllViews("componentsUpdated");
         game.notifyAllViews("shipUpdated", player.getNickname());
+
+        // Forza l'aggiornamento immediato degli snapshot
+        game.forceSnapshotUpdate(player.getNickname(), "takeUncoveredComponent");
 
         return "Component taken successfully!";
     }

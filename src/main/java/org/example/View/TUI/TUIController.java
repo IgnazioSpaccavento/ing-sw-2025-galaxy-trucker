@@ -183,37 +183,72 @@ public class TUIController implements ViewController {
 
     @Override
     public void propertyChange(PropertyChangeEvent evt) {
-        if (!isInitialized || isRemoteClient) return;
-
-        String propertyName = evt.getPropertyName();
-
         try {
-            switch (propertyName) {
-                case "gameState":
-                    if (game != null && game.getCurrState() != null) {
-                        displayMessage("Game state changed to: " + game.getCurrState().stateToString());
-                        forceUpdate();
-                    }
-                    break;
-                case "tuiMessage":
-                    displayMessage("" + evt.getNewValue());
-                    break;
+            String eventType = evt.getPropertyName();
+
+            switch (eventType) {
                 case "playerAction":
                     handlePlayerAction(evt);
+                    // Richiedi immediatamente uno snapshot aggiornato
+                    requestSnapshotUpdate();
                     break;
+
                 case "shipUpdated":
                     handleShipUpdated(evt);
+                    // Richiedi immediatamente uno snapshot aggiornato
+                    requestSnapshotUpdate();
                     break;
+
                 case "componentsUpdated":
-                    displayMessage("Available components updated");
+                    onComponentsUpdated();
+                    // Richiedi immediatamente uno snapshot aggiornato
+                    requestSnapshotUpdate();
+                    break;
+
+                case "snapshotUpdated":
+                    // Evento per aggiornamenti di snapshot - trigger immediato
+                    forceUpdate();
+                    break;
+
+                case "gameStateChanged":
+                    // Invalida lo snapshot corrente e richiedi aggiornamento
+                    if (renderer != null) {
+                        renderer.invalidateSnapshot();
+                    }
+                    requestSnapshotUpdate();
                     forceUpdate();
                     break;
 
                 default:
+                    // Per tutti gli altri eventi, richiedi un aggiornamento
+                    requestSnapshotUpdate();
                     break;
             }
         } catch (Exception e) {
-            displayError("Error handling property change event: " + e.getMessage());
+            System.err.println("Error handling property change event '" + evt.getPropertyName() + "': " + e.getMessage());
+        }
+    }
+
+    /**
+     * Richiede un aggiornamento dello snapshot dal server
+     */
+    private void requestSnapshotUpdate() {
+        try {
+            if (isRemoteClient && isInitialized) {
+                // Per i client remoti, forza una sincronizzazione
+                System.out.println("TUIController: Requesting snapshot update for remote client");
+                // Il client RMI dovrebbe gestire questo automaticamente
+                refreshView();
+            } else if (game != null) {
+                // Per i giochi locali, forza l'aggiornamento del game state
+                System.out.println("TUIController: Requesting snapshot update for local game");
+                if (renderThread != null && renderThread.isRunning()) {
+                    // Forza il rendering risvegliando il thread se è in pausa
+                    renderThread.resumeRendering();
+                }
+            }
+        } catch (Exception e) {
+            System.err.println("Error requesting snapshot update: " + e.getMessage());
         }
     }
 
@@ -225,7 +260,7 @@ public class TUIController implements ViewController {
             String details = (String) args[2];
 
             if ("SYSTEM".equals(playerNick)) {
-                displayMessage(details);
+                displayMessage("Game state changed to: " + game.getCurrState().stateToString());
                 if ("gameInitialized".equals(action)) {
                     forceUpdate();
                 }
@@ -293,6 +328,16 @@ public class TUIController implements ViewController {
 
     public void refreshView() {
         forceUpdate();
+    }
+
+    /**
+     * Aggiorna lo snapshot nel renderer (chiamato dal client RMI)
+     */
+    public void updateSnapshot(org.example.Network.DTO.GameStateSnapshot snapshot) {
+        if (renderer != null && snapshot != null) {
+            renderer.updateServerSnapshot(snapshot);
+            System.out.println("TUIController: Snapshot updated in renderer");
+        }
     }
 
     @Override
@@ -646,6 +691,13 @@ public class TUIController implements ViewController {
     }
 
     public boolean isReady() {
-        return isInitialized && game != null && player != null && tuiView != null;
+        return isInitialized && (game != null || isRemoteClient);
+    }
+
+    /**
+     * Getter per il renderer (per accesso dal RMIClient)
+     */
+    public TUIRenderer getRenderer() {
+        return renderer;
     }
 }

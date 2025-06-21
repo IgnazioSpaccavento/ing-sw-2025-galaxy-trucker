@@ -21,6 +21,10 @@ public class GameStateSnapshot implements Serializable {
     private ComponentData tookComponent;
     private List<ComponentData> uncoveredComponents;
     private int decksCount;
+    private ShipBuildingStateSnapshot shipBuildingStateSnapshot;
+    private boolean forceUpdate;
+    private String lastAction;
+    private String lastActionPlayer;
 
     public GameStateSnapshot() {
         this.otherPlayersShips = new HashMap<>();
@@ -30,6 +34,10 @@ public class GameStateSnapshot implements Serializable {
         this.timestamp = System.currentTimeMillis();
         this.componentsCount = 0;
         this.decksCount = 0;
+        this.shipBuildingStateSnapshot = null;
+        this.forceUpdate = false;
+        this.lastAction = null;
+        this.lastActionPlayer = null;
     }
 
     public int getLevel() {
@@ -134,6 +142,48 @@ public class GameStateSnapshot implements Serializable {
 
     public void setDecksCount(int decksCount) {
         this.decksCount = decksCount;
+    }
+
+    public ShipBuildingStateSnapshot getShipBuildingStateSnapshot() {
+        return shipBuildingStateSnapshot;
+    }
+
+    public void setShipBuildingStateSnapshot(ShipBuildingStateSnapshot shipBuildingStateSnapshot) {
+        this.shipBuildingStateSnapshot = shipBuildingStateSnapshot;
+    }
+
+    public boolean isForceUpdate() {
+        return forceUpdate;
+    }
+
+    public void setForceUpdate(boolean forceUpdate) {
+        this.forceUpdate = forceUpdate;
+    }
+
+    public String getLastAction() {
+        return lastAction;
+    }
+
+    public void setLastAction(String lastAction) {
+        this.lastAction = lastAction;
+    }
+
+    public String getLastActionPlayer() {
+        return lastActionPlayer;
+    }
+
+    public void setLastActionPlayer(String lastActionPlayer) {
+        this.lastActionPlayer = lastActionPlayer;
+    }
+
+    /**
+     * Marca lo snapshot per un aggiornamento forzato a causa di un'azione specifica
+     */
+    public void markForUpdate(String playerNick, String action) {
+        this.forceUpdate = true;
+        this.lastAction = action;
+        this.lastActionPlayer = playerNick;
+        this.timestamp = System.currentTimeMillis();
     }
 
     public PlayerShipData getPlayerData(String nickname) {

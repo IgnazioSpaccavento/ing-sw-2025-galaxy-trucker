@@ -13,12 +13,11 @@ public interface StateTUIView {
     /**
      * Renders the specific state information in the screen buffer
      * @param buffer The screen buffer to write to
-     * @param game The current game instance
      * @param player The current player
      * @param startY The starting Y coordinate for rendering
      * @param maxHeight The maximum height available for rendering
      */
-    void render(TUIScreenBuffer buffer, Game game, Player player, int startY, int maxHeight);
+    void render(TUIScreenBuffer buffer, Player player, int startY, int maxHeight);
     
     String renderAvailableCommands();
 

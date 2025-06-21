@@ -1,33 +1,36 @@
 package org.example.Network.Server;
 
 
-import java.net.UnknownHostException;
-import java.net.*;
+import java.awt.Color;
+import java.net.Inet4Address;
 import java.net.InetAddress;
+import java.net.NetworkInterface;
+import java.net.UnknownHostException;
 import java.rmi.AlreadyBoundException;
 import java.rmi.RemoteException;
 import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
 import java.rmi.server.UnicastRemoteObject;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
-import org.example.Components.*;
+import org.example.Components.BatteryComponent;
+import org.example.Components.Cabine;
+import org.example.Components.CargoHold;
+import org.example.Components.Component;
+import org.example.Components.VitalSupport;
 import org.example.Game;
 import org.example.Main.ServerManager;
 import org.example.Network.Client.VirtualView;
-import org.example.Network.Lobby.Lobby;
-import org.example.Network.RequestHandlers.ClientRequest;
-
+import org.example.Network.DTO.ComponentData;
 import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Network.DTO.PlayerShipData;
-import org.example.Network.DTO.ComponentData;
+import org.example.Network.Lobby.Lobby;
+import org.example.Network.RequestHandlers.ClientRequest;
 import org.example.Player;
-
-import java.awt.Color;
-import java.util.List;
-import java.util.ArrayList;
-import java.util.Map;
-import java.util.HashMap;
 
 public class RMIServer implements VirtualServer {
 
@@ -173,6 +176,7 @@ public class RMIServer implements VirtualServer {
             snapshot.setLevel(game.getLevel());
             snapshot.setNumPlayers(game.getNumPlayers());
             snapshot.setStateName(game.getCurrState() != null ? game.getCurrState().stateToString() : "Unknown");
+            snapshot.setPlayerNickname(player.getNickname());
 
             PlayerShipData playerShipData = convertPlayerToShipData(player);
             snapshot.setPlayerShip(playerShipData);
@@ -211,14 +215,23 @@ public class RMIServer implements VirtualServer {
                 System.err.println("Error processing ranking: " + e.getMessage());
             }
 
-            try {
-                addStateSpecificData(snapshot, game, player);
-            } catch (Exception e) {
-                System.err.println("Error adding state-specific data: " + e.getMessage());
+            addStateSpecificData(snapshot, game, player);
+
+            // Imposta sempre il flag forceUpdate per ShipBuildingState 
+            // poiché ogni azione è critica per l'esperienza utente
+            if (game.getCurrState() != null && 
+                game.getCurrState().stateToString().equals("Ship Building")) {
+                snapshot.setForceUpdate(true);
+                System.out.println("SERVER: Snapshot marked for force update (ShipBuildingState)");
             }
 
+            System.out.println("SERVER: Created game snapshot for " + player.getNickname() +
+                    " - State: " + snapshot.getStateName() +
+                    " - Timestamp: " + snapshot.getTimestamp() +
+                    " - ForceUpdate: " + snapshot.isForceUpdate());
+
         } catch (Exception e) {
-            System.err.println("Error creating snapshot: " + e.getMessage());
+            System.err.println("Error creating game snapshot: " + e.getMessage());
             e.printStackTrace();
         }
 
@@ -271,6 +284,16 @@ public class RMIServer implements VirtualServer {
                 }
             } catch (Exception e) {
                 System.err.println("Error getting decks info: " + e.getMessage());
+            }
+
+            try {
+                if (game.getCurrState() != null) {
+                    game.getCurrState().populateStateSnapshot(snapshot);
+                    System.out.println("SERVER: State-specific data populated for " + stateName);
+                }
+            } catch (Exception e) {
+                System.err.println("Error calling populateStateSnapshot for " + stateName + ": " + e.getMessage());
+                e.printStackTrace();
             }
 
         } catch (Exception e) {

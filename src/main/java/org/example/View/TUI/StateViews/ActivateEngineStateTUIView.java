@@ -9,7 +9,7 @@ public class ActivateEngineStateTUIView implements StateTUIView {
     private String feedbackMessage = "";
 
     @Override
-    public void render(TUIScreenBuffer buffer, Game game, Player player, int startY, int maxHeight) {
+    public void render(TUIScreenBuffer buffer, Player player, int startY, int maxHeight) {
 
     }
 

@@ -19,6 +19,7 @@
 /Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Network/RequestHandlers/RemoveCargoRequest.java
 /Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/GameStartHelpers/ComponentLoader.java
 /Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/States/Planets/LandPlanet.java
+/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Network/DTO/ShipBuildingStateSnapshot.java
 /Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Network/TCPCommand/TCPCommand.java
 /Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Network/TCPCommand/ColorSelectionEnd.java
 /Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/View/TUI/StateViews/ActivateEngineStateTUIView.java
@@ -121,6 +122,7 @@
 /Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Components/SingleEngine.java
 /Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/View/TUI/StateViews/DefeatSmugglersStateTUIView.java
 /Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/View/TUI/StateViews/DefendBigMeteorTUIView.java
+/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Network/DTO/GameSnapshot.java
 /Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Components/Component.java
 /Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/States/ShipBuildingState.java
 /Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/View/TUI/TUIRenderThread.java

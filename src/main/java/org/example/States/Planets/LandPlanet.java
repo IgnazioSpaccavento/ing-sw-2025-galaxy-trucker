@@ -18,6 +18,7 @@ import org.example.Components.DoubleCannon;
 import org.example.Components.DoubleEngine;
 import org.example.DataStructures.MutablePair;
 import org.example.Game;
+import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Player;
 
 public class LandPlanet extends PlanetsState {
@@ -120,6 +121,11 @@ public class LandPlanet extends PlanetsState {
     @Override
     public String stateToString(){
         return "Land Planet";
+    }
+
+    @Override
+    public void populateStateSnapshot(GameStateSnapshot snapshot) {
+
     }
 
     @Override

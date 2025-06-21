@@ -6,23 +6,37 @@ import java.util.List;
 import org.example.Components.Component;
 import org.example.EnumerationType.ConnectionType;
 import org.example.EnumerationType.Direction;
-import org.example.Game;
-import org.example.GameState;
+import org.example.Network.DTO.ComponentData;
+import org.example.Network.DTO.GameStateSnapshot;
+import org.example.Network.DTO.ShipBuildingStateSnapshot;
 import org.example.Player;
 import org.example.Ship.Ship;
-import org.example.States.ShipBuildingState;
 import org.example.View.TUI.TUIRenderer;
 import org.example.View.TUI.TUIScreenBuffer;
 
 public class ShipBuildingStateTUIView implements StateTUIView {
     private final Ship ship;
+    private ShipBuildingStateSnapshot shipBuildingSnapshot;
 
     public ShipBuildingStateTUIView(Ship ship) {
         this.ship = ship;
+        this.shipBuildingSnapshot = null;
+    }
+    
+    // Metodo per aggiornare lo snapshot specifico
+    public void setShipBuildingSnapshot(ShipBuildingStateSnapshot shipBuildingSnapshot) {
+        this.shipBuildingSnapshot = shipBuildingSnapshot;
+    }
+    
+    // Metodo per aggiornare lo snapshot generale (per compatibilità)
+    public void setGameSnapshot(GameStateSnapshot gameSnapshot) {
+        if (gameSnapshot != null && gameSnapshot.getShipBuildingStateSnapshot() != null) {
+            this.shipBuildingSnapshot = gameSnapshot.getShipBuildingStateSnapshot();
+        }
     }
 
     @Override
-    public void render(TUIScreenBuffer buffer, Game game, Player player, int startY, int maxHeight) {
+    public void render(TUIScreenBuffer buffer, Player player, int startY, int maxHeight) {
         Ship ship = player.getShip();
         int currentY = startY;
         int maxY = startY + maxHeight - 1;
@@ -50,7 +64,7 @@ public class ShipBuildingStateTUIView implements StateTUIView {
 
         // Renderizza la nave e il componente preso side-by-side
         if (currentY < maxY - 40) { 
-            renderShipAndTookComponent(buffer, currentY, maxY, game);
+            renderShipAndTookComponent(buffer, currentY, maxY);
             currentY += 30; 
         }
         
@@ -58,8 +72,13 @@ public class ShipBuildingStateTUIView implements StateTUIView {
             buffer.writeString(2, currentY, "📦 Small Decks Available:", TUIRenderer.COLOR_YELLOW);
             currentY++;
 
-            // Assumiamo che ci siano 4 small decks per ora (puoi personalizzare)
-            String smallDecksOutput = renderSmallDecks(4);
+            // Usa le informazioni dai DTO se disponibili
+            int smallDecksCount = 4; // Default
+            if (shipBuildingSnapshot != null && shipBuildingSnapshot.getSmallDecksCount() != null) {
+                smallDecksCount = shipBuildingSnapshot.getSmallDecksCount().size();
+            }
+
+            String smallDecksOutput = renderSmallDecks(smallDecksCount);
             String[] deckLines = smallDecksOutput.split("\n");
             for (String line : deckLines) {
                 if (currentY >= maxY) break;
@@ -87,15 +106,15 @@ public class ShipBuildingStateTUIView implements StateTUIView {
     /**
      * Renderizza la nave a sinistra, il componente preso al centro e i booked components a destra
      */
-    private void renderShipAndTookComponent(TUIScreenBuffer buffer, int startY, int maxY, Game game) {
+    private void renderShipAndTookComponent(TUIScreenBuffer buffer, int startY, int maxY) {
         // Ottieni le linee per il componente preso
         String[] componentLines = renderTookComponent().split("\n");
 
         // Ottieni le linee per i booked components
         String[] bookedLines = renderBookedComponent().split("\n");
 
-        // Ottieni le linee per gli uncovered components
-        String[] uncoveredLines = renderUncoveredComponentsSection(game).split("\n");
+        // Usa i DTO per gli uncovered components
+        String[] uncoveredLines = renderUncoveredComponentsFromDTO().split("\n");
 
         // Calcola le dimensioni della nave
         String[] shipLines = renderShip().split("\n");
@@ -136,38 +155,29 @@ public class ShipBuildingStateTUIView implements StateTUIView {
             }
         }
     }
-
+    
     /**
-     * Renderizza gli uncovered components come stringa
+     * Renderizza gli uncovered components utilizzando i DTO
      */
-    private String renderUncoveredComponentsSection(Game game) {
-        if (game == null || game.getCurrState() == null) {
-            return "No game state";
+    private String renderUncoveredComponentsFromDTO() {
+        if (shipBuildingSnapshot == null) {
+            return "Snapshot not available";
         }
+        
+        List<ComponentData> uncoveredComponents = shipBuildingSnapshot.getUncoveredComponents();
 
-        // Debug: verifica il tipo effettivo dello stato
-        GameState currentState = game.getCurrState();
-        if (!(currentState instanceof ShipBuildingState)) {
-            return "Debug: Current state is " + currentState.getClass().getSimpleName() + ", expected ShipBuildingState";
-        }
-
-        ShipBuildingState state = (ShipBuildingState) currentState;
-        List<Component> uncoveredComponents = state.getUncoveredComponents();
-
-        if (uncoveredComponents.isEmpty()) {
+        if (uncoveredComponents == null || uncoveredComponents.isEmpty()) {
             return "No uncovered components";
         }
 
         StringBuilder sb = new StringBuilder();
         
         // Calcola dinamicamente quanti componenti possono entrare per riga
-        // Assumiamo larghezza terminale standard di 120 caratteri, meno 10 come richiesto
         int terminalWidth = 120 - 10; // 110 caratteri disponibili
         int componentWidth = 5; // Larghezza di un componente renderizzato
         int spaceBetweenComponents = 4; // Spazio tra i componenti
         int numberLabelWidth = 4; // Spazio per "XX: " prima di ogni componente
         
-        // Calcola quanti componenti possono entrare: (larghezza - spazio iniziale) / (larghezza componente + spazio + label)
         int totalWidthPerComponent = componentWidth + spaceBetweenComponents + numberLabelWidth;
         int componentsPerRow = Math.max(1, terminalWidth / totalWidthPerComponent);
         
@@ -185,7 +195,7 @@ public class ShipBuildingStateTUIView implements StateTUIView {
             String[] componentRenderings = new String[componentsInThisRow];
             for (int i = 0; i < componentsInThisRow; i++) {
                 int componentIndex = startIndex + i;
-                componentRenderings[i] = renderComponentWithConnections(uncoveredComponents.get(componentIndex));
+                componentRenderings[i] = renderComponentDataWithConnections(uncoveredComponents.get(componentIndex));
             }
 
             // Dividi ogni componente in linee
@@ -231,6 +241,81 @@ public class ShipBuildingStateTUIView implements StateTUIView {
         }
 
         return sb.toString();
+    }
+    
+    /**
+     * Renderizza un ComponentData con le sue connessioni
+     */
+    private String renderComponentDataWithConnections(ComponentData componentData) {
+        if (componentData == null) {
+            return "No component";
+        }
+
+        StringBuilder sb = new StringBuilder();
+
+        String frontConn = getGraphicalConnectionTypeFromString(componentData.getFrontConnection(), Direction.FRONT);
+        String rightConn = getGraphicalConnectionTypeFromString(componentData.getRightConnection(), Direction.RIGHT);
+        String backConn = getGraphicalConnectionTypeFromString(componentData.getBackConnection(), Direction.BACK);
+        String leftConn = getGraphicalConnectionTypeFromString(componentData.getLeftConnection(), Direction.LEFT);
+        String componentSymbol = getComponentTypeSymbolFromData(componentData);
+
+        sb.append("┌─").append(frontConn).append("─┐\n");
+        sb.append(leftConn).append(" ").append(componentSymbol).append(" ").append(rightConn).append("\n");
+        sb.append("└─").append(backConn).append("─┘");
+
+        return sb.toString();
+    }
+    
+    /**
+     * Converte una stringa di ConnectionType in rappresentazione grafica
+     */
+    private String getGraphicalConnectionTypeFromString(String connectionType, Direction direction) {
+        if (connectionType == null) return " ";
+
+        return switch (connectionType) {
+            case "UNIVERSAL" -> "3";
+            case "DOUBLE" -> "2";
+            case "SINGLE" -> "1";
+            case "FUNCTION" -> switch (direction) {
+                case FRONT -> "↑";
+                case BACK -> "↓";
+                case LEFT -> "←";
+                case RIGHT -> "→";
+            };
+            case "SMOOTH" -> switch (direction) {
+                case FRONT, BACK -> "─";
+                case LEFT, RIGHT -> "│";
+            };
+            default -> " ";
+        };
+    }
+    
+    /**
+     * Ottiene il simbolo per un componente da ComponentData
+     */
+    private String getComponentTypeSymbolFromData(ComponentData componentData) {
+        if (componentData == null) {
+            return "?";
+        }
+
+        String type = componentData.getType();
+        if (type == null) {
+            return "?";
+        }
+
+        return switch (type) {
+            case "Cabine" -> "🛸";
+            case "SingleCannon" -> "🔫";
+            case "DoubleCannon" -> "🔫D";
+            case "SingleEngine" -> "🚂";
+            case "DoubleEngine" -> "🚂D";
+            case "BatteryComponent" -> "🔋";
+            case "Shield" -> "🛡️";
+            case "StructuralModules" -> "⚙️";
+            case "VitalSupport" -> "👽";
+            case "CargoHold" -> "📦";
+            default -> "⚙️";
+        };
     }
 
     /**

@@ -18,6 +18,7 @@ import org.example.Components.DoubleCannon;
 import org.example.Components.DoubleEngine;
 import org.example.DataStructures.MutablePair;
 import org.example.Game;
+import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Player;
 import org.example.States.DrawCardState;
 
@@ -99,6 +100,11 @@ public class PlanetCargo extends PlanetsState{
     @Override
     public String stateToString(){
         return "Planet Cargo";
+    }
+
+    @Override
+    public void populateStateSnapshot(GameStateSnapshot snapshot) {
+
     }
 
     @Override

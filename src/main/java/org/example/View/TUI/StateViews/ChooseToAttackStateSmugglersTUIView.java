@@ -11,7 +11,7 @@ public class ChooseToAttackStateSmugglersTUIView implements StateTUIView {
     }
 
     @Override
-    public void render(TUIScreenBuffer buffer, Game game, Player player, int startY, int maxHeight) {
+    public void render(TUIScreenBuffer buffer, Player player, int startY, int maxHeight) {
         //DA IMPLEMENTARE
     }
 

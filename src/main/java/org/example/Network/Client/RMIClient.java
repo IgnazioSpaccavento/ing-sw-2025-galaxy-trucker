@@ -61,6 +61,7 @@ import org.example.Player;
 import org.example.Ship.Ship;
 import org.example.States.NoActionState;
 import org.example.View.TUI.TUIController;
+import org.example.View.TUI.TUIRenderer;
 import org.example.View.ViewController;
 
 public class RMIClient extends UnicastRemoteObject implements VirtualView {
@@ -156,59 +157,96 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
                 ui.displayError("Sync error: " + e.getMessage());
             }
         }).start();
-//        synchronized (syncLock) {
-//            if (pendingSyncTask != null) {
-//                pendingSyncTask.cancel();
-//            }
-//
-//            pendingSyncTask = new TimerTask() {
-//                @Override
-//                public void run() {
-//                    try {
-//                        performSync();
-//                    } catch (Exception e) {
-//                        ui.displayError("Sync error: " + e.getMessage());
-//                    }
-//                }
-//            };
-//
-//            syncTimer.schedule(pendingSyncTask, delay);
-//        }
     }
 
+    /**
+     * Sincronizza lo stato locale con il server richiedendo snapshot aggiornati
+     */
     private void performSync() throws RemoteException {
         synchronized (syncLock) {
-            long currentTime = System.currentTimeMillis();
+            try {
+                if (stub == null || !isConnected || associatedPlayer == null || gameName == null) {
+                    return;
+                }
 
-            if (currentTime - lastSyncTime < MIN_SYNC_INTERVAL) {
-                return;
-            }
-
-            if (associatedPlayer != null && gameName != null) {
+                long currentTime = System.currentTimeMillis();
+                
+                // Richiedi sempre uno snapshot fresco per garantire sincronizzazione
                 GameStateSnapshot snapshot = stub.getGameSnapshot(gameName, associatedPlayer.getNickname());
 
                 if (snapshot != null) {
+                    System.out.println("CLIENT: Received snapshot - State: " + snapshot.getStateName() + 
+                                      " | Timestamp: " + snapshot.getTimestamp() +
+                                      " | Uncovered components: " + 
+                                      (snapshot.getUncoveredComponents() != null ? snapshot.getUncoveredComponents().size() : "null"));
+
+                    // Aggiorna lo stato locale
                     syncLocalGameWithSnapshot(snapshot);
-                    lastSyncTime = currentTime;
+
+                    // Aggiorna la UI immediatamente
                     updateUIView();
+
+                    // Aggiorna il renderer con il nuovo snapshot
+                    if (ui instanceof org.example.View.TUI.TUIController) {
+                        org.example.View.TUI.TUIController tuiController = (org.example.View.TUI.TUIController) ui;
+                        TUIRenderer renderer = tuiController.getRenderer();
+                        if (renderer != null) {
+                            renderer.updateServerSnapshot(snapshot);
+                            System.out.println("CLIENT: Updated TUIRenderer with fresh snapshot");
+                        }
+                    }
+
+                    lastSyncTime = currentTime;
+                } else {
+                    System.out.println("CLIENT: Received null snapshot from server");
                 }
+
+            } catch (Exception e) {
+                System.err.println("CLIENT: Error during sync: " + e.getMessage());
+                e.printStackTrace();
             }
         }
     }
 
+    /**
+     * Sincronizzazione immediata (per eventi critici)
+     */
     private void performImmediateSync() throws RemoteException {
         synchronized (syncLock) {
-            if (associatedPlayer != null && gameName != null) {
-                try {
-                    GameStateSnapshot snapshot = stub.getGameSnapshot(gameName, associatedPlayer.getNickname());
-                    if (snapshot != null) {
-                        syncLocalGameWithSnapshot(snapshot);
-                        updateUIView();
-                        lastSyncTime = System.currentTimeMillis();
-                    }
-                } catch (Exception e) {
-                    ui.displayError("Sync error: " + e.getMessage());
+            try {
+                if (stub == null || !isConnected || associatedPlayer == null || gameName == null) {
+                    return;
                 }
+
+                // Richiedi uno snapshot immediato
+                GameStateSnapshot snapshot = stub.getGameSnapshot(gameName, associatedPlayer.getNickname());
+
+                if (snapshot != null) {
+                    System.out.println("CLIENT: Immediate sync - State: " + snapshot.getStateName() + 
+                                      " | Uncovered components: " + 
+                                      (snapshot.getUncoveredComponents() != null ? snapshot.getUncoveredComponents().size() : "null"));
+
+                    // Aggiorna immediatamente lo stato locale
+                    syncLocalGameWithSnapshot(snapshot);
+
+                    // Forza l'aggiornamento immediato della UI
+                    if (ui instanceof org.example.View.TUI.TUIController) {
+                        org.example.View.TUI.TUIController tuiController = (org.example.View.TUI.TUIController) ui;
+                        TUIRenderer renderer = tuiController.getRenderer();
+                        if (renderer != null) {
+                            renderer.updateServerSnapshot(snapshot);
+                            tuiController.forceUpdate();
+                            System.out.println("CLIENT: Forced immediate UI update");
+                        }
+                    }
+
+                    updateUIView();
+                    lastSyncTime = System.currentTimeMillis();
+                }
+
+            } catch (Exception e) {
+                System.err.println("CLIENT: Error during immediate sync: " + e.getMessage());
+                e.printStackTrace();
             }
         }
     }
@@ -551,34 +589,56 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
 
     @Override
     public void onPlayerAction(String playerNick, String action, String details) throws RemoteException {
-        if (ui instanceof TUIController) {
-            ((TUIController) ui).onPlayerAction(playerNick, action, details);
-        } else {
-            if (playerNick.equals("SYSTEM")) {
-                ui.displayMessage(details);
-            } else if (!playerNick.equals(associatedPlayer.getNickname())) {
-                ui.displayMessage(playerNick + " " + action + (details != null && !details.isEmpty() ? " - " + details : ""));
+        try {
+            System.out.println("CLIENT: Player action received - " + playerNick + ": " + action + " | " + details);
+            
+            // Per azioni critiche che modificano i componenti, forza sincronizzazione immediata
+            if (shouldForceSyncForAction(action)) {
+                System.out.println("CLIENT: Critical action detected, forcing immediate sync");
+                performImmediateSync();
+            } else {
+                // Per altre azioni, programma una sincronizzazione con un breve delay
+                scheduleDelayedSyncWithDelay(STANDARD_SYNC_DELAY);
             }
+            
+            if (ui instanceof TUIController) {
+                ((TUIController) ui).onPlayerAction(playerNick, action, details);
+            }
+        } catch (Exception e) {
+            System.err.println("CLIENT: Error handling player action: " + e.getMessage());
         }
     }
 
     @Override
     public void onShipUpdated(String playerNick) throws RemoteException {
-        if (ui instanceof TUIController) {
-            ((TUIController) ui).onShipUpdated(playerNick);
-        }
-
-        if (playerNick.equals(associatedPlayer.getNickname())) {
-            scheduleDelayedSyncWithDelay(150);
+        try {
+            System.out.println("CLIENT: Ship updated for player: " + playerNick);
+            
+            // Le modifiche alla nave richiedono sempre sincronizzazione immediata
+            performImmediateSync();
+            
+            if (ui instanceof TUIController) {
+                ((TUIController) ui).onShipUpdated(playerNick);
+            }
+        } catch (Exception e) {
+            System.err.println("CLIENT: Error handling ship update: " + e.getMessage());
         }
     }
 
     @Override
     public void onComponentsUpdated() throws RemoteException {
-        if (ui instanceof TUIController) {
-            ((TUIController) ui).onComponentsUpdated();
-        } else {
-            ui.displayMessage("Available components updated");
+        try {
+            System.out.println("CLIENT: Components updated - forcing immediate sync for uncovered components");
+            
+            // Gli aggiornamenti dei componenti richiedono sempre sincronizzazione immediata
+            // perché possono modificare gli uncovered components
+            performImmediateSync();
+            
+            if (ui instanceof TUIController) {
+                ((TUIController) ui).onComponentsUpdated();
+            }
+        } catch (Exception e) {
+            System.err.println("CLIENT: Error handling components update: " + e.getMessage());
         }
     }
 
@@ -807,6 +867,12 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
 
                 GameState mockState = createMockState(snapshot.getStateName());
                 localGame.forceUpdateGameState(mockState);
+                
+                // Passa lo snapshot al TUIController per aggiornare il renderer
+                if (ui instanceof org.example.View.TUI.TUIController) {
+                    org.example.View.TUI.TUIController tuiController = (org.example.View.TUI.TUIController) ui;
+                    tuiController.updateSnapshot(snapshot);
+                }
 
             } catch (Exception e) {
                 ui.displayError("Error syncing game state: " + e.getMessage());
@@ -953,6 +1019,12 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
 
             syncLocalGameWithSnapshot(snapshot);
             ui.setGameContext(localGame, associatedPlayer);
+            
+            // Passa lo snapshot iniziale al TUIController
+            if (ui instanceof org.example.View.TUI.TUIController && snapshot != null) {
+                org.example.View.TUI.TUIController tuiController = (org.example.View.TUI.TUIController) ui;
+                tuiController.updateSnapshot(snapshot);
+            }
 
             tuiSetupDone = true;
 
@@ -1105,5 +1177,21 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
 
         int choice = ui.selectFromOptions("Select player color:", colorOptions);
         return availableColors.get(choice);
+    }
+
+    /**
+     * Determina se un'azione richiede sincronizzazione immediata
+     */
+    private boolean shouldForceSyncForAction(String action) {
+        return action != null && (
+            action.contains("takeComponent") ||
+            action.contains("putComponent") ||
+            action.contains("leaveComponent") ||
+            action.contains("takeUncoveredComponent") ||
+            action.contains("bookComponent") ||
+            action.contains("throwComponent") ||
+            action.contains("ready") ||
+            action.contains("finishShip")
+        );
     }
 }

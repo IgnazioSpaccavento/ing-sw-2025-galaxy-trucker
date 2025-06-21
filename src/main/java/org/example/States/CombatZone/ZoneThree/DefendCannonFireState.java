@@ -21,6 +21,7 @@ import org.example.DataStructures.MutablePair;
 import org.example.EnumerationType.ConnectionType;
 import org.example.EnumerationType.Dimension;
 import org.example.Game;
+import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Player;
 import org.example.States.CombatZone.CombatZoneState;
 
@@ -45,6 +46,11 @@ public class DefendCannonFireState extends CombatZoneState {
     @Override
     public String stateToString(){
         return "Defend Cannon Fire";
+    }
+
+    @Override
+    public void populateStateSnapshot(GameStateSnapshot snapshot) {
+
     }
 
     @Override

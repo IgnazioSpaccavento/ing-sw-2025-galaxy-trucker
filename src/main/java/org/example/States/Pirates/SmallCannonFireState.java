@@ -7,6 +7,7 @@ import org.example.Components.*;
 import org.example.Components.Component;
 import org.example.DataStructures.MutablePair;
 import org.example.Game;
+import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Player;
 
 import java.awt.*;
@@ -114,6 +115,11 @@ public class SmallCannonFireState extends PiratesState{
     @Override
     public String stateToString(){
         return "Small Cannon Fire";
+    }
+
+    @Override
+    public void populateStateSnapshot(GameStateSnapshot snapshot) {
+
     }
 
     @Override

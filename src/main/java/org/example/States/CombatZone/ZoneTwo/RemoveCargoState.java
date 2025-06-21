@@ -18,6 +18,7 @@ import org.example.Components.DoubleEngine;
 import org.example.Components.SingleCannon;
 import org.example.DataStructures.MutablePair;
 import org.example.Game;
+import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Player;
 import org.example.States.CombatZone.CombatZoneState;
 
@@ -168,6 +169,11 @@ public class RemoveCargoState extends CombatZoneState {
     @Override
     public String stateToString(){
         return "Remove Cargo State";
+    }
+
+    @Override
+    public void populateStateSnapshot(GameStateSnapshot snapshot) {
+
     }
 
     @Override

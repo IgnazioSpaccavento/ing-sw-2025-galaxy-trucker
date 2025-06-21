@@ -53,6 +53,10 @@ public class TUIRenderer {
     private String persistentMessage = "";
     private String persistentMessageColor = COLOR_RESET;
     private boolean hasPersistentMessage = false;
+    
+    // Snapshot dal server RMI per i client remoti
+    private org.example.Network.DTO.GameStateSnapshot serverSnapshot = null;
+    private long lastSnapshotTime = 0;
 
     public TUIRenderer(TUIView tuiView, Game game, Player player) {
         this(tuiView, game, player, DEFAULT_WIDTH, DEFAULT_HEIGHT);
@@ -316,7 +320,7 @@ public class TUIRenderer {
             
             if (stateView != null) {
                 // Usa la StateView specifica
-                stateView.render(screenBuffer, game, player, contentStartY, contentHeight);
+                stateView.render(screenBuffer, player, contentStartY, contentHeight);
             } else {
                 // Fallback alla TUIView originale
                 renderTUIViewContent(contentStartY, contentHeight);
@@ -336,10 +340,26 @@ public class TUIRenderer {
             // Controlla lo stato e crea la view appropriata
             switch (stateName) {
                 case "Ship Building":
-                    return new org.example.View.TUI.StateViews.ShipBuildingStateTUIView(player.getShip());
+                    org.example.View.TUI.StateViews.ShipBuildingStateTUIView shipBuildingView = 
+                        new org.example.View.TUI.StateViews.ShipBuildingStateTUIView(player.getShip());
+                    
+                    // SOLO snapshot dal server - nessun fallback locale
+                    if (hasValidServerSnapshot()) {
+                        shipBuildingView.setGameSnapshot(serverSnapshot);
+                    }
+                    
+                    return shipBuildingView;
                 
                 case "No action":
-                    return new org.example.View.TUI.StateViews.NoActionStateTUIView();
+                    org.example.View.TUI.StateViews.NoActionStateTUIView noActionView = 
+                        new org.example.View.TUI.StateViews.NoActionStateTUIView();
+                    
+                    // SOLO snapshot dal server - nessun fallback locale
+                    if (hasValidServerSnapshot()) {
+                        noActionView.setGameSnapshot(serverSnapshot);
+                    }
+                    
+                    return noActionView;
                 
                 // Aggiungi altri stati qui quando implementi le relative StateView
                 // case "Planet Cargo State":
@@ -541,5 +561,44 @@ public class TUIRenderer {
         
         // Scrive il messaggio persistente
         screenBuffer.writeString(0, messageY, fullMessage, persistentMessageColor);
+    }
+
+    /**
+     * Verifica se abbiamo uno snapshot dal server valido
+     * Aumentato il tempo di validità per evitare perdite di sincronizzazione
+     */
+    public boolean hasValidServerSnapshot() {
+        return serverSnapshot != null && 
+               (System.currentTimeMillis() - lastSnapshotTime) < 10000; // 10 secondi di validità (aumentato)
+    }
+
+    /**
+     * Aggiorna lo snapshot ricevuto dal server (per client RMI)
+     * Forza il rendering immediato quando riceve un nuovo snapshot
+     */
+    public void updateServerSnapshot(org.example.Network.DTO.GameStateSnapshot snapshot) {
+        if (snapshot != null) {
+            this.serverSnapshot = snapshot;
+            this.lastSnapshotTime = System.currentTimeMillis();
+            try {
+                render();
+            } catch (Exception e) {
+                System.err.println("Error during forced render after snapshot update: " + e.getMessage());
+            }
+        }
+    }
+
+    /**
+     * Getter per lo snapshot corrente (per debug)
+     */
+    public org.example.Network.DTO.GameStateSnapshot getCurrentServerSnapshot() {
+        return serverSnapshot;
+    }
+
+    /**
+     * Invalida lo snapshot corrente (utile per forzare un refresh)
+     */
+    public void invalidateSnapshot() {
+        this.lastSnapshotTime = 0;
     }
 } 

@@ -12,6 +12,7 @@ import org.example.AdventureCard.AdventureCard;
 import org.example.Components.*;
 import org.example.DataStructures.MutablePair;
 import org.example.Game;
+import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Player;
 
 public class RemoveAstronautState extends AbandonedShipState {
@@ -33,6 +34,11 @@ public class RemoveAstronautState extends AbandonedShipState {
     @Override
     public String stateToString(){
         return "Remove Astronaut";
+    }
+
+    @Override
+    public void populateStateSnapshot(GameStateSnapshot snapshot) {
+
     }
 
     @Override

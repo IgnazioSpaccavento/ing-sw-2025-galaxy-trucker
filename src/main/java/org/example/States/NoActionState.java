@@ -13,6 +13,7 @@ import org.example.Components.DoubleEngine;
 import org.example.DataStructures.MutablePair;
 import org.example.Game;
 import org.example.GameState;
+import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Player;
 
 public class NoActionState extends GameState {
@@ -24,6 +25,11 @@ public class NoActionState extends GameState {
     @Override
     public String stateToString(){
         return "No action";
+    }
+
+    @Override
+    public void populateStateSnapshot(GameStateSnapshot snapshot) {
+
     }
 
     @Override
