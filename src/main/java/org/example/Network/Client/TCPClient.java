@@ -445,7 +445,7 @@ public class TCPClient {
                     localGame.clearPlayers();
                     localGame.setNewPlayer(associatedPlayer);
 
-                    if ("Ship Building".equals(stateName) || "No action".equals(stateName)) {
+                    if ("Ship Building".equals(stateName) || "No Action".equals(stateName)) {
                         try {
                             Player mockPlayer = new Player("OtherPlayer", java.awt.Color.GREEN, 1);
                             localGame.setNewPlayer(mockPlayer);

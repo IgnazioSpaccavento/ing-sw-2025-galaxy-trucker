@@ -24,12 +24,29 @@ public class NoActionState extends GameState {
 
     @Override
     public String stateToString(){
-        return "No action";
+        return "No Action";
     }
 
     @Override
     public void populateStateSnapshot(GameStateSnapshot snapshot) {
-
+        // Fornisce informazioni specifiche per lo stato NoAction
+        try {
+            List<Player> connectedPlayers = game.getConnectedPlayersList();
+            snapshot.setNumPlayers(game.getNumPlayers());
+            
+            // Aggiunge informazioni sui giocatori connessi vs attesi
+            if (connectedPlayers != null) {
+                // Il numero di giocatori connessi è già gestito tramite getAllPlayersData()
+                // ma assicuriamoci che le informazioni siano aggiornate
+                snapshot.setForceUpdate(true); // Forza aggiornamento per questo stato
+            }
+            
+            // Informazioni specifiche sullo stato di attesa
+            snapshot.setStateName("No Action");
+            
+        } catch (Exception e) {
+            System.err.println("Error populating NoActionState snapshot: " + e.getMessage());
+        }
     }
 
     @Override

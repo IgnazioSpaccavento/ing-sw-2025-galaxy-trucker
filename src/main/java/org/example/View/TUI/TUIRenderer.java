@@ -215,7 +215,7 @@ public class TUIRenderer {
             renderHeader();
             
             // Renderizza il contenuto principale basato sullo stato del gioco
-            if ("No action".equals(game.getCurrState().stateToString()) && 
+            if ("No Action".equals(game.getCurrState().stateToString()) && 
                 game.getConnectedPlayers() < game.getNumPlayers()) {
                 renderWaitingScreen();
             } else {
@@ -350,7 +350,7 @@ public class TUIRenderer {
                     
                     return shipBuildingView;
                 
-                case "No action":
+                case "No Action":
                     org.example.View.TUI.StateViews.NoActionStateTUIView noActionView = 
                         new org.example.View.TUI.StateViews.NoActionStateTUIView();
                     
