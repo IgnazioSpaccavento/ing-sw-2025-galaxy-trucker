@@ -211,10 +211,6 @@ public class TUIController implements ViewController {
                     break;
 
                 case "gameStateChanged":
-                    // Invalida lo snapshot corrente e richiedi aggiornamento
-                    if (renderer != null) {
-                        renderer.invalidateSnapshot();
-                    }
                     requestSnapshotUpdate();
                     forceUpdate();
                     break;

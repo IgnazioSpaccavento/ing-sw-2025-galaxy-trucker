@@ -153,7 +153,7 @@ public class ShipBuildingStateTUIView implements StateTUIView {
      */
     private String renderUncoveredComponentsFromDTO() {
         if (shipBuildingSnapshot == null) {
-            return "Snapshot not available";
+            return "Waiting for game data..."; // Messaggio più user-friendly
         }
 
         List<ComponentData> uncoveredComponents = shipBuildingSnapshot.getUncoveredComponents();

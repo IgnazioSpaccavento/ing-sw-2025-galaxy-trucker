@@ -15,6 +15,10 @@ import org.example.Components.Component;
 import org.example.Components.DoubleEngine;
 import org.example.Components.SingleEngine;
 import org.example.Game;
+import org.example.Network.DTO.ComponentData;
+import org.example.Network.DTO.GameStateSnapshot;
+import org.example.Network.DTO.PlayerShipData;
+import org.example.Network.DTO.ShipBuildingStateSnapshot;
 import org.example.Player;
 import org.example.View.TUI.TUIController;
 import org.example.View.ViewController;
@@ -87,8 +91,8 @@ public class TCPClient {
                 org.example.View.TUI.TUIRenderer renderer = tuiController.getRenderer();
                 if (renderer != null) {
                     renderer.updatePersistentMessage("TCP RECEIVED: " + message, org.example.View.TUI.TUIRenderer.COLOR_BRIGHT_YELLOW);
-                }
             }
+        }
 
             if (message.startsWith("PLAYER_ASSOCIATED:")) {
                 String playerData = message.substring("PLAYER_ASSOCIATED:".length()).trim();
@@ -182,7 +186,7 @@ public class TCPClient {
 
     private void handleGameSnapshot(String snapshotData) {
         ui.displayMessage("DEBUG: Received snapshot, length: " + snapshotData.length());
-        parseAndApplySnapshot(snapshotData);
+                parseAndApplySnapshot(snapshotData);
     }
 
     private void parseAndApplySnapshot(String json) {
@@ -246,7 +250,7 @@ public class TCPClient {
 
                 // Crea un GameStateSnapshot completo per il TUIController (come fa RMIClient)
                 if (ui instanceof org.example.View.TUI.TUIController) {
-                    org.example.Network.DTO.GameStateSnapshot snapshot = createGameStateSnapshotFromJson(json);
+                    GameStateSnapshot snapshot = createGameStateSnapshotFromJson(json);
                     if (snapshot != null) {
                         org.example.View.TUI.TUIController tuiController = (org.example.View.TUI.TUIController) ui;
                         tuiController.updateSnapshot(snapshot);
@@ -561,9 +565,9 @@ public class TCPClient {
         ui.displayMessage("Disconnected from server. Goodbye!");
     }
 
-    private org.example.Network.DTO.GameStateSnapshot createGameStateSnapshotFromJson(String json) {
+    private GameStateSnapshot createGameStateSnapshotFromJson(String json) {
         try {
-            org.example.Network.DTO.GameStateSnapshot snapshot = new org.example.Network.DTO.GameStateSnapshot();
+            GameStateSnapshot snapshot = new GameStateSnapshot();
 
             // Estrai i dati base
             String levelStr = extractJsonValue(json, "level");
@@ -588,13 +592,13 @@ public class TCPClient {
 
             // Crea PlayerShipData per il giocatore corrente
             if (associatedPlayer != null) {
-                org.example.Network.DTO.PlayerShipData playerShipData = new org.example.Network.DTO.PlayerShipData();
+                PlayerShipData playerShipData = new PlayerShipData();
                 playerShipData.setCredit(associatedPlayer.getCredit());
                 playerShipData.setNumAstronaut(associatedPlayer.getShip().getNumAstronaut());
 
                 // Aggiungi il componente preso se presente
                 if (associatedPlayer.getShip().getTookComponent() != null) {
-                    org.example.Network.DTO.ComponentData tookComponentData = convertComponentToData(associatedPlayer.getShip().getTookComponent());
+                    ComponentData tookComponentData = convertComponentToData(associatedPlayer.getShip().getTookComponent());
                     playerShipData.setTookComponent(tookComponentData);
                 }
 
@@ -603,12 +607,12 @@ public class TCPClient {
 
             // Se siamo nello stato Ship Building, crea il ShipBuildingStateSnapshot
             if ("Ship Building".equals(snapshot.getStateName())) {
-                org.example.Network.DTO.ShipBuildingStateSnapshot shipBuildingSnapshot = new org.example.Network.DTO.ShipBuildingStateSnapshot();
+                ShipBuildingStateSnapshot shipBuildingSnapshot = new ShipBuildingStateSnapshot();
 
                 // Estrai i componenti scoperti dal JSON se presenti
                 String uncoveredComponentsStr = extractJsonValue(json, "uncoveredComponents");
                 if (uncoveredComponentsStr != null && !uncoveredComponentsStr.equals("[]")) {
-                    List<org.example.Network.DTO.ComponentData> uncoveredComponents = parseUncoveredComponents(uncoveredComponentsStr);
+                    List<ComponentData> uncoveredComponents = parseUncoveredComponents(uncoveredComponentsStr);
                     shipBuildingSnapshot.setUncoveredComponents(uncoveredComponents);
                 } else {
                     // Se non ci sono componenti nel JSON, usa una lista vuota
@@ -633,8 +637,8 @@ public class TCPClient {
         }
     }
 
-    private org.example.Network.DTO.ComponentData createMockComponentData(String componentType) {
-        org.example.Network.DTO.ComponentData componentData = new org.example.Network.DTO.ComponentData();
+    private ComponentData createMockComponentData(String componentType) {
+        ComponentData componentData = new ComponentData();
         componentData.setType(componentType);
         componentData.setId(999); // ID mock
         componentData.setFrontConnection("SMOOTH");
@@ -644,10 +648,10 @@ public class TCPClient {
         return componentData;
     }
 
-    private org.example.Network.DTO.ComponentData convertComponentToData(org.example.Components.Component component) {
+    private ComponentData convertComponentToData(org.example.Components.Component component) {
         if (component == null) return null;
 
-        org.example.Network.DTO.ComponentData componentData = new org.example.Network.DTO.ComponentData();
+        ComponentData componentData = new ComponentData();
         componentData.setType(component.getClass().getSimpleName());
         componentData.setId(component.getId());
         componentData.setFrontConnection(component.getFront().toString());
@@ -657,8 +661,8 @@ public class TCPClient {
         return componentData;
     }
 
-    private List<org.example.Network.DTO.ComponentData> parseUncoveredComponents(String uncoveredComponentsStr) {
-        List<org.example.Network.DTO.ComponentData> uncoveredComponents = new ArrayList<>();
+    private List<ComponentData> parseUncoveredComponents(String uncoveredComponentsStr) {
+        List<ComponentData> uncoveredComponents = new ArrayList<>();
 
         try {
             // Rimuovi le parentesi quadre esterne
@@ -700,7 +704,7 @@ public class TCPClient {
                 if (type != null && idStr != null) {
                     try {
                         int id = Integer.parseInt(idStr);
-                        org.example.Network.DTO.ComponentData componentData = new org.example.Network.DTO.ComponentData();
+                        ComponentData componentData = new ComponentData();
                         componentData.setType(type);
                         componentData.setId(id);
                         componentData.setFrontConnection("SMOOTH");

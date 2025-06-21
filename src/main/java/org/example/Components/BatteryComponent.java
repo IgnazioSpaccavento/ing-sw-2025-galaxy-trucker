@@ -1,7 +1,6 @@
 package org.example.Components;
 
 import org.example.EnumerationType.ConnectionType;
-import org.example.EnumerationType.Direction;
 
 public class BatteryComponent extends Component {
     private final int capacity;

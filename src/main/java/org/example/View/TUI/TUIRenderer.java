@@ -1,7 +1,13 @@
 package org.example.View.TUI;
 
+import java.io.ByteArrayOutputStream;
+import java.io.PrintStream;
+
 import org.example.Game;
 import org.example.Player;
+import org.example.View.TUI.StateViews.NoActionStateTUIView;
+import org.example.View.TUI.StateViews.ShipBuildingStateTUIView;
+import org.example.View.TUI.StateViews.StateTUIView;
 import org.jline.terminal.Terminal;
 
 /**
@@ -335,27 +341,26 @@ public class TUIRenderer {
     /**
      * Crea l'istanza StateView appropriata per lo stato corrente
      */
-    private org.example.View.TUI.StateViews.StateTUIView createStateView(String stateName) {
+    private StateTUIView createStateView(String stateName) {
         try {
             // Controlla lo stato e crea la view appropriata
             switch (stateName) {
                 case "Ship Building":
-                    org.example.View.TUI.StateViews.ShipBuildingStateTUIView shipBuildingView = 
-                        new org.example.View.TUI.StateViews.ShipBuildingStateTUIView(player.getShip(), game.getLevel());
+                    ShipBuildingStateTUIView shipBuildingView =
+                        new ShipBuildingStateTUIView(player.getShip(), game.getLevel());
                     
-                    // SOLO snapshot dal server - nessun fallback locale
-                    if (hasValidServerSnapshot()) {
+                    // Passa sempre lo snapshot se disponibile
+                    if (serverSnapshot != null) {
                         shipBuildingView.setGameSnapshot(serverSnapshot);
                     }
                     
                     return shipBuildingView;
                 
                 case "No Action":
-                    org.example.View.TUI.StateViews.NoActionStateTUIView noActionView = 
-                        new org.example.View.TUI.StateViews.NoActionStateTUIView();
+                    NoActionStateTUIView noActionView = new NoActionStateTUIView();
                     
-                    // SOLO snapshot dal server - nessun fallback locale
-                    if (hasValidServerSnapshot()) {
+                    // Passa sempre lo snapshot se disponibile
+                    if (serverSnapshot != null) {
                         noActionView.setGameSnapshot(serverSnapshot);
                     }
                     
@@ -363,7 +368,7 @@ public class TUIRenderer {
                 
                 // Aggiungi altri stati qui quando implementi le relative StateView
                 // case "Planet Cargo State":
-                //     return new org.example.View.TUI.StateViews.PlanetCargoTUIView(...);
+                //     return new PlanetCargoTUIView(...);
                 
                 default:
                     // Se non c'è una StateView specifica, restituisce null per usare il fallback
@@ -381,9 +386,9 @@ public class TUIRenderer {
     private void renderTUIViewContent(int startY, int maxHeight) {
         try {
             // Redirect temporaneo dell'output per catturare quello che stampa TUIView
-            java.io.ByteArrayOutputStream baos = new java.io.ByteArrayOutputStream();
-            java.io.PrintStream originalOut = System.out;
-            System.setOut(new java.io.PrintStream(baos));
+            ByteArrayOutputStream baos = new ByteArrayOutputStream();
+            PrintStream originalOut = System.out;
+            System.setOut(new PrintStream(baos));
             
             // Chiama il metodo di rendering della TUIView
             tuiView.renderGame();
@@ -564,41 +569,18 @@ public class TUIRenderer {
     }
 
     /**
-     * Verifica se abbiamo uno snapshot dal server valido
-     * Aumentato il tempo di validità per evitare perdite di sincronizzazione
-     */
-    public boolean hasValidServerSnapshot() {
-        return serverSnapshot != null && 
-               (System.currentTimeMillis() - lastSnapshotTime) < 10000; // 10 secondi di validità (aumentato)
-    }
-
-    /**
      * Aggiorna lo snapshot ricevuto dal server (per client RMI)
      * Forza il rendering immediato quando riceve un nuovo snapshot
      */
     public void updateServerSnapshot(org.example.Network.DTO.GameStateSnapshot snapshot) {
         if (snapshot != null) {
             this.serverSnapshot = snapshot;
-            this.lastSnapshotTime = System.currentTimeMillis();
+            this.lastSnapshotTime = System.currentTimeMillis(); // Manteniamo il timestamp per eventuale debug
             try {
                 render();
             } catch (Exception e) {
                 System.err.println("Error during forced render after snapshot update: " + e.getMessage());
             }
         }
-    }
-
-    /**
-     * Getter per lo snapshot corrente (per debug)
-     */
-    public org.example.Network.DTO.GameStateSnapshot getCurrentServerSnapshot() {
-        return serverSnapshot;
-    }
-
-    /**
-     * Invalida lo snapshot corrente (utile per forzare un refresh)
-     */
-    public void invalidateSnapshot() {
-        this.lastSnapshotTime = 0;
     }
 } 
