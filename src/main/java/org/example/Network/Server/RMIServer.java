@@ -53,7 +53,7 @@ public class RMIServer implements VirtualServer {
         return fallbackIP != null ? fallbackIP : InetAddress.getLocalHost().getHostAddress();
     }
 
-    public void startServer(int PORT) throws AlreadyBoundException, UnknownHostException, java.net.UnknownHostException {
+    public void startServer(int PORT) throws AlreadyBoundException, java.net.UnknownHostException {
         String ip = getRealIP();
         System.setProperty("java.rmi.server.hostname", ip);
         System.out.println("Server IP: " + ip);
@@ -503,8 +503,8 @@ public class RMIServer implements VirtualServer {
     }
 
     @Override
-    public void addBattery(String gameName, String nickname, int x, int y) throws RemoteException{
-        Lobby.getExisting(gameName).addBattery(nickname, x, y);
+    public void chooseBattery(String gameName, String nickname, int x, int y) throws RemoteException{
+        Lobby.getExisting(gameName).chooseBattery(nickname, x, y);
     }
 
     @Override
@@ -530,16 +530,6 @@ public class RMIServer implements VirtualServer {
     @Override
     public void declareDoubleCannon(String gameName, String nickname, int x, int y) throws RemoteException{
         Lobby.getExisting(gameName).declareDoubleCannon(nickname, x, y);
-    }
-
-    @Override
-    public void declareDoubleCannon2(String gameName, String nickname, int x, int y, int r, int c) throws RemoteException {
-        Lobby.getExisting(gameName).declareDoubleCannon2(nickname, x, y, r, c);
-    }
-
-    @Override
-    public void deselectDoubleCannon(String gameName, String nickname, int x, int y, int r, int c) throws RemoteException {
-        Lobby.getExisting(gameName).deselectDoubleCannon(nickname, x, y, r, c);
     }
 
     @Override

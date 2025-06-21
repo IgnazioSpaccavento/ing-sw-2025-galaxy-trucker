@@ -17,7 +17,7 @@ public interface VirtualServer extends Remote {
 
     // Card Actions:
     void activate(String gameName, String nickname, int x, int y) throws RemoteException;
-    void addBattery(String gameName, String nickname, int x, int y) throws RemoteException;
+    void chooseBattery(String gameName, String nickname, int x, int y) throws RemoteException;
     void addCargo(String gameName, String nickname, String color, int x, int y) throws RemoteException;
 
     void bookComponent(String gameName, String nickname) throws RemoteException;
@@ -27,8 +27,6 @@ public interface VirtualServer extends Remote {
     void choosePlanet(String gameName, String nickname, int indexOfPlanet) throws RemoteException;
 
     void declareDoubleCannon(String gameName, String nickname, int x, int y) throws RemoteException;
-    void declareDoubleCannon2(String gameName, String nickname, int x, int y, int r, int c) throws RemoteException;
-    void deselectDoubleCannon(String gameName, String nickname, int x, int y, int r, int c) throws RemoteException;
     void deselectDoubleEngine(String gameName, String nickname, int x, int y, int r, int c) throws RemoteException;
     void drawCard(String gameName, String nickname) throws RemoteException;
 

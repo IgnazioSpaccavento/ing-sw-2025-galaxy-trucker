@@ -40,25 +40,13 @@ public class GameControllerTest {
 
         controller.activate(player, battery);
         controller.addAstronaut(player, cabine);
-        controller.addBattery(player, battery);
-        controller.addCargos(player, List.of(new MutablePair<>(new Point(0,0), Color.BLUE)));
         controller.addCargo(player, Color.GREEN, cargoHold);
         controller.bookComponent(player);
         controller.chooseCabine(player, cabine);
-        controller.chooseCabine(player, cabine, 1);
-        controller.chooseCabineComponent(player, cabine, 2);
-        controller.chooseCabineComponent(player, List.of(new MutablePair<>(new Point(0,0), 1)));
-        controller.chooseCargoHoldComponent(player, List.of(new Point(1,1)));
-        controller.chooseCargoToAdd(player, Color.YELLOW);
         controller.chooseDoubleEngine(player, engine, battery);
-        controller.chooseEngineComponent(player, List.of(new Point(1,2)));
         controller.choosePlanet(player, 0);
         controller.chooseToAttack(player, true);
-        controller.declareCabines(player, List.of(new Point(1,1)));
-        controller.declareCannonPower(player);
         controller.declareDoubleCannon(player, cannon);
-        controller.declareDoubleCannon(player, cannon, battery);
-        controller.declareEnginePower(player, List.of(new Point(2,2)));
         controller.deselectDoubleEngine(player, engine);
         controller.leaveComponent(player);
         controller.pass(player);
@@ -68,7 +56,6 @@ public class GameControllerTest {
         controller.removeAstronaut(player, cabine);
         controller.removeBattery(player, battery);
         controller.removeCargo(player, Color.BLUE, cargoHold);
-        controller.removeCargo(player, 0, cargoHold, 1, cargoHold);
         controller.shiftClockWise90(player);
         controller.takeBookedComponent(player, 0);
         controller.takeComponent(player);
@@ -107,32 +94,18 @@ public class GameControllerTest {
             super(game);
         }
 
-        @Override public void addCargo(Player player, Color color) {}
         @Override public void activate(Player p, BatteryComponent b) {}
         @Override public void addAstronaut(Player p, Cabine c) {}
-        @Override public void addBattery(Player p, BatteryComponent b) {}
-        @Override public void addCargos(Player p, List<MutablePair<Point, Color>> c) {}
         @Override public void addCargo(Player p, Color c, CargoHold h) {}
         @Override public void bookComponent(Player p) {}
+        @Override public void chooseBattery(Player player, BatteryComponent batteryComponent) {}
         @Override public void chooseCabine(Player p, Cabine c) {}
-        @Override public void chooseCabine(Player p, Cabine c, int i) {}
-        @Override public void chooseCabineComponent(Player p, Cabine c, int i) {}
-        @Override public void chooseCabineComponent(Player p, List<MutablePair<Point, Integer>> l) {}
-        @Override public void chooseCargoHoldComponent(Player p, List<Point> l) {}
-        @Override public void chooseCargoToAdd(Player p, Color c) {}
         @Override public void chooseDoubleEngine(Player p, DoubleEngine e, BatteryComponent b) {}
-        @Override public void chooseEngineComponent(Player p, List<Point> l) {}
         @Override public void choosePlanet(Player p, int i) {}
         @Override public void chooseToAttack(Player p, boolean b) {}
         @Override public void choosePartShip(Player player, int choice) {}
-        @Override public void declareCabines(Player p, List<Point> l) {}
-        @Override public void declareCannonPower(Player p) {}
         @Override public void declareDoubleCannon(Player p, DoubleCannon c) {}
-        @Override public void declareDoubleCannon(Player p, DoubleCannon c, BatteryComponent b) {}
-        @Override public void declareEnginePower(Player p, List<Point> l) {}
-        @Override public void deselectDoubleCannon(Player player, DoubleCannon cannon, BatteryComponent battery) {}
         @Override public void deselectDoubleEngine(Player p, DoubleEngine e) {}
-        @Override public void deselectDoubleEngine(Player player, DoubleEngine engine, BatteryComponent component) {}
         @Override public void leaveComponent(Player p) {}
         @Override public void pass(Player p) {}
         @Override public List<AdventureCard> pickDeck(Player p, int i) { return cardsToReturn; }
@@ -141,7 +114,6 @@ public class GameControllerTest {
         @Override public void removeAstronaut(Player p, Cabine c) {}
         @Override public void removeBattery(Player p, BatteryComponent b) {}
         @Override public void removeCargo(Player p, Color c, CargoHold h) {}
-        @Override public void removeCargo(Player p, int i1, CargoHold h1, int i2, CargoHold h2) {}
         @Override public void shiftClockWise90(Player p) {}
         @Override public void takeBookedComponent(Player p, int i) {}
         @Override public void takeComponent(Player p) {}

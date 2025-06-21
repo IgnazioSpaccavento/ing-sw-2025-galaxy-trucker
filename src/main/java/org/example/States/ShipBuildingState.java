@@ -24,7 +24,6 @@ import org.example.DataStructures.MutablePair;
 import org.example.EnumerationType.ConnectionType;
 import static org.example.EnumerationType.ConnectionType.FUNCTION;
 import org.example.Game;
-import org.example.GameStartHelpers.SetGame;
 import org.example.GameState;
 import org.example.Player;
 import org.example.Ship.Ship;
@@ -32,7 +31,7 @@ import org.json.simple.parser.ParseException;
 
 public class ShipBuildingState extends GameState {
     private final PropertyChangeSupport support = new PropertyChangeSupport(this);
-    private Stack<Component> allTheComponents;
+    private final Stack<Component> allTheComponents;
     private final List<List<AdventureCard>> smallDecks;
     private final List<Component> uncoveredComponents;
     private final List<MutablePair<Player, Integer>> initialRanking;
@@ -112,9 +111,11 @@ public class ShipBuildingState extends GameState {
                             throw new IllegalArgumentException("Ship has an error!");
                         } else {
                             shipPart = ship.loseComponent(i, j);
-                            chooseShipPart = true;
-                            game.fireTuiMessage(player.getNickname() + " you have to choose a part of the ship!");
-                            break;
+                            if (shipPart != null) {
+                                chooseShipPart = true;
+                                game.fireTuiMessage(player.getNickname() + " you have to choose a part of the ship!");
+                                break;
+                            }
                         }
                     }
                 }
@@ -146,6 +147,9 @@ public class ShipBuildingState extends GameState {
     public void finishShip(Player player, int position) {
         if (game.getLevel() == 1) {
             throw new IllegalStateException("Wrong State: finishShip not available in Ship Building in level 1");
+        }
+        if (chooseShipPart) {
+            throw new IllegalStateException("You have to choose a part of the ship now!");
         }
 
         for (MutablePair<Player, Integer> pair : initialRanking) {
@@ -246,6 +250,9 @@ public class ShipBuildingState extends GameState {
         if (timeOut) {
             throw new IllegalStateException("Time out!");
         }
+        if (chooseShipPart) {
+            throw new IllegalStateException("You have to choose a part of the ship now!");
+        }
 
         for (MutablePair<Player, Integer> pair : initialRanking) {
             if (pair != null && pair.getKey().equals(player)) {
@@ -277,6 +284,9 @@ public class ShipBuildingState extends GameState {
     public void putComponent(Player player, int x, int y) {
         if (timeOut) {
             throw new IllegalStateException("Time out!");
+        }
+        if (chooseShipPart) {
+            throw new IllegalStateException("You have to choose a part of the ship now!");
         }
 
         for (MutablePair<Player, Integer> pair : initialRanking) {
@@ -311,6 +321,9 @@ public class ShipBuildingState extends GameState {
         if (timeOut) {
             throw new IllegalStateException("Time out!");
         }
+        if (chooseShipPart) {
+            throw new IllegalStateException("You have to choose a part of the ship now!");
+        }
 
         for (MutablePair<Player, Integer> pair : initialRanking) {
             if (pair != null && pair.getKey().equals(player)) {
@@ -341,6 +354,9 @@ public class ShipBuildingState extends GameState {
     public void leaveComponent(Player player) {
         if (timeOut) {
             throw new IllegalStateException("Time out!");
+        }
+        if (chooseShipPart) {
+            throw new IllegalStateException("You have to choose a part of the ship now!");
         }
 
         for (MutablePair<Player, Integer> pair : initialRanking) {
@@ -376,6 +392,9 @@ public class ShipBuildingState extends GameState {
         if (timeOut) {
             throw new IllegalStateException("Time out!");
         }
+        if (chooseShipPart) {
+            throw new IllegalStateException("You have to choose a part of the ship now!");
+        }
 
         for (MutablePair<Player, Integer> pair : initialRanking) {
             if (pair != null && pair.getKey().equals(player)) {
@@ -409,6 +428,9 @@ public class ShipBuildingState extends GameState {
         if (timeOut) {
             throw new IllegalStateException("Time out!");
         }
+        if (chooseShipPart) {
+            throw new IllegalStateException("You have to choose a part of the ship now!");
+        }
 
         for (MutablePair<Player, Integer> pair : initialRanking) {
             if (pair != null && pair.getKey().equals(player)) {
@@ -440,17 +462,19 @@ public class ShipBuildingState extends GameState {
         }
         game.processPlayerAction(player.getNickname(), "choosePartShip", () -> {
             player.getShip().choosePart(shipPart.get(choice));
-            chooseShipPart = true;
+            chooseShipPart = false;
             game.fireTuiMessage("Part of the ship choose successfully!");
             finishState();
         });
-
     }
 
     @Override
     public List<AdventureCard> pickDeck(Player player, int deckIndex) {
         if (timeOut)
             throw new IllegalStateException("Time out!");
+        if (chooseShipPart) {
+            throw new IllegalStateException("You have to choose a part of the ship now!");
+        }
 
         for (MutablePair<Player, Integer> pair : initialRanking) {
             if (pair != null && pair.getKey().equals(player)) {
@@ -473,6 +497,9 @@ public class ShipBuildingState extends GameState {
     public void takeBookedComponent(Player player, int index) {
         if (timeOut) {
             throw new IllegalStateException("Time out!");
+        }
+        if (chooseShipPart) {
+            throw new IllegalStateException("You have to choose a part of the ship now!");
         }
 
         for (MutablePair<Player, Integer> pair : initialRanking) {
@@ -569,6 +596,9 @@ public class ShipBuildingState extends GameState {
         if (timeOut) {
             throw new IllegalStateException("Time out!");
         }
+        if (chooseShipPart) {
+            throw new IllegalStateException("You have to choose a part of the ship now!");
+        }
 
         if (uncoveredComponents.isEmpty()) {
             throw new IllegalArgumentException("No uncovered components available!");
@@ -642,23 +672,11 @@ public class ShipBuildingState extends GameState {
     }
 
     @Override
-    public void addCargo(Player player, Color color) {
-        throw new IllegalStateException("Wrong State: addCargo not available in Ship Building");
-    }
+    public void chooseBattery(Player player, BatteryComponent batteryComponent) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void addCargo(Player player, Color color, CargoHold cargoHold) {
         throw new IllegalStateException("Wrong State: addCargo not available in Ship Building");
-    }
-
-    @Override
-    public void addCargos(Player player, List<MutablePair<Point, Color>> addedCargo) {
-        throw new IllegalStateException("Wrong State: addCargos not available in Ship Building");
-    }
-
-    @Override
-    public void addBattery(Player player, BatteryComponent battery) {
-        throw new IllegalStateException("Wrong State: addBattery not available in Ship Building");
     }
 
     @Override
@@ -672,11 +690,6 @@ public class ShipBuildingState extends GameState {
     }
 
     @Override
-    public void removeCargo(Player player, int indexCargo1, CargoHold cargoHold1, int indexCargo2, CargoHold cargoHold2) {
-        throw new IllegalStateException("Wrong State: removeCargo not available in Ship Building");
-    }
-
-    @Override
     public void removeBattery(Player player, BatteryComponent battery) {
         throw new IllegalStateException("Wrong State: removeBattery not available in Ship Building");
     }
@@ -687,38 +700,8 @@ public class ShipBuildingState extends GameState {
     }
 
     @Override
-    public void chooseCabine(Player player, Cabine cabine, int chosen) {
-        throw new IllegalStateException("Wrong State: chooseCabine not available in Ship Building");
-    }
-
-    @Override
-    public void chooseCabineComponent(Player player, Cabine cabine, int astros) {
-        throw new IllegalStateException("Wrong State: chooseCabineComponent not available in Ship Building");
-    }
-
-    @Override
-    public void chooseCabineComponent(Player player, List<MutablePair<Point, Integer>> chosenCabAndAstros) {
-        throw new IllegalStateException("Wrong State: chooseCabineComponent not available in Ship Building");
-    }
-
-    @Override
-    public void chooseCargoHoldComponent(Player player, List<Point> cargoHolds) {
-        throw new IllegalStateException("Wrong State: chooseCargoHoldComponent not available in Ship Building");
-    }
-
-    @Override
-    public void chooseCargoToAdd(Player player, Color cargo) {
-        throw new IllegalStateException("Wrong State: chooseCargoToAdd not available in Ship Building");
-    }
-
-    @Override
     public void chooseDoubleEngine(Player player, DoubleEngine doubleEngine, BatteryComponent batteryComponent) {
         throw new IllegalStateException("Wrong State: chooseDoubleEngine not available in Ship Building");
-    }
-
-    @Override
-    public void chooseEngineComponent(Player player, List<Point> engines) {
-        throw new IllegalStateException("Wrong State: chooseEngineComponent not available in Ship Building");
     }
 
     @Override
@@ -737,43 +720,13 @@ public class ShipBuildingState extends GameState {
     }
 
     @Override
-    public void declareCannonPower(Player player) {
-        throw new IllegalStateException("Wrong State: declareCannonPower not available in Ship Building");
-    }
-
-    @Override
     public void declareDoubleCannon(Player player, DoubleCannon cannon) {
         throw new IllegalStateException("Wrong State: declareDoubleCannon not available in Ship Building");
     }
 
     @Override
-    public void declareDoubleCannon(Player player, DoubleCannon cannon, BatteryComponent battery) {
-        throw new IllegalStateException("Wrong State: declareDoubleCannon not available in Ship Building");
-    }
-
-    @Override
-    public void declareEnginePower(Player player, List<Point> engine) {
-        throw new IllegalStateException("Wrong State: declareEnginePower not available in Ship Building");
-    }
-
-    @Override
-    public void deselectDoubleCannon(Player player, DoubleCannon cannon, BatteryComponent battery) {
-        throw new IllegalStateException("Wrong State: deselectDoubleCannon not available in Ship Building");
-    }
-
-    @Override
     public void deselectDoubleEngine(Player player, DoubleEngine engineComponent) {
         throw new IllegalStateException("Wrong State: deselectDoubleEngine not available in Ship Building");
-    }
-
-    @Override
-    public void deselectDoubleEngine(Player player, DoubleEngine engine, BatteryComponent component) {
-        throw new IllegalStateException("Wrong State: deselectDoubleEngine not available in Ship Building");
-    }
-
-    @Override
-    public void declareCabines(Player player, List<Point> hitCabin) {
-        throw new IllegalStateException("Wrong State: declareCabines not available in Ship Building");
     }
 
     @Override

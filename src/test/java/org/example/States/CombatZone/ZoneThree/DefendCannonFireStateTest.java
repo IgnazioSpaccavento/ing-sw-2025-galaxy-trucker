@@ -104,27 +104,12 @@ class DefendCannonFireStateTest {
     @Test
     void testInvalidOperations() {
         // Test operazioni non valide in questo stato
-        assertThrows(IllegalStateException.class, () -> defendCannonFireState.removeCargo(player1, 0, null, 0, null));
-        assertThrows(IllegalStateException.class, () -> defendCannonFireState.chooseCabineComponent(player1, null));
-        assertThrows(IllegalStateException.class, () -> defendCannonFireState.addCargos(player1, null));
         assertThrows(IllegalStateException.class, () -> defendCannonFireState.addAstronaut(player1, null));
-        assertThrows(IllegalStateException.class, () -> defendCannonFireState.addBattery(player1, null));
         assertThrows(IllegalStateException.class, () -> defendCannonFireState.addCargo(player1, Color.RED, null));
         assertThrows(IllegalStateException.class, () -> defendCannonFireState.bookComponent(player1));
-        assertThrows(IllegalStateException.class, () -> defendCannonFireState.chooseCabine(player1, null, 1));
-        assertThrows(IllegalStateException.class, () -> defendCannonFireState.chooseCabineComponent(player1, null, 1));
-        assertThrows(IllegalStateException.class, () -> defendCannonFireState.chooseCargoHoldComponent(player1, null));
-        assertThrows(IllegalStateException.class, () -> defendCannonFireState.chooseCargoToAdd(player1, Color.RED));
         assertThrows(IllegalStateException.class, () -> defendCannonFireState.chooseDoubleEngine(player1, null, null));
-        assertThrows(IllegalStateException.class, () -> defendCannonFireState.chooseEngineComponent(player1, null));
         assertThrows(IllegalStateException.class, () -> defendCannonFireState.choosePlanet(player1, 1));
         assertThrows(IllegalStateException.class, () -> defendCannonFireState.chooseToAttack(player1, true));
-        assertThrows(IllegalStateException.class, () -> defendCannonFireState.declareCabines(player1, null));
-        assertThrows(IllegalStateException.class, () -> defendCannonFireState.declareCannonPower(player1));
-        assertThrows(IllegalStateException.class, () -> defendCannonFireState.declareDoubleCannon(player1, null, null));
-        assertThrows(IllegalStateException.class, () -> defendCannonFireState.declareEnginePower(player1, null));
-        assertThrows(IllegalStateException.class, () -> defendCannonFireState.deselectDoubleCannon(player1, null, null));
-        assertThrows(IllegalStateException.class, () -> defendCannonFireState.deselectDoubleEngine(player1, null, null));
         assertThrows(IllegalStateException.class, () -> defendCannonFireState.drawCard(player1));
         assertThrows(IllegalStateException.class, () -> defendCannonFireState.finishShip(player1, 0));
         assertThrows(IllegalStateException.class, () -> defendCannonFireState.pass(player1));

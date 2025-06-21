@@ -171,27 +171,12 @@ class RemoveCargoStateTest {
     @Test
     void testIllegalMethodCalls() {
         // Test operazioni non valide in questo stato
-        assertThrows(IllegalStateException.class, () -> removeCargoState.removeCargo(player1, 0, null, 0, null));
-        assertThrows(IllegalStateException.class, () -> removeCargoState.chooseCabineComponent(player1, null));
-        assertThrows(IllegalStateException.class, () -> removeCargoState.addCargos(player1, null));
         assertThrows(IllegalStateException.class, () -> removeCargoState.activate(player1, null));
         assertThrows(IllegalStateException.class, () -> removeCargoState.addAstronaut(player1, null));
-        assertThrows(IllegalStateException.class, () -> removeCargoState.addBattery(player1, null));
         assertThrows(IllegalStateException.class, () -> removeCargoState.bookComponent(player1));
-        assertThrows(IllegalStateException.class, () -> removeCargoState.chooseCabine(player1, null, 1));
-        assertThrows(IllegalStateException.class, () -> removeCargoState.chooseCabineComponent(player1, null, 1));
-        assertThrows(IllegalStateException.class, () -> removeCargoState.chooseCargoHoldComponent(player1, null));
-        assertThrows(IllegalStateException.class, () -> removeCargoState.chooseCargoToAdd(player1, Color.RED));
         assertThrows(IllegalStateException.class, () -> removeCargoState.chooseDoubleEngine(player1, null, null));
-        assertThrows(IllegalStateException.class, () -> removeCargoState.chooseEngineComponent(player1, null));
         assertThrows(IllegalStateException.class, () -> removeCargoState.choosePlanet(player1, 1));
         assertThrows(IllegalStateException.class, () -> removeCargoState.chooseToAttack(player1, true));
-        assertThrows(IllegalStateException.class, () -> removeCargoState.declareCabines(player1, null));
-        assertThrows(IllegalStateException.class, () -> removeCargoState.declareCannonPower(player1));
-        assertThrows(IllegalStateException.class, () -> removeCargoState.declareDoubleCannon(player1, null, null));
-        assertThrows(IllegalStateException.class, () -> removeCargoState.declareEnginePower(player1, null));
-        assertThrows(IllegalStateException.class, () -> removeCargoState.deselectDoubleCannon(player1, null, null));
-        assertThrows(IllegalStateException.class, () -> removeCargoState.deselectDoubleEngine(player1, null, null));
         assertThrows(IllegalStateException.class, () -> removeCargoState.drawCard(player1));
         assertThrows(IllegalStateException.class, () -> removeCargoState.finishShip(player1, 0));
         assertThrows(IllegalStateException.class, () -> removeCargoState.pass(player1));

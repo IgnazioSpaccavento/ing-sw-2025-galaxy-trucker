@@ -20,6 +20,8 @@ public class BigCannonFireState extends PiratesState {
     private final PropertyChangeSupport support = new PropertyChangeSupport(this);
     private final Pirates card;
     private final CannonFire cannonFire;
+    private List<List<Point>> shipPart;
+    private boolean chooseShipPart = false;
 
     public BigCannonFireState(Game game, Pirates card, int currentPlayer, CannonFire cannonFire) {
         super(game);
@@ -37,9 +39,27 @@ public class BigCannonFireState extends PiratesState {
     }
 
     @Override
+    public void choosePartShip(Player player, int choice) {
+        if (!chooseShipPart) {
+            throw new IllegalStateException("You don't have to choose a part of the ship now!");
+        }
+        if (choice < 0 || choice > shipPart.size()) {
+            throw new IllegalArgumentException("index of the choice invalid");
+        }
+        game.processPlayerAction(player.getNickname(), "choosePartShip", () -> {
+            player.getShip().choosePart(shipPart.get(choice));
+            chooseShipPart = false;
+            game.fireTuiMessage("Part of the ship choose successfully!");
+        });
+    }
+
+    @Override
     public void throwDices(Player player) {
         if(!card.checkPlayerCannon(player))
             throw new IllegalStateException("Not your turn!");
+        if (chooseShipPart) {
+            throw new IllegalStateException("You have to choose a part of the ship now!");
+        }
         if(card.getDices() == 0) {
             Random rand = new Random();
             card.setDices(rand.nextInt(6) + 1);
@@ -49,28 +69,44 @@ public class BigCannonFireState extends PiratesState {
             column = card.getDices();
             for(line = 0; line < 11 && (player.getShip().getComponent(line, column).getId() == -1 || player.getShip().getComponent(line, column).getId() == -2); line++);
             if (line != 11) {
-                player.getShip().loseComponent(line, column);
+                shipPart = player.getShip().loseComponent(line, column);
+                if (shipPart != null) {
+                    chooseShipPart = true;
+                    game.fireTuiMessage(player.getNickname() + " you have to choose a part of the ship!");
+                }
             }
         }
         if (cannonFire.getDirection().equals(RIGHT)) {
             line = card.getDices();
             for(column = 10; column > -1 && (player.getShip().getComponent(line, column).getId() == -1 || player.getShip().getComponent(line, column).getId() == -2); column--);
             if (column != -1) {
-                player.getShip().loseComponent(line, column);
+                shipPart = player.getShip().loseComponent(line, column);
+                if (shipPart != null) {
+                    chooseShipPart = true;
+                    game.fireTuiMessage(player.getNickname() + " you have to choose a part of the ship!");
+                }
             }
         }
         if (cannonFire.getDirection().equals(LEFT)) {
             line = card.getDices();
             for(column = 0; column < 11 && (player.getShip().getComponent(line, column).getId() == -1 || player.getShip().getComponent(line, column).getId() == -2); column++);
             if (column != 11) {
-                player.getShip().loseComponent(line, column);
+                shipPart = player.getShip().loseComponent(line, column);
+                if (shipPart != null) {
+                    chooseShipPart = true;
+                    game.fireTuiMessage(player.getNickname() + " you have to choose a part of the ship!");
+                }
             }
         }
         if (cannonFire.getDirection().equals(BACK)) {
             column = card.getDices();
             for(line = 10; line > -1 && (player.getShip().getComponent(line, column).getId() == -1 || player.getShip().getComponent(line, column).getId() == -2); line--);
             if (line != -1) {
-                player.getShip().loseComponent(line, column);
+                shipPart = player.getShip().loseComponent(line, column);
+                if (shipPart != null) {
+                    chooseShipPart = true;
+                    game.fireTuiMessage(player.getNickname() + " you have to choose a part of the ship!");
+                }
             }
         }
         card.nextPlayerCannon();
@@ -83,40 +119,13 @@ public class BigCannonFireState extends PiratesState {
     }
 
     @Override
-    public void addCargo(Player player, Color color){throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void addCargos(Player player, List<MutablePair<Point, Color>> addedCargo) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void addBattery(Player player, BatteryComponent battery) {throw new IllegalStateException("Wrong State");}
-
-    @Override
     public void bookComponent(Player player) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void chooseCabine(Player player, Cabine cabine) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void chooseCabine(Player player, Cabine cabine, int chosen) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void chooseCabineComponent(Player player, Cabine cabine, int astros) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void chooseCabineComponent(Player player, List<MutablePair<Point, Integer>> chosenCabAndAstros) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void chooseCargoHoldComponent(Player player, List<Point> cargoHolds) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void chooseCargoToAdd(Player player, Color cargo) {throw new IllegalStateException("Wrong State");}
-
-    @Override
     public void chooseDoubleEngine(Player player, DoubleEngine doubleEngine, BatteryComponent batteryComponent) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void chooseEngineComponent(Player player, List<Point> engines) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void choosePlanet(Player player, int indexOfPlanet) {throw new IllegalStateException("Wrong State");}
@@ -131,28 +140,10 @@ public class BigCannonFireState extends PiratesState {
     public void finishShip(Player player, int position) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void declareCannonPower(Player player) {throw new IllegalStateException("Wrong State");}
-
-    @Override
     public void declareDoubleCannon(Player player, DoubleCannon cannon) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void declareDoubleCannon(Player player, DoubleCannon cannon, BatteryComponent battery) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void declareEnginePower(Player player, List<Point> engine) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void deselectDoubleCannon(Player player, DoubleCannon cannon, BatteryComponent battery) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void deselectDoubleEngine(Player player, DoubleEngine engine, BatteryComponent component) {throw new IllegalStateException("Wrong State");}
-
-    @Override
     public void deselectDoubleEngine(Player player, DoubleEngine engineComponent){throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void declareCabines(Player player, List<Point> hitCabin) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void leaveComponent(Player player) {
@@ -173,9 +164,6 @@ public class BigCannonFireState extends PiratesState {
 
     @Override
     public void removeAstronaut(Player player, Cabine cabine) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void removeCargo(Player player, int indexCargo1, CargoHold cargoHold1, int indexCargo2, CargoHold cargoHold2) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void removeBattery(Player player, BatteryComponent battery) {throw new IllegalStateException("Wrong State");}
@@ -204,10 +192,8 @@ public class BigCannonFireState extends PiratesState {
     public void addAstronaut(Player player, Cabine cabin) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void throwComponent(Player player) {throw new IllegalStateException("Wrong State");}
+    public void chooseBattery(Player player, BatteryComponent batteryComponent) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void choosePartShip(Player player, int choice) {throw new IllegalStateException("Wrong State");}
-
-
+    public void throwComponent(Player player) {throw new IllegalStateException("Wrong State");}
 }

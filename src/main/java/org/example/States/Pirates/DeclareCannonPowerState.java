@@ -3,6 +3,7 @@ package org.example.States.Pirates;
 import org.example.AdventureCard.AdventureCard;
 import org.example.AdventureCard.Pirates;
 import org.example.Components.*;
+import org.example.Components.Component;
 import org.example.DataStructures.MutablePair;
 import org.example.EnumerationType.ConnectionType;
 import org.example.Game;
@@ -11,6 +12,7 @@ import org.example.Player;
 import java.awt.*;
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
+import java.util.ArrayList;
 import java.util.List;
 
 public class DeclareCannonPowerState extends PiratesState{
@@ -19,6 +21,8 @@ public class DeclareCannonPowerState extends PiratesState{
     private double cannonPower;
     private final int cannonPowerEnemy;
     private final int currentPlayer;
+    private final List<MutablePair<BatteryComponent, Integer>> batteries = new ArrayList<>();
+    private final List<DoubleCannon> cannons = new ArrayList<>();
 
     public DeclareCannonPowerState(Game game, Pirates card, int currentPlayer, int cannonPowerEnemy) {
         super(game);
@@ -32,9 +36,102 @@ public class DeclareCannonPowerState extends PiratesState{
     }
 
     @Override
+    public void chooseBattery(Player player, BatteryComponent battery) {
+        if(!allowedToChoose(player, currentPlayer))
+            throw new IllegalStateException("Not your turn!");
+
+        if(battery.getAvailability() == 0) {
+            throw new IllegalArgumentException(player.getNickname() + ", you didn't select a correct batteryComponent");
+        }
+
+        boolean flag = false;
+
+        List<MutablePair<Component, Point>> playerBattery = player.getShip().getComponentType(BatteryComponent.class);
+        for(MutablePair<Component, Point> p : playerBattery){
+            BatteryComponent b = (BatteryComponent) p.getKey();
+            if (b.equals(battery)) {
+                flag = true;
+                break;
+            }
+        }
+        if(!flag){
+            throw new IllegalArgumentException(player.getNickname() + ", you can't add this battery");
+        }
+
+        flag = false;
+
+        for(MutablePair<BatteryComponent, Integer> b: batteries){
+            if(b.getKey().equals(battery)){
+                if(b.getValue() == b.getKey().getAvailability()){
+                    b.setValue(0);
+                }else{
+                    b.setValue(b.getValue() + 1);
+                }
+                flag = true;
+                break;
+            }
+        }
+        if(!flag){
+            batteries.add(new MutablePair<>(battery, 1));
+        }
+        support.firePropertyChange(null, null, null);
+    }
+
+    @Override
+    public void declareDoubleCannon(Player player, DoubleCannon cannonComponent) {
+        if(!allowedToChoose(player, currentPlayer))
+            throw new IllegalStateException("Not your turn!");
+
+        boolean flag = false;
+        List<MutablePair<Component, Point>> playerCannon = player.getShip().getComponentType(DoubleCannon.class);
+        for(MutablePair<Component, Point> p : playerCannon){
+            DoubleCannon c = (DoubleCannon) p.getKey();
+            if(c.equals(cannonComponent)){
+                flag = true;
+                break;
+            }
+        }
+        if(!flag){
+            throw new IllegalArgumentException(player.getNickname() + ", you can't add this battery");
+        }
+
+        flag = false;
+        for(DoubleCannon d: cannons){
+            if(cannonComponent.equals(d)){
+                flag = true;
+                if(cannonComponent.getFront() == ConnectionType.FUNCTION){
+                    cannonPower -= 2;
+                }else{
+                    cannonPower--;
+                }
+                cannons.remove(d);
+                break;
+            }
+        }
+        if(!flag){
+            if(cannonComponent.getFront() == ConnectionType.FUNCTION){
+                cannonPower += 2;
+            }else{
+                cannonPower++;
+            }
+            cannons.add(cannonComponent);
+        }
+    }
+
+    @Override
     public void ready(Player player) {
         if(!allowedToChoose(player, currentPlayer))
             throw new IllegalStateException("Not your turn!");
+        int numBatteries = 0;
+        for(MutablePair<BatteryComponent, Integer> b: batteries){
+            numBatteries += b.getValue();
+        }
+        if(numBatteries != cannons.size()){
+            throw new IllegalStateException(player.getNickname() + ", you don't have selected the same number of batteries and Double cannons");
+        }
+        for(MutablePair<BatteryComponent, Integer> b: batteries){
+            b.getKey().setAvailable(b.getKey().getAvailability() - b.getValue());
+        }
         cannonPower += player.getShip().getSingleCannonStrength();
         if (cannonPower > 0) {
             cannonPower += player.getShip().getPurpleAlien();
@@ -50,38 +147,6 @@ public class DeclareCannonPowerState extends PiratesState{
         support.firePropertyChange(null, null, null);
     }
 
-    @Override
-    public void declareDoubleCannon(Player player, DoubleCannon cannon, BatteryComponent battery) {
-        if(!allowedToChoose(player, currentPlayer))
-            throw new IllegalStateException("Not your turn!");
-        if(battery.getAvailability() == 0) {
-            throw new IllegalArgumentException(player.getNickname() + ", you didn't select a correct batteryComponent");
-        }
-        battery.removeBattery();
-        if (cannon.getFront() == ConnectionType.FUNCTION) {
-            cannonPower += 2;
-        } else {
-            cannonPower++;
-        }
-        support.firePropertyChange(null, null, null);
-    }
-
-    @Override
-    public void deselectDoubleCannon(Player player, DoubleCannon cannon, BatteryComponent battery) {
-        if(!allowedToChoose(player, currentPlayer))
-            throw new IllegalStateException("Not your turn!");
-        if(battery.getAvailability() == battery.getCapacity()) {
-            throw new IllegalArgumentException(player.getNickname() + ", you didn't select a correct batteryComponent");
-        }
-        battery.setAvailable(battery.getAvailability() + 1);
-        if (cannon.getFront() == ConnectionType.FUNCTION) {
-            cannonPower -= 2;
-        } else {
-            cannonPower--;
-        }
-        support.firePropertyChange(null, null, null);
-    }
-
     public double getCannonPower() {return this.cannonPower;}
 
     @Override
@@ -90,46 +155,13 @@ public class DeclareCannonPowerState extends PiratesState{
     }
 
     @Override
-    public void declareCannonPower(Player player) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void addCargo(Player player, Color color){throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void deselectDoubleEngine(Player player, DoubleEngine engine, BatteryComponent component) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void addCargos(Player player, List<MutablePair<Point, Color>> addedCargo) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void addBattery(Player player, BatteryComponent battery) {throw new IllegalStateException("Wrong State");}
-
-    @Override
     public void bookComponent(Player player) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void chooseCabine(Player player, Cabine cabine) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void chooseCabine(Player player, Cabine cabine, int chosen) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void chooseCabineComponent(Player player, Cabine cabine, int astros) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void chooseCabineComponent(Player player, List<MutablePair<Point, Integer>> chosenCabAndAstros) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void chooseCargoHoldComponent(Player player, List<Point> cargoHolds) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void chooseCargoToAdd(Player player, Color cargo) {throw new IllegalStateException("Wrong State");}
-
-    @Override
     public void chooseDoubleEngine(Player player, DoubleEngine doubleEngine, BatteryComponent batteryComponent) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void chooseEngineComponent(Player player, List<Point> engines) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void choosePlanet(Player player, int indexOfPlanet) {throw new IllegalStateException("Wrong State");}
@@ -142,15 +174,6 @@ public class DeclareCannonPowerState extends PiratesState{
 
     @Override
     public void finishShip(Player player, int position) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void declareEnginePower(Player player, List<Point> engine) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void declareCabines(Player player, List<Point> hitCabin) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void declareDoubleCannon(Player player, DoubleCannon cannon) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void deselectDoubleEngine(Player player, DoubleEngine engineComponent){throw new IllegalStateException("Wrong State");}
@@ -171,9 +194,6 @@ public class DeclareCannonPowerState extends PiratesState{
 
     @Override
     public void removeAstronaut(Player player, Cabine cabine) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void removeCargo(Player player, int indexCargo1, CargoHold cargoHold1, int indexCargo2, CargoHold cargoHold2) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void removeBattery(Player player, BatteryComponent battery) {throw new IllegalStateException("Wrong State");}

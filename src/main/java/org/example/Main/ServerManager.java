@@ -413,13 +413,13 @@ public class ServerManager {
         }
     }
 
-    public void addBattery(String nickname, int x, int y) {
+    public void chooseBattery(String nickname, int x, int y) {
         Player player = playerMap.get(nickname);
         VirtualView client = clientMap.get(nickname);
         Ship ship = player.getShip();
         if (ship.isCorrectComponent(BatteryComponent.class, new Point(x, y))) {
             try {
-                controller.addBattery(player, (BatteryComponent) ship.getComponent(x, y));
+                controller.chooseBattery(player, (BatteryComponent) ship.getComponent(x, y));
                 try {
                     client.receiveMessage("You correctly added a battery!");
                 } catch (RemoteException e) {
@@ -560,70 +560,6 @@ public class ServerManager {
                 } catch (RemoteException e1) {
                     manageDisconnection(client);
                 }
-            }
-        } else try {
-            client.receiveError("You must select a Double Cannon!");
-        } catch (RemoteException e) {
-            manageDisconnection(client);
-        }
-    }
-
-    public void declareDoubleCannon2(String nickname, int x, int y, int r, int c) {
-        Player player = playerMap.get(nickname);
-        Ship ship = player.getShip();
-        VirtualView client = clientMap.get(nickname);
-        if (ship.isCorrectComponent(DoubleCannon.class, new Point(x, y))) {
-            if (ship.isCorrectComponent(BatteryComponent.class, new Point(r, c))) {
-                try {
-                    controller.declareDoubleCannon(player, (DoubleCannon) ship.getComponent(x, y), (BatteryComponent) ship.getComponent(r, c));
-                    try {
-                        client.receiveMessage("Correctly declared!");
-                    } catch (RemoteException e) {
-                        manageDisconnection(client);
-                    }
-                } catch (IllegalStateException | IllegalArgumentException e) {
-                    try {
-                        client.receiveError(e.getMessage());
-                    } catch (RemoteException e1) {
-                        manageDisconnection(client);
-                    }
-                }
-            } else try {
-                client.receiveError("You must select a Battery Component!");
-            } catch (RemoteException e) {
-                manageDisconnection(client);
-            }
-        } else try {
-            client.receiveError("You must select a Double Cannon!");
-        } catch (RemoteException e) {
-            manageDisconnection(client);
-        }
-    }
-
-    public void deselectDoubleCannon(String nickname, int x, int y, int r, int c) {
-        Player player = playerMap.get(nickname);
-        Ship ship = player.getShip();
-        VirtualView client = clientMap.get(nickname);
-        if (ship.isCorrectComponent(DoubleCannon.class, new Point(x, y))) {
-            if (ship.isCorrectComponent(BatteryComponent.class, new Point(r, c))) {
-                try {
-                    controller.declareDoubleCannon(player, (DoubleCannon) ship.getComponent(x, y), (BatteryComponent) ship.getComponent(r, c));
-                    try {
-                        client.receiveMessage("Correctly deselected!");
-                    } catch (RemoteException e) {
-                        manageDisconnection(client);
-                    }
-                } catch (IllegalStateException | IllegalArgumentException e) {
-                    try {
-                        client.receiveError(e.getMessage());
-                    } catch (RemoteException e1) {
-                        manageDisconnection(client);
-                    }
-                }
-            } else try {
-                client.receiveError("You must select a Battery Component!");
-            } catch (RemoteException e) {
-                manageDisconnection(client);
             }
         } else try {
             client.receiveError("You must select a Double Cannon!");

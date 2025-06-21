@@ -25,32 +25,16 @@ public abstract class GameState {
 
     public abstract void activate(Player player, BatteryComponent batteryComponent);
     public abstract void addAstronaut(Player player, Cabine cabin);
-    public abstract void addBattery(Player player, BatteryComponent batteryComponent);
-    public abstract void addCargo(Player player, Color color);
+    public abstract void chooseBattery(Player player, BatteryComponent batteryComponent);
     public abstract void addCargo(Player player, Color color, CargoHold cargoHold);
-    public abstract void addCargos(Player player, List<MutablePair<Point, Color>> addedCargo);
-
     public abstract void bookComponent(Player player);
-
     public abstract void chooseCabine(Player player, Cabine cabine);
-    public abstract void chooseCabine(Player player, Cabine cabine, int chosen);
-    public abstract void chooseCabineComponent(Player player, Cabine cabine, int astros);
-    public abstract void chooseCabineComponent(Player player, List<MutablePair<Point, Integer>> chosenCabAndAstros);
-    public abstract void chooseCargoHoldComponent(Player player, List<Point> cargoHolds);
-    public abstract void chooseCargoToAdd(Player player, Color cargo);
     public abstract void chooseDoubleEngine(Player player, DoubleEngine doubleEngine, BatteryComponent batteryComponent);
-    public abstract void chooseEngineComponent(Player player, List<Point> engines);
     public abstract void choosePlanet(Player player, int indexOfPlanet);
     public abstract void chooseToAttack(Player player, boolean choice);
     public abstract void choosePartShip(Player player, int choice);
-    public abstract void declareCabines(Player player, List<Point> hitCabin);
-    public abstract void declareCannonPower(Player player);
     public abstract void declareDoubleCannon(Player player, DoubleCannon cannon);
-    public abstract void declareDoubleCannon(Player player, DoubleCannon cannon, BatteryComponent battery);
-    public abstract void declareEnginePower(Player player, List<Point> engine);
-    public abstract void deselectDoubleCannon(Player player, DoubleCannon cannon, BatteryComponent battery);
     public abstract void deselectDoubleEngine(Player player, DoubleEngine engineComponent);
-    public abstract void deselectDoubleEngine(Player player, DoubleEngine engine, BatteryComponent component);
     public abstract AdventureCard drawCard(Player player);
     public abstract void finishShip(Player player, int position);
     public abstract void leaveComponent(Player player);
@@ -61,7 +45,6 @@ public abstract class GameState {
     public abstract void removeAstronaut(Player player, Cabine cabine);
     public abstract void removeBattery(Player player, BatteryComponent battery);
     public abstract void removeCargo(Player player, Color color, CargoHold cargoHold);
-    public abstract void removeCargo(Player player, int indexCargo1, CargoHold cargoHold1, int indexCargo2, CargoHold cargoHold2);
     public abstract void shiftClockWise90(Player player);
     public abstract void takeComponent(Player player);
     public abstract void takeBookedComponent(Player player, int index);

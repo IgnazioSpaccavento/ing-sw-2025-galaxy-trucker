@@ -144,29 +144,14 @@ public class BigCannonFireStateTest {
     void testAllMethodsThrowIllegalStateException() {
         assertThrows(IllegalStateException.class, () -> stateFront.activate(player, null));
         assertThrows(IllegalStateException.class, () -> stateFront.addAstronaut(player, null));
-        assertThrows(IllegalStateException.class, () -> stateFront.addCargo(player, Color.RED));
         assertThrows(IllegalStateException.class, () -> stateFront.addCargo(player, Color.RED, null));
-        assertThrows(IllegalStateException.class, () -> stateFront.addCargos(player, java.util.List.of()));
-        assertThrows(IllegalStateException.class, () -> stateFront.addBattery(player, null));
         assertThrows(IllegalStateException.class, () -> stateFront.bookComponent(player));
         assertThrows(IllegalStateException.class, () -> stateFront.chooseCabine(player, null));
-        assertThrows(IllegalStateException.class, () -> stateFront.chooseCabine(player, null, 0));
-        assertThrows(IllegalStateException.class, () -> stateFront.chooseCabineComponent(player, null, 1));
-        assertThrows(IllegalStateException.class, () -> stateFront.chooseCabineComponent(player, java.util.List.of()));
-        assertThrows(IllegalStateException.class, () -> stateFront.chooseCargoHoldComponent(player, java.util.List.of()));
-        assertThrows(IllegalStateException.class, () -> stateFront.chooseCargoToAdd(player, Color.YELLOW));
         assertThrows(IllegalStateException.class, () -> stateFront.chooseDoubleEngine(player, null, null));
-        assertThrows(IllegalStateException.class, () -> stateFront.chooseEngineComponent(player, java.util.List.of()));
         assertThrows(IllegalStateException.class, () -> stateFront.choosePlanet(player, 1));
         assertThrows(IllegalStateException.class, () -> stateFront.chooseToAttack(player, true));
-        assertThrows(IllegalStateException.class, () -> stateFront.declareCabines(player, java.util.List.of()));
-        assertThrows(IllegalStateException.class, () -> stateFront.declareCannonPower(player));
-        assertThrows(IllegalStateException.class, () -> stateFront.declareDoubleCannon(player, null, null));
         assertThrows(IllegalStateException.class, () -> stateFront.declareDoubleCannon(player, null));
-        assertThrows(IllegalStateException.class, () -> stateFront.declareEnginePower(player, List.of()));
-        assertThrows(IllegalStateException.class, () -> stateFront.deselectDoubleCannon(player, null, null));
         assertThrows(IllegalStateException.class, () -> stateFront.deselectDoubleEngine(player, null));
-        assertThrows(IllegalStateException.class, () -> stateFront.deselectDoubleEngine(player, null, null));
         assertThrows(IllegalStateException.class, () -> stateFront.drawCard(player));
         assertThrows(IllegalStateException.class, () -> stateFront.finishShip(player, 0));
         assertThrows(IllegalStateException.class, () -> stateFront.leaveComponent(player));
@@ -177,7 +162,6 @@ public class BigCannonFireStateTest {
         assertThrows(IllegalStateException.class, () -> stateFront.removeAstronaut(player, null));
         assertThrows(IllegalStateException.class, () -> stateFront.removeBattery(player, null));
         assertThrows(IllegalStateException.class, () -> stateFront.removeCargo(player, Color.GREEN, null));
-        assertThrows(IllegalStateException.class, () -> stateFront.removeCargo(player, 0, null, 1, null));
         assertThrows(IllegalStateException.class, () -> stateFront.shiftClockWise90(player));
         assertThrows(IllegalStateException.class, () -> stateFront.takeComponent(player));
         assertThrows(IllegalStateException.class, () -> stateFront.takeBookedComponent(player, 0));

@@ -106,28 +106,13 @@ class ChooseAstronautStateTest {
     @Test
     void testInvalidOperations() {
         // Test operazioni non valide in questo stato
-        assertThrows(IllegalStateException.class, () -> chooseAstronautState.removeCargo(player1, 0, null, 0, null));
-        assertThrows(IllegalStateException.class, () -> chooseAstronautState.chooseCabineComponent(player1, null));
-        assertThrows(IllegalStateException.class, () -> chooseAstronautState.addCargos(player1, null));
         assertThrows(IllegalStateException.class, () -> chooseAstronautState.activate(player1, null));
         assertThrows(IllegalStateException.class, () -> chooseAstronautState.addAstronaut(player1, null));
-        assertThrows(IllegalStateException.class, () -> chooseAstronautState.addBattery(player1, null));
         assertThrows(IllegalStateException.class, () -> chooseAstronautState.addCargo(player1, Color.RED, null));
         assertThrows(IllegalStateException.class, () -> chooseAstronautState.bookComponent(player1));
-        assertThrows(IllegalStateException.class, () -> chooseAstronautState.chooseCabine(player1, null, 1));
-        assertThrows(IllegalStateException.class, () -> chooseAstronautState.chooseCabineComponent(player1, null, 1));
-        assertThrows(IllegalStateException.class, () -> chooseAstronautState.chooseCargoHoldComponent(player1, null));
-        assertThrows(IllegalStateException.class, () -> chooseAstronautState.chooseCargoToAdd(player1, Color.RED));
         assertThrows(IllegalStateException.class, () -> chooseAstronautState.chooseDoubleEngine(player1, null, null));
-        assertThrows(IllegalStateException.class, () -> chooseAstronautState.chooseEngineComponent(player1, null));
         assertThrows(IllegalStateException.class, () -> chooseAstronautState.choosePlanet(player1, 1));
         assertThrows(IllegalStateException.class, () -> chooseAstronautState.chooseToAttack(player1, true));
-        assertThrows(IllegalStateException.class, () -> chooseAstronautState.declareCabines(player1, null));
-        assertThrows(IllegalStateException.class, () -> chooseAstronautState.declareCannonPower(player1));
-        assertThrows(IllegalStateException.class, () -> chooseAstronautState.declareDoubleCannon(player1, null, null));
-        assertThrows(IllegalStateException.class, () -> chooseAstronautState.declareEnginePower(player1, null));
-        assertThrows(IllegalStateException.class, () -> chooseAstronautState.deselectDoubleCannon(player1, null, null));
-        assertThrows(IllegalStateException.class, () -> chooseAstronautState.deselectDoubleEngine(player1, null, null));
         assertThrows(IllegalStateException.class, () -> chooseAstronautState.drawCard(player1));
         assertThrows(IllegalStateException.class, () -> chooseAstronautState.pass(player1));
         assertThrows(IllegalStateException.class, () -> chooseAstronautState.pickDeck(player1, 1));

@@ -5,7 +5,7 @@ import org.example.Game;
 import org.example.Player;
 import org.example.View.TUI.TUIScreenBuffer;
 
-public class AbandonedShipTUIView implements StateTUIView {
+public class AbandonedShipTUIView {
 
     private String feedbackMessage = "";
 
@@ -112,21 +112,10 @@ public class AbandonedShipTUIView implements StateTUIView {
         return withoutAnsi.length() + emojiCount;
     }
 
-    @Override
     public void render(TUIScreenBuffer buffer, Game game, Player player, int startY, int maxHeight) {
 
     }
 
-    public String renderAvailableCommands() {
-        return """
-                  quit                   - Exit the game
-                  choose double engine + battery
-                  deselect double engine + battery
-                  ready
-                """;
-    }
-
-    @Override
     public String getStateTitle() {
         return "Abandoned Ship";
     }

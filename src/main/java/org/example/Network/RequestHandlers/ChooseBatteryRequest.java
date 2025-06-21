@@ -4,9 +4,9 @@ import org.example.Main.ServerManager;
 
 import java.rmi.RemoteException;
 
-public class AddBatteryRequest extends ClientRequest{
+public class ChooseBatteryRequest extends ClientRequest{
     int x, y;
-    public AddBatteryRequest(String nickname, int x, int y) {
+    public ChooseBatteryRequest(String nickname, int x, int y) {
         super(nickname);
         this.x = x;
         this.y = y;
@@ -14,6 +14,6 @@ public class AddBatteryRequest extends ClientRequest{
 
     @Override
     public void handle(ServerManager server) throws RemoteException {
-        server.addBattery(nickname, x, y);
+        server.chooseBattery(nickname, x, y);
     }
 }

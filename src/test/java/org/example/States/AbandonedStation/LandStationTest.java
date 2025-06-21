@@ -97,29 +97,12 @@ public class LandStationTest {
     void testAllMethodsThrowIllegalStateException() {
         assertThrows(IllegalStateException.class, () -> state.activate(player1, null));
         assertThrows(IllegalStateException.class, () -> state.addAstronaut(player1, null));
-        assertThrows(IllegalStateException.class, () -> state.addCargo(player1, Color.RED));
-        assertThrows(IllegalStateException.class, () -> state.addCargo(player1, Color.RED, null));
-        assertThrows(IllegalStateException.class, () -> state.addCargos(player1, java.util.List.of()));
-        assertThrows(IllegalStateException.class, () -> state.addBattery(player1, null));
         assertThrows(IllegalStateException.class, () -> state.bookComponent(player1));
         assertThrows(IllegalStateException.class, () -> state.chooseCabine(player1, null));
-        assertThrows(IllegalStateException.class, () -> state.chooseCabine(player1, null, 0));
-        assertThrows(IllegalStateException.class, () -> state.chooseCabineComponent(player1, null, 1));
-        assertThrows(IllegalStateException.class, () -> state.chooseCabineComponent(player1, java.util.List.of()));
-        assertThrows(IllegalStateException.class, () -> state.chooseCargoHoldComponent(player1, java.util.List.of()));
-        assertThrows(IllegalStateException.class, () -> state.chooseCargoToAdd(player1, Color.YELLOW));
         assertThrows(IllegalStateException.class, () -> state.chooseDoubleEngine(player1, null, null));
-        assertThrows(IllegalStateException.class, () -> state.chooseEngineComponent(player1, java.util.List.of()));
         assertThrows(IllegalStateException.class, () -> state.choosePlanet(player1, 1));
         assertThrows(IllegalStateException.class, () -> state.chooseToAttack(player1, true));
-        assertThrows(IllegalStateException.class, () -> state.declareCabines(player1, java.util.List.of()));
-        assertThrows(IllegalStateException.class, () -> state.declareCannonPower(player1));
-        assertThrows(IllegalStateException.class, () -> state.declareDoubleCannon(player1, null, null));
-        assertThrows(IllegalStateException.class, () -> state.declareDoubleCannon(player1, null));
-        assertThrows(IllegalStateException.class, () -> state.declareEnginePower(player1, List.of()));
-        assertThrows(IllegalStateException.class, () -> state.deselectDoubleCannon(player1, null, null));
         assertThrows(IllegalStateException.class, () -> state.deselectDoubleEngine(player1, null));
-        assertThrows(IllegalStateException.class, () -> state.deselectDoubleEngine(player1, null, null));
         assertThrows(IllegalStateException.class, () -> state.drawCard(player1));
         assertThrows(IllegalStateException.class, () -> state.finishShip(player1, 0));
         assertThrows(IllegalStateException.class, () -> state.leaveComponent(player1));
@@ -128,7 +111,6 @@ public class LandStationTest {
         assertThrows(IllegalStateException.class, () -> state.removeAstronaut(player1, null));
         assertThrows(IllegalStateException.class, () -> state.removeBattery(player1, null));
         assertThrows(IllegalStateException.class, () -> state.removeCargo(player1, Color.GREEN, null));
-        assertThrows(IllegalStateException.class, () -> state.removeCargo(player1, 0, null, 1, null));
         assertThrows(IllegalStateException.class, () -> state.shiftClockWise90(player1));
         assertThrows(IllegalStateException.class, () -> state.takeComponent(player1));
         assertThrows(IllegalStateException.class, () -> state.takeBookedComponent(player1, 0));

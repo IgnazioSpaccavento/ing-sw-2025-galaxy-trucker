@@ -227,7 +227,7 @@ public abstract class Ship{
         List<List<Point>> survivingParts = new ArrayList<>();
 
         if (parts.size() == 1) { // un solo gruppo
-            return parts;
+            return null;
         }
 
         List<MutablePair<Component, Point>> allCabins = getComponentType(Cabine.class);

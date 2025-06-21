@@ -15,8 +15,8 @@ public class ActivateEngineStateTUIView implements StateTUIView {
 
     public String renderAvailableCommands() {
         return """
-                  quit                   - Exit the game
-                  choose double engine + battery
+                  quit                              - Exit the game
+                  choose double engine + battery    - Choose a double engine and the battery component
                   deselect double engine + battery
                   ready
                 """;
