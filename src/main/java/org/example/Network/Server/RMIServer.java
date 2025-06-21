@@ -685,7 +685,6 @@ public class RMIServer implements VirtualServer {
         try {
             ServerManager manager = Lobby.getExisting(gameName);
             if (manager == null) {
-                // Se il gioco non esiste, restituisci tutti i colori
                 return java.util.Set.of("r", "g", "b", "y");
             }
 
@@ -694,7 +693,6 @@ public class RMIServer implements VirtualServer {
                 return java.util.Set.of("r", "g", "b", "y");
             }
 
-            // Ottieni i colori già utilizzati
             java.util.Set<String> usedColors = new java.util.HashSet<>();
             for (Player player : game.getPlayers()) {
                 if (player.getColor() != null) {
@@ -704,8 +702,6 @@ public class RMIServer implements VirtualServer {
                     }
                 }
             }
-
-            // Restituisci i colori disponibili (non utilizzati)
             java.util.Set<String> availableColors = new java.util.HashSet<>();
             java.util.Set<String> allColors = java.util.Set.of("r", "g", "b", "y");
 
@@ -714,13 +710,10 @@ public class RMIServer implements VirtualServer {
                     availableColors.add(color);
                 }
             }
-
-            System.out.println("DEBUG: Game " + gameName + " - Used colors: " + usedColors + ", Available: " + availableColors);
             return availableColors;
 
         } catch (Exception e) {
             System.err.println("Error getting available colors for game " + gameName + ": " + e.getMessage());
-            // In caso di errore, restituisci tutti i colori
             return java.util.Set.of("r", "g", "b", "y");
         }
     }

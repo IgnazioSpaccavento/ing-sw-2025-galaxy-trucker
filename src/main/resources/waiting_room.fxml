@@ -35,7 +35,7 @@
          <ListView fx:id="playersListView" prefHeight="150.0" prefWidth="350.0" />
       </VBox>
 
-      <Button fx:id="startGameButton" mnemonicParsing="false" onAction="#handleStartGame" prefHeight="50.0" prefWidth="200.0" text="Start Game" />
+      <Button fx:id="startGameButton" onAction="#handleStartGame" text="Start Game" />
 
    </children>
    <padding>

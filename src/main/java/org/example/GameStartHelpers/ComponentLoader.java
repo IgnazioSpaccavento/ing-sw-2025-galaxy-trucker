@@ -57,12 +57,25 @@ import org.json.simple.parser.ParseException;
 public class ComponentLoader {
     /** Maps string abbreviations to their corresponding ConnectionType enum values. */
     private static final Map<String, ConnectionType> abbreviationMap = new HashMap<>();
+    
+    /** Maps component IDs to their image paths for GUI rendering. */
+    private static final Map<Integer, String> componentImagePaths = new HashMap<>();
 
     /* Initialize the static abbreviation map with all ConnectionType values. */
     static {
         for (ConnectionType type : ConnectionType.values()) {
             abbreviationMap.put(type.getValue(), type);
         }
+    }
+
+    /**
+     * Gets the image path for a component by its ID.
+     *
+     * @param componentId the ID of the component
+     * @return the image path for the component, or null if not found
+     */
+    public static String getComponentImagePath(int componentId) {
+        return componentImagePaths.get(componentId);
     }
 
     /**
@@ -78,6 +91,7 @@ public class ComponentLoader {
      *   <li>topConnector, rightConnector, bottomConnector, leftConnector - Connection types
      *   <li>chargeSlotCount - Number of charge slots (capacity)
      *   <li>id - Unique identifier for the component
+     *   <li>imagePath - Path to the component's image file
      * </ul>
      *
      * @param filePath path to the JSON file containing battery component definitions
@@ -104,8 +118,13 @@ public class ComponentLoader {
                 int id = ((Long) tileObject.get("id")).intValue();
 
                 BatteryComponent batteryComponent = new BatteryComponent(top, left, right, bottom, id, capacity);
-
                 batteryComponents.add(batteryComponent);
+
+                // Store the image path for GUI rendering
+                String imagePath = (String) tileObject.get("imagePath");
+                if (imagePath != null) {
+                    componentImagePaths.put(id, imagePath);
+                }
             }
         }
         return batteryComponents;
@@ -124,6 +143,7 @@ public class ComponentLoader {
      *   <li>capacity - Maximum storage capacity
      *   <li>isSpecial - Flag indicating if this is a special cargo hold
      *   <li>id - Unique identifier for the component
+     *   <li>imagePath - Path to the component's image file
      * </ul>
      *
      * @param filePath path to the JSON file containing cargo hold component definitions
@@ -151,8 +171,13 @@ public class ComponentLoader {
                 int id = ((Long) tileObject.get("id")).intValue();
 
                 CargoHold cargoHold = new CargoHold(top, left, right, bottom, id, isSpecial, capacity);
-
                 cargoHoldComponents.add(cargoHold);
+
+                // Store the image path for GUI rendering
+                String imagePath = (String) tileObject.get("imagePath");
+                if (imagePath != null) {
+                    componentImagePaths.put(id, imagePath);
+                }
             }
         }
         return cargoHoldComponents;
@@ -169,6 +194,7 @@ public class ComponentLoader {
      *   <li>@type - Must be "brownAlien" or "purpleAlien" to be processed
      *   <li>topConnector, rightConnector, bottomConnector, leftConnector - Connection types
      *   <li>id - Unique identifier for the component
+     *   <li>imagePath - Path to the component's image file
      * </ul>
      *
      * @param filePath path to the JSON file containing vital support component definitions
@@ -196,8 +222,13 @@ public class ComponentLoader {
                 int id = ((Long) tileObject.get("id")).intValue();
 
                 VitalSupport vitalSupport = new VitalSupport(top, left, right, bottom, id, alienColor);
-
                 vitalSupportComponents.add(vitalSupport);
+
+                // Store the image path for GUI rendering
+                String imagePath = (String) tileObject.get("imagePath");
+                if (imagePath != null) {
+                    componentImagePaths.put(id, imagePath);
+                }
             }
         }
         return vitalSupportComponents;
@@ -215,6 +246,7 @@ public class ComponentLoader {
      *   <li>topConnector, rightConnector, bottomConnector, leftConnector - Connection types
      *   <li>isCentral - Flag indicating if this is a central cabin/core
      *   <li>id - Unique identifier for the component
+     *   <li>imagePath - Path to the component's image file
      * </ul>
      *
      * @param filePath path to the JSON file containing cabin component definitions
@@ -241,8 +273,13 @@ public class ComponentLoader {
                 int id = ((Long) tileObject.get("id")).intValue();
 
                 Cabine cabine = new Cabine(top, left, right, bottom, id, isCentral);
-
                 cabineComponents.add(cabine);
+
+                // Store the image path for GUI rendering
+                String imagePath = (String) tileObject.get("imagePath");
+                if (imagePath != null) {
+                    componentImagePaths.put(id, imagePath);
+                }
             }
         }
         return cabineComponents;
@@ -261,6 +298,7 @@ public class ComponentLoader {
      *   <li>topConnector, rightConnector, bottomConnector, leftConnector - Connection types
      *   <li>isDouble - Value of 1 indicates a double cannon, 0 indicates a single cannon
      *   <li>id - Unique identifier for the component
+     *   <li>imagePath - Path to the component's image file
      * </ul>
      *
      * @param filePath path to the JSON file containing cannon component definitions
@@ -295,6 +333,12 @@ public class ComponentLoader {
                     SingleCannon singleCannon = new SingleCannon(top, left, right, bottom, id);
                     singleCannonComponents.add(singleCannon);
                 }
+
+                // Store the image path for GUI rendering
+                String imagePath = (String) tileObject.get("imagePath");
+                if (imagePath != null) {
+                    componentImagePaths.put(id, imagePath);
+                }
             }
         }
 
@@ -314,6 +358,7 @@ public class ComponentLoader {
      *   <li>topConnector, rightConnector, bottomConnector, leftConnector - Connection types
      *   <li>isDouble - Value of 1 indicates a double engine, 0 indicates a single engine
      *   <li>id - Unique identifier for the component
+     *   <li>imagePath - Path to the component's image file
      * </ul>
      *
      * @param filePath path to the JSON file containing engine component definitions
@@ -348,6 +393,12 @@ public class ComponentLoader {
                     SingleEngine singleEngine = new SingleEngine(top, left, right, bottom, id);
                     singleEngineComponents.add(singleEngine);
                 }
+
+                // Store the image path for GUI rendering
+                String imagePath = (String) tileObject.get("imagePath");
+                if (imagePath != null) {
+                    componentImagePaths.put(id, imagePath);
+                }
             }
         }
 
@@ -365,6 +416,7 @@ public class ComponentLoader {
      *   <li>@type - Must be "structural" to be processed
      *   <li>topConnector, rightConnector, bottomConnector, leftConnector - Connection types
      *   <li>id - Unique identifier for the component
+     *   <li>imagePath - Path to the component's image file
      * </ul>
      *
      * @param filePath path to the JSON file containing structural module component definitions
@@ -391,9 +443,14 @@ public class ComponentLoader {
 
                 StructuralModules structuralModules = new StructuralModules(top, left, right, bottom, id);
                 structuralModulesComponents.add(structuralModules);
+
+                // Store the image path for GUI rendering
+                String imagePath = (String) tileObject.get("imagePath");
+                if (imagePath != null) {
+                    componentImagePaths.put(id, imagePath);
+                }
             }
         }
-
         return structuralModulesComponents;
     }
 
@@ -408,6 +465,7 @@ public class ComponentLoader {
      *   <li>@type - Must be "shield" to be processed
      *   <li>topConnector, rightConnector, bottomConnector, leftConnector - Connection types
      *   <li>id - Unique identifier for the component
+     *   <li>imagePath - Path to the component's image file
      * </ul>
      *
      * @param filePath path to the JSON file containing shield component definitions
@@ -434,6 +492,12 @@ public class ComponentLoader {
 
                 //Shield shield = new Shield(top, left, right, bottom, id);
                 //shieldComponents.add(shield);
+
+                // Store the image path for GUI rendering
+                String imagePath = (String) tileObject.get("imagePath");
+                if (imagePath != null) {
+                    componentImagePaths.put(id, imagePath);
+                }
             }
         }
 
@@ -441,20 +505,15 @@ public class ComponentLoader {
     }
 
     /**
-     * Converts a connection type abbreviation string to its corresponding enum value.
+     * Converts a string abbreviation to its corresponding ConnectionType enum value.
      *
-     * <p>This method serves as a translator between the string representation of connection
-     * types in the JSON files and the enum values used in the game logic.
-     *
-     * @param abbreviation the string abbreviation of the connection type
-     * @return the corresponding ConnectionType enum value
-     * @throws IllegalArgumentException if the abbreviation is not recognized
+     * @param abbreviation the string abbreviation to convert
+     * @return the corresponding ConnectionType, or SMOOTH if not found
      */
     private static ConnectionType getConnectionTypeFromAbbreviation(String abbreviation) {
-        ConnectionType type = abbreviationMap.get(abbreviation);
-        if (type == null) {
-            throw new IllegalArgumentException("Invalid abbreviation: " + abbreviation);
+        if (abbreviation == null || abbreviation.trim().isEmpty()) {
+            return ConnectionType.SMOOTH;
         }
-        return type;
+        return abbreviationMap.getOrDefault(abbreviation, ConnectionType.SMOOTH);
     }
 } 

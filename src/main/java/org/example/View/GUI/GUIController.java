@@ -5,7 +5,10 @@ import java.beans.PropertyChangeListener;
 import java.io.IOException;
 import java.util.List;
 
+import org.example.Components.Component;
 import org.example.Game;
+import org.example.GameStartHelpers.ComponentLoader;
+import org.example.GameStartHelpers.SetGame;
 import org.example.Player;
 import org.example.View.ViewController;
 
@@ -20,6 +23,10 @@ import javafx.scene.control.ListView;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 import javafx.scene.control.ToggleButton;
+import javafx.scene.control.Tooltip;
+import javafx.scene.image.ImageView;
+import javafx.scene.layout.GridPane;
+import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
 
 public class GUIController implements ViewController, PropertyChangeListener {
@@ -36,7 +43,8 @@ public class GUIController implements ViewController, PropertyChangeListener {
 
     @FXML private Label gameNameLabel, playerCountLabel;
     @FXML private ListView<String> playersListView;
-    
+    @FXML private GridPane gridPane;
+
     private Stage primaryStage;
 
     private Game game;
@@ -64,13 +72,15 @@ public class GUIController implements ViewController, PropertyChangeListener {
     String selectedColorCache = null;
 
     java.util.Timer autoRefreshTimer;
-    private static final int AUTO_REFRESH_INTERVAL = 5000;
+
+    private SetGame setGame;
+    private List<Component> availableComponents;
 
     @FXML
     public void initialize() {
         try {
             setupToggleButtonGroups();
-            setupGameComboBoxListener(); // NUOVO: Aggiungi listener per il ComboBox
+            setupGameComboBoxListener();
 
             if (tempColorCache != null) {
                 selectedColorCache = tempColorCache;
@@ -159,7 +169,7 @@ public class GUIController implements ViewController, PropertyChangeListener {
 
     public void showMainMenu() {
         stopAutoRefresh();
-        
+
         if (primaryStage != null) {
             Platform.runLater(() -> {
                 try {
@@ -167,7 +177,7 @@ public class GUIController implements ViewController, PropertyChangeListener {
                     Parent root = loader.load();
                     GUIController controller = loader.getController();
                     controller.setPrimaryStage(primaryStage);
-                    
+
                     Scene scene = new Scene(root, 600, 500);
                     primaryStage.setScene(scene);
                     primaryStage.setTitle("Galaxy Trucker - Main Menu");
@@ -180,7 +190,7 @@ public class GUIController implements ViewController, PropertyChangeListener {
 
     public void showCreateGame() {
         stopAutoRefresh();
-        
+
         if (primaryStage != null) {
             Platform.runLater(() -> {
                 try {
@@ -195,7 +205,7 @@ public class GUIController implements ViewController, PropertyChangeListener {
                     controller.tcpClient = this.tcpClient;
                     controller.serverIp = this.serverIp;
                     controller.setCurrentGameName(this.currentGameName);
-                    
+
                     Scene scene = new Scene(root, 600, 700);
                     primaryStage.setScene(scene);
                     primaryStage.setTitle("Galaxy Trucker - Create Game");
@@ -210,7 +220,6 @@ public class GUIController implements ViewController, PropertyChangeListener {
         if (primaryStage != null) {
             Platform.runLater(() -> {
                 try {
-                    // Prima stabilisci la connessione se necessario
                     if (serverStub == null && serverIp != null) {
                         try {
                             java.rmi.registry.Registry registry = java.rmi.registry.LocateRegistry.getRegistry(serverIp, 1099);
@@ -238,7 +247,7 @@ public class GUIController implements ViewController, PropertyChangeListener {
 
                     Platform.runLater(() -> {
                         controller.refreshAvailableGames();
-                        controller.refreshAvailableColors(); // NUOVO: Aggiorna i colori disponibili
+                        controller.refreshAvailableColors();
                     });
 
                 } catch (IOException e) {
@@ -250,7 +259,6 @@ public class GUIController implements ViewController, PropertyChangeListener {
 
     public void refreshAvailableColors() {
         if (serverStub == null) {
-            System.out.println("DEBUG: No server connection - enabling all colors");
             updateAvailableColors(java.util.Set.of("r", "g", "b", "y"));
             return;
         }
@@ -258,7 +266,6 @@ public class GUIController implements ViewController, PropertyChangeListener {
         try {
             String selectedGame = null;
 
-            // Ottieni il gioco selezionato
             if (gameComboBox != null && gameComboBox.getValue() != null) {
                 selectedGame = gameComboBox.getValue();
             } else if (gameComboBox != null && !gameComboBox.getItems().isEmpty()) {
@@ -268,28 +275,21 @@ public class GUIController implements ViewController, PropertyChangeListener {
             }
 
             if (selectedGame != null) {
-                System.out.println("DEBUG: Getting available colors for game: " + selectedGame);
-
-                // Chiama il metodo del server per ottenere i colori disponibili
                 java.util.Set<String> availableColors = serverStub.getAvailableColors(selectedGame);
 
-                System.out.println("DEBUG: Server returned available colors: " + availableColors);
                 updateAvailableColors(availableColors);
 
-                // Mostra messaggio solo se alcuni colori sono disabilitati
                 if (availableColors.size() < 4) {
                     int usedColors = 4 - availableColors.size();
                     displayMessage("Some colors are already taken (" + usedColors + " unavailable)");
                 }
             } else {
-                System.out.println("DEBUG: No game selected - enabling all colors");
                 updateAvailableColors(java.util.Set.of("r", "g", "b", "y"));
             }
 
         } catch (Exception e) {
             System.err.println("Error refreshing available colors: " + e.getMessage());
             e.printStackTrace();
-            // In caso di errore, abilita tutti i colori
             updateAvailableColors(java.util.Set.of("r", "g", "b", "y"));
             displayError("Could not check color availability - all colors enabled");
         }
@@ -299,8 +299,7 @@ public class GUIController implements ViewController, PropertyChangeListener {
         if (gameComboBox != null) {
             gameComboBox.valueProperty().addListener((observable, oldValue, newValue) -> {
                 if (newValue != null && !newValue.equals(oldValue)) {
-                    System.out.println("DEBUG: Game selection changed to: " + newValue);
-                    refreshAvailableColors(); // Aggiorna i colori disponibili per il nuovo gioco
+                    refreshAvailableColors();
                 }
             });
         }
@@ -364,7 +363,7 @@ public class GUIController implements ViewController, PropertyChangeListener {
                 }
             }
             selectedMode = 1;
-            
+
             displayMessage("Opening create game form...");
             showCreateGame();
         } catch (Exception e) {
@@ -383,7 +382,7 @@ public class GUIController implements ViewController, PropertyChangeListener {
             }
 
             selectedMode = 0;
-            
+
             displayMessage("Opening join game form...");
             showJoinGame();
         } catch (Exception e) {
@@ -401,10 +400,37 @@ public class GUIController implements ViewController, PropertyChangeListener {
         try {
             displayMessage("Starting game...");
 
-            displayMessage("Game started! (Game view will be implemented next)");
-            
+            if (serverStub == null) {
+                displayError("No server connection available");
+                return;
+            }
+
+            if (currentNickname == null || currentNickname.trim().isEmpty()) {
+                displayError("No player nickname available");
+                return;
+            }
+
+            if (currentGameName == null || currentGameName.trim().isEmpty()) {
+                displayError("No game name available");
+                return;
+            }
+
+            serverStub.startGame(currentGameName, currentNickname);
+
+            Platform.runLater(() -> {
+                new Thread(() -> {
+                    try {
+                        Thread.sleep(500);
+                        Platform.runLater(() -> showShipBuilding());
+                    } catch (InterruptedException e) {
+                        Thread.currentThread().interrupt();
+                    }
+                }).start();
+            });
+
         } catch (Exception e) {
             displayError("Error starting game: " + e.getMessage());
+            e.printStackTrace();
         }
     }
 
@@ -413,27 +439,27 @@ public class GUIController implements ViewController, PropertyChangeListener {
             displayError("Please enter a game name");
             return false;
         }
-        
+
         if (nicknameField.getText().trim().isEmpty()) {
             displayError("Please enter a nickname");
             return false;
         }
-        
+
         if (getSelectedLevel() == -1) {
             displayError("Please select a level");
             return false;
         }
-        
+
         if (getSelectedPlayers() == -1) {
             displayError("Please select number of players");
             return false;
         }
-        
+
         if (getSelectedColor() == null) {
             displayError("Please select a color");
             return false;
         }
-        
+
         return true;
     }
 
@@ -628,7 +654,7 @@ public class GUIController implements ViewController, PropertyChangeListener {
         if (players4Button != null && players4Button.isSelected()) return 4;
         return -1;
     }
-    
+
 
     public String getSelectedColor() {
         if (SELECTED_COLOR_CACHE != null) {
@@ -694,13 +720,11 @@ public class GUIController implements ViewController, PropertyChangeListener {
                                 gameComboBox.setValue(firstGame);
                             }
 
-                            // NUOVO: Aggiorna anche i colori disponibili dopo aver aggiornato i giochi
                             Platform.runLater(() -> refreshAvailableColors());
                         });
                         displayMessage("Refreshed games list - Found " + activeGames.size() + " active games");
                     } else {
                         displayMessage("No active games found - Create a new game");
-                        // Nessun gioco = tutti i colori disponibili
                         updateAvailableColors(java.util.Set.of("r", "g", "b", "y"));
                     }
                 } else {
@@ -726,7 +750,7 @@ public class GUIController implements ViewController, PropertyChangeListener {
                     if (playerCountLabel != null) {
                         playerCountLabel.setText("Players: " + game.getPlayers().size() + "/" + game.getNumPlayers());
                     }
-                    
+
                     if (playersListView != null) {
                         playersListView.getItems().clear();
                         for (Player p : game.getPlayers()) {
@@ -734,7 +758,7 @@ public class GUIController implements ViewController, PropertyChangeListener {
                         }
                     }
                 } else {
-                     if (playerCountLabel != null) {
+                    if (playerCountLabel != null) {
                         playerCountLabel.setText("Players: -/-");
                     }
                     if (playersListView != null) {
@@ -746,13 +770,13 @@ public class GUIController implements ViewController, PropertyChangeListener {
             }
         });
     }
-    
+
     @Override
     public void setGameContext(Object game, Object player) {
         try {
             this.game = (Game) game;
             this.player = (Player) player;
-            
+
             if (this.game != null && this.player != null) {
                 this.game.addPropertyChangeListener(this);
                 isInitialized = true;
@@ -766,7 +790,7 @@ public class GUIController implements ViewController, PropertyChangeListener {
             displayError("Error setting game context: " + e.getMessage());
         }
     }
-    
+
     @Override
     public void displayMessage(String message) {
         if (message.toLowerCase().contains("select number of players")) {
@@ -785,7 +809,7 @@ public class GUIController implements ViewController, PropertyChangeListener {
             System.out.println("GUI Message: " + message);
         });
     }
-    
+
     @Override
     public void displayError(String error) {
         Platform.runLater(() -> {
@@ -841,7 +865,7 @@ public class GUIController implements ViewController, PropertyChangeListener {
         displayError("Unhandled input prompt: " + prompt);
         return null;
     }
-    
+
     @Override
     public int selectFromOptions(String prompt, List<String> options) {
         if (prompt.toLowerCase().contains("level")) {
@@ -869,11 +893,11 @@ public class GUIController implements ViewController, PropertyChangeListener {
         displayError("Unhandled selection prompt: " + prompt);
         return 0;
     }
-    
+
     @Override
     public int getIntInput(String prompt) {
         String request = !currentInputRequest.isEmpty() ? currentInputRequest : prompt;
-        
+
         if (request.toLowerCase().contains("level")) {
             int level = getSelectedLevel();
             return (level != -1) ? level : 1;
@@ -885,28 +909,52 @@ public class GUIController implements ViewController, PropertyChangeListener {
         displayError("Unhandled integer input prompt: " + prompt);
         return 1;
     }
-    
+
     @Override
     public void updateGameView() {
         displayMessage("Game view updated");
     }
-    
+
     @Override
     public void propertyChange(PropertyChangeEvent evt) {
         if (!isInitialized) return;
-        
+
         String propertyName = evt.getPropertyName();
-        
+
         try {
             switch (propertyName) {
                 case "gameState":
                     if (game != null && game.getCurrState() != null) {
-                        displayMessage("Game state changed to: " + game.getCurrState().stateToString());
+                        String newState = game.getCurrState().stateToString();
+                        displayMessage("Game state changed to: " + newState);
+
+                        if (newState.toLowerCase().contains("ship") && newState.toLowerCase().contains("building")) {
+                            Platform.runLater(() -> showShipBuilding());
+                        }
                     }
                     updateGameView();
                     break;
                 case "tuiMessage":
-                    displayMessage("" + evt.getNewValue());
+                    String message = "" + evt.getNewValue();
+                    displayMessage(message);
+
+                    if (message.contains("started the Game!")) {
+                        Platform.runLater(() -> {
+                            new Thread(() -> {
+                                try {
+                                    Thread.sleep(1000);
+                                    if (game != null && game.getCurrState() != null) {
+                                        String state = game.getCurrState().stateToString();
+                                        if (state.toLowerCase().contains("ship") && state.toLowerCase().contains("building")) {
+                                            Platform.runLater(() -> showShipBuilding());
+                                        }
+                                    }
+                                } catch (InterruptedException e) {
+                                    Thread.currentThread().interrupt();
+                                }
+                            }).start();
+                        });
+                    }
                     break;
                 case "playerAction":
                     handlePlayerAction(evt);
@@ -924,16 +972,17 @@ public class GUIController implements ViewController, PropertyChangeListener {
             }
         } catch (Exception e) {
             displayError("Error handling property change event: " + e.getMessage());
+            e.printStackTrace();
         }
     }
-    
+
     private void handlePlayerAction(PropertyChangeEvent evt) {
         Object[] args = (Object[]) evt.getNewValue();
         if (args != null && args.length >= 3) {
             String playerNick = (String) args[0];
             String action = (String) args[1];
             String details = (String) args[2];
-            
+
             if ("SYSTEM".equals(playerNick)) {
                 displayMessage(details);
             } else if (player != null && playerNick.equals(player.getNickname())) {
@@ -941,12 +990,12 @@ public class GUIController implements ViewController, PropertyChangeListener {
                     displayMessage(action + " completed");
                 }
             } else {
-                displayMessage(playerNick + " " + action + 
-                    (details != null && !details.isEmpty() ? " - " + details : ""));
+                displayMessage(playerNick + " " + action +
+                        (details != null && !details.isEmpty() ? " - " + details : ""));
             }
         }
     }
-    
+
     private void handleShipUpdated(PropertyChangeEvent evt) {
         Object[] shipArgs = (Object[]) evt.getNewValue();
         if (shipArgs != null && shipArgs.length >= 1) {
@@ -1017,10 +1066,8 @@ public class GUIController implements ViewController, PropertyChangeListener {
     }
 
     public void updateAvailableColors(java.util.Set<String> availableColors) {
-        System.out.println("DEBUG: updateAvailableColors called with: " + availableColors);
 
         Platform.runLater(() -> {
-            // Abilita tutti i bottoni inizialmente
             if (redButton != null) {
                 redButton.setDisable(false);
                 redButton.setOpacity(1.0);
@@ -1038,40 +1085,33 @@ public class GUIController implements ViewController, PropertyChangeListener {
                 yellowButton.setOpacity(1.0);
             }
 
-            // Disabilita i colori non disponibili
             if (availableColors != null) {
                 if (!availableColors.contains("r") && redButton != null) {
                     redButton.setDisable(true);
                     redButton.setSelected(false);
-                    redButton.setOpacity(0.3); // Rendi visivamente disabilitato
-                    System.out.println("DEBUG: Disabled red button");
+                    redButton.setOpacity(0.3);
                 }
                 if (!availableColors.contains("b") && blueButton != null) {
                     blueButton.setDisable(true);
                     blueButton.setSelected(false);
                     blueButton.setOpacity(0.3);
-                    System.out.println("DEBUG: Disabled blue button");
                 }
                 if (!availableColors.contains("g") && greenButton != null) {
                     greenButton.setDisable(true);
                     greenButton.setSelected(false);
                     greenButton.setOpacity(0.3);
-                    System.out.println("DEBUG: Disabled green button");
                 }
                 if (!availableColors.contains("y") && yellowButton != null) {
                     yellowButton.setDisable(true);
                     yellowButton.setSelected(false);
                     yellowButton.setOpacity(0.3);
-                    System.out.println("DEBUG: Disabled yellow button");
                 }
 
-                // Se il colore attualmente selezionato non è più disponibile, deselezionalo
                 String currentColor = getSelectedColor();
                 if (currentColor != null) {
                     String colorCode = mapColorNameToCode(currentColor);
                     if (colorCode != null && !availableColors.contains(colorCode)) {
-                        SELECTED_COLOR_CACHE = null; // Resetta la cache
-                        System.out.println("DEBUG: Cleared selected color cache - color no longer available");
+                        SELECTED_COLOR_CACHE = null;
                     }
                 }
             }
@@ -1087,5 +1127,157 @@ public class GUIController implements ViewController, PropertyChangeListener {
             case "yellow" -> "y";
             default -> null;
         };
+    }
+
+    public void showShipBuilding() {
+        stopAutoRefresh();
+
+        if (primaryStage != null) {
+            Platform.runLater(() -> {
+                try {
+                    tempColorCache = this.selectedColorCache;
+                    tempGameName = this.currentGameName;
+                    tempNickname = this.currentNickname;
+
+                    FXMLLoader loader = new FXMLLoader(getClass().getResource("/ShipBuilding.fxml"));
+                    Parent root = loader.load();
+                    GUIController controller = loader.getController();
+                    controller.setPrimaryStage(primaryStage);
+
+                    controller.serverStub = this.serverStub;
+                    controller.rmiClient = this.rmiClient;
+                    controller.tcpClient = this.tcpClient;
+                    controller.serverIp = this.serverIp;
+                    controller.game = this.game;
+                    controller.player = this.player;
+
+                    if (this.virtualView instanceof GUIVirtualView) {
+                        GUIVirtualView guiVirtualView = (GUIVirtualView) this.virtualView;
+                        guiVirtualView.updateController(controller);
+                        controller.virtualView = guiVirtualView;
+                    }
+
+                    Scene scene = new Scene(root, 1200, 800);
+                    primaryStage.setScene(scene);
+                    primaryStage.setTitle("Galaxy Trucker - Ship Building");
+
+                    controller.initializeShipBuildingGrid();
+
+                    displayMessage("Entering ship building phase...");
+
+                } catch (IOException e) {
+                    displayError("Error loading ship building screen: " + e.getMessage());
+                    e.printStackTrace();
+                }
+            });
+        }
+    }
+    public void initializeShipBuildingGrid() {
+        if (gridPane != null) {
+            try {
+                if (setGame == null) {
+                    setGame = new SetGame();
+                    availableComponents = setGame.getAllComponents();
+                    displayMessage("Loaded " + availableComponents.size() + " components from JSON files");
+                }
+
+                gridPane.getChildren().clear();
+
+                for (int row = 0; row < 12; row++) {
+                    for (int col = 0; col < 13; col++) {
+                        StackPane cellContainer = new StackPane();
+                        cellContainer.setPrefSize(40, 40);
+                        cellContainer.setStyle("-fx-background-color: lightgray; -fx-border-color: black; -fx-border-width: 1;");
+
+                        final int finalRow = row;
+                        final int finalCol = col;
+                        cellContainer.setOnMouseClicked(e -> handleGridCellClick(finalRow, finalCol));
+
+                        gridPane.add(cellContainer, col, row);
+                    }
+                }
+
+                populateGridWithSampleTiles();
+
+                displayMessage("Ship building grid initialized (13x12) with " + availableComponents.size() + " available components");
+            } catch (Exception e) {
+                displayError("Error initializing ship building grid: " + e.getMessage());
+                e.printStackTrace();
+            }
+        } else {
+            displayError("GridPane not found - check FXML file");
+        }
+    }
+
+    private void populateGridWithSampleTiles() {
+        if (availableComponents == null || availableComponents.isEmpty()) {
+            displayMessage("No components available to display");
+            return;
+        }
+
+        try {
+            int gridCols = 13;
+            int numComponents = availableComponents.size();
+
+            for (int i = 0; i < numComponents; i++) {
+                Component component = availableComponents.get(i);
+                int row = i / gridCols;
+                int col = i % gridCols;
+
+                if (row < 12) {
+                    displayComponentInCell(row, col, component);
+                } else {
+                    break;
+                }
+            }
+
+            displayMessage("Displayed " + Math.min(numComponents, 12 * gridCols) + " components in grid");
+        } catch (Exception e) {
+            displayError("Error populating grid with sample tiles: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+
+    private void displayComponentInCell(int row, int col, Component component) {
+        if (component == null) {
+            return;
+        }
+
+        try {
+            String imagePath = ComponentLoader.getComponentImagePath(component.getId());
+            
+            if (imagePath != null) {
+                ImageView componentImage = ImageLoader.createImageView(imagePath, 38, 38);
+                
+                if (componentImage != null) {
+                    for (javafx.scene.Node node : gridPane.getChildren()) {
+                        if (GridPane.getRowIndex(node) == row && GridPane.getColumnIndex(node) == col) {
+                            if (node instanceof StackPane) {
+                                StackPane cellContainer = (StackPane) node;
+                                cellContainer.getChildren().clear();
+                                cellContainer.getChildren().add(componentImage);
+
+                                Tooltip tooltip = new Tooltip("Component: " + component.getClass().getSimpleName() + 
+                                                           "\nID: " + component.getId());
+                                Tooltip.install(cellContainer, tooltip);
+                                
+                                break;
+                            }
+                        }
+                    }
+                } else {
+                    displayError("Failed to load image for component ID: " + component.getId());
+                }
+            } else {
+                displayError("No image path found for component ID: " + component.getId());
+            }
+        } catch (Exception e) {
+            displayError("Error displaying component in cell (" + row + "," + col + "): " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+
+    private void handleGridCellClick(int row, int col) {
+        displayMessage("Clicked cell at row " + row + ", column " + col);
     }
 }
