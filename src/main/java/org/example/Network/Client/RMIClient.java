@@ -680,8 +680,6 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
                         }
                     }
                 }
-                
-                System.out.println("CLIENT: Synchronized " + shipData.getBookedComponents().size() + " booked components");
             }
             
             // Sincronizza il componente preso
@@ -1089,6 +1087,10 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
         Color pColor = getColorFromString(color);
         this.associatedPlayer = new Player(nick, pColor, level);
         ui.displayMessage("Player associated: " + nick + " (" + color + ", Level " + level + ")");
+        
+        // Forza sincronizzazione immediata per evitare frame di transizione malformati
+        // dopo l'associazione del player
+        performImmediateSync();
     }
 
     @Override

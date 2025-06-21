@@ -426,7 +426,6 @@ public class GUIController implements ViewController {
     @FXML
     private void handleStartGame() {
         try {
-            System.out.println("DEBUG: handleStartGame called");
             displayMessage("Starting ship building phase...");
 
             if (startGameButton != null) {
@@ -439,7 +438,6 @@ public class GUIController implements ViewController {
 
             // Completa il future per il RMIClient
             if (userInputFuture != null && !userInputFuture.isDone()) {
-                System.out.println("DEBUG: Completing userInputFuture with 'start game'");
                 userInputFuture.complete("start game");
             }
 
@@ -463,7 +461,6 @@ public class GUIController implements ViewController {
     // Metodo per aprire la finestra di ship building
     private void openShipBuildingWindow() {
         try {
-            System.out.println("DEBUG: Opening ship building window");
 
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/org/example/View/GUI/ShipBuildingGUIView.fxml"));
 
@@ -471,7 +468,6 @@ public class GUIController implements ViewController {
             loader.setController(this);
 
             Parent root = loader.load();
-            System.out.println("DEBUG: FXML loaded successfully");
 
             // Ora fai il debug degli elementi
             debugShipBuildingElements();
@@ -493,25 +489,20 @@ public class GUIController implements ViewController {
 
             // Mostra la finestra
             shipBuildingStage.show();
-            System.out.println("DEBUG: Ship building window shown");
 
             // Debug di nuovo dopo aver mostrato la finestra
             Platform.runLater(() -> {
                 try {
                     Thread.sleep(500); // Aspetta mezzo secondo
-                    System.out.println("DEBUG: After window shown:");
                     debugShipBuildingElements();
 
                     // Se il GridPane è null, prova con lookup
                     if (shipTilesGridPane == null) {
-                        System.out.println("DEBUG: GridPane è null, provo con lookup...");
                         javafx.scene.Node foundGridPane = shipBuildingStage.getScene().lookup("#shipTilesGridPane");
                         if (foundGridPane instanceof GridPane) {
-                            System.out.println("DEBUG: Trovato GridPane con lookup! Inizializzo manualmente...");
                             createTilesGridInPane((GridPane) foundGridPane);
                         }
                     } else {
-                        System.out.println("DEBUG: GridPane OK, inizializzo normalmente...");
                         initializeShipBuilding();
                     }
 

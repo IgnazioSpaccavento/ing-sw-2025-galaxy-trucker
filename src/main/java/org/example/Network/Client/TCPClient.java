@@ -511,6 +511,14 @@ public class TCPClient {
                     //         System.err.println("Error adding mock player: " + e.getMessage());
                     //     }
                     // }
+                    if ("Ship Building".equals(stateName) || "No Action".equals(stateName)) {
+                        try {
+                            Player mockPlayer = new Player("OtherPlayer", java.awt.Color.GREEN, 1);
+                            localGame.setNewPlayer(mockPlayer);
+                        } catch (Exception e) {
+                            System.err.println("Error adding mock player: " + e.getMessage());
+                        }
+                    }
                 }
 
                 if (ui instanceof org.example.View.TUI.TUIController) {

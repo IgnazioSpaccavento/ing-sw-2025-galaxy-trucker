@@ -236,12 +236,10 @@ public class TUIController implements ViewController {
         try {
             if (isRemoteClient && isInitialized) {
                 // Per i client remoti, forza una sincronizzazione
-                System.out.println("TUIController: Requesting snapshot update for remote client");
                 // Il client RMI dovrebbe gestire questo automaticamente
                 refreshView();
             } else if (game != null) {
                 // Per i giochi locali, forza l'aggiornamento del game state
-                System.out.println("TUIController: Requesting snapshot update for local game");
                 if (renderThread != null && renderThread.isRunning()) {
                     // Forza il rendering risvegliando il thread se è in pausa
                     renderThread.resumeRendering();
@@ -336,7 +334,6 @@ public class TUIController implements ViewController {
     public void updateSnapshot(org.example.Network.DTO.GameStateSnapshot snapshot) {
         if (renderer != null && snapshot != null) {
             renderer.updateServerSnapshot(snapshot);
-            System.out.println("TUIController: Snapshot updated in renderer");
         }
     }
 

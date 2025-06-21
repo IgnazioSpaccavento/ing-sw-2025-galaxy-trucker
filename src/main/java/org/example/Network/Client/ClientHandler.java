@@ -1,24 +1,57 @@
 package org.example.Network.Client;
 
-import java.awt.*;
+import java.awt.Color;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.PrintWriter;
+import static java.lang.Integer.parseInt;
 import java.net.Socket;
 import java.rmi.RemoteException;
-import java.util.*;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 import org.example.Components.Component;
 import org.example.Game;
 import org.example.Main.ServerManager;
 import org.example.Network.Lobby.Lobby;
-import org.example.Network.RequestHandlers.*;
-import org.example.Network.TCPCommand.*;
+import org.example.Network.RequestHandlers.ActivateRequest;
+import org.example.Network.RequestHandlers.AddBatteryRequest;
+import org.example.Network.RequestHandlers.AddCargoRequest;
+import org.example.Network.RequestHandlers.BookComponentRequest;
+import org.example.Network.RequestHandlers.ChooseCabineRequest;
+import org.example.Network.RequestHandlers.ChooseDoubleEngineRequest;
+import org.example.Network.RequestHandlers.ChoosePlanetRequest;
+import org.example.Network.RequestHandlers.DeclareDoubleCannon2Request;
+import org.example.Network.RequestHandlers.DeclareDoubleCannonRequest;
+import org.example.Network.RequestHandlers.DeselectDoubleCannonRequest;
+import org.example.Network.RequestHandlers.DeselectDoubleEngineRequest;
+import org.example.Network.RequestHandlers.DrawCardRequest;
+import org.example.Network.RequestHandlers.FinishShipRequest;
+import org.example.Network.RequestHandlers.LeaveComponentRequest;
+import org.example.Network.RequestHandlers.PassRequest;
+import org.example.Network.RequestHandlers.PickSmallDeckRequest;
+import org.example.Network.RequestHandlers.PutComponentRequest;
+import org.example.Network.RequestHandlers.ReadyRequest;
+import org.example.Network.RequestHandlers.RemoveBatteryRequest;
+import org.example.Network.RequestHandlers.RemoveCargoRequest;
+import org.example.Network.RequestHandlers.ShiftComponentRequest;
+import org.example.Network.RequestHandlers.StartGameRequest;
+import org.example.Network.RequestHandlers.TakeBookedComponentRequest;
+import org.example.Network.RequestHandlers.TakeComponentRequest;
+import org.example.Network.RequestHandlers.TakeUncoveredComponent;
+import org.example.Network.RequestHandlers.ThrowDicesRequest;
+import org.example.Network.TCPCommand.ActiveGamesStart;
+import org.example.Network.TCPCommand.ColorOptionCommand;
+import org.example.Network.TCPCommand.ColorSelectionEnd;
+import org.example.Network.TCPCommand.ColorSelectionStart;
+import org.example.Network.TCPCommand.GameNameCommand;
+import org.example.Network.TCPCommand.InfoMessage;
+import org.example.Network.TCPCommand.ModeSelection;
+import org.example.Network.TCPCommand.SelectGame;
 import org.example.Player;
-
-import static java.lang.Integer.parseInt;
 
 public class ClientHandler implements Runnable, VirtualView {
     private final Socket socket;
@@ -517,7 +550,7 @@ public class ClientHandler implements Runnable, VirtualView {
 
             json.append("\"level\":").append(game.getLevel()).append(",");
             json.append("\"numPlayers\":").append(game.getNumPlayers()).append(",");
-            json.append("\"stateName\":\"").append(game.getCurrState() != null ? game.getCurrState().stateToString() : "No action").append("\",");
+            json.append("\"stateName\":\"").append(game.getCurrState() != null ? game.getCurrState().stateToString() : "No Action").append("\",");
 
             Player requestingPlayer = null;
             try {
