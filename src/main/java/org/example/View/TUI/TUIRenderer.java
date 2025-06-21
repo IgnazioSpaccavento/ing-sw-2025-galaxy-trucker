@@ -2,9 +2,6 @@ package org.example.View.TUI;
 
 import org.example.Game;
 import org.example.Player;
-import org.example.View.TUI.StateViews.NoActionStateTUIView;
-import org.example.View.TUI.StateViews.ShipBuildingStateTUIView;
-import org.example.View.TUI.StateViews.StateTUIView;
 import org.jline.terminal.Terminal;
 
 /**
@@ -334,15 +331,15 @@ public class TUIRenderer {
     /**
      * Crea l'istanza StateView appropriata per lo stato corrente
      */
-    private StateTUIView createStateView(String stateName) {
+    private org.example.View.TUI.StateViews.StateTUIView createStateView(String stateName) {
         try {
             // Controlla lo stato e crea la view appropriata
             switch (stateName) {
                 case "Ship Building":
-                    return new ShipBuildingStateTUIView(player.getShip());
+                    return new org.example.View.TUI.StateViews.ShipBuildingStateTUIView(player.getShip());
                 
                 case "No action":
-                    return new NoActionStateTUIView();
+                    return new org.example.View.TUI.StateViews.NoActionStateTUIView();
                 
                 // Aggiungi altri stati qui quando implementi le relative StateView
                 // case "Planet Cargo State":

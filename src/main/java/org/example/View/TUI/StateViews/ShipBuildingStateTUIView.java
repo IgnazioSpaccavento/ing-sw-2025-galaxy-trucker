@@ -7,8 +7,10 @@ import org.example.Components.Component;
 import org.example.EnumerationType.ConnectionType;
 import org.example.EnumerationType.Direction;
 import org.example.Game;
+import org.example.GameState;
 import org.example.Player;
 import org.example.Ship.Ship;
+import org.example.States.ShipBuildingState;
 import org.example.View.TUI.TUIRenderer;
 import org.example.View.TUI.TUIScreenBuffer;
 
@@ -46,9 +48,9 @@ public class ShipBuildingStateTUIView implements StateTUIView {
             currentY += 2;
         }
 
-        // Renderizza la nave e il componente preso side-by-side con discovered components
+        // Renderizza la nave e il componente preso side-by-side
         if (currentY < maxY - 40) { 
-            renderShipAndTookComponent(buffer, currentY, maxY);
+            renderShipAndTookComponent(buffer, currentY, maxY, game);
             currentY += 30; 
         }
         
@@ -83,118 +85,149 @@ public class ShipBuildingStateTUIView implements StateTUIView {
     }
 
     /**
-     * Renderizza la nave a sinistra, il componente preso al centro, i booked components a destra in alto, 
-     * e i discovered components a destra in basso
+     * Renderizza la nave a sinistra, il componente preso al centro e i booked components a destra
      */
-    private void renderShipAndTookComponent(TUIScreenBuffer buffer, int startY, int maxY) {
+    private void renderShipAndTookComponent(TUIScreenBuffer buffer, int startY, int maxY, Game game) {
         // Ottieni le linee per il componente preso
         String[] componentLines = renderTookComponent().split("\n");
 
         // Ottieni le linee per i booked components
         String[] bookedLines = renderBookedComponent().split("\n");
 
-        // Ottieni le linee per i discovered components
-        List<Component> discoveredComponents = ship.getLostComponents().stream()
-                .filter(component -> !component.getCovered())
-                .toList();
-        String[] discoveredLines = renderDiscoveredComponentsHorizontally(discoveredComponents).split("\n");
+        // Ottieni le linee per gli uncovered components
+        String[] uncoveredLines = renderUncoveredComponentsSection(game).split("\n");
 
         // Calcola le dimensioni della nave
         String[] shipLines = renderShip().split("\n");
 
-        int maxMainLines = Math.max(shipLines.length, componentLines.length);
-        maxMainLines = Math.min(maxMainLines, maxY - startY - 15);
+        // Determina il numero di righe da disegnare per la sezione principale
+        int maxMainLines = Math.max(shipLines.length, Math.max(componentLines.length, bookedLines.length));
+        maxMainLines = Math.min(maxMainLines, maxY - startY - 4); // Lascia spazio per titoli
 
+        // Renderizza la nave sulla sinistra (colonna 4)
         buffer.writeString(4, startY, "🚀 Your Ship:", TUIRenderer.COLOR_BRIGHT_BLUE);
 
         for (int i = 0; i < Math.min(shipLines.length, maxMainLines); i++) {
             buffer.writeString(4, startY + 2 + i, shipLines[i], TUIRenderer.COLOR_WHITE);
         }
 
+        // Renderizza il componente al centro (colonna 65)
         buffer.writeString(65, startY, "🔧 Component in hand:", TUIRenderer.COLOR_BRIGHT_GREEN);
 
         for (int i = 0; i < Math.min(componentLines.length, maxMainLines); i++) {
             buffer.writeString(65, startY + 2 + i, componentLines[i], TUIRenderer.COLOR_BRIGHT_GREEN);
         }
 
-        buffer.writeString(90, startY, "📋 Booked Components:", TUIRenderer.COLOR_BRIGHT_PURPLE);
+        // Renderizza i booked components a destra (colonna 100)
+        buffer.writeString(100, startY, "📋 Booked Components:", TUIRenderer.COLOR_BRIGHT_PURPLE);
 
-        int bookedEndY = startY + 2;
         for (int i = 0; i < Math.min(bookedLines.length, maxMainLines); i++) {
-            buffer.writeString(90, startY + 2 + i, bookedLines[i], TUIRenderer.COLOR_PURPLE);
-            bookedEndY = startY + 2 + i + 1;
+            buffer.writeString(100, startY + 2 + i, bookedLines[i], TUIRenderer.COLOR_PURPLE);
         }
 
-        // Renderizza i discovered components a destra sotto i booked (colonna 90)
-        int discoveredStartY = bookedEndY + 2;
-        if (discoveredStartY < maxY - 5) {
-            buffer.writeString(65, discoveredStartY, "🔍 Discovered Components:", TUIRenderer.COLOR_BRIGHT_YELLOW);
-            
-            if (discoveredComponents.isEmpty()) {
-                buffer.writeString(65, discoveredStartY + 2, "No discovered components", TUIRenderer.COLOR_BRIGHT_BLACK);
-            } else {
-                for (int i = 0; i < discoveredLines.length && (discoveredStartY + 2 + i) < maxY; i++) {
-                    buffer.writeString(65, discoveredStartY + 2 + i, discoveredLines[i], TUIRenderer.COLOR_YELLOW);
-                }
+        // Renderizza gli uncovered components sotto i components in hand (colonna 65)
+        int uncoveredStartY = startY + 8; // 3 righe di spazio
+        if (uncoveredStartY < maxY - 5) {
+            buffer.writeString(65, uncoveredStartY, "🔍 Uncovered Components:", TUIRenderer.COLOR_BRIGHT_YELLOW);
+            uncoveredStartY++;
+
+            for (int i = 0; i < uncoveredLines.length && uncoveredStartY < maxY; i++) {
+                buffer.writeString(65, uncoveredStartY + i, uncoveredLines[i], TUIRenderer.COLOR_YELLOW);
             }
         }
     }
 
     /**
-     * Renderizza i componenti scoperti uno accanto all'altro
+     * Renderizza gli uncovered components come stringa
      */
-    private String renderDiscoveredComponentsHorizontally(List<Component> discoveredComponents) {
-        if (discoveredComponents.isEmpty()) {
-            return "No discovered components";
+    private String renderUncoveredComponentsSection(Game game) {
+        if (game == null || game.getCurrState() == null) {
+            return "No game state";
         }
 
-        // Ottieni tutti i componenti renderizzati
-        String[] componentRenderings = new String[discoveredComponents.size()];
-        for (int i = 0; i < discoveredComponents.size(); i++) {
-            Component component = discoveredComponents.get(i);
-            componentRenderings[i] = renderComponentWithConnections(component);
+        // Debug: verifica il tipo effettivo dello stato
+        GameState currentState = game.getCurrState();
+        if (!(currentState instanceof ShipBuildingState)) {
+            return "Debug: Current state is " + currentState.getClass().getSimpleName() + ", expected ShipBuildingState";
         }
 
-        // Se c'è solo un componente, ritorna direttamente
-        if (componentRenderings.length == 1) {
-            return "0: " + componentRenderings[0];
-        }
+        ShipBuildingState state = (ShipBuildingState) currentState;
+        List<Component> uncoveredComponents = state.getUncoveredComponents();
 
-        // Dividi ogni componente in linee
-        String[][] componentLines = new String[componentRenderings.length][];
-        int maxLines = 0;
-        
-        for (int i = 0; i < componentRenderings.length; i++) {
-            componentLines[i] = componentRenderings[i].split("\n");
-            maxLines = Math.max(maxLines, componentLines[i].length);
+        if (uncoveredComponents.isEmpty()) {
+            return "No uncovered components";
         }
 
         StringBuilder sb = new StringBuilder();
         
-        // Prima riga: numeri dei componenti
-        for (int i = 0; i < componentLines.length; i++) {
-            sb.append("  ").append(i).append(":  ");
-            if (i < componentLines.length - 1) {
-                sb.append("    ");  // Spazio tra i componenti
+        // Calcola dinamicamente quanti componenti possono entrare per riga
+        // Assumiamo larghezza terminale standard di 120 caratteri, meno 10 come richiesto
+        int terminalWidth = 120 - 10; // 110 caratteri disponibili
+        int componentWidth = 5; // Larghezza di un componente renderizzato
+        int spaceBetweenComponents = 4; // Spazio tra i componenti
+        int numberLabelWidth = 4; // Spazio per "XX: " prima di ogni componente
+        
+        // Calcola quanti componenti possono entrare: (larghezza - spazio iniziale) / (larghezza componente + spazio + label)
+        int totalWidthPerComponent = componentWidth + spaceBetweenComponents + numberLabelWidth;
+        int componentsPerRow = Math.max(1, terminalWidth / totalWidthPerComponent);
+        
+        int totalComponents = uncoveredComponents.size();
+        
+        // Calcola quante righe servono
+        int numberOfRows = (int) Math.ceil((double) totalComponents / componentsPerRow);
+        
+        for (int rowIndex = 0; rowIndex < numberOfRows; rowIndex++) {
+            int startIndex = rowIndex * componentsPerRow;
+            int endIndex = Math.min(startIndex + componentsPerRow, totalComponents);
+            int componentsInThisRow = endIndex - startIndex;
+            
+            // Renderizza i componenti di questa riga
+            String[] componentRenderings = new String[componentsInThisRow];
+            for (int i = 0; i < componentsInThisRow; i++) {
+                int componentIndex = startIndex + i;
+                componentRenderings[i] = renderComponentWithConnections(uncoveredComponents.get(componentIndex));
             }
-        }
-        sb.append("\n");
 
-        // Renderizza linea per linea
-        for (int lineIndex = 0; lineIndex < maxLines; lineIndex++) {
-            for (int compIndex = 0; compIndex < componentLines.length; compIndex++) {
-                if (lineIndex < componentLines[compIndex].length) {
-                    sb.append(componentLines[compIndex][lineIndex]);
-                } else {
-                    // Riempi con spazi se il componente ha meno linee
-                    sb.append("     ");  // 5 spazi (larghezza tipica di un componente)
-                }
-                
-                if (compIndex < componentLines.length - 1) {
+            // Dividi ogni componente in linee
+            String[][] componentLines = new String[componentsInThisRow][];
+            int maxLines = 0;
+            
+            for (int i = 0; i < componentsInThisRow; i++) {
+                componentLines[i] = componentRenderings[i].split("\n");
+                maxLines = Math.max(maxLines, componentLines[i].length);
+            }
+
+            // Prima riga: numeri dei componenti per questa riga
+            for (int i = 0; i < componentsInThisRow; i++) {
+                int componentIndex = startIndex + i;
+                sb.append("  ").append(componentIndex).append(":  ");
+                if (i < componentsInThisRow - 1) {
                     sb.append("    ");  // Spazio tra i componenti
                 }
             }
             sb.append("\n");
+
+            // Renderizza linea per linea per questa riga
+            for (int lineIndex = 0; lineIndex < maxLines; lineIndex++) {
+                for (int compIndex = 0; compIndex < componentsInThisRow; compIndex++) {
+                    if (lineIndex < componentLines[compIndex].length) {
+                        sb.append(componentLines[compIndex][lineIndex]);
+                    } else {
+                        // Riempi con spazi se il componente ha meno linee
+                        sb.append("     ");  // 5 spazi (larghezza tipica di un componente)
+                    }
+                    
+                    if (compIndex < componentsInThisRow - 1) {
+                        sb.append("    ");  // Spazio tra i componenti
+                    }
+                }
+                sb.append("\n");
+            }
+            
+            // Aggiungi una riga vuota tra le righe di componenti (tranne l'ultima)
+            if (rowIndex < numberOfRows - 1) {
+                sb.append("\n");
+            }
         }
 
         return sb.toString();
