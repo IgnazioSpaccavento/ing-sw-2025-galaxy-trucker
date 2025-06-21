@@ -94,7 +94,6 @@ org/example/Network/Client/TCPClient$1.class
 org/example/States/AbandonedStation/LandStation.class
 org/example/States/Smugglers/DeclareCannonPowerState.class
 org/example/Network/RequestHandlers/AddBatteryRequest.class
-org/example/View/GUI/StateViews/ShipBuildingStateGUIView/ShipBuildingStateGUIController.class
 org/example/States/CombatZone/ZoneThree/DefendCannonFireState.class
 org/example/Network/Lobby/Lobby.class
 org/example/View/TUI/StateViews/DefeatSmugglersStateTUIView.class

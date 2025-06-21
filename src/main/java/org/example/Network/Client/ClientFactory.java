@@ -2,6 +2,7 @@ package org.example.Network.Client;
 
 import org.example.Network.Server.VirtualServer;
 import org.example.View.GUI.GUIView;
+import org.example.View.GUI.GUIVirtualView;
 import org.example.View.TUI.TUIController;
 import org.example.View.ViewController;
 

@@ -4,9 +4,6 @@ import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.io.IOException;
 import java.util.List;
-import java.util.Optional;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.atomic.AtomicReference;
 
 import org.example.Game;
 import org.example.Player;
@@ -17,15 +14,12 @@ import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
-import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
-import javafx.scene.control.ChoiceDialog;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
-import javafx.scene.control.TextInputDialog;
 import javafx.scene.control.ToggleButton;
 import javafx.stage.Stage;
 
@@ -74,6 +68,7 @@ public class GUIController implements ViewController, PropertyChangeListener {
     private String currentGameName;
     private boolean isRemoteClient = false;
     private boolean isInitialized = false;
+    private String currentInputRequest = ""; // Aggiungo stato per la richiesta
     
     // ==================== INITIALIZATION ====================
     
@@ -277,11 +272,19 @@ public class GUIController implements ViewController, PropertyChangeListener {
     @FXML
     private void handleCreateGame() {
         try {
-            displayMessage("Starting game creation process...");
-            // La comunicazione con il server verrà gestita attraverso i metodi di input
-            // quando il server li chiamerà
+            // Ottieni l'IP del server dal campo
+            if (serverIpField != null) {
+                serverIp = serverIpField.getText().trim();
+                if (serverIp.isEmpty()) {
+                    serverIp = "localhost";
+                }
+            }
+            
+            displayMessage("Opening create game form...");
+            // Mostra la schermata di creazione gioco
+            showCreateGame();
         } catch (Exception e) {
-            displayError("Error starting game creation: " + e.getMessage());
+            displayError("Error opening create game form: " + e.getMessage());
         }
     }
     
@@ -291,11 +294,19 @@ public class GUIController implements ViewController, PropertyChangeListener {
     @FXML
     private void handleJoinGame() {
         try {
-            displayMessage("Starting game join process...");
-            // La comunicazione con il server verrà gestita attraverso i metodi di input
-            // quando il server li chiamerà
+            // Ottieni l'IP del server dal campo
+            if (serverIpField != null) {
+                serverIp = serverIpField.getText().trim();
+                if (serverIp.isEmpty()) {
+                    serverIp = "localhost";
+                }
+            }
+            
+            displayMessage("Opening join game form...");
+            // Mostra la schermata di join gioco
+            showJoinGame();
         } catch (Exception e) {
-            displayError("Error starting game join: " + e.getMessage());
+            displayError("Error opening join game form: " + e.getMessage());
         }
     }
     
@@ -340,6 +351,8 @@ public class GUIController implements ViewController, PropertyChangeListener {
             displayError("Error sending chat message: " + e.getMessage());
         }
     }
+    
+    // ==================== INPUT HANDLING ====================
     
     // ==================== VALIDATION METHODS ====================
     
@@ -397,6 +410,62 @@ public class GUIController implements ViewController, PropertyChangeListener {
         return true;
     }
     
+    /**
+     * Gestisce la conferma del form di creazione gioco
+     */
+    @FXML
+    private void handleConfirmCreate() {
+        if (validateCreateGameFields()) {
+            try {
+                // Ottieni i dati dal form
+                String gameName = gameNameField.getText().trim();
+                String nickname = nicknameField.getText().trim();
+                int level = getSelectedLevel();
+                int players = getSelectedPlayers();
+                String color = getSelectedColor();
+                
+                // Salva i dati per l'uso futuro
+                currentGameName = gameName;
+                
+                displayMessage("Creating game: " + gameName + " with " + players + " players, level " + level);
+                
+                // TODO: Qui dovrebbe essere chiamato il client per creare il gioco
+                // Per ora, mostra la waiting room
+                showWaitingRoom();
+                
+            } catch (Exception e) {
+                displayError("Error creating game: " + e.getMessage());
+            }
+        }
+    }
+    
+    /**
+     * Gestisce la conferma del form di join gioco
+     */
+    @FXML
+    private void handleConfirmJoin() {
+        if (validateJoinGameFields()) {
+            try {
+                // Ottieni i dati dal form
+                String selectedGame = gameComboBox.getValue();
+                String nickname = nicknameField.getText().trim();
+                String color = getSelectedColor();
+                
+                // Salva i dati per l'uso futuro
+                currentGameName = selectedGame;
+                
+                displayMessage("Joining game: " + selectedGame + " as " + nickname);
+                
+                // TODO: Qui dovrebbe essere chiamato il client per unirsi al gioco
+                // Per ora, mostra la waiting room
+                showWaitingRoom();
+                
+            } catch (Exception e) {
+                displayError("Error joining game: " + e.getMessage());
+            }
+        }
+    }
+    
     // ==================== UTILITY METHODS ====================
     
     /**
@@ -444,18 +513,35 @@ public class GUIController implements ViewController, PropertyChangeListener {
      * Aggiorna le informazioni nella waiting room
      */
     public void updateWaitingRoomInfo() {
-        if (gameNameLabel != null && currentGameName != null) {
-            gameNameLabel.setText("Game: " + currentGameName);
-        }
-        
-        if (playerCountLabel != null) {
-            playerCountLabel.setText("Players: 1/4"); // Placeholder
-        }
-        
-        if (playersListView != null) {
-            playersListView.getItems().clear();
-            playersListView.getItems().addAll("Player1 (Red)", "Player2 (Blue)"); // Placeholder
-        }
+        Platform.runLater(() -> {
+            try {
+                if (gameNameLabel != null && currentGameName != null) {
+                    gameNameLabel.setText("Game: " + currentGameName);
+                }
+
+                if (game != null) {
+                    if (playerCountLabel != null) {
+                        playerCountLabel.setText("Players: " + game.getPlayers().size() + "/" + game.getNumPlayers());
+                    }
+                    
+                    if (playersListView != null) {
+                        playersListView.getItems().clear();
+                        for (Player p : game.getPlayers()) {
+                            playersListView.getItems().add(p.getNickname() + " (" + p.getColor() + ")");
+                        }
+                    }
+                } else {
+                     if (playerCountLabel != null) {
+                        playerCountLabel.setText("Players: -/-");
+                    }
+                    if (playersListView != null) {
+                        playersListView.getItems().clear();
+                    }
+                }
+            } catch (Exception e) {
+                displayError("Failed to update waiting room info: " + e.getMessage());
+            }
+        });
     }
     
     // ==================== ViewController IMPLEMENTATION ====================
@@ -483,6 +569,15 @@ public class GUIController implements ViewController, PropertyChangeListener {
     
     @Override
     public void displayMessage(String message) {
+        // Analizza il messaggio per capire il contesto della prossima richiesta di input
+        if (message.toLowerCase().contains("select number of players")) {
+            currentInputRequest = "num_players";
+        } else if (message.toLowerCase().contains("select level")) {
+            currentInputRequest = "level";
+        } else {
+            currentInputRequest = ""; // Resetta per altre richieste
+        }
+
         Platform.runLater(() -> {
             if (messageArea != null) {
                 messageArea.setVisible(true);
@@ -500,110 +595,80 @@ public class GUIController implements ViewController, PropertyChangeListener {
                 messageArea.appendText("ERROR: " + error + "\n");
             }
             System.err.println("GUI Error: " + error);
-            
-            // Mostra anche un alert
-            Alert alert = new Alert(Alert.AlertType.ERROR);
-            alert.setTitle("Error");
-            alert.setHeaderText(null);
-            alert.setContentText(error);
-            alert.showAndWait();
         });
     }
     
     @Override
     public String getUserInput(String prompt) {
-        // Implementa input reale dall'utente tramite dialog
-        CountDownLatch latch = new CountDownLatch(1);
-        AtomicReference<String> result = new AtomicReference<>("localhost");
-        
-        Platform.runLater(() -> {
-            TextInputDialog dialog = new TextInputDialog();
-            dialog.setTitle("Input Required");
-            dialog.setHeaderText(null);
-            dialog.setContentText(prompt);
-            
-            Optional<String> input = dialog.showAndWait();
-            result.set(input.orElse("localhost"));
-            latch.countDown();
-        });
-        
-        // Attendi che l'utente inserisca l'input
-        try {
-            latch.await();
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            return "localhost";
+        // Determina quale campo utilizzare in base al prompt
+        if (prompt.toLowerCase().contains("server") || prompt.toLowerCase().contains("ip")) {
+            // Usa il campo server IP dal main menu
+            if (serverIpField != null) {
+                String value = serverIpField.getText().trim();
+                return value.isEmpty() ? "localhost" : value;
+            }
+            return serverIp; // Se il campo non è disponibile, restituisci il valore salvato
+        } else if (prompt.toLowerCase().contains("game name")) {
+            if (gameNameField != null) {
+                return gameNameField.getText().trim();
+            }
+            return "NewGame"; // Default
+        } else if (prompt.toLowerCase().contains("nickname")) {
+            if (nicknameField != null) {
+                return nicknameField.getText().trim();
+            }
+            return "Player"; // Default
         }
         
-        return result.get();
+        // Se nessun campo corrisponde, restituisci un default invece di un popup
+        displayError("Unhandled input prompt: " + prompt);
+        return "default";
     }
     
     @Override
     public int selectFromOptions(String prompt, List<String> options) {
-        // Implementa selezione reale dall'utente tramite dialog
-        CountDownLatch latch = new CountDownLatch(1);
-        AtomicReference<Integer> result = new AtomicReference<>(0);
-        
-        Platform.runLater(() -> {
-            ChoiceDialog<String> dialog = new ChoiceDialog<>(options.get(0), options);
-            dialog.setTitle("Selection Required");
-            dialog.setHeaderText(null);
-            dialog.setContentText(prompt);
-            
-            Optional<String> choice = dialog.showAndWait();
-            if (choice.isPresent()) {
-                result.set(options.indexOf(choice.get()));
-            } else {
-                result.set(0); // Default al primo
+        // Determina quale tipo di selezione utilizzare in base al prompt
+        if (prompt.toLowerCase().contains("level")) {
+            int level = getSelectedLevel();
+            return (level != -1) ? level - 1 : 0; // Default a 0
+        } else if (prompt.toLowerCase().contains("player") && prompt.toLowerCase().contains("number")) {
+            int players = getSelectedPlayers();
+            return (players != -1) ? players - 2 : 0; // Default a 0 (2 giocatori)
+        } else if (prompt.toLowerCase().contains("color")) {
+            String color = getSelectedColor();
+            if (color != null) {
+                return options.indexOf(color);
             }
-            latch.countDown();
-        });
-        
-        // Attendi che l'utente faccia la selezione
-        try {
-            latch.await();
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            return 0;
+            return 0; // Default a 0 (primo colore)
+        } else if (prompt.toLowerCase().contains("game")) {
+            if (gameComboBox != null && gameComboBox.getValue() != null) {
+                String selectedGame = gameComboBox.getValue();
+                int index = options.indexOf(selectedGame);
+                return (index >= 0) ? index : 0;
+            }
+            return 0; // Default a 0 (primo gioco)
         }
         
-        return result.get();
+        // Se nessun controllo corrisponde, restituisci 0 invece di un popup
+        displayError("Unhandled selection prompt: " + prompt);
+        return 0;
     }
     
     @Override
     public int getIntInput(String prompt) {
-        // Implementa input numerico reale dall'utente tramite dialog
-        CountDownLatch latch = new CountDownLatch(1);
-        AtomicReference<Integer> result = new AtomicReference<>(1);
+        String request = !currentInputRequest.isEmpty() ? currentInputRequest : prompt;
         
-        Platform.runLater(() -> {
-            TextInputDialog dialog = new TextInputDialog();
-            dialog.setTitle("Numeric Input Required");
-            dialog.setHeaderText(null);
-            dialog.setContentText(prompt);
-            
-            Optional<String> input = dialog.showAndWait();
-            if (input.isPresent()) {
-                try {
-                    result.set(Integer.parseInt(input.get()));
-                } catch (NumberFormatException e) {
-                    result.set(1); // Default
-                }
-            } else {
-                result.set(1); // Default
-            }
-            latch.countDown();
-        });
-        
-        // Attendi che l'utente inserisca l'input
-        try {
-            latch.await();
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            return 1;
+        if (request.toLowerCase().contains("level")) {
+            int level = getSelectedLevel();
+            return (level != -1) ? level : 1; // Default a 1
+        } else if (request.toLowerCase().contains("num_players") || request.toLowerCase().contains("player")) {
+            int players = getSelectedPlayers();
+            return (players != -1) ? players : 2; // Default a 2
         }
         
-        return result.get();
+        // Se nessun controllo corrisponde, restituisci 1 invece di un popup
+        displayError("Unhandled integer input prompt: " + prompt);
+        return 1;
     }
     
     @Override
@@ -626,12 +691,14 @@ public class GUIController implements ViewController, PropertyChangeListener {
                     if (game != null && game.getCurrState() != null) {
                         displayMessage("Game state changed to: " + game.getCurrState().stateToString());
                     }
+                    updateGameView(); // Aggiorna la vista generale
                     break;
                 case "tuiMessage":
                     displayMessage("" + evt.getNewValue());
                     break;
                 case "playerAction":
                     handlePlayerAction(evt);
+                    updateWaitingRoomInfo(); // Aggiorna la lista giocatori
                     break;
                 case "shipUpdated":
                     handleShipUpdated(evt);
@@ -640,6 +707,8 @@ public class GUIController implements ViewController, PropertyChangeListener {
                     displayMessage("Available components updated");
                     break;
                 default:
+                    // Per sicurezza, aggiorniamo la waiting room per ogni altro evento
+                    updateWaitingRoomInfo();
                     break;
             }
         } catch (Exception e) {
@@ -693,5 +762,19 @@ public class GUIController implements ViewController, PropertyChangeListener {
         } catch (IOException e) {
             throw new RuntimeException("Failed to load GUI controller", e);
         }
+    }
+    
+    /**
+     * Ottiene l'IP del server
+     */
+    public String getServerIp() {
+        return serverIp;
+    }
+    
+    /**
+     * Ottiene il nome del gioco corrente
+     */
+    public String getCurrentGameName() {
+        return currentGameName;
     }
 }

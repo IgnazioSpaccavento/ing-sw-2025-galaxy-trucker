@@ -108,7 +108,12 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
                 }
             }
         } while (!joined);
-        runCommandLoop();
+
+        if (ui instanceof TUIController) {
+            runCommandLoop();
+        } else {
+            ui.displayMessage("GUI client connected. Waiting for user actions...");
+        }
     }
 
     private void runCommandLoop() throws RemoteException {
@@ -156,24 +161,6 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
                 ui.displayError("Sync error: " + e.getMessage());
             }
         }).start();
-//        synchronized (syncLock) {
-//            if (pendingSyncTask != null) {
-//                pendingSyncTask.cancel();
-//            }
-//
-//            pendingSyncTask = new TimerTask() {
-//                @Override
-//                public void run() {
-//                    try {
-//                        performSync();
-//                    } catch (Exception e) {
-//                        ui.displayError("Sync error: " + e.getMessage());
-//                    }
-//                }
-//            };
-//
-//            syncTimer.schedule(pendingSyncTask, delay);
-//        }
     }
 
     private void performSync() throws RemoteException {
