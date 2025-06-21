@@ -412,9 +412,6 @@ public class SetGame {
         // Create small decks:
         createSmallDecks(game);
         
-        System.out.println("Game successfully initialized at level " + game.getLevel() + "!");
-        System.out.println("Cards in deck: " + game.getDeck().size() + "!");
-        System.out.println("Created " + game.getSmallDecks().size() + " small decks!");
     }
 
     /**

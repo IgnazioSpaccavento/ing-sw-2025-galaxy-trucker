@@ -175,11 +175,6 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
                 GameStateSnapshot snapshot = stub.getGameSnapshot(gameName, associatedPlayer.getNickname());
 
                 if (snapshot != null) {
-                    System.out.println("CLIENT: Received snapshot - State: " + snapshot.getStateName() + 
-                                      " | Timestamp: " + snapshot.getTimestamp() +
-                                      " | Uncovered components: " + 
-                                      (snapshot.getUncoveredComponents() != null ? snapshot.getUncoveredComponents().size() : "null"));
-
                     // Aggiorna lo stato locale
                     syncLocalGameWithSnapshot(snapshot);
 
@@ -192,13 +187,10 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
                         TUIRenderer renderer = tuiController.getRenderer();
                         if (renderer != null) {
                             renderer.updateServerSnapshot(snapshot);
-                            System.out.println("CLIENT: Updated TUIRenderer with fresh snapshot");
                         }
                     }
 
                     lastSyncTime = currentTime;
-                } else {
-                    System.out.println("CLIENT: Received null snapshot from server");
                 }
 
             } catch (Exception e) {
@@ -222,10 +214,6 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
                 GameStateSnapshot snapshot = stub.getGameSnapshot(gameName, associatedPlayer.getNickname());
 
                 if (snapshot != null) {
-                    System.out.println("CLIENT: Immediate sync - State: " + snapshot.getStateName() + 
-                                      " | Uncovered components: " + 
-                                      (snapshot.getUncoveredComponents() != null ? snapshot.getUncoveredComponents().size() : "null"));
-
                     // Aggiorna immediatamente lo stato locale
                     syncLocalGameWithSnapshot(snapshot);
 
@@ -236,7 +224,6 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
                         if (renderer != null) {
                             renderer.updateServerSnapshot(snapshot);
                             tuiController.forceUpdate();
-                            System.out.println("CLIENT: Forced immediate UI update");
                         }
                     }
 
@@ -584,17 +571,17 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
 
     @Override
     public void onGameStateChanged(String newStateName) throws RemoteException {
-        scheduleDelayedSync();
+        // I cambi di stato richiedono sincronizzazione immediata per evitare
+        // frame intermedi con lo stato precedente durante le transizioni
+        performImmediateSync();
     }
 
     @Override
     public void onPlayerAction(String playerNick, String action, String details) throws RemoteException {
         try {
-            System.out.println("CLIENT: Player action received - " + playerNick + ": " + action + " | " + details);
-            
+
             // Per azioni critiche che modificano i componenti, forza sincronizzazione immediata
             if (shouldForceSyncForAction(action)) {
-                System.out.println("CLIENT: Critical action detected, forcing immediate sync");
                 performImmediateSync();
             } else {
                 // Per altre azioni, programma una sincronizzazione con un breve delay
@@ -612,8 +599,7 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
     @Override
     public void onShipUpdated(String playerNick) throws RemoteException {
         try {
-            System.out.println("CLIENT: Ship updated for player: " + playerNick);
-            
+
             // Le modifiche alla nave richiedono sempre sincronizzazione immediata
             performImmediateSync();
             
@@ -628,8 +614,7 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
     @Override
     public void onComponentsUpdated() throws RemoteException {
         try {
-            System.out.println("CLIENT: Components updated - forcing immediate sync for uncovered components");
-            
+
             // Gli aggiornamenti dei componenti richiedono sempre sincronizzazione immediata
             // perché possono modificare gli uncovered components
             performImmediateSync();
@@ -679,8 +664,45 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
                     ship.getCargo().add(getColorFromString(colorStr));
                 }
             }
+            
+            // Sincronizza i componenti prenotati
+            if (shipData.getBookedComponents() != null) {
+                // Cancella i componenti prenotati attuali impostando a null
+                List<Component> bookedList = ship.getBookedComponents();
+                bookedList.set(0, null);
+                bookedList.set(1, null);
+                
+                // Aggiunge i componenti prenotati dallo snapshot
+                int index = 0;
+                for (ComponentData bookedData : shipData.getBookedComponents()) {
+                    if (bookedData != null && index < 2) {
+                        Component bookedComponent = createComponentFromData(bookedData);
+                        if (bookedComponent != null) {
+                            bookedList.set(index, bookedComponent);
+                            index++;
+                        }
+                    }
+                }
+                
+                System.out.println("CLIENT: Synchronized " + shipData.getBookedComponents().size() + " booked components");
+            }
+            
+            // Sincronizza il componente preso
+            if (shipData.getTookComponent() != null) {
+                Component tookComponent = createComponentFromData(shipData.getTookComponent());
+                if (tookComponent != null) {
+                    ship.takeComponent(tookComponent);
+                }
+            } else {
+                // Se non c'è componente preso, cancella quello attuale se presente
+                if (ship.getTookComponent() != null) {
+                    ship.leaveComponent();
+                }
+            }
+            
         } catch (Exception e) {
             ui.displayError("Error updating player: " + e.getMessage());
+            e.printStackTrace();
         }
     }
 

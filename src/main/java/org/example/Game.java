@@ -618,7 +618,6 @@ public class Game {
                     // Seconda notifica per assicurare che i client ricevano l'aggiornamento
                     fireRemoteEvent(EventType.COMPONENTS_UPDATED);
                     
-                    System.out.println("SERVER: Forced snapshot update for action: " + action + " by " + playerNick);
                 } catch (InterruptedException e) {
                     Thread.currentThread().interrupt();
                 } catch (Exception e) {
