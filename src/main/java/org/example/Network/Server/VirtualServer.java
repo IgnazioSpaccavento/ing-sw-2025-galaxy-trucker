@@ -4,8 +4,8 @@ import java.rmi.Remote;
 import java.rmi.RemoteException;
 
 import org.example.Network.Client.VirtualView;
-import org.example.Network.RequestHandlers.ClientRequest;
 import org.example.Network.DTO.GameStateSnapshot;
+import org.example.Network.RequestHandlers.ClientRequest;
 
 public interface VirtualServer extends Remote {
     GameStateSnapshot getGameSnapshot(String gameName, String playerNickname) throws RemoteException;

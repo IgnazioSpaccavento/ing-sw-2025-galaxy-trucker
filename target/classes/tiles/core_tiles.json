@@ -6,8 +6,7 @@
         "bottomConnector": "U",
         "leftConnector": "U",
         "@type": "cabin",
-        "isCentral": true,
-        "imagePath": "/images/33.jpg"
+        "isCentral": true
     },
     {
         "id": 34,
@@ -16,8 +15,7 @@
         "bottomConnector": "U",
         "leftConnector": "U",
         "@type": "cabin",
-        "isCentral": true,
-        "imagePath": "/images/34.jpg"
+        "isCentral": true
     },
     {
         "id": 52,
@@ -26,8 +24,7 @@
         "bottomConnector": "U",
         "leftConnector": "U",
         "@type": "cabin",
-        "isCentral": true,
-        "imagePath": "/images/52.jpg"
+        "isCentral": true
     },
     {
         "id": 61,
@@ -36,7 +33,6 @@
         "bottomConnector": "U",
         "leftConnector": "U",
         "@type": "cabin",
-        "isCentral": true,
-        "imagePath": "/images/61.jpg"
+        "isCentral": true
     }
 ]

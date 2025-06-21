@@ -1,10 +1,10 @@
 package org.example.Main;
 
-import org.example.Network.Client.ClientFactory;
-import org.example.View.GUI.GUIView;
-
 import java.util.InputMismatchException;
 import java.util.Scanner;
+
+import org.example.Network.Client.ClientFactory;
+import org.example.View.GUI.GUIView;
 
 public class ClientMain {
     public static void main(String[] args) {
@@ -46,7 +46,7 @@ public class ClientMain {
 
         try {
             if (useGUI) {
-                Thread guiThread = new Thread(GUIView::launchGUI);
+                Thread guiThread = new Thread(() -> GUIView.launchGUI(args));
                 guiThread.setDaemon(true);
                 guiThread.start();
 

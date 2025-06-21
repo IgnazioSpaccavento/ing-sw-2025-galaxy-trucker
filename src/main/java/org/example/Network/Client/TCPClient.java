@@ -1,17 +1,21 @@
 package org.example.Network.Client;
 
-import org.example.Components.*;
-import org.example.Network.TCPCommand.TCPCommand;
-import org.example.View.ViewController;
-import org.example.View.TUI.TUIController;
-import org.example.Game;
-import org.example.Player;
 import java.awt.Color;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.PrintWriter;
 import java.net.Socket;
+
+import org.example.Components.BatteryComponent;
+import org.example.Components.CargoHold;
+import org.example.Components.Component;
+import org.example.Components.DoubleEngine;
+import org.example.Components.SingleEngine;
+import org.example.Game;
+import org.example.Player;
+import org.example.View.TUI.TUIController;
+import org.example.View.ViewController;
 
 public class TCPClient {
     private final Socket socket;

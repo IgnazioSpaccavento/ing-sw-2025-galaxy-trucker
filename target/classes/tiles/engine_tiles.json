@@ -6,8 +6,7 @@
         "bottomConnector": "F",
         "leftConnector": "SM",
         "@type": "engine",
-        "isDouble": 0,
-        "imagePath": "/images/71.jpg"
+        "isDouble": 0
     },
     {
         "id": 72,
@@ -16,8 +15,7 @@
         "bottomConnector": "F",
         "leftConnector": "SM",
         "@type": "engine",
-        "isDouble": 0,
-        "imagePath": "/images/72.jpg"
+        "isDouble": 0
     },
     {
         "id": 73,
@@ -26,8 +24,7 @@
         "bottomConnector": "F",
         "leftConnector": "SM",
         "@type": "engine",
-        "isDouble": 0,
-        "imagePath": "/images/73.jpg"
+        "isDouble": 0
     },
     {
         "id": 74,
@@ -36,8 +33,7 @@
         "bottomConnector": "F",
         "leftConnector": "SM",
         "@type": "engine",
-        "isDouble": 0,
-        "imagePath": "/images/74.jpg"
+        "isDouble": 0
     },
     {
         "id": 75,
@@ -46,8 +42,7 @@
         "bottomConnector": "F",
         "leftConnector": "SM",
         "@type": "engine",
-        "isDouble": 0,
-        "imagePath": "/images/75.jpg"
+        "isDouble": 0
     },
     {
         "id": 76,
@@ -56,8 +51,7 @@
         "bottomConnector": "F",
         "leftConnector": "SM",
         "@type": "engine",
-        "isDouble": 0,
-        "imagePath": "/images/76.jpg"
+        "isDouble": 0
     },
     {
         "id": 77,
@@ -66,8 +60,7 @@
         "bottomConnector": "F",
         "leftConnector": "SM",
         "@type": "engine",
-        "isDouble": 0,
-        "imagePath": "/images/77.jpg"
+        "isDouble": 0
     },
     {
         "id": 78,
@@ -76,8 +69,7 @@
         "bottomConnector": "F",
         "leftConnector": "SM",
         "@type": "engine",
-        "isDouble": 0,
-        "imagePath": "/images/78.jpg"
+        "isDouble": 0
     },
     {
         "id": 79,
@@ -86,8 +78,7 @@
         "bottomConnector": "F",
         "leftConnector": "SM",
         "@type": "engine",
-        "isDouble": 0,
-        "imagePath": "/images/79.jpg"
+        "isDouble": 0
     },
     {
         "id": 80,
@@ -96,8 +87,7 @@
         "bottomConnector": "F",
         "leftConnector": "S",
         "@type": "engine",
-        "isDouble": 0,
-        "imagePath": "/images/80.jpg"
+        "isDouble": 0
     },
     {
         "id": 81,
@@ -106,8 +96,7 @@
         "bottomConnector": "F",
         "leftConnector": "S",
         "@type": "engine",
-        "isDouble": 0,
-        "imagePath": "/images/81.jpg"
+        "isDouble": 0
     },
     {
         "id": 82,
@@ -116,8 +105,7 @@
         "bottomConnector": "F",
         "leftConnector": "S",
         "@type": "engine",
-        "isDouble": 0,
-        "imagePath": "/images/82.jpg"
+        "isDouble": 0
     },
     {
         "id": 83,
@@ -126,8 +114,7 @@
         "bottomConnector": "F",
         "leftConnector": "S",
         "@type": "engine",
-        "isDouble": 0,
-        "imagePath": "/images/83.jpg"
+        "isDouble": 0
     },
     {
         "id": 84,
@@ -136,8 +123,7 @@
         "bottomConnector": "F",
         "leftConnector": "D",
         "@type": "engine",
-        "isDouble": 0,
-        "imagePath": "/images/84.jpg"
+        "isDouble": 0
     },
     {
         "id": 85,
@@ -146,8 +132,7 @@
         "bottomConnector": "F",
         "leftConnector": "D",
         "@type": "engine",
-        "isDouble": 0,
-        "imagePath": "/images/85.jpg"
+        "isDouble": 0
     },
     {
         "id": 86,
@@ -156,8 +141,7 @@
         "bottomConnector": "F",
         "leftConnector": "D",
         "@type": "engine",
-        "isDouble": 0,
-        "imagePath": "/images/86.jpg"
+        "isDouble": 0
     },
     {
         "id": 87,
@@ -166,8 +150,7 @@
         "bottomConnector": "F",
         "leftConnector": "D",
         "@type": "engine",
-        "isDouble": 0,
-        "imagePath": "/images/87.jpg"
+        "isDouble": 0
     },
     {
         "id": 88,
@@ -176,8 +159,7 @@
         "bottomConnector": "F",
         "leftConnector": "U",
         "@type": "engine",
-        "isDouble": 0,
-        "imagePath": "/images/88.jpg"
+        "isDouble": 0
     },
     {
         "id": 89,
@@ -186,8 +168,7 @@
         "bottomConnector": "F",
         "leftConnector": "U",
         "@type": "engine",
-        "isDouble": 0,
-        "imagePath": "/images/89.jpg"
+        "isDouble": 0
     },
     {
         "id": 90,
@@ -196,8 +177,7 @@
         "bottomConnector": "F",
         "leftConnector": "U",
         "@type": "engine",
-        "isDouble": 0,
-        "imagePath": "/images/90.jpg"
+        "isDouble": 0
     },
     {
         "id": 91,
@@ -206,8 +186,7 @@
         "bottomConnector": "F",
         "leftConnector": "U",
         "@type": "engine",
-        "isDouble": 0,
-        "imagePath": "/images/91.jpg"
+        "isDouble": 0
     },
     {
         "id": 92,
@@ -216,8 +195,7 @@
         "bottomConnector": "F",
         "leftConnector": "SM",
         "@type": "engine",
-        "isDouble": 1,
-        "imagePath": "/images/92.jpg"
+        "isDouble": 1
     },
     {
         "id": 93,
@@ -226,8 +204,7 @@
         "bottomConnector": "F",
         "leftConnector": "SM",
         "@type": "engine",
-        "isDouble": 1,
-        "imagePath": "/images/93.jpg"
+        "isDouble": 1
     },
     {
         "id": 94,
@@ -236,8 +213,7 @@
         "bottomConnector": "F",
         "leftConnector": "SM",
         "@type": "engine",
-        "isDouble": 1,
-        "imagePath": "/images/94.jpg"
+        "isDouble": 1
     },
     {
         "id": 95,
@@ -246,8 +222,7 @@
         "bottomConnector": "F",
         "leftConnector": "SM",
         "@type": "engine",
-        "isDouble": 1,
-        "imagePath": "/images/95.jpg"
+        "isDouble": 1
     },
     {
         "id": 96,
@@ -256,8 +231,7 @@
         "bottomConnector": "F",
         "leftConnector": "S",
         "@type": "engine",
-        "isDouble": 1,
-        "imagePath": "/images/96.jpg"
+        "isDouble": 1
     },
     {
         "id": 97,
@@ -266,8 +240,7 @@
         "bottomConnector": "F",
         "leftConnector": "D",
         "@type": "engine",
-        "isDouble": 1,
-        "imagePath": "/images/97.jpg"
+        "isDouble": 1
     },
     {
         "id": 98,
@@ -276,8 +249,7 @@
         "bottomConnector": "F",
         "leftConnector": "D",
         "@type": "engine",
-        "isDouble": 1,
-        "imagePath": "/images/98.jpg"
+        "isDouble": 1
     },
     {
         "id": 99,
@@ -286,8 +258,7 @@
         "bottomConnector": "F",
         "leftConnector": "U",
         "@type": "engine",
-        "isDouble": 1,
-        "imagePath": "/images/99.jpg"
+        "isDouble": 1
     },
     {
         "id": 100,
@@ -296,7 +267,6 @@
         "bottomConnector": "F",
         "leftConnector": "U",
         "@type": "engine",
-        "isDouble": 1,
-        "imagePath": "/images/100.jpg"
+        "isDouble": 1
     }
 ]

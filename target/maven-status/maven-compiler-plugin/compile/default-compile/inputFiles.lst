@@ -76,6 +76,7 @@
 /Users/gretaseveri/Desktop/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Player.java
 /Users/gretaseveri/Desktop/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/AdventureCard/MeteorSwarm.java
 /Users/gretaseveri/Desktop/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Network/RequestHandlers/DeclareDoubleCannon2Request.java
+/Users/gretaseveri/Desktop/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/View/GUI/GUIVirtualView.java
 /Users/gretaseveri/Desktop/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/States/OpenSpace/OpenSpaceState.java
 /Users/gretaseveri/Desktop/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/GameStartHelpers/ComponentLoader.java
 /Users/gretaseveri/Desktop/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/GameController.java
@@ -154,6 +155,7 @@
 /Users/gretaseveri/Desktop/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/AdventureCard/OpenSpace.java
 /Users/gretaseveri/Desktop/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Network/RequestHandlers/TakeBookedComponentRequest.java
 /Users/gretaseveri/Desktop/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/States/CombatZone/ZoneTwo/DeclareEnginePowerState.java
+/Users/gretaseveri/Desktop/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/View/GUI/GUIApp.java
 /Users/gretaseveri/Desktop/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Network/TCPCommand/SelectGame.java
 /Users/gretaseveri/Desktop/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Network/RequestHandlers/TakeUncoveredComponent.java
 /Users/gretaseveri/Desktop/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Network/RequestHandlers/ThrowDicesRequest.java

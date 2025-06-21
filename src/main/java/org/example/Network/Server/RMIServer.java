@@ -1,33 +1,36 @@
 package org.example.Network.Server;
 
 
-import java.net.UnknownHostException;
-import java.net.*;
+import java.awt.Color;
+import java.net.Inet4Address;
 import java.net.InetAddress;
+import java.net.NetworkInterface;
+import java.net.UnknownHostException;
 import java.rmi.AlreadyBoundException;
 import java.rmi.RemoteException;
 import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
 import java.rmi.server.UnicastRemoteObject;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
-import org.example.Components.*;
+import org.example.Components.BatteryComponent;
+import org.example.Components.Cabine;
+import org.example.Components.CargoHold;
+import org.example.Components.Component;
+import org.example.Components.VitalSupport;
 import org.example.Game;
 import org.example.Main.ServerManager;
 import org.example.Network.Client.VirtualView;
-import org.example.Network.Lobby.Lobby;
-import org.example.Network.RequestHandlers.ClientRequest;
-
+import org.example.Network.DTO.ComponentData;
 import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Network.DTO.PlayerShipData;
-import org.example.Network.DTO.ComponentData;
+import org.example.Network.Lobby.Lobby;
+import org.example.Network.RequestHandlers.ClientRequest;
 import org.example.Player;
-
-import java.awt.Color;
-import java.util.List;
-import java.util.ArrayList;
-import java.util.Map;
-import java.util.HashMap;
 
 public class RMIServer implements VirtualServer {
 

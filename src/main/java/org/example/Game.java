@@ -5,7 +5,6 @@ import static java.awt.Color.blue;
 import static java.awt.Color.green;
 import static java.awt.Color.red;
 import static java.awt.Color.yellow;
-
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
 import java.io.IOException;
