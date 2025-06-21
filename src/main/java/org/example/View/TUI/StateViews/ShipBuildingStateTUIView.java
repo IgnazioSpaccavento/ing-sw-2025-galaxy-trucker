@@ -23,11 +23,6 @@ public class ShipBuildingStateTUIView implements StateTUIView {
         this.shipBuildingSnapshot = null;
     }
     
-    // Metodo per aggiornare lo snapshot specifico
-    public void setShipBuildingSnapshot(ShipBuildingStateSnapshot shipBuildingSnapshot) {
-        this.shipBuildingSnapshot = shipBuildingSnapshot;
-    }
-    
     // Metodo per aggiornare lo snapshot generale (per compatibilità)
     public void setGameSnapshot(GameStateSnapshot gameSnapshot) {
         if (gameSnapshot != null && gameSnapshot.getShipBuildingStateSnapshot() != null) {
@@ -65,7 +60,7 @@ public class ShipBuildingStateTUIView implements StateTUIView {
         // Renderizza la nave e il componente preso side-by-side
         if (currentY < maxY - 40) { 
             renderShipAndTookComponent(buffer, currentY, maxY);
-            currentY += 30; 
+            currentY += 20;
         }
         
         if (currentY < maxY - 8) { 
@@ -233,11 +228,6 @@ public class ShipBuildingStateTUIView implements StateTUIView {
                 }
                 sb.append("\n");
             }
-            
-            // Aggiungi una riga vuota tra le righe di componenti (tranne l'ultima)
-            if (rowIndex < numberOfRows - 1) {
-                sb.append("\n");
-            }
         }
 
         return sb.toString();
@@ -324,50 +314,36 @@ public class ShipBuildingStateTUIView implements StateTUIView {
     private String renderShip() {
         StringBuilder sb = new StringBuilder();
 
-        // Header con le coordinate delle colonne (aggiusto per lo spazio extra)
-        sb.append("      ");  // Spazio extra per l'allineamento
+        // Header con le coordinate delle colonne
+        sb.append("    ");
         for (int col = 4; col <= 10; col++) {
-            sb.append("   ").append(col).append("   ");  // Più spazio per separare le colonne
+            sb.append("  ").append(col).append("  ");
         }
         sb.append("\n");
 
-        // Renderizza ogni riga della nave con spazio extra
+        // Renderizza ogni riga della nave
         for (int row = 5; row <= 9; row++) {
-            // Riga vuota sopra ogni riga di componenti (tranne la prima)
-            if (row > 5) {
-                sb.append("\n");
-            }
+            String[] rowLines = new String[]{"", "", ""};
 
-            String[] rowLines = new String[]{"", "", "", ""};  // Una riga extra per lo spazio
-
-            // Inizializza le linee della riga
-            rowLines[0] = "      ";  // Riga vuota sopra
-            rowLines[1] = "      ";  // Prima linea del componente
-            rowLines[2] = row + "     ";  // Seconda linea del componente (con numero di riga)
-            rowLines[3] = "      ";  // Terza linea del componente
+            rowLines[0] = "    ";
+            rowLines[1] = row + "   ";
+            rowLines[2] = "    ";
 
             for (int col = 4; col <= 10; col++) {
                 org.example.Components.Component component = ship.getComponent(row, col);
                 if (component != null) {
                     String[] compLines = renderComponent(component).split("\n");
-                    // Aggiungi spazio prima del componente
-                    rowLines[0] += " ";  // Spazio vuoto sopra
                     for (int i = 0; i < 3 && i < compLines.length; i++) {
-                        rowLines[i + 1] += " " + compLines[i];  // Spazio a sinistra del componente
-                    }
-                    // Aggiungi spazio dopo il componente
-                    for (int i = 0; i < 4; i++) {
-                        rowLines[i] += " ";  // Spazio a destra del componente
+                        rowLines[i] += compLines[i];
                     }
                 } else {
-                    // Spazio vuoto più ampio per celle vuote
-                    for (int i = 0; i < 4; i++) {
-                        rowLines[i] += "       ";  // 7 spazi per separare meglio
-                    }
+                    // Spazio vuoto
+                    rowLines[0] += "     ";
+                    rowLines[1] += "     ";
+                    rowLines[2] += "     ";
                 }
             }
 
-            // Stampa tutte le linee della riga
             for (String line : rowLines) {
                 sb.append(line).append("\n");
             }
@@ -381,14 +357,14 @@ public class ShipBuildingStateTUIView implements StateTUIView {
      */
     private String renderComponent(org.example.Components.Component component) {
         if (component == null)
-            return "      \n      \n      ";
+            return "     \n     \n     ";
 
         try {
             if (component.getClass().getSimpleName().equals("Empty")) {
-                return ".....\n.....\n.....\n";
+                return ".....\n.....\n.....";
             }
             if (component.getClass().getSimpleName().equals("NotPlaceble")) {
-                return "#####\n#####\n#####\n";
+                return "#####\n#####\n#####";
             }
 
             String result = "┌─" + getGraphicalConnectionType(component.getFront(), Direction.FRONT) + "─┐\n";

@@ -144,9 +144,6 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
         cleanup();
     }
 
-    private void scheduleDelayedSync() {
-        scheduleDelayedSyncWithDelay(100);
-    }
 
     private void scheduleDelayedSyncWithDelay(long delay) {
         new Thread(() -> {
