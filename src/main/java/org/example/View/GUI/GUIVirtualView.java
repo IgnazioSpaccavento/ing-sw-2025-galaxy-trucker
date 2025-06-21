@@ -107,28 +107,6 @@ public class GUIVirtualView implements VirtualView, Serializable {
     public String selectGame() throws RemoteException {
         guiController.displayMessage("Server requested game selection");
         
-        // Prova a ottenere i giochi attivi dal server se disponibile
-        if (guiController.serverStub != null) {
-            try {
-                guiController.displayMessage("Calling server.getActiveGames()...");
-                java.util.Set<String> activeGames = guiController.serverStub.getActiveGames();
-                guiController.displayMessage("Available games from server: " + activeGames);
-                if (!activeGames.isEmpty()) {
-                    guiController.displayMessage("Available games:");
-                    for (String game : activeGames) {
-                        guiController.displayMessage("- " + game);
-                    }
-                } else {
-                    guiController.displayMessage("No active games found on server");
-                }
-            } catch (Exception e) {
-                guiController.displayError("Failed to get active games: " + e.getMessage());
-                e.printStackTrace();
-            }
-        } else {
-            guiController.displayError("Server stub not available");
-        }
-        
         // Usa il valore dalla ComboBox se disponibile
         if (guiController.gameComboBox != null && guiController.gameComboBox.getValue() != null) {
             String selectedGame = guiController.gameComboBox.getValue();

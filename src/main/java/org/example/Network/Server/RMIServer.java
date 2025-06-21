@@ -674,7 +674,6 @@ public class RMIServer implements VirtualServer {
         Lobby.getExisting(gameName).takeBookedComponent(nickname, position);
     }
 
-    @Override
     public Set<String> getActiveGames() throws RemoteException {
         Set<String> games = Lobby.getActiveGames();
         System.out.println("DEBUG: getActiveGames called, returning: " + games);

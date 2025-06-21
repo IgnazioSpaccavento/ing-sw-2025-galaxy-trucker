@@ -12,7 +12,6 @@ import org.example.View.GUI.GUIVirtualView;
 import org.example.View.TUI.TUIController;
 import org.example.View.ViewController;
 
-
 public class ClientFactory {
     public static void createRMIClient(boolean useGUI) throws Exception {
         if (useGUI) {
@@ -71,15 +70,7 @@ public class ClientFactory {
             Registry registry = LocateRegistry.getRegistry(serverHost, 1099);
             VirtualServer stub = (VirtualServer) registry.lookup("GameServer");
             RMIClient client = new RMIClient(stub, ui);
-            Thread clientThread = new Thread(() -> {
-                try {
-                    client.run();
-                } catch (Exception e) {
-                    ui.displayError("Client error: " + e.getMessage());
-                }
-            });
-            clientThread.setDaemon(true);
-            clientThread.start();
+            client.run();
         }
     }
 
@@ -135,15 +126,7 @@ public class ClientFactory {
             }
             try (Socket socket = new Socket(serverHost, 1352)) {
                 TCPClient client = new TCPClient(socket, ui);
-                Thread clientThread = new Thread(() -> {
-                    try {
-                        client.run();
-                    } catch (Exception e) {
-                        ui.displayError("Client error: " + e.getMessage());
-                    }
-                });
-                clientThread.setDaemon(true);
-                clientThread.start();
+                client.run();
             } catch (IOException e) {
                 ui.displayError("Client exception: " + e.getMessage());
             }

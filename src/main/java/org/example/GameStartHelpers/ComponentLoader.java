@@ -1,8 +1,9 @@
 package org.example.GameStartHelpers;
 
 import java.awt.Color;
-import java.io.FileReader;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -66,17 +67,29 @@ public class ComponentLoader {
     }
 
     /**
+     * Helper method to load JSON from classpath
+     */
+    private static JSONArray loadJsonFromClasspath(String filePath) throws IOException, ParseException {
+        JSONParser parser = new JSONParser();
+        try (InputStream inputStream = ComponentLoader.class.getClassLoader().getResourceAsStream(filePath)) {
+            if (inputStream == null) {
+                throw new IOException("Resource not found: " + filePath);
+            }
+            return (JSONArray) parser.parse(new InputStreamReader(inputStream));
+        }
+    }
+
+    /**
      * Loads battery components from a JSON file.
      * 
-     * <p>Battery components are energy sources for the ship, providing power
-     * to various systems. Each battery has a specific capacity and connection
-     * configuration.
+     * <p>Battery components provide power to the ship and can be charged
+     * to provide additional energy for ship operations.
      * 
      * <p>The JSON structure is expected to contain:
      * <ul>
      *   <li>@type - Must be "battery" to be processed
      *   <li>topConnector, rightConnector, bottomConnector, leftConnector - Connection types
-     *   <li>chargeSlotCount - Number of charge slots (capacity)
+     *   <li>chargeSlotCount - Number of charge slots available
      *   <li>id - Unique identifier for the component
      * </ul>
      * 
@@ -87,9 +100,7 @@ public class ComponentLoader {
      */
     public static List<BatteryComponent> loadBatteryComponentsFromJson(String filePath) throws IOException, ParseException {
         List<BatteryComponent> batteryComponents = new ArrayList<>();
-        JSONParser parser = new JSONParser();
-
-        JSONArray jsonArray = (JSONArray) parser.parse(new FileReader(filePath));
+        JSONArray jsonArray = loadJsonFromClasspath(filePath);
 
         for (Object obj : jsonArray) {
             JSONObject tileObject = (JSONObject) obj;
@@ -133,9 +144,7 @@ public class ComponentLoader {
      */
     public static List<CargoHold> loadCargoHoldComponentsFromJson(String filePath) throws IOException, ParseException {
         List<CargoHold> cargoHoldComponents = new ArrayList<>();
-        JSONParser parser = new JSONParser();
-
-        JSONArray jsonArray = (JSONArray) parser.parse(new FileReader(filePath));
+        JSONArray jsonArray = loadJsonFromClasspath(filePath);
 
         for (Object obj : jsonArray) {
             JSONObject tileObject = (JSONObject) obj;
@@ -179,9 +188,7 @@ public class ComponentLoader {
      */
     public static List<VitalSupport> loadVitalSupportComponentsFromJson(String filePath, Color alienColor) throws IOException, ParseException {
         List<VitalSupport> vitalSupportComponents = new ArrayList<>();
-        JSONParser parser = new JSONParser();
-
-        JSONArray jsonArray = (JSONArray) parser.parse(new FileReader(filePath));
+        JSONArray jsonArray = loadJsonFromClasspath(filePath);
 
         for (Object obj : jsonArray) {
             JSONObject tileObject = (JSONObject) obj;
@@ -224,9 +231,7 @@ public class ComponentLoader {
      */
     public static List<Cabine> loadCabineComponentsFromJson(String filePath) throws IOException, ParseException {
         List<Cabine> cabineComponents = new ArrayList<>();
-        JSONParser parser = new JSONParser();
-
-        JSONArray jsonArray = (JSONArray) parser.parse(new FileReader(filePath));
+        JSONArray jsonArray = loadJsonFromClasspath(filePath);
 
         for (Object obj : jsonArray) {
             JSONObject tileObject = (JSONObject) obj;
@@ -272,9 +277,7 @@ public class ComponentLoader {
         List<SingleCannon> singleCannonComponents = new ArrayList<>();
         List<DoubleCannon> doubleCannonComponents = new ArrayList<>();
         
-        JSONParser parser = new JSONParser();
-
-        JSONArray jsonArray = (JSONArray) parser.parse(new FileReader(filePath));
+        JSONArray jsonArray = loadJsonFromClasspath(filePath);
 
         for (Object obj : jsonArray) {
             JSONObject tileObject = (JSONObject) obj;
@@ -285,10 +288,10 @@ public class ComponentLoader {
                 ConnectionType bottom = getConnectionTypeFromAbbreviation((String) tileObject.get("bottomConnector"));
                 ConnectionType left = getConnectionTypeFromAbbreviation((String) tileObject.get("leftConnector"));
 
+                int isDouble = ((Long) tileObject.get("isDouble")).intValue();
                 int id = ((Long) tileObject.get("id")).intValue();
-                boolean isDouble = ((Long) tileObject.get("isDouble")).intValue() == 1;
 
-                if (isDouble) {
+                if (isDouble == 1) {
                     DoubleCannon doubleCannon = new DoubleCannon(top, left, right, bottom, id);
                     doubleCannonComponents.add(doubleCannon);
                 } else {
@@ -297,8 +300,8 @@ public class ComponentLoader {
                 }
             }
         }
-        
-        return new List<?>[] {singleCannonComponents, doubleCannonComponents};
+
+        return new List[]{singleCannonComponents, doubleCannonComponents};
     }
 
     /**
@@ -325,9 +328,7 @@ public class ComponentLoader {
         List<SingleEngine> singleEngineComponents = new ArrayList<>();
         List<DoubleEngine> doubleEngineComponents = new ArrayList<>();
         
-        JSONParser parser = new JSONParser();
-
-        JSONArray jsonArray = (JSONArray) parser.parse(new FileReader(filePath));
+        JSONArray jsonArray = loadJsonFromClasspath(filePath);
 
         for (Object obj : jsonArray) {
             JSONObject tileObject = (JSONObject) obj;
@@ -338,10 +339,10 @@ public class ComponentLoader {
                 ConnectionType bottom = getConnectionTypeFromAbbreviation((String) tileObject.get("bottomConnector"));
                 ConnectionType left = getConnectionTypeFromAbbreviation((String) tileObject.get("leftConnector"));
 
+                int isDouble = ((Long) tileObject.get("isDouble")).intValue();
                 int id = ((Long) tileObject.get("id")).intValue();
-                boolean isDouble = ((Long) tileObject.get("isDouble")).intValue() == 1;
 
-                if (isDouble) {
+                if (isDouble == 1) {
                     DoubleEngine doubleEngine = new DoubleEngine(top, left, right, bottom, id);
                     doubleEngineComponents.add(doubleEngine);
                 } else {
@@ -350,8 +351,8 @@ public class ComponentLoader {
                 }
             }
         }
-        
-        return new List<?>[] {singleEngineComponents, doubleEngineComponents};
+
+        return new List[]{singleEngineComponents, doubleEngineComponents};
     }
 
     /**
@@ -374,9 +375,7 @@ public class ComponentLoader {
      */
     public static List<StructuralModules> loadStructuralModulesComponentsFromJson(String filePath) throws IOException, ParseException {
         List<StructuralModules> structuralModulesComponents = new ArrayList<>();
-        JSONParser parser = new JSONParser();
-
-        JSONArray jsonArray = (JSONArray) parser.parse(new FileReader(filePath));
+        JSONArray jsonArray = loadJsonFromClasspath(filePath);
 
         for (Object obj : jsonArray) {
             JSONObject tileObject = (JSONObject) obj;
@@ -389,11 +388,11 @@ public class ComponentLoader {
 
                 int id = ((Long) tileObject.get("id")).intValue();
 
-                StructuralModules structuralModules = new StructuralModules(top, left, right, bottom, id);
-                structuralModulesComponents.add(structuralModules);
+                StructuralModules structuralModule = new StructuralModules(top, left, right, bottom, id);
+
+                structuralModulesComponents.add(structuralModule);
             }
         }
-        
         return structuralModulesComponents;
     }
 
@@ -417,9 +416,7 @@ public class ComponentLoader {
      */
     public static List<Shield> loadShieldComponentsFromJson(String filePath) throws IOException, ParseException {
         List<Shield> shieldComponents = new ArrayList<>();
-        JSONParser parser = new JSONParser();
-
-        JSONArray jsonArray = (JSONArray) parser.parse(new FileReader(filePath));
+        JSONArray jsonArray = loadJsonFromClasspath(filePath);
 
         for (Object obj : jsonArray) {
             JSONObject tileObject = (JSONObject) obj;
@@ -432,11 +429,11 @@ public class ComponentLoader {
 
                 int id = ((Long) tileObject.get("id")).intValue();
 
-                //Shield shield = new Shield(top, left, right, bottom, id);
-                //shieldComponents.add(shield);
+                Shield shield = new Shield(top, left, right, bottom, id);
+
+                shieldComponents.add(shield);
             }
         }
-        
         return shieldComponents;
     }
 

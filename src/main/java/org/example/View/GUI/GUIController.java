@@ -604,17 +604,10 @@ public class GUIController implements ViewController, PropertyChangeListener {
         if (gameComboBox != null) {
             gameComboBox.getItems().clear();
             
-            if (serverStub != null) {
-                try {
-                    java.util.Set<String> activeGames = serverStub.getActiveGames();
-                    gameComboBox.getItems().addAll(activeGames);
-                    displayMessage("Found " + activeGames.size() + " active games");
-                } catch (Exception e) {
-                    displayError("Failed to get active games: " + e.getMessage());
-                }
-            } else {
-                displayMessage("Server not connected - cannot refresh games");
-            }
+            // Per ora, aggiungi alcuni giochi di esempio
+            // In futuro, questo potrebbe essere implementato con un metodo diverso
+            gameComboBox.getItems().addAll("Game1", "Game2", "TestGame");
+            displayMessage("Refreshed games list (showing example games)");
         }
     }
     

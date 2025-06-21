@@ -3,6 +3,8 @@ package org.example.GameStartHelpers;
 import java.awt.Color;
 import java.io.FileReader;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
@@ -60,6 +62,19 @@ import org.json.simple.parser.ParseException;
 public class CardLoader {
     
     /**
+     * Helper method to load JSON from classpath
+     */
+    private static JSONArray loadJsonFromClasspath(String filePath) throws IOException, ParseException {
+        JSONParser parser = new JSONParser();
+        try (InputStream inputStream = CardLoader.class.getClassLoader().getResourceAsStream(filePath)) {
+            if (inputStream == null) {
+                throw new IOException("Resource not found: " + filePath);
+            }
+            return (JSONArray) parser.parse(new InputStreamReader(inputStream));
+        }
+    }
+    
+    /**
      * Loads AbandonedShip cards from a JSON file without initializing the Game reference.
      * The Game reference will need to be set later when the card is played.
      * 
@@ -82,9 +97,7 @@ public class CardLoader {
      */
     public static List<AbandonedShip> loadAbandonedShipCardsFromJson(String filePath) throws IOException, ParseException {
         List<AbandonedShip> abandonedShipCards = new ArrayList<>();
-        JSONParser parser = new JSONParser();
-
-        JSONArray jsonArray = (JSONArray) parser.parse(new FileReader(filePath));
+        JSONArray jsonArray = loadJsonFromClasspath(filePath);
 
         for (Object obj : jsonArray) {
             JSONObject cardObject = (JSONObject) obj;
@@ -126,9 +139,7 @@ public class CardLoader {
      */
     public static List<AbandonedShip> loadAbandonedShipCardsFromJson(String filePath, Game game) throws IOException, ParseException {
         List<AbandonedShip> abandonedShipCards = new ArrayList<>();
-        JSONParser parser = new JSONParser();
-
-        JSONArray jsonArray = (JSONArray) parser.parse(new FileReader(filePath));
+        JSONArray jsonArray = loadJsonFromClasspath(filePath);
 
         for (Object obj : jsonArray) {
             JSONObject cardObject = (JSONObject) obj;
@@ -171,9 +182,7 @@ public class CardLoader {
      */
     public static List<AbandonedStation> loadAbandonedStationCardsFromJson(String filePath) throws IOException, ParseException {
         List<AbandonedStation> abandonedStationCards = new ArrayList<>();
-        JSONParser parser = new JSONParser();
-
-        JSONArray jsonArray = (JSONArray) parser.parse(new FileReader(filePath));
+        JSONArray jsonArray = loadJsonFromClasspath(filePath);
 
         for (Object obj : jsonArray) {
             JSONObject cardObject = (JSONObject) obj;
@@ -200,12 +209,15 @@ public class CardLoader {
                     case "YELLOW":
                         color = Color.YELLOW;
                         break;
-                    // Aggiungi altri colori se necessario
+                    case "BLUE":
+                        color = Color.BLUE;
+                        break;
+                    default:
+                        // Colore di default se non riconosciuto
+                        color = Color.WHITE;
+                        break;
                 }
-                
-                if (color != null) {
-                    cargos.add(color);
-                }
+                cargos.add(color);
             }
             
             int id = ((Long) cardObject.get("id")).intValue();
@@ -308,13 +320,11 @@ public class CardLoader {
      */
     public static List<Epidemic> loadEpidemicCardsFromJson(String filePath) throws IOException, ParseException {
         List<Epidemic> epidemicCards = new ArrayList<>();
-        JSONParser parser = new JSONParser();
-
-        JSONArray jsonArray = (JSONArray) parser.parse(new FileReader(filePath));
+        JSONArray jsonArray = loadJsonFromClasspath(filePath);
 
         for (Object obj : jsonArray) {
             JSONObject cardObject = (JSONObject) obj;
-            
+
             int id = ((Long) cardObject.get("id")).intValue();
             int level = ((Long) cardObject.get("level")).intValue();
 

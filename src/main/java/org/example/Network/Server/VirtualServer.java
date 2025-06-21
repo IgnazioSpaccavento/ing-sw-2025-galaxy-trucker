@@ -2,7 +2,6 @@ package org.example.Network.Server;
 
 import java.rmi.Remote;
 import java.rmi.RemoteException;
-import java.util.Set;
 
 import org.example.Network.Client.VirtualView;
 import org.example.Network.DTO.GameStateSnapshot;
@@ -10,9 +9,6 @@ import org.example.Network.RequestHandlers.ClientRequest;
 
 public interface VirtualServer extends Remote {
     GameStateSnapshot getGameSnapshot(String gameName, String playerNickname) throws RemoteException;
-
-    // Metodi per la gestione dei giochi
-    Set<String> getActiveGames() throws RemoteException;
 
     // Metodi di comunicazione
     void createNewRequest(String gameName, ClientRequest request) throws RemoteException;

@@ -107,16 +107,9 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
         boolean joined = false;
         do {
             try {
-                // Usa sempre this per la comunicazione RMI (RMIClient implementa VirtualView)
                 stub.connect(this);
-                // Il gameName verrà impostato durante la connessione tramite setGameName()
-                // e la registrazione per gli aggiornamenti verrà fatta automaticamente
-                
-                // Setup TUI solo se necessario
-                if (ui instanceof TUIController) {
-                    setupTUIAfterConnection();
-                }
-                
+                // Non registrarsi per gli aggiornamenti qui - verrà fatto dopo che gameName è stato impostato
+                setupTUIAfterConnection();
                 joined = true;
                 isConnected = true;
             } catch (IllegalAccessException e) {
@@ -129,7 +122,7 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
                 }
             }
         } while (!joined);
-
+        
         if (ui instanceof TUIController) {
             runCommandLoop();
         } else {
@@ -614,8 +607,6 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
 
         try {
             associatedPlayer.setCredit(shipData.getCredit());
-            //associatedPlayer.getShip().setNumAstronaut(shipData.getNumAstronaut());
-            //ship.setNumAstronaut(shipData.getNumAstronaut());
 
             if (shipData.getShipGrid() != null) {
                 updateShipGrid(shipData.getShipGrid());
@@ -866,8 +857,6 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
             player.setCredit(shipData.getCredit());
 
             if (player.getShip() != null) {
-                //player.getShip().setNumAstronaut(shipData.getNumAstronaut());
-
                 if (shipData.getShipGrid() != null) {
                     updateOtherPlayerShipGrid(player.getShip(), shipData.getShipGrid());
                 }
@@ -999,24 +988,7 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
     public void setGameName(String gameName) throws RemoteException {
         this.gameName = gameName;
         ui.displayMessage("Game name set to: " + gameName);
-        
-        // Non registrarsi immediatamente per gli aggiornamenti
-        // La registrazione verrà fatta dopo che il gioco è stato creato
-    }
-
-    /**
-     * Registra il client per gli aggiornamenti del gioco
-     * Questo metodo dovrebbe essere chiamato dopo che il gioco è stato creato
-     */
-    public void registerForUpdates() throws RemoteException {
-        if (stub != null && gameName != null) {
-            try {
-                stub.registerForUpdates(gameName, this);
-                ui.displayMessage("Registered for updates for game: " + gameName);
-            } catch (Exception e) {
-                ui.displayError("Failed to register for updates: " + e.getMessage());
-            }
-        }
+        // La registrazione per gli aggiornamenti verrà fatta dal ServerManager dopo che il gioco è stato creato
     }
 
     @Override
@@ -1055,7 +1027,6 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
 
     @Override
     public String selectNickname() throws RemoteException {
-        // Use saved nickname if available
         if (this.initialNickname != null && !this.initialNickname.isEmpty()) {
             return this.initialNickname;
         }
