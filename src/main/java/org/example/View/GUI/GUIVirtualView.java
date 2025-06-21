@@ -8,10 +8,6 @@ import org.example.Network.Client.RMIClient;
 import org.example.Network.Client.VirtualView;
 import org.example.View.ViewController;
 
-/**
- * Implementazione di VirtualView per la GUI
- * Gestisce l'interazione con il server RMI/TCP
- */
 public class GUIVirtualView implements VirtualView, Serializable {
 
     private static final long serialVersionUID = 1L;
@@ -33,18 +29,15 @@ public class GUIVirtualView implements VirtualView, Serializable {
 
     @Override
     public int chooseMode() throws RemoteException {
-        // 1 = create game, 2 = join game
         guiController.displayMessage("Server requested mode selection");
 
-        // Usa la modalità impostata nel GUIController
-        int mode = guiController.selectedMode + 1; // Converti da 0/1 a 1/2
+        int mode = guiController.selectedMode + 1;
         guiController.displayMessage("Using mode: " + (mode == 1 ? "Create new game" : "Join existing game"));
         return mode;
     }
 
     @Override
     public void ping() throws RemoteException {
-        // Ping dal server - non fare nulla
     }
 
     @Override
@@ -59,77 +52,98 @@ public class GUIVirtualView implements VirtualView, Serializable {
 
     @Override
     public void run() throws RemoteException {
-        // Non fare nulla - la GUI è già in esecuzione
     }
 
     @Override
     public String selectColor(List<String> availableColors) throws RemoteException {
+        guiController.displayMessage("Server requested color selection");
+
         if (availableColors != null && !availableColors.isEmpty()) {
-            // Prima controlla se un colore è già selezionato nella GUI
-            if (guiController.redButton != null && guiController.redButton.isSelected() && availableColors.contains("r")) {
-                guiController.displayMessage("Server requested color selection (using: red)");
-                return "r";
-            }
-            if (guiController.blueButton != null && guiController.blueButton.isSelected() && availableColors.contains("b")) {
-                guiController.displayMessage("Server requested color selection (using: blue)");
-                return "b";
-            }
-            if (guiController.greenButton != null && guiController.greenButton.isSelected() && availableColors.contains("g")) {
-                guiController.displayMessage("Server requested color selection (using: green)");
-                return "g";
-            }
-            if (guiController.yellowButton != null && guiController.yellowButton.isSelected() && availableColors.contains("y")) {
-                guiController.displayMessage("Server requested color selection (using: yellow)");
-                return "y";
+
+            String savedColor = null;
+            try {
+                savedColor = org.example.View.GUI.GUIController.SELECTED_COLOR_CACHE;
+            } catch (Exception e) {
+                System.err.println("Could not access SELECTED_COLOR_CACHE: " + e.getMessage());
             }
 
-            // Se nessun colore è selezionato, mostra le opzioni disponibili
-            List<String> colorNames = new java.util.ArrayList<>();
-            for (String colorCode : availableColors) {
-                switch (colorCode) {
-                    case "r" -> colorNames.add("red");
-                    case "g" -> colorNames.add("green");
-                    case "b" -> colorNames.add("blue");
-                    case "y" -> colorNames.add("yellow");
-                    default -> colorNames.add(colorCode);
+            if (savedColor != null) {
+                String colorCode = mapColorNameToCode(savedColor);
+                if (colorCode != null && availableColors.contains(colorCode)) {
+                    guiController.displayMessage("Server requested color selection (using static cache: " + savedColor + ")");
+                    return colorCode;
                 }
             }
 
-            int choice = guiController.selectFromOptions("Select player color:", colorNames);
-            guiController.displayMessage("Server requested color selection (using: " + availableColors.get(choice) + ")");
-            return availableColors.get(choice);
+            String controllerColor = guiController.getSelectedColor();
+
+            if (controllerColor != null) {
+                String colorCode = mapColorNameToCode(controllerColor);
+                if (colorCode != null && availableColors.contains(colorCode)) {
+                    guiController.displayMessage("Server requested color selection (using controller: " + controllerColor + ")");
+                    return colorCode;
+                }
+            }
+
+            String fallbackColor;
+            if (availableColors.size() > 1 && availableColors.contains("r")) {
+                fallbackColor = availableColors.stream()
+                        .filter(color -> !"r".equals(color))
+                        .findFirst()
+                        .orElse(availableColors.get(0));
+            } else {
+                fallbackColor = availableColors.get(0);
+            }
+
+            String fallbackColorName = mapColorCodeToName(fallbackColor);
+            guiController.displayMessage("Server requested color selection (using fallback: " + fallbackColorName + ")");
+            return fallbackColor;
         }
-        guiController.displayError("No colors available");
-        return "r"; // Fallback
+
+        return "r";
+    }
+
+    private String mapColorNameToCode(String colorName) {
+        if (colorName == null) return null;
+        return switch (colorName) {
+            case "red" -> "r";
+            case "blue" -> "b";
+            case "green" -> "g";
+            case "yellow" -> "y";
+            default -> null;
+        };
+    }
+
+    private String mapColorCodeToName(String colorCode) {
+        if (colorCode == null) return "unknown";
+        return switch (colorCode) {
+            case "r" -> "red";
+            case "b" -> "blue";
+            case "g" -> "green";
+            case "y" -> "yellow";
+            default -> colorCode;
+        };
     }
 
     @Override
     public String selectGame() throws RemoteException {
-        System.out.println("DEBUG: GUIVirtualView.selectGame() called");
-
-        // Prima di tutto, prova a ottenere dal RMI client
         if (rmiClient != null && rmiClient.getInitialGameName() != null) {
             String gameName = rmiClient.getInitialGameName();
-            System.out.println("DEBUG: selectGame using RMI client: " + gameName);
             guiController.displayMessage("Server requested game selection (using RMI client: " + gameName + ")");
             return gameName;
         }
 
-        // Poi prova currentGameName
         if (guiController.getCurrentGameName() != null) {
             String gameName = guiController.getCurrentGameName();
-            System.out.println("DEBUG: selectGame using currentGameName: " + gameName);
             guiController.displayMessage("Server requested game selection (using currentGameName: " + gameName + ")");
             return gameName;
         }
 
-        System.err.println("DEBUG: selectGame - no game name available!");
         guiController.displayError("No game name available for selection");
         throw new RemoteException("No game name available");
     }
 
     public void updateController(GUIController newController) {
-        System.out.println("DEBUG: GUIVirtualView updating controller");
         this.guiController = newController;
         this.viewController = newController;
     }
@@ -140,21 +154,19 @@ public class GUIVirtualView implements VirtualView, Serializable {
             guiController.displayMessage("Server requested game name (using RMIClient: " + rmiClient.getInitialGameName() + ")");
             return rmiClient.getInitialGameName();
         }
-        // fallback...
         String gameName = guiController.getUserInput("game name");
         if (gameName != null && !gameName.trim().isEmpty()) {
             guiController.displayMessage("Server requested game name (using input: " + gameName + ")");
             return gameName.trim();
         }
         guiController.displayError("No game name provided");
-        return "Game" + System.currentTimeMillis() % 1000; // Fallback
+        return "Game" + System.currentTimeMillis() % 1000;
     }
 
     @Override
     public int selectLevel() throws RemoteException {
         guiController.displayMessage("Server requested level selection");
 
-        // Usa i valori dai ToggleButton se disponibili
         if (guiController.level1Button != null && guiController.level1Button.isSelected()) {
             guiController.displayMessage("Server requested level selection (using: 1)");
             return 1;
@@ -164,7 +176,6 @@ public class GUIVirtualView implements VirtualView, Serializable {
             return 2;
         }
 
-        // Fallback: usa il valore dalla GUI
         int level = guiController.getIntInput("level");
         if (level == 1 || level == 2) {
             guiController.displayMessage("Server requested level selection (using: " + level + ")");
@@ -180,7 +191,6 @@ public class GUIVirtualView implements VirtualView, Serializable {
             guiController.displayMessage("Server requested nickname (using RMIClient: " + rmiClient.getInitialNickname() + ")");
             return rmiClient.getInitialNickname();
         }
-        // fallback...
         String nickname;
         do {
             guiController.displayMessage("Enter your nickname: ");
@@ -197,7 +207,6 @@ public class GUIVirtualView implements VirtualView, Serializable {
     public int selectPlayersNumber() throws RemoteException {
         guiController.displayMessage("Server requested players number");
 
-        // Usa i valori dai ToggleButton se disponibili
         if (guiController.players2Button != null && guiController.players2Button.isSelected()) {
             guiController.displayMessage("Server requested players number (using: 2)");
             return 2;
@@ -211,7 +220,6 @@ public class GUIVirtualView implements VirtualView, Serializable {
             return 4;
         }
 
-        // Fallback: usa il valore dalla GUI
         int players = guiController.getIntInput("players");
         if (players >= 2 && players <= 4) {
             guiController.displayMessage("Server requested players number (using: " + players + ")");

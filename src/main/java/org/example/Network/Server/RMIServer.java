@@ -680,4 +680,58 @@ public class RMIServer implements VirtualServer {
         return games;
     }
 
+    @Override
+    public java.util.Set<String> getAvailableColors(String gameName) throws RemoteException {
+        try {
+            ServerManager manager = Lobby.getExisting(gameName);
+            if (manager == null) {
+                // Se il gioco non esiste, restituisci tutti i colori
+                return java.util.Set.of("r", "g", "b", "y");
+            }
+
+            Game game = manager.getGame();
+            if (game == null) {
+                return java.util.Set.of("r", "g", "b", "y");
+            }
+
+            // Ottieni i colori già utilizzati
+            java.util.Set<String> usedColors = new java.util.HashSet<>();
+            for (Player player : game.getPlayers()) {
+                if (player.getColor() != null) {
+                    String colorCode = getColorCode(player.getColor());
+                    if (colorCode != null) {
+                        usedColors.add(colorCode);
+                    }
+                }
+            }
+
+            // Restituisci i colori disponibili (non utilizzati)
+            java.util.Set<String> availableColors = new java.util.HashSet<>();
+            java.util.Set<String> allColors = java.util.Set.of("r", "g", "b", "y");
+
+            for (String color : allColors) {
+                if (!usedColors.contains(color)) {
+                    availableColors.add(color);
+                }
+            }
+
+            System.out.println("DEBUG: Game " + gameName + " - Used colors: " + usedColors + ", Available: " + availableColors);
+            return availableColors;
+
+        } catch (Exception e) {
+            System.err.println("Error getting available colors for game " + gameName + ": " + e.getMessage());
+            // In caso di errore, restituisci tutti i colori
+            return java.util.Set.of("r", "g", "b", "y");
+        }
+    }
+    private String getColorCode(java.awt.Color color) {
+        if (color == null) return null;
+
+        if (color.equals(java.awt.Color.RED)) return "r";
+        if (color.equals(java.awt.Color.BLUE)) return "b";
+        if (color.equals(java.awt.Color.GREEN)) return "g";
+        if (color.equals(java.awt.Color.YELLOW)) return "y";
+
+        return null;
+    }
 }

@@ -9,14 +9,12 @@ import org.example.Network.RequestHandlers.ClientRequest;
 
 public interface VirtualServer extends Remote {
     GameStateSnapshot getGameSnapshot(String gameName, String playerNickname) throws RemoteException;
-
-    // Metodi di comunicazione
     void createNewRequest(String gameName, ClientRequest request) throws RemoteException;
 
     void connect(VirtualView client) throws RemoteException, IllegalAccessException;
 
-    // Metodo per ottenere i giochi attivi
     java.util.Set<String> getActiveGames() throws RemoteException;
+    java.util.Set<String> getAvailableColors(String gameName) throws RemoteException;
 
     // Card Actions:
     void activate(String gameName, String nickname, int x, int y) throws RemoteException;
