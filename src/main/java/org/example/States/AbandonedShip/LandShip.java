@@ -1,7 +1,6 @@
 package org.example.States.AbandonedShip;
 
 import java.awt.Color;
-import java.awt.Point;
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
 import java.util.ArrayList;
@@ -10,8 +9,11 @@ import java.util.List;
 
 import org.example.AdventureCard.AbandonedShip;
 import org.example.AdventureCard.AdventureCard;
-import org.example.Components.*;
-import org.example.DataStructures.MutablePair;
+import org.example.Components.BatteryComponent;
+import org.example.Components.Cabine;
+import org.example.Components.CargoHold;
+import org.example.Components.DoubleCannon;
+import org.example.Components.DoubleEngine;
 import org.example.Game;
 import org.example.GameState;
 import org.example.Network.DTO.GameStateSnapshot;
@@ -109,6 +111,19 @@ public class LandShip extends AbandonedShipState {
         }
         card.nextState();
     }
+
+    @Override
+    public void viewShip(Player player, String playerName) {
+        throw new IllegalStateException("Wrong State");
+    }
+
+    @Override
+    public void hideEnemyShip(Player player) {
+        throw new IllegalStateException("Wrong State");
+    }
+
+    @Override
+    public void leaveDeck(Player player) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void throwComponent(Player player) {throw new IllegalStateException("Wrong State");}

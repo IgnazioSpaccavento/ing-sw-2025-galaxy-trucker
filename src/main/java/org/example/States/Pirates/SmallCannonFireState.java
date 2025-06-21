@@ -1,23 +1,30 @@
 package org.example.States.Pirates;
 
-import org.example.AdventureCard.AdventureCard;
-import org.example.AdventureCard.ExternalAttack.CannonFire;
-import org.example.AdventureCard.Pirates;
-import org.example.Components.*;
-import org.example.Components.Component;
-import org.example.DataStructures.MutablePair;
-import org.example.Game;
-import org.example.Network.DTO.GameStateSnapshot;
-import org.example.Player;
-
-import java.awt.*;
+import java.awt.Color;
+import java.awt.Point;
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
 import java.util.List;
 import java.util.Random;
 
-import static org.example.EnumerationType.Direction.*;
+import org.example.AdventureCard.AdventureCard;
+import org.example.AdventureCard.ExternalAttack.CannonFire;
+import org.example.AdventureCard.Pirates;
+import org.example.Components.BatteryComponent;
+import org.example.Components.Cabine;
+import org.example.Components.CargoHold;
+import org.example.Components.Component;
+import org.example.Components.DoubleCannon;
+import org.example.Components.DoubleEngine;
+import org.example.Components.Shield;
+import org.example.DataStructures.MutablePair;
 import static org.example.EnumerationType.Direction.BACK;
+import static org.example.EnumerationType.Direction.FRONT;
+import static org.example.EnumerationType.Direction.LEFT;
+import static org.example.EnumerationType.Direction.RIGHT;
+import org.example.Game;
+import org.example.Network.DTO.GameStateSnapshot;
+import org.example.Player;
 
 public class SmallCannonFireState extends PiratesState{
     private final PropertyChangeSupport support = new PropertyChangeSupport(this);
@@ -167,6 +174,19 @@ public class SmallCannonFireState extends PiratesState{
     public void populateStateSnapshot(GameStateSnapshot snapshot) {
 
     }
+
+    @Override
+    public void viewShip(Player player, String playerName) {
+        throw new IllegalStateException("Wrong State");
+    }
+
+    @Override
+    public void hideEnemyShip(Player player) {
+        throw new IllegalStateException("Wrong State");
+    }
+
+    @Override
+    public void leaveDeck(Player player) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void addAstronaut(Player player, Cabine cabin) {throw new IllegalStateException("Wrong State");}

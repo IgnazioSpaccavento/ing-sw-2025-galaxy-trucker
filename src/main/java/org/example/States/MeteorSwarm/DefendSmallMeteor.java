@@ -1,22 +1,27 @@
 package org.example.States.MeteorSwarm;
 
+import java.awt.Color;
+import java.awt.Point;
+import java.beans.PropertyChangeListener;
+import java.beans.PropertyChangeSupport;
+import java.util.List;
+
 import org.example.AdventureCard.AdventureCard;
 import org.example.AdventureCard.MeteorSwarm;
-import org.example.Components.*;
+import org.example.Components.BatteryComponent;
+import org.example.Components.Cabine;
+import org.example.Components.CargoHold;
 import org.example.Components.Component;
+import org.example.Components.DoubleCannon;
+import org.example.Components.DoubleEngine;
+import org.example.Components.Shield;
 import org.example.DataStructures.MutablePair;
+import static org.example.EnumerationType.ConnectionType.SMOOTH;
 import org.example.EnumerationType.Direction;
 import org.example.Game;
 import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Player;
 import org.example.Ship.Ship;
-
-import java.awt.*;
-import java.beans.PropertyChangeListener;
-import java.beans.PropertyChangeSupport;
-import java.util.List;
-
-import static org.example.EnumerationType.ConnectionType.*;
 
 public class DefendSmallMeteor extends MeteorSwarmState {
     private final PropertyChangeSupport support = new PropertyChangeSupport(this);
@@ -337,6 +342,20 @@ public class DefendSmallMeteor extends MeteorSwarmState {
     public void populateStateSnapshot(GameStateSnapshot snapshot) {
 
     }
+
+    @Override
+    public void viewShip(Player player, String playerName) {
+        throw new IllegalStateException("Wrong State");
+    }
+
+    @Override
+    public void hideEnemyShip(Player player) {
+        throw new IllegalStateException("Wrong State");
+    }
+
+
+    @Override
+    public void leaveDeck(Player player) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void throwComponent(Player player) {throw new IllegalStateException("Wrong State");}

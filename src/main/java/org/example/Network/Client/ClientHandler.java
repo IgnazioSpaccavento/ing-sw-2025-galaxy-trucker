@@ -17,7 +17,33 @@ import org.example.Components.Component;
 import org.example.Game;
 import org.example.Main.ServerManager;
 import org.example.Network.Lobby.Lobby;
-import org.example.Network.RequestHandlers.*;
+import org.example.Network.RequestHandlers.ActivateRequest;
+import org.example.Network.RequestHandlers.AddCargoRequest;
+import org.example.Network.RequestHandlers.BookComponentRequest;
+import org.example.Network.RequestHandlers.ChooseBatteryRequest;
+import org.example.Network.RequestHandlers.ChooseCabineRequest;
+import org.example.Network.RequestHandlers.ChooseDoubleEngineRequest;
+import org.example.Network.RequestHandlers.ChoosePlanetRequest;
+import org.example.Network.RequestHandlers.DeclareDoubleCannonRequest;
+import org.example.Network.RequestHandlers.DeselectDoubleEngineRequest;
+import org.example.Network.RequestHandlers.DrawCardRequest;
+import org.example.Network.RequestHandlers.FinishShipRequest;
+import org.example.Network.RequestHandlers.LeaveComponentRequest;
+import org.example.Network.RequestHandlers.LeaveDeckRequest;
+import org.example.Network.RequestHandlers.PassRequest;
+import org.example.Network.RequestHandlers.PickSmallDeckRequest;
+import org.example.Network.RequestHandlers.PutComponentRequest;
+import org.example.Network.RequestHandlers.ReadyRequest;
+import org.example.Network.RequestHandlers.RemoveBatteryRequest;
+import org.example.Network.RequestHandlers.RemoveCargoRequest;
+import org.example.Network.RequestHandlers.ShiftComponentRequest;
+import org.example.Network.RequestHandlers.StartGameRequest;
+import org.example.Network.RequestHandlers.TakeBookedComponentRequest;
+import org.example.Network.RequestHandlers.TakeComponentRequest;
+import org.example.Network.RequestHandlers.TakeUncoveredComponent;
+import org.example.Network.RequestHandlers.ThrowDicesRequest;
+import org.example.Network.RequestHandlers.ViewShipRequest;
+import org.example.Network.RequestHandlers.HideEnemyShipRequest;
 import org.example.Network.TCPCommand.ActiveGamesStart;
 import org.example.Network.TCPCommand.ColorOptionCommand;
 import org.example.Network.TCPCommand.ColorSelectionEnd;
@@ -150,7 +176,9 @@ public class ClientHandler implements Runnable, VirtualView {
                     case "leave":{
                         if(phrase.length == 2 && phrase[1].equals("component"))
                             manager.createNewRequest(new LeaveComponentRequest(nickname));
-                        else out.println("ERROR:Correct input: 'leave component'");
+                        else if(phrase.length == 2 && phrase[1].equals("deck"))
+                            manager.createNewRequest(new LeaveDeckRequest(nickname));
+                        else out.println("ERROR:Correct input: 'leave component' OR 'leave deck'");
                         break;
                     }
                     case "pass":{
@@ -211,6 +239,18 @@ public class ClientHandler implements Runnable, VirtualView {
                         if(phrase.length == 2 && phrase[1].equals("dices"))
                             manager.createNewRequest(new ThrowDicesRequest(nickname));
                         else out.println("ERROR:Correct input: 'throw dices'");
+                        break;
+                    }
+                    case "view":{
+                        if(phrase.length == 3 && phrase[1].equals("ship"))
+                            manager.createNewRequest(new ViewShipRequest(nickname, phrase[2]));
+                        else out.println("ERROR:Correct input: 'view ship <playerName>'");
+                        break;
+                    }
+                    case "hide":{
+                        if(phrase.length == 3 && phrase[1].equals("enemy") && phrase[2].equals("ship"))
+                            manager.createNewRequest(new HideEnemyShipRequest(nickname));
+                        else out.println("ERROR:Correct input: 'hide enemy ship'");
                         break;
                     }
                     case "REQUEST_SNAPSHOT": {

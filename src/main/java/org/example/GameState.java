@@ -1,6 +1,5 @@
 package org.example;
 import java.awt.Color;
-import java.awt.Point;
 import java.util.List;
 
 import org.example.AdventureCard.AdventureCard;
@@ -9,7 +8,6 @@ import org.example.Components.Cabine;
 import org.example.Components.CargoHold;
 import org.example.Components.DoubleCannon;
 import org.example.Components.DoubleEngine;
-import org.example.DataStructures.MutablePair;
 
 public abstract class GameState {
     public Game game;
@@ -57,6 +55,10 @@ public abstract class GameState {
     public abstract String takeUncoveredComponent(Player player, int index);
     public abstract void throwDices(Player player);
     public abstract void throwComponent(Player player);
+    public abstract void leaveDeck(Player player);
+
+    public abstract void viewShip(Player player, String playerName);
+    public abstract void hideEnemyShip(Player player);
 
     public boolean allowedToChoose(Player player, int allowedIndex){return game.getPlayerIndex(player) == allowedIndex;}
 }

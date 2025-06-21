@@ -637,17 +637,6 @@ public class TCPClient {
         }
     }
 
-    private ComponentData createMockComponentData(String componentType) {
-        ComponentData componentData = new ComponentData();
-        componentData.setType(componentType);
-        componentData.setId(999); // ID mock
-        componentData.setFrontConnection("SMOOTH");
-        componentData.setRightConnection("SMOOTH");
-        componentData.setBackConnection("SMOOTH");
-        componentData.setLeftConnection("SMOOTH");
-        return componentData;
-    }
-
     private ComponentData convertComponentToData(org.example.Components.Component component) {
         if (component == null) return null;
 

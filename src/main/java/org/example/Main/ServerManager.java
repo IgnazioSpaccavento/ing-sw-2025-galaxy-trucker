@@ -746,6 +746,125 @@ public class ServerManager {
         }
     }
 
+    public void leaveDeck(String nickname) {
+        try {
+            Player player = playerMap.get(nickname);
+            VirtualView client = clientMap.get(nickname);
+            
+            if (player == null) {
+                throw new IllegalStateException("Player not found: " + nickname);
+            }
+            
+            if (client == null) {
+                throw new IllegalStateException("Client not found: " + nickname);
+            }
+            
+            // Verifica che il gioco sia nello stato corretto
+            if (!(game.getCurrState() instanceof org.example.States.ShipBuildingState)) {
+                client.receiveError("You can only leave deck during ship building!");
+                return;
+            }
+            
+            org.example.States.ShipBuildingState shipBuildingState = 
+                (org.example.States.ShipBuildingState) game.getCurrState();
+            
+            shipBuildingState.leaveDeck(player);
+            
+            client.receiveMessage("Successfully left deck view");
+            
+        } catch (Exception e) {
+            VirtualView client = clientMap.get(nickname);
+            if (client != null) {
+                try {
+                    client.receiveError("Error leaving deck: " + e.getMessage());
+                } catch (RemoteException re) {
+                    manageDisconnection(client);
+                }
+            }
+        }
+    }
+
+    public void viewShip(String nickname, String targetPlayerName) {
+        try {
+            Player player = playerMap.get(nickname);
+            VirtualView client = clientMap.get(nickname);
+            
+            if (player == null) {
+                throw new IllegalStateException("Player not found: " + nickname);
+            }
+            
+            if (client == null) {
+                throw new IllegalStateException("Client not found: " + nickname);
+            }
+            
+            if (targetPlayerName == null || targetPlayerName.trim().isEmpty()) {
+                client.receiveError("Please specify a valid player name");
+                return;
+            }
+            
+            // Verifica che il gioco sia nello stato corretto
+            if (!(game.getCurrState() instanceof org.example.States.ShipBuildingState)) {
+                client.receiveError("You can only view ships during ship building!");
+                return;
+            }
+            
+            org.example.States.ShipBuildingState shipBuildingState = 
+                (org.example.States.ShipBuildingState) game.getCurrState();
+            
+            shipBuildingState.viewShip(player, targetPlayerName);
+            
+            client.receiveMessage("Now viewing " + targetPlayerName + "'s ship in detail");
+            
+        } catch (Exception e) {
+            VirtualView client = clientMap.get(nickname);
+            if (client != null) {
+                try {
+                    client.receiveError("Error viewing ship: " + e.getMessage());
+                } catch (RemoteException re) {
+                    manageDisconnection(client);
+                }
+            }
+        }
+    }
+
+    public void hideEnemyShip(String nickname) {
+        try {
+            Player player = playerMap.get(nickname);
+            VirtualView client = clientMap.get(nickname);
+            
+            if (player == null) {
+                throw new IllegalStateException("Player not found: " + nickname);
+            }
+            
+            if (client == null) {
+                throw new IllegalStateException("Client not found: " + nickname);
+            }
+            
+            // Verifica che il gioco sia nello stato corretto
+            if (!(game.getCurrState() instanceof org.example.States.ShipBuildingState)) {
+                client.receiveError("You can only hide enemy ships during ship building!");
+                return;
+            }
+            
+            org.example.States.ShipBuildingState shipBuildingState = 
+                (org.example.States.ShipBuildingState) game.getCurrState();
+            
+            shipBuildingState.hideEnemyShip(player);
+            
+            client.receiveMessage("Returned to normal view");
+            
+        } catch (Exception e) {
+            VirtualView client = clientMap.get(nickname);
+            if (client != null) {
+                try {
+                    client.receiveError("Error hiding enemy ship: " + e.getMessage());
+                } catch (RemoteException re) {
+                    manageDisconnection(client);
+                }
+            }
+        }
+    }
+
     public void putComponent(String nickname, int row, int col) {
         Player player = playerMap.get(nickname);
         VirtualView client = clientMap.get(nickname);

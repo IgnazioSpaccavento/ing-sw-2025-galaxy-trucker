@@ -1,7 +1,6 @@
 package org.example.States;
 
 import java.awt.Color;
-import java.awt.Point;
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
 import java.util.List;
@@ -65,6 +64,19 @@ public class DrawCardState extends GameState {
         // DrawCardState non ha informazioni specifiche da aggiungere allo snapshot
         // Implementazione di default vuota
     }
+
+    @Override
+    public void viewShip(Player player, String playerName) {
+        throw new IllegalStateException("Wrong State");
+    }
+
+    @Override
+    public void hideEnemyShip(Player player) {
+        throw new IllegalStateException("Wrong State");
+    }
+
+    @Override
+    public void leaveDeck(Player player) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void activate(Player player, BatteryComponent battery) {throw new IllegalStateException("Wrong State");}

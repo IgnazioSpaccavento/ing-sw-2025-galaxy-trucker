@@ -1,9 +1,5 @@
 package org.example.View.TUI;
 
-import java.util.ArrayList;
-import java.util.List;
-
-import org.example.Components.Component;
 import org.example.Game;
 import org.example.Player;
 import org.example.Ship.Ship;
@@ -73,88 +69,10 @@ public class TUIView {
 
     private void renderEnemyShips() {
         try {
-            List<Player> allPlayers = game.getConnectedPlayersList();
-            List<Player> otherPlayers = new ArrayList<>();
-
-            for (Player p : allPlayers) {
-                if (!p.getNickname().equals(player.getNickname())) {
-                    otherPlayers.add(p);
-                }
-            }
-
-            if (otherPlayers.isEmpty()) {
-                System.out.println("No other players to display");
-                return;
-            }
-
-            for (Player otherPlayer : otherPlayers) {
-                System.out.println("\n" + otherPlayer.getNickname() + "'s ship:");
-                renderCompactEnemyShip(otherPlayer);
-            }
-
+            shipView.renderEnemyShips(game.getConnectedPlayersList(), player.getNickname());
         } catch (Exception e) {
             System.err.println("Error rendering enemy ships: " + e.getMessage());
         }
-    }
-
-    private void renderCompactEnemyShip(Player enemyPlayer) {
-        try {
-            if (enemyPlayer == null || enemyPlayer.getShip() == null) {
-                System.out.println("Ship not available");
-                return;
-            }
-
-            Ship enemyShip = enemyPlayer.getShip();
-            Component[][] matrix = enemyShip.getShipMatrix();
-
-            StringBuilder shipDisplay = new StringBuilder();
-
-            for (int i = 5; i <= 9; i++) {
-                for (int j = 4; j <= 10; j++) {
-                    if (matrix != null && i < matrix.length && j < matrix[i].length) {
-                        Component comp = matrix[i][j];
-                        if (comp != null) {
-                            if (comp.getId() == -1) {
-                                shipDisplay.append("❌");
-                            } else if (comp.getId() == -2) {
-                                shipDisplay.append("◻️");
-                            } else {
-                                shipDisplay.append(getCompactComponentSymbol(comp));
-                            }
-                        } else {
-                            shipDisplay.append("◻️");
-                        }
-                    } else {
-                        shipDisplay.append("◻️");
-                    }
-                }
-                shipDisplay.append("\n");
-            }
-            System.out.println(shipDisplay);
-
-        } catch (Exception e) {
-            System.err.println("Error rendering compact enemy ship: " + e.getMessage());
-        }
-    }
-
-    private String getCompactComponentSymbol(Component comp) {
-        String className = comp.getClass().getSimpleName();
-
-        return switch (className) {
-            case "Cabine" -> "🛸";
-            case "SingleCannon" -> "🔫";
-            case "DoubleCannon" -> "🔫D";
-            case "SingleEngine" -> "🚂";
-            case "DoubleEngine" -> "🚂D";
-            case "BatteryComponent" -> "🔋";
-            case "Shield" -> "🛡";
-            case "StructuralModules" -> "⚙";
-            case "VitalSupport" -> "👽";
-            case "CargoHold" -> "📦";
-            case "Empty" -> "📦";
-            case "NotPlaceble" -> "◻️";
-            default -> " ";
-        };
     }
 
     private void renderWaitingScreen() {
@@ -194,7 +112,7 @@ public class TUIView {
                 }
                 case "Ship Building" -> {
                     try {
-                        ShipBuildingStateTUIView view = new ShipBuildingStateTUIView(player.getShip(), game.getLevel());
+                        ShipBuildingStateTUIView view = new ShipBuildingStateTUIView(game, player.getShip(), game.getLevel());
                         System.out.println(view.renderBookedComponent());
                         System.out.println(view.renderTookComponent());
                         System.out.println(view.renderAvailableCommands());

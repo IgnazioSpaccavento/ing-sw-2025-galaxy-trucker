@@ -24,6 +24,7 @@ import org.example.Network.RequestHandlers.DeselectDoubleEngineRequest;
 import org.example.Network.RequestHandlers.DrawCardRequest;
 import org.example.Network.RequestHandlers.FinishShipRequest;
 import org.example.Network.RequestHandlers.LeaveComponentRequest;
+import org.example.Network.RequestHandlers.LeaveDeckRequest;
 import org.example.Network.RequestHandlers.PassRequest;
 import org.example.Network.RequestHandlers.PickSmallDeckRequest;
 import org.example.Network.RequestHandlers.PutComponentRequest;
@@ -36,6 +37,8 @@ import org.example.Network.RequestHandlers.TakeBookedComponentRequest;
 import org.example.Network.RequestHandlers.TakeComponentRequest;
 import org.example.Network.RequestHandlers.ThrowComponentRequest;
 import org.example.Network.RequestHandlers.ThrowDicesRequest;
+import org.example.Network.RequestHandlers.ViewShipRequest;
+import org.example.Network.RequestHandlers.HideEnemyShipRequest;
 import org.example.Network.Server.VirtualServer;
 import org.example.Player;
 import org.example.View.TUI.TUIController;
@@ -175,6 +178,8 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
                 case "start" -> handleStartCommand(phrase, nickname);
                 case "throw" -> handleThrowCommand(phrase, nickname);
                 case "finish" -> handleFinishCommand(phrase, nickname);
+                case "view" -> handleViewCommand(phrase, nickname);
+                case "hide" -> handleHideCommand(phrase, nickname);
                 case "refresh" -> {
                     performImmediateSync();
                     ui.displayMessage("Manual refresh completed");
@@ -252,8 +257,20 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
                 }
             }).start();
 
+        } else if (phrase.length == 2 && phrase[1].equals("deck")) {
+            stub.createNewRequest(gameName, new LeaveDeckRequest(nickname));
+
+            new Thread(() -> {
+                try {
+                    Thread.sleep(150);
+                    performImmediateSync();
+                } catch (Exception e) {
+                    ui.displayError("Error syncing after leave deck: " + e.getMessage());
+                }
+            }).start();
+
         } else {
-            ui.displayError("Usage: leave component");
+            ui.displayError("Usage: 'leave component' or 'leave deck'");
         }
     }
 
@@ -451,10 +468,26 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
     private void handleThrowCommand(String[] phrase, String nickname) throws RemoteException {
         if (phrase.length == 2 && phrase[1].equals("dices")) {
             stub.createNewRequest(gameName, new ThrowDicesRequest(nickname));
-        } else if (phrase.length == 2 && phrase[1].equals("component")) {
-            stub.createNewRequest(gameName, new ThrowComponentRequest(nickname));
         } else {
             ui.displayError("Usage: throw dices");
+        }
+    }
+
+    private void handleViewCommand(String[] phrase, String nickname) throws RemoteException {
+        if (phrase.length == 3 && phrase[1].equals("ship")) {
+            stub.createNewRequest(gameName, new ViewShipRequest(nickname, phrase[2]));
+            scheduleDelayedSyncWithDelay(STANDARD_SYNC_DELAY);
+        } else {
+            ui.displayError("Usage: view ship <playerName>");
+        }
+    }
+
+    private void handleHideCommand(String[] phrase, String nickname) throws RemoteException {
+        if (phrase.length == 3 && phrase[1].equals("enemy") && phrase[2].equals("ship")) {
+            stub.createNewRequest(gameName, new HideEnemyShipRequest(nickname));
+            scheduleDelayedSyncWithDelay(STANDARD_SYNC_DELAY);
+        } else {
+            ui.displayError("Usage: hide enemy ship");
         }
     }
 

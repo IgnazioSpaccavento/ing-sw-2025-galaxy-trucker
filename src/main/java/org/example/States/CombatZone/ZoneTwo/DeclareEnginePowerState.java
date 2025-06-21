@@ -143,6 +143,19 @@ public class DeclareEnginePowerState extends CombatZoneState {
     }
 
     @Override
+    public void viewShip(Player player, String playerName) {
+        throw new IllegalStateException("Wrong State");
+    }
+
+    @Override
+    public void hideEnemyShip(Player player) {
+        throw new IllegalStateException("Wrong State");
+    }
+
+    @Override
+    public void leaveDeck(Player player) {throw new IllegalStateException("Wrong State");}
+
+    @Override
     public void throwComponent(Player player) {throw new IllegalStateException("Wrong State");}
 
     @Override

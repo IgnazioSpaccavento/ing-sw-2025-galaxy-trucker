@@ -61,6 +61,19 @@ public class ChooseToAttackState extends PiratesState{
     }
 
     @Override
+    public void viewShip(Player player, String playerName) {
+        throw new IllegalStateException("Wrong State");
+    }
+
+    @Override
+    public void hideEnemyShip(Player player) {
+        throw new IllegalStateException("Wrong State");
+    }
+
+    @Override
+    public void leaveDeck(Player player) {throw new IllegalStateException("Wrong State");}
+
+    @Override
     public void removeAstronaut(Player player, Cabine cabine) {throw new IllegalStateException("Wrong State");}
 
     @Override

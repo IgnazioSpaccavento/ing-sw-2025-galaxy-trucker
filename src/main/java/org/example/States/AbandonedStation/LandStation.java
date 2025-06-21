@@ -1,17 +1,20 @@
 package org.example.States.AbandonedStation;
 
-import org.example.AdventureCard.AbandonedStation;
-import org.example.AdventureCard.AdventureCard;
-import org.example.Components.*;
-import org.example.DataStructures.MutablePair;
-import org.example.Game;
-import org.example.Player;
-
-import java.awt.*;
+import java.awt.Color;
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
 import java.util.Deque;
 import java.util.List;
+
+import org.example.AdventureCard.AbandonedStation;
+import org.example.AdventureCard.AdventureCard;
+import org.example.Components.BatteryComponent;
+import org.example.Components.Cabine;
+import org.example.Components.CargoHold;
+import org.example.Components.DoubleCannon;
+import org.example.Components.DoubleEngine;
+import org.example.Game;
+import org.example.Player;
 
 public class LandStation extends AbandonedStationState {
     private final PropertyChangeSupport support = new PropertyChangeSupport(this);
@@ -59,6 +62,19 @@ public class LandStation extends AbandonedStationState {
         }
         support.firePropertyChange(null, null, null);
     }
+
+    @Override
+    public void viewShip(Player player, String playerName) {
+        throw new IllegalStateException("Wrong State");
+    }
+
+    @Override
+    public void hideEnemyShip(Player player) {
+        throw new IllegalStateException("Wrong State");
+    }
+
+    @Override
+    public void leaveDeck(Player player) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void throwComponent(Player player) {throw new IllegalStateException("Wrong State");}

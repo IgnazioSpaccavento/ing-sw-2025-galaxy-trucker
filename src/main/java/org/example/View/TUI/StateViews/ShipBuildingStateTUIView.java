@@ -2,24 +2,29 @@ package org.example.View.TUI.StateViews;
 
 import java.awt.Color;
 import java.util.List;
+import java.util.Map;
 
 import org.example.Components.Component;
 import org.example.EnumerationType.ConnectionType;
 import org.example.EnumerationType.Direction;
+import org.example.Game;
 import org.example.Network.DTO.ComponentData;
 import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Network.DTO.ShipBuildingStateSnapshot;
 import org.example.Player;
 import org.example.Ship.Ship;
+import org.example.View.TUI.ShipTUIView;
 import org.example.View.TUI.TUIRenderer;
 import org.example.View.TUI.TUIScreenBuffer;
 
 public class ShipBuildingStateTUIView implements StateTUIView {
     private final Ship ship;
     private final int level;
+    private final Game game;
     private ShipBuildingStateSnapshot shipBuildingSnapshot;
 
-    public ShipBuildingStateTUIView(Ship ship, int level) {
+    public ShipBuildingStateTUIView(Game game, Ship ship, int level) {
+        this.game = game;
         this.ship = ship;
         this.level = level;
         this.shipBuildingSnapshot = null;
@@ -41,16 +46,16 @@ public class ShipBuildingStateTUIView implements StateTUIView {
         // Ship construction header
         buffer.writeString(2, currentY, "=== SHIP CONSTRUCTION ===", TUIRenderer.COLOR_BRIGHT_CYAN);
         currentY += 2;
-
+        
         // Available cargo space
         List<Color> cargo = ship.getCargo();
         buffer.writeString(2, currentY, "Cargo: " + cargo.size() + " items", TUIRenderer.COLOR_WHITE);
         currentY += 2;
-
+        
         // Components section
         buffer.writeString(2, currentY, "Ship components:", TUIRenderer.COLOR_BRIGHT_CYAN);
         currentY++;
-
+        
         // Informazioni del giocatore
         if (currentY < maxY) {
             String playerInfo = String.format("Player: %s | Credits: %d | Astronauts: %d",
@@ -59,40 +64,289 @@ public class ShipBuildingStateTUIView implements StateTUIView {
             currentY += 2;
         }
 
+        // Verifica se il giocatore sta visualizzando una nave nemica
+        boolean isViewingEnemyShip = false;
+        String targetPlayerName = null;
+        if (shipBuildingSnapshot != null && 
+            shipBuildingSnapshot.getPlayerViewingShip() != null &&
+            shipBuildingSnapshot.getPlayerViewingShip().containsKey(player.getNickname())) {
+            
+            isViewingEnemyShip = true;
+            targetPlayerName = shipBuildingSnapshot.getPlayerViewingShip().get(player.getNickname());
+        }
+
+        if (isViewingEnemyShip && targetPlayerName != null) {
+            // Modalità visualizzazione nave nemica
+            renderEnemyShipView(buffer, currentY, maxY, player, targetPlayerName);
+        } else {
+            // Modalità normale
+            renderNormalView(buffer, currentY, maxY, player);
+        }
+    }
+
+    /**
+     * Renderizza la visualizzazione normale con tutti gli elementi
+     */
+    private void renderNormalView(TUIScreenBuffer buffer, int currentY, int maxY, Player player) {
         // Renderizza la nave e il componente preso side-by-side
         if (currentY < maxY - 15) {  // Ridotto da 40 a 15 per permettere il rendering
             renderShipAndTookComponent(buffer, currentY, maxY);
             currentY += 20;
         }
-
-        if (currentY < maxY - 8) {
+        
+        if (currentY < maxY - 8) { 
             buffer.writeString(2, currentY, "📦 Small Decks Available:", TUIRenderer.COLOR_YELLOW);
             currentY++;
 
-            // Usa le informazioni dai DTO se disponibili
-            int smallDecksCount = 4; // Default
-            if (shipBuildingSnapshot != null && shipBuildingSnapshot.getSmallDecksCount() != null) {
-                smallDecksCount = shipBuildingSnapshot.getSmallDecksCount().size();
-            }
+            // Verifica se il giocatore sta visualizzando un deck
+            if (shipBuildingSnapshot != null && 
+                shipBuildingSnapshot.getPlayerViewingDeck() != null &&
+                shipBuildingSnapshot.getPlayerViewingDeck().containsKey(player.getNickname())) {
+                
+                // Il giocatore sta visualizzando un deck - mostra il contenuto
+                int deckIndex = shipBuildingSnapshot.getPlayerViewingDeck().get(player.getNickname());
+                List<String> deckContent = shipBuildingSnapshot.getPlayerDeckView().get(player.getNickname());
+                
+                buffer.writeString(4, currentY, "🔍 Viewing Deck " + deckIndex + ":", TUIRenderer.COLOR_BRIGHT_YELLOW);
+                currentY++;
+                
+                if (deckContent != null && !deckContent.isEmpty()) {
+                    // Renderizza il contenuto del deck
+                    String deckDisplay = renderDeckContent(deckContent);
+                    String[] deckLines = deckDisplay.split("\n");
+                    for (String line : deckLines) {
+                        if (currentY >= maxY) break;
+                        buffer.writeString(6, currentY, line, TUIRenderer.COLOR_BRIGHT_WHITE);
+                        currentY++;
+                    }
+                } else {
+                    buffer.writeString(6, currentY, "Empty deck", TUIRenderer.COLOR_WHITE);
+                    currentY++;
+                }
+                
+                currentY++;
+                buffer.writeString(4, currentY, "💡 Use 'leave deck' to exit deck view", TUIRenderer.COLOR_GREEN);
+                currentY++;
+                
+            } else {
+                // Visualizzazione normale dei deck disponibili
+                int smallDecksCount = 4; // Default
+                if (shipBuildingSnapshot != null && shipBuildingSnapshot.getSmallDecksCount() != null) {
+                    smallDecksCount = shipBuildingSnapshot.getSmallDecksCount().size();
+                }
 
-            String smallDecksOutput = renderSmallDecks(smallDecksCount);
+                String smallDecksOutput = renderSmallDecks(smallDecksCount);
             String[] deckLines = smallDecksOutput.split("\n");
             for (String line : deckLines) {
                 if (currentY >= maxY) break;
                 buffer.writeString(4, currentY, line, TUIRenderer.COLOR_CYAN);
                 currentY++;
+                }
+                
+                // Mostra informazioni sui deck occupati
+                if (shipBuildingSnapshot != null && shipBuildingSnapshot.getDeckOwners() != null) {
+                    Map<Integer, String> deckOwners = shipBuildingSnapshot.getDeckOwners();
+                    if (!deckOwners.isEmpty()) {
+                        currentY++;
+                        buffer.writeString(4, currentY, "🔒 Decks in use:", TUIRenderer.COLOR_RED);
+                        currentY++;
+                        for (Map.Entry<Integer, String> entry : deckOwners.entrySet()) {
+                            if (currentY >= maxY) break;
+                            buffer.writeString(6, currentY, "Deck " + entry.getKey() + " - " + entry.getValue(), TUIRenderer.COLOR_RED);
+                            currentY++;
+                        }
+                    }
+                }
             }
-            currentY += 2;
+            currentY += 2;  
         }
 
         // Commands section (if there's space) - controllo ancora meno restrittivo
         if (currentY < maxY - 2) {  // Ridotto da 4 a 2
             buffer.writeString(2, currentY, "💡 Commands:", TUIRenderer.COLOR_BRIGHT_CYAN);
             currentY++;
-            if (currentY < maxY) buffer.writeString(4, currentY++, "take <component> - Take a component from the deck", TUIRenderer.COLOR_GREEN);
-            if (currentY < maxY) buffer.writeString(4, currentY++, "put <component> - Place a component on the ship", TUIRenderer.COLOR_GREEN);
+            
+            // Mostra comandi basati sullo stato del giocatore
+            if (shipBuildingSnapshot != null && 
+                shipBuildingSnapshot.getPlayerViewingDeck() != null &&
+                shipBuildingSnapshot.getPlayerViewingDeck().containsKey(player.getNickname())) {
+                // Il giocatore sta visualizzando un deck
+                if (currentY < maxY) buffer.writeString(4, currentY++, "leave deck - Exit the current deck view", TUIRenderer.COLOR_GREEN);
+            } else {
+                // Comandi normali
+                if (player.getShip().getTookComponent() != null) {
+                    if (currentY < maxY) buffer.writeString(4, currentY++, "put <position> - Place component (back/front/left/right)", TUIRenderer.COLOR_GREEN);
+                    if (currentY < maxY) buffer.writeString(4, currentY++, "discard - Discard the component in hand", TUIRenderer.COLOR_GREEN);
+                } else {
+                    if (currentY < maxY) buffer.writeString(4, currentY++, "take <index> - Take a component from uncovered", TUIRenderer.COLOR_GREEN);
+                    if (currentY < maxY) buffer.writeString(4, currentY++, "pick deck <index> - View contents of a small deck", TUIRenderer.COLOR_GREEN);
+                }
+                if (currentY < maxY) buffer.writeString(4, currentY++, "view ship <playerName> - View enemy ship in detail", TUIRenderer.COLOR_GREEN);
             if (currentY < maxY) buffer.writeString(4, currentY++, "ready - Finish building the ship", TUIRenderer.COLOR_GREEN);
         }
+    }
+
+        // Enemy Ships section - aggiungo la visualizzazione delle navi nemiche
+        if (currentY < maxY - 8 && game != null) {
+            currentY += 2;
+            buffer.writeString(2, currentY, "🚢 Other Players' Ships:", TUIRenderer.COLOR_BRIGHT_PURPLE);
+            currentY++;
+            
+            try {
+                // Crea un'istanza temporanea di ShipTUIView per utilizzare il metodo renderEnemyShips
+                ShipTUIView tempShipView = new ShipTUIView(player.getShip());
+                
+                // Ottieni la lista di tutti i giocatori
+                List<Player> allPlayers = game.getConnectedPlayersList();
+                List<Player> otherPlayers = new java.util.ArrayList<>();
+                
+                for (Player p : allPlayers) {
+                    if (!p.getNickname().equals(player.getNickname())) {
+                        otherPlayers.add(p);
+                    }
+                }
+                
+                if (otherPlayers.isEmpty()) {
+                    buffer.writeString(4, currentY, "No other players to display", TUIRenderer.COLOR_WHITE);
+                    currentY++;
+                } else {
+                    // Renderizza ogni nave nemica
+                    for (Player otherPlayer : otherPlayers) {
+                        if (currentY >= maxY - 6) break; // Lascia spazio per almeno una nave
+                        
+                        // Nome del giocatore
+                        buffer.writeString(4, currentY, "🎮 " + otherPlayer.getNickname() + "'s ship:", TUIRenderer.COLOR_BRIGHT_CYAN);
+                        currentY++;
+                        
+                        // Renderizza la nave compatta
+                        String compactShip = renderCompactEnemyShip(otherPlayer);
+                        String[] shipLines = compactShip.split("\n");
+                        
+                        for (String line : shipLines) {
+                            if (currentY >= maxY) break;
+                            buffer.writeString(6, currentY, line, TUIRenderer.COLOR_CYAN);
+                            currentY++;
+                        }
+                        
+                        currentY++; // Spazio tra le navi
+                    }
+                }
+                
+            } catch (Exception e) {
+                buffer.writeString(4, currentY, "Error displaying enemy ships: " + e.getMessage(), TUIRenderer.COLOR_RED);
+                currentY++;
+            }
+        }
+    }
+
+    /**
+     * Renderizza la visualizzazione dettagliata della nave nemica
+     */
+    private void renderEnemyShipView(TUIScreenBuffer buffer, int currentY, int maxY, Player player, String targetPlayerName) {
+        // Trova il giocatore target
+        Player targetPlayer = null;
+        if (game != null) {
+            for (Player p : game.getConnectedPlayersList()) {
+                if (p.getNickname().equals(targetPlayerName)) {
+                    targetPlayer = p;
+                    break;
+                }
+            }
+        }
+
+        if (targetPlayer == null) {
+            buffer.writeString(4, currentY, "❌ Player '" + targetPlayerName + "' not found", TUIRenderer.COLOR_RED);
+            currentY += 2;
+            buffer.writeString(4, currentY, "💡 Use 'hide enemy ship' to return to normal view", TUIRenderer.COLOR_GREEN);
+            return;
+        }
+
+        // Header per la visualizzazione dettagliata
+        buffer.writeString(2, currentY, "🔍 DETAILED VIEW - " + targetPlayerName + "'s Ship", TUIRenderer.COLOR_BRIGHT_YELLOW);
+        currentY += 2;
+
+        // Renderizza le due navi side-by-side
+        if (currentY < maxY - 15) {
+            renderTwoShipsSideBySide(buffer, currentY, maxY, player, targetPlayer);
+            currentY += 20;
+        }
+
+        // Comandi disponibili durante la visualizzazione
+        if (currentY < maxY - 2) {
+            buffer.writeString(2, currentY, "💡 Commands:", TUIRenderer.COLOR_BRIGHT_CYAN);
+            currentY++;
+            buffer.writeString(4, currentY, "hide enemy ship - Return to normal view", TUIRenderer.COLOR_GREEN);
+        }
+    }
+
+    /**
+     * Renderizza due navi affiancate (la propria a sinistra, quella nemica a destra)
+     */
+    private void renderTwoShipsSideBySide(TUIScreenBuffer buffer, int startY, int maxY, Player player, Player targetPlayer) {
+        // Renderizza la nave del giocatore sulla sinistra (colonna 4)
+        buffer.writeString(4, startY, "🚀 Your Ship (" + player.getNickname() + "):", TUIRenderer.COLOR_BRIGHT_BLUE);
+        
+        String[] playerShipLines = renderShipForPlayer(player).split("\n");
+        for (int i = 0; i < Math.min(playerShipLines.length, maxY - startY - 4); i++) {
+            buffer.writeString(4, startY + 2 + i, playerShipLines[i], TUIRenderer.COLOR_WHITE);
+        }
+
+        // Renderizza la nave del target sulla destra (colonna 80)
+        buffer.writeString(80, startY, "🎯 " + targetPlayer.getNickname() + "'s Ship:", TUIRenderer.COLOR_BRIGHT_RED);
+        
+        String[] targetShipLines = renderShipForPlayer(targetPlayer).split("\n");
+        for (int i = 0; i < Math.min(targetShipLines.length, maxY - startY - 4); i++) {
+            buffer.writeString(80, startY + 2 + i, targetShipLines[i], TUIRenderer.COLOR_CYAN);
+        }
+    }
+
+    /**
+     * Renderizza la nave di un giocatore specifico
+     */
+    private String renderShipForPlayer(Player player) {
+        if (player == null || player.getShip() == null) {
+            return "Ship not available";
+        }
+
+        Ship ship = player.getShip();
+        StringBuilder sb = new StringBuilder();
+
+        // Header con le coordinate delle colonne
+        sb.append("    ");
+        for (int col = 4; col <= 10; col++) {
+            sb.append("  ").append(col).append("  ");
+        }
+        sb.append("\n");
+
+        // Renderizza ogni riga della nave
+        for (int row = 5; row <= 9; row++) {
+            String[] rowLines = new String[]{"", "", ""};
+
+            rowLines[0] = "    ";
+            rowLines[1] = row + "   ";
+            rowLines[2] = "    ";
+
+            for (int col = 4; col <= 10; col++) {
+                org.example.Components.Component component = ship.getComponent(row, col);
+                if (component != null) {
+                    String[] compLines = renderComponent(component).split("\n");
+                    for (int i = 0; i < 3 && i < compLines.length; i++) {
+                        rowLines[i] += compLines[i];
+                    }
+                } else {
+                    // Spazio vuoto
+                    rowLines[0] += "     ";
+                    rowLines[1] += "     ";
+                    rowLines[2] += "     ";
+                }
+            }
+
+            for (String line : rowLines) {
+                sb.append(line).append("\n");
+            }
+        }
+
+        return sb.toString();
     }
 
     /**
@@ -163,26 +417,26 @@ public class ShipBuildingStateTUIView implements StateTUIView {
         }
 
         StringBuilder sb = new StringBuilder();
-
+        
         // Calcola dinamicamente quanti componenti possono entrare per riga
         int terminalWidth = 120 - 10; // 110 caratteri disponibili
         int componentWidth = 5; // Larghezza di un componente renderizzato
         int spaceBetweenComponents = 4; // Spazio tra i componenti
         int numberLabelWidth = 4; // Spazio per "XX: " prima di ogni componente
-
+        
         int totalWidthPerComponent = componentWidth + spaceBetweenComponents + numberLabelWidth;
         int componentsPerRow = Math.max(1, terminalWidth / totalWidthPerComponent);
-
+        
         int totalComponents = uncoveredComponents.size();
-
+        
         // Calcola quante righe servono
         int numberOfRows = (int) Math.ceil((double) totalComponents / componentsPerRow);
-
+        
         for (int rowIndex = 0; rowIndex < numberOfRows; rowIndex++) {
             int startIndex = rowIndex * componentsPerRow;
             int endIndex = Math.min(startIndex + componentsPerRow, totalComponents);
             int componentsInThisRow = endIndex - startIndex;
-
+            
             // Renderizza i componenti di questa riga
             String[] componentRenderings = new String[componentsInThisRow];
             for (int i = 0; i < componentsInThisRow; i++) {
@@ -193,7 +447,7 @@ public class ShipBuildingStateTUIView implements StateTUIView {
             // Dividi ogni componente in linee
             String[][] componentLines = new String[componentsInThisRow][];
             int maxLines = 0;
-
+            
             for (int i = 0; i < componentsInThisRow; i++) {
                 componentLines[i] = componentRenderings[i].split("\n");
                 maxLines = Math.max(maxLines, componentLines[i].length);
@@ -218,7 +472,7 @@ public class ShipBuildingStateTUIView implements StateTUIView {
                         // Riempi con spazi se il componente ha meno linee
                         sb.append("     ");  // 5 spazi (larghezza tipica di un componente)
                     }
-
+                    
                     if (compIndex < componentsInThisRow - 1) {
                         sb.append("    ");  // Spazio tra i componenti
                     }
@@ -420,52 +674,65 @@ public class ShipBuildingStateTUIView implements StateTUIView {
                   throw component           - Add the current component in the discarded components
                   choose part ship <index>
                 """;
-                if (level == 1) {
-                    result += "finish ship <position>    - Report that you have finished building the ship with the position that you want";
-                } else {
-                    result += "ready                     - Report that you have finished building the ship";
-                }
-                return result;
+        if (level == 1) {
+            result += "finish ship <position>    - Report that you have finished building the ship with the position that you want";
+        } else {
+            result += "ready                     - Report that you have finished building the ship";
+        }
+        // Controlla se il giocatore sta visualizzando un deck
+        if (shipBuildingSnapshot != null && 
+            shipBuildingSnapshot.getPlayerViewingDeck() != null &&
+            shipBuildingSnapshot.getPlayerViewingDeck().containsKey("currentPlayer")) { // Placeholder per il nickname del giocatore
+            result += "leave deck                - Exit the current deck view\n";
+        }
+        
+        result += "ready                     - Report that you have finished building the ship";
+        return result;  
     }
 
     public String renderSmallDecks(int numSmallDecks) {
         StringBuilder sb = new StringBuilder();
 
-        for (int i = 0; i < numSmallDecks && i < 3; i++) {
+        // Prima riga: bordi superiori
+        for (int i = 0; i < numSmallDecks; i++) {
             sb.append("┌─────────┐");
-            if (i < numSmallDecks - 1 && i < 2) {
+            if (i < numSmallDecks - 1) {
                 sb.append("  ");
             }
         }
         sb.append("\n");
 
-        for (int i = 0; i < numSmallDecks && i < 3; i++) {
+        // Seconda riga: spazi vuoti
+        for (int i = 0; i < numSmallDecks; i++) {
             sb.append("│         │");
-            if (i < numSmallDecks - 1 && i < 2) {
+            if (i < numSmallDecks - 1) {
                 sb.append("  ");
             }
         }
         sb.append("\n");
 
-        for (int i = 0; i < numSmallDecks && i < 3; i++) {
+        // Terza riga: numeri dei deck
+        for (int i = 0; i < numSmallDecks; i++) {
             sb.append("│    ").append(i).append("    │");
-            if (i < numSmallDecks - 1 && i < 2) {
+            if (i < numSmallDecks - 1) {
                 sb.append("  ");
             }
         }
         sb.append("\n");
 
-        for (int i = 0; i < numSmallDecks && i < 3; i++) {
+        // Quarta riga: spazi vuoti
+        for (int i = 0; i < numSmallDecks; i++) {
             sb.append("│         │");
-            if (i < numSmallDecks - 1 && i < 2) {
+            if (i < numSmallDecks - 1) {
                 sb.append("  ");
             }
         }
         sb.append("\n");
 
-        for (int i = 0; i < numSmallDecks && i < 3; i++) {
+        // Quinta riga: bordi inferiori
+        for (int i = 0; i < numSmallDecks; i++) {
             sb.append("└─────────┘");
-            if (i < numSmallDecks - 1 && i < 2) {
+            if (i < numSmallDecks - 1) {
                 sb.append("  ");
             }
         }
@@ -505,14 +772,14 @@ public class ShipBuildingStateTUIView implements StateTUIView {
         // Dividi ogni componente in linee
         String[][] componentLines = new String[componentRenderings.length][];
         int maxLines = 0;
-
+        
         for (int i = 0; i < componentRenderings.length; i++) {
             componentLines[i] = componentRenderings[i].split("\n");
             maxLines = Math.max(maxLines, componentLines[i].length);
         }
 
         StringBuilder sb = new StringBuilder();
-
+        
         // Prima riga: numeri dei componenti
         for (int i = 0; i < componentLines.length; i++) {
             sb.append("  ").append(i).append(":  ");
@@ -531,7 +798,7 @@ public class ShipBuildingStateTUIView implements StateTUIView {
                     // Riempi con spazi se il componente ha meno linee
                     sb.append("     ");  // 5 spazi (larghezza tipica di un componente)
                 }
-
+                
                 if (compIndex < componentLines.length - 1) {
                     sb.append("    ");  // Spazio tra i componenti
                 }
@@ -601,6 +868,149 @@ public class ShipBuildingStateTUIView implements StateTUIView {
             case "VitalSupport" -> "👽";
             case "CargoHold" -> "📦";
             default -> "⚙️";
+        };
+    }
+
+    /**
+     * Renderizza il contenuto di un deck selezionato
+     */
+    private String renderDeckContent(List<String> deckContent) {
+        if (deckContent == null || deckContent.isEmpty()) {
+            return "Empty deck";
+        }
+        
+        StringBuilder sb = new StringBuilder();
+        
+        // Calcola quante carte possono stare per riga
+        int terminalWidth = 80; // Larghezza disponibile
+        int cardWidth = 12; // Larghezza di una carta renderizzata
+        int spaceBetweenCards = 2; // Spazio tra le carte
+        int cardsPerRow = Math.max(1, terminalWidth / (cardWidth + spaceBetweenCards));
+        
+        int totalCards = deckContent.size();
+        int numberOfRows = (int) Math.ceil((double) totalCards / cardsPerRow);
+        
+        for (int rowIndex = 0; rowIndex < numberOfRows; rowIndex++) {
+            int startIndex = rowIndex * cardsPerRow;
+            int endIndex = Math.min(startIndex + cardsPerRow, totalCards);
+            
+            // Renderizza gli indici delle carte
+            for (int i = startIndex; i < endIndex; i++) {
+                sb.append(String.format("%2d: %-8s", i, deckContent.get(i)));
+                if (i < endIndex - 1) {
+                    sb.append("  ");
+                }
+            }
+            sb.append("\n");
+            
+            // Renderizza le carte graficamente
+            sb.append("┌──────────┐");
+            for (int i = startIndex + 1; i < endIndex; i++) {
+                sb.append("  ┌──────────┐");
+            }
+            sb.append("\n");
+            
+            for (int i = startIndex; i < endIndex; i++) {
+                String cardSymbol = getCardSymbol(deckContent.get(i));
+                sb.append("│    ").append(cardSymbol).append("    │");
+                if (i < endIndex - 1) {
+                    sb.append("  ");
+                }
+            }
+            sb.append("\n");
+            
+            sb.append("└──────────┘");
+            for (int i = startIndex + 1; i < endIndex; i++) {
+                sb.append("  └──────────┘");
+            }
+            sb.append("\n\n");
+        }
+        
+        return sb.toString();
+    }
+    
+    /**
+     * Ottiene il simbolo grafico per una carta basato sul nome
+     */
+    private String getCardSymbol(String cardName) {
+        if (cardName == null) return "?";
+        
+        return switch (cardName) {
+            case "Cabine" -> "🛸";
+            case "SingleCannon" -> "🔫";
+            case "DoubleCannon" -> "🔫D";
+            case "SingleEngine" -> "🚂";
+            case "DoubleEngine" -> "🚂D";
+            case "BatteryComponent" -> "🔋";
+            case "Shield" -> "🛡️";
+            case "StructuralModules" -> "⚙️";
+            case "VitalSupport" -> "👽";
+            case "CargoHold" -> "📦";
+            default -> "⚙️";
+        };
+    }
+
+    /**
+     * Renderizza una singola nave nemica in formato compatto
+     */
+    private String renderCompactEnemyShip(Player enemyPlayer) {
+        try {
+            if (enemyPlayer == null || enemyPlayer.getShip() == null) {
+                return "Ship not available";
+            }
+
+            Ship enemyShip = enemyPlayer.getShip();
+            Component[][] matrix = enemyShip.getShipMatrix();
+
+            StringBuilder shipDisplay = new StringBuilder();
+
+            for (int i = 5; i <= 9; i++) {
+                for (int j = 4; j <= 10; j++) {
+                    if (matrix != null && i < matrix.length && j < matrix[i].length) {
+                        Component comp = matrix[i][j];
+                        if (comp != null) {
+                            switch (comp.getId()) {
+                                case -1 -> shipDisplay.append("❌");
+                                case -2 -> shipDisplay.append("◻️");
+                                default -> shipDisplay.append(getCompactComponentSymbol(comp));
+                            }
+                        } else {
+                            shipDisplay.append("◻️");
+                        }
+                    } else {
+                        shipDisplay.append("◻️");
+                    }
+                }
+                shipDisplay.append("\n");
+            }
+            
+            return shipDisplay.toString();
+
+        } catch (Exception e) {
+            return "Error rendering ship: " + e.getMessage();
+        }
+    }
+
+    /**
+     * Ottiene il simbolo compatto per un componente nelle navi nemiche
+     */
+    private String getCompactComponentSymbol(Component comp) {
+        String className = comp.getClass().getSimpleName();
+
+        return switch (className) {
+            case "Cabine" -> "🛸";
+            case "SingleCannon" -> "🔫";
+            case "DoubleCannon" -> "🔫D";
+            case "SingleEngine" -> "🚂";
+            case "DoubleEngine" -> "🚂D";
+            case "BatteryComponent" -> "🔋";
+            case "Shield" -> "🛡";
+            case "StructuralModules" -> "⚙";
+            case "VitalSupport" -> "👽";
+            case "CargoHold" -> "📦";
+            case "Empty" -> "📦";
+            case "NotPlaceble" -> "◻️";
+            default -> " ";
         };
     }
 }

@@ -30,7 +30,6 @@ org/example/View/TUI/StateViews/RemoveAstronautStateTUIView.class
 org/example/States/Planets/PlanetsState.class
 org/example/Network/RequestHandlers/ChooseCabineRequest.class
 org/example/Network/RequestHandlers/ReadyRequest.class
-org/example/Components/.DS_Store
 org/example/States/Smugglers/VictorySmugglersState.class
 org/example/View/TUI/StateViews/AbandonedShipTUIView.class
 org/example/Ship/ShipOne.class
@@ -59,7 +58,6 @@ org/example/States/Pirates/SmallCannonFireState.class
 org/example/States/Pirates/DeclareCannonPowerState.class
 org/example/AdventureCard/OpenSpace.class
 org/example/View/TUI/StateViews/NoActionStateTUIView.class
-org/example/.DS_Store
 org/example/Network/RequestHandlers/PickSmallDeckRequest.class
 org/example/View/TUI/TUIView.class
 org/example/Network/RequestHandlers/ChoosePlanetRequest.class
@@ -81,7 +79,6 @@ org/example/States/AbandonedShip/RemoveAstronautState.class
 org/example/Player.class
 org/example/View/TUI/ShipTUIView.class
 org/example/EnumerationType/Direction.class
-org/example/Model/GameState/.LCKShipBuildingState.java~
 org/example/AdventureCard/Pirates.class
 org/example/Network/RequestHandlers/BookComponentRequest.class
 org/example/Network/RequestHandlers/FinishShipRequest.class
@@ -116,7 +113,6 @@ org/example/Network/RequestHandlers/DeselectDoubleEngineRequest.class
 org/example/Components/NotPlaceble.class
 org/example/Components/SingleCannon.class
 org/example/Network/RequestHandlers/ChooseBatteryRequest.class
-org/example/View/TUI/StateViews/ShipBuildingStateTUIView$1.class
 org/example/View/TUI/StateViews/DefeatSlaversStateTUIView.class
 org/example/Components/Shield.class
 org/example/States/Smugglers/ChooseToAttackState.class
@@ -126,15 +122,12 @@ org/example/AdventureCard/CombatZone$Cause.class
 org/example/Network/Client/DataConverter$1.class
 org/example/Network/Client/TCPClient$1.class
 org/example/States/AbandonedStation/LandStation.class
-.DS_Store
 org/example/States/Smugglers/DeclareCannonPowerState.class
 org/example/Network/TCPCommand/ModeSelection.class
 org/example/View/TUI/StateViews/LandShipTUIView.class
 org/example/Network/TCPCommand/ColorSelectionStart.class
 org/example/View/GUI/StateViews/ShipBuildingStateGUIView/ShipBuildingStateGUIController.class
 org/example/States/CombatZone/ZoneThree/DefendCannonFireState.class
-org/.DS_Store
-org/example/Network/.DS_Store
 org/example/Network/TCPCommand/SelectGame.class
 org/example/View/TUI/StateViews/DeclareCannonPowerStateSmugglersTUIView.class
 org/example/Network/Lobby/Lobby.class
@@ -170,12 +163,10 @@ org/example/States/CombatZone/DeclareCannonState.class
 org/example/AdventureCard/Epidemic.class
 org/example/Network/RequestHandlers/StartGameRequest.class
 org/example/Ship/ShipTwo.class
-org/example/States/AbandonedStation/.DS_Store
 org/example/View/TUI/StateViews/ChooseToAttackStateSlaversTUIView.class
 org/example/Components/StructuralModules.class
 org/example/View/TUI/StateViews/DefendSmallMeteorTUIView.class
 org/example/View/TUI/StateViews/BigCannonFireStateTUIView.class
-org/example/View/TUI/ShipTUIView$1.class
 org/example/Network/TCPCommand/TCPCommand.class
 org/example/AdventureCard/Planets.class
 org/example/States/Pirates/BigCannonFireState.class

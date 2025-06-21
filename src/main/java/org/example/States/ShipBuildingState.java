@@ -7,7 +7,9 @@ import java.beans.PropertyChangeSupport;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Stack;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
@@ -43,6 +45,14 @@ public class ShipBuildingState extends GameState {
     private boolean book = false;
     private List<List<Point>> shipPart;
     private boolean chooseShipPart = false;
+
+    // Nuovi campi per gestire i deck
+    private final Map<Integer, String> deckOwners = new HashMap<>(); // deckIndex -> playerNickname
+    private final Map<String, Integer> playerViewingDeck = new HashMap<>(); // playerNickname -> deckIndex
+    private final Map<String, List<AdventureCard>> playerDeckView = new HashMap<>(); // playerNickname -> deck content
+
+    // Gestione visualizzazione navi nemiche
+    private final Map<String, String> playerViewingShip = new HashMap<>(); // playerNickname -> targetPlayerName
 
     public ShipBuildingState(Game game) throws IOException, ParseException {
         super(game);
@@ -209,6 +219,28 @@ public class ShipBuildingState extends GameState {
                 }
                 shipBuildingSnapshot.setSmallDecksCount(decksCount);
             }
+            
+            // Popola le informazioni sui deck visualizzati dai giocatori
+            Map<Integer, String> deckOwnersSnapshot = new HashMap<>(deckOwners);
+            Map<String, Integer> playerViewingDeckSnapshot = new HashMap<>(playerViewingDeck);
+            Map<String, List<String>> playerDeckViewSnapshot = new HashMap<>();
+            
+            // Converte le AdventureCard in stringhe per il DTO
+            for (Map.Entry<String, List<AdventureCard>> entry : playerDeckView.entrySet()) {
+                List<String> cardNames = new ArrayList<>();
+                for (AdventureCard card : entry.getValue()) {
+                    cardNames.add(card != null ? card.getClass().getSimpleName() : "Unknown Card");
+                }
+                playerDeckViewSnapshot.put(entry.getKey(), cardNames);
+            }
+            
+            shipBuildingSnapshot.setDeckOwners(deckOwnersSnapshot);
+            shipBuildingSnapshot.setPlayerViewingDeck(playerViewingDeckSnapshot);
+            shipBuildingSnapshot.setPlayerDeckView(playerDeckViewSnapshot);
+            
+            // Popola le informazioni sulla visualizzazione delle navi nemiche
+            Map<String, String> playerViewingShipSnapshot = new HashMap<>(playerViewingShip);
+            shipBuildingSnapshot.setPlayerViewingShip(playerViewingShipSnapshot);
             
             // Aggiunge il snapshot specifico al snapshot generale
             snapshot.setShipBuildingStateSnapshot(shipBuildingSnapshot);
@@ -643,15 +675,137 @@ public class ShipBuildingState extends GameState {
             }
         }
 
+        // Controlla se il giocatore sta già visualizzando un deck
+        if (playerViewingDeck.containsKey(player.getNickname())) {
+            throw new IllegalStateException("You are already viewing a deck! Use 'leave deck' first.");
+        }
+
         if (deckIndex == 0)
             throw new IllegalArgumentException("This is a secret yet!");
         if (deckIndex > 3 || deckIndex < 0)
             throw new IllegalArgumentException("Not valid index of deck!");
 
-        game.notifyAllViews("playerAction", player.getNickname(), "pickDeck", "Deck " + deckIndex + " picked");
+        // Controlla se il deck è già occupato da un altro giocatore
+        if (deckOwners.containsKey(deckIndex)) {
+            String ownerNickname = deckOwners.get(deckIndex);
+            throw new IllegalStateException("Deck " + deckIndex + " is currently being viewed by " + ownerNickname);
+        }
+
+        // Assegna il deck al giocatore
+        deckOwners.put(deckIndex, player.getNickname());
+        playerViewingDeck.put(player.getNickname(), deckIndex);
+        
+        // Crea una copia del deck per il giocatore
+        List<AdventureCard> deckCopy = new ArrayList<>(smallDecks.get(deckIndex));
+        playerDeckView.put(player.getNickname(), deckCopy);
+
+        game.notifyAllViews("playerAction", player.getNickname(), "pickDeck", "Deck " + deckIndex + " picked and is now being viewed");
+        
+        // Forza l'aggiornamento immediato degli snapshot
+        game.forceSnapshotUpdate(player.getNickname(), "pickDeck");
 
         support.firePropertyChange("deckPicked", null, deckIndex);
-        return smallDecks.get(deckIndex);
+        return deckCopy;
+    }
+
+    /**
+     * Metodo per lasciare la visualizzazione del deck corrente
+     */
+    public void leaveDeck(Player player) {
+        if (player == null) {
+            System.err.println("Player is null in leaveDeck");
+            return;
+        }
+
+        String playerNickname = player.getNickname();
+
+        // Verifica se il giocatore sta effettivamente visualizzando un deck
+        if (!playerViewingDeck.containsKey(playerNickname)) {
+            System.out.println("You are not currently viewing any deck.");
+            return;
+        }
+
+        // Ottieni l'indice del deck che il giocatore stava visualizzando
+        int deckIndex = playerViewingDeck.get(playerNickname);
+
+        // Rimuovi il giocatore dalla visualizzazione del deck
+        playerViewingDeck.remove(playerNickname);
+        playerDeckView.remove(playerNickname);
+
+        // Libera il deck
+        deckOwners.remove(deckIndex);
+
+        System.out.println("You have left the deck view.");
+
+        // Notifica il cambiamento dello stato per aggiornare l'interfaccia
+        support.firePropertyChange("deckViewChanged", null, playerNickname);
+    }
+
+    @Override
+    public void viewShip(Player player, String targetPlayerName) {
+        if (player == null) {
+            System.err.println("Player is null in viewShip");
+            return;
+        }
+
+        if (targetPlayerName == null || targetPlayerName.trim().isEmpty()) {
+            System.out.println("Please specify a valid player name.");
+            return;
+        }
+
+        String playerNickname = player.getNickname();
+
+        // Verifica che il giocatore target esista
+        Player targetPlayer = null;
+        for (Player p : game.getConnectedPlayersList()) {
+            if (p.getNickname().equals(targetPlayerName)) {
+                targetPlayer = p;
+                break;
+            }
+        }
+
+        if (targetPlayer == null) {
+            System.out.println("Player '" + targetPlayerName + "' not found.");
+            return;
+        }
+
+        // Non permettere di visualizzare la propria nave
+        if (targetPlayer.getNickname().equals(playerNickname)) {
+            System.out.println("You cannot view your own ship. Use the normal interface.");
+            return;
+        }
+
+        // Imposta la visualizzazione della nave nemica
+        playerViewingShip.put(playerNickname, targetPlayerName);
+
+        System.out.println("Now viewing " + targetPlayerName + "'s ship. Use 'hide enemy ship' to return to normal view.");
+
+        // Notifica il cambiamento dello stato per aggiornare l'interfaccia
+        support.firePropertyChange("shipViewChanged", null, playerNickname);
+    }
+
+    @Override
+    public void hideEnemyShip(Player player) {
+        if (player == null) {
+            System.err.println("Player is null in hideEnemyShip");
+            return;
+        }
+
+        String playerNickname = player.getNickname();
+
+        // Verifica se il giocatore sta effettivamente visualizzando una nave nemica
+        if (!playerViewingShip.containsKey(playerNickname)) {
+            System.out.println("You are not currently viewing any enemy ship.");
+            return;
+        }
+
+        // Rimuovi la visualizzazione della nave nemica
+        playerViewingShip.remove(playerNickname);
+
+        System.out.println("Returned to normal view.");
+
+        // Notifica il cambiamento dello stato per aggiornare l'interfaccia
+        support.firePropertyChange("shipViewChanged", null, playerNickname);
     }
 
     @Override

@@ -69,6 +69,9 @@ public class DeclareCannonState extends CombatZoneState {
     }
 
     @Override
+    public void leaveDeck(Player player) {throw new IllegalStateException("Wrong State");}
+
+    @Override
     public void chooseBattery(Player player, BatteryComponent batteryComponent) {
         if(ready.contains(player)){
             throw new IllegalStateException(player.getNickname() + ", you can't add battery when you are ready");
@@ -192,6 +195,16 @@ public class DeclareCannonState extends CombatZoneState {
             }
         }
         return result;
+    }
+
+    @Override
+    public void viewShip(Player player, String playerName) {
+        throw new IllegalStateException("Wrong State");
+    }
+
+    @Override
+    public void hideEnemyShip(Player player) {
+        throw new IllegalStateException("Wrong State");
     }
 
     @Override

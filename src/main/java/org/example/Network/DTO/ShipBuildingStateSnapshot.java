@@ -2,7 +2,9 @@ package org.example.Network.DTO;
 
 import java.io.Serializable;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * DTO specifico per ShipBuildingState contenente tutti gli attributi necessari per la TUI
@@ -19,10 +21,22 @@ public class ShipBuildingStateSnapshot implements Serializable {
     private int level;
     private List<Integer> smallDecksCount; // Numero di carte in ogni small deck
     
+    // Nuovi campi per gestire i deck visualizzati
+    private Map<Integer, String> deckOwners; // Mappa deck index -> nickname giocatore
+    private Map<String, Integer> playerViewingDeck; // Mappa nickname -> deck index
+    private Map<String, List<String>> playerDeckView; // Mappa nickname -> contenuto deck
+    
+    // Campo per gestire la visualizzazione delle navi nemiche
+    private Map<String, String> playerViewingShip; // Mappa nickname -> nickname nave visualizzata
+    
     public ShipBuildingStateSnapshot() {
         this.uncoveredComponents = new ArrayList<>();
         this.initialRanking = new ArrayList<>();
         this.smallDecksCount = new ArrayList<>();
+        this.deckOwners = new HashMap<>();
+        this.playerViewingDeck = new HashMap<>();
+        this.playerDeckView = new HashMap<>();
+        this.playerViewingShip = new HashMap<>();
         this.componentsCount = 0;
         this.secondTimerFinished = false;
         this.thirdTimerStarted = false;
@@ -95,6 +109,39 @@ public class ShipBuildingStateSnapshot implements Serializable {
         this.smallDecksCount = smallDecksCount != null ? smallDecksCount : new ArrayList<>();
     }
     
+    // Getters e Setters per i nuovi campi
+    public Map<Integer, String> getDeckOwners() {
+        return deckOwners;
+    }
+    
+    public void setDeckOwners(Map<Integer, String> deckOwners) {
+        this.deckOwners = deckOwners != null ? deckOwners : new HashMap<>();
+    }
+    
+    public Map<String, Integer> getPlayerViewingDeck() {
+        return playerViewingDeck;
+    }
+    
+    public void setPlayerViewingDeck(Map<String, Integer> playerViewingDeck) {
+        this.playerViewingDeck = playerViewingDeck != null ? playerViewingDeck : new HashMap<>();
+    }
+    
+    public Map<String, List<String>> getPlayerDeckView() {
+        return playerDeckView;
+    }
+    
+    public void setPlayerDeckView(Map<String, List<String>> playerDeckView) {
+        this.playerDeckView = playerDeckView != null ? playerDeckView : new HashMap<>();
+    }
+    
+    public Map<String, String> getPlayerViewingShip() {
+        return playerViewingShip;
+    }
+    
+    public void setPlayerViewingShip(Map<String, String> playerViewingShip) {
+        this.playerViewingShip = playerViewingShip != null ? playerViewingShip : new HashMap<>();
+    }
+    
     @Override
     public String toString() {
         return "ShipBuildingStateSnapshot{" +
@@ -106,6 +153,10 @@ public class ShipBuildingStateSnapshot implements Serializable {
                 ", timeOut=" + timeOut +
                 ", level=" + level +
                 ", smallDecksCount=" + smallDecksCount +
+                ", deckOwners=" + deckOwners +
+                ", playerViewingDeck=" + playerViewingDeck +
+                ", playerDeckView=" + playerDeckView.keySet() +
+                ", playerViewingShip=" + playerViewingShip +
                 '}';
     }
 } 

@@ -2,10 +2,13 @@ package org.example.View.TUI;
 
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
+import java.util.ArrayList;
+import java.util.List;
 
 import org.example.Components.Component;
 import org.example.EnumerationType.ConnectionType;
 import org.example.EnumerationType.Direction;
+import org.example.Player;
 import org.example.Ship.Ship;
 
 /**
@@ -186,5 +189,97 @@ public class ShipTUIView implements PropertyChangeListener {
     @Override
     public void propertyChange(PropertyChangeEvent evt) {
 
+    }
+
+    /**
+     * Renders all enemy ships in a compact format
+     */
+    public void renderEnemyShips(List<Player> allPlayers, String currentPlayerNickname) {
+        try {
+            List<Player> otherPlayers = new ArrayList<>();
+
+            for (Player p : allPlayers) {
+                if (!p.getNickname().equals(currentPlayerNickname)) {
+                    otherPlayers.add(p);
+                }
+            }
+
+            if (otherPlayers.isEmpty()) {
+                System.out.println("No other players to display");
+                return;
+            }
+
+            for (Player otherPlayer : otherPlayers) {
+                System.out.println("\n" + otherPlayer.getNickname() + "'s ship:");
+                renderCompactEnemyShip(otherPlayer);
+            }
+
+        } catch (Exception e) {
+            System.err.println("Error rendering enemy ships: " + e.getMessage());
+        }
+    }
+
+    /**
+     * Renders a single enemy ship in compact format
+     */
+    private void renderCompactEnemyShip(Player enemyPlayer) {
+        try {
+            if (enemyPlayer == null || enemyPlayer.getShip() == null) {
+                System.out.println("Ship not available");
+                return;
+            }
+
+            Ship enemyShip = enemyPlayer.getShip();
+            Component[][] matrix = enemyShip.getShipMatrix();
+
+            StringBuilder shipDisplay = new StringBuilder();
+
+            for (int i = 5; i <= 9; i++) {
+                for (int j = 4; j <= 10; j++) {
+                    if (matrix != null && i < matrix.length && j < matrix[i].length) {
+                        Component comp = matrix[i][j];
+                        if (comp != null) {
+                            switch (comp.getId()) {
+                                case -1 -> shipDisplay.append("❌");
+                                case -2 -> shipDisplay.append("◻️");
+                                default -> shipDisplay.append(getCompactComponentSymbol(comp));
+                            }
+                        } else {
+                            shipDisplay.append("◻️");
+                        }
+                    } else {
+                        shipDisplay.append("◻️");
+                    }
+                }
+                shipDisplay.append("\n");
+            }
+            System.out.println(shipDisplay);
+
+        } catch (Exception e) {
+            System.err.println("Error rendering compact enemy ship: " + e.getMessage());
+        }
+    }
+
+    /**
+     * Gets the compact symbol for a component in enemy ship view
+     */
+    private String getCompactComponentSymbol(Component comp) {
+        String className = comp.getClass().getSimpleName();
+
+        return switch (className) {
+            case "Cabine" -> "🛸";
+            case "SingleCannon" -> "🔫";
+            case "DoubleCannon" -> "🔫D";
+            case "SingleEngine" -> "🚂";
+            case "DoubleEngine" -> "🚂D";
+            case "BatteryComponent" -> "🔋";
+            case "Shield" -> "🛡";
+            case "StructuralModules" -> "⚙";
+            case "VitalSupport" -> "👽";
+            case "CargoHold" -> "📦";
+            case "Empty" -> "📦";
+            case "NotPlaceble" -> "◻️";
+            default -> " ";
+        };
     }
 }

@@ -347,7 +347,7 @@ public class TUIRenderer {
             switch (stateName) {
                 case "Ship Building":
                     ShipBuildingStateTUIView shipBuildingView =
-                        new ShipBuildingStateTUIView(player.getShip(), game.getLevel());
+                        new ShipBuildingStateTUIView(game, player.getShip(), game.getLevel());
                     
                     // Passa sempre lo snapshot se disponibile
                     if (serverSnapshot != null) {

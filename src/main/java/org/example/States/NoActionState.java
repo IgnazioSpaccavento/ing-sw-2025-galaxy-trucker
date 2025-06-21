@@ -1,7 +1,6 @@
 package org.example.States;
 
 import java.awt.Color;
-import java.awt.Point;
 import java.util.List;
 
 import org.example.AdventureCard.AdventureCard;
@@ -10,7 +9,6 @@ import org.example.Components.Cabine;
 import org.example.Components.CargoHold;
 import org.example.Components.DoubleCannon;
 import org.example.Components.DoubleEngine;
-import org.example.DataStructures.MutablePair;
 import org.example.Game;
 import org.example.GameState;
 import org.example.Network.DTO.GameStateSnapshot;
@@ -48,6 +46,19 @@ public class NoActionState extends GameState {
             System.err.println("Error populating NoActionState snapshot: " + e.getMessage());
         }
     }
+
+    @Override
+    public void viewShip(Player player, String playerName) {
+        throw new IllegalStateException("Wrong State");
+    }
+
+    @Override
+    public void hideEnemyShip(Player player) {
+        throw new IllegalStateException("Wrong State");
+    }
+
+    @Override
+    public void leaveDeck(Player player) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void activate(Player player, BatteryComponent battery) {throw new IllegalStateException("Wrong State");}

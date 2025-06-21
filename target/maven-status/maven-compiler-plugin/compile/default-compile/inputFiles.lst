@@ -40,6 +40,7 @@
 /Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Network/TCPCommand/ModeSelection.java
 /Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/States/AbandonedShip/RemoveAstronautState.java
 /Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/View/TUI/StateViews/RemoveCargoStateTUIView.java
+/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Network/RequestHandlers/ViewShipRequest.java
 /Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/View/TUI/TUIController.java
 /Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/View/TUI/StateViews/LandPlanetTUIView.java
 /Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/View/TUI/StateViews/DrawCardStateTUIView.java
@@ -53,6 +54,7 @@
 /Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Main/ClientMain.java
 /Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/AdventureCard/ExternalAttack/Meteor.java
 /Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/States/CombatZone/ZoneTwo/RemoveCargoState.java
+/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Network/RequestHandlers/LeaveDeckRequest.java
 /Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Components/VitalSupport.java
 /Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/AdventureCard/MeteorSwarm.java
 /Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Network/RequestHandlers/ChoosePartShipRequest.java
@@ -91,6 +93,7 @@
 /Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Network/RequestHandlers/ActivateRequest.java
 /Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/States/OpenSpace/ActivateEngineState.java
 /Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Network/RequestHandlers/ChooseDoubleEngineRequest.java
+/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Network/RequestHandlers/HideEnemyShipRequest.java
 /Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Components/NotPlaceble.java
 /Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/AdventureCard/CombatZone.java
 /Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Network/RequestHandlers/PassRequest.java
