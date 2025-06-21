@@ -22,7 +22,6 @@ org\example\States\AbandonedStation\AbandonedStationState.class
 org\example\Network\RequestHandlers\RemoveBatteryRequest.class
 org\example\Main\ServerManager.class
 org\example\States\Smugglers\SmugglersState.class
-org\example\Network\RequestHandlers\DeclareDoubleCannon2Request.class
 org\example\View\TUI\ShipTUIView$1.class
 org\example\States\AbandonedShip\RemoveAstronautState.class
 org\example\AdventureCard\OpenSpace.class
@@ -62,9 +61,7 @@ org\example\States\Smugglers\DeclareCannonPowerState.class
 org\example\Network\DTO\GameStateSnapshot.class
 org\example\States\CombatZone\ZoneTwo\ChooseAstronautState.class
 org\example\States\MeteorSwarm\MeteorSwarmState.class
-org\example\Network\RequestHandlers\DeselectDoubleCannonRequest.class
 org\example\States\Smugglers\ChooseToAttackState.class
-org\example\Network\RequestHandlers\AddBatteryRequest.class
 org\example\GameStartHelpers\SetGame.class
 org\example\States\Slavers\DefeatSlaversState.class
 org\example\States\CombatZone\ZoneTwo\RemoveCargoState.class

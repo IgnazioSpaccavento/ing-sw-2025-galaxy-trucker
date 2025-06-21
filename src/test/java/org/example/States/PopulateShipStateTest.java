@@ -107,6 +107,7 @@ public class PopulateShipStateTest {
         assertThrows(IllegalStateException.class, () -> state.chooseDoubleEngine(player, null, null));
         assertThrows(IllegalStateException.class, () -> state.choosePlanet(player, 1));
         assertThrows(IllegalStateException.class, () -> state.chooseToAttack(player, true));
+        assertThrows(IllegalStateException.class, () -> state.chooseBattery(player, null));
         assertThrows(IllegalStateException.class, () -> state.declareDoubleCannon(player, null));
         assertThrows(IllegalStateException.class, () -> state.deselectDoubleEngine(player, null));
         assertThrows(IllegalStateException.class, () -> state.drawCard(player));

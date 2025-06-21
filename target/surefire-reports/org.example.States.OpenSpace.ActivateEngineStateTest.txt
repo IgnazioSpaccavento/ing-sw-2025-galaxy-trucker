@@ -1,16 +1,20 @@
 -------------------------------------------------------------------------------
 Test set: org.example.States.OpenSpace.ActivateEngineStateTest
 -------------------------------------------------------------------------------
-Tests run: 6, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.011 s <<< FAILURE! -- in org.example.States.OpenSpace.ActivateEngineStateTest
-org.example.States.OpenSpace.ActivateEngineStateTest.chooseDoubleEngineTest -- Time elapsed: 0.003 s <<< FAILURE!
-org.opentest4j.AssertionFailedError: expected: <Not your time to choose!> but was: <Already ready!>
-	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
-	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
-	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
-	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:182)
-	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:177)
-	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1145)
-	at org.example.States.OpenSpace.ActivateEngineStateTest.chooseDoubleEngineTest(ActivateEngineStateTest.java:123)
+Tests run: 12, Failures: 0, Errors: 2, Skipped: 0, Time elapsed: 0.560 s <<< FAILURE! -- in org.example.States.OpenSpace.ActivateEngineStateTest
+org.example.States.OpenSpace.ActivateEngineStateTest.testConstructorWithEliminatedPlayer -- Time elapsed: 0.036 s <<< ERROR!
+java.lang.NullPointerException: Cannot invoke "org.example.Game.lostPlayer(org.example.Player)" because "this.game" is null
+	at org.example.AdventureCard.OpenSpace.nextState(OpenSpace.java:37)
+	at org.example.States.OpenSpace.ActivateEngineState.<init>(ActivateEngineState.java:57)
+	at org.example.States.OpenSpace.ActivateEngineStateTest.testConstructorWithEliminatedPlayer(ActivateEngineStateTest.java:248)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+
+org.example.States.OpenSpace.ActivateEngineStateTest.testChooseBattery -- Time elapsed: 0.009 s <<< ERROR!
+java.lang.IllegalStateException: Kim, you don't have selected the same number of batteries and Double cannons
+	at org.example.States.OpenSpace.ActivateEngineState.ready(ActivateEngineState.java:115)
+	at org.example.States.OpenSpace.ActivateEngineStateTest.testChooseBattery(ActivateEngineStateTest.java:222)
 	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
 	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
 	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)

@@ -126,14 +126,14 @@ class DeclareEnginePowerStateTest {
 
         // Verifica che il motore sia stato aggiunto e la potenza sia aumentata
         assertEquals(1, declareEnginePowerState.engine.get(player1).size());
-        assertEquals(3.0, declareEnginePowerState.power.get(player1)); // 1 (iniziale) + 2 (motore FUNCTION)
+        assertEquals(2, declareEnginePowerState.power.get(player1)); // 1 (iniziale) + 2 (motore FUNCTION)
         
         // Test deselezione dello stesso motore
         assertDoesNotThrow(() -> declareEnginePowerState.deselectDoubleEngine(player1, doubleEngine1));
         
         // Verifica che il motore sia stato rimosso e la potenza sia diminuita
         assertEquals(0, declareEnginePowerState.engine.get(player1).size());
-        assertEquals(1.0, declareEnginePowerState.power.get(player1)); // Torna al valore iniziale
+        assertEquals(1, declareEnginePowerState.power.get(player1)); // Torna al valore iniziale
         
         // Test selezione motore (SMOOTH)
         assertDoesNotThrow(() -> declareEnginePowerState.deselectDoubleEngine(player2, doubleEngine2));
@@ -171,14 +171,14 @@ class DeclareEnginePowerStateTest {
     
     @Test
     void playerSelectionLogic() {
-        assertEquals(1.0, declareEnginePowerState.power.get(player1));
+        assertEquals(1, declareEnginePowerState.power.get(player1));
 
         declareEnginePowerState.deselectDoubleEngine(player1, doubleEngine1);
-        assertEquals(3.0, declareEnginePowerState.power.get(player1));
+        assertEquals(3, declareEnginePowerState.power.get(player1));
 
         declareEnginePowerState.deselectDoubleEngine(player2, doubleEngine2);
 
-        Double minPower = Double.MAX_VALUE;
+        int minPower = Integer.MAX_VALUE;
         Player playerWithMinPower = null;
         
         for (Player p : declareEnginePowerState.power.keySet()) {
@@ -193,15 +193,15 @@ class DeclareEnginePowerStateTest {
         declareEnginePowerState.deselectDoubleEngine(player2, doubleEngine2);
 
         
-        minPower = Double.MAX_VALUE;
+        minPower = Integer.MAX_VALUE;
         playerWithMinPower = null;
         int minRankingPosition = Integer.MAX_VALUE;
         
         for (int i = 0; i < game.getRanking().size(); i++) {
             Player p = game.getRanking().get(i).getKey();
-            Double powerValue = declareEnginePowerState.power.get(p);
+            int powerValue = declareEnginePowerState.power.get(p);
             
-            if (powerValue < minPower || (powerValue.equals(minPower) && i < minRankingPosition)) {
+            if (powerValue < minPower || (powerValue == minPower && i < minRankingPosition)) {
                 minPower = powerValue;
                 playerWithMinPower = p;
                 minRankingPosition = i;

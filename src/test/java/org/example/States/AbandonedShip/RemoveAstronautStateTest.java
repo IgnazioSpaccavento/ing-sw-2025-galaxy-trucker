@@ -128,6 +128,7 @@ class RemoveAstronautStateTest {
         assertThrows(IllegalStateException.class, () -> state.addAstronaut(player1, null));
         assertThrows(IllegalStateException.class, () -> state.addCargo(player1, Color.RED, null));
         assertThrows(IllegalStateException.class, () -> state.bookComponent(player1));
+        assertThrows(IllegalStateException.class, () -> state.chooseBattery(player1, null));
         assertThrows(IllegalStateException.class, () -> state.chooseDoubleEngine(player1, null, null));
         assertThrows(IllegalStateException.class, () -> state.choosePlanet(player1, 1));
         assertThrows(IllegalStateException.class, () -> state.chooseToAttack(player1, true));

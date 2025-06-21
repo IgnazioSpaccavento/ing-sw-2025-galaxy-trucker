@@ -78,6 +78,7 @@ public class ChooseToAttackStateTest {
         assertThrows(IllegalStateException.class, () -> state.addAstronaut(player, null));
         assertThrows(IllegalStateException.class, () -> state.addCargo(player, Color.RED, null));
         assertThrows(IllegalStateException.class, () -> state.bookComponent(player));
+        assertThrows(IllegalStateException.class, () -> state.chooseBattery(player, null));
         assertThrows(IllegalStateException.class, () -> state.chooseCabine(player, null));
         assertThrows(IllegalStateException.class, () -> state.chooseDoubleEngine(player, null, null));
         assertThrows(IllegalStateException.class, () -> state.choosePlanet(player, 1));

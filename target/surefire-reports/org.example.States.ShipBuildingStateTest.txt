@@ -1,22 +1,4 @@
 -------------------------------------------------------------------------------
 Test set: org.example.States.ShipBuildingStateTest
 -------------------------------------------------------------------------------
-Tests run: 12, Failures: 2, Errors: 0, Skipped: 0, Time elapsed: 0.142 s <<< FAILURE! -- in org.example.States.ShipBuildingStateTest
-org.example.States.ShipBuildingStateTest.testPutComponentSuccess -- Time elapsed: 0.003 s <<< FAILURE!
-org.opentest4j.AssertionFailedError: Expected java.lang.IllegalArgumentException to be thrown, but nothing was thrown.
-	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:152)
-	at org.junit.jupiter.api.AssertThrows.assertThrows(AssertThrows.java:73)
-	at org.junit.jupiter.api.AssertThrows.assertThrows(AssertThrows.java:35)
-	at org.junit.jupiter.api.Assertions.assertThrows(Assertions.java:3115)
-	at org.example.States.ShipBuildingStateTest.testPutComponentSuccess(ShipBuildingStateTest.java:122)
-	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
-	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
-	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
-
-org.example.States.ShipBuildingStateTest.testTakeComponentAndLeaveComponent -- Time elapsed: 0.003 s <<< FAILURE!
-java.lang.AssertionError
-	at org.example.States.ShipBuildingStateTest.testTakeComponentAndLeaveComponent(ShipBuildingStateTest.java:55)
-	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
-	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
-	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
-
+Tests run: 49, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.913 s -- in org.example.States.ShipBuildingStateTest

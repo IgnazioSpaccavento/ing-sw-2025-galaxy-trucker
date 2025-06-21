@@ -138,6 +138,7 @@ class LandPlanetTest {
         assertThrows(IllegalStateException.class, () -> state.activate(player1, null));
         assertThrows(IllegalStateException.class, () -> state.addAstronaut(player1, null));
         assertThrows(IllegalStateException.class, () -> state.bookComponent(player1));
+        assertThrows(IllegalStateException.class, () -> state.chooseBattery(player1, null));
         assertThrows(IllegalStateException.class, () -> state.chooseCabine(player1, null));
         assertThrows(IllegalStateException.class, () -> state.chooseDoubleEngine(player1, null, null));
         assertThrows(IllegalStateException.class, () -> state.chooseToAttack(player1, true));

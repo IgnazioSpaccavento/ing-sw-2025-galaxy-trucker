@@ -107,6 +107,7 @@ class DefendCannonFireStateTest {
         assertThrows(IllegalStateException.class, () -> defendCannonFireState.addAstronaut(player1, null));
         assertThrows(IllegalStateException.class, () -> defendCannonFireState.addCargo(player1, Color.RED, null));
         assertThrows(IllegalStateException.class, () -> defendCannonFireState.bookComponent(player1));
+        assertThrows(IllegalStateException.class, () -> defendCannonFireState.chooseBattery(player1, null));
         assertThrows(IllegalStateException.class, () -> defendCannonFireState.chooseDoubleEngine(player1, null, null));
         assertThrows(IllegalStateException.class, () -> defendCannonFireState.choosePlanet(player1, 1));
         assertThrows(IllegalStateException.class, () -> defendCannonFireState.chooseToAttack(player1, true));

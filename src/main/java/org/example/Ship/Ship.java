@@ -71,12 +71,12 @@ public abstract class Ship{
     public int getBookableComponent(){return bookableComponent;}
 
     public void bookComponent(Component component){
-        bookableComponent--;
         if (bookedComponents.getFirst() == null) {
             bookedComponents.set(0, component);
         } else {
             bookedComponents.set(1, component);
         }
+        bookableComponent--;
     }
 
     public List<Component> getBookedComponents(){return bookedComponents;}
@@ -329,8 +329,8 @@ public abstract class Ship{
         return result;
     }
 
-    public double getSingleEngineStrength(){
-        double result = 0;
+    public int getSingleEngineStrength(){
+        int result = 0;
         List<MutablePair<Component, Point>> listEngines = getComponentType(SingleEngine.class);
         result += listEngines.size();
         return result;

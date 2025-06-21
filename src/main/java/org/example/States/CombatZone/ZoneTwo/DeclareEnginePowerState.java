@@ -20,7 +20,7 @@ public class DeclareEnginePowerState extends CombatZoneState {
     private final PropertyChangeSupport support = new PropertyChangeSupport(this);
     public final HashMap<Player, List<MutablePair<BatteryComponent, Integer>>> battery;
     public final HashMap<Player, List<DoubleEngine>> engine;
-    public final HashMap<Player, Double> power;
+    public final HashMap<Player, Integer> power;
     public final List<Player> ready;
 
     public DeclareEnginePowerState(Game game, CombatZone card) {
@@ -35,8 +35,15 @@ public class DeclareEnginePowerState extends CombatZoneState {
             engine.put(player, new ArrayList<>());
             battery.put(player, new ArrayList<>());
             if(player.getShip().getComponentType(DoubleEngine.class).isEmpty()){
+                if (power.get(player) > 0) {
+                    power.put(player, power.get(player) + player.getShip().getBrownAlien());
+                }
                 ready.add(player);
             }
+        }
+        if (ready.size() == game.getRanking().size()) {
+            card.setPlayerTwo(getLessEnginePower());
+            card.nextState();
         }
     }
 
@@ -78,21 +85,13 @@ public class DeclareEnginePowerState extends CombatZoneState {
         for(DoubleEngine d: engines){
             if(engineComponent.equals(d)){
                 flag = true;
-                if(engineComponent.getFront() == ConnectionType.FUNCTION){
-                    power.put(player, power.get(player) - 2);
-                }else{
-                    power.put(player, power.get(player) - 1);
-                }
+                power.put(player, power.get(player) - 2);
                 engines.remove(d);
                 break;
             }
         }
         if(!flag){
-            if(engineComponent.getFront() == ConnectionType.FUNCTION){
-                power.put(player, power.get(player) + 2);
-            }else{
-                power.put(player, power.get(player) + 1);
-            }
+            power.put(player, power.get(player) + 2);
             engines.add(engineComponent);
         }
         support.firePropertyChange(null, null, null);
@@ -103,8 +102,12 @@ public class DeclareEnginePowerState extends CombatZoneState {
         if(ready.contains(player)){
             throw new IllegalStateException(player.getNickname() + ", ou are already ready");
         }
-        if(battery.get(player).size() != engine.get(player).size()){
-            throw new IllegalStateException(player.getNickname() + ", you don't have selected the same number of batteries and Double engine");
+        int numBatteries = 0;
+        for(MutablePair<BatteryComponent, Integer> b: battery.get(player)){
+            numBatteries += b.getValue();
+        }
+        if(numBatteries != engine.get(player).size()){
+            throw new IllegalStateException(player.getNickname() + ", you don't have selected the same number of batteries and Double cannons");
         }
         if (power.get(player) > 0) {
             power.put(player, power.get(player) + player.getShip().getBrownAlien());
@@ -118,12 +121,12 @@ public class DeclareEnginePowerState extends CombatZoneState {
     }
 
     private Player getLessEnginePower() {
-        Double min = Double.MAX_VALUE;
+        int min = Integer.MAX_VALUE;
         Player result = null;
 
         for(int i = 0; i < game.getRanking().size(); i++){
             Player player = game.getRanking().get(i).getKey();
-            Double currentPower = power.get(player);
+            int currentPower = power.get(player);
 
             if(currentPower < min){
                 min = currentPower;
