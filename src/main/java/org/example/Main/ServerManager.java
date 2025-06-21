@@ -258,6 +258,27 @@ public class ServerManager {
                     }
 
                     setViewControllerContext(client, nickname);
+
+                    // Invia uno snapshot a tutti i client per aggiornare il conteggio dei giocatori
+                    synchronized (clients) {
+                        System.out.println("SERVER: Sending snapshots to " + clients.size() + " clients after player " + nickname + " joined");
+                        for (VirtualView c : clients) {
+                            try {
+                                if (c instanceof org.example.Network.Client.ClientHandler) {
+                                    org.example.Network.Client.ClientHandler tcpClient = (org.example.Network.Client.ClientHandler) c;
+                                    String clientNickname = tcpClient.getNickname();
+                                    String clientGameName = tcpClient.getGameName();
+                                    if (clientNickname != null && clientGameName != null) {
+                                        System.out.println("SERVER: Sending snapshot to client " + clientNickname + " in game " + clientGameName);
+                                        tcpClient.sendGameSnapshot(clientGameName, clientNickname);
+                                    }
+                                }
+                            } catch (Exception e) {
+                                System.err.println("Error sending snapshot to client: " + e.getMessage());
+                            }
+                        }
+                    }
+
                     return;
                 } else if (nicknames.contains(nickname)) {
                     try {
@@ -342,6 +363,26 @@ public class ServerManager {
             }
 
             setViewControllerContext(client, nickname);
+
+            // Invia uno snapshot a tutti i client per aggiornare il conteggio dei giocatori
+            synchronized (clients) {
+                System.out.println("SERVER: Sending snapshots to " + clients.size() + " clients after player " + nickname + " joined");
+                for (VirtualView c : clients) {
+                    try {
+                        if (c instanceof org.example.Network.Client.ClientHandler) {
+                            org.example.Network.Client.ClientHandler tcpClient = (org.example.Network.Client.ClientHandler) c;
+                            String clientNickname = tcpClient.getNickname();
+                            String clientGameName = tcpClient.getGameName();
+                            if (clientNickname != null && clientGameName != null) {
+                                System.out.println("SERVER: Sending snapshot to client " + clientNickname + " in game " + clientGameName);
+                                tcpClient.sendGameSnapshot(clientGameName, clientNickname);
+                            }
+                        }
+                    } catch (Exception e) {
+                        System.err.println("Error sending snapshot to client: " + e.getMessage());
+                    }
+                }
+            }
 
         } catch (IllegalArgumentException e) {
             try {

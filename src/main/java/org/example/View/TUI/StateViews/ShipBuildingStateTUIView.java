@@ -22,7 +22,7 @@ public class ShipBuildingStateTUIView implements StateTUIView {
         this.ship = ship;
         this.shipBuildingSnapshot = null;
     }
-    
+
     // Metodo per aggiornare lo snapshot generale (per compatibilità)
     public void setGameSnapshot(GameStateSnapshot gameSnapshot) {
         if (gameSnapshot != null && gameSnapshot.getShipBuildingStateSnapshot() != null) {
@@ -39,16 +39,16 @@ public class ShipBuildingStateTUIView implements StateTUIView {
         // Ship construction header
         buffer.writeString(2, currentY, "=== SHIP CONSTRUCTION ===", TUIRenderer.COLOR_BRIGHT_CYAN);
         currentY += 2;
-        
+
         // Available cargo space
         List<Color> cargo = ship.getCargo();
         buffer.writeString(2, currentY, "Cargo: " + cargo.size() + " items", TUIRenderer.COLOR_WHITE);
         currentY += 2;
-        
+
         // Components section
         buffer.writeString(2, currentY, "Ship components:", TUIRenderer.COLOR_BRIGHT_CYAN);
         currentY++;
-        
+
         // Informazioni del giocatore
         if (currentY < maxY) {
             String playerInfo = String.format("Player: %s | Credits: %d | Astronauts: %d",
@@ -58,12 +58,12 @@ public class ShipBuildingStateTUIView implements StateTUIView {
         }
 
         // Renderizza la nave e il componente preso side-by-side
-        if (currentY < maxY - 40) { 
+        if (currentY < maxY - 15) {  // Ridotto da 40 a 15 per permettere il rendering
             renderShipAndTookComponent(buffer, currentY, maxY);
             currentY += 20;
         }
-        
-        if (currentY < maxY - 8) { 
+
+        if (currentY < maxY - 8) {
             buffer.writeString(2, currentY, "📦 Small Decks Available:", TUIRenderer.COLOR_YELLOW);
             currentY++;
 
@@ -80,7 +80,7 @@ public class ShipBuildingStateTUIView implements StateTUIView {
                 buffer.writeString(4, currentY, line, TUIRenderer.COLOR_CYAN);
                 currentY++;
             }
-            currentY += 2;  
+            currentY += 2;
         }
 
         // Commands section (if there's space) - controllo ancora meno restrittivo
@@ -150,7 +150,7 @@ public class ShipBuildingStateTUIView implements StateTUIView {
             }
         }
     }
-    
+
     /**
      * Renderizza gli uncovered components utilizzando i DTO
      */
@@ -158,7 +158,7 @@ public class ShipBuildingStateTUIView implements StateTUIView {
         if (shipBuildingSnapshot == null) {
             return "Snapshot not available";
         }
-        
+
         List<ComponentData> uncoveredComponents = shipBuildingSnapshot.getUncoveredComponents();
 
         if (uncoveredComponents == null || uncoveredComponents.isEmpty()) {
@@ -166,26 +166,26 @@ public class ShipBuildingStateTUIView implements StateTUIView {
         }
 
         StringBuilder sb = new StringBuilder();
-        
+
         // Calcola dinamicamente quanti componenti possono entrare per riga
         int terminalWidth = 120 - 10; // 110 caratteri disponibili
         int componentWidth = 5; // Larghezza di un componente renderizzato
         int spaceBetweenComponents = 4; // Spazio tra i componenti
         int numberLabelWidth = 4; // Spazio per "XX: " prima di ogni componente
-        
+
         int totalWidthPerComponent = componentWidth + spaceBetweenComponents + numberLabelWidth;
         int componentsPerRow = Math.max(1, terminalWidth / totalWidthPerComponent);
-        
+
         int totalComponents = uncoveredComponents.size();
-        
+
         // Calcola quante righe servono
         int numberOfRows = (int) Math.ceil((double) totalComponents / componentsPerRow);
-        
+
         for (int rowIndex = 0; rowIndex < numberOfRows; rowIndex++) {
             int startIndex = rowIndex * componentsPerRow;
             int endIndex = Math.min(startIndex + componentsPerRow, totalComponents);
             int componentsInThisRow = endIndex - startIndex;
-            
+
             // Renderizza i componenti di questa riga
             String[] componentRenderings = new String[componentsInThisRow];
             for (int i = 0; i < componentsInThisRow; i++) {
@@ -196,7 +196,7 @@ public class ShipBuildingStateTUIView implements StateTUIView {
             // Dividi ogni componente in linee
             String[][] componentLines = new String[componentsInThisRow][];
             int maxLines = 0;
-            
+
             for (int i = 0; i < componentsInThisRow; i++) {
                 componentLines[i] = componentRenderings[i].split("\n");
                 maxLines = Math.max(maxLines, componentLines[i].length);
@@ -221,7 +221,7 @@ public class ShipBuildingStateTUIView implements StateTUIView {
                         // Riempi con spazi se il componente ha meno linee
                         sb.append("     ");  // 5 spazi (larghezza tipica di un componente)
                     }
-                    
+
                     if (compIndex < componentsInThisRow - 1) {
                         sb.append("    ");  // Spazio tra i componenti
                     }
@@ -232,7 +232,7 @@ public class ShipBuildingStateTUIView implements StateTUIView {
 
         return sb.toString();
     }
-    
+
     /**
      * Renderizza un ComponentData con le sue connessioni
      */
@@ -255,7 +255,7 @@ public class ShipBuildingStateTUIView implements StateTUIView {
 
         return sb.toString();
     }
-    
+
     /**
      * Converte una stringa di ConnectionType in rappresentazione grafica
      */
@@ -279,7 +279,7 @@ public class ShipBuildingStateTUIView implements StateTUIView {
             default -> " ";
         };
     }
-    
+
     /**
      * Ottiene il simbolo per un componente da ComponentData
      */
@@ -488,14 +488,14 @@ public class ShipBuildingStateTUIView implements StateTUIView {
         // Dividi ogni componente in linee
         String[][] componentLines = new String[componentRenderings.length][];
         int maxLines = 0;
-        
+
         for (int i = 0; i < componentRenderings.length; i++) {
             componentLines[i] = componentRenderings[i].split("\n");
             maxLines = Math.max(maxLines, componentLines[i].length);
         }
 
         StringBuilder sb = new StringBuilder();
-        
+
         // Prima riga: numeri dei componenti
         for (int i = 0; i < componentLines.length; i++) {
             sb.append("  ").append(i).append(":  ");
@@ -514,7 +514,7 @@ public class ShipBuildingStateTUIView implements StateTUIView {
                     // Riempi con spazi se il componente ha meno linee
                     sb.append("     ");  // 5 spazi (larghezza tipica di un componente)
                 }
-                
+
                 if (compIndex < componentLines.length - 1) {
                     sb.append("    ");  // Spazio tra i componenti
                 }

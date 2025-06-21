@@ -24,6 +24,7 @@ public class ClientHandler implements Runnable, VirtualView {
     private final Socket socket;
     private ServerManager manager;
     private String nickname;
+    private String gameName;
     private BufferedReader in;
     private PrintWriter out;
 
@@ -238,6 +239,14 @@ public class ClientHandler implements Runnable, VirtualView {
         }
     }
 
+    public String getNickname() {
+        return nickname;
+    }
+
+    public String getGameName() {
+        return gameName;
+    }
+
     public boolean isColor(String s){
         return s.equals("r") || s.equals("b") || s.equals("y") || s.equals("g");
     }
@@ -424,32 +433,53 @@ public class ClientHandler implements Runnable, VirtualView {
 
     @Override
     public void setGameName(String gameName){
+        this.gameName = gameName;
         out.println("GAME_NAME_SET:" + gameName);
     }
 
     @Override
     public void onGameStateChanged(String newStateName) throws RemoteException {
         out.println("GAME_STATE:" + newStateName);
+        if (manager != null && manager.getGame() != null && nickname != null) {
+            sendGameSnapshot(this.gameName, nickname);
+        }
     }
 
     @Override
     public void onPlayerAction(String playerNick, String action, String details) throws RemoteException {
         out.println("PLAYER_ACTION:" + playerNick + "|" + action + "|" + (details != null ? details : ""));
+        if (manager != null && manager.getGame() != null && nickname != null) {
+            if (action.contains("Component") || action.equals("takeComponent") ||
+                action.equals("putComponent") || action.equals("bookComponent") ||
+                action.equals("leaveComponent") || action.equals("shiftComponent") ||
+                action.equals("ready") || action.equals("playerJoined")) {
+                sendGameSnapshot(this.gameName, nickname);
+            }
+        }
     }
 
     @Override
     public void onShipUpdated(String playerNick) throws RemoteException {
         out.println("SHIP_UPDATE:" + playerNick);
+        if (manager != null && manager.getGame() != null && nickname != null) {
+            sendGameSnapshot(this.gameName, nickname);
+        }
     }
 
     @Override
     public void onComponentsUpdated() throws RemoteException {
         out.println("COMPONENTS_UPDATE");
+        if (manager != null && manager.getGame() != null && nickname != null) {
+            sendGameSnapshot(this.gameName, nickname);
+        }
     }
 
     @Override
     public void refreshView() throws RemoteException {
         out.println("REFRESH_VIEW");
+        if (manager != null && manager.getGame() != null && nickname != null) {
+            sendGameSnapshot(this.gameName, nickname);
+        }
     }
 
     @Override
@@ -462,12 +492,17 @@ public class ClientHandler implements Runnable, VirtualView {
         out.println("ERROR" + err);
     }
 
-    private void sendGameSnapshot(String gameName, String playerNick) {
+    public void sendGameSnapshot(String gameName, String playerNick) {
         try {
+            // Invia un messaggio di debug al client
+            out.println("INFO: Sending snapshot to " + playerNick + " in game " + gameName);
+
             if (manager != null && manager.getGame() != null) {
                 String snapshotJson = createGameSnapshotJson(manager.getGame(), playerNick);
+                out.println("INFO: Snapshot JSON length: " + snapshotJson.length());
                 out.println("GAME_SNAPSHOT:" + snapshotJson);
             } else {
+                out.println("INFO: No game data available for snapshot");
                 out.println("GAME_SNAPSHOT:{\"error\":\"no_game_data\"}");
             }
         } catch (Exception e) {
@@ -522,12 +557,64 @@ public class ClientHandler implements Runnable, VirtualView {
                     } catch (Exception e) {
                         json.append("\"tookComponent\":null");
                     }
+
+                    try {
+                        List<Component> bookedComponents = requestingPlayer.getShip().getBookedComponents();
+                        if (bookedComponents != null && !bookedComponents.isEmpty()) {
+                            json.append(",\"bookedComponents\":[");
+                            boolean first = true;
+                            for (Component comp : bookedComponents) {
+                                if (comp != null) {
+                                    if (!first) json.append(",");
+                                    json.append(comp.getId());
+                                    first = false;
+                                }
+                            }
+                            json.append("]");
+                        } else {
+                            json.append(",\"bookedComponents\":[]");
+                        }
+                    } catch (Exception e) {
+                        json.append(",\"bookedComponents\":[]");
+                    }
                 } else {
                     json.append("\"numAstronaut\":0,");
-                    json.append("\"tookComponent\":null");
+                    json.append("\"tookComponent\":null,");
+                    json.append("\"bookedComponents\":[]");
                 }
 
                 json.append("},");
+
+                if (game.getCurrState() != null && game.getCurrState().stateToString().equals("Ship Building")) {
+                    try {
+                        List<Component> allComponents = game.getAllComponents();
+                        if (allComponents != null) {
+                            json.append("\"componentsCount\":").append(allComponents.size()).append(",");
+
+                            json.append("\"uncoveredComponents\":[");
+                            boolean first = true;
+                            int count = 0;
+                            for (Component comp : allComponents) {
+                                if (comp != null && count < 5) {
+                                    if (!first) json.append(",");
+                                    json.append("{");
+                                    json.append("\"type\":\"").append(comp.getClass().getSimpleName()).append("\",");
+                                    json.append("\"id\":").append(comp.getId());
+                                    json.append("}");
+                                    first = false;
+                                    count++;
+                                }
+                            }
+                            json.append("]");
+                        } else {
+                            json.append("\"componentsCount\":0,");
+                            json.append("\"uncoveredComponents\":[]");
+                        }
+                    } catch (Exception e) {
+                        json.append("\"componentsCount\":0,");
+                        json.append("\"uncoveredComponents\":[]");
+                    }
+                }
 
                 json.append("\"otherPlayers\":[");
                 boolean first = true;
