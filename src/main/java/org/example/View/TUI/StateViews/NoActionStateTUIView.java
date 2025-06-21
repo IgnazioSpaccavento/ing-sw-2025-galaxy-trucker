@@ -1,20 +1,69 @@
 package org.example.View.TUI.StateViews;
 
-public class NoActionStateTUIView {
+import org.example.Game;
+import org.example.Player;
+import org.example.View.TUI.TUIRenderer;
+import org.example.View.TUI.TUIScreenBuffer;
+
+public class NoActionStateTUIView implements StateTUIView {
+    
+    @Override
+    public void render(TUIScreenBuffer buffer, Game game, Player player, int startY, int maxHeight) {
+        int currentY = startY;
+        int maxY = startY + maxHeight - 1;
+        
+        // Titolo dello stato
+        buffer.writeString(2, currentY, getStateTitle(), TUIRenderer.COLOR_BRIGHT_CYAN);
+        currentY += 2;
+        
+        // Informazioni sui giocatori connessi
+        if (currentY < maxY) {
+            String playersInfo = String.format("Giocatori connessi: %d/%d", 
+                game.getConnectedPlayers(), game.getNumPlayers());
+            buffer.writeString(2, currentY, playersInfo, TUIRenderer.COLOR_BRIGHT_WHITE);
+            currentY += 2;
+        }
+        
+        // Messaggio di attesa o pronto per iniziare
+        if (currentY < maxY) {
+            if (game.getConnectedPlayers() < game.getNumPlayers()) {
+                String waitingMsg = String.format("In attesa di %d giocatori...", 
+                    game.getNumPlayers() - game.getConnectedPlayers());
+                buffer.writeString(2, currentY, waitingMsg, TUIRenderer.COLOR_YELLOW);
+            } else {
+                buffer.writeString(2, currentY, "Tutti i giocatori sono connessi - Pronto per iniziare!", TUIRenderer.COLOR_BRIGHT_GREEN);
+            }
+            currentY += 2;
+        }
+        
+        // Available commands (if there's space)
+        if (currentY < maxY - 2) {
+            buffer.writeString(2, currentY, "💡 Available commands:", TUIRenderer.COLOR_BRIGHT_CYAN);
+            currentY++;
+            String commandsOutput = renderAvailableCommands();
+            String[] commandLines = commandsOutput.split("\n");
+            for (String line : commandLines) {
+                if (currentY >= maxY) break;
+                if (!line.trim().isEmpty()) {
+                    buffer.writeString(4, currentY, line.trim(), TUIRenderer.COLOR_GREEN);
+                    currentY++;
+                }
+            }
+        }
+    }
+
+    @Override
+    public String renderAvailableCommands() {
+        return "";
+    }
+
+    @Override
+    public String getStateTitle() {
+        return "⏸️ NO ACTION - Waiting for other players ⏸️";
+    }
+    
     public String renderInstructions() {
         return "No Action State!";
     }
 
-    public String renderAvailableCommands() {
-        return """
-                ═══ GAME READY ═══
-                All players connected - waiting for game to start
-                
-                Available commands:
-                  start game            - Start the game (only first player)
-                  state                 - Shows the current game status
-                  -chat <message>       - Send a message to the chat
-                  quit                  - Exit the game
-                """;
-    }
 }

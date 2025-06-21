@@ -1,9 +1,9 @@
 package org.example.Main;
 
+import java.io.IOException;
+
 import org.example.Network.Server.RMIServer;
 import org.example.Network.Server.TCPServer;
-
-import java.io.IOException;
 
 public class ServerMain {
     public static void main(String[] args) throws Exception {

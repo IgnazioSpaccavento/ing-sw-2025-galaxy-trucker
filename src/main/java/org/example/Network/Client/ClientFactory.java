@@ -1,5 +1,10 @@
 package org.example.Network.Client;
 
+import org.example.Network.Server.VirtualServer;
+import org.example.View.GUI.GUIView;
+import org.example.View.TUI.TUIController;
+import org.example.View.ViewController;
+
 import java.io.IOException;
 import java.net.Socket;
 import java.rmi.registry.LocateRegistry;
@@ -7,14 +12,13 @@ import java.rmi.registry.Registry;
 
 import org.example.Network.Server.VirtualServer;
 import org.example.View.GUI.GUIView;
-import org.example.View.GUI.GUIVirtualView;
 import org.example.View.TUI.TUIController;
 import org.example.View.ViewController;
+
 
 public class ClientFactory {
     public static void createRMIClient(boolean useGUI) throws Exception {
         if (useGUI) {
-            // Per la GUI, avvia l'interfaccia in un thread separato
             Thread guiThread = new Thread(() -> {
                 try {
                     GUIView.launchGUI(new String[0]);
@@ -24,7 +28,7 @@ public class ClientFactory {
             });
             guiThread.setDaemon(true);
             guiThread.start();
-            
+
             // Aspetta che la GUI sia inizializzata
             while (GUIView.getController() == null) {
                 try {
@@ -34,7 +38,7 @@ public class ClientFactory {
                     return;
                 }
             }
-            
+
             // Aspetta un po' di più per assicurarsi che la GUI sia completamente pronta
             try {
                 Thread.sleep(1000);
@@ -42,31 +46,33 @@ public class ClientFactory {
                 Thread.currentThread().interrupt();
                 return;
             }
-            
+
             // Crea la VirtualView per la GUI
             GUIVirtualView virtualView = new GUIVirtualView(GUIView.getController());
-            
+
             String serverHost = "localhost"; // Default per la GUI
-            
+
             Registry registry = LocateRegistry.getRegistry(serverHost, 1099);
             VirtualServer stub = (VirtualServer) registry.lookup("GameServer");
 
             RMIClient client = new RMIClient(stub, GUIView.getController());
             client.run();
-        } else {
+        }
+        else {
             // Per la TUI, usa il comportamento originale
             ViewController ui = new TUIController();
 
-            String serverHost = ui.getUserInput("Enter server IP (localhost): ");
-            if (serverHost.isEmpty()) {
-                serverHost = "localhost";
-            }
+        ui.displayMessage("Enter server IP (localhost): ");
+        String serverHost = ui.getUserInput("");
+        if (serverHost.isEmpty()) {
+            serverHost = "localhost";
+        }
 
-            Registry registry = LocateRegistry.getRegistry(serverHost, 1099);
-            VirtualServer stub = (VirtualServer) registry.lookup("GameServer");
+        Registry registry = LocateRegistry.getRegistry(serverHost, 1099);
+        VirtualServer stub = (VirtualServer) registry.lookup("GameServer");
 
-            RMIClient client = new RMIClient(stub, ui);
-            client.run();
+        RMIClient client = new RMIClient(stub, ui);
+        client.run();
         }
     }
 
@@ -82,7 +88,7 @@ public class ClientFactory {
             });
             guiThread.setDaemon(true);
             guiThread.start();
-            
+
             // Aspetta che la GUI sia inizializzata
             while (GUIView.getController() == null) {
                 try {
@@ -92,7 +98,7 @@ public class ClientFactory {
                     return;
                 }
             }
-            
+
             // Aspetta un po' di più per assicurarsi che la GUI sia completamente pronta
             try {
                 Thread.sleep(1000);
@@ -100,12 +106,12 @@ public class ClientFactory {
                 Thread.currentThread().interrupt();
                 return;
             }
-            
+
             // Crea la VirtualView per la GUI
             GUIVirtualView virtualView = new GUIVirtualView(GUIView.getController());
-            
+
             String serverHost = "localhost"; // Default per la GUI
-            
+
             try (Socket socket = new Socket(serverHost, 1352)) {
                 TCPClient client = new TCPClient(socket, GUIView.getController());
                 client.run();
@@ -116,16 +122,10 @@ public class ClientFactory {
             // Per la TUI, usa il comportamento originale
             ViewController ui = new TUIController();
 
-            String serverHost = ui.getUserInput("Enter server IP (localhost): ");
+            ui.displayMessage("Enter server IP (localhost): ");
+            String serverHost = ui.getUserInput("");
             if (serverHost.isEmpty()) {
                 serverHost = "localhost";
-            }
-
-            try (Socket socket = new Socket(serverHost, 1352)) {
-                TCPClient client = new TCPClient(socket, ui);
-                client.run();
-            } catch (IOException e) {
-                ui.displayError("Client exception: " + e.getMessage());
             }
         }
     }

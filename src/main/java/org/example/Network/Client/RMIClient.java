@@ -118,7 +118,6 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
         }
 
         String input;
-        ui.displayMessage("Connected! Type 'quit' to exit.");
 
         do {
             try {
@@ -132,9 +131,7 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
                     break;
                 }
 
-                System.out.println(associatedPlayer.getNickname());
                 processCommand(input, associatedPlayer.getNickname());
-
 
             } catch (Exception e) {
                 ui.displayError("Command failed: " + e.getMessage());
@@ -253,7 +250,6 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
     }
 
     private void handleFinishCommand(String[] phrase, String nickname) throws RemoteException {
-        System.out.println(nickname + "1");
         if (phrase.length == 3 && phrase[1].equals("ship")) {
             stub.createNewRequest(gameName, new FinishShipRequest(nickname, parseInt(phrase[2])));
 
@@ -1032,7 +1028,8 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
     public String selectNickname() throws RemoteException {
         String nickname;
         do {
-            nickname = ui.getUserInput("Enter your nickname: ");
+            ui.displayMessage("Enter your nickname: ");
+            nickname = ui.getUserInput("");
             if (nickname != null && !nickname.trim().isEmpty()) {
                 return nickname.trim();
             }
@@ -1044,7 +1041,8 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
     public String selectGame() throws RemoteException {
         String gameName;
         do {
-            gameName = ui.getUserInput("Enter game name to join: ");
+            ui.displayMessage("Enter game name to join: ");
+            gameName = ui.getUserInput("");
             if (gameName != null && !gameName.trim().isEmpty()) {
                 return gameName.trim();
             }
@@ -1056,7 +1054,8 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
     public String selectGameName() throws RemoteException {
         String newGameName;
         do {
-            newGameName = ui.getUserInput("Enter new game name: ");
+            ui.displayMessage("Enter new game name: ");
+            newGameName = ui.getUserInput("");
             if (newGameName != null && !newGameName.trim().isEmpty()) {
                 this.gameName = newGameName.trim();
                 return this.gameName;
@@ -1069,7 +1068,8 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
     public int selectLevel() throws RemoteException {
         int level;
         do {
-            level = ui.getIntInput("Select level (1 or 2): ");
+            ui.displayMessage("Select level (1 or 2): ");
+            level = ui.getIntInput("");
             if (level == 1 || level == 2) {
                 return level;
             }
@@ -1081,7 +1081,8 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
     public int selectPlayersNumber() throws RemoteException {
         int playersNumber;
         do {
-            playersNumber = ui.getIntInput("Select number of players (2-4): ");
+            ui.displayMessage("Select number of players (2-4): ");
+            playersNumber = ui.getIntInput("");
             if (playersNumber >= 2 && playersNumber <= 4) {
                 return playersNumber;
             }

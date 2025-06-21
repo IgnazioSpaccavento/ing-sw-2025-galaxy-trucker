@@ -4,7 +4,18 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="223026be-a803-4eb5-ae1d-d327e9f9168e" name="Changes" comment="merge main into greta" />
+    <list default="true" id="223026be-a803-4eb5-ae1d-d327e9f9168e" name="Changes" comment="merge main into greta">
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/StateViews/ShipBuildingStateTUIView.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/StateViews/ShipBuildingStateTUIView.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/TUIRenderer.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/TUIRenderer.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/test/java/org/example/View/TUI/StateViews/ShipBuildingStateTUIViewTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/org/example/View/TUI/StateViews/ShipBuildingStateTUIViewTest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/View/TUI/TUIRenderer.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/View/TUI/TUIRenderer.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/View/TUI/TUIView.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/View/TUI/TUIView.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/surefire-reports/TEST-org.example.View.TUI.StateViews.ShipBuildingStateTUIViewTest.xml" beforeDir="false" afterPath="$PROJECT_DIR$/target/surefire-reports/TEST-org.example.View.TUI.StateViews.ShipBuildingStateTUIViewTest.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/surefire-reports/org.example.View.TUI.StateViews.ShipBuildingStateTUIViewTest.txt" beforeDir="false" afterPath="$PROJECT_DIR$/target/surefire-reports/org.example.View.TUI.StateViews.ShipBuildingStateTUIViewTest.txt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/test-classes/org/example/View/TUI/StateViews/ShipBuildingStateTUIViewTest$1.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/test-classes/org/example/View/TUI/StateViews/ShipBuildingStateTUIViewTest$1.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/test-classes/org/example/View/TUI/StateViews/ShipBuildingStateTUIViewTest.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/test-classes/org/example/View/TUI/StateViews/ShipBuildingStateTUIViewTest.class" afterDir="false" />
+    </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -60,8 +71,6 @@
     "Application.ClientMain (2).executor": "Run",
     "Application.ClientMain.executor": "Run",
     "Application.ComponentObject.executor": "Run",
-    "Application.GUIApp.executor": "Run",
-    "Application.GUIView.executor": "Run",
     "Application.GameView.executor": "Run",
     "Application.PrintShip.executor": "Run",
     "Application.ProvaDaEliminare.executor": "Run",
@@ -142,6 +151,7 @@
     "JUnit.Smugglers in untitled.executor": "Coverage",
     "JUnit.SmugglersTest.executor": "Coverage",
     "JUnit.StarDustTest.executor": "Run",
+    "JUnit.TUIViewTest.executor": "Run",
     "JUnit.VictorySmugglersStateTest.executor": "Run",
     "JUnit.example in untitled.executor": "Coverage",
     "JUnit.java in untitled.executor": "Coverage",
@@ -154,7 +164,7 @@
     "com.intellij.testIntegration.createTest.CreateTestDialog.defaultLibrary": "JUnit5",
     "com.intellij.testIntegration.createTest.CreateTestDialog.defaultLibrarySuperClass.JUnit5": "",
     "com.intellij.testIntegration.createTest.CreateTestDialog.includeInheritedMembers": "true",
-    "git-widget-placeholder": "tempGUI",
+    "git-widget-placeholder": "tuiView",
     "ignore.virus.scanning.warn.message": "true",
     "kotlin-language-version-configured": "true",
     "last_directory_selection": "/Users/mike03/ing-sw-2025-spaccavento-selva-severi-shin/target/generated-test-sources/test-annotations",
@@ -167,7 +177,7 @@
     "project.structure.last.edited": "Modules",
     "project.structure.proportion": "0.15",
     "project.structure.side.proportion": "0.2",
-    "settings.editor.selected.configurable": "reference.settings.project.maven.repository.indices",
+    "settings.editor.selected.configurable": "preferences.pluginManager",
     "vue.rearranger.settings.migration": "true"
   }
 }]]></component>
@@ -197,7 +207,7 @@
       <recent name="org.example.EnumerationType" />
     </key>
   </component>
-  <component name="RunManager" selected="Application.ClientMain">
+  <component name="RunManager">
     <configuration name="ClientMain" type="Application" factoryName="Application" singleton="false" temporary="true" nameIsGenerated="true">
       <option name="MAIN_CLASS_NAME" value="org.example.Main.ClientMain" />
       <module name="untitled" />
@@ -211,12 +221,12 @@
         <option name="Make" enabled="true" />
       </method>
     </configuration>
-    <configuration name="GUIApp" type="Application" factoryName="Application" temporary="true" nameIsGenerated="true">
-      <option name="MAIN_CLASS_NAME" value="org.example.View.GUI.GUIApp" />
+    <configuration name="ServerMain" type="Application" factoryName="Application" temporary="true" nameIsGenerated="true">
+      <option name="MAIN_CLASS_NAME" value="org.example.Main.ServerMain" />
       <module name="untitled" />
       <extension name="coverage">
         <pattern>
-          <option name="PATTERN" value="org.example.View.GUI.*" />
+          <option name="PATTERN" value="org.example.Main.*" />
           <option name="ENABLED" value="true" />
         </pattern>
       </extension>
@@ -274,7 +284,7 @@
       <method v="2" />
     </configuration>
     <list>
-      <item itemvalue="Application.GUIApp" />
+      <item itemvalue="Application.ServerMain" />
       <item itemvalue="Application.ClientMain" />
       <item itemvalue="JUnit.example in untitled" />
       <item itemvalue="JUnit.ShipBuildingStateTest.testReadyLevel1WithShipError" />
@@ -283,7 +293,7 @@
     <recent_temporary>
       <list>
         <item itemvalue="Application.ClientMain" />
-        <item itemvalue="Application.GUIApp" />
+        <item itemvalue="Application.ServerMain" />
         <item itemvalue="JUnit.example in untitled" />
         <item itemvalue="JUnit.org.example in untitled" />
         <item itemvalue="JUnit.ShipBuildingStateTest.testReadyLevel1WithShipError" />
@@ -440,10 +450,6 @@
         </breakpoint>
       </breakpoints>
     </breakpoint-manager>
-  </component>
-  <component name="XSLT-Support.FileAssociations.UIState">
-    <expand />
-    <select />
   </component>
   <component name="com.intellij.coverage.CoverageDataManagerImpl">
     <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$NoActionStateTest.ic" NAME="NoActionStateTest Coverage Results" MODIFIED="1746536368561" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">

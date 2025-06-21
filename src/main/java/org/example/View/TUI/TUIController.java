@@ -1,30 +1,108 @@
 package org.example.View.TUI;
 
-import org.example.Game;
-import org.example.Player;
-import org.example.View.ViewController;
-
 import java.beans.PropertyChangeEvent;
+import java.io.IOException;
 import java.util.List;
 import java.util.Scanner;
 
+import org.example.Game;
+import org.example.Player;
+import org.example.View.ViewController;
+import org.jline.reader.EndOfFileException;
+import org.jline.reader.LineReader;
+import org.jline.reader.LineReaderBuilder;
+import org.jline.reader.UserInterruptException;
+import org.jline.terminal.Terminal;
+import org.jline.terminal.TerminalBuilder;
+
 public class TUIController implements ViewController {
+    // Ottimizzazioni specifiche per Windows
+    private static final boolean IS_WINDOWS = System.getProperty("os.name").toLowerCase().contains("windows");
+    private boolean useAlternateScreenBuffer = IS_WINDOWS;
+    
     private final Scanner scanner;
     private TUIView tuiView;
     private Game game;
     private Player player;
 
+    TUIRenderer renderer;
+    TUIRenderThread renderThread;
+
+    // JLine components per terminale avanzato
+    Terminal terminal;
+    private LineReader lineReader;
+    private boolean useJLine = true;
+
     private boolean isRemoteClient = false;
     private boolean isInitialized = false;
-    private boolean suppressUpdate = false;
-    private long lastUpdateTime = 0;
-    private static final long MIN_UPDATE_INTERVAL =  System.getProperty("os.name").toLowerCase().contains("mac") ? 100 : 500;;
-
-    private final Object renderLock = new Object();
-    private volatile boolean isRendering = false;
 
     public TUIController() {
-        scanner = new Scanner(System.in);
+        this.scanner = new Scanner(System.in);
+        initializeJLine();
+        
+        // Su Windows, inizializza ottimizzazioni specifiche
+        if (IS_WINDOWS) {
+            initializeWindowsOptimizations();
+        }
+    }
+
+    /**
+     * Inizializza ottimizzazioni specifiche per Windows
+     */
+    private void initializeWindowsOptimizations() {
+        try {
+            if (terminal != null && useAlternateScreenBuffer) {
+                // Attiva il buffer alternativo dello schermo per ridurre il flickering
+                terminal.writer().print("\033[?1049h"); // Entra nel buffer alternativo
+                terminal.writer().flush();
+                
+                // Disabilita il cursore lampeggiante
+                terminal.writer().print("\033[?25l");
+                terminal.writer().flush();
+            }
+        } catch (Exception e) {
+            System.err.println("Warning: Could not initialize Windows optimizations: " + e.getMessage());
+            useAlternateScreenBuffer = false;
+        }
+    }
+
+    /**
+     * Inizializza JLine per migliori performance del terminale
+     */
+    private void initializeJLine() {
+        try {
+            terminal = TerminalBuilder.builder()
+                .system(true)
+                .streams(System.in, System.out)
+                .build();
+
+            // Abilita il raw mode per input più reattivo
+            terminal.enterRawMode();
+
+            lineReader = LineReaderBuilder.builder()
+                .terminal(terminal)
+                .build();
+
+            useJLine = true;
+
+        } catch (IOException e) {
+            System.err.println("Error initializing JLine: " + e.getMessage());
+            System.err.println("Fallback to standard input system");
+            useJLine = false;
+            terminal = null;
+            lineReader = null;
+        }
+    }
+
+    /**
+     * Ottiene le dimensioni del terminale usando JLine
+     */
+    public int[] getTerminalSize() {
+        if (terminal != null) {
+            return new int[]{terminal.getWidth(), terminal.getHeight()};
+        }
+        // Fallback alle dimensioni di default
+        return new int[]{150, 50};
     }
 
     @Override
@@ -36,13 +114,15 @@ public class TUIController implements ViewController {
             if (this.game != null && this.player != null) {
                 this.tuiView = new TUIView(this.game, this.player);
 
+                // Inizializza il nuovo sistema di rendering
+                initializeRenderingSystem();
+
                 if (!isRemoteClient) {
                     this.game.removePropertyChangeListener(this);
                     this.game.addPropertyChangeListener(this);
                 }
 
                 isInitialized = true;
-                displayMessage("Game context initialized for player: " + this.player.getNickname());
                 updateGameView();
             } else {
                 displayError("Failed to initialize game context: null game or player");
@@ -54,18 +134,56 @@ public class TUIController implements ViewController {
         }
     }
 
+    /**
+     * Inizializza il sistema di rendering a 60 FPS con JLine e ottimizzazioni Windows
+     */
+    private void initializeRenderingSystem() {
+        try {
+            // Ferma il thread precedente se esiste
+            if (renderThread != null && renderThread.isRunning()) {
+                renderThread.stopRendering();
+                try {
+                    renderThread.join(1000); // Aspetta massimo 1 secondo
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+            }
+
+            // Ottiene le dimensioni del terminale da JLine
+            int[] terminalSize = getTerminalSize();
+            int width = terminalSize[0];
+            int height = terminalSize[1] - 1; // -1 per la barra di input
+
+            // Su Windows, applica ottimizzazioni aggiuntive
+            if (IS_WINDOWS && terminal != null) {
+                // Configura il terminale per ridurre il flickering
+                terminal.writer().print("\033[?7h");  // Abilita line wrapping
+                terminal.writer().print("\033[?25l"); // Nasconde il cursore durante il rendering
+                terminal.writer().flush();
+            }
+
+            // Crea il nuovo renderer e thread con dimensioni ottimali
+            renderer = new TUIRenderer(tuiView, game, player, width, height, terminal);
+            renderThread = new TUIRenderThread(renderer);
+
+            // Avvia il thread di rendering
+            renderThread.startRendering();
+
+        } catch (Exception e) {
+            displayError("Error initializing rendering system: " + e.getMessage());
+            // Fallback al sistema precedente se il nuovo non funziona
+            renderer = null;
+            renderThread = null;
+        }
+    }
+
     public void setRemoteClient(boolean isRemote) {
         this.isRemoteClient = isRemote;
-        if (isRemote) {
-            displayMessage("TUI Controller set to remote client mode");
-        } else {
-            displayMessage("TUI Controller set to local mode");
-        }
     }
 
     @Override
     public void propertyChange(PropertyChangeEvent evt) {
-        if (!isInitialized || isRemoteClient || suppressUpdate) return;
+        if (!isInitialized || isRemoteClient) return;
 
         String propertyName = evt.getPropertyName();
 
@@ -177,96 +295,218 @@ public class TUIController implements ViewController {
         forceUpdate();
     }
 
+    @Override
     public void updateGameView() {
-        forceUpdate();
+        // Il sistema di rendering a 60 FPS gestisce automaticamente gli aggiornamenti
+        // Non è più necessario forzare il redraw
     }
 
     public void forceUpdate() {
-        synchronized (renderLock) {
-            if (isRendering) {
-                return;
-            }
-            try {
-                long currentTime = System.currentTimeMillis();
-
-                if (currentTime - lastUpdateTime < MIN_UPDATE_INTERVAL) {
-                    return;
-                }
-
-                if (isInitialized && tuiView != null && game != null && player != null) {
-                    if (game.getCurrState() != null) {
-                        isRendering = true;
-                        lastUpdateTime = currentTime;
-                        updateGameViewInternal();
+        try {
+            if (isInitialized && game != null && player != null) {
+                if (game.getCurrState() != null) {
+                    // Usa SOLO il nuovo sistema di rendering
+                    if (renderer != null && renderThread != null && renderThread.isRunning()) {
+                        // Il rendering avviene automaticamente a 60 FPS
+                    } else {
+                        // Se il nuovo sistema non è disponibile, prova a reinizializzarlo
+                        displayError("Rendering system not active, attempting reinitialization...");
+                        initializeRenderingSystem();
                     }
                 }
-            } catch (Exception e) {
-                displayError("Error in force update: " + e.getMessage());
-            } finally {
-                isRendering = false;
             }
+        } catch (Exception e) {
+            displayError("Error in force update: " + e.getMessage());
         }
-    }
-
-    private void updateGameViewInternal() {
-        clearScreen();
-        printHeader();
-        tuiView.renderGame();
-        printFooter();
-    }
-
-    public void safeAsyncUpdate() {
-        if (System.currentTimeMillis() - lastUpdateTime < MIN_UPDATE_INTERVAL) {
-            return;
-        }
-
-        new Thread(() -> {
-            try {
-                Thread.sleep(50);
-                forceUpdate();
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-            }
-        }).start();
-    }
-
-    private void printHeader() {
-        String playerInfo = "Player: " + leftPad(player.getNickname(), 15);
-        String stateInfo = "State: " + leftPad(game.getCurrState().stateToString(), 30);
-        String modeInfo = isRemoteClient ? "Remote" : "Local";
-
-        System.out.println("╔" + "═".repeat(80) + "╗");
-        System.out.println("║ " + playerInfo + " | " + stateInfo + " | " + leftPad(modeInfo, 6) + " ║");
-        System.out.println("╚" + "═".repeat(80) + "╝");
-    }
-
-    private void printFooter() {
-        System.out.println("╔" + "═".repeat(80) + "╗");
-        System.out.println("║ Type 'quit' to exit" + " ".repeat(50) + "║");
-        System.out.println("╚" + "═".repeat(80) + "╝");
     }
 
     @Override
     public void displayMessage(String message) {
         if (message != null && !message.trim().isEmpty()) {
-            System.out.println(message);
+            // Usa il sistema di messaggi persistenti se il renderer è disponibile
+            if (renderer != null && renderThread != null && renderThread.isRunning()) {
+                renderer.updatePersistentMessage(message, TUIRenderer.COLOR_BRIGHT_WHITE);
+                // Pausa breve per permettere al renderer di mostrare il messaggio
+                try {
+                    Thread.sleep(50);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+            } else {
+                // Fallback per quando il renderer non è ancora inizializzato
+                System.out.println(message);
+                System.out.flush();
+            }
         }
     }
 
     @Override
     public void displayError(String error) {
         if (error != null && !error.trim().isEmpty()) {
-            System.err.println("Error: " + error);
+            // Usa il sistema di messaggi persistenti se il renderer è disponibile
+            if (renderer != null) {
+                renderer.updatePersistentMessage(error, TUIRenderer.COLOR_BRIGHT_RED);
+            } else {
+                // Fallback per quando il renderer non è ancora inizializzato
+                System.err.print("Error: " + error);
+            }
         }
     }
 
     @Override
     public String getUserInput(String prompt) {
-        if (prompt != null && !prompt.isEmpty()) {
-            System.out.println(prompt);
+        String finalPrompt = prompt != null ? prompt : "> ";
+
+        // Cancella eventuali messaggi persistenti quando si inizia un nuovo input
+        if (renderer != null) {
+            renderer.clearPersistentMessage();
+            renderer.updateInputText(finalPrompt, "");
+        } else {
+            // Se il renderer non è disponibile, mostra il prompt direttamente
+            System.out.print(finalPrompt);
+            System.out.flush();
         }
-        String input = scanner.nextLine();
-        return input != null ? input.trim() : "";
+
+        StringBuilder inputBuffer = new StringBuilder();
+
+        try {
+            if (useJLine && lineReader != null && terminal != null && renderer != null) {
+                // Usa JLine con gestione carattere per carattere
+                return getJLineInput(finalPrompt, inputBuffer);
+            } else {
+                // Fallback al sistema standard
+                return getStandardInput(finalPrompt, inputBuffer);
+            }
+        } catch (Exception e) {
+            System.err.println("Error reading input: " + e.getMessage());
+            // Clear the input bar in case of error
+            if (terminal != null) {
+                try {
+                    terminal.writer().print("\033[" + (terminal.getHeight()) + ";1H\033[K");
+                    terminal.flush();
+                } catch (Exception ex) {
+                    // Ignore cleanup errors
+                }
+            }
+            return "";
+        }
+    }
+
+    /**
+     * Input con JLine - gestione carattere per carattere per input persistente
+     */
+    private String getJLineInput(String prompt, StringBuilder inputBuffer) {
+        try {
+            while (true) {
+                // Aggiorna il renderer con il contenuto corrente
+                if (renderer != null) {
+                    renderer.updateInputText(prompt, inputBuffer.toString());
+                }
+
+                // Legge un singolo carattere
+                int ch = terminal.reader().read();
+
+                if (ch == -1) {
+                    // EOF
+                    break;
+                } else if (ch == '\n' || ch == '\r') {
+                    // INVIO premuto - input completato
+                    break;
+                } else if (ch == 127 || ch == 8) {
+                    // BACKSPACE
+                    if (inputBuffer.length() > 0) {
+                        inputBuffer.deleteCharAt(inputBuffer.length() - 1);
+                    }
+                } else if (ch == 3) {
+                    // Ctrl+C
+                    return "quit";
+                } else if (ch == 4) {
+                    // Ctrl+D
+                    return "quit";
+                } else if (ch >= 32 && ch <= 126) {
+                    // Carattere stampabile
+                    inputBuffer.append((char) ch);
+                }
+
+                // Piccola pausa per non sovraccaricare il sistema
+                Thread.sleep(10);
+            }
+
+        } catch (Exception e) {
+            System.err.println("Error in JLine input: " + e.getMessage());
+        }
+
+        String result = inputBuffer.toString().trim();
+
+        // Pulisce la barra di input dopo aver ricevuto l'input
+        if (renderer != null) {
+            renderer.updateInputText("", "");
+        }
+
+        return result;
+    }
+
+    /**
+     * Input standard fallback - simula input persistente
+     */
+    private String getStandardInput(String prompt, StringBuilder inputBuffer) {
+        try {
+            // Per il fallback, usiamo il sistema standard ma aggiorniamo comunque il renderer
+            if (renderer != null) {
+                renderer.updateInputText(prompt, "");
+            } else {
+                // Se il renderer non è disponibile, assicuriamoci che il prompt sia visibile
+                if (prompt != null && !prompt.trim().isEmpty() && !prompt.equals("> ")) {
+                    System.out.print(prompt);
+                    System.out.flush();
+                }
+            }
+
+            String input;
+            if (useJLine && lineReader != null) {
+                // JLine già gestisce la visualizzazione dell'input
+                input = lineReader.readLine("");
+            } else {
+                // Scanner standard - l'input sarà visibile normalmente
+                input = scanner.nextLine();
+            }
+
+            String result = input != null ? input.trim() : "";
+
+            // Pulisce la barra di input
+            if (renderer != null) {
+                renderer.updateInputText("", "");
+            }
+
+            return result;
+
+        } catch (EndOfFileException | UserInterruptException e) {
+            // Gestisce Ctrl+C o Ctrl+D
+            if (renderer != null) {
+                renderer.updateInputText("", "");
+            }
+            return "quit";
+        }
+    }
+
+    /**
+     * Metodo semplice per input quando il renderer non è disponibile
+     */
+    private String getSimpleInput(String prompt) {
+        if (prompt != null && !prompt.trim().isEmpty()) {
+            System.out.print(prompt);
+            System.out.flush();
+        }
+        
+        try {
+            if (useJLine && lineReader != null) {
+                return lineReader.readLine("").trim();
+            } else {
+                return scanner.nextLine().trim();
+            }
+        } catch (Exception e) {
+            return "";
+        }
     }
 
     @Override
@@ -276,15 +516,16 @@ public class TUIController implements ViewController {
             return -1;
         }
 
-        System.out.println(prompt);
+        displayMessage(prompt);
         for (int i = 0; i < options.size(); i++) {
-            System.out.println("  " + (i + 1) + ") " + options.get(i));
+            displayMessage("  " + (i + 1) + ") " + options.get(i));
         }
 
         int choice;
         do {
             try {
-                String input = getUserInput("Choose (1-" + options.size() + "): ");
+                displayMessage("Choose (1-" + options.size() + "): ");
+                String input = getUserInput("");
                 choice = Integer.parseInt(input);
                 if (choice >= 1 && choice <= options.size()) {
                     return choice - 1;
@@ -301,7 +542,8 @@ public class TUIController implements ViewController {
         int result;
         do {
             try {
-                String input = getUserInput(prompt);
+                displayMessage(prompt);
+                String input = getUserInput("");
                 if (input.isEmpty()) {
                     displayError("Input cannot be empty.");
                     continue;
@@ -314,38 +556,84 @@ public class TUIController implements ViewController {
         } while (true);
     }
 
-    private void clearScreen() {
+    /**
+     * Pulizia migliorata con supporto per Windows
+     */
+    private void cleanupJLine() {
         try {
-            if (System.getProperty("os.name").toLowerCase().contains("windows")) {
-                new ProcessBuilder("cmd", "/c", "cls").inheritIO().start().waitFor();
-            } else {
-                System.out.print("\033[2J\033[H");
+            if (terminal != null) {
+                // Su Windows, ripristina le impostazioni del terminale
+                if (IS_WINDOWS) {
+                    if (useAlternateScreenBuffer) {
+                        // Esce dal buffer alternativo
+                        terminal.writer().print("\033[?1049l");
+                        terminal.writer().flush();
+                    }
+                    
+                    // Riabilita il cursore
+                    terminal.writer().print("\033[?25h");
+                    terminal.writer().flush();
+                }
+                
+                terminal.close();
             }
-        } catch (Exception e) {
-            for (int i = 0; i < 50; i++) {
-                System.out.println();
-            }
+        } catch (IOException e) {
+            System.err.println("Error during JLine cleanup: " + e.getMessage());
         }
-    }
-
-    private String leftPad(String str, int length) {
-        if (str == null) str = "";
-        if (str.length() >= length) {
-            return str.substring(0, length);
-        }
-        return str + " ".repeat(length - str.length());
     }
 
     public void cleanup() {
         try {
+            // Ferma il thread di rendering
+            if (renderThread != null && renderThread.isRunning()) {
+                renderThread.stopRendering();
+                try {
+                    renderThread.join(2000); // Aspetta massimo 2 secondi
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+            }
+
             if (game != null && !isRemoteClient) {
                 game.removePropertyChangeListener(this);
             }
 
+            // Pulisce le risorse JLine
+            cleanupJLine();
+
             isInitialized = false;
-            displayMessage("TUI Controller cleaned up");
         } catch (Exception e) {
             displayError("Error during cleanup: " + e.getMessage());
+        }
+    }
+
+    /**
+     * Ottiene gli FPS correnti del renderer
+     */
+    public int getCurrentFps() {
+        if (renderThread != null && renderThread.isRunning()) {
+            return renderThread.getCurrentFps();
+        }
+        return 0;
+    }
+
+    /**
+     * Verifica se il sistema di rendering a 60 FPS è attivo
+     */
+    public boolean isRenderingSystemActive() {
+        return renderer != null && renderThread != null && renderThread.isRunning();
+    }
+
+    /**
+     * Pausa/riprende il rendering (utile per risparmiare risorse)
+     */
+    public void pauseRendering(boolean pause) {
+        if (renderThread != null) {
+            if (pause) {
+                renderThread.pauseRendering();
+            } else {
+                renderThread.resumeRendering();
+            }
         }
     }
 

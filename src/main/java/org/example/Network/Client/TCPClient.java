@@ -103,7 +103,7 @@ public class TCPClient {
         else if(message.equals("MODE_SELECTION")){
             ui.displayMessage("1 -> Join existing game");
             ui.displayMessage("2 -> Create new game");
-            ui.displayMessage("Choose (1-2)");
+            ui.displayMessage("Choose (1-2):");
         }
         else if (message.equals("GAME_NAME")){
             ui.displayMessage("Enter new game name:");
@@ -141,7 +141,7 @@ public class TCPClient {
                     Thread.currentThread().interrupt();
                 }
             }).start();
-        } else if (message.startsWith("x_UPDATE:")) {
+        } else if (message.startsWith("SHIP_UPDATE:")) {
             String playerNick = message.substring(12);
 
             if (associatedPlayer != null && playerNick.equals(associatedPlayer.getNickname())) {
@@ -196,8 +196,7 @@ public class TCPClient {
                 if (localGame != null && !gameContextSet) {
                     ui.setGameContext(localGame, associatedPlayer);
                     gameContextSet = true;
-                    ui.displayMessage("Game context initialized for player: " + nickname);
-
+                    
                     new Thread(() -> {
                         try {
                             Thread.sleep(1000);
