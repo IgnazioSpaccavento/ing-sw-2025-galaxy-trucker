@@ -60,7 +60,7 @@ public class ClientHandler implements Runnable, VirtualView {
     private String nickname;
     private String gameName;
     private BufferedReader in;
-    private PrintWriter out;
+    public PrintWriter out;
 
     public ClientHandler(Socket socket) {
         this.socket = socket;
@@ -308,6 +308,9 @@ public class ClientHandler implements Runnable, VirtualView {
     public void associatePlayer(String nick, String color, int level) {
         this.nickname = nick;
         out.println("PLAYER_ASSOCIATED:" + nick + "," + color + "," + level);
+
+        // RIMOSSO: Non inviare snapshot qui perché il giocatore potrebbe non essere ancora nel gioco
+        // Lo snapshot verrà inviato quando il giocatore viene effettivamente aggiunto al gioco
     }
 
     @Override
@@ -483,6 +486,8 @@ public class ClientHandler implements Runnable, VirtualView {
 
     @Override
     public void onGameStateChanged(String newStateName) throws RemoteException {
+        System.out.println("ClientHandler: onGameStateChanged called with state: " + newStateName);
+        System.out.println("ClientHandler: Sending GAME_STATE:" + newStateName + " to client " + nickname);
         out.println("GAME_STATE:" + newStateName);
         if (manager != null && manager.getGame() != null && nickname != null) {
             sendGameSnapshot(this.gameName, nickname);
@@ -491,6 +496,7 @@ public class ClientHandler implements Runnable, VirtualView {
 
     @Override
     public void onPlayerAction(String playerNick, String action, String details) throws RemoteException {
+        System.out.println("ClientHandler: onPlayerAction called - Player: " + playerNick + ", Action: " + action + ", Details: " + details);
         out.println("PLAYER_ACTION:" + playerNick + "|" + action + "|" + (details != null ? details : ""));
         if (manager != null && manager.getGame() != null && nickname != null) {
             if (action.contains("Component") || action.equals("takeComponent") ||
@@ -562,6 +568,12 @@ public class ClientHandler implements Runnable, VirtualView {
             json.append("\"level\":").append(game.getLevel()).append(",");
             json.append("\"numPlayers\":").append(game.getNumPlayers()).append(",");
             json.append("\"stateName\":\"").append(game.getCurrState() != null ? game.getCurrState().stateToString() : "No Action").append("\",");
+
+            // NUOVO: Debug per vedere quanti giocatori sono nel gioco
+            System.out.println("ClientHandler: Creating snapshot for " + playerNick + " - Total players in game: " + game.getConnectedPlayers());
+            for (Player p : game.getConnectedPlayersList()) {
+                System.out.println("ClientHandler: Player in game: " + p.getNickname());
+            }
 
             Player requestingPlayer = null;
             try {
