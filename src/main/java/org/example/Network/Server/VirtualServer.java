@@ -2,8 +2,10 @@ package org.example.Network.Server;
 
 import java.rmi.Remote;
 import java.rmi.RemoteException;
+import java.util.List;
 
 import org.example.Network.Client.VirtualView;
+import org.example.Network.DTO.Component.ComponentData;
 import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Network.RequestHandlers.ClientRequest;
 
@@ -53,4 +55,5 @@ public interface VirtualServer extends Remote {
     void registerForUpdates(String gameName, VirtualView view) throws RemoteException;
     void unregisterFromUpdates(String gameName, VirtualView view) throws RemoteException;
     void finishShip(String gameName, String nickname, int position) throws RemoteException;
+    List<ComponentData> getUncoveredComponents(String gameName) throws RemoteException;
 }

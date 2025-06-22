@@ -9,14 +9,13 @@ import java.util.List;
 import java.util.Set;
 import java.util.Timer;
 
-import javafx.scene.Node;
-import org.example.Components.Component;
 import org.example.Game;
-import org.example.GameStartHelpers.ComponentLoader;
-import org.example.GameStartHelpers.SetGame;
 import org.example.Network.Client.RMIClient;
 import org.example.Network.Client.TCPClient;
 import org.example.Network.Client.VirtualView;
+import org.example.Network.DTO.Component.ComponentData;
+import org.example.Network.DTO.GameStateSnapshot;
+import org.example.Network.DTO.PlayerShipData;
 import org.example.Network.Server.VirtualServer;
 import org.example.Player;
 import org.example.View.ViewController;
@@ -26,13 +25,13 @@ import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 import javafx.scene.control.ToggleButton;
-import javafx.scene.control.Tooltip;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.StackPane;
@@ -53,6 +52,12 @@ public class GUIController implements ViewController, PropertyChangeListener {
     @FXML private Label gameNameLabel, playerCountLabel;
     @FXML private ListView<String> playersListView;
     @FXML private GridPane gridPane;
+    @FXML private GridPane shipGridPane;
+    @FXML private ImageView shipBackgroundImage;
+    @FXML private Button leaveComponentButton;
+
+    private ComponentData draggedComponent = null;
+    private int draggedComponentIndex = -1;
 
     private Stage primaryStage;
 
@@ -69,21 +74,21 @@ public class GUIController implements ViewController, PropertyChangeListener {
     public VirtualView virtualView;
     public RMIClient rmiClient;
     public TCPClient tcpClient;
-    private boolean userIsInteracting = false;
-    private long lastUserInteractionTime = 0;
-    private static final long USER_INTERACTION_COOLDOWN = 3000;
 
     private static String tempColorCache = null;
     private static String tempGameName = null;
     private static String tempNickname = null;
 
+    private List<ComponentData> uncoveredComponents;
+    private GameStateSnapshot currentSnapshot;
+    private boolean isShipBuildingInitialized = false;
+    private Timer shipBuildingRefreshTimer;
     public static String SELECTED_COLOR_CACHE = null;
     String selectedColorCache = null;
 
     Timer autoRefreshTimer;
 
-    private SetGame setGame;
-    private List<Component> availableComponents;
+    private ComponentData[][] currentShipGrid = null;
 
     @FXML
     public void initialize() {
@@ -938,11 +943,16 @@ public class GUIController implements ViewController, PropertyChangeListener {
                         displayMessage("Game state changed to: " + newState);
 
                         if (newState.toLowerCase().contains("ship") && newState.toLowerCase().contains("building")) {
-                            Platform.runLater(() -> showShipBuilding());
+                            Platform.runLater(() -> {
+                                if (!isShipBuildingInitialized) {
+                                    showShipBuilding();
+                                }
+                            });
                         }
                     }
                     updateGameView();
                     break;
+
                 case "tuiMessage":
                     String message = "" + evt.getNewValue();
                     displayMessage(message);
@@ -955,7 +965,11 @@ public class GUIController implements ViewController, PropertyChangeListener {
                                     if (game != null && game.getCurrState() != null) {
                                         String state = game.getCurrState().stateToString();
                                         if (state.toLowerCase().contains("ship") && state.toLowerCase().contains("building")) {
-                                            Platform.runLater(() -> showShipBuilding());
+                                            Platform.runLater(() -> {
+                                                if (!isShipBuildingInitialized) {
+                                                    showShipBuilding();
+                                                }
+                                            });
                                         }
                                     }
                                 } catch (InterruptedException e) {
@@ -965,16 +979,24 @@ public class GUIController implements ViewController, PropertyChangeListener {
                         });
                     }
                     break;
+
                 case "playerAction":
                     handlePlayerAction(evt);
                     updateWaitingRoomInfo();
                     break;
+
                 case "shipUpdated":
                     handleShipUpdated(evt);
                     break;
+
                 case "componentsUpdated":
+                    if (isShipBuildingInitialized) {
+                        syncUncoveredComponentsFromServer();
+                        refreshShipGridFromServer();
+                    }
                     displayMessage("Available components updated");
                     break;
+
                 default:
                     updateWaitingRoomInfo();
                     break;
@@ -1072,6 +1094,7 @@ public class GUIController implements ViewController, PropertyChangeListener {
 
     public void cleanup() {
         stopAutoRefresh();
+        stopShipBuildingAutoRefresh();
     }
 
     public void updateAvailableColors(Set<String> availableColors) {
@@ -1171,6 +1194,7 @@ public class GUIController implements ViewController, PropertyChangeListener {
                     primaryStage.setTitle("Galaxy Trucker - Ship Building");
 
                     controller.initializeShipBuildingGrid();
+                    controller.startShipBuildingAutoRefresh();
 
                     displayMessage("Entering ship building phase...");
 
@@ -1181,34 +1205,201 @@ public class GUIController implements ViewController, PropertyChangeListener {
             });
         }
     }
+
+    /**
+     * Inizializza la griglia interattiva della nave
+     */
+    private void initializeShipGrid() {
+        if (shipGridPane == null) {
+            displayError("Ship grid not found in FXML");
+            return;
+        }
+
+        try {
+            shipGridPane.getChildren().clear();
+            for (int gameRow = 5; gameRow <= 9; gameRow++) {
+                for (int gameCol = 4; gameCol <= 10; gameCol++) {
+
+                    if (isValidShipPosition(gameRow, gameCol)) {
+                        StackPane shipCell = createShipCell(gameRow, gameCol);
+                        int gridCol = gameCol - 4;
+                        int gridRow = gameRow - 5;
+
+                        shipGridPane.add(shipCell, gridCol, gridRow);
+                    }
+                }
+            }
+
+            displayMessage("Ship grid initialized with real ship shape");
+
+        } catch (Exception e) {
+            displayError("Error initializing ship grid: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+
+    private boolean isValidShipPosition(int row, int col) {
+        switch (row) {
+            case 5:
+                return col == 7;
+            case 6:
+                return col >= 6 && col <= 8;
+            case 7:
+                return col >= 5 && col <= 9;
+            case 8:
+                return col >= 5 && col <= 9;
+            case 9:
+                return (col >= 5 && col <= 6) || (col >= 8 && col <= 9);
+            default:
+                return false;
+        }
+    }
+
+    private StackPane createShipCell(int gameRow, int gameCol) {
+        StackPane cell = new StackPane();
+
+        cell.setPrefSize(52, 52);
+        cell.setMinSize(52, 52);
+        cell.setMaxSize(52, 52);
+
+        cell.setStyle("-fx-background-color: rgba(255,0,0,0.2); " +
+                "-fx-border-color: rgba(255,255,255,0.5); " +
+                "-fx-border-width: 1;");
+
+        cell.setOnDragOver(event -> {
+            if (event.getGestureSource() != cell && event.getDragboard().hasString()) {
+                event.acceptTransferModes(javafx.scene.input.TransferMode.MOVE);
+            }
+            event.consume();
+        });
+
+        cell.setOnDragDropped(event -> {
+            boolean success = false;
+            if (event.getDragboard().hasString()) {
+                try {
+                    String componentIndexStr = event.getDragboard().getString();
+                    int componentIndex = Integer.parseInt(componentIndexStr);
+
+                    displayMessage("Dropping component " + componentIndex + " at (" + gameRow + "," + gameCol + ")");
+
+                    success = handleComponentDrop(gameRow, gameCol);
+                } catch (Exception e) {
+                    displayError("Error dropping component: " + e.getMessage());
+                }
+            } else {
+                displayMessage("DEBUG: No string data in dragboard");
+            }
+            event.setDropCompleted(success);
+            event.consume();
+        });
+
+        cell.setOnMouseClicked(event -> {
+            if (draggedComponent != null) {
+                try {
+                    handleComponentPlacement(gameRow, gameCol);
+                } catch (Exception e) {
+                    displayError("Error placing component: " + e.getMessage());
+                }
+            }
+        });
+
+        return cell;
+    }
+
+    private boolean handleComponentDrop(int gameRow, int gameCol) {
+        if (draggedComponent == null || draggedComponentIndex == -1) {
+            displayMessage("No component selected for drop");
+            return false;
+        }
+
+        try {
+            try {
+                serverStub.takeComponent(currentGameName, currentNickname);
+            } catch (Exception e) {
+                displayError("Failed to take component from stack: " + e.getMessage());
+                return false;
+            }
+
+            try {
+                serverStub.putComponent(currentGameName, currentNickname, gameRow, gameCol);
+            } catch (Exception e) {
+                displayError("Failed to place component: " + e.getMessage());
+                return false;
+            }
+
+            draggedComponent = null;
+            draggedComponentIndex = -1;
+
+            new Thread(() -> {
+                try {
+                    Thread.sleep(200);
+                    syncUncoveredComponentsFromServer();
+                    refreshShipGridFromServer();
+                } catch (Exception e) {
+                    displayError("Error during refresh: " + e.getMessage());
+                }
+            }).start();
+
+            return true;
+
+        } catch (Exception e) {
+            displayError("Error during component drop: " + e.getMessage());
+            return false;
+        }
+    }
+
+    private void handleComponentPlacement(int gameRow, int gameCol) {
+        if (draggedComponent == null || draggedComponentIndex == -1) {
+            displayMessage("No component selected. Click on a component first, then click on the ship.");
+            return;
+        }
+
+        handleComponentDrop(gameRow, gameCol);
+    }
+
+    private void handleUncoveredComponentClick(int componentIndex) {
+        if (currentNickname == null || currentGameName == null) {
+            displayError("Player information not available");
+            return;
+        }
+
+        try {
+            if (uncoveredComponents != null && componentIndex < uncoveredComponents.size()) {
+                ComponentData component = uncoveredComponents.get(componentIndex);
+            }
+            
+            serverStub.takeUncoveredComponent(currentGameName, currentNickname, componentIndex);
+
+            new Thread(() -> {
+                try {
+                    Thread.sleep(200);
+                    syncUncoveredComponentsFromServer();
+                    refreshShipGridFromServer();
+                } catch (Exception e) {
+                    Platform.runLater(() -> displayError("Error refreshing after taking component: " + e.getMessage()));
+                }
+            }).start();
+
+        } catch (Exception e) {
+            displayError("Error taking component: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+
     public void initializeShipBuildingGrid() {
         if (gridPane != null) {
             try {
-                if (setGame == null) {
-                    setGame = new SetGame();
-                    availableComponents = setGame.getAllComponents();
-                    displayMessage("Loaded " + availableComponents.size() + " components from JSON files");
-                }
+                displayMessage("Initializing ship building grid...");
 
                 gridPane.getChildren().clear();
 
-                for (int row = 0; row < 12; row++) {
-                    for (int col = 0; col < 13; col++) {
-                        StackPane cellContainer = new StackPane();
-                        cellContainer.setPrefSize(40, 40);
-                        cellContainer.setStyle("-fx-background-color: lightgray; -fx-border-color: black; -fx-border-width: 1;");
+                initializeShipGrid();
 
-                        final int finalRow = row;
-                        final int finalCol = col;
-                        cellContainer.setOnMouseClicked(e -> handleGridCellClick(finalRow, finalCol));
+                syncUncoveredComponentsFromServer();
+                startShipBuildingAutoRefresh();
+                isShipBuildingInitialized = true;
+                displayMessage("Ship building grid initialized successfully!");
 
-                        gridPane.add(cellContainer, col, row);
-                    }
-                }
-
-                populateGridWithSampleTiles();
-
-                displayMessage("Ship building grid initialized (13x12) with " + availableComponents.size() + " available components");
             } catch (Exception e) {
                 displayError("Error initializing ship building grid: " + e.getMessage());
                 e.printStackTrace();
@@ -1218,75 +1409,247 @@ public class GUIController implements ViewController, PropertyChangeListener {
         }
     }
 
-    private void populateGridWithSampleTiles() {
-        if (availableComponents == null || availableComponents.isEmpty()) {
-            displayMessage("No components available to display");
+    private void syncUncoveredComponentsFromServer() {
+        if (serverStub == null || currentGameName == null || currentNickname == null) {
             return;
         }
 
         try {
-            int gridCols = 13;
-            int numComponents = availableComponents.size();
+            List<ComponentData> serverComponents = serverStub.getUncoveredComponents(currentGameName);
 
-            for (int i = 0; i < numComponents; i++) {
-                Component component = availableComponents.get(i);
-                int row = i / gridCols;
-                int col = i % gridCols;
+            Platform.runLater(() -> {
+                this.uncoveredComponents = serverComponents;
+                refreshUncoveredComponentsGrid();
+            });
 
-                if (row < 12) {
-                    displayComponentInCell(row, col, component);
-                } else {
-                    break;
-                }
+        } catch (Exception e) {
+            Platform.runLater(() -> {
+                displayError("Error syncing components from server: " + e.getMessage());
+            });
+            System.err.println("Error in syncUncoveredComponentsFromServer: " + e.getMessage());
+        }
+    }
+
+    private void refreshUncoveredComponentsGrid() {
+        if (gridPane == null) {
+            return;
+        }
+
+        try {
+            gridPane.getChildren().clear();
+
+            if (uncoveredComponents != null && !uncoveredComponents.isEmpty()) {
+                displayUncoveredComponents();
             }
 
-            displayMessage("Displayed " + Math.min(numComponents, 12 * gridCols) + " components in grid");
+            if (leaveComponentButton != null) {
+                leaveComponentButton.setDisable(draggedComponent == null);
+            }
+
         } catch (Exception e) {
-            displayError("Error populating grid with sample tiles: " + e.getMessage());
+            displayError("Error refreshing uncovered components grid: " + e.getMessage());
             e.printStackTrace();
         }
     }
 
-    private void displayComponentInCell(int row, int col, Component component) {
+    private void displayUncoveredComponents() {
+        if (uncoveredComponents == null || uncoveredComponents.isEmpty()) {
+            return;
+        }
+
+        int maxComponentsPerRow = 13;
+        int maxRows = 12;
+        int maxDisplayable = maxRows * maxComponentsPerRow;
+
+        for (int i = 0; i < uncoveredComponents.size() && i < maxDisplayable; i++) {
+            ComponentData component = uncoveredComponents.get(i);
+
+            int row = i / maxComponentsPerRow;
+            int col = i % maxComponentsPerRow;
+
+            displayUncoveredComponentInCell(row, col, component, i);
+        }
+    }
+
+    private void displayUncoveredComponentInCell(int row, int col, ComponentData component, int componentIndex) {
         if (component == null) {
             return;
         }
 
         try {
-            String imagePath = ComponentLoader.getComponentImagePath(component.getId());
-            
-            if (imagePath != null) {
-                ImageView componentImage = ImageLoader.createImageView(imagePath, 38, 38);
-                
-                if (componentImage != null) {
-                    for (Node node : gridPane.getChildren()) {
-                        if (GridPane.getRowIndex(node) == row && GridPane.getColumnIndex(node) == col) {
-                            if (node instanceof StackPane) {
-                                StackPane cellContainer = (StackPane) node;
-                                cellContainer.getChildren().clear();
-                                cellContainer.getChildren().add(componentImage);
+            StackPane cellContainer = new StackPane();
+            cellContainer.setPrefSize(40, 40);
+            cellContainer.setStyle("-fx-background-color: lightyellow; -fx-border-color: orange; -fx-border-width: 1;");
 
-                                Tooltip tooltip = new Tooltip("Component: " + component.getClass().getSimpleName() + 
-                                                           "\nID: " + component.getId());
-                                Tooltip.install(cellContainer, tooltip);
-                                
-                                break;
-                            }
-                        }
-                    }
-                } else {
-                    displayError("Failed to load image for component ID: " + component.getId());
-                }
+            ImageView componentImage = ComponentImageManager.getImageForComponent(component, 38, 38);
+
+            if (componentImage != null) {
+                cellContainer.getChildren().add(componentImage);
             } else {
-                displayError("No image path found for component ID: " + component.getId());
+                javafx.scene.control.Label symbolLabel = new javafx.scene.control.Label(
+                        ComponentImageManager.getComponentSymbol(component)
+                );
+                symbolLabel.setStyle("-fx-font-size: 16px;");
+                cellContainer.getChildren().add(symbolLabel);
             }
+
+            javafx.scene.control.Tooltip tooltip = new javafx.scene.control.Tooltip(
+                    "Component " + componentIndex + ": " + component.getType() +
+                            "\nID: " + component.getId() +
+                            "\nDrag to ship or click to take"
+            );
+            javafx.scene.control.Tooltip.install(cellContainer, tooltip);
+
+            cellContainer.setOnDragDetected(event -> {
+                displayMessage("DEBUG: Drag detected for component " + componentIndex);
+                javafx.scene.input.Dragboard dragboard = cellContainer.startDragAndDrop(javafx.scene.input.TransferMode.MOVE);
+                javafx.scene.input.ClipboardContent content = new javafx.scene.input.ClipboardContent();
+                content.putString(String.valueOf(componentIndex));
+                dragboard.setContent(content);
+
+                draggedComponent = component;
+                draggedComponentIndex = componentIndex;
+
+                displayMessage("Dragging component " + componentIndex + "...");
+
+                event.consume();
+            });
+
+            final int finalComponentIndex = componentIndex;
+            cellContainer.setOnMouseClicked(e -> {
+                if (!e.isDragDetect()) {
+                    handleUncoveredComponentClick(finalComponentIndex);
+                }
+            });
+
+            gridPane.add(cellContainer, col, row);
+
         } catch (Exception e) {
             displayError("Error displaying component in cell (" + row + "," + col + "): " + e.getMessage());
             e.printStackTrace();
         }
     }
 
-    private void handleGridCellClick(int row, int col) {
-        displayMessage("Clicked cell at row " + row + ", column " + col);
+    private void startShipBuildingAutoRefresh() {
+        if (shipBuildingRefreshTimer != null) {
+            shipBuildingRefreshTimer.cancel();
+        }
+
+        shipBuildingRefreshTimer = new Timer(true);
+        shipBuildingRefreshTimer.scheduleAtFixedRate(new java.util.TimerTask() {
+            @Override
+            public void run() {
+                syncUncoveredComponentsFromServer();
+                refreshShipGridFromServer();
+            }
+        }, 1000, 3000);
+    }
+
+    private void stopShipBuildingAutoRefresh() {
+        if (shipBuildingRefreshTimer != null) {
+            shipBuildingRefreshTimer.cancel();
+            shipBuildingRefreshTimer = null;
+        }
+    }
+
+    @FXML
+    private void handleLeaveComponent() {
+        if (draggedComponent == null) {
+            displayMessage("Nessun componente da lasciare.");
+            return;
+        }
+        try {
+            serverStub.leaveComponent(currentGameName, currentNickname);
+            draggedComponent = null;
+            draggedComponentIndex = -1;
+            new Thread(() -> {
+                try {
+                    Thread.sleep(200);
+                    syncUncoveredComponentsFromServer();
+                    refreshShipGridFromServer();
+                } catch (Exception e) {
+                    Platform.runLater(() -> displayError("Error refreshing after leave: " + e.getMessage()));
+                }
+            }).start();
+        } catch (Exception e) {
+            displayError("Errore nel lasciare il componente: " + e.getMessage());
+        }
+    }
+
+    private void refreshShipGridFromServer() {
+        if (serverStub == null || currentGameName == null || currentNickname == null) {
+            displayError("Cannot refresh ship grid: missing server connection or player info");
+            return;
+        }
+        try {
+            GameStateSnapshot snapshot = serverStub.getGameSnapshot(currentGameName, currentNickname);
+            if (snapshot == null) {
+                displayError("Received null snapshot from server");
+                return;
+            }
+            PlayerShipData shipData = snapshot.getPlayerShip();
+            if (shipData == null) {
+                displayError("Received null ship data from server");
+                return;
+            }
+            currentShipGrid = shipData.getShipGrid();
+            if (currentShipGrid == null) {
+                displayError("Received null ship grid from server");
+                return;
+            }
+
+            int componentCount = 0;
+            for (int i = 0; i < currentShipGrid.length; i++) {
+                if (currentShipGrid[i] != null) {
+                    for (int j = 0; j < currentShipGrid[i].length; j++) {
+                        if (currentShipGrid[i][j] != null) {
+                            componentCount++;
+                        }
+                    }
+                }
+            }
+            
+            Platform.runLater(() -> displayShipGrid(currentShipGrid));
+        } catch (Exception e) {
+            Platform.runLater(() -> displayError("Errore nel recupero della nave: " + e.getMessage()));
+            e.printStackTrace();
+        }
+    }
+
+    private void displayShipGrid(ComponentData[][] shipGrid) {
+        if (shipGridPane == null) {
+            displayError("shipGridPane is null!");
+            return;
+        }
+
+        shipGridPane.getChildren().clear();
+
+        if (shipGrid == null) {
+            shipGrid = new ComponentData[12][12];
+        }
+
+        for (int gameRow = 5; gameRow <= 9; gameRow++) {
+            for (int gameCol = 4; gameCol <= 10; gameCol++) {
+                if (isValidShipPosition(gameRow, gameCol)) {
+                    StackPane cell = createShipCell(gameRow, gameCol);
+                    int gridCol = gameCol - 4;
+                    int gridRow = gameRow - 5;
+
+                    ComponentData comp = null;
+                    if (gameRow < shipGrid.length && gameCol < shipGrid[gameRow].length) {
+                        comp = shipGrid[gameRow][gameCol];
+                    }
+
+                    if (comp != null) {
+                        ImageView img = ComponentImageManager.getImageForComponent(comp, 48, 48);
+                        if (img != null) {
+                            cell.getChildren().add(img);
+
+                            shipGridPane.add(cell, gridCol, gridRow);
+                        }
+                    }
+                }
+            }
+        }
     }
 }

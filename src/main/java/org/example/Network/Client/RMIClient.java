@@ -95,7 +95,15 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
             try {
                 stub.connect(this);
                 stub.registerForUpdates(gameName, this);
-                setupTUIAfterConnection();
+
+                // Chiama setup solo se è un client TUI
+                if (ui instanceof TUIController) {
+                    setupTUIAfterConnection();
+                } else {
+                    // Per GUI, setup diverso
+                    setupGUIAfterConnection();
+                }
+
                 joined = true;
                 isConnected = true;
             } catch (IllegalAccessException e) {
@@ -108,7 +116,12 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
                 }
             }
         } while (!joined);
-        runCommandLoop();
+
+        // Avvia command loop solo per TUI
+        if (ui instanceof TUIController) {
+            runCommandLoop();
+        }
+        // Per GUI, il command loop non è necessario perché usa eventi JavaFX
     }
 
     private void runCommandLoop() throws RemoteException {
@@ -822,5 +835,32 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
 
     public String getInitialNickname() throws RemoteException {
         return initialNickname;
+    }
+
+    /**
+     * Setup specifico per client GUI dopo la connessione
+     */
+    /**
+     * Setup specifico per client GUI dopo la connessione
+     */
+    private void setupGUIAfterConnection() throws RemoteException {
+        try {
+            this.localGame = new Game();
+
+            if (associatedPlayer != null) {
+                // Prima imposta il contesto del gioco
+                ui.setGameContext(localGame, associatedPlayer);
+
+                // Poi esegui una sincronizzazione per ottenere lo stato attuale
+                synchronizer.performImmediateSync(gameName, associatedPlayer, localGame);
+            } else {
+                throw new RemoteException("Associated player is null during GUI setup");
+            }
+
+        } catch (Exception e) {
+            ui.displayError("Error setting up GUI client: " + e.getMessage());
+            e.printStackTrace();
+            throw new RemoteException("GUI Setup failed", e);
+        }
     }
 }

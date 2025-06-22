@@ -1,69 +1,36 @@
 package org.example.View.GUI;
 
-import java.io.InputStream;
-
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 
 public class ImageLoader {
 
-    public static Image loadImage(String imagePath) {
-        if (imagePath == null || imagePath.trim().isEmpty()) {
-            return null;
-        }
-
+    public static ImageView createImageView(String imagePath, double width, double height) {
         try {
-            String resourcePath = imagePath.startsWith("/") ? imagePath.substring(1) : imagePath;
+            java.net.URL imageUrl = ImageLoader.class.getResource(imagePath);
 
-            InputStream inputStream = ImageLoader.class.getClassLoader().getResourceAsStream(resourcePath);
-            if (inputStream != null) {
-                return new Image(inputStream);
-            } else {
-                System.err.println("Could not find image resource: " + resourcePath);
+            if (imageUrl == null) {
+                System.err.println("Image resource not found: " + imagePath);
                 return null;
             }
+
+            Image image = new Image(imageUrl.toExternalForm(), width, height, true, true);
+
+            if (image.isError()) {
+                System.err.println("Error loading image: " + imagePath);
+                return null;
+            }
+
+            ImageView imageView = new ImageView(image);
+            imageView.setFitWidth(width);
+            imageView.setFitHeight(height);
+            imageView.setPreserveRatio(true);
+
+            return imageView;
+
         } catch (Exception e) {
-            System.err.println("Error loading image " + imagePath + ": " + e.getMessage());
+            System.err.println("Exception loading image " + imagePath + ": " + e.getMessage());
             return null;
         }
-    }
-
-    public static ImageView createImageView(String imagePath, double fitWidth, double fitHeight) {
-        Image image = loadImage(imagePath);
-        if (image == null) {
-            return null;
-        }
-
-        ImageView imageView = new ImageView(image);
-        imageView.setFitWidth(fitWidth);
-        imageView.setFitHeight(fitHeight);
-        imageView.setPreserveRatio(true);
-        imageView.setSmooth(true);
-
-        return imageView;
-    }
-
-    public static ImageView createImageView(String imagePath, double fitWidth, double fitHeight, boolean preserveRatio) {
-        Image image = loadImage(imagePath);
-        if (image == null) {
-            return null;
-        }
-
-        ImageView imageView = new ImageView(image);
-        imageView.setFitWidth(fitWidth);
-        imageView.setFitHeight(fitHeight);
-        imageView.setPreserveRatio(preserveRatio);
-        imageView.setSmooth(true);
-
-        return imageView;
-    }
-
-    public static ImageView createPlaceholderImageView(double fitWidth, double fitHeight) {
-        ImageView placeholder = new ImageView();
-        placeholder.setFitWidth(fitWidth);
-        placeholder.setFitHeight(fitHeight);
-        placeholder.setStyle("-fx-background-color: lightgray; -fx-border-color: darkgray; -fx-border-width: 1;");
-
-        return placeholder;
     }
 }
