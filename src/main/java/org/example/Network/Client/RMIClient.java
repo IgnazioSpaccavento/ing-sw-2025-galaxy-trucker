@@ -583,6 +583,10 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
         try {
             this.localGame = new Game();
             GameStateSnapshot snapshot = stub.getGameSnapshot(gameName, associatedPlayer.getNickname());
+            
+            if (snapshot != null && snapshot.getShipBuildingStateSnapshot() != null) {
+                snapshot.getShipBuildingStateSnapshot().getPlayerDeckView().size();
+            }
 
             synchronizer.performImmediateSync(gameName, associatedPlayer, localGame);
             ui.setGameContext(localGame, associatedPlayer);
@@ -596,6 +600,7 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
             tuiSetupDone = true;
 
         } catch (Exception e) {
+            e.printStackTrace();
             ui.displayError("Error setting up client: " + e.getMessage());
             throw new RemoteException("Setup failed", e);
         }

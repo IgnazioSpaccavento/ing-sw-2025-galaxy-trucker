@@ -91,7 +91,6 @@ public class RMIServer implements VirtualServer {
         String gameName;
 
         Set<String> activeGames = Lobby.getActiveGames();
-        System.out.println("DEBUG: Active games before connection: " + activeGames);
 
         if (choice == 1) { // Join existing game
             if (activeGames.isEmpty()) {
@@ -103,7 +102,6 @@ public class RMIServer implements VirtualServer {
                     }
                 } while (activeGames.contains(gameName));
                 Lobby.createNew(gameName);
-                System.out.println("DEBUG: Created new game: " + gameName);
             } else {
                 do {
                     client.receiveMessage("Active rooms:");
@@ -127,11 +125,9 @@ public class RMIServer implements VirtualServer {
                 }
             } while (activeGames.contains(gameName));
             Lobby.createNew(gameName);
-            System.out.println("DEBUG: Created new game: " + gameName);
             client.setGameName(gameName);
         }
 
-        System.out.println("DEBUG: Active games after connection: " + Lobby.getActiveGames());
         ServerManager manager = Lobby.getExisting(gameName);
         manager.connect(client);
     }
@@ -247,6 +243,9 @@ public class RMIServer implements VirtualServer {
 
             if ("Ship Building".equals(stateName)) {
                 snapshot.setComponentsCount(game.getAllComponents().size());
+                
+                // Stampo il numero di componenti nello stack per debug
+                System.out.println("🔧 DEBUG: Numero di componenti nello stack: " + game.getAllComponents().size());
 
                 List<Integer> bookedComponentIds = new ArrayList<>();
                 try {
@@ -613,7 +612,6 @@ public class RMIServer implements VirtualServer {
 
     public java.util.Set<String> getActiveGames() throws RemoteException {
         Set<String> games = Lobby.getActiveGames();
-        System.out.println("DEBUG: getActiveGames called, returning: " + games);
         return games;
     }
 

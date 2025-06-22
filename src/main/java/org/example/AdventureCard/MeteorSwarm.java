@@ -1,6 +1,10 @@
 package org.example.AdventureCard;
 
 import java.util.Deque;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.ArrayList;
+import java.util.List;
 
 import org.example.AdventureCard.ExternalAttack.Meteor;
 import org.example.Game;
@@ -42,31 +46,23 @@ public class MeteorSwarm extends AdventureCard{
             game.setNewGameState(new DrawCardState(this.game));
     }
 
-//    @Override
-//    public String showCard(){
-//        return "Meteor Swarm!";
-//    }
-//
-//    @Override
-//    public String showInfo(){
-//        String s = "";
-//        for(Meteor m : meteors){
-//            if(m.getDimension() == BIG){
-//               s = s.concat("Big Meteor ");
-//            }
-//            else s = s.concat("Small Meteor ");
-//
-//            switch (m.getDirection().getDirection()){
-//                case 0: s = s.concat("from the FRONT!\n");
-//                case 1: s = s.concat("from the RIGHT!\n");
-//                case 2: s = s.concat("from the BACK!\n");
-//                case 3: s = s.concat("from the LEFT!\n");
-//            }
-//        }
-//
-//        return s;
-//    }
-
     // Getters:
     public Deque<Meteor> getMeteorList(){return meteors;}
+
+    @Override
+    public Map<String, Object> createSpecificData() {
+        Map<String, Object> specificData = new HashMap<>();
+        
+        // Converte la lista di Meteor in una rappresentazione serializzabile
+        List<Map<String, Object>> meteorData = new ArrayList<>();
+        for (Meteor meteor : this.meteors) {
+            Map<String, Object> meteorMap = new HashMap<>();
+            meteorMap.put("dimension", meteor.getDimension().toString());
+            meteorMap.put("direction", meteor.getDirection().toString());
+            meteorData.add(meteorMap);
+        }
+        specificData.put("meteors", meteorData);
+        
+        return specificData;
+    }
 }

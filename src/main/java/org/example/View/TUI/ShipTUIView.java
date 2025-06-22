@@ -10,6 +10,7 @@ import org.example.EnumerationType.ConnectionType;
 import org.example.EnumerationType.Direction;
 import org.example.Player;
 import org.example.Ship.Ship;
+import org.example.View.TUI.ComponentViews.ComponentTUIView;
 
 /**
  * View class for rendering ship representation in the TUI
@@ -70,69 +71,7 @@ public class ShipTUIView implements PropertyChangeListener {
     }
 
     /**
-     * Gets the graphical representation of connection types based on direction
-     */
-    private String getGraphicalConnectionType(ConnectionType type, Direction direction) {
-        if (type == null) return " ";
-
-        return switch (direction) {
-            case FRONT -> switch (type) {
-                case UNIVERSAL -> "3";
-                case DOUBLE -> "2";
-                case SINGLE -> "1";
-                case FUNCTION -> "↑";
-                case SMOOTH -> "─";
-            };
-            case BACK -> switch (type) {
-                case UNIVERSAL -> "3";
-                case DOUBLE -> "2";
-                case SINGLE -> "1";
-                case FUNCTION -> "↓";
-                case SMOOTH -> "─";
-            };
-            case LEFT -> switch (type) {
-                case UNIVERSAL -> "3";
-                case DOUBLE -> "2";
-                case SINGLE -> "1";
-                case FUNCTION -> "←";
-                case SMOOTH -> "│";
-            };
-            case RIGHT -> switch (type) {
-                case UNIVERSAL -> "3";
-                case DOUBLE -> "2";
-                case SINGLE -> "1";
-                case FUNCTION -> "→";
-                case SMOOTH -> "│";
-            };
-        };
-    }
-
-    /**
-     * Gets the emoji symbol for a component type
-     */
-    private String getComponentSymbol(Component component) {
-        if (component == null) return " ";
-
-        String className = component.getClass().getSimpleName();
-        return switch (className) {
-            case "Cabine" -> "🛸";
-            case "SingleCannon" -> "🔫";
-            case "DoubleCannon" -> "🔫D";
-            case "SingleEngine" -> "🚂";
-            case "DoubleEngine" -> "🚂D";
-            case "BatteryComponent" -> "🔋";
-            case "Shield" -> "🛡️";
-            case "StructuralModules" -> "⚙️";
-            case "VitalSupport" -> "👽";
-            case "CargoHold" -> "📦";
-            case "Empty" -> "⬜";
-            case "NotPlaceable" -> "❌";
-            default -> "?";
-        };
-    }
-
-    /**
-     * Renders a single component with its connections
+     * Renders a single component with its connections using polymorphism
      */
     private String renderComponent(Component component) {
         if (component == null) {
@@ -140,24 +79,9 @@ public class ShipTUIView implements PropertyChangeListener {
         }
 
         try {
-            String className = component.getClass().getSimpleName();
-            
-            // Special cases for Empty and NotPlaceable components
-            if ("Empty".equals(className)) {
-                return ".....\n.....\n.....";
-            }
-            if ("NotPlaceble".equals(className)) {
-                return "#####\n#####\n#####";
-            }
-
-            // Standard component rendering with connections
-            String topLine = "┌─" + getGraphicalConnectionType(component.getFront(), Direction.FRONT) + "─┐";
-            String middleLine = getGraphicalConnectionType(component.getLeft(), Direction.LEFT) + 
-                               getComponentSymbol(component) + 
-                               getGraphicalConnectionType(component.getRight(), Direction.RIGHT);
-            String bottomLine = "└─" + getGraphicalConnectionType(component.getBack(), Direction.BACK) + "─┘";
-
-            return topLine + "\n" + middleLine + "\n" + bottomLine;
+            // Usa il polimorfismo per ottenere la vista appropriata e renderizzare il componente
+            ComponentTUIView view = ComponentTUIView.createViewForComponent(component);
+            return view.render(component);
             
         } catch (Exception e) {
             System.err.println("Error rendering component: " + e.getMessage());
@@ -220,13 +144,11 @@ public class ShipTUIView implements PropertyChangeListener {
     }
 
     /**
-     * Renders a single enemy ship in compact format
+     * Renders enemy ships in a more compact format for better space utilization
      */
-    private void renderCompactEnemyShip(Player enemyPlayer) {
-        try {
+    public String renderCompactEnemyShip(Player enemyPlayer) {
             if (enemyPlayer == null || enemyPlayer.getShip() == null) {
-                System.out.println("Ship not available");
-                return;
+            return "Ship not available";
             }
 
             Ship enemyShip = enemyPlayer.getShip();
@@ -239,47 +161,22 @@ public class ShipTUIView implements PropertyChangeListener {
                     if (matrix != null && i < matrix.length && j < matrix[i].length) {
                         Component comp = matrix[i][j];
                         if (comp != null) {
-                            switch (comp.getId()) {
-                                case -1 -> shipDisplay.append("❌");
-                                case -2 -> shipDisplay.append("◻️");
-                                default -> shipDisplay.append(getCompactComponentSymbol(comp));
-                            }
+                        // Usa il polimorfismo per ottenere il simbolo del componente
+                        ComponentTUIView view = ComponentTUIView.createViewForComponent(comp);
+                        // Per la vista compatta, usiamo solo il simbolo del componente
+                        String symbol = view.getSymbol(comp);
+                        shipDisplay.append(symbol);
                         } else {
                             shipDisplay.append("◻️");
                         }
                     } else {
                         shipDisplay.append("◻️");
                     }
-                }
-                shipDisplay.append("\n");
+                shipDisplay.append(" ");
             }
-            System.out.println(shipDisplay);
-
-        } catch (Exception e) {
-            System.err.println("Error rendering compact enemy ship: " + e.getMessage());
+            shipDisplay.append("\n");
         }
-    }
 
-    /**
-     * Gets the compact symbol for a component in enemy ship view
-     */
-    private String getCompactComponentSymbol(Component comp) {
-        String className = comp.getClass().getSimpleName();
-
-        return switch (className) {
-            case "Cabine" -> "🛸";
-            case "SingleCannon" -> "🔫";
-            case "DoubleCannon" -> "🔫D";
-            case "SingleEngine" -> "🚂";
-            case "DoubleEngine" -> "🚂D";
-            case "BatteryComponent" -> "🔋";
-            case "Shield" -> "🛡";
-            case "StructuralModules" -> "⚙";
-            case "VitalSupport" -> "👽";
-            case "CargoHold" -> "📦";
-            case "Empty" -> "📦";
-            case "NotPlaceble" -> "◻️";
-            default -> " ";
-        };
+        return shipDisplay.toString();
     }
 }

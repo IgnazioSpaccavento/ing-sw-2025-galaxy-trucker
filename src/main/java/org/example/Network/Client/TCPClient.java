@@ -187,14 +187,12 @@ public class TCPClient {
     }
 
     private void handleGameSnapshot(String snapshotData) {
-        ui.displayMessage("DEBUG: Received snapshot, length: " + snapshotData.length());
                 parseAndApplySnapshot(snapshotData);
     }
 
     private void parseAndApplySnapshot(String json) {
         try {
             if (localGame != null && associatedPlayer != null) {
-                ui.displayMessage("DEBUG: Parsing snapshot for player: " + associatedPlayer.getNickname());
 
                 String levelStr = extractJsonValue(json, "level");
                 if (levelStr != null) {
@@ -204,7 +202,6 @@ public class TCPClient {
                 String numPlayersStr = extractJsonValue(json, "numPlayers");
                 if (numPlayersStr != null) {
                     localGame.setNumPlayers(Integer.parseInt(numPlayersStr));
-                    ui.displayMessage("DEBUG: Set numPlayers to: " + numPlayersStr);
                 }
 
                 String stateName = extractJsonValue(json, "stateName");
@@ -248,7 +245,6 @@ public class TCPClient {
 
                 addOtherPlayersFromJson(json);
 
-                ui.displayMessage("DEBUG: After parsing, connected players: " + localGame.getConnectedPlayers() + "/" + localGame.getNumPlayers());
 
                 // Crea un GameStateSnapshot completo per il TUIController (come fa RMIClient)
                 if (ui instanceof org.example.View.TUI.TUIController) {

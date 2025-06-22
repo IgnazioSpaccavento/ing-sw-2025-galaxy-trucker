@@ -29,6 +29,8 @@ import org.example.Game;
 import org.example.GameState;
 import org.example.Network.DTO.Component.ComponentData;
 import org.example.Network.DTO.Component.ComponentDataFactory;
+import org.example.Network.DTO.AdventureCardData;
+import org.example.Network.DTO.AdventureCardDataFactory;
 import org.example.Player;
 import org.example.Ship.Ship;
 import org.json.simple.parser.ParseException;
@@ -226,15 +228,19 @@ public class ShipBuildingState extends GameState {
             // Popola le informazioni sui deck visualizzati dai giocatori
             Map<Integer, String> deckOwnersSnapshot = new HashMap<>(deckOwners);
             Map<String, Integer> playerViewingDeckSnapshot = new HashMap<>(playerViewingDeck);
-            Map<String, List<String>> playerDeckViewSnapshot = new HashMap<>();
+            Map<String, List<AdventureCardData>> playerDeckViewSnapshot = new HashMap<>();
             
-            // Converte le AdventureCard in stringhe per il DTO
+            // Conversione per playerDeckView usando i DTO
             for (Map.Entry<String, List<AdventureCard>> entry : playerDeckView.entrySet()) {
-                List<String> cardNames = new ArrayList<>();
-                for (AdventureCard card : entry.getValue()) {
-                    cardNames.add(card != null ? card.getClass().getSimpleName() : "Unknown Card");
+
+                try {
+                    List<AdventureCardData> cardDataList = AdventureCardDataFactory.createAdventureCardDataList(entry.getValue());
+                    playerDeckViewSnapshot.put(entry.getKey(), cardDataList);
+                } catch (Exception e) {
+                    e.printStackTrace();
+                    // In caso di errore, inserisci una lista vuota
+                    playerDeckViewSnapshot.put(entry.getKey(), new ArrayList<>());
                 }
-                playerDeckViewSnapshot.put(entry.getKey(), cardNames);
             }
             
             shipBuildingSnapshot.setDeckOwners(deckOwnersSnapshot);
