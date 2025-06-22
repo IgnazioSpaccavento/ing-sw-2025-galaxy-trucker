@@ -28,11 +28,9 @@ public class ActivateEngineStateTUIView implements StateTUIView {
         int startX = 2;
         int maxY = startY + maxHeight - 5;
 
-        // Titolo
         buffer.writeString(startX, currentY++, getStateTitle(), TUIRenderer.COLOR_BRIGHT_YELLOW);
         currentY++;
 
-        // Nave del giocatore
         if (currentY < maxY) {
             buffer.writeString(startX, currentY++, player.getNickname() + "'s Ship (You)", TUIRenderer.COLOR_BRIGHT_GREEN);
             ShipTUIView playerShipView = new ShipTUIView(player.getShip());
@@ -44,7 +42,6 @@ public class ActivateEngineStateTUIView implements StateTUIView {
             currentY++;
         }
 
-        // Navi Nemiche
         if (currentY < maxY && game != null) {
             buffer.writeString(startX, currentY++, "--- Enemy Ships ---", TUIRenderer.COLOR_BRIGHT_RED);
             List<Player> enemies = game.getPlayers().stream()
@@ -64,7 +61,6 @@ public class ActivateEngineStateTUIView implements StateTUIView {
             }
         }
 
-        // Comandi
         buffer.writeString(startX, currentY++, "💡 Available Commands:", TUIRenderer.COLOR_BRIGHT_CYAN);
         String[] commands = renderAvailableCommands().split("\\r?\\n");
         for (String command : commands) {
@@ -76,9 +72,9 @@ public class ActivateEngineStateTUIView implements StateTUIView {
 
     public String renderAvailableCommands() {
         return """
-                quit                              - Exit the game
-                choose double engine + battery    - Choose a double engine and the battery component
-                deselect double engine + battery
+                quit                                                      - Exit the game
+                choose double engine <row> <col> + battery <row> <col>    - Choose a double engine and the battery component
+                deselect double engine <row> <col> + battery <row> <col>  - Deselect the double engine that you have chosen
                 ready
                 """;
     }
