@@ -76,10 +76,10 @@ public class VictorySmugglersStateTUIView implements StateTUIView {
 
     public String renderAvailableCommands() {
         return """
-                quit                   - Exit the game
-                add cargo
-                remove cargo
-                ready
+                  quit                   - Exit the game
+                  add cargo
+                  remove cargo
+                  ready
                 """;
     }
 

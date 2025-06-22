@@ -15,4 +15,8 @@ public abstract class AbandonedShipState extends GameState {
     protected void setPlayerWhoChoose(int indexOfPlayer) {
         playerWhoChoose = indexOfPlayer;
     }
+
+    public AbandonedShip getCard() {
+        return card;
+    }
 }

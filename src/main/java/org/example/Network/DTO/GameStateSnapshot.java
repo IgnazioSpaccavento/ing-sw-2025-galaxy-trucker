@@ -27,6 +27,7 @@ public class GameStateSnapshot implements Serializable {
     private boolean forceUpdate;
     private String lastAction;
     private String lastActionPlayer;
+    private AdventureCardData abandonedShipCard;
 
     public GameStateSnapshot() {
         this.otherPlayersShips = new HashMap<>();
@@ -176,6 +177,14 @@ public class GameStateSnapshot implements Serializable {
 
     public void setLastActionPlayer(String lastActionPlayer) {
         this.lastActionPlayer = lastActionPlayer;
+    }
+
+    public AdventureCardData getAbandonedShipCard() {
+        return abandonedShipCard;
+    }
+
+    public void setAbandonedShipCard(AdventureCardData abandonedShipCard) {
+        this.abandonedShipCard = abandonedShipCard;
     }
 
     /**

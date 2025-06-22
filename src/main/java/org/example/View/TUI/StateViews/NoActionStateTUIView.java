@@ -119,7 +119,7 @@ public class NoActionStateTUIView implements StateTUIView {
     @Override
     public String renderAvailableCommands() {
         return """
-                start game            - Avvia il gioco (solo primo giocatore)
+                start game            - Avvia il gioco
                 quit                  - Esci dal gioco
                 """;
     }

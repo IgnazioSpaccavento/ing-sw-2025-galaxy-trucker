@@ -76,10 +76,10 @@ public class CargoStationTUIView implements StateTUIView {
 
     public String renderAvailableCommands() {
         return """
-                quit                   - Exit the game
-                ready
-                add cargo
-                remove cargo
+                  quit                   - Exit the game
+                  ready
+                  add cargo
+                  remove cargo
                 """;
     }
 
