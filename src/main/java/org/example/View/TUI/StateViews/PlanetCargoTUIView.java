@@ -11,6 +11,9 @@ import org.example.View.TUI.TUIView;
 
 public class PlanetCargoTUIView implements StateTUIView {
 
+    public PlanetCargoTUIView(Game game) {
+    }
+
     public String renderPlanetsCard(Planets planets) {
         StringBuilder sb = new StringBuilder();
         

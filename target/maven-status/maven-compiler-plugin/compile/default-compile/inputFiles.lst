@@ -19,6 +19,7 @@
 /Users/mike03/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/View/TUI/StateViews/ShipBuildingStateTUIView.java
 /Users/mike03/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/View/TUI/ComponentViews/DoubleCannonTUIView.java
 /Users/mike03/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Network/Client/RMIClient.java
+/Users/mike03/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/View/TUI/StateViews/PlanetCargoStateTUIView.java
 /Users/mike03/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Main/ServerManager.java
 /Users/mike03/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/AdventureCard/CombatZone.java
 /Users/mike03/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/View/TUI/StateViews/DeclareCannonPowerStateSlaversTUIView.java
@@ -124,6 +125,7 @@
 /Users/mike03/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/View/TUI/StateViews/ChooseToAttackStateSlaversTUIView.java
 /Users/mike03/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/View/TUI/StateViews/NoActionStateTUIView.java
 /Users/mike03/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Main/ClientMain.java
+/Users/mike03/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/View/TUI/StateViews/DeclareCannonPowerStateTUIView.java
 /Users/mike03/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/View/TUI/StateViews/LandStationTUIView.java
 /Users/mike03/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/View/TUI/AdventureCardViews/MeteorSwarmTUIView.java
 /Users/mike03/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/View/TUI/AdventureCardViews/AbandonedShipTUIView.java
@@ -142,6 +144,7 @@
 /Users/mike03/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Network/Server/VirtualServer.java
 /Users/mike03/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Network/TCPCommand/SelectGame.java
 /Users/mike03/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/States/CombatZone/ZoneTwo/RemoveCargoState.java
+/Users/mike03/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/View/TUI/StateViews/ChooseToAttackStateTUIView.java
 /Users/mike03/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/States/Slavers/ChooseToAttackState.java
 /Users/mike03/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/View/TUI/ComponentViews/CargoHoldTUIView.java
 /Users/mike03/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Network/DTO/Component/SingleCannonData.java

@@ -1,5 +1,6 @@
 package org.example.View.TUI.StateViews;
 
+import org.example.Game;
 import org.example.Components.Cabine;
 import org.example.Components.Component;
 import org.example.Game;
@@ -7,13 +8,23 @@ import org.example.Network.DTO.Component.CabineData;
 import org.example.Network.DTO.Component.VitalSupportData;
 import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Network.DTO.PopulateShipStateSnapshot;
+import org.example.Components.Cabine;
+import org.example.Components.Component;
 import org.example.Player;
 import org.example.Ship.Ship;
+import org.example.View.TUI.ShipTUIView;
+import org.example.View.TUI.TUIRenderer;
+import org.example.Ship.Ship;
 import org.example.View.TUI.ComponentViews.ComponentTUIView;
+import org.example.View.TUI.TUIRenderer;
+import org.example.View.TUI.ShipTUIView;
 import org.example.View.TUI.TUIRenderer;
 import org.example.View.TUI.TUIScreenBuffer;
 
 import java.util.List;
+
+import java.util.List;
+import java.util.stream.Collectors;
 
 public class PopulateShipStateTUIView implements StateTUIView{
     private final Ship ship;
@@ -38,42 +49,61 @@ public class PopulateShipStateTUIView implements StateTUIView{
 
     @Override
     public void render(TUIScreenBuffer buffer, Player player, int startY, int maxHeight) {
-        int currentY = startY;
-        int maxY = startY + maxHeight - 1;
+        int currentY = startY + 1;
+        int startX = 2;
+        int maxY = startY + maxHeight - 5;
 
-        buffer.writeString(2, currentY, getStateTitle(), TUIRenderer.COLOR_BRIGHT_CYAN);
-        currentY += 2;
+        // Titolo
+        buffer.writeString(startX, currentY++, getStateTitle(), TUIRenderer.COLOR_BRIGHT_YELLOW);
+        currentY++;
 
+        // Nave del giocatore
         if (currentY < maxY) {
-            renderPlayerInfo(buffer, currentY, player);
-            currentY += 2;
+            buffer.writeString(startX, currentY++, player.getNickname() + "'s Ship (You)", TUIRenderer.COLOR_BRIGHT_GREEN);
+            ShipTUIView playerShipView = new ShipTUIView(player.getShip());
+            String[] playerShipArt = playerShipView.renderShip().split("\\r?\\n");
+            for (String line : playerShipArt) {
+                if (currentY >= maxY) break;
+                buffer.writeString(startX, currentY++, line, TUIRenderer.COLOR_WHITE);
+            }
+            currentY++;
         }
 
-        if (currentY < maxY) {
-            renderPhaseProgress(buffer, currentY, player);
-            currentY += 2;
+        // Navi Nemiche
+        if (currentY < maxY && game != null) {
+            buffer.writeString(startX, currentY++, "--- Enemy Ships ---", TUIRenderer.COLOR_BRIGHT_RED);
+            List<Player> enemies = game.getPlayers().stream()
+                    .filter(p -> !p.getNickname().equals(player.getNickname()))
+                    .collect(Collectors.toList());
+
+            for (Player enemy : enemies) {
+                if (currentY >= maxY) break;
+                buffer.writeString(startX, currentY++, enemy.getNickname() + "'s Ship", TUIRenderer.COLOR_YELLOW);
+                ShipTUIView enemyShipView = new ShipTUIView(enemy.getShip());
+                String[] enemyShipArt = enemyShipView.renderCompactEnemyShip(enemy).split("\\r?\\n");
+                for (String line : enemyShipArt) {
+                    if (currentY >= maxY) break;
+                    buffer.writeString(startX, currentY++, line, TUIRenderer.COLOR_WHITE);
+                }
+                currentY++;
+            }
         }
 
-        if (currentY < maxY - 15) {
-            renderShipWithCabinHighlights(buffer, currentY, maxY, player);
-            currentY += 18;
-        }
-
-        if (currentY < maxY - 8) {
-            renderCabinInformation(buffer, currentY, maxY, player);
-            currentY += 10;
-        }
-
-        if (currentY < maxY - 3) {
-            renderCommandsSection(buffer, currentY, maxY, player);
+        // Comandi
+        buffer.writeString(startX, currentY++, "💡 Available Commands:", TUIRenderer.COLOR_BRIGHT_CYAN);
+        String[] commands = renderAvailableCommands().split("\\r?\\n");
+        for (String command : commands) {
+            if (!command.trim().isEmpty()) {
+                buffer.writeString(startX + 2, currentY++, command.trim(), TUIRenderer.COLOR_GREEN);
+            }
         }
     }
 
     public String renderAvailableCommands() {
         return """
-                  quit                   - Exit the game
-                  chooseCabine - Change from Astronaut to an alien
-                  ready
+                quit                   - Exit the game
+                chooseCabine - Change from Astronaut to an alien
+                ready
                 """;
     }
 
@@ -331,9 +361,7 @@ public class PopulateShipStateTUIView implements StateTUIView{
         }
     }
 
-    /**
-     * Renderizza informazioni sui VitalSupport per debugging (opzionale)
-     */
+
     private void renderVitalSupportInfo(TUIScreenBuffer buffer, int startY, int maxY, Player player) {
         if (populateSnapshot == null) return;
 

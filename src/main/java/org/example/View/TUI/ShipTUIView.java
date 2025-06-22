@@ -2,19 +2,14 @@ package org.example.View.TUI;
 
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
-import java.util.ArrayList;
-import java.util.List;
-
 import org.example.Components.Component;
-import org.example.EnumerationType.ConnectionType;
-import org.example.EnumerationType.Direction;
 import org.example.Player;
 import org.example.Ship.Ship;
 import org.example.View.TUI.ComponentViews.ComponentTUIView;
+import java.util.Map;
+import org.example.EnumerationType.ConnectionType;
+import org.example.EnumerationType.Direction;
 
-/**
- * View class for rendering ship representation in the TUI
- */
 public class ShipTUIView implements PropertyChangeListener {
     private final Ship ship;
 
@@ -22,40 +17,37 @@ public class ShipTUIView implements PropertyChangeListener {
         this.ship = ship;
     }
 
-    public Ship getShip() {
-        return ship;
-    }
-
-    /**
-     * Renders the complete ship grid with components
-     */
     public String renderShip() {
+        if (ship == null) {
+            return "Ship not available";
+        }
+
         StringBuilder sb = new StringBuilder();
 
-        // Header with column numbers
+        // Header con le coordinate delle colonne
         sb.append("    ");
         for (int col = 4; col <= 10; col++) {
             sb.append("  ").append(col).append("  ");
         }
         sb.append("\n");
 
-        // Ship grid rows
+        // Renderizza ogni riga della nave
         for (int row = 5; row <= 9; row++) {
             String[] rowLines = new String[]{"", "", ""};
 
             rowLines[0] = "    ";
-            rowLines[1] = row + "   ";
+            rowLines[1] = String.format("%-4s", row);
             rowLines[2] = "    ";
 
             for (int col = 4; col <= 10; col++) {
                 Component component = ship.getComponent(row, col);
                 if (component != null) {
                     String[] compLines = renderComponent(component).split("\n");
-                    for (int i = 0; i < 3; i++) {
+                    for (int i = 0; i < 3 && i < compLines.length; i++) {
                         rowLines[i] += compLines[i];
                     }
                 } else {
-                    // Empty space
+                    // Spazio vuoto
                     rowLines[0] += "     ";
                     rowLines[1] += "     ";
                     rowLines[2] += "     ";
@@ -70,8 +62,72 @@ public class ShipTUIView implements PropertyChangeListener {
         return sb.toString();
     }
 
+    public String renderCompactEnemyShip(Player enemyPlayer) {
+        try {
+            if (enemyPlayer == null || enemyPlayer.getShip() == null) {
+                return "Ship not available";
+            }
+
+            Ship enemyShip = enemyPlayer.getShip();
+            Component[][] matrix = enemyShip.getShipMatrix();
+
+            StringBuilder shipDisplay = new StringBuilder();
+            final int CELL_WIDTH = 3; // Larghezza visiva costante per ogni cella
+
+            // Header con coordinate delle colonne
+            shipDisplay.append("   ");
+            for (int col = 4; col <= 10; col++) {
+                shipDisplay.append(padToVisualWidth(String.valueOf(col), CELL_WIDTH));
+            }
+            shipDisplay.append("\n");
+
+            // Renderizza ogni riga della nave
+            for (int row = 5; row <= 9; row++) {
+                // Numero della riga
+                shipDisplay.append(padToVisualWidth(String.valueOf(row), 3));
+
+                for (int col = 4; col <= 10; col++) {
+                    String cellContent;
+
+                    if (matrix != null && row < matrix.length && col < matrix[row].length) {
+                        Component comp = matrix[row][col];
+                        if (comp != null) {
+                            switch (comp.getId()) {
+                                case -1 -> cellContent = "❌"; // NotPlaceable
+                                case -2 -> cellContent = "◻"; // Empty (uso carattere singolo)
+                                default -> cellContent = getCompactComponentSymbol(comp);
+                            }
+                        } else {
+                            cellContent = "◻"; // Null component
+                        }
+                    } else {
+                        cellContent = "◻"; // Out of bounds
+                    }
+
+                    // Applica il padding per mantenere larghezza costante
+                    shipDisplay.append(padToVisualWidth(cellContent, CELL_WIDTH));
+                }
+                shipDisplay.append("\n");
+            }
+
+            return shipDisplay.toString();
+
+        } catch (Exception e) {
+            return "Error rendering ship: " + e.getMessage();
+        }
+    }
+
     /**
-     * Renders a single component with its connections using polymorphism
+     * Ottiene il simbolo emoji appropriato per un componente nella vista compatta
+     */
+    private String getCompactComponentSymbol(Component comp) {
+        // Usa il polimorfismo per ottenere il simbolo del componente
+        ComponentTUIView view = ComponentTUIView.createViewForComponent(comp);
+        return view.getSymbol(comp);
+    }
+
+    /**
+     * Renderizza un componente utilizzando il polimorfismo delle ComponentViews
      */
     private String renderComponent(Component component) {
         if (component == null) {
@@ -82,7 +138,7 @@ public class ShipTUIView implements PropertyChangeListener {
             // Usa il polimorfismo per ottenere la vista appropriata e renderizzare il componente
             ComponentTUIView view = ComponentTUIView.createViewForComponent(component);
             return view.render(component);
-            
+
         } catch (Exception e) {
             System.err.println("Error rendering component: " + e.getMessage());
             return "┌───┐\n│ER │\n└───┘";
@@ -90,93 +146,49 @@ public class ShipTUIView implements PropertyChangeListener {
     }
 
     /**
-     * Returns the legend explaining component symbols and connection types
+     * Calcola la larghezza visiva di una stringa considerando che gli emoji occupano 2 caratteri di larghezza
      */
-    public String renderLegend() {
-        return """
-                ═══════════════ LEGEND ═══════════════
-                Components:
-                🛸 - Cabine           🔫 - SingleCannon
-                🔫D - DoubleCannon    🚂 - SingleEngine
-                🚂D - DoubleEngine    🔋 - BatteryComponent
-                🛡️ - Shield          ⚙️ - StructuralModules
-                👽 - VitalSupport     📦 - CargoHold
-                ⬜ - Empty            ❌ - NotPlaceable
-                
-                Connection Types:
-                Front/Back: 3=Universal 2=Double 1=Single ↑↓=Function ─=Smooth
-                Left/Right: 3=Universal 2=Double 1=Single ←→=Function │=Smooth
-                ═══════════════════════════════════════
-                """;
+    private int getVisualWidth(String text) {
+        if (text == null) return 0;
+
+        int width = 0;
+        for (int i = 0; i < text.length(); ) {
+            int codePoint = text.codePointAt(i);
+            if (isWideCharacter(codePoint)) {
+                width += 2; // Gli emoji occupano 2 caratteri di larghezza
+            } else {
+                width += 1; // I caratteri normali occupano 1 carattere
+            }
+            i += Character.charCount(codePoint);
+        }
+        return width;
+    }
+
+    /**
+     * Determina se un carattere è un emoji o altro carattere ampio
+     */
+    private boolean isWideCharacter(int codePoint) {
+        // Range degli emoji più comuni
+        return (codePoint >= 0x1F300 && codePoint <= 0x1F9FF) || // Miscellaneous Symbols and Pictographs
+               (codePoint >= 0x1F600 && codePoint <= 0x1F64F) || // Emoticons
+               (codePoint >= 0x2600 && codePoint <= 0x26FF) ||   // Miscellaneous Symbols
+               (codePoint >= 0x2700 && codePoint <= 0x27BF) ||   // Dingbats
+               (codePoint >= 0xFE00 && codePoint <= 0xFE0F) ||   // Variation Selectors
+               (codePoint >= 0x1F1E6 && codePoint <= 0x1F1FF);   // Regional Indicator Symbols
+    }
+
+    /**
+     * Riempie una stringa con spazi per raggiungere una larghezza visiva specifica
+     */
+    private String padToVisualWidth(String text, int targetWidth) {
+        if (text == null) text = "";
+
+        int currentWidth = getVisualWidth(text);
+        int padding = Math.max(0, targetWidth - currentWidth);
+
+        return text + " ".repeat(padding);
     }
 
     @Override
-    public void propertyChange(PropertyChangeEvent evt) {
-
-    }
-
-    /**
-     * Renders all enemy ships in a compact format
-     */
-    public void renderEnemyShips(List<Player> allPlayers, String currentPlayerNickname) {
-        try {
-            List<Player> otherPlayers = new ArrayList<>();
-
-            for (Player p : allPlayers) {
-                if (!p.getNickname().equals(currentPlayerNickname)) {
-                    otherPlayers.add(p);
-                }
-            }
-
-            if (otherPlayers.isEmpty()) {
-                System.out.println("No other players to display");
-                return;
-            }
-
-            for (Player otherPlayer : otherPlayers) {
-                System.out.println("\n" + otherPlayer.getNickname() + "'s ship:");
-                renderCompactEnemyShip(otherPlayer);
-            }
-
-        } catch (Exception e) {
-            System.err.println("Error rendering enemy ships: " + e.getMessage());
-        }
-    }
-
-    /**
-     * Renders enemy ships in a more compact format for better space utilization
-     */
-    public String renderCompactEnemyShip(Player enemyPlayer) {
-            if (enemyPlayer == null || enemyPlayer.getShip() == null) {
-            return "Ship not available";
-            }
-
-            Ship enemyShip = enemyPlayer.getShip();
-            Component[][] matrix = enemyShip.getShipMatrix();
-
-            StringBuilder shipDisplay = new StringBuilder();
-
-            for (int i = 5; i <= 9; i++) {
-                for (int j = 4; j <= 10; j++) {
-                    if (matrix != null && i < matrix.length && j < matrix[i].length) {
-                        Component comp = matrix[i][j];
-                        if (comp != null) {
-                        // Usa il polimorfismo per ottenere il simbolo del componente
-                        ComponentTUIView view = ComponentTUIView.createViewForComponent(comp);
-                        // Per la vista compatta, usiamo solo il simbolo del componente
-                        String symbol = view.getSymbol(comp);
-                        shipDisplay.append(symbol);
-                        } else {
-                            shipDisplay.append("◻️");
-                        }
-                    } else {
-                        shipDisplay.append("◻️");
-                    }
-                shipDisplay.append(" ");
-            }
-            shipDisplay.append("\n");
-        }
-
-        return shipDisplay.toString();
-    }
+    public void propertyChange(PropertyChangeEvent evt) {}
 }

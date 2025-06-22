@@ -27,7 +27,7 @@ public class LandShip extends AbandonedShipState {
     public LandShip(Game game, AbandonedShip card) {
         super(game);
         this.card = card;
-        currentPlayer = -1;
+        currentPlayer = 0;
         passPlayer = new ArrayList<>();
         playerWhoChoose = -1;
         moveToNextPlayer();
@@ -84,7 +84,7 @@ public class LandShip extends AbandonedShipState {
             moveToNextPlayer();
         }
 
-        if (currentPlayer == game.getRanking().size()) {
+        if (currentPlayer  == game.getRanking().size()) {
             setNextState();
         }
         support.firePropertyChange(null, null, null);

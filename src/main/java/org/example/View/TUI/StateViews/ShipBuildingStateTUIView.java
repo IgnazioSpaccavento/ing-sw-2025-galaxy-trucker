@@ -26,6 +26,7 @@ import org.example.AdventureCard.ExternalAttack.*;
 // Import per le AdventureCardTUIView
 import org.example.View.TUI.AdventureCardViews.*;
 import org.example.View.TUI.ComponentViews.ComponentTUIView;
+import org.example.View.TUI.ShipTUIView;
 
 public class ShipBuildingStateTUIView implements StateTUIView {
     private final Ship ship;
@@ -55,20 +56,19 @@ public class ShipBuildingStateTUIView implements StateTUIView {
         // Ship construction header
         buffer.writeString(2, currentY, "=== SHIP CONSTRUCTION ===", TUIRenderer.COLOR_BRIGHT_CYAN);
         currentY += 2;
-        
+
         // Available cargo space
         List<Color> cargo = ship.getCargo();
         buffer.writeString(2, currentY, "Cargo: " + cargo.size() + " items", TUIRenderer.COLOR_WHITE);
         currentY += 2;
-        
+
         // Components section
         buffer.writeString(2, currentY, "Ship components:", TUIRenderer.COLOR_BRIGHT_CYAN);
         currentY++;
-        
+
         // Informazioni del giocatore
         if (currentY < maxY) {
-            String playerInfo = String.format("Player: %s | Credits: %d | Astronauts: %d",
-                player.getNickname(), player.getCredit(), player.getShip().getNumAstronaut());
+            String playerInfo = String.format("Player: %s | Credits: %d | Astronauts: %d", player.getNickname(), player.getCredit(), player.getShip().getNumAstronaut());
             buffer.writeString(2, currentY, playerInfo, TUIRenderer.COLOR_BRIGHT_WHITE);
             currentY += 2;
         }
@@ -76,10 +76,10 @@ public class ShipBuildingStateTUIView implements StateTUIView {
         // Verifica se il giocatore sta visualizzando una nave nemica
         boolean isViewingEnemyShip = false;
         String targetPlayerName = null;
-        if (shipBuildingSnapshot != null && 
+        if (shipBuildingSnapshot != null &&
             shipBuildingSnapshot.getPlayerViewingShip() != null &&
             shipBuildingSnapshot.getPlayerViewingShip().containsKey(player.getNickname())) {
-            
+
             isViewingEnemyShip = true;
             targetPlayerName = shipBuildingSnapshot.getPlayerViewingShip().get(player.getNickname());
         }
@@ -98,35 +98,42 @@ public class ShipBuildingStateTUIView implements StateTUIView {
      */
     private void renderNormalView(TUIScreenBuffer buffer, int currentY, int maxY, Player player) {
         // Verifica se il giocatore sta visualizzando un deck
-        boolean isViewingDeck = (shipBuildingSnapshot != null && 
+        boolean isViewingDeck = (shipBuildingSnapshot != null &&
             shipBuildingSnapshot.getPlayerViewingDeck() != null &&
             shipBuildingSnapshot.getPlayerViewingDeck().containsKey(player.getNickname()));
-        
+
         // Renderizza la nave e il contenuto a destra in base al contesto
-        if (currentY < maxY - 15) {  
+        if (currentY < maxY - 15) {
             if (isViewingDeck) {
                 // Modalità visualizzazione deck: nave a sinistra, carte a destra
                 renderShipAndDeckCards(buffer, currentY, maxY, player);
             } else {
                 // Modalità normale: nave, componente preso e booked components
-            renderShipAndTookComponent(buffer, currentY, maxY);
+                // ShipTUIView playerShipView = new ShipTUIView(player.getShip());
+                // String playerShipArt = playerShipView.renderShip();
+                // String[] shipLines = playerShipArt.split("\n");
+                // int tempY = currentY;
+                // for (String line : shipLines) {
+                //     buffer.writeString(0, tempY++, line, TUIRenderer.COLOR_WHITE);
+                // }
+                renderShipAndTookComponent(buffer, currentY, maxY);
             }
             currentY += 20;
         }
-        
-        if (currentY < maxY - 8) { 
+
+        if (currentY < maxY - 8) {
             buffer.writeString(2, currentY, "📦 Small Decks Available:", TUIRenderer.COLOR_YELLOW);
             currentY++;
 
             if (isViewingDeck) {
                 // Il giocatore sta visualizzando un deck - mostra informazioni minimali
                 int deckIndex = shipBuildingSnapshot.getPlayerViewingDeck().get(player.getNickname());
-                
+
                 buffer.writeString(4, currentY, "🔍 Currently viewing Deck " + deckIndex, TUIRenderer.COLOR_BRIGHT_YELLOW);
                 currentY++;
                 buffer.writeString(4, currentY, "💡 Cards are displayed to the right of your ship", TUIRenderer.COLOR_GREEN);
                 currentY++;
-                
+
             } else {
                 // Visualizzazione normale dei deck disponibili
                 int smallDecksCount = 4; // Default
@@ -141,7 +148,7 @@ public class ShipBuildingStateTUIView implements StateTUIView {
                 buffer.writeString(4, currentY, line, TUIRenderer.COLOR_CYAN);
                 currentY++;
                 }
-                
+
                 // Mostra informazioni sui deck occupati
                 if (shipBuildingSnapshot != null && shipBuildingSnapshot.getDeckOwners() != null) {
                     Map<Integer, String> deckOwners = shipBuildingSnapshot.getDeckOwners();
@@ -157,14 +164,14 @@ public class ShipBuildingStateTUIView implements StateTUIView {
                     }
                 }
             }
-            currentY += 2;  
+            currentY += 2;
         }
 
         // Commands section
         if (currentY < maxY - 2) {
             buffer.writeString(2, currentY, "💡 Commands:", TUIRenderer.COLOR_BRIGHT_CYAN);
             currentY++;
-            
+
             if (isViewingDeck) {
                 // Comandi per visualizzazione deck
                 if (currentY < maxY) buffer.writeString(4, currentY++, "leave deck - Exit the current deck view", TUIRenderer.COLOR_GREEN);
@@ -188,18 +195,18 @@ public class ShipBuildingStateTUIView implements StateTUIView {
             currentY += 2;
             buffer.writeString(2, currentY, "🚢 Other Players' Ships:", TUIRenderer.COLOR_BRIGHT_PURPLE);
             currentY++;
-            
+
             try {
                 // Ottieni la lista di tutti i giocatori
                 List<Player> allPlayers = game.getConnectedPlayersList();
                 List<Player> otherPlayers = new java.util.ArrayList<>();
-                
+
                 for (Player p : allPlayers) {
                     if (!p.getNickname().equals(player.getNickname())) {
                         otherPlayers.add(p);
                     }
                 }
-                
+
                 if (otherPlayers.isEmpty()) {
                     buffer.writeString(4, currentY, "No other players to display", TUIRenderer.COLOR_WHITE);
                     currentY++;
@@ -207,25 +214,25 @@ public class ShipBuildingStateTUIView implements StateTUIView {
                     // Renderizza ogni nave nemica
                     for (Player otherPlayer : otherPlayers) {
                         if (currentY >= maxY - 6) break; // Lascia spazio per almeno una nave
-                        
+
                         // Nome del giocatore
                         buffer.writeString(4, currentY, "🎮 " + otherPlayer.getNickname() + "'s ship:", TUIRenderer.COLOR_BRIGHT_CYAN);
                         currentY++;
-                        
+
                         // Renderizza la nave compatta
                         String compactShip = renderCompactEnemyShip(otherPlayer);
                         String[] shipLines = compactShip.split("\n");
-                        
+
                         for (String line : shipLines) {
                             if (currentY >= maxY) break;
                             buffer.writeString(6, currentY, line, TUIRenderer.COLOR_CYAN);
                             currentY++;
                         }
-                        
+
                         currentY++; // Spazio tra le navi
                     }
                 }
-                
+
             } catch (Exception e) {
                 buffer.writeString(4, currentY, "Error displaying enemy ships: " + e.getMessage(), TUIRenderer.COLOR_RED);
                 currentY++;
@@ -279,71 +286,22 @@ public class ShipBuildingStateTUIView implements StateTUIView {
     private void renderTwoShipsSideBySide(TUIScreenBuffer buffer, int startY, int maxY, Player player, Player targetPlayer) {
         int leftCol = getLeftColumnPosition();
         int enemyCol = getEnemyShipColumnPosition(buffer.getWidth());
-        
+
         // Renderizza la nave del giocatore sulla sinistra
         buffer.writeString(leftCol, startY, "🚀 Your Ship (" + player.getNickname() + "):", TUIRenderer.COLOR_BRIGHT_BLUE);
-        
-        String[] playerShipLines = renderShipForPlayer(player).split("\n");
+
+        String[] playerShipLines = renderShip().split("\n");
         for (int i = 0; i < Math.min(playerShipLines.length, maxY - startY - 4); i++) {
             buffer.writeString(leftCol, startY + 2 + i, playerShipLines[i], TUIRenderer.COLOR_WHITE);
         }
 
         // Renderizza la nave del target sulla destra
         buffer.writeString(enemyCol, startY, "🎯 " + targetPlayer.getNickname() + "'s Ship:", TUIRenderer.COLOR_BRIGHT_RED);
-        
-        String[] targetShipLines = renderShipForPlayer(targetPlayer).split("\n");
+
+        String[] targetShipLines = renderShip().split("\n");
         for (int i = 0; i < Math.min(targetShipLines.length, maxY - startY - 4); i++) {
             buffer.writeString(enemyCol, startY + 2 + i, targetShipLines[i], TUIRenderer.COLOR_CYAN);
         }
-    }
-
-    /**
-     * Renderizza la nave di un giocatore specifico
-     */
-    private String renderShipForPlayer(Player player) {
-        if (player == null || player.getShip() == null) {
-            return "Ship not available";
-        }
-
-        Ship ship = player.getShip();
-        StringBuilder sb = new StringBuilder();
-
-        // Header con le coordinate delle colonne
-        sb.append("    ");
-        for (int col = 4; col <= 10; col++) {
-            sb.append("  ").append(col).append("  ");
-        }
-        sb.append("\n");
-
-        // Renderizza ogni riga della nave
-        for (int row = 5; row <= 9; row++) {
-            String[] rowLines = new String[]{"", "", ""};
-
-            rowLines[0] = "    ";
-            rowLines[1] = row + "   ";
-            rowLines[2] = "    ";
-
-            for (int col = 4; col <= 10; col++) {
-                Component component = ship.getComponent(row, col);
-                if (component != null) {
-                    String[] compLines = renderComponent(component).split("\n");
-                    for (int i = 0; i < 3 && i < compLines.length; i++) {
-                        rowLines[i] += compLines[i];
-                    }
-                } else {
-                    // Spazio vuoto
-                    rowLines[0] += "     ";
-                    rowLines[1] += "     ";
-                    rowLines[2] += "     ";
-                }
-            }
-
-            for (String line : rowLines) {
-                sb.append(line).append("\n");
-            }
-        }
-
-        return sb.toString();
     }
 
     /**
@@ -353,7 +311,7 @@ public class ShipBuildingStateTUIView implements StateTUIView {
         int leftCol = getLeftColumnPosition();
         int centerCol = getCenterColumnPosition(buffer.getWidth());
         int rightCol = getRightColumnPosition(buffer.getWidth());
-        
+
         // Ottieni le linee per il componente preso
         String[] componentLines = renderTookComponent().split("\n");
 
@@ -420,20 +378,20 @@ public class ShipBuildingStateTUIView implements StateTUIView {
         int fixedComponentWidth = 8; // Larghezza fissa per ogni componente
         int spaceBetweenComponents = 2; // Spazio tra i componenti
         int numberLabelWidth = 4; // Spazio per "XX: " prima di ogni componente
-        
+
         int totalWidthPerComponent = fixedComponentWidth + spaceBetweenComponents + numberLabelWidth;
         int componentsPerRow = Math.max(1, availableWidth / totalWidthPerComponent);
-        
+
         int totalComponents = uncoveredComponents.size();
         int numberOfRows = (int) Math.ceil((double) totalComponents / componentsPerRow);
-        
+
         int currentY = startY;
-        
+
         for (int rowIndex = 0; rowIndex < numberOfRows && currentY < maxY; rowIndex++) {
             int startIndex = rowIndex * componentsPerRow;
             int endIndex = Math.min(startIndex + componentsPerRow, totalComponents);
             int componentsInThisRow = endIndex - startIndex;
-            
+
             // Renderizza i componenti di questa riga
             String[] componentRenderings = new String[componentsInThisRow];
             for (int i = 0; i < componentsInThisRow; i++) {
@@ -445,11 +403,11 @@ public class ShipBuildingStateTUIView implements StateTUIView {
             String[][] componentLines = new String[componentsInThisRow][];
             int maxLines = 0;
             int[] maxWidthPerComponent = new int[componentsInThisRow];
-            
+
             for (int i = 0; i < componentsInThisRow; i++) {
                 componentLines[i] = componentRenderings[i].split("\n");
                 maxLines = Math.max(maxLines, componentLines[i].length);
-                
+
                 // Calcola la larghezza massima per questo componente
                 for (String line : componentLines[i]) {
                     maxWidthPerComponent[i] = Math.max(maxWidthPerComponent[i], getVisualWidth(line));
@@ -479,7 +437,7 @@ public class ShipBuildingStateTUIView implements StateTUIView {
                     if (lineIndex < componentLines[compIndex].length) {
                         line = componentLines[compIndex][lineIndex];
                     }
-                    
+
                     // Padding per mantenere l'allineamento delle colonne
                     String paddedLine = padToVisualWidth(line, maxWidthPerComponent[compIndex]);
                     buffer.writeString(currentCol, currentY, paddedLine, TUIRenderer.COLOR_YELLOW);
@@ -487,7 +445,7 @@ public class ShipBuildingStateTUIView implements StateTUIView {
                 }
                 currentY++;
             }
-            
+
             // Aggiungi una riga vuota tra le righe di componenti per separazione
             if (rowIndex < numberOfRows - 1 && currentY < maxY) {
                 currentY++;
@@ -507,7 +465,7 @@ public class ShipBuildingStateTUIView implements StateTUIView {
             // Usa il polimorfismo per ottenere la vista appropriata e renderizzare il componente
             ComponentTUIView view = ComponentTUIView.createViewForComponent(component);
             return view.render(component);
-            
+
         } catch (Exception e) {
             System.err.println("Error rendering component: " + e.getMessage());
             return "┌───┐\n│ER │\n└───┘";
@@ -517,7 +475,7 @@ public class ShipBuildingStateTUIView implements StateTUIView {
     /**
      * Renderizza un ComponentData utilizzando il polimorfismo delle ComponentViews.
      * Questo metodo sostituisce il precedente approccio manuale con la creazione automatica
-     * della vista appropriata basata sul tipo di componente, garantendo consistenza 
+     * della vista appropriata basata sul tipo di componente, garantendo consistenza
      * nella rappresentazione grafica tra Component e ComponentData.
      */
     private String renderComponentDataWithConnections(ComponentData componentData) {
@@ -529,7 +487,7 @@ public class ShipBuildingStateTUIView implements StateTUIView {
             // Usa il polimorfismo per ottenere la vista appropriata e renderizzare il ComponentData
             ComponentTUIView view = ComponentTUIView.createViewForComponentData(componentData);
             return view.renderComponentData(componentData);
-            
+
         } catch (Exception e) {
             System.err.println("Error rendering ComponentData: " + e.getMessage());
             return "┌───┐\n│ER │\n└───┘";
@@ -554,9 +512,13 @@ public class ShipBuildingStateTUIView implements StateTUIView {
     }
 
     /**
-     * Renderizza la nave utilizzando la stessa logica di ShipTUIView
+     * Renderizza la nave corrente
      */
     private String renderShip() {
+        if (ship == null) {
+            return "Ship not available";
+        }
+
         StringBuilder sb = new StringBuilder();
 
         // Header con le coordinate delle colonne
@@ -624,14 +586,14 @@ public class ShipBuildingStateTUIView implements StateTUIView {
             result += "ready                     - Report that you have finished building the ship";
         }
         // Controlla se il giocatore sta visualizzando un deck
-        if (shipBuildingSnapshot != null && 
+        if (shipBuildingSnapshot != null &&
             shipBuildingSnapshot.getPlayerViewingDeck() != null &&
             shipBuildingSnapshot.getPlayerViewingDeck().containsKey("currentPlayer")) { // Placeholder per il nickname del giocatore
             result += "leave deck                - Exit the current deck view\n";
         }
-        
+
         result += "ready                     - Report that you have finished building the ship";
-        return result;  
+        return result;
     }
 
     public String renderSmallDecks(int numSmallDecks) {
@@ -712,21 +674,21 @@ public class ShipBuildingStateTUIView implements StateTUIView {
         if (componentRenderings.length == 1) {
             String[] lines = componentRenderings[0].split("\n");
             StringBuilder sb = new StringBuilder();
-            
+
             // Aggiungi l'etichetta "0:" sulla prima riga
             sb.append("0: ");
             if (lines.length > 0) {
                 sb.append(lines[0]);
             }
             sb.append("\n");
-            
+
             // Aggiungi il resto delle righe con padding per allineare con l'etichetta
             for (int i = 1; i < lines.length; i++) {
                 sb.append("   "); // 3 spazi per allineare con "0: "
                 sb.append(lines[i]);
                 sb.append("\n");
             }
-            
+
             return sb.toString();
         }
 
@@ -734,11 +696,11 @@ public class ShipBuildingStateTUIView implements StateTUIView {
         String[][] componentLines = new String[componentRenderings.length][];
         int maxLines = 0;
         int[] maxWidthPerComponent = new int[componentRenderings.length];
-        
+
         for (int i = 0; i < componentRenderings.length; i++) {
             componentLines[i] = componentRenderings[i].split("\n");
             maxLines = Math.max(maxLines, componentLines[i].length);
-            
+
             // Calcola la larghezza massima per questo componente
             for (String line : componentLines[i]) {
                 maxWidthPerComponent[i] = Math.max(maxWidthPerComponent[i], getVisualWidth(line));
@@ -748,13 +710,13 @@ public class ShipBuildingStateTUIView implements StateTUIView {
         }
 
         StringBuilder sb = new StringBuilder();
-        
+
         // Prima riga: numeri dei componenti con padding dinamico
         for (int i = 0; i < componentLines.length; i++) {
             String label = String.format("%d:", i);
             String paddedLabel = padToVisualWidth(label, maxWidthPerComponent[i]);
             sb.append(paddedLabel);
-            
+
             if (i < componentLines.length - 1) {
                 sb.append("  ");  // Spazio tra i componenti
             }
@@ -768,11 +730,11 @@ public class ShipBuildingStateTUIView implements StateTUIView {
                 if (lineIndex < componentLines[compIndex].length) {
                     line = componentLines[compIndex][lineIndex];
                 }
-                
+
                 // Padding per mantenere l'allineamento delle colonne
                 String paddedLine = padToVisualWidth(line, maxWidthPerComponent[compIndex]);
                 sb.append(paddedLine);
-                
+
                 if (compIndex < componentLines.length - 1) {
                     sb.append("  ");  // Spazio tra i componenti
                 }
@@ -788,7 +750,7 @@ public class ShipBuildingStateTUIView implements StateTUIView {
      */
     private int getVisualWidth(String text) {
         if (text == null) return 0;
-        
+
         int width = 0;
         for (int i = 0; i < text.length(); ) {
             int codePoint = text.codePointAt(i);
@@ -820,78 +782,11 @@ public class ShipBuildingStateTUIView implements StateTUIView {
      */
     private String padToVisualWidth(String text, int targetWidth) {
         if (text == null) text = "";
-        
+
         int currentWidth = getVisualWidth(text);
         int padding = Math.max(0, targetWidth - currentWidth);
-        
+
         return text + " ".repeat(padding);
-    }
-
-    /**
-     * Renderizza in formato compatto la nave di un nemico con gestione corretta della larghezza degli emoji
-     */
-    private String renderCompactEnemyShip(Player enemyPlayer) {
-        try {
-            if (enemyPlayer == null || enemyPlayer.getShip() == null) {
-                return "Ship not available";
-            }
-
-            Ship enemyShip = enemyPlayer.getShip();
-            Component[][] matrix = enemyShip.getShipMatrix();
-
-            StringBuilder shipDisplay = new StringBuilder();
-            final int CELL_WIDTH = 3; // Larghezza visiva costante per ogni cella
-
-            // Header con coordinate delle colonne
-            shipDisplay.append("   ");
-            for (int col = 4; col <= 10; col++) {
-                shipDisplay.append(padToVisualWidth(String.valueOf(col), CELL_WIDTH));
-            }
-            shipDisplay.append("\n");
-
-            // Renderizza ogni riga della nave
-            for (int row = 5; row <= 9; row++) {
-                // Numero della riga
-                shipDisplay.append(padToVisualWidth(String.valueOf(row), 3));
-                
-                for (int col = 4; col <= 10; col++) {
-                    String cellContent;
-                    
-                    if (matrix != null && row < matrix.length && col < matrix[row].length) {
-                        Component comp = matrix[row][col];
-                        if (comp != null) {
-                            switch (comp.getId()) {
-                                case -1 -> cellContent = "❌"; // NotPlaceable
-                                case -2 -> cellContent = "◻"; // Empty (uso carattere singolo)
-                                default -> cellContent = getCompactComponentSymbol(comp);
-                            }
-                        } else {
-                            cellContent = "◻"; // Null component
-                        }
-                    } else {
-                        cellContent = "◻"; // Out of bounds
-                    }
-                    
-                    // Applica il padding per mantenere larghezza costante
-                    shipDisplay.append(padToVisualWidth(cellContent, CELL_WIDTH));
-                }
-                shipDisplay.append("\n");
-            }
-            
-            return shipDisplay.toString();
-
-        } catch (Exception e) {
-            return "Error rendering ship: " + e.getMessage();
-        }
-    }
-
-    /**
-     * Ottiene il simbolo emoji appropriato per un componente nella vista compatta
-     */
-    private String getCompactComponentSymbol(Component comp) {
-        // Usa il polimorfismo per ottenere il simbolo del componente
-        ComponentTUIView view = ComponentTUIView.createViewForComponent(comp);
-        return view.getSymbol(comp);
     }
 
     /**
@@ -903,36 +798,38 @@ public class ShipBuildingStateTUIView implements StateTUIView {
 
         // Renderizza la nave sulla sinistra
         buffer.writeString(leftCol, startY, "🚀 Your Ship:", TUIRenderer.COLOR_BRIGHT_BLUE);
-        
-        String[] shipLines = renderShip().split("\n");
+
+        ShipTUIView playerShipView = new ShipTUIView(player.getShip());
+        String playerShipArt = playerShipView.renderShip();
+        String[] shipLines = playerShipArt.split("\n");
         for (int i = 0; i < Math.min(shipLines.length, maxY - startY - 4); i++) {
             buffer.writeString(leftCol, startY + 2 + i, shipLines[i], TUIRenderer.COLOR_WHITE);
         }
 
         // Renderizza le carte del deck a destra
-        if (shipBuildingSnapshot != null && 
+        if (shipBuildingSnapshot != null &&
             shipBuildingSnapshot.getPlayerDeckView() != null &&
             shipBuildingSnapshot.getPlayerDeckView().containsKey(player.getNickname())) {
-            
+
 
             int deckIndex = shipBuildingSnapshot.getPlayerViewingDeck().get(player.getNickname());
             List<AdventureCardData> deckContent = shipBuildingSnapshot.getPlayerDeckView().get(player.getNickname());
 
             buffer.writeString(centerCol, startY, "🃏 Deck " + deckIndex + " Contents:", TUIRenderer.COLOR_BRIGHT_PURPLE);
-            
+
             if (deckContent != null && !deckContent.isEmpty()) {
                 try {
                     String renderedCards = renderDeckCardsVertical(deckContent);
-                    
+
                     // Dividi il contenuto delle carte in righe e scrivi ogni riga individualmente
                     String[] cardLines = renderedCards.split("\n");
                     int currentCardY = startY + 2;
-                    
+
                     for (int lineIndex = 0; lineIndex < cardLines.length && currentCardY < maxY; lineIndex++) {
                         buffer.writeString(centerCol, currentCardY, cardLines[lineIndex], TUIRenderer.COLOR_WHITE);
                         currentCardY++;
                     }
-                    
+
                 } catch (Exception e) {
                     e.printStackTrace();
                     buffer.writeString(centerCol, startY + 2, "❌ Error rendering cards", TUIRenderer.COLOR_RED);
@@ -956,7 +853,7 @@ public class ShipBuildingStateTUIView implements StateTUIView {
         String[] cardRenderings = new String[deckContent.size()];
         String[][] cardLines = new String[deckContent.size()][];
         int maxLines = 0;
-        
+
         // Renderizza ogni carta e trova il numero massimo di righe
         for (int i = 0; i < deckContent.size(); i++) {
             AdventureCardData cardData = deckContent.get(i);
@@ -971,7 +868,7 @@ public class ShipBuildingStateTUIView implements StateTUIView {
         }
 
         StringBuilder sb = new StringBuilder();
-        
+
         for (int lineIndex = 0; lineIndex < maxLines; lineIndex++) {
             for (int cardIndex = 0; cardIndex < deckContent.size(); cardIndex++) {
                 if (lineIndex < cardLines[cardIndex].length) {
@@ -982,17 +879,17 @@ public class ShipBuildingStateTUIView implements StateTUIView {
                     // Riempi con spazi se la carta ha meno righe
                     sb.append(String.format("%-30s", ""));
                 }
-                
+
                 if (cardIndex < deckContent.size() - 1) {
                     sb.append("  "); // Spazio tra le carte
                 }
             }
             sb.append("\n");
         }
-        
+
         return sb.toString();
     }
-    
+
     /**
      * Renderizza una carta utilizzando le AdventureCardTUIView per avere la grafica corretta
      */
@@ -1000,14 +897,14 @@ public class ShipBuildingStateTUIView implements StateTUIView {
         if (cardData == null) {
             return "Card not available";
         }
-        
+
         try {
             // Crea l'AdventureCardTUIView appropriata usando reflection
             AdventureCardTUIView cardView = createAdventureCardTUIView(cardData);
-            
+
             // Crea un mock dell'AdventureCard dai dati DTO
             AdventureCard mockCard = createAdventureCardFromData(cardData);
-            
+
             // Usa la view per renderizzare la carta
             return cardView.renderCard(mockCard);
 
@@ -1021,16 +918,16 @@ public class ShipBuildingStateTUIView implements StateTUIView {
      * Crea l'AdventureCardTUIView appropriata usando reflection per evitare switch statement
      */
     private AdventureCardTUIView createAdventureCardTUIView(AdventureCardData cardData) {
-        
+
         try {
             String cardType = cardData.getCardType();
             String viewClassName = "org.example.View.TUI.AdventureCardViews." + cardType + "TUIView";
-            
+
             // Casi speciali per nomi delle classi che non seguono il pattern standard
             if ("StarDust".equals(cardType)) {
                 viewClassName = "org.example.View.TUI.AdventureCardViews.StardustTUIView";
             }
-            
+
             Class<?> viewClass = Class.forName(viewClassName);
             return (AdventureCardTUIView) viewClass.getDeclaredConstructor().newInstance();
 
@@ -1046,9 +943,9 @@ public class ShipBuildingStateTUIView implements StateTUIView {
      */
     private AdventureCard createAdventureCardFromData(AdventureCardData cardData) {
         if (cardData == null) return new OpenSpace(0, 1);
-        
+
         Map<String, Object> cardSpecificData = cardData.getCardSpecificData();
-        
+
         try {
             switch (cardData.getCardType()) {
                 case "AbandonedShip": {
@@ -1171,14 +1068,14 @@ public class ShipBuildingStateTUIView implements StateTUIView {
     }
 
     // Metodi helper per calcolare le posizioni delle colonne dinamicamente
-    
+
     /**
      * Calcola la posizione della colonna sinistra (nave del giocatore)
      */
     private int getLeftColumnPosition() {
         return 4; // Posizione fissa per la colonna sinistra
     }
-    
+
     /**
      * Calcola la posizione della colonna centrale (componenti in mano)
      */
@@ -1187,7 +1084,7 @@ public class ShipBuildingStateTUIView implements StateTUIView {
         // Usa circa il 40% della larghezza per la colonna centrale
         return Math.max(50, (bufferWidth * 40) / 100);
     }
-    
+
     /**
      * Calcola la posizione della colonna destra (booked components)
      */
@@ -1196,13 +1093,80 @@ public class ShipBuildingStateTUIView implements StateTUIView {
         // Usa circa il 70% della larghezza per la colonna destra
         return Math.max(80, (bufferWidth * 70) / 100);
     }
-    
+
     /**
      * Calcola la posizione per la nave nemica nella visualizzazione side-by-side
      */
     private int getEnemyShipColumnPosition(int bufferWidth) {
         // Posiziona la nave nemica nella metà destra dello schermo
         return Math.max(60, bufferWidth / 2);
+    }
+
+    /**
+     * Renderizza in formato compatto la nave di un nemico con gestione corretta della larghezza degli emoji
+     */
+    private String renderCompactEnemyShip(Player enemyPlayer) {
+        try {
+            if (enemyPlayer == null || enemyPlayer.getShip() == null) {
+                return "Ship not available";
+            }
+
+            Ship enemyShip = enemyPlayer.getShip();
+            Component[][] matrix = enemyShip.getShipMatrix();
+
+            StringBuilder shipDisplay = new StringBuilder();
+            final int CELL_WIDTH = 3; // Larghezza visiva costante per ogni cella
+
+            // Header con coordinate delle colonne
+            shipDisplay.append("   ");
+            for (int col = 4; col <= 10; col++) {
+                shipDisplay.append(padToVisualWidth(String.valueOf(col), CELL_WIDTH));
+            }
+            shipDisplay.append("\n");
+
+            // Renderizza ogni riga della nave
+            for (int row = 5; row <= 9; row++) {
+                // Numero della riga
+                shipDisplay.append(padToVisualWidth(String.valueOf(row), 3));
+
+                for (int col = 4; col <= 10; col++) {
+                    String cellContent;
+
+                    if (matrix != null && row < matrix.length && col < matrix[row].length) {
+                        Component comp = matrix[row][col];
+                        if (comp != null) {
+                            switch (comp.getId()) {
+                                case -1 -> cellContent = "❌"; // NotPlaceable
+                                case -2 -> cellContent = "◻"; // Empty (uso carattere singolo)
+                                default -> cellContent = getCompactComponentSymbol(comp);
+                            }
+                        } else {
+                            cellContent = "◻"; // Null component
+                        }
+                    } else {
+                        cellContent = "◻"; // Out of bounds
+                    }
+
+                    // Applica il padding per mantenere larghezza costante
+                    shipDisplay.append(padToVisualWidth(cellContent, CELL_WIDTH));
+                }
+                shipDisplay.append("\n");
+            }
+
+            return shipDisplay.toString();
+
+        } catch (Exception e) {
+            return "Error rendering ship: " + e.getMessage();
+        }
+    }
+
+    /**
+     * Ottiene il simbolo emoji appropriato per un componente nella vista compatta
+     */
+    private String getCompactComponentSymbol(Component comp) {
+        // Usa il polimorfismo per ottenere il simbolo del componente
+        ComponentTUIView view = ComponentTUIView.createViewForComponent(comp);
+        return view.getSymbol(comp);
     }
 
 }
