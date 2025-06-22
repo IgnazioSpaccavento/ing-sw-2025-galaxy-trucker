@@ -5,7 +5,6 @@ import java.awt.Color;
 import java.net.Inet4Address;
 import java.net.InetAddress;
 import java.net.NetworkInterface;
-import java.net.UnknownHostException;
 import java.rmi.AlreadyBoundException;
 import java.rmi.RemoteException;
 import java.rmi.registry.LocateRegistry;
@@ -17,15 +16,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import org.example.Components.BatteryComponent;
-import org.example.Components.Cabine;
-import org.example.Components.CargoHold;
 import org.example.Components.Component;
-import org.example.Components.VitalSupport;
 import org.example.Game;
 import org.example.Main.ServerManager;
 import org.example.Network.Client.VirtualView;
-import org.example.Network.DTO.ComponentData;
+import org.example.Network.DTO.Component.ComponentData;
+import org.example.Network.DTO.Component.ComponentDataFactory;
 import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Network.DTO.PlayerShipData;
 import org.example.Network.Lobby.Lobby;
@@ -423,67 +419,7 @@ public class RMIServer implements VirtualServer {
         }
 
         try {
-            ComponentData data = new ComponentData();
-            data.setId(component.getId());
-            data.setDiscovered(!component.getCovered());
-
-            String type = component.getClass().getSimpleName();
-            data.setType(type);
-            data.setName(type);
-
-            data.setFrontConnection(component.getFront() != null ? component.getFront().toString() : "SMOOTH");
-            data.setRightConnection(component.getRight() != null ? component.getRight().toString() : "SMOOTH");
-            data.setBackConnection(component.getBack() != null ? component.getBack().toString() : "SMOOTH");
-            data.setLeftConnection(component.getLeft() != null ? component.getLeft().toString() : "SMOOTH");
-
-            switch (component) {
-                case VitalSupport vitalSupport -> {
-                    try {
-                        data.setAlienColor(getColorString(vitalSupport.getAlienColor()));
-                    } catch (Exception e) {
-                        System.err.println("Error getting alien color: " + e.getMessage());
-                        data.setAlienColor("unknown");
-                    }
-                }
-                case CargoHold cargoHold -> {
-                    try {
-                        data.setSpecialCargo(cargoHold.getSpecial());
-                        data.setCargoSize(cargoHold.getSize());
-
-                        List<String> cargoColors = new ArrayList<>();
-                        for (Color color : cargoHold.getCargo()) {
-                            cargoColors.add(getColorString(color));
-                        }
-                        data.setCargoColors(cargoColors);
-                    } catch (Exception e) {
-                        System.err.println("Error getting cargo data: " + e.getMessage());
-                    }
-                }
-                case Cabine cabine -> {
-                    try {
-                        data.setCentral(cabine.getIsCentral());
-                        data.setNumAstronauts(cabine.getNumAstronauts());
-                        data.setHasPurpleAlien(cabine.hasPurpleAlien());
-                        data.setHasBrownAlien(cabine.hasBrownAlien());
-                    } catch (Exception e) {
-                        System.err.println("Error getting cabin data: " + e.getMessage());
-                    }
-                }
-                case BatteryComponent battery -> {
-                    try {
-                        data.setBatteryCapacity(battery.getCapacity());
-                        data.setBatteryAvailable(battery.getAvailability());
-                    } catch (Exception e) {
-                        System.err.println("Error getting battery data: " + e.getMessage());
-                    }
-                }
-                default -> {
-
-                }
-            }
-
-            return data;
-
+            return ComponentDataFactory.createComponentData(component);
         } catch (Exception e) {
             System.err.println("Error converting component to data (ID: " +
                     (component != null ? component.getId() : "null") + "): " + e.getMessage());

@@ -3,21 +3,10 @@ package org.example.Network.Client;
 import java.awt.Color;
 import java.util.List;
 
-import org.example.Components.BatteryComponent;
-import org.example.Components.Cabine;
-import org.example.Components.CargoHold;
 import org.example.Components.Component;
-import org.example.Components.DoubleCannon;
-import org.example.Components.DoubleEngine;
 import org.example.Components.Empty;
-import org.example.Components.NotPlaceble;
-import org.example.Components.Shield;
-import org.example.Components.SingleCannon;
-import org.example.Components.SingleEngine;
-import org.example.Components.StructuralModules;
-import org.example.Components.VitalSupport;
 import org.example.EnumerationType.ConnectionType;
-import org.example.Network.DTO.ComponentData;
+import org.example.Network.DTO.Component.ComponentData;
 import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Network.DTO.PlayerShipData;
 import org.example.Player;
@@ -160,67 +149,18 @@ public class DataConverter {
         if (data == null) return null;
 
         try {
-            // Parse delle connessioni dai dati
+            // Usa il polimorfismo: ogni DTO sa come creare il proprio componente
+            return data.createComponent();
+
+        } catch (Exception e) {
+            System.err.println("Error creating component from data: " + e.getMessage());
+            // Fallback component in caso di errore
             ConnectionType front = parseConnectionType(data.getFrontConnection());
             ConnectionType left = parseConnectionType(data.getLeftConnection());
             ConnectionType right = parseConnectionType(data.getRightConnection());
             ConnectionType back = parseConnectionType(data.getBackConnection());
             
-            Component component = switch (data.getType()) {
-                case "BatteryComponent" -> {
-                    int capacity = data.getBatteryCapacity() > 0 ? data.getBatteryCapacity() : 3;
-                    BatteryComponent batteryComp = new BatteryComponent(front, left, right, back, data.getId(), capacity);
-                    if (data.getBatteryAvailable() >= 0) {
-                        batteryComp.setAvailable(data.getBatteryAvailable());
-                    }
-                    yield batteryComp;
-                }
-                case "Cabine" -> {
-                    boolean isCentral = data.isCentral();
-                    yield new Cabine(front, left, right, back, data.getId(), isCentral);
-                }
-                case "CargoHold" -> {
-                    boolean isSpecial = data.isSpecialCargo();
-                    int size = data.getCargoSize() > 0 ? data.getCargoSize() : 2;
-                    CargoHold cargoHold = new CargoHold(front, left, right, back, data.getId(), isSpecial, size);
-                    if (data.getCargoColors() != null && !data.getCargoColors().isEmpty()) {
-                        for (String colorStr : data.getCargoColors()) {
-                            Color cargoColor = getColorFromString(colorStr);
-                            cargoHold.addCargo(cargoColor);
-                        }
-                    }
-                    yield cargoHold;
-                }
-                case "DoubleCannon" -> new DoubleCannon(front, left, right, back, data.getId());
-                case "DoubleEngine" -> new DoubleEngine(front, left, right, back, data.getId());
-                case "Empty" -> new Empty(front, left, right, back, data.getId());
-                case "NotPlaceble" -> new NotPlaceble(front, left, right, back, data.getId());
-                case "Shield" -> new Shield(front, left, right, back, data.getId());
-                case "SingleCannon" -> new SingleCannon(front, left, right, back, data.getId());
-                case "SingleEngine" -> new SingleEngine(front, left, right, back, data.getId());
-                case "StructuralModules" -> new StructuralModules(front, left, right, back, data.getId());
-                case "VitalSupport" -> {
-                    Color alienColor = Color.BLACK;
-                    if (data.getAlienColor() != null) {
-                        alienColor = getColorFromString(data.getAlienColor());
-                    }
-                    yield new VitalSupport(front, left, right, back, data.getId(), alienColor);
-                }
-                default -> {
-                    System.err.println("Unknown component type: " + data.getType());
-                    yield null;
-                }
-            };
-
-            return component;
-
-        } catch (Exception e) {
-            System.err.println("Error creating component from data: " + e.getMessage());
-            return new Empty(parseConnectionType(data.getFrontConnection()), 
-                           parseConnectionType(data.getLeftConnection()), 
-                           parseConnectionType(data.getRightConnection()), 
-                           parseConnectionType(data.getBackConnection()), 
-                           data.getId()) {
+            return new Empty(front, left, right, back, data.getId()) {
                 @Override
                 public String toString() {
                     return "ErrorComponent[" + data.getType() + "]";

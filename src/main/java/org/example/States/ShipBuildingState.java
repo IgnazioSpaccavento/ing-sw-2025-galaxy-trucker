@@ -27,6 +27,8 @@ import org.example.EnumerationType.ConnectionType;
 import static org.example.EnumerationType.ConnectionType.FUNCTION;
 import org.example.Game;
 import org.example.GameState;
+import org.example.Network.DTO.Component.ComponentData;
+import org.example.Network.DTO.Component.ComponentDataFactory;
 import org.example.Player;
 import org.example.Ship.Ship;
 import org.json.simple.parser.ParseException;
@@ -172,10 +174,11 @@ public class ShipBuildingState extends GameState {
             
             // Popola gli uncovered components
             if (uncoveredComponents != null) {
-                List<org.example.Network.DTO.ComponentData> uncoveredData = new ArrayList<>();
+                List<ComponentData> uncoveredData = new ArrayList<>();
                 for (org.example.Components.Component component : uncoveredComponents) {
                     if (component != null) {
-                        org.example.Network.DTO.ComponentData componentData = convertComponentToData(component);
+                        ComponentData componentData =
+                            ComponentDataFactory.createComponentData(component);
                         if (componentData != null) {
                             uncoveredData.add(componentData);
                         }
@@ -254,76 +257,6 @@ public class ShipBuildingState extends GameState {
         }
     }
     
-    /**
-     * Converte un Component in ComponentData per il DTO
-     */
-    private org.example.Network.DTO.ComponentData convertComponentToData(org.example.Components.Component component) {
-        if (component == null) {
-            return null;
-        }
-        
-        try {
-            org.example.Network.DTO.ComponentData data = new org.example.Network.DTO.ComponentData();
-            data.setId(component.getId());
-            data.setDiscovered(!component.getCovered());
-            
-            String type = component.getClass().getSimpleName();
-            data.setType(type);
-            data.setName(type);
-            
-            data.setFrontConnection(component.getFront() != null ? component.getFront().toString() : "SMOOTH");
-            data.setRightConnection(component.getRight() != null ? component.getRight().toString() : "SMOOTH");
-            data.setBackConnection(component.getBack() != null ? component.getBack().toString() : "SMOOTH");
-            data.setLeftConnection(component.getLeft() != null ? component.getLeft().toString() : "SMOOTH");
-            
-            // Aggiungi informazioni specifiche per tipo di componente se necessario
-            if (component instanceof org.example.Components.VitalSupport vitalSupport) {
-                try {
-                    data.setAlienColor(getColorString(vitalSupport.getAlienColor()));
-                } catch (Exception e) {
-                    data.setAlienColor("unknown");
-                }
-            } else if (component instanceof org.example.Components.CargoHold cargoHold) {
-                try {
-                    data.setSpecialCargo(cargoHold.getSpecial());
-                    data.setCargoSize(cargoHold.getSize());
-                } catch (Exception e) {
-                    // Ignora errori specifici del componente
-                }
-            } else if (component instanceof org.example.Components.BatteryComponent battery) {
-                try {
-                    data.setBatteryCapacity(battery.getCapacity());
-                    data.setBatteryAvailable(battery.getAvailability());
-                } catch (Exception e) {
-                    // Ignora errori specifici del componente
-                }
-            }
-            
-            return data;
-            
-        } catch (Exception e) {
-            System.err.println("Errore nella conversione del componente ID " + 
-                              (component != null ? component.getId() : "null") + ": " + e.getMessage());
-            return null;
-        }
-    }
-    
-    /**
-     * Converte un Color in stringa
-     */
-    private String getColorString(java.awt.Color color) {
-        if (color == null) return "unknown";
-        
-        if (color.equals(java.awt.Color.RED)) return "red";
-        if (color.equals(java.awt.Color.BLUE)) return "blue";
-        if (color.equals(java.awt.Color.GREEN)) return "green";
-        if (color.equals(java.awt.Color.YELLOW)) return "yellow";
-        if (color.equals(java.awt.Color.BLACK)) return "black";
-        if (color.equals(java.awt.Color.WHITE)) return "white";
-        
-        return "unknown";
-    }
-
     @Override
     public void finishShip(Player player, int position) {
         if (game.getLevel() == 1) {
@@ -347,12 +280,10 @@ public class ShipBuildingState extends GameState {
             throw new IllegalArgumentException("Position already taken");
         }
 
-        if (position == 1) {
-            initialRanking.set(0, new MutablePair<>(player, 7));
-        } else if(position == 2) {
-            initialRanking.set(1, new MutablePair<>(player, 4));
-        }else {
-            initialRanking.set(position - 1, new MutablePair<>(player, 5 - position));
+        switch (position) {
+            case 1 -> initialRanking.set(0, new MutablePair<>(player, 7));
+            case 2 -> initialRanking.set(1, new MutablePair<>(player, 4));
+            default -> initialRanking.set(position - 1, new MutablePair<>(player, 5 - position));
         }
 
         readyCalled = true;
