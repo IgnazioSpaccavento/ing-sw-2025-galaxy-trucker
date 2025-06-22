@@ -34,16 +34,6 @@ public class AbandonedShip extends AdventureCard {
         phases.addFirst(new LandShip(game, this));
         nextState();
     }
-//
-//    @Override
-//    public String showCard(){
-//        return "Abandoned Ship!";
-//    }
-//
-//    @Override
-//    public String showInfo(){
-//        return "You lose: " + numNeededAstronaut + " astronauts!"+ "\n" + "You lose: " + lostDays + " days of flight!" + "\n" + "You win " + reward + " galaxy credits!";
-//    }
 
     public int getNumNeededAstronaut() {
         return numNeededAstronaut;
