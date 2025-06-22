@@ -1,8 +1,8 @@
-package org.example.View.TUI.StateViews;
+package org.example.View.TUI.CardView;
 
 import org.example.AdventureCard.AbandonedShip;
-import org.example.Game;
 import org.example.Player;
+import org.example.View.TUI.StateViews.StateTUIView;
 import org.example.View.TUI.TUIScreenBuffer;
 
 public class AbandonedShipTUIView implements StateTUIView {
