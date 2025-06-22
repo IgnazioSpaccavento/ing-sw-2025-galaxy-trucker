@@ -63,8 +63,7 @@ public class Planets extends AdventureCard {
     public Map<String, Object> createSpecificData() {
         Map<String, Object> specificData = new HashMap<>();
         specificData.put("lostDays", this.lostDays);
-        
-        // Converte la lista di planeti in una rappresentazione serializzabile
+
         List<Map<String, Integer>> cargoData = new ArrayList<>();
         for (HashMap<Color, Integer> cargoMap : this.cargoPlanet) {
             Map<String, Integer> planetMap = new HashMap<>();
