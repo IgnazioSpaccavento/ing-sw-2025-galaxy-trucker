@@ -97,7 +97,15 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
             try {
                 stub.connect(this);
                 stub.registerForUpdates(gameName, this);
-                setupClientAfterConnection();
+
+                // Chiama setup solo se è un client TUI
+                if (ui instanceof TUIController) {
+                    setupTUIAfterConnection();
+                } else {
+                    // Per GUI, setup diverso
+                    setupGUIAfterConnection();
+                }
+
                 joined = true;
                 isConnected = true;
             } catch (IllegalAccessException e) {
@@ -835,6 +843,52 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
 
     public String getInitialNickname() throws RemoteException {
         return initialNickname;
+    }
+
+    private void setupGUIAfterConnection() throws RemoteException {
+        try {
+            this.localGame = new Game();
+
+            if (associatedPlayer != null) {
+                // Prima imposta il contesto del gioco
+                ui.setGameContext(localGame, associatedPlayer);
+
+                // Poi esegui una sincronizzazione per ottenere lo stato attuale
+                synchronizer.performImmediateSync(gameName, associatedPlayer, localGame);
+            } else {
+                throw new RemoteException("Associated player is null during GUI setup");
+            }
+
+        } catch (Exception e) {
+            ui.displayError("Error setting up GUI client: " + e.getMessage());
+            e.printStackTrace();
+            throw new RemoteException("GUI Setup failed", e);
+        }
+    }
+
+    private void setupTUIAfterConnection() throws RemoteException {
+        if (tuiSetupDone)
+            return;
+
+        try {
+            this.localGame = new Game();
+            GameStateSnapshot snapshot = stub.getGameSnapshot(gameName, associatedPlayer.getNickname());
+
+            synchronizer.performImmediateSync(gameName, associatedPlayer, localGame);
+            ui.setGameContext(localGame, associatedPlayer);
+
+            // Passa lo snapshot iniziale al TUIController
+            if (snapshot != null) {
+                TUIController tuiController = (TUIController) ui;
+                tuiController.updateSnapshot(snapshot);
+            }
+
+            tuiSetupDone = true;
+
+        } catch (Exception e) {
+            ui.displayError("Error setting up client: " + e.getMessage());
+            throw new RemoteException("Setup failed", e);
+        }
     }
 
     public void setInitialLevel(int level) {
