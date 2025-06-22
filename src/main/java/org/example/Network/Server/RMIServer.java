@@ -5,6 +5,8 @@ import java.awt.Color;
 import java.net.Inet4Address;
 import java.net.InetAddress;
 import java.net.NetworkInterface;
+import java.net.NetworkInterface;
+import java.net.UnknownHostException;
 import java.rmi.AlreadyBoundException;
 import java.rmi.RemoteException;
 import java.rmi.registry.LocateRegistry;
@@ -17,6 +19,11 @@ import java.util.Map;
 import java.util.Set;
 
 import org.example.Components.Component;
+import org.example.Components.BatteryComponent;
+import org.example.Components.Cabine;
+import org.example.Components.CargoHold;
+import org.example.Components.Component;
+import org.example.Components.VitalSupport;
 import org.example.Game;
 import org.example.Main.ServerManager;
 import org.example.Network.Client.VirtualView;
@@ -85,7 +92,7 @@ public class RMIServer implements VirtualServer {
 
         Set<String> activeGames = Lobby.getActiveGames();
         System.out.println("DEBUG: Active games before connection: " + activeGames);
-        
+
         if (choice == 1) { // Join existing game
             if (activeGames.isEmpty()) {
                 client.receiveError("No active games available, create a new one.");
@@ -179,7 +186,6 @@ public class RMIServer implements VirtualServer {
             snapshot.setLevel(game.getLevel());
             snapshot.setNumPlayers(game.getNumPlayers());
             snapshot.setStateName(game.getCurrState() != null ? game.getCurrState().stateToString() : "Unknown");
-            snapshot.setPlayerNickname(player.getNickname());
 
             PlayerShipData playerShipData = convertPlayerToShipData(player);
             snapshot.setPlayerShip(playerShipData);
@@ -220,9 +226,9 @@ public class RMIServer implements VirtualServer {
 
             addStateSpecificData(snapshot, game, player);
 
-            // Imposta sempre il flag forceUpdate per ShipBuildingState 
+            // Imposta sempre il flag forceUpdate per ShipBuildingState
             // poiché ogni azione è critica per l'esperienza utente
-            if (game.getCurrState() != null && 
+            if (game.getCurrState() != null &&
                 game.getCurrState().stateToString().equals("Ship Building")) {
                 snapshot.setForceUpdate(true);
             }

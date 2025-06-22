@@ -63,6 +63,13 @@ public class TUIRenderer {
     // Snapshot dal server RMI per i client remoti
     private org.example.Network.DTO.GameStateSnapshot serverSnapshot = null;
     private long lastSnapshotTime = 0;
+    
+    // Sistema di debouncing per evitare rendering corrotto
+    private volatile boolean isRendering = false;
+    private long lastInputTime = 0;
+    private static final long INPUT_RENDER_DELAY_MS = IS_WINDOWS ? 200 : 100; // Delay più lungo su Windows
+    private long lastRenderTime = 0;
+    private static final long MIN_RENDER_INTERVAL_MS = IS_WINDOWS ? 50 : 33; // FPS più bassi su Windows per stabilità
 
     public TUIRenderer(TUIView tuiView, Game game, Player player) {
         this(tuiView, game, player, DEFAULT_WIDTH, DEFAULT_HEIGHT);
@@ -97,7 +104,28 @@ public class TUIRenderer {
      * Esegue il rendering del frame corrente con output ottimizzato
      */
     public void render() {
+        // Controlla se dovrebbe ritardare il rendering dopo un input recente
+        long currentTime = System.currentTimeMillis();
+        
+        // Previene sovrapposizioni di rendering
+        if (isRendering) {
+            return;
+        }
+        
+        // Implementa throttling del rendering per evitare sovraccarico
+        if (currentTime - lastRenderTime < MIN_RENDER_INTERVAL_MS) {
+            return;
+        }
+        
+        // Ritarda il rendering se è avvenuto un input recente (per stabilizzare il terminale)
+        if (lastInputTime > 0 && (currentTime - lastInputTime) < INPUT_RENDER_DELAY_MS) {
+            return;
+        }
+        
         try {
+            isRendering = true;
+            lastRenderTime = currentTime;
+            
             long startTime = System.currentTimeMillis();
             
             // Pulisce il buffer (ma NON l'ultima riga per l'input)
@@ -125,6 +153,8 @@ public class TUIRenderer {
         } catch (Exception e) {
             System.err.println("Rendering error: " + e.getMessage());
             e.printStackTrace();
+        } finally {
+            isRendering = false;
         }
     }
 
@@ -570,17 +600,53 @@ public class TUIRenderer {
 
     /**
      * Aggiorna lo snapshot ricevuto dal server (per client RMI)
-     * Forza il rendering immediato quando riceve un nuovo snapshot
+     * Usa il sistema di debouncing per evitare rendering corrotto
      */
     public void updateServerSnapshot(org.example.Network.DTO.GameStateSnapshot snapshot) {
         if (snapshot != null) {
             this.serverSnapshot = snapshot;
-            this.lastSnapshotTime = System.currentTimeMillis(); // Manteniamo il timestamp per eventuale debug
-            try {
-                render();
-            } catch (Exception e) {
-                System.err.println("Error during forced render after snapshot update: " + e.getMessage());
-            }
+            this.lastSnapshotTime = System.currentTimeMillis();
+            
+            // Non forza più il rendering immediato, lascia che il thread di rendering
+            // lo gestisca nel prossimo ciclo rispettando il debouncing
+            // Il rendering avverrà automaticamente nel prossimo frame
         }
+    }
+    
+    /**
+     * Segnala che è avvenuto un input dell'utente per attivare il sistema di debouncing
+     */
+    public void notifyUserInput() {
+        this.lastInputTime = System.currentTimeMillis();
+    }
+    
+    /**
+     * Segnala un input critico (come selezioni da menu) che richiede un debouncing più lungo
+     */
+    public void notifyCriticalUserInput() {
+        // Per input critici come selezioni del colore, usa un delay più lungo
+        this.lastInputTime = System.currentTimeMillis() + INPUT_RENDER_DELAY_MS; // Delay esteso
+    }
+    
+    /**
+     * Forza un rendering immediato bypassando il sistema di debouncing
+     * Usa con cautela - solo per situazioni critiche
+     */
+    public void forceRender() {
+        boolean wasRendering = isRendering;
+        isRendering = false;
+        lastInputTime = 0; // Resetta il debouncing
+        try {
+            render();
+        } finally {
+            isRendering = wasRendering;
+        }
+    }
+    
+    /**
+     * Verifica se il renderer è attualmente occupato
+     */
+    public boolean isRendering() {
+        return isRendering;
     }
 } 

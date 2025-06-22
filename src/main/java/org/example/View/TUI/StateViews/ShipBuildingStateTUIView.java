@@ -88,9 +88,20 @@ public class ShipBuildingStateTUIView implements StateTUIView {
      * Renderizza la visualizzazione normale con tutti gli elementi
      */
     private void renderNormalView(TUIScreenBuffer buffer, int currentY, int maxY, Player player) {
-        // Renderizza la nave e il componente preso side-by-side
-        if (currentY < maxY - 15) {  // Ridotto da 40 a 15 per permettere il rendering
-            renderShipAndTookComponent(buffer, currentY, maxY);
+        // Verifica se il giocatore sta visualizzando un deck
+        boolean isViewingDeck = (shipBuildingSnapshot != null && 
+            shipBuildingSnapshot.getPlayerViewingDeck() != null &&
+            shipBuildingSnapshot.getPlayerViewingDeck().containsKey(player.getNickname()));
+        
+        // Renderizza la nave e il contenuto a destra in base al contesto
+        if (currentY < maxY - 15) {  
+            if (isViewingDeck) {
+                // Modalità visualizzazione deck: nave a sinistra, carte a destra
+                renderShipAndDeckCards(buffer, currentY, maxY, player);
+            } else {
+                // Modalità normale: nave, componente preso e booked components
+                renderShipAndTookComponent(buffer, currentY, maxY);
+            }
             currentY += 20;
         }
         
@@ -98,34 +109,13 @@ public class ShipBuildingStateTUIView implements StateTUIView {
             buffer.writeString(2, currentY, "📦 Small Decks Available:", TUIRenderer.COLOR_YELLOW);
             currentY++;
 
-            // Verifica se il giocatore sta visualizzando un deck
-            if (shipBuildingSnapshot != null && 
-                shipBuildingSnapshot.getPlayerViewingDeck() != null &&
-                shipBuildingSnapshot.getPlayerViewingDeck().containsKey(player.getNickname())) {
-                
-                // Il giocatore sta visualizzando un deck - mostra il contenuto
+            if (isViewingDeck) {
+                // Il giocatore sta visualizzando un deck - mostra informazioni minimali
                 int deckIndex = shipBuildingSnapshot.getPlayerViewingDeck().get(player.getNickname());
-                List<String> deckContent = shipBuildingSnapshot.getPlayerDeckView().get(player.getNickname());
                 
-                buffer.writeString(4, currentY, "🔍 Viewing Deck " + deckIndex + ":", TUIRenderer.COLOR_BRIGHT_YELLOW);
+                buffer.writeString(4, currentY, "🔍 Currently viewing Deck " + deckIndex, TUIRenderer.COLOR_BRIGHT_YELLOW);
                 currentY++;
-                
-                if (deckContent != null && !deckContent.isEmpty()) {
-                    // Renderizza il contenuto del deck
-                    String deckDisplay = renderDeckContent(deckContent);
-                    String[] deckLines = deckDisplay.split("\n");
-                    for (String line : deckLines) {
-                        if (currentY >= maxY) break;
-                        buffer.writeString(6, currentY, line, TUIRenderer.COLOR_BRIGHT_WHITE);
-                        currentY++;
-                    }
-                } else {
-                    buffer.writeString(6, currentY, "Empty deck", TUIRenderer.COLOR_WHITE);
-                    currentY++;
-                }
-                
-                currentY++;
-                buffer.writeString(4, currentY, "💡 Use 'leave deck' to exit deck view", TUIRenderer.COLOR_GREEN);
+                buffer.writeString(4, currentY, "💡 Cards are displayed to the right of your ship", TUIRenderer.COLOR_GREEN);
                 currentY++;
                 
             } else {
@@ -136,11 +126,11 @@ public class ShipBuildingStateTUIView implements StateTUIView {
                 }
 
                 String smallDecksOutput = renderSmallDecks(smallDecksCount);
-            String[] deckLines = smallDecksOutput.split("\n");
-            for (String line : deckLines) {
-                if (currentY >= maxY) break;
-                buffer.writeString(4, currentY, line, TUIRenderer.COLOR_CYAN);
-                currentY++;
+                String[] deckLines = smallDecksOutput.split("\n");
+                for (String line : deckLines) {
+                    if (currentY >= maxY) break;
+                    buffer.writeString(4, currentY, line, TUIRenderer.COLOR_CYAN);
+                    currentY++;
                 }
                 
                 // Mostra informazioni sui deck occupati
@@ -161,17 +151,15 @@ public class ShipBuildingStateTUIView implements StateTUIView {
             currentY += 2;  
         }
 
-        // Commands section (if there's space) - controllo ancora meno restrittivo
-        if (currentY < maxY - 2) {  // Ridotto da 4 a 2
+        // Commands section
+        if (currentY < maxY - 2) {
             buffer.writeString(2, currentY, "💡 Commands:", TUIRenderer.COLOR_BRIGHT_CYAN);
             currentY++;
             
-            // Mostra comandi basati sullo stato del giocatore
-            if (shipBuildingSnapshot != null && 
-                shipBuildingSnapshot.getPlayerViewingDeck() != null &&
-                shipBuildingSnapshot.getPlayerViewingDeck().containsKey(player.getNickname())) {
-                // Il giocatore sta visualizzando un deck
+            if (isViewingDeck) {
+                // Comandi per visualizzazione deck
                 if (currentY < maxY) buffer.writeString(4, currentY++, "leave deck - Exit the current deck view", TUIRenderer.COLOR_GREEN);
+                if (currentY < maxY) buffer.writeString(4, currentY++, "take <index> - Take a card from the deck", TUIRenderer.COLOR_GREEN);
             } else {
                 // Comandi normali
                 if (player.getShip().getTookComponent() != null) {
@@ -182,12 +170,12 @@ public class ShipBuildingStateTUIView implements StateTUIView {
                     if (currentY < maxY) buffer.writeString(4, currentY++, "pick deck <index> - View contents of a small deck", TUIRenderer.COLOR_GREEN);
                 }
                 if (currentY < maxY) buffer.writeString(4, currentY++, "view ship <playerName> - View enemy ship in detail", TUIRenderer.COLOR_GREEN);
-            if (currentY < maxY) buffer.writeString(4, currentY++, "ready - Finish building the ship", TUIRenderer.COLOR_GREEN);
+                if (currentY < maxY) buffer.writeString(4, currentY++, "ready - Finish building the ship", TUIRenderer.COLOR_GREEN);
+            }
         }
-    }
 
-        // Enemy Ships section - aggiungo la visualizzazione delle navi nemiche
-        if (currentY < maxY - 8 && game != null) {
+        // Enemy Ships section - mostra solo se non si sta visualizzando un deck
+        if (!isViewingDeck && currentY < maxY - 8 && game != null) {
             currentY += 2;
             buffer.writeString(2, currentY, "🚢 Other Players' Ships:", TUIRenderer.COLOR_BRIGHT_PURPLE);
             currentY++;
@@ -933,20 +921,28 @@ public class ShipBuildingStateTUIView implements StateTUIView {
      * Ottiene il simbolo grafico per una carta basato sul nome
      */
     private String getCardSymbol(String cardName) {
-        if (cardName == null) return "?";
+        // Utilizza il metodo migliorato
+        return getEnhancedCardSymbol(cardName);
+    }
+
+    /**
+     * Ottiene un simbolo migliorato per le carte con colori distintivi
+     */
+    private String getEnhancedCardSymbol(String cardName) {
+        if (cardName == null) return "❓";
         
         return switch (cardName) {
             case "Cabine" -> "🛸";
             case "SingleCannon" -> "🔫";
-            case "DoubleCannon" -> "🔫D";
+            case "DoubleCannon" -> "💥";
             case "SingleEngine" -> "🚂";
-            case "DoubleEngine" -> "🚂D";
+            case "DoubleEngine" -> "🚀";
             case "BatteryComponent" -> "🔋";
             case "Shield" -> "🛡️";
             case "StructuralModules" -> "⚙️";
-            case "VitalSupport" -> "👽";
+            case "VitalSupport" -> "💨";
             case "CargoHold" -> "📦";
-            default -> "⚙️";
+            default -> "🃏";
         };
     }
 
@@ -1011,6 +1007,133 @@ public class ShipBuildingStateTUIView implements StateTUIView {
             case "Empty" -> "📦";
             case "NotPlaceble" -> "◻️";
             default -> " ";
+        };
+    }
+
+    /**
+     * Renderizza la nave a sinistra e le carte del deck a destra
+     */
+    private void renderShipAndDeckCards(TUIScreenBuffer buffer, int startY, int maxY, Player player) {
+        // Renderizza la nave sulla sinistra (colonna 4)
+        buffer.writeString(4, startY, "🚀 Your Ship:", TUIRenderer.COLOR_BRIGHT_BLUE);
+        
+        String[] shipLines = renderShip().split("\n");
+        for (int i = 0; i < Math.min(shipLines.length, maxY - startY - 4); i++) {
+            buffer.writeString(4, startY + 2 + i, shipLines[i], TUIRenderer.COLOR_WHITE);
+        }
+
+        // Renderizza le carte del deck a destra (colonna 65)
+        if (shipBuildingSnapshot != null && 
+            shipBuildingSnapshot.getPlayerDeckView() != null &&
+            shipBuildingSnapshot.getPlayerDeckView().containsKey(player.getNickname())) {
+            
+            int deckIndex = shipBuildingSnapshot.getPlayerViewingDeck().get(player.getNickname());
+            List<String> deckContent = shipBuildingSnapshot.getPlayerDeckView().get(player.getNickname());
+            
+            buffer.writeString(65, startY, "🃏 Deck " + deckIndex + " Contents:", TUIRenderer.COLOR_BRIGHT_PURPLE);
+            
+            if (deckContent != null && !deckContent.isEmpty()) {
+                String[] cardLines = renderDeckCardsVertical(deckContent).split("\n");
+                for (int i = 0; i < Math.min(cardLines.length, maxY - startY - 4); i++) {
+                    buffer.writeString(65, startY + 2 + i, cardLines[i], TUIRenderer.COLOR_PURPLE);
+                }
+            } else {
+                buffer.writeString(65, startY + 2, "📭 Empty deck", TUIRenderer.COLOR_WHITE);
+            }
+        }
+    }
+
+    /**
+     * Renderizza le carte del deck in formato verticale ottimizzato per la visualizzazione a destra
+     */
+    private String renderDeckCardsVertical(List<String> deckContent) {
+        if (deckContent == null || deckContent.isEmpty()) {
+            return "No cards available";
+        }
+        
+        StringBuilder sb = new StringBuilder();
+        
+        // Calcola quante carte possono stare per riga nel lato destro
+        int availableWidth = 50; // Larghezza disponibile sul lato destro
+        int cardWidth = 12; // Larghezza di una carta
+        int spaceBetweenCards = 2; // Spazio tra le carte
+        int cardsPerRow = Math.max(1, availableWidth / (cardWidth + spaceBetweenCards));
+        
+        int totalCards = deckContent.size();
+        int numberOfRows = (int) Math.ceil((double) totalCards / cardsPerRow);
+        
+        for (int rowIndex = 0; rowIndex < numberOfRows; rowIndex++) {
+            int startIndex = rowIndex * cardsPerRow;
+            int endIndex = Math.min(startIndex + cardsPerRow, totalCards);
+            
+            // Prima riga: indici delle carte
+            for (int i = startIndex; i < endIndex; i++) {
+                sb.append(String.format("%-2d:", i));
+                if (i < endIndex - 1) {
+                    sb.append("     ");
+                }
+            }
+            sb.append("\n");
+            
+            // Seconda riga: bordi superiori delle carte
+            for (int i = startIndex; i < endIndex; i++) {
+                sb.append("┌─────────┐");
+                if (i < endIndex - 1) {
+                    sb.append("  ");
+                }
+            }
+            sb.append("\n");
+            
+            // Terza riga: nome della carta (abbreviato)
+            for (int i = startIndex; i < endIndex; i++) {
+                String cardName = deckContent.get(i);
+                String abbreviated = abbreviateCardName(cardName);
+                sb.append("│").append(String.format("%-9s", abbreviated)).append("│");
+                if (i < endIndex - 1) {
+                    sb.append("  ");
+                }
+            }
+            sb.append("\n");
+            
+            // Quarta riga: simbolo della carta
+            for (int i = startIndex; i < endIndex; i++) {
+                String cardSymbol = getEnhancedCardSymbol(deckContent.get(i));
+                sb.append("│    ").append(cardSymbol).append("    │");
+                if (i < endIndex - 1) {
+                    sb.append("  ");
+                }
+            }
+            sb.append("\n");
+            
+            // Quinta riga: bordi inferiori
+            for (int i = startIndex; i < endIndex; i++) {
+                sb.append("└─────────┘");
+                if (i < endIndex - 1) {
+                    sb.append("  ");
+                }
+            }
+            sb.append("\n\n");
+        }
+        
+        return sb.toString();
+    }
+    
+    /**
+     * Abbrevia il nome di una carta per adattarlo alla visualizzazione
+     */
+    private String abbreviateCardName(String cardName) {
+        if (cardName == null) return "Unknown";
+        
+        return switch (cardName) {
+            case "BatteryComponent" -> "Battery";
+            case "SingleCannon" -> "S.Cannon";
+            case "DoubleCannon" -> "D.Cannon";
+            case "SingleEngine" -> "S.Engine";
+            case "DoubleEngine" -> "D.Engine";
+            case "StructuralModules" -> "Struct";
+            case "VitalSupport" -> "Support";
+            case "CargoHold" -> "Cargo";
+            default -> cardName.length() > 9 ? cardName.substring(0, 9) : cardName;
         };
     }
 }
