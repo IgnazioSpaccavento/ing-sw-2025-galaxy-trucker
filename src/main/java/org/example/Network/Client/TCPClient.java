@@ -48,9 +48,6 @@ public class TCPClient {
     private final Object messageLock = new Object();
     private boolean isProcessingMessage = false;
 
-    // Helper classes per sincronizzazione (come in RMIClient)
-    private final SnapshotSynchronizer synchronizer;
-
     public TCPClient(Socket socket, ViewController ui) throws IOException {
         this.socket = socket;
         this.ui = ui;
@@ -68,9 +65,6 @@ public class TCPClient {
         if (ui instanceof TUIController) {
             ((TUIController) ui).setRemoteClient(true);
         }
-
-        // Inizializza SnapshotSynchronizer (come in RMIClient)
-        this.synchronizer = new SnapshotSynchronizer(null, ui);
     }
 
     private void log(String message) {
@@ -213,6 +207,41 @@ public class TCPClient {
 
                 ui.displayMessage("Player associated: " + nickname + " (" + colorStr + ", Level " + level + ")");
 
+                // NUOVO: Aggiungi immediatamente il giocatore al localGame se esiste
+                if (localGame != null) {
+                    localGame.setNewPlayer(associatedPlayer);
+                    log("TCPClient: Added current player " + associatedPlayer.getNickname() + " to localGame immediately after association");
+
+                    // Forza l'aggiornamento della view per mostrare "Connected players: 1/2"
+                    if (ui instanceof org.example.View.TUI.TUIController) {
+                        org.example.View.TUI.TUIController tuiController = (org.example.View.TUI.TUIController) ui;
+
+                        GameStateSnapshot snapshot = new GameStateSnapshot();
+                        snapshot.setLevel(localGame.getLevel());
+                        snapshot.setNumPlayers(localGame.getNumPlayers());
+                        snapshot.setStateName(localGame.getCurrState() != null ? localGame.getCurrState().stateToString() : "No Action");
+                        snapshot.setPlayerNickname(associatedPlayer.getNickname());
+
+                        // Crea allPlayersData con il giocatore corrente
+                        java.util.Map<String, org.example.Network.DTO.PlayerShipData> allPlayersData = new java.util.HashMap<>();
+                        org.example.Network.DTO.PlayerShipData playerShipData = new org.example.Network.DTO.PlayerShipData();
+                        playerShipData.setCredit(associatedPlayer.getCredit());
+                        if (associatedPlayer.getShip() != null) {
+                            playerShipData.setNumAstronaut(associatedPlayer.getShip().getNumAstronaut());
+                        } else {
+                            playerShipData.setNumAstronaut(0);
+                        }
+                        allPlayersData.put(associatedPlayer.getNickname(), playerShipData);
+                        snapshot.setAllPlayersData(allPlayersData);
+
+                        log("TCPClient: Created immediate snapshot with " + allPlayersData.size() + " players for view update");
+
+                        tuiController.updateSnapshot(snapshot);
+                        tuiController.forceUpdate();
+                        ui.updateGameView();
+                    }
+                }
+
                 if (localGame != null && !gameContextSet) {
                     ui.setGameContext(localGame, associatedPlayer);
                     gameContextSet = true;
@@ -269,6 +298,41 @@ public class TCPClient {
 
             ui.displayMessage("Game name set: " + gameNameFromMessage);
 
+            // NUOVO: Aggiungi immediatamente il giocatore al localGame se esiste
+            if (associatedPlayer != null) {
+                localGame.setNewPlayer(associatedPlayer);
+                log("TCPClient: Added current player " + associatedPlayer.getNickname() + " to localGame during setup");
+
+                // Forza l'aggiornamento della view per mostrare "Connected players: 1/2"
+                if (ui instanceof org.example.View.TUI.TUIController) {
+                    org.example.View.TUI.TUIController tuiController = (org.example.View.TUI.TUIController) ui;
+
+                    GameStateSnapshot snapshot = new GameStateSnapshot();
+                    snapshot.setLevel(localGame.getLevel());
+                    snapshot.setNumPlayers(localGame.getNumPlayers());
+                    snapshot.setStateName(localGame.getCurrState() != null ? localGame.getCurrState().stateToString() : "No Action");
+                    snapshot.setPlayerNickname(associatedPlayer.getNickname());
+
+                    // Crea allPlayersData con il giocatore corrente
+                    java.util.Map<String, org.example.Network.DTO.PlayerShipData> allPlayersData = new java.util.HashMap<>();
+                    org.example.Network.DTO.PlayerShipData playerShipData = new org.example.Network.DTO.PlayerShipData();
+                    playerShipData.setCredit(associatedPlayer.getCredit());
+                    if (associatedPlayer.getShip() != null) {
+                        playerShipData.setNumAstronaut(associatedPlayer.getShip().getNumAstronaut());
+                    } else {
+                        playerShipData.setNumAstronaut(0);
+                    }
+                    allPlayersData.put(associatedPlayer.getNickname(), playerShipData);
+                    snapshot.setAllPlayersData(allPlayersData);
+
+                    log("TCPClient: Created immediate snapshot with " + allPlayersData.size() + " players during setup");
+
+                    tuiController.updateSnapshot(snapshot);
+                    tuiController.forceUpdate();
+                    ui.updateGameView();
+                }
+            }
+
             if (associatedPlayer != null && !gameContextSet) {
                 ui.setGameContext(localGame, associatedPlayer);
                 gameContextSet = true;
@@ -314,11 +378,6 @@ public class TCPClient {
         try {
             log("TCPClient: Received game snapshot");
             parseAndApplySnapshot(snapshotData);
-
-            // NUOVO: Sincronizza dopo aver ricevuto uno snapshot (come in RMIClient)
-            if (gameName != null && associatedPlayer != null && localGame != null) {
-                performSync();
-            }
         } catch (Exception e) {
             ui.displayError("Error handling game snapshot: " + e.getMessage());
         }
@@ -327,8 +386,10 @@ public class TCPClient {
     private void parseAndApplySnapshot(String json) {
         try {
             log("TCPClient: parseAndApplySnapshot called with JSON length: " + json.length());
+            log("TCPClient: localGame=" + (localGame != null) + ", associatedPlayer=" + (associatedPlayer != null));
 
             if (localGame != null && associatedPlayer != null) {
+                // Aggiorna level e numPlayers dal JSON
                 String levelStr = extractJsonValue(json, "level");
                 if (levelStr != null) {
                     localGame.setLevel(Integer.parseInt(levelStr));
@@ -337,8 +398,10 @@ public class TCPClient {
                 String numPlayersStr = extractJsonValue(json, "numPlayers");
                 if (numPlayersStr != null) {
                     localGame.setNumPlayers(Integer.parseInt(numPlayersStr));
+                    log("TCPClient: Set numPlayers to " + numPlayersStr);
                 }
 
+                // Aggiorna lo stato del gioco
                 String stateName = extractJsonValue(json, "stateName");
                 if (stateName != null) {
                     String cleanStateName = stateName.replace("\"", "");
@@ -354,44 +417,23 @@ public class TCPClient {
                     }
                 }
 
-                String playerShipStr = extractJsonValue(json, "playerShip");
-                if (playerShipStr != null) {
-                    String tookComponentStr = extractJsonValue(playerShipStr, "tookComponent");
+                // IMPORTANTE: Pulisci i giocatori prima di aggiungere quelli nuovi (come in RMIClient)
+                log("TCPClient: Clearing players before adding new ones from JSON");
+                localGame.clearPlayers();
 
-                    if (tookComponentStr != null && !tookComponentStr.equals("null")) {
-                        String componentType = extractJsonValue(tookComponentStr, "type");
-                        String componentId = extractJsonValue(tookComponentStr, "id");
-
-                        if (componentType != null) {
-                            String cleanType = componentType.replace("\"", "");
-                            simulateTookComponent(cleanType);
-                        }
-                    } else {
-                        if (associatedPlayer.getShip().getTookComponent() != null) {
-                            associatedPlayer.getShip().leaveComponent();
-                        }
-                    }
-                }
-
-                // SEMPLIFICATO: Non cancellare mai i giocatori esistenti, aggiungi sempre quelli dal JSON
-                // Questo evita problemi di sincronizzazione e assicura che tutti i giocatori siano sempre presenti
-
-                // Assicurati che il giocatore corrente sia presente
-                boolean currentPlayerExists = false;
-                for (Player p : localGame.getConnectedPlayersList()) {
-                    if (p.getNickname().equals(associatedPlayer.getNickname())) {
-                        currentPlayerExists = true;
-                        break;
-                    }
-                }
-                if (!currentPlayerExists) {
+                // Aggiungi il giocatore corrente
+                if (associatedPlayer != null) {
                     localGame.setNewPlayer(associatedPlayer);
                     log("TCPClient: Added current player " + associatedPlayer.getNickname() + " to localGame");
                 }
 
-                // Aggiungi sempre i giocatori dal JSON
+                // Aggiungi gli altri giocatori dal JSON
                 addOtherPlayersFromJson(json);
 
+                log("TCPClient: After adding all players, connected players count: " + localGame.getConnectedPlayers());
+                log("TCPClient: Connected players list: " + localGame.getConnectedPlayersList().stream().map(p -> p.getNickname()).toList());
+
+                // Crea e applica lo snapshot alla TUI (come in RMIClient)
                 if (ui instanceof org.example.View.TUI.TUIController) {
                     GameStateSnapshot snapshot = createGameStateSnapshotFromJson(json);
                     if (snapshot != null) {
@@ -406,7 +448,7 @@ public class TCPClient {
                         tuiController.refreshView();
                         ui.updateGameView();
 
-                        log("TCPClient: Updated TUI from JSON snapshot");
+                        log("TCPClient: Updated TUI from JSON snapshot with " + snapshot.getAllPlayersData().size() + " players");
                     }
                 }
 
@@ -795,6 +837,9 @@ public class TCPClient {
 
             // NUOVO: Crea allPlayersData usando i dati del localGame
             if (localGame != null) {
+                // NUOVO: Aggiorna il localGame con i giocatori dal JSON prima di contare
+                updateLocalGameFromJson(json);
+
                 java.util.Map<String, org.example.Network.DTO.PlayerShipData> allPlayersData = new java.util.HashMap<>();
 
                 // Itera su tutti i giocatori connessi nel gioco locale
@@ -946,10 +991,9 @@ public class TCPClient {
                 updateLocalGameState(newStateName);
             }
 
-            // NUOVO: Sincronizza immediatamente quando cambia lo stato (come in RMIClient)
-            if (gameName != null && associatedPlayer != null && localGame != null) {
-                performImmediateSync();
-            }
+            // IMPORTANTE: Richiedi snapshot dal server (come in RMIClient)
+            log("TCPClient: Requesting snapshot after game state change");
+            requestGameSnapshot();
 
             // Forza l'aggiornamento della view
             if (ui instanceof org.example.View.TUI.TUIController) {
@@ -992,6 +1036,10 @@ public class TCPClient {
 
                         log("Processing playerJoined for: " + newPlayerNick);
                         log("Current localGame connected players: " + (localGame != null ? localGame.getConnectedPlayers() : "null"));
+
+                        // IMPORTANTE: Richiedi snapshot dal server (come in RMIClient)
+                        log("TCPClient: Requesting snapshot after player joined");
+                        requestGameSnapshot();
 
                         // Crea un nuovo snapshot usando i dati reali del gioco
                         if (ui instanceof org.example.View.TUI.TUIController && localGame != null && associatedPlayer != null) {
@@ -1048,6 +1096,12 @@ public class TCPClient {
                     ui.displayMessage(playerNick + " " + action +
                             (details != null && !details.isEmpty() ? " - " + details : ""));
                 }
+
+                // IMPORTANTE: Richiedi snapshot dal server per azioni critiche (come in RMIClient)
+                if (shouldForceSyncForAction(action)) {
+                    log("TCPClient: Requesting snapshot after critical action: " + action);
+                    requestGameSnapshot();
+                }
             }
         } catch (Exception e) {
             ui.displayError("Error handling player action message: " + e.getMessage());
@@ -1061,6 +1115,10 @@ public class TCPClient {
             } else {
                 ui.displayMessage(playerNick + "'s ship has been updated");
             }
+
+            // IMPORTANTE: Richiedi snapshot dal server (come in RMIClient)
+            log("TCPClient: Requesting snapshot after ship update");
+            requestGameSnapshot();
 
             // Forza l'aggiornamento della view
             if (ui instanceof org.example.View.TUI.TUIController) {
@@ -1076,6 +1134,10 @@ public class TCPClient {
         try {
             ui.displayMessage("Components have been updated!");
 
+            // IMPORTANTE: Richiedi snapshot dal server (come in RMIClient)
+            log("TCPClient: Requesting snapshot after components update");
+            requestGameSnapshot();
+
             // Forza l'aggiornamento della view
             if (ui instanceof org.example.View.TUI.TUIController) {
                 org.example.View.TUI.TUIController tuiController = (org.example.View.TUI.TUIController) ui;
@@ -1084,6 +1146,22 @@ public class TCPClient {
         } catch (Exception e) {
             ui.displayError("Error handling components update: " + e.getMessage());
         }
+    }
+
+    /**
+     * Determina se un'azione richiede sincronizzazione immediata (come in RMIClient)
+     */
+    private boolean shouldForceSyncForAction(String action) {
+        return action != null && (
+                action.contains("takeComponent") ||
+                        action.contains("putComponent") ||
+                        action.contains("leaveComponent") ||
+                        action.contains("takeUncoveredComponent") ||
+                        action.contains("bookComponent") ||
+                        action.contains("throwComponent") ||
+                        action.contains("ready") ||
+                        action.contains("finishShip")
+        );
     }
 
     private void handleRefreshView() {
@@ -1117,9 +1195,8 @@ public class TCPClient {
      * Sincronizza lo stato locale con il server (come in RMIClient)
      */
     private void performSync() throws Exception {
-        if (synchronizer != null && gameName != null && associatedPlayer != null && localGame != null) {
-            synchronizer.performSync(gameName, associatedPlayer, localGame);
-            updateUIView();
+        if (gameName != null && associatedPlayer != null && localGame != null) {
+            performImmediateSync();
         }
     }
 
@@ -1127,8 +1204,7 @@ public class TCPClient {
      * Sincronizzazione immediata (per eventi critici)
      */
     private void performImmediateSync() throws Exception {
-        if (synchronizer != null && gameName != null && associatedPlayer != null && localGame != null) {
-            synchronizer.performImmediateSync(gameName, associatedPlayer, localGame);
+        if (gameName != null && associatedPlayer != null && localGame != null) {
             updateUIView();
         }
     }
@@ -1139,5 +1215,35 @@ public class TCPClient {
             tuiController.forceUpdate();
         }
         ui.updateGameView();
+    }
+
+    private void updateLocalGameFromJson(String json) {
+        try {
+            log("TCPClient: Updating localGame from JSON");
+            if (localGame != null && associatedPlayer != null) {
+                // Assicurati che il giocatore corrente sia presente
+                boolean currentPlayerExists = false;
+                for (Player p : localGame.getConnectedPlayersList()) {
+                    if (p.getNickname().equals(associatedPlayer.getNickname())) {
+                        currentPlayerExists = true;
+                        break;
+                    }
+                }
+                if (!currentPlayerExists) {
+                    localGame.setNewPlayer(associatedPlayer);
+                    log("TCPClient: Added current player " + associatedPlayer.getNickname() + " to localGame");
+                }
+
+                log("TCPClient: Before adding other players, connected players count: " + localGame.getConnectedPlayers());
+
+                // Aggiungi sempre i giocatori dal JSON
+                addOtherPlayersFromJson(json);
+
+                log("TCPClient: After adding other players, connected players count: " + localGame.getConnectedPlayers());
+                log("TCPClient: Connected players list: " + localGame.getConnectedPlayersList().stream().map(p -> p.getNickname()).toList());
+            }
+        } catch (Exception e) {
+            log("Error updating localGame from JSON: " + e.getMessage());
+        }
     }
 }
