@@ -3,12 +3,21 @@ package org.example.View.GUI;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.io.IOException;
+import java.rmi.registry.LocateRegistry;
+import java.rmi.registry.Registry;
 import java.util.List;
+import java.util.Set;
+import java.util.Timer;
 
+import javafx.scene.Node;
 import org.example.Components.Component;
 import org.example.Game;
 import org.example.GameStartHelpers.ComponentLoader;
 import org.example.GameStartHelpers.SetGame;
+import org.example.Network.Client.RMIClient;
+import org.example.Network.Client.TCPClient;
+import org.example.Network.Client.VirtualView;
+import org.example.Network.Server.VirtualServer;
 import org.example.Player;
 import org.example.View.ViewController;
 
@@ -56,10 +65,10 @@ public class GUIController implements ViewController, PropertyChangeListener {
     private String currentInputRequest = "";
     public int selectedMode = 0;
 
-    public org.example.Network.Server.VirtualServer serverStub;
-    public org.example.Network.Client.VirtualView virtualView;
-    public org.example.Network.Client.RMIClient rmiClient;
-    public org.example.Network.Client.TCPClient tcpClient;
+    public VirtualServer serverStub;
+    public VirtualView virtualView;
+    public RMIClient rmiClient;
+    public TCPClient tcpClient;
     private boolean userIsInteracting = false;
     private long lastUserInteractionTime = 0;
     private static final long USER_INTERACTION_COOLDOWN = 3000;
@@ -71,7 +80,7 @@ public class GUIController implements ViewController, PropertyChangeListener {
     public static String SELECTED_COLOR_CACHE = null;
     String selectedColorCache = null;
 
-    java.util.Timer autoRefreshTimer;
+    Timer autoRefreshTimer;
 
     private SetGame setGame;
     private List<Component> availableComponents;
@@ -222,8 +231,8 @@ public class GUIController implements ViewController, PropertyChangeListener {
                 try {
                     if (serverStub == null && serverIp != null) {
                         try {
-                            java.rmi.registry.Registry registry = java.rmi.registry.LocateRegistry.getRegistry(serverIp, 1099);
-                            serverStub = (org.example.Network.Server.VirtualServer) registry.lookup("GameServer");
+                            Registry registry = LocateRegistry.getRegistry(serverIp, 1099);
+                            serverStub = (VirtualServer) registry.lookup("GameServer");
                         } catch (Exception e) {
                             displayError("Cannot connect to server: " + e.getMessage());
                         }
@@ -259,7 +268,7 @@ public class GUIController implements ViewController, PropertyChangeListener {
 
     public void refreshAvailableColors() {
         if (serverStub == null) {
-            updateAvailableColors(java.util.Set.of("r", "g", "b", "y"));
+            updateAvailableColors(Set.of("r", "g", "b", "y"));
             return;
         }
 
@@ -275,7 +284,7 @@ public class GUIController implements ViewController, PropertyChangeListener {
             }
 
             if (selectedGame != null) {
-                java.util.Set<String> availableColors = serverStub.getAvailableColors(selectedGame);
+                Set<String> availableColors = serverStub.getAvailableColors(selectedGame);
 
                 updateAvailableColors(availableColors);
 
@@ -284,13 +293,13 @@ public class GUIController implements ViewController, PropertyChangeListener {
                     displayMessage("Some colors are already taken (" + usedColors + " unavailable)");
                 }
             } else {
-                updateAvailableColors(java.util.Set.of("r", "g", "b", "y"));
+                updateAvailableColors(Set.of("r", "g", "b", "y"));
             }
 
         } catch (Exception e) {
             System.err.println("Error refreshing available colors: " + e.getMessage());
             e.printStackTrace();
-            updateAvailableColors(java.util.Set.of("r", "g", "b", "y"));
+            updateAvailableColors(Set.of("r", "g", "b", "y"));
             displayError("Could not check color availability - all colors enabled");
         }
     }
@@ -516,7 +525,7 @@ public class GUIController implements ViewController, PropertyChangeListener {
 
                 try {
                     if (serverStub != null) {
-                        java.util.Set<String> activeGames = serverStub.getActiveGames();
+                        Set<String> activeGames = serverStub.getActiveGames();
                         if (activeGames != null && activeGames.contains(gameName)) {
                             displayError("Game name '" + gameName + "' is already taken! Please choose a different name.");
                             return;
@@ -588,7 +597,7 @@ public class GUIController implements ViewController, PropertyChangeListener {
 
                 try {
                     if (serverStub != null) {
-                        java.util.Set<String> activeGames = serverStub.getActiveGames();
+                        Set<String> activeGames = serverStub.getActiveGames();
                         if (activeGames == null || !activeGames.contains(selectedGame)) {
                             displayError("Game '" + selectedGame + "' no longer exists!");
                             return;
@@ -704,7 +713,7 @@ public class GUIController implements ViewController, PropertyChangeListener {
 
             try {
                 if (serverStub != null) {
-                    java.util.Set<String> activeGames = serverStub.getActiveGames();
+                    Set<String> activeGames = serverStub.getActiveGames();
 
                     if (activeGames != null && !activeGames.isEmpty()) {
                         Platform.runLater(() -> {
@@ -725,16 +734,16 @@ public class GUIController implements ViewController, PropertyChangeListener {
                         displayMessage("Refreshed games list - Found " + activeGames.size() + " active games");
                     } else {
                         displayMessage("No active games found - Create a new game");
-                        updateAvailableColors(java.util.Set.of("r", "g", "b", "y"));
+                        updateAvailableColors(Set.of("r", "g", "b", "y"));
                     }
                 } else {
                     displayError("No connection to server");
-                    updateAvailableColors(java.util.Set.of("r", "g", "b", "y"));
+                    updateAvailableColors(Set.of("r", "g", "b", "y"));
                 }
             } catch (Exception e) {
                 e.printStackTrace();
                 displayError("Error refreshing games list: " + e.getMessage());
-                updateAvailableColors(java.util.Set.of("r", "g", "b", "y"));
+                updateAvailableColors(Set.of("r", "g", "b", "y"));
             }
         }
     }
@@ -1026,19 +1035,19 @@ public class GUIController implements ViewController, PropertyChangeListener {
         return currentGameName;
     }
 
-    public void setServerStub(org.example.Network.Server.VirtualServer stub) {
+    public void setServerStub(VirtualServer stub) {
         this.serverStub = stub;
     }
 
-    public void setVirtualView(org.example.Network.Client.VirtualView view) {
+    public void setVirtualView(VirtualView view) {
         this.virtualView = view;
     }
 
-    public void setRMIClient(org.example.Network.Client.RMIClient client) {
+    public void setRMIClient(RMIClient client) {
         this.rmiClient = client;
     }
 
-    public void setTCPClient(org.example.Network.Client.TCPClient client) {
+    public void setTCPClient(TCPClient client) {
         this.tcpClient = client;
     }
 
@@ -1065,7 +1074,7 @@ public class GUIController implements ViewController, PropertyChangeListener {
         stopAutoRefresh();
     }
 
-    public void updateAvailableColors(java.util.Set<String> availableColors) {
+    public void updateAvailableColors(Set<String> availableColors) {
 
         Platform.runLater(() -> {
             if (redButton != null) {
@@ -1250,7 +1259,7 @@ public class GUIController implements ViewController, PropertyChangeListener {
                 ImageView componentImage = ImageLoader.createImageView(imagePath, 38, 38);
                 
                 if (componentImage != null) {
-                    for (javafx.scene.Node node : gridPane.getChildren()) {
+                    for (Node node : gridPane.getChildren()) {
                         if (GridPane.getRowIndex(node) == row && GridPane.getColumnIndex(node) == col) {
                             if (node instanceof StackPane) {
                                 StackPane cellContainer = (StackPane) node;
