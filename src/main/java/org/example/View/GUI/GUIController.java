@@ -702,8 +702,6 @@ public class GUIController implements ViewController, PropertyChangeListener {
         return true;
     }
 
-// Nel GUIController, modifica handleConfirmCreate() così:
-
     @FXML
     private void handleConfirmCreate() {
         if (!validateCreateGameFields()) {
@@ -717,7 +715,6 @@ public class GUIController implements ViewController, PropertyChangeListener {
             int players = getSelectedPlayers();
             String color = getSelectedColor();
 
-            // Cache dei valori
             SELECTED_COLOR_CACHE = color;
             setSelectedColor(color);
             currentGameName = gameName;
@@ -725,9 +722,6 @@ public class GUIController implements ViewController, PropertyChangeListener {
             setCurrentGameName(gameName);
             setCurrentNickname(nickname);
 
-            displayMessage("Creating game: " + gameName + " with " + players + " players, level " + level + ", color: " + color);
-
-            // CONTROLLA SE IL CLIENT ESISTE
             if (rmiClient == null) {
                 displayError("RMI Client not initialized. Trying to reconnect...");
 
