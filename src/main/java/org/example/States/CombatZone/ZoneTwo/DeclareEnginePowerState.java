@@ -59,7 +59,10 @@ public class DeclareEnginePowerState extends CombatZoneState {
 
     @Override
     public void populateStateSnapshot(GameStateSnapshot snapshot) {
-
+        if (card != null) {
+            org.example.Network.DTO.AdventureCardData cardData = org.example.Network.DTO.AdventureCardDataFactory.createAdventureCardData(card);
+            snapshot.setCombatZoneCard(cardData);
+        }
     }
 
     @Override

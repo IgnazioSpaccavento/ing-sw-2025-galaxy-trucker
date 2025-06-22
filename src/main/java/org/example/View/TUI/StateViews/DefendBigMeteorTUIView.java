@@ -7,19 +7,34 @@ import org.example.View.TUI.ShipTUIView;
 import org.example.View.TUI.TUIRenderer;
 import org.example.View.TUI.TUIScreenBuffer;
 import org.example.View.TUI.TUIView;
-
+import org.example.View.TUI.AdventureCardViews.MeteorSwarmTUIView;
+import org.example.AdventureCard.MeteorSwarm;
 import java.util.List;
 import java.util.stream.Collectors;
+import java.util.Deque;
+import java.util.LinkedList;
+import java.util.Map;
+import org.example.AdventureCard.ExternalAttack.Meteor;
+import org.example.EnumerationType.Direction;
+import org.example.EnumerationType.Dimension;
 
 public class DefendBigMeteorTUIView implements StateTUIView {
     private Game game;
+    private org.example.Network.DTO.GameStateSnapshot gameSnapshot;
 
     public DefendBigMeteorTUIView() {
         this.game = null;
+        this.gameSnapshot = null;
     }
 
     public DefendBigMeteorTUIView(Game game) {
         this.game = game;
+        this.gameSnapshot = null;
+    }
+
+    // Metodo per aggiornare lo snapshot generale (per compatibilità)
+    public void setGameSnapshot(org.example.Network.DTO.GameStateSnapshot gameSnapshot) {
+        this.gameSnapshot = gameSnapshot;
     }
 
     @Override
@@ -27,16 +42,60 @@ public class DefendBigMeteorTUIView implements StateTUIView {
         int currentY = startY + 1;
         int startX = 2;
         int maxY = startY + maxHeight - 5;
+        int screenWidth = buffer.getWidth();
 
         // Titolo
         buffer.writeString(startX, currentY++, getStateTitle(), TUIRenderer.COLOR_BRIGHT_YELLOW);
         currentY++;
 
+        // Calcola la posizione per la carta (metà destra in alto)
+        int cardStartX = screenWidth / 2 + 2;
+        int cardStartY = startY + 1;
+
+        // Renderizza la carta MeteorSwarm se disponibile
+        if (gameSnapshot != null && gameSnapshot.getMeteorSwarmCard() != null) {
+            org.example.Network.DTO.AdventureCardData cardData = gameSnapshot.getMeteorSwarmCard();
+            if (cardData != null && "MeteorSwarm".equals(cardData.getCardType())) {
+                Deque<Meteor> meteors = new LinkedList<>();
+                if (cardData.getCardSpecificData() != null && cardData.getCardSpecificData().get("meteors") instanceof java.util.List) {
+                    java.util.List<Map<String, Object>> meteorList = (java.util.List<Map<String, Object>>) cardData.getCardSpecificData().get("meteors");
+                    for (Map<String, Object> meteorMap : meteorList) {
+                        try {
+                            Dimension dim = Dimension.valueOf((String) meteorMap.get("dimension"));
+                            Direction dir = Direction.valueOf((String) meteorMap.get("direction"));
+                            meteors.add(new Meteor(dir, dim));
+                        } catch (Exception ignored) {}
+                    }
+                }
+                MeteorSwarm tempCard = new MeteorSwarm(meteors, cardData.getId(), cardData.getLevel());
+                MeteorSwarmTUIView cardView = new MeteorSwarmTUIView();
+                String cardArt = cardView.renderCard(tempCard);
+                String[] cardLines = cardArt.split("\r?\n");
+                for (int i = 0; i < cardLines.length && cardStartY + i < maxY; i++) {
+                    buffer.writeString(cardStartX, cardStartY + i, cardLines[i], TUIRenderer.COLOR_WHITE);
+                }
+            }
+        } else if (game != null && game.getCurrState() instanceof org.example.States.MeteorSwarm.MeteorSwarmState) {
+            org.example.States.MeteorSwarm.MeteorSwarmState state = (org.example.States.MeteorSwarm.MeteorSwarmState) game.getCurrState();
+            try {
+                java.lang.reflect.Field cardField = state.getClass().getField("card");
+                MeteorSwarm card = (MeteorSwarm) cardField.get(state);
+                if (card != null) {
+                    MeteorSwarmTUIView cardView = new MeteorSwarmTUIView();
+                    String cardArt = cardView.renderCard(card);
+                    String[] cardLines = cardArt.split("\r?\n");
+                    for (int i = 0; i < cardLines.length && cardStartY + i < maxY; i++) {
+                        buffer.writeString(cardStartX, cardStartY + i, cardLines[i], TUIRenderer.COLOR_WHITE);
+                    }
+                }
+            } catch (Exception ignored) {}
+        }
+
         // Nave del giocatore
         if (currentY < maxY) {
             buffer.writeString(startX, currentY++, player.getNickname() + "'s Ship (You)", TUIRenderer.COLOR_BRIGHT_GREEN);
             ShipTUIView playerShipView = new ShipTUIView(player.getShip());
-            String[] playerShipArt = playerShipView.renderShip().split("\\r?\\n");
+            String[] playerShipArt = playerShipView.renderShip().split("\r?\n");
             for (String line : playerShipArt) {
                 if (currentY >= maxY) break;
                 buffer.writeString(startX, currentY++, line, TUIRenderer.COLOR_WHITE);
@@ -55,7 +114,7 @@ public class DefendBigMeteorTUIView implements StateTUIView {
                 if (currentY >= maxY) break;
                 buffer.writeString(startX, currentY++, enemy.getNickname() + "'s Ship", TUIRenderer.COLOR_YELLOW);
                 ShipTUIView enemyShipView = new ShipTUIView(enemy.getShip());
-                String[] enemyShipArt = enemyShipView.renderCompactEnemyShip(enemy).split("\\r?\\n");
+                String[] enemyShipArt = enemyShipView.renderCompactEnemyShip(enemy).split("\r?\n");
                 for (String line : enemyShipArt) {
                     if (currentY >= maxY) break;
                     buffer.writeString(startX, currentY++, line, TUIRenderer.COLOR_WHITE);
@@ -66,7 +125,7 @@ public class DefendBigMeteorTUIView implements StateTUIView {
 
         // Comandi
         buffer.writeString(startX, currentY++, "💡 Available Commands:", TUIRenderer.COLOR_BRIGHT_CYAN);
-        String[] commands = renderAvailableCommands().split("\\r?\\n");
+        String[] commands = renderAvailableCommands().split("\r?\n");
         for (String command : commands) {
             if (!command.trim().isEmpty()) {
                 buffer.writeString(startX + 2, currentY++, command.trim(), TUIRenderer.COLOR_GREEN);

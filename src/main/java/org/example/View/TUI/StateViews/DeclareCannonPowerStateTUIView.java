@@ -6,19 +6,29 @@ import org.example.Ship.Ship;
 import org.example.View.TUI.ShipTUIView;
 import org.example.View.TUI.TUIRenderer;
 import org.example.View.TUI.TUIScreenBuffer;
+import org.example.View.TUI.AdventureCardViews.CombatZoneTUIView;
+import org.example.AdventureCard.CombatZone;
 
 import java.util.List;
 import java.util.stream.Collectors;
 
 public class DeclareCannonPowerStateTUIView implements StateTUIView {
     private Game game;
+    private org.example.Network.DTO.GameStateSnapshot gameSnapshot;
 
     public DeclareCannonPowerStateTUIView() {
         this.game = null;
+        this.gameSnapshot = null;
     }
 
     public DeclareCannonPowerStateTUIView(Game game) {
         this.game = game;
+        this.gameSnapshot = null;
+    }
+
+    // Metodo per aggiornare lo snapshot generale (per compatibilità)
+    public void setGameSnapshot(org.example.Network.DTO.GameStateSnapshot gameSnapshot) {
+        this.gameSnapshot = gameSnapshot;
     }
 
     @Override
@@ -26,16 +36,44 @@ public class DeclareCannonPowerStateTUIView implements StateTUIView {
         int currentY = startY + 1;
         int startX = 2;
         int maxY = startY + maxHeight - 5;
+        int screenWidth = buffer.getWidth();
 
         // Titolo
         buffer.writeString(startX, currentY++, getStateTitle(), TUIRenderer.COLOR_BRIGHT_YELLOW);
         currentY++;
 
+        // Calcola la posizione per la carta (metà destra in alto)
+        int cardStartX = screenWidth / 2 + 2;
+        int cardStartY = startY + 1;
+
+        // Renderizza la carta CombatZone se disponibile
+        if (gameSnapshot != null && gameSnapshot.getCombatZoneCard() != null) {
+            org.example.Network.DTO.AdventureCardData cardData = gameSnapshot.getCombatZoneCard();
+            if (cardData != null && "CombatZone".equals(cardData.getCardType())) {
+                String cardArt = "[CombatZone card info not available]";
+                buffer.writeString(cardStartX, cardStartY, cardArt, TUIRenderer.COLOR_WHITE);
+            }
+        } else if (game != null && game.getCurrState() instanceof org.example.States.CombatZone.CombatZoneState) {
+            org.example.States.CombatZone.CombatZoneState state = (org.example.States.CombatZone.CombatZoneState) game.getCurrState();
+            try {
+                java.lang.reflect.Field cardField = state.getClass().getField("card");
+                CombatZone card = (CombatZone) cardField.get(state);
+                if (card != null) {
+                    CombatZoneTUIView cardView = new CombatZoneTUIView();
+                    String cardArt = cardView.renderCard(card);
+                    String[] cardLines = cardArt.split("\r?\n");
+                    for (int i = 0; i < cardLines.length && cardStartY + i < maxY; i++) {
+                        buffer.writeString(cardStartX, cardStartY + i, cardLines[i], TUIRenderer.COLOR_WHITE);
+                    }
+                }
+            } catch (Exception ignored) {}
+        }
+
         // Nave del giocatore
         if (currentY < maxY) {
             buffer.writeString(startX, currentY++, player.getNickname() + "'s Ship (You)", TUIRenderer.COLOR_BRIGHT_GREEN);
             ShipTUIView playerShipView = new ShipTUIView(player.getShip());
-            String[] playerShipArt = playerShipView.renderShip().split("\\r?\\n");
+            String[] playerShipArt = playerShipView.renderShip().split("\r?\n");
             for (String line : playerShipArt) {
                 if (currentY >= maxY) break;
                 buffer.writeString(startX, currentY++, line, TUIRenderer.COLOR_WHITE);
@@ -54,7 +92,7 @@ public class DeclareCannonPowerStateTUIView implements StateTUIView {
                 if (currentY >= maxY) break;
                 buffer.writeString(startX, currentY++, enemy.getNickname() + "'s Ship", TUIRenderer.COLOR_YELLOW);
                 ShipTUIView enemyShipView = new ShipTUIView(enemy.getShip());
-                String[] enemyShipArt = enemyShipView.renderCompactEnemyShip(enemy).split("\\r?\\n");
+                String[] enemyShipArt = enemyShipView.renderCompactEnemyShip(enemy).split("\r?\n");
                 for (String line : enemyShipArt) {
                     if (currentY >= maxY) break;
                     buffer.writeString(startX, currentY++, line, TUIRenderer.COLOR_WHITE);
@@ -65,7 +103,7 @@ public class DeclareCannonPowerStateTUIView implements StateTUIView {
 
         // Comandi
         buffer.writeString(startX, currentY++, "💡 Available Commands:", TUIRenderer.COLOR_BRIGHT_CYAN);
-        String[] commands = renderAvailableCommands().split("\\r?\\n");
+        String[] commands = renderAvailableCommands().split("\r?\n");
         for (String command : commands) {
             if (!command.trim().isEmpty()) {
                 buffer.writeString(startX + 2, currentY++, command.trim(), TUIRenderer.COLOR_GREEN);

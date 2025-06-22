@@ -85,7 +85,10 @@ public class DefeatSlaversState extends SlaversState{
 
     @Override
     public void populateStateSnapshot(GameStateSnapshot snapshot) {
-
+        if (card != null) {
+            org.example.Network.DTO.AdventureCardData cardData = org.example.Network.DTO.AdventureCardDataFactory.createAdventureCardData(card);
+            snapshot.setSlaversCard(cardData);
+        }
     }
 
     @Override

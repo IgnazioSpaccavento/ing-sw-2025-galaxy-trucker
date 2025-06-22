@@ -6,19 +6,29 @@ import org.example.Ship.Ship;
 import org.example.View.TUI.ShipTUIView;
 import org.example.View.TUI.TUIRenderer;
 import org.example.View.TUI.TUIScreenBuffer;
+import org.example.View.TUI.AdventureCardViews.SmugglersTUIView;
+import org.example.AdventureCard.Smugglers;
 
 import java.util.List;
 import java.util.stream.Collectors;
 
 public class DeclareCannonPowerStateSmugglersTUIView implements StateTUIView {
     private Game game;
+    private org.example.Network.DTO.GameStateSnapshot gameSnapshot;
 
     public DeclareCannonPowerStateSmugglersTUIView() {
         this.game = null;
+        this.gameSnapshot = null;
     }
 
     public DeclareCannonPowerStateSmugglersTUIView(Game game) {
         this.game = game;
+        this.gameSnapshot = null;
+    }
+
+    // Metodo per aggiornare lo snapshot generale (per compatibilità)
+    public void setGameSnapshot(org.example.Network.DTO.GameStateSnapshot gameSnapshot) {
+        this.gameSnapshot = gameSnapshot;
     }
 
     @Override
@@ -26,10 +36,50 @@ public class DeclareCannonPowerStateSmugglersTUIView implements StateTUIView {
         int currentY = startY + 1;
         int startX = 2;
         int maxY = startY + maxHeight - 5;
+        int screenWidth = buffer.getWidth();
 
         // Titolo
         buffer.writeString(startX, currentY++, getStateTitle(), TUIRenderer.COLOR_BRIGHT_YELLOW);
         currentY++;
+
+        // Calcola la posizione per la carta (metà destra in alto)
+        int cardStartX = screenWidth / 2 + 2;
+        int cardStartY = startY + 1;
+
+        // Renderizza la carta Smugglers se disponibile
+        if (gameSnapshot != null && gameSnapshot.getSmugglersCard() != null) {
+            org.example.Network.DTO.AdventureCardData cardData = gameSnapshot.getSmugglersCard();
+            if (cardData != null && "Smugglers".equals(cardData.getCardType())) {
+                Smugglers tempCard = new Smugglers(
+                    cardData.getLostCargo() != null ? cardData.getLostCargo() : 0,
+                    cardData.getLostDays() != null ? cardData.getLostDays() : 0,
+                    cardData.getCargo() != null ? cardData.getCargo() : new java.util.ArrayList<>(),
+                    cardData.getCannonStrength() != null ? cardData.getCannonStrength() : 0,
+                    cardData.getId(),
+                    cardData.getLevel()
+                );
+                SmugglersTUIView cardView = new SmugglersTUIView();
+                String cardArt = cardView.renderCard(tempCard);
+                String[] cardLines = cardArt.split("\\r?\\n");
+                for (int i = 0; i < cardLines.length && cardStartY + i < maxY; i++) {
+                    buffer.writeString(cardStartX, cardStartY + i, cardLines[i], TUIRenderer.COLOR_WHITE);
+                }
+            }
+        } else if (game != null && game.getCurrState() instanceof org.example.States.Smugglers.SmugglersState) {
+            org.example.States.Smugglers.SmugglersState state = (org.example.States.Smugglers.SmugglersState) game.getCurrState();
+            try {
+                java.lang.reflect.Field cardField = state.getClass().getField("card");
+                Smugglers card = (Smugglers) cardField.get(state);
+                if (card != null) {
+                    SmugglersTUIView cardView = new SmugglersTUIView();
+                    String cardArt = cardView.renderCard(card);
+                    String[] cardLines = cardArt.split("\\r?\\n");
+                    for (int i = 0; i < cardLines.length && cardStartY + i < maxY; i++) {
+                        buffer.writeString(cardStartX, cardStartY + i, cardLines[i], TUIRenderer.COLOR_WHITE);
+                    }
+                }
+            } catch (Exception ignored) {}
+        }
 
         // Nave del giocatore
         if (currentY < maxY) {

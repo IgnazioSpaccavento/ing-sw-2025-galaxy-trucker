@@ -340,7 +340,10 @@ public class DefendSmallMeteor extends MeteorSwarmState {
 
     @Override
     public void populateStateSnapshot(GameStateSnapshot snapshot) {
-
+        if (card != null) {
+            org.example.Network.DTO.AdventureCardData cardData = org.example.Network.DTO.AdventureCardDataFactory.createAdventureCardData(card);
+            snapshot.setMeteorSwarmCard(cardData);
+        }
     }
 
     @Override

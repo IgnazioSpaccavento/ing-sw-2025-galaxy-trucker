@@ -6,6 +6,8 @@ import org.example.Ship.Ship;
 import org.example.View.TUI.ShipTUIView;
 import org.example.View.TUI.TUIRenderer;
 import org.example.View.TUI.TUIScreenBuffer;
+import org.example.View.TUI.AdventureCardViews.OpenSpaceTUIView;
+import org.example.AdventureCard.OpenSpace;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -13,13 +15,21 @@ import java.util.stream.Collectors;
 public class ActivateEngineStateTUIView implements StateTUIView {
     private String feedbackMessage = "";
     private Game game;
+    private org.example.Network.DTO.GameStateSnapshot gameSnapshot;
 
     public ActivateEngineStateTUIView() {
         this.game = null;
+        this.gameSnapshot = null;
     }
 
     public ActivateEngineStateTUIView(Game game) {
         this.game = game;
+        this.gameSnapshot = null;
+    }
+
+    // Metodo per aggiornare lo snapshot generale (per compatibilità)
+    public void setGameSnapshot(org.example.Network.DTO.GameStateSnapshot gameSnapshot) {
+        this.gameSnapshot = gameSnapshot;
     }
 
     @Override
@@ -27,10 +37,43 @@ public class ActivateEngineStateTUIView implements StateTUIView {
         int currentY = startY + 1;
         int startX = 2;
         int maxY = startY + maxHeight - 5;
+        int screenWidth = buffer.getWidth();
 
         // Titolo
         buffer.writeString(startX, currentY++, getStateTitle(), TUIRenderer.COLOR_BRIGHT_YELLOW);
         currentY++;
+
+        // Calcola la posizione per la carta (metà destra in alto)
+        int cardStartX = screenWidth / 2 + 2;
+        int cardStartY = startY + 1;
+
+        // Renderizza la carta OpenSpace se disponibile
+        if (gameSnapshot != null && gameSnapshot.getOpenSpaceCard() != null) {
+            org.example.Network.DTO.AdventureCardData cardData = gameSnapshot.getOpenSpaceCard();
+            if (cardData != null && "OpenSpace".equals(cardData.getCardType())) {
+                OpenSpace tempCard = new OpenSpace(cardData.getId(), cardData.getLevel());
+                OpenSpaceTUIView cardView = new OpenSpaceTUIView();
+                String cardArt = cardView.renderCard(tempCard);
+                String[] cardLines = cardArt.split("\\r?\\n");
+                for (int i = 0; i < cardLines.length && cardStartY + i < maxY; i++) {
+                    buffer.writeString(cardStartX, cardStartY + i, cardLines[i], TUIRenderer.COLOR_WHITE);
+                }
+            }
+        } else if (game != null && game.getCurrState() instanceof org.example.States.OpenSpace.OpenSpaceState) {
+            org.example.States.OpenSpace.OpenSpaceState state = (org.example.States.OpenSpace.OpenSpaceState) game.getCurrState();
+            try {
+                java.lang.reflect.Field cardField = state.getClass().getField("card");
+                OpenSpace card = (OpenSpace) cardField.get(state);
+                if (card != null) {
+                    OpenSpaceTUIView cardView = new OpenSpaceTUIView();
+                    String cardArt = cardView.renderCard(card);
+                    String[] cardLines = cardArt.split("\\r?\\n");
+                    for (int i = 0; i < cardLines.length && cardStartY + i < maxY; i++) {
+                        buffer.writeString(cardStartX, cardStartY + i, cardLines[i], TUIRenderer.COLOR_WHITE);
+                    }
+                }
+            } catch (Exception ignored) {}
+        }
 
         // Nave del giocatore
         if (currentY < maxY) {
