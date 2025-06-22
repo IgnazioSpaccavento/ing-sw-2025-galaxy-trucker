@@ -11,6 +11,9 @@ import org.example.States.Smugglers.VictorySmugglersState;
 import java.awt.*;
 import java.util.*;
 import java.util.List;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
 
 public class Smugglers extends AdventureCard {
     private final int lostCargo;
@@ -77,5 +80,27 @@ public class Smugglers extends AdventureCard {
         } else {
             endCard();
         }
+    }
+
+    public int getCannonStrength() {
+        return this.cannonStrength;
+    }
+
+    public List<Color> getCargo() {
+        return this.cargo;
+    }
+
+    public int getLostCargo() {
+        return lostCargo;
+    }
+
+    @Override
+    public Map<String, Object> createSpecificData() {
+        Map<String, Object> specificData = new HashMap<>();
+        specificData.put("cannonStrength", this.cannonStrength);
+        specificData.put("lostCargo", this.lostCargo);
+        specificData.put("lostDays", this.lostDays);
+        specificData.put("cargo", new ArrayList<>(this.cargo));
+        return specificData;
     }
 }

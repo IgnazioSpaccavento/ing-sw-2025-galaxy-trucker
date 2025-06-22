@@ -1,6 +1,7 @@
 package org.example.AdventureCard;
 
 import org.example.Game;
+import java.util.Map;
 
 public abstract class AdventureCard {
     protected Game game;
@@ -22,4 +23,10 @@ public abstract class AdventureCard {
     
     public abstract void playCard(Game game);
     public abstract void nextState();
+    
+    /**
+     * Metodo polimorfico per creare i dati specifici della carta per il DTO
+     * Ogni sottoclasse implementa questo metodo per fornire i propri dati specifici
+     */
+    public abstract Map<String, Object> createSpecificData();
 }

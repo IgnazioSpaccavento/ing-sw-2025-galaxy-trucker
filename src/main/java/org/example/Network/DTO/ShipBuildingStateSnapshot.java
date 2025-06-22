@@ -26,7 +26,7 @@ public class ShipBuildingStateSnapshot implements Serializable {
     // Nuovi campi per gestire i deck visualizzati
     private Map<Integer, String> deckOwners; // Mappa deck index -> nickname giocatore
     private Map<String, Integer> playerViewingDeck; // Mappa nickname -> deck index
-    private Map<String, List<String>> playerDeckView; // Mappa nickname -> contenuto deck
+    private Map<String, List<AdventureCardData>> playerDeckView; // Mappa nickname -> contenuto deck (DTO)
     
     // Campo per gestire la visualizzazione delle navi nemiche
     private Map<String, String> playerViewingShip; // Mappa nickname -> nickname nave visualizzata
@@ -128,11 +128,11 @@ public class ShipBuildingStateSnapshot implements Serializable {
         this.playerViewingDeck = playerViewingDeck != null ? playerViewingDeck : new HashMap<>();
     }
     
-    public Map<String, List<String>> getPlayerDeckView() {
+    public Map<String, List<AdventureCardData>> getPlayerDeckView() {
         return playerDeckView;
     }
     
-    public void setPlayerDeckView(Map<String, List<String>> playerDeckView) {
+    public void setPlayerDeckView(Map<String, List<AdventureCardData>> playerDeckView) {
         this.playerDeckView = playerDeckView != null ? playerDeckView : new HashMap<>();
     }
     

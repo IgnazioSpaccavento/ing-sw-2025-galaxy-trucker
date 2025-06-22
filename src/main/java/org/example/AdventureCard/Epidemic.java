@@ -11,6 +11,8 @@ import org.example.States.NoActionState;
 
 import java.awt.*;
 import java.util.List;
+import java.util.HashMap;
+import java.util.Map;
 
 public class Epidemic extends AdventureCard {
 
@@ -124,5 +126,13 @@ public class Epidemic extends AdventureCard {
     @Override
     public void nextState() {
         game.setNewGameState(new DrawCardState(this.game));
+    }
+
+    @Override
+    public Map<String, Object> createSpecificData() {
+        Map<String, Object> specificData = new HashMap<>();
+        specificData.put("type", "epidemic");
+        specificData.put("description", "Epidemic causing crew loss");
+        return specificData;
     }
 }

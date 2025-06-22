@@ -4,6 +4,8 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
+import java.util.HashMap;
+import java.util.Map;
 
 import org.example.DataStructures.MutablePair;
 import org.example.Game;
@@ -47,4 +49,11 @@ public class OpenSpace extends AdventureCard {
         eliminatedPlayers.add(player);
     }
 
+    @Override
+    public Map<String, Object> createSpecificData() {
+        Map<String, Object> specificData = new HashMap<>();
+        specificData.put("type", "openSpace");
+        specificData.put("description", "Safe passage through space");
+        return specificData;
+    }
 }

@@ -7,9 +7,10 @@ import org.example.States.Slavers.DefeatSlaversState;
 import org.example.States.Slavers.ChooseToAttackState;
 import org.example.States.Slavers.DeclareCannonPowerState;
 
-
 import java.util.ArrayDeque;
 import java.util.Deque;
+import java.util.HashMap;
+import java.util.Map;
 
 public class Slavers extends AdventureCard {
     private final int numLostAstronauts;
@@ -67,4 +68,30 @@ public class Slavers extends AdventureCard {
     public void endCard() {this.game.setNewGameState(new DrawCardState(game));}
 
     public int getCurrentPlayer() {return this.currentPlayer;}
+
+    public int getCannonStrength() {
+        return this.cannonStrength;
+    }
+
+    public int getNumLostAstronauts() {
+        return this.numLostAstronauts;
+    }
+
+    public int getLostDays() {
+        return this.lostDays;
+    }
+
+    public int getCredit() {
+        return this.credit;
+    }
+
+    @Override
+    public Map<String, Object> createSpecificData() {
+        Map<String, Object> specificData = new HashMap<>();
+        specificData.put("numLostAstronauts", this.numLostAstronauts);
+        specificData.put("lostDays", this.lostDays);
+        specificData.put("credit", this.credit);
+        specificData.put("cannonStrength", this.cannonStrength);
+        return specificData;
+    }
 }

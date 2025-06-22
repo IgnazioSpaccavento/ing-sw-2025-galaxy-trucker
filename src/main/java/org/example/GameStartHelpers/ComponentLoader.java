@@ -490,8 +490,8 @@ public class ComponentLoader {
 
                 int id = ((Long) tileObject.get("id")).intValue();
 
-                //Shield shield = new Shield(top, left, right, bottom, id);
-                //shieldComponents.add(shield);
+                Shield shield = new Shield(top, left, right, bottom, id);
+                shieldComponents.add(shield);
 
                 // Store the image path for GUI rendering
                 String imagePath = (String) tileObject.get("imagePath");

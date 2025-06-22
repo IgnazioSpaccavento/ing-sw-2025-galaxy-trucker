@@ -4,6 +4,8 @@ import org.example.Game;
 import org.example.Player;
 import org.example.States.DrawCardState;
 import org.example.States.NoActionState;
+import java.util.HashMap;
+import java.util.Map;
 
 public class StarDust extends AdventureCard {
 
@@ -29,6 +31,14 @@ public class StarDust extends AdventureCard {
     }
     @Override
     public void nextState() {
-        game.setNewGameState(new DrawCardState(this.game));
+        game.setNewGameState(new DrawCardState(game));
+    }
+
+    @Override
+    public Map<String, Object> createSpecificData() {
+        Map<String, Object> specificData = new HashMap<>();
+        specificData.put("type", "starDust");
+        specificData.put("description", "Cosmic phenomena affecting exposed connectors");
+        return specificData;
     }
 }
