@@ -83,6 +83,9 @@ public class PlanetCargo extends PlanetsState{
     }
 
     @Override
+    public void removeComponent(Player player, int x, int y) {throw new IllegalStateException("Wrong State");}
+
+    @Override
     public void ready(Player player) {
         if(readyPlayer.contains(player)){
             throw new IllegalArgumentException(player.getNickname() + " you have already press ready.");

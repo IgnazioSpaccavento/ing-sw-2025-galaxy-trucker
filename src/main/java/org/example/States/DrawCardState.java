@@ -142,6 +142,9 @@ public class DrawCardState extends GameState {
     public void removeCargo(Player player, Color color, CargoHold cargoHold) {throw new IllegalStateException("Wrong State");}
 
     @Override
+    public void removeComponent(Player player, int x, int y) {throw new IllegalStateException("Wrong State");}
+
+    @Override
     public void choosePlanet(Player player, int indexOfPlanet){throw new IllegalStateException("Wrong State");}
 
     @Override

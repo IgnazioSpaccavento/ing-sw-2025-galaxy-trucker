@@ -182,6 +182,9 @@ public class ChooseAstronautState extends CombatZoneState {
     }
 
     @Override
+    public void removeComponent(Player player, int x, int y) {throw new IllegalStateException("Wrong State");}
+
+    @Override
     public void shiftClockWise90(Player player) {
         throw new IllegalStateException("Wrong State");
     }

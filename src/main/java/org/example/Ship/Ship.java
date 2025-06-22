@@ -600,5 +600,11 @@ public abstract class Ship{
             }
         }
     }
+
+    public void removeComponent(int x, int y) {
+        Component component = shipMatrix[x][y];
+        shipMatrix[x][y] = new Empty(SMOOTH, SMOOTH, SMOOTH, SMOOTH, -2);
+        lostComponents.add(component);
+    }
 }
 
