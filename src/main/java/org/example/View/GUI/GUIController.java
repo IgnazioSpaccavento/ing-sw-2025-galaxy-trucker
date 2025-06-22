@@ -2579,14 +2579,30 @@ public class GUIController implements ViewController, PropertyChangeListener {
             cardContainer.setAlignment(Pos.CENTER);
             cardContainer.setStyle("-fx-background-color: #333; -fx-padding: 10; -fx-border-color: white; -fx-border-width: 1;");
 
-            ImageView cardImage = CardImageManager.getImageForCard(cardName, 100, 150);
+            Integer cardId = org.example.GameStartHelpers.CardLoader.getCardIdByName(cardName);
+            String imagePath = null;
+            if (cardId != null) {
+                imagePath = "/images/c_" + cardId + ".jpg";
+            }
 
-            if (cardImage != null) {
-                cardContainer.getChildren().add(cardImage);
+            if (imagePath != null) {
+                try {
+                    ImageView cardImage = new ImageView(new Image(getClass().getResourceAsStream(imagePath)));
+                    cardImage.setFitHeight(150);
+                    cardImage.setFitWidth(100);
+                    cardImage.setPreserveRatio(true);
+                    cardContainer.getChildren().add(cardImage);
+                } catch (Exception e) {
+                    Label fallback = new Label(cardName + " (err)");
+                    fallback.setStyle("-fx-text-fill: red;");
+                    cardContainer.getChildren().add(fallback);
+                    System.err.println("Failed to load image for card: " + cardName + " from path: " + imagePath);
+                }
             } else {
                 Label fallback = new Label(cardName);
                 fallback.setStyle("-fx-text-fill: white;");
                 cardContainer.getChildren().add(fallback);
+                 System.err.println("Could not find ID for card name: " + cardName);
             }
             
             Label nameLabel = new Label(cardName);
