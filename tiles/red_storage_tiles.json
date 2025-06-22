@@ -7,7 +7,8 @@
         "leftConnector": "U",
         "@type": "cargoHold",
         "capacity": 1,
-        "isSpecial": true
+        "isSpecial": true,
+        "imagePath": "/images/62.jpg"
     },
     {
         "id": 63,
@@ -17,7 +18,8 @@
         "leftConnector": "U",
         "@type": "cargoHold",
         "capacity": 1,
-        "isSpecial": true
+        "isSpecial": true,
+        "imagePath": "/images/63.jpg"
     },
     {
         "id": 64,
@@ -27,7 +29,8 @@
         "leftConnector": "U",
         "@type": "cargoHold",
         "capacity": 1,
-        "isSpecial": true
+        "isSpecial": true,
+        "imagePath": "/images/64.jpg"
     },
     {
         "id": 65,
@@ -37,7 +40,8 @@
         "leftConnector": "U",
         "@type": "cargoHold",
         "capacity": 1,
-        "isSpecial": true
+        "isSpecial": true,
+        "imagePath": "/images/65.jpg"
     },
     {
         "id": 66,
@@ -47,7 +51,8 @@
         "leftConnector": "U",
         "@type": "cargoHold",
         "capacity": 1,
-        "isSpecial": true
+        "isSpecial": true,
+        "imagePath": "/images/66.jpg"
     },
     {
         "id": 67,
@@ -57,7 +62,8 @@
         "leftConnector": "U",
         "@type": "cargoHold",
         "capacity": 1,
-        "isSpecial": true
+        "isSpecial": true,
+        "imagePath": "/images/67.jpg"
     },
     {
         "id": 68,
@@ -67,7 +73,8 @@
         "leftConnector": "S",
         "@type": "cargoHold",
         "capacity": 2,
-        "isSpecial": true
+        "isSpecial": true,
+        "imagePath": "/images/68.jpg"
     },
     {
         "id": 69,
@@ -77,7 +84,8 @@
         "leftConnector": "S",
         "@type": "cargoHold",
         "capacity": 2,
-        "isSpecial": true
+        "isSpecial": true,
+        "imagePath": "/images/69.jpg"
     },
     {
         "id": 70,
@@ -87,6 +95,7 @@
         "leftConnector": "D",
         "@type": "cargoHold",
         "capacity": 2,
-        "isSpecial": true
+        "isSpecial": true,
+        "imagePath": "/images/70.jpg"
     }
 ]

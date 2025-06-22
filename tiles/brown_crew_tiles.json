@@ -5,7 +5,8 @@
         "rightConnector": "S",
         "bottomConnector": "SM",
         "leftConnector": "S",
-        "@type": "brownAlien"
+        "@type": "brownAlien",
+        "imagePath": "/images/137.jpg"
     },
     {
         "id": 138,
@@ -13,7 +14,8 @@
         "rightConnector": "S",
         "bottomConnector": "SM",
         "leftConnector": "S",
-        "@type": "brownAlien"
+        "@type": "brownAlien",
+        "imagePath": "/images/138.jpg"
     },
     {
         "id": 139,
@@ -21,7 +23,8 @@
         "rightConnector": "SM",
         "bottomConnector": "SM",
         "leftConnector": "U",
-        "@type": "brownAlien"
+        "@type": "brownAlien",
+        "imagePath": "/images/139.jpg"
     },
     {
         "id": 140,
@@ -29,7 +32,8 @@
         "rightConnector": "SM",
         "bottomConnector": "S",
         "leftConnector": "U",
-        "@type": "brownAlien"
+        "@type": "brownAlien",
+        "imagePath": "/images/140.jpg"
     },
     {
         "id": 141,
@@ -37,7 +41,8 @@
         "rightConnector": "D",
         "bottomConnector": "SM",
         "leftConnector": "U",
-        "@type": "brownAlien"
+        "@type": "brownAlien",
+        "imagePath": "/images/141.jpg"
     },
     {
         "id": 142,
@@ -45,6 +50,7 @@
         "rightConnector": "SM",
         "bottomConnector": "SM",
         "leftConnector": "U",
-        "@type": "brownAlien"
+        "@type": "brownAlien",
+        "imagePath": "/images/142.jpg"
     }
 ]

@@ -35,7 +35,7 @@ import org.json.simple.parser.ParseException;
 
 /**
  * Responsible for loading and managing all game components and adventure cards.
- * 
+ *
  * <p>This class handles the initialization of the complete game universe by loading
  * all game components and adventure cards from JSON files. It organizes these elements
  * by type, making them accessible to other parts of the game, particularly during the setup phase.
@@ -316,7 +316,8 @@ public class SetGame {
         Stack<AdventureCard> deck = game.getDeck();
 
         // Split cards by level
-        List<AdventureCard> level1Cards = new ArrayList<>(), level2Cards = new ArrayList<>();
+        List<AdventureCard> level1Cards = new ArrayList<>();
+        List<AdventureCard> level2Cards = new ArrayList<>();
 
         for (AdventureCard card : deck) {
             if (card.getLevel() == 1) {
@@ -410,7 +411,11 @@ public class SetGame {
         
         // Create small decks:
         createSmallDecks(game);
-        
+
+
+        System.out.println("Game successfully initialized at level " + game.getLevel() + "!");
+        System.out.println("Cards in deck: " + game.getDeck().size() + "!");
+        System.out.println("Created " + game.getSmallDecks().size() + " small decks!");
     }
 
     /**
