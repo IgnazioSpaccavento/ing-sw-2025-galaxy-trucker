@@ -76,11 +76,11 @@ public class RemoveCargoStateTUIView implements StateTUIView {
 
     public String renderAvailableCommands() {
         return """
-                quit                   - Exit the game
-                add cargo
-                remove cargo
-                remove battery
-                ready
+                  quit                   - Exit the game
+                  add cargo
+                  remove cargo
+                  remove battery
+                  ready
                 """;
     }
 

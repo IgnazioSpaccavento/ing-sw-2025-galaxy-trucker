@@ -18,6 +18,8 @@ import org.example.Game;
 import org.example.GameState;
 import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Player;
+import org.example.Network.DTO.AdventureCardData;
+import org.example.Network.DTO.AdventureCardDataFactory;
 
 public class LandShip extends AbandonedShipState {
     private final PropertyChangeSupport support = new PropertyChangeSupport(this);
@@ -44,7 +46,10 @@ public class LandShip extends AbandonedShipState {
 
     @Override
     public void populateStateSnapshot(GameStateSnapshot snapshot) {
-
+        if (card != null) {
+            AdventureCardData cardData = AdventureCardDataFactory.createAdventureCardData(card);
+            snapshot.setAbandonedShipCard(cardData);
+        }
     }
 
     @Override

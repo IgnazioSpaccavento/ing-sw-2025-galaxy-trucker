@@ -395,22 +395,22 @@ public class TUIRenderer {
         int width = screenBuffer.getWidth();
         int height = screenBuffer.getHeight() - 4;
 
-        switch (stateName) {
-            case "Ship Building":
-                ShipBuildingStateTUIView shipBuildingView = new ShipBuildingStateTUIView(game, player.getShip(), game.getLevel());
-                if (serverSnapshot != null) {
-                    shipBuildingView.setGameSnapshot(serverSnapshot);
-                }
-                return shipBuildingView;
+            switch (stateName) {
+                case "Ship Building":
+                    ShipBuildingStateTUIView shipBuildingView = new ShipBuildingStateTUIView(game, player.getShip(), game.getLevel());
+                    if (serverSnapshot != null) {
+                        shipBuildingView.setGameSnapshot(serverSnapshot);
+                    }
+                    return shipBuildingView;
 
-            case "No Action":
-                NoActionStateTUIView noActionView = new NoActionStateTUIView();
-                if (serverSnapshot != null) {
-                    noActionView.setGameSnapshot(serverSnapshot);
-                }
-                return noActionView;
+                case "No Action":
+                    NoActionStateTUIView noActionView = new NoActionStateTUIView();
+                    if (serverSnapshot != null) {
+                        noActionView.setGameSnapshot(serverSnapshot);
+                    }
+                    return noActionView;
 
-            case "Draw Card":
+                case "Draw Card":
                 return new DrawCardStateTUIView(game);
 
             case "Populate Ship":
@@ -460,7 +460,11 @@ public class TUIRenderer {
                 return new VictorySmugglersStateTUIView(game);
 
             case "Land Ship":
-                return new LandShipTUIView(game);
+                LandShipTUIView landShipView = new LandShipTUIView(game);
+                if (serverSnapshot != null) {
+                    landShipView.setGameSnapshot(serverSnapshot);
+                }
+                return landShipView;
 
             case "Land Station":
                 return new LandStationTUIView(game);
@@ -475,7 +479,11 @@ public class TUIRenderer {
                 return new RemoveCargoStateTUIView(game);
 
             case "Remove Astronaut":
-                return new RemoveAstronautStateTUIView(game);
+                RemoveAstronautStateTUIView removeAstronautView = new RemoveAstronautStateTUIView(game);
+                    if (serverSnapshot != null) {
+                    removeAstronautView.setGameSnapshot(serverSnapshot);
+                }
+                return removeAstronautView;
 
             case "Choose Astronaut":
                 return new ChooseAstronautStateTUIView(game);
@@ -492,7 +500,7 @@ public class TUIRenderer {
             case "Defend Big Meteor":
                 return new DefendBigMeteorTUIView(game);
 
-            default:
+                default:
                 return new StateTUIView() {
                     @Override
                     public void render(TUIScreenBuffer buffer, Player player, int startY, int maxHeight) {

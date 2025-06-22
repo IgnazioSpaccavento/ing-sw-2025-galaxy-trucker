@@ -16,6 +16,8 @@ import org.example.Components.DoubleEngine;
 import org.example.Game;
 import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Player;
+import org.example.Network.DTO.AdventureCardData;
+import org.example.Network.DTO.AdventureCardDataFactory;
 
 public class RemoveAstronautState extends AbandonedShipState {
     private final PropertyChangeSupport support = new PropertyChangeSupport(this);
@@ -40,7 +42,10 @@ public class RemoveAstronautState extends AbandonedShipState {
 
     @Override
     public void populateStateSnapshot(GameStateSnapshot snapshot) {
-
+        if (card != null) {
+            AdventureCardData cardData = AdventureCardDataFactory.createAdventureCardData(card);
+            snapshot.setAbandonedShipCard(cardData);
+        }
     }
 
     @Override

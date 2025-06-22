@@ -76,9 +76,9 @@ public class ChooseAstronautStateTUIView implements StateTUIView {
 
     public String renderAvailableCommands() {
         return """
-                quit                   - Exit the game
-                choose cabin
-                ready
+                  quit                   - Exit the game
+                  choose cabin
+                  ready
                 """;
     }
 

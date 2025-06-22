@@ -76,10 +76,10 @@ public class DefendBigMeteorTUIView implements StateTUIView {
 
     public String renderAvailableCommands() {
         return """
-                quit                   - Exit the game
-                ready
-                pass
-                activate
+                  quit                   - Exit the game
+                  ready
+                  pass
+                  activate
                 """;
     }
 
