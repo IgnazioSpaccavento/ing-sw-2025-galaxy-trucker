@@ -408,13 +408,21 @@ public class TUIController implements ViewController {
         StringBuilder inputBuffer = new StringBuilder();
 
         try {
+            String result;
             if (useJLine && lineReader != null && terminal != null && renderer != null) {
                 // Usa JLine con gestione carattere per carattere
-                return getJLineInput(finalPrompt, inputBuffer);
+                result = getJLineInput(finalPrompt, inputBuffer);
             } else {
                 // Fallback al sistema standard
-                return getStandardInput(finalPrompt, inputBuffer);
+                result = getStandardInput(finalPrompt, inputBuffer);
             }
+            
+            // Segnala al renderer che è avvenuto un input per attivare il debouncing
+            if (renderer != null) {
+                renderer.notifyUserInput();
+            }
+            
+            return result;
         } catch (Exception e) {
             System.err.println("Error reading input: " + e.getMessage());
             // Clear the input bar in case of error
@@ -566,6 +574,10 @@ public class TUIController implements ViewController {
                 String input = getUserInput("");
                 choice = Integer.parseInt(input);
                 if (choice >= 1 && choice <= options.size()) {
+                    // Segnala input critico per debouncing esteso (importante per selezioni come colori)
+                    if (renderer != null) {
+                        renderer.notifyCriticalUserInput();
+                    }
                     return choice - 1;
                 }
                 displayError("Please select a number between 1 and " + options.size());

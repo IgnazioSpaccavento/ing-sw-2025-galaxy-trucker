@@ -52,8 +52,10 @@ public class TUIRenderThread extends Thread {
                     if (IS_WINDOWS) {
                         performIntelligentRender();
                     } else {
-                        // Normal rendering on other OS
-                        renderer.render();
+                        // Normal rendering on other OS - but check if renderer is busy
+                        if (!renderer.isRendering()) {
+                            renderer.render();
+                        }
                     }
                     
                     frameCount++;
@@ -107,6 +109,11 @@ public class TUIRenderThread extends Thread {
         // Generate a simplified hash of the content to detect changes
         String currentContentHash = generateContentHash();
         long currentTime = System.nanoTime();
+        
+        // Controlla se il renderer è occupato prima di tentare il rendering
+        if (renderer.isRendering()) {
+            return;
+        }
         
         // Render only if the content has changed or too much time has passed
         if (!currentContentHash.equals(lastContentHash) || 
