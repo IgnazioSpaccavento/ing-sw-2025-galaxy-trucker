@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.Deque;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.example.AdventureCard.AbandonedShip;
 import org.example.AdventureCard.AbandonedStation;
@@ -59,6 +60,35 @@ import org.json.simple.parser.ParseException;
  */
 public class CardLoader {
 
+    /** Maps component IDs to their image paths for GUI rendering. */
+    private static final Map<Integer, String> componentImagePaths = new HashMap<>();
+
+    /** Maps card IDs to their image paths for GUI rendering. */
+    private static final Map<Integer, String> cardImagePaths = new HashMap<>();
+
+    /** Maps card names to their IDs for easy lookup. */
+    private static final Map<String, Integer> cardNameToId = new HashMap<>();
+
+    /**
+     * Gets the image path for a card by its ID.
+     *
+     * @param cardId the ID of the card
+     * @return the image path for the card, or null if not found
+     */
+    public static String getCardImagePath(int cardId) {
+        return cardImagePaths.get(cardId);
+    }
+
+    /**
+     * Gets the ID for a card by its name.
+     *
+     * @param cardName the name of the card
+     * @return the ID of the card, or null if not found
+     */
+    public static Integer getCardIdByName(String cardName) {
+        return cardNameToId.get(cardName);
+    }
+
     /**
      * Loads AbandonedShip cards from a JSON file without initializing the Game reference.
      * The Game reference will need to be set later when the card is played.
@@ -98,6 +128,16 @@ public class CardLoader {
 
             AbandonedShip abandonedShip = new AbandonedShip(numAstronaut, credit, days, id, level);
             abandonedShipCards.add(abandonedShip);
+
+            // Store the image path and name-to-ID mapping for GUI rendering
+            String imagePath = (String) cardObject.get("imagePath");
+            String cardName = (String) cardObject.get("name");
+            if (imagePath != null) {
+                cardImagePaths.put(id, imagePath);
+            }
+            if (cardName != null) {
+                cardNameToId.put(cardName, id);
+            }
         }
 
         return abandonedShipCards;
@@ -143,6 +183,16 @@ public class CardLoader {
             AbandonedShip abandonedShip = new AbandonedShip(numAstronaut, credit, days, id, level);
             // Imposta il riferimento al gioco quando la carta viene giocata con playCard(game)
             abandonedShipCards.add(abandonedShip);
+
+            // Store the image path and name-to-ID mapping for GUI rendering
+            String imagePath = (String) cardObject.get("imagePath");
+            String cardName = (String) cardObject.get("name");
+            if (imagePath != null) {
+                cardImagePaths.put(id, imagePath);
+            }
+            if (cardName != null) {
+                cardNameToId.put(cardName, id);
+            }
         }
 
         return abandonedShipCards;
@@ -213,6 +263,16 @@ public class CardLoader {
 
             AbandonedStation abandonedStation = new AbandonedStation(numAstronaut, days, cargos, id, level);
             abandonedStationCards.add(abandonedStation);
+
+            // Store the image path and name-to-ID mapping for GUI rendering
+            String imagePath = (String) cardObject.get("imagePath");
+            String cardName = (String) cardObject.get("name");
+            if (imagePath != null) {
+                cardImagePaths.put(id, imagePath);
+            }
+            if (cardName != null) {
+                cardNameToId.put(cardName, id);
+            }
         }
 
         return abandonedStationCards;
@@ -284,6 +344,16 @@ public class CardLoader {
             AbandonedStation abandonedStation = new AbandonedStation(numAstronaut, days, cargos, id, level);
             // Imposta il riferimento al gioco quando la carta viene giocata con playCard(game)
             abandonedStationCards.add(abandonedStation);
+
+            // Store the image path and name-to-ID mapping for GUI rendering
+            String imagePath = (String) cardObject.get("imagePath");
+            String cardName = (String) cardObject.get("name");
+            if (imagePath != null) {
+                cardImagePaths.put(id, imagePath);
+            }
+            if (cardName != null) {
+                cardNameToId.put(cardName, id);
+            }
         }
 
         return abandonedStationCards;
@@ -320,6 +390,16 @@ public class CardLoader {
 
             Epidemic epidemic = new Epidemic(id, level);
             epidemicCards.add(epidemic);
+
+            // Store the image path and name-to-ID mapping for GUI rendering
+            String imagePath = (String) cardObject.get("imagePath");
+            String cardName = (String) cardObject.get("name");
+            if (imagePath != null) {
+                cardImagePaths.put(id, imagePath);
+            }
+            if (cardName != null) {
+                cardNameToId.put(cardName, id);
+            }
         }
 
         return epidemicCards;
@@ -356,6 +436,16 @@ public class CardLoader {
 
             OpenSpace openSpace = new OpenSpace(id, level);
             openSpaceCards.add(openSpace);
+
+            // Store the image path and name-to-ID mapping for GUI rendering
+            String imagePath = (String) cardObject.get("imagePath");
+            String cardName = (String) cardObject.get("name");
+            if (imagePath != null) {
+                cardImagePaths.put(id, imagePath);
+            }
+            if (cardName != null) {
+                cardNameToId.put(cardName, id);
+            }
         }
 
         return openSpaceCards;
@@ -416,6 +506,16 @@ public class CardLoader {
 
             MeteorSwarm meteorSwarm = new MeteorSwarm(meteors, id, level);
             meteorSwarmCards.add(meteorSwarm);
+
+            // Store the image path and name-to-ID mapping for GUI rendering
+            String imagePath = (String) cardObject.get("imagePath");
+            String cardName = (String) cardObject.get("name");
+            if (imagePath != null) {
+                cardImagePaths.put(id, imagePath);
+            }
+            if (cardName != null) {
+                cardNameToId.put(cardName, id);
+            }
         }
 
         return meteorSwarmCards;
@@ -494,6 +594,16 @@ public class CardLoader {
 
             Planets planets = new Planets(cargoForPlanet.size(), days, cargoForPlanet, id, level);
             planetsCards.add(planets);
+
+            // Store the image path and name-to-ID mapping for GUI rendering
+            String imagePath = (String) cardObject.get("imagePath");
+            String cardName = (String) cardObject.get("name");
+            if (imagePath != null) {
+                cardImagePaths.put(id, imagePath);
+            }
+            if (cardName != null) {
+                cardNameToId.put(cardName, id);
+            }
         }
 
         return planetsCards;
@@ -560,6 +670,16 @@ public class CardLoader {
 
             Pirates pirates = new Pirates(cannonPower, credit, cannonFires, days, id, level);
             piratesCards.add(pirates);
+
+            // Store the image path and name-to-ID mapping for GUI rendering
+            String imagePath = (String) cardObject.get("imagePath");
+            String cardName = (String) cardObject.get("name");
+            if (imagePath != null) {
+                cardImagePaths.put(id, imagePath);
+            }
+            if (cardName != null) {
+                cardNameToId.put(cardName, id);
+            }
         }
 
         return piratesCards;
@@ -605,6 +725,16 @@ public class CardLoader {
 
             Slavers slavers = new Slavers(astronauts, days, credit, cannonPower, id, level);
             slaversCards.add(slavers);
+
+            // Store the image path and name-to-ID mapping for GUI rendering
+            String imagePath = (String) cardObject.get("imagePath");
+            String cardName = (String) cardObject.get("name");
+            if (imagePath != null) {
+                cardImagePaths.put(id, imagePath);
+            }
+            if (cardName != null) {
+                cardNameToId.put(cardName, id);
+            }
         }
 
         return slaversCards;
@@ -679,6 +809,16 @@ public class CardLoader {
 
             Smugglers smugglers = new Smugglers(cargoLost, days, cargo, cannonPower, id, level);
             smugglersCards.add(smugglers);
+
+            // Store the image path and name-to-ID mapping for GUI rendering
+            String imagePath = (String) cardObject.get("imagePath");
+            String cardName = (String) cardObject.get("name");
+            if (imagePath != null) {
+                cardImagePaths.put(id, imagePath);
+            }
+            if (cardName != null) {
+                cardNameToId.put(cardName, id);
+            }
         }
 
         return smugglersCards;
@@ -715,6 +855,16 @@ public class CardLoader {
 
             StarDust starDust = new StarDust(id, level);
             starDustCards.add(starDust);
+
+            // Store the image path and name-to-ID mapping for GUI rendering
+            String imagePath = (String) cardObject.get("imagePath");
+            String cardName = (String) cardObject.get("name");
+            if (imagePath != null) {
+                cardImagePaths.put(id, imagePath);
+            }
+            if (cardName != null) {
+                cardNameToId.put(cardName, id);
+            }
         }
 
         return starDustCards;
@@ -819,8 +969,17 @@ public class CardLoader {
                     zoneTwoCause, zoneTwoEffect, numZoneTwo,
                     zoneThreeCause, zoneThreeEffect,
                     cannonFires);
-
             combatZoneCards.add(combatZone);
+
+            // Store the image path and name-to-ID mapping for GUI rendering
+            String imagePath = (String) cardObject.get("imagePath");
+            String cardName = (String) cardObject.get("name");
+            if (imagePath != null) {
+                cardImagePaths.put(id, imagePath);
+            }
+            if (cardName != null) {
+                cardNameToId.put(cardName, id);
+            }
         }
 
         return combatZoneCards;

@@ -1,6 +1,8 @@
 [
   {
     "id": 0,
+    "name": "AbandonedShip",
+    "imagePath": "/images/c_0.jpg",
     "numAstronaut": 2,
     "credit": 3,
     "days": 1,
@@ -8,6 +10,8 @@
   },
   {
     "id": 1,
+    "name": "AbandonedShip",
+    "imagePath": "/images/c_1.jpg",
     "numAstronaut": 3,
     "credit": 4,
     "days": 1,
@@ -15,6 +19,8 @@
   },
   {
     "id": 2,
+    "name": "AbandonedShip",
+    "imagePath": "/images/c_2.jpg",
     "numAstronaut": 4,
     "credit": 6,
     "days": 1,
@@ -23,6 +29,8 @@
 ,
   {
     "id": 3,
+    "name": "AbandonedShip",
+    "imagePath": "/images/c_3.jpg",
     "numAstronaut": 5,
     "credit": 8,
     "days": 2,

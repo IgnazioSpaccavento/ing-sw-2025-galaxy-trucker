@@ -1,6 +1,8 @@
 [
   {
     "id": 4,
+    "name": "AbandonedStation",
+    "imagePath": "/images/c_4.jpg",
     "numAstronaut": 5,
     "days": 1,
     "cargo": ["YELLOW", "GREEN"],
@@ -8,6 +10,8 @@
   },
   {
     "id": 5,
+    "name": "AbandonedStation",
+    "imagePath": "/images/c_5.jpg",
     "numAstronaut": 6,
     "days": 1,
     "cargo": ["RED", "RED"],
@@ -15,6 +19,8 @@
   },
   {
     "id": 6,
+    "name": "AbandonedStation",
+    "imagePath": "/images/c_6.jpg",
     "numAstronaut": 7,
     "days": 1,
     "cargo": ["RED", "YELLOW"],
@@ -22,6 +28,8 @@
   },
   {
     "id": 7,
+    "name": "AbandonedStation",
+    "imagePath": "/images/c_7.jpg",
     "numAstronaut": 8,
     "days": 2,
     "cargo": ["YELLOW", "YELLOW", "GREEN"],

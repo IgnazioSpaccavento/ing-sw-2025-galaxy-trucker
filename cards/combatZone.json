@@ -1,6 +1,8 @@
 [
   {
     "id": 8,
+    "name": "CombatZone",
+    "imagePath": "/images/c_8.jpg",
     "zoneOne": {
       "cause": "Astronaut",
       "effect": "Day",
@@ -29,6 +31,8 @@
   },
   {
     "id": 9,
+    "name": "CombatZone",
+    "imagePath": "/images/c_9.jpg",
     "zoneOne": {
       "cause": "Cannon",
       "effect": "Day",

@@ -1,12 +1,12 @@
 package org.example.Network.DTO;
 
-import org.example.Network.DTO.Component.ComponentData;
-
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+
+import org.example.Network.DTO.Component.ComponentData;
 
 /**
  * DTO specifico per ShipBuildingState contenente tutti gli attributi necessari per la TUI
@@ -26,7 +26,7 @@ public class ShipBuildingStateSnapshot implements Serializable {
     // Nuovi campi per gestire i deck visualizzati
     private Map<Integer, String> deckOwners; // Mappa deck index -> nickname giocatore
     private Map<String, Integer> playerViewingDeck; // Mappa nickname -> deck index
-    private Map<String, List<String>> playerDeckView; // Mappa nickname -> contenuto deck
+    private Map<String, Map<String, Integer>> playerDeckView; // Mappa nickname -> contenuto deck (nome -> id)
     
     // Campo per gestire la visualizzazione delle navi nemiche
     private Map<String, String> playerViewingShip; // Mappa nickname -> nickname nave visualizzata
@@ -128,11 +128,11 @@ public class ShipBuildingStateSnapshot implements Serializable {
         this.playerViewingDeck = playerViewingDeck != null ? playerViewingDeck : new HashMap<>();
     }
     
-    public Map<String, List<String>> getPlayerDeckView() {
+    public Map<String, Map<String, Integer>> getPlayerDeckView() {
         return playerDeckView;
     }
     
-    public void setPlayerDeckView(Map<String, List<String>> playerDeckView) {
+    public void setPlayerDeckView(Map<String, Map<String, Integer>> playerDeckView) {
         this.playerDeckView = playerDeckView != null ? playerDeckView : new HashMap<>();
     }
     

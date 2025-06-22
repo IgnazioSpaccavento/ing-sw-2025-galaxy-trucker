@@ -5,18 +5,22 @@ import java.beans.PropertyChangeListener;
 import java.io.IOException;
 import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.Timer;
 
-import javafx.scene.control.*;
 import org.example.Game;
-import org.example.Network.DTO.Component.ComponentData;
-import org.example.Network.DTO.GameStateSnapshot;
-import org.example.Network.DTO.PlayerShipData;
 import org.example.Network.Client.RMIClient;
 import org.example.Network.Client.TCPClient;
 import org.example.Network.Client.VirtualView;
+import org.example.Network.DTO.Component.ComponentData;
+import org.example.Network.DTO.GameStateSnapshot;
+import org.example.Network.DTO.PlayerShipData;
+import org.example.Network.DTO.ShipBuildingStateSnapshot;
+import org.example.Network.RequestHandlers.LeaveDeckRequest;
+import org.example.Network.RequestHandlers.PickSmallDeckRequest;
 import org.example.Network.Server.VirtualServer;
 import org.example.Player;
 import org.example.View.ViewController;
@@ -24,20 +28,25 @@ import org.example.View.ViewController;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
+import javafx.geometry.Pos;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
+import javafx.scene.control.ProgressIndicator;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 import javafx.scene.control.ToggleButton;
+import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.GridPane;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
-import org.jetbrains.annotations.NotNull;
 
 public class GUIController implements ViewController, PropertyChangeListener {
     @FXML private TextField serverIpField;
@@ -115,6 +124,10 @@ public class GUIController implements ViewController, PropertyChangeListener {
     @FXML private Button leaveComponentButton;
 
     private ComponentData[][] currentShipGrid = null;
+
+    @FXML private HBox opponentShipsContainer;
+
+    @FXML private HBox cardDecksContainer;
 
     @FXML
     private void handleTestConnection() {
@@ -1269,9 +1282,44 @@ public class GUIController implements ViewController, PropertyChangeListener {
 
     @Override
     public void propertyChange(PropertyChangeEvent evt) {
-        if (!isInitialized) return;
-
         String propertyName = evt.getPropertyName();
+
+        if ("gameStateSnapshot".equals(propertyName)) {
+            Platform.runLater(() -> {
+                GameStateSnapshot snapshot = (GameStateSnapshot) evt.getNewValue();
+                if (snapshot == null) {
+                    displayMessage("DEBUG: Received null snapshot");
+                    return;
+                }
+
+                // Update common elements
+                displayOpponentShips(snapshot.getOtherPlayersShips());
+
+                ShipBuildingStateSnapshot shipBuildingSnapshot = snapshot.getShipBuildingStateSnapshot();
+                if (shipBuildingSnapshot != null) {
+                    displayCardDecks(shipBuildingSnapshot.getSmallDecksCount().size(), shipBuildingSnapshot.getDeckOwners());
+
+                    displayMessage("DEBUG: Received new snapshot. Current player nickname: '" + currentNickname + "'");
+                    
+                    Map<String, Integer> viewingDeckMap = shipBuildingSnapshot.getPlayerViewingDeck();
+                    if (viewingDeckMap != null && viewingDeckMap.containsKey(currentNickname)) {
+                        Integer deckIndex = viewingDeckMap.get(currentNickname);
+                        displayMessage("DEBUG: CONDITION MET: Player '" + currentNickname + "' is viewing deck " + deckIndex);
+                        
+                        Map<String, List<String>> deckViewMap = shipBuildingSnapshot.getPlayerDeckView();
+                        if (deckIndex != null && deckViewMap != null && deckViewMap.containsKey(currentNickname)) {
+                            List<String> cardNames = deckViewMap.get(currentNickname);
+                            showDeckCardsModal(deckIndex, cardNames);
+                        } else {
+                            displayMessage("DEBUG: Error: Deck content not available for player " + currentNickname);
+                        }
+                    }
+                }
+            });
+            return; 
+        }
+
+        if (!isInitialized) return;
 
         try {
             switch (propertyName) {
@@ -1294,6 +1342,14 @@ public class GUIController implements ViewController, PropertyChangeListener {
                 case "tuiMessage":
                     String message = "" + evt.getNewValue();
                     displayMessage(message);
+
+                    // Check if this is a card-related message
+                    if (message.startsWith("Card: ")) {
+                        displayMessage("DEBUG: Card message received: " + message);
+                        // This indicates we're viewing a deck, so we should show the modal
+                        // We'll need to collect the card names and show them
+                        handleCardMessage(message);
+                    }
 
                     if (message.contains("started the Game!")) {
                         Platform.runLater(() -> {
@@ -1331,6 +1387,7 @@ public class GUIController implements ViewController, PropertyChangeListener {
                     if (isShipBuildingInitialized) {
                         syncUncoveredComponentsFromServer();
                         refreshShipGridFromServer();
+                        refreshOpponentShipsFromServer();
                     }
                     displayMessage("Available components updated");
                     break;
@@ -1342,6 +1399,37 @@ public class GUIController implements ViewController, PropertyChangeListener {
         } catch (Exception e) {
             displayError("Error handling property change event: " + e.getMessage());
             e.printStackTrace();
+        }
+    }
+
+    private List<String> cardMessages = new ArrayList<>();
+    private Timer cardCollectionTimer;
+
+    private void handleCardMessage(String message) {
+        // Extract card name from "Card: CardName" format
+        if (message.startsWith("Card: ")) {
+            String cardName = message.substring(6); // Remove "Card: " prefix
+            cardMessages.add(cardName);
+            displayMessage("DEBUG: Added card: " + cardName + " (total: " + cardMessages.size() + ")");
+            
+            // Start a timer to show the modal after collecting all cards
+            if (cardCollectionTimer != null) {
+                cardCollectionTimer.cancel();
+            }
+            
+            cardCollectionTimer = new Timer();
+            cardCollectionTimer.schedule(new java.util.TimerTask() {
+                @Override
+                public void run() {
+                    Platform.runLater(() -> {
+                        if (!cardMessages.isEmpty()) {
+                            displayMessage("DEBUG: Showing modal with " + cardMessages.size() + " cards");
+                            showDeckCardsModal(1, new ArrayList<>(cardMessages)); // Use deck index 1 for now
+                            cardMessages.clear();
+                        }
+                    });
+                }
+            }, 500); // Wait 500ms to collect all cards
         }
     }
 
@@ -1373,6 +1461,11 @@ public class GUIController implements ViewController, PropertyChangeListener {
                 displayMessage("Your ship has been updated!");
             } else {
                 displayMessage(playerNick + "'s ship has been updated");
+            }
+            
+            // Refresh opponent ships when any ship is updated
+            if (isShipBuildingInitialized) {
+                refreshOpponentShipsFromServer();
             }
         }
     }
@@ -1794,6 +1887,8 @@ public class GUIController implements ViewController, PropertyChangeListener {
 
                 // Il resto rimane uguale al tuo codice esistente
                 syncUncoveredComponentsFromServer();
+                refreshShipGridFromServer();
+                refreshOpponentShipsFromServer();
                 startShipBuildingAutoRefresh();
                 isShipBuildingInitialized = true;
                 displayMessage("Ship building grid initialized successfully!");
@@ -2009,6 +2104,8 @@ public class GUIController implements ViewController, PropertyChangeListener {
             public void run() {
                 syncUncoveredComponentsFromServer();
                 refreshShipGridFromServer();
+                refreshOpponentShipsFromServer();
+                refreshCardDecksFromServer();
             }
         }, 1000, 3000); // Primo refresh dopo 1 secondo, poi ogni 3 secondi
     }
@@ -2091,6 +2188,12 @@ public class GUIController implements ViewController, PropertyChangeListener {
             displayMessage("DEBUG: Total components in ship: " + componentCount);
 
             Platform.runLater(() -> displayShipGrid(currentShipGrid));
+            
+            // Also refresh opponent ships
+            refreshOpponentShipsFromServer();
+            
+            // Also refresh card decks
+            refreshCardDecksFromServer();
         } catch (Exception e) {
             Platform.runLater(() -> displayError("Errore nel recupero della nave: " + e.getMessage()));
             e.printStackTrace();
@@ -2143,5 +2246,500 @@ public class GUIController implements ViewController, PropertyChangeListener {
             }
         }
         displayMessage("DEBUG: Ship grid refresh completed");
+    }
+
+    /**
+     * Fetches and displays opponent ships from the server
+     */
+    private void refreshOpponentShipsFromServer() {
+        if (serverStub == null || currentGameName == null || currentNickname == null) {
+            displayMessage("DEBUG: Cannot refresh opponent ships: missing server connection or player info");
+            return;
+        }
+
+        try {
+            displayMessage("DEBUG: Requesting opponent ships data from server...");
+            GameStateSnapshot snapshot = serverStub.getGameSnapshot(currentGameName, currentNickname);
+            
+            if (snapshot == null) {
+                displayMessage("DEBUG: Received null snapshot for opponent ships");
+                return;
+            }
+
+            Map<String, PlayerShipData> otherPlayersShips = snapshot.getOtherPlayersShips();
+            if (otherPlayersShips == null || otherPlayersShips.isEmpty()) {
+                displayMessage("DEBUG: No opponent ships data available");
+                Platform.runLater(() -> clearOpponentShipsDisplay());
+                return;
+            }
+
+            displayMessage("DEBUG: Found " + otherPlayersShips.size() + " opponent ships");
+            Platform.runLater(() -> displayOpponentShips(otherPlayersShips));
+
+        } catch (Exception e) {
+            displayError("Error fetching opponent ships: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+
+    /**
+     * Displays opponent ships in the GUI
+     */
+    private void displayOpponentShips(Map<String, PlayerShipData> otherPlayersShips) {
+        if (opponentShipsContainer == null) {
+            displayError("Opponent ships container not found");
+            return;
+        }
+
+        try {
+            opponentShipsContainer.getChildren().clear();
+
+            for (Map.Entry<String, PlayerShipData> entry : otherPlayersShips.entrySet()) {
+                String playerNickname = entry.getKey();
+                PlayerShipData shipData = entry.getValue();
+
+                if (shipData != null) {
+                    VBox shipContainer = createOpponentShipContainer(playerNickname, shipData);
+                    opponentShipsContainer.getChildren().add(shipContainer);
+                }
+            }
+
+            if (opponentShipsContainer.getChildren().isEmpty()) {
+                displayMessage("DEBUG: No opponent ships to display");
+            } else {
+                displayMessage("DEBUG: Displayed " + opponentShipsContainer.getChildren().size() + " opponent ships");
+            }
+
+        } catch (Exception e) {
+            displayError("Error displaying opponent ships: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+
+    /**
+     * Creates a container for a single opponent ship
+     */
+    private VBox createOpponentShipContainer(String playerNickname, PlayerShipData shipData) {
+        VBox container = new VBox(5);
+        container.setAlignment(javafx.geometry.Pos.CENTER);
+        container.setStyle("-fx-background-color: rgba(255, 255, 255, 0.1); " +
+                          "-fx-border-color: rgba(255, 255, 255, 0.3); " +
+                          "-fx-border-width: 1; " +
+                          "-fx-padding: 5;");
+
+        // Player name label
+        Label nameLabel = new Label(playerNickname);
+        nameLabel.setStyle("-fx-font-weight: bold; -fx-text-fill: white; -fx-font-size: 12px;");
+        container.getChildren().add(nameLabel);
+
+        // Ship grid
+        GridPane shipGrid = createCompactOpponentShipGrid(shipData);
+        container.getChildren().add(shipGrid);
+
+        return container;
+    }
+
+    /**
+     * Creates a compact grid representation of an opponent ship (same as TUI)
+     */
+    private GridPane createCompactOpponentShipGrid(PlayerShipData shipData) {
+        GridPane grid = new GridPane();
+        grid.setHgap(1);
+        grid.setVgap(1);
+        grid.setAlignment(javafx.geometry.Pos.CENTER);
+
+        ComponentData[][] shipGrid = shipData.getShipGrid();
+        if (shipGrid == null) {
+            shipGrid = new ComponentData[12][12];
+        }
+
+        // Create compact ship display (5x7 grid like TUI)
+        for (int gameRow = 5; gameRow <= 9; gameRow++) {
+            for (int gameCol = 4; gameCol <= 10; gameCol++) {
+                if (isValidShipPosition(gameRow, gameCol)) {
+                    StackPane cell = createCompactShipCell(gameRow, gameCol, shipGrid);
+                    
+                    // Convert game coordinates to grid coordinates
+                    int gridCol = gameCol - 4;
+                    int gridRow = gameRow - 5;
+                    
+                    grid.add(cell, gridCol, gridRow);
+                }
+            }
+        }
+
+        return grid;
+    }
+
+    /**
+     * Creates a compact cell for opponent ship display
+     */
+    private StackPane createCompactShipCell(int gameRow, int gameCol, ComponentData[][] shipGrid) {
+        StackPane cell = new StackPane();
+        cell.setPrefSize(15, 15);
+        cell.setMinSize(15, 15);
+        cell.setMaxSize(15, 15);
+        cell.setStyle("-fx-background-color: rgba(255, 255, 255, 0.1); " +
+                     "-fx-border-color: rgba(255, 255, 255, 0.2); " +
+                     "-fx-border-width: 0.5;");
+
+        // Get component from ship grid
+        ComponentData component = null;
+        if (gameRow < shipGrid.length && gameCol < shipGrid[gameRow].length) {
+            component = shipGrid[gameRow][gameCol];
+        }
+
+        if (component != null) {
+            // Create a small label with component symbol
+            Label componentLabel = new Label(getCompactComponentSymbol(component));
+            componentLabel.setStyle("-fx-font-size: 10px; -fx-text-fill: white;");
+            cell.getChildren().add(componentLabel);
+        }
+
+        return cell;
+    }
+
+    /**
+     * Gets the compact symbol for a component (same as TUI)
+     */
+    private String getCompactComponentSymbol(ComponentData component) {
+        if (component == null) return "◻️";
+
+        String type = component.getType();
+        if (type == null) return "◻️";
+
+        return switch (type) {
+            case "Cabine" -> "🛸";
+            case "SingleCannon" -> "🔫";
+            case "DoubleCannon" -> "🔫D";
+            case "SingleEngine" -> "🚂";
+            case "DoubleEngine" -> "🚂D";
+            case "BatteryComponent" -> "🔋";
+            case "Shield" -> "🛡";
+            case "StructuralModules" -> "⚙";
+            case "VitalSupport" -> "👽";
+            case "CargoHold" -> "📦";
+            case "Empty" -> "📦";
+            case "NotPlaceble" -> "◻️";
+            default -> " ";
+        };
+    }
+
+    /**
+     * Clears the opponent ships display
+     */
+    private void clearOpponentShipsDisplay() {
+        if (opponentShipsContainer != null) {
+            opponentShipsContainer.getChildren().clear();
+        }
+        displayMessage("DEBUG: Opponent ships display cleared");
+    }
+
+    /**
+     * Fetches and displays the card decks from the server
+     */
+    private void refreshCardDecksFromServer() {
+        if (serverStub == null || currentGameName == null || currentNickname == null) {
+            displayMessage("DEBUG: Cannot refresh card decks: missing server connection or player info");
+            return;
+        }
+
+        try {
+            displayMessage("DEBUG: Requesting card decks data from server...");
+            GameStateSnapshot snapshot = serverStub.getGameSnapshot(currentGameName, currentNickname);
+            
+            if (snapshot == null) {
+                displayMessage("DEBUG: Received null snapshot for card decks");
+                return;
+            }
+
+            // Get the number of small decks
+            ShipBuildingStateSnapshot shipBuildingSnapshot = snapshot.getShipBuildingStateSnapshot();
+            if (shipBuildingSnapshot == null) {
+                displayMessage("DEBUG: No ship building snapshot for card decks");
+                return;
+            }
+
+            List<Integer> smallDecksCount = shipBuildingSnapshot.getSmallDecksCount();
+            if (smallDecksCount == null) {
+                displayMessage("DEBUG: No small decks count in snapshot");
+                return;
+            }
+
+            displayMessage("DEBUG: Found " + smallDecksCount.size() + " small decks");
+            
+            // Update the card decks display on the JavaFX Application Thread
+            Platform.runLater(() -> displayCardDecks(smallDecksCount.size(), shipBuildingSnapshot.getDeckOwners()));
+            
+        } catch (Exception e) {
+            Platform.runLater(() -> displayError("Error refreshing card decks: " + e.getMessage()));
+            e.printStackTrace();
+        }
+    }
+
+    /**
+     * Displays the card decks in the bottom section
+     */
+    private void displayCardDecks(int deckCount, Map<Integer, String> deckOwners) {
+        if (cardDecksContainer == null) {
+            displayMessage("DEBUG: Card decks container is null");
+            return;
+        }
+
+        cardDecksContainer.getChildren().clear();
+
+        for (int i = 0; i < deckCount; i++) {
+            VBox deckContainer = createDeckContainer(i, deckOwners != null && deckOwners.containsKey(i) ? deckOwners.get(i) : null);
+            cardDecksContainer.getChildren().add(deckContainer);
+        }
+
+        displayMessage("DEBUG: Card decks display updated with " + deckCount + " decks");
+    }
+
+    /**
+     * Creates a container for a single deck
+     */
+    private VBox createDeckContainer(int deckIndex, String ownerNickname) {
+        VBox container = new VBox(5);
+        container.setAlignment(Pos.CENTER);
+        container.setStyle("-fx-background-color: rgba(0, 0, 0, 0.3); -fx-padding: 10; -fx-border-color: white; -fx-border-width: 1;");
+
+        // Create the deck image
+        ImageView deckImage = new ImageView();
+        deckImage.setFitHeight(120);
+        deckImage.setFitWidth(80);
+        deckImage.setPreserveRatio(true);
+        deckImage.setPickOnBounds(true);
+
+        // Set the deck image based on level
+        String imagePath = getDeckImagePath(deckIndex);
+        try {
+            Image image = new Image(getClass().getResourceAsStream(imagePath));
+            deckImage.setImage(image);
+        } catch (Exception e) {
+            // Use a default card back image
+            try {
+                Image defaultImage = new Image(getClass().getResourceAsStream("/images/GT-cards_I_IT_0121.jpg"));
+                deckImage.setImage(defaultImage);
+            } catch (Exception ex) {
+                displayMessage("DEBUG: Could not load deck image for deck " + deckIndex);
+            }
+        }
+
+        // Create deck label
+        Label deckLabel = new Label("Deck " + deckIndex);
+        deckLabel.setStyle("-fx-text-fill: white; -fx-font-weight: bold;");
+
+        // Create owner label if deck is occupied
+        if (ownerNickname != null) {
+            Label ownerLabel = new Label("Occupied by " + ownerNickname);
+            ownerLabel.setStyle("-fx-text-fill: red; -fx-font-size: 10px;");
+            container.getChildren().addAll(deckImage, deckLabel, ownerLabel);
+        } else {
+            container.getChildren().addAll(deckImage, deckLabel);
+        }
+
+        // Add click handler for deck inspection
+        deckImage.setOnMouseClicked(event -> handleDeckClick(deckIndex, ownerNickname));
+
+        return container;
+    }
+
+    /**
+     * Gets the image path for a deck based on its index
+     */
+    private String getDeckImagePath(int deckIndex) {
+        // For now, use a default card back image
+        // In the future, this could be customized based on deck contents or level
+        return "/images/GT-cards_I_IT_0121.jpg";
+    }
+
+    /**
+     * Shows a modal overlay with the cards in the selected deck
+     */
+    private void showDeckCardsModal(int deckIndex, List<String> cardNames) {
+        if (cardNames == null || cardNames.isEmpty()) {
+            displayMessage("No cards in this deck.");
+            return;
+        }
+        Stage modalStage = new Stage();
+        modalStage.initOwner(primaryStage);
+        modalStage.setTitle("Deck " + deckIndex + " Cards");
+        modalStage.setResizable(false);
+
+        VBox root = new VBox(15);
+        root.setAlignment(Pos.CENTER);
+        root.setStyle("-fx-background-color: #222; -fx-padding: 30;");
+
+        HBox cardsBox = new HBox(20);
+        cardsBox.setAlignment(Pos.CENTER);
+
+        for (String cardName : cardNames) {
+            VBox cardContainer = new VBox(5);
+            cardContainer.setAlignment(Pos.CENTER);
+            cardContainer.setStyle("-fx-background-color: #333; -fx-padding: 10; -fx-border-color: white; -fx-border-width: 1;");
+
+            ImageView cardImage = CardImageManager.getImageForCard(cardName, 100, 150);
+
+            if (cardImage != null) {
+                cardContainer.getChildren().add(cardImage);
+            } else {
+                Label fallback = new Label(cardName);
+                fallback.setStyle("-fx-text-fill: white;");
+                cardContainer.getChildren().add(fallback);
+            }
+            
+            Label nameLabel = new Label(cardName);
+            nameLabel.setStyle("-fx-text-fill: white; -fx-font-size: 12px;");
+            cardContainer.getChildren().add(nameLabel);
+            cardsBox.getChildren().add(cardContainer);
+        }
+
+        Button leaveDeckButton = new Button("Leave Deck");
+        leaveDeckButton.setOnAction(e -> {
+            modalStage.close();
+            leaveDeck();
+        });
+
+        Button justCloseButton = new Button("Just Close");
+        justCloseButton.setOnAction(e -> modalStage.close());
+
+        HBox buttonBox = new HBox(10, justCloseButton, leaveDeckButton);
+        buttonBox.setAlignment(Pos.CENTER);
+
+        root.getChildren().addAll(cardsBox, buttonBox);
+
+        Scene scene = new Scene(root);
+        modalStage.setScene(scene);
+        modalStage.showAndWait();
+    }
+
+    private void handleDeckClick(int deckIndex, String ownerNickname) {
+        if (ownerNickname != null && !ownerNickname.equals(currentNickname)) {
+            displayMessage("Deck " + deckIndex + " is currently being viewed by " + ownerNickname);
+            return;
+        }
+
+        if (ownerNickname != null && ownerNickname.equals(currentNickname)) {
+            // Player is already viewing this deck. Just show the cards.
+            if (currentSnapshot != null && currentSnapshot.getShipBuildingStateSnapshot() != null) {
+                Map<String, List<String>> playerDeckView = currentSnapshot.getShipBuildingStateSnapshot().getPlayerDeckView();
+                if (playerDeckView != null && playerDeckView.containsKey(currentNickname)) {
+                    List<String> cardNames = playerDeckView.get(currentNickname);
+                    showDeckCardsModal(deckIndex, cardNames);
+                }
+            }
+        } else {
+            // Player wants to view this deck.
+            pickDeck(deckIndex);
+        }
+    }
+
+    /**
+     * Requests to view a specific deck
+     */
+    private void pickDeck(int deckIndex) {
+        if (serverStub == null || currentGameName == null || currentNickname == null) {
+            displayError("Cannot pick deck: missing server connection or player info");
+            return;
+        }
+
+        try {
+            displayMessage("Requesting to view deck " + deckIndex + "...");
+            
+            // First, let's check the current state
+            try {
+                GameStateSnapshot snapshot = serverStub.getGameSnapshot(currentGameName, currentNickname);
+                if (snapshot != null && snapshot.getShipBuildingStateSnapshot() != null) {
+                    ShipBuildingStateSnapshot shipBuildingSnapshot = snapshot.getShipBuildingStateSnapshot();
+                    Map<String, Integer> viewingDeckMap = shipBuildingSnapshot.getPlayerViewingDeck();
+                    if (viewingDeckMap != null && viewingDeckMap.containsKey(currentNickname)) {
+                        Integer currentDeck = viewingDeckMap.get(currentNickname);
+                        displayMessage("DEBUG: Server says you're already viewing deck " + currentDeck);
+                        
+                        // If we're already viewing a deck, try to show the modal with existing data
+                        Map<String, List<String>> deckViewMap = shipBuildingSnapshot.getPlayerDeckView();
+                        if (deckViewMap != null && deckViewMap.containsKey(currentNickname)) {
+                            List<String> cardNames = deckViewMap.get(currentNickname);
+                            displayMessage("DEBUG: Found existing deck data with " + cardNames.size() + " cards");
+                            showDeckCardsModal(currentDeck, cardNames);
+                            return;
+                        }
+                    } else {
+                        displayMessage("DEBUG: Server says you're not viewing any deck");
+                    }
+                }
+            } catch (Exception e) {
+                displayMessage("DEBUG: Error checking current state: " + e.getMessage());
+            }
+            
+            serverStub.createNewRequest(currentGameName, new PickSmallDeckRequest(currentNickname, deckIndex));
+        } catch (Exception e) {
+            displayError("Error picking deck: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+
+    /**
+     * Leaves the current deck view
+     */
+    private void leaveDeck() {
+        if (serverStub == null || currentGameName == null || currentNickname == null) {
+            displayError("Cannot leave deck: missing server connection or player info");
+            return;
+        }
+
+        try {
+            displayMessage("Leaving deck view...");
+            
+            // Check current state before leaving
+            try {
+                GameStateSnapshot snapshot = serverStub.getGameSnapshot(currentGameName, currentNickname);
+                if (snapshot != null && snapshot.getShipBuildingStateSnapshot() != null) {
+                    ShipBuildingStateSnapshot shipBuildingSnapshot = snapshot.getShipBuildingStateSnapshot();
+                    Map<String, Integer> viewingDeckMap = shipBuildingSnapshot.getPlayerViewingDeck();
+                    if (viewingDeckMap != null && viewingDeckMap.containsKey(currentNickname)) {
+                        Integer currentDeck = viewingDeckMap.get(currentNickname);
+                        displayMessage("DEBUG: Currently viewing deck " + currentDeck + ", leaving it...");
+                    } else {
+                        displayMessage("DEBUG: Not currently viewing any deck");
+                    }
+                }
+            } catch (Exception e) {
+                displayMessage("DEBUG: Error checking state before leaving: " + e.getMessage());
+            }
+            
+            serverStub.createNewRequest(currentGameName, new LeaveDeckRequest(currentNickname));
+            
+            // Clear any pending card messages
+            cardMessages.clear();
+            if (cardCollectionTimer != null) {
+                cardCollectionTimer.cancel();
+                cardCollectionTimer = null;
+            }
+            
+        } catch (Exception e) {
+            displayError("Error leaving deck: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+
+    /**
+     * Public method to leave deck (can be called from UI)
+     */
+    public void handleLeaveDeck() {
+        leaveDeck();
+    }
+
+    private void log(String message) {
+        System.out.println("GUI Message: " + message);
+    }
+
+    private void log(String message, boolean debug) {
+        if (debug) {
+            System.out.println("GUI Message:DEBUG: " + message);
+        } else {
+            log(message);
+        }
     }
 }
