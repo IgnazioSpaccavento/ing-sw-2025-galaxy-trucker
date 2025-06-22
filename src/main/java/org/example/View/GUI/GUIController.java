@@ -36,6 +36,7 @@ import javafx.scene.image.ImageView;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
+import org.jetbrains.annotations.NotNull;
 
 public class GUIController implements ViewController, PropertyChangeListener {
     @FXML private TextField serverIpField;
@@ -1050,12 +1051,16 @@ public class GUIController implements ViewController, PropertyChangeListener {
 
     public static GUIController getController() {
         try {
-            FXMLLoader loader = new FXMLLoader(GUIController.class.getResource("/main_menu.fxml"));
+            FXMLLoader loader = new FXMLLoader(GUIController.class.getResource("/" + getMainMenu() + ".fxml"));
             Parent root = loader.load();
             return loader.getController();
         } catch (IOException e) {
             throw new RuntimeException("Failed to load GUI controller", e);
         }
+    }
+
+    private static @NotNull String getMainMenu() {
+        return "main_menu";
     }
 
     public String getServerIp() {
