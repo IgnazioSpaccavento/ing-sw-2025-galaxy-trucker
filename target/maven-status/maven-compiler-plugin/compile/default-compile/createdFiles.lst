@@ -39,6 +39,7 @@ org/example/States/Slavers/DefeatSlaversState.class
 org/example/Network/RequestHandlers/LeaveComponentRequest.class
 org/example/Network/RequestHandlers/DeclareDoubleCannonRequest.class
 org/example/Network/RequestHandlers/PassRequest.class
+org/example/Network/RequestHandlers/LeaveDeckRequest.class
 org/example/Network/TCPCommand/ColorSelectionEnd.class
 org/example/View/TUI/TUIRenderer.class
 org/example/States/AbandonedStation/CargoStation.class
@@ -92,6 +93,7 @@ org/example/Components/DoubleCannon.class
 org/example/View/TUI/TUIController.class
 org/example/Network/RequestHandlers/ThrowDicesRequest.class
 org/example/States/CombatZone/ZoneTwo/RemoveCargoState.class
+org/example/Ship/Ship$1.class
 org/example/States/PopulateShipState.class
 org/example/Main/ServerMain.class
 org/example/Network/RequestHandlers/ChoosePartShipRequest.class
@@ -113,6 +115,9 @@ org/example/Network/RequestHandlers/DeselectDoubleEngineRequest.class
 org/example/Components/NotPlaceble.class
 org/example/Components/SingleCannon.class
 org/example/Network/RequestHandlers/ChooseBatteryRequest.class
+org/example/View/TUI/StateViews/ShipBuildingStateTUIView$1.class
+org/example/View/GUI/ImageLoader.class
+org/example/Network/RequestHandlers/ViewShipRequest.class
 org/example/View/TUI/StateViews/DefeatSlaversStateTUIView.class
 org/example/Components/Shield.class
 org/example/States/Smugglers/ChooseToAttackState.class
@@ -126,7 +131,6 @@ org/example/States/Smugglers/DeclareCannonPowerState.class
 org/example/Network/TCPCommand/ModeSelection.class
 org/example/View/TUI/StateViews/LandShipTUIView.class
 org/example/Network/TCPCommand/ColorSelectionStart.class
-org/example/View/GUI/StateViews/ShipBuildingStateGUIView/ShipBuildingStateGUIController.class
 org/example/States/CombatZone/ZoneThree/DefendCannonFireState.class
 org/example/Network/TCPCommand/SelectGame.class
 org/example/View/TUI/StateViews/DeclareCannonPowerStateSmugglersTUIView.class
@@ -135,6 +139,7 @@ org/example/Network/Client/ClientFactory.class
 org/example/View/TUI/StateViews/DefeatSmugglersStateTUIView.class
 org/example/States/NoActionState.class
 org/example/Network/RequestHandlers/AddCargoRequest.class
+org/example/Network/RequestHandlers/HideEnemyShipRequest.class
 org/example/Network/RequestHandlers/PutComponentRequest.class
 org/example/Network/RequestHandlers/RemoveBatteryRequest.class
 org/example/Ship/Ship.class
@@ -144,12 +149,14 @@ org/example/Network/RequestHandlers/ThrowComponentRequest.class
 org/example/Network/RequestHandlers/TakeUncoveredComponent.class
 org/example/Network/RequestHandlers/DrawCardRequest.class
 org/example/Network/Client/RMIClient.class
+org/example/Network/Client/RMIClient$1.class
 org/example/AdventureCard/ExternalAttack/Meteor.class
 org/example/Network/TCPCommand/GameNameCommand.class
 org/example/Network/DTO/ComponentData.class
 org/example/View/TUI/TUIRenderThread.class
 org/example/Network/RequestHandlers/ShiftComponentRequest.class
 org/example/Network/DTO/GameSnapshot.class
+org/example/Components/Component$1.class
 org/example/View/TUI/StateViews/DeclareCannonStateTUIView.class
 org/example/Network/TCPCommand/ErrorMessage.class
 org/example/States/Slavers/ChooseToAttackState.class
@@ -157,7 +164,9 @@ org/example/View/TUI/StateViews/DrawCardStateTUIView.class
 org/example/Network/Server/VirtualServer.class
 org/example/Network/RequestHandlers/ClientRequest.class
 org/example/View/TUI/StateViews/ChooseToAttackStatePiratesTUIView.class
+org/example/View/GUI/GUIVirtualView.class
 org/example/Network/DTO/PlayerShipData.class
+org/example/Network/Client/RMIClient$2.class
 org/example/States/MeteorSwarm/DefendBigMeteor.class
 org/example/States/CombatZone/DeclareCannonState.class
 org/example/AdventureCard/Epidemic.class
@@ -167,6 +176,7 @@ org/example/View/TUI/StateViews/ChooseToAttackStateSlaversTUIView.class
 org/example/Components/StructuralModules.class
 org/example/View/TUI/StateViews/DefendSmallMeteorTUIView.class
 org/example/View/TUI/StateViews/BigCannonFireStateTUIView.class
+org/example/View/TUI/ShipTUIView$1.class
 org/example/Network/TCPCommand/TCPCommand.class
 org/example/AdventureCard/Planets.class
 org/example/States/Pirates/BigCannonFireState.class
