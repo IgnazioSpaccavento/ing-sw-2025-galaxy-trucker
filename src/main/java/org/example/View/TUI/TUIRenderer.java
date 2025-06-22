@@ -10,10 +10,6 @@ import org.example.View.TUI.StateViews.ShipBuildingStateTUIView;
 import org.example.View.TUI.StateViews.StateTUIView;
 import org.jline.terminal.Terminal;
 
-/**
- * Renderer principale della TUI che gestisce la matrice di caratteri e il rendering.
- * Coordina il rendering del gioco utilizzando il buffer dello schermo.
- */
 public class TUIRenderer {
     // Dimensioni per tutto lo schermo del terminale
     public static final int DEFAULT_WIDTH = 150;  // Aumentato per coprire tutto lo schermo
@@ -320,9 +316,6 @@ public class TUIRenderer {
         screenBuffer.writeCenteredString(startY + 7, "Commands: -chat <message> | state | quit", COLOR_GREEN);
     }
 
-    /**
-     * Renderizza la schermata principale del gioco
-     */
     private void renderGameScreen() {
         int contentStartY = 4;
         int contentHeight = screenBuffer.getHeight() - 7; // Spazio per header e footer

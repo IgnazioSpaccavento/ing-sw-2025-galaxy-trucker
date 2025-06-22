@@ -40,4 +40,7 @@ public class VitalSupport extends Component{
     public Color getAlienColor() {
         return alienColor;
     }
+    public String getAlienColorString(){
+        return alienColor == Color.BLACK ? "Black" : "Pink";
+    }
 }

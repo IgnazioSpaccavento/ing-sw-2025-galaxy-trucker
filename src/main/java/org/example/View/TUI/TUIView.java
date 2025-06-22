@@ -138,7 +138,7 @@ public class TUIView {
                 }
                 case "Populate Ship" -> {
                     try {
-                        PopulateShipStateTUIView view = new PopulateShipStateTUIView();
+                        PopulateShipStateTUIView view = new PopulateShipStateTUIView(game, player.getShip());
                         System.out.println(view.renderAvailableCommands());
                     } catch (Exception e) {
                         System.out.println("Populate Ship state - populate your ship");

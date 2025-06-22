@@ -5,7 +5,9 @@ import java.awt.Point;
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.example.AdventureCard.AdventureCard;
 import org.example.Components.BatteryComponent;
@@ -18,6 +20,10 @@ import org.example.Components.VitalSupport;
 import org.example.DataStructures.MutablePair;
 import org.example.Game;
 import org.example.GameState;
+import org.example.Network.DTO.Component.CabineData;
+import org.example.Network.DTO.Component.VitalSupportData;
+import org.example.Network.DTO.GameStateSnapshot;
+import org.example.Network.DTO.PopulateShipStateSnapshot;
 import org.example.Player;
 
 public class PopulateShipState extends GameState {
@@ -34,36 +40,48 @@ public class PopulateShipState extends GameState {
 
     @Override
     public void chooseCabine(Player player, Cabine cabin) {
-        int x = 0, y = 0;
         List<MutablePair<Component, Point>> cabins = player.getShip().getComponentType(Cabine.class);
+        Point cabinPosition = null;
         for(MutablePair<Component, Point> pair : cabins){
             if(pair.getKey().equals(cabin)) {
-                x = pair.getValue().x;
-                y = pair.getValue().y;
+                cabinPosition = pair.getValue();
+                break;
             }
         }
+
+        if(cabinPosition == null) throw new IllegalArgumentException("Cabin not found!");
+
+        int x = cabinPosition.x;
+        int y = cabinPosition.y;
 
         if ((!hasBrownVitalSupport(player, x, y) && !hasPurpleVitalSupport(player, x, y)) || cabin.getIsCentral()) {
             throw new IllegalArgumentException("You can't change the astronauts in this cabin");
         }
-        if (cabin.getNumAstronauts() > 1){ //se c'erano astronauti
-            if(hasBrownVitalSupport(player, x, y)) {
-                cabin.addAlien(Color.BLACK);
+
+        game.processPlayerAction(player.getNickname(), "chooseCabine", () -> {
+            if (cabin.getNumAstronauts() > 1){
+                if(hasBrownVitalSupport(player, x, y)) {
+                    cabin.addAlien(Color.BLACK);
+                }
+                else if (hasPurpleVitalSupport(player, x, y)){
+                    cabin.addAlien(Color.PINK);
+                }
+            } else {
+                if (cabin.hasBrownAlien()) {
+                    cabin.removeAlien();
+                    cabin.addAlien(Color.PINK);
+                }
+                else {
+                    cabin.removeAlien();
+                    cabin.setNumAstronauts(2);
+                }
             }
-            else if (hasPurpleVitalSupport(player, x, y)){
-                cabin.addAlien(Color.PINK);
-            }
-        } else { //se c'è un alieno
-            if (cabin.hasBrownAlien()) {
-                cabin.removeAlien();
-                cabin.addAlien(Color.PINK);
-            }
-            else {
-                cabin.removeAlien();
-                cabin.setNumAstronauts(2);
-            }
-        }
-        support.firePropertyChange(null, null, null);
+            game.fireTuiMessage(player.getNickname() + " modified cabin at (" + x + "," + y + ")");
+        });
+        game.notifyAllViews("playerAction", player.getNickname(), "chooseCabine", "Cabin at (" + x + "," + y + ") modified");
+        game.notifyAllViews("shipUpdated", player.getNickname());
+        game.forceSnapshotUpdate(player.getNickname(), "chooseCabine");
+        support.firePropertyChange("cabinModified", null, cabin);
     }
 
     private boolean hasBrownVitalSupport(Player player, int x, int y) {
@@ -95,11 +113,23 @@ public class PopulateShipState extends GameState {
         if (playersReady.contains(player)) {
             throw new IllegalArgumentException(player.getNickname() + " you are already ready");
         }
-        playersReady.add(player);
+        game.processPlayerAction(player.getNickname(), "ready", () -> {
+            playersReady.add(player);
+            game.fireTuiMessage(player.getNickname() + " is ready! (" + playersReady.size() + "/" + game.getNumPlayers() + ")");
+        });
+        game.notifyAllViews("playerAction", player.getNickname(), "ready", "Player ready (" + playersReady.size() + "/" + game.getNumPlayers() + ")");
+        game.forceSnapshotUpdate(player.getNickname(), "ready");
+
         if (playersReady.size() == game.getNumPlayers()) {
-            game.setNewGameState(new DrawCardState(game));
+            try{
+                game.fireTuiMessage("All players ready! Transitioning to Draw Card State...");
+                game.setNewGameState(new DrawCardState(game));
+            } catch (Exception e){
+                game.fireTuiMessage("Error transitioning to next state: " + e.getMessage());
+
+            }
         }
-        support.firePropertyChange(null, null, null);
+        support.firePropertyChange("playerReady", null, player);
     }
 
     @Override
@@ -108,9 +138,83 @@ public class PopulateShipState extends GameState {
     }
 
     @Override
-    public void populateStateSnapshot(org.example.Network.DTO.GameStateSnapshot snapshot) {
-        // PopulateShipState non ha informazioni specifiche da aggiungere allo snapshot
-        // Implementazione di default vuota
+    public void populateStateSnapshot(GameStateSnapshot snapshot) {
+        long startTime = System.currentTimeMillis();
+        try {
+            snapshot.setTimestamp(startTime);
+
+            PopulateShipStateSnapshot populateSnapshot = new PopulateShipStateSnapshot();
+
+            List<String> readyPlayerNames = new ArrayList<>();
+            for (Player player : playersReady) {
+                readyPlayerNames.add(player.getNickname());
+            }
+
+            populateSnapshot.setPlayersReady(readyPlayerNames);
+            populateSnapshot.setNumPlayersReady(playersReady.size());
+            populateSnapshot.setTotalPlayers(game.getNumPlayers());
+            populateSnapshot.setPhaseCompleted(playersReady.size() == game.getNumPlayers());
+
+            Map<String, List<CabineData>> playerCabinsData = new HashMap<>();
+            Map<String, List<VitalSupportData>> playerVitalSupportsData = new HashMap<>();
+
+            for (Player player : game.getConnectedPlayersList()) {
+                String playerNickname = player.getNickname();
+
+                List<CabineData> cabinDataList = new ArrayList<>();
+                List<MutablePair<Component, Point>> playerCabins = player.getShip().getComponentType(Cabine.class);
+
+                for (MutablePair<Component, Point> pair : playerCabins) {
+                    Cabine cabin = (Cabine) pair.getKey();
+                    Point position = pair.getValue();
+
+                    boolean canBeModified = !cabin.getIsCentral() &&
+                            (hasBrownVitalSupport(player, position.x, position.y) ||
+                                    hasPurpleVitalSupport(player, position.x, position.y));
+
+                    CabineData cabinData = new CabineData(cabin.getId(), "Cabine", cabin.getCovered(), cabin.getIsCentral(), cabin.getNumAstronauts(), cabin.hasPurpleAlien(), cabin.hasBrownAlien(), canBeModified, position.x, position.y);
+                    cabinDataList.add(cabinData);
+                }
+
+                playerCabinsData.put(playerNickname, cabinDataList);
+
+                List<VitalSupportData> vitalSupportDataList = new ArrayList<>();
+                List<MutablePair<Component, Point>> playerVitalSupports = player.getShip().getComponentType(VitalSupport.class);
+
+                for (MutablePair<Component, Point> pair : playerVitalSupports) {
+                    VitalSupport vitalSupport = (VitalSupport) pair.getKey();
+                    Point position = pair.getValue();
+
+                    String alienColorStr = "UNKNOWN";
+                    if (vitalSupport.getAlienColor().equals(Color.BLACK)) {
+                        alienColorStr = "BLACK";
+                    } else if (vitalSupport.getAlienColor().equals(Color.PINK)) {
+                        alienColorStr = "PINK";
+                    }
+
+                    VitalSupportData vitalSupportData = new VitalSupportData(vitalSupport.getId(), "VitalSupport", vitalSupport.getCovered(), alienColorStr, position.x, position.y);
+                    vitalSupportDataList.add(vitalSupportData);
+                }
+
+                playerVitalSupportsData.put(playerNickname, vitalSupportDataList);
+            }
+
+            populateSnapshot.setPlayerCabins(playerCabinsData);
+            populateSnapshot.setPlayerVitalSupports(playerVitalSupportsData);
+
+            snapshot.setPopulateShipStateSnapshot(populateSnapshot);
+
+            long endTime = System.currentTimeMillis();
+            System.out.println("SERVER: PopulateShipState snapshot populated in " + (endTime - startTime) + "ms");
+
+        } catch (Exception e) {
+            System.err.println("Errore nel popolare PopulateShipStateSnapshot: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+
+    public List<Player> getPlayersReady() {
+        return new ArrayList<>(playersReady);
     }
 
     @Override

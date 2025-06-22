@@ -27,7 +27,7 @@ public abstract class ComponentData implements Serializable {
     public ComponentData(int id, String type, boolean discovered) {
         this.id = id;
         this.type = type;
-        this.name = type;
+        this.name = name;
         this.discovered = discovered;
     }
 
