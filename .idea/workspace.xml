@@ -6,43 +6,8 @@
   <component name="ChangeListManager">
     <list default="true" id="223026be-a803-4eb5-ae1d-d327e9f9168e" name="Changes" comment="merge main into greta">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/TUIController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/TUIController.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/TUIRenderThread.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/TUIRenderThread.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/TUIRenderer.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/TUIRenderer.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Components/Component$1.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Network/Client/DataConverter$1.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/Network/Client/DataConverter$1.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Network/Client/DataConverter.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/Network/Client/DataConverter.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Network/Client/TCPClient$1.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/Network/Client/TCPClient$1.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Network/Client/TCPClient.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/Network/Client/TCPClient.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Network/DTO/Component/BatteryComponentData.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/Network/DTO/Component/BatteryComponentData.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Network/DTO/Component/CabineData.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/Network/DTO/Component/CabineData.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Network/DTO/Component/CargoHoldData.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/Network/DTO/Component/CargoHoldData.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Network/DTO/Component/ComponentData.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/Network/DTO/Component/ComponentData.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Network/DTO/Component/ComponentDataFactory.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/Network/DTO/Component/ComponentDataFactory.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Network/DTO/Component/DoubleCannonData.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/Network/DTO/Component/DoubleCannonData.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Network/DTO/Component/DoubleEngineData.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/Network/DTO/Component/DoubleEngineData.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Network/DTO/Component/EmptyData.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/Network/DTO/Component/EmptyData.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Network/DTO/Component/NotPlacebleData.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/Network/DTO/Component/NotPlacebleData.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Network/DTO/Component/ShieldData.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/Network/DTO/Component/ShieldData.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Network/DTO/Component/SingleCannonData.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/Network/DTO/Component/SingleCannonData.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Network/DTO/Component/SingleEngineData.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/Network/DTO/Component/SingleEngineData.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Network/DTO/Component/StructuralModulesData.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/Network/DTO/Component/StructuralModulesData.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Network/DTO/Component/VitalSupportData.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/Network/DTO/Component/VitalSupportData.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Network/DTO/GameStateSnapshot.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/Network/DTO/GameStateSnapshot.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Network/DTO/PlayerShipData.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/Network/DTO/PlayerShipData.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Network/DTO/ShipBuildingStateSnapshot.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/Network/DTO/ShipBuildingStateSnapshot.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Network/Server/RMIServer.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/Network/Server/RMIServer.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/Ship/Ship$1.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/States/ShipBuildingState.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/States/ShipBuildingState.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/View/TUI/ShipTUIView$1.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/View/TUI/TUIController.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/View/TUI/TUIController.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/View/TUI/TUIRenderThread.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/View/TUI/TUIRenderThread.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/StateViews/ShipBuildingStateTUIView.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/StateViews/ShipBuildingStateTUIView.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/target/classes/org/example/View/TUI/TUIRenderer.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/View/TUI/TUIRenderer.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/ShipBuildingStateTUIView$1.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/ShipBuildingStateTUIView.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/ShipBuildingStateTUIView.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/maven-status/maven-compiler-plugin/compile/default-compile/createdFiles.lst" beforeDir="false" afterPath="$PROJECT_DIR$/target/maven-status/maven-compiler-plugin/compile/default-compile/createdFiles.lst" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/maven-status/maven-compiler-plugin/compile/default-compile/inputFiles.lst" beforeDir="false" afterPath="$PROJECT_DIR$/target/maven-status/maven-compiler-plugin/compile/default-compile/inputFiles.lst" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/untitled.iml" beforeDir="false" afterPath="$PROJECT_DIR$/untitled.iml" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
