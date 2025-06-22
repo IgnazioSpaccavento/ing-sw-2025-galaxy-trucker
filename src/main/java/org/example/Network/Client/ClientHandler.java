@@ -17,33 +17,7 @@ import org.example.Components.Component;
 import org.example.Game;
 import org.example.Main.ServerManager;
 import org.example.Network.Lobby.Lobby;
-import org.example.Network.RequestHandlers.ActivateRequest;
-import org.example.Network.RequestHandlers.AddCargoRequest;
-import org.example.Network.RequestHandlers.BookComponentRequest;
-import org.example.Network.RequestHandlers.ChooseBatteryRequest;
-import org.example.Network.RequestHandlers.ChooseCabineRequest;
-import org.example.Network.RequestHandlers.ChooseDoubleEngineRequest;
-import org.example.Network.RequestHandlers.ChoosePlanetRequest;
-import org.example.Network.RequestHandlers.DeclareDoubleCannonRequest;
-import org.example.Network.RequestHandlers.DeselectDoubleEngineRequest;
-import org.example.Network.RequestHandlers.DrawCardRequest;
-import org.example.Network.RequestHandlers.FinishShipRequest;
-import org.example.Network.RequestHandlers.LeaveComponentRequest;
-import org.example.Network.RequestHandlers.LeaveDeckRequest;
-import org.example.Network.RequestHandlers.PassRequest;
-import org.example.Network.RequestHandlers.PickSmallDeckRequest;
-import org.example.Network.RequestHandlers.PutComponentRequest;
-import org.example.Network.RequestHandlers.ReadyRequest;
-import org.example.Network.RequestHandlers.RemoveBatteryRequest;
-import org.example.Network.RequestHandlers.RemoveCargoRequest;
-import org.example.Network.RequestHandlers.ShiftComponentRequest;
-import org.example.Network.RequestHandlers.StartGameRequest;
-import org.example.Network.RequestHandlers.TakeBookedComponentRequest;
-import org.example.Network.RequestHandlers.TakeComponentRequest;
-import org.example.Network.RequestHandlers.TakeUncoveredComponent;
-import org.example.Network.RequestHandlers.ThrowDicesRequest;
-import org.example.Network.RequestHandlers.ViewShipRequest;
-import org.example.Network.RequestHandlers.HideEnemyShipRequest;
+import org.example.Network.RequestHandlers.*;
 import org.example.Network.TCPCommand.ActiveGamesStart;
 import org.example.Network.TCPCommand.ColorOptionCommand;
 import org.example.Network.TCPCommand.ColorSelectionEnd;
@@ -208,6 +182,8 @@ public class ClientHandler implements Runnable, VirtualView {
                             manager.createNewRequest(new RemoveBatteryRequest(nickname, Integer.parseInt(phrase[2]), Integer.parseInt(phrase[3])));
                         else if (phrase.length == 5 && phrase[1].equals("cargo") && isColor(phrase[2]) && isInteger(phrase[3]) && isInteger(phrase[4]))
                             manager.createNewRequest(new RemoveCargoRequest(nickname, phrase[2], Integer.parseInt(phrase[3]), Integer.parseInt(phrase[4])));
+                        else if (phrase.length == 4 && phrase[1].equals("component") && isInteger(phrase[2]) && isInteger(phrase[3]))
+                            manager.createNewRequest(new RemoveComponentRequest(nickname, Integer.parseInt(phrase[2]), Integer.parseInt(phrase[3])));
                         else
                             out.println("ERROR:Correct input: 'remove battery <row> <col>' OR 'remove cargo <color> <row> <col>'");
                         break;
