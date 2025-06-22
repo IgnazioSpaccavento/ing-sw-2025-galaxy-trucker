@@ -186,10 +186,27 @@ public class ServerManager {
         if (player != null && game != null) {
             try {
                 if (client.getClass().getSimpleName().equals("RMIClient")) {
+                    // Per client RMI
                     java.lang.reflect.Field uiField = client.getClass().getDeclaredField("ui");
                     uiField.setAccessible(true);
                     org.example.View.ViewController controller = (org.example.View.ViewController) uiField.get(client);
                     controller.setGameContext(game, player);
+                } else if (client instanceof org.example.Network.Client.ClientHandler) {
+                    // Per client TCP - invia il contesto tramite messaggi TCP
+                    org.example.Network.Client.ClientHandler tcpClient = (org.example.Network.Client.ClientHandler) client;
+
+                    // Invia il nome del gioco (usando il gameName del ClientHandler)
+                    tcpClient.out.println("GAME_NAME:" + tcpClient.getGameName());
+
+                    // Invia l'associazione del player
+                    String colorStr = colorToString(player.getColor());
+                    tcpClient.out.println("PLAYER_ASSOCIATED:" + player.getNickname() + "," + colorStr + "," + game.getLevel());
+
+                    // Invia lo stato corrente del gioco
+                    String currentState = game.getCurrState() != null ? game.getCurrState().stateToString() : "No Action";
+                    tcpClient.out.println("GAME_STATE:" + currentState);
+
+                    System.out.println("ServerManager: Sent game context to TCP client " + nickname + " - State: " + currentState);
                 }
             } catch (Exception e) {
                 System.err.println("Could not set game context for ViewController: " + e.getMessage());
@@ -257,22 +274,22 @@ public class ServerManager {
 
                     setViewControllerContext(client, nickname);
 
-                    // Invia uno snapshot a tutti i client per aggiornare il conteggio dei giocatori
+                    // NUOVO: Invia anche uno snapshot a tutti i client esistenti per aggiornare il conteggio
                     synchronized (clients) {
-                        System.out.println("SERVER: Sending snapshots to " + clients.size() + " clients after player " + nickname + " joined");
+                        System.out.println("SERVER: Sending snapshots to " + clients.size() + " existing clients after player " + nickname + " joined");
                         for (VirtualView c : clients) {
                             try {
                                 if (c instanceof org.example.Network.Client.ClientHandler) {
                                     org.example.Network.Client.ClientHandler tcpClient = (org.example.Network.Client.ClientHandler) c;
                                     String clientNickname = tcpClient.getNickname();
                                     String clientGameName = tcpClient.getGameName();
-                                    if (clientNickname != null && clientGameName != null) {
-                                        System.out.println("SERVER: Sending snapshot to client " + clientNickname + " in game " + clientGameName);
+                                    if (clientNickname != null && clientGameName != null && !clientNickname.equals(nickname)) {
+                                        System.out.println("SERVER: Sending snapshot to existing client " + clientNickname + " in game " + clientGameName);
                                         tcpClient.sendGameSnapshot(clientGameName, clientNickname);
                                     }
                                 }
                             } catch (Exception e) {
-                                System.err.println("Error sending snapshot to client: " + e.getMessage());
+                                System.err.println("Error sending snapshot to existing client: " + e.getMessage());
                             }
                         }
                     }
@@ -362,22 +379,22 @@ public class ServerManager {
 
             setViewControllerContext(client, nickname);
 
-            // Invia uno snapshot a tutti i client per aggiornare il conteggio dei giocatori
+            // NUOVO: Invia anche uno snapshot a tutti i client esistenti per aggiornare il conteggio
             synchronized (clients) {
-                System.out.println("SERVER: Sending snapshots to " + clients.size() + " clients after player " + nickname + " joined");
+                System.out.println("SERVER: Sending snapshots to " + clients.size() + " existing clients after player " + nickname + " joined");
                 for (VirtualView c : clients) {
                     try {
                         if (c instanceof org.example.Network.Client.ClientHandler) {
                             org.example.Network.Client.ClientHandler tcpClient = (org.example.Network.Client.ClientHandler) c;
                             String clientNickname = tcpClient.getNickname();
                             String clientGameName = tcpClient.getGameName();
-                            if (clientNickname != null && clientGameName != null) {
-                                System.out.println("SERVER: Sending snapshot to client " + clientNickname + " in game " + clientGameName);
+                            if (clientNickname != null && clientGameName != null && !clientNickname.equals(nickname)) {
+                                System.out.println("SERVER: Sending snapshot to existing client " + clientNickname + " in game " + clientGameName);
                                 tcpClient.sendGameSnapshot(clientGameName, clientNickname);
                             }
                         }
                     } catch (Exception e) {
-                        System.err.println("Error sending snapshot to client: " + e.getMessage());
+                        System.err.println("Error sending snapshot to existing client: " + e.getMessage());
                     }
                 }
             }

@@ -19,7 +19,7 @@ public class TUIController implements ViewController {
     // Ottimizzazioni specifiche per Windows
     private static final boolean IS_WINDOWS = System.getProperty("os.name").toLowerCase().contains("windows");
     private boolean useAlternateScreenBuffer = IS_WINDOWS;
-    
+
     private final Scanner scanner;
     private TUIView tuiView;
     private Game game;
@@ -39,7 +39,7 @@ public class TUIController implements ViewController {
     public TUIController() {
         this.scanner = new Scanner(System.in);
         initializeJLine();
-        
+
         // Su Windows, inizializza ottimizzazioni specifiche
         if (IS_WINDOWS) {
             initializeWindowsOptimizations();
@@ -55,7 +55,7 @@ public class TUIController implements ViewController {
                 // Attiva il buffer alternativo dello schermo per ridurre il flickering
                 terminal.writer().print("\033[?1049h"); // Entra nel buffer alternativo
                 terminal.writer().flush();
-                
+
                 // Disabilita il cursore lampeggiante
                 terminal.writer().print("\033[?25l");
                 terminal.writer().flush();
@@ -543,7 +543,7 @@ public class TUIController implements ViewController {
             System.out.print(prompt);
             System.out.flush();
         }
-        
+
         try {
             if (useJLine && lineReader != null) {
                 return lineReader.readLine("").trim();
@@ -619,12 +619,12 @@ public class TUIController implements ViewController {
                         terminal.writer().print("\033[?1049l");
                         terminal.writer().flush();
                     }
-                    
+
                     // Riabilita il cursore
                     terminal.writer().print("\033[?25h");
                     terminal.writer().flush();
                 }
-                
+
                 terminal.close();
             }
         } catch (IOException e) {
@@ -704,5 +704,12 @@ public class TUIController implements ViewController {
      */
     public TUIRenderer getRenderer() {
         return renderer;
+    }
+
+    /**
+     * Verifica se il TUIController è inizializzato
+     */
+    public boolean isInitialized() {
+        return isInitialized;
     }
 }
