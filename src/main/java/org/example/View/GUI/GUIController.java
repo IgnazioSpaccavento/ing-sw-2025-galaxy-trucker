@@ -10,6 +10,7 @@ import java.util.Set;
 import java.util.Timer;
 
 import javafx.scene.Node;
+import javafx.scene.control.*;
 import org.example.Components.Component;
 import org.example.Game;
 import org.example.GameStartHelpers.ComponentLoader;
@@ -17,6 +18,7 @@ import org.example.GameStartHelpers.SetGame;
 import org.example.Network.Client.RMIClient;
 import org.example.Network.Client.TCPClient;
 import org.example.Network.Client.VirtualView;
+import org.example.Network.Lobby.Lobby;
 import org.example.Network.Server.VirtualServer;
 import org.example.Player;
 import org.example.View.ViewController;
@@ -26,13 +28,6 @@ import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
-import javafx.scene.control.ComboBox;
-import javafx.scene.control.Label;
-import javafx.scene.control.ListView;
-import javafx.scene.control.TextArea;
-import javafx.scene.control.TextField;
-import javafx.scene.control.ToggleButton;
-import javafx.scene.control.Tooltip;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.StackPane;
@@ -53,6 +48,19 @@ public class GUIController implements ViewController, PropertyChangeListener {
     @FXML private Label gameNameLabel, playerCountLabel;
     @FXML private ListView<String> playersListView;
     @FXML private GridPane gridPane;
+
+    @FXML private Label connectionStatusLabel;
+    @FXML private Button testConnectionButton;
+    @FXML private Button connectButton;
+    @FXML private ProgressIndicator connectionProgressIndicator;
+    @FXML private ScrollPane messageScrollPane;
+    @FXML private Label connectedServerLabel;
+    @FXML private Label activeGamesLabel;
+    @FXML private ScrollPane errorScrollPane;
+    @FXML private TextArea errorArea;
+
+    private boolean isServerConnected = false;
+    private VirtualServer connectedServerStub = null;
 
     private Stage primaryStage;
 
@@ -86,10 +94,233 @@ public class GUIController implements ViewController, PropertyChangeListener {
     private List<Component> availableComponents;
 
     @FXML
+    private void handleTestConnection() {
+        String serverIp = getServerIpFromField();
+
+        testConnectionButton.setDisable(true);
+        connectionProgressIndicator.setVisible(true);
+        updateConnectionStatus("TESTING", "Testing connection...", "#ffaa00");
+        clearErrorMessages();
+
+        new Thread(() -> {
+            boolean success = testServerConnection(serverIp);
+
+            Platform.runLater(() -> {
+                testConnectionButton.setDisable(false);
+                connectionProgressIndicator.setVisible(false);
+
+                if (success) {
+                    updateConnectionStatus("CONNECTED", "Connection successful", "#44ff44");
+                    connectButton.setDisable(false);
+                    displayMessage("Successfully connected to server at " + serverIp);
+                } else {
+                    updateConnectionStatus("FAILED", "Connection failed", "#ff4444");
+                    connectButton.setDisable(true);
+                    displayError("Failed to connect to server at " + serverIp);
+                }
+            });
+        }).start();
+    }
+
+    @FXML
+    private void handleConnect() {
+        if (isServerConnected) {
+            showModeSelection();
+        } else {
+            displayError("No server connection established. Please test connection first.");
+        }
+    }
+
+    @FXML
+    private void handleDisconnect() {
+        disconnectFromServer();
+        showServerConnection();
+    }
+
+    private String getServerIpFromField() {
+        if (serverIpField != null) {
+            String ip = serverIpField.getText().trim();
+            return ip.isEmpty() ? "localhost" : ip;
+        }
+        return "localhost";
+    }
+
+    private boolean testServerConnection(String serverIp) {
+        try {
+            if (!isValidIpAddress(serverIp)) {
+                Platform.runLater(() -> displayError("Invalid IP address format: " + serverIp));
+                return false;
+            }
+
+            Registry registry = LocateRegistry.getRegistry(serverIp, 1099);
+            VirtualServer testStub = (VirtualServer) registry.lookup("GameServer");
+
+            Set<String> activeGames = testStub.getActiveGames();
+
+            this.connectedServerStub = testStub;
+            this.serverIp = serverIp;
+            this.isServerConnected = true;
+
+            Platform.runLater(() -> {
+                displayMessage("Server connection established successfully");
+                updateServerInfo(serverIp, activeGames.size());
+            });
+
+            return true;
+
+        } catch (Exception e) {
+            Platform.runLater(() -> {
+                displayError("Connection failed: " + e.getMessage());
+                logConnectionError(serverIp, e);
+            });
+            return false;
+        }
+    }
+
+
+    private boolean isValidIpAddress(String ip) {
+        if ("localhost".equals(ip)) return true;
+        String[] parts = ip.split("\\.");
+        if (parts.length != 4) return false;
+
+        try {
+            for (String part : parts) {
+                int num = Integer.parseInt(part);
+                if (num < 0 || num > 255) return false;
+            }
+            return true;
+        } catch (NumberFormatException e) {
+            return false;
+        }
+    }
+
+    private void updateConnectionStatus(String status, String message, String color) {
+        Platform.runLater(() -> {
+            if (connectionStatusLabel != null) {
+                if ("CONNECTED".equals(status)) {
+                    connectionStatusLabel.setVisible(false);
+                } else if ("FAILED".equals(status)) {
+                    connectionStatusLabel.setText(message);
+                    connectionStatusLabel.setTextFill(javafx.scene.paint.Color.web(color));
+                    connectionStatusLabel.setVisible(true);
+                } else if ("TESTING".equals(status)) {
+                    connectionStatusLabel.setVisible(false);
+                }
+            }
+        });
+    }
+
+    private void updateServerInfo(String serverIp, int activeGamesCount) {
+        Platform.runLater(() -> {
+            if (connectedServerLabel != null) {
+                connectedServerLabel.setText("Server: " + serverIp + ":1099");
+            }
+            if (activeGamesLabel != null) {
+                activeGamesLabel.setText("Active games: " + activeGamesCount);
+            }
+        });
+    }
+
+    private void logConnectionError(String serverIp, Exception e) {
+        displayMessage("Connection attempt to " + serverIp + " failed:");
+        displayMessage("Error: " + e.getClass().getSimpleName());
+        displayMessage("Details: " + e.getMessage());
+
+        if (e instanceof java.net.ConnectException) {
+            displayMessage("Suggestion: Check if the server is running and accessible");
+        } else if (e instanceof java.rmi.NotBoundException) {
+            displayMessage("Suggestion: Server may not have the GameServer service running");
+        } else if (e instanceof java.net.UnknownHostException) {
+            displayMessage("Suggestion: Check the IP address format");
+        }
+    }
+
+    private void disconnectFromServer() {
+        this.isServerConnected = false;
+        this.connectedServerStub = null;
+        this.serverStub = null;
+
+        updateConnectionStatus("DISCONNECTED", "Not connected", "#ff4444");
+        displayMessage("Disconnected from server");
+    }
+
+    public void showServerConnection() {
+        if (primaryStage != null) {
+            Platform.runLater(() -> {
+                try {
+                    FXMLLoader loader = new FXMLLoader(getClass().getResource("/server_connection.fxml"));
+                    Parent root = loader.load();
+                    GUIController controller = loader.getController();
+                    controller.setPrimaryStage(primaryStage);
+
+                    Scene scene = new Scene(root, 600, 500);
+                    primaryStage.setScene(scene);
+                    primaryStage.setTitle("Galaxy Trucker - Server Connection");
+                } catch (IOException e) {
+                    displayError("Error loading server connection screen: " + e.getMessage());
+                }
+            });
+        }
+    }
+
+    public void showModeSelection() {
+        if (primaryStage != null) {
+            Platform.runLater(() -> {
+                try {
+                    FXMLLoader loader = new FXMLLoader(getClass().getResource("/mode_selection.fxml"));
+                    Parent root = loader.load();
+                    GUIController controller = loader.getController();
+                    controller.setPrimaryStage(primaryStage);
+
+                    // Trasferisci lo stato della connessione
+                    controller.connectedServerStub = this.connectedServerStub;
+                    controller.serverStub = this.connectedServerStub;
+                    controller.isServerConnected = this.isServerConnected;
+                    controller.serverIp = this.serverIp;
+
+                    // Aggiorna le informazioni del server
+                    if (controller.connectedServerStub != null) {
+                        try {
+                            Set<String> activeGames = controller.connectedServerStub.getActiveGames();
+                            controller.updateServerInfo(controller.serverIp, activeGames.size());
+                        } catch (Exception e) {
+                            controller.displayError("Error updating server info: " + e.getMessage());
+                        }
+                    }
+
+                    Scene scene = new Scene(root, 600, 700);
+                    primaryStage.setScene(scene);
+                    primaryStage.setTitle("Galaxy Trucker - Game Mode");
+                } catch (IOException e) {
+                    displayError("Error loading mode selection screen: " + e.getMessage());
+                }
+            });
+        }
+    }
+    // ESKERE
+
+    @FXML
     public void initialize() {
         try {
             setupToggleButtonGroups();
             setupGameComboBoxListener();
+
+            // Inizializza gli stati di connessione se siamo nella schermata principale
+            if (connectionStatusLabel != null) {
+                connectionStatusLabel.setVisible(false); // Nascondi il label di stato inizialmente
+                if (connectButton != null) {
+                    connectButton.setDisable(true);
+                }
+                if (connectionProgressIndicator != null) {
+                    connectionProgressIndicator.setVisible(false);
+                }
+                if (messageScrollPane != null) {
+                    messageScrollPane.setVisible(false);
+                }
+                if (errorScrollPane != null) {
+                    errorScrollPane.setVisible(false);
+                }
+            }
 
             if (tempColorCache != null) {
                 selectedColorCache = tempColorCache;
@@ -105,7 +336,7 @@ public class GUIController implements ViewController, PropertyChangeListener {
                 currentNickname = tempNickname;
                 tempNickname = null;
             }
-            displayMessage("GUI initialized successfully");
+
         } catch (Exception e) {
             displayError("Failed to initialize GUI: " + e.getMessage());
         }
@@ -199,7 +430,6 @@ public class GUIController implements ViewController, PropertyChangeListener {
 
     public void showCreateGame() {
         stopAutoRefresh();
-
         if (primaryStage != null) {
             Platform.runLater(() -> {
                 try {
@@ -217,9 +447,10 @@ public class GUIController implements ViewController, PropertyChangeListener {
 
                     Scene scene = new Scene(root, 600, 700);
                     primaryStage.setScene(scene);
-                    primaryStage.setTitle("Galaxy Trucker - Create Game");
+                    primaryStage.setTitle("Galaxy Trucker");
                 } catch (IOException e) {
-                    displayError("Error loading create game: " + e.getMessage());
+                    displayError("Error creating the game" + e.getMessage());
+
                 }
             });
         }
@@ -364,39 +595,21 @@ public class GUIController implements ViewController, PropertyChangeListener {
 
     @FXML
     private void handleCreateGame() {
-        try {
-            if (serverIpField != null) {
-                serverIp = serverIpField.getText().trim();
-                if (serverIp.isEmpty()) {
-                    serverIp = "localhost";
-                }
-            }
-            selectedMode = 1;
-
-            displayMessage("Opening create game form...");
-            showCreateGame();
-        } catch (Exception e) {
-            displayError("Error opening create game form: " + e.getMessage());
-        }
+        this.serverStub = this.connectedServerStub;
+        showCreateGame();
     }
 
     @FXML
     private void handleJoinGame() {
-        try {
-            if (serverIpField != null) {
-                serverIp = serverIpField.getText().trim();
-                if (serverIp.isEmpty()) {
-                    serverIp = "localhost";
-                }
-            }
-
-            selectedMode = 0;
-
-            displayMessage("Opening join game form...");
-            showJoinGame();
-        } catch (Exception e) {
-            displayError("Error opening join game form: " + e.getMessage());
+        if (!isServerConnected || connectedServerStub == null) {
+            displayError("No server connection. Please connect to a server first.");
+            return;
         }
+
+        selectedMode = 0;
+        this.serverStub = this.connectedServerStub;
+        displayMessage("Opening join game form...");
+        showJoinGame();
     }
 
     @FXML
@@ -407,8 +620,6 @@ public class GUIController implements ViewController, PropertyChangeListener {
     @FXML
     private void handleStartGame() {
         try {
-            displayMessage("Starting game...");
-
             if (serverStub == null) {
                 displayError("No server connection available");
                 return;
@@ -473,161 +684,214 @@ public class GUIController implements ViewController, PropertyChangeListener {
     }
 
     private boolean validateJoinGameFields() {
-        String selectedGame = null;
-
-        if (gameComboBox != null) {
-            selectedGame = gameComboBox.getValue();
-
-            if (selectedGame == null) {
-                selectedGame = gameComboBox.getSelectionModel().getSelectedItem();
-            }
-
-            if (selectedGame == null && gameComboBox.getItems().size() == 1) {
-                selectedGame = gameComboBox.getItems().get(0);
-                gameComboBox.setValue(selectedGame);
-            }
-        }
-
-        if (selectedGame == null || selectedGame.trim().isEmpty()) {
-            displayError("Please select a game from the dropdown list");
-
-            if (gameComboBox != null && !gameComboBox.getItems().isEmpty()) {
-                displayMessage("Available games: " + gameComboBox.getItems());
-                displayMessage("Please click on the dropdown and select a game");
-            }
+        if (gameNameField.getText().trim().isEmpty()) {
+            displayError("Game name cannot be empty");
             return false;
         }
 
-        if (nicknameField == null || nicknameField.getText().trim().isEmpty()) {
-            displayError("Please enter a nickname");
+        if (nicknameField.getText().trim().isEmpty()) {
+            displayError("Nickname cannot be empty");
             return false;
         }
 
-        if (getSelectedColor() == null) {
+        if (getSelectedColor() == null || getSelectedColor().isEmpty()) {
             displayError("Please select a color");
             return false;
         }
+
         return true;
     }
 
+// Nel GUIController, modifica handleConfirmCreate() così:
+
     @FXML
     private void handleConfirmCreate() {
-        if (validateCreateGameFields()) {
-            try {
-                String gameName = gameNameField.getText().trim();
-                String nickname = nicknameField.getText().trim();
-                int level = getSelectedLevel();
-                int players = getSelectedPlayers();
-                String color = getSelectedColor();
+        if (!validateCreateGameFields()) {
+            return;
+        }
 
-                SELECTED_COLOR_CACHE = color;
-                setSelectedColor(color);
+        try {
+            String gameName = gameNameField.getText().trim();
+            String nickname = nicknameField.getText().trim();
+            int level = getSelectedLevel();
+            int players = getSelectedPlayers();
+            String color = getSelectedColor();
 
+            // Cache dei valori
+            SELECTED_COLOR_CACHE = color;
+            setSelectedColor(color);
+            currentGameName = gameName;
+            currentNickname = nickname;
+            setCurrentGameName(gameName);
+            setCurrentNickname(nickname);
+
+            displayMessage("Creating game: " + gameName + " with " + players + " players, level " + level + ", color: " + color);
+
+            // CONTROLLA SE IL CLIENT ESISTE
+            if (rmiClient == null) {
+                displayError("RMI Client not initialized. Trying to reconnect...");
+
+                // RICREARE IL CLIENT SE NON ESISTE
                 try {
-                    if (serverStub != null) {
-                        Set<String> activeGames = serverStub.getActiveGames();
-                        if (activeGames != null && activeGames.contains(gameName)) {
-                            displayError("Game name '" + gameName + "' is already taken! Please choose a different name.");
-                            return;
-                        }
+                    String serverHost = getServerIp();
+                    if (serverHost == null || serverHost.trim().isEmpty()) {
+                        serverHost = "localhost";
                     }
+
+                    Registry registry = LocateRegistry.getRegistry(serverHost, 1099);
+                    VirtualServer stub = (VirtualServer) registry.lookup("GameServer");
+
+                    rmiClient = new RMIClient(stub, this);
+                    setServerStub(stub);
+                    displayMessage("RMI Client reconnected successfully");
+
                 } catch (Exception e) {
-                    displayError("Error checking game name availability: " + e.getMessage());
+                    displayError("Failed to reconnect RMI Client: " + e.getMessage());
                     return;
                 }
+            }
 
-                currentGameName = gameName;
-                currentNickname = nickname;
-                setCurrentGameName(gameName);
-                setCurrentNickname(nickname);
-                if (rmiClient != null) {
-                    rmiClient.setInitialGameName(gameName);
-                    rmiClient.setInitialNickname(nickname);
-                }
+            // CONFIGURA I PARAMETRI INIZIALI
+            try {
+                rmiClient.setInitialGameName(gameName);
+                rmiClient.setInitialNickname(nickname);
+                rmiClient.setInitialLevel(level);
+                rmiClient.setInitialPlayersNumber(players);
 
-                displayMessage("Creating game: " + gameName + " with " + players + " players, level " + level + ", color: " + color);
-                displayMessage("Connecting to server...");
+                displayMessage("Starting client connection...");
 
-                if (rmiClient != null) {
-                    Thread clientThread = new Thread(() -> {
+                // AVVIA LA CONNESSIONE IN BACKGROUND
+                Thread clientThread = new Thread(() -> {
+                    try {
+                        // IMPORTANTE: Questo chiamerà connect() sul server!
+                        rmiClient.run();
+                    } catch (Exception e) {
+                        e.printStackTrace();
+                        Platform.runLater(() -> displayError("Client connection error: " + e.getMessage()));
+                    }
+                });
+                clientThread.setDaemon(true);
+                clientThread.start();
+
+                // VAI ALLA WAITING ROOM DOPO UN DELAY
+                Platform.runLater(() -> {
+                    new Thread(() -> {
                         try {
-                            rmiClient.run();
-                        } catch (Exception e) {
-                            e.printStackTrace();
-                            Platform.runLater(() -> displayError("Client error: " + e.getMessage()));
+                            Thread.sleep(2000); // Aspetta la connessione
+                            Platform.runLater(() -> {
+                                displayMessage("Connection established, entering waiting room...");
+                                showWaitingRoom();
+                            });
+                        } catch (InterruptedException e) {
+                            Thread.currentThread().interrupt();
                         }
-                    });
-                    clientThread.setDaemon(true);
-                    clientThread.start();
-                } else if (tcpClient != null) {
-                    Thread clientThread = new Thread(() -> {
-                        try {
-                            tcpClient.run();
-                        } catch (Exception e) {
-                            Platform.runLater(() -> displayError("Client error: " + e.getMessage()));
-                        }
-                    });
-                    clientThread.setDaemon(true);
-                    clientThread.start();
-                }
-                showWaitingRoom();
+                    }).start();
+                });
 
             } catch (Exception e) {
-                displayError("Error creating game: " + e.getMessage());
+                displayError("Error configuring RMI client: " + e.getMessage());
+                e.printStackTrace();
             }
+
+        } catch (Exception e) {
+            displayError("Error creating game: " + e.getMessage());
+            e.printStackTrace();
         }
     }
 
+    // Aggiungi questo metodo helper se non esiste:
+    private Registry getRegistry() throws Exception {
+        String serverHost = getServerIp();
+        if (serverHost == null || serverHost.trim().isEmpty()) {
+            serverHost = "localhost";
+        }
+        return LocateRegistry.getRegistry(serverHost, 1099);
+    }
+
+    // Modifica anche handleConfirmJoin() con la stessa logica:
     @FXML
     private void handleConfirmJoin() {
+        if (!validateJoinGameFields()) {
+            return;
+        }
 
-        if (validateJoinGameFields()) {
-            try {
-                String selectedGame = getSelectedGameSafe();
-                String nickname = nicknameField.getText().trim();
-                currentGameName = selectedGame;
-                setCurrentGameName(selectedGame);
-                currentNickname = nickname;
-                setCurrentNickname(nickname);
+        try {
+            String gameName = gameNameField.getText().trim(); // Adatta ai tuoi campi
+            String nickname = nicknameField.getText().trim(); // Adatta ai tuoi campi
+            String color = getSelectedColor(); // Adatta ai tuoi metodi
 
-                if (rmiClient != null) {
-                    rmiClient.setInitialGameName(selectedGame);
-                    rmiClient.setInitialNickname(nickname);
-                }
+            currentGameName = gameName;
+            currentNickname = nickname;
+            setCurrentGameName(gameName);
+            setCurrentNickname(nickname);
+
+            displayMessage("Joining game: " + gameName + " as " + nickname + " (" + color + ")");
+
+            // STESSA LOGICA DEL CREATE
+            if (rmiClient == null) {
+                displayError("RMI Client not initialized. Trying to reconnect...");
 
                 try {
-                    if (serverStub != null) {
-                        Set<String> activeGames = serverStub.getActiveGames();
-                        if (activeGames == null || !activeGames.contains(selectedGame)) {
-                            displayError("Game '" + selectedGame + "' no longer exists!");
-                            return;
-                        }
+                    String serverHost = getServerIp();
+                    if (serverHost == null || serverHost.trim().isEmpty()) {
+                        serverHost = "localhost";
                     }
+
+                    Registry registry = LocateRegistry.getRegistry(serverHost, 1099);
+                    VirtualServer stub = (VirtualServer) registry.lookup("GameServer");
+
+                    rmiClient = new RMIClient(stub, this);
+                    setServerStub(stub);
+                    displayMessage("RMI Client reconnected successfully");
+
                 } catch (Exception e) {
-                    displayError("Error verifying game existence: " + e.getMessage());
+                    displayError("Failed to reconnect RMI Client: " + e.getMessage());
                     return;
                 }
+            }
 
-                displayMessage("Joining game: " + selectedGame + " as " + nickname);
+            try {
+                rmiClient.setInitialGameName(gameName);
+                rmiClient.setInitialNickname(nickname);
+                // NON impostare level e players per join
 
-                if (rmiClient != null) {
-                    Thread clientThread = new Thread(() -> {
+                displayMessage("Starting client connection...");
+
+                Thread clientThread = new Thread(() -> {
+                    try {
+                        rmiClient.run();
+                    } catch (Exception e) {
+                        e.printStackTrace();
+                        Platform.runLater(() -> displayError("Client connection error: " + e.getMessage()));
+                    }
+                });
+                clientThread.setDaemon(true);
+                clientThread.start();
+
+                Platform.runLater(() -> {
+                    new Thread(() -> {
                         try {
-                            rmiClient.run();
-                        } catch (Exception e) {
-                            Platform.runLater(() -> displayError("Client error: " + e.getMessage()));
+                            Thread.sleep(2000);
+                            Platform.runLater(() -> {
+                                displayMessage("Connection established, entering waiting room...");
+                                showWaitingRoom();
+                            });
+                        } catch (InterruptedException e) {
+                            Thread.currentThread().interrupt();
                         }
-                    });
-                    clientThread.setDaemon(true);
-                    clientThread.start();
-                }
+                    }).start();
+                });
 
             } catch (Exception e) {
-                displayError("Error joining game: " + e.getMessage());
+                displayError("Error configuring RMI client: " + e.getMessage());
+                e.printStackTrace();
             }
+
+        } catch (Exception e) {
+            displayError("Error joining game: " + e.getMessage());
+            e.printStackTrace();
         }
     }
-
 
     public String getSelectedGameSafe() {
         if (gameComboBox == null) {
@@ -652,16 +916,18 @@ public class GUIController implements ViewController, PropertyChangeListener {
     }
 
     private int getSelectedLevel() {
-        if (level1Button != null && level1Button.isSelected()) return 1;
-        if (level2Button != null && level2Button.isSelected()) return 2;
-        return -1;
+        if (level1Button.isSelected())
+            return 1;
+        else
+            return 2;
     }
 
     private int getSelectedPlayers() {
-        if (players2Button != null && players2Button.isSelected()) return 2;
-        if (players3Button != null && players3Button.isSelected()) return 3;
-        if (players4Button != null && players4Button.isSelected()) return 4;
-        return -1;
+        if (players2Button.isSelected())
+            return 2;
+        else if (players3Button.isSelected())
+            return 3;
+        else return 4;
     }
 
 
@@ -799,7 +1065,6 @@ public class GUIController implements ViewController, PropertyChangeListener {
             displayError("Error setting game context: " + e.getMessage());
         }
     }
-
     @Override
     public void displayMessage(String message) {
         if (message.toLowerCase().contains("select number of players")) {
@@ -812,22 +1077,42 @@ public class GUIController implements ViewController, PropertyChangeListener {
 
         Platform.runLater(() -> {
             if (messageArea != null) {
+                if (messageScrollPane != null && !messageScrollPane.isVisible()) {
+                    messageScrollPane.setVisible(true);
+                }
                 messageArea.setVisible(true);
                 messageArea.appendText(message + "\n");
+                messageArea.setScrollTop(Double.MAX_VALUE);
             }
-            System.out.println("GUI Message: " + message);
+        });
+        System.out.println("GUI Message:" + message);
+    }
+
+    private void clearErrorMessages() {
+        Platform.runLater(() -> {
+            if (errorArea != null && errorScrollPane != null) {
+                errorArea.clear();
+                errorScrollPane.setVisible(false);
+            }
+            if (connectionStatusLabel != null) {
+                connectionStatusLabel.setVisible(false);
+            }
         });
     }
 
     @Override
     public void displayError(String error) {
         Platform.runLater(() -> {
-            if (messageArea != null) {
-                messageArea.setVisible(true);
-                messageArea.appendText("ERROR: " + error + "\n");
+            if (errorArea != null) {
+                if (errorScrollPane != null && !errorScrollPane.isVisible()) {
+                    errorScrollPane.setVisible(true);
+                }
+                errorArea.setVisible(true);
+                errorArea.appendText(error + "\n");
+                errorArea.setScrollTop(Double.MAX_VALUE);
             }
-            System.err.println("GUI Error: " + error);
         });
+        System.err.println(error);
     }
 
     @Override

@@ -206,7 +206,6 @@ public class GUIVirtualView implements VirtualView, Serializable {
     @Override
     public int selectPlayersNumber() throws RemoteException {
         guiController.displayMessage("Server requested players number");
-
         if (guiController.players2Button != null && guiController.players2Button.isSelected()) {
             guiController.displayMessage("Server requested players number (using: 2)");
             return 2;

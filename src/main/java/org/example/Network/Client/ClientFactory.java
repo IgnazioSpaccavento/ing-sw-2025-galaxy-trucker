@@ -48,9 +48,7 @@ public class ClientFactory {
             }
 
             Registry registry = LocateRegistry.getRegistry(serverHost, 1099);
-            System.out.println("DEBUG: Connected to RMI registry at " + serverHost + ":1099");
             VirtualServer stub = (VirtualServer) registry.lookup("GameServer");
-            System.out.println("DEBUG: Retrieved GameServer stub from registry");
 
             RMIClient client = new RMIClient(stub, guiController);
             guiController.setRMIClient(client);
