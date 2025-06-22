@@ -80,7 +80,7 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
     private static final long MIN_SYNC_INTERVAL = 1000;
     private static final long STANDARD_SYNC_DELAY = 100;
     private final Timer syncTimer;
-
+    // Ciao igna
     private String initialGameName;
     private String initialNickname;
 
