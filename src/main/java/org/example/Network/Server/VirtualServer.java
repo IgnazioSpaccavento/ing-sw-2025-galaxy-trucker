@@ -4,16 +4,17 @@ import java.rmi.Remote;
 import java.rmi.RemoteException;
 
 import org.example.Network.Client.VirtualView;
-import org.example.Network.RequestHandlers.ClientRequest;
 import org.example.Network.DTO.GameStateSnapshot;
+import org.example.Network.RequestHandlers.ClientRequest;
 
 public interface VirtualServer extends Remote {
     GameStateSnapshot getGameSnapshot(String gameName, String playerNickname) throws RemoteException;
-
-    // Metodi di comunicazione
     void createNewRequest(String gameName, ClientRequest request) throws RemoteException;
 
     void connect(VirtualView client) throws RemoteException, IllegalAccessException;
+
+    java.util.Set<String> getActiveGames() throws RemoteException;
+    java.util.Set<String> getAvailableColors(String gameName) throws RemoteException;
 
     // Card Actions:
     void activate(String gameName, String nickname, int x, int y) throws RemoteException;

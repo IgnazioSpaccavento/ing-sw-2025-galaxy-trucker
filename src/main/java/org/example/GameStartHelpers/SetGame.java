@@ -35,11 +35,11 @@ import org.json.simple.parser.ParseException;
 
 /**
  * Responsible for loading and managing all game components and adventure cards.
- * 
+ *
  * <p>This class handles the initialization of the complete game universe by loading
  * all game components and adventure cards from JSON files. It organizes these elements
  * by type, making them accessible to other parts of the game, particularly during the setup phase.
- * 
+ *
  * <p>The class loads several categories of components:
  * <ul>
  *   <li>Ship structural components (batteries, cabins, cargo holds, etc.)
@@ -51,7 +51,7 @@ import org.json.simple.parser.ParseException;
  * 
  * <p>It also loads all adventure cards grouped by type, which provide the
  * events and encounters during gameplay.
- * 
+ *
  * <p>Once initialization is complete, the components and cards can be provided
  * to the game logic to create the actual gameplay experience.
  *
@@ -70,7 +70,7 @@ public class SetGame {
     private List<DoubleEngine> doubleEngineComponents;
     private List<StructuralModules> structuralModulesComponents;
     private List<Shield> shieldComponents;
-    
+
     // Cards
     private final List<AdventureCard> allCards;
     private List<AbandonedShip> abandonedShipCards;
@@ -316,7 +316,8 @@ public class SetGame {
         Stack<AdventureCard> deck = game.getDeck();
 
         // Split cards by level
-        List<AdventureCard> level1Cards = new ArrayList<>(), level2Cards = new ArrayList<>();
+        List<AdventureCard> level1Cards = new ArrayList<>();
+        List<AdventureCard> level2Cards = new ArrayList<>();
 
         for (AdventureCard card : deck) {
             if (card.getLevel() == 1) {
@@ -411,6 +412,9 @@ public class SetGame {
         // Create small decks:
         createSmallDecks(game);
         
+        System.out.println("Game successfully initialized at level " + game.getLevel() + "!");
+        System.out.println("Cards in deck: " + game.getDeck().size() + "!");
+        System.out.println("Created " + game.getSmallDecks().size() + " small decks!");
     }
 
     /**

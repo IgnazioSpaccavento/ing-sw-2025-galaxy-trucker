@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TitledPane?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+
+<AnchorPane prefHeight="800.0" prefWidth="1200.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.View.GUI.GUIController">
+    <children>
+        <ImageView fitHeight="800.0" fitWidth="1200.0" pickOnBounds="true" preserveRatio="true">
+            <image>
+                <Image url="@images/playersetupbackground.jpg" />
+            </image>
+        </ImageView>
+        <BorderPane layoutX="25.0" layoutY="23.0" prefHeight="754.0" prefWidth="1150.0">
+            <left>
+                <ScrollPane prefHeight="554.0" prefWidth="650.0" BorderPane.alignment="CENTER">
+                    <content>
+                        <GridPane fx:id="gridPane" hgap="5" prefHeight="500.0" prefWidth="500.0" vgap="5">
+                        </GridPane>
+                    </content>
+                </ScrollPane>
+            </left>
+            <right>
+                <AnchorPane prefHeight="554.0" prefWidth="480.0" BorderPane.alignment="CENTER">
+                    <children>
+                        <ImageView fitHeight="400.0" fitWidth="400.0" layoutX="40.0" layoutY="77.0" pickOnBounds="true" preserveRatio="true">
+                            <image>
+                                <Image url="@images/cardboard-1.jpg" />
+                            </image>
+                        </ImageView>
+                    </children>
+                </AnchorPane>
+            </right>
+            <bottom>
+                <HBox alignment="CENTER" prefHeight="100.0" prefWidth="200.0" spacing="20.0" BorderPane.alignment="CENTER">
+                    <children>
+                        <ImageView fitHeight="150.0" fitWidth="100.0" pickOnBounds="true" preserveRatio="true">
+                            <image>
+                                <Image url="@images/GT-cards_I_IT_0121.jpg" />
+                            </image>
+                        </ImageView>
+                        <ImageView fitHeight="150.0" fitWidth="100.0" pickOnBounds="true" preserveRatio="true">
+                            <image>
+                                <Image url="@images/GT-cards_I_IT_0121.jpg" />
+                            </image>
+                        </ImageView>
+                        <ImageView fitHeight="150.0" fitWidth="100.0" pickOnBounds="true" preserveRatio="true">
+                            <image>
+                                <Image url="@images/GT-cards_I_IT_0121.jpg" />
+                            </image>
+                        </ImageView>
+                        <ImageView fitHeight="150.0" fitWidth="100.0" pickOnBounds="true" preserveRatio="true">
+                            <image>
+                                <Image url="@images/GT-cards_I_IT_0121.jpg" />
+                            </image>
+                        </ImageView>
+                    </children>
+                    <BorderPane.margin>
+                        <Insets top="20.0" />
+                    </BorderPane.margin>
+                </HBox>
+            </bottom>
+            <top>
+                <AnchorPane prefHeight="100.0" prefWidth="1150.0" BorderPane.alignment="CENTER">
+                    <children>
+                        <TitledPane animated="false" layoutX="14.0" layoutY="10.0" text="Other Players' Ships">
+                            <content>
+                                <AnchorPane minHeight="0.0" minWidth="0.0" prefHeight="180.0" prefWidth="200.0" />
+                            </content>
+                        </TitledPane>
+                    </children>
+                </AnchorPane>
+            </top>
+        </BorderPane>
+    </children>
+</AnchorPane> 

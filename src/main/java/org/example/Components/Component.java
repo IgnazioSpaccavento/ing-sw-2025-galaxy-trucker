@@ -62,7 +62,7 @@ public abstract class Component {
             case LEFT -> left;
             case RIGHT -> right;
             case BACK -> back;
-            default -> front;
+            default -> front; // This default case should ideally cover 'FRONT' explicitly
         };
     }
 

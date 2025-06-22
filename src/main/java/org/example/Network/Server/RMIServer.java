@@ -88,40 +88,47 @@ public class RMIServer implements VirtualServer {
         String gameName;
 
         Set<String> activeGames = Lobby.getActiveGames();
-        if (choice == 1){
+        System.out.println("DEBUG: Active games before connection: " + activeGames);
+        
+        if (choice == 1) { // Join existing game
             if (activeGames.isEmpty()) {
                 client.receiveError("No active games available, create a new one.");
-                do{
+                do {
                     gameName = client.selectGameName();
-                    if(activeGames.contains(gameName))
+                    if (activeGames.contains(gameName)) {
                         client.receiveError("This game name is already taken!");
-                }while(activeGames.contains(gameName));
+                    }
+                } while (activeGames.contains(gameName));
                 Lobby.createNew(gameName);
-            }
-            else{
-                do{
+                System.out.println("DEBUG: Created new game: " + gameName);
+            } else {
+                do {
                     client.receiveMessage("Active rooms:");
-                    for(String aG : activeGames)
+                    for (String aG : activeGames) {
                         client.receiveMessage("Room: " + aG);
+                    }
 
                     gameName = client.selectGame();
-                    if(!activeGames.contains(gameName))
+                    if (!activeGames.contains(gameName)) {
                         client.receiveError("This game does not exist! Try again.");
-                }while(!activeGames.contains(gameName));
+                    }
+                } while (!activeGames.contains(gameName));
             }
 
             client.setGameName(gameName);
-        }
-        else{
-            do{
+        } else { // Create new game
+            do {
                 gameName = client.selectGameName();
-                if(activeGames.contains(gameName))
+                if (activeGames.contains(gameName)) {
                     client.receiveError("This game name is already taken!");
-            }while(activeGames.contains(gameName));
+                }
+            } while (activeGames.contains(gameName));
             Lobby.createNew(gameName);
+            System.out.println("DEBUG: Created new game: " + gameName);
             client.setGameName(gameName);
         }
 
+        System.out.println("DEBUG: Active games after connection: " + Lobby.getActiveGames());
         ServerManager manager = Lobby.getExisting(gameName);
         manager.connect(client);
     }
@@ -662,4 +669,57 @@ public class RMIServer implements VirtualServer {
         Lobby.getExisting(gameName).takeBookedComponent(nickname, position);
     }
 
+    public java.util.Set<String> getActiveGames() throws RemoteException {
+        Set<String> games = Lobby.getActiveGames();
+        System.out.println("DEBUG: getActiveGames called, returning: " + games);
+        return games;
+    }
+
+    @Override
+    public java.util.Set<String> getAvailableColors(String gameName) throws RemoteException {
+        try {
+            ServerManager manager = Lobby.getExisting(gameName);
+            if (manager == null) {
+                return java.util.Set.of("r", "g", "b", "y");
+            }
+
+            Game game = manager.getGame();
+            if (game == null) {
+                return java.util.Set.of("r", "g", "b", "y");
+            }
+
+            java.util.Set<String> usedColors = new java.util.HashSet<>();
+            for (Player player : game.getPlayers()) {
+                if (player.getColor() != null) {
+                    String colorCode = getColorCode(player.getColor());
+                    if (colorCode != null) {
+                        usedColors.add(colorCode);
+                    }
+                }
+            }
+            java.util.Set<String> availableColors = new java.util.HashSet<>();
+            java.util.Set<String> allColors = java.util.Set.of("r", "g", "b", "y");
+
+            for (String color : allColors) {
+                if (!usedColors.contains(color)) {
+                    availableColors.add(color);
+                }
+            }
+            return availableColors;
+
+        } catch (Exception e) {
+            System.err.println("Error getting available colors for game " + gameName + ": " + e.getMessage());
+            return java.util.Set.of("r", "g", "b", "y");
+        }
+    }
+    private String getColorCode(java.awt.Color color) {
+        if (color == null) return null;
+
+        if (color.equals(java.awt.Color.RED)) return "r";
+        if (color.equals(java.awt.Color.BLUE)) return "b";
+        if (color.equals(java.awt.Color.GREEN)) return "g";
+        if (color.equals(java.awt.Color.YELLOW)) return "y";
+
+        return null;
+    }
 }
