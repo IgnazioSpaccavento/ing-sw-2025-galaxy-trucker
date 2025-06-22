@@ -49,6 +49,9 @@ public class GUIController implements ViewController, PropertyChangeListener {
     @FXML private ListView<String> playersListView;
     @FXML private GridPane gridPane;
 
+    @FXML private Button refreshButton;
+    @FXML private Button confirmButton;
+    @FXML private Button backButton;
     @FXML private Label connectionStatusLabel;
     @FXML private Button testConnectionButton;
     @FXML private Button connectButton;
@@ -614,7 +617,31 @@ public class GUIController implements ViewController, PropertyChangeListener {
 
     @FXML
     private void handleRefreshGames() {
-        refreshAvailableGames();
+        try {
+            displayMessage("Refreshing available games...");
+
+            if (serverStub != null) {
+                Set<String> activeGames = serverStub.getActiveGames();
+
+                Platform.runLater(() -> {
+                    gameComboBox.getItems().clear();
+                    gameComboBox.getItems().addAll(activeGames);
+
+                    if (activeGames.isEmpty()) {
+                        displayMessage("No active games found");
+                    } else {
+                        displayMessage("Found " + activeGames.size() + " active games");
+                    }
+                });
+
+            } else {
+                displayError("Not connected to server");
+            }
+
+        } catch (Exception e) {
+            displayError("Error refreshing games: " + e.getMessage());
+            e.printStackTrace();
+        }
     }
 
     @FXML
@@ -684,22 +711,35 @@ public class GUIController implements ViewController, PropertyChangeListener {
     }
 
     private boolean validateJoinGameFields() {
-        if (gameNameField.getText().trim().isEmpty()) {
-            displayError("Game name cannot be empty");
+        try {
+            if (gameComboBox == null) {
+                displayError("Game selection box not initialized");
+                return false;
+            }
+            if (gameComboBox.getValue() == null || gameComboBox.getValue().trim().isEmpty()) {
+                displayError("Please select a game to join");
+                return false;
+            }
+            if (nicknameField == null) {
+                displayError("Nickname field not initialized");
+                return false;
+            }
+            if (nicknameField.getText().trim().isEmpty()) {
+                displayError("Nickname cannot be empty");
+                return false;
+            }
+            if (getSelectedColor() == null || getSelectedColor().isEmpty()) {
+                displayError("Please select a color");
+                return false;
+            }
+
+            return true;
+
+        } catch (Exception e) {
+            displayError("Validation error: " + e.getMessage());
+            e.printStackTrace();
             return false;
         }
-
-        if (nicknameField.getText().trim().isEmpty()) {
-            displayError("Nickname cannot be empty");
-            return false;
-        }
-
-        if (getSelectedColor() == null || getSelectedColor().isEmpty()) {
-            displayError("Please select a color");
-            return false;
-        }
-
-        return true;
     }
 
     @FXML
@@ -802,7 +842,6 @@ public class GUIController implements ViewController, PropertyChangeListener {
         return LocateRegistry.getRegistry(serverHost, 1099);
     }
 
-    // Modifica anche handleConfirmJoin() con la stessa logica:
     @FXML
     private void handleConfirmJoin() {
         if (!validateJoinGameFields()) {
@@ -810,10 +849,14 @@ public class GUIController implements ViewController, PropertyChangeListener {
         }
 
         try {
-            String gameName = gameNameField.getText().trim(); // Adatta ai tuoi campi
-            String nickname = nicknameField.getText().trim(); // Adatta ai tuoi campi
-            String color = getSelectedColor(); // Adatta ai tuoi metodi
+            // Ottieni il nome del gioco dalla ComboBox
+            String gameName = gameComboBox.getValue().trim();
+            String nickname = nicknameField.getText().trim();
+            String color = getSelectedColor();
 
+            // Cache dei valori
+            SELECTED_COLOR_CACHE = color;
+            setSelectedColor(color);
             currentGameName = gameName;
             currentNickname = nickname;
             setCurrentGameName(gameName);
