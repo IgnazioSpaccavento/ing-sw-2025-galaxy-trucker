@@ -855,3 +855,23 @@
 1750553493145 - TCPClient: Context ready? localGame=true, associatedPlayer=true, gameContextSet=true
 1750553493145 - TCPClient: Context ready, applying state: No Action
 1750553493196 - TCPClient: TUI updated, current state: No Action
+=== TCP Client started ===
+1750591369485 - TCPClient: Received GAME_STATE: No Action
+1750591369489 - TCPClient: Context ready? localGame=true, associatedPlayer=true, gameContextSet=true
+1750591369489 - TCPClient: Context ready, applying state: No Action
+1750591369540 - TCPClient: TUI updated, current state: No Action
+1750591379255 - TCPClient: Received GAME_STATE: Ship Building
+1750591379257 - TCPClient: Context ready? localGame=true, associatedPlayer=true, gameContextSet=true
+1750591379259 - TCPClient: Context ready, applying state: Ship Building
+1750591379310 - TCPClient: TUI updated, current state: Ship Building
+1750591379310 - TCPClient: Received game snapshot
+1750591379311 - TCPClient: parseAndApplySnapshot called with JSON length: 428
+1750591379313 - TCPClient: Added current player gre to localGame
+1750591379313 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750591379314 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750591379314 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750591379315 - TCPClient: Successfully added player ale to localGame. Total players: 2
+1750591379317 - TCPClient: Created snapshot with 2 players in allPlayersData
+1750591379319 - TCPClient: Added 5 uncovered components to snapshot
+1750591379319 - TCPClient: Components count from JSON: 148
+1750591379320 - TCPClient: Updated TUI from JSON snapshot

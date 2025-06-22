@@ -48,6 +48,9 @@ public class TCPClient {
     private final Object messageLock = new Object();
     private boolean isProcessingMessage = false;
 
+    // Helper classes per sincronizzazione (come in RMIClient)
+    private final SnapshotSynchronizer synchronizer;
+
     public TCPClient(Socket socket, ViewController ui) throws IOException {
         this.socket = socket;
         this.ui = ui;
@@ -65,6 +68,9 @@ public class TCPClient {
         if (ui instanceof TUIController) {
             ((TUIController) ui).setRemoteClient(true);
         }
+
+        // Inizializza SnapshotSynchronizer (come in RMIClient)
+        this.synchronizer = new SnapshotSynchronizer(null, ui);
     }
 
     private void log(String message) {
@@ -305,7 +311,17 @@ public class TCPClient {
     }
 
     private void handleGameSnapshot(String snapshotData) {
-        parseAndApplySnapshot(snapshotData);
+        try {
+            log("TCPClient: Received game snapshot");
+            parseAndApplySnapshot(snapshotData);
+
+            // NUOVO: Sincronizza dopo aver ricevuto uno snapshot (come in RMIClient)
+            if (gameName != null && associatedPlayer != null && localGame != null) {
+                performSync();
+            }
+        } catch (Exception e) {
+            ui.displayError("Error handling game snapshot: " + e.getMessage());
+        }
     }
 
     private void parseAndApplySnapshot(String json) {
@@ -731,6 +747,7 @@ public class TCPClient {
                 }
 
                 // Estrai tookComponent dal JSON
+                /*
                 String tookComponentStr = extractJsonValue(playerShipStr, "tookComponent");
                 if (tookComponentStr != null && !tookComponentStr.equals("null")) {
                     String componentType = extractJsonValue(tookComponentStr, "type");
@@ -743,6 +760,7 @@ public class TCPClient {
                         playerShipData.setTookComponent(tookComponentData);
                     }
                 }
+                */
 
                 // Estrai bookedComponents dal JSON
                 String bookedComponentsStr = extractJsonValue(playerShipStr, "bookedComponents");
@@ -757,9 +775,7 @@ public class TCPClient {
                             for (String idStr : ids) {
                                 try {
                                     int id = Integer.parseInt(idStr.trim());
-                                    ComponentData componentData = new ComponentData();
-                                    componentData.setId(id);
-                                    componentData.setType("Unknown"); // Il tipo non è nel JSON
+                                    ComponentData componentData = new EmptyData(id, "Unknown", true);
                                     componentData.setFrontConnection("SMOOTH");
                                     componentData.setRightConnection("SMOOTH");
                                     componentData.setBackConnection("SMOOTH");
@@ -930,6 +946,11 @@ public class TCPClient {
                 updateLocalGameState(newStateName);
             }
 
+            // NUOVO: Sincronizza immediatamente quando cambia lo stato (come in RMIClient)
+            if (gameName != null && associatedPlayer != null && localGame != null) {
+                performImmediateSync();
+            }
+
             // Forza l'aggiornamento della view
             if (ui instanceof org.example.View.TUI.TUIController) {
                 org.example.View.TUI.TUIController tuiController = (org.example.View.TUI.TUIController) ui;
@@ -1082,19 +1103,41 @@ public class TCPClient {
 
     private void forceCompleteGameUpdate() {
         try {
-            if (localGame != null && associatedPlayer != null) {
-                log("TCPClient: Forcing complete game update");
-
-                // Forza l'aggiornamento della view
-                if (ui instanceof org.example.View.TUI.TUIController) {
-                    org.example.View.TUI.TUIController tuiController = (org.example.View.TUI.TUIController) ui;
-                    tuiController.forceUpdate();
-                    tuiController.refreshView();
-                    ui.updateGameView();
-                }
+            log("TCPClient: Forcing complete game update");
+            performImmediateSync();
+            if (ui instanceof org.example.View.TUI.TUIController) {
+                ((org.example.View.TUI.TUIController) ui).forceUpdate();
             }
         } catch (Exception e) {
-            log("TCPClient: Error in forceCompleteGameUpdate: " + e.getMessage());
+            log("Error in forceCompleteGameUpdate: " + e.getMessage());
         }
+    }
+
+    /**
+     * Sincronizza lo stato locale con il server (come in RMIClient)
+     */
+    private void performSync() throws Exception {
+        if (synchronizer != null && gameName != null && associatedPlayer != null && localGame != null) {
+            synchronizer.performSync(gameName, associatedPlayer, localGame);
+            updateUIView();
+        }
+    }
+
+    /**
+     * Sincronizzazione immediata (per eventi critici)
+     */
+    private void performImmediateSync() throws Exception {
+        if (synchronizer != null && gameName != null && associatedPlayer != null && localGame != null) {
+            synchronizer.performImmediateSync(gameName, associatedPlayer, localGame);
+            updateUIView();
+        }
+    }
+
+    private void updateUIView() {
+        if (ui instanceof TUIController) {
+            TUIController tuiController = (TUIController) ui;
+            tuiController.forceUpdate();
+        }
+        ui.updateGameView();
     }
 }
