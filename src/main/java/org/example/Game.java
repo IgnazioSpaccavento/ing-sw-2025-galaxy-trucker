@@ -181,9 +181,8 @@ public class Game {
     public void setNewPlayer(Player player){
         if (!connectedPlayers.contains(player)) {
             connectedPlayers.add(player);
-            if (!gameInitialized && !isInitializing) {
-                notifyPlayerAction("SYSTEM", "playerJoined", player.getNickname() + " joined the game");
-            }
+            // Invia sempre la notifica quando si unisce un nuovo giocatore
+            notifyPlayerAction("SYSTEM", "playerJoined", player.getNickname() + " joined the game");
         }
     }
 

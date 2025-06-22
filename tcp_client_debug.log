@@ -1,0 +1,857 @@
+=== TCP Client started ===
+1750548526953 - TCPClient: Received GAME_STATE: No Action
+1750548526982 - TCPClient: Context ready? localGame=true, associatedPlayer=true, gameContextSet=true
+1750548526983 - TCPClient: Context ready, applying state: No Action
+1750548527043 - TCPClient: TUI updated, current state: No Action
+1750548537650 - Processing playerJoined for: gre
+1750548537651 - Current localGame connected players: 1
+1750548537680 - Added mock player gre, connected players: 2
+1750548537684 - All connected players: [OtherPlayer, gre]
+1750548537690 - Created manual snapshot with 2 players: [OtherPlayer, gre]
+1750548537830 - Updated TUI with manual snapshot
+1750548537880 - TCPClient: parseAndApplySnapshot called with JSON length: 219
+1750548537885 - TCPClient: Created snapshot with 1 players in allPlayersData
+1750548537911 - TCPClient: Updated TUI from JSON snapshot
+1750548537911 - TCPClient: parseAndApplySnapshot called with JSON length: 219
+1750548537912 - TCPClient: Created snapshot with 1 players in allPlayersData
+1750548537912 - TCPClient: Updated TUI from JSON snapshot
+=== TCP Client started ===
+1750548675907 - TCPClient: Received GAME_STATE: No Action
+1750548675916 - TCPClient: Context ready? localGame=true, associatedPlayer=true, gameContextSet=true
+1750548675917 - TCPClient: Context ready, applying state: No Action
+1750548675971 - TCPClient: TUI updated, current state: No Action
+1750548685825 - Processing playerJoined for: gg
+1750548685825 - Current localGame connected players: 1
+1750548685840 - Added mock player gg, connected players: 2
+1750548685841 - All connected players: [OtherPlayer, gg]
+1750548685845 - Created manual snapshot with 2 players: [gg, OtherPlayer]
+1750548685911 - Updated TUI with manual snapshot
+1750548685962 - TCPClient: parseAndApplySnapshot called with JSON length: 218
+1750548685962 - TCPClient: Skipping clearPlayers in NoAction state with 2 players
+1750548685963 - TCPClient: Created snapshot with 3 players in allPlayersData
+1750548685967 - TCPClient: Updated TUI from JSON snapshot
+1750548685968 - TCPClient: parseAndApplySnapshot called with JSON length: 218
+1750548685968 - TCPClient: Skipping clearPlayers in NoAction state with 3 players
+1750548685968 - TCPClient: Created snapshot with 3 players in allPlayersData
+1750548685968 - TCPClient: Updated TUI from JSON snapshot
+1750548696640 - TCPClient: Received GAME_STATE: Ship Building
+1750548696640 - TCPClient: Context ready? localGame=true, associatedPlayer=true, gameContextSet=true
+1750548696640 - TCPClient: Context ready, applying state: Ship Building
+1750548696706 - TCPClient: TUI updated, current state: Ship Building
+1750548696707 - TCPClient: parseAndApplySnapshot called with JSON length: 428
+1750548696707 - TCPClient: Created snapshot with 1 players in allPlayersData
+1750548696720 - TCPClient: Updated TUI from JSON snapshot
+=== TCP Client started ===
+1750549103645 - TCPClient: Received GAME_STATE: No Action
+1750549103656 - TCPClient: Context ready? localGame=true, associatedPlayer=true, gameContextSet=true
+1750549103656 - TCPClient: Context ready, applying state: No Action
+1750549103712 - TCPClient: TUI updated, current state: No Action
+1750549115758 - Processing playerJoined for: gre
+1750549115758 - Current localGame connected players: 1
+1750549115760 - Added mock player gre, connected players: 2
+1750549115762 - All connected players: [OtherPlayer, gre]
+1750549115765 - Created manual snapshot with 2 players: [OtherPlayer, gre]
+1750549115831 - Updated TUI with manual snapshot
+1750549115882 - TCPClient: parseAndApplySnapshot called with JSON length: 219
+1750549115883 - TCPClient: Skipping clearPlayers in No Action state with 2 players
+1750549115883 - TCPClient: Created snapshot with 3 players in allPlayersData
+1750549115888 - TCPClient: Updated TUI from JSON snapshot
+1750549115888 - TCPClient: parseAndApplySnapshot called with JSON length: 219
+1750549115888 - TCPClient: Skipping clearPlayers in No Action state with 3 players
+1750549115888 - TCPClient: Created snapshot with 3 players in allPlayersData
+1750549115910 - TCPClient: Updated TUI from JSON snapshot
+1750549130253 - TCPClient: Received GAME_STATE: Ship Building
+1750549130253 - TCPClient: Context ready? localGame=true, associatedPlayer=true, gameContextSet=true
+1750549130253 - TCPClient: Context ready, applying state: Ship Building
+1750549130308 - TCPClient: TUI updated, current state: Ship Building
+1750549130308 - TCPClient: parseAndApplySnapshot called with JSON length: 432
+1750549130308 - TCPClient: Skipping clearPlayers in Ship Building state with 3 players
+1750549130309 - TCPClient: Created snapshot with 3 players in allPlayersData
+1750549130397 - TCPClient: Updated TUI from JSON snapshot
+1750549140201 - TCPClient: parseAndApplySnapshot called with JSON length: 459
+1750549140252 - TCPClient: Skipping clearPlayers in Ship Building state with 3 players
+1750549140252 - TCPClient: Created snapshot with 3 players in allPlayersData
+1750549140261 - TCPClient: Updated TUI from JSON snapshot
+1750549140313 - TCPClient: parseAndApplySnapshot called with JSON length: 459
+1750549140364 - TCPClient: Skipping clearPlayers in Ship Building state with 3 players
+1750549140364 - TCPClient: Created snapshot with 3 players in allPlayersData
+1750549140371 - TCPClient: Updated TUI from JSON snapshot
+1750549140371 - TCPClient: parseAndApplySnapshot called with JSON length: 459
+1750549140426 - TCPClient: Skipping clearPlayers in Ship Building state with 3 players
+1750549140426 - TCPClient: Created snapshot with 3 players in allPlayersData
+1750549140428 - TCPClient: Updated TUI from JSON snapshot
+1750549140428 - TCPClient: parseAndApplySnapshot called with JSON length: 459
+1750549140479 - TCPClient: Skipping clearPlayers in Ship Building state with 3 players
+1750549140479 - TCPClient: Created snapshot with 3 players in allPlayersData
+1750549140480 - TCPClient: Updated TUI from JSON snapshot
+1750549140480 - TCPClient: parseAndApplySnapshot called with JSON length: 459
+1750549140531 - TCPClient: Skipping clearPlayers in Ship Building state with 3 players
+1750549140531 - TCPClient: Created snapshot with 3 players in allPlayersData
+1750549140539 - TCPClient: Updated TUI from JSON snapshot
+1750549140539 - TCPClient: parseAndApplySnapshot called with JSON length: 459
+1750549140590 - TCPClient: Skipping clearPlayers in Ship Building state with 3 players
+1750549140590 - TCPClient: Created snapshot with 3 players in allPlayersData
+1750549140591 - TCPClient: Updated TUI from JSON snapshot
+1750549140642 - TCPClient: parseAndApplySnapshot called with JSON length: 459
+1750549140693 - TCPClient: Skipping clearPlayers in Ship Building state with 3 players
+1750549140693 - TCPClient: Created snapshot with 3 players in allPlayersData
+1750549140695 - TCPClient: Updated TUI from JSON snapshot
+1750549140695 - TCPClient: parseAndApplySnapshot called with JSON length: 459
+1750549140748 - TCPClient: Skipping clearPlayers in Ship Building state with 3 players
+1750549140748 - TCPClient: Created snapshot with 3 players in allPlayersData
+1750549140750 - TCPClient: Updated TUI from JSON snapshot
+1750549151973 - TCPClient: parseAndApplySnapshot called with JSON length: 432
+1750549151973 - TCPClient: Skipping clearPlayers in Ship Building state with 3 players
+1750549151973 - TCPClient: Created snapshot with 3 players in allPlayersData
+1750549152000 - TCPClient: Updated TUI from JSON snapshot
+1750549152132 - TCPClient: parseAndApplySnapshot called with JSON length: 432
+1750549152132 - TCPClient: Skipping clearPlayers in Ship Building state with 3 players
+1750549152132 - TCPClient: Created snapshot with 3 players in allPlayersData
+1750549152136 - TCPClient: Updated TUI from JSON snapshot
+1750549152146 - TCPClient: parseAndApplySnapshot called with JSON length: 432
+1750549152147 - TCPClient: Skipping clearPlayers in Ship Building state with 3 players
+1750549152147 - TCPClient: Created snapshot with 3 players in allPlayersData
+1750549152148 - TCPClient: Updated TUI from JSON snapshot
+1750549152158 - TCPClient: parseAndApplySnapshot called with JSON length: 432
+1750549152159 - TCPClient: Skipping clearPlayers in Ship Building state with 3 players
+1750549152159 - TCPClient: Created snapshot with 3 players in allPlayersData
+1750549152183 - TCPClient: Updated TUI from JSON snapshot
+1750549152234 - TCPClient: parseAndApplySnapshot called with JSON length: 432
+1750549152234 - TCPClient: Skipping clearPlayers in Ship Building state with 3 players
+1750549152234 - TCPClient: Created snapshot with 3 players in allPlayersData
+1750549152234 - TCPClient: Updated TUI from JSON snapshot
+1750549152235 - TCPClient: parseAndApplySnapshot called with JSON length: 432
+1750549152235 - TCPClient: Skipping clearPlayers in Ship Building state with 3 players
+1750549152235 - TCPClient: Created snapshot with 3 players in allPlayersData
+1750549152235 - TCPClient: Updated TUI from JSON snapshot
+1750549152236 - TCPClient: parseAndApplySnapshot called with JSON length: 432
+1750549152236 - TCPClient: Skipping clearPlayers in Ship Building state with 3 players
+1750549152236 - TCPClient: Created snapshot with 3 players in allPlayersData
+1750549152237 - TCPClient: Updated TUI from JSON snapshot
+1750549156888 - TCPClient: parseAndApplySnapshot called with JSON length: 460
+1750549156888 - TCPClient: Skipping clearPlayers in Ship Building state with 3 players
+1750549156888 - TCPClient: Created snapshot with 3 players in allPlayersData
+1750549156893 - TCPClient: Updated TUI from JSON snapshot
+1750549156995 - TCPClient: parseAndApplySnapshot called with JSON length: 460
+1750549156995 - TCPClient: Skipping clearPlayers in Ship Building state with 3 players
+1750549156995 - TCPClient: Created snapshot with 3 players in allPlayersData
+1750549156996 - TCPClient: Updated TUI from JSON snapshot
+1750549157008 - TCPClient: parseAndApplySnapshot called with JSON length: 460
+1750549157008 - TCPClient: Skipping clearPlayers in Ship Building state with 3 players
+1750549157009 - TCPClient: Created snapshot with 3 players in allPlayersData
+1750549157021 - TCPClient: Updated TUI from JSON snapshot
+1750549157024 - TCPClient: parseAndApplySnapshot called with JSON length: 460
+1750549157024 - TCPClient: Skipping clearPlayers in Ship Building state with 3 players
+1750549157024 - TCPClient: Created snapshot with 3 players in allPlayersData
+1750549157025 - TCPClient: Updated TUI from JSON snapshot
+1750549157031 - TCPClient: parseAndApplySnapshot called with JSON length: 460
+1750549157031 - TCPClient: Skipping clearPlayers in Ship Building state with 3 players
+1750549157031 - TCPClient: Created snapshot with 3 players in allPlayersData
+1750549157058 - TCPClient: Updated TUI from JSON snapshot
+1750549157058 - TCPClient: parseAndApplySnapshot called with JSON length: 460
+1750549157059 - TCPClient: Skipping clearPlayers in Ship Building state with 3 players
+1750549157059 - TCPClient: Created snapshot with 3 players in allPlayersData
+1750549157059 - TCPClient: Updated TUI from JSON snapshot
+1750549157119 - TCPClient: parseAndApplySnapshot called with JSON length: 460
+1750549157119 - TCPClient: Skipping clearPlayers in Ship Building state with 3 players
+1750549157120 - TCPClient: Created snapshot with 3 players in allPlayersData
+1750549157123 - TCPClient: Updated TUI from JSON snapshot
+1750549157123 - TCPClient: parseAndApplySnapshot called with JSON length: 460
+1750549157123 - TCPClient: Skipping clearPlayers in Ship Building state with 3 players
+1750549157126 - TCPClient: Created snapshot with 3 players in allPlayersData
+1750549157131 - TCPClient: Updated TUI from JSON snapshot
+1750549160607 - TCPClient: parseAndApplySnapshot called with JSON length: 460
+1750549160607 - TCPClient: Skipping clearPlayers in Ship Building state with 3 players
+1750549160607 - TCPClient: Created snapshot with 3 players in allPlayersData
+1750549160622 - TCPClient: Updated TUI from JSON snapshot
+1750549160709 - TCPClient: parseAndApplySnapshot called with JSON length: 460
+1750549160709 - TCPClient: Skipping clearPlayers in Ship Building state with 3 players
+1750549160709 - TCPClient: Created snapshot with 3 players in allPlayersData
+1750549160719 - TCPClient: Updated TUI from JSON snapshot
+1750549160720 - TCPClient: parseAndApplySnapshot called with JSON length: 460
+1750549160721 - TCPClient: Skipping clearPlayers in Ship Building state with 3 players
+1750549160721 - TCPClient: Created snapshot with 3 players in allPlayersData
+1750549160731 - TCPClient: Updated TUI from JSON snapshot
+1750549160732 - TCPClient: parseAndApplySnapshot called with JSON length: 460
+1750549160733 - TCPClient: Skipping clearPlayers in Ship Building state with 3 players
+1750549160733 - TCPClient: Created snapshot with 3 players in allPlayersData
+1750549160771 - TCPClient: Updated TUI from JSON snapshot
+1750549160771 - TCPClient: parseAndApplySnapshot called with JSON length: 460
+1750549160772 - TCPClient: Skipping clearPlayers in Ship Building state with 3 players
+1750549160772 - TCPClient: Created snapshot with 3 players in allPlayersData
+1750549160800 - TCPClient: Updated TUI from JSON snapshot
+1750549160800 - TCPClient: parseAndApplySnapshot called with JSON length: 460
+1750549160800 - TCPClient: Skipping clearPlayers in Ship Building state with 3 players
+1750549160801 - TCPClient: Created snapshot with 3 players in allPlayersData
+1750549160804 - TCPClient: Updated TUI from JSON snapshot
+1750549160856 - TCPClient: parseAndApplySnapshot called with JSON length: 460
+1750549160856 - TCPClient: Skipping clearPlayers in Ship Building state with 3 players
+1750549160856 - TCPClient: Created snapshot with 3 players in allPlayersData
+1750549160856 - TCPClient: Updated TUI from JSON snapshot
+1750549218439 - TCPClient: parseAndApplySnapshot called with JSON length: 460
+1750549218439 - TCPClient: Skipping clearPlayers in Ship Building state with 3 players
+1750549218440 - TCPClient: Created snapshot with 3 players in allPlayersData
+1750549218470 - TCPClient: Updated TUI from JSON snapshot
+1750549218548 - TCPClient: parseAndApplySnapshot called with JSON length: 460
+1750549218548 - TCPClient: Skipping clearPlayers in Ship Building state with 3 players
+1750549218549 - TCPClient: Created snapshot with 3 players in allPlayersData
+1750549218578 - TCPClient: Updated TUI from JSON snapshot
+1750549218578 - TCPClient: parseAndApplySnapshot called with JSON length: 460
+1750549218578 - TCPClient: Skipping clearPlayers in Ship Building state with 3 players
+1750549218578 - TCPClient: Created snapshot with 3 players in allPlayersData
+1750549218579 - TCPClient: Updated TUI from JSON snapshot
+1750549218579 - TCPClient: parseAndApplySnapshot called with JSON length: 460
+1750549218580 - TCPClient: Skipping clearPlayers in Ship Building state with 3 players
+1750549218580 - TCPClient: Created snapshot with 3 players in allPlayersData
+1750549218580 - TCPClient: Updated TUI from JSON snapshot
+1750549218592 - TCPClient: parseAndApplySnapshot called with JSON length: 460
+1750549218592 - TCPClient: Skipping clearPlayers in Ship Building state with 3 players
+1750549218594 - TCPClient: Created snapshot with 3 players in allPlayersData
+1750549218619 - TCPClient: Updated TUI from JSON snapshot
+1750549218670 - TCPClient: parseAndApplySnapshot called with JSON length: 460
+1750549218670 - TCPClient: Skipping clearPlayers in Ship Building state with 3 players
+1750549218670 - TCPClient: Created snapshot with 3 players in allPlayersData
+1750549218673 - TCPClient: Updated TUI from JSON snapshot
+1750549218673 - TCPClient: parseAndApplySnapshot called with JSON length: 460
+1750549218674 - TCPClient: Skipping clearPlayers in Ship Building state with 3 players
+1750549218674 - TCPClient: Created snapshot with 3 players in allPlayersData
+1750549218675 - TCPClient: Updated TUI from JSON snapshot
+1750549218675 - TCPClient: parseAndApplySnapshot called with JSON length: 460
+1750549218676 - TCPClient: Skipping clearPlayers in Ship Building state with 3 players
+1750549218676 - TCPClient: Created snapshot with 3 players in allPlayersData
+1750549218677 - TCPClient: Updated TUI from JSON snapshot
+1750549222576 - TCPClient: parseAndApplySnapshot called with JSON length: 460
+1750549222576 - TCPClient: Skipping clearPlayers in Ship Building state with 3 players
+1750549222576 - TCPClient: Created snapshot with 3 players in allPlayersData
+1750549222585 - TCPClient: Updated TUI from JSON snapshot
+1750549222636 - TCPClient: parseAndApplySnapshot called with JSON length: 460
+1750549222636 - TCPClient: Skipping clearPlayers in Ship Building state with 3 players
+1750549222636 - TCPClient: Created snapshot with 3 players in allPlayersData
+1750549222642 - TCPClient: Updated TUI from JSON snapshot
+1750549222642 - TCPClient: parseAndApplySnapshot called with JSON length: 460
+1750549222642 - TCPClient: Skipping clearPlayers in Ship Building state with 3 players
+1750549222642 - TCPClient: Created snapshot with 3 players in allPlayersData
+1750549222644 - TCPClient: Updated TUI from JSON snapshot
+1750549222644 - TCPClient: parseAndApplySnapshot called with JSON length: 460
+1750549222644 - TCPClient: Skipping clearPlayers in Ship Building state with 3 players
+1750549222644 - TCPClient: Created snapshot with 3 players in allPlayersData
+1750549222645 - TCPClient: Updated TUI from JSON snapshot
+1750549222645 - TCPClient: parseAndApplySnapshot called with JSON length: 460
+1750549222645 - TCPClient: Skipping clearPlayers in Ship Building state with 3 players
+1750549222645 - TCPClient: Created snapshot with 3 players in allPlayersData
+1750549222645 - TCPClient: Updated TUI from JSON snapshot
+1750549222645 - TCPClient: parseAndApplySnapshot called with JSON length: 460
+1750549222645 - TCPClient: Skipping clearPlayers in Ship Building state with 3 players
+1750549222645 - TCPClient: Created snapshot with 3 players in allPlayersData
+1750549222646 - TCPClient: Updated TUI from JSON snapshot
+1750549222646 - TCPClient: parseAndApplySnapshot called with JSON length: 460
+1750549222646 - TCPClient: Skipping clearPlayers in Ship Building state with 3 players
+1750549222646 - TCPClient: Created snapshot with 3 players in allPlayersData
+1750549222646 - TCPClient: Updated TUI from JSON snapshot
+=== TCP Client started ===
+1750549618043 - TCPClient: Received GAME_STATE: No Action
+1750549618049 - TCPClient: Context ready? localGame=true, associatedPlayer=true, gameContextSet=true
+1750549618049 - TCPClient: Context ready, applying state: No Action
+1750549618102 - TCPClient: TUI updated, current state: No Action
+1750549626790 - Processing playerJoined for: gre
+1750549626790 - Current localGame connected players: 1
+1750549626792 - Added mock player gre, connected players: 2
+1750549626796 - All connected players: [OtherPlayer, gre]
+1750549626798 - Created manual snapshot with 2 players: [OtherPlayer, gre]
+1750549626804 - Updated TUI with manual snapshot
+1750549627068 - TCPClient: parseAndApplySnapshot called with JSON length: 219
+1750549627068 - TCPClient: Skipping clearPlayers in No Action state with 2 players
+1750549627068 - TCPClient: Created snapshot with 3 players in allPlayersData
+1750549627076 - TCPClient: Updated TUI from JSON snapshot
+1750549627288 - TCPClient: parseAndApplySnapshot called with JSON length: 219
+1750549627288 - TCPClient: Skipping clearPlayers in No Action state with 3 players
+1750549627288 - TCPClient: Created snapshot with 3 players in allPlayersData
+1750549627289 - TCPClient: Updated TUI from JSON snapshot
+1750549642048 - TCPClient: Received GAME_STATE: Ship Building
+1750549642048 - TCPClient: Context ready? localGame=true, associatedPlayer=true, gameContextSet=true
+1750549642048 - TCPClient: Context ready, applying state: Ship Building
+1750549642098 - TCPClient: TUI updated, current state: Ship Building
+1750549642311 - TCPClient: parseAndApplySnapshot called with JSON length: 428
+1750549642311 - TCPClient: Skipping clearPlayers in Ship Building state with 3 players
+1750549642311 - TCPClient: Created snapshot with 3 players in allPlayersData
+1750549642312 - TCPClient: Added 0 uncovered components to snapshot
+1750549642312 - TCPClient: Components count from JSON: 148
+1750549642316 - TCPClient: Updated TUI from JSON snapshot
+1750549651701 - TCPClient: parseAndApplySnapshot called with JSON length: 455
+1750549651752 - TCPClient: Skipping clearPlayers in Ship Building state with 3 players
+1750549651752 - TCPClient: Created snapshot with 3 players in allPlayersData
+1750549651752 - TCPClient: Added 0 uncovered components to snapshot
+1750549651752 - TCPClient: Components count from JSON: 147
+1750549651757 - TCPClient: Updated TUI from JSON snapshot
+1750549652092 - TCPClient: parseAndApplySnapshot called with JSON length: 455
+1750549652144 - TCPClient: Skipping clearPlayers in Ship Building state with 3 players
+1750549652144 - TCPClient: Created snapshot with 3 players in allPlayersData
+1750549652144 - TCPClient: Added 0 uncovered components to snapshot
+1750549652144 - TCPClient: Components count from JSON: 147
+1750549652148 - TCPClient: Updated TUI from JSON snapshot
+1750549652433 - TCPClient: parseAndApplySnapshot called with JSON length: 455
+1750549652485 - TCPClient: Skipping clearPlayers in Ship Building state with 3 players
+1750549652485 - TCPClient: Created snapshot with 3 players in allPlayersData
+1750549652485 - TCPClient: Added 0 uncovered components to snapshot
+1750549652485 - TCPClient: Components count from JSON: 147
+1750549652485 - TCPClient: Updated TUI from JSON snapshot
+1750549652769 - TCPClient: parseAndApplySnapshot called with JSON length: 455
+1750549652820 - TCPClient: Skipping clearPlayers in Ship Building state with 3 players
+1750549652820 - TCPClient: Created snapshot with 3 players in allPlayersData
+1750549652820 - TCPClient: Added 0 uncovered components to snapshot
+1750549652820 - TCPClient: Components count from JSON: 147
+1750549652821 - TCPClient: Updated TUI from JSON snapshot
+1750549653107 - TCPClient: parseAndApplySnapshot called with JSON length: 455
+1750549653158 - TCPClient: Skipping clearPlayers in Ship Building state with 3 players
+1750549653158 - TCPClient: Created snapshot with 3 players in allPlayersData
+1750549653158 - TCPClient: Added 0 uncovered components to snapshot
+1750549653158 - TCPClient: Components count from JSON: 147
+1750549653159 - TCPClient: Updated TUI from JSON snapshot
+1750549653494 - TCPClient: parseAndApplySnapshot called with JSON length: 455
+1750549653544 - TCPClient: Skipping clearPlayers in Ship Building state with 3 players
+1750549653544 - TCPClient: Created snapshot with 3 players in allPlayersData
+1750549653544 - TCPClient: Added 0 uncovered components to snapshot
+1750549653544 - TCPClient: Components count from JSON: 147
+1750549653549 - TCPClient: Updated TUI from JSON snapshot
+1750549653839 - TCPClient: parseAndApplySnapshot called with JSON length: 455
+1750549653890 - TCPClient: Skipping clearPlayers in Ship Building state with 3 players
+1750549653890 - TCPClient: Created snapshot with 3 players in allPlayersData
+1750549653890 - TCPClient: Added 0 uncovered components to snapshot
+1750549653890 - TCPClient: Components count from JSON: 147
+1750549653890 - TCPClient: Updated TUI from JSON snapshot
+1750549654180 - TCPClient: parseAndApplySnapshot called with JSON length: 455
+1750549654239 - TCPClient: Skipping clearPlayers in Ship Building state with 3 players
+1750549654239 - TCPClient: Created snapshot with 3 players in allPlayersData
+1750549654239 - TCPClient: Added 0 uncovered components to snapshot
+1750549654239 - TCPClient: Components count from JSON: 147
+1750549654241 - TCPClient: Updated TUI from JSON snapshot
+1750549656165 - TCPClient: parseAndApplySnapshot called with JSON length: 430
+1750549656165 - TCPClient: Skipping clearPlayers in Ship Building state with 3 players
+1750549656165 - TCPClient: Created snapshot with 3 players in allPlayersData
+1750549656165 - TCPClient: Added 0 uncovered components to snapshot
+1750549656165 - TCPClient: Components count from JSON: 147
+1750549656165 - TCPClient: Updated TUI from JSON snapshot
+1750549656502 - TCPClient: parseAndApplySnapshot called with JSON length: 430
+1750549656502 - TCPClient: Skipping clearPlayers in Ship Building state with 3 players
+1750549656502 - TCPClient: Created snapshot with 3 players in allPlayersData
+1750549656502 - TCPClient: Added 0 uncovered components to snapshot
+1750549656502 - TCPClient: Components count from JSON: 147
+1750549656506 - TCPClient: Updated TUI from JSON snapshot
+1750549656791 - TCPClient: parseAndApplySnapshot called with JSON length: 430
+1750549656791 - TCPClient: Skipping clearPlayers in Ship Building state with 3 players
+1750549656791 - TCPClient: Created snapshot with 3 players in allPlayersData
+1750549656791 - TCPClient: Added 0 uncovered components to snapshot
+1750549656791 - TCPClient: Components count from JSON: 147
+1750549656791 - TCPClient: Updated TUI from JSON snapshot
+1750549657074 - TCPClient: parseAndApplySnapshot called with JSON length: 430
+1750549657074 - TCPClient: Skipping clearPlayers in Ship Building state with 3 players
+1750549657074 - TCPClient: Created snapshot with 3 players in allPlayersData
+1750549657074 - TCPClient: Added 0 uncovered components to snapshot
+1750549657074 - TCPClient: Components count from JSON: 147
+1750549657075 - TCPClient: Updated TUI from JSON snapshot
+1750549657409 - TCPClient: parseAndApplySnapshot called with JSON length: 430
+1750549657409 - TCPClient: Skipping clearPlayers in Ship Building state with 3 players
+1750549657409 - TCPClient: Created snapshot with 3 players in allPlayersData
+1750549657409 - TCPClient: Added 0 uncovered components to snapshot
+1750549657409 - TCPClient: Components count from JSON: 147
+1750549657409 - TCPClient: Updated TUI from JSON snapshot
+1750549657693 - TCPClient: parseAndApplySnapshot called with JSON length: 430
+1750549657693 - TCPClient: Skipping clearPlayers in Ship Building state with 3 players
+1750549657693 - TCPClient: Created snapshot with 3 players in allPlayersData
+1750549657693 - TCPClient: Added 0 uncovered components to snapshot
+1750549657693 - TCPClient: Components count from JSON: 147
+1750549657693 - TCPClient: Updated TUI from JSON snapshot
+1750549657980 - TCPClient: parseAndApplySnapshot called with JSON length: 430
+1750549657980 - TCPClient: Skipping clearPlayers in Ship Building state with 3 players
+1750549657980 - TCPClient: Created snapshot with 3 players in allPlayersData
+1750549657980 - TCPClient: Added 0 uncovered components to snapshot
+1750549657980 - TCPClient: Components count from JSON: 147
+1750549657987 - TCPClient: Updated TUI from JSON snapshot
+1750549658269 - TCPClient: parseAndApplySnapshot called with JSON length: 430
+1750549658269 - TCPClient: Skipping clearPlayers in Ship Building state with 3 players
+1750549658269 - TCPClient: Created snapshot with 3 players in allPlayersData
+1750549658269 - TCPClient: Added 0 uncovered components to snapshot
+1750549658269 - TCPClient: Components count from JSON: 147
+1750549658270 - TCPClient: Updated TUI from JSON snapshot
+1750549658553 - TCPClient: parseAndApplySnapshot called with JSON length: 430
+1750549658553 - TCPClient: Skipping clearPlayers in Ship Building state with 3 players
+1750549658553 - TCPClient: Created snapshot with 3 players in allPlayersData
+1750549658553 - TCPClient: Added 0 uncovered components to snapshot
+1750549658553 - TCPClient: Components count from JSON: 147
+1750549658556 - TCPClient: Updated TUI from JSON snapshot
+1750549659926 - TCPClient: parseAndApplySnapshot called with JSON length: 458
+1750549659926 - TCPClient: Skipping clearPlayers in Ship Building state with 3 players
+1750549659926 - TCPClient: Created snapshot with 3 players in allPlayersData
+1750549659926 - TCPClient: Added 0 uncovered components to snapshot
+1750549659926 - TCPClient: Components count from JSON: 146
+1750549659927 - TCPClient: Updated TUI from JSON snapshot
+1750549660263 - TCPClient: parseAndApplySnapshot called with JSON length: 458
+1750549660263 - TCPClient: Skipping clearPlayers in Ship Building state with 3 players
+1750549660263 - TCPClient: Created snapshot with 3 players in allPlayersData
+1750549660263 - TCPClient: Added 0 uncovered components to snapshot
+1750549660263 - TCPClient: Components count from JSON: 146
+1750549660264 - TCPClient: Updated TUI from JSON snapshot
+1750549660548 - TCPClient: parseAndApplySnapshot called with JSON length: 458
+1750549660548 - TCPClient: Skipping clearPlayers in Ship Building state with 3 players
+1750549660548 - TCPClient: Created snapshot with 3 players in allPlayersData
+1750549660548 - TCPClient: Added 0 uncovered components to snapshot
+1750549660548 - TCPClient: Components count from JSON: 146
+1750549660548 - TCPClient: Updated TUI from JSON snapshot
+1750549660833 - TCPClient: parseAndApplySnapshot called with JSON length: 458
+1750549660833 - TCPClient: Skipping clearPlayers in Ship Building state with 3 players
+1750549660833 - TCPClient: Created snapshot with 3 players in allPlayersData
+1750549660833 - TCPClient: Added 0 uncovered components to snapshot
+1750549660833 - TCPClient: Components count from JSON: 146
+1750549660833 - TCPClient: Updated TUI from JSON snapshot
+1750549661116 - TCPClient: parseAndApplySnapshot called with JSON length: 458
+1750549661116 - TCPClient: Skipping clearPlayers in Ship Building state with 3 players
+1750549661116 - TCPClient: Created snapshot with 3 players in allPlayersData
+1750549661116 - TCPClient: Added 0 uncovered components to snapshot
+1750549661116 - TCPClient: Components count from JSON: 146
+1750549661116 - TCPClient: Updated TUI from JSON snapshot
+1750549661451 - TCPClient: parseAndApplySnapshot called with JSON length: 458
+1750549661451 - TCPClient: Skipping clearPlayers in Ship Building state with 3 players
+1750549661451 - TCPClient: Created snapshot with 3 players in allPlayersData
+1750549661451 - TCPClient: Added 0 uncovered components to snapshot
+1750549661451 - TCPClient: Components count from JSON: 146
+1750549661451 - TCPClient: Updated TUI from JSON snapshot
+1750549661736 - TCPClient: parseAndApplySnapshot called with JSON length: 458
+1750549661736 - TCPClient: Skipping clearPlayers in Ship Building state with 3 players
+1750549661736 - TCPClient: Created snapshot with 3 players in allPlayersData
+1750549661736 - TCPClient: Added 0 uncovered components to snapshot
+1750549661736 - TCPClient: Components count from JSON: 146
+1750549661736 - TCPClient: Updated TUI from JSON snapshot
+1750549662018 - TCPClient: parseAndApplySnapshot called with JSON length: 458
+1750549662018 - TCPClient: Skipping clearPlayers in Ship Building state with 3 players
+1750549662018 - TCPClient: Created snapshot with 3 players in allPlayersData
+1750549662018 - TCPClient: Added 0 uncovered components to snapshot
+1750549662018 - TCPClient: Components count from JSON: 146
+1750549662022 - TCPClient: Updated TUI from JSON snapshot
+1750549665976 - TCPClient: parseAndApplySnapshot called with JSON length: 430
+1750549665976 - TCPClient: Skipping clearPlayers in Ship Building state with 3 players
+1750549665976 - TCPClient: Created snapshot with 3 players in allPlayersData
+1750549665976 - TCPClient: Added 0 uncovered components to snapshot
+1750549665976 - TCPClient: Components count from JSON: 146
+1750549665977 - TCPClient: Updated TUI from JSON snapshot
+1750549666309 - TCPClient: parseAndApplySnapshot called with JSON length: 430
+1750549666309 - TCPClient: Skipping clearPlayers in Ship Building state with 3 players
+1750549666309 - TCPClient: Created snapshot with 3 players in allPlayersData
+1750549666309 - TCPClient: Added 0 uncovered components to snapshot
+1750549666309 - TCPClient: Components count from JSON: 146
+1750549666309 - TCPClient: Updated TUI from JSON snapshot
+1750549666593 - TCPClient: parseAndApplySnapshot called with JSON length: 430
+1750549666593 - TCPClient: Skipping clearPlayers in Ship Building state with 3 players
+1750549666593 - TCPClient: Created snapshot with 3 players in allPlayersData
+1750549666593 - TCPClient: Added 0 uncovered components to snapshot
+1750549666593 - TCPClient: Components count from JSON: 146
+1750549666603 - TCPClient: Updated TUI from JSON snapshot
+1750549666887 - TCPClient: parseAndApplySnapshot called with JSON length: 430
+1750549666887 - TCPClient: Skipping clearPlayers in Ship Building state with 3 players
+1750549666887 - TCPClient: Created snapshot with 3 players in allPlayersData
+1750549666887 - TCPClient: Added 0 uncovered components to snapshot
+1750549666887 - TCPClient: Components count from JSON: 146
+1750549666888 - TCPClient: Updated TUI from JSON snapshot
+1750549667175 - TCPClient: parseAndApplySnapshot called with JSON length: 430
+1750549667175 - TCPClient: Skipping clearPlayers in Ship Building state with 3 players
+1750549667175 - TCPClient: Created snapshot with 3 players in allPlayersData
+1750549667175 - TCPClient: Added 0 uncovered components to snapshot
+1750549667175 - TCPClient: Components count from JSON: 146
+1750549667175 - TCPClient: Updated TUI from JSON snapshot
+1750549667580 - TCPClient: parseAndApplySnapshot called with JSON length: 430
+1750549667580 - TCPClient: Skipping clearPlayers in Ship Building state with 3 players
+1750549667580 - TCPClient: Created snapshot with 3 players in allPlayersData
+1750549667580 - TCPClient: Added 0 uncovered components to snapshot
+1750549667580 - TCPClient: Components count from JSON: 146
+1750549667585 - TCPClient: Updated TUI from JSON snapshot
+1750549667867 - TCPClient: parseAndApplySnapshot called with JSON length: 430
+1750549667867 - TCPClient: Skipping clearPlayers in Ship Building state with 3 players
+1750549667867 - TCPClient: Created snapshot with 3 players in allPlayersData
+1750549667867 - TCPClient: Added 0 uncovered components to snapshot
+1750549667867 - TCPClient: Components count from JSON: 146
+1750549667867 - TCPClient: Updated TUI from JSON snapshot
+1750549671329 - TCPClient: parseAndApplySnapshot called with JSON length: 457
+1750549671381 - TCPClient: Skipping clearPlayers in Ship Building state with 3 players
+1750549671381 - TCPClient: Created snapshot with 3 players in allPlayersData
+1750549671381 - TCPClient: Added 0 uncovered components to snapshot
+1750549671381 - TCPClient: Components count from JSON: 145
+1750549671385 - TCPClient: Updated TUI from JSON snapshot
+1750549671758 - TCPClient: parseAndApplySnapshot called with JSON length: 457
+1750549671845 - TCPClient: Skipping clearPlayers in Ship Building state with 3 players
+1750549671846 - TCPClient: Created snapshot with 3 players in allPlayersData
+1750549671846 - TCPClient: Added 0 uncovered components to snapshot
+1750549671846 - TCPClient: Components count from JSON: 145
+1750549672051 - TCPClient: Updated TUI from JSON snapshot
+1750549672367 - TCPClient: parseAndApplySnapshot called with JSON length: 457
+1750549672418 - TCPClient: Skipping clearPlayers in Ship Building state with 3 players
+1750549672418 - TCPClient: Created snapshot with 3 players in allPlayersData
+1750549672418 - TCPClient: Added 0 uncovered components to snapshot
+1750549672418 - TCPClient: Components count from JSON: 145
+1750549672419 - TCPClient: Updated TUI from JSON snapshot
+1750549672703 - TCPClient: parseAndApplySnapshot called with JSON length: 457
+1750549672753 - TCPClient: Skipping clearPlayers in Ship Building state with 3 players
+1750549672753 - TCPClient: Created snapshot with 3 players in allPlayersData
+1750549672753 - TCPClient: Added 0 uncovered components to snapshot
+1750549672753 - TCPClient: Components count from JSON: 145
+1750549672753 - TCPClient: Updated TUI from JSON snapshot
+1750549673038 - TCPClient: parseAndApplySnapshot called with JSON length: 457
+1750549673088 - TCPClient: Skipping clearPlayers in Ship Building state with 3 players
+1750549673088 - TCPClient: Created snapshot with 3 players in allPlayersData
+1750549673088 - TCPClient: Added 0 uncovered components to snapshot
+1750549673088 - TCPClient: Components count from JSON: 145
+1750549673088 - TCPClient: Updated TUI from JSON snapshot
+1750549673427 - TCPClient: parseAndApplySnapshot called with JSON length: 457
+1750549673477 - TCPClient: Skipping clearPlayers in Ship Building state with 3 players
+1750549673477 - TCPClient: Created snapshot with 3 players in allPlayersData
+1750549673477 - TCPClient: Added 0 uncovered components to snapshot
+1750549673477 - TCPClient: Components count from JSON: 145
+1750549673477 - TCPClient: Updated TUI from JSON snapshot
+1750549673768 - TCPClient: parseAndApplySnapshot called with JSON length: 457
+1750549673819 - TCPClient: Skipping clearPlayers in Ship Building state with 3 players
+1750549673819 - TCPClient: Created snapshot with 3 players in allPlayersData
+1750549673819 - TCPClient: Added 0 uncovered components to snapshot
+1750549673819 - TCPClient: Components count from JSON: 145
+1750549673820 - TCPClient: Updated TUI from JSON snapshot
+1750549674111 - TCPClient: parseAndApplySnapshot called with JSON length: 457
+1750549674173 - TCPClient: Skipping clearPlayers in Ship Building state with 3 players
+1750549674173 - TCPClient: Created snapshot with 3 players in allPlayersData
+1750549674173 - TCPClient: Added 0 uncovered components to snapshot
+1750549674173 - TCPClient: Components count from JSON: 145
+1750549674188 - TCPClient: Updated TUI from JSON snapshot
+1750549674487 - TCPClient: parseAndApplySnapshot called with JSON length: 430
+1750549674487 - TCPClient: Skipping clearPlayers in Ship Building state with 3 players
+1750549674487 - TCPClient: Created snapshot with 3 players in allPlayersData
+1750549674487 - TCPClient: Added 0 uncovered components to snapshot
+1750549674487 - TCPClient: Components count from JSON: 145
+1750549674487 - TCPClient: Updated TUI from JSON snapshot
+1750549674824 - TCPClient: parseAndApplySnapshot called with JSON length: 430
+1750549674824 - TCPClient: Skipping clearPlayers in Ship Building state with 3 players
+1750549674825 - TCPClient: Created snapshot with 3 players in allPlayersData
+1750549674825 - TCPClient: Added 0 uncovered components to snapshot
+1750549674825 - TCPClient: Components count from JSON: 145
+1750549674826 - TCPClient: Updated TUI from JSON snapshot
+1750549675112 - TCPClient: parseAndApplySnapshot called with JSON length: 430
+1750549675112 - TCPClient: Skipping clearPlayers in Ship Building state with 3 players
+1750549675112 - TCPClient: Created snapshot with 3 players in allPlayersData
+1750549675112 - TCPClient: Added 0 uncovered components to snapshot
+1750549675112 - TCPClient: Components count from JSON: 145
+1750549675112 - TCPClient: Updated TUI from JSON snapshot
+1750549675397 - TCPClient: parseAndApplySnapshot called with JSON length: 430
+1750549675397 - TCPClient: Skipping clearPlayers in Ship Building state with 3 players
+1750549675397 - TCPClient: Created snapshot with 3 players in allPlayersData
+1750549675397 - TCPClient: Added 0 uncovered components to snapshot
+1750549675397 - TCPClient: Components count from JSON: 145
+1750549675398 - TCPClient: Updated TUI from JSON snapshot
+1750549675738 - TCPClient: parseAndApplySnapshot called with JSON length: 430
+1750549675738 - TCPClient: Skipping clearPlayers in Ship Building state with 3 players
+1750549675738 - TCPClient: Created snapshot with 3 players in allPlayersData
+1750549675738 - TCPClient: Added 0 uncovered components to snapshot
+1750549675738 - TCPClient: Components count from JSON: 145
+1750549675739 - TCPClient: Updated TUI from JSON snapshot
+1750549676024 - TCPClient: parseAndApplySnapshot called with JSON length: 430
+1750549676024 - TCPClient: Skipping clearPlayers in Ship Building state with 3 players
+1750549676024 - TCPClient: Created snapshot with 3 players in allPlayersData
+1750549676024 - TCPClient: Added 0 uncovered components to snapshot
+1750549676024 - TCPClient: Components count from JSON: 145
+1750549676024 - TCPClient: Updated TUI from JSON snapshot
+1750549676309 - TCPClient: parseAndApplySnapshot called with JSON length: 430
+1750549676309 - TCPClient: Skipping clearPlayers in Ship Building state with 3 players
+1750549676309 - TCPClient: Created snapshot with 3 players in allPlayersData
+1750549676309 - TCPClient: Added 0 uncovered components to snapshot
+1750549676309 - TCPClient: Components count from JSON: 145
+1750549676310 - TCPClient: Updated TUI from JSON snapshot
+=== TCP Client started ===
+1750550734634 - TCPClient: Received GAME_STATE: No Action
+1750550734646 - TCPClient: Context ready? localGame=true, associatedPlayer=true, gameContextSet=true
+1750550734647 - TCPClient: Context ready, applying state: No Action
+1750550734707 - TCPClient: TUI updated, current state: No Action
+1750550749474 - Processing playerJoined for: gre
+1750550749474 - Current localGame connected players: 1
+1750550749479 - Added mock player gre, connected players: 2
+1750550749480 - All connected players: [OtherPlayer, gre]
+1750550749484 - Created manual snapshot with 2 players: [OtherPlayer, gre]
+1750550749506 - Updated TUI with manual snapshot
+=== TCP Client started ===
+1750550749546 - TCPClient: Received GAME_STATE: No Action
+1750550749551 - TCPClient: Context ready? localGame=true, associatedPlayer=true, gameContextSet=true
+1750550749551 - TCPClient: Context ready, applying state: No Action
+1750550749557 - TCPClient: parseAndApplySnapshot called with JSON length: 219
+1750550749557 - TCPClient: Skipping clearPlayers in No Action state with 2 players
+1750550749557 - TCPClient: Created snapshot with 3 players in allPlayersData
+1750550749584 - TCPClient: Updated TUI from JSON snapshot
+1750550749584 - TCPClient: parseAndApplySnapshot called with JSON length: 219
+1750550749585 - TCPClient: Skipping clearPlayers in No Action state with 3 players
+1750550749585 - TCPClient: Created snapshot with 3 players in allPlayersData
+1750550749585 - TCPClient: Updated TUI from JSON snapshot
+1750550749604 - TCPClient: TUI updated, current state: No Action
+=== TCP Client started ===
+1750551009575 - TCPClient: Received GAME_STATE: No Action
+1750551009587 - TCPClient: Context ready? localGame=true, associatedPlayer=true, gameContextSet=true
+1750551009587 - TCPClient: Context ready, applying state: No Action
+1750551009637 - TCPClient: TUI updated, current state: No Action
+1750551020827 - Processing playerJoined for: gre
+1750551020827 - Current localGame connected players: 0
+1750551020828 - Created manual snapshot with 0 players: []
+1750551020835 - Updated TUI with manual snapshot
+1750551020835 - TCPClient: parseAndApplySnapshot called with JSON length: 219
+1750551020839 - TCPClient: Created snapshot with 1 players in allPlayersData
+1750551020842 - TCPClient: Updated TUI from JSON snapshot
+1750551020842 - TCPClient: parseAndApplySnapshot called with JSON length: 219
+1750551020842 - TCPClient: Created snapshot with 1 players in allPlayersData
+1750551020842 - TCPClient: Updated TUI from JSON snapshot
+=== TCP Client started ===
+1750551020899 - TCPClient: Received GAME_STATE: No Action
+1750551020902 - TCPClient: Context ready? localGame=true, associatedPlayer=true, gameContextSet=true
+1750551020902 - TCPClient: Context ready, applying state: No Action
+1750551020953 - TCPClient: TUI updated, current state: No Action
+=== TCP Client started ===
+1750551318714 - TCPClient: Received GAME_STATE: No Action
+1750551318724 - TCPClient: Context ready? localGame=true, associatedPlayer=true, gameContextSet=true
+1750551318724 - TCPClient: Context ready, applying state: No Action
+1750551318775 - TCPClient: TUI updated, current state: No Action
+1750551331138 - Processing playerJoined for: gre
+1750551331138 - Current localGame connected players: 0
+1750551331138 - Created manual snapshot with 0 players: []
+1750551331162 - Updated TUI with manual snapshot
+1750551331162 - TCPClient: parseAndApplySnapshot called with JSON length: 218
+1750551331163 - TCPClient: otherPlayersStr from JSON: [{"nickname":"gre"
+1750551331164 - TCPClient: Created snapshot with 1 players in allPlayersData
+1750551331167 - TCPClient: Updated TUI from JSON snapshot
+1750551331167 - TCPClient: parseAndApplySnapshot called with JSON length: 218
+1750551331167 - TCPClient: otherPlayersStr from JSON: [{"nickname":"gre"
+1750551331168 - TCPClient: Created snapshot with 1 players in allPlayersData
+1750551331168 - TCPClient: Updated TUI from JSON snapshot
+=== TCP Client started ===
+1750551331210 - TCPClient: Received GAME_STATE: No Action
+1750551331213 - TCPClient: Context ready? localGame=true, associatedPlayer=true, gameContextSet=true
+1750551331213 - TCPClient: Context ready, applying state: No Action
+1750551331264 - TCPClient: TUI updated, current state: No Action
+=== TCP Client started ===
+1750551806639 - TCPClient: Received GAME_STATE: No Action
+1750551806649 - TCPClient: Context ready? localGame=true, associatedPlayer=true, gameContextSet=true
+1750551806649 - TCPClient: Context ready, applying state: No Action
+1750551806701 - TCPClient: TUI updated, current state: No Action
+1750551819699 - Processing playerJoined for: gre
+1750551819699 - Current localGame connected players: 0
+1750551819699 - Created manual snapshot with 0 players: []
+1750551819742 - Updated TUI with manual snapshot
+1750551819743 - TCPClient: parseAndApplySnapshot called with JSON length: 219
+1750551819745 - TCPClient: Added current player ale to localGame
+1750551819745 - TCPClient: otherPlayersStr from JSON: [{"nickname":"gre","color":"green"}]
+1750551819745 - TCPClient: playersContent: {"nickname":"gre","color":"green"}
+1750551819746 - TCPClient: Adding player from JSON: {"nickname":"gre","color":"green"}
+1750551819747 - TCPClient: Successfully added player gre to localGame. Total players: 2
+1750551819750 - TCPClient: Created snapshot with 2 players in allPlayersData
+1750551819782 - TCPClient: Updated TUI from JSON snapshot
+1750551819783 - TCPClient: parseAndApplySnapshot called with JSON length: 219
+1750551819783 - TCPClient: otherPlayersStr from JSON: [{"nickname":"gre","color":"green"}]
+1750551819783 - TCPClient: playersContent: {"nickname":"gre","color":"green"}
+1750551819783 - TCPClient: Adding player from JSON: {"nickname":"gre","color":"green"}
+1750551819784 - TCPClient: Player gre already exists, skipping
+1750551819784 - TCPClient: Created snapshot with 2 players in allPlayersData
+1750551819785 - TCPClient: Updated TUI from JSON snapshot
+=== TCP Client started ===
+1750551819802 - TCPClient: Received GAME_STATE: No Action
+1750551819809 - TCPClient: Context ready? localGame=true, associatedPlayer=true, gameContextSet=true
+1750551819810 - TCPClient: Context ready, applying state: No Action
+1750551819867 - TCPClient: TUI updated, current state: No Action
+=== TCP Client started ===
+1750552092417 - TCPClient: Received GAME_STATE: No Action
+1750552092428 - TCPClient: Context ready? localGame=true, associatedPlayer=true, gameContextSet=true
+1750552092428 - TCPClient: Context ready, applying state: No Action
+1750552092479 - TCPClient: TUI updated, current state: No Action
+1750552104705 - Processing playerJoined for: gre
+1750552104706 - Current localGame connected players: 0
+1750552104706 - Created manual snapshot with 0 players: []
+1750552104780 - Updated TUI with manual snapshot
+1750552104780 - TCPClient: parseAndApplySnapshot called with JSON length: 219
+1750552104784 - TCPClient: Added current player ale to localGame
+1750552104784 - TCPClient: otherPlayersStr from JSON: [{"nickname":"gre","color":"green"}]
+1750552104784 - TCPClient: playersContent: {"nickname":"gre","color":"green"}
+1750552104784 - TCPClient: Adding player from JSON: {"nickname":"gre","color":"green"}
+1750552104787 - TCPClient: Successfully added player gre to localGame. Total players: 2
+1750552104794 - TCPClient: Created snapshot with 2 players in allPlayersData
+1750552104801 - TCPClient: Updated TUI from JSON snapshot
+1750552104801 - TCPClient: parseAndApplySnapshot called with JSON length: 219
+1750552104801 - TCPClient: otherPlayersStr from JSON: [{"nickname":"gre","color":"green"}]
+1750552104801 - TCPClient: playersContent: {"nickname":"gre","color":"green"}
+1750552104801 - TCPClient: Adding player from JSON: {"nickname":"gre","color":"green"}
+1750552104801 - TCPClient: Player gre already exists, skipping
+1750552104801 - TCPClient: Created snapshot with 2 players in allPlayersData
+1750552104822 - TCPClient: Updated TUI from JSON snapshot
+=== TCP Client started ===
+1750552104841 - TCPClient: Received GAME_STATE: No Action
+1750552104853 - TCPClient: Context ready? localGame=true, associatedPlayer=true, gameContextSet=true
+1750552104853 - TCPClient: Context ready, applying state: No Action
+1750552104904 - TCPClient: TUI updated, current state: No Action
+=== TCP Client started ===
+1750552292160 - TCPClient: Received GAME_STATE: No Action
+1750552292171 - TCPClient: Context ready? localGame=true, associatedPlayer=true, gameContextSet=true
+1750552292171 - TCPClient: Context ready, applying state: No Action
+1750552292223 - TCPClient: TUI updated, current state: No Action
+1750552304107 - Processing playerJoined for: gre
+1750552304107 - Current localGame connected players: 0
+1750552304108 - Created manual snapshot with 0 players: []
+1750552304146 - Updated TUI with manual snapshot
+1750552304147 - TCPClient: parseAndApplySnapshot called with JSON length: 219
+1750552304149 - TCPClient: Added current player ale to localGame
+1750552304149 - TCPClient: otherPlayersStr from JSON: [{"nickname":"gre","color":"green"}]
+1750552304149 - TCPClient: playersContent: {"nickname":"gre","color":"green"}
+1750552304149 - TCPClient: Adding player from JSON: {"nickname":"gre","color":"green"}
+1750552304151 - TCPClient: Successfully added player gre to localGame. Total players: 2
+1750552304153 - TCPClient: Created snapshot with 2 players in allPlayersData
+1750552304157 - TCPClient: Updated TUI from JSON snapshot
+1750552304157 - TCPClient: parseAndApplySnapshot called with JSON length: 219
+1750552304157 - TCPClient: otherPlayersStr from JSON: [{"nickname":"gre","color":"green"}]
+1750552304157 - TCPClient: playersContent: {"nickname":"gre","color":"green"}
+1750552304157 - TCPClient: Adding player from JSON: {"nickname":"gre","color":"green"}
+1750552304157 - TCPClient: Player gre already exists, skipping
+1750552304158 - TCPClient: Created snapshot with 2 players in allPlayersData
+1750552304158 - TCPClient: Updated TUI from JSON snapshot
+=== TCP Client started ===
+1750552304198 - TCPClient: Received GAME_STATE: No Action
+1750552304203 - TCPClient: Context ready? localGame=true, associatedPlayer=true, gameContextSet=true
+1750552304203 - TCPClient: Context ready, applying state: No Action
+1750552304255 - TCPClient: TUI updated, current state: No Action
+1750552317067 - TCPClient: Received GAME_STATE: Ship Building
+1750552317067 - TCPClient: Received GAME_STATE: Ship Building
+1750552317067 - TCPClient: Context ready? localGame=true, associatedPlayer=true, gameContextSet=true
+1750552317067 - TCPClient: Context ready, applying state: Ship Building
+1750552317067 - TCPClient: Context ready? localGame=true, associatedPlayer=true, gameContextSet=true
+1750552317067 - TCPClient: Context ready, applying state: Ship Building
+1750552317118 - TCPClient: TUI updated, current state: Ship Building
+1750552317118 - TCPClient: TUI updated, current state: Ship Building
+1750552317118 - TCPClient: parseAndApplySnapshot called with JSON length: 424
+1750552317118 - TCPClient: otherPlayersStr from JSON: [{"nickname":"gre","color":"green"}]
+1750552317118 - TCPClient: playersContent: {"nickname":"gre","color":"green"}
+1750552317118 - TCPClient: Adding player from JSON: {"nickname":"gre","color":"green"}
+1750552317118 - TCPClient: parseAndApplySnapshot called with JSON length: 424
+1750552317119 - TCPClient: Player gre already exists, skipping
+1750552317119 - TCPClient: Created snapshot with 2 players in allPlayersData
+1750552317121 - TCPClient: Added current player gre to localGame
+1750552317121 - TCPClient: Added 5 uncovered components to snapshot
+1750552317121 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750552317121 - TCPClient: Components count from JSON: 148
+1750552317121 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750552317121 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750552317122 - TCPClient: Successfully added player ale to localGame. Total players: 2
+1750552317124 - TCPClient: Created snapshot with 2 players in allPlayersData
+1750552317126 - TCPClient: Added 5 uncovered components to snapshot
+1750552317126 - TCPClient: Components count from JSON: 148
+1750552317131 - TCPClient: Updated TUI from JSON snapshot
+1750552317154 - TCPClient: Updated TUI from JSON snapshot
+=== TCP Client started ===
+1750552735707 - TCPClient: Received GAME_STATE: No Action
+1750552735710 - TCPClient: Context ready? localGame=true, associatedPlayer=true, gameContextSet=true
+1750552735710 - TCPClient: Context ready, applying state: No Action
+1750552735763 - TCPClient: TUI updated, current state: No Action
+1750552759030 - Processing playerJoined for: gre
+1750552759030 - Current localGame connected players: 0
+1750552759030 - Created manual snapshot with 0 players: []
+1750552759036 - Updated TUI with manual snapshot
+1750552759037 - TCPClient: parseAndApplySnapshot called with JSON length: 219
+1750552759038 - TCPClient: Added current player ale to localGame
+1750552759038 - TCPClient: otherPlayersStr from JSON: [{"nickname":"gre","color":"green"}]
+1750552759039 - TCPClient: playersContent: {"nickname":"gre","color":"green"}
+1750552759039 - TCPClient: Adding player from JSON: {"nickname":"gre","color":"green"}
+1750552759046 - TCPClient: Successfully added player gre to localGame. Total players: 2
+1750552759050 - TCPClient: Created snapshot with 2 players in allPlayersData
+1750552759069 - TCPClient: Updated TUI from JSON snapshot
+1750552759069 - TCPClient: parseAndApplySnapshot called with JSON length: 219
+1750552759069 - TCPClient: otherPlayersStr from JSON: [{"nickname":"gre","color":"green"}]
+1750552759069 - TCPClient: playersContent: {"nickname":"gre","color":"green"}
+1750552759069 - TCPClient: Adding player from JSON: {"nickname":"gre","color":"green"}
+1750552759069 - TCPClient: Player gre already exists, skipping
+1750552759069 - TCPClient: Created snapshot with 2 players in allPlayersData
+1750552759070 - TCPClient: Updated TUI from JSON snapshot
+=== TCP Client started ===
+1750552759106 - TCPClient: Received GAME_STATE: No Action
+1750552759110 - TCPClient: Context ready? localGame=true, associatedPlayer=true, gameContextSet=true
+1750552759110 - TCPClient: Context ready, applying state: No Action
+1750552759161 - TCPClient: TUI updated, current state: No Action
+=== TCP Client started ===
+1750553160413 - TCPClient: Received GAME_STATE: No Action
+1750553160416 - TCPClient: Context ready? localGame=true, associatedPlayer=true, gameContextSet=true
+1750553160416 - TCPClient: Context ready, applying state: No Action
+1750553160468 - TCPClient: TUI updated, current state: No Action
+1750553182955 - Processing playerJoined for: gre
+1750553182955 - Current localGame connected players: 0
+1750553182955 - Created manual snapshot with 0 players: []
+1750553182955 - Updated TUI with manual snapshot
+1750553182956 - TCPClient: parseAndApplySnapshot called with JSON length: 219
+1750553182957 - TCPClient: Added current player ale to localGame
+1750553182957 - TCPClient: otherPlayersStr from JSON: [{"nickname":"gre","color":"green"}]
+1750553182958 - TCPClient: playersContent: {"nickname":"gre","color":"green"}
+1750553182958 - TCPClient: Adding player from JSON: {"nickname":"gre","color":"green"}
+1750553182960 - TCPClient: Successfully added player gre to localGame. Total players: 2
+1750553182962 - TCPClient: Created snapshot with 2 players in allPlayersData
+1750553182965 - TCPClient: Updated TUI from JSON snapshot
+1750553182966 - TCPClient: parseAndApplySnapshot called with JSON length: 219
+1750553182966 - TCPClient: otherPlayersStr from JSON: [{"nickname":"gre","color":"green"}]
+1750553182966 - TCPClient: playersContent: {"nickname":"gre","color":"green"}
+1750553182966 - TCPClient: Adding player from JSON: {"nickname":"gre","color":"green"}
+1750553182966 - TCPClient: Player gre already exists, skipping
+1750553182967 - TCPClient: Created snapshot with 2 players in allPlayersData
+1750553182967 - TCPClient: Updated TUI from JSON snapshot
+=== TCP Client started ===
+1750553183031 - TCPClient: Received GAME_STATE: No Action
+1750553183044 - TCPClient: Context ready? localGame=true, associatedPlayer=true, gameContextSet=true
+1750553183044 - TCPClient: Context ready, applying state: No Action
+1750553183095 - TCPClient: TUI updated, current state: No Action
+=== TCP Client started ===
+1750553357833 - TCPClient: Received GAME_STATE: No Action
+1750553357837 - TCPClient: Context ready? localGame=true, associatedPlayer=true, gameContextSet=true
+1750553357837 - TCPClient: Context ready, applying state: No Action
+1750553357888 - TCPClient: TUI updated, current state: No Action
+1750553371403 - Processing playerJoined for: gre
+1750553371403 - Current localGame connected players: 0
+1750553371403 - Created manual snapshot with 0 players: []
+1750553371404 - Updated TUI with manual snapshot
+1750553371405 - TCPClient: parseAndApplySnapshot called with JSON length: 219
+1750553371407 - TCPClient: Added current player ale to localGame
+1750553371408 - TCPClient: otherPlayersStr from JSON: [{"nickname":"gre","color":"green"}]
+1750553371410 - TCPClient: playersContent: {"nickname":"gre","color":"green"}
+1750553371411 - TCPClient: Adding player from JSON: {"nickname":"gre","color":"green"}
+1750553371418 - TCPClient: Successfully added player gre to localGame. Total players: 2
+1750553371421 - TCPClient: Created snapshot with 2 players in allPlayersData
+1750553371446 - TCPClient: Updated TUI from JSON snapshot
+1750553371446 - TCPClient: parseAndApplySnapshot called with JSON length: 219
+1750553371446 - TCPClient: otherPlayersStr from JSON: [{"nickname":"gre","color":"green"}]
+1750553371446 - TCPClient: playersContent: {"nickname":"gre","color":"green"}
+1750553371446 - TCPClient: Adding player from JSON: {"nickname":"gre","color":"green"}
+1750553371447 - TCPClient: Player gre already exists, skipping
+1750553371447 - TCPClient: Created snapshot with 2 players in allPlayersData
+1750553371448 - TCPClient: Updated TUI from JSON snapshot
+=== TCP Client started ===
+1750553371503 - TCPClient: Received GAME_STATE: No Action
+1750553371507 - TCPClient: Context ready? localGame=true, associatedPlayer=true, gameContextSet=true
+1750553371507 - TCPClient: Context ready, applying state: No Action
+1750553371558 - TCPClient: TUI updated, current state: No Action
+=== TCP Client started ===
+1750553482391 - TCPClient: Received GAME_STATE: No Action
+1750553482394 - TCPClient: Context ready? localGame=true, associatedPlayer=true, gameContextSet=true
+1750553482395 - TCPClient: Context ready, applying state: No Action
+1750553482447 - TCPClient: TUI updated, current state: No Action
+1750553493061 - Processing playerJoined for: gre
+1750553493061 - Current localGame connected players: 0
+1750553493062 - Created manual snapshot with 0 players: []
+1750553493066 - Updated TUI with manual snapshot
+1750553493067 - TCPClient: parseAndApplySnapshot called with JSON length: 219
+1750553493068 - TCPClient: Added current player ale to localGame
+1750553493068 - TCPClient: otherPlayersStr from JSON: [{"nickname":"gre","color":"green"}]
+1750553493068 - TCPClient: playersContent: {"nickname":"gre","color":"green"}
+1750553493068 - TCPClient: Adding player from JSON: {"nickname":"gre","color":"green"}
+1750553493078 - TCPClient: Successfully added player gre to localGame. Total players: 2
+1750553493081 - TCPClient: Created snapshot with 2 players in allPlayersData
+1750553493103 - TCPClient: Updated TUI from JSON snapshot
+1750553493103 - TCPClient: parseAndApplySnapshot called with JSON length: 219
+1750553493103 - TCPClient: otherPlayersStr from JSON: [{"nickname":"gre","color":"green"}]
+1750553493103 - TCPClient: playersContent: {"nickname":"gre","color":"green"}
+1750553493103 - TCPClient: Adding player from JSON: {"nickname":"gre","color":"green"}
+1750553493103 - TCPClient: Player gre already exists, skipping
+1750553493103 - TCPClient: Created snapshot with 2 players in allPlayersData
+1750553493103 - TCPClient: Updated TUI from JSON snapshot
+=== TCP Client started ===
+1750553493141 - TCPClient: Received GAME_STATE: No Action
+1750553493145 - TCPClient: Context ready? localGame=true, associatedPlayer=true, gameContextSet=true
+1750553493145 - TCPClient: Context ready, applying state: No Action
+1750553493196 - TCPClient: TUI updated, current state: No Action
