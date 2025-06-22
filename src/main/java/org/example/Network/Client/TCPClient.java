@@ -15,10 +15,12 @@ import org.example.Components.Component;
 import org.example.Components.DoubleEngine;
 import org.example.Components.SingleEngine;
 import org.example.Game;
-import org.example.Network.DTO.ComponentData;
+import org.example.Network.DTO.Component.ComponentData;
+import org.example.Network.DTO.Component.ComponentDataFactory;
 import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Network.DTO.PlayerShipData;
 import org.example.Network.DTO.ShipBuildingStateSnapshot;
+import org.example.Network.DTO.Component.EmptyData;
 import org.example.Player;
 import org.example.View.TUI.TUIController;
 import org.example.View.ViewController;
@@ -640,14 +642,8 @@ public class TCPClient {
     private ComponentData convertComponentToData(org.example.Components.Component component) {
         if (component == null) return null;
 
-        ComponentData componentData = new ComponentData();
-        componentData.setType(component.getClass().getSimpleName());
-        componentData.setId(component.getId());
-        componentData.setFrontConnection(component.getFront().toString());
-        componentData.setRightConnection(component.getRight().toString());
-        componentData.setBackConnection(component.getBack().toString());
-        componentData.setLeftConnection(component.getLeft().toString());
-        return componentData;
+        // Usa la factory per creare il DTO appropriato
+        return ComponentDataFactory.createComponentData(component);
     }
 
     private List<ComponentData> parseUncoveredComponents(String uncoveredComponentsStr) {
@@ -693,9 +689,8 @@ public class TCPClient {
                 if (type != null && idStr != null) {
                     try {
                         int id = Integer.parseInt(idStr);
-                        ComponentData componentData = new ComponentData();
-                        componentData.setType(type);
-                        componentData.setId(id);
+                        // Usa EmptyData per creare un DTO generico
+                        ComponentData componentData = new EmptyData(id, type, true);
                         componentData.setFrontConnection("SMOOTH");
                         componentData.setRightConnection("SMOOTH");
                         componentData.setBackConnection("SMOOTH");

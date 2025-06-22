@@ -1,5 +1,7 @@
 package org.example.Network.DTO;
 
+import org.example.Network.DTO.Component.ComponentData;
+
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.HashMap;

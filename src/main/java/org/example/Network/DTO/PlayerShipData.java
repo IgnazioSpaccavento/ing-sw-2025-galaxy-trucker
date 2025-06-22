@@ -1,5 +1,7 @@
 package org.example.Network.DTO;
 
+import org.example.Network.DTO.Component.ComponentData;
+
 import java.awt.Color;
 import java.io.Serializable;
 import java.util.Arrays;
