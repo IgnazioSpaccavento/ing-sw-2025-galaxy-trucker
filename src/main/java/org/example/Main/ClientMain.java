@@ -46,7 +46,7 @@ public class ClientMain {
 
         try {
             if (useGUI) {
-                Thread guiThread = new Thread(GUIView::launchGUI);
+                Thread guiThread = new Thread(() -> GUIView.launchGUI(args));
                 guiThread.setDaemon(true);
                 guiThread.start();
 

@@ -6,7 +6,8 @@
     "bottomConnector": "D",
     "leftConnector": "SM",
     "@type": "battery",
-    "chargeSlotCount": 2
+    "chargeSlotCount": 2,
+    "imagePath": "/images/1.jpg"
   },
   {
     "id": 2,
@@ -15,7 +16,8 @@
     "bottomConnector": "SM",
     "leftConnector": "SM",
     "@type": "battery",
-    "chargeSlotCount": 2
+    "chargeSlotCount": 2,
+    "imagePath": "/images/2.jpg"
   },
   {
     "id": 3,
@@ -24,7 +26,8 @@
     "bottomConnector": "S",
     "leftConnector": "SM",
     "@type": "battery",
-    "chargeSlotCount": 2
+    "chargeSlotCount": 2,
+    "imagePath": "/images/3.jpg"
   },
   {
     "id": 4,
@@ -33,7 +36,8 @@
     "bottomConnector": "D",
     "leftConnector": "S",
     "@type": "battery",
-    "chargeSlotCount": 2
+    "chargeSlotCount": 2,
+    "imagePath": "/images/4.jpg"
   },
   {
     "id": 5,
@@ -42,7 +46,8 @@
     "bottomConnector": "SM",
     "leftConnector": "S",
     "@type": "battery",
-    "chargeSlotCount": 2
+    "chargeSlotCount": 2,
+    "imagePath": "/images/5.jpg"
   },
   {
     "id": 6,
@@ -51,7 +56,8 @@
     "bottomConnector": "S",
     "leftConnector": "S",
     "@type": "battery",
-    "chargeSlotCount": 2
+    "chargeSlotCount": 2,
+    "imagePath": "/images/6.jpg"
   },
   {
     "id": 7,
@@ -60,7 +66,8 @@
     "bottomConnector": "D",
     "leftConnector": "D",
     "@type": "battery",
-    "chargeSlotCount": 2
+    "chargeSlotCount": 2,
+    "imagePath": "/images/7.jpg"
   },
   {
     "id": 8,
@@ -69,7 +76,8 @@
     "bottomConnector": "SM",
     "leftConnector": "U",
     "@type": "battery",
-    "chargeSlotCount": 2
+    "chargeSlotCount": 2,
+    "imagePath": "/images/8.jpg"
   },
   {
     "id": 9,
@@ -78,7 +86,8 @@
     "bottomConnector": "SM",
     "leftConnector": "U",
     "@type": "battery",
-    "chargeSlotCount": 2
+    "chargeSlotCount": 2,
+    "imagePath": "/images/9.jpg"
   },
   {
     "id": 10,
@@ -87,7 +96,8 @@
     "bottomConnector": "SM",
     "leftConnector": "U",
     "@type": "battery",
-    "chargeSlotCount": 2
+    "chargeSlotCount": 2,
+    "imagePath": "/images/10.jpg"
   },
   {
     "id": 11,
@@ -96,7 +106,8 @@
     "bottomConnector": "SM",
     "leftConnector": "U",
     "@type": "battery",
-    "chargeSlotCount": 2
+    "chargeSlotCount": 2,
+    "imagePath": "/images/11.jpg"
   },
   {
     "id": 12,
@@ -105,7 +116,8 @@
     "bottomConnector": "D",
     "leftConnector": "SM",
     "@type": "battery",
-    "chargeSlotCount": 3
+    "chargeSlotCount": 3,
+    "imagePath": "/images/12.jpg"
   },
   {
     "id": 13,
@@ -114,7 +126,8 @@
     "bottomConnector": "D",
     "leftConnector": "SM",
     "@type": "battery",
-    "chargeSlotCount": 3
+    "chargeSlotCount": 3,
+    "imagePath": "/images/13.jpg"
   },
   {
     "id": 14,
@@ -123,7 +136,8 @@
     "bottomConnector": "SM",
     "leftConnector": "SM",
     "@type": "battery",
-    "chargeSlotCount": 3
+    "chargeSlotCount": 3,
+    "imagePath": "/images/14.jpg"
   },
   {
     "id": 15,
@@ -132,7 +146,8 @@
     "bottomConnector": "SM",
     "leftConnector": "SM",
     "@type": "battery",
-    "chargeSlotCount": 3
+    "chargeSlotCount": 3,
+    "imagePath": "/images/15.jpg"
   },
   {
     "id": 16,
@@ -141,7 +156,8 @@
     "bottomConnector": "S",
     "leftConnector": "SM",
     "@type": "battery",
-    "chargeSlotCount": 3
+    "chargeSlotCount": 3,
+    "imagePath": "/images/16.jpg"
   },
   {
     "id": 17,
@@ -150,6 +166,7 @@
     "bottomConnector": "SM",
     "leftConnector": "S",
     "@type": "battery",
-    "chargeSlotCount": 3
+    "chargeSlotCount": 3,
+    "imagePath": "/images/17.jpg"
   }
 ]

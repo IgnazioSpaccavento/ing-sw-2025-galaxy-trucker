@@ -52,10 +52,12 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
     private Game localGame;
     private boolean tuiSetupDone = false;
     private boolean isConnected = false;
+    private String initialGameName;
+    private String initialNickname;
 
     private static final long STANDARD_SYNC_DELAY = 100;
     private final Timer syncTimer;
-    
+
     // Helper classes
     private final SnapshotSynchronizer synchronizer;
     private final DataConverter dataConverter;
@@ -509,7 +511,7 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
                 // Per altre azioni, programma una sincronizzazione con un breve delay
                 scheduleDelayedSyncWithDelay(STANDARD_SYNC_DELAY);
             }
-            
+
             if (ui instanceof TUIController) {
                 ((TUIController) ui).onPlayerAction(playerNick, action, details);
             }
@@ -524,7 +526,7 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
 
             // Le modifiche alla nave richiedono sempre sincronizzazione immediata
             performImmediateSync();
-            
+
             if (ui instanceof TUIController) {
                 ((TUIController) ui).onShipUpdated(playerNick);
             }
@@ -540,7 +542,7 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
             // Gli aggiornamenti dei componenti richiedono sempre sincronizzazione immediata
             // perché possono modificare gli uncovered components
             performImmediateSync();
-            
+
             if (ui instanceof TUIController) {
                 ((TUIController) ui).onComponentsUpdated();
             }
@@ -584,7 +586,7 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
 
             synchronizer.performImmediateSync(gameName, associatedPlayer, localGame);
             ui.setGameContext(localGame, associatedPlayer);
-            
+
             // Passa lo snapshot iniziale al TUIController
             if (snapshot != null) {
                 TUIController tuiController = (TUIController) ui;
@@ -635,7 +637,7 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
         Color pColor = dataConverter.getColorFromString(color);
         this.associatedPlayer = new Player(nick, pColor, level);
         ui.displayMessage("Player associated: " + nick + " (" + color + ", Level " + level + ")");
-        
+
         // Forza sincronizzazione immediata per evitare frame di transizione malformati
         // dopo l'associazione del player
         performImmediateSync();
@@ -753,14 +755,30 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
      */
     private boolean shouldForceSyncForAction(String action) {
         return action != null && (
-            action.contains("takeComponent") ||
-            action.contains("putComponent") ||
-            action.contains("leaveComponent") ||
-            action.contains("takeUncoveredComponent") ||
-            action.contains("bookComponent") ||
-            action.contains("throwComponent") ||
-            action.contains("ready") ||
-            action.contains("finishShip")
+                action.contains("takeComponent") ||
+                        action.contains("putComponent") ||
+                        action.contains("leaveComponent") ||
+                        action.contains("takeUncoveredComponent") ||
+                        action.contains("bookComponent") ||
+                        action.contains("throwComponent") ||
+                        action.contains("ready") ||
+                        action.contains("finishShip")
         );
+    }
+
+    public void setInitialGameName(String initialGameName) throws RemoteException {
+        this.initialGameName = initialGameName;
+    }
+
+    public void setInitialNickname(String initialNickname) throws RemoteException {
+        this.initialNickname = initialNickname;
+    }
+
+    public String getInitialGameName() throws RemoteException {
+        return initialGameName;
+    }
+
+    public String getInitialNickname() throws RemoteException {
+        return initialNickname;
     }
 }

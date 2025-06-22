@@ -1,0 +1,265 @@
+package org.example.View.GUI;
+
+import java.io.Serializable;
+import java.rmi.RemoteException;
+import java.util.List;
+
+import org.example.Network.Client.RMIClient;
+import org.example.Network.Client.VirtualView;
+import org.example.View.ViewController;
+
+public class GUIVirtualView implements VirtualView, Serializable {
+
+    private static final long serialVersionUID = 1L;
+
+    private transient GUIController guiController;
+    private transient ViewController viewController;
+    private final RMIClient rmiClient;
+
+    public GUIVirtualView(GUIController guiController, RMIClient rmiClient) {
+        this.guiController = guiController;
+        this.viewController = guiController;
+        this.rmiClient = rmiClient;
+    }
+
+    @Override
+    public void associatePlayer(String nick, String color, int level) throws RemoteException {
+        guiController.displayMessage("Player associated: " + nick + " with color " + color + " and level " + level);
+    }
+
+    @Override
+    public int chooseMode() throws RemoteException {
+        guiController.displayMessage("Server requested mode selection");
+
+        int mode = guiController.selectedMode + 1;
+        guiController.displayMessage("Using mode: " + (mode == 1 ? "Create new game" : "Join existing game"));
+        return mode;
+    }
+
+    @Override
+    public void ping() throws RemoteException {
+    }
+
+    @Override
+    public void receiveError(String err) throws RemoteException {
+        guiController.displayError(err);
+    }
+
+    @Override
+    public void receiveMessage(String message) throws RemoteException {
+        guiController.displayMessage(message);
+    }
+
+    @Override
+    public void run() throws RemoteException {
+    }
+
+    @Override
+    public String selectColor(List<String> availableColors) throws RemoteException {
+        guiController.displayMessage("Server requested color selection");
+
+        if (availableColors != null && !availableColors.isEmpty()) {
+
+            String savedColor = null;
+            try {
+                savedColor = org.example.View.GUI.GUIController.SELECTED_COLOR_CACHE;
+            } catch (Exception e) {
+                System.err.println("Could not access SELECTED_COLOR_CACHE: " + e.getMessage());
+            }
+
+            if (savedColor != null) {
+                String colorCode = mapColorNameToCode(savedColor);
+                if (colorCode != null && availableColors.contains(colorCode)) {
+                    guiController.displayMessage("Server requested color selection (using static cache: " + savedColor + ")");
+                    return colorCode;
+                }
+            }
+
+            String controllerColor = guiController.getSelectedColor();
+
+            if (controllerColor != null) {
+                String colorCode = mapColorNameToCode(controllerColor);
+                if (colorCode != null && availableColors.contains(colorCode)) {
+                    guiController.displayMessage("Server requested color selection (using controller: " + controllerColor + ")");
+                    return colorCode;
+                }
+            }
+
+            String fallbackColor;
+            if (availableColors.size() > 1 && availableColors.contains("r")) {
+                fallbackColor = availableColors.stream()
+                        .filter(color -> !"r".equals(color))
+                        .findFirst()
+                        .orElse(availableColors.get(0));
+            } else {
+                fallbackColor = availableColors.get(0);
+            }
+
+            String fallbackColorName = mapColorCodeToName(fallbackColor);
+            guiController.displayMessage("Server requested color selection (using fallback: " + fallbackColorName + ")");
+            return fallbackColor;
+        }
+
+        return "r";
+    }
+
+    private String mapColorNameToCode(String colorName) {
+        if (colorName == null) return null;
+        return switch (colorName) {
+            case "red" -> "r";
+            case "blue" -> "b";
+            case "green" -> "g";
+            case "yellow" -> "y";
+            default -> null;
+        };
+    }
+
+    private String mapColorCodeToName(String colorCode) {
+        if (colorCode == null) return "unknown";
+        return switch (colorCode) {
+            case "r" -> "red";
+            case "b" -> "blue";
+            case "g" -> "green";
+            case "y" -> "yellow";
+            default -> colorCode;
+        };
+    }
+
+    @Override
+    public String selectGame() throws RemoteException {
+        if (rmiClient != null && rmiClient.getInitialGameName() != null) {
+            String gameName = rmiClient.getInitialGameName();
+            guiController.displayMessage("Server requested game selection (using RMI client: " + gameName + ")");
+            return gameName;
+        }
+
+        if (guiController.getCurrentGameName() != null) {
+            String gameName = guiController.getCurrentGameName();
+            guiController.displayMessage("Server requested game selection (using currentGameName: " + gameName + ")");
+            return gameName;
+        }
+
+        guiController.displayError("No game name available for selection");
+        throw new RemoteException("No game name available");
+    }
+
+    public void updateController(GUIController newController) {
+        this.guiController = newController;
+        this.viewController = newController;
+    }
+
+    public String selectGameName() throws RemoteException {
+        guiController.displayMessage("Server requested game name");
+        if (rmiClient != null && rmiClient.getInitialGameName() != null && !rmiClient.getInitialGameName().isEmpty()) {
+            guiController.displayMessage("Server requested game name (using RMIClient: " + rmiClient.getInitialGameName() + ")");
+            return rmiClient.getInitialGameName();
+        }
+        String gameName = guiController.getUserInput("game name");
+        if (gameName != null && !gameName.trim().isEmpty()) {
+            guiController.displayMessage("Server requested game name (using input: " + gameName + ")");
+            return gameName.trim();
+        }
+        guiController.displayError("No game name provided");
+        return "Game" + System.currentTimeMillis() % 1000;
+    }
+
+    @Override
+    public int selectLevel() throws RemoteException {
+        guiController.displayMessage("Server requested level selection");
+
+        if (guiController.level1Button != null && guiController.level1Button.isSelected()) {
+            guiController.displayMessage("Server requested level selection (using: 1)");
+            return 1;
+        }
+        if (guiController.level2Button != null && guiController.level2Button.isSelected()) {
+            guiController.displayMessage("Server requested level selection (using: 2)");
+            return 2;
+        }
+
+        int level = guiController.getIntInput("level");
+        if (level == 1 || level == 2) {
+            guiController.displayMessage("Server requested level selection (using: " + level + ")");
+            return level;
+        }
+        guiController.displayError("Invalid level, using default: 1");
+        return 1;
+    }
+
+    public String selectNickname() throws RemoteException {
+        guiController.displayMessage("Server requested nickname");
+        if (rmiClient != null && rmiClient.getInitialNickname() != null && !rmiClient.getInitialNickname().isEmpty()) {
+            guiController.displayMessage("Server requested nickname (using RMIClient: " + rmiClient.getInitialNickname() + ")");
+            return rmiClient.getInitialNickname();
+        }
+        String nickname;
+        do {
+            guiController.displayMessage("Enter your nickname: ");
+            nickname = guiController.getUserInput("");
+            if (nickname != null && !nickname.trim().isEmpty()) {
+                guiController.displayMessage("Server requested nickname (using input: " + nickname + ")");
+                return nickname.trim();
+            }
+            guiController.displayError("Nickname cannot be empty");
+        } while (true);
+    }
+
+    @Override
+    public int selectPlayersNumber() throws RemoteException {
+        guiController.displayMessage("Server requested players number");
+
+        if (guiController.players2Button != null && guiController.players2Button.isSelected()) {
+            guiController.displayMessage("Server requested players number (using: 2)");
+            return 2;
+        }
+        if (guiController.players3Button != null && guiController.players3Button.isSelected()) {
+            guiController.displayMessage("Server requested players number (using: 3)");
+            return 3;
+        }
+        if (guiController.players4Button != null && guiController.players4Button.isSelected()) {
+            guiController.displayMessage("Server requested players number (using: 4)");
+            return 4;
+        }
+
+        int players = guiController.getIntInput("players");
+        if (players >= 2 && players <= 4) {
+            guiController.displayMessage("Server requested players number (using: " + players + ")");
+            return players;
+        }
+        guiController.displayError("Invalid players number, using default: 2");
+        return 2;
+    }
+
+    @Override
+    public void setGameName(String gameName) throws RemoteException {
+        guiController.displayMessage("Game name set to: " + gameName);
+    }
+
+    @Override
+    public void onGameStateChanged(String newStateName) throws RemoteException {
+        guiController.displayMessage("Game state changed to: " + newStateName);
+    }
+
+    @Override
+    public void onPlayerAction(String playerNick, String action, String details) throws RemoteException {
+        if (details != null && !details.isEmpty()) {
+            guiController.displayMessage(playerNick + " " + action + " - " + details);
+        } else {
+            guiController.displayMessage(playerNick + " " + action);
+        }
+    }
+
+    @Override
+    public void onShipUpdated(String playerNick) throws RemoteException {
+        guiController.displayMessage(playerNick + "'s ship has been updated");
+    }
+
+    @Override
+    public void onComponentsUpdated() throws RemoteException {
+        guiController.displayMessage("Available components updated");
+    }
+
+    @Override
+    public void refreshView() throws RemoteException {
+        guiController.displayMessage("View refreshed");
+    }
+} 
