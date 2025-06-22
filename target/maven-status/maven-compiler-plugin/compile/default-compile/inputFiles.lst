@@ -1,192 +1,193 @@
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Network/TCPCommand/GameNameCommand.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Components/DoubleEngine.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Network/TCPCommand/ColorOptionCommand.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Components/Shield.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/States/CombatZone/ZoneThree/DefendCannonFireState.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Network/RequestHandlers/PickSmallDeckRequest.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Network/TCPCommand/ErrorMessage.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/AdventureCard/AbandonedStation.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Network/DTO/Component/CargoHoldData.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Components/StructuralModules.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Ship/ShipTwo.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/States/CombatZone/ZoneTwo/ChooseAstronautState.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/AdventureCard/Smugglers.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Network/DTO/GameStateSnapshot.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/States/Smugglers/DeclareCannonPowerState.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Network/RequestHandlers/ThrowDicesRequest.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/States/AbandonedStation/LandStation.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/View/TUI/StateViews/DeclareCannonPowerStatePiratesTUIView.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/View/TUI/ShipTUIView.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Network/RequestHandlers/RemoveCargoRequest.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/GameStartHelpers/ComponentLoader.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/States/Planets/LandPlanet.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Network/DTO/ShipBuildingStateSnapshot.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Network/TCPCommand/TCPCommand.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Network/TCPCommand/ColorSelectionEnd.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/View/TUI/StateViews/ActivateEngineStateTUIView.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/States/Smugglers/SmugglersState.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/States/Planets/PlanetCargo.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/States/CombatZone/CombatZoneState.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Network/DTO/Component/CabineData.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/States/Slavers/DeclareCannonPowerState.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Network/Server/VirtualServer.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Network/Client/TCPClient.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/States/Smugglers/ChooseToAttackState.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Network/RequestHandlers/TakeUncoveredComponent.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Network/Client/ClientFactory.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Network/RequestHandlers/TakeBookedComponentRequest.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Network/RequestHandlers/DeselectDoubleEngineRequest.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/View/GUI/GUIView.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/GameController.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Network/Server/TCPServer.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Network/DTO/Component/ComponentData.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Network/TCPCommand/ModeSelection.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/States/AbandonedShip/RemoveAstronautState.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/View/TUI/StateViews/RemoveCargoStateTUIView.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Network/RequestHandlers/ViewShipRequest.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/View/TUI/TUIController.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/View/TUI/StateViews/LandPlanetTUIView.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/View/TUI/StateViews/DrawCardStateTUIView.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Ship/ShipOne.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Network/Server/RMIServer.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Game.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/View/TUI/StateViews/AbandonedShipTUIView.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Network/DTO/Component/DoubleEngineData.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/View/TUI/StateViews/ChooseToAttackStateSlaversTUIView.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Components/Empty.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/AdventureCard/StarDust.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Main/ClientMain.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/AdventureCard/ExternalAttack/Meteor.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/States/CombatZone/ZoneTwo/RemoveCargoState.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Network/RequestHandlers/LeaveDeckRequest.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Components/VitalSupport.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/AdventureCard/MeteorSwarm.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Network/RequestHandlers/ChoosePartShipRequest.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/GameState.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Network/DTO/Component/SingleCannonData.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Network/TCPCommand/SelectGame.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Components/CargoHold.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/View/TUI/TUIView.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Network/RequestHandlers/PutComponentRequest.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Network/DTO/Component/DoubleCannonData.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/View/TUI/TUIRenderer.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Network/RequestHandlers/LeaveComponentRequest.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/EnumerationType/Direction.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/States/CombatZone/DeclareCannonState.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/States/MeteorSwarm/MeteorSwarmState.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Network/RequestHandlers/ChoosePlanetRequest.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Main/ServerMain.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/AdventureCard/Epidemic.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/AdventureCard/Slavers.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Network/RequestHandlers/AddCargoRequest.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/States/AbandonedShip/AbandonedShipState.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Network/DTO/CabineData.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/EnumerationType/ConnectionType.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/AdventureCard/ExternalAttack/CannonFire.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/States/PopulateShipState.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Network/Client/ClientHandler.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Network/DTO/Component/SingleEngineData.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/View/TUI/StateViews/PlanetCargoTUIView.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/View/TUI/StateViews/DeclareCannonPowerStateSmugglersTUIView.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/View/GUI/GUIController.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/States/Pirates/PiratesState.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/AdventureCard/Planets.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Network/Client/DataConverter.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/View/TUI/StateViews/ChooseToAttackStatePiratesTUIView.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/States/Planets/PlanetsState.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/EnumerationType/Dimension.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/View/TUI/StateViews/DefeatSlaversStateTUIView.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/States/Pirates/SmallCannonFireState.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Network/Client/RMIClient.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Network/RequestHandlers/ActivateRequest.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/States/OpenSpace/ActivateEngineState.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Network/RequestHandlers/ChooseDoubleEngineRequest.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Network/RequestHandlers/HideEnemyShipRequest.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Components/NotPlaceble.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/AdventureCard/CombatZone.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Network/RequestHandlers/PassRequest.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Network/Client/VirtualView.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Network/RequestHandlers/ThrowComponentRequest.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Network/DTO/Component/StructuralModulesData.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Network/RequestHandlers/DrawCardRequest.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Network/RequestHandlers/ChooseCabineRequest.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/View/TUI/StateViews/DefendSmallMeteorTUIView.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/View/ViewController.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/AdventureCard/AbandonedShip.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/GameStartHelpers/CardLoader.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Network/RequestHandlers/FinishShipRequest.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Network/RequestHandlers/DeclareDoubleCannonRequest.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Components/SingleCannon.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Network/RequestHandlers/RemoveBatteryRequest.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/View/TUI/StateViews/NoActionStateTUIView.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/States/MeteorSwarm/DefendBigMeteor.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Main/ServerManager.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Network/DTO/Component/ComponentDataFactory.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Network/RequestHandlers/BookComponentRequest.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/States/AbandonedStation/CargoStation.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Network/RequestHandlers/TakeComponentRequest.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Network/DTO/PlayerShipData.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/States/Smugglers/DefeatSmugglersState.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/View/TUI/StateViews/VictorySmugglersStateTUIView.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/States/Pirates/DeclareCannonPowerState.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/View/TUI/StateViews/ChooseToAttackStateSmugglersTUIView.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Components/SingleEngine.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/View/TUI/StateViews/DefeatSmugglersStateTUIView.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/View/TUI/StateViews/DefendBigMeteorTUIView.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Components/Component.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/States/ShipBuildingState.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/View/TUI/TUIRenderThread.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Network/TCPCommand/ColorSelectionStart.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Network/DTO/Component/VitalSupportData.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Network/RequestHandlers/ChooseBatteryRequest.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Network/RequestHandlers/ShiftComponentRequest.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/States/CombatZone/ZoneTwo/DeclareEnginePowerState.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Network/RequestHandlers/ClientRequest.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/View/TUI/StateViews/LandShipTUIView.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/States/Slavers/DefeatSlaversState.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/AdventureCard/Pirates.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/States/NoActionState.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/View/TUI/StateViews/RemoveAstronautStateTUIView.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/View/TUI/StateViews/BigCannonFireStateTUIView.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/States/AbandonedShip/LandShip.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/View/TUI/StateViews/DeclareCannonPowerStateSlaversTUIView.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Network/TCPCommand/InfoMessage.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Network/Lobby/Lobby.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Network/TCPCommand/ActiveGamesStart.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/AdventureCard/OpenSpace.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/States/Slavers/ChooseToAttackState.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Components/Cabine.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/View/TUI/StateViews/DefendCannonFireStateTUIView.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/View/TUI/StateViews/LandStationTUIView.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/States/OpenSpace/OpenSpaceState.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Network/RequestHandlers/ReadyRequest.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/States/Pirates/BigCannonFireState.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Network/DTO/Component/EmptyData.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/View/TUI/StateViews/DeclareEnginePowerStateTUIView.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/States/Smugglers/VictorySmugglersState.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/View/TUI/StateViews/CargoStationTUIView.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Components/DoubleCannon.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Network/DTO/Component/BatteryComponentData.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Network/DTO/Component/ShieldData.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/View/TUI/StateViews/ChooseAstronautStateTUIView.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Network/Client/SnapshotSynchronizer.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/View/GUI/StateViews/ShipBuildingStateGUIView/ShipBuildingStateGUIController.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/View/TUI/StateViews/SmallCannonFireStateTUIView.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/View/TUI/StateViews/ShipBuildingStateTUIView.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Network/DTO/Component/NotPlacebleData.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Components/BatteryComponent.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/View/TUI/StateViews/PopulateShipStateTUIView.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/View/TUI/TUIScreenBuffer.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Player.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/States/AbandonedStation/AbandonedStationState.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/States/Slavers/SlaversState.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/States/Pirates/ChooseToAttackState.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/AdventureCard/AdventureCard.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/DataStructures/MutablePair.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/View/TUI/StateViews/StateTUIView.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/View/TUI/StateViews/DeclareCannonStateTUIView.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Network/RequestHandlers/StartGameRequest.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/States/MeteorSwarm/DefendSmallMeteor.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/States/DrawCardState.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/Ship/Ship.java
-/Users/ignazio/Desktop/software/ing-sw-2025-spaccavento-selva-severi-shin/src/main/java/org/example/GameStartHelpers/SetGame.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Network\DTO\Component\ComponentDataFactory.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Components\SingleCannon.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\View\TUI\StateViews\ShipBuildingStateTUIView.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Network\RequestHandlers\TakeBookedComponentRequest.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Network\Client\ClientFactory.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\View\TUI\StateViews\SmallCannonFireStateTUIView.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Network\TCPCommand\ColorSelectionEnd.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\AdventureCard\MeteorSwarm.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\AdventureCard\Smugglers.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\View\TUI\TUIController.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\View\TUI\StateViews\DefeatSmugglersStateTUIView.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\EnumerationType\Dimension.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\View\TUI\StateViews\BigCannonFireStateTUIView.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Network\Client\DataConverter.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Components\Empty.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Network\RequestHandlers\ChoosePlanetRequest.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\States\CombatZone\ZoneTwo\DeclareEnginePowerState.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Network\DTO\Component\EmptyData.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Network\RequestHandlers\HideEnemyShipRequest.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\View\TUI\TUIView.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Network\RequestHandlers\RemoveCargoRequest.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\States\Smugglers\DefeatSmugglersState.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Network\RequestHandlers\ThrowDicesRequest.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\View\TUI\StateViews\ActivateEngineStateTUIView.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\AdventureCard\Epidemic.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Network\DTO\Component\ComponentData.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Network\RequestHandlers\TakeComponentRequest.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Components\NotPlaceble.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\EnumerationType\ConnectionType.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\View\GUI\GUIVirtualView.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Network\Client\SnapshotSynchronizer.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Network\TCPCommand\ColorOptionCommand.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\View\TUI\StateViews\DefendCannonFireStateTUIView.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\States\Pirates\DeclareCannonPowerState.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\GameStartHelpers\CardLoader.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\View\TUI\StateViews\ChooseToAttackStatePiratesTUIView.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\View\TUI\TUIScreenBuffer.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Components\SingleEngine.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Components\StructuralModules.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Network\DTO\Component\StructuralModulesData.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\States\CombatZone\ZoneTwo\ChooseAstronautState.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Network\RequestHandlers\TakeUncoveredComponent.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\View\TUI\StateViews\ChooseAstronautStateTUIView.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Components\Cabine.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Network\RequestHandlers\ViewShipRequest.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\View\TUI\StateViews\PlanetCargoTUIView.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Network\RequestHandlers\ChooseBatteryRequest.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Ship\Ship.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Network\RequestHandlers\AddCargoRequest.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Network\RequestHandlers\LeaveComponentRequest.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\States\DrawCardState.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\States\AbandonedStation\AbandonedStationState.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\States\Slavers\ChooseToAttackState.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\View\TUI\StateViews\LandShipTUIView.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\View\TUI\StateViews\DefendSmallMeteorTUIView.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Network\DTO\Component\DoubleCannonData.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Network\TCPCommand\GameNameCommand.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Network\RequestHandlers\DeselectDoubleEngineRequest.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\View\TUI\StateViews\ChooseToAttackStateSlaversTUIView.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\States\Slavers\DefeatSlaversState.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\States\Pirates\SmallCannonFireState.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\States\CombatZone\DeclareCannonState.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Components\DoubleEngine.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Network\DTO\Component\NotPlacebleData.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Network\RequestHandlers\ShiftComponentRequest.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Network\DTO\Component\VitalSupportData.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Network\DTO\Component\BatteryComponentData.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Player.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Network\RequestHandlers\PickSmallDeckRequest.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Network\TCPCommand\ErrorMessage.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Network\DTO\Component\CabineData.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\States\OpenSpace\OpenSpaceState.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\View\GUI\GUIController.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\States\MeteorSwarm\DefendBigMeteor.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\AdventureCard\AdventureCard.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Components\DoubleCannon.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\View\TUI\StateViews\DefeatSlaversStateTUIView.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Main\ClientMain.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Network\DTO\Component\SingleCannonData.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Ship\ShipOne.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Network\TCPCommand\ModeSelection.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\GameStartHelpers\SetGame.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\AdventureCard\CombatZone.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\View\TUI\StateViews\CargoStationTUIView.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\States\Pirates\BigCannonFireState.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\EnumerationType\Direction.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\GameController.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\States\Smugglers\ChooseToAttackState.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\View\TUI\StateViews\PopulateShipStateTUIView.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Network\TCPCommand\TCPCommand.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\States\AbandonedStation\LandStation.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Network\RequestHandlers\PutComponentRequest.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\View\TUI\StateViews\RemoveCargoStateTUIView.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\AdventureCard\OpenSpace.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\States\Smugglers\DeclareCannonPowerState.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Main\ServerMain.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\States\AbandonedStation\CargoStation.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\View\TUI\StateViews\VictorySmugglersStateTUIView.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Network\DTO\Component\SingleEngineData.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Network\DTO\Component\DoubleEngineData.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Network\RequestHandlers\ChoosePartShipRequest.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\States\Slavers\DeclareCannonPowerState.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Network\DTO\CabineData.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\AdventureCard\Pirates.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Network\DTO\PlayerShipData.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\View\TUI\StateViews\ChooseToAttackStateSmugglersTUIView.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\States\Pirates\PiratesState.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\States\PopulateShipState.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Network\RequestHandlers\ChooseDoubleEngineRequest.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Network\Server\RMIServer.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\States\NoActionState.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\States\Pirates\ChooseToAttackState.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\View\TUI\StateViews\DeclareCannonPowerStatePiratesTUIView.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\States\Planets\PlanetCargo.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Network\RequestHandlers\ClientRequest.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Network\DTO\ShipBuildingStateSnapshot.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\View\ViewController.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Network\Client\VirtualView.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Network\RequestHandlers\ActivateRequest.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\AdventureCard\ExternalAttack\Meteor.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\View\TUI\StateViews\DeclareEnginePowerStateTUIView.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\View\TUI\StateViews\LandStationTUIView.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Network\RequestHandlers\StartGameRequest.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\States\CombatZone\CombatZoneState.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Network\Client\TCPClient.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Network\TCPCommand\ActiveGamesStart.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\View\TUI\ShipTUIView.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\States\MeteorSwarm\DefendSmallMeteor.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Network\Client\RMIClient.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\States\Planets\LandPlanet.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Components\BatteryComponent.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\States\AbandonedShip\LandShip.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Network\RequestHandlers\ChooseCabineRequest.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Network\Client\ClientHandler.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Network\Server\VirtualServer.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\States\Smugglers\SmugglersState.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Network\Server\TCPServer.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\DataStructures\MutablePair.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Network\TCPCommand\SelectGame.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\States\AbandonedShip\RemoveAstronautState.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Network\RequestHandlers\DeclareDoubleCannonRequest.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Network\TCPCommand\ColorSelectionStart.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Network\TCPCommand\InfoMessage.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\States\ShipBuildingState.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\AdventureCard\AbandonedShip.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\AdventureCard\StarDust.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\States\Slavers\SlaversState.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\AdventureCard\AbandonedStation.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\States\Smugglers\VictorySmugglersState.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\View\TUI\StateViews\DeclareCannonStateTUIView.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\View\TUI\TUIRenderer.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\States\AbandonedShip\AbandonedShipState.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\View\TUI\TUIRenderThread.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Main\ServerManager.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\View\TUI\StateViews\AbandonedShipTUIView.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Network\RequestHandlers\ReadyRequest.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\AdventureCard\Planets.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Components\Shield.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Game.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Network\DTO\GameStateSnapshot.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Network\Lobby\Lobby.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\View\TUI\StateViews\NoActionStateTUIView.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\View\GUI\GUIView.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\States\OpenSpace\ActivateEngineState.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Network\RequestHandlers\PassRequest.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\GameState.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\View\TUI\StateViews\DeclareCannonPowerStateSmugglersTUIView.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Network\RequestHandlers\ThrowComponentRequest.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Network\RequestHandlers\BookComponentRequest.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\GameStartHelpers\ComponentLoader.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\View\TUI\StateViews\RemoveAstronautStateTUIView.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Components\CargoHold.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\AdventureCard\Slavers.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\View\TUI\StateViews\DeclareCannonPowerStateSlaversTUIView.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Ship\ShipTwo.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\States\CombatZone\ZoneThree\DefendCannonFireState.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\View\GUI\ImageLoader.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\View\TUI\StateViews\DrawCardStateTUIView.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\States\CombatZone\ZoneTwo\RemoveCargoState.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\View\TUI\StateViews\StateTUIView.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\States\MeteorSwarm\MeteorSwarmState.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Components\Component.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\View\TUI\StateViews\DefendBigMeteorTUIView.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Network\RequestHandlers\DrawCardRequest.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Network\DTO\Component\CargoHoldData.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Network\RequestHandlers\RemoveBatteryRequest.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\States\Planets\PlanetsState.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Network\DTO\Component\ShieldData.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Network\RequestHandlers\LeaveDeckRequest.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Components\VitalSupport.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\Network\RequestHandlers\FinishShipRequest.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\AdventureCard\ExternalAttack\CannonFire.java
+D:\Downloads\Progetto Software\ing-sw-2025-spaccavento-selva-severi-shin\src\main\java\org\example\View\TUI\StateViews\LandPlanetTUIView.java
