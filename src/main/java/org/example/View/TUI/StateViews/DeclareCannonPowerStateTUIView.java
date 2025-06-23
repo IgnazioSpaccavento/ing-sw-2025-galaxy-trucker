@@ -70,36 +70,14 @@ public class DeclareCannonPowerStateTUIView implements StateTUIView {
         String[] details = playerShipView.renderCompactShipDetails().split("\\r?\\n");
         for (String line : details) {
             if (y >= maxY) break;
-            buffer.writeString(leftCol, y++, line, TUIRenderer.COLOR_BRIGHT_WHITE);
+            buffer.writeString(leftCol, y++, line, TUIRenderer.COLOR_WHITE);
         }
 
         // Colonna destra
         int rightCol = screenWidth / 2 + 2;
         int ry = startY + 1;
-        // Carta dello stato (se presente)
-        if (gameSnapshot != null && gameSnapshot.getCombatZoneCard() != null) {
-            org.example.Network.DTO.AdventureCardData cardData = gameSnapshot.getCombatZoneCard();
-            if (cardData != null && "CombatZone".equals(cardData.getCardType())) {
-                String cardArt = "[CombatZone card info not available]";
-                buffer.writeString(rightCol, ry++, cardArt, TUIRenderer.COLOR_WHITE);
-            }
-        } else if (game != null && game.getCurrState() instanceof org.example.States.CombatZone.CombatZoneState) {
-            org.example.States.CombatZone.CombatZoneState state = (org.example.States.CombatZone.CombatZoneState) game.getCurrState();
-            try {
-                java.lang.reflect.Field cardField = state.getClass().getField("card");
-                CombatZone card = (CombatZone) cardField.get(state);
-                if (card != null) {
-                    CombatZoneTUIView cardView = new CombatZoneTUIView();
-                    String cardArt = cardView.renderCard(card);
-                    String[] cardLines = cardArt.split("\r?\n");
-                    for (int i = 0; i < cardLines.length && ry + i < maxY; i++) {
-                        buffer.writeString(rightCol, ry + i, cardLines[i], TUIRenderer.COLOR_WHITE);
-                    }
-                }
-            } catch (Exception ignored) {}
-        }
-        ry++;
-        buffer.writeString(rightCol, ry++, "💡 Available Commands:", TUIRenderer.COLOR_BRIGHT_CYAN);
+        // Comandi disponibili
+        buffer.writeString(rightCol, ry++, "\uD83D\uDCA1 Available Commands:", TUIRenderer.COLOR_BRIGHT_CYAN);
         String[] commands = renderAvailableCommands().split("\\r?\\n");
         for (String command : commands) {
             if (!command.trim().isEmpty()) {
@@ -107,6 +85,8 @@ public class DeclareCannonPowerStateTUIView implements StateTUIView {
             }
         }
         ry++;
+        // Info di stato (sposto qui tutte le info che erano già stampate a schermo, se presenti)
+        // Ad esempio: dettagli cannon, messaggi, ecc. (aggiungi qui la logica specifica del tuo stato)
         buffer.writeString(rightCol, ry++, "[State details coming soon]", TUIRenderer.COLOR_BRIGHT_YELLOW);
     }
 
