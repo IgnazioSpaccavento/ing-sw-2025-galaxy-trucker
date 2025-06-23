@@ -1,19 +1,18 @@
-/* General Styling */
+
 @font-face {
     font-family: 'Distant Galaxy';
     src: url('fonts/Distant-Galaxy.ttf');
 }
 
 .root {
-    -fx-background-image: url('../images/playersetupbackground.jpg');
-    -fx-background-color: #1a1a2e; /* Fallback color */
+    -fx-background-image: url('/images/playersetupbackground.jpg');
+    -fx-background-color: #1a1a2e;
     -fx-background-size: cover;
     -fx-background-position: center center;
     -fx-background-repeat: no-repeat;
     -fx-font-family: 'Distant Galaxy', sans-serif;
 }
 
-/* Text and Label Styling */
 .label {
     -fx-text-fill: white;
     -fx-font-size: 18px;
@@ -60,11 +59,10 @@
     -fx-scale-x: 0.95;
 }
 
-/* TextField Styling */
 .text-field {
     -fx-background-color: rgba(0, 0, 0, 0.5);
     -fx-text-fill: white;
-    -fx-font-family: 'Arial', sans-serif; /* Keep text fields readable */
+    -fx-font-family: 'Arial', sans-serif;
     -fx-font-size: 16px;
     -fx-border-color: #a0cff4;
     -fx-border-width: 1px;
@@ -78,7 +76,6 @@
     -fx-effect: dropshadow(gaussian, rgba(255, 232, 31, 0.5), 10, 0, 0, 0);
 }
 
-/* ComboBox Styling */
 .combo-box {
     -fx-background-color: rgba(0, 0, 0, 0.5);
     -fx-border-color: #a0cff4;
@@ -98,7 +95,6 @@
     -fx-background-color: #0f4c75;
 }
 
-/* ToggleButton Styling */
 .toggle-button {
     -fx-background-color: rgba(0, 0, 0, 0.5);
     -fx-text-fill: #a0cff4;
@@ -117,7 +113,6 @@
     -fx-effect: dropshadow(gaussian, rgba(255, 232, 31, 0.8), 10, 0, 0, 0);
 }
 
-/* ListView Styling */
 .list-view {
     -fx-background-color: rgba(0, 0, 0, 0.5);
     -fx-border-color: #4a90e2;
@@ -139,7 +134,6 @@
     -fx-background-color: #4a90e2;
 }
 
-/* ScrollPane Styling */
 .scroll-pane {
     -fx-background-color: transparent;
     -fx-background: transparent;

@@ -66,7 +66,6 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
     private int initialLevel = -1;
     private int initialPlayersNumber = -1;
 
-    // Helper classes
     private final SnapshotSynchronizer synchronizer;
     private final DataConverter dataConverter;
 
@@ -74,7 +73,6 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
         this.stub = stub;
         this.ui = ui;
 
-        // Crea GUIVirtualView solo se ui è un GUIController
         if (ui instanceof GUIController) {
             this.guiVirtualView = new GUIVirtualView((GUIController) ui, this);
         } else {
@@ -98,11 +96,9 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
                 stub.connect(this);
                 stub.registerForUpdates(gameName, this);
 
-                // Chiama setup solo se è un client TUI
                 if (ui instanceof TUIController) {
                     setupTUIAfterConnection();
                 } else {
-                    // Per GUI, setup diverso
                     setupGUIAfterConnection();
                 }
 
@@ -521,8 +517,6 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
 
     @Override
     public void onGameStateChanged(String newStateName) throws RemoteException {
-        // I cambi di stato richiedono sincronizzazione immediata per evitare
-        // frame intermedi con lo stato precedente durante le transizioni
         performImmediateSync();
     }
 
@@ -663,9 +657,6 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
         Color pColor = dataConverter.getColorFromString(color);
         this.associatedPlayer = new Player(nick, pColor, level);
         ui.displayMessage("Player associated: " + nick + " (" + color + ", Level " + level + ")");
-
-        // Forza sincronizzazione immediata per evitare frame di transizione malformati
-        // dopo l'associazione del player
         performImmediateSync();
     }
 
@@ -850,10 +841,8 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
             this.localGame = new Game();
 
             if (associatedPlayer != null) {
-                // Prima imposta il contesto del gioco
                 ui.setGameContext(localGame, associatedPlayer);
 
-                // Poi esegui una sincronizzazione per ottenere lo stato attuale
                 synchronizer.performImmediateSync(gameName, associatedPlayer, localGame);
             } else {
                 throw new RemoteException("Associated player is null during GUI setup");
@@ -877,7 +866,6 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
             synchronizer.performImmediateSync(gameName, associatedPlayer, localGame);
             ui.setGameContext(localGame, associatedPlayer);
 
-            // Passa lo snapshot iniziale al TUIController
             if (snapshot != null) {
                 TUIController tuiController = (TUIController) ui;
                 tuiController.updateSnapshot(snapshot);
