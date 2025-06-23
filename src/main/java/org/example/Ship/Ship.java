@@ -48,6 +48,7 @@ public abstract class Ship{
         this.adjacencyList = new HashMap<>();
 
         bookedComponents = new ArrayList<>(Collections.nCopies(2, null));
+
     }
 
     public void addPropertyChangeListener(PropertyChangeListener pcl) {
