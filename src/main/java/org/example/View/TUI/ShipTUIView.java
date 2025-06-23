@@ -6,8 +6,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.example.Components.Component;
-import org.example.EnumerationType.ConnectionType;
-import org.example.EnumerationType.Direction;
 import org.example.Player;
 import org.example.Ship.Ship;
 import org.example.View.TUI.ComponentViews.ComponentTUIView;
@@ -44,7 +42,7 @@ public class ShipTUIView implements PropertyChangeListener {
             String[] rowLines = new String[]{"", "", ""};
 
             rowLines[0] = "    ";
-            rowLines[1] = row + "   ";
+            rowLines[1] = String.format("%d   ", row);
             rowLines[2] = "    ";
 
             for (int col = 4; col <= 10; col++) {
@@ -68,6 +66,116 @@ public class ShipTUIView implements PropertyChangeListener {
         }
 
         return sb.toString();
+    }
+
+    /**
+     * Renders a compact table with detailed information about the ship's status.
+     */
+    public String renderCompactShipDetails() {
+        StringBuilder sb = new StringBuilder();
+        sb.append("📊 Ship Details:\n");
+
+        Component[][] matrix = ship.getShipMatrix();
+        
+        // --- Cabins ---
+        sb.append("  🛸 Cabins:\n");
+        boolean hasCabins = false;
+        for (int i = 0; i < matrix.length; i++) {
+            for (int j = 0; j < matrix[i].length; j++) {
+                if (matrix[i][j] instanceof org.example.Components.Cabine) {
+                    hasCabins = true;
+                    org.example.Components.Cabine cabin = (org.example.Components.Cabine) matrix[i][j];
+                    sb.append(String.format("    - Pos(%d,%d): 🧑x%d", i, j, cabin.getNumAstronauts()));
+                    if (cabin.hasBrownAlien()) sb.append(", 🟤x1");
+                    if (cabin.hasPurpleAlien()) sb.append(", 🟣x1");
+                    sb.append("\n");
+                }
+            }
+        }
+        if (!hasCabins) {
+            sb.append("    - None\n");
+        }
+
+        // --- Cargo Holds ---
+        sb.append("  📦 Cargo Holds:\n");
+        boolean hasCargo = false;
+        for (int i = 0; i < matrix.length; i++) {
+            for (int j = 0; j < matrix[i].length; j++) {
+                if (matrix[i][j] instanceof org.example.Components.CargoHold) {
+                    hasCargo = true;
+                    org.example.Components.CargoHold cargo = (org.example.Components.CargoHold) matrix[i][j];
+                    sb.append(String.format("    - Pos(%d,%d): ", i, j));
+                    if (cargo.getCargo().isEmpty()) {
+                        sb.append("Empty\n");
+                    } else {
+                        String cargoSummary = cargo.getCargo().stream()
+                            .collect(java.util.stream.Collectors.groupingBy(e -> e, java.util.stream.Collectors.counting()))
+                            .entrySet().stream()
+                            .map(entry -> String.format("%s x%d", getColorEmoji(entry.getKey()), entry.getValue()))
+                            .collect(java.util.stream.Collectors.joining(", "));
+                        sb.append(cargoSummary).append("\n");
+                    }
+                }
+            }
+        }
+        if (!hasCargo) {
+            sb.append("    - None\n");
+        }
+
+        // --- Batteries ---
+        sb.append("  🔋 Batteries:\n");
+        int totalBattery = 0;
+        for (int i = 0; i < matrix.length; i++) {
+            for (int j = 0; j < matrix[i].length; j++) {
+                if (matrix[i][j] instanceof org.example.Components.BatteryComponent) {
+                    totalBattery += ((org.example.Components.BatteryComponent) matrix[i][j]).getAvailability();
+                }
+            }
+        }
+        sb.append("    - Total Units: ").append(totalBattery).append("\n");
+
+        // --- Shields ---
+        sb.append("  🛡️ Shields:\n");
+        java.util.Set<Integer> allDirections = new java.util.HashSet<>();
+        for (int i = 0; i < matrix.length; i++) {
+            for (int j = 0; j < matrix[i].length; j++) {
+                if (matrix[i][j] instanceof org.example.Components.Shield) {
+                    org.example.Components.Shield shield = (org.example.Components.Shield) matrix[i][j];
+                    allDirections.add(shield.getDir1());
+                    allDirections.add(shield.getDir2());
+                }
+            }
+        }
+
+        if (allDirections.isEmpty()) {
+            sb.append("    - No coverage\n");
+        } else {
+            String directions = allDirections.stream()
+                    .sorted()
+                    .map(this::getDirectionSymbol)
+                    .collect(java.util.stream.Collectors.joining(", "));
+            sb.append("    - Covered Directions: ").append(directions).append("\n");
+        }
+
+        return sb.toString();
+    }
+
+    private String getDirectionSymbol(int direction) {
+        switch (direction) {
+            case 0: return "N";
+            case 1: return "E";
+            case 2: return "S";
+            case 3: return "W"; // Ovest
+            default: return "?";
+        }
+    }
+
+    private String getColorEmoji(java.awt.Color color) {
+        if (color.equals(java.awt.Color.RED)) return "🟥";
+        if (color.equals(java.awt.Color.GREEN)) return "🟩";
+        if (color.equals(java.awt.Color.BLUE)) return "🟦";
+        if (color.equals(java.awt.Color.YELLOW)) return "🟨";
+        return "⬜";
     }
 
     /**

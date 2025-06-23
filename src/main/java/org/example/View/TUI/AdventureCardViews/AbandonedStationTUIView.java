@@ -4,6 +4,7 @@ import java.awt.Color;
 
 import org.example.AdventureCard.AbandonedStation;
 import org.example.AdventureCard.AdventureCard;
+import org.example.Network.DTO.AdventureCardData;
 
 public class AbandonedStationTUIView extends AdventureCardTUIView {
 
@@ -51,22 +52,76 @@ public class AbandonedStationTUIView extends AdventureCardTUIView {
             colorCounts.put(color, colorCounts.getOrDefault(color, 0) + 1);
         }
         
-        // Mostro solo i colori presenti con il loro conteggio
-        if (!colorCounts.isEmpty()) {
-            StringBuilder cargoDetails = new StringBuilder("    ");
-            boolean first = true;
-            for (java.util.Map.Entry<Color, Integer> entry : colorCounts.entrySet()) {
-                if (!first) {
-                    cargoDetails.append(" ");
-                }
-                String emoji = getColorEmoji(entry.getKey());
-                cargoDetails.append(emoji).append(":").append(entry.getValue());
-                first = false;
-            }
-            sb.append(createContentLine(cargoDetails.toString()));
+        // Mostro i cargo con le loro quantità
+        if (colorCounts.isEmpty()) {
+            sb.append(createContentLine("    No cargo"));
         } else {
-            // Se non ci sono cargo, mostro una riga con indicazione di preview
-            sb.append(createContentLine("    (Preview Mode)"));
+            StringBuilder cargoLine = new StringBuilder("    ");
+            for (java.util.Map.Entry<Color, Integer> entry : colorCounts.entrySet()) {
+                cargoLine.append(getColorEmoji(entry.getKey()))
+                        .append(":").append(entry.getValue()).append(" ");
+            }
+            sb.append(createContentLine(cargoLine.toString()));
+        }
+        
+        // Righe vuote finali
+        sb.append(createEmptyLine());
+        sb.append(createEmptyLine());
+        
+        // Footer
+        sb.append(createCardFooter());
+        
+        return sb.toString();
+    }
+
+    @Override
+    public String renderCardData(AdventureCardData cardData) {
+        StringBuilder sb = new StringBuilder();
+        
+        // Header con livello
+        sb.append(createCardHeaderFromData(cardData));
+        
+        // Righe vuote
+        sb.append(createEmptyLine());
+        sb.append(createEmptyLine());
+        
+        // Titolo centrato
+        sb.append(createCenteredTitle("ABANDONED STATION"));
+        
+        // Righe vuote e separatrice
+        sb.append(createEmptyLine());
+        sb.append(createEmptyLine());
+        sb.append(createEmptyLine());
+        
+        // Contenuto della carta usando i dati dal DTO
+        Integer neededAstros = cardData.getNeededAstros();
+        Integer lostDays = cardData.getLostDays();
+        java.util.List<Color> cargoList = cardData.getCargos();
+        
+        sb.append(createContentLine("  Astronauts needed : " + (neededAstros != null ? neededAstros : "N/A")));
+        sb.append(createEmptyLine());
+        sb.append(createContentLine("  Lost Days : " + (lostDays != null ? lostDays + " days" : "N/A")));
+        sb.append(createEmptyLine());
+        
+        // Reward (cargo disponibili con conteggio)
+        sb.append(createContentLine("  Reward :"));
+        
+        if (cargoList != null && !cargoList.isEmpty()) {
+            // Conto le occorrenze di ogni colore
+            java.util.Map<Color, Integer> colorCounts = new java.util.HashMap<>();
+            for (Color color : cargoList) {
+                colorCounts.put(color, colorCounts.getOrDefault(color, 0) + 1);
+            }
+            
+            // Mostro i cargo con le loro quantità
+            StringBuilder cargoLine = new StringBuilder("    ");
+            for (java.util.Map.Entry<Color, Integer> entry : colorCounts.entrySet()) {
+                cargoLine.append(getColorEmoji(entry.getKey()))
+                        .append(":").append(entry.getValue()).append(" ");
+            }
+            sb.append(createContentLine(cargoLine.toString()));
+        } else {
+            sb.append(createContentLine("    No cargo"));
         }
         
         // Righe vuote finali

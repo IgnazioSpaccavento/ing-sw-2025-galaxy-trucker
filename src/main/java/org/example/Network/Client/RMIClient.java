@@ -11,34 +11,7 @@ import java.util.Timer;
 
 import org.example.Game;
 import org.example.Network.DTO.GameStateSnapshot;
-import org.example.Network.RequestHandlers.ActivateRequest;
-import org.example.Network.RequestHandlers.AddCargoRequest;
-import org.example.Network.RequestHandlers.BookComponentRequest;
-import org.example.Network.RequestHandlers.ChooseBatteryRequest;
-import org.example.Network.RequestHandlers.ChooseCabineRequest;
-import org.example.Network.RequestHandlers.ChooseDoubleEngineRequest;
-import org.example.Network.RequestHandlers.ChoosePartShipRequest;
-import org.example.Network.RequestHandlers.ChoosePlanetRequest;
-import org.example.Network.RequestHandlers.DeclareDoubleCannonRequest;
-import org.example.Network.RequestHandlers.DeselectDoubleEngineRequest;
-import org.example.Network.RequestHandlers.DrawCardRequest;
-import org.example.Network.RequestHandlers.FinishShipRequest;
-import org.example.Network.RequestHandlers.LeaveComponentRequest;
-import org.example.Network.RequestHandlers.LeaveDeckRequest;
-import org.example.Network.RequestHandlers.PassRequest;
-import org.example.Network.RequestHandlers.PickSmallDeckRequest;
-import org.example.Network.RequestHandlers.PutComponentRequest;
-import org.example.Network.RequestHandlers.ReadyRequest;
-import org.example.Network.RequestHandlers.RemoveBatteryRequest;
-import org.example.Network.RequestHandlers.RemoveCargoRequest;
-import org.example.Network.RequestHandlers.ShiftComponentRequest;
-import org.example.Network.RequestHandlers.StartGameRequest;
-import org.example.Network.RequestHandlers.TakeBookedComponentRequest;
-import org.example.Network.RequestHandlers.TakeComponentRequest;
-import org.example.Network.RequestHandlers.ThrowComponentRequest;
-import org.example.Network.RequestHandlers.ThrowDicesRequest;
-import org.example.Network.RequestHandlers.ViewShipRequest;
-import org.example.Network.RequestHandlers.HideEnemyShipRequest;
+import org.example.Network.RequestHandlers.*;
 import org.example.Network.Server.VirtualServer;
 import org.example.Player;
 import org.example.View.TUI.TUIController;
@@ -209,6 +182,9 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
         }
         else if (phrase.length == 4 && phrase[1].equals("booked") && phrase[2].equals("component")) {
             stub.createNewRequest(gameName, new TakeBookedComponentRequest(nickname, Integer.parseInt(phrase[3])));
+            scheduleDelayedSyncWithDelay(STANDARD_SYNC_DELAY);
+        }else if (phrase.length == 4 && phrase[1].equals("uncovered") && phrase[2].equals("component")) {
+            stub.createNewRequest(gameName, new TakeUncoveredComponent(nickname, Integer.parseInt(phrase[3])));
             scheduleDelayedSyncWithDelay(STANDARD_SYNC_DELAY);
         } else ui.displayError("Usage: 'take component' or 'take booked component <integer>'");
     }

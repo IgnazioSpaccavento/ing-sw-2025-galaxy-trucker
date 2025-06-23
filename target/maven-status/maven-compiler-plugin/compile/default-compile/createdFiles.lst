@@ -81,7 +81,6 @@ org/example/View/TUI/TUIScreenBuffer.class
 org/example/AdventureCard/CombatZone$Zone.class
 org/example/View/TUI/AdventureCardViews/SmugglersTUIView.class
 org/example/View/TUI/StateViews/CargoStationTUIView.class
-org/example/Network/DTO/CabineData.class
 org/example/AdventureCard/ExternalAttack/CannonFire.class
 org/example/Network/DTO/Component/BatteryComponentData.class
 org/example/States/ShipBuildingState.class
@@ -142,7 +141,6 @@ org/example/Components/NotPlaceble.class
 org/example/Components/SingleCannon.class
 org/example/Network/RequestHandlers/ChooseBatteryRequest.class
 org/example/View/TUI/AdventureCardViews/AbandonedShipTUIView.class
-org/example/View/TUI/StateViews/ShipBuildingStateTUIView$1.class
 org/example/View/TUI/AdventureCardViews/AdventureCardTUIView.class
 org/example/View/GUI/ImageLoader.class
 org/example/Network/RequestHandlers/ViewShipRequest.class

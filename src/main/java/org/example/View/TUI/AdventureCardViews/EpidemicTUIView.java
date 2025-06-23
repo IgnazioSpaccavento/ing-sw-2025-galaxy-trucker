@@ -2,6 +2,7 @@ package org.example.View.TUI.AdventureCardViews;
 
 import org.example.AdventureCard.AdventureCard;
 import org.example.AdventureCard.Epidemic;
+import org.example.Network.DTO.AdventureCardData;
 
 public class EpidemicTUIView extends AdventureCardTUIView {
 
@@ -13,6 +14,42 @@ public class EpidemicTUIView extends AdventureCardTUIView {
         
         // Header con livello
         sb.append(createCardHeader(epidemic));
+        
+        // Righe vuote
+        sb.append(createEmptyLine());
+        sb.append(createEmptyLine());
+
+        // Titolo centrato
+        sb.append(createCenteredTitle("EPIDEMIC"));
+        
+        // Righe vuote e separatrice
+        sb.append(createEmptyLine());
+        sb.append(createEmptyLine());
+        sb.append(createEmptyLine());
+        sb.append(createEmptyLine());
+        
+        // Testo informativo centrato
+        sb.append(createCenteredInfoText("The adjacent cabines"));
+        sb.append(createCenteredInfoText("will be infected!"));
+        
+        // Righe vuote finali
+        sb.append(createEmptyLine());
+        sb.append(createEmptyLine());
+        sb.append(createEmptyLine());
+        sb.append(createEmptyLine());
+        
+        // Footer
+        sb.append(createCardFooter());
+        
+        return sb.toString();
+    }
+
+    @Override
+    public String renderCardData(AdventureCardData cardData) {
+        StringBuilder sb = new StringBuilder();
+        
+        // Header con livello
+        sb.append(createCardHeaderFromData(cardData));
         
         // Righe vuote
         sb.append(createEmptyLine());

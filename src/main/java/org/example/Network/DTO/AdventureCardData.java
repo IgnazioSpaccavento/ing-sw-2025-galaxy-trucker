@@ -2,6 +2,8 @@ package org.example.Network.DTO;
 
 import java.awt.Color;
 import java.io.Serializable;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -120,7 +122,22 @@ public class AdventureCardData implements Serializable {
     @SuppressWarnings("unchecked")
     public List<Color> getCargo() {
         Object cargo = getCardProperty("cargo");
-        return cargo instanceof List ? (List<Color>) cargo : null;
+        if (cargo instanceof List) {
+            List<?> cargoList = (List<?>) cargo;
+            List<Color> colorList = new ArrayList<>();
+            for (Object item : cargoList) {
+                if (item instanceof String) {
+                    Color color = convertStringToColor((String) item);
+                    if (color != null) {
+                        colorList.add(color);
+                    }
+                } else if (item instanceof Color) {
+                    colorList.add((Color) item);
+                }
+            }
+            return colorList;
+        }
+        return null;
     }
     
     // AbandonedShip
@@ -140,20 +157,129 @@ public class AdventureCardData implements Serializable {
     @SuppressWarnings("unchecked")
     public List<Color> getCargos() {
         Object cargos = getCardProperty("cargos");
-        return cargos instanceof List ? (List<Color>) cargos : null;
+        if (cargos instanceof List) {
+            List<?> cargoList = (List<?>) cargos;
+            List<Color> colorList = new ArrayList<>();
+            for (Object item : cargoList) {
+                if (item instanceof String) {
+                    Color color = convertStringToColor((String) item);
+                    if (color != null) {
+                        colorList.add(color);
+                    }
+                } else if (item instanceof Color) {
+                    colorList.add((Color) item);
+                }
+            }
+            return colorList;
+        }
+        return null;
+    }
+    
+    /**
+     * Helper method to convert string representation of colors to Color objects
+     */
+    private Color convertStringToColor(String colorString) {
+        if (colorString == null) return null;
+        
+        // Handle both "java.awt.Color[r=255,g=0,b=0]" format and simple "RED" format
+        if (colorString.startsWith("java.awt.Color")) {
+            // Parse the RGB values from toString() format
+            try {
+                int rStart = colorString.indexOf("r=") + 2;
+                int rEnd = colorString.indexOf(",", rStart);
+                int r = Integer.parseInt(colorString.substring(rStart, rEnd));
+                
+                int gStart = colorString.indexOf("g=") + 2;
+                int gEnd = colorString.indexOf(",", gStart);
+                int g = Integer.parseInt(colorString.substring(gStart, gEnd));
+                
+                int bStart = colorString.indexOf("b=") + 2;
+                int bEnd = colorString.indexOf("]", bStart);
+                int b = Integer.parseInt(colorString.substring(bStart, bEnd));
+                
+                return new Color(r, g, b);
+            } catch (Exception e) {
+                System.err.println("Error parsing color string: " + colorString);
+                return null;
+            }
+        } else {
+            // Handle simple color names
+            return switch (colorString.toUpperCase()) {
+                case "RED" -> Color.RED;
+                case "GREEN" -> Color.GREEN;
+                case "BLUE" -> Color.BLUE;
+                case "YELLOW" -> Color.YELLOW;
+                case "BLACK" -> Color.BLACK;
+                case "WHITE" -> Color.WHITE;
+                case "CYAN" -> Color.CYAN;
+                case "MAGENTA" -> Color.MAGENTA;
+                case "ORANGE" -> Color.ORANGE;
+                case "PINK" -> Color.PINK;
+                default -> {
+                    System.err.println("Unknown color name: " + colorString);
+                    yield null;
+                }
+            };
+        }
     }
     
     // Planets
     @SuppressWarnings("unchecked")
     public List<Map<Color, Integer>> getCargoPlanet() {
         Object cargoPlanet = getCardProperty("cargoPlanet");
-        return cargoPlanet instanceof List ? (List<Map<Color, Integer>>) cargoPlanet : null;
+        if (cargoPlanet instanceof List) {
+            List<?> planetList = (List<?>) cargoPlanet;
+            List<Map<Color, Integer>> convertedPlanets = new ArrayList<>();
+            
+            for (Object planetObj : planetList) {
+                if (planetObj instanceof Map) {
+                    Map<?, ?> planetMap = (Map<?, ?>) planetObj;
+                    Map<Color, Integer> convertedPlanet = new HashMap<>();
+                    
+                    for (Map.Entry<?, ?> entry : planetMap.entrySet()) {
+                        if (entry.getKey() instanceof String && entry.getValue() instanceof Integer) {
+                            String colorString = (String) entry.getKey();
+                            Integer quantity = (Integer) entry.getValue();
+                            Color color = convertStringToColor(colorString);
+                            if (color != null) {
+                                convertedPlanet.put(color, quantity);
+                            }
+                        }
+                    }
+                    convertedPlanets.add(convertedPlanet);
+                }
+            }
+            return convertedPlanets;
+        }
+        return null;
     }
     
     // CombatZone
     @SuppressWarnings("unchecked")
     public List<Object> getEffects() {
         return getListProperty("effects");
+    }
+    
+    @SuppressWarnings("unchecked")
+    public Map<String, Object> getZoneOne() {
+        Object zoneOne = getCardProperty("zoneOne");
+        return zoneOne instanceof Map ? (Map<String, Object>) zoneOne : null;
+    }
+    
+    @SuppressWarnings("unchecked")
+    public Map<String, Object> getZoneTwo() {
+        Object zoneTwo = getCardProperty("zoneTwo");
+        return zoneTwo instanceof Map ? (Map<String, Object>) zoneTwo : null;
+    }
+    
+    @SuppressWarnings("unchecked")
+    public Map<String, Object> getZoneThree() {
+        Object zoneThree = getCardProperty("zoneThree");
+        return zoneThree instanceof Map ? (Map<String, Object>) zoneThree : null;
+    }
+    
+    public Integer getCurrentZone() {
+        return getIntProperty("currentZone");
     }
     
     // MeteorSwarm
