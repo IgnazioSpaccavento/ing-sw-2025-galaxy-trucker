@@ -20,11 +20,6 @@ public class ChooseToAttackStateSmugglersTUIView implements StateTUIView {
     private Game game;
     private GameStateSnapshot gameSnapshot;
 
-    public ChooseToAttackStateSmugglersTUIView() {
-        this.game = null;
-        this.gameSnapshot = null;
-    }
-
     public ChooseToAttackStateSmugglersTUIView(Game game) {
         this.game = game;
         this.gameSnapshot = null;
@@ -84,7 +79,7 @@ public class ChooseToAttackStateSmugglersTUIView implements StateTUIView {
                 }
             }
         } else if (game != null && game.getCurrState() instanceof SmugglersState) {
-            SmugglersState state = (SmugglersState) game.getCurrState();
+            ChooseToAttackState state = (ChooseToAttackState) game.getCurrState();
             Smugglers card = state.getCard();
             if (card != null) {
                 SmugglersTUIView cardView = new SmugglersTUIView();
@@ -96,7 +91,6 @@ public class ChooseToAttackStateSmugglersTUIView implements StateTUIView {
             }
         }
 
-        // Nave del giocatore
         if (currentY < maxY) {
             buffer.writeString(startX, currentY++, player.getNickname() + "'s Ship (You)", TUIRenderer.COLOR_BRIGHT_GREEN);
             ShipTUIView playerShipView = new ShipTUIView(player.getShip());
@@ -128,7 +122,6 @@ public class ChooseToAttackStateSmugglersTUIView implements StateTUIView {
             }
         }
 
-        // Comandi
         buffer.writeString(startX, currentY++, "💡 Available Commands:", TUIRenderer.COLOR_BRIGHT_CYAN);
         String[] commands = renderAvailableCommands().split("\\r?\\n");
         for (String command : commands) {
@@ -138,7 +131,6 @@ public class ChooseToAttackStateSmugglersTUIView implements StateTUIView {
         }
     }
 
-    // Metodo helper per ottenere una singola riga di status
     private String getBattleStatusMessage(ChooseToAttackState attackState, Player player) {
         Player currentPlayer = attackState.getCurrentPlayerObject();
 

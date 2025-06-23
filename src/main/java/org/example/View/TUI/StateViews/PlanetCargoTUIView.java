@@ -19,11 +19,6 @@ public class PlanetCargoTUIView implements StateTUIView {
     private Game game;
     private org.example.Network.DTO.GameStateSnapshot gameSnapshot;
 
-    public PlanetCargoTUIView() {
-        this.game = null;
-        this.gameSnapshot = null;
-    }
-
     public PlanetCargoTUIView(Game game) {
         this.game = game;
         this.gameSnapshot = null;

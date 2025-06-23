@@ -251,7 +251,6 @@ public class GameStateSnapshot implements Serializable {
     public AdventureCardData getSmugglersCard() {
         return smugglersCard;
     }
-
     public void setSmugglersCard(AdventureCardData smugglersCard) {
         this.smugglersCard = smugglersCard;
     }

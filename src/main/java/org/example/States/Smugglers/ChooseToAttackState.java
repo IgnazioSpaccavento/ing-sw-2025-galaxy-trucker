@@ -13,6 +13,7 @@ import org.example.Components.CargoHold;
 import org.example.Components.DoubleCannon;
 import org.example.Components.DoubleEngine;
 import org.example.Game;
+import org.example.Network.DTO.AdventureCardData;
 import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Network.DTO.AdventureCardDataFactory;
 import org.example.Player;
@@ -52,9 +53,18 @@ public class ChooseToAttackState extends SmugglersState {
     public void ready(Player player) {
         if(!allowedToChoose(player, currentPlayer))
             throw new IllegalStateException("Not your turn!");
-        card.setFinishChoose(1);
+
+        game.processPlayerAction(player.getNickname(), "attackSmugglers", () -> {
+            card.setFinishChoose(1);
+
+            game.fireTuiMessage(player.getNickname() + " has decided to attack the smugglers!");
+            game.notifyAllViews("playerAction", player.getNickname(), "attackSmugglers",
+                    player.getNickname() + " chose to attack the smugglers");
+        });
+        game.forceSnapshotUpdate(player.getNickname(), "attackSmugglers");
+
         card.nextState();
-        support.firePropertyChange(null, null, null);
+        support.firePropertyChange("ready", null, player);
     }
 
     @Override
@@ -64,10 +74,41 @@ public class ChooseToAttackState extends SmugglersState {
 
     @Override
     public void populateStateSnapshot(GameStateSnapshot snapshot) {
-        if (card != null) {
-            org.example.Network.DTO.AdventureCardData cardData = AdventureCardDataFactory.createAdventureCardData(card);
-            snapshot.setSmugglersCard(cardData);
+        long startTime = System.currentTimeMillis();
+        try {
+            snapshot.setTimestamp(startTime);
+
+            if (card != null) {
+                AdventureCardData cardData = AdventureCardDataFactory.createAdventureCardData(card);
+                snapshot.setSmugglersCard(cardData);
+            }
+
+            long endTime = System.currentTimeMillis();
+            System.out.println("SERVER: ChooseToAttackState snapshot populated in " + (endTime - startTime) + "ms");
+
+        } catch (Exception e) {
+            System.err.println("Errore nel popolare ChooseToAttackState snapshot: " + e.getMessage());
+            e.printStackTrace();
         }
+    }
+
+    public int getCurrentPlayer() {
+        return currentPlayer;
+    }
+
+    public Player getCurrentPlayerObject() {
+        if (currentPlayer >= 0 && currentPlayer < game.getRanking().size()) {
+            return game.getRanking().get(currentPlayer).getKey();
+        }
+        return null;
+    }
+
+    public boolean isPlayerTurn(Player player) {
+        return allowedToChoose(player, currentPlayer);
+    }
+
+    public Smugglers getCard() {
+        return card;
     }
 
     @Override

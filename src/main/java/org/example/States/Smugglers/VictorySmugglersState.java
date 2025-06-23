@@ -3,6 +3,7 @@ package org.example.States.Smugglers;
 import java.awt.Color;
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
+import java.util.ArrayList;
 import java.util.List;
 
 import org.example.AdventureCard.AdventureCard;
@@ -13,6 +14,7 @@ import org.example.Components.CargoHold;
 import org.example.Components.DoubleCannon;
 import org.example.Components.DoubleEngine;
 import org.example.Game;
+import org.example.Network.DTO.AdventureCardData;
 import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Network.DTO.AdventureCardDataFactory;
 import org.example.Player;
@@ -42,17 +44,26 @@ public class VictorySmugglersState extends SmugglersState {
             throw new IllegalStateException("Not your turn!");
         }
         if (color.equals(Color.RED) && !cargoHold.getSpecial()) {
-            throw new IllegalArgumentException(player.getNickname() + ", you didn't select a correct cargoHold");
+            throw new IllegalArgumentException(player.getNickname() + ", red cargo can only be placed in special cargo holds");
         }
         if (cargoHold.getCargo().size() == cargoHold.getSize()) {
-            throw new IllegalArgumentException(player.getNickname() + ", you didn't select an available cargoHold");
+            throw new IllegalArgumentException(player.getNickname() + ", cargo hold is full");
         }
         if (!cargoToAdd.contains(color)) {
-            throw new IllegalArgumentException(player.getNickname() + ", you didn't select a correct color");
+            throw new IllegalArgumentException(player.getNickname() + ", you don't have that cargo to add");
         }
-        cargoHold.addCargo(color);
-        cargoToAdd.remove(color);
-        support.firePropertyChange(null, null, null);
+
+        game.processPlayerAction(player.getNickname(), "addCargo", () -> {
+            cargoHold.addCargo(color);
+            cargoToAdd.remove(color);
+
+            game.fireTuiMessage(player.getNickname() + " added " + getColorName(color) + " cargo from smugglers");
+            game.notifyAllViews("playerAction", player.getNickname(), "addCargo",
+                    "Smugglers' cargo " + getColorName(color) + " added to hold");
+        });
+
+        game.forceSnapshotUpdate(player.getNickname(), "addCargo");
+        support.firePropertyChange("cargoAdded", null, color);
     }
 
     @Override
@@ -61,11 +72,20 @@ public class VictorySmugglersState extends SmugglersState {
             throw new IllegalStateException("Not your turn!");
         }
         if (cargoHold.getNumOfCargoByColor(color) == 0) {
-            throw new IllegalArgumentException(player.getNickname() + "The CargoHold that you selected don't contains that cargo");
+            throw new IllegalArgumentException(player.getNickname() + ", the cargo hold doesn't contain that cargo");
         }
-        cargoHold.removeCargo(color);
-        cargoToAdd.add(color);
-        support.firePropertyChange(null, null, null);
+
+        game.processPlayerAction(player.getNickname(), "removeCargo", () -> {
+            cargoHold.removeCargo(color);
+            cargoToAdd.add(color);
+
+            game.fireTuiMessage(player.getNickname() + " removed " + getColorName(color) + " cargo back to smugglers' loot");
+            game.notifyAllViews("playerAction", player.getNickname(), "removeCargo",
+                    "Cargo " + getColorName(color) + " returned to smugglers' loot");
+        });
+
+        game.forceSnapshotUpdate(player.getNickname(), "removeCargo");
+        support.firePropertyChange("cargoRemoved", null, color);
     }
 
     @Override
@@ -76,9 +96,28 @@ public class VictorySmugglersState extends SmugglersState {
         if(!allowedToChoose(player, currentPlayer)) {
             throw new IllegalStateException("Not your turn!");
         }
-        game.stepBack(player, lostDays);
-        card.endCard();
-        support.firePropertyChange(null, null, null);
+
+        game.processPlayerAction(player.getNickname(), "finishVictory", () -> {
+            // Applica la penalità di giorni persi
+            game.stepBack(player, lostDays);
+
+            if (!cargoToAdd.isEmpty()) {
+                String remainingCargo = cargoToAdd.stream()
+                        .map(this::getColorName)
+                        .reduce((a, b) -> a + ", " + b)
+                        .orElse("");
+                game.fireTuiMessage(player.getNickname() + " forfeited remaining cargo: " + remainingCargo);
+            }
+
+            game.fireTuiMessage(player.getNickname() + " completed victory against smugglers! Days lost: " + lostDays);
+            game.notifyAllViews("playerAction", player.getNickname(), "finishVictory",
+                    player.getNickname() + " completed smugglers victory");
+
+            card.endCard();
+        });
+
+        game.forceSnapshotUpdate(player.getNickname(), "finishVictory");
+        support.firePropertyChange("victoryCompleted", null, player);
     }
 
     @Override
@@ -88,10 +127,61 @@ public class VictorySmugglersState extends SmugglersState {
 
     @Override
     public void populateStateSnapshot(GameStateSnapshot snapshot) {
-        if (card != null) {
-            org.example.Network.DTO.AdventureCardData cardData = AdventureCardDataFactory.createAdventureCardData(card);
-            snapshot.setSmugglersCard(cardData);
+        long startTime = System.currentTimeMillis();
+        try {
+            snapshot.setTimestamp(startTime);
+
+            if (card != null) {
+                AdventureCardData cardData = AdventureCardDataFactory.createAdventureCardData(card);
+                snapshot.setSmugglersCard(cardData);
+            }
+
+            long endTime = System.currentTimeMillis();
+            System.out.println("SERVER: VictorySmugglersState snapshot populated in " + (endTime - startTime) + "ms");
+
+        } catch (Exception e) {
+            System.err.println("Errore nel popolare VictorySmugglersState snapshot: " + e.getMessage());
+            e.printStackTrace();
         }
+    }
+
+    // Metodi pubblici per permettere alla View di ottenere informazioni sullo stato
+    public int getCurrentPlayer() {
+        return currentPlayer;
+    }
+
+    public Player getCurrentPlayerObject() {
+        if (currentPlayer >= 0 && currentPlayer < game.getRanking().size()) {
+            return game.getRanking().get(currentPlayer).getKey();
+        }
+        return null;
+    }
+
+    public boolean isPlayerTurn(Player player) {
+        return allowedToChoose(player, currentPlayer);
+    }
+
+    public Smugglers getCard() {
+        return card;
+    }
+
+    public List<Color> getCargoToAdd() {
+        return new ArrayList<>(cargoToAdd);
+    }
+
+    public int getLostDays() {
+        return lostDays;
+    }
+
+    // Helper per ottenere il nome del colore
+    private String getColorName(Color color) {
+        if (color.equals(Color.RED)) return "Red";
+        if (color.equals(Color.GREEN)) return "Green";
+        if (color.equals(Color.BLUE)) return "Blue";
+        if (color.equals(Color.YELLOW)) return "Yellow";
+        if (color.equals(Color.WHITE)) return "White";
+        if (color.equals(Color.BLACK)) return "Black";
+        return "Unknown";
     }
 
     @Override
