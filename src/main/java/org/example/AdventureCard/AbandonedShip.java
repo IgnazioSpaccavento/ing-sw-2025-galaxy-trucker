@@ -33,7 +33,6 @@ public class AbandonedShip extends AdventureCard {
         System.out.println("entrato in abbanoned ship!!!!");
         System.out.println(game.getRanking());
         this.game = game;
-        phases.addFirst(new DrawCardState(game));
         phases.addFirst(new LandShip(game, this));
         nextState();
     }
@@ -77,19 +76,15 @@ public class AbandonedShip extends AdventureCard {
         else
             game.setNewGameState(new DrawCardState(this.game));
     }
+
     public void giveCredit(Player player){
         player.setCredit(player.getCredit() + reward);
     }
 
-    public void onLandShipFinished(boolean someoneHasChoosen, int playerWhoChoose) {
-        if (someoneHasChoosen) {
-            RemoveAstronautState removeAstronaut = new RemoveAstronautState(game, this);
-            removeAstronaut.setPlayerWhoChoose(playerWhoChoose);
-            phases.addFirst(removeAstronaut);
-            setPhases(phases);
-            playCard(game);
-        } else {
-            nextState();
-        }
+    public void onLandShipFinished(int playerWhoChoose) {
+        RemoveAstronautState removeAstronaut = new RemoveAstronautState(game, this);
+        removeAstronaut.setPlayerWhoChoose(playerWhoChoose);
+        phases.addFirst(removeAstronaut);
+        nextState();
     }
 }

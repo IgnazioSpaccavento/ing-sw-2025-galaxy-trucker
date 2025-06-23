@@ -1,20 +1,13 @@
 package org.example.Ship;
 
-import java.awt.Color;
+import java.awt.*;
 import java.io.Serializable;
+import java.util.ArrayList;
 
-import org.example.Components.BatteryComponent;
-import org.example.Components.Cabine;
-import org.example.Components.CargoHold;
-import org.example.Components.DoubleCannon;
-import org.example.Components.DoubleEngine;
-import org.example.Components.Empty;
-import org.example.Components.NotPlaceble;
-import org.example.Components.Shield;
-import org.example.Components.SingleCannon;
-import org.example.Components.SingleEngine;
-import org.example.Components.StructuralModules;
-import org.example.Components.VitalSupport;
+import org.example.Components.*;
+import org.example.Components.Component;
+import org.example.DataStructures.MutablePair;
+
 import static org.example.EnumerationType.ConnectionType.DOUBLE;
 import static org.example.EnumerationType.ConnectionType.FUNCTION;
 import static org.example.EnumerationType.ConnectionType.SINGLE;
@@ -41,7 +34,8 @@ public class ShipOne extends Ship implements Serializable {
         shipMatrix[5][7] = new Empty(SMOOTH,SMOOTH,SMOOTH,SMOOTH,-2);
 
         shipMatrix[7][7] = new Cabine(UNIVERSAL, UNIVERSAL, UNIVERSAL, UNIVERSAL, 0, true);
-        
+        putComponent(7, 7, shipMatrix[7][7]);
+
         setShip();
     }
 
@@ -62,8 +56,14 @@ public class ShipOne extends Ship implements Serializable {
         shipMatrix[9][6] = new SingleCannon(FUNCTION, UNIVERSAL, SMOOTH, SMOOTH, 10);
         shipMatrix[9][9] = new DoubleEngine(UNIVERSAL, UNIVERSAL, FUNCTION, SMOOTH, 12);
         shipMatrix[9][8] = new BatteryComponent(UNIVERSAL, DOUBLE, UNIVERSAL, SMOOTH, 8, 3);
+
+        for (int i = 0; i < shipMatrix.length; i++) {
+            for (int j = 0; j < shipMatrix[i].length; j++) {
+                Component c = shipMatrix[i][j];
+                if (c != null && c.getId() != -2 && c.getId() != -1) {
+                    putComponent(i, j, c);
+                }
+            }
+        }
     }
 }
-
-
-//planets, slavers, smugglers

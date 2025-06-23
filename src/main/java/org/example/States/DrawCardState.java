@@ -61,8 +61,6 @@ public class DrawCardState extends GameState {
 
     @Override
     public void populateStateSnapshot(org.example.Network.DTO.GameStateSnapshot snapshot) {
-        // DrawCardState non ha informazioni specifiche da aggiungere allo snapshot
-        // Implementazione di default vuota
     }
 
     @Override
