@@ -12,35 +12,7 @@ public class VitalSupport extends Component{
         this.alienColor = alienColor;
     }
 
-//    @Override
-//    public String printComponent() {
-//        return "👽 ";
-//    }
-//
-//    @Override
-//    public String printEnemyComponent() {
-//        return "👽";
-//    }
-
-//    @Override
-//    public String showComponent(){
-//        String result = "┌─" + getGraphicalConnectionType(front, Direction.FRONT) + "─┐\n";
-//        result += getGraphicalConnectionType(left, Direction.LEFT) + printComponent() + getGraphicalConnectionType(right, Direction.RIGHT) + "\n";
-//        result += getEmojiColor() + getGraphicalConnectionType(back, Direction.BACK) + "─┘\n";
-//        return result;
-//    }
-
-//    private String getEmojiColor() {
-//        if (alienColor == Color.BLACK) {
-//            return "🟤";
-//        }
-//        return "🟣";
-//    }
-
     public Color getAlienColor() {
         return alienColor;
-    }
-    public String getAlienColorString(){
-        return alienColor == Color.BLACK ? "Black" : "Pink";
     }
 }

@@ -343,8 +343,10 @@ public class DefendBigMeteor extends MeteorSwarmState{
             }
         }
 
-        if(getReadySize() == getDefended().size())
+        if(getReadySize() == getDefended().size()) {
+            System.out.println("players tutti readyyyyy");
             card.nextState();
+        }
     }
 
     @Override

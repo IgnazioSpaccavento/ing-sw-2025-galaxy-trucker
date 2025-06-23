@@ -30,6 +30,8 @@ public class AbandonedShip extends AdventureCard {
 
     @Override
     public void playCard(Game game) {
+        System.out.println("entrato in abbanoned ship!!!!");
+        System.out.println(game.getRanking());
         this.game = game;
         phases.addFirst(new DrawCardState(game));
         phases.addFirst(new LandShip(game, this));

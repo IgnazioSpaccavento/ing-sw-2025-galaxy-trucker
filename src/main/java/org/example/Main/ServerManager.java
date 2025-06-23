@@ -7,6 +7,7 @@ import static java.awt.Color.red;
 import static java.awt.Color.yellow;
 import java.awt.Point;
 import java.io.IOException;
+import java.lang.reflect.Field;
 import java.rmi.RemoteException;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -23,10 +24,13 @@ import org.example.Components.DoubleCannon;
 import org.example.Components.DoubleEngine;
 import org.example.Game;
 import org.example.GameController;
+import org.example.Network.Client.ClientHandler;
 import org.example.Network.Client.VirtualView;
 import org.example.Network.RequestHandlers.ClientRequest;
 import org.example.Player;
 import org.example.Ship.Ship;
+import org.example.States.ShipBuildingState;
+import org.example.View.ViewController;
 import org.json.simple.parser.ParseException;
 
 public class ServerManager {
@@ -187,13 +191,13 @@ public class ServerManager {
             try {
                 if (client.getClass().getSimpleName().equals("RMIClient")) {
                     // Per client RMI
-                    java.lang.reflect.Field uiField = client.getClass().getDeclaredField("ui");
+                    Field uiField = client.getClass().getDeclaredField("ui");
                     uiField.setAccessible(true);
-                    org.example.View.ViewController controller = (org.example.View.ViewController) uiField.get(client);
+                    ViewController controller = (ViewController) uiField.get(client);
                     controller.setGameContext(game, player);
-                } else if (client instanceof org.example.Network.Client.ClientHandler) {
+                } else if (client instanceof ClientHandler) {
                     // Per client TCP - invia il contesto tramite messaggi TCP
-                    org.example.Network.Client.ClientHandler tcpClient = (org.example.Network.Client.ClientHandler) client;
+                    ClientHandler tcpClient = (ClientHandler) client;
 
                     // Invia il nome del gioco (usando il gameName del ClientHandler)
                     tcpClient.out.println("GAME_NAME:" + tcpClient.getGameName());
@@ -279,8 +283,8 @@ public class ServerManager {
                         // Sending snapshots to existing clients after player joined
                         for (VirtualView c : clients) {
                             try {
-                                if (c instanceof org.example.Network.Client.ClientHandler) {
-                                    org.example.Network.Client.ClientHandler tcpClient = (org.example.Network.Client.ClientHandler) c;
+                                if (c instanceof ClientHandler) {
+                                    ClientHandler tcpClient = (ClientHandler) c;
                                     String clientNickname = tcpClient.getNickname();
                                     String clientGameName = tcpClient.getGameName();
                                     if (clientNickname != null && clientGameName != null && !clientNickname.equals(nickname)) {
@@ -384,8 +388,8 @@ public class ServerManager {
                 // Sending snapshots to existing clients after player joined
                 for (VirtualView c : clients) {
                     try {
-                        if (c instanceof org.example.Network.Client.ClientHandler) {
-                            org.example.Network.Client.ClientHandler tcpClient = (org.example.Network.Client.ClientHandler) c;
+                        if (c instanceof ClientHandler) {
+                            ClientHandler tcpClient = (ClientHandler) c;
                             String clientNickname = tcpClient.getNickname();
                             String clientGameName = tcpClient.getGameName();
                             if (clientNickname != null && clientGameName != null && !clientNickname.equals(nickname)) {
@@ -820,13 +824,10 @@ public class ServerManager {
             }
 
             // Verifica che il gioco sia nello stato corretto
-            if (!(game.getCurrState() instanceof org.example.States.ShipBuildingState)) {
+            if (!(game.getCurrState() instanceof ShipBuildingState shipBuildingState)) {
                 client.receiveError("You can only view ships during ship building!");
                 return;
             }
-
-            org.example.States.ShipBuildingState shipBuildingState =
-                (org.example.States.ShipBuildingState) game.getCurrState();
 
             shipBuildingState.viewShip(player, targetPlayerName);
 
@@ -858,13 +859,12 @@ public class ServerManager {
             }
 
             // Verifica che il gioco sia nello stato corretto
-            if (!(game.getCurrState() instanceof org.example.States.ShipBuildingState)) {
+            if (!(game.getCurrState().stateToString()).equals("Ship Building")) {
                 client.receiveError("You can only hide enemy ships during ship building!");
                 return;
             }
 
-            org.example.States.ShipBuildingState shipBuildingState =
-                (org.example.States.ShipBuildingState) game.getCurrState();
+            ShipBuildingState shipBuildingState = (ShipBuildingState) game.getCurrState();
 
             shipBuildingState.hideEnemyShip(player);
 
@@ -909,7 +909,7 @@ public class ServerManager {
             controller.ready(player);
         } catch (IllegalStateException | IllegalArgumentException e) {
             try {
-                client.receiveError("You can't declare ready in this state!");
+                client.receiveError(e.getMessage());
             } catch (RemoteException e1) {
                 manageDisconnection(client);
             }

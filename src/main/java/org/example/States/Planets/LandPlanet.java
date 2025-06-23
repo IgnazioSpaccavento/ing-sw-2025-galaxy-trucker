@@ -92,6 +92,7 @@ public class LandPlanet extends PlanetsState {
 
     @Override
     public void pass(Player player) {
+        System.out.println("ooooooooooooooooooooooo");
         int playerIndex = game.getPlayerIndex(player);
 
         if(playerIndex < currentPlayer) {
