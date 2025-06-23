@@ -208,6 +208,7 @@ public class ShipBuildingState extends GameState {
                     }
                 }
                 shipBuildingSnapshot.setInitialRanking(rankingData);
+                shipBuildingSnapshot.setReadyPlayersCount(readyPlayersCount);
                 System.out.println("SERVER: " + readyPlayersCount + " players ready in ranking");
             }
             

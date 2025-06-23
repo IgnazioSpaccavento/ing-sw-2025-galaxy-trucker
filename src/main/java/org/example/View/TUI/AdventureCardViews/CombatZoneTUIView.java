@@ -2,6 +2,7 @@ package org.example.View.TUI.AdventureCardViews;
 
 import org.example.AdventureCard.AdventureCard;
 import org.example.AdventureCard.CombatZone;
+import org.example.Network.DTO.AdventureCardData;
 
 public class CombatZoneTUIView extends AdventureCardTUIView {
 
@@ -43,7 +44,7 @@ public class CombatZoneTUIView extends AdventureCardTUIView {
                                    getEffectEmoji(combatZone.getZoneTwo().getEffect()) + " " +
                                    combatZone.getZoneTwo().getEffect().toString().substring(0, 3)));
         if (combatZone.getZoneTwo().getEffetctParameter() > 0) {
-            sb.append(createContentLine("    Count: " + combatZone.getZoneTwo().getEffetctParameter()));
+            sb.append(createContentLine("    Days: " + combatZone.getZoneTwo().getEffetctParameter()));
         }
         
         // Separatore
@@ -55,8 +56,92 @@ public class CombatZoneTUIView extends AdventureCardTUIView {
                                    combatZone.getZoneThree().getCause().toString().substring(0, 3) + " → " +
                                    getEffectEmoji(combatZone.getZoneThree().getEffect()) + " " +
                                    combatZone.getZoneThree().getEffect().toString().substring(0, 3)));
-        if (!combatZone.getZoneThree().getCannonFires().isEmpty()) {
-            sb.append(createContentLine("    Fires: " + combatZone.getZoneThree().getCannonFires().size()));
+        
+        // Footer
+        sb.append(createCardFooter());
+        
+        return sb.toString();
+    }
+
+    @Override
+    public String renderCardData(AdventureCardData cardData) {
+        StringBuilder sb = new StringBuilder();
+        
+        // Header con livello
+        sb.append(createCardHeaderFromData(cardData));
+        
+        // Righe vuote
+        sb.append(createEmptyLine());
+        sb.append(createEmptyLine());
+        
+        // Titolo centrato
+        sb.append(createCenteredTitle("COMBAT ZONE"));
+        
+        // Righe vuote
+        sb.append(createEmptyLine());
+        sb.append(createEmptyLine());
+        sb.append(createEmptyLine());
+        
+        // Accedi ai dati delle zone usando i metodi corretti
+        java.util.Map<String, Object> zoneOne = cardData.getZoneOne();
+        java.util.Map<String, Object> zoneTwo = cardData.getZoneTwo();
+        java.util.Map<String, Object> zoneThree = cardData.getZoneThree();
+        
+        if (zoneOne != null || zoneTwo != null || zoneThree != null) {
+            // Zone 1
+            if (zoneOne != null) {
+                String cause1 = (String) zoneOne.get("cause");
+                String effect1 = (String) zoneOne.get("effect");
+                Integer param1 = (Integer) zoneOne.get("effectParameter");
+                sb.append(createContentLine("  Zone 1: " + (cause1 != null ? cause1 : "Unknown") + 
+                                          " -> " + (effect1 != null ? effect1 : "Unknown") +
+                                          (param1 != null && param1 > 0 ? " (" + param1 + ")" : "")));
+            } else {
+                sb.append(createContentLine("  Zone 1: Combat rules"));
+            }
+            sb.append(createEmptyLine());
+            
+            // Zone 2
+            if (zoneTwo != null) {
+                String cause2 = (String) zoneTwo.get("cause");
+                String effect2 = (String) zoneTwo.get("effect");
+                Integer param2 = (Integer) zoneTwo.get("effectParameter");
+                sb.append(createContentLine("  Zone 2: " + (cause2 != null ? cause2 : "Unknown") + 
+                                          " -> " + (effect2 != null ? effect2 : "Unknown") +
+                                          (param2 != null && param2 > 0 ? " (" + param2 + ")" : "")));
+            } else {
+                sb.append(createContentLine("  Zone 2: Combat rules"));
+            }
+            sb.append(createEmptyLine());
+            
+            // Zone 3
+            if (zoneThree != null) {
+                String cause3 = (String) zoneThree.get("cause");
+                String effect3 = (String) zoneThree.get("effect");
+                Integer param3 = (Integer) zoneThree.get("effectParameter");
+                sb.append(createContentLine("  Zone 3: " + (cause3 != null ? cause3 : "Unknown") + 
+                                          " -> " + (effect3 != null ? effect3 : "Unknown") +
+                                          (param3 != null && param3 > 0 ? " (" + param3 + ")" : "")));
+            } else {
+                sb.append(createContentLine("  Zone 3: Combat rules"));
+            }
+            
+            // Righe vuote per completare
+            sb.append(createEmptyLine());
+            sb.append(createEmptyLine());
+            sb.append(createEmptyLine());
+            sb.append(createEmptyLine());
+        } else {
+            // Fallback se i dati non sono disponibili
+            sb.append(createContentLine("  Zone 1: Combat rules"));
+            sb.append(createEmptyLine());
+            sb.append(createContentLine("  Zone 2: Combat rules"));
+            sb.append(createEmptyLine());
+            sb.append(createContentLine("  Zone 3: Combat rules"));
+            sb.append(createEmptyLine());
+            sb.append(createEmptyLine());
+            sb.append(createEmptyLine());
+            sb.append(createEmptyLine());
         }
         
         // Footer

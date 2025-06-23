@@ -20,11 +20,11 @@ public class StructuralModulesTUIView extends ComponentTUIView {
     
     @Override
     protected String getComponentSymbol(Component component) {
-        return "⚙";
+        return "⚙ ";
     }
 
     @Override
     protected String getComponentSymbolFromData(ComponentData componentData) {
-        return "⚙";
+        return "⚙ ";
     }
 } 

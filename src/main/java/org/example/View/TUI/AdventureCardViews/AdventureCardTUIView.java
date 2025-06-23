@@ -3,10 +3,14 @@ package org.example.View.TUI.AdventureCardViews;
 import java.awt.Color;
 
 import org.example.AdventureCard.AdventureCard;
+import org.example.Network.DTO.AdventureCardData;
 
 public abstract class AdventureCardTUIView {
 
     public abstract String renderCard(AdventureCard card);
+    
+    // Nuovo metodo astratto che usa AdventureCardData
+    public abstract String renderCardData(AdventureCardData cardData);
     
     // Metodo per creare l'header della carta con il livello nell'angolo destro
     protected String createCardHeader(AdventureCard card) {
@@ -14,6 +18,23 @@ public abstract class AdventureCardTUIView {
         
         // Prima riga del rettangolo con livello nell'angolo destro (30 caratteri totali)
         String levelText = "Lv." + card.getLevel();
+        int levelPadding = 28 - levelText.length(); // Spazio rimanente per allineare a destra
+        
+        sb.append("┌");
+        for (int i = 0; i < levelPadding; i++) {
+            sb.append("─");
+        }
+        sb.append(levelText).append("┐\n");
+        
+        return sb.toString();
+    }
+    
+    // Metodo per creare l'header della carta con il livello dall'AdventureCardData
+    protected String createCardHeaderFromData(AdventureCardData cardData) {
+        StringBuilder sb = new StringBuilder();
+        
+        // Prima riga del rettangolo con livello nell'angolo destro (30 caratteri totali)
+        String levelText = "Lv." + cardData.getLevel();
         int levelPadding = 28 - levelText.length(); // Spazio rimanente per allineare a destra
         
         sb.append("┌");

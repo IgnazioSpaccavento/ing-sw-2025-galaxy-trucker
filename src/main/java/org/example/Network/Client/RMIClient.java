@@ -197,6 +197,9 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
         else if (phrase.length == 4 && phrase[1].equals("booked") && phrase[2].equals("component")) {
             stub.createNewRequest(gameName, new TakeBookedComponentRequest(nickname, Integer.parseInt(phrase[3])));
             scheduleDelayedSyncWithDelay(STANDARD_SYNC_DELAY);
+        }else if (phrase.length == 4 && phrase[1].equals("uncovered") && phrase[2].equals("component")) {
+            stub.createNewRequest(gameName, new TakeUncoveredComponent(nickname, Integer.parseInt(phrase[3])));
+            scheduleDelayedSyncWithDelay(STANDARD_SYNC_DELAY);
         } else ui.displayError("Usage: 'take component' or 'take booked component <integer>'");
     }
 
