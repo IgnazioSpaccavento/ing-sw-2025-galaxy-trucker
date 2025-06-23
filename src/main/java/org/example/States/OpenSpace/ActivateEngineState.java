@@ -31,7 +31,6 @@ public class ActivateEngineState extends OpenSpaceState{
     public ActivateEngineState(Game game, OpenSpace card){
         super(game);
         this.card = card;
-
         ready = new ArrayList<>();
         engine = new HashMap<>();
         power = new HashMap<>();

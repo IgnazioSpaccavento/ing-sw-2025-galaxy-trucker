@@ -23,7 +23,10 @@ public class GameStateSnapshot implements Serializable {
     private ComponentData tookComponent;
     private List<ComponentData> uncoveredComponents;
     private int decksCount;
+
     private ShipBuildingStateSnapshot shipBuildingStateSnapshot;
+    private PopulateShipStateSnapshot populateShipStateSnapshot;
+
     private boolean forceUpdate;
     private String lastAction;
     private String lastActionPlayer;
@@ -163,6 +166,14 @@ public class GameStateSnapshot implements Serializable {
 
     public void setShipBuildingStateSnapshot(ShipBuildingStateSnapshot shipBuildingStateSnapshot) {
         this.shipBuildingStateSnapshot = shipBuildingStateSnapshot;
+    }
+
+    public PopulateShipStateSnapshot getPopulateShipStateSnapshot() {
+        return populateShipStateSnapshot;
+    }
+
+    public void setPopulateShipStateSnapshot(PopulateShipStateSnapshot populateShipStateSnapshot) {
+        this.populateShipStateSnapshot = populateShipStateSnapshot;
     }
 
     public boolean isForceUpdate() {

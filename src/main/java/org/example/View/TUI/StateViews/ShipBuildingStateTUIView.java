@@ -9,8 +9,6 @@ import java.util.Deque;
 import java.util.LinkedList;
 
 import org.example.Components.Component;
-import org.example.EnumerationType.ConnectionType;
-import org.example.EnumerationType.Direction;
 import org.example.Game;
 import org.example.Network.DTO.Component.ComponentData;
 import org.example.Network.DTO.GameStateSnapshot;

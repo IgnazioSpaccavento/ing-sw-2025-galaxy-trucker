@@ -38,14 +38,12 @@ public class ActivateEngineStateTUIView implements StateTUIView {
         int startX = 2;
         int maxY = startY + maxHeight - 5;
         int screenWidth = buffer.getWidth();
+        int cardStartX = screenWidth / 2 + 2;
+        int cardStartY = startY + 1;
 
-        // Titolo
         buffer.writeString(startX, currentY++, getStateTitle(), TUIRenderer.COLOR_BRIGHT_YELLOW);
         currentY++;
 
-        // Calcola la posizione per la carta (metà destra in alto)
-        int cardStartX = screenWidth / 2 + 2;
-        int cardStartY = startY + 1;
 
         // Renderizza la carta OpenSpace se disponibile
         if (gameSnapshot != null && gameSnapshot.getOpenSpaceCard() != null) {
@@ -87,7 +85,6 @@ public class ActivateEngineStateTUIView implements StateTUIView {
             currentY++;
         }
 
-        // Navi Nemiche
         if (currentY < maxY && game != null) {
             buffer.writeString(startX, currentY++, "--- Enemy Ships ---", TUIRenderer.COLOR_BRIGHT_RED);
             List<Player> enemies = game.getPlayers().stream()
@@ -107,7 +104,6 @@ public class ActivateEngineStateTUIView implements StateTUIView {
             }
         }
 
-        // Comandi
         buffer.writeString(startX, currentY++, "💡 Available Commands:", TUIRenderer.COLOR_BRIGHT_CYAN);
         String[] commands = renderAvailableCommands().split("\\r?\\n");
         for (String command : commands) {
@@ -119,9 +115,9 @@ public class ActivateEngineStateTUIView implements StateTUIView {
 
     public String renderAvailableCommands() {
         return """
-                quit                              - Exit the game
-                choose double engine + battery    - Choose a double engine and the battery component
-                deselect double engine + battery
+                quit                                                      - Exit the game
+                choose double engine <row> <col> + battery <row> <col>    - Choose a double engine and the battery component
+                deselect double engine <row> <col> + battery <row> <col>  - Deselect the double engine that you have chosen
                 ready
                 """;
     }
