@@ -17,6 +17,7 @@ import org.example.DataStructures.MutablePair;
 
 import java.awt.Point;
 import java.util.List;
+import java.util.ArrayList;
 
 public class DeclareCannonPowerStateSlaversTUIView implements StateTUIView {
     private Game game;
@@ -133,9 +134,26 @@ public class DeclareCannonPowerStateSlaversTUIView implements StateTUIView {
         } else if (gameSnapshot != null) {
             // Try to create a temporary state object from snapshot
             try {
+                buffer.writeString(rightCol, ry++, "DEBUG: Starting to create Slavers card...", TUIRenderer.COLOR_RED);
+                ry++;
+
                 Slavers slaversCard = null;
                 if (gameSnapshot.getSlaversCard() != null) {
                     AdventureCardData cardData = gameSnapshot.getSlaversCard();
+                    buffer.writeString(rightCol, ry++, "DEBUG: Creating Slavers card with data...", TUIRenderer.COLOR_RED);
+                    ry++;
+
+                    buffer.writeString(rightCol, ry++, "DEBUG: cannonStrength = " + cardData.getCannonStrength(), TUIRenderer.COLOR_RED);
+                    ry++;
+                    buffer.writeString(rightCol, ry++, "DEBUG: lostCargo = " + cardData.getLostCargo(), TUIRenderer.COLOR_RED);
+                    ry++;
+                    buffer.writeString(rightCol, ry++, "DEBUG: lostDays = " + cardData.getLostDays(), TUIRenderer.COLOR_RED);
+                    ry++;
+                    buffer.writeString(rightCol, ry++, "DEBUG: id = " + cardData.getId(), TUIRenderer.COLOR_RED);
+                    ry++;
+                    buffer.writeString(rightCol, ry++, "DEBUG: level = " + cardData.getLevel(), TUIRenderer.COLOR_RED);
+                    ry++;
+
                     slaversCard = new Slavers(
                             cardData.getLostCargo() != null ? cardData.getLostCargo().intValue() : 0,
                             cardData.getLostDays() != null ? cardData.getLostDays().intValue() : 0,
@@ -144,10 +162,49 @@ public class DeclareCannonPowerStateSlaversTUIView implements StateTUIView {
                             cardData.getId(),
                             cardData.getLevel()
                     );
+                    buffer.writeString(rightCol, ry++, "DEBUG: Slavers card created successfully!", TUIRenderer.COLOR_RED);
+                    ry++;
                 }
 
                 // Create a temporary state object
-                org.example.States.Slavers.DeclareCannonPowerState tempState = new org.example.States.Slavers.DeclareCannonPowerState(game, slaversCard, game.getPlayerIndex(player), slaversCard != null ? slaversCard.getCannonStrength() : 0);
+                int currentPlayerIndex = 0; // Default
+                if (gameSnapshot.getLastActionPlayer() != null) {
+                    // Debug: show what lastActionPlayer contains
+                    buffer.writeString(rightCol, ry++, "DEBUG: lastActionPlayer = " + gameSnapshot.getLastActionPlayer(), TUIRenderer.COLOR_RED);
+                    ry++;
+
+                    // Try to find the player index from the last action player in RANKING (not players list)
+                    for (int i = 0; i < game.getRanking().size(); i++) {
+                        String playerName = game.getRanking().get(i).getKey().getNickname();
+                        buffer.writeString(rightCol, ry++, "DEBUG: Checking ranking " + i + " = " + playerName, TUIRenderer.COLOR_RED);
+                        ry++;
+
+                        if (playerName.equals(gameSnapshot.getLastActionPlayer())) {
+                            currentPlayerIndex = i;
+                            buffer.writeString(rightCol, ry++, "DEBUG: Found match in ranking! currentPlayerIndex = " + i, TUIRenderer.COLOR_RED);
+                            ry++;
+                            break;
+                        }
+                    }
+                } else {
+                    buffer.writeString(rightCol, ry++, "DEBUG: lastActionPlayer is NULL", TUIRenderer.COLOR_RED);
+                    ry++;
+                }
+
+                buffer.writeString(rightCol, ry++, "DEBUG: Final currentPlayerIndex = " + currentPlayerIndex, TUIRenderer.COLOR_RED);
+                ry++;
+
+                buffer.writeString(rightCol, ry++, "DEBUG: About to create DeclareCannonPowerState...", TUIRenderer.COLOR_RED);
+                ry++;
+                buffer.writeString(rightCol, ry++, "DEBUG: slaversCard is " + (slaversCard != null ? "NOT NULL" : "NULL"), TUIRenderer.COLOR_RED);
+                ry++;
+                buffer.writeString(rightCol, ry++, "DEBUG: game is " + (game != null ? "NOT NULL" : "NULL"), TUIRenderer.COLOR_RED);
+                ry++;
+
+                org.example.States.Slavers.DeclareCannonPowerState tempState = new org.example.States.Slavers.DeclareCannonPowerState(game, slaversCard, currentPlayerIndex, slaversCard != null ? slaversCard.getCannonStrength() : 0);
+
+                buffer.writeString(rightCol, ry++, "DEBUG: DeclareCannonPowerState created successfully!", TUIRenderer.COLOR_RED);
+                ry++;
 
                 // Display state information using the temporary state
                 String statusMsg = getCannonPowerStatusMessage(tempState, player);
@@ -175,7 +232,7 @@ public class DeclareCannonPowerStateSlaversTUIView implements StateTUIView {
         } else if (currentPlayer != null) {
             return "⏳ Waiting for " + currentPlayer.getNickname() + " to declare cannon power...";
         }
-        return "DEBUG: No status message generated";
+        return "⏳ Waiting for player to declare cannon power...";
     }
 
     private int renderCannonPowerDetails(TUIScreenBuffer buffer, int startX, int currentY, int maxY,
