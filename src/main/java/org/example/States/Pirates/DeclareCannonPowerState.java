@@ -183,8 +183,6 @@ public class DeclareCannonPowerState extends PiratesState{
         support.firePropertyChange("cannonPowerDeclared", null, player);
     }
 
-    public double getCannonPower() {return this.cannonPower;}
-
     @Override
     public String stateToString() {
         return "Declare Cannon Power Pirates";
@@ -229,7 +227,7 @@ public class DeclareCannonPowerState extends PiratesState{
         return card;
     }
 
-    public int getCannonPowerEnemy() {
+    public double getCannonPowerEnemy() {
         return cannonPowerEnemy;
     }
 
@@ -240,6 +238,8 @@ public class DeclareCannonPowerState extends PiratesState{
     public List<DoubleCannon> getCannons() {
         return new ArrayList<>(cannons);
     }
+
+    public double getCannonPower() {return this.cannonPower;}
 
 
     @Override

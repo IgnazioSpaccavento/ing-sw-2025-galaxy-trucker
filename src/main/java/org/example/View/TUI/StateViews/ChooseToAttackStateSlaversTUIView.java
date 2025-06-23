@@ -1,9 +1,11 @@
 package org.example.View.TUI.StateViews;
 
+import org.example.AdventureCard.Smugglers;
 import org.example.Game;
 import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Network.DTO.AdventureCardData;
 import org.example.Player;
+import org.example.States.Slavers.DefeatSlaversState;
 import org.example.States.Slavers.SlaversState;
 import org.example.States.Slavers.ChooseToAttackState;
 import org.example.View.TUI.ShipTUIView;
@@ -79,6 +81,19 @@ public class ChooseToAttackStateSlaversTUIView implements StateTUIView {
         // Colonna destra
         int rightCol = screenWidth / 2 + 2;
         int ry = startY + 1;
+
+        ChooseToAttackState attackState = null;
+        if(game != null && game.getCurrState() instanceof ChooseToAttackState)
+            attackState = (ChooseToAttackState) game.getCurrState();
+        if (gameSnapshot != null && gameSnapshot.getSmugglersCard() != null) {
+            renderCardFromSnapshot(buffer, rightCol, ry, maxY);
+            ry += 10;
+        }
+        else if (attackState != null && attackState.getCard() != null) {
+            renderCardFromState(buffer, rightCol, ry, maxY, attackState);
+            ry += 10;
+        }
+
         // Comandi disponibili
         buffer.writeString(rightCol, ry++, "\uD83D\uDCA1 Available Commands:", TUIRenderer.COLOR_BRIGHT_CYAN);
         String[] commands = renderAvailableCommands().split("\\r?\\n");
@@ -88,12 +103,21 @@ public class ChooseToAttackStateSlaversTUIView implements StateTUIView {
             }
         }
         ry++;
-        // Info di stato (sposto qui tutte le info che erano già stampate a schermo, se presenti)
-        // Ad esempio: dettagli attacco, messaggi, ecc. (aggiungi qui la logica specifica del tuo stato)
-        buffer.writeString(rightCol, ry++, "[State details coming soon]", TUIRenderer.COLOR_BRIGHT_YELLOW);
+
+        // State info:
+        if (attackState != null) {
+            String statusMsg = getAttackDecisionStatusMessage(attackState, player);
+            if (!statusMsg.isEmpty()) {
+                buffer.writeString(rightCol, ry++, statusMsg, TUIRenderer.COLOR_BRIGHT_CYAN);
+                ry++;
+            }
+            if (attackState.isPlayerTurn(player)) {
+                ry = renderAttackDecisionInfo(buffer, rightCol, ry, maxY, attackState, player);
+            }
+        }
+
     }
 
-    // Metodo helper per ottenere il messaggio di status
     private String getAttackDecisionStatusMessage(ChooseToAttackState attackState, Player player) {
         Player currentPlayer = attackState.getCurrentPlayerObject();
 
@@ -105,9 +129,7 @@ public class ChooseToAttackStateSlaversTUIView implements StateTUIView {
         return "";
     }
 
-    // Metodo per renderizzare le informazioni sulla decisione di attacco
-    private int renderAttackDecisionInfo(TUIScreenBuffer buffer, int startX, int currentY, int maxY,
-                                         ChooseToAttackState attackState, Player player) {
+    private int renderAttackDecisionInfo(TUIScreenBuffer buffer, int startX, int currentY, int maxY, ChooseToAttackState attackState, Player player) {
         if (currentY >= maxY - 10) return currentY;
 
         buffer.writeString(startX, currentY++, "⚔️ Attack Decision:", TUIRenderer.COLOR_BRIGHT_PURPLE);
@@ -159,6 +181,38 @@ public class ChooseToAttackStateSlaversTUIView implements StateTUIView {
         buffer.writeString(startX + 4, currentY++, "• Is it worth the risk?", TUIRenderer.COLOR_WHITE);
 
         return currentY + 1;
+    }
+
+    public void renderCardFromSnapshot(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY){
+        AdventureCardData cardData = gameSnapshot.getSlaversCard();
+        if (cardData != null && "Slavers".equals(cardData.getCardType())) {
+            Smugglers tempCard = new Smugglers(
+                    cardData.getLostCargo(),
+                    cardData.getLostDays(),
+                    cardData.getCargos(),
+                    cardData.getCannonStrength(),
+                    cardData.getId(),
+                    cardData.getLevel()
+            );
+            SlaversTUIView cardView = new SlaversTUIView();
+            String cardArt = cardView.renderCard(tempCard);
+            String[] cardLines = cardArt.split("\\r?\\n");
+            for (int i = 0; i < cardLines.length && cardStartY + i < maxY; i++) {
+                buffer.writeString(cardStartX, cardStartY + i, cardLines[i], TUIRenderer.COLOR_BRIGHT_CYAN);
+            }
+        }
+    }
+
+    public void renderCardFromState(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY, ChooseToAttackState state){
+        Slavers card = state.getCard();
+        if(card != null){
+            SlaversTUIView cardView = new SlaversTUIView();
+            String cardArt = cardView.renderCard(card);
+            String[] cardLines = cardArt.split("\\r?\\n");
+            for (int i = 0; i < cardLines.length && cardStartY + i < maxY; i++) {
+                buffer.writeString(cardStartX, cardStartY + i, cardLines[i], TUIRenderer.COLOR_BRIGHT_CYAN);
+            }
+        }
     }
 
     public String renderAvailableCommands() {

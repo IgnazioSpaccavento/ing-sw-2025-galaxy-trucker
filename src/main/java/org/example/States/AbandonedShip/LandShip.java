@@ -29,10 +29,13 @@ public class LandShip extends AbandonedShipState {
     public LandShip(Game game, AbandonedShip card) {
         super(game);
         this.card = card;
-        currentPlayer = 0;
+        currentPlayer = -1;
         passPlayer = new ArrayList<>();
         playerWhoChoose = -1;
         moveToNextPlayer();
+        if (currentPlayer >= game.getRanking().size()) {
+            card.nextState();
+        }
     }
 
     public void addPropertyChangeListener(PropertyChangeListener listener) {
@@ -87,7 +90,6 @@ public class LandShip extends AbandonedShipState {
 
     @Override
     public void pass(Player player) {
-        System.out.println("ooooooooooooooooooooooo");
         int playerIndex = game.getPlayerIndex(player);
         if (game.getPlayerIndex(player) == playerWhoChoose) {
             throw new IllegalArgumentException(player.getNickname() + ", you have already chosen.");
@@ -116,7 +118,7 @@ public class LandShip extends AbandonedShipState {
         }
 
         if (currentPlayer >= game.getRanking().size()) {
-            setNextState();
+            card.nextState();
         }
 
         support.firePropertyChange("playerPassed", null, player);
@@ -133,7 +135,7 @@ public class LandShip extends AbandonedShipState {
     }
 
     private void setNextState(){
-        ((AbandonedShip) card).onLandShipFinished(playerWhoChoose != -1, playerWhoChoose);
+        card.onLandShipFinished(playerWhoChoose);
     }
 
     public int getCurrentPlayer() {

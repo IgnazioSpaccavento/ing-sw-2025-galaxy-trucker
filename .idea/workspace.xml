@@ -5,74 +5,12 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="223026be-a803-4eb5-ae1d-d327e9f9168e" name="Changes" comment="merge main into greta">
-      <change afterPath="$PROJECT_DIR$/src/main/resources/c_10View.fxml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/resources/c_11View.fxml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/resources/c_12View.fxml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/resources/c_13View.fxml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/resources/c_14View.fxml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/resources/c_15View.fxml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/resources/c_16View.fxml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/resources/c_17View.fxml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/resources/c_18View.fxml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/resources/c_19View.fxml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/resources/c_20View.fxml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/resources/c_21View.fxml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/resources/c_22View.fxml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/resources/c_23View.fxml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/resources/c_24View.fxml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/resources/c_25View.fxml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/resources/c_26View.fxml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/resources/c_27View.fxml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/resources/c_28View.fxml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/resources/c_29View.fxml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/resources/c_30View.fxml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/resources/c_31View.fxml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/resources/c_32View.fxml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/resources/c_33View.fxml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/resources/c_34View.fxml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/resources/c_35View.fxml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/resources/c_36View.fxml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/resources/c_37View.fxml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/resources/c_38View.fxml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/resources/c_39View.fxml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/resources/c_4View.fxml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/resources/c_5View.fxml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/resources/c_6View.fxml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/resources/c_7View.fxml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/resources/c_8View.fxml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/resources/c_9View.fxml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/View/GUI/DrawCardController.java" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/View/GUI/GUIController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/View/GUI/GUIController.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/DrawCard.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/DrawCard.fxml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/StateViews/DeclareCannonPowerStateSlaversTUIView.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/StateViews/DeclareCannonPowerStateSlaversTUIView.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/ActivateEngineStateTUIView.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/ActivateEngineStateTUIView.class" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/BigCannonFireStateTUIView.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/BigCannonFireStateTUIView.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/CargoStationTUIView.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/CargoStationTUIView.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/ChooseAstronautStateTUIView.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/ChooseAstronautStateTUIView.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/ChooseToAttackStatePiratesTUIView.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/ChooseToAttackStatePiratesTUIView.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/ChooseToAttackStateSlaversTUIView.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/ChooseToAttackStateSlaversTUIView.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/ChooseToAttackStateSmugglersTUIView.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/ChooseToAttackStateSmugglersTUIView.class" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/DeclareCannonPowerStatePiratesTUIView.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/DeclareCannonPowerStatePiratesTUIView.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/DeclareCannonPowerStateSlaversTUIView.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/DeclareCannonPowerStateSlaversTUIView.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/DeclareCannonPowerStateSmugglersTUIView.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/DeclareCannonPowerStateSmugglersTUIView.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/DeclareCannonStateTUIView.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/DeclareCannonStateTUIView.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/DeclareEnginePowerStateTUIView.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/DeclareEnginePowerStateTUIView.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/DefeatSlaversStateTUIView.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/DefeatSlaversStateTUIView.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/DefeatSmugglersStateTUIView.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/DefeatSmugglersStateTUIView.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/DefendBigMeteorTUIView.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/DefendBigMeteorTUIView.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/DefendCannonFireStateTUIView.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/DefendCannonFireStateTUIView.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/DefendSmallMeteorTUIView.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/DefendSmallMeteorTUIView.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/LandPlanetTUIView.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/LandPlanetTUIView.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/LandShipTUIView.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/LandShipTUIView.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/LandStationTUIView.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/LandStationTUIView.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/NoActionStateTUIView.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/NoActionStateTUIView.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/PlanetCargoTUIView.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/PlanetCargoTUIView.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/PopulateShipStateTUIView.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/PopulateShipStateTUIView.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/RemoveAstronautStateTUIView.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/RemoveAstronautStateTUIView.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/RemoveCargoStateTUIView.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/RemoveCargoStateTUIView.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/ShipBuildingStateTUIView.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/ShipBuildingStateTUIView.class" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/SmallCannonFireStateTUIView.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/SmallCannonFireStateTUIView.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/VictorySmugglersStateTUIView.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/VictorySmugglersStateTUIView.class" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -92,7 +30,6 @@
         <option value="Interface" />
         <option value="JUnit5 Test Class" />
         <option value="Class" />
-        <option value="FxmlFile" />
       </list>
     </option>
   </component>
@@ -108,14 +45,14 @@
   <component name="GithubPullRequestsUISettings">{
   &quot;selectedUrlAndAccountId&quot;: {
     &quot;url&quot;: &quot;https://github.com/IgnazioSpaccavento/ing-sw-2025-spaccavento-selva-severi-shin.git&quot;,
-    &quot;accountId&quot;: &quot;a63bccbe-6a8b-4104-9f94-a9320c3cd277&quot;
+    &quot;accountId&quot;: &quot;3cc4afec-8ebc-4bf2-980f-36108477634e&quot;
   }
 }</component>
   <component name="HighlightingSettingsPerFile">
     <setting file="file://$PROJECT_DIR$/src/main/java/org/example/View/GUI/GUIController.java" root0="SKIP_HIGHLIGHTING" />
   </component>
   <component name="ProblemsViewState">
-    <option name="selectedTabId" value="ProjectErrors" />
+    <option name="selectedTabId" value="CurrentFile" />
   </component>
   <component name="ProjectColorInfo">{
   &quot;associatedIndex&quot;: 2
@@ -228,11 +165,11 @@
     "com.intellij.testIntegration.createTest.CreateTestDialog.defaultLibrary": "JUnit5",
     "com.intellij.testIntegration.createTest.CreateTestDialog.defaultLibrarySuperClass.JUnit5": "",
     "com.intellij.testIntegration.createTest.CreateTestDialog.includeInheritedMembers": "true",
-    "git-widget-placeholder": "greta",
+    "git-widget-placeholder": "michele",
     "ignore.virus.scanning.warn.message": "true",
     "kotlin-language-version-configured": "true",
     "last_directory_selection": "/Users/mike03/ing-sw-2025-spaccavento-selva-severi-shin/target/generated-test-sources/test-annotations",
-    "last_opened_file_path": "/Users/gretaseveri/Desktop/ing-sw-2025-spaccavento-selva-severi-shin/src/main/resources",
+    "last_opened_file_path": "/Users/ignazio/Desktop/ing-sw-2025-spaccavento-selva-severi-shin",
     "node.js.detected.package.eslint": "true",
     "node.js.detected.package.tslint": "true",
     "node.js.selected.package.eslint": "(autodetect)",
@@ -248,7 +185,6 @@
 }]]></component>
   <component name="RecentsManager">
     <key name="CopyFile.RECENT_KEYS">
-      <recent name="$PROJECT_DIR$/src/main/resources" />
       <recent name="$PROJECT_DIR$/src/main/java/org/example/View/TUI" />
     </key>
     <key name="CreateTestDialog.Recents.Supers">
@@ -276,8 +212,8 @@
       <recent name="org.example.EnumerationType" />
     </key>
   </component>
-  <component name="RunManager" selected="Application.ClientMain">
-    <configuration name="ClientMain" type="Application" factoryName="Application" singleton="false" temporary="true" nameIsGenerated="true">
+  <component name="RunManager" selected="Application.ServerMain">
+    <configuration name="ClientMain" type="Application" factoryName="Application" temporary="true" nameIsGenerated="true">
       <option name="MAIN_CLASS_NAME" value="org.example.Main.ClientMain" />
       <module name="untitled" />
       <extension name="coverage">
@@ -367,8 +303,8 @@
     </list>
     <recent_temporary>
       <list>
-        <item itemvalue="Application.ClientMain" />
         <item itemvalue="Application.ServerMain" />
+        <item itemvalue="Application.ClientMain" />
         <item itemvalue="JUnit.org.example in untitled" />
         <item itemvalue="JUnit.ShipTest" />
         <item itemvalue="JUnit.ActivateEngineStateTest" />
@@ -476,8 +412,6 @@
       <workItem from="1750414746917" duration="4934000" />
       <workItem from="1750499406547" duration="9095000" />
       <workItem from="1750673941275" duration="6705000" />
-      <workItem from="1750701246597" duration="2206000" />
-      <workItem from="1750703880848" duration="2444000" />
     </task>
     <task id="LOCAL-00001" summary="merge main into greta">
       <option name="closed" value="true" />

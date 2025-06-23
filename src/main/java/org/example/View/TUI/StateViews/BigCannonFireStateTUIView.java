@@ -39,27 +39,8 @@ public class BigCannonFireStateTUIView implements StateTUIView {
         buffer.writeString(startX, currentY++, getStateTitle(), TUIRenderer.COLOR_BRIGHT_YELLOW);
         currentY++;
 
-        BigCannonFireState cannonFireState = null;
-        if (game != null && game.getCurrState() instanceof BigCannonFireState) {
-            cannonFireState = (BigCannonFireState) game.getCurrState();
-        }
-
-        if (cannonFireState != null) {
-            String statusMsg = getStatusMessage(cannonFireState, player);
-            if (!statusMsg.isEmpty()) {
-                buffer.writeString(startX, currentY++, statusMsg, TUIRenderer.COLOR_BRIGHT_CYAN);
-                currentY++;
-            }
-        }
-
         int cardStartX = screenWidth / 2 + 2;
         int cardStartY = startY + 1;
-
-        if (gameSnapshot != null && gameSnapshot.getPiratesCard() != null) {
-            renderCardFromSnapshot(buffer, cardStartX, cardStartY, maxY);
-        } else if (cannonFireState != null && cannonFireState.getCard() != null) {
-            renderCardFromState(buffer, cardStartX, cardStartY, maxY, cannonFireState);
-        }
 
         if (currentY < maxY) {
             buffer.writeString(startX, currentY++, player.getNickname() + "'s Ship (You)", TUIRenderer.COLOR_BRIGHT_GREEN);
@@ -70,10 +51,6 @@ public class BigCannonFireStateTUIView implements StateTUIView {
                 buffer.writeString(startX, currentY++, line, TUIRenderer.COLOR_WHITE);
             }
             currentY++;
-        }
-
-        if (cannonFireState != null) {
-            currentY = renderCannonFireInfo(buffer, startX, currentY, maxY, cannonFireState, player);
         }
 
         if (currentY < maxY && game != null) {
@@ -95,12 +72,42 @@ public class BigCannonFireStateTUIView implements StateTUIView {
             }
         }
 
-        buffer.writeString(startX, currentY++, "💡 Available Commands:", TUIRenderer.COLOR_BRIGHT_CYAN);
+        // Colonna destra
+        int rightCol = screenWidth / 2 + 2;
+        int ry = startY + 1;
+
+        BigCannonFireState cannonFireState = null;
+        if (game != null && game.getCurrState() instanceof BigCannonFireState) {
+            cannonFireState = (BigCannonFireState) game.getCurrState();
+        }
+        if (gameSnapshot != null && gameSnapshot.getPiratesCard() != null) {
+            renderCardFromSnapshot(buffer, rightCol, ry++, maxY);
+            ry += 10;
+        } else if (cannonFireState != null && cannonFireState.getCard() != null) {
+            renderCardFromState(buffer, rightCol, ry++, maxY, cannonFireState);
+            ry += 10;
+        }
+
+        // available commands:
+        buffer.writeString(rightCol, ry++, "💡 Available Commands:", TUIRenderer.COLOR_BRIGHT_CYAN);
         String[] commands = renderAvailableCommands().split("\\r?\\n");
         for (String command : commands) {
             if (!command.trim().isEmpty()) {
-                buffer.writeString(startX + 2, currentY++, command.trim(), TUIRenderer.COLOR_GREEN);
+                buffer.writeString(rightCol + 2, ry++, command.trim(), TUIRenderer.COLOR_GREEN);
             }
+        }
+        ry++;
+
+        if (cannonFireState != null) {
+            String state = getStatusMessage(cannonFireState, player);
+            if (!state.isEmpty()) {
+                buffer.writeString(rightCol, ry++, state, TUIRenderer.COLOR_BRIGHT_CYAN);
+                ry++;
+            }
+        }
+
+        if (cannonFireState != null) {
+            ry = renderCannonFireInfo(buffer, rightCol, ry++, maxY, cannonFireState, player);
         }
     }
 
@@ -111,7 +118,7 @@ public class BigCannonFireStateTUIView implements StateTUIView {
 
         Player currentPlayer = cannonFireState.getCurrentPlayer();
         if (currentPlayer != null && currentPlayer.equals(player)) {
-            return "🎯 YOUR TURN: Throw dice for cannon fire attack!";
+            return "🎯 zwYOUR TURN: Throw dice for cannon fire attack!";
         } else if (currentPlayer != null) {
             return "⏳ Waiting for " + currentPlayer.getNickname() + " to throw dice...";
         }

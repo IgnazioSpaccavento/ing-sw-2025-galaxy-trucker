@@ -1,10 +1,10 @@
 package org.example.View.TUI.StateViews;
 
+import org.example.AdventureCard.Smugglers;
 import org.example.Game;
 import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Network.DTO.AdventureCardData;
 import org.example.Player;
-import org.example.States.Slavers.SlaversState;
 import org.example.States.Slavers.DeclareCannonPowerState;
 import org.example.View.TUI.ShipTUIView;
 import org.example.View.TUI.TUIRenderer;
@@ -17,9 +17,7 @@ import org.example.Components.Component;
 import org.example.DataStructures.MutablePair;
 
 import java.awt.Point;
-import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Collectors;
 
 public class DeclareCannonPowerStateSlaversTUIView implements StateTUIView {
     private Game game;
@@ -46,7 +44,7 @@ public class DeclareCannonPowerStateSlaversTUIView implements StateTUIView {
         int maxY = startY + maxHeight - 5;
         int screenWidth = buffer.getWidth();
 
-        // Colonna sinistra
+        // Colonna sinistra:
         int leftCol = startX;
         int y = currentY;
         buffer.writeString(leftCol, y++, getStateTitle(), TUIRenderer.COLOR_BRIGHT_YELLOW);
@@ -81,9 +79,23 @@ public class DeclareCannonPowerStateSlaversTUIView implements StateTUIView {
             buffer.writeString(leftCol, y++, line, TUIRenderer.COLOR_WHITE);
         }
 
-        // Colonna destra
+        // Colonna destra:
         int rightCol = screenWidth / 2 + 2;
         int ry = startY + 1;
+
+        DeclareCannonPowerState declareState = null;
+        if(game != null && game.getCurrState() instanceof DeclareCannonPowerState)
+            declareState = (DeclareCannonPowerState) game.getCurrState();
+        if (gameSnapshot != null && gameSnapshot.getSmugglersCard() != null) {
+            System.out.println(gameSnapshot);
+            renderCardFromSnapshot(buffer, rightCol, ry, maxY);
+            ry += 10;
+        }
+        else if (declareState != null && declareState.getCard() != null) {
+            renderCardFromState(buffer, rightCol, ry, maxY, declareState);
+            ry += 10;
+        }
+
         // Comandi disponibili
         buffer.writeString(rightCol, ry++, "\uD83D\uDCA1 Available Commands:", TUIRenderer.COLOR_BRIGHT_CYAN);
         String[] commands = renderAvailableCommands().split("\\r?\\n");
@@ -93,12 +105,20 @@ public class DeclareCannonPowerStateSlaversTUIView implements StateTUIView {
             }
         }
         ry++;
-        // Info di stato (sposto qui tutte le info che erano già stampate a schermo, se presenti)
-        // Ad esempio: dettagli cannon, messaggi, ecc. (aggiungi qui la logica specifica del tuo stato)
-        buffer.writeString(rightCol, ry++, "[State details coming soon]", TUIRenderer.COLOR_BRIGHT_YELLOW);
+
+        // State info:
+        if (declareState != null) {
+            String statusMsg = getCannonPowerStatusMessage(declareState, player);
+            if (!statusMsg.isEmpty()) {
+                buffer.writeString(rightCol, ry++, statusMsg, TUIRenderer.COLOR_BRIGHT_CYAN);
+                ry++;
+            }
+            if (declareState.isPlayerTurn(player)) {
+                ry = renderCannonPowerDetails(buffer, rightCol, ry, maxY, declareState, player);
+            }
+        }
     }
 
-    // Metodo helper per ottenere una singola riga di status
     private String getCannonPowerStatusMessage(DeclareCannonPowerState cannonState, Player player) {
         Player currentPlayer = cannonState.getCurrentPlayerObject();
 
@@ -113,7 +133,6 @@ public class DeclareCannonPowerStateSlaversTUIView implements StateTUIView {
         return "";
     }
 
-    // Metodo per renderizzare i dettagli del cannon power
     private int renderCannonPowerDetails(TUIScreenBuffer buffer, int startX, int currentY, int maxY,
                                          DeclareCannonPowerState cannonState, Player player) {
         if (currentY >= maxY - 10) return currentY;
@@ -188,11 +207,43 @@ public class DeclareCannonPowerStateSlaversTUIView implements StateTUIView {
         return currentY + 1;
     }
 
+    public void renderCardFromSnapshot(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY){
+        AdventureCardData cardData = gameSnapshot.getSlaversCard();
+        if (cardData != null && "Slavers".equals(cardData.getCardType())) {
+            Smugglers tempCard = new Smugglers(
+                    cardData.getLostCargo(),
+                    cardData.getLostDays(),
+                    cardData.getCargos(),
+                    cardData.getCannonStrength(),
+                    cardData.getId(),
+                    cardData.getLevel()
+            );
+            SlaversTUIView cardView = new SlaversTUIView();
+            String cardArt = cardView.renderCard(tempCard);
+            String[] cardLines = cardArt.split("\\r?\\n");
+            for (int i = 0; i < cardLines.length && cardStartY + i < maxY; i++) {
+                buffer.writeString(cardStartX, cardStartY + i, cardLines[i], TUIRenderer.COLOR_BRIGHT_CYAN);
+            }
+        }
+    }
+
+    public void renderCardFromState(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY, DeclareCannonPowerState state){
+        Slavers card = state.getCard();
+        if(card != null){
+            SlaversTUIView cardView = new SlaversTUIView();
+            String cardArt = cardView.renderCard(card);
+            String[] cardLines = cardArt.split("\\r?\\n");
+            for (int i = 0; i < cardLines.length && cardStartY + i < maxY; i++) {
+                buffer.writeString(cardStartX, cardStartY + i, cardLines[i], TUIRenderer.COLOR_BRIGHT_CYAN);
+            }
+        }
+    }
+
     public String renderAvailableCommands() {
         return """
-                quit - Exit the game
-                choose battery <battery_index> - Select/deselect battery for cannon power
-                declare cannon <cannon_index> - Select/deselect double cannon
+                quit                            - Exit the game
+                choose battery <row> <col>      - Select/deselect battery for cannon power
+                declare cannon <row> <col>      - Select/deselect double cannon
                 ready - Confirm cannon power and fight slavers
                 """;
     }

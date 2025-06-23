@@ -53,6 +53,7 @@ public class DeclareCannonPowerStatePiratesTUIView implements StateTUIView {
             buffer.writeString(leftCol, y++, line, TUIRenderer.COLOR_WHITE);
         }
         y++;
+
         buffer.writeString(leftCol, y++, "--- Enemy Ships ---", TUIRenderer.COLOR_BRIGHT_RED);
         List<Player> enemies = game.getPlayers().stream()
                 .filter(p -> !p.getNickname().equals(player.getNickname()))
@@ -68,6 +69,7 @@ public class DeclareCannonPowerStatePiratesTUIView implements StateTUIView {
             }
             y++;
         }
+
         buffer.writeString(leftCol, y++, "--- Ship Details ---", TUIRenderer.COLOR_BRIGHT_CYAN);
         String[] details = playerShipView.renderCompactShipDetails().split("\\r?\\n");
         for (String line : details) {
@@ -78,6 +80,19 @@ public class DeclareCannonPowerStatePiratesTUIView implements StateTUIView {
         // Colonna destra
         int rightCol = screenWidth / 2 + 2;
         int ry = startY + 1;
+
+        DeclareCannonPowerState cannonState = null;
+        if (game != null && game.getCurrState() instanceof DeclareCannonPowerState) {
+            cannonState = (DeclareCannonPowerState) game.getCurrState();
+        }
+        if (gameSnapshot != null && gameSnapshot.getPiratesCard() != null) {
+            renderCardFromSnapshot(buffer, rightCol, ry, maxY);
+            ry += 10;
+        } else if (cannonState != null && cannonState.getCard() != null) {
+            renderCardFromState(buffer, rightCol, ry, maxY, cannonState);
+            ry += 10;
+        }
+
         // Comandi disponibili
         buffer.writeString(rightCol, ry++, "\uD83D\uDCA1 Available Commands:", TUIRenderer.COLOR_BRIGHT_CYAN);
         String[] commands = renderAvailableCommands().split("\\r?\\n");
@@ -87,17 +102,22 @@ public class DeclareCannonPowerStatePiratesTUIView implements StateTUIView {
             }
         }
         ry++;
-        // Info di stato (sposto qui tutte le info che erano già stampate a schermo, se presenti)
-        // Ad esempio: dettagli cannon, messaggi, ecc. (aggiungi qui la logica specifica del tuo stato)
-        buffer.writeString(rightCol, ry++, "[State details coming soon]", TUIRenderer.COLOR_BRIGHT_YELLOW);
+
+        if (cannonState != null) {
+            String statusMsg = getCannonPowerStatusMessage(cannonState, player);
+            if (!statusMsg.isEmpty()) {
+                buffer.writeString(rightCol, ry++, statusMsg, TUIRenderer.COLOR_BRIGHT_CYAN);
+                ry++;
+            }
+            ry = renderCannonPowerDetails(buffer, rightCol, ry, maxY, cannonState, player);
+        }
     }
 
     private String getCannonPowerStatusMessage(DeclareCannonPowerState cannonState, Player player) {
         Player currentPlayer = cannonState.getCurrentPlayerObject();
-
         if (currentPlayer != null && currentPlayer.equals(player)) {
             double currentPower = cannonState.getCannonPower();
-            int enemyPower = cannonState.getCannonPowerEnemy();
+            double enemyPower = cannonState.getCannonPowerEnemy();
             return String.format("🎯 YOUR TURN: Select cannons and batteries! Current power: %.1f vs Enemy: %d",
                     currentPower, enemyPower);
         } else if (currentPlayer != null) {
@@ -176,7 +196,7 @@ public class DeclareCannonPowerStatePiratesTUIView implements StateTUIView {
         currentY++;
 
         double currentPower = cannonState.getCannonPower();
-        int enemyPower = cannonState.getCannonPowerEnemy();
+        double enemyPower = cannonState.getCannonPowerEnemy();
         buffer.writeString(startX + 2, currentY++, String.format("Current Cannon Power: %.1f", currentPower), TUIRenderer.COLOR_BRIGHT_GREEN);
         buffer.writeString(startX + 2, currentY++, String.format("Enemy Cannon Power: %d", enemyPower), TUIRenderer.COLOR_BRIGHT_RED);
 

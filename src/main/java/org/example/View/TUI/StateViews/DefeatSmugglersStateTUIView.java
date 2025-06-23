@@ -1,5 +1,6 @@
 package org.example.View.TUI.StateViews;
 
+import org.example.AdventureCard.Smugglers;
 import org.example.Components.*;
 import org.example.Components.Component;
 import org.example.Components.CargoHold;
@@ -7,12 +8,10 @@ import org.example.DataStructures.MutablePair;
 import org.example.Network.DTO.*;
 import org.example.*;
 import org.example.States.Smugglers.*;
+import org.example.View.TUI.AdventureCardViews.SmugglersTUIView;
 import org.example.View.TUI.ShipTUIView;
 import org.example.View.TUI.TUIRenderer;
 import org.example.View.TUI.TUIScreenBuffer;
-import org.example.View.TUI.AdventureCardViews.SmugglersTUIView;
-import org.example.AdventureCard.Smugglers;
-
 import java.awt.*;
 import java.util.*;
 import java.util.List;
@@ -77,6 +76,19 @@ public class DefeatSmugglersStateTUIView implements StateTUIView {
         // Colonna destra
         int rightCol = screenWidth / 2 + 2;
         int ry = currentY;
+
+        DefeatSmugglersState defeatState = null;
+        if(game != null && game.getCurrState() instanceof DefeatSmugglersState)
+            defeatState = (DefeatSmugglersState) game.getCurrState();
+        if (gameSnapshot != null && gameSnapshot.getSmugglersCard() != null) {
+            renderCardFromSnapshot(buffer, rightCol, ry, maxY);
+            ry += 10;
+        }
+        else if (defeatState != null && defeatState.getCard() != null) {
+            renderCardFromState(buffer, rightCol, ry, maxY, defeatState);
+            ry += 10;
+        }
+
         // Comandi disponibili
         buffer.writeString(rightCol, ry++, "\uD83D\uDCA1 Available Commands:", TUIRenderer.COLOR_BRIGHT_CYAN);
         String[] commands = renderAvailableCommands().split("\\r?\\n");
@@ -86,11 +98,8 @@ public class DefeatSmugglersStateTUIView implements StateTUIView {
             }
         }
         ry++;
+
         // Info di stato (cargo, batterie, messaggi, ecc.)
-        DefeatSmugglersState defeatState = null;
-        if (game != null && game.getCurrState() instanceof DefeatSmugglersState) {
-            defeatState = (DefeatSmugglersState) game.getCurrState();
-        }
         if (defeatState != null) {
             String statusMsg = getDefeatStatusMessage(defeatState, player);
             if (!statusMsg.isEmpty()) {
@@ -116,6 +125,38 @@ public class DefeatSmugglersStateTUIView implements StateTUIView {
             return "⏳ Waiting for " + currentPlayer.getNickname() + " to manage their victory rewards...";
         }
         return "";
+    }
+
+    private void renderCardFromSnapshot(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY){
+        AdventureCardData cardData = gameSnapshot.getSmugglersCard();
+        if (cardData != null && "Smugglers".equals(cardData.getCardType())) {
+            Smugglers tempCard = new Smugglers(
+                    cardData.getLostCargo(),
+                    cardData.getLostDays(),
+                    new ArrayList<>(cardData.getCargo()),
+                    cardData.getCannonStrength(),
+                    cardData.getId(),
+                    cardData.getLevel()
+            );
+            SmugglersTUIView cardView = new SmugglersTUIView();
+            String cardArt = cardView.renderCard(tempCard);
+            String[] cardLines = cardArt.split("\\r?\\n");
+            for (int i = 0; i < cardLines.length && cardStartY + i < maxY; i++) {
+                buffer.writeString(cardStartX, cardStartY + i, cardLines[i], TUIRenderer.COLOR_BRIGHT_CYAN);
+            }
+        }
+    }
+
+    public void renderCardFromState(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY, DefeatSmugglersState state){
+        Smugglers card = state.getCard();
+        if(card != null){
+            SmugglersTUIView cardView = new SmugglersTUIView();
+            String cardArt = cardView.renderCard(card);
+            String[] cardLines = cardArt.split("\\r?\\n");
+            for (int i = 0; i < cardLines.length && cardStartY + i < maxY; i++) {
+                buffer.writeString(cardStartX, cardStartY + i, cardLines[i], TUIRenderer.COLOR_WHITE);
+            }
+        }
     }
 
     // Metodo per renderizzare la gestione di cargo e batterie

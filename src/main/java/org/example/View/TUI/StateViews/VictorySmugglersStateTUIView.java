@@ -4,6 +4,7 @@ import org.example.Game;
 import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Network.DTO.AdventureCardData;
 import org.example.Player;
+import org.example.States.Smugglers.DeclareCannonPowerState;
 import org.example.States.Smugglers.SmugglersState;
 import org.example.States.Smugglers.VictorySmugglersState;
 import org.example.View.TUI.ShipTUIView;
@@ -91,32 +92,10 @@ public class VictorySmugglersStateTUIView implements StateTUIView {
             victoryState = (VictorySmugglersState) game.getCurrState();
         }
         if (gameSnapshot != null && gameSnapshot.getSmugglersCard() != null) {
-            AdventureCardData cardData = gameSnapshot.getSmugglersCard();
-            if (cardData != null && "Smugglers".equals(cardData.getCardType())) {
-                Smugglers tempCard = new Smugglers(
-                        cardData.getLostCargo() != null ? cardData.getLostCargo() : 0,
-                        cardData.getLostDays() != null ? cardData.getLostDays() : 0,
-                        cardData.getCargo() != null ? cardData.getCargo() : new ArrayList<>(),
-                        cardData.getCannonStrength() != null ? cardData.getCannonStrength() : 0,
-                        cardData.getId(),
-                        cardData.getLevel()
-                );
-                SmugglersTUIView cardView = new SmugglersTUIView();
-                String cardArt = cardView.renderCard(tempCard);
-                String[] cardLines = cardArt.split("\\r?\\n");
-                for (int i = 0; i < cardLines.length && ry + i < maxY; i++) {
-                    buffer.writeString(rightCol, ry + i, cardLines[i], TUIRenderer.COLOR_WHITE);
-                }
-                ry += 10;
-            }
+            renderCardFromSnapshot(buffer, rightCol, ry, maxY);
+            ry += 10;
         } else if (victoryState != null && victoryState.getCard() != null) {
-            Smugglers card = victoryState.getCard();
-            SmugglersTUIView cardView = new SmugglersTUIView();
-            String cardArt = cardView.renderCard(card);
-            String[] cardLines = cardArt.split("\\r?\\n");
-            for (int i = 0; i < cardLines.length && ry + i < maxY; i++) {
-                buffer.writeString(rightCol, ry + i, cardLines[i], TUIRenderer.COLOR_WHITE);
-            }
+            renderCardFromState(buffer, rightCol, ry, maxY, victoryState);
             ry += 10;
         }
         // Comandi disponibili
@@ -154,6 +133,38 @@ public class VictorySmugglersStateTUIView implements StateTUIView {
             return "⏳ Waiting for " + currentPlayer.getNickname() + " to collect smugglers' cargo...";
         }
         return "";
+    }
+
+    public void renderCardFromSnapshot(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY) {
+        AdventureCardData cardData = gameSnapshot.getSmugglersCard();
+        if (cardData != null && "Smugglers".equals(cardData.getCardType())) {
+            Smugglers tempCard = new Smugglers(
+                    cardData.getLostCargo(),
+                    cardData.getLostDays(),
+                    new ArrayList<>(cardData.getCargo()),
+                    cardData.getCannonStrength(),
+                    cardData.getId(),
+                    cardData.getLevel()
+            );
+            SmugglersTUIView cardView = new SmugglersTUIView();
+            String cardArt = cardView.renderCard(tempCard);
+            String[] cardLines = cardArt.split("\\r?\\n");
+            for (int i = 0; i < cardLines.length && cardStartY + i < maxY; i++) {
+                buffer.writeString(cardStartX, cardStartY + i, cardLines[i], TUIRenderer.COLOR_WHITE);
+            }
+        }
+    }
+
+    public void renderCardFromState(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY, VictorySmugglersState state){
+        Smugglers card = state.getCard();
+        if(card != null){
+            SmugglersTUIView cardView = new SmugglersTUIView();
+            String cardArt = cardView.renderCard(card);
+            String[] cardLines = cardArt.split("\\r?\\n");
+            for (int i = 0; i < cardLines.length && cardStartY + i < maxY; i++) {
+                buffer.writeString(cardStartX, cardStartY + i, cardLines[i], TUIRenderer.COLOR_WHITE);
+            }
+        }
     }
 
     // Metodo per renderizzare la gestione dei cargo

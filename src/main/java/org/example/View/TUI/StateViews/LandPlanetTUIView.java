@@ -4,6 +4,7 @@ import org.example.Game;
 import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Network.DTO.AdventureCardData;
 import org.example.Player;
+import org.example.States.Planets.PlanetCargo;
 import org.example.States.Planets.PlanetsState;
 import org.example.States.Planets.LandPlanet;
 import org.example.View.TUI.ShipTUIView;
@@ -44,6 +45,8 @@ public class LandPlanetTUIView implements StateTUIView {
         int y = currentY;
         buffer.writeString(leftCol, y++, getStateTitle(), TUIRenderer.COLOR_BRIGHT_YELLOW);
         y++;
+
+        // Nave giocatore
         buffer.writeString(leftCol, y++, player.getNickname() + "'s Ship (You)", TUIRenderer.COLOR_BRIGHT_GREEN);
         ShipTUIView playerShipView = new ShipTUIView(player.getShip());
         String[] playerShipArt = playerShipView.renderShip().split("\\r?\\n");
@@ -52,6 +55,8 @@ public class LandPlanetTUIView implements StateTUIView {
             buffer.writeString(leftCol, y++, line, TUIRenderer.COLOR_WHITE);
         }
         y++;
+
+        // Navi nemiche
         buffer.writeString(leftCol, y++, "--- Enemy Ships ---", TUIRenderer.COLOR_BRIGHT_RED);
         List<Player> enemies = game.getPlayers().stream()
                 .filter(p -> !p.getNickname().equals(player.getNickname()))
@@ -67,6 +72,7 @@ public class LandPlanetTUIView implements StateTUIView {
             }
             y++;
         }
+
         buffer.writeString(leftCol, y++, "--- Ship Details ---", TUIRenderer.COLOR_BRIGHT_CYAN);
         String[] details = playerShipView.renderCompactShipDetails().split("\\r?\\n");
         for (String line : details) {
@@ -77,46 +83,20 @@ public class LandPlanetTUIView implements StateTUIView {
         // Colonna destra
         int rightCol = screenWidth / 2 + 2;
         int ry = currentY;
-        // Carta
+
         LandPlanet landState = null;
         if (game != null && game.getCurrState() instanceof LandPlanet) {
             landState = (LandPlanet) game.getCurrState();
         }
         if (gameSnapshot != null && gameSnapshot.getPlanetsCard() != null) {
-            AdventureCardData cardData = gameSnapshot.getPlanetsCard();
-            if (cardData != null && "Planets".equals(cardData.getCardType())) {
-                List<HashMap<Color, Integer>> cargoList = new ArrayList<>();
-                if (cardData.getCargoForPlanet() != null) {
-                    for (Map<Color, Integer> map : cardData.getCargoForPlanet()) {
-                        cargoList.add(new HashMap<>(map));
-                    }
-                }
-                Planets tempCard = new Planets(
-                        cardData.getNumPlanets() != null ? cardData.getNumPlanets() : 0,
-                        cardData.getLostDays() != null ? cardData.getLostDays() : 0,
-                        cargoList,
-                        cardData.getId(),
-                        cardData.getLevel()
-                );
-                PlanetsTUIView cardView = new PlanetsTUIView();
-                String cardArt = cardView.renderCard(tempCard);
-                String[] cardLines = cardArt.split("\\r?\\n");
-                for (int i = 0; i < cardLines.length && ry + i < maxY; i++) {
-                    buffer.writeString(rightCol, ry + i, cardLines[i], TUIRenderer.COLOR_WHITE);
-                }
-                ry += 10;
-            }
+            renderCardFromSnapshot(buffer, rightCol, ry, maxY);
+            ry += 10;
         } else if (landState != null && landState.getCard() != null) {
-            Planets card = landState.getCard();
-            PlanetsTUIView cardView = new PlanetsTUIView();
-            String cardArt = cardView.renderCard(card);
-            String[] cardLines = cardArt.split("\\r?\\n");
-            for (int i = 0; i < cardLines.length && ry + i < maxY; i++) {
-                buffer.writeString(rightCol, ry + i, cardLines[i], TUIRenderer.COLOR_WHITE);
-            }
+            renderCardFromState(buffer, rightCol, ry, maxY, landState);
             ry += 10;
         }
-        // Comandi disponibili
+
+        // Available commands:
         buffer.writeString(rightCol, ry++, "\uD83D\uDCA1 Available Commands:", TUIRenderer.COLOR_BRIGHT_CYAN);
         String[] commands = renderAvailableCommands().split("\\r?\\n");
         for (String command : commands) {
@@ -125,7 +105,8 @@ public class LandPlanetTUIView implements StateTUIView {
             }
         }
         ry++;
-        // Info di stato (Planet selection, player choices)
+
+        // State info:
         if (landState != null) {
             String statusMsg = getPlanetSelectionStatusMessage(landState, player);
             if (!statusMsg.isEmpty()) {
@@ -139,7 +120,6 @@ public class LandPlanetTUIView implements StateTUIView {
         }
     }
 
-    // Metodo helper per ottenere il messaggio di status
     private String getPlanetSelectionStatusMessage(LandPlanet landState, Player player) {
         Player currentPlayer = landState.getCurrentPlayerObject();
 
@@ -226,7 +206,6 @@ public class LandPlanetTUIView implements StateTUIView {
         return currentY + 1;
     }
 
-    // Metodo per renderizzare le scelte dei giocatori
     private int renderPlayerChoices(TUIScreenBuffer buffer, int startX, int currentY, int maxY, LandPlanet landState) {
         if (currentY >= maxY - 8) return currentY;
 
@@ -267,6 +246,43 @@ public class LandPlanetTUIView implements StateTUIView {
         }
 
         return currentY + 1;
+    }
+
+    private void renderCardFromSnapshot(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY) {
+        AdventureCardData cardData = gameSnapshot.getPlanetsCard();
+        if (cardData != null && "Planets".equals(cardData.getCardType())) {
+            List<HashMap<Color, Integer>> cargoList = new ArrayList<>();
+            if (cardData.getCargoForPlanet() != null) {
+                for (Map<Color, Integer> map : cardData.getCargoForPlanet()) {
+                    cargoList.add(new HashMap<>(map));
+                }
+            }
+            Planets tempCard = new Planets(
+                    cardData.getNumPlanets() != null ? cardData.getNumPlanets() : 0,
+                    cardData.getLostDays() != null ? cardData.getLostDays() : 0,
+                    cargoList,
+                    cardData.getId(),
+                    cardData.getLevel()
+            );
+            PlanetsTUIView cardView = new PlanetsTUIView();
+            String cardArt = cardView.renderCard(tempCard);
+            String[] cardLines = cardArt.split("\\r?\\n");
+            for (int i = 0; i < cardLines.length && cardStartY + i < maxY; i++) {
+                buffer.writeString(cardStartX, cardStartY + i, cardLines[i], TUIRenderer.COLOR_WHITE);
+            }
+        }
+    }
+
+    private void renderCardFromState(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY, LandPlanet state) {
+        Planets card = state.getCard();
+        if (card != null) {
+            PlanetsTUIView cardView = new PlanetsTUIView();
+            String cardArt = cardView.renderCard(card);
+            String[] cardLines = cardArt.split("\\r?\\n");
+            for (int i = 0; i < cardLines.length && cardStartY + i < maxY; i++) {
+                buffer.writeString(cardStartX, cardStartY + i, cardLines[i], TUIRenderer.COLOR_WHITE);
+            }
+        }
     }
 
     private String getColorName(Color color) {
