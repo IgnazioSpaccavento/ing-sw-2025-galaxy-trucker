@@ -3079,4 +3079,51 @@ public class GUIController implements ViewController, PropertyChangeListener {
             System.err.println("Error refreshing DrawCard state: " + e.getMessage());
         }
     }
+
+    @FXML
+    private void handleDrawCardDeckClick() {
+        try {
+            // 1. Draw the card from the model
+            if (!(game.getCurrState() instanceof org.example.States.DrawCardState)) {
+                displayError("Not in DrawCardState!");
+                return;
+            }
+            org.example.AdventureCard.AdventureCard drawnCard =
+                ((org.example.States.DrawCardState) game.getCurrState()).drawCard(player);
+
+            if (drawnCard == null) {
+                displayError("No card drawn (deck may be empty)");
+                return;
+            }
+
+            int cardId = drawnCard.getId();
+            String fxmlFile = "/c_" + cardId + "View.fxml";
+
+            // 2. Load the corresponding FXML
+            FXMLLoader loader = new FXMLLoader(getClass().getResource(fxmlFile));
+            Parent cardRoot = loader.load();
+            GUIController cardController = loader.getController();
+
+            // 3. Pass context to the new controller
+            cardController.setPrimaryStage(primaryStage);
+            cardController.serverStub = this.serverStub;
+            cardController.currentGameName = this.currentGameName;
+            cardController.currentNickname = this.currentNickname;
+            cardController.game = this.game;
+            cardController.player = this.player;
+            cardController.currentShipGrid = this.currentShipGrid;
+            cardController.currentSnapshot = this.currentSnapshot;
+            cardController.serverIp = this.serverIp;
+            cardController.rmiClient = this.rmiClient;
+            cardController.tcpClient = this.tcpClient;
+            cardController.selectedColorCache = this.selectedColorCache;
+
+            // 4. Transition to the new scene (full screen, with CSS)
+            transitionWithType(cardRoot, "Galaxy Trucker - Card", "fade");
+
+        } catch (Exception e) {
+            displayError("Error drawing card: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
 }
