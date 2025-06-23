@@ -4,6 +4,7 @@ import java.awt.*;
 import java.io.Serializable;
 
 import org.example.Components.*;
+import org.example.Components.Component;
 
 import static org.example.EnumerationType.ConnectionType.*;
 
@@ -31,7 +32,8 @@ public class ShipTwo extends Ship implements Serializable {
         shipMatrix[5][6] = new Empty(SMOOTH,SMOOTH,SMOOTH,SMOOTH,-2);
         shipMatrix[5][8] = new Empty(SMOOTH,SMOOTH,SMOOTH,SMOOTH,-2);
         shipMatrix[7][7] = new Cabine(UNIVERSAL, UNIVERSAL, UNIVERSAL, UNIVERSAL, 0, true);
-
+        shipMatrix[7][7] = new Cabine(UNIVERSAL, UNIVERSAL, UNIVERSAL, UNIVERSAL, 0, true);
+        putComponent(7, 7, shipMatrix[7][7]);
         setShip();
     }
 
@@ -52,5 +54,14 @@ public class ShipTwo extends Ship implements Serializable {
         shipMatrix[9][6] = new SingleCannon(FUNCTION, UNIVERSAL, SMOOTH, SMOOTH, 10);
         shipMatrix[9][9] = new DoubleEngine(UNIVERSAL, UNIVERSAL, FUNCTION, SMOOTH, 12);
         shipMatrix[9][8] = new BatteryComponent(UNIVERSAL, DOUBLE, UNIVERSAL, SMOOTH, 8, 3);
+
+        for (int i = 0; i < shipMatrix.length; i++) {
+            for (int j = 0; j < shipMatrix[i].length; j++) {
+                Component c = shipMatrix[i][j];
+                if (c != null && c.getId() != -2 && c.getId() != -1) {
+                    putComponent(i, j, c);
+                }
+            }
+        }
     }
 }

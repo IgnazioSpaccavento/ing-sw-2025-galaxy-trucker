@@ -128,6 +128,7 @@ public abstract class Ship{
         List<MutablePair<Component, Point>> listCabins = this.getComponentType(Cabine.class);
         int numAstro = 0;
         for (MutablePair<Component, Point> cabin : listCabins) {
+            System.out.println(cabin);
             Cabine cabine = (Cabine) cabin.getKey();
             numAstro += cabine.getNumAstronauts();
         }

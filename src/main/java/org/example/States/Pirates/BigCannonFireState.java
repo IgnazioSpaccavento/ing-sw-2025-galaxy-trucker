@@ -171,7 +171,6 @@ public class BigCannonFireState extends PiratesState {
             }
 
             long endTime = System.currentTimeMillis();
-            System.out.println("SERVER: BigCannonFireState snapshot populated in " + (endTime - startTime) + "ms");
 
         } catch (Exception e) {
             System.err.println("Errore nel popolare BigCannonFireState snapshot: " + e.getMessage());
