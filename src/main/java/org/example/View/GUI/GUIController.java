@@ -32,6 +32,7 @@ import org.example.Player;
 import org.example.View.ViewController;
 
 import javafx.application.Platform;
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.geometry.Pos;
@@ -157,6 +158,8 @@ public class GUIController implements ViewController, PropertyChangeListener {
     @FXML private StackPane bookedComponentPane1;
     @FXML private StackPane bookedComponentPane2;
     private String currentScreen = "unknown";
+
+    private static int selectedLevel = 1; // default
 
     @FXML
     private void handleTestConnection() {
@@ -413,11 +416,13 @@ public class GUIController implements ViewController, PropertyChangeListener {
         if (level1Button != null) {
             level1Button.setOnAction(e -> {
                 level2Button.setSelected(false);
+                selectedLevel = 1;
             });
         }
         if (level2Button != null) {
             level2Button.setOnAction(e -> {
                 level1Button.setSelected(false);
+                selectedLevel = 2;
             });
         }
 
@@ -988,10 +993,7 @@ public class GUIController implements ViewController, PropertyChangeListener {
     }
 
     private int getSelectedLevel() {
-        if (level1Button.isSelected())
-            return 1;
-        else
-            return 2;
+        return selectedLevel;
     }
 
     private int getSelectedPlayers() {
@@ -1655,37 +1657,121 @@ public class GUIController implements ViewController, PropertyChangeListener {
                     tempGameName = this.currentGameName;
                     tempNickname = this.currentNickname;
 
-                    FXMLLoader loader = new FXMLLoader(getClass().getResource("/ShipBuilding.fxml"));
-                    Parent root = loader.load();
-                    GUIController controller = loader.getController();
-                    controller.setPrimaryStage(primaryStage);
-
-                    controller.serverStub = this.serverStub;
-                    controller.rmiClient = this.rmiClient;
-                    controller.tcpClient = this.tcpClient;
-                    controller.serverIp = this.serverIp;
-                    controller.game = this.game;
-                    controller.player = this.player;
-
-                    if (this.virtualView instanceof GUIVirtualView) {
-                        GUIVirtualView guiVirtualView = (GUIVirtualView) this.virtualView;
-                        guiVirtualView.updateController(controller);
-                        controller.virtualView = guiVirtualView;
+                    FXMLLoader loader;
+                    Parent root;
+                    GUIController controller;
+                    // Carica la ship corretta in base al livello selezionato
+                    if (getSelectedLevel() == 2) {
+                        loader = new FXMLLoader(getClass().getResource("/shipBuilding_2.fxml"));
+                        root = loader.load();
+                        controller = loader.getController();
+                        controller.setPrimaryStage(primaryStage);
+                        controller.serverStub = this.serverStub;
+                        controller.rmiClient = this.rmiClient;
+                        controller.tcpClient = this.tcpClient;
+                        controller.serverIp = this.serverIp;
+                        controller.game = this.game;
+                        controller.player = this.player;
+                        if (this.virtualView instanceof GUIVirtualView) {
+                            GUIVirtualView guiVirtualView = (GUIVirtualView) this.virtualView;
+                            guiVirtualView.updateController(controller);
+                            controller.virtualView = guiVirtualView;
+                        }
+                        transitionWithType(root, "Galaxy Trucker - Ship Building (Level 2)", "sophisticated");
+                        controller.initializeShipBuildingGrid2();
+                        controller.startShipBuildingAutoRefresh();
+                        displayMessage("Entering ship building phase (level 2)...");
+                    } else {
+                        loader = new FXMLLoader(getClass().getResource("/ShipBuilding.fxml"));
+                        root = loader.load();
+                        controller = loader.getController();
+                        controller.setPrimaryStage(primaryStage);
+                        controller.serverStub = this.serverStub;
+                        controller.rmiClient = this.rmiClient;
+                        controller.tcpClient = this.tcpClient;
+                        controller.serverIp = this.serverIp;
+                        controller.game = this.game;
+                        controller.player = this.player;
+                        if (this.virtualView instanceof GUIVirtualView) {
+                            GUIVirtualView guiVirtualView = (GUIVirtualView) this.virtualView;
+                            guiVirtualView.updateController(controller);
+                            controller.virtualView = guiVirtualView;
+                        }
+                        transitionWithType(root, "Galaxy Trucker - Ship Building", "sophisticated");
+                        controller.initializeShipBuildingGrid();
+                        controller.startShipBuildingAutoRefresh();
+                        displayMessage("Entering ship building phase...");
                     }
-
-                    transitionWithType(root, "Galaxy Trucker - Ship Building", "sophisticated");
-
-                    controller.initializeShipBuildingGrid();
-                    controller.startShipBuildingAutoRefresh();
-
-                    displayMessage("Entering ship building phase...");
-
                 } catch (IOException e) {
                     displayError("Error loading ship building screen: " + e.getMessage());
                     e.printStackTrace();
                 }
             });
         }
+    }
+
+    // Inizializzazione griglia per shipBuilding_2.fxml
+    public void initializeShipBuildingGrid2() {
+        if (gridPane != null) {
+            try {
+                displayMessage("Initializing ship building grid (level 2)...");
+                initializeShipGrid2();
+                startShipBuildingAutoRefresh();
+                isShipBuildingInitialized = true;
+                displayMessage("Ship building grid (level 2) initialized successfully!");
+            } catch (Exception e) {
+                displayError("Error initializing ship building grid (level 2): " + e.getMessage());
+                e.printStackTrace();
+            }
+        } else {
+            displayError("GridPane not found - check FXML file (level 2)");
+        }
+    }
+
+    // Logica per la griglia della nave di livello 2
+    private void initializeShipGrid2() {
+        if (shipGridPane == null) {
+            displayError("Ship grid not found in FXML (level 2)");
+            return;
+        }
+        try {
+            shipGridPane.getChildren().clear();
+            // Riga 5: colonne 6 e 8
+            addShipCell2(5, 6);
+            addShipCell2(5, 8);
+            // Riga 6: colonne 5-9
+            for (int col = 5; col <= 9; col++) addShipCell2(6, col);
+            // Riga 7: colonne 4-10
+            for (int col = 4; col <= 10; col++) addShipCell2(7, col);
+            // Riga 8: colonne 4-10
+            for (int col = 4; col <= 10; col++) addShipCell2(8, col);
+            // Riga 9: colonne 4,5,6,8,9,10
+            addShipCell2(9, 4);
+            addShipCell2(9, 5);
+            addShipCell2(9, 6);
+            addShipCell2(9, 8);
+            addShipCell2(9, 9);
+            addShipCell2(9, 10);
+            displayMessage("Ship grid (level 2) initialized with real ship shape");
+        } catch (Exception e) {
+            displayError("Error initializing ship grid (level 2): " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+
+    // Helper per aggiungere una cella nave nella griglia di livello 2
+    private void addShipCell2(int gameRow, int gameCol) {
+        StackPane shipCell = createShipCell(gameRow, gameCol);
+        int gridRow, gridCol;
+        // Mappatura righe/colonne per la griglia 7x5 (come in shipBuilding_2.fxml)
+        if (gameRow == 5) gridRow = 0;
+        else if (gameRow == 6) gridRow = 1;
+        else if (gameRow == 7) gridRow = 2;
+        else if (gameRow == 8) gridRow = 3;
+        else gridRow = 4;
+        // Colonna base: 4 -> 0
+        gridCol = gameCol - 4;
+        shipGridPane.add(shipCell, gridCol, gridRow);
     }
 
     private void initializeShipGrid() {
@@ -2930,11 +3016,12 @@ public class GUIController implements ViewController, PropertyChangeListener {
                     controller.setPrimaryStage(primaryStage);
                     controller.currentScreen = "drawcard";
 
+                    // PRIMA trasferisci TUTTO il contesto
                     controller.serverStub = this.serverStub;
                     controller.currentGameName = this.currentGameName;
                     controller.currentNickname = this.currentNickname;
-                    controller.game = this.game;
-                    controller.player = this.player;
+                    controller.game = this.game;  // IMPORTANTE: assegna direttamente
+                    controller.player = this.player;  // IMPORTANTE: assegna direttamente
                     controller.currentShipGrid = this.currentShipGrid;
                     controller.currentSnapshot = this.currentSnapshot;
                     controller.serverIp = this.serverIp;
@@ -2942,19 +3029,33 @@ public class GUIController implements ViewController, PropertyChangeListener {
                     controller.tcpClient = this.tcpClient;
                     controller.selectedColorCache = this.selectedColorCache;
 
+                    // POI chiama setGameContext per attivare i listener
+                    if (this.game != null && this.player != null) {
+                        controller.setGameContext(this.game, this.player);
+                        displayMessage("Game context transferred successfully to DrawCard controller");
+                    } else {
+                        displayError("Cannot transfer game context: game or player is null in current controller");
+                        displayMessage("Game: " + (this.game != null ? "OK" : "NULL"));
+                        displayMessage("Player: " + (this.player != null ? "OK" : "NULL"));
+                    }
+
+                    // Trasferisci il VirtualView
                     if (this.virtualView instanceof GUIVirtualView) {
                         GUIVirtualView guiVirtualView = (GUIVirtualView) this.virtualView;
                         guiVirtualView.updateController(controller);
                         controller.virtualView = guiVirtualView;
                     }
 
-                    if (controller.game != null) {
+                    // Rimuovi il listener dal controller corrente e aggiungilo al nuovo
+                    if (this.game != null) {
                         this.game.removePropertyChangeListener(this);
                         controller.game.addPropertyChangeListener(controller);
                     }
 
+                    // PRIMA della transizione, inizializza il DrawCard
                     controller.initializeDrawCard();
 
+                    // POI fai la transizione
                     transitionWithType(root, "Galaxy Trucker - Draw Cards", "fade");
 
                 } catch (IOException e) {
@@ -2966,40 +3067,94 @@ public class GUIController implements ViewController, PropertyChangeListener {
     }
 
     public void initializeDrawCard() {
-        if (currentShipGrid != null && drawCardPlayerShipGrid != null) {
-            displayDrawCardPlayerShip();
-        }
+        try {
+            displayMessage("Initializing DrawCard view...");
 
-        if (currentSnapshot != null && currentSnapshot.getOtherPlayersShips() != null && drawCardOpponentShipsContainer != null) {
-            displayDrawCardOpponentShips(currentSnapshot.getOtherPlayersShips());
-        }
+            // Verifica che il contesto sia valido
+            if (game == null) {
+                displayError("Cannot initialize DrawCard: game context is null");
+                return;
+            }
 
-        startDrawCardAutoRefresh();
+            if (player == null) {
+                displayError("Cannot initialize DrawCard: player context is null");
+                return;
+            }
+
+            displayMessage("DrawCard initialized for player: " + player.getNickname());
+
+            // Inizializza la griglia della nave del player
+            if (currentShipGrid != null && drawCardPlayerShipGrid != null) {
+                displayMessage("Displaying player ship...");
+                displayDrawCardPlayerShip();
+            } else {
+                displayMessage("Warning: currentShipGrid=" + (currentShipGrid != null ? "OK" : "NULL") +
+                        ", drawCardPlayerShipGrid=" + (drawCardPlayerShipGrid != null ? "OK" : "NULL"));
+            }
+
+            // Inizializza le navi degli avversari
+            if (currentSnapshot != null && currentSnapshot.getOtherPlayersShips() != null && drawCardOpponentShipsContainer != null) {
+                displayMessage("Displaying opponent ships...");
+                displayDrawCardOpponentShips(currentSnapshot.getOtherPlayersShips());
+            } else {
+                displayMessage("Warning: currentSnapshot=" + (currentSnapshot != null ? "OK" : "NULL") +
+                        ", drawCardOpponentShipsContainer=" + (drawCardOpponentShipsContainer != null ? "OK" : "NULL"));
+            }
+
+            // Avvia il refresh automatico
+            startDrawCardAutoRefresh();
+
+            displayMessage("DrawCard initialization completed successfully");
+
+        } catch (Exception e) {
+            displayError("Error initializing DrawCard: " + e.getMessage());
+            e.printStackTrace();
+        }
     }
 
     private void displayDrawCardPlayerShip() {
-        if (drawCardPlayerShipGrid == null || currentShipGrid == null) {
+        if (drawCardPlayerShipGrid == null) {
+            displayError("drawCardPlayerShipGrid is null - check FXML binding");
+            return;
+        }
+
+        if (currentShipGrid == null) {
+            displayError("currentShipGrid is null - no ship data available");
             return;
         }
 
         Platform.runLater(() -> {
-            drawCardPlayerShipGrid.getChildren().clear();
+            try {
+                drawCardPlayerShipGrid.getChildren().clear();
+                displayMessage("Clearing and rebuilding player ship display...");
 
-            for (int gameRow = 5; gameRow <= 9; gameRow++) {
-                for (int gameCol = 4; gameCol <= 10; gameCol++) {
-                    if (isValidShipPosition(gameRow, gameCol)) {
-                        ComponentData comp = currentShipGrid[gameRow][gameCol];
+                int componentsFound = 0;
+                for (int gameRow = 5; gameRow <= 9; gameRow++) {
+                    for (int gameCol = 4; gameCol <= 10; gameCol++) {
+                        if (isValidShipPosition(gameRow, gameCol)) {
+                            ComponentData comp = currentShipGrid[gameRow][gameCol];
 
-                        if (comp != null && comp.getId() != -1) {
-                            ImageView img = ComponentImageManager.getImageForComponent(comp, 25, 25);
-                            if (img != null) {
-                                int gridCol = gameCol - 4;
-                                int gridRow = gameRow - 5;
-                                drawCardPlayerShipGrid.add(img, gridCol, gridRow);
+                            if (comp != null && comp.getId() != -1) {
+                                componentsFound++;
+                                ImageView img = ComponentImageManager.getImageForComponent(comp, 25, 25);
+                                if (img != null) {
+                                    int gridCol = gameCol - 4;
+                                    int gridRow = gameRow - 5;
+                                    drawCardPlayerShipGrid.add(img, gridCol, gridRow);
+                                    displayMessage("Added component " + comp.getType() + " at grid position [" + gridRow + "," + gridCol + "]");
+                                } else {
+                                    displayMessage("Could not create image for component: " + comp.getType());
+                                }
                             }
                         }
                     }
                 }
+
+                displayMessage("Player ship display completed. Components found: " + componentsFound);
+
+            } catch (Exception e) {
+                displayError("Error displaying player ship: " + e.getMessage());
+                e.printStackTrace();
             }
         });
     }
@@ -3083,47 +3238,132 @@ public class GUIController implements ViewController, PropertyChangeListener {
     @FXML
     private void handleDrawCardDeckClick() {
         try {
-            // 1. Draw the card from the model
-            if (!(game.getCurrState() instanceof org.example.States.DrawCardState)) {
-                displayError("Not in DrawCardState!");
+            // Verifica più robusta del contesto
+            if (game == null) {
+                displayError("Game context is missing! Cannot draw card.");
                 return;
             }
+
+            if (player == null) {
+                displayError("Player context is missing! Cannot draw card.");
+                return;
+            }
+
+            if (game.getCurrState() == null) {
+                displayError("Game state is null! Cannot draw card.");
+                return;
+            }
+
+            // Verifica che siamo effettivamente in DrawCardState
+            if (!(game.getCurrState() instanceof org.example.States.DrawCardState)) {
+                displayError("Not in DrawCardState! Current state: " + game.getCurrState().getClass().getSimpleName());
+                return;
+            }
+
+            displayMessage("Drawing card for player: " + player.getNickname());
+
             org.example.AdventureCard.AdventureCard drawnCard =
-                ((org.example.States.DrawCardState) game.getCurrState()).drawCard(player);
+                    ((org.example.States.DrawCardState) game.getCurrState()).drawCard(player);
 
             if (drawnCard == null) {
                 displayError("No card drawn (deck may be empty)");
                 return;
             }
 
+            displayMessage("Drew card with ID: " + drawnCard.getId());
+
             int cardId = drawnCard.getId();
             String fxmlFile = "/c_" + cardId + "View.fxml";
 
-            // 2. Load the corresponding FXML
-            FXMLLoader loader = new FXMLLoader(getClass().getResource(fxmlFile));
-            Parent cardRoot = loader.load();
-            GUIController cardController = loader.getController();
+            try {
+                FXMLLoader loader = new FXMLLoader(getClass().getResource(fxmlFile));
+                Parent cardRoot = loader.load();
+                GUIController cardController = loader.getController();
 
-            // 3. Pass context to the new controller
-            cardController.setPrimaryStage(primaryStage);
-            cardController.serverStub = this.serverStub;
-            cardController.currentGameName = this.currentGameName;
-            cardController.currentNickname = this.currentNickname;
-            cardController.game = this.game;
-            cardController.player = this.player;
-            cardController.currentShipGrid = this.currentShipGrid;
-            cardController.currentSnapshot = this.currentSnapshot;
-            cardController.serverIp = this.serverIp;
-            cardController.rmiClient = this.rmiClient;
-            cardController.tcpClient = this.tcpClient;
-            cardController.selectedColorCache = this.selectedColorCache;
+                // Imposta PRIMA il contesto di gioco
+                cardController.setGameContext(this.game, this.player);
 
-            // 4. Transition to the new scene (full screen, with CSS)
-            transitionWithType(cardRoot, "Galaxy Trucker - Card", "fade");
+                // POI imposta tutti gli altri parametri
+                cardController.setPrimaryStage(primaryStage);
+                cardController.serverStub = this.serverStub;
+                cardController.currentGameName = this.currentGameName;
+                cardController.currentNickname = this.currentNickname;
+                cardController.currentShipGrid = this.currentShipGrid;
+                cardController.currentSnapshot = this.currentSnapshot;
+                cardController.serverIp = this.serverIp;
+                cardController.rmiClient = this.rmiClient;
+                cardController.tcpClient = this.tcpClient;
+                cardController.selectedColorCache = this.selectedColorCache;
+
+                // Trasferisci il VirtualView se presente
+                if (this.virtualView instanceof GUIVirtualView) {
+                    GUIVirtualView guiVirtualView = (GUIVirtualView) this.virtualView;
+                    guiVirtualView.updateController(cardController);
+                    cardController.virtualView = guiVirtualView;
+                }
+
+                // Assicurati che il listener sia trasferito correttamente
+                if (this.game != null) {
+                    this.game.removePropertyChangeListener(this);
+                    cardController.game.addPropertyChangeListener(cardController);
+                }
+
+                displayMessage("Transitioning to card view...");
+                transitionWithType(cardRoot, "Galaxy Trucker - Card " + cardId, "fade");
+
+            } catch (IOException e) {
+                displayError("Could not load FXML for card " + cardId + ": " + e.getMessage());
+                e.printStackTrace();
+            }
 
         } catch (Exception e) {
             displayError("Error drawing card: " + e.getMessage());
             e.printStackTrace();
         }
     }
+
+    @FXML
+    public void onLandShip(ActionEvent event) {}
+    @FXML
+    public void onReady(ActionEvent event) {}
+    @FXML
+    public void onChooseCabin(ActionEvent event) {}
+    @FXML
+    public void onQuit(ActionEvent event) {}
+    @FXML
+    public void onPass(ActionEvent event) {}
+    @FXML
+    public void onAddCargo(ActionEvent event) {}
+    @FXML
+    public void onRemoveCargo(ActionEvent event) {}
+    @FXML
+    public void onLandStation(ActionEvent event) {}
+    @FXML
+    public void onDeclareDoubleCannon(ActionEvent event) {}
+    @FXML
+    public void onThrowDices(ActionEvent event) {}
+    @FXML
+    public void onChoosePartShip(ActionEvent event) {}
+    @FXML
+    public void onDeclareCannonPower(ActionEvent event) {}
+    @FXML
+    public void onActivate(ActionEvent event) {}
+    @FXML
+    public void onChooseDoubleEngine(ActionEvent event) {}
+    @FXML
+    public void onDeselectDoubleEngine(ActionEvent event) {}
+    @FXML
+    public void onChoosePlanet(ActionEvent event) {}
+    @FXML
+    public void onRemoveAstronaut(ActionEvent event) {}
+    @FXML
+    public void onAddAstronaut(ActionEvent event) {}
+    @FXML
+    public void onChooseBattery(ActionEvent event) {}
+    @FXML
+    public void onDeclareCannon(ActionEvent event) {}
+    @FXML
+    public void onRemoveBattery(ActionEvent event) {}
+    @FXML
+    public void onAddBattery(ActionEvent event) {}
 }
