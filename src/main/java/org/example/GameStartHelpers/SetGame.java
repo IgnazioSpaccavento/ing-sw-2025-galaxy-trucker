@@ -523,7 +523,7 @@ public class SetGame {
         }
         
         // Shuffle the cards
-        Collections.shuffle(level1Cards);
+        //Collections.shuffle(level1Cards);
         Collections.shuffle(level2Cards);
         
         if (game.getLevel() == 1) {

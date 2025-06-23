@@ -88,12 +88,13 @@ public class LandPlanetTUIView implements StateTUIView {
         if (game != null && game.getCurrState() instanceof LandPlanet) {
             landState = (LandPlanet) game.getCurrState();
         }
+        int cardHeight = 0;
         if (gameSnapshot != null && gameSnapshot.getPlanetsCard() != null) {
-            renderCardFromSnapshot(buffer, rightCol, ry, maxY);
-            ry += 10;
+            cardHeight = renderCardFromSnapshot(buffer, rightCol, ry, maxY);
+            ry += cardHeight;
         } else if (landState != null && landState.getCard() != null) {
-            renderCardFromState(buffer, rightCol, ry, maxY, landState);
-            ry += 10;
+            cardHeight = renderCardFromState(buffer, rightCol, ry, maxY, landState);
+            ry += cardHeight;
         }
 
         // Available commands:
@@ -248,7 +249,7 @@ public class LandPlanetTUIView implements StateTUIView {
         return currentY + 1;
     }
 
-    private void renderCardFromSnapshot(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY) {
+    private int renderCardFromSnapshot(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY) {
         AdventureCardData cardData = gameSnapshot.getPlanetsCard();
         if (cardData != null && "Planets".equals(cardData.getCardType())) {
             List<HashMap<Color, Integer>> cargoList = new ArrayList<>();
@@ -267,22 +268,30 @@ public class LandPlanetTUIView implements StateTUIView {
             PlanetsTUIView cardView = new PlanetsTUIView();
             String cardArt = cardView.renderCard(tempCard);
             String[] cardLines = cardArt.split("\\r?\\n");
+            int linesRendered = 0;
             for (int i = 0; i < cardLines.length && cardStartY + i < maxY; i++) {
                 buffer.writeString(cardStartX, cardStartY + i, cardLines[i], TUIRenderer.COLOR_WHITE);
+                linesRendered++;
             }
+            return linesRendered;
         }
+        return 0;
     }
 
-    private void renderCardFromState(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY, LandPlanet state) {
+    private int renderCardFromState(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY, LandPlanet state) {
         Planets card = state.getCard();
         if (card != null) {
             PlanetsTUIView cardView = new PlanetsTUIView();
             String cardArt = cardView.renderCard(card);
             String[] cardLines = cardArt.split("\\r?\\n");
+            int linesRendered = 0;
             for (int i = 0; i < cardLines.length && cardStartY + i < maxY; i++) {
                 buffer.writeString(cardStartX, cardStartY + i, cardLines[i], TUIRenderer.COLOR_WHITE);
+                linesRendered++;
             }
+            return linesRendered;
         }
+        return 0;
     }
 
     private String getColorName(Color color) {

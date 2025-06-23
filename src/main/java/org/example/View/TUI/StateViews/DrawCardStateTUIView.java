@@ -81,7 +81,7 @@ public class DrawCardStateTUIView implements StateTUIView {
     @Override
     public String renderAvailableCommands() {
         return "draw card - Draws a card from the deck (only the leader can do that)\n" +
-               "pass - Forfeit and leave the game.\n"+
+               "pass - Forfeit and leave the trip.\n"+
                 "quit - Disconnect from the server";
     }
 
@@ -91,8 +91,7 @@ public class DrawCardStateTUIView implements StateTUIView {
     }
 
     private String renderTurnMessage() {
-        // Messaggio di esempio, puoi personalizzarlo in base alla logica del turno
-        Player current = game.getRanking().isEmpty() ? null : game.getRanking().get(0).getKey();
+        Player current = game.getRanking().isEmpty() ? null : game.getRanking().getFirst().getKey();
         if (current != null) {
             return "Turno di: " + current.getNickname();
         } else {

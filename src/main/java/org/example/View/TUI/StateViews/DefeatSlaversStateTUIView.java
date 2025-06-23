@@ -85,13 +85,15 @@ public class DefeatSlaversStateTUIView implements StateTUIView {
         DefeatSlaversState defeatState = null;
         if(game != null && game.getCurrState() instanceof DefeatSlaversState)
             defeatState = (DefeatSlaversState) game.getCurrState();
+
+        int cardHeight = 0;
         if (gameSnapshot != null && gameSnapshot.getSmugglersCard() != null) {
-            renderCardFromSnapshot(buffer, rightCol, ry, maxY);
-            ry += 10;
+            cardHeight = renderCardFromSnapshot(buffer, rightCol, ry, maxY);
+            ry += cardHeight;
         }
         else if (defeatState != null && defeatState.getCard() != null) {
-            renderCardFromState(buffer, rightCol, ry, maxY, defeatState);
-            ry += 10;
+            cardHeight = renderCardFromState(buffer, rightCol, ry, maxY, defeatState);
+            ry += cardHeight;
         }
 
         // Comandi disponibili
@@ -104,6 +106,15 @@ public class DefeatSlaversStateTUIView implements StateTUIView {
         }
         ry++;
 
+        // Turn indicator
+        if (defeatState != null) {
+            Player currentPlayer = defeatState.getCurrentPlayerObject();
+            if (currentPlayer != null) {
+                buffer.writeString(rightCol, ry++, "🎯 " + currentPlayer.getNickname() + "'s turn", TUIRenderer.COLOR_BRIGHT_YELLOW);
+                ry++;
+            }
+        }
+
         // Info di stato (statusMsg, astronaut management)
         if (defeatState != null) {
             String statusMsg = getDefeatStatusMessage(defeatState, player);
@@ -111,9 +122,7 @@ public class DefeatSlaversStateTUIView implements StateTUIView {
                 buffer.writeString(rightCol, ry++, statusMsg, TUIRenderer.COLOR_BRIGHT_CYAN);
                 ry++;
             }
-            if (defeatState.isPlayerTurn(player)) {
-                ry = renderAstronautManagement(buffer, rightCol, ry, maxY, defeatState, player);
-            }
+            ry = renderAstronautManagement(buffer, rightCol, ry, maxY, defeatState, player);
         }
     }
 
@@ -132,7 +141,7 @@ public class DefeatSlaversStateTUIView implements StateTUIView {
         return "";
     }
 
-    public void renderCardFromSnapshot(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY){
+    public int renderCardFromSnapshot(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY){
         AdventureCardData cardData = gameSnapshot.getSlaversCard();
         if (cardData != null && "Slavers".equals(cardData.getCardType())) {
             Smugglers tempCard = new Smugglers(
@@ -146,22 +155,30 @@ public class DefeatSlaversStateTUIView implements StateTUIView {
             SlaversTUIView cardView = new SlaversTUIView();
             String cardArt = cardView.renderCard(tempCard);
             String[] cardLines = cardArt.split("\\r?\\n");
+            int linesRendered = 0;
             for (int i = 0; i < cardLines.length && cardStartY + i < maxY; i++) {
                 buffer.writeString(cardStartX, cardStartY + i, cardLines[i], TUIRenderer.COLOR_BRIGHT_CYAN);
+                linesRendered++;
             }
+            return linesRendered;
         }
+        return 0;
     }
 
-    public void renderCardFromState(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY, DefeatSlaversState state){
+    public int renderCardFromState(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY, DefeatSlaversState state){
         Slavers card = state.getCard();
         if(card != null){
             SlaversTUIView cardView = new SlaversTUIView();
             String cardArt = cardView.renderCard(card);
             String[] cardLines = cardArt.split("\\r?\\n");
+            int linesRendered = 0;
             for (int i = 0; i < cardLines.length && cardStartY + i < maxY; i++) {
                 buffer.writeString(cardStartX, cardStartY + i, cardLines[i], TUIRenderer.COLOR_BRIGHT_CYAN);
+                linesRendered++;
             }
+            return linesRendered;
         }
+        return 0;
     }
 
     // Metodo per renderizzare la gestione degli astronauti

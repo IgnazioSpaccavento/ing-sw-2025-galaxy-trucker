@@ -220,33 +220,33 @@ public class ShipTUIView implements PropertyChangeListener {
 
     }
 
-    /**
-     * Renders all enemy ships in a compact format
-     */
-    public void renderEnemyShips(List<Player> allPlayers, String currentPlayerNickname) {
-        try {
-            List<Player> otherPlayers = new ArrayList<>();
-
-            for (Player p : allPlayers) {
-                if (!p.getNickname().equals(currentPlayerNickname)) {
-                    otherPlayers.add(p);
-                }
-            }
-
-            if (otherPlayers.isEmpty()) {
-                System.out.println("No other players to display");
-                return;
-            }
-
-            for (Player otherPlayer : otherPlayers) {
-                System.out.println("\n" + otherPlayer.getNickname() + "'s ship:");
-                renderCompactEnemyShip(otherPlayer);
-            }
-
-        } catch (Exception e) {
-            System.err.println("Error rendering enemy ships: " + e.getMessage());
-        }
-    }
+//    /**
+//     * Renders all enemy ships in a compact format
+//     */
+//    public void renderEnemyShips(List<Player> allPlayers, String currentPlayerNickname) {
+//        try {
+//            List<Player> otherPlayers = new ArrayList<>();
+//
+//            for (Player p : allPlayers) {
+//                if (!p.getNickname().equals(currentPlayerNickname)) {
+//                    otherPlayers.add(p);
+//                }
+//            }
+//
+//            if (otherPlayers.isEmpty()) {
+//                System.out.println("No other players to display");
+//                return;
+//            }
+//
+//            for (Player otherPlayer : otherPlayers) {
+//                System.out.println("\n" + otherPlayer.getNickname() + "'s ship:");
+//                renderCompactEnemyShip(otherPlayer);
+//            }
+//
+//        } catch (Exception e) {
+//            System.err.println("Error rendering enemy ships: " + e.getMessage());
+//        }
+//    }
 
     /**
      * Renders enemy ships in a more compact format for better space utilization

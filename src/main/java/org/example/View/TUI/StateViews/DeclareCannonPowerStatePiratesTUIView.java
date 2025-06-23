@@ -85,12 +85,13 @@ public class DeclareCannonPowerStatePiratesTUIView implements StateTUIView {
         if (game != null && game.getCurrState() instanceof DeclareCannonPowerState) {
             cannonState = (DeclareCannonPowerState) game.getCurrState();
         }
+        int cardHeight = 0;
         if (gameSnapshot != null && gameSnapshot.getPiratesCard() != null) {
-            renderCardFromSnapshot(buffer, rightCol, ry, maxY);
-            ry += 10;
+            cardHeight = renderCardFromSnapshot(buffer, rightCol, ry, maxY);
+            ry += cardHeight;
         } else if (cannonState != null && cannonState.getCard() != null) {
-            renderCardFromState(buffer, rightCol, ry, maxY, cannonState);
-            ry += 10;
+            cardHeight = renderCardFromState(buffer, rightCol, ry, maxY, cannonState);
+            ry += cardHeight;
         }
 
         // Comandi disponibili
@@ -102,6 +103,15 @@ public class DeclareCannonPowerStatePiratesTUIView implements StateTUIView {
             }
         }
         ry++;
+
+        // Turn indicator
+        if (cannonState != null) {
+            Player currentPlayer = cannonState.getCurrentPlayerObject();
+            if (currentPlayer != null) {
+                buffer.writeString(rightCol, ry++, "🎯 " + currentPlayer.getNickname() + "'s turn", TUIRenderer.COLOR_BRIGHT_YELLOW);
+                ry++;
+            }
+        }
 
         if (cannonState != null) {
             String statusMsg = getCannonPowerStatusMessage(cannonState, player);
@@ -126,7 +136,7 @@ public class DeclareCannonPowerStatePiratesTUIView implements StateTUIView {
         return "";
     }
 
-    private void renderCardFromSnapshot(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY) {
+    private int renderCardFromSnapshot(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY) {
         AdventureCardData cardData = gameSnapshot.getPiratesCard();
         if (cardData != null && "Pirates".equals(cardData.getCardType())) {
             Pirates tempCard = new Pirates(
@@ -140,22 +150,30 @@ public class DeclareCannonPowerStatePiratesTUIView implements StateTUIView {
             PiratesTUIView cardView = new PiratesTUIView();
             String cardArt = cardView.renderCard(tempCard);
             String[] cardLines = cardArt.split("\\r?\\n");
+            int linesRendered = 0;
             for (int i = 0; i < cardLines.length && cardStartY + i < maxY; i++) {
                 buffer.writeString(cardStartX, cardStartY + i, cardLines[i], TUIRenderer.COLOR_WHITE);
+                linesRendered++;
             }
+            return linesRendered;
         }
+        return 0;
     }
 
-    private void renderCardFromState(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY, DeclareCannonPowerState state) {
+    private int renderCardFromState(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY, DeclareCannonPowerState state) {
         Pirates card = state.getCard();
         if (card != null) {
             PiratesTUIView cardView = new PiratesTUIView();
             String cardArt = cardView.renderCard(card);
             String[] cardLines = cardArt.split("\\r?\\n");
+            int linesRendered = 0;
             for (int i = 0; i < cardLines.length && cardStartY + i < maxY; i++) {
                 buffer.writeString(cardStartX, cardStartY + i, cardLines[i], TUIRenderer.COLOR_WHITE);
+                linesRendered++;
             }
+            return linesRendered;
         }
+        return 0;
     }
 
     private int renderCannonPowerDetails(TUIScreenBuffer buffer, int startX, int currentY, int maxY,

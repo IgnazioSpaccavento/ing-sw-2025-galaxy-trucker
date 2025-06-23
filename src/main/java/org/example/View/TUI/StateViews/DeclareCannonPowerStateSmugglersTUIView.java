@@ -80,15 +80,16 @@ public class DeclareCannonPowerStateSmugglersTUIView implements StateTUIView {
         DeclareCannonPowerState declareState = null;
         if(game != null && game.getCurrState() instanceof DeclareCannonPowerState)
             declareState = (DeclareCannonPowerState) game.getCurrState();
+
+        int cardHeight = 0;
         if (gameSnapshot != null && gameSnapshot.getSmugglersCard() != null) {
-            renderCardFromSnapshot(buffer, rightCol, ry, maxY);
-            ry += 10;
+            cardHeight = renderCardFromSnapshot(buffer, rightCol, ry, maxY);
+            ry += cardHeight;
         }
         else if (declareState != null && declareState.getCard() != null) {
-            renderCardFromState(buffer, rightCol, ry, maxY, declareState);
-            ry += 10;
+            cardHeight = renderCardFromState(buffer, rightCol, ry, maxY, declareState);
+            ry += cardHeight;
         }
-
 
         // Comandi disponibili
         buffer.writeString(rightCol, ry++, "\uD83D\uDCA1 Available Commands:", TUIRenderer.COLOR_BRIGHT_CYAN);
@@ -99,6 +100,15 @@ public class DeclareCannonPowerStateSmugglersTUIView implements StateTUIView {
             }
         }
         ry++;
+
+        // Turn indicator
+        if (declareState != null) {
+            Player currentPlayer = declareState.getCurrentPlayerObject();
+            if (currentPlayer != null) {
+                buffer.writeString(rightCol, ry++, "🎯 " + currentPlayer.getNickname() + "'s turn", TUIRenderer.COLOR_BRIGHT_YELLOW);
+                ry++;
+            }
+        }
 
         // Info di stato (sposto qui tutte le info che erano già stampate a schermo, se presenti)
         if (declareState != null){
@@ -182,7 +192,7 @@ public class DeclareCannonPowerStateSmugglersTUIView implements StateTUIView {
         return currentY + 1;
     }
 
-    public void renderCardFromSnapshot(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY){
+    public int renderCardFromSnapshot(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY){
         AdventureCardData cardData = gameSnapshot.getSmugglersCard();
         if (cardData != null && "Smugglers".equals(cardData.getCardType())) {
             Smugglers tempCard = new Smugglers(
@@ -196,22 +206,30 @@ public class DeclareCannonPowerStateSmugglersTUIView implements StateTUIView {
             SmugglersTUIView cardView = new SmugglersTUIView();
             String cardArt = cardView.renderCard(tempCard);
             String[] cardLines = cardArt.split("\\r?\\n");
+            int linesRendered = 0;
             for (int i = 0; i < cardLines.length && cardStartY + i < maxY; i++) {
                 buffer.writeString(cardStartX, cardStartY + i, cardLines[i], TUIRenderer.COLOR_BRIGHT_CYAN);
+                linesRendered++;
             }
+            return linesRendered;
         }
+        return 0;
     }
 
-    public void renderCardFromState(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY, DeclareCannonPowerState state){
+    public int renderCardFromState(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY, DeclareCannonPowerState state){
         Smugglers card = state.getCard();
         if(card != null){
             SmugglersTUIView cardView = new SmugglersTUIView();
             String cardArt = cardView.renderCard(card);
             String[] cardLines = cardArt.split("\\r?\\n");
+            int linesRendered = 0;
             for (int i = 0; i < cardLines.length && cardStartY + i < maxY; i++) {
                 buffer.writeString(cardStartX, cardStartY + i, cardLines[i], TUIRenderer.COLOR_WHITE);
+                linesRendered++;
             }
+            return linesRendered;
         }
+        return 0;
     }
 
     public String renderAvailableCommands() {

@@ -79,13 +79,15 @@ public class ChooseToAttackStateSmugglersTUIView implements StateTUIView {
         ChooseToAttackState attackState = null;
         if(game != null && game.getCurrState() instanceof ChooseToAttackState)
             attackState = (ChooseToAttackState) game.getCurrState();
+
+        int cardHeight = 0;
         if (gameSnapshot != null && gameSnapshot.getSmugglersCard() != null) {
-            renderCardFromSnapshot(buffer, rightCol, ry, maxY);
-            ry += 10;
+            cardHeight = renderCardFromSnapshot(buffer, rightCol, ry, maxY);
+            ry += cardHeight;
         }
         else if (attackState != null && attackState.getCard() != null) {
-            renderCardFromState(buffer, rightCol, ry, maxY, attackState);
-            ry += 10;
+            cardHeight = renderCardFromState(buffer, rightCol, ry, maxY, attackState);
+            ry += cardHeight;
         }
         // Comandi disponibili
         buffer.writeString(rightCol, ry++, "\uD83D\uDCA1 Available Commands:", TUIRenderer.COLOR_BRIGHT_CYAN);
@@ -107,7 +109,7 @@ public class ChooseToAttackStateSmugglersTUIView implements StateTUIView {
         }
     }
 
-    public void renderCardFromSnapshot(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY){
+    public int renderCardFromSnapshot(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY){
         AdventureCardData cardData = gameSnapshot.getSmugglersCard();
         if (cardData != null && "Smugglers".equals(cardData.getCardType())) {
             Smugglers tempCard = new Smugglers(
@@ -121,22 +123,30 @@ public class ChooseToAttackStateSmugglersTUIView implements StateTUIView {
             SmugglersTUIView cardView = new SmugglersTUIView();
             String cardArt = cardView.renderCard(tempCard);
             String[] cardLines = cardArt.split("\\r?\\n");
+            int linesRendered = 0;
             for (int i = 0; i < cardLines.length && cardStartY + i < maxY; i++) {
                 buffer.writeString(cardStartX, cardStartY + i, cardLines[i], TUIRenderer.COLOR_BRIGHT_CYAN);
+                linesRendered++;
             }
+            return linesRendered;
         }
+        return 0;
     }
 
-    public void renderCardFromState(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY, ChooseToAttackState state){
+    public int renderCardFromState(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY, ChooseToAttackState state){
         Smugglers card = state.getCard();
         if(card != null){
             SmugglersTUIView cardView = new SmugglersTUIView();
             String cardArt = cardView.renderCard(card);
             String[] cardLines = cardArt.split("\\r?\\n");
+            int linesRendered = 0;
             for (int i = 0; i < cardLines.length && cardStartY + i < maxY; i++) {
                 buffer.writeString(cardStartX, cardStartY + i, cardLines[i], TUIRenderer.COLOR_WHITE);
+                linesRendered++;
             }
+            return linesRendered;
         }
+        return 0;
     }
 
     private String getBattleStatusMessage(ChooseToAttackState attackState, Player player) {
