@@ -3,9 +3,6 @@ package org.example.View.GUI;
 import java.io.IOException;
 import java.io.InputStream;
 
-import org.example.Game;
-import org.example.Player;
-
 import javafx.animation.FadeTransition;
 import javafx.animation.ParallelTransition;
 import javafx.animation.ScaleTransition;
@@ -104,62 +101,51 @@ public class GUIView extends Application {
      */
     public static void transitionToScene(Parent newRoot, String title) {
         try {
+            System.out.println("DEBUG: transitionToScene called with title: " + title + ", root: " + newRoot);
             if (controller == null || controller.getPrimaryStage() == null || newRoot == null) {
                 System.err.println("Transition failed: null controller, stage, or root");
                 return;
             }
-
             Stage stage = controller.getPrimaryStage();
             Scene currentScene = stage.getScene();
-            
             if (currentScene == null) {
                 System.err.println("No current scene found");
                 return;
             }
-
             stage.setTitle(title);
-
             Parent currentRoot = currentScene.getRoot();
-
             newRoot.setOpacity(0.0);
             newRoot.setScaleX(1.05);
             newRoot.setScaleY(1.05);
-
             FadeTransition fadeOut = new FadeTransition(Duration.millis(150));
             fadeOut.setFromValue(1.0);
             fadeOut.setToValue(0.0);
             fadeOut.setNode(currentRoot);
-
             ScaleTransition scaleOut = new ScaleTransition(Duration.millis(150));
             scaleOut.setFromX(1.0);
             scaleOut.setFromY(1.0);
             scaleOut.setToX(0.95);
             scaleOut.setToY(0.95);
             scaleOut.setNode(currentRoot);
-            
             ParallelTransition exitTransition = new ParallelTransition(fadeOut, scaleOut);
-
             exitTransition.setOnFinished(e -> {
+                System.out.println("DEBUG: transitionToScene exitTransition finished, setting new root");
                 currentScene.setRoot(newRoot);
-
                 FadeTransition fadeIn = new FadeTransition(Duration.millis(300));
                 fadeIn.setFromValue(0.0);
                 fadeIn.setToValue(1.0);
                 fadeIn.setNode(newRoot);
-                
                 ScaleTransition scaleIn = new ScaleTransition(Duration.millis(300));
                 scaleIn.setFromX(1.05);
                 scaleIn.setFromY(1.05);
                 scaleIn.setToX(1.0);
                 scaleIn.setToY(1.0);
                 scaleIn.setNode(newRoot);
-                
                 ParallelTransition enterTransition = new ParallelTransition(fadeIn, scaleIn);
+                enterTransition.setOnFinished(ev -> System.out.println("DEBUG: transitionToScene enterTransition finished"));
                 enterTransition.play();
             });
-
             exitTransition.play();
-            
         } catch (Exception e) {
             System.err.println("Error during transition: " + e.getMessage());
             e.printStackTrace();
@@ -175,26 +161,21 @@ public class GUIView extends Application {
 
     public static void slideTransitionToScene(Parent newRoot, String title, String slideDirection) {
         try {
+            System.out.println("DEBUG: slideTransitionToScene called with title: " + title + ", direction: " + slideDirection + ", root: " + newRoot);
             if (controller == null || controller.getPrimaryStage() == null || newRoot == null) {
                 System.err.println("Slide transition failed: null controller, stage, or root");
                 return;
             }
-
             Stage stage = controller.getPrimaryStage();
             Scene currentScene = stage.getScene();
-            
             if (currentScene == null) {
                 System.err.println("No current scene found");
                 return;
             }
-            
             stage.setTitle(title);
-
             Parent currentRoot = currentScene.getRoot();
-
             double startX = 0, startY = 0;
             double endX = 0, endY = 0;
-            
             switch (slideDirection.toLowerCase()) {
                 case "left":
                     startX = -stage.getWidth();
@@ -209,34 +190,28 @@ public class GUIView extends Application {
                     startY = stage.getHeight();
                     break;
             }
-
             newRoot.setTranslateX(startX);
             newRoot.setTranslateY(startY);
-
             javafx.animation.TranslateTransition slideOut = 
                 new javafx.animation.TranslateTransition(Duration.millis(200));
             slideOut.setToX(-startX);
             slideOut.setToY(-startY);
             slideOut.setNode(currentRoot);
-
             slideOut.setOnFinished(e -> {
+                System.out.println("DEBUG: slideTransitionToScene slideOut finished, setting new root");
                 currentScene.setRoot(newRoot);
-
                 javafx.animation.TranslateTransition slideIn = 
                     new javafx.animation.TranslateTransition(Duration.millis(400));
                 slideIn.setToX(endX);
                 slideIn.setToY(endY);
                 slideIn.setNode(newRoot);
-                
+                slideIn.setOnFinished(ev -> System.out.println("DEBUG: slideTransitionToScene slideIn finished"));
                 slideIn.play();
             });
-            
             slideOut.play();
-            
         } catch (Exception e) {
             System.err.println("Error during slide transition: " + e.getMessage());
             e.printStackTrace();
-
             if (controller != null && controller.getPrimaryStage() != null && newRoot != null) {
                 Scene scene = controller.getPrimaryStage().getScene();
                 if (scene != null) {

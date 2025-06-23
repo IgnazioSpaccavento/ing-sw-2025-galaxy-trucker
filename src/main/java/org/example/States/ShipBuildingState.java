@@ -272,6 +272,9 @@ public class ShipBuildingState extends GameState {
             Map<String, String> playerViewingShipSnapshot = new HashMap<>(playerViewingShip);
             shipBuildingSnapshot.setPlayerViewingShip(playerViewingShipSnapshot);
             
+            // Popola la modalità rimozione componenti
+            shipBuildingSnapshot.setRemoveMoment(new ArrayList<>(this.removeMoment));
+            
             // Aggiunge il snapshot specifico al snapshot generale
             snapshot.setShipBuildingStateSnapshot(shipBuildingSnapshot);
             
@@ -404,8 +407,11 @@ public class ShipBuildingState extends GameState {
             // Se tutti i giocatori rimanenti sono senza errori, procedi allo stato successivo
             if (!initialRanking.contains(null)) {
                 try {
-                    game.setRanking(initialRanking);
-                    game.setNewGameState(new DrawCardState(game));
+                    game.processPlayerAction(player.getNickname(), "ready", () -> {
+
+                        game.setRanking(initialRanking);
+                        game.setNewGameState(new DrawCardState(game));
+                    });
                 } catch (Exception e) {
                     game.fireTuiMessage("Error transitioning to next state: " + e.getMessage());
                 }

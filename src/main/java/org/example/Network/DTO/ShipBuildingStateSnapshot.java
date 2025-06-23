@@ -35,6 +35,8 @@ public class ShipBuildingStateSnapshot implements Serializable {
     
     private Map<String, PlayerShipData> playerShips;
     
+    private List<Boolean> removeMoment;
+    
     public ShipBuildingStateSnapshot() {
         this.uncoveredComponents = new ArrayList<>();
         this.initialRanking = new ArrayList<>();
@@ -51,6 +53,7 @@ public class ShipBuildingStateSnapshot implements Serializable {
         this.thirdTimerStarted = false;
         this.timeOut = false;
         this.level = 1;
+        this.removeMoment = new ArrayList<>();
     }
     
     // Getters and Setters
@@ -178,6 +181,14 @@ public class ShipBuildingStateSnapshot implements Serializable {
     public PlayerShipData getPlayerShipData(String nickname) {
         if (playerShips == null) return null;
         return playerShips.get(nickname);
+    }
+    
+    public List<Boolean> getRemoveMoment() {
+        return removeMoment;
+    }
+    
+    public void setRemoveMoment(List<Boolean> removeMoment) {
+        this.removeMoment = removeMoment;
     }
     
     @Override

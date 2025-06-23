@@ -38,6 +38,10 @@
                             <Button fx:id="leaveComponentButton" text="Leave Component" onAction="#handleLeaveComponent" />
                             <Button fx:id="bookComponentButton" text="Book Component" onAction="#handleBookComponent" />
                         </HBox>
+                        <HBox alignment="CENTER" spacing="10">
+                            <Button fx:id="readyButton" text="Ready" onAction="#handleReady"/>
+                            <Button fx:id="removeButton" text="Remove" onAction="#handleRemove" disable="true"/>
+                        </HBox>
                     </children>
                 </VBox>
             </left>
