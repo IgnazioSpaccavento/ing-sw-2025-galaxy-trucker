@@ -113,33 +113,64 @@ public class ShipBuildingState extends GameState {
 
     public void manageShipError(Player player) {
         Ship ship = player.getShip();
+        
+        // Itera attraverso tutti i componenti della nave nella zona costruibile
         for (int i = 5; i < 10; i++) {
             for (int j = 4; j < 11; j++) {
-                boolean front = ship.getComponent(i - 1, j).getId() == -1 || ship.getComponent(i - 1, j).getId() == -2;
-                boolean right = ship.getComponent(i, j + 1).getId() == -1 || ship.getComponent(i, j + 1).getId() == -2;
-                boolean back = ship.getComponent(i + 1, j).getId() == -1 || ship.getComponent(i + 1, j).getId() == -2;
-                boolean left = ship.getComponent(i, j - 1).getId() == -1 || ship.getComponent(i, j - 1).getId() == -2;
-
-                if (!(i == 7 && j == 7) && (ship.getComponent(i, j).getId() != -1 && ship.getComponent(i, j).getId() != -2) && (!front || !right || !back || !left)) {
-                    boolean putable = checkPutable(player, i, j);
-                    boolean compatible = checkCompatibility(player, i, j);
-                    boolean inFront = inFrontOfCannonEngine(player, i, j);
-                    if (!putable || !compatible || inFront) {
-                        if (game.getLevel() == 1) {
-                            throw new IllegalArgumentException("Ship has an error!");
-                        } else {
-                            shipPart = ship.loseComponent(i, j);
-                            if (shipPart != null) {
-                                chooseShipPart = true;
-                                game.fireTuiMessage(player.getNickname() + " you have to choose a part of the ship!");
-                                break;
-                            }
-                        }
-                    }
+                Component component = ship.getComponent(i, j);
+                
+                // Salta i componenti Empty (-2) e NotPlaceable (-1)
+                if (component.getId() == -1 || component.getId() == -2) {
+                    continue;
+                }
+                
+                // Controlla le connessioni con i componenti adiacenti
+                if (!isComponentProperlyConnected(ship, i, j) || inFrontOfCannonEngine(player, i, j)) {
+                    throw new IllegalArgumentException("Ship has an error!");
                 }
             }
         }
-        game.notifyAllViews("shipUpdated", player.getNickname());
+    }
+
+    /**
+     * Controlla se un componente è correttamente connesso ai suoi vicini
+     */
+    private boolean isComponentProperlyConnected(Ship ship, int x, int y) {
+        Component component = ship.getComponent(x, y);
+        
+        // Controlla connessione frontale (componente sopra)
+        Component frontComponent = ship.getComponent(x - 1, y);
+        if (frontComponent.getId() != -1 && frontComponent.getId() != -2) {
+            if (!component.getFront().checkCompatibility(frontComponent.getBack())) {
+                return false;
+            }
+        }
+        
+        // Controlla connessione destra
+        Component rightComponent = ship.getComponent(x, y + 1);
+        if (rightComponent.getId() != -1 && rightComponent.getId() != -2) {
+            if (!component.getRight().checkCompatibility(rightComponent.getLeft())) {
+                return false;
+            }
+        }
+        
+        // Controlla connessione posteriore (componente sotto)
+        Component backComponent = ship.getComponent(x + 1, y);
+        if (backComponent.getId() != -1 && backComponent.getId() != -2) {
+            if (!component.getBack().checkCompatibility(backComponent.getFront())) {
+                return false;
+            }
+        }
+        
+        // Controlla connessione sinistra
+        Component leftComponent = ship.getComponent(x, y - 1);
+        if (leftComponent.getId() != -1 && leftComponent.getId() != -2) {
+            if (!component.getLeft().checkCompatibility(leftComponent.getRight())) {
+                return false;
+            }
+        }
+        
+        return true;
     }
 
     public void correctRanking(int i) {
@@ -914,11 +945,13 @@ public class ShipBuildingState extends GameState {
         int backId = ship.getComponent(x + 1, y).getId();
         int leftId = ship.getComponent(x, y - 1).getId();
 
-        return ship.getComponent(x, y).getId() == -2 &&
+        boolean nearComponent = ship.getComponent(x, y).getId() == -2 &&
                 ((frontId != -1 && frontId != -2) ||
                         (rightId != -1 && rightId != -2) ||
                         (backId != -1 && backId != -2) ||
                         (leftId != -1 && leftId != -2));
+
+        return nearComponent && isTookComponentConnectedToAdjacent(player, x, y);
     }
 
     public boolean checkCompatibility(Player player, int x, int y) {
@@ -955,6 +988,75 @@ public class ShipBuildingState extends GameState {
         boolean leftCheck = (leftId == -1 || leftId == -2) || left.checkCompatibility(leftComponentConnection);
 
         return frontCheck && rightCheck && backCheck && leftCheck;
+    }
+
+    /**
+     * Verifica se il componente che il giocatore ha in mano sarebbe correttamente collegato 
+     * ad almeno un altro componente adiacente se fosse posizionato nella posizione specificata
+     */
+    public boolean isTookComponentConnectedToAdjacent(Player player, int x, int y) {
+        Ship ship = player.getShip();
+        Component tookComponent = ship.getTookComponent();
+        
+        if (tookComponent == null) {
+            return false;
+        }
+
+        // Verifica se la posizione è valida
+        if (ship.getComponent(x, y).getId() != -2) {
+            return false; // La posizione deve essere Empty per poter piazzare un componente
+        }
+
+        ConnectionType front = tookComponent.getFront();
+        ConnectionType right = tookComponent.getRight();
+        ConnectionType back = tookComponent.getBack();
+        ConnectionType left = tookComponent.getLeft();
+
+        Component frontComponent = ship.getComponent(x - 1, y);
+        Component rightComponent = ship.getComponent(x, y + 1);
+        Component backComponent = ship.getComponent(x + 1, y);
+        Component leftComponent = ship.getComponent(x, y - 1);
+
+        int frontId = frontComponent.getId();
+        int rightId = rightComponent.getId();
+        int backId = backComponent.getId();
+        int leftId = leftComponent.getId();
+
+        boolean hasValidConnection = false;
+
+        // Controlla connessione frontale
+        if (frontId != -1 && frontId != -2) {
+            ConnectionType frontComponentConnection = frontComponent.getBack();
+            if (front.checkCompatibility(frontComponentConnection)) {
+                hasValidConnection = true;
+            }
+        }
+
+        // Controlla connessione destra
+        if (rightId != -1 && rightId != -2) {
+            ConnectionType rightComponentConnection = rightComponent.getLeft();
+            if (right.checkCompatibility(rightComponentConnection)) {
+                hasValidConnection = true;
+            }
+        }
+
+        // Controlla connessione posteriore
+        if (backId != -1 && backId != -2) {
+            ConnectionType backComponentConnection = backComponent.getFront();
+            if (back.checkCompatibility(backComponentConnection)) {
+                hasValidConnection = true;
+            }
+        }
+
+        // Controlla connessione sinistra
+        if (leftId != -1 && leftId != -2) {
+            ConnectionType leftComponentConnection = leftComponent.getRight();
+            if (left.checkCompatibility(leftComponentConnection)) {
+                hasValidConnection = true;
+            }
+        }
+
+        return hasValidConnection;
     }
 
     public boolean inFrontOfCannonEngine(Player player, int x, int y) {
