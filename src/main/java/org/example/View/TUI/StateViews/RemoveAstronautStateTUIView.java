@@ -67,47 +67,14 @@ public class RemoveAstronautStateTUIView implements StateTUIView {
         String[] details = playerShipView.renderCompactShipDetails().split("\\r?\\n");
         for (String line : details) {
             if (y >= maxY) break;
-            buffer.writeString(leftCol, y++, line, TUIRenderer.COLOR_BRIGHT_WHITE);
+            buffer.writeString(leftCol, y++, line, TUIRenderer.COLOR_WHITE);
         }
 
         // Colonna destra
         int rightCol = screenWidth / 2 + 2;
         int ry = startY + 1;
-        // Carta dello stato
-        if (gameSnapshot != null && gameSnapshot.getAbandonedShipCard() != null) {
-            AdventureCardData cardData = gameSnapshot.getAbandonedShipCard();
-            if (cardData != null && "AbandonedShip".equals(cardData.getCardType())) {
-                AbandonedShip tempCard = new AbandonedShip(
-                        cardData.getNumNeededAstronaut() != null ? cardData.getNumNeededAstronaut() : 0,
-                        cardData.getReward() != null ? cardData.getReward() : 0,
-                        cardData.getLostDays() != null ? cardData.getLostDays() : 0,
-                        cardData.getId(),
-                        cardData.getLevel()
-                );
-                AbandonedShipTUIView cardView = new AbandonedShipTUIView();
-                String cardArt = cardView.renderCard(tempCard);
-                String[] cardLines = cardArt.split("\\r?\\n");
-                for (String line : cardLines) {
-                    if (ry >= maxY) break;
-                    buffer.writeString(rightCol, ry++, line, TUIRenderer.COLOR_WHITE);
-                }
-            }
-        } else if (game != null && game.getCurrState() instanceof AbandonedShipState) {
-            AbandonedShipState state = (AbandonedShipState) game.getCurrState();
-            AbandonedShip card = state.getCard();
-            if (card != null) {
-                AbandonedShipTUIView cardView = new AbandonedShipTUIView();
-                String cardArt = cardView.renderCard(card);
-                String[] cardLines = cardArt.split("\\r?\\n");
-                for (String line : cardLines) {
-                    if (ry >= maxY) break;
-                    buffer.writeString(rightCol, ry++, line, TUIRenderer.COLOR_WHITE);
-                }
-            }
-        }
-        // Ora ry punta alla prima riga libera dopo la carta
-        ry++;
-        buffer.writeString(rightCol, ry++, "💡 Available Commands:", TUIRenderer.COLOR_BRIGHT_CYAN);
+        // Comandi disponibili
+        buffer.writeString(rightCol, ry++, "\uD83D\uDCA1 Available Commands:", TUIRenderer.COLOR_BRIGHT_CYAN);
         String[] commands = renderAvailableCommands().split("\\r?\\n");
         for (String command : commands) {
             if (!command.trim().isEmpty()) {
@@ -115,6 +82,8 @@ public class RemoveAstronautStateTUIView implements StateTUIView {
             }
         }
         ry++;
+        // Info di stato (sposto qui tutte le info che erano già stampate a schermo, se presenti)
+        // Ad esempio: lista cabine, astronauti, messaggi, ecc. (aggiungi qui la logica specifica del tuo stato)
         buffer.writeString(rightCol, ry++, "[State details coming soon]", TUIRenderer.COLOR_BRIGHT_YELLOW);
     }
 
