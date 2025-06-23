@@ -11,18 +11,14 @@ public class Lobby {
     private static final Map<String, ServerManager> games = new ConcurrentHashMap<>();
 
     public static synchronized void createNew(String roomName) {
-        System.out.println("DEBUG: Creating new game: " + roomName);
         games.put(roomName, new ServerManager());
-        System.out.println("DEBUG: Games after creation: " + games.keySet());
     }
 
     public static synchronized ServerManager getExisting(String roomName) {
-        System.out.println("DEBUG: Getting existing game: " + roomName + ", available: " + games.keySet());
         return games.get(roomName);
     }
 
     public static synchronized void remove(String roomName) {
-        System.out.println("DEBUG: Removing game: " + roomName);
         games.remove(roomName);
     }
 

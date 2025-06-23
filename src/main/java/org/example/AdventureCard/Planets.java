@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.Deque;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.example.Game;
 import org.example.States.Planets.LandPlanet;
@@ -56,5 +57,24 @@ public class Planets extends AdventureCard {
 
     public int getLostDays() {
         return lostDays;
+    }
+
+    @Override
+    public Map<String, Object> createSpecificData() {
+        Map<String, Object> specificData = new HashMap<>();
+        specificData.put("lostDays", this.lostDays);
+        
+        // Converte la lista di planeti in una rappresentazione serializzabile
+        List<Map<String, Integer>> cargoData = new ArrayList<>();
+        for (HashMap<Color, Integer> cargoMap : this.cargoPlanet) {
+            Map<String, Integer> planetMap = new HashMap<>();
+            for (Color color : cargoMap.keySet()) {
+                planetMap.put(color.toString(), cargoMap.get(color));
+            }
+            cargoData.add(planetMap);
+        }
+        specificData.put("cargoPlanet", cargoData);
+        
+        return specificData;
     }
 }

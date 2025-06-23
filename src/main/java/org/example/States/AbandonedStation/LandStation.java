@@ -38,6 +38,14 @@ public class LandStation extends AbandonedStationState {
     }
 
     @Override
+    public void populateStateSnapshot(org.example.Network.DTO.GameStateSnapshot snapshot) {
+        if (card != null) {
+            org.example.Network.DTO.AdventureCardData cardData = org.example.Network.DTO.AdventureCardDataFactory.createAdventureCardData(card);
+            snapshot.setAbandonedStationCard(cardData);
+        }
+    }
+
+    @Override
     public void ready(Player player){
         // is it your turn?
         if(!allowedToChoose(player, enoughAstroPlayers.peek()))

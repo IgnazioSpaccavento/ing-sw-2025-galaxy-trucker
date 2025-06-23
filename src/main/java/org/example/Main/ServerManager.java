@@ -206,7 +206,7 @@ public class ServerManager {
                     String currentState = game.getCurrState() != null ? game.getCurrState().stateToString() : "No Action";
                     tcpClient.out.println("GAME_STATE:" + currentState);
 
-                    System.out.println("ServerManager: Sent game context to TCP client " + nickname + " - State: " + currentState);
+                    // Game context sent to TCP client
                 }
             } catch (Exception e) {
                 System.err.println("Could not set game context for ViewController: " + e.getMessage());
@@ -276,7 +276,7 @@ public class ServerManager {
 
                     // NUOVO: Invia anche uno snapshot a tutti i client esistenti per aggiornare il conteggio
                     synchronized (clients) {
-                        System.out.println("SERVER: Sending snapshots to " + clients.size() + " existing clients after player " + nickname + " joined");
+                        // Sending snapshots to existing clients after player joined
                         for (VirtualView c : clients) {
                             try {
                                 if (c instanceof org.example.Network.Client.ClientHandler) {
@@ -284,7 +284,7 @@ public class ServerManager {
                                     String clientNickname = tcpClient.getNickname();
                                     String clientGameName = tcpClient.getGameName();
                                     if (clientNickname != null && clientGameName != null && !clientNickname.equals(nickname)) {
-                                        System.out.println("SERVER: Sending snapshot to existing client " + clientNickname + " in game " + clientGameName);
+                                        // Sending snapshot to existing client
                                         tcpClient.sendGameSnapshot(clientGameName, clientNickname);
                                     }
                                 }
@@ -381,7 +381,7 @@ public class ServerManager {
 
             // NUOVO: Invia anche uno snapshot a tutti i client esistenti per aggiornare il conteggio
             synchronized (clients) {
-                System.out.println("SERVER: Sending snapshots to " + clients.size() + " existing clients after player " + nickname + " joined");
+                // Sending snapshots to existing clients after player joined
                 for (VirtualView c : clients) {
                     try {
                         if (c instanceof org.example.Network.Client.ClientHandler) {
@@ -389,7 +389,7 @@ public class ServerManager {
                             String clientNickname = tcpClient.getNickname();
                             String clientGameName = tcpClient.getGameName();
                             if (clientNickname != null && clientGameName != null && !clientNickname.equals(nickname)) {
-                                System.out.println("SERVER: Sending snapshot to existing client " + clientNickname + " in game " + clientGameName);
+                                // Sending snapshot to existing client
                                 tcpClient.sendGameSnapshot(clientGameName, clientNickname);
                             }
                         }
@@ -767,28 +767,28 @@ public class ServerManager {
         try {
             Player player = playerMap.get(nickname);
             VirtualView client = clientMap.get(nickname);
-            
+
             if (player == null) {
                 throw new IllegalStateException("Player not found: " + nickname);
             }
-            
+
             if (client == null) {
                 throw new IllegalStateException("Client not found: " + nickname);
             }
-            
+
             // Verifica che il gioco sia nello stato corretto
             if (!(game.getCurrState() instanceof org.example.States.ShipBuildingState)) {
                 client.receiveError("You can only leave deck during ship building!");
                 return;
             }
-            
-            org.example.States.ShipBuildingState shipBuildingState = 
+
+            org.example.States.ShipBuildingState shipBuildingState =
                 (org.example.States.ShipBuildingState) game.getCurrState();
-            
+
             shipBuildingState.leaveDeck(player);
-            
+
             client.receiveMessage("Successfully left deck view");
-            
+
         } catch (Exception e) {
             VirtualView client = clientMap.get(nickname);
             if (client != null) {
@@ -805,33 +805,33 @@ public class ServerManager {
         try {
             Player player = playerMap.get(nickname);
             VirtualView client = clientMap.get(nickname);
-            
+
             if (player == null) {
                 throw new IllegalStateException("Player not found: " + nickname);
             }
-            
+
             if (client == null) {
                 throw new IllegalStateException("Client not found: " + nickname);
             }
-            
+
             if (targetPlayerName == null || targetPlayerName.trim().isEmpty()) {
                 client.receiveError("Please specify a valid player name");
                 return;
             }
-            
+
             // Verifica che il gioco sia nello stato corretto
             if (!(game.getCurrState() instanceof org.example.States.ShipBuildingState)) {
                 client.receiveError("You can only view ships during ship building!");
                 return;
             }
-            
-            org.example.States.ShipBuildingState shipBuildingState = 
+
+            org.example.States.ShipBuildingState shipBuildingState =
                 (org.example.States.ShipBuildingState) game.getCurrState();
-            
+
             shipBuildingState.viewShip(player, targetPlayerName);
-            
+
             client.receiveMessage("Now viewing " + targetPlayerName + "'s ship in detail");
-            
+
         } catch (Exception e) {
             VirtualView client = clientMap.get(nickname);
             if (client != null) {
@@ -848,28 +848,28 @@ public class ServerManager {
         try {
             Player player = playerMap.get(nickname);
             VirtualView client = clientMap.get(nickname);
-            
+
             if (player == null) {
                 throw new IllegalStateException("Player not found: " + nickname);
             }
-            
+
             if (client == null) {
                 throw new IllegalStateException("Client not found: " + nickname);
             }
-            
+
             // Verifica che il gioco sia nello stato corretto
             if (!(game.getCurrState() instanceof org.example.States.ShipBuildingState)) {
                 client.receiveError("You can only hide enemy ships during ship building!");
                 return;
             }
-            
-            org.example.States.ShipBuildingState shipBuildingState = 
+
+            org.example.States.ShipBuildingState shipBuildingState =
                 (org.example.States.ShipBuildingState) game.getCurrState();
-            
+
             shipBuildingState.hideEnemyShip(player);
-            
+
             client.receiveMessage("Returned to normal view");
-            
+
         } catch (Exception e) {
             VirtualView client = clientMap.get(nickname);
             if (client != null) {

@@ -5,6 +5,8 @@ import java.util.ArrayList;
 import java.util.Deque;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.HashMap;
+import java.util.Map;
 
 import org.example.AdventureCard.ExternalAttack.CannonFire;
 import org.example.Game;
@@ -27,7 +29,7 @@ public class CombatZone extends AdventureCard {
         DAY, ASTRONAUT, CARGO, CANNONFIRE
     }
 
-    static class Zone {
+    public static class Zone {
         private final Cause cause;
         private final Effect effect;
         private final List<CannonFire> cannonFires;
@@ -101,6 +103,18 @@ public class CombatZone extends AdventureCard {
         phases = new LinkedList<>();
     }
 
+    public Zone getZoneOne() {
+        return zoneOne;
+    }
+
+    public Zone getZoneTwo() {
+        return zoneTwo;
+    }
+
+    public Zone getZoneThree() {
+        return zoneThree;
+    }
+
     @Override
     public void playCard(Game game) {
         this.game = game;
@@ -129,18 +143,6 @@ public class CombatZone extends AdventureCard {
             game.setNewGameState(new DrawCardState(game));
         }
     }
-
-//    @Override
-//    public String showCard(){
-//        return "Combat Zone!";
-//    }
-//
-//    @Override
-//    public String showInfo(){
-//        return "Cause 1: " + this.zoneOne.cause.toString() + "\t Effetct: " + this.zoneOne.effect.toString() + "\n"
-//                + "Cause 2: " + this.zoneTwo.cause.toString() + "\t Effect: " + this.zoneTwo.effect.toString() + "\n"
-//                + "Cause 2: " + this.zoneThree.cause.toString() + "\t Effect: " + this.zoneThree.effect.toString();
-//    }
 
     private void createZoneThree() {
         if(zoneThree.getCause() == Cause.ASTRONAUT) {
@@ -209,4 +211,46 @@ public class CombatZone extends AdventureCard {
 
     // Getters
     public int getId() {return id;}
+
+    @Override
+    public Map<String, Object> createSpecificData() {
+        Map<String, Object> specificData = new HashMap<>();
+        
+        // Zone One
+        Map<String, Object> zoneOneData = new HashMap<>();
+        zoneOneData.put("cause", this.zoneOne.getCause().toString());
+        zoneOneData.put("effect", this.zoneOne.getEffect().toString());
+        zoneOneData.put("effectParameter", this.zoneOne.getEffetctParameter());
+        specificData.put("zoneOne", zoneOneData);
+        
+        // Zone Two
+        Map<String, Object> zoneTwoData = new HashMap<>();
+        zoneTwoData.put("cause", this.zoneTwo.getCause().toString());
+        zoneTwoData.put("effect", this.zoneTwo.getEffect().toString());
+        zoneTwoData.put("effectParameter", this.zoneTwo.getEffetctParameter());
+        specificData.put("zoneTwo", zoneTwoData);
+        
+        // Zone Three
+        Map<String, Object> zoneThreeData = new HashMap<>();
+        zoneThreeData.put("cause", this.zoneThree.getCause().toString());
+        zoneThreeData.put("effect", this.zoneThree.getEffect().toString());
+        zoneThreeData.put("effectParameter", this.zoneThree.getEffetctParameter());
+        
+        // Cannon fires per zone three se presenti
+        if (!this.zoneThree.getCannonFires().isEmpty()) {
+            List<Map<String, Object>> cannonFireData = new ArrayList<>();
+            for (CannonFire fire : this.zoneThree.getCannonFires()) {
+                Map<String, Object> fireMap = new HashMap<>();
+                fireMap.put("dimension", fire.getDimension().toString());
+                fireMap.put("direction", fire.getDirection().toString());
+                cannonFireData.add(fireMap);
+            }
+            zoneThreeData.put("cannonFires", cannonFireData);
+        }
+        specificData.put("zoneThree", zoneThreeData);
+        
+        specificData.put("currentZone", this.currentZone);
+        
+        return specificData;
+    }
 }

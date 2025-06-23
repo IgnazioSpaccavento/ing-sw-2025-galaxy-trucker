@@ -9,6 +9,8 @@ import org.junit.jupiter.api.Test;
 
 import java.awt.*;
 import java.util.List;
+import java.util.HashMap;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -37,6 +39,10 @@ public class GameControllerTest {
         AdventureCard card = new AdventureCard(0, 0) {
             public void playCard(Game g) {}
             public void nextState() {}
+            @Override
+            public Map<String, Object> createSpecificData() {
+                return new HashMap<>();
+            }
         };
 
         controller.activate(player, battery);
@@ -71,6 +77,10 @@ public class GameControllerTest {
         AdventureCard expectedCard = new AdventureCard(1,1) {
             public void playCard(Game game) {}
             public void nextState() {}
+            @Override
+            public Map<String, Object> createSpecificData() {
+                return new HashMap<>();
+            }
         };
 
         state.cardToReturn = expectedCard;
@@ -124,6 +134,9 @@ public class GameControllerTest {
         @Override public void finishShip(Player player, int position) {}
         @Override public String takeUncoveredComponent(Player p, int i) { return stringToReturn; }
         @Override public String stateToString() { return "mock"; }
+        @Override public void hideEnemyShip(Player player) {}
+        @Override public void viewShip(Player player, String shipOwner) {}
+        @Override public void leaveDeck(Player player) {}
 
         @Override
         public void populateStateSnapshot(GameStateSnapshot snapshot) {

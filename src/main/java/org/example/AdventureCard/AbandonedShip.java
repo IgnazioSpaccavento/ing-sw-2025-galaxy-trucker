@@ -2,6 +2,8 @@ package org.example.AdventureCard;
 
 import java.util.Deque;
 import java.util.LinkedList;
+import java.util.Map;
+import java.util.HashMap;
 
 import org.example.Components.Cabine;
 import org.example.Game;
@@ -32,16 +34,6 @@ public class AbandonedShip extends AdventureCard {
         phases.addFirst(new LandShip(game, this));
         nextState();
     }
-//
-//    @Override
-//    public String showCard(){
-//        return "Abandoned Ship!";
-//    }
-//
-//    @Override
-//    public String showInfo(){
-//        return "You lose: " + numNeededAstronaut + " astronauts!"+ "\n" + "You lose: " + lostDays + " days of flight!" + "\n" + "You win " + reward + " galaxy credits!";
-//    }
 
     public int getNumNeededAstronaut() {
         return numNeededAstronaut;
@@ -65,6 +57,15 @@ public class AbandonedShip extends AdventureCard {
 
     public void setGame(Game game) {
         this.game = game;
+    }
+
+    @Override
+    public Map<String, Object> createSpecificData() {
+        Map<String, Object> specificData = new HashMap<>();
+        specificData.put("numNeededAstronaut", this.numNeededAstronaut);
+        specificData.put("reward", this.reward);
+        specificData.put("lostDays", this.lostDays);
+        return specificData;
     }
 
     public void nextState(){

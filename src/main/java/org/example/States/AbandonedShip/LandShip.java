@@ -18,6 +18,8 @@ import org.example.Game;
 import org.example.GameState;
 import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Player;
+import org.example.Network.DTO.AdventureCardData;
+import org.example.Network.DTO.AdventureCardDataFactory;
 
 public class LandShip extends AbandonedShipState {
     private final PropertyChangeSupport support = new PropertyChangeSupport(this);
@@ -27,7 +29,7 @@ public class LandShip extends AbandonedShipState {
     public LandShip(Game game, AbandonedShip card) {
         super(game);
         this.card = card;
-        currentPlayer = -1;
+        currentPlayer = 0;
         passPlayer = new ArrayList<>();
         playerWhoChoose = -1;
         moveToNextPlayer();
@@ -44,7 +46,10 @@ public class LandShip extends AbandonedShipState {
 
     @Override
     public void populateStateSnapshot(GameStateSnapshot snapshot) {
-
+        if (card != null) {
+            AdventureCardData cardData = AdventureCardDataFactory.createAdventureCardData(card);
+            snapshot.setAbandonedShipCard(cardData);
+        }
     }
 
     @Override
@@ -84,7 +89,7 @@ public class LandShip extends AbandonedShipState {
             moveToNextPlayer();
         }
 
-        if (currentPlayer == game.getRanking().size()) {
+        if (currentPlayer  == game.getRanking().size()) {
             setNextState();
         }
         support.firePropertyChange(null, null, null);

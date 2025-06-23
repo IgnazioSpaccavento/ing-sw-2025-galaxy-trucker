@@ -17,6 +17,7 @@ import org.example.Components.DoubleEngine;
 import org.example.DataStructures.MutablePair;
 import org.example.Game;
 import org.example.Network.DTO.GameStateSnapshot;
+import org.example.Network.DTO.AdventureCardDataFactory;
 import org.example.Player;
 
 public class ActivateEngineState extends OpenSpaceState{
@@ -143,7 +144,10 @@ public class ActivateEngineState extends OpenSpaceState{
 
     @Override
     public void populateStateSnapshot(GameStateSnapshot snapshot) {
-
+        if (card != null) {
+            org.example.Network.DTO.AdventureCardData cardData = AdventureCardDataFactory.createAdventureCardData(card);
+            snapshot.setOpenSpaceCard(cardData);
+        }
     }
 
     @Override

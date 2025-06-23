@@ -5,6 +5,8 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
+import java.util.HashMap;
+import java.util.Map;
 
 import org.example.Game;
 import org.example.GameState;
@@ -64,4 +66,24 @@ public class AbandonedStation extends AdventureCard {
 
     public List<Color> getCargoList(){return this.cargos;}
     public int getLostDays(){return this.lostDays;}
+
+    public int getNeededAstros() {
+        return this.neededAstros;
+    }
+
+    @Override
+    public Map<String, Object> createSpecificData() {
+        Map<String, Object> specificData = new HashMap<>();
+        specificData.put("neededAstros", this.neededAstros);
+        specificData.put("lostDays", this.lostDays);
+        
+        // Converte la lista di colori in una rappresentazione serializzabile
+        List<String> cargoNames = new ArrayList<>();
+        for (Color color : this.cargos) {
+            cargoNames.add(color.toString());
+        }
+        specificData.put("cargos", cargoNames);
+        
+        return specificData;
+    }
 }
