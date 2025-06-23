@@ -923,7 +923,7 @@ public class ShipBuildingState extends GameState {
 
     public boolean checkCompatibility(Player player, int x, int y) {
         Ship ship = player.getShip();
-        Component temp = ship.getTookComponent();
+        Component temp = ship.getComponent(x, y);
         if (temp == null) return false;
 
         ConnectionType front = temp.getFront();
