@@ -18,6 +18,7 @@ import org.example.Components.DoubleEngine;
 import org.example.DataStructures.MutablePair;
 import org.example.EnumerationType.ConnectionType;
 import org.example.Game;
+import org.example.Network.DTO.AdventureCardData;
 import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Network.DTO.AdventureCardDataFactory;
 import org.example.Player;
@@ -65,23 +66,30 @@ public class DeclareCannonPowerState extends SlaversState {
             throw new IllegalArgumentException(player.getNickname() + ", you can't add this battery");
         }
 
-        flag = false;
+        game.processPlayerAction(player.getNickname(), "chooseBattery", () -> {
+            boolean found = false;
 
-        for(MutablePair<BatteryComponent, Integer> b: batteries){
-            if(b.getKey().equals(battery)){
-                if(b.getValue() == b.getKey().getAvailability()){
-                    b.setValue(0);
-                }else{
-                    b.setValue(b.getValue() + 1);
+            for(MutablePair<BatteryComponent, Integer> b: batteries){
+                if(b.getKey().equals(battery)){
+                    if(b.getValue() == b.getKey().getAvailability()){
+                        b.setValue(0);
+                    }else{
+                        b.setValue(b.getValue() + 1);
+                    }
+                    found = true;
+                    break;
                 }
-                flag = true;
-                break;
             }
-        }
-        if(!flag){
-            batteries.add(new MutablePair<>(battery, 1));
-        }
-        support.firePropertyChange(null, null, null);
+            if(!found){
+                batteries.add(new MutablePair<>(battery, 1));
+            }
+
+            game.fireTuiMessage(player.getNickname() + " selected battery for cannon power against slavers");
+            game.notifyAllViews("playerAction", player.getNickname(), "chooseBattery", "Battery selection updated");
+        });
+
+        game.forceSnapshotUpdate(player.getNickname(), "chooseBattery");
+        support.firePropertyChange("batteryChosen", null, battery);
     }
 
     @Override
@@ -99,30 +107,38 @@ public class DeclareCannonPowerState extends SlaversState {
             }
         }
         if(!flag){
-            throw new IllegalArgumentException(player.getNickname() + ", you can't add this battery");
+            throw new IllegalArgumentException(player.getNickname() + ", you can't add this cannon");
         }
 
-        flag = false;
-        for(DoubleCannon d: cannons){
-            if(cannonComponent.equals(d)){
-                flag = true;
-                if(cannonComponent.getFront() == ConnectionType.FUNCTION){
-                    cannonPower -= 2;
-                }else{
-                    cannonPower--;
+        game.processPlayerAction(player.getNickname(), "declareDoubleCannon", () -> {
+            boolean found = false;
+            for(DoubleCannon d: cannons){
+                if(cannonComponent.equals(d)){
+                    found = true;
+                    if(cannonComponent.getFront() == ConnectionType.FUNCTION){
+                        cannonPower -= 2;
+                    }else{
+                        cannonPower--;
+                    }
+                    cannons.remove(d);
+                    break;
                 }
-                cannons.remove(d);
-                break;
             }
-        }
-        if(!flag){
-            if(cannonComponent.getFront() == ConnectionType.FUNCTION){
-                cannonPower += 2;
-            }else{
-                cannonPower++;
+            if(!found){
+                if(cannonComponent.getFront() == ConnectionType.FUNCTION){
+                    cannonPower += 2;
+                }else{
+                    cannonPower++;
+                }
+                cannons.add(cannonComponent);
             }
-            cannons.add(cannonComponent);
-        }
+
+            game.fireTuiMessage(player.getNickname() + " declared double cannon for battle against slavers");
+            game.notifyAllViews("playerAction", player.getNickname(), "declareDoubleCannon", "Cannon selection updated");
+        });
+
+        game.forceSnapshotUpdate(player.getNickname(), "declareDoubleCannon");
+        support.firePropertyChange("cannonDeclared", null, cannonComponent);
     }
 
     @Override
@@ -130,6 +146,7 @@ public class DeclareCannonPowerState extends SlaversState {
         if(!allowedToChoose(player, currentPlayer)) {
             throw new IllegalStateException("Not your turn!");
         }
+
         int numBatteries = 0;
         for(MutablePair<BatteryComponent, Integer> b: batteries){
             numBatteries += b.getValue();
@@ -137,23 +154,50 @@ public class DeclareCannonPowerState extends SlaversState {
         if(numBatteries != cannons.size()){
             throw new IllegalStateException(player.getNickname() + ", you don't have selected the same number of batteries and Double cannons");
         }
-        cannonPower += player.getShip().getSingleCannonStrength();
-        if (cannonPower > 0) {
-            cannonPower += player.getShip().getPurpleAlien();
-        }
-        if (cannonPower > cannonPowerEnemy) {
-            card.setDefeat(1);
-            card.nextState();
-        } else if (cannonPower < cannonPowerEnemy) {
-            card.setDefeat(0);
-            card.nextState();
-        } else {
-            card.nextPlayer();
-        }
-        support.firePropertyChange(null, null, null);
+
+        game.processPlayerAction(player.getNickname(), "confirmCannonPower", () -> {
+            // Non consumare le batterie per i slavers (diverso dai smugglers)
+            cannonPower += player.getShip().getSingleCannonStrength();
+            if (cannonPower > 0) {
+                cannonPower += player.getShip().getPurpleAlien();
+            }
+
+            if (cannonPower > cannonPowerEnemy) {
+                card.setDefeat(1);
+                game.fireTuiMessage(player.getNickname() + " defeated the slavers with cannon power " + cannonPower + "!");
+                card.nextState();
+            } else if (cannonPower < cannonPowerEnemy) {
+                card.setDefeat(0);
+                game.fireTuiMessage(player.getNickname() + " was defeated by the slavers (power " + cannonPower + " vs " + cannonPowerEnemy + ")");
+                card.nextState();
+            } else {
+                game.fireTuiMessage("Tie! Next player will decide the battle outcome.");
+                card.nextPlayer();
+            }
+
+            game.notifyAllViews("playerAction", player.getNickname(), "confirmCannonPower",
+                    player.getNickname() + " declared final cannon power: " + cannonPower);
+        });
+
+        game.forceSnapshotUpdate(player.getNickname(), "confirmCannonPower");
+        support.firePropertyChange("cannonPowerDeclared", null, player);
     }
 
-    public double getCannonPower() {return this.cannonPower;}
+    public double getCannonPower() {
+        return this.cannonPower;
+    }
+
+    public int getCannonPowerEnemy() {
+        return cannonPowerEnemy;
+    }
+
+    public List<MutablePair<BatteryComponent, Integer>> getBatteries() {
+        return new ArrayList<>(batteries);
+    }
+
+    public List<DoubleCannon> getCannons() {
+        return new ArrayList<>(cannons);
+    }
 
     @Override
     public String stateToString(){
@@ -162,10 +206,44 @@ public class DeclareCannonPowerState extends SlaversState {
 
     @Override
     public void populateStateSnapshot(GameStateSnapshot snapshot) {
-        if (card != null) {
-            org.example.Network.DTO.AdventureCardData cardData = AdventureCardDataFactory.createAdventureCardData(card);
-            snapshot.setSlaversCard(cardData);
+        long startTime = System.currentTimeMillis();
+        try {
+            // Aggiorna il timestamp dello snapshot
+            snapshot.setTimestamp(startTime);
+
+            // Popola i dati della carta direttamente nel GameStateSnapshot
+            if (card != null) {
+                AdventureCardData cardData = AdventureCardDataFactory.createAdventureCardData(card);
+                snapshot.setSlaversCard(cardData);
+            }
+
+            long endTime = System.currentTimeMillis();
+            System.out.println("SERVER: DeclareCannonPowerState (Slavers) snapshot populated in " + (endTime - startTime) + "ms");
+
+        } catch (Exception e) {
+            System.err.println("Errore nel popolare DeclareCannonPowerState (Slavers) snapshot: " + e.getMessage());
+            e.printStackTrace();
         }
+    }
+
+    // Metodi pubblici per permettere alla View di ottenere informazioni sullo stato
+    public int getCurrentPlayer() {
+        return currentPlayer;
+    }
+
+    public Player getCurrentPlayerObject() {
+        if (currentPlayer >= 0 && currentPlayer < game.getRanking().size()) {
+            return game.getRanking().get(currentPlayer).getKey();
+        }
+        return null;
+    }
+
+    public boolean isPlayerTurn(Player player) {
+        return allowedToChoose(player, currentPlayer);
+    }
+
+    public Slavers getCard() {
+        return card;
     }
 
     @Override

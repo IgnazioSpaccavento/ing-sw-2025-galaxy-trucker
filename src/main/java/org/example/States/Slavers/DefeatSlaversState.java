@@ -13,6 +13,8 @@ import org.example.Components.CargoHold;
 import org.example.Components.DoubleCannon;
 import org.example.Components.DoubleEngine;
 import org.example.Game;
+import org.example.Network.DTO.AdventureCardData;
+import org.example.Network.DTO.AdventureCardDataFactory;
 import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Player;
 
@@ -42,9 +44,16 @@ public class DefeatSlaversState extends SlaversState{
         if(cabin.getNumAstronauts() == 0) {
             throw new IllegalArgumentException(player.getNickname() + ", you didn't select a correct Cabin");
         }
-        cabin.removeAstronaut(1);
-        removedAstronauts++;
-        support.firePropertyChange(null, null, null);
+        game.processPlayerAction(player.getNickname(), "removeAstronaut", () -> {
+            cabin.removeAstronaut(1);
+            removedAstronauts++;
+
+            game.fireTuiMessage(player.getNickname() + " removed astronaut captured by slavers (removed: " + removedAstronauts + "/" + lostAstronauts + ")");
+            game.notifyAllViews("playerAction", player.getNickname(), "removeAstronaut", "Astronaut removed from cabin");
+        });
+
+        game.forceSnapshotUpdate(player.getNickname(), "removeAstronaut");
+        support.firePropertyChange("astronautRemoved", null, cabin);
     }
 
     @Override
@@ -58,9 +67,16 @@ public class DefeatSlaversState extends SlaversState{
         if (removedAstronauts == 0) {
             throw new IllegalArgumentException(player.getNickname() + ", you can't retake astronauts that you didn't removed");
         }
-        cabin.setNumAstronauts(cabin.getNumAstronauts() + 1);
-        removedAstronauts--;
-        support.firePropertyChange(null, null, null);
+        game.processPlayerAction(player.getNickname(), "addAstronaut", () -> {
+            cabin.setNumAstronauts(cabin.getNumAstronauts() + 1);
+            removedAstronauts--;
+
+            game.fireTuiMessage(player.getNickname() + " restored astronaut to cabin (removed: " + removedAstronauts + "/" + lostAstronauts + ")");
+            game.notifyAllViews("playerAction", player.getNickname(), "addAstronaut", "Astronaut added back to cabin");
+        });
+
+        game.forceSnapshotUpdate(player.getNickname(), "addAstronaut");
+        support.firePropertyChange("astronautAdded", null, cabin);
     }
 
     @Override
@@ -72,10 +88,19 @@ public class DefeatSlaversState extends SlaversState{
             throw new IllegalStateException("Not your turn!");
         }
         if ((removedAstronauts != lostAstronauts)) {
-            throw new IllegalStateException(player.getNickname() + ", you didn't removed all astronauts");
+            throw new IllegalStateException(player.getNickname() + ", you must remove exactly " + lostAstronauts + " astronauts (currently removed: " + removedAstronauts + ")");
         }
-        card.nextPlayer();
-        support.firePropertyChange(null, null, null);
+
+        game.processPlayerAction(player.getNickname(), "confirmAstronautLosses", () -> {
+            game.fireTuiMessage(player.getNickname() + " confirmed astronaut losses to slavers: " + lostAstronauts + " astronauts captured");
+            game.notifyAllViews("playerAction", player.getNickname(), "confirmAstronautLosses",
+                    player.getNickname() + " completed slavers defeat consequences");
+
+            card.nextPlayer();
+        });
+
+        game.forceSnapshotUpdate(player.getNickname(), "confirmAstronautLosses");
+        support.firePropertyChange("astronautLossesConfirmed", null, player);
     }
 
     @Override
@@ -85,10 +110,52 @@ public class DefeatSlaversState extends SlaversState{
 
     @Override
     public void populateStateSnapshot(GameStateSnapshot snapshot) {
-        if (card != null) {
-            org.example.Network.DTO.AdventureCardData cardData = org.example.Network.DTO.AdventureCardDataFactory.createAdventureCardData(card);
-            snapshot.setSlaversCard(cardData);
+        long startTime = System.currentTimeMillis();
+        try {
+            // Aggiorna il timestamp dello snapshot
+            snapshot.setTimestamp(startTime);
+
+            // Popola i dati della carta direttamente nel GameStateSnapshot
+            if (card != null) {
+                AdventureCardData cardData = AdventureCardDataFactory.createAdventureCardData(card);
+                snapshot.setSlaversCard(cardData);
+            }
+
+            long endTime = System.currentTimeMillis();
+            System.out.println("SERVER: DefeatSlaversState snapshot populated in " + (endTime - startTime) + "ms");
+
+        } catch (Exception e) {
+            System.err.println("Errore nel popolare DefeatSlaversState snapshot: " + e.getMessage());
+            e.printStackTrace();
         }
+    }
+
+    // Metodi pubblici per permettere alla View di ottenere informazioni sullo stato
+    public int getCurrentPlayer() {
+        return currentPlayer;
+    }
+
+    public Player getCurrentPlayerObject() {
+        if (currentPlayer >= 0 && currentPlayer < game.getRanking().size()) {
+            return game.getRanking().get(currentPlayer).getKey();
+        }
+        return null;
+    }
+
+    public boolean isPlayerTurn(Player player) {
+        return allowedToChoose(player, currentPlayer);
+    }
+
+    public Slavers getCard() {
+        return card;
+    }
+
+    public int getLostAstronauts() {
+        return lostAstronauts;
+    }
+
+    public int getRemovedAstronauts() {
+        return removedAstronauts;
     }
 
     @Override

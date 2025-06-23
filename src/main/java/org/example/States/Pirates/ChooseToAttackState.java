@@ -5,6 +5,8 @@ import org.example.AdventureCard.Pirates;
 import org.example.Components.*;
 import org.example.DataStructures.MutablePair;
 import org.example.Game;
+import org.example.Network.DTO.AdventureCardData;
+import org.example.Network.DTO.AdventureCardDataFactory;
 import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Player;
 
@@ -34,20 +36,40 @@ public class ChooseToAttackState extends PiratesState{
 
     @Override
     public void pass(Player player) {
-        if(!allowedToChoose(player, currentPlayer))
+        if (!allowedToChoose(player, currentPlayer))
             throw new IllegalStateException("Not your turn!");
-        card.nextState();
-        support.firePropertyChange(null, null, null);
+
+        game.processPlayerAction(player.getNickname(), "fleePirates", () -> {
+            game.fireTuiMessage(player.getNickname() + " chose to flee from the pirates - avoiding the fight!");
+            game.notifyAllViews("playerAction", player.getNickname(), "fleePirates",
+                    player.getNickname() + " fled from the pirates");
+
+            card.nextState();
+        });
+
+        game.forceSnapshotUpdate(player.getNickname(), "fleePirates");
+        support.firePropertyChange("piratesFled", null, player);
     }
 
     @Override
     public void ready(Player player) {
-        if(!allowedToChoose(player, currentPlayer))
+        if (!allowedToChoose(player, currentPlayer))
             throw new IllegalStateException("Not your turn!");
-        player.setCredit(player.getCredit() + credit);
-        game.stepBack(player, lostDays);
-        card.nextState();
-        support.firePropertyChange(null, null, null);
+
+        game.processPlayerAction(player.getNickname(), "attackPirates", () -> {
+            player.setCredit(player.getCredit() + credit);
+            game.stepBack(player, lostDays);
+
+            game.fireTuiMessage(player.getNickname() + " chose to attack the pirates! Gained " + credit +
+                    " credit(s), lost " + lostDays + " day(s)");
+            game.notifyAllViews("playerAction", player.getNickname(), "attackPirates",
+                    player.getNickname() + " attacked pirates: +" + credit + " credits, -" + lostDays + " days");
+
+            card.nextState();
+        });
+
+        game.forceSnapshotUpdate(player.getNickname(), "attackPirates");
+        support.firePropertyChange("piratesAttacked", null, player);
     }
 
     @Override
@@ -57,10 +79,46 @@ public class ChooseToAttackState extends PiratesState{
 
     @Override
     public void populateStateSnapshot(GameStateSnapshot snapshot) {
-        if (card != null) {
-            org.example.Network.DTO.AdventureCardData cardData = org.example.Network.DTO.AdventureCardDataFactory.createAdventureCardData(card);
-            snapshot.setPiratesCard(cardData);
+        long startTime = System.currentTimeMillis();
+        try {
+            snapshot.setTimestamp(startTime);
+
+            if (card != null) {
+                AdventureCardData cardData = AdventureCardDataFactory.createAdventureCardData(card);
+                snapshot.setPiratesCard(cardData);
+            }
+
+            long endTime = System.currentTimeMillis();
+        } catch (Exception e) {
+            e.printStackTrace();
         }
+    }
+
+    public int getCurrentPlayer() {
+        return currentPlayer;
+    }
+
+    public Player getCurrentPlayerObject() {
+        if (currentPlayer >= 0 && currentPlayer < game.getRanking().size()) {
+            return game.getRanking().get(currentPlayer).getKey();
+        }
+        return null;
+    }
+
+    public boolean isPlayerTurn(Player player) {
+        return allowedToChoose(player, currentPlayer);
+    }
+
+    public Pirates getCard() {
+        return card;
+    }
+
+    public int getLostDays() {
+        return lostDays;
+    }
+
+    public int getCredit() {
+        return credit;
     }
 
     @Override

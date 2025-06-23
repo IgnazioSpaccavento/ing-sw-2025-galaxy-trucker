@@ -3,10 +3,7 @@ package org.example.States.Planets;
 import java.awt.Color;
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
-import java.util.ArrayList;
-import java.util.Deque;
-import java.util.HashMap;
-import java.util.List;
+import java.util.*;
 
 import org.example.AdventureCard.AdventureCard;
 import org.example.AdventureCard.Planets;
@@ -16,6 +13,7 @@ import org.example.Components.CargoHold;
 import org.example.Components.DoubleCannon;
 import org.example.Components.DoubleEngine;
 import org.example.Game;
+import org.example.Network.DTO.AdventureCardData;
 import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Network.DTO.AdventureCardDataFactory;
 import org.example.Player;
@@ -47,8 +45,18 @@ public class LandPlanet extends PlanetsState {
         if(choices.containsValue(indexOfPlanet)){
             throw new IllegalArgumentException(player.getNickname() + " this planet is already chosen.");
         }
-        choices.put(player, indexOfPlanet);
-        support.firePropertyChange(null, null, null);
+        if(indexOfPlanet < 0 || indexOfPlanet >= card.getCargoPlanet().size()) {
+            throw new IllegalArgumentException("Invalid planet index: " + indexOfPlanet);
+        }
+        game.processPlayerAction(player.getNickname(), "choosePlanet", () -> {
+            choices.put(player, indexOfPlanet);
+
+            game.fireTuiMessage(player.getNickname() + " selected Planet " + indexOfPlanet + " for landing");
+            game.notifyAllViews("playerAction", player.getNickname(), "choosePlanet", "Planet " + indexOfPlanet + " selected");
+        });
+
+        game.forceSnapshotUpdate(player.getNickname(), "choosePlanet");
+        support.firePropertyChange("planetChosen", null, indexOfPlanet);
     }
 
     @Override
@@ -65,12 +73,21 @@ public class LandPlanet extends PlanetsState {
             throw new IllegalArgumentException(player.getNickname() + " must choose a planet first.");
         }
 
-        moveToNextPlayer();
+        game.processPlayerAction(player.getNickname(), "confirmPlanetChoice", () -> {
+            int chosenPlanet = choices.get(player);
+            game.fireTuiMessage(player.getNickname() + " confirmed landing on Planet " + chosenPlanet);
+            game.notifyAllViews("playerAction", player.getNickname(), "confirmPlanetChoice",
+                    "Confirmed Planet " + chosenPlanet);
 
-        if(currentPlayer == game.getRanking().size()) {
-            setPlanetCargoState();
-        }
-        support.firePropertyChange(null, null, null);
+            moveToNextPlayer();
+
+            if(currentPlayer == game.getRanking().size()) {
+                setPlanetCargoState();
+            }
+        });
+
+        game.forceSnapshotUpdate(player.getNickname(), "confirmPlanetChoice");
+        support.firePropertyChange("planetConfirmed", null, player);
     }
 
     @Override
@@ -81,22 +98,28 @@ public class LandPlanet extends PlanetsState {
             throw new IllegalArgumentException(player.getNickname() + ", you have already choose.");
         }
 
-        choices.remove(player);
-
         if(passPlayer.contains(player)) {
             throw new IllegalArgumentException(player.getNickname() + ", you have already passed.");
         }
 
-        passPlayer.add(player);
+        game.processPlayerAction(player.getNickname(), "passPlanetSelection", () -> {
+            choices.remove(player);
+            passPlayer.add(player);
 
-        if(allowedToChoose(player, currentPlayer)) {
-            moveToNextPlayer();
-        }
+            game.fireTuiMessage(player.getNickname() + " passed on planet selection");
+            game.notifyAllViews("playerAction", player.getNickname(), "passPlanetSelection", "Passed planet selection");
 
-        if (currentPlayer == game.getRanking().size()) {
-            setPlanetCargoState();
-        }
-        support.firePropertyChange(null, null, null);
+            if(allowedToChoose(player, currentPlayer)) {
+                moveToNextPlayer();
+            }
+
+            if (currentPlayer == game.getRanking().size()) {
+                setPlanetCargoState();
+            }
+        });
+
+        game.forceSnapshotUpdate(player.getNickname(), "passPlanetSelection");
+        support.firePropertyChange("playerPassed", null, player);
     }
 
     private void setPlanetCargoState(){
@@ -124,10 +147,60 @@ public class LandPlanet extends PlanetsState {
 
     @Override
     public void populateStateSnapshot(GameStateSnapshot snapshot) {
-        if (card != null) {
-            org.example.Network.DTO.AdventureCardData cardData = AdventureCardDataFactory.createAdventureCardData(card);
-            snapshot.setPlanetsCard(cardData);
+        long startTime = System.currentTimeMillis();
+        try {
+            // Aggiorna il timestamp dello snapshot
+            snapshot.setTimestamp(startTime);
+
+            // Popola i dati della carta direttamente nel GameStateSnapshot
+            if (card != null) {
+                AdventureCardData cardData = AdventureCardDataFactory.createAdventureCardData(card);
+                snapshot.setPlanetsCard(cardData);
+            }
+
+            long endTime = System.currentTimeMillis();
+            System.out.println("SERVER: LandPlanet snapshot populated in " + (endTime - startTime) + "ms");
+
+        } catch (Exception e) {
+            System.err.println("Errore nel popolare LandPlanet snapshot: " + e.getMessage());
+            e.printStackTrace();
         }
+    }
+
+    // Metodi pubblici per permettere alla View di ottenere informazioni sullo stato
+    public int getCurrentPlayer() {
+        return currentPlayer;
+    }
+
+    public Player getCurrentPlayerObject() {
+        if (currentPlayer >= 0 && currentPlayer < game.getRanking().size()) {
+            return game.getRanking().get(currentPlayer).getKey();
+        }
+        return null;
+    }
+
+    public boolean isPlayerTurn(Player player) {
+        return allowedToChoose(player, currentPlayer);
+    }
+
+    public Planets getCard() {
+        return card;
+    }
+
+    public List<Player> getPassedPlayers() {
+        return new ArrayList<>(passPlayer);
+    }
+
+    public boolean hasPlayerChosen(Player player) {
+        return choices.containsKey(player);
+    }
+
+    public int getPlayerChoice(Player player) {
+        return choices.getOrDefault(player, -1);
+    }
+
+    public boolean isPlanetOccupied(int planetIndex) {
+        return choices.containsValue(planetIndex);
     }
 
     @Override

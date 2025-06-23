@@ -18,6 +18,7 @@ import org.example.Components.DoubleCannon;
 import org.example.Components.DoubleEngine;
 import org.example.DataStructures.MutablePair;
 import org.example.Game;
+import org.example.Network.DTO.AdventureCardData;
 import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Network.DTO.AdventureCardDataFactory;
 import org.example.Player;
@@ -67,9 +68,18 @@ public class PlanetCargo extends PlanetsState{
             throw new IllegalArgumentException(player.getNickname() + ", this cargo hold is not special");
         }
 
-        cargo.put(color, cargo.get(color) - 1);
-        cargoHold.addCargo(color);
-        support.firePropertyChange(null, null, null);
+        game.processPlayerAction(player.getNickname(), "addCargo", () -> {
+            cargo.put(color, cargo.get(color) - 1);
+            cargoHold.addCargo(color);
+
+            game.fireTuiMessage(player.getNickname() + " added " + getColorName(color) + " cargo to cargo hold");
+            game.notifyAllViews("playerAction", player.getNickname(), "addCargo",
+                    "Added " + getColorName(color) + " cargo");
+        });
+
+        game.forceSnapshotUpdate(player.getNickname(), "addCargo");
+        support.firePropertyChange("cargoAdded", null, new Object[]{player, color, cargoHold});
+
     }
 
     @Override
@@ -77,10 +87,22 @@ public class PlanetCargo extends PlanetsState{
         if(!cargoHold.getCargo().contains(color)){
             throw new IllegalArgumentException(player.getNickname() + ", you don't have " + color + " cargo in that cargo hold.");
         }
-        cargoHold.removeCargo(color);
-        HashMap<Color, Integer> cargo = card.getCargoPlanet().get(choices.get(player));
-        cargo.put(color, cargo.get(color) + 1);
-        support.firePropertyChange(null, null, null);
+        if (!choices.containsKey(player)) {
+            throw new IllegalArgumentException(player.getNickname() + ", you must choose a planet first.");
+        }
+        game.processPlayerAction(player.getNickname(), "removeCargo", () -> {
+            cargoHold.removeCargo(color);
+            HashMap<Color, Integer> cargo = card.getCargoPlanet().get(choices.get(player));
+            cargo.put(color, cargo.get(color) + 1);
+
+            game.fireTuiMessage(player.getNickname() + " removed " + getColorName(color) + " cargo from cargo hold");
+            game.notifyAllViews("playerAction", player.getNickname(), "removeCargo",
+                    "Removed " + getColorName(color) + " cargo");
+        });
+
+        game.forceSnapshotUpdate(player.getNickname(), "removeCargo");
+        support.firePropertyChange("cargoRemoved", null, new Object[]{player, color, cargoHold});
+
     }
 
     @Override
@@ -91,14 +113,24 @@ public class PlanetCargo extends PlanetsState{
         if(readyPlayer.contains(player)){
             throw new IllegalArgumentException(player.getNickname() + " you have already press ready.");
         }
-        readyPlayer.add(player);
-        if(readyPlayer.size() == choices.size()){
-            for (int i = readyPlayer.size() - 1;  i >= 0; i--) {
-                game.stepBack(readyPlayer.get(i), card.getLostDays());
+        game.processPlayerAction(player.getNickname(), "readyPlanetCargo", () -> {
+            readyPlayer.add(player);
+
+            game.fireTuiMessage(player.getNickname() + " is ready to leave the planet");
+            game.notifyAllViews("playerAction", player.getNickname(), "readyPlanetCargo",
+                    player.getNickname() + " is ready");
+
+            if (readyPlayer.size() == choices.size()) {
+                for (int i = readyPlayer.size() - 1; i >= 0; i--) {
+                    game.stepBack(readyPlayer.get(i), card.getLostDays());
+                }
+                game.fireTuiMessage("All players ready! Moving to next phase with " + card.getLostDays() + " days lost");
+                game.setNewGameState(new DrawCardState(game));
             }
-            game.setNewGameState(new DrawCardState(game));
-        }
-        support.firePropertyChange(null, null, null);
+        });
+
+        game.forceSnapshotUpdate(player.getNickname(), "readyPlanetCargo");
+        support.firePropertyChange("playerReady", null, player);
     }
 
     @Override
@@ -108,10 +140,54 @@ public class PlanetCargo extends PlanetsState{
 
     @Override
     public void populateStateSnapshot(GameStateSnapshot snapshot) {
-        if (card != null) {
-            org.example.Network.DTO.AdventureCardData cardData = AdventureCardDataFactory.createAdventureCardData(card);
-            snapshot.setPlanetsCard(cardData);
+        long startTime = System.currentTimeMillis();
+        try {
+            snapshot.setTimestamp(startTime);
+
+            if (card != null) {
+                AdventureCardData cardData = AdventureCardDataFactory.createAdventureCardData(card);
+                snapshot.setPlanetsCard(cardData);
+            }
+
+            long endTime = System.currentTimeMillis();
+
+        } catch (Exception e) {
+            e.printStackTrace();
         }
+    }
+
+    public List<Player> getReadyPlayers() {
+        return new ArrayList<>(readyPlayer);
+    }
+
+    public boolean isPlayerReady(Player player) {
+        return readyPlayer.contains(player);
+    }
+
+    public Planets getCard() {
+        return card;
+    }
+
+    public HashMap<Player, Integer> getChoices() {
+        return new HashMap<>(choices);
+    }
+
+    public boolean hasPlayerChosenPlanet(Player player) {
+        return choices.containsKey(player);
+    }
+
+    public Integer getPlayerPlanetChoice(Player player) {
+        return choices.get(player);
+    }
+
+    private String getColorName(Color color) {
+        if (color.equals(Color.RED)) return "Red";
+        if (color.equals(Color.GREEN)) return "Green";
+        if (color.equals(Color.BLUE)) return "Blue";
+        if (color.equals(Color.YELLOW)) return "Yellow";
+        if (color.equals(Color.WHITE)) return "White";
+        if (color.equals(Color.BLACK)) return "Black";
+        return "Unknown";
     }
 
     @Override

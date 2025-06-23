@@ -4,7 +4,7 @@ import java.io.IOException;
 
 import org.example.Network.Server.RMIServer;
 import org.example.Network.Server.TCPServer;
-
+.
 public class ServerMain {
     public static void main(String[] args) throws Exception {
         int RMIPort = 1099;

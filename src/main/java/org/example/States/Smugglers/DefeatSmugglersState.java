@@ -14,6 +14,7 @@ import org.example.Components.CargoHold;
 import org.example.Components.DoubleCannon;
 import org.example.Components.DoubleEngine;
 import org.example.Game;
+import org.example.Network.DTO.AdventureCardData;
 import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Network.DTO.AdventureCardDataFactory;
 import org.example.Player;
@@ -57,10 +58,19 @@ public class DefeatSmugglersState extends SmugglersState {
         if(!cargoHold.getCargo().contains(color)) {
             throw new IllegalArgumentException(player.getNickname() + ", you didn't select a correct cargoHold");
         }
-        cargoHold.removeCargo(color);
-        removedCargos.add(color);
-        cargoToRemove.remove(color);
-        support.firePropertyChange(null, null, null);
+
+        game.processPlayerAction(player.getNickname(), "removeCargo", () -> {
+            cargoHold.removeCargo(color);
+            removedCargos.add(color);
+            cargoToRemove.remove(color);
+
+            game.fireTuiMessage(player.getNickname() + " removed " + getColorName(color) + " cargo as victory spoils");
+            game.notifyAllViews("playerAction", player.getNickname(), "removeCargo",
+                    "Cargo " + getColorName(color) + " removed from hold");
+        });
+
+        game.forceSnapshotUpdate(player.getNickname(), "removeCargo");
+        support.firePropertyChange("cargoRemoved", null, color);
     }
 
     @Override
@@ -77,11 +87,21 @@ public class DefeatSmugglersState extends SmugglersState {
         if(cargoHold.getAvailableSpace() == 0) {
             throw new IllegalArgumentException(player.getNickname() + ", you didn't select a correct cargoHold");
         }
-        cargoHold.addCargo(color);
-        removedCargos.remove(color);
-        cargoToRemove.add(color);
-        support.firePropertyChange(null, null, null);
+
+        game.processPlayerAction(player.getNickname(), "addCargo", () -> {
+            cargoHold.addCargo(color);
+            removedCargos.remove(color);
+            cargoToRemove.add(color);
+
+            game.fireTuiMessage(player.getNickname() + " added back " + getColorName(color) + " cargo");
+            game.notifyAllViews("playerAction", player.getNickname(), "addCargo",
+                    "Cargo " + getColorName(color) + " added back to hold");
+        });
+
+        game.forceSnapshotUpdate(player.getNickname(), "addCargo");
+        support.firePropertyChange("cargoAdded", null, color);
     }
+
 
     @Override
     public void removeBattery(Player player, BatteryComponent battery) {
@@ -94,10 +114,18 @@ public class DefeatSmugglersState extends SmugglersState {
         if(battery.getAvailability() == 0) {
             throw new IllegalArgumentException(player.getNickname() + ", you didn't select a correct batteryComponent");
         }
-        battery.removeBattery();
-        removedBatteries++;
-        batteriesToRemove--;
-        support.firePropertyChange(null, null, null);
+
+        game.processPlayerAction(player.getNickname(), "removeBattery", () -> {
+            battery.removeBattery();
+            removedBatteries++;
+            batteriesToRemove--;
+
+            game.fireTuiMessage(player.getNickname() + " removed battery unit as victory spoils");
+            game.notifyAllViews("playerAction", player.getNickname(), "removeBattery", "Battery unit removed");
+        });
+
+        game.forceSnapshotUpdate(player.getNickname(), "removeBattery");
+        support.firePropertyChange("batteryRemoved", null, battery);
     }
 
     @Override
@@ -111,10 +139,18 @@ public class DefeatSmugglersState extends SmugglersState {
         if (removedBatteries == 0) {
             throw new IllegalArgumentException(player.getNickname() + ", you can't retake a battery that isn't been removed");
         }
-        battery.setAvailable(battery.getAvailability()+1);
-        removedBatteries--;
-        batteriesToRemove++;
-        support.firePropertyChange(null, null, null);
+
+        game.processPlayerAction(player.getNickname(), "addBattery", () -> {
+            battery.setAvailable(battery.getAvailability() + 1);
+            removedBatteries--;
+            batteriesToRemove++;
+
+            game.fireTuiMessage(player.getNickname() + " restored battery unit");
+            game.notifyAllViews("playerAction", player.getNickname(), "addBattery", "Battery unit restored");
+        });
+
+        game.forceSnapshotUpdate(player.getNickname(), "addBattery");
+        support.firePropertyChange("batteryAdded", null, battery);
     }
 
     @Override
@@ -122,10 +158,19 @@ public class DefeatSmugglersState extends SmugglersState {
         if(!allowedToChoose(player, currentPlayer))
             throw new IllegalStateException("Not your turn!");
         if (batteriesToRemove != 0 || !cargoToRemove.isEmpty()) {
-            throw new IllegalStateException(player.getNickname() + ", you didn't removed all cargos");
+            throw new IllegalStateException(player.getNickname() + ", you didn't removed all required cargo and batteries");
         }
-        card.nextPlayer();
-        support.firePropertyChange(null, null, null);
+
+        game.processPlayerAction(player.getNickname(), "confirmSpoils", () -> {
+            game.fireTuiMessage(player.getNickname() + " confirmed victory spoils distribution");
+            card.nextPlayer();
+
+            game.notifyAllViews("playerAction", player.getNickname(), "confirmSpoils",
+                    player.getNickname() + " completed spoils distribution");
+        });
+
+        game.forceSnapshotUpdate(player.getNickname(), "confirmSpoils");
+        support.firePropertyChange("spoilsConfirmed", null, player);
     }
 
     @Override
@@ -135,10 +180,68 @@ public class DefeatSmugglersState extends SmugglersState {
 
     @Override
     public void populateStateSnapshot(GameStateSnapshot snapshot) {
-        if (card != null) {
-            org.example.Network.DTO.AdventureCardData cardData = AdventureCardDataFactory.createAdventureCardData(card);
-            snapshot.setSmugglersCard(cardData);
+        long startTime = System.currentTimeMillis();
+        try {
+            snapshot.setTimestamp(startTime);
+
+            if (card != null) {
+                AdventureCardData cardData = AdventureCardDataFactory.createAdventureCardData(card);
+                snapshot.setSmugglersCard(cardData);
+            }
+
+            long endTime = System.currentTimeMillis();
+            System.out.println("SERVER: DefeatSmugglersState snapshot populated in " + (endTime - startTime) + "ms");
+
+        } catch (Exception e) {
+            System.err.println("Errore nel popolare DefeatSmugglersState snapshot: " + e.getMessage());
+            e.printStackTrace();
         }
+    }
+
+    public int getCurrentPlayer() {
+        return currentPlayer;
+    }
+
+    public Player getCurrentPlayerObject() {
+        if (currentPlayer >= 0 && currentPlayer < game.getRanking().size()) {
+            return game.getRanking().get(currentPlayer).getKey();
+        }
+        return null;
+    }
+
+    public boolean isPlayerTurn(Player player) {
+        return allowedToChoose(player, currentPlayer);
+    }
+
+    public Smugglers getCard() {
+        return card;
+    }
+
+    public int getRemovedBatteries() {
+        return removedBatteries;
+    }
+
+    public int getBatteriesToRemove() {
+        return batteriesToRemove;
+    }
+
+    public List<Color> getRemovedCargos() {
+        return new ArrayList<>(removedCargos);
+    }
+
+    public List<Color> getCargoToRemove() {
+        return new ArrayList<>(cargoToRemove);
+    }
+
+    // Helper per ottenere il nome del colore
+    private String getColorName(Color color) {
+        if (color.equals(Color.RED)) return "Red";
+        if (color.equals(Color.GREEN)) return "Green";
+        if (color.equals(Color.BLUE)) return "Blue";
+        if (color.equals(Color.YELLOW)) return "Yellow";
+        if (color.equals(Color.WHITE)) return "White";
+        if (color.equals(Color.BLACK)) return "Black";
+        return "Unknown";
     }
 
     @Override
