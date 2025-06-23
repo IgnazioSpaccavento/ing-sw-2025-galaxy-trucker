@@ -95,6 +95,14 @@ public class SmallCannonFireStateTUIView implements StateTUIView {
 
     }
 
+    public void renderCardFromSnapshot(TUIScreenBuffer buffer, int col, int y, int maxY){
+
+    }
+
+    public void renderCardFromState(TUIScreenBuffer buffer, int col, int y, int maxY, SmallCannonFireState state){
+
+    }
+
     public String renderAvailableCommands() {
         return """
                 quit                   - Exit the game
