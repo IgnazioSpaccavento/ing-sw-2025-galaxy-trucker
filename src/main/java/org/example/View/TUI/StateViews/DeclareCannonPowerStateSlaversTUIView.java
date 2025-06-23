@@ -5,8 +5,6 @@ import org.example.Game;
 import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Network.DTO.AdventureCardData;
 import org.example.Player;
-import org.example.States.Slavers.DefeatSlaversState;
-import org.example.States.Slavers.SlaversState;
 import org.example.States.Slavers.DeclareCannonPowerState;
 import org.example.View.TUI.ShipTUIView;
 import org.example.View.TUI.TUIRenderer;
@@ -19,9 +17,7 @@ import org.example.Components.Component;
 import org.example.DataStructures.MutablePair;
 
 import java.awt.Point;
-import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Collectors;
 
 public class DeclareCannonPowerStateSlaversTUIView implements StateTUIView {
     private Game game;
@@ -91,6 +87,7 @@ public class DeclareCannonPowerStateSlaversTUIView implements StateTUIView {
         if(game != null && game.getCurrState() instanceof DeclareCannonPowerState)
             declareState = (DeclareCannonPowerState) game.getCurrState();
         if (gameSnapshot != null && gameSnapshot.getSmugglersCard() != null) {
+            System.out.println(gameSnapshot);
             renderCardFromSnapshot(buffer, rightCol, ry, maxY);
             ry += 10;
         }
@@ -244,9 +241,9 @@ public class DeclareCannonPowerStateSlaversTUIView implements StateTUIView {
 
     public String renderAvailableCommands() {
         return """
-                quit - Exit the game
-                choose battery <battery_index> - Select/deselect battery for cannon power
-                declare cannon <cannon_index> - Select/deselect double cannon
+                quit                            - Exit the game
+                choose battery <row> <col>      - Select/deselect battery for cannon power
+                declare cannon <row> <col>      - Select/deselect double cannon
                 ready - Confirm cannon power and fight slavers
                 """;
     }
