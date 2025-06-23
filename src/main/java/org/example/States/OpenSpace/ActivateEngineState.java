@@ -16,6 +16,7 @@ import org.example.Components.DoubleCannon;
 import org.example.Components.DoubleEngine;
 import org.example.DataStructures.MutablePair;
 import org.example.Game;
+import org.example.Network.DTO.AdventureCardData;
 import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Network.DTO.AdventureCardDataFactory;
 import org.example.Player;
@@ -69,21 +70,27 @@ public class ActivateEngineState extends OpenSpaceState{
         if(ready.contains(player)){
             throw new IllegalStateException(player.getNickname() + ", you can't add Double Engine when you are ready");
         }
-        boolean flag = false;
-        List<DoubleEngine> engines = engine.get(player);
-        for(DoubleEngine d: engines){
-            if(engineComponent.equals(d)){
-                flag = true;
-                power.put(player, power.get(player) - 2);
-                engines.remove(d);
-                break;
+
+        game.processPlayerAction(player.getNickname(), "deselectDoubleEngine", () -> {
+            boolean found = false;
+            List<DoubleEngine> engines = engine.get(player);
+            for (DoubleEngine d : engines) {
+                if (engineComponent.equals(d)) {
+                    found = true;
+                    power.put(player, power.get(player) - 2);
+                    engines.remove(d);
+                    break;
+                }
             }
-        }
-        if(!flag){
-            power.put(player, power.get(player) + 2);
-            engines.add(engineComponent);
-        }
-        support.firePropertyChange(null, null, null);
+            if (!found) {
+                power.put(player, power.get(player) + 2);
+                engines.add(engineComponent);
+            }
+            game.fireTuiMessage(player.getNickname() + " modified double engine selection - Power: " + power.get(player));
+            game.notifyAllViews("playerAction", player.getNickname(), "deselectDoubleEngine", "Engine selection updated");
+        });
+        game.forceSnapshotUpdate(player.getNickname(), "deselectDoubleEngine");
+        support.firePropertyChange("engineSelectionChanged", null, new Object[]{player, engineComponent});
     }
 
     @Override
@@ -91,18 +98,27 @@ public class ActivateEngineState extends OpenSpaceState{
         if(ready.contains(player)){
             throw new IllegalStateException(player.getNickname() + ", you can't add battery when you are ready");
         }
-        boolean flag = false;
-        List<MutablePair<BatteryComponent, Integer>> batteries = battery.get(player);
-        for(MutablePair<BatteryComponent, Integer> b: batteries){
-            if(b.getKey().equals(batteryComponent)){
-                b.setValue(b.getValue()+1);
-                flag = true;
+
+        game.processPlayerAction(player.getNickname(), "chooseBattery", () -> {
+            boolean found = false;
+            List<MutablePair<BatteryComponent, Integer>> batteries = battery.get(player);
+            for (MutablePair<BatteryComponent, Integer> b : batteries) {
+                if (b.getKey().equals(batteryComponent)) {
+                    b.setValue(b.getValue() + 1);
+                    found = true;
+                    break;
+                }
             }
-        }
-        if(!flag){
-            batteries.add(new MutablePair<>(batteryComponent, 1));
-        }
-        support.firePropertyChange(null, null, null);
+            if (!found) {
+                batteries.add(new MutablePair<>(batteryComponent, 1));
+            }
+
+            game.fireTuiMessage(player.getNickname() + " selected battery for engine activation");
+            game.notifyAllViews("playerAction", player.getNickname(), "chooseBattery", "Battery selection updated");
+        });
+
+        game.forceSnapshotUpdate(player.getNickname(), "chooseBattery");
+        support.firePropertyChange("batterySelectionChanged", null, new Object[]{player, batteryComponent});
     }
 
     @Override
@@ -116,39 +132,97 @@ public class ActivateEngineState extends OpenSpaceState{
         if(numBatteries != engine.get(player).size()){
             throw new IllegalStateException(player.getNickname() + ", you don't have selected the same number of batteries and Double cannons");
         }
-        if (power.get(player) > 0) {
-            power.put(player, power.get(player) + player.getShip().getBrownAlien());
-        }
-        ready.add(player);
-        if(ready.size() == game.getRanking().size()){
-            List<Integer> steps = new ArrayList<>();
-            for(int i = 0; i < game.getRanking().size(); i++) {
-                steps.add(power.get(game.getRanking().get(i).getKey()));
+
+        game.processPlayerAction(player.getNickname(), "readyEngineActivation", () -> {
+            if (power.get(player) > 0) {
+                power.put(player, power.get(player) + player.getShip().getBrownAlien());
             }
-            game.stepForwardGroup(steps);
-            card.nextState();
-        }
-        support.firePropertyChange(null, null, null);
+            ready.add(player);
+
+            game.fireTuiMessage(player.getNickname() + " is ready with engine power: " + power.get(player));
+            game.notifyAllViews("playerAction", player.getNickname(), "readyEngineActivation",
+                    player.getNickname() + " ready with power " + power.get(player));
+
+            if (ready.size() == game.getRanking().size()) {
+                finishEngineActivation();
+            }
+        });
+
+        game.forceSnapshotUpdate(player.getNickname(), "readyEngineActivation");
+        support.firePropertyChange("playerReady", null, player);
     }
 
-    public List<Player> getReady() {return ready;}
-    public HashMap<Player, Integer> getPower() {return power;}
-    public HashMap<Player, List<DoubleEngine>> getEngine() {return engine;}
-    public HashMap<Player, List<MutablePair<BatteryComponent, Integer>>> getBattery() {return battery;}
+    private void finishEngineActivation() {
+        List<Integer> steps = new ArrayList<>();
+        for (int i = 0; i < game.getRanking().size(); i++) {
+            steps.add(power.get(game.getRanking().get(i).getKey()));
+        }
+
+        game.stepForwardGroup(steps);
+        game.fireTuiMessage("All players ready! Moving forward with engine power!");
+        card.nextState();
+    }
 
     @Override
-    public String stateToString(){
+    public String stateToString() {
         return "Activate Engine";
     }
 
     @Override
     public void populateStateSnapshot(GameStateSnapshot snapshot) {
-        if (card != null) {
-            org.example.Network.DTO.AdventureCardData cardData = AdventureCardDataFactory.createAdventureCardData(card);
-            snapshot.setOpenSpaceCard(cardData);
+        long startTime = System.currentTimeMillis();
+        try {
+            snapshot.setTimestamp(startTime);
+
+            if (card != null) {
+                AdventureCardData cardData = AdventureCardDataFactory.createAdventureCardData(card);
+                snapshot.setOpenSpaceCard(cardData);
+            }
+
+            long endTime = System.currentTimeMillis();
+            System.out.println("SERVER: ActivateEngineState snapshot populated in " + (endTime - startTime) + "ms");
+
+        } catch (Exception e) {
+            System.err.println("Errore nel popolare ActivateEngineState snapshot: " + e.getMessage());
+            e.printStackTrace();
         }
     }
 
+    public List<Player> getReady() {
+        return new ArrayList<>(ready);
+    }
+
+    public HashMap<Player, Integer> getPower() {
+        return new HashMap<>(power);
+    }
+
+    public HashMap<Player, List<DoubleEngine>> getEngine() {
+        return new HashMap<>(engine);
+    }
+
+    public HashMap<Player, List<MutablePair<BatteryComponent, Integer>>> getBattery() {
+        return new HashMap<>(battery);
+    }
+
+    public OpenSpace getCard() {
+        return card;
+    }
+
+    public boolean isPlayerReady(Player player) {
+        return ready.contains(player);
+    }
+
+    public int getPlayerPower(Player player) {
+        return power.getOrDefault(player, 0);
+    }
+
+    public List<DoubleEngine> getPlayerEngines(Player player) {
+        return new ArrayList<>(engine.getOrDefault(player, new ArrayList<>()));
+    }
+
+    public List<MutablePair<BatteryComponent, Integer>> getPlayerBatteries(Player player) {
+        return new ArrayList<>(battery.getOrDefault(player, new ArrayList<>()));
+    }
     @Override
     public void viewShip(Player player, String playerName) {
         throw new IllegalStateException("Wrong State");

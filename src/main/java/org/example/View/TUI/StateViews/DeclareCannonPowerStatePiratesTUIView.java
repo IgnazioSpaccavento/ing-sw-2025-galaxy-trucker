@@ -85,7 +85,6 @@ public class DeclareCannonPowerStatePiratesTUIView implements StateTUIView {
         if (game != null && game.getCurrState() instanceof DeclareCannonPowerState) {
             cannonState = (DeclareCannonPowerState) game.getCurrState();
         }
-
         if (gameSnapshot != null && gameSnapshot.getPiratesCard() != null) {
             renderCardFromSnapshot(buffer, rightCol, ry, maxY);
             ry += 10;

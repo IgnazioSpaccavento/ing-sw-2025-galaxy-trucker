@@ -612,7 +612,7 @@ public class SetGame {
         
         // Mescoliamo il mazzo principale
         List<AdventureCard> deckList = new ArrayList<>(deck);
-        Collections.shuffle(deckList);
+//        Collections.shuffle(deckList); TOLTO SOLO PER IL TESTING
         
         // Aggiorniamo il mazzo principale con le carte mischiate
         deck.clear();
