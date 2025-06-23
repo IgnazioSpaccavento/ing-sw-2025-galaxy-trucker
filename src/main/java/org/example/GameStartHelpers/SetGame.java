@@ -141,10 +141,8 @@ public class SetGame {
         
         // Load vital support components
         vitalSupportComponents = new ArrayList<>();
-        vitalSupportComponents.addAll(ComponentLoader.loadVitalSupportComponentsFromJson(
-                "tiles/brown_crew_tiles.json", new Color(139, 69, 19)));
-        vitalSupportComponents.addAll(ComponentLoader.loadVitalSupportComponentsFromJson(
-                "tiles/purple_crew_tiles.json", new Color(128, 0, 128)));
+        vitalSupportComponents.addAll(ComponentLoader.loadVitalSupportComponentsFromJson("tiles/brown_crew_tiles.json", new Color(139, 69, 19)));
+        vitalSupportComponents.addAll(ComponentLoader.loadVitalSupportComponentsFromJson("tiles/purple_crew_tiles.json", new Color(128, 0, 128)));
         allComponents.addAll(vitalSupportComponents);
         
         // Load cabin components

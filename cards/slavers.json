@@ -1,6 +1,8 @@
 [
   {
     "id": 34,
+    "name": "Slavers",
+    "imagePath": "/images/c_34.jpg",
     "astronauts": 3,
     "days": 1,
     "credit": 5,
@@ -9,6 +11,8 @@
   },
   {
     "id": 35,
+    "name": "Slavers",
+    "imagePath": "/images/c_35.jpg",
     "astronauts": 4,
     "days": 2,
     "credit": 8,

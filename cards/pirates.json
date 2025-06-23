@@ -1,6 +1,8 @@
 [
   {
     "id": 24,
+    "name": "Pirates",
+    "imagePath": "/images/c_24.jpg",
     "cannonPower": 5,
     "credit": 4,
     "cannonFire": [
@@ -22,6 +24,8 @@
   },
   {
     "id": 25,
+    "name": "Pirates",
+    "imagePath": "/images/c_25.jpg",
     "cannonPower": 6,
     "credit": 7,
     "cannonFire": [

@@ -1,8 +1,12 @@
 package org.example.Network.DTO.Component;
 
-import org.example.Components.*;
-
 import java.awt.Color;
+
+import org.example.Components.BatteryComponent;
+import org.example.Components.Cabine;
+import org.example.Components.CargoHold;
+import org.example.Components.Component;
+import org.example.Components.VitalSupport;
 
 /**
  * Factory per convertire Component in ComponentData appropriati

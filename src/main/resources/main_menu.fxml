@@ -1,38 +1,47 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import java.net.URL?>
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.text.*?>
 
-<VBox alignment="CENTER" spacing="20" style="-fx-background-color: #1a1a2e;" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.View.GUI.GUIController">
+<VBox alignment="CENTER" spacing="20" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.View.GUI.GUIController">
+   <stylesheets>
+      <URL value="@styles.css" />
+   </stylesheets>
    <children>
-      <Text fill="WHITE" strokeType="OUTSIDE" strokeWidth="0.0" text="Welcome to Galaxy Trucker" textAlignment="CENTER">
-         <font>
-            <Font size="36.0" />
-         </font>
-      </Text>
+      <Text styleClass="title-text" strokeType="OUTSIDE" strokeWidth="0.0" text="Galaxy Trucker" textAlignment="CENTER" />
 
       <Region prefHeight="40.0" />
 
-      <VBox alignment="CENTER" spacing="10">
-         <Label text="Server IP:" textFill="WHITE">
-            <font>
-               <Font size="16.0" />
-            </font>
-         </Label>
-         <TextField fx:id="serverIpField" promptText="localhost" prefWidth="250.0" />
+      <VBox alignment="CENTER" spacing="15" prefWidth="400.0">
+         <VBox alignment="CENTER" spacing="10">
+            <Label text="Server IP Address:" />
+            <TextField fx:id="serverIpField" promptText = "IP address" prefWidth="300.0" text="IP" />
+
+
+            <Label fx:id="connectionStatusLabel" text = "" textFill="#ff4444" visible="false">
+               <font>
+                  <Font size="14.0" />
+               </font>
+            </Label>
+         </VBox>
+
+         <Region prefHeight="20.0" />
+
+         <HBox alignment="CENTER" spacing="15">
+            <Button fx:id="testConnectionButton" mnemonicParsing="false" onAction="#handleTestConnection"
+                    prefHeight="40.0" prefWidth="120.0" text="Test" />
+            <Button fx:id="connectButton" mnemonicParsing="false" onAction="#handleConnect"
+                    prefHeight="40.0" prefWidth="100.0" text="Connect" disable="true" />
+         </HBox>
+
+         <ProgressIndicator fx:id="connectionProgressIndicator" visible="false" prefWidth="30.0" prefHeight="30.0" />
       </VBox>
-
-      <Region prefHeight="20.0" />
-
-      <HBox alignment="CENTER" spacing="20">
-         <Button fx:id="createGameButton" mnemonicParsing="false" onAction="#handleCreateGame" prefHeight="50.0" prefWidth="150.0" text="Create Game" />
-         <Button fx:id="joinGameButton" mnemonicParsing="false" onAction="#handleJoinGame" prefHeight="50.0" prefWidth="150.0" text="Join Game" />
-      </HBox>
 
    </children>
    <padding>
       <Insets bottom="50.0" left="50.0" right="50.0" top="50.0" />
    </padding>
-</VBox> 
+</VBox>

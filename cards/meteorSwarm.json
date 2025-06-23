@@ -1,6 +1,8 @@
 [
   {
     "id": 11,
+    "name": "MeteorSwarm",
+    "imagePath": "/images/c_11.jpg",
     "meteor": [
       {
         "direction":0,
@@ -19,6 +21,8 @@
   },
   {
     "id": 12,
+    "name": "MeteorSwarm",
+    "imagePath": "/images/c_12.jpg",
     "meteor": [
       {
         "direction":0,
@@ -45,6 +49,8 @@
   },
   {
     "id": 13,
+    "name": "MeteorSwarm",
+    "imagePath": "/images/c_13.jpg",
     "meteor": [
       {
         "direction":0,
@@ -63,6 +69,8 @@
   },
   {
     "id": 14,
+    "name": "MeteorSwarm",
+    "imagePath": "/images/c_14.jpg",
     "meteor": [
       {
         "direction":0,
@@ -89,6 +97,8 @@
   },
   {
     "id": 15,
+    "name": "MeteorSwarm",
+    "imagePath": "/images/c_15.jpg",
     "meteor": [
       {
         "direction":0,
@@ -111,6 +121,8 @@
   },
   {
     "id": 16,
+    "name": "MeteorSwarm",
+    "imagePath": "/images/c_16.jpg",
     "meteor": [
       {
         "direction":0,

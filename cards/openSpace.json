@@ -1,30 +1,44 @@
 [
   {
     "id": 17,
+    "name": "OpenSpace",
+    "imagePath": "/images/c_17.jpg",
     "level": 1
   },
   {
     "id": 18,
+    "name": "OpenSpace",
+    "imagePath": "/images/c_18.jpg",
     "level": 1
   },
   {
     "id": 19,
+    "name": "OpenSpace",
+    "imagePath": "/images/c_19.jpg",
     "level": 1
   },
   {
     "id": 20,
+    "name": "OpenSpace",
+    "imagePath": "/images/c_20.jpg",
     "level": 1
   },
   {
     "id": 21,
+    "name": "OpenSpace",
+    "imagePath": "/images/c_21.jpg",
     "level": 2
   },
   {
     "id": 22,
+    "name": "OpenSpace",
+    "imagePath": "/images/c_22.jpg",
     "level": 2
   },
   {
     "id": 23,
+    "name": "OpenSpace",
+    "imagePath": "/images/c_23.jpg",
     "level": 2
   }
 ]

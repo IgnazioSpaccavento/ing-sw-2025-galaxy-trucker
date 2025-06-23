@@ -26,4 +26,5 @@ public class ServerMain {
 
         System.out.println("Server activated");
     }
+
 }

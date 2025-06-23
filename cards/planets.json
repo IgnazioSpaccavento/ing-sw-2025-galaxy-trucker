@@ -1,6 +1,8 @@
 [
   {
     "id": 26,
+    "name": "Planets",
+    "imagePath": "/images/c_26.jpg",
     "planets": [
       ["RED", "GREEN", "BLUE", "BLUE", "BLUE"],
       ["RED", "YELLOW", "BLUE"],
@@ -12,6 +14,8 @@
   },
   {
     "id": 27,
+    "name": "Planets",
+    "imagePath": "/images/c_27.jpg",
     "planets": [
       ["RED", "RED"],
       ["RED", "BLUE", "BLUE"],
@@ -22,6 +26,8 @@
   },
   {
     "id": 28,
+    "name": "Planets",
+    "imagePath": "/images/c_28.jpg",
     "planets": [
       ["YELLOW", "GREEN", "BLUE", "BLUE"],
       ["YELLOW", "YELLOW"]
@@ -31,6 +37,8 @@
   },
   {
     "id": 29,
+    "name": "Planets",
+    "imagePath": "/images/c_29.jpg",
     "planets": [
       ["GREEN", "GREEN"],
       ["YELLOW"],
@@ -41,6 +49,8 @@
   },
   {
     "id": 30,
+    "name": "Planets",
+    "imagePath": "/images/c_30.jpg",
     "planets": [
       ["RED", "RED", "RED", "YELLOW"],
       ["RED", "RED", "GREEN", "GREEN"],
@@ -51,6 +61,8 @@
   },
   {
     "id": 31,
+    "name": "Planets",
+    "imagePath": "/images/c_31.jpg",
     "planets": [
       ["RED", "RED"],
       ["GREEN", "GREEN", "GREEN", "GREEN"]
@@ -60,6 +72,8 @@
   },
   {
     "id": 32,
+    "name": "Planets",
+    "imagePath": "/images/c_32.jpg",
     "planets": [
       ["RED", "YELLOW"],
       ["YELLOW", "GREEN", "BLUE"],
@@ -71,6 +85,8 @@
   },
   {
     "id": 33,
+    "name": "Planets",
+    "imagePath": "/images/c_33.jpg",
     "planets": [
       ["GREEN", "GREEN", "GREEN", "GREEN"],
       ["YELLOW", "YELLOW"],

@@ -1,6 +1,8 @@
 [
   {
     "id": 36,
+    "name": "Smugglers",
+    "imagePath": "/images/c_36.jpg",
     "cargoLost": 2,
     "days": 1,
     "cargo": ["YELLOW", "GREEN", "BLUE"],
@@ -9,6 +11,8 @@
   },
   {
     "id": 37,
+    "name": "Smugglers",
+    "imagePath": "/images/c_37.jpg",
     "cargoLost": 3,
     "days": 1,
     "cargo": ["RED", "YELLOW", "YELLOW"],

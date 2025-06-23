@@ -5,8 +5,6 @@ import java.awt.Color;
 import java.net.Inet4Address;
 import java.net.InetAddress;
 import java.net.NetworkInterface;
-import java.net.NetworkInterface;
-import java.net.UnknownHostException;
 import java.rmi.AlreadyBoundException;
 import java.rmi.RemoteException;
 import java.rmi.registry.LocateRegistry;
@@ -19,11 +17,6 @@ import java.util.Map;
 import java.util.Set;
 
 import org.example.Components.Component;
-import org.example.Components.BatteryComponent;
-import org.example.Components.Cabine;
-import org.example.Components.CargoHold;
-import org.example.Components.Component;
-import org.example.Components.VitalSupport;
 import org.example.Game;
 import org.example.Main.ServerManager;
 import org.example.Network.Client.VirtualView;
@@ -221,9 +214,6 @@ public class RMIServer implements VirtualServer {
             }
 
             addStateSpecificData(snapshot, game, player);
-
-            // Imposta sempre il flag forceUpdate per ShipBuildingState
-            // poiché ogni azione è critica per l'esperienza utente
             if (game.getCurrState() != null &&
                 game.getCurrState().stateToString().equals("Ship Building")) {
                 snapshot.setForceUpdate(true);
@@ -658,5 +648,41 @@ public class RMIServer implements VirtualServer {
         if (color.equals(java.awt.Color.YELLOW)) return "y";
 
         return null;
+    }
+
+    @Override
+    public List<ComponentData> getUncoveredComponents(String gameName) throws RemoteException {
+        try {
+            ServerManager manager = Lobby.getExisting(gameName);
+            if (manager == null) {
+                throw new RemoteException("Game not found: " + gameName);
+            }
+
+            Game game = manager.getGame();
+            if (game == null) {
+                throw new RemoteException("Game object is null for: " + gameName);
+            }
+
+            List<Component> uncoveredComponents = game.getAllComponents();
+
+            List<ComponentData> componentDataList = new ArrayList<>();
+
+            if (uncoveredComponents != null) {
+                for (Component component : uncoveredComponents) {
+                    if (component != null) {
+                        ComponentData componentData = convertComponentToData(component);
+                        if (componentData != null) {
+                            componentDataList.add(componentData);
+                        }
+                    }
+                }
+            }
+            return componentDataList;
+
+        } catch (Exception e) {
+            System.err.println("Error getting uncovered components for game " + gameName + ": " + e.getMessage());
+            e.printStackTrace();
+            throw new RemoteException("Error getting uncovered components: " + e.getMessage());
+        }
     }
 }

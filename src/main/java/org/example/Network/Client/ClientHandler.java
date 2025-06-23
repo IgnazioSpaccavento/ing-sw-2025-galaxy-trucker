@@ -284,9 +284,6 @@ public class ClientHandler implements Runnable, VirtualView {
     public void associatePlayer(String nick, String color, int level) {
         this.nickname = nick;
         out.println("PLAYER_ASSOCIATED:" + nick + "," + color + "," + level);
-
-        // RIMOSSO: Non inviare snapshot qui perché il giocatore potrebbe non essere ancora nel gioco
-        // Lo snapshot verrà inviato quando il giocatore viene effettivamente aggiunto al gioco
     }
 
     @Override

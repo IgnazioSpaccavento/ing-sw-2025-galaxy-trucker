@@ -36,8 +36,9 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
     private final Timer syncTimer;
     private String initialGameName;
     private String initialNickname;
+    private int initialLevel = -1;
+    private int initialPlayersNumber = -1;
 
-    // Helper classes
     private final SnapshotSynchronizer synchronizer;
     private final DataConverter dataConverter;
 
@@ -45,7 +46,6 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
         this.stub = stub;
         this.ui = ui;
 
-        // Crea GUIVirtualView solo se ui è un GUIController
         if (ui instanceof GUIController) {
             this.guiVirtualView = new GUIVirtualView((GUIController) ui, this);
         } else {
@@ -68,7 +68,13 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
             try {
                 stub.connect(this);
                 stub.registerForUpdates(gameName, this);
-                setupTUIAfterConnection();
+
+                if (ui instanceof TUIController) {
+                    setupTUIAfterConnection();
+                } else {
+                    setupGUIAfterConnection();
+                }
+
                 joined = true;
                 isConnected = true;
             } catch (IllegalAccessException e) {
@@ -81,7 +87,9 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
                 }
             }
         } while (!joined);
-        runCommandLoop();
+
+        if(ui instanceof TUIController)
+            runCommandLoop();
     }
 
     private void runCommandLoop() throws RemoteException {
@@ -494,25 +502,22 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
 
     @Override
     public void onGameStateChanged(String newStateName) throws RemoteException {
-        // I cambi di stato richiedono sincronizzazione immediata per evitare
-        // frame intermedi con lo stato precedente durante le transizioni
         performImmediateSync();
     }
 
     @Override
     public void onPlayerAction(String playerNick, String action, String details) throws RemoteException {
         try {
-
-            // Per azioni critiche che modificano i componenti, forza sincronizzazione immediata
             if (shouldForceSyncForAction(action)) {
                 performImmediateSync();
             } else {
-                // Per altre azioni, programma una sincronizzazione con un breve delay
                 scheduleDelayedSyncWithDelay(STANDARD_SYNC_DELAY);
             }
 
             if (ui instanceof TUIController) {
                 ((TUIController) ui).onPlayerAction(playerNick, action, details);
+            } else if (ui instanceof GUIController){
+                ui.updateGameView();
             }
         } catch (Exception e) {
             System.err.println("CLIENT: Error handling player action: " + e.getMessage());
@@ -522,12 +527,12 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
     @Override
     public void onShipUpdated(String playerNick) throws RemoteException {
         try {
-
-            // Le modifiche alla nave richiedono sempre sincronizzazione immediata
             performImmediateSync();
 
             if (ui instanceof TUIController) {
                 ((TUIController) ui).onShipUpdated(playerNick);
+            } else if (ui instanceof GUIController){
+                ui.updateGameView();
             }
         } catch (Exception e) {
             System.err.println("CLIENT: Error handling ship update: " + e.getMessage());
@@ -537,13 +542,12 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
     @Override
     public void onComponentsUpdated() throws RemoteException {
         try {
-
-            // Gli aggiornamenti dei componenti richiedono sempre sincronizzazione immediata
-            // perché possono modificare gli uncovered components
             performImmediateSync();
 
             if (ui instanceof TUIController) {
                 ((TUIController) ui).onComponentsUpdated();
+            } else if (ui instanceof GUIController){
+                ui.updateGameView();
             }
         } catch (Exception e) {
             System.err.println("CLIENT: Error handling components update: " + e.getMessage());
@@ -575,7 +579,7 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
         }
     }
 
-    private void setupTUIAfterConnection() throws RemoteException {
+    private void setupClientAfterConnection() throws RemoteException {
         if (tuiSetupDone)
             return;
 
@@ -590,10 +594,15 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
             synchronizer.performImmediateSync(gameName, associatedPlayer, localGame);
             ui.setGameContext(localGame, associatedPlayer);
 
-            // Passa lo snapshot iniziale al TUIController
+
             if (snapshot != null) {
-                TUIController tuiController = (TUIController) ui;
-                tuiController.updateSnapshot(snapshot);
+                if (ui instanceof TUIController){
+                    TUIController tuiController = (TUIController) ui;
+                    tuiController.updateSnapshot(snapshot);
+                }
+                else if (ui instanceof GUIController){
+                    ui.updateGameView();
+                }
             }
 
             tuiSetupDone = true;
@@ -609,17 +618,12 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
         try {
             isConnected = false;
 
-            if (syncTimer != null) {
+            if (syncTimer != null)
                 syncTimer.cancel();
-            }
-
-            if (stub != null && gameName != null) {
+            if (stub != null && gameName != null)
                 stub.unregisterFromUpdates(gameName, this);
-            }
-
-            if (ui instanceof TUIController) {
+            if (ui instanceof TUIController)
                 ((TUIController) ui).cleanup();
-            }
 
             ui.displayMessage("Disconnected from server. Goodbye!");
 
@@ -627,7 +631,9 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
             System.err.println("Error during cleanup: " + e.getMessage());
         }
 
-        System.exit(0);
+        if (ui instanceof TUIController){
+            System.exit(0);
+        }
     }
 
     @Override
@@ -641,9 +647,6 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
         Color pColor = dataConverter.getColorFromString(color);
         this.associatedPlayer = new Player(nick, pColor, level);
         ui.displayMessage("Player associated: " + nick + " (" + color + ", Level " + level + ")");
-
-        // Forza sincronizzazione immediata per evitare frame di transizione malformati
-        // dopo l'associazione del player
         performImmediateSync();
     }
 
@@ -732,6 +735,10 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
 
     @Override
     public int selectLevel() throws RemoteException {
+        if (initialLevel != -1) {
+            return initialLevel;
+        }
+
         if (guiVirtualView != null) {
             return guiVirtualView.selectLevel();
         }
@@ -748,6 +755,11 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
 
     @Override
     public int selectPlayersNumber() throws RemoteException {
+        if (this.initialPlayersNumber != -1) {
+            ui.displayMessage("Using preselected players number: " + this.initialPlayersNumber);
+            return this.initialPlayersNumber;
+        }
+
         if (guiVirtualView != null) {
             return guiVirtualView.selectPlayersNumber();
         }
@@ -812,5 +824,56 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
 
     public String getInitialNickname() throws RemoteException {
         return initialNickname;
+    }
+
+    private void setupGUIAfterConnection() throws RemoteException {
+        try {
+            this.localGame = new Game();
+
+            if (associatedPlayer != null) {
+                ui.setGameContext(localGame, associatedPlayer);
+
+                synchronizer.performImmediateSync(gameName, associatedPlayer, localGame);
+            } else {
+                throw new RemoteException("Associated player is null during GUI setup");
+            }
+
+        } catch (Exception e) {
+            ui.displayError("Error setting up GUI client: " + e.getMessage());
+            e.printStackTrace();
+            throw new RemoteException("GUI Setup failed", e);
+        }
+    }
+
+    private void setupTUIAfterConnection() throws RemoteException {
+        if (tuiSetupDone)
+            return;
+
+        try {
+            this.localGame = new Game();
+            GameStateSnapshot snapshot = stub.getGameSnapshot(gameName, associatedPlayer.getNickname());
+
+            synchronizer.performImmediateSync(gameName, associatedPlayer, localGame);
+            ui.setGameContext(localGame, associatedPlayer);
+
+            if (snapshot != null) {
+                TUIController tuiController = (TUIController) ui;
+                tuiController.updateSnapshot(snapshot);
+            }
+
+            tuiSetupDone = true;
+
+        } catch (Exception e) {
+            ui.displayError("Error setting up client: " + e.getMessage());
+            throw new RemoteException("Setup failed", e);
+        }
+    }
+
+    public void setInitialLevel(int level) {
+        this.initialLevel = level;
+    }
+
+    public void setInitialPlayersNumber(int playersNumber) {
+        this.initialPlayersNumber = playersNumber;
     }
 }

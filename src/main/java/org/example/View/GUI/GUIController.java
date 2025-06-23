@@ -3,35 +3,63 @@ package org.example.View.GUI;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.io.IOException;
+import java.rmi.registry.LocateRegistry;
+import java.rmi.registry.Registry;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.Timer;
+import java.util.stream.Collectors;
 
-import org.example.Components.Component;
 import org.example.Game;
-import org.example.GameStartHelpers.ComponentLoader;
-import org.example.GameStartHelpers.SetGame;
+import org.example.Network.Client.RMIClient;
+import org.example.Network.Client.TCPClient;
+import org.example.Network.Client.VirtualView;
+import org.example.Network.DTO.AdventureCardData;
+import org.example.Network.DTO.Component.CabineData;
+import org.example.Network.DTO.Component.ComponentData;
+import org.example.Network.DTO.GameStateSnapshot;
+import org.example.Network.DTO.PlayerShipData;
+import org.example.Network.DTO.ShipBuildingStateSnapshot;
+import org.example.Network.RequestHandlers.BookComponentRequest;
+import org.example.Network.RequestHandlers.LeaveDeckRequest;
+import org.example.Network.RequestHandlers.PickSmallDeckRequest;
+import org.example.Network.RequestHandlers.TakeBookedComponentRequest;
+import org.example.Network.Server.VirtualServer;
 import org.example.Player;
 import org.example.View.ViewController;
 
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
+import javafx.geometry.Pos;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
+import javafx.scene.control.ProgressIndicator;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.control.Tooltip;
+import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.input.ClipboardContent;
+import javafx.scene.input.Dragboard;
+import javafx.scene.input.TransferMode;
 import javafx.scene.layout.GridPane;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
 public class GUIController implements ViewController, PropertyChangeListener {
     @FXML private TextField serverIpField;
-    @FXML private TextArea messageArea;
 
     @FXML public TextField gameNameField;
     @FXML public TextField nicknameField;
@@ -44,6 +72,24 @@ public class GUIController implements ViewController, PropertyChangeListener {
     @FXML private Label gameNameLabel, playerCountLabel;
     @FXML private ListView<String> playersListView;
     @FXML private GridPane gridPane;
+    @FXML private GridPane shipGridPane;
+    @FXML private ImageView shipBackgroundImage;
+
+    @FXML private Button refreshButton;
+    @FXML private Button confirmButton;
+    @FXML private Button backButton;
+    @FXML private Label connectionStatusLabel;
+    @FXML private Button testConnectionButton;
+    @FXML private Button connectButton;
+    @FXML private ProgressIndicator connectionProgressIndicator;
+    @FXML private ScrollPane messageScrollPane;
+    @FXML private Label connectedServerLabel;
+    @FXML private Label activeGamesLabel;
+    @FXML private ScrollPane errorScrollPane;
+    @FXML private TextArea errorArea;
+
+    private boolean isServerConnected = false;
+    private VirtualServer connectedServerStub = null;
 
     private Stage primaryStage;
 
@@ -56,31 +102,273 @@ public class GUIController implements ViewController, PropertyChangeListener {
     private String currentInputRequest = "";
     public int selectedMode = 0;
 
-    public org.example.Network.Server.VirtualServer serverStub;
-    public org.example.Network.Client.VirtualView virtualView;
-    public org.example.Network.Client.RMIClient rmiClient;
-    public org.example.Network.Client.TCPClient tcpClient;
+    public VirtualServer serverStub;
+    public VirtualView virtualView;
+    public RMIClient rmiClient;
+    public TCPClient tcpClient;
     private boolean userIsInteracting = false;
-    private long lastUserInteractionTime = 0;
-    private static final long USER_INTERACTION_COOLDOWN = 3000;
 
     private static String tempColorCache = null;
     private static String tempGameName = null;
     private static String tempNickname = null;
 
+    @FXML private StackPane componentInHandPane;
+    private ComponentData componentInHand = null;
+    private List<ComponentData> allComponents = new ArrayList<>();
+    private List<ComponentData> uncoveredComponents;
+    private GameStateSnapshot currentSnapshot;
+    private boolean isShipBuildingInitialized = false;
+    private Timer shipBuildingRefreshTimer;
     public static String SELECTED_COLOR_CACHE = null;
-    String selectedColorCache = null;
+    private String selectedColorCache = null;
 
-    java.util.Timer autoRefreshTimer;
+    Timer autoRefreshTimer;
 
-    private SetGame setGame;
-    private List<Component> availableComponents;
+    @FXML private Button leaveComponentButton;
+
+    private ComponentData[][] currentShipGrid = null;
+
+    @FXML private HBox opponentShipsContainer;
+
+    @FXML private HBox cardDecksContainer;
+
+    private ComponentData selectedComponent = null;
+    private int selectedComponentIndex = -1;
+
+    @FXML private Button startGameButton;
+
+    private ComponentData pendingComponent = null;
+    private int pendingRow = -1;
+    private int pendingCol = -1;
+    private int pendingRotationCount = 0;
+
+    private final Map<Integer, Integer> componentRotations = new HashMap<>();
+
+    @FXML private Button bookComponentButton;
+    @FXML private HBox bookedComponentsContainer;
+    @FXML private StackPane bookedComponentPane1;
+    @FXML private StackPane bookedComponentPane2;
+
+    @FXML
+    private void handleTestConnection() {
+        String serverIp = getServerIpFromField();
+
+        testConnectionButton.setDisable(true);
+        connectionProgressIndicator.setVisible(true);
+        updateConnectionStatus("TESTING", "Testing connection...", "#ffaa00");
+        clearErrorMessages();
+
+        new Thread(() -> {
+            boolean success = testServerConnection(serverIp);
+
+            Platform.runLater(() -> {
+                testConnectionButton.setDisable(false);
+                connectionProgressIndicator.setVisible(false);
+
+                if (success) {
+                    updateConnectionStatus("CONNECTED", "Connection successful", "#44ff44");
+                    connectButton.setDisable(false);
+                    displayMessage("Successfully connected to server at " + serverIp);
+                } else {
+                    updateConnectionStatus("FAILED", "Connection failed", "#ff4444");
+                    connectButton.setDisable(true);
+                    displayError("Failed to connect to server at " + serverIp);
+                }
+            });
+        }).start();
+    }
+
+    @FXML
+    private void handleConnect() {
+        if (isServerConnected) {
+            showModeSelection();
+        } else {
+            displayError("No server connection established. Please test connection first.");
+        }
+    }
+
+    @FXML
+    private void handleDisconnect() {
+        disconnectFromServer();
+        showServerConnection();
+    }
+
+    private String getServerIpFromField() {
+        if (serverIpField != null) {
+            String ip = serverIpField.getText().trim();
+            return ip.isEmpty() ? "localhost" : ip;
+        }
+        return "localhost";
+    }
+
+    private boolean testServerConnection(String serverIp) {
+        try {
+            if (!isValidIpAddress(serverIp)) {
+                Platform.runLater(() -> displayError("Invalid IP address format: " + serverIp));
+                return false;
+            }
+
+            Registry registry = LocateRegistry.getRegistry(serverIp, 1099);
+            VirtualServer testStub = (VirtualServer) registry.lookup("GameServer");
+
+            Set<String> activeGames = testStub.getActiveGames();
+
+            this.connectedServerStub = testStub;
+            this.serverIp = serverIp;
+            this.isServerConnected = true;
+
+            Platform.runLater(() -> {
+                displayMessage("Server connection established successfully");
+                updateServerInfo(serverIp, activeGames.size());
+            });
+
+            return true;
+
+        } catch (Exception e) {
+            Platform.runLater(() -> {
+                displayError("Connection failed: " + e.getMessage());
+                logConnectionError(serverIp, e);
+            });
+            return false;
+        }
+    }
+
+
+    private boolean isValidIpAddress(String ip) {
+        if ("localhost".equals(ip)) return true;
+        String[] parts = ip.split("\\.");
+        if (parts.length != 4) return false;
+
+        try {
+            for (String part : parts) {
+                int num = Integer.parseInt(part);
+                if (num < 0 || num > 255) return false;
+            }
+            return true;
+        } catch (NumberFormatException e) {
+            return false;
+        }
+    }
+
+    private void updateConnectionStatus(String status, String message, String color) {
+        Platform.runLater(() -> {
+            if (connectionStatusLabel != null) {
+                if ("CONNECTED".equals(status)) {
+                    connectionStatusLabel.setVisible(false);
+                } else if ("FAILED".equals(status)) {
+                    connectionStatusLabel.setText(message);
+                    connectionStatusLabel.setTextFill(javafx.scene.paint.Color.web(color));
+                    connectionStatusLabel.setVisible(true);
+                } else if ("TESTING".equals(status)) {
+                    connectionStatusLabel.setVisible(false);
+                }
+            }
+        });
+    }
+
+    private void updateServerInfo(String serverIp, int activeGamesCount) {
+        Platform.runLater(() -> {
+            if (connectedServerLabel != null) {
+                connectedServerLabel.setText("Server: " + serverIp + ":1099");
+            }
+            if (activeGamesLabel != null) {
+                activeGamesLabel.setText("Active games: " + activeGamesCount);
+            }
+        });
+    }
+
+    private void logConnectionError(String serverIp, Exception e) {
+        displayMessage("Connection attempt to " + serverIp + " failed:");
+        displayMessage("Error: " + e.getClass().getSimpleName());
+        displayMessage("Details: " + e.getMessage());
+
+        if (e instanceof java.net.ConnectException) {
+            displayMessage("Suggestion: Check if the server is running and accessible");
+        } else if (e instanceof java.rmi.NotBoundException) {
+            displayMessage("Suggestion: Server may not have the GameServer service running");
+        } else if (e instanceof java.net.UnknownHostException) {
+            displayMessage("Suggestion: Check the IP address format");
+        }
+    }
+
+    private void disconnectFromServer() {
+        this.isServerConnected = false;
+        this.connectedServerStub = null;
+        this.serverStub = null;
+
+        updateConnectionStatus("DISCONNECTED", "Not connected", "#ff4444");
+        displayMessage("Disconnected from server");
+    }
+
+    public void showServerConnection() {
+        if (primaryStage != null) {
+            Platform.runLater(() -> {
+                try {
+                    FXMLLoader loader = new FXMLLoader(getClass().getResource("/server_connection.fxml"));
+                    Parent root = loader.load();
+                    GUIController controller = loader.getController();
+                    controller.setPrimaryStage(primaryStage);
+
+                    GUIView.transitionToScene(root, "Galaxy Trucker - Server Connection");
+                } catch (IOException e) {
+                    displayError("Error loading server connection screen: " + e.getMessage());
+                }
+            });
+        }
+    }
+
+    public void showModeSelection() {
+        if (primaryStage != null) {
+            Platform.runLater(() -> {
+                try {
+                    FXMLLoader loader = new FXMLLoader(getClass().getResource("/mode_selection.fxml"));
+                    Parent root = loader.load();
+                    GUIController controller = loader.getController();
+                    controller.setPrimaryStage(primaryStage);
+
+                    controller.connectedServerStub = this.connectedServerStub;
+                    controller.serverStub = this.connectedServerStub;
+                    controller.isServerConnected = this.isServerConnected;
+                    controller.serverIp = this.serverIp;
+
+                    if (controller.connectedServerStub != null) {
+                        try {
+                            Set<String> activeGames = controller.connectedServerStub.getActiveGames();
+                            controller.updateServerInfo(controller.serverIp, activeGames.size());
+                        } catch (Exception e) {
+                            controller.displayError("Error updating server info: " + e.getMessage());
+                        }
+                    }
+
+                    GUIView.transitionToScene(root, "Galaxy Trucker - Game Mode");
+                } catch (IOException e) {
+                    displayError("Error loading mode selection screen: " + e.getMessage());
+                }
+            });
+        }
+    }
 
     @FXML
     public void initialize() {
         try {
             setupToggleButtonGroups();
             setupGameComboBoxListener();
+
+            if (connectionStatusLabel != null) {
+                connectionStatusLabel.setVisible(false);
+                if (connectButton != null) {
+                    connectButton.setDisable(true);
+                }
+                if (connectionProgressIndicator != null) {
+                    connectionProgressIndicator.setVisible(false);
+                }
+                if (messageScrollPane != null) {
+                    messageScrollPane.setVisible(false);
+                }
+                if (errorScrollPane != null) {
+                    errorScrollPane.setVisible(false);
+                }
+            }
 
             if (tempColorCache != null) {
                 selectedColorCache = tempColorCache;
@@ -96,7 +384,9 @@ public class GUIController implements ViewController, PropertyChangeListener {
                 currentNickname = tempNickname;
                 tempNickname = null;
             }
-            displayMessage("GUI initialized successfully");
+
+            uncoveredComponents = new ArrayList<>();
+
         } catch (Exception e) {
             displayError("Failed to initialize GUI: " + e.getMessage());
         }
@@ -104,6 +394,10 @@ public class GUIController implements ViewController, PropertyChangeListener {
 
     public void setPrimaryStage(Stage stage) {
         this.primaryStage = stage;
+    }
+
+    public Stage getPrimaryStage() {
+        return this.primaryStage;
     }
 
     private void setupToggleButtonGroups() {
@@ -178,9 +472,7 @@ public class GUIController implements ViewController, PropertyChangeListener {
                     GUIController controller = loader.getController();
                     controller.setPrimaryStage(primaryStage);
 
-                    Scene scene = new Scene(root, 600, 500);
-                    primaryStage.setScene(scene);
-                    primaryStage.setTitle("Galaxy Trucker - Main Menu");
+                    transitionWithType(root, "Galaxy Trucker - Main Menu", "slide_right");
                 } catch (IOException e) {
                     displayError("Error loading main menu: " + e.getMessage());
                 }
@@ -190,7 +482,6 @@ public class GUIController implements ViewController, PropertyChangeListener {
 
     public void showCreateGame() {
         stopAutoRefresh();
-
         if (primaryStage != null) {
             Platform.runLater(() -> {
                 try {
@@ -206,11 +497,10 @@ public class GUIController implements ViewController, PropertyChangeListener {
                     controller.serverIp = this.serverIp;
                     controller.setCurrentGameName(this.currentGameName);
 
-                    Scene scene = new Scene(root, 600, 700);
-                    primaryStage.setScene(scene);
-                    primaryStage.setTitle("Galaxy Trucker - Create Game");
+                    transitionWithType(root, "Galaxy Trucker", "slide_left");
                 } catch (IOException e) {
-                    displayError("Error loading create game: " + e.getMessage());
+                    displayError("Error creating the game" + e.getMessage());
+
                 }
             });
         }
@@ -222,8 +512,8 @@ public class GUIController implements ViewController, PropertyChangeListener {
                 try {
                     if (serverStub == null && serverIp != null) {
                         try {
-                            java.rmi.registry.Registry registry = java.rmi.registry.LocateRegistry.getRegistry(serverIp, 1099);
-                            serverStub = (org.example.Network.Server.VirtualServer) registry.lookup("GameServer");
+                            Registry registry = LocateRegistry.getRegistry(serverIp, 1099);
+                            serverStub = (VirtualServer) registry.lookup("GameServer");
                         } catch (Exception e) {
                             displayError("Cannot connect to server: " + e.getMessage());
                         }
@@ -241,9 +531,7 @@ public class GUIController implements ViewController, PropertyChangeListener {
                     controller.serverIp = this.serverIp;
                     controller.setCurrentGameName(this.currentGameName);
 
-                    Scene scene = new Scene(root, 600, 500);
-                    primaryStage.setScene(scene);
-                    primaryStage.setTitle("Galaxy Trucker - Join Game");
+                    transitionWithType(root, "Galaxy Trucker - Join Game", "slide_left");
 
                     Platform.runLater(() -> {
                         controller.refreshAvailableGames();
@@ -259,7 +547,7 @@ public class GUIController implements ViewController, PropertyChangeListener {
 
     public void refreshAvailableColors() {
         if (serverStub == null) {
-            updateAvailableColors(java.util.Set.of("r", "g", "b", "y"));
+            updateAvailableColors(Set.of("r", "g", "b", "y"));
             return;
         }
 
@@ -275,7 +563,7 @@ public class GUIController implements ViewController, PropertyChangeListener {
             }
 
             if (selectedGame != null) {
-                java.util.Set<String> availableColors = serverStub.getAvailableColors(selectedGame);
+                Set<String> availableColors = serverStub.getAvailableColors(selectedGame);
 
                 updateAvailableColors(availableColors);
 
@@ -284,13 +572,13 @@ public class GUIController implements ViewController, PropertyChangeListener {
                     displayMessage("Some colors are already taken (" + usedColors + " unavailable)");
                 }
             } else {
-                updateAvailableColors(java.util.Set.of("r", "g", "b", "y"));
+                updateAvailableColors(Set.of("r", "g", "b", "y"));
             }
 
         } catch (Exception e) {
             System.err.println("Error refreshing available colors: " + e.getMessage());
             e.printStackTrace();
-            updateAvailableColors(java.util.Set.of("r", "g", "b", "y"));
+            updateAvailableColors(Set.of("r", "g", "b", "y"));
             displayError("Could not check color availability - all colors enabled");
         }
     }
@@ -333,9 +621,7 @@ public class GUIController implements ViewController, PropertyChangeListener {
                         controller.virtualView = this.virtualView;
                     }
 
-                    Scene scene = new Scene(root, 600, 700);
-                    primaryStage.setScene(scene);
-                    primaryStage.setTitle("Galaxy Trucker - Waiting Room");
+                    transitionWithType(root, "Galaxy Trucker - Waiting Room", "slide_up");
 
                     controller.updateWaitingRoomInfo();
 
@@ -355,51 +641,55 @@ public class GUIController implements ViewController, PropertyChangeListener {
 
     @FXML
     private void handleCreateGame() {
-        try {
-            if (serverIpField != null) {
-                serverIp = serverIpField.getText().trim();
-                if (serverIp.isEmpty()) {
-                    serverIp = "localhost";
-                }
-            }
-            selectedMode = 1;
-
-            displayMessage("Opening create game form...");
-            showCreateGame();
-        } catch (Exception e) {
-            displayError("Error opening create game form: " + e.getMessage());
-        }
+        this.serverStub = this.connectedServerStub;
+        showCreateGame();
     }
 
     @FXML
     private void handleJoinGame() {
-        try {
-            if (serverIpField != null) {
-                serverIp = serverIpField.getText().trim();
-                if (serverIp.isEmpty()) {
-                    serverIp = "localhost";
-                }
-            }
-
-            selectedMode = 0;
-
-            displayMessage("Opening join game form...");
-            showJoinGame();
-        } catch (Exception e) {
-            displayError("Error opening join game form: " + e.getMessage());
+        if (!isServerConnected || connectedServerStub == null) {
+            displayError("No server connection. Please connect to a server first.");
+            return;
         }
+
+        selectedMode = 0;
+        this.serverStub = this.connectedServerStub;
+        displayMessage("Opening join game form...");
+        showJoinGame();
     }
 
     @FXML
     private void handleRefreshGames() {
-        refreshAvailableGames();
+        try {
+            displayMessage("Refreshing available games...");
+
+            if (serverStub != null) {
+                Set<String> activeGames = serverStub.getActiveGames();
+
+                Platform.runLater(() -> {
+                    gameComboBox.getItems().clear();
+                    gameComboBox.getItems().addAll(activeGames);
+
+                    if (activeGames.isEmpty()) {
+                        displayMessage("No active games found");
+                    } else {
+                        displayMessage("Found " + activeGames.size() + " active games");
+                    }
+                });
+
+            } else {
+                displayError("Not connected to server");
+            }
+
+        } catch (Exception e) {
+            displayError("Error refreshing games: " + e.getMessage());
+            e.printStackTrace();
+        }
     }
 
     @FXML
     private void handleStartGame() {
         try {
-            displayMessage("Starting game...");
-
             if (serverStub == null) {
                 displayError("No server connection available");
                 return;
@@ -464,158 +754,204 @@ public class GUIController implements ViewController, PropertyChangeListener {
     }
 
     private boolean validateJoinGameFields() {
-        String selectedGame = null;
-
-        if (gameComboBox != null) {
-            selectedGame = gameComboBox.getValue();
-
-            if (selectedGame == null) {
-                selectedGame = gameComboBox.getSelectionModel().getSelectedItem();
+        try {
+            if (gameComboBox == null) {
+                displayError("Game selection box not initialized");
+                return false;
+            }
+            if (gameComboBox.getValue() == null || gameComboBox.getValue().trim().isEmpty()) {
+                displayError("Please select a game to join");
+                return false;
+            }
+            if (nicknameField == null) {
+                displayError("Nickname field not initialized");
+                return false;
+            }
+            if (nicknameField.getText().trim().isEmpty()) {
+                displayError("Nickname cannot be empty");
+                return false;
+            }
+            if (getSelectedColor() == null || getSelectedColor().isEmpty()) {
+                displayError("Please select a color");
+                return false;
             }
 
-            if (selectedGame == null && gameComboBox.getItems().size() == 1) {
-                selectedGame = gameComboBox.getItems().get(0);
-                gameComboBox.setValue(selectedGame);
-            }
-        }
+            return true;
 
-        if (selectedGame == null || selectedGame.trim().isEmpty()) {
-            displayError("Please select a game from the dropdown list");
-
-            if (gameComboBox != null && !gameComboBox.getItems().isEmpty()) {
-                displayMessage("Available games: " + gameComboBox.getItems());
-                displayMessage("Please click on the dropdown and select a game");
-            }
+        } catch (Exception e) {
+            displayError("Validation error: " + e.getMessage());
+            e.printStackTrace();
             return false;
         }
-
-        if (nicknameField == null || nicknameField.getText().trim().isEmpty()) {
-            displayError("Please enter a nickname");
-            return false;
-        }
-
-        if (getSelectedColor() == null) {
-            displayError("Please select a color");
-            return false;
-        }
-        return true;
     }
 
     @FXML
     private void handleConfirmCreate() {
-        if (validateCreateGameFields()) {
-            try {
-                String gameName = gameNameField.getText().trim();
-                String nickname = nicknameField.getText().trim();
-                int level = getSelectedLevel();
-                int players = getSelectedPlayers();
-                String color = getSelectedColor();
+        if (!validateCreateGameFields()) {
+            return;
+        }
 
-                SELECTED_COLOR_CACHE = color;
-                setSelectedColor(color);
+        try {
+            String gameName = gameNameField.getText().trim();
+            String nickname = nicknameField.getText().trim();
+            int level = getSelectedLevel();
+            int players = getSelectedPlayers();
+            String color = getSelectedColor();
+
+            SELECTED_COLOR_CACHE = color;
+            setSelectedColor(color);
+            currentGameName = gameName;
+            currentNickname = nickname;
+            setCurrentGameName(gameName);
+            setCurrentNickname(nickname);
+
+            if (rmiClient == null) {
+                displayError("RMI Client not initialized. Trying to reconnect...");
 
                 try {
-                    if (serverStub != null) {
-                        java.util.Set<String> activeGames = serverStub.getActiveGames();
-                        if (activeGames != null && activeGames.contains(gameName)) {
-                            displayError("Game name '" + gameName + "' is already taken! Please choose a different name.");
-                            return;
-                        }
+                    String serverHost = getServerIp();
+                    if (serverHost == null || serverHost.trim().isEmpty()) {
+                        serverHost = "localhost";
                     }
+
+                    Registry registry = LocateRegistry.getRegistry(serverHost, 1099);
+                    VirtualServer stub = (VirtualServer) registry.lookup("GameServer");
+
+                    rmiClient = new RMIClient(stub, this);
+                    setServerStub(stub);
+                    displayMessage("RMI Client reconnected successfully");
+
                 } catch (Exception e) {
-                    displayError("Error checking game name availability: " + e.getMessage());
+                    displayError("Failed to reconnect RMI Client: " + e.getMessage());
                     return;
                 }
+            }
 
-                currentGameName = gameName;
-                currentNickname = nickname;
-                setCurrentGameName(gameName);
-                setCurrentNickname(nickname);
-                if (rmiClient != null) {
-                    rmiClient.setInitialGameName(gameName);
-                    rmiClient.setInitialNickname(nickname);
-                }
+            try {
+                rmiClient.setInitialGameName(gameName);
+                rmiClient.setInitialNickname(nickname);
+                rmiClient.setInitialLevel(level);
+                rmiClient.setInitialPlayersNumber(players);
 
-                displayMessage("Creating game: " + gameName + " with " + players + " players, level " + level + ", color: " + color);
-                displayMessage("Connecting to server...");
+                displayMessage("Starting client connection...");
 
-                if (rmiClient != null) {
-                    Thread clientThread = new Thread(() -> {
+                Thread clientThread = new Thread(() -> {
+                    try {
+                        rmiClient.run();
+                    } catch (Exception e) {
+                        e.printStackTrace();
+                        Platform.runLater(() -> displayError("Client connection error: " + e.getMessage()));
+                    }
+                });
+                clientThread.setDaemon(true);
+                clientThread.start();
+
+                Platform.runLater(() -> {
+                    new Thread(() -> {
                         try {
-                            rmiClient.run();
-                        } catch (Exception e) {
-                            e.printStackTrace();
-                            Platform.runLater(() -> displayError("Client error: " + e.getMessage()));
+                            Thread.sleep(2000);
+                            Platform.runLater(() -> {
+                                displayMessage("Connection established, entering waiting room...");
+                                showWaitingRoom();
+                            });
+                        } catch (InterruptedException e) {
+                            Thread.currentThread().interrupt();
                         }
-                    });
-                    clientThread.setDaemon(true);
-                    clientThread.start();
-                } else if (tcpClient != null) {
-                    Thread clientThread = new Thread(() -> {
-                        try {
-                            tcpClient.run();
-                        } catch (Exception e) {
-                            Platform.runLater(() -> displayError("Client error: " + e.getMessage()));
-                        }
-                    });
-                    clientThread.setDaemon(true);
-                    clientThread.start();
-                }
-                showWaitingRoom();
+                    }).start();
+                });
 
             } catch (Exception e) {
-                displayError("Error creating game: " + e.getMessage());
+                displayError("Error configuring RMI client: " + e.getMessage());
+                e.printStackTrace();
             }
+
+        } catch (Exception e) {
+            displayError("Error creating game: " + e.getMessage());
+            e.printStackTrace();
         }
     }
 
     @FXML
     private void handleConfirmJoin() {
+        if (!validateJoinGameFields()) {
+            return;
+        }
 
-        if (validateJoinGameFields()) {
-            try {
-                String selectedGame = getSelectedGameSafe();
-                String nickname = nicknameField.getText().trim();
-                currentGameName = selectedGame;
-                setCurrentGameName(selectedGame);
-                currentNickname = nickname;
-                setCurrentNickname(nickname);
+        try {
+            String gameName = gameComboBox.getValue().trim();
+            String nickname = nicknameField.getText().trim();
+            String color = getSelectedColor();
 
-                if (rmiClient != null) {
-                    rmiClient.setInitialGameName(selectedGame);
-                    rmiClient.setInitialNickname(nickname);
-                }
+            SELECTED_COLOR_CACHE = color;
+            setSelectedColor(color);
+            currentGameName = gameName;
+            currentNickname = nickname;
+            setCurrentGameName(gameName);
+            setCurrentNickname(nickname);
+
+            displayMessage("Joining game: " + gameName + " as " + nickname + " (" + color + ")");
+
+            if (rmiClient == null) {
+                displayError("RMI Client not initialized. Trying to reconnect...");
 
                 try {
-                    if (serverStub != null) {
-                        java.util.Set<String> activeGames = serverStub.getActiveGames();
-                        if (activeGames == null || !activeGames.contains(selectedGame)) {
-                            displayError("Game '" + selectedGame + "' no longer exists!");
-                            return;
-                        }
+                    String serverHost = getServerIp();
+                    if (serverHost == null || serverHost.trim().isEmpty()) {
+                        serverHost = "localhost";
                     }
+
+                    Registry registry = LocateRegistry.getRegistry(serverHost, 1099);
+                    VirtualServer stub = (VirtualServer) registry.lookup("GameServer");
+
+                    rmiClient = new RMIClient(stub, this);
+                    setServerStub(stub);
+                    displayMessage("RMI Client reconnected successfully");
+
                 } catch (Exception e) {
-                    displayError("Error verifying game existence: " + e.getMessage());
+                    displayError("Failed to reconnect RMI Client: " + e.getMessage());
                     return;
                 }
+            }
 
-                displayMessage("Joining game: " + selectedGame + " as " + nickname);
+            try {
+                rmiClient.setInitialGameName(gameName);
+                rmiClient.setInitialNickname(nickname);
 
-                if (rmiClient != null) {
-                    Thread clientThread = new Thread(() -> {
+                displayMessage("Starting client connection...");
+
+                Thread clientThread = new Thread(() -> {
+                    try {
+                        rmiClient.run();
+                    } catch (Exception e) {
+                        e.printStackTrace();
+                        Platform.runLater(() -> displayError("Client connection error: " + e.getMessage()));
+                    }
+                });
+                clientThread.setDaemon(true);
+                clientThread.start();
+
+                Platform.runLater(() -> {
+                    new Thread(() -> {
                         try {
-                            rmiClient.run();
-                        } catch (Exception e) {
-                            Platform.runLater(() -> displayError("Client error: " + e.getMessage()));
+                            Thread.sleep(2000);
+                            Platform.runLater(() -> {
+                                displayMessage("Connection established, entering waiting room...");
+                                showWaitingRoom();
+                            });
+                        } catch (InterruptedException e) {
+                            Thread.currentThread().interrupt();
                         }
-                    });
-                    clientThread.setDaemon(true);
-                    clientThread.start();
-                }
+                    }).start();
+                });
 
             } catch (Exception e) {
-                displayError("Error joining game: " + e.getMessage());
+                displayError("Error configuring RMI client: " + e.getMessage());
+                e.printStackTrace();
             }
+
+        } catch (Exception e) {
+            displayError("Error joining game: " + e.getMessage());
+            e.printStackTrace();
         }
     }
 
@@ -643,16 +979,18 @@ public class GUIController implements ViewController, PropertyChangeListener {
     }
 
     private int getSelectedLevel() {
-        if (level1Button != null && level1Button.isSelected()) return 1;
-        if (level2Button != null && level2Button.isSelected()) return 2;
-        return -1;
+        if (level1Button.isSelected())
+            return 1;
+        else
+            return 2;
     }
 
     private int getSelectedPlayers() {
-        if (players2Button != null && players2Button.isSelected()) return 2;
-        if (players3Button != null && players3Button.isSelected()) return 3;
-        if (players4Button != null && players4Button.isSelected()) return 4;
-        return -1;
+        if (players2Button.isSelected())
+            return 2;
+        else if (players3Button.isSelected())
+            return 3;
+        else return 4;
     }
 
 
@@ -704,7 +1042,7 @@ public class GUIController implements ViewController, PropertyChangeListener {
 
             try {
                 if (serverStub != null) {
-                    java.util.Set<String> activeGames = serverStub.getActiveGames();
+                    Set<String> activeGames = serverStub.getActiveGames();
 
                     if (activeGames != null && !activeGames.isEmpty()) {
                         Platform.runLater(() -> {
@@ -725,16 +1063,16 @@ public class GUIController implements ViewController, PropertyChangeListener {
                         displayMessage("Refreshed games list - Found " + activeGames.size() + " active games");
                     } else {
                         displayMessage("No active games found - Create a new game");
-                        updateAvailableColors(java.util.Set.of("r", "g", "b", "y"));
+                        updateAvailableColors(Set.of("r", "g", "b", "y"));
                     }
                 } else {
                     displayError("No connection to server");
-                    updateAvailableColors(java.util.Set.of("r", "g", "b", "y"));
+                    updateAvailableColors(Set.of("r", "g", "b", "y"));
                 }
             } catch (Exception e) {
                 e.printStackTrace();
                 displayError("Error refreshing games list: " + e.getMessage());
-                updateAvailableColors(java.util.Set.of("r", "g", "b", "y"));
+                updateAvailableColors(Set.of("r", "g", "b", "y"));
             }
         }
     }
@@ -790,35 +1128,26 @@ public class GUIController implements ViewController, PropertyChangeListener {
             displayError("Error setting game context: " + e.getMessage());
         }
     }
-
     @Override
     public void displayMessage(String message) {
-        if (message.toLowerCase().contains("select number of players")) {
-            currentInputRequest = "num_players";
-        } else if (message.toLowerCase().contains("select level")) {
-            currentInputRequest = "level";
-        } else {
-            currentInputRequest = "";
-        }
+        System.out.println("INFO: " + message);
+    }
 
+    private void clearErrorMessages() {
         Platform.runLater(() -> {
-            if (messageArea != null) {
-                messageArea.setVisible(true);
-                messageArea.appendText(message + "\n");
+            if (errorArea != null && errorScrollPane != null) {
+                errorArea.clear();
+                errorScrollPane.setVisible(false);
             }
-            System.out.println("GUI Message: " + message);
+            if (connectionStatusLabel != null) {
+                connectionStatusLabel.setVisible(false);
+            }
         });
     }
 
     @Override
     public void displayError(String error) {
-        Platform.runLater(() -> {
-            if (messageArea != null) {
-                messageArea.setVisible(true);
-                messageArea.appendText("ERROR: " + error + "\n");
-            }
-            System.err.println("GUI Error: " + error);
-        });
+        System.err.println("ERROR: " + error);
     }
 
     @Override
@@ -917,9 +1246,43 @@ public class GUIController implements ViewController, PropertyChangeListener {
 
     @Override
     public void propertyChange(PropertyChangeEvent evt) {
-        if (!isInitialized) return;
-
         String propertyName = evt.getPropertyName();
+
+        if ("gameStateSnapshot".equals(propertyName)) {
+            Platform.runLater(() -> {
+                GameStateSnapshot snapshot = (GameStateSnapshot) evt.getNewValue();
+                if (snapshot == null) {
+                    displayMessage("DEBUG: Received null snapshot");
+                    return;
+                }
+
+                displayOpponentShips(snapshot.getOtherPlayersShips());
+
+                ShipBuildingStateSnapshot shipBuildingSnapshot = snapshot.getShipBuildingStateSnapshot();
+                if (shipBuildingSnapshot != null) {
+                    displayCardDecks(shipBuildingSnapshot);
+
+                    displayMessage("DEBUG: Received new snapshot. Current player nickname: '" + currentNickname + "'");
+                    
+                    Map<String, Integer> viewingDeckMap = shipBuildingSnapshot.getPlayerViewingDeck();
+                    if (viewingDeckMap != null && viewingDeckMap.containsKey(currentNickname)) {
+                        Integer deckIndex = viewingDeckMap.get(currentNickname);
+                        displayMessage("DEBUG: CONDITION MET: Player '" + currentNickname + "' is viewing deck " + deckIndex);
+                        
+                        Map<String, List<AdventureCardData>> deckViewMap = shipBuildingSnapshot.getPlayerDeckView();
+                        if (deckIndex != null && deckViewMap != null && deckViewMap.containsKey(currentNickname)) {
+                            List<AdventureCardData> cardNames = deckViewMap.get(currentNickname);
+                            showDeckCardsModal(deckIndex, cardNames);
+                        } else {
+                            displayMessage("DEBUG: Error: Deck content not available for player " + currentNickname);
+                        }
+                    }
+                }
+            });
+            return; 
+        }
+
+        if (!isInitialized) return;
 
         try {
             switch (propertyName) {
@@ -929,14 +1292,23 @@ public class GUIController implements ViewController, PropertyChangeListener {
                         displayMessage("Game state changed to: " + newState);
 
                         if (newState.toLowerCase().contains("ship") && newState.toLowerCase().contains("building")) {
-                            Platform.runLater(() -> showShipBuilding());
+                            Platform.runLater(() -> {
+                                if (!isShipBuildingInitialized) {
+                                    showShipBuilding();
+                                }
+                            });
                         }
                     }
                     updateGameView();
                     break;
+
                 case "tuiMessage":
                     String message = "" + evt.getNewValue();
                     displayMessage(message);
+
+                    if (message.startsWith("Card: ")) {
+                        handleCardMessage(message);
+                    }
 
                     if (message.contains("started the Game!")) {
                         Platform.runLater(() -> {
@@ -946,7 +1318,11 @@ public class GUIController implements ViewController, PropertyChangeListener {
                                     if (game != null && game.getCurrState() != null) {
                                         String state = game.getCurrState().stateToString();
                                         if (state.toLowerCase().contains("ship") && state.toLowerCase().contains("building")) {
-                                            Platform.runLater(() -> showShipBuilding());
+                                            Platform.runLater(() -> {
+                                                if (!isShipBuildingInitialized) {
+                                                    showShipBuilding();
+                                                }
+                                            });
                                         }
                                     }
                                 } catch (InterruptedException e) {
@@ -956,16 +1332,37 @@ public class GUIController implements ViewController, PropertyChangeListener {
                         });
                     }
                     break;
+
                 case "playerAction":
                     handlePlayerAction(evt);
                     updateWaitingRoomInfo();
                     break;
+
                 case "shipUpdated":
                     handleShipUpdated(evt);
                     break;
+
                 case "componentsUpdated":
+                    if (isShipBuildingInitialized) {
+                        refreshFullStateFromServer();
+                    }
                     displayMessage("Available components updated");
                     break;
+
+                case "componentBooked":
+                    if (isShipBuildingInitialized) {
+                        displayMessage("Component booked - refreshing display...");
+                        refreshFullStateFromServer();
+                    }
+                    break;
+
+                case "bookedComponentTaken":
+                    if (isShipBuildingInitialized) {
+                        displayMessage("Booked component taken - refreshing display...");
+                        refreshFullStateFromServer();
+                    }
+                    break;
+
                 default:
                     updateWaitingRoomInfo();
                     break;
@@ -973,6 +1370,34 @@ public class GUIController implements ViewController, PropertyChangeListener {
         } catch (Exception e) {
             displayError("Error handling property change event: " + e.getMessage());
             e.printStackTrace();
+        }
+    }
+
+    private List<String> cardMessages = new ArrayList<>();
+    private Timer cardCollectionTimer;
+
+    private void handleCardMessage(String message) {
+        if (message.startsWith("Card: ")) {
+            String cardName = message.substring(6);
+            cardMessages.add(cardName);
+            displayMessage("DEBUG: Added card: " + cardName + " (total: " + cardMessages.size() + ")");
+
+            if (cardCollectionTimer != null) {
+                cardCollectionTimer.cancel();
+            }
+            
+            cardCollectionTimer = new Timer();
+            cardCollectionTimer.schedule(new java.util.TimerTask() {
+                @Override
+                public void run() {
+                    Platform.runLater(() -> {
+                        if (!cardMessages.isEmpty()) {
+                            displayMessage("DEBUG: Showing modal with " + cardMessages.size() + " cards");
+                            cardMessages.clear();
+                        }
+                    });
+                }
+            }, 500);
         }
     }
 
@@ -1005,6 +1430,10 @@ public class GUIController implements ViewController, PropertyChangeListener {
             } else {
                 displayMessage(playerNick + "'s ship has been updated");
             }
+
+            if (isShipBuildingInitialized) {
+                refreshOpponentShipsFromServer();
+            }
         }
     }
 
@@ -1026,19 +1455,19 @@ public class GUIController implements ViewController, PropertyChangeListener {
         return currentGameName;
     }
 
-    public void setServerStub(org.example.Network.Server.VirtualServer stub) {
+    public void setServerStub(VirtualServer stub) {
         this.serverStub = stub;
     }
 
-    public void setVirtualView(org.example.Network.Client.VirtualView view) {
+    public void setVirtualView(VirtualView view) {
         this.virtualView = view;
     }
 
-    public void setRMIClient(org.example.Network.Client.RMIClient client) {
+    public void setRMIClient(RMIClient client) {
         this.rmiClient = client;
     }
 
-    public void setTCPClient(org.example.Network.Client.TCPClient client) {
+    public void setTCPClient(TCPClient client) {
         this.tcpClient = client;
     }
 
@@ -1063,9 +1492,10 @@ public class GUIController implements ViewController, PropertyChangeListener {
 
     public void cleanup() {
         stopAutoRefresh();
+        stopShipBuildingAutoRefresh();
     }
 
-    public void updateAvailableColors(java.util.Set<String> availableColors) {
+    public void updateAvailableColors(Set<String> availableColors) {
 
         Platform.runLater(() -> {
             if (redButton != null) {
@@ -1157,11 +1587,10 @@ public class GUIController implements ViewController, PropertyChangeListener {
                         controller.virtualView = guiVirtualView;
                     }
 
-                    Scene scene = new Scene(root, 1200, 800);
-                    primaryStage.setScene(scene);
-                    primaryStage.setTitle("Galaxy Trucker - Ship Building");
+                    transitionWithType(root, "Galaxy Trucker - Ship Building", "sophisticated");
 
                     controller.initializeShipBuildingGrid();
+                    controller.startShipBuildingAutoRefresh();
 
                     displayMessage("Entering ship building phase...");
 
@@ -1172,34 +1601,217 @@ public class GUIController implements ViewController, PropertyChangeListener {
             });
         }
     }
+
+    private void initializeShipGrid() {
+        if (shipGridPane == null) {
+            displayError("Ship grid not found in FXML");
+            return;
+        }
+
+        try {
+            shipGridPane.getChildren().clear();
+
+            for (int gameRow = 5; gameRow <= 9; gameRow++) {
+                for (int gameCol = 4; gameCol <= 10; gameCol++) {
+
+                    if (isValidShipPosition(gameRow, gameCol)) {
+                        StackPane shipCell = createShipCell(gameRow, gameCol);
+
+                        int gridCol = gameCol - 4;
+                        int gridRow = gameRow - 5;
+
+                        shipGridPane.add(shipCell, gridCol, gridRow);
+                    }
+                }
+            }
+
+            displayMessage("Ship grid initialized with real ship shape");
+
+        } catch (Exception e) {
+            displayError("Error initializing ship grid: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+
+    private boolean isValidShipPosition(int row, int col) {
+        switch (row) {
+            case 5:
+                return col == 7;
+            case 6:
+                return col >= 6 && col <= 8;
+            case 7:
+                return col >= 5 && col <= 9;
+            case 8:
+                return col >= 5 && col <= 9;
+            case 9:
+                return (col >= 5 && col <= 6) || (col >= 8 && col <= 9);
+            default:
+                return false;
+        }
+    }
+
+    private StackPane createShipCell(int gameRow, int gameCol) {
+        StackPane cell = new StackPane();
+
+        cell.setPrefSize(52, 52);
+        cell.setMinSize(52, 52);
+        cell.setMaxSize(52, 52);
+
+        cell.setStyle("-fx-background-color: rgba(0,0,0,0.0);" +
+                      "-fx-border-color: rgba(255,255,255,0.2); " +
+                      "-fx-border-width: 1;");
+
+        if (gameRow == 7 && gameCol == 7) {
+            cell.setStyle("-fx-background-color: rgba(0,0,0,0.0);" +
+                          "-fx-border-color: rgba(255,255,255,0.5); " +
+                          "-fx-border-width: 2;");
+            return cell;
+        }
+
+        cell.setOnDragOver(event -> {
+            if (event.getGestureSource() != cell && event.getDragboard().hasString()) {
+                event.acceptTransferModes(javafx.scene.input.TransferMode.MOVE);
+            }
+            event.consume();
+        });
+
+        cell.setOnDragDropped(event -> {
+            boolean success = false;
+            if (event.getDragboard().hasString() && "component_in_hand".equals(event.getDragboard().getString())) {
+                success = handleComponentDrop(gameRow, gameCol);
+            }
+            event.setDropCompleted(success);
+            event.consume();
+        });
+
+        cell.setOnMouseClicked(event -> {
+            if (pendingComponent != null && pendingRow == gameRow && pendingCol == gameCol) {
+                rotatePendingComponent();
+            }
+            else if (componentInHand != null) {
+                handleComponentDrop(gameRow, gameCol);
+            }
+        });
+
+        return cell;
+    }
+
+    private boolean handleComponentDrop(int gameRow, int gameCol) {
+        if (componentInHand == null) {
+            displayMessage("No component in hand to drop.");
+            return false;
+        }
+
+        if (currentShipGrid != null && currentShipGrid[gameRow][gameCol] != null) {
+            int id = currentShipGrid[gameRow][gameCol].getId();
+            if (id >= 0) {
+                displayError("This position is already occupied by another component!");
+                return false;
+            }
+        }
+
+        if (isBoardEffectivelyEmpty()) {
+            if (!isAdjacentTo(gameRow, gameCol, 7, 7)) {
+                displayError("The first component must be placed next to the central cabin!");
+                return false;
+            }
+        } else {
+            if (!hasAdjacentComponent(gameRow, gameCol)) {
+                displayError("You can only place a component adjacent to another one!");
+                return false;
+            }
+        }
+
+        try {
+            this.pendingComponent = this.componentInHand;
+            this.pendingRow = gameRow;
+            this.pendingCol = gameCol;
+            this.pendingRotationCount = 0;
+            this.componentInHand = null;
+
+            displayMessage("Component placed temporarily. Click on it to rotate. Take another component to confirm.");
+
+            displayShipGrid(this.currentShipGrid);
+            displayComponentInHand();
+            
+            return true;
+        } catch (Exception e) {
+            displayError("Error during component drop: " + e.getMessage());
+            e.printStackTrace();
+            return false;
+        }
+    }
+
+    private boolean isBoardEffectivelyEmpty() {
+        if (currentShipGrid == null) {
+            return true;
+        }
+        for (int r = 0; r < currentShipGrid.length; r++) {
+            for (int c = 0; c < currentShipGrid[r].length; c++) {
+                if (currentShipGrid[r][c] != null && currentShipGrid[r][c].getId() > 0) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    private boolean isAdjacentTo(int r1, int c1, int r2, int c2) {
+        int rowDiff = Math.abs(r1 - r2);
+        int colDiff = Math.abs(c1 - c2);
+        return (rowDiff == 1 && colDiff == 0) || (rowDiff == 0 && colDiff == 1);
+    }
+
+    private boolean hasAdjacentComponent(int row, int col) {
+        if (currentShipGrid == null) {
+            return false;
+        }
+        int[] dr = {-1, 1, 0, 0};
+        int[] dc = {0, 0, -1, 1};
+
+        for (int i = 0; i < 4; i++) {
+            int newRow = row + dr[i];
+            int newCol = col + dc[i];
+
+            if (newRow >= 0 && newRow < currentShipGrid.length && newCol >= 0 && newCol < currentShipGrid[newRow].length) {
+                ComponentData neighbor = currentShipGrid[newRow][newCol];
+                if (neighbor != null && neighbor.getId() >= 0) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private void handleUncoveredComponentClick(int componentIndex) {
+        if (currentNickname == null || currentGameName == null) return;
+
+        confirmPendingComponent();
+        
+        if (componentInHand != null) {
+            try {
+                serverStub.leaveComponent(currentGameName, currentNickname);
+            } catch (Exception e) {
+                displayError("Error leaving previous component: " + e.getMessage());
+            }
+        }
+
+        try {
+            serverStub.takeUncoveredComponent(currentGameName, currentNickname, componentIndex);
+        } catch (Exception e) {
+            displayError("Error taking component: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+
     public void initializeShipBuildingGrid() {
         if (gridPane != null) {
             try {
-                if (setGame == null) {
-                    setGame = new SetGame();
-                    availableComponents = setGame.getAllComponents();
-                    displayMessage("Loaded " + availableComponents.size() + " components from JSON files");
-                }
-
-                gridPane.getChildren().clear();
-
-                for (int row = 0; row < 12; row++) {
-                    for (int col = 0; col < 13; col++) {
-                        StackPane cellContainer = new StackPane();
-                        cellContainer.setPrefSize(40, 40);
-                        cellContainer.setStyle("-fx-background-color: lightgray; -fx-border-color: black; -fx-border-width: 1;");
-
-                        final int finalRow = row;
-                        final int finalCol = col;
-                        cellContainer.setOnMouseClicked(e -> handleGridCellClick(finalRow, finalCol));
-
-                        gridPane.add(cellContainer, col, row);
-                    }
-                }
-
-                populateGridWithSampleTiles();
-
-                displayMessage("Ship building grid initialized (13x12) with " + availableComponents.size() + " available components");
+                displayMessage("Initializing ship building grid...");
+                initializeShipGrid();
+                startShipBuildingAutoRefresh();
+                isShipBuildingInitialized = true;
+                displayMessage("Ship building grid initialized successfully!");
             } catch (Exception e) {
                 displayError("Error initializing ship building grid: " + e.getMessage());
                 e.printStackTrace();
@@ -1209,75 +1821,826 @@ public class GUIController implements ViewController, PropertyChangeListener {
         }
     }
 
-    private void populateGridWithSampleTiles() {
-        if (availableComponents == null || availableComponents.isEmpty()) {
-            displayMessage("No components available to display");
+    private void refreshComponentGrid() {
+        if (gridPane == null) {
+            return;
+        }
+        gridPane.getChildren().clear();
+
+        displayInitialTileGrid();
+        displayUncoveredComponents();
+    }
+
+    private void displayInitialTileGrid() {
+        if (allComponents == null || allComponents.isEmpty()) {
             return;
         }
 
-        try {
-            int gridCols = 13;
-            int numComponents = availableComponents.size();
+        List<ComponentData> filteredComponents = allComponents.stream()
+            .filter(component -> component != null && component.getId() != 0)
+            .collect(java.util.stream.Collectors.toList());
+        
+        int maxComponentsPerRow = 13;
+        for (int i = 0; i < filteredComponents.size(); i++) {
+            int row = i / maxComponentsPerRow;
+            int col = i % maxComponentsPerRow;
+            displayCoveredTileInCell(row, col);
+        }
+    }
 
-            for (int i = 0; i < numComponents; i++) {
-                Component component = availableComponents.get(i);
-                int row = i / gridCols;
-                int col = i % gridCols;
+    private void displayCoveredTileInCell(int row, int col) {
+        StackPane cellContainer = new StackPane();
+        cellContainer.setPrefSize(40, 40);
+        cellContainer.setStyle("-fx-background-color: #8B4513; -fx-border-color: #654321; -fx-border-width: 2; -fx-background-radius: 4;");
 
-                if (row < 12) {
-                    displayComponentInCell(row, col, component);
-                } else {
-                    break;
-                }
+        Tooltip.install(cellContainer, new Tooltip("Covered Component\nClick to take"));
+
+        cellContainer.setOnMouseClicked(e -> handleCoveredTileClick());
+        gridPane.add(cellContainer, col, row);
+    }
+
+    private void handleCoveredTileClick() {
+        if (currentNickname == null || currentGameName == null) return;
+
+        confirmPendingComponent();
+        
+        if (componentInHand != null) {
+            try {
+                 serverStub.leaveComponent(currentGameName, currentNickname);
+            } catch (Exception e) {
+                displayError("Error leaving previous component: " + e.getMessage());
             }
-
-            displayMessage("Displayed " + Math.min(numComponents, 12 * gridCols) + " components in grid");
+        }
+        
+        try {
+            serverStub.takeComponent(currentGameName, currentNickname);
         } catch (Exception e) {
-            displayError("Error populating grid with sample tiles: " + e.getMessage());
+            displayError("Error taking component: " + e.getMessage());
             e.printStackTrace();
         }
     }
 
-    private void displayComponentInCell(int row, int col, Component component) {
-        if (component == null) {
+    private void displayUncoveredComponents() {
+        if (uncoveredComponents == null || uncoveredComponents.isEmpty()) {
             return;
         }
 
-        try {
-            String imagePath = ComponentLoader.getComponentImagePath(component.getId());
-            
-            if (imagePath != null) {
-                ImageView componentImage = ImageLoader.createImageView(imagePath, 38, 38);
-                
-                if (componentImage != null) {
-                    for (javafx.scene.Node node : gridPane.getChildren()) {
-                        if (GridPane.getRowIndex(node) == row && GridPane.getColumnIndex(node) == col) {
-                            if (node instanceof StackPane) {
-                                StackPane cellContainer = (StackPane) node;
-                                cellContainer.getChildren().clear();
-                                cellContainer.getChildren().add(componentImage);
+        List<ComponentData> filteredUncoveredComponents = uncoveredComponents.stream()
+            .filter(component -> component != null && component.getId() != 0)
+            .collect(Collectors.toList());
+        
+        int maxComponentsPerRow = 13;
+        int startRow = (allComponents.size() / maxComponentsPerRow) + 1;
 
-                                Tooltip tooltip = new Tooltip("Component: " + component.getClass().getSimpleName() + 
-                                                           "\nID: " + component.getId());
-                                Tooltip.install(cellContainer, tooltip);
-                                
-                                break;
+        for (int i = 0; i < filteredUncoveredComponents.size(); i++) {
+            ComponentData component = filteredUncoveredComponents.get(i);
+            int row = startRow + (i / maxComponentsPerRow);
+            int col = i % maxComponentsPerRow;
+            displayUncoveredComponentInCell(row, col, component, i);
+        }
+    }
+
+    private void displayUncoveredComponentInCell(int row, int col, ComponentData component, int componentIndex) {
+        if (component == null) return;
+
+        ImageView componentImage = ComponentImageManager.getImageForComponent(component, 38, 38);
+        StackPane cellContainer = new StackPane();
+        if(componentImage != null) {
+            cellContainer.getChildren().add(componentImage);
+        }
+        cellContainer.setPrefSize(40, 40);
+        cellContainer.setStyle("-fx-background-color: lightyellow; -fx-border-color: orange; -fx-border-width: 1;");
+        
+        Tooltip.install(cellContainer, new Tooltip(component.getType() + "\nID: " + component.getId() + "\nClick to take"));
+
+        cellContainer.setOnMouseClicked(e -> {
+            handleUncoveredComponentClick(componentIndex);
+        });
+
+        gridPane.add(cellContainer, col, row);
+    }
+    
+    private void displayComponentInHand() {
+        componentInHandPane.getChildren().clear();
+        if (componentInHand != null) {
+            ImageView componentImage = ComponentImageManager.getImageForComponent(componentInHand, 50, 50);
+            if (componentImage != null) {
+                componentInHandPane.getChildren().add(componentImage);
+                componentInHandPane.setOnDragDetected(event -> {
+                    Dragboard db = componentInHandPane.startDragAndDrop(TransferMode.MOVE);
+                    ClipboardContent content = new ClipboardContent();
+                    content.putString("component_in_hand");
+                    db.setContent(content);
+                    event.consume();
+                });
+            }
+        } else {
+            componentInHandPane.setOnDragDetected(null);
+        }
+        leaveComponentButton.setDisable(componentInHand == null);
+    }
+    
+    private void startShipBuildingAutoRefresh() {
+        if (shipBuildingRefreshTimer != null) {
+            shipBuildingRefreshTimer.cancel();
+        }
+        shipBuildingRefreshTimer = new Timer(true);
+        shipBuildingRefreshTimer.scheduleAtFixedRate(new java.util.TimerTask() {
+            @Override
+            public void run() {
+                if (!userIsInteracting && pendingComponent == null) {
+                    refreshFullStateFromServer();
+                }
+            }
+        }, 2000, 3500);
+    }
+    
+    private void refreshFullStateFromServer() {
+        if (serverStub == null || currentGameName == null || currentNickname == null) {
+            return;
+        }
+        try {
+            final GameStateSnapshot snapshot = serverStub.getGameSnapshot(currentGameName, currentNickname);
+            final List<ComponentData> mainStack = serverStub.getUncoveredComponents(currentGameName); 
+            
+            Platform.runLater(() -> {
+                if (snapshot == null) {
+                    return;
+                }
+                this.currentSnapshot = snapshot;
+                
+                this.allComponents = mainStack;
+                this.uncoveredComponents = snapshot.getUncoveredComponents();
+                this.componentInHand = snapshot.getTookComponent();
+                if(snapshot.getPlayerShip() != null) {
+                    this.currentShipGrid = snapshot.getPlayerShip().getShipGrid();
+
+                    if (currentShipGrid[7][7] == null || currentShipGrid[7][7].getId() != 0) {
+                        placeCentralCabin();
+                    } else {
+                        displayMessage("DEBUG: Central cabin already present at [7][7]");
+                    }
+
+                    int componentCount = 0;
+                    for (int i = 0; i < currentShipGrid.length; i++) {
+                        if (currentShipGrid[i] != null) {
+                            for (int j = 0; j < currentShipGrid[i].length; j++) {
+                                if (currentShipGrid[i][j] != null) {
+                                    componentCount++;
+                                }
                             }
                         }
                     }
+                    displayMessage("DEBUG: Total components in ship grid: " + componentCount);
                 } else {
-                    displayError("Failed to load image for component ID: " + component.getId());
+                    displayMessage("DEBUG: No player ship data in snapshot");
                 }
-            } else {
-                displayError("No image path found for component ID: " + component.getId());
-            }
+
+                refreshComponentGrid();
+                if(this.currentShipGrid != null) {
+                    displayShipGrid(this.currentShipGrid);
+                }
+                displayComponentInHand();
+                displayOpponentShips(snapshot.getOtherPlayersShips());
+                displayCardDecks(snapshot.getShipBuildingStateSnapshot());
+
+                if (snapshot.getPlayerShip() != null) {
+                    displayBookedComponents(snapshot.getPlayerShip().getBookedComponents());
+                }
+            });
         } catch (Exception e) {
-            displayError("Error displaying component in cell (" + row + "," + col + "): " + e.getMessage());
+            Platform.runLater(() -> displayError("Error refreshing game state: " + e.getMessage()));
             e.printStackTrace();
         }
     }
 
-    private void handleGridCellClick(int row, int col) {
-        displayMessage("Clicked cell at row " + row + ", column " + col);
+    private void stopShipBuildingAutoRefresh() {
+        if (shipBuildingRefreshTimer != null) {
+            shipBuildingRefreshTimer.cancel();
+            shipBuildingRefreshTimer = null;
+        }
+    }
+
+    private void rotatePendingComponent() {
+        if (pendingComponent == null) {
+            return;
+        }
+
+        try {
+            String type = pendingComponent.getType().toLowerCase();
+            if (type.contains("engine")) {
+                displayError("Engines cannot be rotated!");
+                return;
+            }
+
+            serverStub.shiftComponent(currentGameName, currentNickname);
+
+            String temp = pendingComponent.getFrontConnection();
+            pendingComponent.setFrontConnection(pendingComponent.getLeftConnection());
+            pendingComponent.setLeftConnection(pendingComponent.getBackConnection());
+            pendingComponent.setBackConnection(pendingComponent.getRightConnection());
+            pendingComponent.setRightConnection(temp);
+
+            pendingRotationCount = (pendingRotationCount + 1) % 4;
+            
+            displayMessage("Component rotated 90° clockwise. (Rotation " + pendingRotationCount + "/4)");
+
+            displayShipGrid(this.currentShipGrid);
+            
+        } catch (Exception e) {
+            displayError("Error rotating component: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+
+    private void confirmPendingComponent() {
+        if (pendingComponent == null) {
+            return;
+        }
+
+        try {
+            componentRotations.put(pendingComponent.getId(), pendingRotationCount);
+
+            serverStub.putComponent(currentGameName, currentNickname, pendingRow, pendingCol);
+
+            pendingComponent = null;
+            pendingRow = -1;
+            pendingCol = -1;
+            pendingRotationCount = 0;
+            
+            displayMessage("Component placed successfully!");
+
+            refreshFullStateFromServer();
+            
+        } catch (Exception e) {
+            displayError("Error confirming component placement: " + e.getMessage());
+        }
+    }
+
+    @FXML
+    private void handleLeaveComponent() {
+        confirmPendingComponent();
+        if (componentInHand != null) {
+            try {
+                serverStub.leaveComponent(currentGameName, currentNickname);
+                componentInHand = null;
+                displayComponentInHand();
+                displayMessage("You have left the component.");
+            } catch (Exception e) {
+                displayError("Error leaving component: " + e.getMessage());
+            }
+        } else {
+            displayMessage("You don't have any component in hand to leave.");
+        }
+    }
+
+    private int calculateRotationFromConnections(ComponentData component) {
+        if (component == null) {
+            return 0;
+        }
+        return 0;
+    }
+
+    private void displayShipGrid(ComponentData[][] shipGrid) {
+        if (shipGridPane == null) {
+            return;
+        }
+        shipGridPane.getChildren().clear();
+
+        ComponentData[][] displayGrid = (shipGrid != null) ? shipGrid : new ComponentData[12][12];
+
+        for (int gameRow = 5; gameRow <= 9; gameRow++) {
+            for (int gameCol = 4; gameCol <= 10; gameCol++) {
+                if (isValidShipPosition(gameRow, gameCol)) {
+                    StackPane cell = createShipCell(gameRow, gameCol);
+                    int gridCol = gameCol - 4;
+                    int gridRow = gameRow - 5;
+
+                    ComponentData comp = null;
+                    boolean isPending = false;
+
+                    if (pendingComponent != null && gameRow == pendingRow && gameCol == pendingCol) {
+                        comp = pendingComponent;
+                        isPending = true;
+                    } else if (gameRow < displayGrid.length && gameCol < displayGrid[gameRow].length) {
+                        comp = displayGrid[gameRow][gameCol];
+                    }
+
+                    if (comp != null) {
+                        int rotationDegrees = 0;
+                        if (isPending) {
+                            rotationDegrees = pendingRotationCount * 90;
+                        } else {
+                            Integer storedRotation = componentRotations.get(comp.getId());
+                            if (storedRotation != null) {
+                                rotationDegrees = storedRotation * 90;
+                            } else {
+                                rotationDegrees = calculateRotationFromConnections(comp) * 90;
+                            }
+                        }
+
+                        ImageView img;
+                        if (comp.getId() == 0 && "Cabine".equals(comp.getType())) {
+                            img = ComponentImageManager.getImageForComponent(comp, 48, 48, rotationDegrees, getSelectedColor());
+                        } else {
+                            img = ComponentImageManager.getImageForComponent(comp, 48, 48, rotationDegrees);
+                        }
+
+                        if (comp.getId() == 0 && comp.getType().equals("Cabine")) {
+                            String playerColor = getSelectedColor();
+                            String borderColor = switch (playerColor.toLowerCase()) {
+                                case "red" -> "#FF0000";
+                                case "blue" -> "#0000FF";
+                                case "green" -> "#00FF00";
+                                case "yellow" -> "#FFFF00";
+                                default -> "#FFFFFF";
+                            };
+                            cell.setStyle("-fx-background-color: rgba(0,0,0,0.0);" +
+                                          "-fx-border-color: " + borderColor + ";" +
+                                          "-fx-border-width: 3;" +
+                                          "-fx-border-radius: 4;");
+                        } else if (isPending) {
+                            cell.setStyle("-fx-background-color: rgba(0,0,0,0.0);" +
+                                          "-fx-border-color: #FFFF00;" +
+                                          "-fx-border-width: 3;" +
+                                          "-fx-border-radius: 4;");
+                        } else {
+                            cell.setStyle("-fx-background-color: rgba(0,0,0,0.0);" +
+                                          "-fx-border-color: rgba(255,255,255,0.2);" +
+                                          "-fx-border-width: 1;");
+                        }
+
+                        if (img != null) {
+                            cell.getChildren().add(img);
+                            if (isPending) {
+                                cell.setStyle("-fx-border-color: yellow; -fx-border-width: 2; -fx-background-color: rgba(255,255,0,0.1);");
+                                Tooltip.install(cell, new Tooltip("Pending: " + comp.getType() + "\nClick to rotate"));
+                            }
+                        }
+                    }
+                    shipGridPane.add(cell, gridCol, gridRow);
+                }
+            }
+        }
+    }
+
+    private void refreshOpponentShipsFromServer() {
+        if (serverStub == null || currentGameName == null || currentNickname == null) {
+            return;
+        }
+
+        try {
+            GameStateSnapshot snapshot = serverStub.getGameSnapshot(currentGameName, currentNickname);
+            
+            if (snapshot == null) {
+                return;
+            }
+
+            Map<String, PlayerShipData> otherPlayersShips = snapshot.getOtherPlayersShips();
+            if (otherPlayersShips == null || otherPlayersShips.isEmpty()) {
+                Platform.runLater(() -> clearOpponentShipsDisplay());
+                return;
+            }
+            Platform.runLater(() -> displayOpponentShips(otherPlayersShips));
+
+        } catch (Exception e) {
+            displayError("Error fetching opponent ships: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+
+    private void displayOpponentShips(Map<String, PlayerShipData> opponentShips) {
+        if (opponentShipsContainer == null || opponentShips == null) {
+            return;
+        }
+        Platform.runLater(() -> {
+            opponentShipsContainer.getChildren().clear();
+            if (opponentShips.isEmpty()) {
+                Label noPlayersLabel = new Label("No other players yet.");
+                noPlayersLabel.setStyle("-fx-text-fill: white;");
+                opponentShipsContainer.getChildren().add(noPlayersLabel);
+                return;
+            }
+
+            for (Map.Entry<String, PlayerShipData> entry : opponentShips.entrySet()) {
+                String playerName = entry.getKey();
+                PlayerShipData shipData = entry.getValue();
+
+                VBox shipContainer = new VBox(5);
+                shipContainer.setAlignment(Pos.CENTER);
+
+                Label nameLabel = new Label(playerName);
+                nameLabel.setStyle("-fx-font-size: 12px; -fx-text-fill: white; -fx-font-weight: bold;");
+
+                if (shipData != null) {
+                    GridPane shipGrid = createOpponentShipGrid(shipData);
+                    shipContainer.getChildren().addAll(nameLabel, shipGrid);
+                } else {
+                    shipContainer.getChildren().add(nameLabel);
+                }
+                opponentShipsContainer.getChildren().add(shipContainer);
+            }
+        });
+    }
+
+    private void clearOpponentShipsDisplay() {
+        if (opponentShipsContainer != null) {
+            opponentShipsContainer.getChildren().clear();
+        }
+        displayMessage("DEBUG: Opponent ships display cleared");
+    }
+
+    private VBox createDeckContainer(int deckIndex, String ownerNickname) {
+        VBox container = new VBox(5);
+        container.setAlignment(Pos.CENTER);
+        container.setStyle("-fx-background-color: rgba(0, 0, 0, 0.3); -fx-padding: 10; -fx-border-color: white; -fx-border-width: 1;");
+
+        ImageView deckImage = new ImageView();
+        deckImage.setFitHeight(120);
+        deckImage.setFitWidth(80);
+        deckImage.setPreserveRatio(true);
+        deckImage.setPickOnBounds(true);
+
+        String imagePath = getDeckImagePath(deckIndex);
+        try {
+            Image image = new Image(getClass().getResourceAsStream(imagePath));
+            deckImage.setImage(image);
+        } catch (Exception e) {
+            try {
+                Image defaultImage = new Image(getClass().getResourceAsStream("/images/GT-cards_I_IT_0121.jpg"));
+                deckImage.setImage(defaultImage);
+            } catch (Exception ex) {
+                displayMessage("DEBUG: Could not load deck image for deck " + deckIndex);
+            }
+        }
+
+        Label deckLabel = new Label("Deck " + deckIndex);
+        deckLabel.setStyle("-fx-text-fill: white; -fx-font-weight: bold;");
+
+        if (ownerNickname != null) {
+            Label ownerLabel = new Label("Occupied by " + ownerNickname);
+            ownerLabel.setStyle("-fx-text-fill: red; -fx-font-size: 10px;");
+            container.getChildren().addAll(deckImage, deckLabel, ownerLabel);
+        } else {
+            container.getChildren().addAll(deckImage, deckLabel);
+        }
+
+        deckImage.setOnMouseClicked(event -> handleDeckClick(deckIndex, ownerNickname));
+
+        return container;
+    }
+
+    private String getDeckImagePath(int deckIndex) {
+        return "/images/GT-cards_I_IT_0121.jpg";
+    }
+    private void showDeckCardsModal(int deckIndex, List<AdventureCardData> cardNames) {
+        if (cardNames == null || cardNames.isEmpty()) {
+            displayMessage("No cards in this deck.");
+            return;
+        }
+        Stage modalStage = new Stage();
+        modalStage.initOwner(primaryStage);
+        modalStage.setTitle("Deck " + deckIndex + " Cards");
+        modalStage.setResizable(false);
+
+        VBox root = new VBox(15);
+        root.setAlignment(Pos.CENTER);
+        root.setStyle("-fx-background-color: #222; -fx-padding: 30;");
+
+        HBox cardsBox = new HBox(20);
+        cardsBox.setAlignment(Pos.CENTER);
+
+        for (AdventureCardData cardName : cardNames) {
+            VBox cardContainer = new VBox(5);
+            cardContainer.setAlignment(Pos.CENTER);
+            cardContainer.setStyle("-fx-background-color: #333; -fx-padding: 10; -fx-border-color: white; -fx-border-width: 1;");
+
+            Integer cardId = cardName.getId();
+            String imagePath = null;
+            if (cardId != null) {
+                imagePath = "/images/c_" + cardId + ".jpg";
+            }
+
+            if (imagePath != null) {
+                try {
+                    ImageView cardImage = new ImageView(new Image(getClass().getResourceAsStream(imagePath)));
+                    cardImage.setFitHeight(150);
+                    cardImage.setFitWidth(100);
+                    cardImage.setPreserveRatio(true);
+                    cardContainer.getChildren().add(cardImage);
+                } catch (Exception e) {
+                    Label fallback = new Label(cardName.getCardType() + " (err)");
+                    fallback.setStyle("-fx-text-fill: red;");
+                    cardContainer.getChildren().add(fallback);
+                    System.err.println("Failed to load image for card: " + cardName.getCardType() + " from path: " + imagePath);
+                }
+            } else {
+                Label fallback = new Label(cardName.getCardType());
+                fallback.setStyle("-fx-text-fill: white;");
+                cardContainer.getChildren().add(fallback);
+                System.err.println("Could not find ID for card name: " + cardName.getCardType());
+            }
+            
+            Label nameLabel = new Label(cardName.getCardType());
+            nameLabel.setStyle("-fx-text-fill: white; -fx-font-size: 12px;");
+            cardContainer.getChildren().add(nameLabel);
+            cardsBox.getChildren().add(cardContainer);
+        }
+
+        Button leaveDeckButton = new Button("Leave Deck");
+        leaveDeckButton.setOnAction(e -> {
+            modalStage.close();
+            leaveDeck();
+        });
+
+        Button justCloseButton = new Button("Just Close");
+        justCloseButton.setOnAction(e -> modalStage.close());
+
+        HBox buttonBox = new HBox(10, justCloseButton, leaveDeckButton);
+        buttonBox.setAlignment(Pos.CENTER);
+
+        root.getChildren().addAll(cardsBox, buttonBox);
+
+        Scene scene = new Scene(root);
+        modalStage.setScene(scene);
+        modalStage.showAndWait();
+    }
+
+    private void handleDeckClick(int deckIndex, String ownerNickname) {
+        if (ownerNickname != null && !ownerNickname.equals(currentNickname)) {
+            displayMessage("Deck " + deckIndex + " is currently being viewed by " + ownerNickname);
+            return;
+        }
+
+        if (ownerNickname != null && ownerNickname.equals(currentNickname)) {
+            if (currentSnapshot != null && currentSnapshot.getShipBuildingStateSnapshot() != null) {
+                Map<String, List<AdventureCardData>> playerDeckView = currentSnapshot.getShipBuildingStateSnapshot().getPlayerDeckView();
+                if (playerDeckView != null && playerDeckView.containsKey(currentNickname)) {
+                    List<AdventureCardData> cardNames = playerDeckView.get(currentNickname);
+                    showDeckCardsModal(deckIndex, cardNames);
+                }
+            }
+        } else {
+            pickDeck(deckIndex);
+        }
+    }
+
+    private void pickDeck(int deckIndex) {
+        if (serverStub == null || currentGameName == null || currentNickname == null) {
+            displayError("Cannot pick deck: missing server connection or player info");
+            return;
+        }
+
+        try {
+            displayMessage("Requesting to view deck " + deckIndex + "...");
+
+            try {
+                GameStateSnapshot snapshot = serverStub.getGameSnapshot(currentGameName, currentNickname);
+                if (snapshot != null && snapshot.getShipBuildingStateSnapshot() != null) {
+                    ShipBuildingStateSnapshot shipBuildingSnapshot = snapshot.getShipBuildingStateSnapshot();
+                    Map<String, Integer> viewingDeckMap = shipBuildingSnapshot.getPlayerViewingDeck();
+                    if (viewingDeckMap != null && viewingDeckMap.containsKey(currentNickname)) {
+                        Integer currentDeck = viewingDeckMap.get(currentNickname);
+
+                        Map<String, List<AdventureCardData>> deckViewMap = shipBuildingSnapshot.getPlayerDeckView();
+                        if (deckViewMap != null && deckViewMap.containsKey(currentNickname)) {
+                            List<AdventureCardData> cardNames = deckViewMap.get(currentNickname);
+                            showDeckCardsModal(currentDeck, cardNames);
+                            return;
+                        }
+                    }
+                }
+            } catch (Exception e) {
+                displayMessage("DEBUG: Error checking current state: " + e.getMessage());
+            }
+            
+            serverStub.createNewRequest(currentGameName, new PickSmallDeckRequest(currentNickname, deckIndex));
+        } catch (Exception e) {
+            displayError("Error picking deck: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+
+    private void leaveDeck() {
+        if (serverStub == null || currentGameName == null || currentNickname == null) {
+            displayError("Cannot leave deck: missing server connection or player info");
+            return;
+        }
+
+        try {
+            displayMessage("Leaving deck view...");
+
+            try {
+                GameStateSnapshot snapshot = serverStub.getGameSnapshot(currentGameName, currentNickname);
+                if (snapshot != null && snapshot.getShipBuildingStateSnapshot() != null) {
+                    ShipBuildingStateSnapshot shipBuildingSnapshot = snapshot.getShipBuildingStateSnapshot();
+                    Map<String, Integer> viewingDeckMap = shipBuildingSnapshot.getPlayerViewingDeck();
+                    if (viewingDeckMap != null && viewingDeckMap.containsKey(currentNickname)) {
+                        Integer currentDeck = viewingDeckMap.get(currentNickname);
+                    } else {
+                        displayMessage("DEBUG: Not currently viewing any deck");
+                    }
+                }
+            } catch (Exception e) {
+                displayMessage("DEBUG: Error checking state before leaving: " + e.getMessage());
+            }
+            
+            serverStub.createNewRequest(currentGameName, new LeaveDeckRequest(currentNickname));
+
+            cardMessages.clear();
+            if (cardCollectionTimer != null) {
+                cardCollectionTimer.cancel();
+                cardCollectionTimer = null;
+            }
+            
+        } catch (Exception e) {
+            displayError("Error leaving deck: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+
+
+    private void log(String message) {
+        System.out.println("GUI Message: " + message);
+    }
+
+
+    private void displayCardDecks(ShipBuildingStateSnapshot shipBuildingSnapshot) {
+        if (cardDecksContainer == null) {
+            return;
+        }
+
+        cardDecksContainer.getChildren().clear();
+
+        if (shipBuildingSnapshot == null) {
+            return;
+        }
+
+        List<Integer> smallDecksCount = shipBuildingSnapshot.getSmallDecksCount();
+        if (smallDecksCount == null) {
+            return;
+        }
+        
+        Map<Integer, String> deckOwners = shipBuildingSnapshot.getDeckOwners();
+
+        for (int i = 0; i < smallDecksCount.size(); i++) {
+            VBox deckContainer = createDeckContainer(i, deckOwners != null && deckOwners.containsKey(i) ? deckOwners.get(i) : null);
+            cardDecksContainer.getChildren().add(deckContainer);
+        }
+    }
+
+    private void placeCentralCabin() {
+        if (currentShipGrid == null) {
+            return;
+        }
+        
+        try {
+            CabineData centralCabin = new CabineData();
+            centralCabin.setId(0);
+            centralCabin.setType("Cabine");
+            centralCabin.setName("Cabine");
+            centralCabin.setDiscovered(true);
+            centralCabin.setCentral(true);
+            centralCabin.setNumAstronauts(0);
+            centralCabin.setHasPurpleAlien(false);
+            centralCabin.setHasBrownAlien(false);
+
+            centralCabin.setFrontConnection("UNIVERSAL");
+            centralCabin.setRightConnection("UNIVERSAL");
+            centralCabin.setBackConnection("UNIVERSAL");
+            centralCabin.setLeftConnection("UNIVERSAL");
+
+            currentShipGrid[7][7] = centralCabin;
+
+            componentRotations.put(0, 0);
+
+            displayMessage("Central cabin automatically placed in ship center!");
+            
+        } catch (Exception e) {
+            displayError("Error placing central cabin: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+
+    private GridPane createOpponentShipGrid(PlayerShipData opponentData) {
+        GridPane opponentGridPane = new GridPane();
+        ComponentData[][] gridData = opponentData.getShipGrid();
+        String opponentColor = opponentData.getPlayerColor();
+
+        if (gridData != null) {
+            for (int row = 0; row < gridData.length; row++) {
+                for (int col = 0; col < gridData[row].length; col++) {
+                    ComponentData comp = gridData[row][col];
+                    if (comp != null && comp.getId() != -1 && comp.getId() != -2) {
+                        int rotation = componentRotations.getOrDefault(comp.getId(), 0) * 90;
+                        
+                        ImageView img;
+                        if (comp.getId() == 0 && "Cabine".equals(comp.getType())) {
+                            img = ComponentImageManager.getImageForComponent(comp, 20, 20, rotation, opponentColor);
+                        } else {
+                            img = ComponentImageManager.getImageForComponent(comp, 20, 20, rotation);
+                        }
+
+                        if (img != null) {
+                            opponentGridPane.add(img, col, row);
+                        }
+                    }
+                }
+            }
+        }
+        return opponentGridPane;
+    }
+
+    @FXML
+    private void handleBookComponent() {
+        if (componentInHand == null) {
+            displayError("You must have a component in hand to book it.");
+            return;
+        }
+
+        try {
+            serverStub.createNewRequest(currentGameName, new BookComponentRequest(currentNickname));
+            displayMessage("Component booked successfully!");
+            componentInHand = null;
+            displayComponentInHand();
+
+            new Thread(() -> {
+                try {
+                    Thread.sleep(500);
+                    Platform.runLater(() -> refreshFullStateFromServer());
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+            }).start();
+        } catch (Exception e) {
+            displayError("Error booking component: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+
+    private void displayBookedComponents(List<ComponentData> bookedComponents) {
+        if (bookedComponentPane1 == null || bookedComponentPane2 == null) {
+            return;
+        }
+        
+        Platform.runLater(() -> {
+            bookedComponentPane1.getChildren().clear();
+            bookedComponentPane2.getChildren().clear();
+            
+            if (bookedComponents != null && !bookedComponents.isEmpty()) {
+                if (bookedComponents.size() > 0 && bookedComponents.get(0) != null) {
+                    ComponentData comp1 = bookedComponents.get(0);
+                    ImageView img1 = ComponentImageManager.getImageForComponent(comp1, 45, 45);
+                    img1.setOnMouseClicked(e -> handleBookedComponentClick(0));
+                    bookedComponentPane1.getChildren().add(img1);
+                }
+
+                if (bookedComponents.size() > 1 && bookedComponents.get(1) != null) {
+                    ComponentData comp2 = bookedComponents.get(1);
+                    ImageView img2 = ComponentImageManager.getImageForComponent(comp2, 45, 45);
+                    img2.setOnMouseClicked(e -> handleBookedComponentClick(1));
+                    bookedComponentPane2.getChildren().add(img2);
+                }
+            }
+        });
+    }
+
+    private void handleBookedComponentClick(int componentIndex) {
+        if (componentInHand != null) {
+            displayError("You already have a component in hand. Place it or leave it first.");
+            return;
+        }
+        
+        try {
+            serverStub.createNewRequest(currentGameName, new TakeBookedComponentRequest(currentNickname, componentIndex));
+            displayMessage("Took booked component. You can now place it.");
+        } catch (Exception e) {
+            displayError("Error taking booked component: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+
+    private void transitionWithType(Parent newRoot, String title, String transitionType) {
+        switch (transitionType.toLowerCase()) {
+            case "slide_left":
+                GUIView.slideTransitionToScene(newRoot, title, "left");
+                break;
+            case "slide_right":
+                GUIView.slideTransitionToScene(newRoot, title, "right");
+                break;
+            case "slide_up":
+                GUIView.slideTransitionToScene(newRoot, title, "up");
+                break;
+            case "slide_down":
+                GUIView.slideTransitionToScene(newRoot, title, "down");
+                break;
+            case "sophisticated":
+                GUIView.sophisticatedTransitionToScene(newRoot, title);
+                break;
+            case "fade":
+            default:
+                GUIView.transitionToScene(newRoot, title);
+                break;
+        }
     }
 }

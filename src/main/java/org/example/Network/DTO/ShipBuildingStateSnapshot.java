@@ -1,12 +1,12 @@
 package org.example.Network.DTO;
 
-import org.example.Network.DTO.Component.ComponentData;
-
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+
+import org.example.Network.DTO.Component.ComponentData;
 
 /**
  * DTO specifico per ShipBuildingState contenente tutti gli attributi necessari per la TUI

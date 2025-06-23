@@ -1,10 +1,14 @@
 [
   {
     "id": 38,
+    "name": "Stardust",
+    "imagePath": "/images/c_38.jpg",
     "level": 1
   },
   {
     "id": 39,
+    "name": "Stardust",
+    "imagePath": "/images/c_39.jpg",
     "level": 2
   }
 ]
