@@ -134,7 +134,7 @@ public class PopulateShipState extends GameState {
 
     @Override
     public String stateToString() {
-        return "Populate Ship State";
+        return "Populate Ship";
     }
 
     @Override

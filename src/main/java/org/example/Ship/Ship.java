@@ -2,6 +2,8 @@ package org.example.Ship;
 
 import java.awt.Color;
 import java.awt.Point;
+import java.beans.PropertyChangeListener;
+import java.beans.PropertyChangeSupport;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -10,14 +12,23 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Queue;
-import java.beans.PropertyChangeListener;
-import java.beans.PropertyChangeSupport;
 
-import org.example.Components.*;
+import org.example.Components.BatteryComponent;
+import org.example.Components.Cabine;
+import org.example.Components.CargoHold;
+import org.example.Components.Component;
+import org.example.Components.Empty;
+import org.example.Components.NotPlaceble;
+import org.example.Components.SingleCannon;
+import org.example.Components.SingleEngine;
+import org.example.Components.VitalSupport;
 import org.example.DataStructures.MutablePair;
-import static org.example.EnumerationType.ConnectionType.*;
-
 import org.example.EnumerationType.ConnectionType;
+import static org.example.EnumerationType.ConnectionType.DOUBLE;
+import static org.example.EnumerationType.ConnectionType.FUNCTION;
+import static org.example.EnumerationType.ConnectionType.SINGLE;
+import static org.example.EnumerationType.ConnectionType.SMOOTH;
+import static org.example.EnumerationType.ConnectionType.UNIVERSAL;
 import org.example.EnumerationType.Direction;
 
 public abstract class Ship{
@@ -535,55 +546,6 @@ public abstract class Ship{
         return purpleAlien;
     }
 
-//    public int getCargoColor(Color color) {
-//        int blueCargo = 0;
-//        List<MutablePair<Component, Point>> cargos = getComponentType(CargoHold.class);
-//
-//        for(MutablePair<Component, Point> p : cargos){
-//            CargoHold c = (CargoHold) p.getKey();
-//            for (Color co : c.getCargo()) {
-//                if (co == color) {
-//                    blueCargo++;
-//                }
-//            }
-//        }
-//        return blueCargo;
-//    }
-
-//    public String getDirectionShield() {
-//        boolean hasN = false, hasE = false, hasS = false, hasO = false;
-//        List<MutablePair<Component, Point>> shields = getComponentType(Shield.class);
-//
-//        for (MutablePair<Component, Point> p : shields) {
-//            Shield s = (Shield) p.getKey();
-//            if (s.getDir1() == 0 || s.getDir2() == 0) hasN = true;
-//            if (s.getDir1() == 1 || s.getDir2() == 1) hasE = true;
-//            if (s.getDir1() == 2 || s.getDir2() == 2) hasS = true;
-//            if (s.getDir1() == 3 || s.getDir2() == 3) hasO = true;
-//        }
-//
-//        String directionShield = "";
-//        if (hasN) directionShield += "N";
-//        if (hasS) directionShield += "S";
-//        if (hasE) directionShield += "E";
-//        if (hasO) directionShield += "O";
-//
-//        if(directionShield.isEmpty()){
-//            directionShield = "none";
-//        }
-//
-//        return directionShield;
-//    }
-//
-//    public void forceSetBookedComponent(int index, Component component) {
-//        if (index >= 0 && index < 2) {
-//            this.bookedComponents.set(index, component);
-//            if (component != null) {
-//                this.bookableComponent = Math.max(0, this.bookableComponent - 1);
-//            }
-//        }
-//    }
-
     public void forceSetComponent(int row, int col, Component component) {
         if (row >= 0 && row < shipMatrix.length && col >= 0 && col < shipMatrix[0].length) {
             this.shipMatrix[row][col] = component;
@@ -603,8 +565,37 @@ public abstract class Ship{
 
     public void removeComponent(int x, int y) {
         Component component = shipMatrix[x][y];
+        
+        // Rimuovi il componente dalla mappa dei tipi
+        if (component != null && component.getId() != -1 && component.getId() != -2) {
+            Point componentPosition = new Point(x, y);
+            List<MutablePair<Component, Point>> componentList = componentTypeLists.get(component.getClass());
+            if (componentList != null) {
+                componentList.removeIf(pair -> 
+                    pair.getKey().equals(component) && pair.getValue().equals(componentPosition));
+                
+                // Se la lista diventa vuota, rimuovila dalla mappa
+                if (componentList.isEmpty()) {
+                    componentTypeLists.remove(component.getClass());
+                }
+            }
+            
+            // Rimuovi dalla adjacency list
+            adjacencyList.remove(componentPosition);
+            
+            // Rimuovi questo punto dalle adjacency list di altri componenti
+            for (List<Point> adjacentPoints : adjacencyList.values()) {
+                adjacentPoints.remove(componentPosition);
+            }
+        }
+        
+        // Sostituisci il componente nella matrice con Empty
         shipMatrix[x][y] = new Empty(SMOOTH, SMOOTH, SMOOTH, SMOOTH, -2);
-        lostComponents.add(component);
+        
+        // Aggiungi ai componenti persi
+        if (component != null) {
+            lostComponents.add(component);
+        }
     }
 }
 

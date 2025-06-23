@@ -1,33 +1,40 @@
 package org.example.View.TUI.StateViews;
 
 import java.awt.Color;
-import java.util.List;
-import java.util.Map;
-import java.util.HashMap;
 import java.util.ArrayList;
 import java.util.Deque;
+import java.util.HashMap;
 import java.util.LinkedList;
+import java.util.List;
+import java.util.Map;
 
+import org.example.AdventureCard.AbandonedShip;
+import org.example.AdventureCard.AbandonedStation;
+import org.example.AdventureCard.AdventureCard;
+import org.example.AdventureCard.CombatZone;
+import org.example.AdventureCard.Epidemic;
+import org.example.AdventureCard.ExternalAttack.CannonFire;
+import org.example.AdventureCard.ExternalAttack.Meteor;
+import org.example.AdventureCard.MeteorSwarm;
+import org.example.AdventureCard.OpenSpace;
+import org.example.AdventureCard.Pirates;
+import org.example.AdventureCard.Planets;
+import org.example.AdventureCard.Slavers;
+import org.example.AdventureCard.Smugglers;
+import org.example.AdventureCard.StarDust;
 import org.example.Components.Component;
 import org.example.Game;
+import org.example.Network.DTO.AdventureCardData;
 import org.example.Network.DTO.Component.ComponentData;
 import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Network.DTO.ShipBuildingStateSnapshot;
 import org.example.Player;
 import org.example.Ship.Ship;
-import org.example.View.TUI.TUIRenderer;
-import org.example.View.TUI.TUIScreenBuffer;
-import org.example.Network.DTO.AdventureCardData;
-import org.example.View.TUI.ShipTUIView;
-
-// Import per le AdventureCard
-import org.example.AdventureCard.*;
-import org.example.AdventureCard.ExternalAttack.*;
-
-// Import per le AdventureCardTUIView
-import org.example.View.TUI.AdventureCardViews.*;
+import org.example.View.TUI.AdventureCardViews.AdventureCardTUIView;
 import org.example.View.TUI.ComponentViews.ComponentTUIView;
 import org.example.View.TUI.ShipTUIView;
+import org.example.View.TUI.TUIRenderer;
+import org.example.View.TUI.TUIScreenBuffer;
 
 public class ShipBuildingStateTUIView implements StateTUIView {
     private final Ship ship;
@@ -60,13 +67,32 @@ public class ShipBuildingStateTUIView implements StateTUIView {
         buffer.writeString(2, currentY, "=== SHIP CONSTRUCTION ===", TUIRenderer.COLOR_BRIGHT_CYAN);
         currentY += 2;
         
-        // Players ready count
-        int readyCount = 0;
-        int totalPlayers = game.getNumPlayers();
-        if (shipBuildingSnapshot != null) {
-            readyCount = shipBuildingSnapshot.getReadyPlayersCount();
+        // Players Ready con dettagli dei giocatori e le loro posizioni
+        StringBuilder readyMessage = new StringBuilder();
+        
+        if (shipBuildingSnapshot != null && shipBuildingSnapshot.getReadyPlayersPositions() != null) {
+            Map<String, Integer> readyPlayersMap = shipBuildingSnapshot.getReadyPlayersPositions();
+            int totalPlayers = game.getNumPlayers();
+            
+            readyMessage.append("Players Ready: ").append(readyPlayersMap.size()).append("/").append(totalPlayers);
+            
+            if (!readyPlayersMap.isEmpty()) {
+                readyMessage.append(" - Ready: ");
+                List<String> readyPlayersList = new ArrayList<>();
+                
+                for (Map.Entry<String, Integer> entry : readyPlayersMap.entrySet()) {
+                    String playerName = entry.getKey();
+                    Integer position = entry.getValue();
+                    readyPlayersList.add(playerName + " (pos " + position + ")");
+                }
+                
+                readyMessage.append(String.join(", ", readyPlayersList));
+            }
+        } else {
+            readyMessage.append("Players Ready: N/A");
         }
-        buffer.writeString(2, currentY, "Players Ready: " + readyCount + "/" + totalPlayers, TUIRenderer.COLOR_BRIGHT_YELLOW);
+        
+        buffer.writeString(2, currentY, readyMessage.toString(), TUIRenderer.COLOR_BRIGHT_YELLOW);
         currentY += 2;
 
         // Components section

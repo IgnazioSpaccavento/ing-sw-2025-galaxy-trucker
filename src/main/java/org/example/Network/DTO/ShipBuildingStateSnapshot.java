@@ -18,6 +18,7 @@ public class ShipBuildingStateSnapshot implements Serializable {
     private List<ComponentData> uncoveredComponents;
     private List<Integer> initialRanking; // Posizioni dei giocatori pronti
     private int readyPlayersCount; // Numero di giocatori che sono pronti
+    private Map<String, Integer> readyPlayersPositions; // Mappa nickname -> posizione nel ranking
     private boolean secondTimerFinished;
     private boolean thirdTimerStarted;
     private boolean timeOut;
@@ -43,6 +44,7 @@ public class ShipBuildingStateSnapshot implements Serializable {
         this.playerDeckView = new HashMap<>();
         this.playerViewingShip = new HashMap<>();
         this.playerShips = new HashMap<>();
+        this.readyPlayersPositions = new HashMap<>();
         this.componentsCount = 0;
         this.readyPlayersCount = 0;
         this.secondTimerFinished = false;
@@ -82,6 +84,14 @@ public class ShipBuildingStateSnapshot implements Serializable {
     
     public void setReadyPlayersCount(int readyPlayersCount) {
         this.readyPlayersCount = readyPlayersCount;
+    }
+    
+    public Map<String, Integer> getReadyPlayersPositions() {
+        return readyPlayersPositions != null ? readyPlayersPositions : new HashMap<>();
+    }
+    
+    public void setReadyPlayersPositions(Map<String, Integer> readyPlayersPositions) {
+        this.readyPlayersPositions = readyPlayersPositions;
     }
     
     public boolean isSecondTimerFinished() {

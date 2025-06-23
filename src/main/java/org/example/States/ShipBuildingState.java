@@ -27,10 +27,10 @@ import org.example.EnumerationType.ConnectionType;
 import static org.example.EnumerationType.ConnectionType.FUNCTION;
 import org.example.Game;
 import org.example.GameState;
-import org.example.Network.DTO.Component.ComponentData;
-import org.example.Network.DTO.Component.ComponentDataFactory;
 import org.example.Network.DTO.AdventureCardData;
 import org.example.Network.DTO.AdventureCardDataFactory;
+import org.example.Network.DTO.Component.ComponentData;
+import org.example.Network.DTO.Component.ComponentDataFactory;
 import org.example.Player;
 import org.example.Ship.Ship;
 import org.json.simple.parser.ParseException;
@@ -49,7 +49,7 @@ public class ShipBuildingState extends GameState {
     private boolean book = false;
     private List<List<Point>> shipPart;
     private boolean chooseShipPart = false;
-    private boolean removeMoment = false;
+    private List<Boolean> removeMoment;
 
     // Nuovi campi per gestire i deck
     private final Map<Integer, String> deckOwners = new HashMap<>(); // deckIndex -> playerNickname
@@ -67,6 +67,9 @@ public class ShipBuildingState extends GameState {
 
         uncoveredComponents = new ArrayList<>();
         initialRanking = new ArrayList<>(Collections.nCopies(game.getNumPlayers(), null));
+        
+        // Inizializza removeMoment come lista di boolean, uno per ogni giocatore
+        removeMoment = new ArrayList<>(Collections.nCopies(game.getNumPlayers(), false));
 
         if (game.getLevel() == 2) {
             startTimers();
@@ -140,17 +143,21 @@ public class ShipBuildingState extends GameState {
     }
 
     public void correctRanking(int i) {
-        if (i == initialRanking.size()) {
+        if (i >= initialRanking.size() - 1) {
             return;
         }
-        Player player = initialRanking.get(i + 1).getKey();
-        if (i == 0) {
-            initialRanking.set(i, new MutablePair<>(player, 5));
-        } else {
-            initialRanking.set(i, new MutablePair<>(player, 4 - i));
+        
+        // Verifica che l'elemento successivo esista e non sia null
+        if (i + 1 < initialRanking.size() && initialRanking.get(i + 1) != null) {
+            Player player = initialRanking.get(i + 1).getKey();
+            if (i == 0) {
+                initialRanking.set(i, new MutablePair<>(player, 5));
+            } else {
+                initialRanking.set(i, new MutablePair<>(player, 4 - i));
+            }
+            initialRanking.set(i + 1, null);
+            correctRanking(i + 1);
         }
-        initialRanking.set(i + 1, null);
-        correctRanking(i+1);
     }
 
     @Override
@@ -198,18 +205,31 @@ public class ShipBuildingState extends GameState {
             // Popola il ranking iniziale (chi è pronto)
             if (initialRanking != null) {
                 List<Integer> rankingData = new ArrayList<>();
-                int readyPlayersCount = 0;
-                for (org.example.DataStructures.MutablePair<Player, Integer> pair : initialRanking) {
-                    if (pair != null) {
-                        rankingData.add(pair.getValue());
-                        readyPlayersCount++;
-                    } else {
-                        rankingData.add(-1); // Indica posizione non occupata
+                List<String> playerNamesInRanking = new ArrayList<>();
+                
+                // Creiamo una mappa per associare ogni giocatore ready alla sua posizione
+                Map<String, Integer> readyPlayersWithPositions = new HashMap<>();
+                
+                // Conta i giocatori pronti filtrando i null
+                int readyCount = 0;
+                for (MutablePair<Player, Integer> playerPosition : initialRanking) {
+                    if (playerPosition != null) {
+                        String playerNickname = playerPosition.getKey().getNickname();
+                        Integer position = playerPosition.getValue();
+                        
+                        rankingData.add(position);
+                        playerNamesInRanking.add(playerNickname);
+                        readyPlayersWithPositions.put(playerNickname, position);
+                        readyCount++;
                     }
                 }
+                
+                System.out.println("Ready players count: " + readyCount);
+                System.out.println("Ready players mapping: " + readyPlayersWithPositions);
+                
                 shipBuildingSnapshot.setInitialRanking(rankingData);
-                shipBuildingSnapshot.setReadyPlayersCount(readyPlayersCount);
-                System.out.println("SERVER: " + readyPlayersCount + " players ready in ranking");
+                shipBuildingSnapshot.setReadyPlayersCount(readyCount);
+                shipBuildingSnapshot.setReadyPlayersPositions(readyPlayersWithPositions);
             }
             
             // Popola le informazioni sui timer
@@ -273,7 +293,7 @@ public class ShipBuildingState extends GameState {
         if (chooseShipPart) {
             throw new IllegalStateException("You have to choose a part of the ship now!");
         }
-        if (removeMoment) {
+        if (isPlayerInRemoveMoment(player)) {
             throw new IllegalStateException("You have to remove components now!");
         }
 
@@ -312,9 +332,20 @@ public class ShipBuildingState extends GameState {
 
     public void finishState() {
         for (MutablePair<Player, Integer> pair : initialRanking) {
-            manageShipError(pair.getKey());
+            if (pair != null) {
+                manageShipError(pair.getKey());
+            }
         }
-        game.setRanking(initialRanking);
+        
+        // Filtra gli elementi null prima di passare il ranking al game
+        List<MutablePair<Player, Integer>> filteredRanking = new ArrayList<>();
+        for (MutablePair<Player, Integer> pair : initialRanking) {
+            if (pair != null) {
+                filteredRanking.add(pair);
+            }
+        }
+        
+        game.setRanking(filteredRanking);
         try {
             game.setNewGameState(new PopulateShipState(game));
         } catch (Exception e) {
@@ -326,9 +357,6 @@ public class ShipBuildingState extends GameState {
     public void ready(Player player) {
         if (game.getLevel() == 2) {
             throw new IllegalStateException("Wrong State: ready not available in Ship Building in level 2");
-        }
-        if (removeMoment) {
-            throw new IllegalStateException("You have to remove components now!");
         }
         for (MutablePair<Player, Integer> pair : initialRanking) {
             if (pair != null && pair.getKey().equals(player)) {
@@ -354,22 +382,34 @@ public class ShipBuildingState extends GameState {
         game.forceSnapshotUpdate(player.getNickname(), "ready");
 
         if (!initialRanking.contains(null)) {
-            for (int i = 0; i < initialRanking.size(); i++) {
-                try {
-                    manageShipError(initialRanking.get(i).getKey());
-                } catch (IllegalArgumentException _) {
-                    initialRanking.set(i, null);
-                    correctRanking(i);
-                    removeMoment = true;
-                    game.fireTuiMessage(initialRanking.get(i).getKey().getNickname() + "Correct your ship!");
+            // Usa un approccio diverso: continua finché non ci sono più errori
+            boolean hasErrors = true;
+            while (hasErrors && !initialRanking.contains(null)) {
+                hasErrors = false;
+                for (int i = 0; i < initialRanking.size(); i++) {
+                    if (initialRanking.get(i) != null) {
+                        try {
+                            manageShipError(initialRanking.get(i).getKey());
+                        } catch (IllegalArgumentException _) {
+                            Player playerWithError = initialRanking.get(i).getKey();
+                            initialRanking.set(i, null);
+                            correctRanking(i);
+                            setPlayerRemoveMoment(playerWithError, true);
+                            game.fireTuiMessage(playerWithError.getNickname() + " Correct your ship!");
+                            hasErrors = true;
+                            break; // Esci dal loop e ricomincia la verifica
+                        }
+                    }
                 }
             }
-            game.setRanking(initialRanking);
 
-            try {
-                game.setNewGameState(new DrawCardState(game));
-            } catch (Exception e) {
-                game.fireTuiMessage("Error transitioning to next state: " + e.getMessage());
+            // Se tutti i giocatori rimanenti sono senza errori, procedi allo stato successivo
+            if (!initialRanking.contains(null)) {
+                try {
+                    game.setNewGameState(new DrawCardState(game));
+                } catch (Exception e) {
+                    game.fireTuiMessage("Error transitioning to next state: " + e.getMessage());
+                }
             }
         }
         support.firePropertyChange("playerReady", null, player);
@@ -383,7 +423,7 @@ public class ShipBuildingState extends GameState {
         if (chooseShipPart) {
             throw new IllegalStateException("You have to choose a part of the ship now!");
         }
-        if (removeMoment) {
+        if (isPlayerInRemoveMoment(player)) {
             throw new IllegalStateException("You have to remove components now!");
         }
 
@@ -423,7 +463,7 @@ public class ShipBuildingState extends GameState {
         if (chooseShipPart) {
             throw new IllegalStateException("You have to choose a part of the ship now!");
         }
-        if (removeMoment) {
+        if (isPlayerInRemoveMoment(player)) {
             throw new IllegalStateException("You have to remove components now!");
         }
 
@@ -464,7 +504,7 @@ public class ShipBuildingState extends GameState {
         if (chooseShipPart) {
             throw new IllegalStateException("You have to choose a part of the ship now!");
         }
-        if (removeMoment) {
+        if (isPlayerInRemoveMoment(player)) {
             throw new IllegalStateException("You have to remove components now!");
         }
 
@@ -503,7 +543,7 @@ public class ShipBuildingState extends GameState {
         if (chooseShipPart) {
             throw new IllegalStateException("You have to choose a part of the ship now!");
         }
-        if (removeMoment) {
+        if (isPlayerInRemoveMoment(player)) {
             throw new IllegalStateException("You have to remove components now!");
         }
 
@@ -543,7 +583,7 @@ public class ShipBuildingState extends GameState {
         if (chooseShipPart) {
             throw new IllegalStateException("You have to choose a part of the ship now!");
         }
-        if (removeMoment) {
+        if (isPlayerInRemoveMoment(player)) {
             throw new IllegalStateException("You have to remove components now!");
         }
 
@@ -583,7 +623,7 @@ public class ShipBuildingState extends GameState {
         if (chooseShipPart) {
             throw new IllegalStateException("You have to choose a part of the ship now!");
         }
-        if (removeMoment) {
+        if (isPlayerInRemoveMoment(player)) {
             throw new IllegalStateException("You have to remove components now!");
         }
 
@@ -614,7 +654,7 @@ public class ShipBuildingState extends GameState {
         if (!chooseShipPart) {
             throw new IllegalStateException("You don't have to choose a part of the ship now!");
         }
-        if (removeMoment) {
+        if (isPlayerInRemoveMoment(player)) {
             throw new IllegalStateException("You have to remove components now!");
         }
         if (choice < 0 || choice > shipPart.size()) {
@@ -635,7 +675,7 @@ public class ShipBuildingState extends GameState {
         if (chooseShipPart) {
             throw new IllegalStateException("You have to choose a part of the ship now!");
         }
-        if (removeMoment) {
+        if (isPlayerInRemoveMoment(player)) {
             throw new IllegalStateException("You have to remove components now!");
         }
 
@@ -684,7 +724,7 @@ public class ShipBuildingState extends GameState {
             throw new IllegalStateException("Wrong State: finishShip not available in Ship Building in level 2");
         }
 
-        if (!removeMoment) {
+        if (!isPlayerInRemoveMoment(player)) {
             throw new IllegalStateException("You can't remove a component now");
         }
 
@@ -707,11 +747,15 @@ public class ShipBuildingState extends GameState {
             ship.removeComponent(x, y);
         });
 
+        // Dopo aver rimosso il componente, esci dal remove moment
+        setPlayerRemoveMoment(player, false);
+        game.fireTuiMessage(player.getNickname() + " Component removed. You can now continue building your ship.");
+
         // Forza l'aggiornamento immediato degli snapshot
         game.notifyComponentsUpdated();
-        game.forceSnapshotUpdate(player.getNickname(), "throwComponent");
+        game.notifyAllViews("shipUpdated", player.getNickname());
+        game.forceSnapshotUpdate(player.getNickname(), "removeComponent");
         support.firePropertyChange("componentRemoved", null, player);
-
     }
 
     /**
@@ -723,7 +767,7 @@ public class ShipBuildingState extends GameState {
             System.err.println("Player is null in leaveDeck");
             return;
         }
-        if (removeMoment) {
+        if (isPlayerInRemoveMoment(player)) {
             throw new IllegalStateException("You have to remove components now!");
         }
 
@@ -757,7 +801,7 @@ public class ShipBuildingState extends GameState {
             System.err.println("Player is null in viewShip");
             return;
         }
-        if (removeMoment) {
+        if (isPlayerInRemoveMoment(player)) {
             throw new IllegalStateException("You have to remove components now!");
         }
 
@@ -803,7 +847,7 @@ public class ShipBuildingState extends GameState {
             System.err.println("Player is null in hideEnemyShip");
             return;
         }
-        if (removeMoment) {
+        if (isPlayerInRemoveMoment(player)) {
             throw new IllegalStateException("You have to remove components now!");
         }
 
@@ -832,7 +876,7 @@ public class ShipBuildingState extends GameState {
         if (chooseShipPart) {
             throw new IllegalStateException("You have to choose a part of the ship now!");
         }
-        if (removeMoment) {
+        if (isPlayerInRemoveMoment(player)) {
             throw new IllegalStateException("You have to remove components now!");
         }
 
@@ -936,7 +980,7 @@ public class ShipBuildingState extends GameState {
         if (chooseShipPart) {
             throw new IllegalStateException("You have to choose a part of the ship now!");
         }
-        if (removeMoment) {
+        if (isPlayerInRemoveMoment(player)) {
             throw new IllegalStateException("You have to remove components now!");
         }
 
@@ -1075,5 +1119,34 @@ public class ShipBuildingState extends GameState {
     @Override
     public void throwDices(Player player) {
         throw new IllegalStateException("Wrong State: throwDices not available in Ship Building");
+    }
+
+    /**
+     * Ottiene l'indice del giocatore nella lista dei giocatori connessi
+     */
+    private int getPlayerIndex(Player player) {
+        List<Player> connectedPlayers = game.getConnectedPlayersList();
+        for (int i = 0; i < connectedPlayers.size(); i++) {
+            if (connectedPlayers.get(i).getNickname().equals(player.getNickname())) {
+                return i;
+            }
+        }
+        throw new IllegalArgumentException("Player not found: " + player.getNickname());
+    }
+
+    /**
+     * Controlla se il giocatore specifico è in modalità rimozione componenti
+     */
+    private boolean isPlayerInRemoveMoment(Player player) {
+        int playerIndex = getPlayerIndex(player);
+        return removeMoment.get(playerIndex);
+    }
+
+    /**
+     * Imposta la modalità rimozione componenti per un giocatore specifico
+     */
+    private void setPlayerRemoveMoment(Player player, boolean value) {
+        int playerIndex = getPlayerIndex(player);
+        removeMoment.set(playerIndex, value);
     }
 }
