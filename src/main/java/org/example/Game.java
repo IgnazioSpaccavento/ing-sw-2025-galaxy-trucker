@@ -119,7 +119,8 @@ public class Game {
                         view.refreshView();
                         break;
                     default:
-                        System.out.println("Unknown event type: " + eventType);
+                        // Unknown event type - no action needed
+                        break;
                 }
             } catch (RemoteException e) {
                 System.err.println("Client disconnected during notification: " + e.getMessage());
@@ -192,10 +193,20 @@ public class Game {
     }
 
     public List<MutablePair<Player, Integer>> getRanking(){
+        System.out.println("DEBUG: getRanking called, returning " + (this.ranking != null ? this.ranking.size() : "null") + " players");
+        if (this.ranking != null && !this.ranking.isEmpty()) {
+            System.out.println("DEBUG: First player in ranking: " + this.ranking.getFirst().getKey().getNickname());
+        }
         return this.ranking;
     }
 
     public void setRanking(List<MutablePair<Player, Integer>> ranking){
+        System.out.println("DEBUG: setRanking called with " + (ranking != null ? ranking.size() : "null") + " players");
+        if (ranking != null) {
+            for (int i = 0; i < ranking.size(); i++) {
+                System.out.println("DEBUG: Player " + i + ": " + ranking.get(i).getKey().getNickname() + " at position " + ranking.get(i).getValue());
+            }
+        }
         this.ranking = ranking;
         notifyPlayerAction("SYSTEM", "rankingUpdated", "Ranking has been updated");
     }
@@ -628,5 +639,9 @@ public class Game {
         } catch (Exception e) {
             System.err.println("Error forcing snapshot update: " + e.getMessage());
         }
+    }
+
+    public boolean isGameInitialized() {
+        return gameInitialized;
     }
 }

@@ -14,6 +14,7 @@ import org.example.Components.DoubleCannon;
 import org.example.Components.DoubleEngine;
 import org.example.Game;
 import org.example.Network.DTO.GameStateSnapshot;
+import org.example.Network.DTO.AdventureCardDataFactory;
 import org.example.Player;
 
 public class ChooseToAttackState extends SlaversState {
@@ -60,7 +61,10 @@ public class ChooseToAttackState extends SlaversState {
 
     @Override
     public void populateStateSnapshot(GameStateSnapshot snapshot) {
-
+        if (card != null) {
+            org.example.Network.DTO.AdventureCardData cardData = AdventureCardDataFactory.createAdventureCardData(card);
+            snapshot.setSlaversCard(cardData);
+        }
     }
 
     @Override
@@ -122,6 +126,9 @@ public class ChooseToAttackState extends SlaversState {
 
     @Override
     public void removeCargo(Player player, Color color, CargoHold cargoHold) {throw new IllegalStateException("Wrong State");}
+
+    @Override
+    public void removeComponent(Player player, int x, int y) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void addCargo(Player player, Color color, CargoHold cargoHold) {throw new IllegalStateException("Wrong State");}

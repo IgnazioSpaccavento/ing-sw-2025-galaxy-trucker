@@ -76,6 +76,9 @@ public class CargoStation extends AbandonedStationState {
     }
 
     @Override
+    public void removeComponent(Player player, int x, int y) {throw new IllegalStateException("Wrong State");}
+
+    @Override
     public void viewShip(Player player, String playerName) {
         throw new IllegalStateException("Wrong State");
     }
@@ -88,6 +91,14 @@ public class CargoStation extends AbandonedStationState {
     @Override
     public String stateToString(){
         return "Cargo Station";
+    }
+
+    @Override
+    public void populateStateSnapshot(org.example.Network.DTO.GameStateSnapshot snapshot) {
+        if (card != null) {
+            org.example.Network.DTO.AdventureCardData cardData = org.example.Network.DTO.AdventureCardDataFactory.createAdventureCardData(card);
+            snapshot.setAbandonedStationCard(cardData);
+        }
     }
 
     @Override

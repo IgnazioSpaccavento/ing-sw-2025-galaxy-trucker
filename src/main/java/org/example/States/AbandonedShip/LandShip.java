@@ -18,6 +18,8 @@ import org.example.Game;
 import org.example.GameState;
 import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Player;
+import org.example.Network.DTO.AdventureCardData;
+import org.example.Network.DTO.AdventureCardDataFactory;
 
 public class LandShip extends AbandonedShipState {
     private final PropertyChangeSupport support = new PropertyChangeSupport(this);
@@ -27,7 +29,7 @@ public class LandShip extends AbandonedShipState {
     public LandShip(Game game, AbandonedShip card) {
         super(game);
         this.card = card;
-        currentPlayer = -1;
+        currentPlayer = 0;
         passPlayer = new ArrayList<>();
         playerWhoChoose = -1;
         moveToNextPlayer();
@@ -44,7 +46,19 @@ public class LandShip extends AbandonedShipState {
 
     @Override
     public void populateStateSnapshot(GameStateSnapshot snapshot) {
+        long startTime = System.currentTimeMillis();
+        try {
+            snapshot.setTimestamp(startTime);
 
+            if (card != null) {
+                AdventureCardData cardData = AdventureCardDataFactory.createAdventureCardData(card);
+                snapshot.setAbandonedShipCard(cardData);
+            }
+            long endTime = System.currentTimeMillis();
+        } catch (Exception e) {
+            System.err.println("ERROR: " + e.getMessage());
+            e.printStackTrace();
+        }
     }
 
     @Override
@@ -57,10 +71,19 @@ public class LandShip extends AbandonedShipState {
             throw new IllegalArgumentException(player.getNickname() + " is not your turn.");
         }
 
-        playerWhoChoose = game.getPlayerIndex(player);
+
+        game.processPlayerAction(player.getNickname(), "landShip", () -> {
+            playerWhoChoose = game.getPlayerIndex(player);
+
+            game.fireTuiMessage(player.getNickname() + " decided to land on the abandoned ship!");
+            game.notifyAllViews("playerAction", player.getNickname(), "landShip",
+                    player.getNickname() + " landed on the abandoned ship");
+        });
+
+        game.forceSnapshotUpdate(player.getNickname(), "landShip");
 
         setNextState();
-        support.firePropertyChange(null, null, null);
+        support.firePropertyChange("playerLanded", null, player);
     }
 
     @Override
@@ -78,16 +101,25 @@ public class LandShip extends AbandonedShipState {
             throw new IllegalArgumentException(player.getNickname() + ", you have already passed.");
         }
 
-        passPlayer.add(player);
+        game.processPlayerAction(player.getNickname(), "passLanding", () -> {
+            passPlayer.add(player);
+
+            game.fireTuiMessage(player.getNickname() + " has passed on landing.");
+            game.notifyAllViews("playerAction", player.getNickname(), "passLanding",
+                    player.getNickname() + " passed on landing");
+        });
+
+        game.forceSnapshotUpdate(player.getNickname(), "passLanding");
 
         if(allowedToChoose(player, currentPlayer)) {
             moveToNextPlayer();
         }
 
-        if (currentPlayer == game.getRanking().size()) {
+        if (currentPlayer >= game.getRanking().size()) {
             setNextState();
         }
-        support.firePropertyChange(null, null, null);
+
+        support.firePropertyChange("playerPassed", null, player);
     }
 
     private void moveToNextPlayer() {
@@ -110,6 +142,40 @@ public class LandShip extends AbandonedShipState {
             card.playCard(game);
         }
         card.nextState();
+    }
+
+    public int getCurrentPlayer() {
+        return currentPlayer;
+    }
+
+    public List<Player> getPassedPlayers() {
+        return new ArrayList<>(passPlayer);
+    }
+
+    public boolean hasPlayerPassed(Player player) {
+        return passPlayer.contains(player);
+    }
+
+    public boolean isPlayerTurn(Player player) {
+        return allowedToChoose(player, currentPlayer);
+    }
+
+    public boolean hasSomeoneChosen() {
+        return playerWhoChoose != -1;
+    }
+
+    public Player getPlayerWhoChose() {
+        if (playerWhoChoose >= 0 && playerWhoChoose < game.getRanking().size()) {
+            return game.getRanking().get(playerWhoChoose).getKey();
+        }
+        return null;
+    }
+
+    public Player getCurrentPlayerObject() {
+        if (currentPlayer >= 0 && currentPlayer < game.getRanking().size()) {
+            return game.getRanking().get(currentPlayer).getKey();
+        }
+        return null;
     }
 
     @Override
@@ -205,6 +271,9 @@ public class LandShip extends AbandonedShipState {
 
     @Override
     public void removeCargo(Player player, Color color, CargoHold cargoHold) {throw new IllegalStateException("Wrong State");}
+
+    @Override
+    public void removeComponent(Player player, int x, int y) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void shiftClockWise90(Player player) {

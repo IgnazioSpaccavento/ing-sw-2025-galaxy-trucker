@@ -123,4 +123,36 @@ public class Pirates extends AdventureCard {
     public int getCurrentPlayer() {return this.currentPlayer;}
 
     public List<CannonFire> getFire() {return fire;}
+
+    public int getCannonStrength() {
+        return cannonStrength;
+    }
+
+    public int getCredit() {
+        return credit;
+    }
+
+    public int getLostDays() {
+        return lostDays;
+    }
+
+    @Override
+    public Map<String, Object> createSpecificData() {
+        Map<String, Object> specificData = new HashMap<>();
+        specificData.put("cannonStrength", this.cannonStrength);
+        specificData.put("credit", this.credit);
+        specificData.put("lostDays", this.lostDays);
+        
+        // Converte la lista di CannonFire in una rappresentazione serializzabile
+        List<Map<String, Object>> fireData = new ArrayList<>();
+        for (CannonFire fire : this.fire) {
+            Map<String, Object> fireMap = new HashMap<>();
+            fireMap.put("dimension", fire.getDimension().toString());
+            fireMap.put("direction", fire.getDirection().toString());
+            fireData.add(fireMap);
+        }
+        specificData.put("fire", fireData);
+        
+        return specificData;
+    }
 }

@@ -85,7 +85,10 @@ public class DefeatSlaversState extends SlaversState{
 
     @Override
     public void populateStateSnapshot(GameStateSnapshot snapshot) {
-
+        if (card != null) {
+            org.example.Network.DTO.AdventureCardData cardData = org.example.Network.DTO.AdventureCardDataFactory.createAdventureCardData(card);
+            snapshot.setSlaversCard(cardData);
+        }
     }
 
     @Override
@@ -156,6 +159,9 @@ public class DefeatSlaversState extends SlaversState{
 
     @Override
     public void removeCargo(Player player, Color color, CargoHold cargoHold) {throw new IllegalStateException("Wrong State");}
+
+    @Override
+    public void removeComponent(Player player, int x, int y) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void shiftClockWise90(Player player) {throw new IllegalStateException("Wrong State");}

@@ -23,10 +23,24 @@ public class GameStateSnapshot implements Serializable {
     private ComponentData tookComponent;
     private List<ComponentData> uncoveredComponents;
     private int decksCount;
+
     private ShipBuildingStateSnapshot shipBuildingStateSnapshot;
+    private PopulateShipStateSnapshot populateShipStateSnapshot;
+
     private boolean forceUpdate;
     private String lastAction;
     private String lastActionPlayer;
+    private AdventureCardData abandonedShipCard;
+    private AdventureCardData abandonedStationCard;
+    private AdventureCardData combatZoneCard;
+    private AdventureCardData meteorSwarmCard;
+    private AdventureCardData piratesCard;
+    private AdventureCardData slaversCard;
+    private AdventureCardData smugglersCard;
+    private AdventureCardData planetsCard;
+    private AdventureCardData openSpaceCard;
+    private AdventureCardData epidemicCard;
+    private AdventureCardData starDustCard;
 
     public GameStateSnapshot() {
         this.otherPlayersShips = new HashMap<>();
@@ -154,6 +168,14 @@ public class GameStateSnapshot implements Serializable {
         this.shipBuildingStateSnapshot = shipBuildingStateSnapshot;
     }
 
+    public PopulateShipStateSnapshot getPopulateShipStateSnapshot() {
+        return populateShipStateSnapshot;
+    }
+
+    public void setPopulateShipStateSnapshot(PopulateShipStateSnapshot populateShipStateSnapshot) {
+        this.populateShipStateSnapshot = populateShipStateSnapshot;
+    }
+
     public boolean isForceUpdate() {
         return forceUpdate;
     }
@@ -176,6 +198,94 @@ public class GameStateSnapshot implements Serializable {
 
     public void setLastActionPlayer(String lastActionPlayer) {
         this.lastActionPlayer = lastActionPlayer;
+    }
+
+    public AdventureCardData getAbandonedShipCard() {
+        return abandonedShipCard;
+    }
+
+    public void setAbandonedShipCard(AdventureCardData abandonedShipCard) {
+        this.abandonedShipCard = abandonedShipCard;
+    }
+
+    public AdventureCardData getAbandonedStationCard() {
+        return abandonedStationCard;
+    }
+
+    public void setAbandonedStationCard(AdventureCardData abandonedStationCard) {
+        this.abandonedStationCard = abandonedStationCard;
+    }
+
+    public AdventureCardData getCombatZoneCard() {
+        return combatZoneCard;
+    }
+
+    public void setCombatZoneCard(AdventureCardData combatZoneCard) {
+        this.combatZoneCard = combatZoneCard;
+    }
+
+    public AdventureCardData getMeteorSwarmCard() {
+        return meteorSwarmCard;
+    }
+
+    public void setMeteorSwarmCard(AdventureCardData meteorSwarmCard) {
+        this.meteorSwarmCard = meteorSwarmCard;
+    }
+
+    public AdventureCardData getPiratesCard() {
+        return piratesCard;
+    }
+
+    public void setPiratesCard(AdventureCardData piratesCard) {
+        this.piratesCard = piratesCard;
+    }
+
+    public AdventureCardData getSlaversCard() {
+        return slaversCard;
+    }
+
+    public void setSlaversCard(AdventureCardData slaversCard) {
+        this.slaversCard = slaversCard;
+    }
+
+    public AdventureCardData getSmugglersCard() {
+        return smugglersCard;
+    }
+
+    public void setSmugglersCard(AdventureCardData smugglersCard) {
+        this.smugglersCard = smugglersCard;
+    }
+
+    public AdventureCardData getPlanetsCard() {
+        return planetsCard;
+    }
+
+    public void setPlanetsCard(AdventureCardData planetsCard) {
+        this.planetsCard = planetsCard;
+    }
+
+    public AdventureCardData getOpenSpaceCard() {
+        return openSpaceCard;
+    }
+
+    public void setOpenSpaceCard(AdventureCardData openSpaceCard) {
+        this.openSpaceCard = openSpaceCard;
+    }
+
+    public AdventureCardData getEpidemicCard() {
+        return epidemicCard;
+    }
+
+    public void setEpidemicCard(AdventureCardData epidemicCard) {
+        this.epidemicCard = epidemicCard;
+    }
+
+    public AdventureCardData getStarDustCard() {
+        return starDustCard;
+    }
+
+    public void setStarDustCard(AdventureCardData starDustCard) {
+        this.starDustCard = starDustCard;
     }
 
     /**

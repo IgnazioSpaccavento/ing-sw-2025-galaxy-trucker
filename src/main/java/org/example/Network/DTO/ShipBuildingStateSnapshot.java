@@ -17,6 +17,7 @@ public class ShipBuildingStateSnapshot implements Serializable {
     private int componentsCount;
     private List<ComponentData> uncoveredComponents;
     private List<Integer> initialRanking; // Posizioni dei giocatori pronti
+    private int readyPlayersCount; // Numero di giocatori che sono pronti
     private boolean secondTimerFinished;
     private boolean thirdTimerStarted;
     private boolean timeOut;
@@ -26,10 +27,12 @@ public class ShipBuildingStateSnapshot implements Serializable {
     // Nuovi campi per gestire i deck visualizzati
     private Map<Integer, String> deckOwners; // Mappa deck index -> nickname giocatore
     private Map<String, Integer> playerViewingDeck; // Mappa nickname -> deck index
-    private Map<String, List<String>> playerDeckView; // Mappa nickname -> contenuto deck
+    private Map<String, List<AdventureCardData>> playerDeckView; // Mappa nickname -> contenuto deck (DTO)
     
     // Campo per gestire la visualizzazione delle navi nemiche
     private Map<String, String> playerViewingShip; // Mappa nickname -> nickname nave visualizzata
+    
+    private Map<String, PlayerShipData> playerShips;
     
     public ShipBuildingStateSnapshot() {
         this.uncoveredComponents = new ArrayList<>();
@@ -39,7 +42,9 @@ public class ShipBuildingStateSnapshot implements Serializable {
         this.playerViewingDeck = new HashMap<>();
         this.playerDeckView = new HashMap<>();
         this.playerViewingShip = new HashMap<>();
+        this.playerShips = new HashMap<>();
         this.componentsCount = 0;
+        this.readyPlayersCount = 0;
         this.secondTimerFinished = false;
         this.thirdTimerStarted = false;
         this.timeOut = false;
@@ -69,6 +74,14 @@ public class ShipBuildingStateSnapshot implements Serializable {
     
     public void setInitialRanking(List<Integer> initialRanking) {
         this.initialRanking = initialRanking != null ? initialRanking : new ArrayList<>();
+    }
+    
+    public int getReadyPlayersCount() {
+        return readyPlayersCount;
+    }
+    
+    public void setReadyPlayersCount(int readyPlayersCount) {
+        this.readyPlayersCount = readyPlayersCount;
     }
     
     public boolean isSecondTimerFinished() {
@@ -128,11 +141,11 @@ public class ShipBuildingStateSnapshot implements Serializable {
         this.playerViewingDeck = playerViewingDeck != null ? playerViewingDeck : new HashMap<>();
     }
     
-    public Map<String, List<String>> getPlayerDeckView() {
+    public Map<String, List<AdventureCardData>> getPlayerDeckView() {
         return playerDeckView;
     }
     
-    public void setPlayerDeckView(Map<String, List<String>> playerDeckView) {
+    public void setPlayerDeckView(Map<String, List<AdventureCardData>> playerDeckView) {
         this.playerDeckView = playerDeckView != null ? playerDeckView : new HashMap<>();
     }
     
@@ -144,12 +157,26 @@ public class ShipBuildingStateSnapshot implements Serializable {
         this.playerViewingShip = playerViewingShip != null ? playerViewingShip : new HashMap<>();
     }
     
+    public Map<String, PlayerShipData> getPlayerShips() {
+        return playerShips;
+    }
+
+    public void setPlayerShips(Map<String, PlayerShipData> playerShips) {
+        this.playerShips = playerShips != null ? playerShips : new HashMap<>();
+    }
+
+    public PlayerShipData getPlayerShipData(String nickname) {
+        if (playerShips == null) return null;
+        return playerShips.get(nickname);
+    }
+    
     @Override
     public String toString() {
         return "ShipBuildingStateSnapshot{" +
                 "componentsCount=" + componentsCount +
                 ", uncoveredComponents=" + uncoveredComponents.size() +
                 ", initialRanking=" + initialRanking +
+                ", readyPlayersCount=" + readyPlayersCount +
                 ", secondTimerFinished=" + secondTimerFinished +
                 ", thirdTimerStarted=" + thirdTimerStarted +
                 ", timeOut=" + timeOut +
@@ -159,6 +186,7 @@ public class ShipBuildingStateSnapshot implements Serializable {
                 ", playerViewingDeck=" + playerViewingDeck +
                 ", playerDeckView=" + playerDeckView.keySet() +
                 ", playerViewingShip=" + playerViewingShip +
+                ", playerShips=" + playerShips +
                 '}';
     }
 } 

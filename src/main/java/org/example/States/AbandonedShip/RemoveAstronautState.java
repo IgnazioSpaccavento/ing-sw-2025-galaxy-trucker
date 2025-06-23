@@ -16,6 +16,8 @@ import org.example.Components.DoubleEngine;
 import org.example.Game;
 import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Player;
+import org.example.Network.DTO.AdventureCardData;
+import org.example.Network.DTO.AdventureCardDataFactory;
 
 public class RemoveAstronautState extends AbandonedShipState {
     private final PropertyChangeSupport support = new PropertyChangeSupport(this);
@@ -40,7 +42,20 @@ public class RemoveAstronautState extends AbandonedShipState {
 
     @Override
     public void populateStateSnapshot(GameStateSnapshot snapshot) {
+        long startTime = System.currentTimeMillis();
+        try {
+            snapshot.setTimestamp(startTime);
 
+            if (card != null) {
+                AdventureCardData cardData = AdventureCardDataFactory.createAdventureCardData(card);
+                snapshot.setAbandonedShipCard(cardData);
+            }
+
+            long endTime = System.currentTimeMillis();
+        } catch (Exception e) {
+            System.err.println("ERROR: " + e.getMessage());
+            e.printStackTrace();
+        }
     }
 
     @Override
@@ -48,17 +63,27 @@ public class RemoveAstronautState extends AbandonedShipState {
         if(!allowedToChoose(player, playerWhoChoose)){
             throw new IllegalArgumentException(player.getNickname() + " hasn't landed.");
         }
-        if(astronautRemoved == card.getNumNeededAstronaut()) {
+
+        if(astronautRemoved != card.getNumNeededAstronaut()) {
+            throw new IllegalStateException(player.getNickname() + " hasn't removed enough astronauts.");
+        }
+
+        game.processPlayerAction(player.getNickname(), "confirmAstronautRemoval", () -> {
             for(Cabine c : tempAstronauts.keySet()) {
                 c.removeAstronaut(tempAstronauts.get(c));
             }
             card.giveCredit(player);
             game.stepBack(player, card.getLostDays());
-            card.nextState();
-        }else{
-            throw new IllegalStateException(player.getNickname() + " hasn't removed enough astronauts.");
-        }
-        support.firePropertyChange(null, null, null);
+
+            game.fireTuiMessage(player.getNickname() + " has successfully completed the abandoned ship mission!");
+            game.notifyAllViews("playerAction", player.getNickname(), "completedAbandonedShip",
+                    player.getNickname() + " completed the abandoned ship mission");
+        });
+
+        game.forceSnapshotUpdate(player.getNickname(), "confirmAstronautRemoval");
+
+        card.nextState();
+        support.firePropertyChange("missionCompleted", null, player);
     }
 
     @Override
@@ -66,17 +91,47 @@ public class RemoveAstronautState extends AbandonedShipState {
         if(!allowedToChoose(player, playerWhoChoose)){
             throw new IllegalArgumentException(player.getNickname() + " hasn't landed.");
         }
-        if (!tempAstronauts.containsKey(cabine)) {
-            tempAstronauts.put(cabine, 0);
+        game.processPlayerAction(player.getNickname(), "chooseCabine", () -> {
+            if (!tempAstronauts.containsKey(cabine)) {
+                tempAstronauts.put(cabine, 0);
+            }
+
+            if(cabine.getNumAstronauts() == tempAstronauts.get(cabine)) {
+                astronautRemoved -= tempAstronauts.get(cabine);
+                tempAstronauts.put(cabine, 0);
+                game.fireTuiMessage(player.getNickname() + " reset astronaut removal from cabin");
+            } else {
+                astronautRemoved++;
+                tempAstronauts.put(cabine, tempAstronauts.get(cabine) + 1);
+                game.fireTuiMessage(player.getNickname() + " selected astronaut for removal from cabin");
+            }
+            game.notifyAllViews("playerAction", player.getNickname(), "chooseCabine", "Astronaut selection updated");
+        });
+        game.forceSnapshotUpdate(player.getNickname(), "chooseCabine");
+        support.firePropertyChange("cabineChosen", null, cabine);
+    }
+
+    public int getAstronautRemoved() {
+        return astronautRemoved;
+    }
+
+    public int getAstronautNeeded() {
+        return card != null ? card.getNumNeededAstronaut() : 0;
+    }
+
+    public HashMap<Cabine, Integer> getTempAstronauts() {
+        return new HashMap<>(tempAstronauts);
+    }
+
+    public boolean isRemovalComplete() {
+        return card != null && astronautRemoved == card.getNumNeededAstronaut();
+    }
+
+    public Player getPlayerWhoChose() {
+        if (playerWhoChoose >= 0 && playerWhoChoose < game.getRanking().size()) {
+            return game.getRanking().get(playerWhoChoose).getKey();
         }
-        if(cabine.getNumAstronauts() == tempAstronauts.get(cabine)) {
-            astronautRemoved -= tempAstronauts.get(cabine);
-            tempAstronauts.put(cabine, 0);
-        }else{
-            astronautRemoved++;
-            tempAstronauts.put(cabine, tempAstronauts.get(cabine) + 1);
-        }
-        support.firePropertyChange(null, null, null);
+        return null;
     }
 
     @Override
@@ -172,6 +227,9 @@ public class RemoveAstronautState extends AbandonedShipState {
 
     @Override
     public void removeCargo(Player player, Color color, CargoHold cargoHold) {throw new IllegalStateException("Wrong State");}
+
+    @Override
+    public void removeComponent(Player player, int x, int y) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void shiftClockWise90(Player player) {

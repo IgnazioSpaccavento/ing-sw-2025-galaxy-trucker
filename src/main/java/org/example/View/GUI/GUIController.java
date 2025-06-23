@@ -17,6 +17,7 @@ import org.example.Game;
 import org.example.Network.Client.RMIClient;
 import org.example.Network.Client.TCPClient;
 import org.example.Network.Client.VirtualView;
+import org.example.Network.DTO.AdventureCardData;
 import org.example.Network.DTO.Component.CabineData;
 import org.example.Network.DTO.Component.ComponentData;
 import org.example.Network.DTO.GameStateSnapshot;
@@ -2293,7 +2294,7 @@ public class GUIController implements ViewController, PropertyChangeListener {
     private String getDeckImagePath(int deckIndex) {
         return "/images/GT-cards_I_IT_0121.jpg";
     }
-    private void showDeckCardsModal(int deckIndex, List<String> cardNames) {
+    private void showDeckCardsModal(int deckIndex, List<AdventureCardData> cardNames) {
         if (cardNames == null || cardNames.isEmpty()) {
             displayMessage("No cards in this deck.");
             return;
@@ -2310,12 +2311,12 @@ public class GUIController implements ViewController, PropertyChangeListener {
         HBox cardsBox = new HBox(20);
         cardsBox.setAlignment(Pos.CENTER);
 
-        for (String cardName : cardNames) {
+        for (AdventureCardData cardName : cardNames) {
             VBox cardContainer = new VBox(5);
             cardContainer.setAlignment(Pos.CENTER);
             cardContainer.setStyle("-fx-background-color: #333; -fx-padding: 10; -fx-border-color: white; -fx-border-width: 1;");
 
-            Integer cardId = org.example.GameStartHelpers.CardLoader.getCardIdByName(cardName);
+            Integer cardId = org.example.GameStartHelpers.CardLoader.getCardIdByName(AdventureCardData);
             String imagePath = null;
             if (cardId != null) {
                 imagePath = "/images/c_" + cardId + ".jpg";
@@ -2374,9 +2375,9 @@ public class GUIController implements ViewController, PropertyChangeListener {
 
         if (ownerNickname != null && ownerNickname.equals(currentNickname)) {
             if (currentSnapshot != null && currentSnapshot.getShipBuildingStateSnapshot() != null) {
-                Map<String, List<String>> playerDeckView = currentSnapshot.getShipBuildingStateSnapshot().getPlayerDeckView();
+                Map<String, List<AdventureCardData>> playerDeckView = currentSnapshot.getShipBuildingStateSnapshot().getPlayerDeckView();
                 if (playerDeckView != null && playerDeckView.containsKey(currentNickname)) {
-                    List<String> cardNames = playerDeckView.get(currentNickname);
+                    List<AdventureCardData> cardNames = playerDeckView.get(currentNickname);
                     showDeckCardsModal(deckIndex, cardNames);
                 }
             }
@@ -2402,9 +2403,9 @@ public class GUIController implements ViewController, PropertyChangeListener {
                     if (viewingDeckMap != null && viewingDeckMap.containsKey(currentNickname)) {
                         Integer currentDeck = viewingDeckMap.get(currentNickname);
 
-                        Map<String, List<String>> deckViewMap = shipBuildingSnapshot.getPlayerDeckView();
+                        Map<String, List<AdventureCardData>> deckViewMap = shipBuildingSnapshot.getPlayerDeckView();
                         if (deckViewMap != null && deckViewMap.containsKey(currentNickname)) {
-                            List<String> cardNames = deckViewMap.get(currentNickname);
+                            List<AdventureCardData> cardNames = deckViewMap.get(currentNickname);
                             showDeckCardsModal(currentDeck, cardNames);
                             return;
                         }

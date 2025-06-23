@@ -6,7 +6,7 @@ import org.example.Components.Component;
 /**
  * DTO specifico per BatteryComponent
  */
-public class BatteryComponentData extends ComponentData {
+public class    BatteryComponentData extends ComponentData {
     private static final long serialVersionUID = 1L;
     
     private int batteryCapacity;
