@@ -2,16 +2,13 @@ package org.example.View.TUI;
 
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
+import java.util.ArrayList;
+import java.util.List;
+
 import org.example.Components.Component;
 import org.example.Player;
 import org.example.Ship.Ship;
 import org.example.View.TUI.ComponentViews.ComponentTUIView;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import org.example.EnumerationType.ConnectionType;
-import org.example.EnumerationType.Direction;
 
 public class ShipTUIView implements PropertyChangeListener {
     private final Ship ship;
@@ -102,15 +99,22 @@ public class ShipTUIView implements PropertyChangeListener {
                     hasCargo = true;
                     org.example.Components.CargoHold cargo = (org.example.Components.CargoHold) matrix[i][j];
                     sb.append(String.format("    - Pos(%d,%d): ", i, j));
+                    
+                    // Aggiungi informazioni su specialità e capacità
+                    if (cargo.getSpecial()) {
+                        sb.append("Special ");
+                    }
+                    sb.append(String.format("Capacity: %d/%d", cargo.getCargo().size(), cargo.getSize()));
+                    
                     if (cargo.getCargo().isEmpty()) {
-                        sb.append("Empty\n");
+                        sb.append(" - Empty\n");
                     } else {
                         String cargoSummary = cargo.getCargo().stream()
                             .collect(java.util.stream.Collectors.groupingBy(e -> e, java.util.stream.Collectors.counting()))
                             .entrySet().stream()
                             .map(entry -> String.format("%s x%d", getColorEmoji(entry.getKey()), entry.getValue()))
                             .collect(java.util.stream.Collectors.joining(", "));
-                        sb.append(cargoSummary).append("\n");
+                        sb.append(" - Contents: ").append(cargoSummary).append("\n");
                     }
                 }
             }
@@ -121,18 +125,28 @@ public class ShipTUIView implements PropertyChangeListener {
 
         // --- Batteries ---
         sb.append("  🔋 Batteries:\n");
+        boolean hasBatteries = false;
         int totalBattery = 0;
         for (int i = 0; i < matrix.length; i++) {
             for (int j = 0; j < matrix[i].length; j++) {
                 if (matrix[i][j] instanceof org.example.Components.BatteryComponent) {
-                    totalBattery += ((org.example.Components.BatteryComponent) matrix[i][j]).getAvailability();
+                    hasBatteries = true;
+                    org.example.Components.BatteryComponent battery = (org.example.Components.BatteryComponent) matrix[i][j];
+                    int availability = battery.getAvailability();
+                    totalBattery += availability;
+                    sb.append(String.format("    - Pos(%d,%d): ⚡x%d", i, j, availability));
+                    sb.append("\n");
                 }
             }
         }
-        sb.append("    - Total Units: ").append(totalBattery).append("\n");
+        if (!hasBatteries) {
+            sb.append("    - None\n");
+        } else {
+            sb.append(String.format("    - Total Units: %d\n", totalBattery));
+        }
 
         // --- Shields ---
-        sb.append("  🛡️ Shields:\n");
+        sb.append(" 🪖  Shields:\n");
         java.util.Set<Integer> allDirections = new java.util.HashSet<>();
         for (int i = 0; i < matrix.length; i++) {
             for (int j = 0; j < matrix[i].length; j++) {
@@ -285,3 +299,4 @@ public class ShipTUIView implements PropertyChangeListener {
         return shipDisplay.toString();
     }
 }
+
