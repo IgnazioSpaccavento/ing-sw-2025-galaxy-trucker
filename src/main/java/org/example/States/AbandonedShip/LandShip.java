@@ -54,7 +54,8 @@ public class LandShip extends AbandonedShipState {
                 AdventureCardData cardData = AdventureCardDataFactory.createAdventureCardData(card);
                 snapshot.setAbandonedShipCard(cardData);
             }
-            long endTime = System.currentTimeMillis();
+
+            System.currentTimeMillis();
         } catch (Exception e) {
             System.err.println("ERROR: " + e.getMessage());
             e.printStackTrace();
@@ -74,10 +75,8 @@ public class LandShip extends AbandonedShipState {
 
         game.processPlayerAction(player.getNickname(), "landShip", () -> {
             playerWhoChoose = game.getPlayerIndex(player);
-
             game.fireTuiMessage(player.getNickname() + " decided to land on the abandoned ship!");
-            game.notifyAllViews("playerAction", player.getNickname(), "landShip",
-                    player.getNickname() + " landed on the abandoned ship");
+            game.notifyAllViews("playerAction", player.getNickname(), "landShip", player.getNickname() + " landed on the abandoned ship");
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "landShip");
@@ -133,15 +132,7 @@ public class LandShip extends AbandonedShipState {
     }
 
     private void setNextState(){
-        RemoveAstronautState removeAstronaut = new RemoveAstronautState(game, card);
-        if(playerWhoChoose != -1) {
-            removeAstronaut.setPlayerWhoChoose(playerWhoChoose);
-            Deque<GameState> phases = card.getPhases();
-            phases.addFirst(removeAstronaut);
-            card.setPhases(phases);
-            card.playCard(game);
-        }
-        card.nextState();
+        ((AbandonedShip) card).onLandShipFinished(playerWhoChoose != -1, playerWhoChoose);
     }
 
     public int getCurrentPlayer() {

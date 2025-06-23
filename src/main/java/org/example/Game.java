@@ -193,20 +193,10 @@ public class Game {
     }
 
     public List<MutablePair<Player, Integer>> getRanking(){
-        System.out.println("DEBUG: getRanking called, returning " + (this.ranking != null ? this.ranking.size() : "null") + " players");
-        if (this.ranking != null && !this.ranking.isEmpty()) {
-            System.out.println("DEBUG: First player in ranking: " + this.ranking.getFirst().getKey().getNickname());
-        }
         return this.ranking;
     }
 
     public void setRanking(List<MutablePair<Player, Integer>> ranking){
-        System.out.println("DEBUG: setRanking called with " + (ranking != null ? ranking.size() : "null") + " players");
-        if (ranking != null) {
-            for (int i = 0; i < ranking.size(); i++) {
-                System.out.println("DEBUG: Player " + i + ": " + ranking.get(i).getKey().getNickname() + " at position " + ranking.get(i).getValue());
-            }
-        }
         this.ranking = ranking;
         notifyPlayerAction("SYSTEM", "rankingUpdated", "Ranking has been updated");
     }
@@ -595,9 +585,24 @@ public class Game {
 
             notifyPlayerAction(playerNick, action, "Action completed successfully");
 
-            if (action.contains("Component") || action.equals("putComponent") ||
-                    action.equals("takeComponent") || action.equals("bookComponent") ||
-                    action.equals("leaveComponent") || action.equals("shiftComponent")) {
+            if (
+                action.contains("Component") ||
+                action.equals("putComponent") ||
+                action.equals("takeComponent") ||
+                action.equals("bookComponent") ||
+                action.equals("leaveComponent") ||
+                action.equals("shiftComponent") ||
+                action.equals("landShip") ||
+                action.equals("passLanding") ||
+                action.equals("confirmAstronautRemoval") ||
+                action.equals("chooseCabine") ||
+                action.equals("ready") ||
+                action.equals("stepForward") ||
+                action.equals("stepBack") ||
+                action.equals("choosePartShip") ||
+                action.equals("choosePlanet") ||
+                action.equals("completedAbandonedShip")
+            ) {
                 notifyShipUpdated(playerNick);
             }
 

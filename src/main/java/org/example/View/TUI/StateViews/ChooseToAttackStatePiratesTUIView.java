@@ -43,9 +43,8 @@ public class ChooseToAttackStatePiratesTUIView implements StateTUIView {
         currentY++;
 
         // Calcola la posizione per la carta (metà destra in alto)
-        int cardStartX = screenWidth / 2 + 2;
-        int cardStartY = startY + 1;
-
+        int rightCol = screenWidth / 2 + 2;
+        int ry = startY + 1;
         // Renderizza la carta Pirates se disponibile
         if (gameSnapshot != null && gameSnapshot.getPiratesCard() != null) {
             org.example.Network.DTO.AdventureCardData cardData = gameSnapshot.getPiratesCard();
@@ -61,8 +60,9 @@ public class ChooseToAttackStatePiratesTUIView implements StateTUIView {
                 PiratesTUIView cardView = new PiratesTUIView();
                 String cardArt = cardView.renderCard(tempCard);
                 String[] cardLines = cardArt.split("\\r?\\n");
-                for (int i = 0; i < cardLines.length && cardStartY + i < maxY; i++) {
-                    buffer.writeString(cardStartX, cardStartY + i, cardLines[i], TUIRenderer.COLOR_WHITE);
+                for (String line : cardLines) {
+                    if (ry >= maxY) break;
+                    buffer.writeString(rightCol, ry++, line, TUIRenderer.COLOR_WHITE);
                 }
             }
         } else if (game != null && game.getCurrState() instanceof org.example.States.Pirates.PiratesState) {
@@ -74,12 +74,23 @@ public class ChooseToAttackStatePiratesTUIView implements StateTUIView {
                     PiratesTUIView cardView = new PiratesTUIView();
                     String cardArt = cardView.renderCard(card);
                     String[] cardLines = cardArt.split("\\r?\\n");
-                    for (int i = 0; i < cardLines.length && cardStartY + i < maxY; i++) {
-                        buffer.writeString(cardStartX, cardStartY + i, cardLines[i], TUIRenderer.COLOR_WHITE);
+                    for (int i = 0; i < cardLines.length && ry + i < maxY; i++) {
+                        buffer.writeString(rightCol, ry + i, cardLines[i], TUIRenderer.COLOR_WHITE);
                     }
                 }
             } catch (Exception ignored) {}
         }
+        // Ora ry punta alla prima riga libera dopo la carta
+        ry++;
+        buffer.writeString(rightCol, ry++, "💡 Available Commands:", TUIRenderer.COLOR_BRIGHT_CYAN);
+        String[] commands = renderAvailableCommands().split("\\r?\\n");
+        for (String command : commands) {
+            if (!command.trim().isEmpty()) {
+                buffer.writeString(rightCol + 2, ry++, command.trim(), TUIRenderer.COLOR_GREEN);
+            }
+        }
+        ry++;
+        buffer.writeString(rightCol, ry++, "[State details coming soon]", TUIRenderer.COLOR_BRIGHT_YELLOW);
 
         // Nave del giocatore
         if (currentY < maxY) {
@@ -110,15 +121,6 @@ public class ChooseToAttackStatePiratesTUIView implements StateTUIView {
                     buffer.writeString(startX, currentY++, line, TUIRenderer.COLOR_WHITE);
                 }
                 currentY++;
-            }
-        }
-
-        // Comandi
-        buffer.writeString(startX, currentY++, "💡 Available Commands:", TUIRenderer.COLOR_BRIGHT_CYAN);
-        String[] commands = renderAvailableCommands().split("\\r?\\n");
-        for (String command : commands) {
-            if (!command.trim().isEmpty()) {
-                buffer.writeString(startX + 2, currentY++, command.trim(), TUIRenderer.COLOR_GREEN);
             }
         }
     }

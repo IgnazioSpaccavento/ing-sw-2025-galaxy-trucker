@@ -199,7 +199,6 @@ public class ShipBuildingState extends GameState {
                 // Aggiorna anche il campo legacy per compatibilità
                 snapshot.setUncoveredComponents(uncoveredData);
                 
-                System.out.println("SERVER: Updated " + uncoveredData.size() + " uncovered components in snapshot");
             }
             
             // Popola il ranking iniziale (chi è pronto)
@@ -277,8 +276,7 @@ public class ShipBuildingState extends GameState {
             snapshot.setShipBuildingStateSnapshot(shipBuildingSnapshot);
             
             long endTime = System.currentTimeMillis();
-            System.out.println("SERVER: ShipBuildingState snapshot populated in " + (endTime - startTime) + "ms");
-            
+
         } catch (Exception e) {
             System.err.println("Errore nel popolare ShipBuildingStateSnapshot: " + e.getMessage());
             e.printStackTrace();
