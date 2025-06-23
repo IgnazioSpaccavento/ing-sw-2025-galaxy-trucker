@@ -21,7 +21,9 @@ import org.example.DataStructures.MutablePair;
 import org.example.EnumerationType.ConnectionType;
 import org.example.EnumerationType.Dimension;
 import org.example.Game;
+import org.example.Network.DTO.AdventureCardData;
 import org.example.Network.DTO.GameStateSnapshot;
+import org.example.Network.DTO.AdventureCardDataFactory;
 import org.example.Player;
 import org.example.States.CombatZone.CombatZoneState;
 
@@ -39,6 +41,7 @@ public class DefendCannonFireState extends CombatZoneState {
         this.playerWeak = card.getPlayerThree();
         cannonFireList = card.getCannonFire();
         current = cannonFireList.getFirst();
+        dices = -1;
     }
 
     public void addPropertyChangeListener(PropertyChangeListener listener) {
@@ -52,9 +55,17 @@ public class DefendCannonFireState extends CombatZoneState {
 
     @Override
     public void populateStateSnapshot(GameStateSnapshot snapshot) {
-        if (card != null) {
-            org.example.Network.DTO.AdventureCardData cardData = org.example.Network.DTO.AdventureCardDataFactory.createAdventureCardData(card);
-            snapshot.setCombatZoneCard(cardData);
+        long startTime = System.currentTimeMillis();
+        try {
+            snapshot.setTimestamp(startTime);
+
+            if (card != null) {
+                AdventureCardData cardData = AdventureCardDataFactory.createAdventureCardData(card);
+                snapshot.setCombatZoneCard(cardData);
+            }
+
+        } catch (Exception e) {
+            System.err.println("Error popolating DefendCannonFireState snapshot: " + e.getMessage());
         }
     }
 
@@ -72,16 +83,29 @@ public class DefendCannonFireState extends CombatZoneState {
         if(batteryComponent.getAvailability() == 0) {
             throw new IllegalArgumentException(player.getNickname() + " wrong battery component.");
         }
-        batteryComponent.removeBattery();
-        cannonFireList.removeFirst();
-        if(cannonFireList.isEmpty()){
-            card.nextState();
-        }else{
-            current = cannonFireList.getFirst();
-        }
-        Random rand = new Random();
-        dices = rand.nextInt(6) + 1;
-        support.firePropertyChange(null, null, null);
+
+        game.processPlayerAction(player.getNickname(), "activateShield", () -> {
+            batteryComponent.removeBattery();
+            cannonFireList.removeFirst();
+
+            game.fireTuiMessage(player.getNickname() + " activated shield to block cannon fire!");
+            game.notifyAllViews("playerAction", player.getNickname(), "activateShield",
+                    player.getNickname() + " blocked cannon fire with shield");
+
+            if(cannonFireList.isEmpty()){
+                game.fireTuiMessage("All cannon fires defended! Zone 3 penalty complete.");
+                card.nextState();
+            } else {
+                current = cannonFireList.getFirst();
+                game.fireTuiMessage("Next cannon fire incoming...");
+            }
+
+            Random rand = new Random();
+            dices = rand.nextInt(6) + 1;
+        });
+
+        game.forceSnapshotUpdate(player.getNickname(), "activateShield");
+        support.firePropertyChange("shieldActivated", null, batteryComponent);
     }
 
     @Override
@@ -95,9 +119,18 @@ public class DefendCannonFireState extends CombatZoneState {
         if(cannonFireList.isEmpty()) {
             throw new IllegalStateException("No more cannon fires to defend against.");
         }
-        dices = playerWeak.throwDices();
-        nextCannonFire();
-        support.firePropertyChange(null, null, null);
+
+        game.processPlayerAction(player.getNickname(), "throwDicesDefense", () -> {
+            dices = playerWeak.throwDices();
+            game.fireTuiMessage(player.getNickname() + " rolled " + dices + " for cannon fire defense!");
+            game.notifyAllViews("playerAction", player.getNickname(), "throwDicesDefense",
+                    player.getNickname() + " rolled " + dices + " for defense");
+
+            nextCannonFire();
+        });
+
+        game.forceSnapshotUpdate(player.getNickname(), "throwDicesDefense");
+        support.firePropertyChange("dicesThrown", null, dices);
     }
 
     private void nextCannonFire() {
@@ -108,14 +141,17 @@ public class DefendCannonFireState extends CombatZoneState {
                     shipPart = playerWeak.getShip().loseComponent(p.x, p.y);
                     if (shipPart != null) {
                         chooseShipPart = true;
-                        game.fireTuiMessage("You have to choose a part of the ship!");
+                        game.fireTuiMessage("Cannon fire hit! You must choose which part of the ship to lose!");
+                        return; // Esce qui per far scegliere al giocatore
                     }
                 }
             }
             cannonFireList.removeFirst();
             if(cannonFireList.isEmpty()){
+                game.fireTuiMessage("All cannon fires defended! Zone 3 penalty complete.");
                 card.nextState();
-            }else{
+                return;
+            } else {
                 current = cannonFireList.getFirst();
             }
         }
@@ -141,14 +177,77 @@ public class DefendCannonFireState extends CombatZoneState {
         if (!chooseShipPart) {
             throw new IllegalStateException("You don't have to choose a part of the ship now!");
         }
-        if (choice < 0 || choice > shipPart.size()) {
-            throw new IllegalArgumentException("index of the choice invalid");
+        if (choice < 0 || choice >= shipPart.size()) {
+            throw new IllegalArgumentException("Index of the choice invalid");
         }
-        game.processPlayerAction(player.getNickname(), "choosePartShip", () -> {
+
+        game.processPlayerAction(player.getNickname(), "chooseShipPart", () -> {
             player.getShip().choosePart(shipPart.get(choice));
             chooseShipPart = false;
-            game.fireTuiMessage("Part of the ship choose successfully!");
+
+            game.fireTuiMessage(player.getNickname() + " lost a ship component to cannon fire!");
+            game.notifyAllViews("playerAction", player.getNickname(), "chooseShipPart",
+                    player.getNickname() + " lost ship component to cannon fire");
+
+            // Continua con il prossimo cannon fire
+            cannonFireList.removeFirst();
+            if(cannonFireList.isEmpty()){
+                game.fireTuiMessage("All cannon fires defended! Zone 3 penalty complete.");
+                card.nextState();
+            } else {
+                current = cannonFireList.getFirst();
+                dices = -1; // Reset per il prossimo round
+                game.fireTuiMessage("Next cannon fire incoming...");
+            }
         });
+
+        game.forceSnapshotUpdate(player.getNickname(), "chooseShipPart");
+        support.firePropertyChange("shipPartChosen", null, choice);
+    }
+
+    // Metodi pubblici per permettere alla View di ottenere informazioni sullo stato
+    public Player getPlayerWeak() {
+        return playerWeak;
+    }
+
+    public boolean isPlayerTurn(Player player) {
+        return playerWeak.equals(player);
+    }
+
+    public List<CannonFire> getCannonFireList() {
+        return cannonFireList;
+    }
+
+    public CannonFire getCurrentCannonFire() {
+        return current;
+    }
+
+    public int getDices() {
+        return dices;
+    }
+
+    public boolean isChooseShipPart() {
+        return chooseShipPart;
+    }
+
+    public List<List<Point>> getShipPart() {
+        return shipPart;
+    }
+
+    public int getRemainingCannonFires() {
+        return cannonFireList.size();
+    }
+
+    public boolean canUseShield() {
+        return dices != -1 && hasShield() && current.getDimension() != Dimension.BIG;
+    }
+
+    public boolean needsDiceThrow() {
+        return dices == -1 && !chooseShipPart && !cannonFireList.isEmpty();
+    }
+
+    public CombatZone getCard() {
+        return card;
     }
 
     @Override
@@ -267,5 +366,4 @@ public class DefendCannonFireState extends CombatZoneState {
     public String takeUncoveredComponent(Player player, int index) {
         throw new IllegalStateException("Wrong State");
     }
-
 }

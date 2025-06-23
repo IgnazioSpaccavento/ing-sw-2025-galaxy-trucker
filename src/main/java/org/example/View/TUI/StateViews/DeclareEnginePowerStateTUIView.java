@@ -1,25 +1,39 @@
 package org.example.View.TUI.StateViews;
 
 import org.example.Game;
+import org.example.Network.DTO.GameStateSnapshot;
+import org.example.Network.DTO.AdventureCardData;
 import org.example.Player;
-import org.example.Ship.Ship;
+import org.example.States.CombatZone.ZoneTwo.DeclareEnginePowerState;
 import org.example.View.TUI.ShipTUIView;
 import org.example.View.TUI.TUIRenderer;
 import org.example.View.TUI.TUIScreenBuffer;
-import org.example.View.TUI.TUIView;
+import org.example.View.TUI.AdventureCardViews.CombatZoneTUIView;
+import org.example.AdventureCard.CombatZone;
+import org.example.Components.BatteryComponent;
+import org.example.Components.Component;
+import org.example.Components.DoubleEngine;
+import org.example.DataStructures.MutablePair;
 
+import java.awt.Point;
 import java.util.List;
-import java.util.stream.Collectors;
 
 public class DeclareEnginePowerStateTUIView implements StateTUIView {
     private Game game;
+    private GameStateSnapshot gameSnapshot;
 
     public DeclareEnginePowerStateTUIView() {
         this.game = null;
+        this.gameSnapshot = null;
     }
 
     public DeclareEnginePowerStateTUIView(Game game) {
         this.game = game;
+        this.gameSnapshot = null;
+    }
+
+    public void setGameSnapshot(GameStateSnapshot gameSnapshot) {
+        this.gameSnapshot = gameSnapshot;
     }
 
     @Override
@@ -29,11 +43,13 @@ public class DeclareEnginePowerStateTUIView implements StateTUIView {
         int maxY = startY + maxHeight - 5;
         int screenWidth = buffer.getWidth();
 
-        // Colonna sinistra
+        // Colonna sinistra - Navi
         int leftCol = startX;
         int y = currentY;
         buffer.writeString(leftCol, y++, getStateTitle(), TUIRenderer.COLOR_BRIGHT_YELLOW);
         y++;
+
+        // Nave del giocatore
         buffer.writeString(leftCol, y++, player.getNickname() + "'s Ship (You)", TUIRenderer.COLOR_BRIGHT_GREEN);
         ShipTUIView playerShipView = new ShipTUIView(player.getShip());
         String[] playerShipArt = playerShipView.renderShip().split("\\r?\\n");
@@ -42,6 +58,8 @@ public class DeclareEnginePowerStateTUIView implements StateTUIView {
             buffer.writeString(leftCol, y++, line, TUIRenderer.COLOR_WHITE);
         }
         y++;
+
+        // Navi nemiche
         buffer.writeString(leftCol, y++, "--- Enemy Ships ---", TUIRenderer.COLOR_BRIGHT_RED);
         List<Player> enemies = game.getPlayers().stream()
                 .filter(p -> !p.getNickname().equals(player.getNickname()))
@@ -57,6 +75,8 @@ public class DeclareEnginePowerStateTUIView implements StateTUIView {
             }
             y++;
         }
+
+        // Dettagli nave
         buffer.writeString(leftCol, y++, "--- Ship Details ---", TUIRenderer.COLOR_BRIGHT_CYAN);
         String[] details = playerShipView.renderCompactShipDetails().split("\\r?\\n");
         for (String line : details) {
@@ -64,11 +84,25 @@ public class DeclareEnginePowerStateTUIView implements StateTUIView {
             buffer.writeString(leftCol, y++, line, TUIRenderer.COLOR_BRIGHT_WHITE);
         }
 
-        // Colonna destra
+        // Colonna destra - Carta e Info
         int rightCol = screenWidth / 2 + 2;
         int ry = startY + 1;
-        // Carta dello stato (se presente)
-        // ... (aggiungi qui la logica per la carta se serve) ...
+
+        DeclareEnginePowerState engineState = null;
+        if(game != null && game.getCurrState() instanceof DeclareEnginePowerState)
+            engineState = (DeclareEnginePowerState) game.getCurrState();
+
+        // Carta Combat Zone
+        if (gameSnapshot != null && gameSnapshot.getCombatZoneCard() != null) {
+            renderCardFromSnapshot(buffer, rightCol, ry, maxY);
+            ry += 12;
+        }
+        else if (engineState != null && engineState.getCard() != null) {
+            renderCardFromState(buffer, rightCol, ry, maxY, engineState.getCard());
+            ry += 12;
+        }
+
+        // Comandi disponibili
         ry++;
         buffer.writeString(rightCol, ry++, "💡 Available Commands:", TUIRenderer.COLOR_BRIGHT_CYAN);
         String[] commands = renderAvailableCommands().split("\\r?\\n");
@@ -78,20 +112,199 @@ public class DeclareEnginePowerStateTUIView implements StateTUIView {
             }
         }
         ry++;
-        buffer.writeString(rightCol, ry++, "[State details coming soon]", TUIRenderer.COLOR_BRIGHT_YELLOW);
+
+        // Stato attuale
+        if (engineState != null) {
+            String statusMsg = getEngineDeclarationStatusMessage(engineState, player);
+            if (!statusMsg.isEmpty()) {
+                buffer.writeString(rightCol, ry++, statusMsg, TUIRenderer.COLOR_BRIGHT_CYAN);
+                ry++;
+            }
+            ry = renderEngineDeclarationInfo(buffer, rightCol, ry, maxY, engineState, player);
+        }
+    }
+
+    private String getEngineDeclarationStatusMessage(DeclareEnginePowerState engineState, Player player) {
+        try {
+            if (engineState.isPlayerReady(player)) {
+                return "✅ YOU ARE READY! Waiting for other players...";
+            } else {
+                return "⚡ YOUR TURN: Declare your engine configuration!";
+            }
+        } catch (Exception e) {
+            return "⚡ Engine declaration in progress...";
+        }
+    }
+
+    private int renderEngineDeclarationInfo(TUIScreenBuffer buffer, int startX, int currentY, int maxY, DeclareEnginePowerState engineState, Player player) {
+        if (currentY >= maxY - 15) return currentY;
+
+        buffer.writeString(startX, currentY++, "⚡ Speed Preparation:", TUIRenderer.COLOR_BRIGHT_PURPLE);
+        currentY++;
+
+        // Informazioni generali
+        buffer.writeString(startX + 2, currentY++, "📋 Speed Phase Info:", TUIRenderer.COLOR_CYAN);
+        buffer.writeString(startX + 4, currentY++, String.format("Ready Players: %d/%d", engineState.getTotalPlayersReady(), engineState.getTotalPlayers()), TUIRenderer.COLOR_WHITE);
+        buffer.writeString(startX + 4, currentY++, "Slowest player will go to Zone 2", TUIRenderer.COLOR_WHITE);
+        currentY++;
+
+        // Stato del giocatore corrente
+        currentY = renderPlayerEngineStatus(buffer, startX, currentY, maxY, engineState, player);
+
+        // Lista componenti disponibili
+        if (engineState.canPlayerAct(player) && currentY < maxY - 8) {
+            currentY = renderAvailableEngineComponents(buffer, startX, currentY, maxY, player);
+        }
+
+        // Stato degli altri giocatori
+        if (currentY < maxY - 5) {
+            currentY = renderOtherPlayersEngineStatus(buffer, startX, currentY, maxY, engineState, player);
+        }
+
+        return currentY;
+    }
+
+    private int renderPlayerEngineStatus(TUIScreenBuffer buffer, int startX, int currentY, int maxY, DeclareEnginePowerState engineState, Player player) {
+        if (currentY >= maxY - 8) return currentY;
+
+        buffer.writeString(startX + 2, currentY++, "⚡ Your Engine Configuration:", TUIRenderer.COLOR_CYAN);
+
+        // Potenza attuale
+        int currentPower = engineState.getPlayerPower(player);
+        String powerColor = currentPower > 0 ? TUIRenderer.COLOR_BRIGHT_GREEN : TUIRenderer.COLOR_BRIGHT_RED;
+        buffer.writeString(startX + 4, currentY++, String.format("Current Speed: %d", currentPower), powerColor);
+
+        // Motori selezionati
+        List<DoubleEngine> selectedEngines = engineState.getPlayerEngines(player);
+        buffer.writeString(startX + 4, currentY++, String.format("Selected Double Engines: %d", selectedEngines.size()), TUIRenderer.COLOR_WHITE);
+        for (DoubleEngine engine : selectedEngines) {
+            if (currentY >= maxY - 3) break;
+            buffer.writeString(startX + 6, currentY++, String.format("• %s (+2 speed)", engine.getClass().getSimpleName()), TUIRenderer.COLOR_GREEN);
+        }
+
+        // Batterie selezionate
+        List<MutablePair<BatteryComponent, Integer>> selectedBatteries = engineState.getPlayerBatteries(player);
+        int totalBatteries = selectedBatteries.stream().mapToInt(pair -> pair.getValue()).sum();
+        buffer.writeString(startX + 4, currentY++, String.format("Selected Batteries: %d", totalBatteries), TUIRenderer.COLOR_WHITE);
+        for (MutablePair<BatteryComponent, Integer> batteryPair : selectedBatteries) {
+            if (currentY >= maxY - 3) break;
+            BatteryComponent battery = batteryPair.getKey();
+            int count = batteryPair.getValue();
+            if (count > 0) {
+                buffer.writeString(startX + 6, currentY++, String.format("• %s: %d/%d batteries",
+                        battery.getClass().getSimpleName(), count, battery.getAvailability()), TUIRenderer.COLOR_YELLOW);
+            }
+        }
+
+        // Status di bilanciamento
+        if (!engineState.isPlayerReady(player)) {
+            boolean balanced = selectedEngines.size() == totalBatteries;
+            String balanceMsg = balanced ? "✅ Engines and batteries balanced" : "❌ Need equal engines and batteries";
+            String balanceColor = balanced ? TUIRenderer.COLOR_BRIGHT_GREEN : TUIRenderer.COLOR_BRIGHT_RED;
+            buffer.writeString(startX + 4, currentY++, balanceMsg, balanceColor);
+        } else {
+            buffer.writeString(startX + 4, currentY++, "✅ Configuration locked in!", TUIRenderer.COLOR_BRIGHT_GREEN);
+        }
+
+        return currentY + 1;
+    }
+
+    private int renderAvailableEngineComponents(TUIScreenBuffer buffer, int startX, int currentY, int maxY, Player player) {
+        if (currentY >= maxY - 8) return currentY;
+
+        buffer.writeString(startX + 2, currentY++, "⚙️ Available Components:", TUIRenderer.COLOR_CYAN);
+
+        // Double Engines disponibili
+        List<MutablePair<Component, Point>> doubleEngines = player.getShip().getComponentType(DoubleEngine.class);
+        if (!doubleEngines.isEmpty()) {
+            buffer.writeString(startX + 4, currentY++, "Double Engines:", TUIRenderer.COLOR_WHITE);
+            for (int i = 0; i < doubleEngines.size() && currentY < maxY - 3; i++) {
+                DoubleEngine engine = (DoubleEngine) doubleEngines.get(i).getKey();
+                Point pos = doubleEngines.get(i).getValue();
+                buffer.writeString(startX + 6, currentY++, String.format("• %s at (%d,%d) (+2 speed)",
+                        engine.getClass().getSimpleName(), pos.x, pos.y), TUIRenderer.COLOR_GREEN);
+            }
+        } else {
+            buffer.writeString(startX + 4, currentY++, "• No Double Engines available", TUIRenderer.COLOR_BRIGHT_BLACK);
+        }
+
+        // Battery Components disponibili
+        List<MutablePair<Component, Point>> batteries = player.getShip().getComponentType(BatteryComponent.class);
+        if (!batteries.isEmpty() && currentY < maxY - 3) {
+            buffer.writeString(startX + 4, currentY++, "Battery Components:", TUIRenderer.COLOR_WHITE);
+            for (int i = 0; i < batteries.size() && currentY < maxY - 2; i++) {
+                BatteryComponent battery = (BatteryComponent) batteries.get(i).getKey();
+                Point pos = batteries.get(i).getValue();
+                buffer.writeString(startX + 6, currentY++, String.format("• %s at (%d,%d) - %d available",
+                        battery.getClass().getSimpleName(), pos.x, pos.y, battery.getAvailability()), TUIRenderer.COLOR_YELLOW);
+            }
+        }
+
+        return currentY + 1;
+    }
+
+    private int renderOtherPlayersEngineStatus(TUIScreenBuffer buffer, int startX, int currentY, int maxY, DeclareEnginePowerState engineState, Player currentPlayer) {
+        if (currentY >= maxY - 5) return currentY;
+
+        buffer.writeString(startX + 2, currentY++, "👥 Other Players:", TUIRenderer.COLOR_CYAN);
+
+        List<Player> otherPlayers = game.getPlayers().stream()
+                .filter(p -> !p.equals(currentPlayer))
+                .collect(java.util.stream.Collectors.toList());
+
+        for (Player player : otherPlayers) {
+            if (currentY >= maxY - 2) break;
+
+            boolean isReady = engineState.isPlayerReady(player);
+            int power = engineState.getPlayerPower(player);
+
+            String statusIcon = isReady ? "✅" : "⏳";
+            String statusColor = isReady ? TUIRenderer.COLOR_BRIGHT_GREEN : TUIRenderer.COLOR_YELLOW;
+
+            buffer.writeString(startX + 4, currentY++, String.format("%s %s - Speed: %d %s",
+                    statusIcon, player.getNickname(), power, isReady ? "(Ready)" : "(Preparing)"), statusColor);
+        }
+
+        return currentY + 1;
+    }
+
+    private void renderCardFromSnapshot(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY) {
+        AdventureCardData cardData = gameSnapshot.getCombatZoneCard();
+        if (cardData != null && "CombatZone".equals(cardData.getCardType())) {
+            // Render basic combat zone info since we can't recreate the full card
+            buffer.writeString(cardStartX, cardStartY, "⚔️ COMBAT ZONE CARD ⚔️", TUIRenderer.COLOR_BRIGHT_RED);
+            buffer.writeString(cardStartX, cardStartY + 1, "Engine Power Phase", TUIRenderer.COLOR_WHITE);
+        }
+    }
+
+    private void renderCardFromState(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY, CombatZone card) {
+        if(card != null){
+            try {
+                CombatZoneTUIView cardView = new CombatZoneTUIView();
+                String cardArt = cardView.renderCard(card);
+                String[] cardLines = cardArt.split("\\r?\\n");
+                for (int i = 0; i < cardLines.length && cardStartY + i < maxY; i++) {
+                    buffer.writeString(cardStartX, cardStartY + i, cardLines[i], TUIRenderer.COLOR_BRIGHT_RED);
+                }
+            } catch (Exception e) {
+                buffer.writeString(cardStartX, cardStartY, "⚔️ Combat Zone - Engine Power", TUIRenderer.COLOR_BRIGHT_RED);
+            }
+        } else {
+            buffer.writeString(cardStartX, cardStartY, "⚔️ Combat Zone - Engine Power", TUIRenderer.COLOR_BRIGHT_RED);
+        }
     }
 
     public String renderAvailableCommands() {
         return """
-                quit                   - Exit the game
-                add battery
-                ready
-                choose double engine
+                quit - Exit the game
+                choose battery <battery_name> - Select/deselect battery for engine
+                choose double engine <engine_name> - Select/deselect double engine
+                ready - Lock in your engine configuration
                 """;
     }
 
     @Override
     public String getStateTitle() {
-        return "⚡ DECLARE ENGINE POWER - Set your speed! ⚡";
+        return "⚡ DECLARE ENGINE POWER - Set your speed for combat zones! ⚡";
     }
 }
