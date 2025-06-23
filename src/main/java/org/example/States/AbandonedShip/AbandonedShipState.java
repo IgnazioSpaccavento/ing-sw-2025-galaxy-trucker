@@ -12,7 +12,7 @@ public abstract class AbandonedShipState extends GameState {
         super(game);
     }
 
-    protected void setPlayerWhoChoose(int indexOfPlayer) {
+    public void setPlayerWhoChoose(int indexOfPlayer) {
         playerWhoChoose = indexOfPlayer;
     }
 

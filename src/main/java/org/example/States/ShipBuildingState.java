@@ -192,7 +192,6 @@ public class ShipBuildingState extends GameState {
                 // Aggiorna anche il campo legacy per compatibilità
                 snapshot.setUncoveredComponents(uncoveredData);
                 
-                System.out.println("SERVER: Updated " + uncoveredData.size() + " uncovered components in snapshot");
             }
             
             // Popola il ranking iniziale (chi è pronto)

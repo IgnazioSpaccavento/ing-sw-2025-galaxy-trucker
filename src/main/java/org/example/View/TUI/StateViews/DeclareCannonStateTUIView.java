@@ -76,6 +76,7 @@ public class DeclareCannonStateTUIView implements StateTUIView {
         // Colonna destra
         int rightCol = screenWidth / 2 + 2;
         int ry = startY + 1;
+        int cardLinesCount = 0;
         // Carta dello stato (se presente)
         if (gameSnapshot != null && gameSnapshot.getCombatZoneCard() != null) {
             org.example.Network.DTO.AdventureCardData cardData = gameSnapshot.getCombatZoneCard();
@@ -96,19 +97,22 @@ public class DeclareCannonStateTUIView implements StateTUIView {
                     for (int i = 0; i < cardLines.length && ry + i < maxY; i++) {
                         buffer.writeString(rightCol, ry + i, cardLines[i], TUIRenderer.COLOR_WHITE);
                     }
+                    cardLinesCount = cardLines.length;
                 }
             } catch (Exception ignored) {}
         }
         ry++;
-        buffer.writeString(rightCol, ry++, "💡 Available Commands:", TUIRenderer.COLOR_BRIGHT_CYAN);
+        // Padding fisso dopo la carta (es: 17 righe)
+        int commandsStartY = ry + Math.max(cardLinesCount, 17);
+        buffer.writeString(rightCol, commandsStartY++, "💡 Available Commands:", TUIRenderer.COLOR_BRIGHT_CYAN);
         String[] commands = renderAvailableCommands().split("\\r?\\n");
         for (String command : commands) {
             if (!command.trim().isEmpty()) {
-                buffer.writeString(rightCol + 2, ry++, command.trim(), TUIRenderer.COLOR_GREEN);
+                buffer.writeString(rightCol + 2, commandsStartY++, command.trim(), TUIRenderer.COLOR_GREEN);
             }
         }
-        ry++;
-        buffer.writeString(rightCol, ry++, "[State details coming soon]", TUIRenderer.COLOR_BRIGHT_YELLOW);
+        commandsStartY++;
+        buffer.writeString(rightCol, commandsStartY, "[State details coming soon]", TUIRenderer.COLOR_BRIGHT_YELLOW);
     }
 
     public String renderAvailableCommands() {

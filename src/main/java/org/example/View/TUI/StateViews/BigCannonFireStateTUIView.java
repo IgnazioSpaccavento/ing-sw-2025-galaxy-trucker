@@ -76,6 +76,7 @@ public class BigCannonFireStateTUIView implements StateTUIView {
         // Colonna destra
         int rightCol = screenWidth / 2 + 2;
         int ry = startY + 1;
+        int cardLinesCount = 0;
         // Carta Pirates
         if (gameSnapshot != null && gameSnapshot.getPiratesCard() != null) {
             org.example.Network.DTO.AdventureCardData cardData = gameSnapshot.getPiratesCard();
@@ -95,6 +96,7 @@ public class BigCannonFireStateTUIView implements StateTUIView {
                     if (ry >= maxY) break;
                     buffer.writeString(rightCol, ry++, line, TUIRenderer.COLOR_WHITE);
                 }
+                cardLinesCount = cardLines.length;
             }
         } else if (game != null && game.getCurrState() instanceof org.example.States.Pirates.PiratesState) {
             org.example.States.Pirates.PiratesState state = (org.example.States.Pirates.PiratesState) game.getCurrState();
@@ -110,19 +112,21 @@ public class BigCannonFireStateTUIView implements StateTUIView {
                         if (ry >= maxY) break;
                         buffer.writeString(rightCol, ry++, line, TUIRenderer.COLOR_WHITE);
                     }
+                    cardLinesCount = cardLines.length;
                 }
             } catch (Exception ignored) {}
         }
-        ry++;
-        buffer.writeString(rightCol, ry++, "💡 Available Commands:", TUIRenderer.COLOR_BRIGHT_CYAN);
+        // Padding fisso dopo la carta (es: 17 righe)
+        int commandsStartY = ry + Math.max(cardLinesCount, 17);
+        buffer.writeString(rightCol, commandsStartY++, "💡 Available Commands:", TUIRenderer.COLOR_BRIGHT_CYAN);
         String[] commands = renderAvailableCommands().split("\\r?\\n");
         for (String command : commands) {
             if (!command.trim().isEmpty()) {
-                buffer.writeString(rightCol + 2, ry++, command.trim(), TUIRenderer.COLOR_GREEN);
+                buffer.writeString(rightCol + 2, commandsStartY++, command.trim(), TUIRenderer.COLOR_GREEN);
             }
         }
-        ry++;
-        buffer.writeString(rightCol, ry++, "[State details coming soon]", TUIRenderer.COLOR_BRIGHT_YELLOW);
+        commandsStartY++;
+        buffer.writeString(rightCol, commandsStartY, "[State details coming soon]", TUIRenderer.COLOR_BRIGHT_YELLOW);
     }
 
     public String renderAvailableCommands() {

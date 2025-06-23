@@ -11,13 +11,14 @@ import org.example.GameState;
 import org.example.Player;
 import org.example.States.AbandonedShip.LandShip;
 import org.example.States.DrawCardState;
+import org.example.States.AbandonedShip.RemoveAstronautState;
 
 public class AbandonedShip extends AdventureCard {
     private Deque<GameState> phases;
     private final int numNeededAstronaut;
     private final int reward;
     private final int lostDays;
-    
+
     public AbandonedShip(int numNeededAstronaut, int reward, int lostDays, int id, int level){
         super(id, level);
         this.numNeededAstronaut = numNeededAstronaut;
@@ -76,5 +77,17 @@ public class AbandonedShip extends AdventureCard {
     }
     public void giveCredit(Player player){
         player.setCredit(player.getCredit() + reward);
+    }
+
+    public void onLandShipFinished(boolean someoneHasChoosen, int playerWhoChoose) {
+        if (someoneHasChoosen) {
+            RemoveAstronautState removeAstronaut = new RemoveAstronautState(game, this);
+            removeAstronaut.setPlayerWhoChoose(playerWhoChoose);
+            phases.addFirst(removeAstronaut);
+            setPhases(phases);
+            playCard(game);
+        } else {
+            nextState();
+        }
     }
 }
