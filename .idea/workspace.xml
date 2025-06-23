@@ -6,11 +6,16 @@
   <component name="ChangeListManager">
     <list default="true" id="223026be-a803-4eb5-ae1d-d327e9f9168e" name="Changes" comment="merge main into greta">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/GameStartHelpers/SetGame.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/GameStartHelpers/SetGame.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/States/AbandonedStation/LandStation.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/States/AbandonedStation/LandStation.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/States/MeteorSwarm/DefendBigMeteor.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/States/MeteorSwarm/DefendBigMeteor.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/States/MeteorSwarm/DefendSmallMeteor.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/States/MeteorSwarm/DefendSmallMeteor.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/StateViews/ActivateEngineStateTUIView.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/StateViews/ActivateEngineStateTUIView.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/StateViews/DeclareCannonPowerStateSlaversTUIView.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/StateViews/DeclareCannonPowerStateSlaversTUIView.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/ActivateEngineStateTUIView.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/ActivateEngineStateTUIView.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/BigCannonFireStateTUIView.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/BigCannonFireStateTUIView.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/DeclareCannonPowerStatePiratesTUIView.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/DeclareCannonPowerStatePiratesTUIView.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/SmallCannonFireStateTUIView.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/SmallCannonFireStateTUIView.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/StateViews/DeclareCannonPowerStateSmugglersTUIView.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/StateViews/DeclareCannonPowerStateSmugglersTUIView.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/StateViews/DefendBigMeteorTUIView.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/StateViews/DefendBigMeteorTUIView.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/StateViews/DefendSmallMeteorTUIView.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/StateViews/DefendSmallMeteorTUIView.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/StateViews/LandStationTUIView.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/StateViews/LandStationTUIView.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />

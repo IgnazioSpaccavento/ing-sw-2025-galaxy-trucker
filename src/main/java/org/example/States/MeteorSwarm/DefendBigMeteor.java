@@ -19,6 +19,8 @@ import org.example.DataStructures.MutablePair;
 import static org.example.EnumerationType.ConnectionType.FUNCTION;
 import org.example.EnumerationType.Direction;
 import org.example.Game;
+import org.example.Network.DTO.AdventureCardData;
+import org.example.Network.DTO.AdventureCardDataFactory;
 import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Player;
 import org.example.Ship.Ship;
@@ -45,71 +47,91 @@ public class DefendBigMeteor extends MeteorSwarmState{
     @Override
     public void ready(Player player) {
         int playerIndex = game.getPlayerIndex(player);
-        if(getReady().get(playerIndex) == 1)
+        if (getReady().get(playerIndex) == 1)
             throw new IllegalStateException("Already ready");
         if (chooseShipPart) {
             throw new IllegalStateException("You have to choose a part of the ship now!");
         }
-        setReady(playerIndex);
 
-        if(getReadySize() == getDefended().size()){
-            for(int i = 0; i < getReadySize(); i++){
-                Player currentPlayer = game.getRanking().get(playerIndex).getKey();
-                if(getDefended(i) == 0){
-                    if(direction.getDirection() % 2 == 0) {
-                        shipPart = currentPlayer.getShip().loseComponent(variable, diceResult);
-                        if (shipPart != null) {
-                            chooseShipPart = true;
-                            game.fireTuiMessage(player.getNickname() + " you have to choose a part of the ship!");
-                        }
-                    } else {
-                        shipPart = currentPlayer.getShip().loseComponent(diceResult, variable);
-                        if (shipPart != null) {
-                            chooseShipPart = true;
-                            game.fireTuiMessage(player.getNickname() + " you have to choose a part of the ship!");
+        game.processPlayerAction(player.getNickname(), "readyBigMeteorDefense", () -> {
+            setReady(playerIndex);
+            if (getReadySize() == getDefended().size()) {
+                for (int i = 0; i < getReadySize(); i++) {
+                    Player currentPlayer = game.getRanking().get(i).getKey();
+                    if (getDefended(i) == 0) {
+                        if (direction.getDirection() % 2 == 0) {
+                            shipPart = currentPlayer.getShip().loseComponent(variable, diceResult);
+                            if (shipPart != null) {
+                                chooseShipPart = true;
+                                game.fireTuiMessage(currentPlayer.getNickname() + " you have to choose a part of the ship!");
+                            }
+                        } else {
+                            shipPart = currentPlayer.getShip().loseComponent(diceResult, variable);
+                            if (shipPart != null) {
+                                chooseShipPart = true;
+                                game.fireTuiMessage(currentPlayer.getNickname() + " you have to choose a part of the ship!");
+                            }
                         }
                     }
                 }
+                card.nextState();
             }
-            card.nextState();
-        }
-        support.firePropertyChange(null, null, null);
+
+            game.fireTuiMessage(player.getNickname() + " is ready for big meteor defense!");
+            game.notifyAllViews("playerAction", player.getNickname(), "readyBigMeteorDefense",
+                    player.getNickname() + " ready for meteor defense");
+        });
+
+        game.forceSnapshotUpdate(player.getNickname(), "readyBigMeteorDefense");
+        support.firePropertyChange("playerReady", null, player);
     }
 
     // The player doesn't want to use the previously selected battery component
     @Override
     public void pass(Player player){
         int playerIndex = game.getPlayerIndex(player);
-        if(getDefended(playerIndex) != 1)
+        if (getDefended(playerIndex) != 1)
             throw new IllegalStateException("Not your time to choose");
         if (chooseShipPart) {
             throw new IllegalStateException("You have to choose a part of the ship now!");
         }
 
-        BatteryComponent usedComponent = getUsedComponent(player);
-        int oldAvailability = usedComponent.getAvailability();
-        usedComponent.setAvailable(oldAvailability+1);
-        getListUsedComponent().remove(playerIndex);
+        game.processPlayerAction(player.getNickname(), "passBatteryUse", () -> {
+            BatteryComponent usedComponent = getUsedComponent(player);
+            int oldAvailability = usedComponent.getAvailability();
+            usedComponent.setAvailable(oldAvailability + 1);
+            getListUsedComponent().remove(playerIndex);
 
-        setDefended(playerIndex, 2);
-        support.firePropertyChange(null, null, null);
+            setDefended(playerIndex, 2);
+
+            game.fireTuiMessage(player.getNickname() + " decided not to use the battery for meteor defense");
+            game.notifyAllViews("playerAction", player.getNickname(), "passBatteryUse", "Battery use declined");
+        });
+
+        game.forceSnapshotUpdate(player.getNickname(), "passBatteryUse");
     }
 
     @Override
     public void activate(Player player, BatteryComponent batteryComponent) {
         int playerIndex = game.getPlayerIndex(player);
-        if(getDefended(playerIndex) != 2)
+        if (getDefended(playerIndex) != 2)
             throw new IllegalStateException("Not your time to choose");
-        if(!(batteryComponent.getAvailability() > 0))
+        if (!(batteryComponent.getAvailability() > 0))
             throw new IllegalStateException("Not enough batteries");
         if (chooseShipPart) {
             throw new IllegalStateException("You have to choose a part of the ship now!");
         }
-        setUsedComponent(player, batteryComponent);
-        batteryComponent.removeBattery();
 
-        setDefended(playerIndex, 1);
-        support.firePropertyChange(null, null, null);
+        game.processPlayerAction(player.getNickname(), "activateBatteryDefense", () -> {
+            setUsedComponent(player, batteryComponent);
+            batteryComponent.removeBattery();
+            setDefended(playerIndex, 1);
+
+            game.fireTuiMessage(player.getNickname() + " activated battery for meteor defense!");
+            game.notifyAllViews("playerAction", player.getNickname(), "activateBatteryDefense", "Battery activated for defense");
+        });
+
+        game.forceSnapshotUpdate(player.getNickname(), "activateBatteryDefense");
     }
 
     public void start(){
@@ -344,7 +366,6 @@ public class DefendBigMeteor extends MeteorSwarmState{
         }
 
         if(getReadySize() == getDefended().size()) {
-            System.out.println("players tutti readyyyyy");
             card.nextState();
         }
     }
@@ -354,14 +375,20 @@ public class DefendBigMeteor extends MeteorSwarmState{
         if (!chooseShipPart) {
             throw new IllegalStateException("You don't have to choose a part of the ship now!");
         }
-        if (choice < 0 || choice > shipPart.size()) {
-            throw new IllegalArgumentException("index of the choice invalid");
+        if (choice < 0 || choice >= shipPart.size()) {
+            throw new IllegalArgumentException("Index of the choice invalid");
         }
+
         game.processPlayerAction(player.getNickname(), "choosePartShip", () -> {
             player.getShip().choosePart(shipPart.get(choice));
             chooseShipPart = false;
             game.fireTuiMessage("Part of the ship choose successfully!");
+
+            game.notifyAllViews("playerAction", player.getNickname(), "choosePartShip",
+                    "Ship part " + choice + " chosen");
         });
+
+        game.forceSnapshotUpdate(player.getNickname(), "choosePartShip");
     }
 
     @Override
@@ -371,10 +398,50 @@ public class DefendBigMeteor extends MeteorSwarmState{
 
     @Override
     public void populateStateSnapshot(GameStateSnapshot snapshot) {
-        if (card != null) {
-            org.example.Network.DTO.AdventureCardData cardData = org.example.Network.DTO.AdventureCardDataFactory.createAdventureCardData(card);
-            snapshot.setMeteorSwarmCard(cardData);
+        long startTime = System.currentTimeMillis();
+        try {
+            snapshot.setTimestamp(startTime);
+            if (card != null) {
+                AdventureCardData cardData = AdventureCardDataFactory.createAdventureCardData(card);
+                snapshot.setMeteorSwarmCard(cardData);
+            }
+        } catch (Exception e) {
+            System.out.println(e.getMessage());
         }
+    }
+
+    public Direction getDirection() {
+        return direction;
+    }
+
+    public MeteorSwarm getCard() {
+        return card;
+    }
+
+    public int getDiceResultValue() {
+        return diceResult;
+    }
+
+    public int getVariable() {
+        return variable;
+    }
+
+    public boolean isChooseShipPart() {
+        return chooseShipPart;
+    }
+
+    public List<List<Point>> getShipPart() {
+        return shipPart;
+    }
+
+    public int getPlayerDefenseStatus(Player player) {
+        int playerIndex = game.getPlayerIndex(player);
+        return getDefended(playerIndex);
+    }
+
+    public boolean isPlayerReady(Player player) {
+        int playerIndex = game.getPlayerIndex(player);
+        return getReady().get(playerIndex) == 1;
     }
 
     @Override

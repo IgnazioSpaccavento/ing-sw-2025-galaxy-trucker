@@ -124,14 +124,12 @@ public class DeclareCannonPowerStateSmugglersTUIView implements StateTUIView {
         return "";
     }
 
-    // Metodo per renderizzare i dettagli del cannon power
     private int renderCannonPowerDetails(TUIScreenBuffer buffer, int startX, int currentY, int maxY, DeclareCannonPowerState cannonState, Player player) {
         if (currentY >= maxY - 10) return currentY;
 
         buffer.writeString(startX, currentY++, "🔫 Cannon Power Configuration:", TUIRenderer.COLOR_BRIGHT_PURPLE);
         currentY++;
 
-        // Informazioni sui cannoni disponibili
         List<MutablePair<Component, Point>> cannons = player.getShip().getComponentType(DoubleCannon.class);
         if (!cannons.isEmpty()) {
             buffer.writeString(startX + 2, currentY++, "Available Double Cannons:", TUIRenderer.COLOR_CYAN);
@@ -215,9 +213,11 @@ public class DeclareCannonPowerStateSmugglersTUIView implements StateTUIView {
     }
 
     public String renderAvailableCommands() {
-        return """
-                quit - Exit the game
-                ready
+        return  """
+                quit                            - Exit the game
+                choose battery <row> <col>      - Select/deselect battery for cannon power
+                declare cannon <row> <col>      - Select/deselect double cannon
+                ready - Confirm cannon power and fight slavers
                 """;
     }
 

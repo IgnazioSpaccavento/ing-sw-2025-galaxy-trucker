@@ -113,6 +113,9 @@ public class ActivateEngineStateTUIView implements StateTUIView {
             if (!statusMsg.isEmpty()) {
                 buffer.writeString(rightCol, ry++, statusMsg, TUIRenderer.COLOR_BRIGHT_CYAN);
             }
+            ry++;
+
+            ry = renderEngineActivationInfo(buffer, rightCol, ry, maxY, engineState, player);
         }
     }
 

@@ -87,7 +87,6 @@ public class DeclareCannonPowerStateSlaversTUIView implements StateTUIView {
         if(game != null && game.getCurrState() instanceof DeclareCannonPowerState)
             declareState = (DeclareCannonPowerState) game.getCurrState();
         if (gameSnapshot != null && gameSnapshot.getSmugglersCard() != null) {
-            System.out.println(gameSnapshot);
             renderCardFromSnapshot(buffer, rightCol, ry, maxY);
             ry += 10;
         }
