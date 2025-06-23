@@ -217,8 +217,13 @@ public class DeclareCannonPowerStateSmugglersTUIView implements StateTUIView {
     // Metodo helper per ottenere una singola riga di status
     private String getCannonPowerStatusMessage(DeclareCannonPowerState cannonState, Player player) {
         Player currentPlayer = cannonState.getCurrentPlayerObject();
-
-        if (currentPlayer != null && currentPlayer.equals(player)) {
+        // DEBUG: print nicknames and comparison
+        if (currentPlayer != null) {
+            System.out.println("DEBUG: currentPlayer nickname = '" + currentPlayer.getNickname() + "'");
+            System.out.println("DEBUG: player nickname = '" + player.getNickname() + "'");
+            System.out.println("DEBUG: equals? " + currentPlayer.getNickname().equals(player.getNickname()));
+        }
+        if (currentPlayer != null && currentPlayer.getNickname().equals(player.getNickname())) {
             double currentPower = cannonState.getCannonPower();
             return String.format("🎯 YOUR TURN: Select cannons and batteries! Current power: %.1f", currentPower);
         } else if (currentPlayer != null) {
