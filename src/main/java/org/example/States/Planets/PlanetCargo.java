@@ -19,6 +19,7 @@ import org.example.Components.DoubleEngine;
 import org.example.DataStructures.MutablePair;
 import org.example.Game;
 import org.example.Network.DTO.GameStateSnapshot;
+import org.example.Network.DTO.AdventureCardDataFactory;
 import org.example.Player;
 import org.example.States.DrawCardState;
 
@@ -107,7 +108,10 @@ public class PlanetCargo extends PlanetsState{
 
     @Override
     public void populateStateSnapshot(GameStateSnapshot snapshot) {
-
+        if (card != null) {
+            org.example.Network.DTO.AdventureCardData cardData = AdventureCardDataFactory.createAdventureCardData(card);
+            snapshot.setPlanetsCard(cardData);
+        }
     }
 
     @Override

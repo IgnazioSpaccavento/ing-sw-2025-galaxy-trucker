@@ -17,6 +17,7 @@ import org.example.Components.DoubleCannon;
 import org.example.Components.DoubleEngine;
 import org.example.Game;
 import org.example.Network.DTO.GameStateSnapshot;
+import org.example.Network.DTO.AdventureCardDataFactory;
 import org.example.Player;
 
 public class LandPlanet extends PlanetsState {
@@ -63,7 +64,7 @@ public class LandPlanet extends PlanetsState {
         if(!choices.containsKey(player)) {
             throw new IllegalArgumentException(player.getNickname() + " must choose a planet first.");
         }
-        
+
         moveToNextPlayer();
 
         if(currentPlayer == game.getRanking().size()) {
@@ -123,7 +124,10 @@ public class LandPlanet extends PlanetsState {
 
     @Override
     public void populateStateSnapshot(GameStateSnapshot snapshot) {
-
+        if (card != null) {
+            org.example.Network.DTO.AdventureCardData cardData = AdventureCardDataFactory.createAdventureCardData(card);
+            snapshot.setPlanetsCard(cardData);
+        }
     }
 
     @Override

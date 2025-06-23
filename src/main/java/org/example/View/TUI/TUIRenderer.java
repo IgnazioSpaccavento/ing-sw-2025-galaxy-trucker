@@ -418,53 +418,105 @@ public class TUIRenderer {
                     return noActionView;
 
                 case "Draw Card":
-                return new DrawCardStateTUIView(game);
+                    return new DrawCardStateTUIView(game);
 
             case "Populate Ship":
                 return new PopulateShipStateTUIView(game);
 
             case "Activate Engine":
-                return new ActivateEngineStateTUIView(game);
+                ActivateEngineStateTUIView activateEngineView = new ActivateEngineStateTUIView(game);
+                if (serverSnapshot != null) {
+                    activateEngineView.setGameSnapshot(serverSnapshot);
+                }
+                return activateEngineView;
 
             // Stati di Combattimento/Attacco
             case "Big Cannon Fire":
-                return new BigCannonFireStateTUIView(game);
+                BigCannonFireStateTUIView bigCannonFireView = new BigCannonFireStateTUIView(game);
+                if (serverSnapshot != null) {
+                    bigCannonFireView.setGameSnapshot(serverSnapshot);
+                }
+                return bigCannonFireView;
 
             case "Small Cannon Fire":
-                return new SmallCannonFireStateTUIView(game);
+                SmallCannonFireStateTUIView smallCannonFireView = new SmallCannonFireStateTUIView(game);
+                if (serverSnapshot != null) {
+                    smallCannonFireView.setGameSnapshot(serverSnapshot);
+                }
+                return smallCannonFireView;
 
             case "Defend Cannon Fire":
                 return new DefendCannonFireStateTUIView(game);
 
             case "Declare Cannon":
-                return new DeclareCannonStateTUIView(game);
+                DeclareCannonStateTUIView declareCannonView = new DeclareCannonStateTUIView(game);
+                if (serverSnapshot != null) {
+                    declareCannonView.setGameSnapshot(serverSnapshot);
+                }
+                return declareCannonView;
 
             case "Declare Cannon Power Slavers":
-                return new DeclareCannonPowerStateSlaversTUIView(game);
+                DeclareCannonPowerStateSlaversTUIView declareCannonPowerSlaversView = new DeclareCannonPowerStateSlaversTUIView(game);
+                if (serverSnapshot != null) {
+                    declareCannonPowerSlaversView.setGameSnapshot(serverSnapshot);
+                }
+                return declareCannonPowerSlaversView;
 
             case "Declare Cannon Power Smugglers":
-                return new DeclareCannonPowerStateSmugglersTUIView(game);
+                DeclareCannonPowerStateSmugglersTUIView declareCannonPowerSmugglersView = new DeclareCannonPowerStateSmugglersTUIView(game);
+                if (serverSnapshot != null) {
+                    declareCannonPowerSmugglersView.setGameSnapshot(serverSnapshot);
+                }
+                return declareCannonPowerSmugglersView;
 
             case "Declare Cannon Power Pirates":
-                return new DeclareCannonPowerStatePiratesTUIView(game);
+                DeclareCannonPowerStatePiratesTUIView declareCannonPowerPiratesView = new DeclareCannonPowerStatePiratesTUIView(game);
+                if (serverSnapshot != null) {
+                    declareCannonPowerPiratesView.setGameSnapshot(serverSnapshot);
+                }
+                return declareCannonPowerPiratesView;
 
             case "Choose To Attack Slavers":
-                return new ChooseToAttackStateSlaversTUIView(game);
+                ChooseToAttackStateSlaversTUIView chooseToAttackSlaversView = new ChooseToAttackStateSlaversTUIView(game);
+                if (serverSnapshot != null) {
+                    chooseToAttackSlaversView.setGameSnapshot(serverSnapshot);
+                }
+                return chooseToAttackSlaversView;
 
             case "Choose To Attack Smugglers":
-                return new ChooseToAttackStateSmugglersTUIView(game);
+                ChooseToAttackStateSmugglersTUIView chooseToAttackSmugglersView = new ChooseToAttackStateSmugglersTUIView(game);
+                if (serverSnapshot != null) {
+                    chooseToAttackSmugglersView.setGameSnapshot(serverSnapshot);
+                }
+                return chooseToAttackSmugglersView;
 
             case "Choose To Attack Pirates":
-                return new ChooseToAttackStatePiratesTUIView(game);
+                ChooseToAttackStatePiratesTUIView chooseToAttackPiratesView = new ChooseToAttackStatePiratesTUIView(game);
+                if (serverSnapshot != null) {
+                    chooseToAttackPiratesView.setGameSnapshot(serverSnapshot);
+                }
+                return chooseToAttackPiratesView;
 
             case "Defeat Smugglers":
-                return new DefeatSmugglersStateTUIView(game);
+                DefeatSmugglersStateTUIView defeatSmugglersView = new DefeatSmugglersStateTUIView(game);
+                if (serverSnapshot != null) {
+                    defeatSmugglersView.setGameSnapshot(serverSnapshot);
+                }
+                return defeatSmugglersView;
 
             case "Defeat Slavers":
-                return new DefeatSlaversStateTUIView(game);
+                DefeatSlaversStateTUIView defeatSlaversView = new DefeatSlaversStateTUIView(game);
+                if (serverSnapshot != null) {
+                    defeatSlaversView.setGameSnapshot(serverSnapshot);
+                }
+                return defeatSlaversView;
 
             case "Victory Smugglers":
-                return new VictorySmugglersStateTUIView(game);
+                VictorySmugglersStateTUIView victorySmugglersView = new VictorySmugglersStateTUIView(game);
+                if (serverSnapshot != null) {
+                    victorySmugglersView.setGameSnapshot(serverSnapshot);
+                }
+                return victorySmugglersView;
 
             case "Land Ship":
                 LandShipTUIView landShipView = new LandShipTUIView(game);
@@ -474,10 +526,18 @@ public class TUIRenderer {
                 return landShipView;
 
             case "Land Station":
-                return new LandStationTUIView(game);
+                LandStationTUIView landStationView = new LandStationTUIView(game);
+                if (serverSnapshot != null) {
+                    landStationView.setGameSnapshot(serverSnapshot);
+                }
+                return landStationView;
 
             case "Land Planet":
-                return new LandPlanetTUIView(game);
+                LandPlanetTUIView landPlanetView = new LandPlanetTUIView(game);
+                if (serverSnapshot != null) {
+                    landPlanetView.setGameSnapshot(serverSnapshot);
+                }
+                return landPlanetView;
 
             case "Declare Engine Power":
                 return new DeclareEnginePowerStateTUIView(game);
@@ -499,13 +559,25 @@ public class TUIRenderer {
                 return new CargoStationTUIView(game);
 
             case "Planet Cargo":
-                return new PlanetCargoTUIView(game);
+                PlanetCargoTUIView planetCargoView = new PlanetCargoTUIView(game);
+                if (serverSnapshot != null) {
+                    planetCargoView.setGameSnapshot(serverSnapshot);
+                }
+                return planetCargoView;
 
             case "Defend Small Meteor":
-                return new DefendSmallMeteorTUIView(game);
+                DefendSmallMeteorTUIView defendSmallMeteorView = new DefendSmallMeteorTUIView(game);
+                if (serverSnapshot != null) {
+                    defendSmallMeteorView.setGameSnapshot(serverSnapshot);
+                }
+                return defendSmallMeteorView;
 
             case "Defend Big Meteor":
-                return new DefendBigMeteorTUIView(game);
+                DefendBigMeteorTUIView defendBigMeteorView = new DefendBigMeteorTUIView(game);
+                if (serverSnapshot != null) {
+                    defendBigMeteorView.setGameSnapshot(serverSnapshot);
+                }
+                return defendBigMeteorView;
 
                 default:
                 return new StateTUIView() {

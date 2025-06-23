@@ -7,6 +7,7 @@ import org.example.View.TUI.ShipTUIView;
 import org.example.View.TUI.TUIRenderer;
 import org.example.View.TUI.TUIScreenBuffer;
 
+import java.awt.*;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -29,7 +30,27 @@ public class DrawCardStateTUIView implements StateTUIView {
         currentY++;
 
         // Info Turno
-        Player currentPlayer = game.getRanking().isEmpty() ? player : game.getRanking().getFirst().getKey();
+        Player currentPlayer;
+        if (!game.getRanking().isEmpty()) {
+            currentPlayer = game.getRanking().getFirst().getKey();
+        } else {
+            // Debug: stampa informazioni per capire perché il ranking è vuoto
+            System.out.println("DEBUG: Ranking is empty in DrawCardStateTUIView");
+            System.out.println("DEBUG: Connected players: " + game.getConnectedPlayersList().size());
+            System.out.println("DEBUG: Current state: " + game.getCurrState().stateToString());
+            System.out.println("DEBUG: Game level: " + game.getLevel());
+            System.out.println("DEBUG: Game initialized: " + game.isGameInitialized());
+
+            // Prova a usare il primo giocatore connesso come fallback
+            List<Player> connectedPlayers = game.getConnectedPlayersList();
+            if (!connectedPlayers.isEmpty()) {
+                currentPlayer = connectedPlayers.get(0);
+                System.out.println("DEBUG: Using first connected player: " + currentPlayer.getNickname());
+            } else {
+                currentPlayer = new Player("non va il ranking", Color.RED, 1);
+                System.out.println("DEBUG: No connected players found, using dummy player");
+            }
+        }
         buffer.writeString(startX, currentY++, "It's " + currentPlayer.getNickname() + "'s turn.", TUIRenderer.COLOR_WHITE);
         currentY += 2;
 
@@ -63,9 +84,22 @@ public class DrawCardStateTUIView implements StateTUIView {
                 }
                 currentY++;
             }
+
+            // Aggiungi una riga vuota dopo tutte le navi nemiche
+            currentY++;
         }
 
         // Comandi - sempre alla fine
+        // Forza il posizionamento su righe completamente nuove
+        currentY = startY + maxHeight - 6; // Posizione fissa per i comandi
+
+        // Pulisci le righe dove verranno stampati i comandi
+        for (int i = 0; i < 5; i++) {
+            for (int x = 0; x < 120; x++) {
+                buffer.setChar(x, currentY + i, ' ', TUIRenderer.COLOR_WHITE);
+            }
+        }
+
         buffer.writeString(startX, currentY++, "💡 Available Commands:", TUIRenderer.COLOR_BRIGHT_CYAN);
         String[] commands = renderAvailableCommands().split("\\r?\\n");
         for (String command : commands) {

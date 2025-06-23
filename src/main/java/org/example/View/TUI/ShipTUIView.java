@@ -110,6 +110,9 @@ public class ShipTUIView implements PropertyChangeListener {
                 shipDisplay.append("\n");
             }
 
+            // Aggiungi più righe vuote per separare dalle Available Commands
+            shipDisplay.append("\n\n\n");
+
             return shipDisplay.toString();
 
         } catch (Exception e) {

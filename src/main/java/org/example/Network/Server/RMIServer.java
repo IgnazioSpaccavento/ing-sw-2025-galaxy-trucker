@@ -243,9 +243,6 @@ public class RMIServer implements VirtualServer {
 
             if ("Ship Building".equals(stateName)) {
                 snapshot.setComponentsCount(game.getAllComponents().size());
-                
-                // Stampo il numero di componenti nello stack per debug
-                System.out.println("🔧 DEBUG: Numero di componenti nello stack: " + game.getAllComponents().size());
 
                 List<Integer> bookedComponentIds = new ArrayList<>();
                 try {
