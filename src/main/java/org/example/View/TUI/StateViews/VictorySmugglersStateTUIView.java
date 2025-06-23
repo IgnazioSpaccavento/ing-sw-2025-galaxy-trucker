@@ -45,6 +45,8 @@ public class VictorySmugglersStateTUIView implements StateTUIView {
         // Calcola la posizione per la carta (metà destra in alto)
         int cardStartX = screenWidth / 2 + 2;
         int cardStartY = startY + 1;
+        int cardInfoX = screenWidth / 2 + 2;
+        int cardInfoY = startY + -2;
 
         // Renderizza la carta Smugglers se disponibile
         if (gameSnapshot != null && gameSnapshot.getSmugglersCard() != null) {
@@ -113,7 +115,6 @@ public class VictorySmugglersStateTUIView implements StateTUIView {
             }
         }
 
-        // Comandi
         buffer.writeString(startX, currentY++, "💡 Available Commands:", TUIRenderer.COLOR_BRIGHT_CYAN);
         String[] commands = renderAvailableCommands().split("\\r?\\n");
         for (String command : commands) {
@@ -121,6 +122,8 @@ public class VictorySmugglersStateTUIView implements StateTUIView {
                 buffer.writeString(startX + 2, currentY++, command.trim(), TUIRenderer.COLOR_GREEN);
             }
         }
+
+        
     }
 
     public String renderAvailableCommands() {

@@ -36,8 +36,16 @@ public class ChooseToAttackState extends SmugglersState {
     public void pass(Player player) {
         if(!allowedToChoose(player, currentPlayer))
             throw new IllegalStateException("Not your turn!");
+
+        game.processPlayerAction(player.getNickname(), "fleeFromSmugglers", () -> {
+            game.fireTuiMessage(player.getNickname() + " has decided to flee from the smugglers!");
+            game.notifyAllViews("playerAction", player.getNickname(), "fleeFromSmugglers",
+                    player.getNickname() + " fled from the smugglers");
+        });
+        game.forceSnapshotUpdate(player.getNickname(), "fleeFromSmugglers");
+
         card.endCard();
-        support.firePropertyChange(null, null, null);
+        support.firePropertyChange("playerPass", null, player);
     }
 
     @Override
