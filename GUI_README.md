@@ -1,181 +1,583 @@
-# Galaxy Trucker GUI Implementation
+# Galaxy Trucker GUI - Documentazione Completa
 
-## Overview
+## Indice
+1. [Panoramica Generale](#panoramica-generale)
+2. [Architettura del Sistema](#architettura-del-sistema)
+3. [Flusso di Connessione](#flusso-di-connessione)
+4. [Gestione delle Sessioni di Gioco](#gestione-delle-sessioni-di-gioco)
+5. [Fasi di Gioco](#fasi-di-gioco)
+6. [Componenti UI](#componenti-ui)
+7. [Gestione degli Eventi](#gestione-degli-eventi)
+8. [Comunicazione di Rete](#comunicazione-di-rete)
+9. [Gestione degli Errori](#gestione-degli-errori)
+10. [File di Configurazione](#file-di-configurazione)
 
-Questa implementazione aggiunge una GUI JavaFX al progetto Galaxy Trucker esistente, mantenendo la compatibilità con la TUI già implementata. La GUI permette di eseguire sia client GUI che TUI contemporaneamente.
+---
 
-## ✅ Problemi Risolti
+## Panoramica Generale
 
-### Loop Infinito "Invalid Level"
-- **Problema**: Il server rifiutava il livello "Demo" (0) e causava loop infiniti
-- **Soluzione**: Rimosso l'opzione "Demo", ora solo livelli 1 e 2 sono supportati
-- **Risultato**: Nessun più loop infinito di errori
+La GUI di Galaxy Trucker è un'interfaccia grafica completa sviluppata in JavaFX che gestisce tutte le interazioni utente del gioco. Il sistema è progettato per supportare sia il gioco locale che quello in rete, con supporto per più livelli di difficoltà e modalità di gioco.
 
-### Integrazione Server
-- **Problema**: La GUI non era compatibile con l'architettura client-server esistente
-- **Soluzione**: Implementata `GUIVirtualView` per gestire l'interazione con il server
-- **Risultato**: GUI funziona correttamente con RMI e TCP
+### Caratteristiche Principali
+- **Interfaccia Multi-Stage**: Navigazione fluida tra diverse schermate
+- **Supporto Multi-Livello**: Livello 1 e 2 con navi diverse
+- **Comunicazione in Tempo Reale**: Aggiornamenti automatici dello stato di gioco
+- **Gestione Componenti**: Sistema drag-and-drop per la costruzione navale
+- **Visualizzazione Carte**: Modalità per visualizzare le carte avventura
 
-## Struttura dell'Implementazione
+---
 
-### File FXML
-- `src/main/resources/main_menu.fxml` - Schermata principale con campo server IP e bottoni create/join game
-- `src/main/resources/create_game.fxml` - Form per la creazione di un nuovo gioco
-- `src/main/resources/join_game.fxml` - Form per unirsi a un gioco esistente
-- `src/main/resources/waiting_room.fxml` - Schermata di attesa con chat e bottone start game
+## Architettura del Sistema
 
-### Classi Java
-- `GUIView.java` - Classe principale JavaFX Application
-- `GUIController.java` - Controller principale che gestisce tutte le schermate
-- `GUIVirtualView.java` - Implementazione VirtualView per l'interazione con il server
-- `GUIApp.java` - Entry point per l'applicazione GUI
+### Componenti Principali
 
-## Funzionalità Implementate
+#### 1. GUIController
+Il controller principale che gestisce tutta la logica dell'interfaccia utente.
 
-### Schermata Principale (Main Menu)
-- Campo per inserire l'IP del server (default: localhost)
-- Bottone "Create Game" per creare un nuovo gioco
-- Bottone "Join Game" per unirsi a un gioco esistente
+**Responsabilità:**
+- Gestione delle transizioni tra schermate
+- Comunicazione con il server di gioco
+- Aggiornamento dell'interfaccia utente
+- Gestione degli eventi utente
+- Sincronizzazione dello stato di gioco
 
-### Schermata Create Game
-- Campo "Game Name" per il nome del gioco
-- Campo "Nickname" per il nickname del giocatore
-- Selezione del livello (1, 2) tramite ToggleButton ⚠️ **Demo rimosso**
-- Selezione del numero di giocatori (2, 3, 4) tramite ToggleButton
-- Selezione del colore (Red, Blue, Green, Yellow) tramite ToggleButton colorati
-- Bottoni "Back" e "Confirm"
+#### 2. GUIView
+Classe che gestisce la visualizzazione principale dell'applicazione.
 
-### Schermata Join Game
-- ComboBox per selezionare il gioco da unirsi
-- Campo "Nickname" per il nickname del giocatore
-- Selezione del colore disponibile tramite ToggleButton
-- Bottoni "Back", "Refresh" e "Confirm"
+**Responsabilità:**
+- Inizializzazione della finestra principale
+- Gestione delle transizioni di scena
+- Configurazione dell'aspetto visivo
 
-### Schermata Waiting Room
-- Informazioni sul gioco (nome e numero di giocatori)
-- Lista dei giocatori connessi
-- Area chat con campo di input
-- Bottone "Start Game"
+#### 3. GUIVirtualView
+Interfaccia virtuale che gestisce la comunicazione tra il controller e il server.
 
-## Come Eseguire
+**Responsabilità:**
+- Traduzione delle richieste del server in azioni GUI
+- Gestione delle risposte del server
+- Sincronizzazione dello stato
 
-### ⚠️ IMPORTANTE: Avviare prima il Server
+### Struttura dei File FXML
 
-```bash
-# Terminal 1: Avvia il server
-mvn compile exec:java -Dexec.mainClass="org.example.Main.ServerMain"
+```
+src/main/resources/
+├── ServerConnection.fxml          # Schermata di connessione
+├── ModeSelection.fxml             # Selezione modalità
+├── MainMenu.fxml                  # Menu principale
+├── CreateGame.fxml                # Creazione partita
+├── JoinGame.fxml                  # Unione partita
+├── WaitingRoom.fxml               # Sala d'attesa
+├── ShipBuilding.fxml              # Costruzione nave (Livello 1)
+├── shipBuilding_2.fxml            # Costruzione nave (Livello 2)
+├── DrawCard.fxml                  # Fase pesca carte
+└── c_*.fxml                       # Schermate delle carte avventura
 ```
 
-### Opzione 1: ClientMain (Raccomandato)
-```bash
-# Terminal 2: Avvia il client
-mvn compile exec:java -Dexec.mainClass="org.example.Main.ClientMain"
+---
+
+## Flusso di Connessione
+
+### 1. Connessione al Server
+
+**Schermata:** `ServerConnection.fxml`
+
+**Processo:**
+1. **Inserimento IP**: L'utente inserisce l'indirizzo IP del server
+2. **Test Connessione**: Verifica della raggiungibilità del server
+3. **Validazione**: Controllo del formato IP e connessione RMI
+4. **Stabilimento**: Creazione della connessione persistente
+
+**Codice Chiave:**
+```java
+private boolean testServerConnection(String serverIp) {
+    Registry registry = LocateRegistry.getRegistry(serverIp, 1099);
+    VirtualServer testStub = (VirtualServer) registry.lookup("GameServer");
+    Set<String> activeGames = testStub.getActiveGames();
+    // ...
+}
 ```
-Scegliere l'opzione 2 per la GUI.
 
-### Opzione 2: Direttamente con JavaFX Maven Plugin
-```bash
-mvn javafx:run
+### 2. Selezione Modalità
+
+**Schermata:** `ModeSelection.fxml`
+
+**Opzioni:**
+- **Crea Nuova Partita**: Inizia una nuova sessione di gioco
+- **Unisciti a Partita**: Partecipa a una partita esistente
+
+---
+
+## Gestione delle Sessioni di Gioco
+
+### Creazione Partita
+
+**Schermata:** `CreateGame.fxml`
+
+**Parametri Richiesti:**
+- **Nome Partita**: Identificativo univoco
+- **Nickname**: Nome del giocatore
+- **Livello**: 1 (nave semplice) o 2 (nave complessa)
+- **Numero Giocatori**: 2-4 partecipanti
+- **Colore**: Rosso, Blu, Verde, Giallo
+
+**Validazione:**
+```java
+private boolean validateCreateGameFields() {
+    if (gameNameField.getText().trim().isEmpty()) {
+        displayError("Please enter a game name");
+        return false;
+    }
+    // ... altre validazioni
+}
 ```
 
-### Opzione 3: Solo GUI
-```bash
-mvn compile exec:java -Dexec.mainClass="org.example.View.GUI.GUIApp"
+### Unione Partita
+
+**Schermata:** `JoinGame.fxml`
+
+**Processo:**
+1. **Aggiornamento Lista**: Recupero partite attive dal server
+2. **Selezione**: Scelta della partita da un ComboBox
+3. **Configurazione**: Inserimento nickname e selezione colore
+4. **Connessione**: Entrata nella partita selezionata
+
+### Sala d'Attesa
+
+**Schermata:** `WaitingRoom.fxml`
+
+**Funzionalità:**
+- **Lista Giocatori**: Visualizzazione partecipanti connessi
+- **Stato Partita**: Informazioni sulla partita
+- **Aggiornamento Automatico**: Refresh periodico dello stato
+- **Avvio Automatico**: Transizione quando tutti sono pronti
+
+---
+
+## Fasi di Gioco
+
+### 1. Costruzione Nave
+
+#### Livello 1
+**File:** `ShipBuilding.fxml`
+**Griglia:** 6x8 posizioni
+**Componenti Base:** Motori, Cabine, Cargo, Batterie
+
+#### Livello 2
+**File:** `shipBuilding_2.fxml`
+**Griglia:** 8x12 posizioni
+**Componenti Avanzati:** Componenti speciali aggiuntivi
+
+#### Sistema di Costruzione
+
+**Drag & Drop:**
+```java
+private boolean handleComponentDrop(int gameRow, int gameCol) {
+    if (componentInHand == null) return false;
+    
+    // Validazione posizione
+    if (currentShipGrid[gameRow][gameCol] != null) {
+        displayError("Position already occupied");
+        return false;
+    }
+    
+    // Controllo adiacenza
+    if (!hasAdjacentComponent(gameRow, gameCol)) {
+        displayError("Must be adjacent to existing component");
+        return false;
+    }
+    
+    // Posizionamento
+    pendingComponent = componentInHand;
+    pendingRow = gameRow;
+    pendingCol = gameCol;
+    // ...
+}
 ```
 
-## Architettura
+**Rotazione Componenti:**
+- Click su componente posizionato
+- Rotazione di 90° in senso orario
+- Motori non possono essere ruotati
 
-La GUI segue lo stesso pattern MVC della TUI:
+**Validazione Nave:**
+- Controllo connessioni tra componenti
+- Verifica presenza cabina centrale
+- Controllo integrità strutturale
 
-1. **Model**: Le classi `Game` e `Player` esistenti
-2. **View**: I file FXML e la classe `GUIView`
-3. **Controller**: La classe `GUIController` che implementa `ViewController`
+### 2. Fase Pesca Carte
 
-### Integrazione con l'Architettura Esistente
+**Schermata:** `DrawCard.fxml`
 
-- `GUIController` implementa `ViewController` per essere compatibile con `ClientFactory`
-- `GUIVirtualView` implementa `VirtualView` per gestire l'interazione con il server
-- Utilizza `PropertyChangeListener` per reagire ai cambiamenti del modello
-- Mantiene la stessa logica di comunicazione client-server della TUI
+**Funzionalità:**
+- **Visualizzazione Nave**: Mostra la nave costruita
+- **Navi Avversarie**: Miniature delle navi degli altri giocatori
+- **Mazzo Carte**: Click per pescare una carta
+- **Transizione Automatica**: Passaggio alla carta pescata
 
-### Navigazione tra Schermate
+### 3. Carte Avventura
 
-Ogni schermata ha il suo controller che gestisce:
-- Validazione dei campi
-- Navigazione tra schermate
-- Comunicazione con il server (implementata)
+**File Pattern:** `c_*.fxml` (es. `c_0View.fxml`)
 
-## ✅ Funzionalità Operative
+**Tipologie Carte:**
+- **Spazio Aperto**: Navigazione semplice
+- **Pianeti**: Opportunità di commercio
+- **Pirati**: Combattimenti
+- **Meteore**: Pericoli ambientali
+- **Stazioni Abbandonate**: Esplorazione
+- **Navi Abbandonate**: Recupero risorse
 
-### ✅ Comunicazione Server
-- Connessione RMI funzionante
-- Connessione TCP funzionante
-- Gestione errori del server
-- Messaggi di stato del gioco
+**Gestione Azioni:**
+```java
+@FXML public void onLandShip(ActionEvent event) {}
+@FXML public void onReady(ActionEvent event) {}
+@FXML public void onChooseCabin(ActionEvent event) {}
+// ... altri handler per azioni specifiche
+```
 
-### ✅ Interfaccia Utente
-- Navigazione tra schermate
-- Validazione campi
-- Selezione esclusiva per ToggleButton
-- Design responsive e moderno
+---
 
-### ✅ Compatibilità
-- Funziona con server esistente
-- Non interferisce con TUI
-- Supporta entrambi i protocolli (RMI/TCP)
+## Componenti UI
 
-## 🔄 TODO - Prossimi Passi
+### Griglia di Costruzione
 
-1. **Vista del Gioco**: Implementare la vista principale del gioco con:
-   - Visualizzazione della nave
-   - Interfaccia per le azioni del gioco
-   - Aggiornamenti in tempo reale
+**Implementazione:**
+```java
+private void initializeShipGrid() {
+    for (int row = 0; row < 6; row++) {
+        for (int col = 0; col < 8; col++) {
+            if (isValidShipPosition(row, col)) {
+                StackPane cell = createShipCell(row, col);
+                shipGridPane.add(cell, col, row);
+            }
+        }
+    }
+}
+```
 
-2. **Input Interattivo**: Migliorare l'interazione utente:
-   - Dialog per input utente quando richiesto dal server
-   - Selezione interattiva di giochi disponibili
-   - Conferma per azioni importanti
+**Caratteristiche:**
+- **Posizioni Valide**: Solo celle che fanno parte della nave
+- **Celle Interattive**: Supporto drag & drop
+- **Feedback Visivo**: Evidenziazione posizioni valide
 
-3. **Miglioramenti UI/UX**:
-   - Animazioni e transizioni
-   - Temi personalizzabili
-   - Responsive design
+### Gestione Componenti
 
-4. **Testing**: Aggiungere test unitari e di integrazione per la GUI
+**Stati Componente:**
+1. **In Mano**: Componente selezionato ma non posizionato
+2. **In Sospeso**: Componente posizionato ma non confermato
+3. **Confermato**: Componente definitivamente posizionato
 
-## Note Tecniche
+**Operazioni:**
+- **Prelievo**: Click su componente disponibile
+- **Posizionamento**: Drag & drop su griglia
+- **Rotazione**: Click su componente in sospeso
+- **Conferma**: Click su altro componente o pulsante Ready
+- **Annullamento**: Pulsante "Leave Component"
 
-- JavaFX 21
-- Maven per la gestione delle dipendenze
-- Pattern MVC per la separazione delle responsabilità
-- Compatibilità con l'architettura esistente
-- Supporto per RMI e TCP
+### Visualizzazione Avversari
+
+**Implementazione:**
+```java
+private void displayOpponentShips(Map<String, PlayerShipData> opponentShips) {
+    opponentShipsContainer.getChildren().clear();
+    
+    for (Map.Entry<String, PlayerShipData> entry : opponentShips.entrySet()) {
+        String playerName = entry.getKey();
+        PlayerShipData shipData = entry.getValue();
+        
+        VBox shipContainer = new VBox(5);
+        Label nameLabel = new Label(playerName);
+        GridPane shipGrid = createOpponentShipGrid(shipData);
+        
+        shipContainer.getChildren().addAll(nameLabel, shipGrid);
+        opponentShipsContainer.getChildren().add(shipContainer);
+    }
+}
+```
+
+---
+
+## Gestione degli Eventi
+
+### Eventi Mouse
+
+**Drag & Drop:**
+```java
+private void setupDragAndDrop(StackPane cell, int row, int col) {
+    cell.setOnDragOver(event -> {
+        if (event.getGestureSource() != cell && 
+            event.getDragboard().hasString()) {
+            event.acceptTransferModes(TransferMode.COPY_OR_MOVE);
+        }
+        event.consume();
+    });
+    
+    cell.setOnDragDropped(event -> {
+        Dragboard db = event.getDragboard();
+        boolean success = false;
+        if (db.hasString()) {
+            handleComponentDrop(row, col);
+            success = true;
+        }
+        event.setDropCompleted(success);
+        event.consume();
+    });
+}
+```
+
+**Click Events:**
+- **Selezione Componente**: Click su componente disponibile
+- **Rotazione**: Click su componente in sospeso
+- **Rimozione**: Click su componente in modalità correzione errori
+
+### Eventi Tastiera
+
+**Gestione Input:**
+```java
+@Override
+public String getUserInput(String prompt) {
+    // Implementazione per input testuale
+    // Usato per nickname, nome partita, ecc.
+}
+
+@Override
+public int selectFromOptions(String prompt, List<String> options) {
+    // Implementazione per selezione da lista
+    // Usato per selezione colore, livello, ecc.
+}
+```
+
+---
+
+## Comunicazione di Rete
+
+### Protocollo RMI
+
+**Interfaccia Server:**
+```java
+public interface VirtualServer extends Remote {
+    Set<String> getActiveGames() throws RemoteException;
+    Set<String> getAvailableColors(String gameName) throws RemoteException;
+    GameStateSnapshot getGameSnapshot(String gameName, String nickname) throws RemoteException;
+    // ... altri metodi
+}
+```
+
+**Gestione Connessione:**
+```java
+private boolean testServerConnection(String serverIp) {
+    try {
+        Registry registry = LocateRegistry.getRegistry(serverIp, 1099);
+        VirtualServer testStub = (VirtualServer) registry.lookup("GameServer");
+        Set<String> activeGames = testStub.getActiveGames();
+        
+        this.connectedServerStub = testStub;
+        this.serverIp = serverIp;
+        this.isServerConnected = true;
+        
+        return true;
+    } catch (Exception e) {
+        return false;
+    }
+}
+```
+
+### Sincronizzazione Stato
+
+**Aggiornamento Automatico:**
+```java
+private void startShipBuildingAutoRefresh() {
+    shipBuildingRefreshTimer = new Timer(true);
+    shipBuildingRefreshTimer.scheduleAtFixedRate(new TimerTask() {
+        @Override
+        public void run() {
+            refreshFullStateFromServer();
+        }
+    }, 5000, 10000); // Ogni 10 secondi
+}
+```
+
+**Gestione Cambiamenti:**
+```java
+@Override
+public void propertyChange(PropertyChangeEvent evt) {
+    String propertyName = evt.getPropertyName();
+    
+    switch (propertyName) {
+        case "gameStateChanged":
+            handleGameStateChange(evt);
+            break;
+        case "playerAction":
+            handlePlayerAction(evt);
+            break;
+        case "shipUpdated":
+            handleShipUpdated(evt);
+            break;
+        // ... altri casi
+    }
+}
+```
+
+---
+
+## Gestione degli Errori
+
+### Tipologie di Errori
+
+#### 1. Errori di Connessione
+- **Server Non Raggiungibile**: Timeout di connessione
+- **Servizio Non Disponibile**: RMI registry non trovato
+- **Connessione Persa**: Interruzione durante il gioco
+
+#### 2. Errori di Validazione
+- **Campi Vuoti**: Nome partita, nickname mancanti
+- **Selezioni Non Valide**: Colore, livello non selezionati
+- **Posizioni Non Valide**: Componenti in posizioni non consentite
+
+#### 3. Errori di Gioco
+- **Nave Non Valida**: Connessioni mancanti o errate
+- **Azioni Non Consentite**: Operazioni fuori fase
+- **Stato Inconsistente**: Sincronizzazione fallita
+
+### Gestione Errori
+
+**Display Errori:**
+```java
+@Override
+public void displayError(String error) {
+    Platform.runLater(() -> {
+        if (errorArea != null) {
+            errorArea.appendText(error + "\n");
+            errorScrollPane.setVisible(true);
+        }
+    });
+}
+```
+
+**Recovery Automatico:**
+- **Riconnessione**: Tentativo automatico di riconnessione
+- **Refresh Stato**: Aggiornamento automatico dello stato
+- **Fallback**: Modalità offline quando possibile
+
+---
+
+## File di Configurazione
+
+### Risorse Immagini
+
+**Struttura:**
+```
+src/main/resources/images/
+├── components/           # Immagini componenti
+│   ├── engine.jpg
+│   ├── cabin.jpg
+│   ├── cargo.jpg
+│   └── battery.jpg
+├── ships/               # Immagini navi
+│   ├── ship1.jpg
+│   └── ship2.jpg
+├── cards/               # Immagini carte
+│   ├── c_0.jpg
+│   ├── c_1.jpg
+│   └── ...
+└── ui/                  # Elementi UI
+    ├── buttons/
+    ├── backgrounds/
+    └── icons/
+```
+
+### Font e Stili
+
+**Font Personalizzati:**
+- **Distant-Galaxy.ttf**: Font principale del gioco
+- **DejaVu**: Font di fallback per compatibilità
+
+**Stili CSS:**
+```css
+.root {
+    -fx-background-color: #1a1a1a;
+    -fx-font-family: "Distant Galaxy";
+}
+
+.button {
+    -fx-background-color: #333333;
+    -fx-text-fill: white;
+    -fx-border-color: #666666;
+}
+```
+
+---
+
+## Considerazioni Tecniche
+
+### Performance
+
+**Ottimizzazioni:**
+- **Lazy Loading**: Caricamento immagini on-demand
+- **Caching**: Memorizzazione componenti e stati
+- **Aggiornamenti Incrementali**: Solo modifiche necessarie
+- **Threading**: Operazioni di rete in thread separati
+
+### Scalabilità
+
+**Supporto Multi-Giocatore:**
+- **Gestione Connessioni**: Supporto fino a 4 giocatori
+- **Sincronizzazione**: Aggiornamenti in tempo reale
+- **Latency**: Gestione ritardi di rete
+
+### Manutenibilità
+
+**Pattern Utilizzati:**
+- **MVC**: Separazione logica, vista, controller
+- **Observer**: Aggiornamenti automatici UI
+- **Factory**: Creazione componenti dinamica
+- **Strategy**: Gestione diversi livelli di gioco
+
+---
 
 ## Troubleshooting
 
 ### Problemi Comuni
 
-1. **Errore di compilazione JavaFX**: Assicurarsi che JavaFX sia correttamente configurato nel pom.xml
-2. **File FXML non trovati**: Verificare che i file FXML siano nella directory `src/main/resources`
-3. **Controller non inizializzato**: Controllare che il controller sia correttamente referenziato nei file FXML
-4. **Loop infinito di errori**: Assicurarsi che il server sia avviato prima del client
+#### 1. Connessione Fallita
+**Sintomi:** "Connection failed" error
+**Soluzioni:**
+- Verificare che il server sia in esecuzione
+- Controllare l'indirizzo IP inserito
+- Verificare la porta 1099 (RMI)
 
-### Debug
+#### 2. Componenti Non Posizionabili
+**Sintomi:** Drag & drop non funziona
+**Soluzioni:**
+- Verificare che il componente sia in mano
+- Controllare che la posizione sia valida
+- Assicurarsi che sia adiacente a un componente esistente
 
-Per il debug, utilizzare i metodi `displayMessage()` e `displayError()` del controller che mostrano messaggi sia nella console che nell'interfaccia.
+#### 3. Sincronizzazione Lenta
+**Sintomi:** Aggiornamenti ritardati
+**Soluzioni:**
+- Verificare la connessione di rete
+- Controllare i log per errori di comunicazione
+- Riavviare l'applicazione se necessario
 
-### Log del Server
+### Log e Debug
 
-Se ci sono problemi, controllare i log del server per vedere se la connessione è stabilita correttamente.
+**Abilitazione Debug:**
+```java
+private void log(String message) {
+    System.out.println("[GUI] " + message);
+}
+```
 
-## 🎉 Risultato
+**Monitoraggio Stato:**
+- **Connessione**: Stato connessione server
+- **Gioco**: Fase corrente e stato
+- **Componenti**: Componenti in mano e posizionati
+- **Sincronizzazione**: Timestamp ultimo aggiornamento
 
-Hai ora una **GUI completamente funzionale** che:
-- ✅ Si connette correttamente al server
-- ✅ Non causa loop infiniti
-- ✅ Supporta tutti i livelli validi (1, 2)
-- ✅ Ha un'interfaccia moderna e user-friendly
-- ✅ È integrata perfettamente con l'architettura esistente
-- ✅ Permette di eseguire entrambi i client contemporaneamente
+---
 
-La GUI è **pronta per l'uso** e può essere testata immediatamente! 🚀 
+## Conclusioni
+
+La GUI di Galaxy Trucker rappresenta un sistema completo e robusto per la gestione di un gioco da tavolo complesso in ambiente digitale. L'architettura modulare e la gestione degli eventi permettono una user experience fluida e reattiva, mentre il sistema di comunicazione di rete garantisce la sincronizzazione in tempo reale tra i giocatori.
+
+Il codice è progettato per essere estensibile e manutenibile, con chiare separazioni di responsabilità e pattern di design consolidati. La documentazione completa e la gestione degli errori rendono il sistema affidabile e facile da debuggare in caso di problemi.

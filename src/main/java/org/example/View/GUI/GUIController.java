@@ -24,6 +24,7 @@ import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Network.DTO.PlayerShipData;
 import org.example.Network.DTO.ShipBuildingStateSnapshot;
 import org.example.Network.RequestHandlers.BookComponentRequest;
+import org.example.Network.RequestHandlers.DrawCardRequest;
 import org.example.Network.RequestHandlers.LeaveDeckRequest;
 import org.example.Network.RequestHandlers.PickSmallDeckRequest;
 import org.example.Network.RequestHandlers.TakeBookedComponentRequest;
@@ -141,9 +142,6 @@ public class GUIController implements ViewController, PropertyChangeListener {
 
     @FXML private HBox cardDecksContainer;
 
-    private ComponentData selectedComponent = null;
-    private int selectedComponentIndex = -1;
-
     @FXML private Button startGameButton;
 
     private ComponentData pendingComponent = null;
@@ -159,7 +157,31 @@ public class GUIController implements ViewController, PropertyChangeListener {
     @FXML private StackPane bookedComponentPane2;
     private String currentScreen = "unknown";
 
-    private static int selectedLevel = 1; // default
+    // Campi FXML per i file delle carte
+    @FXML private ImageView cardImageView;
+    @FXML private GridPane playerShipGrid;
+    
+    // Bottoni per le carte
+    @FXML private Button landButton;
+    @FXML private Button chooseCabinButton;
+    @FXML private Button activateButton;
+    @FXML private Button landStationButton;
+    @FXML private Button addCargoButton;
+    @FXML private Button removeCargoButton;
+    @FXML private Button chooseDoubleEngineButton;
+    @FXML private Button deselectDoubleEngineButton;
+    @FXML private Button declareDoubleCannonButton;
+    @FXML private Button choosePlanetButton;
+    @FXML private Button chooseBatteryButton;
+    @FXML private Button declareCannonButton;
+    @FXML private Button removeAstronautButton;
+    @FXML private Button addAstronautButton;
+    @FXML private Button removeBatteryButton;
+    @FXML private Button addBatteryButton;
+    @FXML private Button passButton;
+    @FXML private Button quitButton;
+
+    private static int selectedLevel = 1;
 
     @FXML
     private void handleTestConnection() {
@@ -1660,7 +1682,6 @@ public class GUIController implements ViewController, PropertyChangeListener {
                     FXMLLoader loader;
                     Parent root;
                     GUIController controller;
-                    // Carica la ship corretta in base al livello selezionato
                     if (getSelectedLevel() == 2) {
                         loader = new FXMLLoader(getClass().getResource("/shipBuilding_2.fxml"));
                         root = loader.load();
@@ -1710,7 +1731,6 @@ public class GUIController implements ViewController, PropertyChangeListener {
         }
     }
 
-    // Inizializzazione griglia per shipBuilding_2.fxml
     public void initializeShipBuildingGrid2() {
         if (gridPane != null) {
             try {
@@ -1728,7 +1748,6 @@ public class GUIController implements ViewController, PropertyChangeListener {
         }
     }
 
-    // Logica per la griglia della nave di livello 2
     private void initializeShipGrid2() {
         if (shipGridPane == null) {
             displayError("Ship grid not found in FXML (level 2)");
@@ -1736,16 +1755,11 @@ public class GUIController implements ViewController, PropertyChangeListener {
         }
         try {
             shipGridPane.getChildren().clear();
-            // Riga 5: colonne 6 e 8
             addShipCell2(5, 6);
             addShipCell2(5, 8);
-            // Riga 6: colonne 5-9
             for (int col = 5; col <= 9; col++) addShipCell2(6, col);
-            // Riga 7: colonne 4-10
             for (int col = 4; col <= 10; col++) addShipCell2(7, col);
-            // Riga 8: colonne 4-10
             for (int col = 4; col <= 10; col++) addShipCell2(8, col);
-            // Riga 9: colonne 4,5,6,8,9,10
             addShipCell2(9, 4);
             addShipCell2(9, 5);
             addShipCell2(9, 6);
@@ -1759,17 +1773,14 @@ public class GUIController implements ViewController, PropertyChangeListener {
         }
     }
 
-    // Helper per aggiungere una cella nave nella griglia di livello 2
     private void addShipCell2(int gameRow, int gameCol) {
         StackPane shipCell = createShipCell(gameRow, gameCol);
         int gridRow, gridCol;
-        // Mappatura righe/colonne per la griglia 7x5 (come in shipBuilding_2.fxml)
         if (gameRow == 5) gridRow = 0;
         else if (gameRow == 6) gridRow = 1;
         else if (gameRow == 7) gridRow = 2;
         else if (gameRow == 8) gridRow = 3;
         else gridRow = 4;
-        // Colonna base: 4 -> 0
         gridCol = gameCol - 4;
         shipGridPane.add(shipCell, gridCol, gridRow);
     }
@@ -2116,11 +2127,9 @@ public class GUIController implements ViewController, PropertyChangeListener {
             if (inErrorCorrection) {
                 leaveComponentButton.setDisable(true);
                 bookComponentButton.setDisable(true);
-                System.out.println("DEBUG: [displayComponentInHand] Repair phase: leave/book disabilitati");
             } else {
                 leaveComponentButton.setDisable(componentInHand == null);
-                bookComponentButton.setDisable(componentInHand == null);
-                System.out.println("DEBUG: [displayComponentInHand] Normal phase: leave/book abilitati solo se hai componente in mano");
+                bookComponentButton.setDisable(componentInHand == null);        
             }
         }
     }
@@ -3016,12 +3025,11 @@ public class GUIController implements ViewController, PropertyChangeListener {
                     controller.setPrimaryStage(primaryStage);
                     controller.currentScreen = "drawcard";
 
-                    // PRIMA trasferisci TUTTO il contesto
                     controller.serverStub = this.serverStub;
                     controller.currentGameName = this.currentGameName;
                     controller.currentNickname = this.currentNickname;
-                    controller.game = this.game;  // IMPORTANTE: assegna direttamente
-                    controller.player = this.player;  // IMPORTANTE: assegna direttamente
+                    controller.game = this.game;
+                    controller.player = this.player;  
                     controller.currentShipGrid = this.currentShipGrid;
                     controller.currentSnapshot = this.currentSnapshot;
                     controller.serverIp = this.serverIp;
@@ -3029,7 +3037,6 @@ public class GUIController implements ViewController, PropertyChangeListener {
                     controller.tcpClient = this.tcpClient;
                     controller.selectedColorCache = this.selectedColorCache;
 
-                    // POI chiama setGameContext per attivare i listener
                     if (this.game != null && this.player != null) {
                         controller.setGameContext(this.game, this.player);
                         displayMessage("Game context transferred successfully to DrawCard controller");
@@ -3039,23 +3046,19 @@ public class GUIController implements ViewController, PropertyChangeListener {
                         displayMessage("Player: " + (this.player != null ? "OK" : "NULL"));
                     }
 
-                    // Trasferisci il VirtualView
                     if (this.virtualView instanceof GUIVirtualView) {
                         GUIVirtualView guiVirtualView = (GUIVirtualView) this.virtualView;
                         guiVirtualView.updateController(controller);
                         controller.virtualView = guiVirtualView;
                     }
 
-                    // Rimuovi il listener dal controller corrente e aggiungilo al nuovo
                     if (this.game != null) {
                         this.game.removePropertyChangeListener(this);
                         controller.game.addPropertyChangeListener(controller);
                     }
 
-                    // PRIMA della transizione, inizializza il DrawCard
                     controller.initializeDrawCard();
 
-                    // POI fai la transizione
                     transitionWithType(root, "Galaxy Trucker - Draw Cards", "fade");
 
                 } catch (IOException e) {
@@ -3070,7 +3073,6 @@ public class GUIController implements ViewController, PropertyChangeListener {
         try {
             displayMessage("Initializing DrawCard view...");
 
-            // Verifica che il contesto sia valido
             if (game == null) {
                 displayError("Cannot initialize DrawCard: game context is null");
                 return;
@@ -3083,7 +3085,6 @@ public class GUIController implements ViewController, PropertyChangeListener {
 
             displayMessage("DrawCard initialized for player: " + player.getNickname());
 
-            // Inizializza la griglia della nave del player
             if (currentShipGrid != null && drawCardPlayerShipGrid != null) {
                 displayMessage("Displaying player ship...");
                 displayDrawCardPlayerShip();
@@ -3092,7 +3093,6 @@ public class GUIController implements ViewController, PropertyChangeListener {
                         ", drawCardPlayerShipGrid=" + (drawCardPlayerShipGrid != null ? "OK" : "NULL"));
             }
 
-            // Inizializza le navi degli avversari
             if (currentSnapshot != null && currentSnapshot.getOtherPlayersShips() != null && drawCardOpponentShipsContainer != null) {
                 displayMessage("Displaying opponent ships...");
                 displayDrawCardOpponentShips(currentSnapshot.getOtherPlayersShips());
@@ -3101,7 +3101,6 @@ public class GUIController implements ViewController, PropertyChangeListener {
                         ", drawCardOpponentShipsContainer=" + (drawCardOpponentShipsContainer != null ? "OK" : "NULL"));
             }
 
-            // Avvia il refresh automatico
             startDrawCardAutoRefresh();
 
             displayMessage("DrawCard initialization completed successfully");
@@ -3238,83 +3237,113 @@ public class GUIController implements ViewController, PropertyChangeListener {
     @FXML
     private void handleDrawCardDeckClick() {
         try {
-            // Verifica più robusta del contesto
-            if (game == null) {
+            if (serverStub == null) {
+                displayError("Server connection is missing! Cannot draw card.");
+                return;
+            }
+
+            if (currentGameName == null || currentNickname == null) {
                 displayError("Game context is missing! Cannot draw card.");
                 return;
             }
 
-            if (player == null) {
-                displayError("Player context is missing! Cannot draw card.");
-                return;
-            }
+            displayMessage("Drawing card for player: " + currentNickname);
 
-            if (game.getCurrState() == null) {
-                displayError("Game state is null! Cannot draw card.");
-                return;
-            }
+            // Invia la richiesta di pescare una carta
+            serverStub.createNewRequest(currentGameName, new DrawCardRequest(currentNickname));
 
-            // Verifica che siamo effettivamente in DrawCardState
-            if (!(game.getCurrState() instanceof org.example.States.DrawCardState)) {
-                displayError("Not in DrawCardState! Current state: " + game.getCurrState().getClass().getSimpleName());
-                return;
-            }
+            // Aspetta un po' per permettere al server di processare la richiesta
+            // e poi aggiorna lo stato per vedere quale carta è stata pescata
+            Timer timer = new Timer(true);
+            timer.schedule(new java.util.TimerTask() {
+                @Override
+                public void run() {
+                    try {
+                        GameStateSnapshot snapshot = serverStub.getGameSnapshot(currentGameName, currentNickname);
+                        if (snapshot != null) {
+                            Platform.runLater(() -> {
+                                // Controlla se c'è una carta attiva nello snapshot
+                                org.example.Network.DTO.AdventureCardData activeCard = null;
+                                
+                                // Controlla tutti i possibili tipi di carta
+                                if (snapshot.getAbandonedShipCard() != null) {
+                                    activeCard = snapshot.getAbandonedShipCard();
+                                } else if (snapshot.getAbandonedStationCard() != null) {
+                                    activeCard = snapshot.getAbandonedStationCard();
+                                } else if (snapshot.getCombatZoneCard() != null) {
+                                    activeCard = snapshot.getCombatZoneCard();
+                                } else if (snapshot.getMeteorSwarmCard() != null) {
+                                    activeCard = snapshot.getMeteorSwarmCard();
+                                } else if (snapshot.getOpenSpaceCard() != null) {
+                                    activeCard = snapshot.getOpenSpaceCard();
+                                } else if (snapshot.getPiratesCard() != null) {
+                                    activeCard = snapshot.getPiratesCard();
+                                } else if (snapshot.getPlanetsCard() != null) {
+                                    activeCard = snapshot.getPlanetsCard();
+                                } else if (snapshot.getSlaversCard() != null) {
+                                    activeCard = snapshot.getSlaversCard();
+                                } else if (snapshot.getSmugglersCard() != null) {
+                                    activeCard = snapshot.getSmugglersCard();
+                                } else if (snapshot.getStarDustCard() != null) {
+                                    activeCard = snapshot.getStarDustCard();
+                                }
 
-            displayMessage("Drawing card for player: " + player.getNickname());
+                                if (activeCard != null) {
+                                    int cardId = activeCard.getId();
+                                    displayMessage("Drew card with ID: " + cardId);
+                                    
+                                    String fxmlFile = "/c_" + cardId + "View.fxml";
+                                    try {
+                                        FXMLLoader loader = new FXMLLoader(getClass().getResource(fxmlFile));
+                                        Parent cardRoot = loader.load();
+                                        GUIController cardController = loader.getController();
 
-            org.example.AdventureCard.AdventureCard drawnCard =
-                    ((org.example.States.DrawCardState) game.getCurrState()).drawCard(player);
+                                        // Passa il contesto del gioco al nuovo controller
+                                        cardController.setGameContext(game, player);
 
-            if (drawnCard == null) {
-                displayError("No card drawn (deck may be empty)");
-                return;
-            }
+                                        // Passa tutte le informazioni di connessione
+                                        cardController.setPrimaryStage(primaryStage);
+                                        cardController.serverStub = serverStub;
+                                        cardController.currentGameName = currentGameName;
+                                        cardController.currentNickname = currentNickname;
+                                        cardController.currentShipGrid = currentShipGrid;
+                                        cardController.currentSnapshot = snapshot;
+                                        cardController.serverIp = serverIp;
+                                        cardController.rmiClient = rmiClient;
+                                        cardController.tcpClient = tcpClient;
+                                        cardController.selectedColorCache = selectedColorCache;
 
-            displayMessage("Drew card with ID: " + drawnCard.getId());
+                                        if (virtualView instanceof GUIVirtualView) {
+                                            GUIVirtualView guiVirtualView = (GUIVirtualView) virtualView;
+                                            guiVirtualView.updateController(cardController);
+                                            cardController.virtualView = guiVirtualView;
+                                        }
 
-            int cardId = drawnCard.getId();
-            String fxmlFile = "/c_" + cardId + "View.fxml";
+                                        if (game != null) {
+                                            game.removePropertyChangeListener(GUIController.this);
+                                            cardController.game.addPropertyChangeListener(cardController);
+                                        }
 
-            try {
-                FXMLLoader loader = new FXMLLoader(getClass().getResource(fxmlFile));
-                Parent cardRoot = loader.load();
-                GUIController cardController = loader.getController();
+                                        displayMessage("Transitioning to card view...");
+                                        transitionWithType(cardRoot, "Galaxy Trucker - Card " + cardId, "fade");
 
-                // Imposta PRIMA il contesto di gioco
-                cardController.setGameContext(this.game, this.player);
-
-                // POI imposta tutti gli altri parametri
-                cardController.setPrimaryStage(primaryStage);
-                cardController.serverStub = this.serverStub;
-                cardController.currentGameName = this.currentGameName;
-                cardController.currentNickname = this.currentNickname;
-                cardController.currentShipGrid = this.currentShipGrid;
-                cardController.currentSnapshot = this.currentSnapshot;
-                cardController.serverIp = this.serverIp;
-                cardController.rmiClient = this.rmiClient;
-                cardController.tcpClient = this.tcpClient;
-                cardController.selectedColorCache = this.selectedColorCache;
-
-                // Trasferisci il VirtualView se presente
-                if (this.virtualView instanceof GUIVirtualView) {
-                    GUIVirtualView guiVirtualView = (GUIVirtualView) this.virtualView;
-                    guiVirtualView.updateController(cardController);
-                    cardController.virtualView = guiVirtualView;
+                                    } catch (IOException e) {
+                                        displayError("Could not load FXML for card " + cardId + ": " + e.getMessage());
+                                        e.printStackTrace();
+                                    }
+                                } else {
+                                    displayMessage("Card drawn but no active card found in snapshot");
+                                }
+                            });
+                        }
+                    } catch (Exception e) {
+                        Platform.runLater(() -> {
+                            displayError("Error checking for drawn card: " + e.getMessage());
+                            e.printStackTrace();
+                        });
+                    }
                 }
-
-                // Assicurati che il listener sia trasferito correttamente
-                if (this.game != null) {
-                    this.game.removePropertyChangeListener(this);
-                    cardController.game.addPropertyChangeListener(cardController);
-                }
-
-                displayMessage("Transitioning to card view...");
-                transitionWithType(cardRoot, "Galaxy Trucker - Card " + cardId, "fade");
-
-            } catch (IOException e) {
-                displayError("Could not load FXML for card " + cardId + ": " + e.getMessage());
-                e.printStackTrace();
-            }
+            }, 1000); // Aspetta 1 secondo
 
         } catch (Exception e) {
             displayError("Error drawing card: " + e.getMessage());
