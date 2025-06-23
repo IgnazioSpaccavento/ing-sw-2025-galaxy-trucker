@@ -1,44 +1,32 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import java.net.URL?>
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.text.*?>
 
-<VBox alignment="CENTER" spacing="20" style="-fx-background-color: #1a1a2e;" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.View.GUI.GUIController">
+<VBox alignment="CENTER" spacing="20" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.View.GUI.GUIController">
+   <stylesheets>
+      <URL value="@styles.css" />
+   </stylesheets>
    <children>
-      <Text fill="WHITE" strokeType="OUTSIDE" strokeWidth="0.0" text="Join Game" textAlignment="CENTER">
-         <font>
-            <Font size="28.0" />
-         </font>
-      </Text>
+      <Text styleClass="title-text" text="Join Game" textAlignment="CENTER" />
 
       <VBox alignment="CENTER" spacing="15" prefWidth="400.0">
 
          <VBox alignment="CENTER_LEFT" spacing="5">
-            <Label text="Select Game:" textFill="WHITE">
-               <font>
-                  <Font size="14.0" />
-               </font>
-            </Label>
+            <Label text="Select Game:" />
             <ComboBox fx:id="gameComboBox" prefWidth="300.0" promptText="Select a game to join" />
          </VBox>
 
          <VBox alignment="CENTER_LEFT" spacing="5">
-            <Label text="Nickname:" textFill="WHITE">
-               <font>
-                  <Font size="14.0" />
-               </font>
-            </Label>
+            <Label text="Nickname:" />
             <TextField fx:id="nicknameField" promptText="Enter your nickname" prefWidth="300.0" />
          </VBox>
 
          <VBox alignment="CENTER_LEFT" spacing="5">
-            <Label text="Available Colors:" textFill="WHITE">
-               <font>
-                  <Font size="14.0" />
-               </font>
-            </Label>
+            <Label text="Available Colors:" />
             <HBox alignment="CENTER_LEFT" spacing="10">
                <ToggleButton fx:id="redButton" mnemonicParsing="false" style="-fx-background-color: #ff4444;" text="Red" />
                <ToggleButton fx:id="blueButton" mnemonicParsing="false" style="-fx-background-color: #4444ff;" text="Blue" />

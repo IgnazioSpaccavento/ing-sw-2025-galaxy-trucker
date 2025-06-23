@@ -1,6 +1,7 @@
 package org.example.Network.DTO.Component;
 
 import java.io.Serializable;
+
 import org.example.Components.Component;
 import org.example.EnumerationType.ConnectionType;
 

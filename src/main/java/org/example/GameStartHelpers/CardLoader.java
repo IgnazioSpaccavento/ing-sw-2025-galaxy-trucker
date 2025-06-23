@@ -89,6 +89,25 @@ public class CardLoader {
         return cardNameToId.get(cardName);
     }
 
+    static {
+        try {
+            loadAbandonedShipCardsFromJson("cards/abandonedShip.json");
+            loadAbandonedStationCardsFromJson("cards/abandonedStation.json");
+            loadCombatZoneCardsFromJson("cards/combatZone.json");
+            loadEpidemicCardsFromJson("cards/epidemic.json");
+            loadMeteorSwarmCardsFromJson("cards/meteorSwarm.json");
+            loadOpenSpaceCardsFromJson("cards/openSpace.json");
+            loadPiratesCardsFromJson("cards/pirates.json");
+            loadPlanetsCardsFromJson("cards/planets.json");
+            loadSlaversCardsFromJson("cards/slavers.json");
+            loadSmugglersCardsFromJson("cards/smugglers.json");
+            loadStarDustCardsFromJson("cards/stardust.json");
+        } catch (IOException | ParseException e) {
+            System.err.println("Failed to load card data on client side.");
+            e.printStackTrace();
+        }
+    }
+
     /**
      * Loads AbandonedShip cards from a JSON file without initializing the Game reference.
      * The Game reference will need to be set later when the card is played.

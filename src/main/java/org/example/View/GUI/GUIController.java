@@ -6,21 +6,26 @@ import java.io.IOException;
 import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.Timer;
+import java.util.stream.Collectors;
 
 import org.example.Game;
 import org.example.Network.Client.RMIClient;
 import org.example.Network.Client.TCPClient;
 import org.example.Network.Client.VirtualView;
+import org.example.Network.DTO.Component.CabineData;
 import org.example.Network.DTO.Component.ComponentData;
 import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Network.DTO.PlayerShipData;
 import org.example.Network.DTO.ShipBuildingStateSnapshot;
+import org.example.Network.RequestHandlers.BookComponentRequest;
 import org.example.Network.RequestHandlers.LeaveDeckRequest;
 import org.example.Network.RequestHandlers.PickSmallDeckRequest;
+import org.example.Network.RequestHandlers.TakeBookedComponentRequest;
 import org.example.Network.Server.VirtualServer;
 import org.example.Player;
 import org.example.View.ViewController;
@@ -40,8 +45,12 @@ import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 import javafx.scene.control.ToggleButton;
+import javafx.scene.control.Tooltip;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.input.ClipboardContent;
+import javafx.scene.input.Dragboard;
+import javafx.scene.input.TransferMode;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
@@ -111,13 +120,16 @@ public class GUIController implements ViewController, PropertyChangeListener {
     private static String tempNickname = null;
 
     // Aggiungi questi campi dopo le dichiarazioni esistenti
+    @FXML private StackPane componentInHandPane;
+    private ComponentData componentInHand = null;
+    private List<ComponentData> allComponents = new ArrayList<>();
     private List<ComponentData> uncoveredComponents;
     private GameStateSnapshot currentSnapshot;
     private boolean isShipBuildingInitialized = false;
     private Timer shipBuildingRefreshTimer;
     private GridPane uncoveredComponentsGrid; // Per i componenti uncovered separati dalla nave
     public static String SELECTED_COLOR_CACHE = null;
-    String selectedColorCache = null;
+    private String selectedColorCache = null;
 
     Timer autoRefreshTimer;
 
@@ -128,6 +140,31 @@ public class GUIController implements ViewController, PropertyChangeListener {
     @FXML private HBox opponentShipsContainer;
 
     @FXML private HBox cardDecksContainer;
+
+    // NEW FIELDS FOR TILE GRID LOGIC
+    private List<ComponentData> allComponentsStack; // The initial covered tile stack
+    private ComponentData selectedComponent = null; // Currently selected component from tile grid
+    private int selectedComponentIndex = -1; // Index of selected component in the stack
+    private boolean hasComponentInHand = false; // Whether player has taken a component but not placed it
+
+    @FXML private Label lobbyStatusLabel;
+    private String gameName;
+    private int requiredPlayers;
+    @FXML private Button startGameButton;
+
+    // Fields for pending component rotation
+    private ComponentData pendingComponent = null;
+    private int pendingRow = -1;
+    private int pendingCol = -1;
+    private int pendingRotationCount = 0;
+
+    // Local storage for component rotations (component ID -> rotation count)
+    private final Map<Integer, Integer> componentRotations = new HashMap<>();
+
+    @FXML private Button bookComponentButton;
+    @FXML private HBox bookedComponentsContainer;
+    @FXML private StackPane bookedComponentPane1;
+    @FXML private StackPane bookedComponentPane2;
 
     @FXML
     private void handleTestConnection() {
@@ -289,9 +326,8 @@ public class GUIController implements ViewController, PropertyChangeListener {
                     GUIController controller = loader.getController();
                     controller.setPrimaryStage(primaryStage);
 
-                    Scene scene = new Scene(root, 600, 500);
-                    primaryStage.setScene(scene);
-                    primaryStage.setTitle("Galaxy Trucker - Server Connection");
+                    // Use smooth transition instead of jarring scene change
+                    GUIView.transitionToScene(root, "Galaxy Trucker - Server Connection");
                 } catch (IOException e) {
                     displayError("Error loading server connection screen: " + e.getMessage());
                 }
@@ -324,9 +360,8 @@ public class GUIController implements ViewController, PropertyChangeListener {
                         }
                     }
 
-                    Scene scene = new Scene(root, 600, 700);
-                    primaryStage.setScene(scene);
-                    primaryStage.setTitle("Galaxy Trucker - Game Mode");
+                    // Use smooth transition instead of jarring scene change
+                    GUIView.transitionToScene(root, "Galaxy Trucker - Game Mode");
                 } catch (IOException e) {
                     displayError("Error loading mode selection screen: " + e.getMessage());
                 }
@@ -373,6 +408,8 @@ public class GUIController implements ViewController, PropertyChangeListener {
                 tempNickname = null;
             }
 
+            uncoveredComponents = new ArrayList<>(); // Initialize the list
+
         } catch (Exception e) {
             displayError("Failed to initialize GUI: " + e.getMessage());
         }
@@ -380,6 +417,10 @@ public class GUIController implements ViewController, PropertyChangeListener {
 
     public void setPrimaryStage(Stage stage) {
         this.primaryStage = stage;
+    }
+
+    public Stage getPrimaryStage() {
+        return this.primaryStage;
     }
 
     private void setupToggleButtonGroups() {
@@ -454,9 +495,8 @@ public class GUIController implements ViewController, PropertyChangeListener {
                     GUIController controller = loader.getController();
                     controller.setPrimaryStage(primaryStage);
 
-                    Scene scene = new Scene(root, 600, 500);
-                    primaryStage.setScene(scene);
-                    primaryStage.setTitle("Galaxy Trucker - Main Menu");
+                    // Use slide transition for returning to main menu (more elegant)
+                    transitionWithType(root, "Galaxy Trucker - Main Menu", "slide_right");
                 } catch (IOException e) {
                     displayError("Error loading main menu: " + e.getMessage());
                 }
@@ -481,9 +521,8 @@ public class GUIController implements ViewController, PropertyChangeListener {
                     controller.serverIp = this.serverIp;
                     controller.setCurrentGameName(this.currentGameName);
 
-                    Scene scene = new Scene(root, 600, 700);
-                    primaryStage.setScene(scene);
-                    primaryStage.setTitle("Galaxy Trucker");
+                    // Use slide transition for going to create game (forward navigation)
+                    transitionWithType(root, "Galaxy Trucker", "slide_left");
                 } catch (IOException e) {
                     displayError("Error creating the game" + e.getMessage());
 
@@ -517,9 +556,8 @@ public class GUIController implements ViewController, PropertyChangeListener {
                     controller.serverIp = this.serverIp;
                     controller.setCurrentGameName(this.currentGameName);
 
-                    Scene scene = new Scene(root, 600, 500);
-                    primaryStage.setScene(scene);
-                    primaryStage.setTitle("Galaxy Trucker - Join Game");
+                    // Use slide transition for going to join game (forward navigation)
+                    transitionWithType(root, "Galaxy Trucker - Join Game", "slide_left");
 
                     Platform.runLater(() -> {
                         controller.refreshAvailableGames();
@@ -609,9 +647,8 @@ public class GUIController implements ViewController, PropertyChangeListener {
                         controller.virtualView = this.virtualView;
                     }
 
-                    Scene scene = new Scene(root, 600, 700);
-                    primaryStage.setScene(scene);
-                    primaryStage.setTitle("Galaxy Trucker - Waiting Room");
+                    // Use slide transition for going to waiting room (forward navigation)
+                    transitionWithType(root, "Galaxy Trucker - Waiting Room", "slide_up");
 
                     controller.updateWaitingRoomInfo();
 
@@ -1138,25 +1175,7 @@ public class GUIController implements ViewController, PropertyChangeListener {
     }
     @Override
     public void displayMessage(String message) {
-        if (message.toLowerCase().contains("select number of players")) {
-            currentInputRequest = "num_players";
-        } else if (message.toLowerCase().contains("select level")) {
-            currentInputRequest = "level";
-        } else {
-            currentInputRequest = "";
-        }
-
-        Platform.runLater(() -> {
-            if (messageArea != null) {
-                if (messageScrollPane != null && !messageScrollPane.isVisible()) {
-                    messageScrollPane.setVisible(true);
-                }
-                messageArea.setVisible(true);
-                messageArea.appendText(message + "\n");
-                messageArea.setScrollTop(Double.MAX_VALUE);
-            }
-        });
-        System.out.println("GUI Message:" + message);
+        System.out.println("INFO: " + message);
     }
 
     private void clearErrorMessages() {
@@ -1173,17 +1192,7 @@ public class GUIController implements ViewController, PropertyChangeListener {
 
     @Override
     public void displayError(String error) {
-        Platform.runLater(() -> {
-            if (errorArea != null) {
-                if (errorScrollPane != null && !errorScrollPane.isVisible()) {
-                    errorScrollPane.setVisible(true);
-                }
-                errorArea.setVisible(true);
-                errorArea.appendText(error + "\n");
-                errorArea.setScrollTop(Double.MAX_VALUE);
-            }
-        });
-        System.err.println(error);
+        System.err.println("ERROR: " + error);
     }
 
     @Override
@@ -1297,7 +1306,7 @@ public class GUIController implements ViewController, PropertyChangeListener {
 
                 ShipBuildingStateSnapshot shipBuildingSnapshot = snapshot.getShipBuildingStateSnapshot();
                 if (shipBuildingSnapshot != null) {
-                    displayCardDecks(shipBuildingSnapshot.getSmallDecksCount().size(), shipBuildingSnapshot.getDeckOwners());
+                    displayCardDecks(shipBuildingSnapshot);
 
                     displayMessage("DEBUG: Received new snapshot. Current player nickname: '" + currentNickname + "'");
                     
@@ -1385,11 +1394,23 @@ public class GUIController implements ViewController, PropertyChangeListener {
 
                 case "componentsUpdated":
                     if (isShipBuildingInitialized) {
-                        syncUncoveredComponentsFromServer();
-                        refreshShipGridFromServer();
-                        refreshOpponentShipsFromServer();
+                        refreshFullStateFromServer();
                     }
                     displayMessage("Available components updated");
+                    break;
+
+                case "componentBooked":
+                    if (isShipBuildingInitialized) {
+                        displayMessage("Component booked - refreshing display...");
+                        refreshFullStateFromServer();
+                    }
+                    break;
+
+                case "bookedComponentTaken":
+                    if (isShipBuildingInitialized) {
+                        displayMessage("Booked component taken - refreshing display...");
+                        refreshFullStateFromServer();
+                    }
                     break;
 
                 default:
@@ -1620,9 +1641,8 @@ public class GUIController implements ViewController, PropertyChangeListener {
                         controller.virtualView = guiVirtualView;
                     }
 
-                    Scene scene = new Scene(root, 1200, 800);
-                    primaryStage.setScene(scene);
-                    primaryStage.setTitle("Galaxy Trucker - Ship Building");
+                    // Use sophisticated transition for ship building (special game phase)
+                    transitionWithType(root, "Galaxy Trucker - Ship Building", "sophisticated");
 
                     controller.initializeShipBuildingGrid();
                     controller.startShipBuildingAutoRefresh();
@@ -1705,17 +1725,23 @@ public class GUIController implements ViewController, PropertyChangeListener {
     private StackPane createShipCell(int gameRow, int gameCol) {
         StackPane cell = new StackPane();
 
-        // Dimensioni più precise - da aggiustare in base alla tua immagine
         cell.setPrefSize(52, 52);
         cell.setMinSize(52, 52);
         cell.setMaxSize(52, 52);
 
-        // Stile più visibile per debug (rimuovi l'opacity quando funziona)
-        cell.setStyle("-fx-background-color: rgba(255,0,0,0.2); " +
-                "-fx-border-color: rgba(255,255,255,0.5); " +
-                "-fx-border-width: 1;");
+        cell.setStyle("-fx-background-color: rgba(0,0,0,0.0);" +
+                      "-fx-border-color: rgba(255,255,255,0.2); " +
+                      "-fx-border-width: 1;");
 
-        // Gestione del drop (quando rilasci un componente)
+        // Special handling for central cabin position [7][7]
+        if (gameRow == 7 && gameCol == 7) {
+            // Central cabin is not interactive - no drag/drop or click handlers
+            cell.setStyle("-fx-background-color: rgba(0,0,0,0.0);" +
+                          "-fx-border-color: rgba(255,255,255,0.5); " +
+                          "-fx-border-width: 2;");
+            return cell;
+        }
+
         cell.setOnDragOver(event -> {
             if (event.getGestureSource() != cell && event.getDragboard().hasString()) {
                 event.acceptTransferModes(javafx.scene.input.TransferMode.MOVE);
@@ -1724,37 +1750,22 @@ public class GUIController implements ViewController, PropertyChangeListener {
         });
 
         cell.setOnDragDropped(event -> {
-            displayMessage("DEBUG: Drop detected at (" + gameRow + "," + gameCol + ")");
             boolean success = false;
-            if (event.getDragboard().hasString()) {
-                try {
-                    // Leggi l'indice del componente dal dragboard
-                    String componentIndexStr = event.getDragboard().getString();
-                    int componentIndex = Integer.parseInt(componentIndexStr);
-
-                    displayMessage("Dropping component " + componentIndex + " at (" + gameRow + "," + gameCol + ")");
-
-                    // Posiziona il componente nella nave
-                    success = handleComponentDrop(gameRow, gameCol);
-                    displayMessage("DEBUG: handleComponentDrop returned: " + success);
-                } catch (Exception e) {
-                    displayError("Error dropping component: " + e.getMessage());
-                }
-            } else {
-                displayMessage("DEBUG: No string data in dragboard");
+            if (event.getDragboard().hasString() && "component_in_hand".equals(event.getDragboard().getString())) {
+                success = handleComponentDrop(gameRow, gameCol);
             }
             event.setDropCompleted(success);
             event.consume();
         });
 
-        // Gestione del click per posizionare componenti (alternativa al drag&drop)
         cell.setOnMouseClicked(event -> {
-            if (draggedComponent != null) {
-                try {
-                    handleComponentPlacement(gameRow, gameCol);
-                } catch (Exception e) {
-                    displayError("Error placing component: " + e.getMessage());
-                }
+            // If clicking on the pending component, rotate it
+            if (pendingComponent != null && pendingRow == gameRow && pendingCol == gameCol) {
+                rotatePendingComponent();
+            } 
+            // If holding a component, place it
+            else if (componentInHand != null) {
+                handleComponentDrop(gameRow, gameCol);
             }
         });
 
@@ -1765,64 +1776,106 @@ public class GUIController implements ViewController, PropertyChangeListener {
      * Gestisce il drop di un componente sulla nave
      */
     private boolean handleComponentDrop(int gameRow, int gameCol) {
-        if (draggedComponent == null || draggedComponentIndex == -1) {
-            displayMessage("No component selected for drop");
+        if (componentInHand == null) {
+            displayMessage("No component in hand to drop.");
             return false;
+        }
+
+        // Check if the target position on the grid is already occupied
+        if (currentShipGrid != null && currentShipGrid[gameRow][gameCol] != null) {
+            int id = currentShipGrid[gameRow][gameCol].getId();
+            // ID > 0 indicates a real component is already there
+            if (id >= 0) {
+                displayError("This position is already occupied by another component!");
+                return false; // Prevent placement
+            }
+        }
+
+        // Adjacency placement rule check
+        if (isBoardEffectivelyEmpty()) {
+            // This is the first component. It must be adjacent to the central cabin at [7][7].
+            if (!isAdjacentTo(gameRow, gameCol, 7, 7)) {
+                displayError("The first component must be placed next to the central cabin!");
+                return false;
+            }
+        } else {
+            // Subsequent components must be adjacent to any existing component.
+            if (!hasAdjacentComponent(gameRow, gameCol)) {
+                displayError("You can only place a component adjacent to another one!");
+                return false;
+            }
         }
 
         try {
-            displayMessage("DEBUG: Attempting to drop component " + draggedComponentIndex + " at (" + gameRow + "," + gameCol + ")");
-            displayMessage("DEBUG: Component type: " + draggedComponent.getType() + ", ID: " + draggedComponent.getId());
+            // Place component in pending state instead of calling server immediately
+            this.pendingComponent = this.componentInHand;
+            this.pendingRow = gameRow;
+            this.pendingCol = gameCol;
+            this.pendingRotationCount = 0; // Reset rotation count
+            this.componentInHand = null;
 
-            // PRIMA: Prendi il componente dallo stack (non dalla lista uncovered)
-            displayMessage("DEBUG: Taking component from stack...");
-            try {
-                serverStub.takeComponent(currentGameName, currentNickname);
-                displayMessage("DEBUG: takeComponent call completed successfully");
-            } catch (Exception e) {
-                displayError("Failed to take component: " + e.getMessage());
-                return false;
-            }
+            displayMessage("Component placed temporarily. Click on it to rotate. Take another component to confirm.");
 
-            // SECONDA: Posiziona il componente
-            displayMessage("DEBUG: Placing component...");
-            try {
-                serverStub.putComponent(currentGameName, currentNickname, gameRow, gameCol);
-                displayMessage("DEBUG: putComponent call completed successfully");
-            } catch (Exception e) {
-                displayError("Failed to place component: " + e.getMessage());
-                return false;
-            }
-
-            // Reset stato locale
-            draggedComponent = null;
-            draggedComponentIndex = -1;
-
-            // Aggiorna la view dopo la risposta del server
-            new Thread(() -> {
-                try {
-                    Thread.sleep(200);
-                    displayMessage("DEBUG: Starting refresh after component drop...");
-                    syncUncoveredComponentsFromServer();
-                    refreshShipGridFromServer();
-                } catch (Exception e) {
-                    displayError("Error during refresh: " + e.getMessage());
-                }
-            }).start();
-
+            // Refresh the display to show the pending component
+            displayShipGrid(this.currentShipGrid);
+            displayComponentInHand();
+            
             return true;
-
         } catch (Exception e) {
             displayError("Error during component drop: " + e.getMessage());
+            e.printStackTrace();
             return false;
         }
+    }
+
+    private boolean isBoardEffectivelyEmpty() {
+        if (currentShipGrid == null) {
+            return true;
+        }
+        for (int r = 0; r < currentShipGrid.length; r++) {
+            for (int c = 0; c < currentShipGrid[r].length; c++) {
+                if (currentShipGrid[r][c] != null && currentShipGrid[r][c].getId() > 0) {
+                    // Found a player-placed component (ID > 0), so the board is not empty.
+                    return false;
+                }
+            }
+        }
+        return true; // No components other than the central cabin (or empty cells) found.
+    }
+
+    private boolean isAdjacentTo(int r1, int c1, int r2, int c2) {
+        int rowDiff = Math.abs(r1 - r2);
+        int colDiff = Math.abs(c1 - c2);
+        return (rowDiff == 1 && colDiff == 0) || (rowDiff == 0 && colDiff == 1);
+    }
+
+    private boolean hasAdjacentComponent(int row, int col) {
+        if (currentShipGrid == null) {
+            return false;
+        }
+        // Check Up, Down, Left, Right
+        int[] dr = {-1, 1, 0, 0};
+        int[] dc = {0, 0, -1, 1};
+
+        for (int i = 0; i < 4; i++) {
+            int newRow = row + dr[i];
+            int newCol = col + dc[i];
+
+            if (newRow >= 0 && newRow < currentShipGrid.length && newCol >= 0 && newCol < currentShipGrid[newRow].length) {
+                ComponentData neighbor = currentShipGrid[newRow][newCol];
+                if (neighbor != null && neighbor.getId() >= 0) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     /**
      * Gestisce il posizionamento tramite click (modalità seleziona-e-clicca)
      */
     private void handleComponentPlacement(int gameRow, int gameCol) {
-        if (draggedComponent == null || draggedComponentIndex == -1) {
+        if (selectedComponent == null || selectedComponentIndex == -1) {
             displayMessage("No component selected. Click on a component first, then click on the ship.");
             return;
         }
@@ -1834,39 +1887,24 @@ public class GUIController implements ViewController, PropertyChangeListener {
      * Modifica il metodo esistente per supportare la selezione
      */
     private void handleUncoveredComponentClick(int componentIndex) {
-        if (currentNickname == null || currentGameName == null) {
-            displayError("Player information not available");
-            return;
+        if (currentNickname == null || currentGameName == null) return;
+        
+        // Confirm any pending component before taking a new one
+        confirmPendingComponent();
+        
+        if (componentInHand != null) {
+            try {
+                serverStub.leaveComponent(currentGameName, currentNickname);
+            } catch (Exception e) {
+                displayError("Error leaving previous component: " + e.getMessage());
+            }
         }
 
         try {
-            // Modalità 1: Prendi immediatamente il componente (comportamento originale)
             displayMessage("DEBUG: Taking uncovered component at index " + componentIndex + "...");
-
-            // Verifica che il componente esista
-            if (uncoveredComponents != null && componentIndex < uncoveredComponents.size()) {
-                ComponentData component = uncoveredComponents.get(componentIndex);
-                displayMessage("DEBUG: Component to take: " + component.getType() + " ID:" + component.getId());
-            } else {
-                displayMessage("DEBUG: Component index " + componentIndex + " not found in uncovered components");
-            }
-
             serverStub.takeUncoveredComponent(currentGameName, currentNickname, componentIndex);
-
-            displayMessage("DEBUG: takeUncoveredComponent call completed successfully");
-
-            // Refresh
-            new Thread(() -> {
-                try {
-                    Thread.sleep(200);
-                    displayMessage("DEBUG: Starting refresh after taking component...");
-                    syncUncoveredComponentsFromServer();
-                    refreshShipGridFromServer();
-                } catch (Exception e) {
-                    Platform.runLater(() -> displayError("Error refreshing after taking component: " + e.getMessage()));
-                }
-            }).start();
-
+            // Don't refresh immediately - let the auto-refresh timer handle it
+            // This prevents overwriting any pending component state
         } catch (Exception e) {
             displayError("Error taking component: " + e.getMessage());
             e.printStackTrace();
@@ -1877,22 +1915,10 @@ public class GUIController implements ViewController, PropertyChangeListener {
         if (gridPane != null) {
             try {
                 displayMessage("Initializing ship building grid...");
-
-                // Pulisci la griglia dei componenti
-                gridPane.getChildren().clear();
                 initializeShipGrid();
-
-                // AGGIUNGI SOLO QUESTA RIGA:
-                initializeShipGrid();
-
-                // Il resto rimane uguale al tuo codice esistente
-                syncUncoveredComponentsFromServer();
-                refreshShipGridFromServer();
-                refreshOpponentShipsFromServer();
                 startShipBuildingAutoRefresh();
                 isShipBuildingInitialized = true;
                 displayMessage("Ship building grid initialized successfully!");
-
             } catch (Exception e) {
                 displayError("Error initializing ship building grid: " + e.getMessage());
                 e.printStackTrace();
@@ -1920,7 +1946,7 @@ public class GUIController implements ViewController, PropertyChangeListener {
 
             Platform.runLater(() -> {
                 this.uncoveredComponents = serverComponents;
-                refreshUncoveredComponentsGrid();
+                refreshComponentGrid();
             });
 
         } catch (Exception e) {
@@ -1932,28 +1958,104 @@ public class GUIController implements ViewController, PropertyChangeListener {
     }
 
     /**
-     * Aggiorna la griglia dei componenti uncovered
+     * Sincronizza tutti i componenti (stack iniziale) dal server
      */
-    private void refreshUncoveredComponentsGrid() {
-        if (gridPane == null) {
+    private void syncAllComponentsFromServer() {
+        if (serverStub == null || currentGameName == null || currentNickname == null) {
             return;
         }
 
         try {
-            // Pulisci SOLO la griglia dei componenti uncovered
-            gridPane.getChildren().clear();
+            // NOTE: getUncoveredComponents actually returns the initial stack (allTheComponents)
+            // This is a naming confusion in the server implementation
+            List<ComponentData> serverComponents = serverStub.getUncoveredComponents(currentGameName);
 
-            // Aggiungi SOLO i componenti uncovered (nessuna griglia nave)
-            if (uncoveredComponents != null && !uncoveredComponents.isEmpty()) {
-                displayUncoveredComponents();
-            }
-
-            if (leaveComponentButton != null) {
-                leaveComponentButton.setDisable(draggedComponent == null);
-            }
+            Platform.runLater(() -> {
+                this.allComponents = serverComponents;
+                refreshComponentGrid(); // This will now display both grids
+            });
 
         } catch (Exception e) {
-            displayError("Error refreshing uncovered components grid: " + e.getMessage());
+            Platform.runLater(() -> {
+                displayError("Error syncing all components from server: " + e.getMessage());
+            });
+            System.err.println("Error in syncAllComponentsFromServer: " + e.getMessage());
+        }
+    }
+
+    /**
+     * Aggiorna la griglia dei componenti uncovered
+     */
+    private void refreshComponentGrid() {
+        if (gridPane == null) {
+            return;
+        }
+        gridPane.getChildren().clear();
+
+        displayInitialTileGrid();
+        displayUncoveredComponents();
+    }
+
+    /**
+     * Visualizza la griglia iniziale dei componenti coperti (tile grid)
+     */
+    private void displayInitialTileGrid() {
+        if (allComponents == null || allComponents.isEmpty()) {
+            return;
+        }
+        
+        // Filter out the central cabin (ID 0) from the component grid
+        List<ComponentData> filteredComponents = allComponents.stream()
+            .filter(component -> component != null && component.getId() != 0)
+            .collect(java.util.stream.Collectors.toList());
+        
+        int maxComponentsPerRow = 13;
+        for (int i = 0; i < filteredComponents.size(); i++) {
+            int row = i / maxComponentsPerRow;
+            int col = i % maxComponentsPerRow;
+            displayCoveredTileInCell(row, col);
+        }
+    }
+
+    /**
+     * Visualizza un tile coperto nella cella
+     */
+    private void displayCoveredTileInCell(int row, int col) {
+        StackPane cellContainer = new StackPane();
+        cellContainer.setPrefSize(40, 40);
+        cellContainer.setStyle("-fx-background-color: #8B4513; -fx-border-color: #654321; -fx-border-width: 2; -fx-background-radius: 4;");
+        
+        // Add a tooltip to covered tiles
+        Tooltip.install(cellContainer, new Tooltip("Covered Component\nClick to take"));
+
+        cellContainer.setOnMouseClicked(e -> handleCoveredTileClick());
+        gridPane.add(cellContainer, col, row);
+    }
+
+    /**
+     * Gestisce il click su un tile coperto (takeComponent logic)
+     */
+    private void handleCoveredTileClick() {
+        if (currentNickname == null || currentGameName == null) return;
+        
+        // Confirm any pending component before taking a new one
+        confirmPendingComponent();
+        
+        if (componentInHand != null) {
+            try {
+                 serverStub.leaveComponent(currentGameName, currentNickname);
+            } catch (Exception e) {
+                displayError("Error leaving previous component: " + e.getMessage());
+            }
+        }
+        
+        try {
+            displayMessage("DEBUG: Taking component from stack...");
+            serverStub.takeComponent(currentGameName, currentNickname);
+            // Don't refresh immediately - let the auto-refresh timer handle it
+            // This prevents overwriting any pending component state
+        } catch (Exception e) {
+            displayError("Error taking component: " + e.getMessage());
             e.printStackTrace();
         }
     }
@@ -1963,156 +2065,152 @@ public class GUIController implements ViewController, PropertyChangeListener {
      */
     private void displayUncoveredComponents() {
         if (uncoveredComponents == null || uncoveredComponents.isEmpty()) {
-            displayMessage("DEBUG: No uncovered components to display");
             return;
         }
-
-        displayMessage("DEBUG: Displaying " + uncoveredComponents.size() + " uncovered components");
-
+        
+        // Filter out the central cabin (ID 0) from the uncovered components
+        List<ComponentData> filteredUncoveredComponents = uncoveredComponents.stream()
+            .filter(component -> component != null && component.getId() != 0)
+            .collect(Collectors.toList());
+        
         int maxComponentsPerRow = 13;
-        int maxRows = 12; // 156 componenti / 13 per riga = 12 righe
-        int maxDisplayable = maxRows * maxComponentsPerRow; // = 156
+        int startRow = (allComponents.size() / maxComponentsPerRow) + 1;
 
-        displayMessage("DEBUG: Grid can display up to " + maxDisplayable + " components");
-
-        for (int i = 0; i < uncoveredComponents.size() && i < maxDisplayable; i++) {
-            ComponentData component = uncoveredComponents.get(i);
-
-            int row = i / maxComponentsPerRow;
+        for (int i = 0; i < filteredUncoveredComponents.size(); i++) {
+            ComponentData component = filteredUncoveredComponents.get(i);
+            int row = startRow + (i / maxComponentsPerRow);
             int col = i % maxComponentsPerRow;
-
-            // Usa tutte le righe necessarie per i componenti uncovered
-            displayUncoveredComponentInCell(row, col, component, i); // <-- Ora chiama il metodo rinominato
-        }
-
-        if (uncoveredComponents.size() > maxDisplayable) {
-            displayMessage("WARNING: " + (uncoveredComponents.size() - maxDisplayable) +
-                    " components not displayed due to grid size limitations");
+            displayUncoveredComponentInCell(row, col, component, i);
         }
     }
 
     private void displayUncoveredComponentInCell(int row, int col, ComponentData component, int componentIndex) {
-        if (component == null) {
-            return;
+        if (component == null) return;
+
+        ImageView componentImage = ComponentImageManager.getImageForComponent(component, 38, 38);
+        StackPane cellContainer = new StackPane();
+        if(componentImage != null) {
+            cellContainer.getChildren().add(componentImage);
         }
+        cellContainer.setPrefSize(40, 40);
+        cellContainer.setStyle("-fx-background-color: lightyellow; -fx-border-color: orange; -fx-border-width: 1;");
+        
+        Tooltip.install(cellContainer, new Tooltip(component.getType() + "\nID: " + component.getId() + "\nClick to take"));
 
-        try {
-            StackPane cellContainer = new StackPane();
-            cellContainer.setPrefSize(40, 40);
-            cellContainer.setStyle("-fx-background-color: lightyellow; -fx-border-color: orange; -fx-border-width: 1;");
+        cellContainer.setOnMouseClicked(e -> {
+            handleUncoveredComponentClick(componentIndex);
+        });
 
-            // Carica l'immagine del componente
-            ImageView componentImage = ComponentImageManager.getImageForComponent(component, 38, 38);
-
+        gridPane.add(cellContainer, col, row);
+    }
+    
+    private void displayComponentInHand() {
+        componentInHandPane.getChildren().clear();
+        if (componentInHand != null) {
+            ImageView componentImage = ComponentImageManager.getImageForComponent(componentInHand, 50, 50);
             if (componentImage != null) {
-                cellContainer.getChildren().add(componentImage);
-            } else {
-                // Fallback: usa il simbolo testuale
-                javafx.scene.control.Label symbolLabel = new javafx.scene.control.Label(
-                        ComponentImageManager.getComponentSymbol(component)
-                );
-                symbolLabel.setStyle("-fx-font-size: 16px;");
-                cellContainer.getChildren().add(symbolLabel);
+                componentInHandPane.getChildren().add(componentImage);
+                componentInHandPane.setOnDragDetected(event -> {
+                    displayMessage("DEBUG: Drag detected for component in hand");
+                    Dragboard db = componentInHandPane.startDragAndDrop(TransferMode.MOVE);
+                    ClipboardContent content = new ClipboardContent();
+                    content.putString("component_in_hand");
+                    db.setContent(content);
+                    event.consume();
+                });
             }
-
-            // Tooltip
-            javafx.scene.control.Tooltip tooltip = new javafx.scene.control.Tooltip(
-                    "Component " + componentIndex + ": " + component.getType() +
-                            "\nID: " + component.getId() +
-                            "\nDrag to ship or click to take"
-            );
-            javafx.scene.control.Tooltip.install(cellContainer, tooltip);
-
-            // AGGIUNGI QUESTA SEZIONE PER IL DRAG & DROP:
-            cellContainer.setOnDragDetected(event -> {
-                displayMessage("DEBUG: Drag detected for component " + componentIndex);
-                javafx.scene.input.Dragboard dragboard = cellContainer.startDragAndDrop(javafx.scene.input.TransferMode.MOVE);
-                javafx.scene.input.ClipboardContent content = new javafx.scene.input.ClipboardContent();
-                content.putString(String.valueOf(componentIndex));
-                dragboard.setContent(content);
-
-                // Salva il componente che si sta trascinando
-                draggedComponent = component;
-                draggedComponentIndex = componentIndex;
-
-                displayMessage("Dragging component " + componentIndex + "...");
-
-                event.consume();
-            });
-
-            // Gestisci il click per prendere il componente (solo se NON è un drag)
-            final int finalComponentIndex = componentIndex;
-            cellContainer.setOnMouseClicked(e -> {
-                if (!e.isDragDetect()) { // Solo se non è un drag
-                    handleUncoveredComponentClick(finalComponentIndex);
-                }
-            });
-
-            gridPane.add(cellContainer, col, row);
-
-        } catch (Exception e) {
-            displayError("Error displaying component in cell (" + row + "," + col + "): " + e.getMessage());
-            e.printStackTrace();
+        } else {
+            componentInHandPane.setOnDragDetected(null);
         }
+        leaveComponentButton.setDisable(componentInHand == null);
     }
-
-
-
-    /**
-     * Gestisce il click su una cella della nave (per piazzare componenti)
-     */
-    private void handleShipCellClick(int row, int col) {
-        if (currentNickname == null || currentGameName == null) {
-            displayError("Player information not available");
-            return;
-        }
-
-        try {
-            displayMessage("Attempting to place component at position (" + row + "," + col + ")...");
-
-            // Chiama il server per piazzare il componente
-            serverStub.putComponent(currentGameName, currentNickname, row, col);
-
-            // Programma un refresh immediato
-            new Thread(() -> {
-                try {
-                    Thread.sleep(200);
-                    syncUncoveredComponentsFromServer();
-                    refreshShipGridFromServer();
-                } catch (Exception e) {
-                    Platform.runLater(() -> displayError("Error refreshing after placing component: " + e.getMessage()));
-                }
-            }).start();
-
-        } catch (Exception e) {
-            displayError("Error placing component: " + e.getMessage());
-            e.printStackTrace();
-        }
-    }
-
-    /**
-     * Avvia il refresh automatico durante ship building
-     */
+    
     private void startShipBuildingAutoRefresh() {
         if (shipBuildingRefreshTimer != null) {
             shipBuildingRefreshTimer.cancel();
         }
-
         shipBuildingRefreshTimer = new Timer(true);
         shipBuildingRefreshTimer.scheduleAtFixedRate(new java.util.TimerTask() {
             @Override
             public void run() {
-                syncUncoveredComponentsFromServer();
-                refreshShipGridFromServer();
-                refreshOpponentShipsFromServer();
-                refreshCardDecksFromServer();
+                // To avoid issues with concurrent modifications or server calls,
+                // we check if the user is currently interacting or if there's a pending component
+                if (!userIsInteracting && pendingComponent == null) {
+                    refreshFullStateFromServer();
+                }
             }
-        }, 1000, 3000); // Primo refresh dopo 1 secondo, poi ogni 3 secondi
+        }, 2000, 3500); // Start after 2s, repeat every 3.5s
+    }
+    
+    private void refreshFullStateFromServer() {
+        if (serverStub == null || currentGameName == null || currentNickname == null) {
+            return;
+        }
+        try {
+            displayMessage("DEBUG: Requesting game snapshot from server...");
+            final GameStateSnapshot snapshot = serverStub.getGameSnapshot(currentGameName, currentNickname);
+            // This server call is misnamed, it returns the main stack of components
+            final List<ComponentData> mainStack = serverStub.getUncoveredComponents(currentGameName); 
+            
+            Platform.runLater(() -> {
+                if (snapshot == null) {
+                    displayMessage("DEBUG: Received null snapshot from server");
+                    return;
+                }
+                displayMessage("DEBUG: Received snapshot from server");
+                this.currentSnapshot = snapshot;
+                
+                this.allComponents = mainStack;
+                this.uncoveredComponents = snapshot.getUncoveredComponents();
+                this.componentInHand = snapshot.getTookComponent();
+                if(snapshot.getPlayerShip() != null) {
+                    this.currentShipGrid = snapshot.getPlayerShip().getShipGrid();
+                    displayMessage("DEBUG: Ship grid received, size: " + currentShipGrid.length + "x" + (currentShipGrid[0] != null ? currentShipGrid[0].length : "null"));
+                    
+                    // Check if central cabin is already placed, if not place it
+                    if (currentShipGrid[7][7] == null || currentShipGrid[7][7].getId() != 0) {
+                        displayMessage("DEBUG: Placing central cabin...");
+                        placeCentralCabin();
+                    } else {
+                        displayMessage("DEBUG: Central cabin already present at [7][7]");
+                    }
+                    
+                    // Count components in the ship grid
+                    int componentCount = 0;
+                    for (int i = 0; i < currentShipGrid.length; i++) {
+                        if (currentShipGrid[i] != null) {
+                            for (int j = 0; j < currentShipGrid[i].length; j++) {
+                                if (currentShipGrid[i][j] != null) {
+                                    componentCount++;
+                                    displayMessage("DEBUG: Found component at [" + i + "," + j + "]: " + currentShipGrid[i][j].getType() + " ID:" + currentShipGrid[i][j].getId());
+                                }
+                            }
+                        }
+                    }
+                    displayMessage("DEBUG: Total components in ship grid: " + componentCount);
+                } else {
+                    displayMessage("DEBUG: No player ship data in snapshot");
+                }
+
+                refreshComponentGrid();
+                if(this.currentShipGrid != null) {
+                    displayShipGrid(this.currentShipGrid);
+                }
+                displayComponentInHand();
+                displayOpponentShips(snapshot.getOtherPlayersShips());
+                displayCardDecks(snapshot.getShipBuildingStateSnapshot());
+                
+                // Add this line to display booked components
+                if (snapshot.getPlayerShip() != null) {
+                    displayBookedComponents(snapshot.getPlayerShip().getBookedComponents());
+                }
+            });
+        } catch (Exception e) {
+            Platform.runLater(() -> displayError("Error refreshing game state: " + e.getMessage()));
+            e.printStackTrace();
+        }
     }
 
-    /**
-     * Ferma il refresh automatico
-     */
     private void stopShipBuildingAutoRefresh() {
         if (shipBuildingRefreshTimer != null) {
             shipBuildingRefreshTimer.cancel();
@@ -2120,29 +2218,106 @@ public class GUIController implements ViewController, PropertyChangeListener {
         }
     }
 
-    @FXML
-    private void handleLeaveComponent() {
-        if (draggedComponent == null) {
-            displayMessage("Nessun componente da lasciare.");
+    private void rotatePendingComponent() {
+        if (pendingComponent == null) {
             return;
         }
+
         try {
-            serverStub.leaveComponent(currentGameName, currentNickname);
-            // Reset stato locale
-            draggedComponent = null;
-            draggedComponentIndex = -1;
-            // Aggiorna la view dopo la risposta del server
-            new Thread(() -> {
-                try {
-                    Thread.sleep(200);
-                    syncUncoveredComponentsFromServer();
-                    refreshShipGridFromServer();
-                } catch (Exception e) {
-                    Platform.runLater(() -> displayError("Error refreshing after leave: " + e.getMessage()));
-                }
-            }).start();
+            // Check if component is an engine (engines can't rotate)
+            String type = pendingComponent.getType().toLowerCase();
+            if (type.contains("engine")) {
+                displayError("Engines cannot be rotated!");
+                return;
+            }
+
+            // Call the server's shiftComponent method to rotate the component on the server
+            serverStub.shiftComponent(currentGameName, currentNickname);
+            
+            // Rotate the pending component locally
+            // We'll simulate the rotation by updating the connection strings
+            String temp = pendingComponent.getFrontConnection();
+            pendingComponent.setFrontConnection(pendingComponent.getLeftConnection());
+            pendingComponent.setLeftConnection(pendingComponent.getBackConnection());
+            pendingComponent.setBackConnection(pendingComponent.getRightConnection());
+            pendingComponent.setRightConnection(temp);
+            
+            // Track the rotation count
+            pendingRotationCount = (pendingRotationCount + 1) % 4;
+            
+            displayMessage("Component rotated 90° clockwise. (Rotation " + pendingRotationCount + "/4)");
+            
+            // Refresh the display to show the rotation
+            displayShipGrid(this.currentShipGrid);
+            
         } catch (Exception e) {
-            displayError("Errore nel lasciare il componente: " + e.getMessage());
+            displayError("Error rotating component: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+
+    private void confirmPendingComponent() {
+        if (pendingComponent == null) {
+            return; // No pending component to confirm
+        }
+
+        try {
+            displayMessage("DEBUG: Starting confirmation process...");
+            displayMessage("DEBUG: Component ID: " + pendingComponent.getId() + ", Type: " + pendingComponent.getType());
+            displayMessage("DEBUG: Position: (" + pendingRow + "," + pendingCol + "), Rotations: " + pendingRotationCount);
+            
+            // Store the rotation count for this component
+            componentRotations.put(pendingComponent.getId(), pendingRotationCount);
+            displayMessage("DEBUG: Stored rotation count " + pendingRotationCount + " for component ID " + pendingComponent.getId());
+            
+            // Instead of re-taking the component and re-applying rotations,
+            // we'll directly place the component with its current rotation state.
+            // The server should already have the component with the correct rotation
+            // from our previous shiftComponent calls.
+            
+            displayMessage("DEBUG: Calling server putComponent...");
+            serverStub.putComponent(currentGameName, currentNickname, pendingRow, pendingCol);
+            displayMessage("DEBUG: Server putComponent call completed successfully");
+            
+            // Clear pending state
+            pendingComponent = null;
+            pendingRow = -1;
+            pendingCol = -1;
+            pendingRotationCount = 0;
+            
+            displayMessage("Component placed successfully!");
+            
+            // Refresh the state from server to show the placed component
+            displayMessage("DEBUG: Refreshing state from server...");
+            refreshFullStateFromServer();
+            
+        } catch (Exception e) {
+            displayError("Error confirming component placement: " + e.getMessage());
+        }
+    }
+
+    private void forceRefreshFromServer() {
+        // Temporarily allow refresh even with pending component
+        ComponentData tempPending = pendingComponent;
+        pendingComponent = null;
+        refreshFullStateFromServer();
+        pendingComponent = tempPending;
+    }
+
+    @FXML
+    private void handleLeaveComponent() {
+        confirmPendingComponent(); // Confirm any pending placement first
+        if (componentInHand != null) {
+            try {
+                serverStub.leaveComponent(currentGameName, currentNickname);
+                componentInHand = null;
+                displayComponentInHand();
+                displayMessage("You have left the component.");
+            } catch (Exception e) {
+                displayError("Error leaving component: " + e.getMessage());
+            }
+        } else {
+            displayMessage("You don't have any component in hand to leave.");
         }
     }
 
@@ -2187,33 +2362,58 @@ public class GUIController implements ViewController, PropertyChangeListener {
             }
             displayMessage("DEBUG: Total components in ship: " + componentCount);
 
-            Platform.runLater(() -> displayShipGrid(currentShipGrid));
+            Platform.runLater(() -> {
+                this.currentShipGrid = shipData.getShipGrid();
+                displayShipGrid(shipData.getShipGrid());
+                // Add this line:
+                displayBookedComponents(shipData.getBookedComponents());
+            });
             
             // Also refresh opponent ships
             refreshOpponentShipsFromServer();
             
             // Also refresh card decks
             refreshCardDecksFromServer();
+            
+            // After updating the main grid, also update the booked components display
+            if (shipData != null) {
+                displayBookedComponents(shipData.getBookedComponents());
+            }
+
         } catch (Exception e) {
-            Platform.runLater(() -> displayError("Errore nel recupero della nave: " + e.getMessage()));
+            Platform.runLater(() -> displayError("Error refreshing ship grid: " + e.getMessage()));
             e.printStackTrace();
         }
     }
 
-    // Metodo per visualizzare la nave
+    /**
+     * Calculates the rotation of a component based on its connection strings
+     * Returns the number of 90-degree clockwise rotations applied
+     */
+    private int calculateRotationFromConnections(ComponentData component) {
+        if (component == null) {
+            return 0;
+        }
+        
+        // Since the server doesn't send rotation information and the connection patterns
+        // are too complex to reliably detect, we'll use a simpler approach.
+        // For now, we'll just return 0 for all components and let the pending component
+        // rotation handle the visual rotation.
+        
+        // Debug output to see what we're getting
+        displayMessage("DEBUG: Component " + component.getId() + " (" + component.getType() + ") connections: F=" + component.getFrontConnection() + " R=" + component.getRightConnection() + " B=" + component.getBackConnection() + " L=" + component.getLeftConnection());
+        
+        // For now, return 0 - we'll handle rotation differently
+        return 0;
+    }
+
     private void displayShipGrid(ComponentData[][] shipGrid) {
         if (shipGridPane == null) {
-            displayError("shipGridPane is null!");
             return;
         }
-
-        displayMessage("DEBUG: Refreshing ship grid...");
         shipGridPane.getChildren().clear();
 
-        if (shipGrid == null) {
-            displayMessage("DEBUG: shipGrid is null, creating empty grid");
-            shipGrid = new ComponentData[12][12];
-        }
+        ComponentData[][] displayGrid = (shipGrid != null) ? shipGrid : new ComponentData[12][12];
 
         for (int gameRow = 5; gameRow <= 9; gameRow++) {
             for (int gameCol = 4; gameCol <= 10; gameCol++) {
@@ -2222,30 +2422,82 @@ public class GUIController implements ViewController, PropertyChangeListener {
                     int gridCol = gameCol - 4;
                     int gridRow = gameRow - 5;
 
-                    // Ottieni il componente dalla matrice della nave
                     ComponentData comp = null;
-                    if (gameRow < shipGrid.length && gameCol < shipGrid[gameRow].length) {
-                        comp = shipGrid[gameRow][gameCol];
+                    boolean isPending = false;
+                    
+                    // Check if this is the pending component position
+                    if (pendingComponent != null && gameRow == pendingRow && gameCol == pendingCol) {
+                        comp = pendingComponent;
+                        isPending = true;
+                    } else if (gameRow < displayGrid.length && gameCol < displayGrid[gameRow].length) {
+                        comp = displayGrid[gameRow][gameCol];
                     }
 
                     if (comp != null) {
-                        displayMessage("DEBUG: Found component at (" + gameRow + "," + gameCol + "): " + comp.getType() + " ID:" + comp.getId());
-                        ImageView img = ComponentImageManager.getImageForComponent(comp, 48, 48);
+                        // Calculate rotation for the component
+                        int rotationDegrees = 0;
+                        if (isPending) {
+                            rotationDegrees = pendingRotationCount * 90; // 90 degrees per rotation
+                        } else {
+                            // For placed components, get rotation from our local storage
+                            Integer storedRotation = componentRotations.get(comp.getId());
+                            if (storedRotation != null) {
+                                rotationDegrees = storedRotation * 90;
+                                displayMessage("DEBUG: Using stored rotation " + storedRotation + " for component ID " + comp.getId());
+                            } else {
+                                // If no stored rotation, try to calculate from connections (fallback)
+                                rotationDegrees = calculateRotationFromConnections(comp) * 90;
+                            }
+                        }
+
+                        ImageView img;
+                        if (comp.getId() == 0 && "Cabine".equals(comp.getType())) {
+                            img = ComponentImageManager.getImageForComponent(comp, 48, 48, rotationDegrees, getSelectedColor());
+                        } else {
+                            img = ComponentImageManager.getImageForComponent(comp, 48, 48, rotationDegrees);
+                        }
+                        
+                        // Special styling for central cabin
+                        if (comp.getId() == 0 && comp.getType().equals("Cabine")) {
+                            // Add a colored border to indicate player ownership
+                            String playerColor = getSelectedColor();
+                            String borderColor = switch (playerColor.toLowerCase()) {
+                                case "red" -> "#FF0000";
+                                case "blue" -> "#0000FF";
+                                case "green" -> "#00FF00";
+                                case "yellow" -> "#FFFF00";
+                                default -> "#FFFFFF";
+                            };
+                            cell.setStyle("-fx-background-color: rgba(0,0,0,0.0);" +
+                                          "-fx-border-color: " + borderColor + ";" +
+                                          "-fx-border-width: 3;" +
+                                          "-fx-border-radius: 4;");
+                        } else if (isPending) {
+                            // Yellow border for pending components
+                            cell.setStyle("-fx-background-color: rgba(0,0,0,0.0);" +
+                                          "-fx-border-color: #FFFF00;" +
+                                          "-fx-border-width: 3;" +
+                                          "-fx-border-radius: 4;");
+                        } else {
+                            // Normal styling
+                            cell.setStyle("-fx-background-color: rgba(0,0,0,0.0);" +
+                                          "-fx-border-color: rgba(255,255,255,0.2);" +
+                                          "-fx-border-width: 1;");
+                        }
+
                         if (img != null) {
                             cell.getChildren().add(img);
-                            displayMessage("DEBUG: Added component image to cell (" + gridRow + "," + gridCol + ")");
-                        } else {
-                            displayMessage("DEBUG: No image found for component " + comp.getType() + " ID:" + comp.getId());
+                            if (isPending) {
+                                // Add visual indicator for pending component
+                                cell.setStyle("-fx-border-color: yellow; -fx-border-width: 2; -fx-background-color: rgba(255,255,0,0.1);");
+                                Tooltip.install(cell, new Tooltip("Pending: " + comp.getType() + "\nClick to rotate"));
+                            }
                         }
-                    } else {
-                        displayMessage("DEBUG: No component at (" + gameRow + "," + gameCol + ")");
                     }
-
                     shipGridPane.add(cell, gridCol, gridRow);
                 }
             }
         }
-        displayMessage("DEBUG: Ship grid refresh completed");
     }
 
     /**
@@ -2282,152 +2534,40 @@ public class GUIController implements ViewController, PropertyChangeListener {
         }
     }
 
-    /**
-     * Displays opponent ships in the GUI
-     */
-    private void displayOpponentShips(Map<String, PlayerShipData> otherPlayersShips) {
-        if (opponentShipsContainer == null) {
-            displayError("Opponent ships container not found");
+    private void displayOpponentShips(Map<String, PlayerShipData> opponentShips) {
+        if (opponentShipsContainer == null || opponentShips == null) {
             return;
         }
-
-        try {
+        Platform.runLater(() -> {
             opponentShipsContainer.getChildren().clear();
+            if (opponentShips.isEmpty()) {
+                Label noPlayersLabel = new Label("No other players yet.");
+                noPlayersLabel.setStyle("-fx-text-fill: white;");
+                opponentShipsContainer.getChildren().add(noPlayersLabel);
+                return;
+            }
 
-            for (Map.Entry<String, PlayerShipData> entry : otherPlayersShips.entrySet()) {
-                String playerNickname = entry.getKey();
+            for (Map.Entry<String, PlayerShipData> entry : opponentShips.entrySet()) {
+                String playerName = entry.getKey();
                 PlayerShipData shipData = entry.getValue();
 
+                VBox shipContainer = new VBox(5);
+                shipContainer.setAlignment(Pos.CENTER);
+
+                Label nameLabel = new Label(playerName);
+                nameLabel.setStyle("-fx-font-size: 12px; -fx-text-fill: white; -fx-font-weight: bold;");
+
                 if (shipData != null) {
-                    VBox shipContainer = createOpponentShipContainer(playerNickname, shipData);
-                    opponentShipsContainer.getChildren().add(shipContainer);
+                    GridPane shipGrid = createOpponentShipGrid(shipData);
+                    shipContainer.getChildren().addAll(nameLabel, shipGrid);
+                } else {
+                    shipContainer.getChildren().add(nameLabel);
                 }
+                opponentShipsContainer.getChildren().add(shipContainer);
             }
-
-            if (opponentShipsContainer.getChildren().isEmpty()) {
-                displayMessage("DEBUG: No opponent ships to display");
-            } else {
-                displayMessage("DEBUG: Displayed " + opponentShipsContainer.getChildren().size() + " opponent ships");
-            }
-
-        } catch (Exception e) {
-            displayError("Error displaying opponent ships: " + e.getMessage());
-            e.printStackTrace();
-        }
+        });
     }
 
-    /**
-     * Creates a container for a single opponent ship
-     */
-    private VBox createOpponentShipContainer(String playerNickname, PlayerShipData shipData) {
-        VBox container = new VBox(5);
-        container.setAlignment(javafx.geometry.Pos.CENTER);
-        container.setStyle("-fx-background-color: rgba(255, 255, 255, 0.1); " +
-                          "-fx-border-color: rgba(255, 255, 255, 0.3); " +
-                          "-fx-border-width: 1; " +
-                          "-fx-padding: 5;");
-
-        // Player name label
-        Label nameLabel = new Label(playerNickname);
-        nameLabel.setStyle("-fx-font-weight: bold; -fx-text-fill: white; -fx-font-size: 12px;");
-        container.getChildren().add(nameLabel);
-
-        // Ship grid
-        GridPane shipGrid = createCompactOpponentShipGrid(shipData);
-        container.getChildren().add(shipGrid);
-
-        return container;
-    }
-
-    /**
-     * Creates a compact grid representation of an opponent ship (same as TUI)
-     */
-    private GridPane createCompactOpponentShipGrid(PlayerShipData shipData) {
-        GridPane grid = new GridPane();
-        grid.setHgap(1);
-        grid.setVgap(1);
-        grid.setAlignment(javafx.geometry.Pos.CENTER);
-
-        ComponentData[][] shipGrid = shipData.getShipGrid();
-        if (shipGrid == null) {
-            shipGrid = new ComponentData[12][12];
-        }
-
-        // Create compact ship display (5x7 grid like TUI)
-        for (int gameRow = 5; gameRow <= 9; gameRow++) {
-            for (int gameCol = 4; gameCol <= 10; gameCol++) {
-                if (isValidShipPosition(gameRow, gameCol)) {
-                    StackPane cell = createCompactShipCell(gameRow, gameCol, shipGrid);
-                    
-                    // Convert game coordinates to grid coordinates
-                    int gridCol = gameCol - 4;
-                    int gridRow = gameRow - 5;
-                    
-                    grid.add(cell, gridCol, gridRow);
-                }
-            }
-        }
-
-        return grid;
-    }
-
-    /**
-     * Creates a compact cell for opponent ship display
-     */
-    private StackPane createCompactShipCell(int gameRow, int gameCol, ComponentData[][] shipGrid) {
-        StackPane cell = new StackPane();
-        cell.setPrefSize(15, 15);
-        cell.setMinSize(15, 15);
-        cell.setMaxSize(15, 15);
-        cell.setStyle("-fx-background-color: rgba(255, 255, 255, 0.1); " +
-                     "-fx-border-color: rgba(255, 255, 255, 0.2); " +
-                     "-fx-border-width: 0.5;");
-
-        // Get component from ship grid
-        ComponentData component = null;
-        if (gameRow < shipGrid.length && gameCol < shipGrid[gameRow].length) {
-            component = shipGrid[gameRow][gameCol];
-        }
-
-        if (component != null) {
-            // Create a small label with component symbol
-            Label componentLabel = new Label(getCompactComponentSymbol(component));
-            componentLabel.setStyle("-fx-font-size: 10px; -fx-text-fill: white;");
-            cell.getChildren().add(componentLabel);
-        }
-
-        return cell;
-    }
-
-    /**
-     * Gets the compact symbol for a component (same as TUI)
-     */
-    private String getCompactComponentSymbol(ComponentData component) {
-        if (component == null) return "◻️";
-
-        String type = component.getType();
-        if (type == null) return "◻️";
-
-        return switch (type) {
-            case "Cabine" -> "🛸";
-            case "SingleCannon" -> "🔫";
-            case "DoubleCannon" -> "🔫D";
-            case "SingleEngine" -> "🚂";
-            case "DoubleEngine" -> "🚂D";
-            case "BatteryComponent" -> "🔋";
-            case "Shield" -> "🛡";
-            case "StructuralModules" -> "⚙";
-            case "VitalSupport" -> "👽";
-            case "CargoHold" -> "📦";
-            case "Empty" -> "📦";
-            case "NotPlaceble" -> "◻️";
-            default -> " ";
-        };
-    }
-
-    /**
-     * Clears the opponent ships display
-     */
     private void clearOpponentShipsDisplay() {
         if (opponentShipsContainer != null) {
             opponentShipsContainer.getChildren().clear();
@@ -2756,6 +2896,219 @@ public class GUIController implements ViewController, PropertyChangeListener {
             System.out.println("GUI Message:DEBUG: " + message);
         } else {
             log(message);
+        }
+    }
+
+    private void displayCardDecks(ShipBuildingStateSnapshot shipBuildingSnapshot) {
+        if (cardDecksContainer == null) {
+            displayMessage("DEBUG: Card decks container is null");
+            return;
+        }
+
+        cardDecksContainer.getChildren().clear();
+
+        if (shipBuildingSnapshot == null) {
+            displayMessage("DEBUG: No ship building snapshot available for card decks.");
+            return;
+        }
+
+        List<Integer> smallDecksCount = shipBuildingSnapshot.getSmallDecksCount();
+        if (smallDecksCount == null) {
+            displayMessage("DEBUG: No small decks count in snapshot");
+            return;
+        }
+        
+        Map<Integer, String> deckOwners = shipBuildingSnapshot.getDeckOwners();
+
+        for (int i = 0; i < smallDecksCount.size(); i++) {
+            VBox deckContainer = createDeckContainer(i, deckOwners != null && deckOwners.containsKey(i) ? deckOwners.get(i) : null);
+            cardDecksContainer.getChildren().add(deckContainer);
+        }
+
+        displayMessage("DEBUG: Card decks display updated with " + smallDecksCount.size() + " decks");
+    }
+
+    /**
+     * Creates and places the central cabin in the center of the ship grid
+     * This cabin should match the player's color and be automatically placed
+     */
+    private void placeCentralCabin() {
+        if (currentShipGrid == null) {
+            displayMessage("DEBUG: Cannot place central cabin - ship grid is null");
+            return;
+        }
+        
+        try {
+            // Create the central cabin component
+            CabineData centralCabin = new CabineData();
+            centralCabin.setId(0); // Central cabin always has ID 0
+            centralCabin.setType("Cabine");
+            centralCabin.setName("Cabine");
+            centralCabin.setDiscovered(true);
+            centralCabin.setCentral(true); // This is the central cabin
+            centralCabin.setNumAstronauts(0);
+            centralCabin.setHasPurpleAlien(false);
+            centralCabin.setHasBrownAlien(false);
+            
+            // Set the connections (UNIVERSAL on all sides as per ShipOne/ShipTwo)
+            centralCabin.setFrontConnection("UNIVERSAL");
+            centralCabin.setRightConnection("UNIVERSAL");
+            centralCabin.setBackConnection("UNIVERSAL");
+            centralCabin.setLeftConnection("UNIVERSAL");
+            
+            // Place it in the center of the ship grid (position [7][7])
+            currentShipGrid[7][7] = centralCabin;
+            
+            // Store rotation information (central cabin has no rotation)
+            componentRotations.put(0, 0);
+            
+            displayMessage("DEBUG: Central cabin placed at position [7][7] for player color: " + getSelectedColor());
+            displayMessage("Central cabin automatically placed in ship center!");
+            
+        } catch (Exception e) {
+            displayError("Error placing central cabin: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+
+    private GridPane createOpponentShipGrid(PlayerShipData opponentData) {
+        GridPane opponentGridPane = new GridPane();
+        ComponentData[][] gridData = opponentData.getShipGrid();
+        String opponentColor = opponentData.getPlayerColor();
+
+        if (gridData != null) {
+            for (int row = 0; row < gridData.length; row++) {
+                for (int col = 0; col < gridData[row].length; col++) {
+                    ComponentData comp = gridData[row][col];
+                    if (comp != null && comp.getId() != -1 && comp.getId() != -2) {
+                        int rotation = componentRotations.getOrDefault(comp.getId(), 0) * 90;
+                        
+                        ImageView img;
+                        if (comp.getId() == 0 && "Cabine".equals(comp.getType())) {
+                            img = ComponentImageManager.getImageForComponent(comp, 20, 20, rotation, opponentColor);
+                        } else {
+                            img = ComponentImageManager.getImageForComponent(comp, 20, 20, rotation);
+                        }
+
+                        if (img != null) {
+                            opponentGridPane.add(img, col, row);
+                        }
+                    }
+                }
+            }
+        }
+        return opponentGridPane;
+    }
+
+    @FXML
+    private void handleBookComponent() {
+        if (componentInHand == null) {
+            displayError("You must have a component in hand to book it.");
+            return;
+        }
+
+        try {
+            serverStub.createNewRequest(currentGameName, new BookComponentRequest(currentNickname));
+            displayMessage("Component booked successfully!");
+            componentInHand = null; // Clear component from hand after booking
+            displayComponentInHand();
+            
+            // Immediately refresh the booked components display
+            // We'll do a quick refresh to show the newly booked component
+            new Thread(() -> {
+                try {
+                    Thread.sleep(500); // Small delay to let the server process
+                    Platform.runLater(() -> refreshFullStateFromServer());
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+            }).start();
+        } catch (Exception e) {
+            displayError("Error booking component: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+
+    private void displayBookedComponents(List<ComponentData> bookedComponents) {
+        if (bookedComponentPane1 == null || bookedComponentPane2 == null) {
+            displayMessage("DEBUG: Booked component panes are null");
+            return;
+        }
+        
+        displayMessage("DEBUG: Displaying booked components. Count: " + (bookedComponents != null ? bookedComponents.size() : 0));
+        
+        Platform.runLater(() -> {
+            bookedComponentPane1.getChildren().clear();
+            bookedComponentPane2.getChildren().clear();
+            
+            if (bookedComponents != null && !bookedComponents.isEmpty()) {
+                displayMessage("DEBUG: Found " + bookedComponents.size() + " booked components to display");
+                
+                // Display the first booked component
+                if (bookedComponents.size() > 0 && bookedComponents.get(0) != null) {
+                    ComponentData comp1 = bookedComponents.get(0);
+                    displayMessage("DEBUG: Displaying first booked component: " + comp1.getType() + " (ID: " + comp1.getId() + ")");
+                    ImageView img1 = ComponentImageManager.getImageForComponent(comp1, 45, 45);
+                    img1.setOnMouseClicked(e -> handleBookedComponentClick(0)); // Pass index 0
+                    bookedComponentPane1.getChildren().add(img1);
+                }
+                
+                // Display the second booked component
+                if (bookedComponents.size() > 1 && bookedComponents.get(1) != null) {
+                    ComponentData comp2 = bookedComponents.get(1);
+                    displayMessage("DEBUG: Displaying second booked component: " + comp2.getType() + " (ID: " + comp2.getId() + ")");
+                    ImageView img2 = ComponentImageManager.getImageForComponent(comp2, 45, 45);
+                    img2.setOnMouseClicked(e -> handleBookedComponentClick(1)); // Pass index 1
+                    bookedComponentPane2.getChildren().add(img2);
+                }
+            } else {
+                displayMessage("DEBUG: No booked components to display");
+            }
+        });
+    }
+
+    private void handleBookedComponentClick(int componentIndex) {
+        if (componentInHand != null) {
+            displayError("You already have a component in hand. Place it or leave it first.");
+            return;
+        }
+        
+        try {
+            serverStub.createNewRequest(currentGameName, new TakeBookedComponentRequest(currentNickname, componentIndex));
+            displayMessage("Took booked component. You can now place it.");
+        } catch (Exception e) {
+            displayError("Error taking booked component: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+
+    /**
+     * Chooses the appropriate transition type based on the navigation context
+     * @param newRoot The new FXML root to transition to
+     * @param title The new window title
+     * @param transitionType The type of transition to use
+     */
+    private void transitionWithType(Parent newRoot, String title, String transitionType) {
+        switch (transitionType.toLowerCase()) {
+            case "slide_left":
+                GUIView.slideTransitionToScene(newRoot, title, "left");
+                break;
+            case "slide_right":
+                GUIView.slideTransitionToScene(newRoot, title, "right");
+                break;
+            case "slide_up":
+                GUIView.slideTransitionToScene(newRoot, title, "up");
+                break;
+            case "slide_down":
+                GUIView.slideTransitionToScene(newRoot, title, "down");
+                break;
+            case "sophisticated":
+                GUIView.sophisticatedTransitionToScene(newRoot, title);
+                break;
+            case "fade":
+            default:
+                GUIView.transitionToScene(newRoot, title);
+                break;
         }
     }
 }
