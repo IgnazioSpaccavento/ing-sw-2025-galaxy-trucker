@@ -209,7 +209,6 @@ public class ShipBuildingState extends GameState {
                 }
                 shipBuildingSnapshot.setInitialRanking(rankingData);
                 shipBuildingSnapshot.setReadyPlayersCount(readyPlayersCount);
-                System.out.println("SERVER: " + readyPlayersCount + " players ready in ranking");
             }
             
             // Popola le informazioni sui timer
@@ -257,8 +256,7 @@ public class ShipBuildingState extends GameState {
             snapshot.setShipBuildingStateSnapshot(shipBuildingSnapshot);
             
             long endTime = System.currentTimeMillis();
-            System.out.println("SERVER: ShipBuildingState snapshot populated in " + (endTime - startTime) + "ms");
-            
+
         } catch (Exception e) {
             System.err.println("Errore nel popolare ShipBuildingStateSnapshot: " + e.getMessage());
             e.printStackTrace();

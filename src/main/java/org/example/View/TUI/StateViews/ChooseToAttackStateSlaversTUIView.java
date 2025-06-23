@@ -43,9 +43,8 @@ public class ChooseToAttackStateSlaversTUIView implements StateTUIView {
         currentY++;
 
         // Calcola la posizione per la carta (metà destra in alto)
-        int cardStartX = screenWidth / 2 + 2;
-        int cardStartY = startY + 1;
-
+        int rightCol = screenWidth / 2 + 2;
+        int ry = startY + 1;
         // Renderizza la carta Slavers se disponibile
         if (gameSnapshot != null && gameSnapshot.getSlaversCard() != null) {
             org.example.Network.DTO.AdventureCardData cardData = gameSnapshot.getSlaversCard();
@@ -61,8 +60,9 @@ public class ChooseToAttackStateSlaversTUIView implements StateTUIView {
                 SlaversTUIView cardView = new SlaversTUIView();
                 String cardArt = cardView.renderCard(tempCard);
                 String[] cardLines = cardArt.split("\\r?\\n");
-                for (int i = 0; i < cardLines.length && cardStartY + i < maxY; i++) {
-                    buffer.writeString(cardStartX, cardStartY + i, cardLines[i], TUIRenderer.COLOR_WHITE);
+                for (String line : cardLines) {
+                    if (ry >= maxY) break;
+                    buffer.writeString(rightCol, ry++, line, TUIRenderer.COLOR_WHITE);
                 }
             }
         } else if (game != null && game.getCurrState() instanceof org.example.States.Slavers.SlaversState) {
@@ -74,8 +74,8 @@ public class ChooseToAttackStateSlaversTUIView implements StateTUIView {
                     SlaversTUIView cardView = new SlaversTUIView();
                     String cardArt = cardView.renderCard(card);
                     String[] cardLines = cardArt.split("\\r?\\n");
-                    for (int i = 0; i < cardLines.length && cardStartY + i < maxY; i++) {
-                        buffer.writeString(cardStartX, cardStartY + i, cardLines[i], TUIRenderer.COLOR_WHITE);
+                    for (int i = 0; i < cardLines.length && ry + i < maxY; i++) {
+                        buffer.writeString(rightCol, ry + i, cardLines[i], TUIRenderer.COLOR_WHITE);
                     }
                 }
             } catch (Exception ignored) {}

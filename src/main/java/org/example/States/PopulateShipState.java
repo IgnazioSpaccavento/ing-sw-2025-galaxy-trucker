@@ -205,7 +205,6 @@ public class PopulateShipState extends GameState {
             snapshot.setPopulateShipStateSnapshot(populateSnapshot);
 
             long endTime = System.currentTimeMillis();
-            System.out.println("SERVER: PopulateShipState snapshot populated in " + (endTime - startTime) + "ms");
 
         } catch (Exception e) {
             System.err.println("Errore nel popolare PopulateShipStateSnapshot: " + e.getMessage());
