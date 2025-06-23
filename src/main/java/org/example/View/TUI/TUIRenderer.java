@@ -5,37 +5,36 @@ import java.io.PrintStream;
 
 import org.example.Game;
 import org.example.Player;
-import org.example.View.TUI.StateViews.*;
-import org.example.View.TUI.StateViews.DrawCardStateTUIView;
-import org.example.View.TUI.StateViews.NoActionStateTUIView;
-import org.example.View.TUI.StateViews.ShipBuildingStateTUIView;
-import org.example.View.TUI.StateViews.StateTUIView;
-import org.example.View.TUI.StateViews.PopulateShipStateTUIView;
 import org.example.View.TUI.StateViews.ActivateEngineStateTUIView;
 import org.example.View.TUI.StateViews.BigCannonFireStateTUIView;
-import org.example.View.TUI.StateViews.SmallCannonFireStateTUIView;
-import org.example.View.TUI.StateViews.DefendCannonFireStateTUIView;
-import org.example.View.TUI.StateViews.DeclareCannonStateTUIView;
-import org.example.View.TUI.StateViews.DeclareCannonPowerStateSlaversTUIView;
-import org.example.View.TUI.StateViews.DeclareCannonPowerStateSmugglersTUIView;
-import org.example.View.TUI.StateViews.DeclareCannonPowerStatePiratesTUIView;
+import org.example.View.TUI.StateViews.CargoStationTUIView;
+import org.example.View.TUI.StateViews.ChooseAstronautStateTUIView;
+import org.example.View.TUI.StateViews.ChooseToAttackStatePiratesTUIView;
 import org.example.View.TUI.StateViews.ChooseToAttackStateSlaversTUIView;
 import org.example.View.TUI.StateViews.ChooseToAttackStateSmugglersTUIView;
-import org.example.View.TUI.StateViews.ChooseToAttackStatePiratesTUIView;
-import org.example.View.TUI.StateViews.DefeatSmugglersStateTUIView;
+import org.example.View.TUI.StateViews.DeclareCannonPowerStatePiratesTUIView;
+import org.example.View.TUI.StateViews.DeclareCannonPowerStateSlaversTUIView;
+import org.example.View.TUI.StateViews.DeclareCannonPowerStateSmugglersTUIView;
+import org.example.View.TUI.StateViews.DeclareCannonStateTUIView;
+import org.example.View.TUI.StateViews.DeclareEnginePowerStateTUIView;
 import org.example.View.TUI.StateViews.DefeatSlaversStateTUIView;
-import org.example.View.TUI.StateViews.VictorySmugglersStateTUIView;
+import org.example.View.TUI.StateViews.DefeatSmugglersStateTUIView;
+import org.example.View.TUI.StateViews.DefendBigMeteorTUIView;
+import org.example.View.TUI.StateViews.DefendCannonFireStateTUIView;
+import org.example.View.TUI.StateViews.DefendSmallMeteorTUIView;
+import org.example.View.TUI.StateViews.DrawCardStateTUIView;
+import org.example.View.TUI.StateViews.LandPlanetTUIView;
 import org.example.View.TUI.StateViews.LandShipTUIView;
 import org.example.View.TUI.StateViews.LandStationTUIView;
-import org.example.View.TUI.StateViews.LandPlanetTUIView;
-import org.example.View.TUI.StateViews.DeclareEnginePowerStateTUIView;
-import org.example.View.TUI.StateViews.RemoveCargoStateTUIView;
-import org.example.View.TUI.StateViews.RemoveAstronautStateTUIView;
-import org.example.View.TUI.StateViews.ChooseAstronautStateTUIView;
-import org.example.View.TUI.StateViews.CargoStationTUIView;
+import org.example.View.TUI.StateViews.NoActionStateTUIView;
 import org.example.View.TUI.StateViews.PlanetCargoTUIView;
-import org.example.View.TUI.StateViews.DefendSmallMeteorTUIView;
-import org.example.View.TUI.StateViews.DefendBigMeteorTUIView;
+import org.example.View.TUI.StateViews.PopulateShipStateTUIView;
+import org.example.View.TUI.StateViews.RemoveAstronautStateTUIView;
+import org.example.View.TUI.StateViews.RemoveCargoStateTUIView;
+import org.example.View.TUI.StateViews.ShipBuildingStateTUIView;
+import org.example.View.TUI.StateViews.SmallCannonFireStateTUIView;
+import org.example.View.TUI.StateViews.StateTUIView;
+import org.example.View.TUI.StateViews.VictorySmugglersStateTUIView;
 import org.jline.terminal.Terminal;
 
 public class TUIRenderer {
@@ -78,11 +77,14 @@ public class TUIRenderer {
     private String currentInputPrompt = "";
     private String currentInputText = "";
     private boolean showInputBar = true;
+    private boolean isNavigatingHistory = false;
 
     // Sistema di messaggi persistenti
     private String persistentMessage = "";
     private String persistentMessageColor = COLOR_RESET;
     private boolean hasPersistentMessage = false;
+    private long persistentMessageTime = 0; // Timestamp del messaggio
+    private static final long MESSAGE_TIMEOUT_MS = 10000; // 10 secondi
 
     // Snapshot dal server RMI per i client remoti
     private org.example.Network.DTO.GameStateSnapshot serverSnapshot = null;
@@ -195,7 +197,6 @@ public class TUIRenderer {
                     clearGameArea();
                     terminal.writer().print(content);
                 }
-                positionCursorForInput();
                 terminal.writer().flush();
             } else {
                 // Fallback al sistema standard
@@ -205,7 +206,6 @@ public class TUIRenderer {
                     clearGameArea();
                     System.out.print(content);
                 }
-                positionCursorForInput();
                 System.out.flush();
             }
         } catch (Exception e) {
@@ -312,11 +312,54 @@ public class TUIRenderer {
         // Linea del bordo
         screenBuffer.drawUnicodeBox(0, footerY, screenBuffer.getWidth(), 3, COLOR_CYAN);
 
-        // Informazioni di stato
-        String stateInfo = "State: " + (game.getCurrState() != null ? game.getCurrState().stateToString() : "Unknown");
-        String playerInfo = "Players: " + game.getConnectedPlayers() + "/" + game.getNumPlayers();
+        // Controlla se il messaggio persistente è scaduto
+        if (isPersistentMessageExpired()) {
+            clearPersistentMessage();
+        }
 
-        screenBuffer.writeString(2, footerY + 1, stateInfo, COLOR_YELLOW);
+        // Mostra il messaggio persistente invece dello stato, se presente
+        String leftInfo;
+        String leftColor;
+        if (hasPersistentMessage && persistentMessage != null && !persistentMessage.trim().isEmpty()) {
+            // Rimuove caratteri di controllo e newline dal messaggio
+            leftInfo = persistentMessage.replaceAll("[\n\r\t]", " ").trim();
+            leftColor = persistentMessageColor;
+            
+            // Aggiunge un prefisso visivo per i messaggi
+            if (persistentMessageColor.equals(COLOR_BRIGHT_RED)) {
+                leftInfo = "❌ " + leftInfo; // Errore
+            } else if (persistentMessageColor.equals(COLOR_BRIGHT_GREEN)) {
+                leftInfo = "✅ " + leftInfo; // Successo
+            } else {
+                leftInfo = "💬 " + leftInfo; // Messaggio generico
+            }
+        } else {
+            // Fallback: mostra un messaggio predefinito se non ci sono messaggi
+            leftInfo = "✨ Ready for commands";
+            leftColor = COLOR_BRIGHT_GREEN;
+        }
+        
+        String playerInfo = "Players: " + game.getConnectedPlayers() + "/" + game.getNumPlayers();
+        
+        // Informazioni sulla cronologia comandi
+        String historyInfo = "Use ↑↓ for command history";
+
+        // Calcola lo spazio disponibile per il messaggio principale
+        int rightInfoLength = playerInfo.length() + 4; // +4 per margini
+        int centerInfoLength = historyInfo.length();
+        int availableSpace = screenBuffer.getWidth() - rightInfoLength - centerInfoLength - 6; // -6 per margini extra
+        
+        // Tronca il messaggio se troppo lungo
+        if (leftInfo.length() > availableSpace) {
+            leftInfo = leftInfo.substring(0, Math.max(10, availableSpace - 3)) + "...";
+        }
+
+        screenBuffer.writeString(2, footerY + 1, leftInfo, leftColor);
+        
+        // Calcola la posizione per centrare le informazioni sulla cronologia
+        int centerX = (screenBuffer.getWidth() - historyInfo.length()) / 2;
+        screenBuffer.writeString(centerX, footerY + 1, historyInfo, COLOR_BRIGHT_BLUE);
+        
         screenBuffer.writeString(screenBuffer.getWidth() - playerInfo.length() - 2, footerY + 1, playerInfo, COLOR_GREEN);
     }
 
@@ -646,47 +689,24 @@ public class TUIRenderer {
             screenBuffer.setChar(x, inputY, ' ', COLOR_RESET);
         }
 
+        // Modifica il prompt se si sta navigando nella cronologia
+        String displayPrompt = currentInputPrompt;
+        String displayColor = COLOR_BRIGHT_WHITE;
+        
+        if (isNavigatingHistory) {
+            displayPrompt = "📖 " + currentInputPrompt; // Emoji libro per indicare cronologia
+            displayColor = COLOR_BRIGHT_CYAN; // Colore diverso per evidenziare la navigazione
+        }
+
         // Scrive il prompt e il testo corrente
-        String inputLine = currentInputPrompt + currentInputText;
+        String inputLine = displayPrompt + currentInputText;
         if (inputLine.length() > screenBuffer.getWidth()) {
             // Se l'input è troppo lungo, mostra solo la parte finale
             inputLine = inputLine.substring(inputLine.length() - screenBuffer.getWidth());
         }
 
-        screenBuffer.writeString(0, inputY, inputLine, COLOR_BRIGHT_WHITE);
+        screenBuffer.writeString(0, inputY, inputLine, displayColor);
 
-        // Aggiunge un cursore lampeggiante (simulato)
-        long time = System.currentTimeMillis();
-        if ((time / 500) % 2 == 0) { // Lampeggia ogni 500ms
-            int cursorPos = inputLine.length();
-            if (cursorPos < screenBuffer.getWidth()) {
-                screenBuffer.setChar(cursorPos, inputY, '_', COLOR_BRIGHT_WHITE);
-            }
-        }
-    }
-
-    /**
-     * Posiziona il cursore per l'input usando JLine se disponibile
-     */
-    private void positionCursorForInput() {
-        try {
-            int inputY = screenBuffer.getHeight();
-            int inputX = (currentInputPrompt + currentInputText).length() + 1;
-
-            if (inputX > screenBuffer.getWidth()) {
-                inputX = screenBuffer.getWidth();
-            }
-
-            String cursorCommand = "\033[" + inputY + ";" + inputX + "H";
-
-            if (terminal != null) {
-                terminal.writer().print(cursorCommand);
-            } else {
-                System.out.print(cursorCommand);
-            }
-        } catch (Exception e) {
-            // Ignora errori di posizionamento cursore
-        }
     }
 
     /**
@@ -723,6 +743,16 @@ public class TUIRenderer {
     public void updateInputText(String prompt, String text) {
         this.currentInputPrompt = prompt != null ? prompt : "> ";
         this.currentInputText = text != null ? text : "";
+        this.isNavigatingHistory = false;
+    }
+
+    /**
+     * Aggiorna il testo di input con indicazione di navigazione cronologia
+     */
+    public void updateInputTextWithHistory(String prompt, String text, boolean navigatingHistory) {
+        this.currentInputPrompt = prompt != null ? prompt : "> ";
+        this.currentInputText = text != null ? text : "";
+        this.isNavigatingHistory = navigatingHistory;
     }
 
     /**
@@ -732,6 +762,7 @@ public class TUIRenderer {
         this.persistentMessage = message;
         this.persistentMessageColor = color;
         this.hasPersistentMessage = true;
+        this.persistentMessageTime = System.currentTimeMillis();
     }
 
     /**
@@ -741,37 +772,29 @@ public class TUIRenderer {
         this.persistentMessage = "";
         this.persistentMessageColor = COLOR_RESET;
         this.hasPersistentMessage = false;
+        this.persistentMessageTime = 0;
     }
 
     /**
-     * Renderizza il messaggio persistente sopra la barra di input
+     * Verifica se il messaggio persistente è scaduto
+     */
+    private boolean isPersistentMessageExpired() {
+        if (!hasPersistentMessage || persistentMessageTime == 0) {
+            return false;
+        }
+        return (System.currentTimeMillis() - persistentMessageTime) > MESSAGE_TIMEOUT_MS;
+    }
+
+    /**
+     * Renderizza il messaggio persistente nel footer (non più nella penultima riga)
      */
     private void renderPersistentMessage() {
-        if (!hasPersistentMessage || persistentMessage == null || persistentMessage.isEmpty()) {
-            return;
-        }
-
-        // Posiziona il messaggio nella penultima riga (sopra la barra di input)
-        int messageY = screenBuffer.getHeight() - 2;
-
-        // Pulisce la riga del messaggio
-        for (int x = 0; x < screenBuffer.getWidth(); x++) {
-            screenBuffer.setChar(x, messageY, ' ', COLOR_RESET);
-        }
-
-        // Rimuove tutti i caratteri di newline e altri caratteri di controllo dal messaggio
-        String cleanMessage = persistentMessage.replaceAll("[\n\r\t]", " ").trim();
-
-        // Prepara il messaggio con prefisso di errore/notifica
-        String fullMessage = "❌ " + cleanMessage;
-
-        // Tronca il messaggio se è troppo lungo
-        if (fullMessage.length() > screenBuffer.getWidth()) {
-            fullMessage = fullMessage.substring(0, screenBuffer.getWidth() - 3) + "...";
-        }
-
-        // Scrive il messaggio persistente
-        screenBuffer.writeString(0, messageY, fullMessage, persistentMessageColor);
+        // I messaggi persistenti sono ora gestiti direttamente nel footer
+        // Questo metodo può rimanere vuoto o essere rimosso, dato che 
+        // la logica è stata spostata in renderFooter()
+        
+        // Non fare nulla - i messaggi sono ora nel footer
+        return;
     }
 
     /**

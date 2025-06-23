@@ -41,9 +41,10 @@ public class TUIScreenBuffer {
 
     /**
      * Pulisce il buffer tranne l'ultima riga (per preservare l'input)
+     * Ora pulisce anche la penultima riga dato che i messaggi sono nel footer
      */
     public void clearExceptLastLine() {
-        for (int y = 0; y < height - 1; y++) {  // height - 1 per non toccare l'ultima riga
+        for (int y = 0; y < height - 1; y++) {  // height - 1 per non toccare l'ultima riga (input)
             for (int x = 0; x < width; x++) {
                 buffer[y][x] = ' ';
                 colorBuffer[y][x] = COLOR_RESET;
