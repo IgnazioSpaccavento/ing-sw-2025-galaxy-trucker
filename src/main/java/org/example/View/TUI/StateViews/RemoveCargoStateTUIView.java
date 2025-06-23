@@ -67,10 +67,8 @@ public class RemoveCargoStateTUIView implements StateTUIView {
         // Colonna destra
         int rightCol = screenWidth / 2 + 2;
         int ry = startY + 1;
-        // Carta dello stato (se presente)
-        // ... (aggiungi qui la logica per la carta se serve) ...
-        ry++;
-        buffer.writeString(rightCol, ry++, "💡 Available Commands:", TUIRenderer.COLOR_BRIGHT_CYAN);
+        // Comandi disponibili
+        buffer.writeString(rightCol, ry++, "\uD83D\uDCA1 Available Commands:", TUIRenderer.COLOR_BRIGHT_CYAN);
         String[] commands = renderAvailableCommands().split("\\r?\\n");
         for (String command : commands) {
             if (!command.trim().isEmpty()) {
@@ -78,6 +76,8 @@ public class RemoveCargoStateTUIView implements StateTUIView {
             }
         }
         ry++;
+        // Info di stato (sposto qui tutte le info che erano già stampate a schermo, se presenti)
+        // Ad esempio: lista cargo, messaggi, ecc. (aggiungi qui la logica specifica del tuo stato)
         buffer.writeString(rightCol, ry++, "[State details coming soon]", TUIRenderer.COLOR_BRIGHT_YELLOW);
     }
 

@@ -41,6 +41,8 @@ public class Pirates extends AdventureCard {
 
     @Override
     public void playCard(Game game) {
+        System.out.println("entrato in pirates!!!!");
+        System.out.println(game.getRanking());
         this.game = game;
         phases.add(new DeclareCannonPowerState(game, this, currentPlayer, cannonStrength));
         phases.add(new ChooseToAttackState(game, this, currentPlayer, lostDays, credit));
@@ -71,19 +73,6 @@ public class Pirates extends AdventureCard {
             this.game.setNewGameState(this.phases.pop());
         }
     }
-
-//    @Override
-//    public String showCard(){
-//        return "Pirates!";
-//    }
-//
-//    @Override
-//    public String showInfo(){
-//        return "You need at least " + cannonStrength + " of cannon strength!\n" +
-//                "If you don't have this strength take these... " + fire + "\n" +
-//                "If you win, you can take " + credit + " galaxy credits" +
-//                "but you will lose: " + lostDays + " days of flight!";
-//    }
 
     public void nextPlayer() {
         currentPlayer++;

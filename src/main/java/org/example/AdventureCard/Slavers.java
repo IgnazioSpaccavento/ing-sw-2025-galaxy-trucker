@@ -34,6 +34,8 @@ public class Slavers extends AdventureCard {
 
     @Override
     public void playCard(Game game) {
+        System.out.println("entrato in slavers!!!!");
+        System.out.println(game.getRanking());
         this.game = game;
         phases.add(new DeclareCannonPowerState(game, this, currentPlayer, cannonStrength));
         phases.add(new DefeatSlaversState(game, this, currentPlayer, numLostAstronauts));

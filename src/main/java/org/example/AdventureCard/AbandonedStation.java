@@ -33,6 +33,8 @@ public class AbandonedStation extends AdventureCard {
 
     @Override
     public void playCard(Game game) {
+        System.out.println("entrato in abbandoned station!!!!");
+        System.out.println(game.getRanking());
         this.game = game;
 
         for(int i = 0; i < game.getRanking().size(); i++)
@@ -53,16 +55,6 @@ public class AbandonedStation extends AdventureCard {
         }
         else game.setNewGameState(new DrawCardState(this.game));
     }
-
-//    @Override
-//    public String showCard(){
-//        return "Abandoned Station!";
-//    }
-//
-//    @Override
-//    public String showInfo(){
-//        return "You need (don't lose): " + neededAstros + " astronauts!\n" + "You lose: " + lostDays + " days of flight!\n" + "You can have: " + cargos + "!\n";
-//    }
 
     public List<Color> getCargoList(){return this.cargos;}
     public int getLostDays(){return this.lostDays;}
