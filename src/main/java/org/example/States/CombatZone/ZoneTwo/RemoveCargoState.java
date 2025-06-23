@@ -104,6 +104,9 @@ public class RemoveCargoState extends CombatZoneState {
     }
 
     @Override
+    public void removeComponent(Player player, int x, int y) {throw new IllegalStateException("Wrong State");}
+
+    @Override
     public void removeBattery(Player player, BatteryComponent battery) {
         if(!player.equals(playerWeak)) {
             throw new IllegalArgumentException(player.getNickname() + "aren't able to remove cargo");

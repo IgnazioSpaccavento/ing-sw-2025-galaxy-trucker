@@ -959,6 +959,20 @@ public class ServerManager {
         }
     }
 
+    public void removeComponent(String nickname, int x, int y) {
+        Player player = playerMap.get(nickname);
+        VirtualView client = clientMap.get(nickname);
+        try {
+            controller.removeComponent(player, x, y);
+        } catch (IllegalStateException | IllegalArgumentException e) {
+            try {
+                client.receiveError(e.getMessage());
+            } catch (RemoteException e1) {
+                manageDisconnection(client);
+            }
+        }
+    }
+
     public void shiftComponent(String nickname) {
         Player player = playerMap.get(nickname);
         VirtualView client = clientMap.get(nickname);

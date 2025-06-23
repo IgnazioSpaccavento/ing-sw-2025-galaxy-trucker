@@ -63,6 +63,9 @@ public class DefeatSmugglersState extends SmugglersState {
     }
 
     @Override
+    public void removeComponent(Player player, int x, int y) {throw new IllegalStateException("Wrong State");}
+
+    @Override
     public void addCargo(Player player, Color color, CargoHold cargoHold) {
         if(!allowedToChoose(player, currentPlayer)) {
             throw new IllegalStateException("Not your turn!");

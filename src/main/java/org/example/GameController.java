@@ -44,6 +44,7 @@ public class GameController {
     public void removeAstronaut(Player player, Cabine cabine) {game.getCurrState().removeAstronaut(player, cabine);}
     public void removeBattery(Player player, BatteryComponent battery) {game.getCurrState().removeBattery(player, battery);}
     public void removeCargo(Player player, Color color, CargoHold cargoHold) {game.getCurrState().removeCargo(player, color, cargoHold);}
+    public void removeComponent(Player player, int x, int y) {game.getCurrState().removeComponent(player, x, y);}
     public void shiftClockWise90(Player player) {game.getCurrState().shiftClockWise90(player);}
     public void takeBookedComponent(Player player, int index){game.getCurrState().takeBookedComponent(player, index);}
     public void takeComponent(Player player) {game.getCurrState().takeComponent(player);}

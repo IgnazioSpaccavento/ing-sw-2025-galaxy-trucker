@@ -158,6 +158,9 @@ public class DefeatSlaversState extends SlaversState{
     public void removeCargo(Player player, Color color, CargoHold cargoHold) {throw new IllegalStateException("Wrong State");}
 
     @Override
+    public void removeComponent(Player player, int x, int y) {throw new IllegalStateException("Wrong State");}
+
+    @Override
     public void shiftClockWise90(Player player) {throw new IllegalStateException("Wrong State");}
 
     @Override

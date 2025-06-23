@@ -76,6 +76,9 @@ public class CargoStation extends AbandonedStationState {
     }
 
     @Override
+    public void removeComponent(Player player, int x, int y) {throw new IllegalStateException("Wrong State");}
+
+    @Override
     public void viewShip(Player player, String playerName) {
         throw new IllegalStateException("Wrong State");
     }
