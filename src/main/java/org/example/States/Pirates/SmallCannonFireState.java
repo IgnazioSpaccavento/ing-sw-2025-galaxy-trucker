@@ -23,6 +23,8 @@ import static org.example.EnumerationType.Direction.FRONT;
 import static org.example.EnumerationType.Direction.LEFT;
 import static org.example.EnumerationType.Direction.RIGHT;
 import org.example.Game;
+import org.example.Network.DTO.AdventureCardData;
+import org.example.Network.DTO.AdventureCardDataFactory;
 import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Player;
 
@@ -51,15 +53,19 @@ public class SmallCannonFireState extends PiratesState{
         if(!card.checkPlayerCannon(player)) {
             throw new IllegalStateException("Not your turn!");
         }
-
         if (chooseShipPart) {
             throw new IllegalStateException("You have to choose a part of the ship now!");
         }
 
-        if(card.getDices() == 0) {
-            Random rand = new Random();
-            card.setDices(rand.nextInt(6) + 1);
-        }
+        game.processPlayerAction(player.getNickname(), "throwDices", () -> {
+            if(card.getDices() == 0) {
+                Random rand = new Random();
+                card.setDices(rand.nextInt(6) + 1);
+                game.fireTuiMessage(player.getNickname() + " rolled: " + card.getDices() + " for small cannon fire");
+            }
+            game.notifyAllViews("playerAction", player.getNickname(), "throwDices", "Dice thrown: " + card.getDices());
+        });
+        game.forceSnapshotUpdate(player.getNickname(), "throwDices");
         support.firePropertyChange(null, null, null);
     }
 
@@ -68,57 +74,19 @@ public class SmallCannonFireState extends PiratesState{
         if(!card.checkPlayerCannon(player)) {
             throw new IllegalStateException("Not your time to choose");
         }
-
         if (chooseShipPart) {
             throw new IllegalStateException("You have to choose a part of the ship now!");
         }
 
-        int column, line;
-        if (cannonFire.getDirection().equals(FRONT)) {
-            column = card.getDices();
-            for(line = 0; line < 11 && (player.getShip().getComponent(line, column).getId() == -1 || player.getShip().getComponent(line, column).getId() == -2); line++);
-            if (line != 11) {
-                shipPart = player.getShip().loseComponent(line, column);
-                if (shipPart != null) {
-                    chooseShipPart = true;
-                    game.fireTuiMessage(player.getNickname() + " you have to choose a part of the ship!");
-                }
-            }
-        }
-        if (cannonFire.getDirection().equals(RIGHT)) {
-            line = card.getDices();
-            for(column = 10; column > -1 && (player.getShip().getComponent(line, column).getId() == -1 || player.getShip().getComponent(line, column).getId() == -2); column--);
-            if (column != -1) {
-                shipPart = player.getShip().loseComponent(line, column);
-                if (shipPart != null) {
-                    chooseShipPart = true;
-                    game.fireTuiMessage(player.getNickname() + " you have to choose a part of the ship!");
-                }
-            }
-        }
-        if (cannonFire.getDirection().equals(LEFT)) {
-            line = card.getDices();
-            for(column = 0; column < 11 && (player.getShip().getComponent(line, column).getId() == -1 || player.getShip().getComponent(line, column).getId() == -2); column++);
-            if (column != 11) {
-                shipPart = player.getShip().loseComponent(line, column);
-                if (shipPart != null) {
-                    chooseShipPart = true;
-                    game.fireTuiMessage(player.getNickname() + " you have to choose a part of the ship!");
-                }
-            }
-        }
-        if (cannonFire.getDirection().equals(BACK)) {
-            column = card.getDices();
-            for(line = 10; line > -1 && (player.getShip().getComponent(line, column).getId() == -1 || player.getShip().getComponent(line, column).getId() == -2); line--);
-            if (line != -1) {
-                shipPart = player.getShip().loseComponent(line, column);
-                if (shipPart != null) {
-                    chooseShipPart = true;
-                    game.fireTuiMessage(player.getNickname() + " you have to choose a part of the ship!");
-                }
-            }
-        }
-        card.nextPlayerCannon();
+        game.processPlayerAction(player.getNickname(), "acceptCannonHit", () -> {
+            performCannonAttack(player);
+            card.nextPlayerCannon();
+
+            game.fireTuiMessage(player.getNickname() + " accepted the cannon hit!");
+            game.notifyAllViews("playerAction", player.getNickname(), "acceptCannonHit", "Cannon hit accepted");
+        });
+
+        game.forceSnapshotUpdate(player.getNickname(), "acceptCannonHit");
         support.firePropertyChange(null, null, null);
     }
 
@@ -145,9 +113,18 @@ public class SmallCannonFireState extends PiratesState{
         if (!hasShield) {
             throw new IllegalArgumentException(player.getNickname() + "You don't have a shield in the right direction");
         }
-        battery.removeBattery();
-        card.nextPlayerCannon();
-        support.firePropertyChange(null, null, null);
+
+        game.processPlayerAction(player.getNickname(), "activateShield", () -> {
+            battery.removeBattery();
+            card.nextPlayerCannon();
+
+            game.fireTuiMessage(player.getNickname() + " activated shield to deflect the cannon fire!");
+            game.notifyAllViews("playerAction", player.getNickname(), "activateShield",
+                    "Shield activated - cannon fire deflected");
+        });
+
+        game.forceSnapshotUpdate(player.getNickname(), "activateShield");
+        support.firePropertyChange("shieldActivated", null, new Object[]{player, battery});
     }
 
     @Override
@@ -161,8 +138,14 @@ public class SmallCannonFireState extends PiratesState{
         game.processPlayerAction(player.getNickname(), "choosePartShip", () -> {
             player.getShip().choosePart(shipPart.get(choice));
             chooseShipPart = false;
-            game.fireTuiMessage("Part of the ship choose successfully!");
+
+            game.fireTuiMessage(player.getNickname() + " chose ship part " + choice + " successfully!");
+            game.notifyAllViews("playerAction", player.getNickname(), "choosePartShip",
+                    "Ship part " + choice + " chosen");
         });
+
+        game.forceSnapshotUpdate(player.getNickname(), "choosePartShip");
+        support.firePropertyChange("shipPartChosen", null, new Object[]{player, choice});
     }
 
     @Override
@@ -172,10 +155,127 @@ public class SmallCannonFireState extends PiratesState{
 
     @Override
     public void populateStateSnapshot(GameStateSnapshot snapshot) {
-        if (card != null) {
-            org.example.Network.DTO.AdventureCardData cardData = org.example.Network.DTO.AdventureCardDataFactory.createAdventureCardData(card);
-            snapshot.setPiratesCard(cardData);
+        long startTime = System.currentTimeMillis();
+        try {
+            snapshot.setTimestamp(startTime);
+
+            if (card != null) {
+                AdventureCardData cardData = AdventureCardDataFactory.createAdventureCardData(card);
+                snapshot.setPiratesCard(cardData);
+            }
+
+            long endTime = System.currentTimeMillis();
+            System.out.println("SERVER: SmallCannonFireState snapshot populated in " + (endTime - startTime) + "ms");
+
+        } catch (Exception e) {
+            System.err.println("Errore nel popolare SmallCannonFireState snapshot: " + e.getMessage());
+            e.printStackTrace();
         }
+    }
+
+    private void handleComponentDestruction(Player player, int line, int column) {
+        shipPart = player.getShip().loseComponent(line, column);
+        if (shipPart != null) {
+            chooseShipPart = true;
+            game.fireTuiMessage(player.getNickname() + " - Component destroyed at (" + line + "," + column +
+                    ")! Choose a ship part to keep!");
+        } else {
+            game.fireTuiMessage(player.getNickname() + " - Component at (" + line + "," + column +
+                    ") was destroyed!");
+        }
+    }
+
+    private boolean isValidComponent(Player player, int line, int column) {
+        int componentId = player.getShip().getComponent(line, column).getId();
+        return componentId != -1 && componentId != -2;
+    }
+
+    private void performCannonAttack(Player player) {
+        int column, line;
+        boolean componentHit = false;
+
+        switch (cannonFire.getDirection()) {
+            case FRONT:
+                column = card.getDices();
+                for (line = 0; line < 11 && !isValidComponent(player, line, column); line++);
+                if (line != 11) {
+                    componentHit = true;
+                    handleComponentDestruction(player, line, column);
+                }
+                break;
+
+            case RIGHT:
+                line = card.getDices();
+                for (column = 10; column > -1 && !isValidComponent(player, line, column); column--);
+                if (column != -1) {
+                    componentHit = true;
+                    handleComponentDestruction(player, line, column);
+                }
+                break;
+
+            case LEFT:
+                line = card.getDices();
+                for (column = 0; column < 11 && !isValidComponent(player, line, column); column++);
+                if (column != 11) {
+                    componentHit = true;
+                    handleComponentDestruction(player, line, column);
+                }
+                break;
+
+            case BACK:
+                column = card.getDices();
+                for (line = 10; line > -1 && !isValidComponent(player, line, column); line--);
+                if (line != -1) {
+                    componentHit = true;
+                    handleComponentDestruction(player, line, column);
+                }
+                break;
+        }
+
+        if (!componentHit) {
+            game.fireTuiMessage("Small cannon fire missed! No component hit at position " + card.getDices() +
+                    " from " + cannonFire.getDirection());
+        }
+    }
+
+    public Pirates getCard() {
+        return card;
+    }
+
+    public CannonFire getCannonFire() {
+        return cannonFire;
+    }
+
+    public boolean isChooseShipPart() {
+        return chooseShipPart;
+    }
+
+    public List<List<Point>> getShipPart() {
+        return shipPart;
+    }
+
+    public Player getCurrentPlayer() {
+        return game.getRanking().get(currentPlayer).getKey();
+    }
+
+    public boolean isPlayerTurn(Player player) {
+        return card.checkPlayerCannon(player);
+    }
+
+    public int getCurrentDiceValue() {
+        return card.getDices();
+    }
+
+    public boolean hasShieldInDirection(Player player) {
+        List<MutablePair<Component, Point>> listShield = player.getShip().getComponentType(Shield.class);
+        for (MutablePair<Component, Point> pair : listShield) {
+            Shield shield = (Shield) pair.getKey();
+            if (shield.getDir1() == cannonFire.getDirection().getDirection() ||
+                    shield.getDir2() == cannonFire.getDirection().getDirection()) {
+                return true;
+            }
+        }
+        return false;
     }
 
     @Override

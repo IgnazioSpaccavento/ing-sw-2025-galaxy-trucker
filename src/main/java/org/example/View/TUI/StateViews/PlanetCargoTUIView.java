@@ -80,6 +80,7 @@ public class PlanetCargoTUIView implements StateTUIView {
         // Colonna destra
         int rightCol = screenWidth / 2 + 2;
         int ry = currentY;
+
         // Carta
         PlanetCargo planetCargoState = null;
         if (game != null && game.getCurrState() instanceof PlanetCargo) {
@@ -87,11 +88,12 @@ public class PlanetCargoTUIView implements StateTUIView {
         }
         if (gameSnapshot != null && gameSnapshot.getPlanetsCard() != null) {
             renderCardFromSnapshot(buffer, rightCol, ry, maxY);
-            ry += 10; // spazio dopo la carta
+            ry += 10;
         } else if (planetCargoState != null && planetCargoState.getCard() != null) {
             renderCardFromState(buffer, rightCol, ry, maxY, planetCargoState);
             ry += 10;
         }
+
         // Comandi disponibili
         buffer.writeString(rightCol, ry++, "\uD83D\uDCA1 Available Commands:", TUIRenderer.COLOR_BRIGHT_CYAN);
         String[] commands = renderAvailableCommands().split("\\r?\\n");
@@ -101,8 +103,13 @@ public class PlanetCargoTUIView implements StateTUIView {
             }
         }
         ry++;
-        // Info di stato (PlanetCargoInfo)
+
         if (planetCargoState != null) {
+            String statusMsg = getStatusMessage(planetCargoState, player);
+            if (!statusMsg.isEmpty()) {
+                buffer.writeString(rightCol, ry++, statusMsg, TUIRenderer.COLOR_BRIGHT_CYAN);
+                ry++;
+            }
             ry = renderPlanetCargoInfo(buffer, rightCol, ry, maxY, planetCargoState, player);
         }
     }
@@ -158,8 +165,7 @@ public class PlanetCargoTUIView implements StateTUIView {
         }
     }
 
-    private int renderPlanetCargoInfo(TUIScreenBuffer buffer, int startX, int currentY, int maxY,
-                                      PlanetCargo state, Player player) {
+    private int renderPlanetCargoInfo(TUIScreenBuffer buffer, int startX, int currentY, int maxY, PlanetCargo state, Player player) {
         if (currentY >= maxY - 15) return currentY;
 
         buffer.writeString(startX, currentY++, "🌍 Planet Cargo Management:", TUIRenderer.COLOR_BRIGHT_PURPLE);

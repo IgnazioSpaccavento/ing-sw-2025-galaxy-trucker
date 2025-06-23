@@ -1,11 +1,14 @@
 package org.example.View.TUI.StateViews;
 
+import org.example.AdventureCard.Smugglers;
 import org.example.Game;
 import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Network.DTO.AdventureCardData;
 import org.example.Player;
 import org.example.States.Slavers.SlaversState;
 import org.example.States.Slavers.DefeatSlaversState;
+import org.example.States.Smugglers.DeclareCannonPowerState;
+import org.example.View.TUI.AdventureCardViews.SmugglersTUIView;
 import org.example.View.TUI.ShipTUIView;
 import org.example.View.TUI.TUIRenderer;
 import org.example.View.TUI.TUIScreenBuffer;
@@ -78,40 +81,19 @@ public class DefeatSlaversStateTUIView implements StateTUIView {
         // Colonna destra
         int rightCol = screenWidth / 2 + 2;
         int ry = currentY;
-        // Carta
+
         DefeatSlaversState defeatState = null;
-        if (game != null && game.getCurrState() instanceof DefeatSlaversState) {
+        if(game != null && game.getCurrState() instanceof DefeatSlaversState)
             defeatState = (DefeatSlaversState) game.getCurrState();
-        }
-        if (gameSnapshot != null && gameSnapshot.getSlaversCard() != null) {
-            AdventureCardData cardData = gameSnapshot.getSlaversCard();
-            if (cardData != null && "Slavers".equals(cardData.getCardType())) {
-                Slavers tempCard = new Slavers(
-                        cardData.getNumLostAstronauts() != null ? cardData.getNumLostAstronauts() : 0,
-                        cardData.getLostDays() != null ? cardData.getLostDays() : 0,
-                        cardData.getCredit() != null ? cardData.getCredit() : 0,
-                        cardData.getCannonStrength() != null ? cardData.getCannonStrength() : 0,
-                        cardData.getId(),
-                        cardData.getLevel()
-                );
-                SlaversTUIView cardView = new SlaversTUIView();
-                String cardArt = cardView.renderCard(tempCard);
-                String[] cardLines = cardArt.split("\\r?\\n");
-                for (int i = 0; i < cardLines.length && ry + i < maxY; i++) {
-                    buffer.writeString(rightCol, ry + i, cardLines[i], TUIRenderer.COLOR_WHITE);
-                }
-                ry += 10;
-            }
-        } else if (defeatState != null && defeatState.getCard() != null) {
-            Slavers card = defeatState.getCard();
-            SlaversTUIView cardView = new SlaversTUIView();
-            String cardArt = cardView.renderCard(card);
-            String[] cardLines = cardArt.split("\\r?\\n");
-            for (int i = 0; i < cardLines.length && ry + i < maxY; i++) {
-                buffer.writeString(rightCol, ry + i, cardLines[i], TUIRenderer.COLOR_WHITE);
-            }
+        if (gameSnapshot != null && gameSnapshot.getSmugglersCard() != null) {
+            renderCardFromSnapshot(buffer, rightCol, ry, maxY);
             ry += 10;
         }
+        else if (defeatState != null && defeatState.getCard() != null) {
+            renderCardFromState(buffer, rightCol, ry, maxY, defeatState);
+            ry += 10;
+        }
+
         // Comandi disponibili
         buffer.writeString(rightCol, ry++, "\uD83D\uDCA1 Available Commands:", TUIRenderer.COLOR_BRIGHT_CYAN);
         String[] commands = renderAvailableCommands().split("\\r?\\n");
@@ -121,6 +103,7 @@ public class DefeatSlaversStateTUIView implements StateTUIView {
             }
         }
         ry++;
+
         // Info di stato (statusMsg, astronaut management)
         if (defeatState != null) {
             String statusMsg = getDefeatStatusMessage(defeatState, player);
@@ -134,7 +117,6 @@ public class DefeatSlaversStateTUIView implements StateTUIView {
         }
     }
 
-    // Metodo helper per ottenere il messaggio di status
     private String getDefeatStatusMessage(DefeatSlaversState defeatState, Player player) {
         Player currentPlayer = defeatState.getCurrentPlayerObject();
 
@@ -148,6 +130,38 @@ public class DefeatSlaversStateTUIView implements StateTUIView {
             return "⏳ Waiting for " + currentPlayer.getNickname() + " to manage astronaut losses...";
         }
         return "";
+    }
+
+    public void renderCardFromSnapshot(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY){
+        AdventureCardData cardData = gameSnapshot.getSlaversCard();
+        if (cardData != null && "Slavers".equals(cardData.getCardType())) {
+            Smugglers tempCard = new Smugglers(
+                    cardData.getLostCargo(),
+                    cardData.getLostDays(),
+                    cardData.getCargos(),
+                    cardData.getCannonStrength(),
+                    cardData.getId(),
+                    cardData.getLevel()
+            );
+            SlaversTUIView cardView = new SlaversTUIView();
+            String cardArt = cardView.renderCard(tempCard);
+            String[] cardLines = cardArt.split("\\r?\\n");
+            for (int i = 0; i < cardLines.length && cardStartY + i < maxY; i++) {
+                buffer.writeString(cardStartX, cardStartY + i, cardLines[i], TUIRenderer.COLOR_BRIGHT_CYAN);
+            }
+        }
+    }
+
+    public void renderCardFromState(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY, DefeatSlaversState state){
+        Slavers card = state.getCard();
+        if(card != null){
+            SlaversTUIView cardView = new SlaversTUIView();
+            String cardArt = cardView.renderCard(card);
+            String[] cardLines = cardArt.split("\\r?\\n");
+            for (int i = 0; i < cardLines.length && cardStartY + i < maxY; i++) {
+                buffer.writeString(cardStartX, cardStartY + i, cardLines[i], TUIRenderer.COLOR_BRIGHT_CYAN);
+            }
+        }
     }
 
     // Metodo per renderizzare la gestione degli astronauti

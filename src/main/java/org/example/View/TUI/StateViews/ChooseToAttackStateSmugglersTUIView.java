@@ -4,6 +4,7 @@ import org.example.Game;
 import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Network.DTO.AdventureCardData;
 import org.example.Player;
+import org.example.States.Smugglers.DeclareCannonPowerState;
 import org.example.States.Smugglers.SmugglersState;
 import org.example.States.Smugglers.ChooseToAttackState;
 import org.example.View.TUI.ShipTUIView;
@@ -74,6 +75,18 @@ public class ChooseToAttackStateSmugglersTUIView implements StateTUIView {
         // Colonna destra
         int rightCol = screenWidth / 2 + 2;
         int ry = startY + 1;
+
+        ChooseToAttackState attackState = null;
+        if(game != null && game.getCurrState() instanceof ChooseToAttackState)
+            attackState = (ChooseToAttackState) game.getCurrState();
+        if (gameSnapshot != null && gameSnapshot.getSmugglersCard() != null) {
+            renderCardFromSnapshot(buffer, rightCol, ry, maxY);
+            ry += 10;
+        }
+        else if (attackState != null && attackState.getCard() != null) {
+            renderCardFromState(buffer, rightCol, ry, maxY, attackState);
+            ry += 10;
+        }
         // Comandi disponibili
         buffer.writeString(rightCol, ry++, "\uD83D\uDCA1 Available Commands:", TUIRenderer.COLOR_BRIGHT_CYAN);
         String[] commands = renderAvailableCommands().split("\\r?\\n");
@@ -83,9 +96,47 @@ public class ChooseToAttackStateSmugglersTUIView implements StateTUIView {
             }
         }
         ry++;
+
         // Info di stato (sposto qui tutte le info che erano già stampate a schermo, se presenti)
-        // Ad esempio: dettagli attacco, messaggi, ecc. (aggiungi qui la logica specifica del tuo stato)
-        buffer.writeString(rightCol, ry++, "[State details coming soon]", TUIRenderer.COLOR_BRIGHT_YELLOW);
+        if (attackState != null) {
+            String statusMsg = getBattleStatusMessage(attackState, player);
+            if (!statusMsg.isEmpty()) {
+                buffer.writeString(rightCol, ry++, statusMsg, TUIRenderer.COLOR_BRIGHT_CYAN);
+                ry++;
+            }
+        }
+    }
+
+    public void renderCardFromSnapshot(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY){
+        AdventureCardData cardData = gameSnapshot.getSmugglersCard();
+        if (cardData != null && "Smugglers".equals(cardData.getCardType())) {
+            Smugglers tempCard = new Smugglers(
+                    cardData.getLostCargo(),
+                    cardData.getLostDays(),
+                    new ArrayList<>(cardData.getCargo()),
+                    cardData.getCannonStrength(),
+                    cardData.getId(),
+                    cardData.getLevel()
+            );
+            SmugglersTUIView cardView = new SmugglersTUIView();
+            String cardArt = cardView.renderCard(tempCard);
+            String[] cardLines = cardArt.split("\\r?\\n");
+            for (int i = 0; i < cardLines.length && cardStartY + i < maxY; i++) {
+                buffer.writeString(cardStartX, cardStartY + i, cardLines[i], TUIRenderer.COLOR_BRIGHT_CYAN);
+            }
+        }
+    }
+
+    public void renderCardFromState(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY, ChooseToAttackState state){
+        Smugglers card = state.getCard();
+        if(card != null){
+            SmugglersTUIView cardView = new SmugglersTUIView();
+            String cardArt = cardView.renderCard(card);
+            String[] cardLines = cardArt.split("\\r?\\n");
+            for (int i = 0; i < cardLines.length && cardStartY + i < maxY; i++) {
+                buffer.writeString(cardStartX, cardStartY + i, cardLines[i], TUIRenderer.COLOR_WHITE);
+            }
+        }
     }
 
     private String getBattleStatusMessage(ChooseToAttackState attackState, Player player) {
