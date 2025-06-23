@@ -1269,9 +1269,9 @@ public class GUIController implements ViewController, PropertyChangeListener {
                         Integer deckIndex = viewingDeckMap.get(currentNickname);
                         displayMessage("DEBUG: CONDITION MET: Player '" + currentNickname + "' is viewing deck " + deckIndex);
                         
-                        Map<String, List<String>> deckViewMap = shipBuildingSnapshot.getPlayerDeckView();
+                        Map<String, List<AdventureCardData>> deckViewMap = shipBuildingSnapshot.getPlayerDeckView();
                         if (deckIndex != null && deckViewMap != null && deckViewMap.containsKey(currentNickname)) {
-                            List<String> cardNames = deckViewMap.get(currentNickname);
+                            List<AdventureCardData> cardNames = deckViewMap.get(currentNickname);
                             showDeckCardsModal(deckIndex, cardNames);
                         } else {
                             displayMessage("DEBUG: Error: Deck content not available for player " + currentNickname);
@@ -1393,7 +1393,6 @@ public class GUIController implements ViewController, PropertyChangeListener {
                     Platform.runLater(() -> {
                         if (!cardMessages.isEmpty()) {
                             displayMessage("DEBUG: Showing modal with " + cardMessages.size() + " cards");
-                            showDeckCardsModal(1, new ArrayList<>(cardMessages));
                             cardMessages.clear();
                         }
                     });
@@ -2316,7 +2315,7 @@ public class GUIController implements ViewController, PropertyChangeListener {
             cardContainer.setAlignment(Pos.CENTER);
             cardContainer.setStyle("-fx-background-color: #333; -fx-padding: 10; -fx-border-color: white; -fx-border-width: 1;");
 
-            Integer cardId = org.example.GameStartHelpers.CardLoader.getCardIdByName(AdventureCardData);
+            Integer cardId = cardName.getId();
             String imagePath = null;
             if (cardId != null) {
                 imagePath = "/images/c_" + cardId + ".jpg";
@@ -2330,19 +2329,19 @@ public class GUIController implements ViewController, PropertyChangeListener {
                     cardImage.setPreserveRatio(true);
                     cardContainer.getChildren().add(cardImage);
                 } catch (Exception e) {
-                    Label fallback = new Label(cardName + " (err)");
+                    Label fallback = new Label(cardName.getCardType() + " (err)");
                     fallback.setStyle("-fx-text-fill: red;");
                     cardContainer.getChildren().add(fallback);
-                    System.err.println("Failed to load image for card: " + cardName + " from path: " + imagePath);
+                    System.err.println("Failed to load image for card: " + cardName.getCardType() + " from path: " + imagePath);
                 }
             } else {
-                Label fallback = new Label(cardName);
+                Label fallback = new Label(cardName.getCardType());
                 fallback.setStyle("-fx-text-fill: white;");
                 cardContainer.getChildren().add(fallback);
-                 System.err.println("Could not find ID for card name: " + cardName);
+                System.err.println("Could not find ID for card name: " + cardName.getCardType());
             }
             
-            Label nameLabel = new Label(cardName);
+            Label nameLabel = new Label(cardName.getCardType());
             nameLabel.setStyle("-fx-text-fill: white; -fx-font-size: 12px;");
             cardContainer.getChildren().add(nameLabel);
             cardsBox.getChildren().add(cardContainer);
