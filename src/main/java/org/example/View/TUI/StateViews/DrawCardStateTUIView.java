@@ -14,10 +14,16 @@ import java.util.stream.Collectors;
 
 public class DrawCardStateTUIView implements StateTUIView {
 
-    private final Game game;
+    private Game game;
+    private org.example.Network.DTO.GameStateSnapshot gameSnapshot;
 
     public DrawCardStateTUIView(Game game) {
         this.game = game;
+        this.gameSnapshot = null;
+    }
+
+    public void setGameSnapshot(org.example.Network.DTO.GameStateSnapshot gameSnapshot) {
+        this.gameSnapshot = gameSnapshot;
     }
 
     @Override
@@ -91,6 +97,12 @@ public class DrawCardStateTUIView implements StateTUIView {
     }
 
     private String renderTurnMessage() {
+        // Multiplayer: use gameSnapshot if available
+        if (gameSnapshot != null && gameSnapshot.getLastActionPlayer() != null) {
+            return "Turno di: " + gameSnapshot.getLastActionPlayer();
+        }
+
+        // Single player: use local game ranking
         Player current = game.getRanking().isEmpty() ? null : game.getRanking().getFirst().getKey();
         if (current != null) {
             return "Turno di: " + current.getNickname();

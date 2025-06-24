@@ -401,11 +401,11 @@ public abstract class Ship{
     }
 
     public double getSingleCannonStrength() {
-        double result = 0;
+        double result = 0.0;
         List<MutablePair<Component, Point>> listCannons = getComponentType(SingleCannon.class);
         for(MutablePair<Component, Point> pair : listCannons){
             if (pair.getKey().getFront().equals(FUNCTION)) {
-                result++;
+                result += 1.0;
             } else {
                 result += 0.5;
             }

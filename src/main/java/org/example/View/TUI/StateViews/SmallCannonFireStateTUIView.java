@@ -108,7 +108,7 @@ public class SmallCannonFireStateTUIView implements StateTUIView {
         if (cannonState != null) {
             String statusMsg = getStatusMessage(cannonState, player);
             if (!statusMsg.isEmpty()) {
-                buffer.writeString(leftCol, y++, statusMsg, TUIRenderer.COLOR_BRIGHT_CYAN);
+                buffer.writeString(rightCol, ry++, statusMsg, TUIRenderer.COLOR_BRIGHT_CYAN);
                 ry++;
             }
         }

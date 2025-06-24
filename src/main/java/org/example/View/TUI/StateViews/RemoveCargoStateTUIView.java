@@ -88,8 +88,15 @@ public class RemoveCargoStateTUIView implements StateTUIView {
 
         // Carta Combat Zone
         if (gameSnapshot != null && gameSnapshot.getCombatZoneCard() != null) {
-            renderCardFromSnapshot(buffer, rightCol, ry, maxY);
-            ry += 12;
+            // Verify we're in the correct state
+            if (!"RemoveCargoState".equals(gameSnapshot.getStateName())) {
+                buffer.writeString(rightCol, ry++, "⚠️ Wrong state: " + gameSnapshot.getStateName(), TUIRenderer.COLOR_RED);
+                ry++;
+                return;
+            }
+
+            int cardHeight = renderCardFromSnapshot(buffer, rightCol, ry, maxY);
+            ry += cardHeight;
         }
         else if (cargoState != null && cargoState.getCard() != null) {
             renderCardFromState(buffer, rightCol, ry, maxY, cargoState.getCard());
@@ -314,13 +321,15 @@ public class RemoveCargoStateTUIView implements StateTUIView {
         return TUIRenderer.COLOR_WHITE;
     }
 
-    private void renderCardFromSnapshot(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY) {
+    private int renderCardFromSnapshot(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY) {
         AdventureCardData cardData = gameSnapshot.getCombatZoneCard();
         if (cardData != null && "CombatZone".equals(cardData.getCardType())) {
             // Render basic combat zone info since we can't recreate the full card
             buffer.writeString(cardStartX, cardStartY, "⚔️ COMBAT ZONE CARD ⚔️", TUIRenderer.COLOR_BRIGHT_RED);
             buffer.writeString(cardStartX, cardStartY + 1, "Zone 2 Penalty Phase", TUIRenderer.COLOR_WHITE);
+            return 2;
         }
+        return 0;
     }
 
     private void renderCardFromState(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY, CombatZone card) {

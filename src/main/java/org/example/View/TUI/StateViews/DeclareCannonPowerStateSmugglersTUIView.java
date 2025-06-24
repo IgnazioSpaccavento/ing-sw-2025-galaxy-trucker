@@ -110,13 +110,6 @@ public class DeclareCannonPowerStateSmugglersTUIView implements StateTUIView {
             }
         }
 
-        // Debug info
-        buffer.writeString(rightCol, ry++, "DEBUG: declareState is " + (declareState != null ? "NOT NULL" : "NULL"), TUIRenderer.COLOR_RED);
-        if (declareState != null) {
-            buffer.writeString(rightCol, ry++, "DEBUG: Current player is " + (declareState.getCurrentPlayerObject() != null ? declareState.getCurrentPlayerObject().getNickname() : "NULL"), TUIRenderer.COLOR_RED);
-        }
-        ry++;
-
         if (declareState != null){
             String status = getCannonPowerStatusMessage(declareState, player);
             if(!status.isEmpty()){
@@ -127,26 +120,9 @@ public class DeclareCannonPowerStateSmugglersTUIView implements StateTUIView {
         } else if (gameSnapshot != null) {
             // Try to create a temporary state object from snapshot
             try {
-                buffer.writeString(rightCol, ry++, "DEBUG: Starting to create Smugglers card...", TUIRenderer.COLOR_RED);
-                ry++;
-
                 Smugglers smugglersCard = null;
                 if (gameSnapshot.getSmugglersCard() != null) {
                     AdventureCardData cardData = gameSnapshot.getSmugglersCard();
-                    buffer.writeString(rightCol, ry++, "DEBUG: Creating Smugglers card with data...", TUIRenderer.COLOR_RED);
-                    ry++;
-
-                    buffer.writeString(rightCol, ry++, "DEBUG: cannonStrength = " + cardData.getCannonStrength(), TUIRenderer.COLOR_RED);
-                    ry++;
-                    buffer.writeString(rightCol, ry++, "DEBUG: lostCargo = " + cardData.getLostCargo(), TUIRenderer.COLOR_RED);
-                    ry++;
-                    buffer.writeString(rightCol, ry++, "DEBUG: lostDays = " + cardData.getLostDays(), TUIRenderer.COLOR_RED);
-                    ry++;
-                    buffer.writeString(rightCol, ry++, "DEBUG: id = " + cardData.getId(), TUIRenderer.COLOR_RED);
-                    ry++;
-                    buffer.writeString(rightCol, ry++, "DEBUG: level = " + cardData.getLevel(), TUIRenderer.COLOR_RED);
-                    ry++;
-
                     smugglersCard = new Smugglers(
                             cardData.getLostCargo() != null ? cardData.getLostCargo().intValue() : 0,
                             cardData.getLostDays() != null ? cardData.getLostDays().intValue() : 0,
@@ -155,60 +131,33 @@ public class DeclareCannonPowerStateSmugglersTUIView implements StateTUIView {
                             cardData.getId(),
                             cardData.getLevel()
                     );
-                    buffer.writeString(rightCol, ry++, "DEBUG: Smugglers card created successfully!", TUIRenderer.COLOR_RED);
-                    ry++;
                 }
 
                 // Create a temporary state object
                 int currentPlayerIndex = 0; // Default
                 if (gameSnapshot.getLastActionPlayer() != null) {
-                    // Debug: show what lastActionPlayer contains
-                    buffer.writeString(rightCol, ry++, "DEBUG: lastActionPlayer = " + gameSnapshot.getLastActionPlayer(), TUIRenderer.COLOR_RED);
-                    ry++;
-
                     // Try to find the player index from the last action player in RANKING (not players list)
                     for (int i = 0; i < game.getRanking().size(); i++) {
                         String playerName = game.getRanking().get(i).getKey().getNickname();
-                        buffer.writeString(rightCol, ry++, "DEBUG: Checking ranking " + i + " = " + playerName, TUIRenderer.COLOR_RED);
-                        ry++;
-
                         if (playerName.equals(gameSnapshot.getLastActionPlayer())) {
                             currentPlayerIndex = i;
-                            buffer.writeString(rightCol, ry++, "DEBUG: Found match in ranking! currentPlayerIndex = " + i, TUIRenderer.COLOR_RED);
-                            ry++;
                             break;
                         }
                     }
-                } else {
-                    buffer.writeString(rightCol, ry++, "DEBUG: lastActionPlayer is NULL", TUIRenderer.COLOR_RED);
-                    ry++;
                 }
-
-                buffer.writeString(rightCol, ry++, "DEBUG: Final currentPlayerIndex = " + currentPlayerIndex, TUIRenderer.COLOR_RED);
-                ry++;
-
-                buffer.writeString(rightCol, ry++, "DEBUG: About to create DeclareCannonPowerState...", TUIRenderer.COLOR_RED);
-                ry++;
-                buffer.writeString(rightCol, ry++, "DEBUG: smugglersCard is " + (smugglersCard != null ? "NOT NULL" : "NULL"), TUIRenderer.COLOR_RED);
-                ry++;
-                buffer.writeString(rightCol, ry++, "DEBUG: game is " + (game != null ? "NOT NULL" : "NULL"), TUIRenderer.COLOR_RED);
-                ry++;
 
                 org.example.States.Smugglers.DeclareCannonPowerState tempState = new org.example.States.Smugglers.DeclareCannonPowerState(game, smugglersCard, currentPlayerIndex, smugglersCard != null ? smugglersCard.getCannonStrength() : 0);
 
-                buffer.writeString(rightCol, ry++, "DEBUG: DeclareCannonPowerState created successfully!", TUIRenderer.COLOR_RED);
-                ry++;
-
                 // Display state information using the temporary state
-                String status = getCannonPowerStatusMessage(tempState, player);
-                if (!status.isEmpty()) {
-                    buffer.writeString(rightCol, ry++, status, TUIRenderer.COLOR_BRIGHT_CYAN);
+                String statusMsg = getCannonPowerStatusMessage(tempState, player);
+                if (!statusMsg.isEmpty()) {
+                    buffer.writeString(rightCol, ry++, statusMsg, TUIRenderer.COLOR_BRIGHT_CYAN);
                     ry++;
                 }
                 ry = renderCannonPowerDetails(buffer, rightCol, ry, maxY, tempState, player);
 
             } catch (Exception e) {
-                buffer.writeString(rightCol, ry++, "DEBUG: Error creating temp state: " + e.getMessage(), TUIRenderer.COLOR_RED);
+                buffer.writeString(rightCol, ry++, "Error creating temporary state", TUIRenderer.COLOR_RED);
                 ry++;
             }
         }
@@ -217,12 +166,6 @@ public class DeclareCannonPowerStateSmugglersTUIView implements StateTUIView {
     // Metodo helper per ottenere una singola riga di status
     private String getCannonPowerStatusMessage(DeclareCannonPowerState cannonState, Player player) {
         Player currentPlayer = cannonState.getCurrentPlayerObject();
-        // DEBUG: print nicknames and comparison
-        if (currentPlayer != null) {
-            System.out.println("DEBUG: currentPlayer nickname = '" + currentPlayer.getNickname() + "'");
-            System.out.println("DEBUG: player nickname = '" + player.getNickname() + "'");
-            System.out.println("DEBUG: equals? " + currentPlayer.getNickname().equals(player.getNickname()));
-        }
         if (currentPlayer != null && currentPlayer.getNickname().equals(player.getNickname())) {
             double currentPower = cannonState.getCannonPower();
             return String.format("🎯 YOUR TURN: Select cannons and batteries! Current power: %.1f", currentPower);
@@ -274,7 +217,7 @@ public class DeclareCannonPowerStateSmugglersTUIView implements StateTUIView {
         // Potere dei cannoni singoli
         double singleCannonPower = player.getShip().getSingleCannonStrength();
         if (singleCannonPower > 0) {
-            buffer.writeString(startX + 2, currentY++, String.format("Single Cannons Power: %d", singleCannonPower), TUIRenderer.COLOR_GREEN);
+            buffer.writeString(startX + 2, currentY++, String.format("Single Cannons Power: %.0f", singleCannonPower), TUIRenderer.COLOR_GREEN);
         }
 
         // Bonus alieno viola
@@ -330,7 +273,7 @@ public class DeclareCannonPowerStateSmugglersTUIView implements StateTUIView {
         return  """
                 quit                            - Exit the game
                 choose battery <row> <col>      - Select/deselect battery for cannon power
-                declare cannon <row> <col>      - Select/deselect double cannon
+                declare double cannon <row> <col>      - Select/deselect double cannon
                 ready - Confirm cannon power and fight slavers
                 """;
     }

@@ -33,7 +33,7 @@ public class TUIRenderer {
 
     // Sistema operativo detection per ottimizzazioni specifiche
     private static final boolean IS_WINDOWS = System.getProperty("os.name").toLowerCase().contains("windows");
-    private static final boolean USE_OPTIMIZED_CLEARING = true;
+    private static final boolean USE_OPTIMIZED_CLEARING = false; // Disabilitato temporaneamente per risolvere il problema di rendering
 
     private final TUIScreenBuffer screenBuffer;
     private final TUIView tuiView;
@@ -222,11 +222,20 @@ public class TUIRenderer {
                 lastRenderedContent = content;
             }
         } catch (Exception e) {
-            // Fallback al metodo standard
-            clearGameArea();
-            if (terminal != null) {
-                terminal.writer().print(content);
-            } else {
+            // Fallback più robusto per Windows
+            try {
+                // Prova a pulire lo schermo con comando completo
+                String clearCommand = "\033[2J\033[H";
+                if (terminal != null) {
+                    terminal.writer().print(clearCommand);
+                    terminal.writer().print(content);
+                } else {
+                    System.out.print(clearCommand);
+                    System.out.print(content);
+                }
+                lastRenderedContent = content;
+            } catch (Exception e2) {
+                // Fallback finale: stampa direttamente
                 System.out.print(content);
             }
         }
@@ -295,7 +304,7 @@ public class TUIRenderer {
             // Rimuove caratteri di controllo e newline dal messaggio
             leftInfo = persistentMessage.replaceAll("[\n\r\t]", " ").trim();
             leftColor = persistentMessageColor;
-            
+
             // Aggiunge un prefisso visivo per i messaggi
             if (persistentMessageColor.equals(COLOR_BRIGHT_RED)) {
                 leftInfo = "❌ " + leftInfo; // Errore
@@ -309,9 +318,9 @@ public class TUIRenderer {
             leftInfo = "✨ Ready for commands";
             leftColor = COLOR_BRIGHT_GREEN;
         }
-        
+
         String playerInfo = "Players: " + game.getConnectedPlayers() + "/" + game.getNumPlayers();
-        
+
         // Informazioni sulla cronologia comandi
         String historyInfo = "Use ↑↓ for command history";
 
@@ -319,18 +328,18 @@ public class TUIRenderer {
         int rightInfoLength = playerInfo.length() + 4; // +4 per margini
         int centerInfoLength = historyInfo.length();
         int availableSpace = screenBuffer.getWidth() - rightInfoLength - centerInfoLength - 6; // -6 per margini extra
-        
+
         // Tronca il messaggio se troppo lungo
         if (leftInfo.length() > availableSpace) {
             leftInfo = leftInfo.substring(0, Math.max(10, availableSpace - 3)) + "...";
         }
 
         screenBuffer.writeString(2, footerY + 1, leftInfo, leftColor);
-        
+
         // Calcola la posizione per centrare le informazioni sulla cronologia
         int centerX = (screenBuffer.getWidth() - historyInfo.length()) / 2;
         screenBuffer.writeString(centerX, footerY + 1, historyInfo, COLOR_BRIGHT_BLUE);
-        
+
         screenBuffer.writeString(screenBuffer.getWidth() - playerInfo.length() - 2, footerY + 1, playerInfo, COLOR_GREEN);
     }
 
@@ -338,7 +347,7 @@ public class TUIRenderer {
      * Renderizza la schermata di attesa
      */
     private void renderWaitingScreen() {
-        int startY = 5;
+        int startY = 4;
         int centerX = screenBuffer.getWidth() / 2;
 
         // Box centrale
@@ -358,8 +367,8 @@ public class TUIRenderer {
     }
 
     private void renderGameScreen() {
-        int contentStartY = 4;
-        int contentHeight = screenBuffer.getHeight() - 7; // Spazio per header e footer
+        int contentStartY = 3;
+        int contentHeight = screenBuffer.getHeight() - 6;
 
         try {
             // Prima prova a usare il sistema StateView specifico per lo stato corrente
@@ -663,7 +672,7 @@ public class TUIRenderer {
         // Modifica il prompt se si sta navigando nella cronologia
         String displayPrompt = currentInputPrompt;
         String displayColor = COLOR_BRIGHT_WHITE;
-        
+
         if (isNavigatingHistory) {
             displayPrompt = "📖 " + currentInputPrompt; // Emoji libro per indicare cronologia
             displayColor = COLOR_BRIGHT_CYAN; // Colore diverso per evidenziare la navigazione
@@ -761,9 +770,9 @@ public class TUIRenderer {
      */
     private void renderPersistentMessage() {
         // I messaggi persistenti sono ora gestiti direttamente nel footer
-        // Questo metodo può rimanere vuoto o essere rimosso, dato che 
+        // Questo metodo può rimanere vuoto o essere rimosso, dato che
         // la logica è stata spostata in renderFooter()
-        
+
         // Non fare nulla - i messaggi sono ora nel footer
         return;
     }

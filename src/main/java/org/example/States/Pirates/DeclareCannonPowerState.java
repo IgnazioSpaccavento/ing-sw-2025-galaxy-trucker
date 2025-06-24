@@ -233,7 +233,7 @@ public class DeclareCannonPowerState extends PiratesState{
         return card;
     }
 
-    public double getCannonPowerEnemy() {
+    public int getCannonPowerEnemy() {
         return cannonPowerEnemy;
     }
 
@@ -245,8 +245,9 @@ public class DeclareCannonPowerState extends PiratesState{
         return new ArrayList<>(cannons);
     }
 
-    public double getCannonPower() {return this.cannonPower;}
-
+    public double getCannonPower() {
+        return cannonPower;
+    }
 
     @Override
     public void viewShip(Player player, String playerName) {
