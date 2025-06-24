@@ -113,12 +113,12 @@ public class ClientHandler implements Runnable, VirtualView {
                     case "choose":{
                         if (phrase.length == 4 && phrase[1].equals("cabin") && isInteger(phrase[2]) && isInteger(phrase[3]))
                             manager.createNewRequest(new ChooseCabineRequest(nickname, Integer.parseInt(phrase[2]), Integer.parseInt(phrase[3])));
-                        else if (phrase.length == 9 && phrase[1].equals("double") && phrase[2].equals("engine") && isInteger(phrase[3]) && isInteger(phrase[4]) && phrase[5].equals("+") && phrase[6].equals("battery") && isInteger(phrase[7]) && isInteger(phrase[8]))
-                            manager.createNewRequest(new ChooseDoubleEngineRequest(nickname, Integer.parseInt(phrase[3]), Integer.parseInt(phrase[4]), Integer.parseInt(phrase[7]), Integer.parseInt(phrase[8])));
+                        else if (phrase.length == 5 && phrase[1].equals("double") && phrase[2].equals("engine") && isInteger(phrase[3]) && isInteger(phrase[4]))
+                            manager.createNewRequest(new ChooseDoubleEngineRequest(nickname, Integer.parseInt(phrase[3]), Integer.parseInt(phrase[4])));
                         else if (phrase.length == 3 && phrase[1].equals("planet") && isInteger(phrase[2]))
                             manager.createNewRequest(new ChoosePlanetRequest(nickname, Integer.parseInt(phrase[2])));
                         else
-                            out.println("ERROR:Correct input: 'choose cabin <row> <col>' OR 'choose double engine <row> <col> + battery <row> <col>' OR 'choose planet <integer>'");
+                            out.println("ERROR:Correct input: 'choose cabin <row> <col>' OR 'choose double engine <row> <col>' OR 'choose planet <integer>'");
                         break;
                     }
                     case "declare":{
@@ -126,13 +126,6 @@ public class ClientHandler implements Runnable, VirtualView {
                             manager.createNewRequest(new DeclareDoubleCannonRequest(nickname, Integer.parseInt(phrase[3]), Integer.parseInt(phrase[4])));
                         else
                             out.println("ERROR:Correct input: 'declare double cannon <row> <col>' OR 'declare double cannon <row> <col> + battery <row> <col>'");
-                        break;
-                    }
-                    case "deselect":{
-                        if (phrase.length == 9 && phrase[1].equals("double") && phrase[2].equals("engine") && isInteger(phrase[3]) && isInteger(phrase[4]) && phrase[5].equals("+") && phrase[6].equals("battery") && isInteger(phrase[7]) && isInteger(phrase[8]))
-                            manager.createNewRequest(new DeselectDoubleEngineRequest(nickname, Integer.parseInt(phrase[3]), Integer.parseInt(phrase[4]), Integer.parseInt(phrase[7]), Integer.parseInt(phrase[8])));
-                        else
-                            out.println("ERROR:Correct input: 'deselect double cannon <row> <col> + battery <row> <col>' OR 'deselect double engine <row> <col> + battery <row> <col>'");
                         break;
                     }
                     case "draw":{

@@ -167,9 +167,10 @@ public class GameTest {
         player1.getShip().putComponent(0, 0, cabin);
         player2.getShip().putComponent(0, 0, cargoHold);
         player2.getShip().putComponent(1, 0, cargoHold2);
+        player2.getShip().removeComponent(7, 7);
         game.checkPlayers();
         assertEquals(1, game.getRanking().size());
-        assertEquals(6, player2.getCredit());
+        assertEquals(5, player2.getCredit());
     }
 
     @Test

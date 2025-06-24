@@ -1,0 +1,141 @@
+package org.example.States;
+
+import org.example.AdventureCard.AdventureCard;
+import org.example.AdventureCard.Epidemic;
+import org.example.AdventureCard.Smugglers;
+import org.example.Components.*;
+import org.example.Game;
+import org.example.GameState;
+import org.example.Network.DTO.GameStateSnapshot;
+import org.example.Network.DTO.AdventureCardDataFactory;
+import org.example.Player;
+
+import java.awt.*;
+import java.util.List;
+
+public class EpidemicState extends GameState {
+    List<Player> readyPlayers;
+    private final Epidemic card;
+
+    public EpidemicState(Game game, Epidemic card) {
+        super(game);
+        this.card = card;
+    }
+
+    @Override
+    public String stateToString() {
+        return "Epidemic";
+    }
+
+    @Override
+    public void ready(Player player) {
+        if (readyPlayers.contains(player)) {
+            throw new IllegalStateException("You're already ready!");
+        }
+        readyPlayers.add(player);
+        if (readyPlayers.size() == game.getRanking().size()) {
+            card.nextState();
+        }
+    }
+
+    @Override
+    public void populateStateSnapshot(GameStateSnapshot snapshot) {
+        if (snapshot != null && card != null) {
+            snapshot.setEpidemicCard(AdventureCardDataFactory.createAdventureCardData(card));
+        }
+    }
+
+    @Override
+    public void activate(Player player, BatteryComponent batteryComponent) {throw new IllegalStateException("Wrong State");}
+
+    @Override
+    public void addAstronaut(Player player, Cabine cabin) {throw new IllegalStateException("Wrong State");}
+
+    @Override
+    public void chooseBattery(Player player, BatteryComponent batteryComponent) {throw new IllegalStateException("Wrong State");}
+
+    @Override
+    public void addCargo(Player player, Color color, CargoHold cargoHold) {throw new IllegalStateException("Wrong State");}
+
+    @Override
+    public void bookComponent(Player player) {throw new IllegalStateException("Wrong State");}
+
+    @Override
+    public void chooseCabine(Player player, Cabine cabine) {throw new IllegalStateException("Wrong State");}
+
+    @Override
+    public void chooseDoubleEngine(Player player, DoubleEngine doubleEngine) {throw new IllegalStateException("Wrong State");}
+
+    @Override
+    public void choosePlanet(Player player, int indexOfPlanet) {throw new IllegalStateException("Wrong State");}
+
+    @Override
+    public void chooseToAttack(Player player, boolean choice) {throw new IllegalStateException("Wrong State");}
+
+    @Override
+    public void choosePartShip(Player player, int choice) {throw new IllegalStateException("Wrong State");}
+
+    @Override
+    public void declareDoubleCannon(Player player, DoubleCannon cannon) {throw new IllegalStateException("Wrong State");}
+
+    @Override
+    public AdventureCard drawCard(Player player) {throw new IllegalStateException("Wrong State");}
+
+    @Override
+    public void finishShip(Player player, int position) {throw new IllegalStateException("Wrong State");}
+
+    @Override
+    public void leaveComponent(Player player) {throw new IllegalStateException("Wrong State");}
+
+    @Override
+    public void pass(Player player) {throw new IllegalStateException("Wrong State");}
+
+    @Override
+    public List<AdventureCard> pickDeck(Player player, int deckIndex) {throw new IllegalStateException("Wrong State");}
+
+    @Override
+    public void putComponent(Player player, int x, int y) {throw new IllegalStateException("Wrong State");}
+
+    @Override
+    public void removeAstronaut(Player player, Cabine cabine) {throw new IllegalStateException("Wrong State");}
+
+    @Override
+    public void removeBattery(Player player, BatteryComponent battery) {throw new IllegalStateException("Wrong State");}
+
+    @Override
+    public void removeCargo(Player player, Color color, CargoHold cargoHold) {throw new IllegalStateException("Wrong State");}
+
+    @Override
+    public void removeComponent(Player player, int x, int y) {throw new IllegalStateException("Wrong State");}
+
+    @Override
+    public void shiftClockWise90(Player player) {throw new IllegalStateException("Wrong State");}
+
+    @Override
+    public void takeComponent(Player player) {throw new IllegalStateException("Wrong State");}
+
+    @Override
+    public void takeBookedComponent(Player player, int index) {throw new IllegalStateException("Wrong State");}
+
+    @Override
+    public String takeUncoveredComponent(Player player, int index) {throw new IllegalStateException("Wrong State");}
+
+    @Override
+    public void throwDices(Player player) {throw new IllegalStateException("Wrong State");}
+
+    @Override
+    public void throwComponent(Player player) {throw new IllegalStateException("Wrong State");}
+
+    @Override
+    public void leaveDeck(Player player) {throw new IllegalStateException("Wrong State");}
+
+    @Override
+    public void viewShip(Player player, String playerName) {throw new IllegalStateException("Wrong State");}
+
+    @Override
+    public void hideEnemyShip(Player player) {throw new IllegalStateException("Wrong State");}
+
+    public Epidemic getCard() {
+        return card;
+    }
+}

@@ -80,7 +80,7 @@ class DefendCannonFireStateTest {
 
         // Impostazione dei giocatori nella CombatZone
         combatZone.setPlayerThree(player3);
-        
+
         // Inizializzazione dello stato
         defendCannonFireState = new DefendCannonFireState(game, combatZone);
     }
@@ -108,7 +108,7 @@ class DefendCannonFireStateTest {
         assertThrows(IllegalStateException.class, () -> defendCannonFireState.addCargo(player1, Color.RED, null));
         assertThrows(IllegalStateException.class, () -> defendCannonFireState.bookComponent(player1));
         assertThrows(IllegalStateException.class, () -> defendCannonFireState.chooseBattery(player1, null));
-        assertThrows(IllegalStateException.class, () -> defendCannonFireState.chooseDoubleEngine(player1, null, null));
+        assertThrows(IllegalStateException.class, () -> defendCannonFireState.chooseDoubleEngine(player1, null));
         assertThrows(IllegalStateException.class, () -> defendCannonFireState.choosePlanet(player1, 1));
         assertThrows(IllegalStateException.class, () -> defendCannonFireState.chooseToAttack(player1, true));
         assertThrows(IllegalStateException.class, () -> defendCannonFireState.drawCard(player1));

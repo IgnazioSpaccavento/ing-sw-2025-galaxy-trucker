@@ -5,18 +5,16 @@ import org.example.Main.ServerManager;
 import java.rmi.RemoteException;
 
 public class ChooseDoubleEngineRequest extends ClientRequest{
-    int x, y, r, c;
-    public ChooseDoubleEngineRequest(String nickname, int x, int y, int r, int c){
+    int x, y;
+    public ChooseDoubleEngineRequest(String nickname, int x, int y){
         super(nickname);
         this.x = x;
         this.y = y;
-        this.r = r;
-        this.c = c;
     }
 
 
     @Override
     public void handle(ServerManager server) throws RemoteException {
-        server.chooseDoubleEngine(nickname, x, y, r, c);
+        server.chooseDoubleEngine(nickname, x, y);
     }
 }

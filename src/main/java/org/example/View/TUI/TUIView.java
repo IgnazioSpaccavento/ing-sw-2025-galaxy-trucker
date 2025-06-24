@@ -19,10 +19,6 @@ public class TUIView {
 
     public void renderGame() {
         try {
-            if ("No Action".equals(game.getCurrState().stateToString()) && game.getConnectedPlayers() < game.getNumPlayers()) {
-                renderWaitingScreen();
-                return;
-            }
 
             if (shipView != null) {
                 System.out.println(shipView.renderShip());
@@ -41,18 +37,5 @@ public class TUIView {
         } catch (Exception e) {
             System.err.println("Error rendering enemy ships: " + e.getMessage());
         }
-    }
-
-    private void renderWaitingScreen() {
-        System.out.println("╔════════════════════════════════════════════════════════════════════════════════╗");
-        System.out.println("║                          WAITING FOR PLAYERS                                   ║");
-        System.out.println("╚════════════════════════════════════════════════════════════════════════════════╝");
-        System.out.println();
-        System.out.println("   Players connected: " + game.getConnectedPlayers() + "/" + game.getNumPlayers());
-        System.out.println("   Waiting for " + (game.getNumPlayers() - game.getConnectedPlayers()) + " more players...");
-        System.out.println();
-        System.out.println("Available commands:");
-        System.out.println("   quit               - Exit the game");
-        System.out.println();
     }
 }

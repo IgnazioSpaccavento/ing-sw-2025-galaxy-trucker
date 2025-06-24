@@ -31,7 +31,7 @@ class LandPlanetTest {
         player1 = new Player("Player1", Color.RED, 0);
         player2 = new Player("Player2", Color.BLUE, 1);
         player3 = new Player("Player3", Color.GREEN, 2);
-        
+
         List<MutablePair<Player, Integer>> ranking = new ArrayList<>();
         ranking.add(new MutablePair<>(player1, 0));
         ranking.add(new MutablePair<>(player2, 1));
@@ -45,11 +45,11 @@ class LandPlanetTest {
         cargoForPlanet.add(planetCargo);
 
         Planets planetsCard = new Planets(1, 2, cargoForPlanet, 1, 1);
-        
+
         Stack<AdventureCard> deck = new Stack<>();
         deck.push(planetsCard);
         game.setDeck(deck);
-        
+
         planetsCard.playCard(game);
         state = (LandPlanet) game.getCurrState();
     }
@@ -140,10 +140,9 @@ class LandPlanetTest {
         assertThrows(IllegalStateException.class, () -> state.bookComponent(player1));
         assertThrows(IllegalStateException.class, () -> state.chooseBattery(player1, null));
         assertThrows(IllegalStateException.class, () -> state.chooseCabine(player1, null));
-        assertThrows(IllegalStateException.class, () -> state.chooseDoubleEngine(player1, null, null));
+        assertThrows(IllegalStateException.class, () -> state.chooseDoubleEngine(player1, null));
         assertThrows(IllegalStateException.class, () -> state.chooseToAttack(player1, true));
         assertThrows(IllegalStateException.class, () -> state.declareDoubleCannon(player1, null));
-        assertThrows(IllegalStateException.class, () -> state.deselectDoubleEngine(player1, null));
         assertThrows(IllegalStateException.class, () -> state.drawCard(player1));
         assertThrows(IllegalStateException.class, () -> state.finishShip(player1, 0));
         assertThrows(IllegalStateException.class, () -> state.leaveComponent(player1));

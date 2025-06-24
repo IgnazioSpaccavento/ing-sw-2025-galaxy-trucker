@@ -50,11 +50,18 @@ public class GameControllerTest {
         controller.addCargo(player, Color.GREEN, cargoHold);
         controller.bookComponent(player);
         controller.chooseCabine(player, cabine);
-        controller.chooseDoubleEngine(player, engine, battery);
+        controller.chooseDoubleEngine(player, engine);
         controller.choosePlanet(player, 0);
         controller.chooseToAttack(player, true);
+        controller.choosePartShip(player, 0);
+        controller.chooseBattery(player, null);
         controller.declareDoubleCannon(player, cannon);
-        controller.deselectDoubleEngine(player, engine);
+        controller.finishShip(player, 0);
+        controller.leaveDeck(player);
+        controller.removeComponent(player, 0, 0);
+        controller.throwComponent(player);
+        controller.viewShip(player, "");
+        controller.hideEnemyShip(player);
         controller.leaveComponent(player);
         controller.pass(player);
         controller.pickDeck(player, 0);
@@ -111,12 +118,11 @@ public class GameControllerTest {
         @Override public void bookComponent(Player p) {}
         @Override public void chooseBattery(Player player, BatteryComponent batteryComponent) {}
         @Override public void chooseCabine(Player p, Cabine c) {}
-        @Override public void chooseDoubleEngine(Player p, DoubleEngine e, BatteryComponent b) {}
+        @Override public void chooseDoubleEngine(Player player, DoubleEngine doubleEngine) {}
         @Override public void choosePlanet(Player p, int i) {}
         @Override public void chooseToAttack(Player p, boolean b) {}
         @Override public void choosePartShip(Player player, int choice) {}
         @Override public void declareDoubleCannon(Player p, DoubleCannon c) {}
-        @Override public void deselectDoubleEngine(Player p, DoubleEngine e) {}
         @Override public void leaveComponent(Player p) {}
         @Override public void pass(Player p) {}
         @Override public List<AdventureCard> pickDeck(Player p, int i) { return cardsToReturn; }
@@ -125,6 +131,7 @@ public class GameControllerTest {
         @Override public void removeAstronaut(Player p, Cabine c) {}
         @Override public void removeBattery(Player p, BatteryComponent b) {}
         @Override public void removeCargo(Player p, Color c, CargoHold h) {}
+        @Override public void removeComponent(Player player, int x, int y) {}
         @Override public void shiftClockWise90(Player p) {}
         @Override public void takeBookedComponent(Player p, int i) {}
         @Override public void takeComponent(Player p) {}
@@ -140,7 +147,6 @@ public class GameControllerTest {
 
         @Override
         public void populateStateSnapshot(GameStateSnapshot snapshot) {
-
         }
     }
 }

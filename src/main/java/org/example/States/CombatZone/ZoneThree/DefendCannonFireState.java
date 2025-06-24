@@ -308,7 +308,7 @@ public class DefendCannonFireState extends CombatZoneState {
     public void chooseCabine(Player player, Cabine cabine) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void chooseDoubleEngine(Player player, DoubleEngine doubleEngine, BatteryComponent batteryComponent) {
+    public void chooseDoubleEngine(Player player, DoubleEngine doubleEngine) {
         throw new IllegalStateException("Wrong State");
     }
 
@@ -332,9 +332,6 @@ public class DefendCannonFireState extends CombatZoneState {
 
     @Override
     public void finishShip(Player player, int position) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void deselectDoubleEngine(Player player, DoubleEngine engineComponent){throw new IllegalStateException("Wrong State");}
 
     @Override
     public void leaveComponent(Player player) {

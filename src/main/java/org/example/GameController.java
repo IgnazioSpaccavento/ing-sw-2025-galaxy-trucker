@@ -27,16 +27,16 @@ public class GameController {
     public void addCargo(Player player, Color color, CargoHold cabin) {game.getCurrState().addCargo(player, color, cabin);}
     public void bookComponent(Player player) {game.getCurrState().bookComponent(player);}
     public void chooseCabine(Player player, Cabine cabine){game.getCurrState().chooseCabine(player, cabine);}
-    public void chooseDoubleEngine(Player player, DoubleEngine doubleEngine, BatteryComponent batteryComponent) {game.getCurrState().chooseDoubleEngine(player, doubleEngine, batteryComponent);}
+    public void chooseDoubleEngine(Player player, DoubleEngine doubleEngine) {game.getCurrState().chooseDoubleEngine(player, doubleEngine);}
     public void choosePlanet(Player player, int indexOfPlanet) {game.getCurrState().choosePlanet(player, indexOfPlanet);}
     public  void choosePartShip(Player player, int choice) {game.getCurrState().choosePartShip(player, choice);};
     public void chooseToAttack(Player player, boolean choice) {game.getCurrState().chooseToAttack(player, choice);}
     public void chooseBattery(Player player, BatteryComponent battery) {game.getCurrState().chooseBattery(player, battery);}
     public void declareDoubleCannon(Player player, DoubleCannon cannonComponent) {game.getCurrState().declareDoubleCannon(player, cannonComponent);}
-    public void deselectDoubleEngine(Player player, DoubleEngine engine){game.getCurrState().deselectDoubleEngine(player, engine);}
     public AdventureCard drawCard(Player player) {return game.getCurrState().drawCard(player);}
     public void finishShip(Player player, int position) {game.getCurrState().finishShip(player, position);}
-    public void leaveComponent(Player player){game.getCurrState().leaveComponent(player);}
+    public void leaveComponent(Player player) {game.getCurrState().leaveComponent(player);}
+    public void leaveDeck(Player player) {game.getCurrState().leaveDeck(player);}
     public void pass(Player player) {game.getCurrState().pass(player);}
     public List<AdventureCard> pickDeck(Player player, int deckIndex) {return game.getCurrState().pickDeck(player, deckIndex);}
     public void putComponent(Player player, int x, int y) {game.getCurrState().putComponent(player, x, y);}
@@ -51,4 +51,6 @@ public class GameController {
     public void throwDices(Player player) {game.getCurrState().throwDices(player);}
     public void throwComponent(Player player) {game.getCurrState().throwComponent(player);}
     public String takeUncoveredComponent(Player player, int index) {return game.getCurrState().takeUncoveredComponent(player, index);}
+    public void viewShip(Player player, String targetPlayer) {game.getCurrState().viewShip(player, targetPlayer);}
+    public void hideEnemyShip(Player player) {game.getCurrState().hideEnemyShip(player);}
 }

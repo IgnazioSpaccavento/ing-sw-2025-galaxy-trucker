@@ -29,7 +29,12 @@ public class DefeatSlaversState extends SlaversState{
         super(game);
         this.card = card;
         this.currentPlayer = currentPlayer;
-        this.lostAstronauts = lostAstronauts;
+        int numAstronautPlayer = game.getRanking().get(currentPlayer).getKey().getShip().getNumAstronaut();
+        if (lostAstronauts <= numAstronautPlayer) {
+            this.lostAstronauts = lostAstronauts;
+        } else {
+            this.lostAstronauts = numAstronautPlayer;
+        }
     }
 
     public void addPropertyChangeListener(PropertyChangeListener listener) {
@@ -193,7 +198,7 @@ public class DefeatSlaversState extends SlaversState{
     public void chooseCabine(Player player, Cabine cabine) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void chooseDoubleEngine(Player player, DoubleEngine doubleEngine, BatteryComponent batteryComponent) {throw new IllegalStateException("Wrong State");}
+    public void chooseDoubleEngine(Player player, DoubleEngine doubleEngine) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void choosePlanet(Player player, int indexOfPlanet) {throw new IllegalStateException("Wrong State");}
@@ -209,9 +214,6 @@ public class DefeatSlaversState extends SlaversState{
 
     @Override
     public void declareDoubleCannon(Player player, DoubleCannon cannon) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void deselectDoubleEngine(Player player, DoubleEngine engineComponent){throw new IllegalStateException("Wrong State");}
 
     @Override
     public void leaveComponent(Player player) {

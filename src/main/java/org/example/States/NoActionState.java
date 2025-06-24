@@ -31,17 +31,17 @@ public class NoActionState extends GameState {
         try {
             List<Player> connectedPlayers = game.getConnectedPlayersList();
             snapshot.setNumPlayers(game.getNumPlayers());
-            
+
             // Aggiunge informazioni sui giocatori connessi vs attesi
             if (connectedPlayers != null) {
                 // Il numero di giocatori connessi è già gestito tramite getAllPlayersData()
                 // ma assicuriamoci che le informazioni siano aggiornate
                 snapshot.setForceUpdate(true); // Forza aggiornamento per questo stato
             }
-            
+
             // Informazioni specifiche sullo stato di attesa
             snapshot.setStateName("No Action");
-            
+
         } catch (Exception e) {
             System.err.println("Error populating NoActionState snapshot: " + e.getMessage());
         }
@@ -79,7 +79,7 @@ public class NoActionState extends GameState {
     public void chooseCabine(Player player, Cabine cabine) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void chooseDoubleEngine(Player player, DoubleEngine doubleEngine, BatteryComponent batteryComponent) {throw new IllegalStateException("Wrong State");}
+    public void chooseDoubleEngine(Player player, DoubleEngine engineComponent){throw new IllegalStateException("Wrong State");}
 
     @Override
     public void choosePlanet(Player player, int indexOfPlanet) {throw new IllegalStateException("Wrong State");}
@@ -92,9 +92,6 @@ public class NoActionState extends GameState {
 
     @Override
     public void declareDoubleCannon(Player player, DoubleCannon cannon) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void deselectDoubleEngine(Player player, DoubleEngine engineComponent){throw new IllegalStateException("Wrong State");}
 
     @Override
     public AdventureCard drawCard(Player player) {throw new IllegalStateException("Wrong State");}

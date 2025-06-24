@@ -35,7 +35,7 @@ public class AbandonedStationTest {
         cargos.add(Color.RED);
         cargos.add(Color.GREEN);
         cargos.add(Color.BLUE);
-        card = new AbandonedStation(1, 1, cargos, 3, 1);
+        card = new AbandonedStation(3, 1, cargos, 3, 1);
     }
 
     @Test
