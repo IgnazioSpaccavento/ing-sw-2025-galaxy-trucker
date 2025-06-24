@@ -49,6 +49,17 @@ public class LandStation extends AbandonedStationState {
                 AdventureCardData cardData = AdventureCardDataFactory.createAdventureCardData(card);
                 snapshot.setAbandonedStationCard(cardData);
             }
+
+            snapshot.setCurrentPlayerTurn(getCurrentPlayerTurn());
+            snapshot.setLandingPlayer(getLandingPlayer());
+            if (enoughAstroPlayers != null) {
+                snapshot.setEnoughAstroPlayers(new java.util.ArrayList<>(enoughAstroPlayers));
+            }
+            Player currentPlayerObj = getCurrentPlayerObject();
+            if (currentPlayerObj != null) {
+                snapshot.setCurrentPlayer(currentPlayerObj);
+            }
+
         } catch (Exception e) {
             System.err.println("Error populating LandStation state: " + e.getMessage());
         }

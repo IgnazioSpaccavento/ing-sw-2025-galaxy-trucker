@@ -2,6 +2,7 @@ package org.example.States.AbandonedStation;
 
 import org.example.Game;
 import org.example.GameState;
+import org.example.Network.DTO.GameStateSnapshot;
 
 public abstract class AbandonedStationState extends GameState {
     private int landingPlayer = -1;
@@ -17,8 +18,7 @@ public abstract class AbandonedStationState extends GameState {
     public int getLandingPlayer(){return landingPlayer;}
     
     @Override
-    public void populateStateSnapshot(org.example.Network.DTO.GameStateSnapshot snapshot) {
-        // AbandonedStationState implementazione di default - nessuna informazione specifica da aggiungere
+    public void populateStateSnapshot(GameStateSnapshot snapshot) {
     }
 }
 

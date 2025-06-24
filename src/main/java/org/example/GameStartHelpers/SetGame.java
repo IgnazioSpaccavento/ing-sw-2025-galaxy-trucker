@@ -109,8 +109,34 @@ public class SetGame {
         loadAllComponents();
         //loadAllCards();
 //        loadMyCards();
-        loadAbandonedShip();
+//        loadAbandonedShip();
+        loadAbandonedStation();
     }
+
+    private void loadAbandonedStation(){
+        abandonedStationCards = new ArrayList<>();
+        List<Color> cargos = new ArrayList<>();
+        cargos.add(Color.GREEN);
+        cargos.add(Color.RED);
+        cargos.add(Color.BLUE);
+        AbandonedStation card = new AbandonedStation(2, 10, cargos, -1, 1);
+        AbandonedStation card1 = new AbandonedStation(2, 10, cargos, -1, 1);
+        AbandonedStation card2 = new AbandonedStation(2, 10, cargos, -1, 1);
+        AbandonedStation card3 = new AbandonedStation(2, 10, cargos, -1, 1);
+        AbandonedStation card4 = new AbandonedStation(2, 10, cargos, -1, 1);
+        AbandonedStation card5 = new AbandonedStation(2, 10, cargos, -1, 1);
+        AbandonedStation card6 = new AbandonedStation(2, 10, cargos, -1, 1);
+        AbandonedStation card7 = new AbandonedStation(2, 10, cargos, -1, 1);
+        allCards.add(card);
+        allCards.add(card1);
+        allCards.add(card2);
+        allCards.add(card3);
+        allCards.add(card4);
+        allCards.add(card5);
+        allCards.add(card6);
+        allCards.add(card7);
+    }
+
 
     private void loadAbandonedShip(){
         abandonedShipCards = new ArrayList<>();

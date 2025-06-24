@@ -4,6 +4,7 @@ import org.example.DataStructures.MutablePair;
 import org.example.Network.DTO.Component.ComponentData;
 import org.example.Player;
 
+import java.awt.*;
 import java.io.Serializable;
 import java.util.Map;
 import java.util.HashMap;
@@ -50,6 +51,15 @@ public class GameStateSnapshot implements Serializable {
     private Player playerWhoChose;
     private List<Player> playersWhoPassed = new ArrayList<>();
     private int removedAstros;
+
+    // Abandoned Station:
+    private List<Integer> enoughAstroPlayers;
+    private int currentPlayerTurn;
+    private int landingPlayer;
+    private List<Color> availableCargos;
+
+    //
+
 
     public Double getCannonPower(){
         return cannonPower;
@@ -375,6 +385,38 @@ public class GameStateSnapshot implements Serializable {
         int temp = removedAstros;
         removedAstros = 0;
         return temp;
+    }
+
+    public List<Integer> getEnoughAstroPlayers() {
+        return enoughAstroPlayers;
+    }
+
+    public void setEnoughAstroPlayers(List<Integer> enoughAstroPlayers) {
+        this.enoughAstroPlayers = enoughAstroPlayers != null ? enoughAstroPlayers : new ArrayList<>();
+    }
+
+    public int getCurrentPlayerTurn() {
+        return currentPlayerTurn;
+    }
+
+    public void setCurrentPlayerTurn(int currentPlayerTurn) {
+        this.currentPlayerTurn = currentPlayerTurn;
+    }
+
+    public int getLandingPlayer() {
+        return landingPlayer;
+    }
+
+    public void setLandingPlayer(int landingPlayer) {
+        this.landingPlayer = landingPlayer;
+    }
+
+    public List<Color> getAvailableCargos() {
+        return availableCargos;
+    }
+
+    public void setAvailableCargos(List<Color> availableCargos) {
+        this.availableCargos = availableCargos != null ? availableCargos : new ArrayList<>();
     }
 
     @Override
