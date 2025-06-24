@@ -50,6 +50,7 @@ public class RemoveAstronautState extends AbandonedShipState {
                 AdventureCardData cardData = AdventureCardDataFactory.createAdventureCardData(card);
                 snapshot.setAbandonedShipCard(cardData);
             }
+            snapshot.setPlayerWhoChose(game.getRanking().get(playerWhoChoose).getKey());
         } catch (Exception e) {
             System.err.println("Error populating RemoveAstronautState snapshot: " + e.getMessage());
         }
@@ -106,29 +107,6 @@ public class RemoveAstronautState extends AbandonedShipState {
         });
         game.forceSnapshotUpdate(player.getNickname(), "chooseCabine");
         support.firePropertyChange("cabineChosen", null, cabine);
-    }
-
-    public int getAstronautRemoved() {
-        return astronautRemoved;
-    }
-
-    public int getAstronautNeeded() {
-        return card != null ? card.getNumNeededAstronaut() : 0;
-    }
-
-    public HashMap<Cabine, Integer> getTempAstronauts() {
-        return new HashMap<>(tempAstronauts);
-    }
-
-    public boolean isRemovalComplete() {
-        return card != null && astronautRemoved == card.getNumNeededAstronaut();
-    }
-
-    public Player getPlayerWhoChose() {
-        if (playerWhoChoose >= 0 && playerWhoChoose < game.getRanking().size()) {
-            return game.getRanking().get(playerWhoChoose).getKey();
-        }
-        return null;
     }
 
     @Override

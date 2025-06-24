@@ -112,12 +112,22 @@ public class CargoStation extends AbandonedStationState {
     public void populateStateSnapshot(org.example.Network.DTO.GameStateSnapshot snapshot) {
         long startTime = System.currentTimeMillis();
         try {
-
             snapshot.setTimestamp(startTime);
 
             if (card != null) {
                 AdventureCardData cardData = AdventureCardDataFactory.createAdventureCardData(card);
                 snapshot.setAbandonedStationCard(cardData);
+            }
+
+            snapshot.setLandingPlayer(getLandingPlayer());
+
+            Player currentPlayerObj = getCurrentPlayerObject();
+            if (currentPlayerObj != null) {
+                snapshot.setCurrentPlayer(currentPlayerObj);
+            }
+
+            if (availableCargos != null) {
+                snapshot.setAvailableCargos(new java.util.ArrayList<>(availableCargos));
             }
 
         } catch (Exception e) {

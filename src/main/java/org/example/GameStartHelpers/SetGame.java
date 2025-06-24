@@ -2,10 +2,7 @@ package org.example.GameStartHelpers;
 
 import java.awt.Color;
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.Stack;
+import java.util.*;
 
 import org.example.AdventureCard.AbandonedShip;
 import org.example.AdventureCard.AbandonedStation;
@@ -35,6 +32,9 @@ import org.example.EnumerationType.Dimension;
 import org.example.EnumerationType.Direction;
 import org.example.Game;
 import org.json.simple.parser.ParseException;
+
+import static java.awt.Color.blue;
+import static java.awt.Color.red;
 
 /**
  * Responsible for loading and managing all game components and adventure cards.
@@ -108,255 +108,306 @@ public class SetGame {
         allCards = new ArrayList<>();
         loadAllComponents();
         //loadAllCards();
-        loadMyCards();
+//        loadMyCards();
+//        loadAbandonedShip();
+        loadAbandonedStation();
+//        loadPlanets();
     }
 
-    private void loadMyCards() {
-        smugglersCards = new ArrayList<>();
-        slaversCards = new ArrayList<>();
-        piratesCards = new ArrayList<>();
-        
-        // Crea carta Smugglers (basata su smugglers.json id=36)
-        List<Color> smugglersCargoColors = new ArrayList<>();
-        smugglersCargoColors.add(Color.YELLOW);
-        smugglersCargoColors.add(Color.GREEN);
-        smugglersCargoColors.add(Color.BLUE);
-        
-        Smugglers smugglersCard = new Smugglers(
-            2,                          // cargoLost (cargo perso)
-            1,                          // lostDays (giorni persi)
-            smugglersCargoColors,       // cargo (colori cargo come ricompensa)
-            4,                          // cannonStrength (potenza cannone necessaria)
-            36,                         // id della carta
-            1                           // level
-        );
-        smugglersCards.add(smugglersCard);
-        allCards.add(smugglersCard);
-        
-        // Crea carta Slavers (basata su slavers.json id=34)
-        Slavers slaversCard = new Slavers(
-            3,                          // numLostAstronauts (astronauti persi)
-            1,                          // lostDays (giorni persi)
-            5,                          // credit (crediti come ricompensa)
-            6,                          // cannonStrength (potenza cannone necessaria)
-            34,                         // id della carta
-            1                           // level
-        );
-        slaversCards.add(slaversCard);
-        allCards.add(slaversCard);
-        
-        // Crea carta Pirates (basata su pirates.json id=24)
-        List<CannonFire> piratesCannonFire = new ArrayList<>();
-        // Aggiungo i 3 colpi di cannone specificati nel JSON
-        piratesCannonFire.add(new CannonFire(Direction.FRONT, Dimension.SMALL));  // direction: 0, dimension: 0
-        piratesCannonFire.add(new CannonFire(Direction.FRONT, Dimension.BIG));    // direction: 0, dimension: 1
-        piratesCannonFire.add(new CannonFire(Direction.FRONT, Dimension.SMALL));  // direction: 0, dimension: 0
-        
-        Pirates piratesCard = new Pirates(
-            5,                          // cannonStrength (potenza cannone necessaria)
-            4,                          // credit (crediti come ricompensa)
-            piratesCannonFire,          // cannonFire (sequenza di colpi di cannone)
-            1,                          // lostDays (giorni persi)
-            24,                         // id della carta
-            1                           // level
-        );
-        piratesCards.add(piratesCard);
-        allCards.add(piratesCard);
+    private void loadPlanets(){
 
-        // === CARTE AGGIUNTIVE DI LIVELLO 1 (per raggiungere 8 totali) ===
-        
-        // Smugglers #2 - variante
-        List<Color> smugglersCargoColors2 = new ArrayList<>();
-        smugglersCargoColors2.add(Color.RED);
-        smugglersCargoColors2.add(Color.YELLOW);
-        
-        Smugglers smugglersCard2 = new Smugglers(
-            1,                          // cargoLost (cargo perso)
-            1,                          // lostDays (giorni persi)
-            smugglersCargoColors2,      // cargo (colori cargo come ricompensa)
-            3,                          // cannonStrength (potenza cannone necessaria)
-            37,                         // id della carta
-            1                           // level
-        );
-        smugglersCards.add(smugglersCard2);
-        allCards.add(smugglersCard2);
-        
-        // Slavers #2 - variante  
-        Slavers slaversCard2 = new Slavers(
-            2,                          // numLostAstronauts (astronauti persi)
-            1,                          // lostDays (giorni persi)
-            4,                          // credit (crediti come ricompensa)
-            5,                          // cannonStrength (potenza cannone necessaria)
-            35,                         // id della carta
-            1                           // level
-        );
-        slaversCards.add(slaversCard2);
-        allCards.add(slaversCard2);
-        
-        // Pirates #2 - variante
-        List<CannonFire> piratesCannonFire2 = new ArrayList<>();
-        piratesCannonFire2.add(new CannonFire(Direction.FRONT, Dimension.BIG));
-        piratesCannonFire2.add(new CannonFire(Direction.RIGHT, Dimension.SMALL));
-        
-        Pirates piratesCard2 = new Pirates(
-            4,                          // cannonStrength (potenza cannone necessaria)
-            3,                          // credit (crediti come ricompensa)
-            piratesCannonFire2,         // cannonFire (sequenza di colpi di cannone)
-            1,                          // lostDays (giorni persi)
-            25,                         // id della carta
-            1                           // level
-        );
-        piratesCards.add(piratesCard2);
-        allCards.add(piratesCard2);
-        
-        // Smugglers #3 - terza variante
-        List<Color> smugglersCargoColors3 = new ArrayList<>();
-        smugglersCargoColors3.add(Color.GREEN);
-        smugglersCargoColors3.add(Color.BLUE);
-        
-        Smugglers smugglersCard3 = new Smugglers(
-            1,                          // cargoLost
-            1,                          // lostDays
-            smugglersCargoColors3,      // cargo
-            3,                          // cannonStrength
-            38,                         // id
-            1                           // level
-        );
-        smugglersCards.add(smugglersCard3);
-        allCards.add(smugglersCard3);
-        
-        // Slavers #3 - terza variante
-        Slavers slaversCard3 = new Slavers(
-            1,                          // numLostAstronauts
-            1,                          // lostDays
-            3,                          // credit
-            4,                          // cannonStrength
-            39,                         // id
-            1                           // level
-        );
-        slaversCards.add(slaversCard3);
-        allCards.add(slaversCard3);
-        
-        // === CARTE DI LIVELLO 2 (per supportare il livello 2) ===
-        
-        // Smugglers livello 2 #1
-        List<Color> smugglersL2_1 = new ArrayList<>();
-        smugglersL2_1.add(Color.RED);
-        smugglersL2_1.add(Color.RED);
-        smugglersL2_1.add(Color.YELLOW);
-        
-        Smugglers smugglersCardL2_1 = new Smugglers(
-            3,                          // cargoLost
-            2,                          // lostDays
-            smugglersL2_1,              // cargo
-            6,                          // cannonStrength
-            40,                         // id
-            2                           // level
-        );
-        smugglersCards.add(smugglersCardL2_1);
-        allCards.add(smugglersCardL2_1);
-        
-        // Smugglers livello 2 #2
-        List<Color> smugglersL2_2 = new ArrayList<>();
-        smugglersL2_2.add(Color.YELLOW);
-        smugglersL2_2.add(Color.GREEN);
-        smugglersL2_2.add(Color.BLUE);
-        
-        Smugglers smugglersCardL2_2 = new Smugglers(
-            2,                          // cargoLost
-            2,                          // lostDays
-            smugglersL2_2,              // cargo
-            5,                          // cannonStrength
-            41,                         // id
-            2                           // level
-        );
-        smugglersCards.add(smugglersCardL2_2);
-        allCards.add(smugglersCardL2_2);
-        
-        // Slavers livello 2 #1
-        Slavers slaversCardL2_1 = new Slavers(
-            4,                          // numLostAstronauts
-            2,                          // lostDays
-            8,                          // credit
-            8,                          // cannonStrength
-            42,                         // id
-            2                           // level
-        );
-        slaversCards.add(slaversCardL2_1);
-        allCards.add(slaversCardL2_1);
-        
-        // Slavers livello 2 #2
-        Slavers slaversCardL2_2 = new Slavers(
-            3,                          // numLostAstronauts
-            2,                          // lostDays
-            6,                          // credit
-            7,                          // cannonStrength
-            43,                         // id
-            2                           // level
-        );
-        slaversCards.add(slaversCardL2_2);
-        allCards.add(slaversCardL2_2);
-        
-        // Pirates livello 2 #1
-        List<CannonFire> piratesL2_1 = new ArrayList<>();
-        piratesL2_1.add(new CannonFire(Direction.FRONT, Dimension.BIG));
-        piratesL2_1.add(new CannonFire(Direction.FRONT, Dimension.BIG));
-        piratesL2_1.add(new CannonFire(Direction.RIGHT, Dimension.BIG));
-        
-        Pirates piratesCardL2_1 = new Pirates(
-            7,                          // cannonStrength
-            6,                          // credit
-            piratesL2_1,                // cannonFire
-            2,                          // lostDays
-            44,                         // id
-            2                           // level
-        );
-        piratesCards.add(piratesCardL2_1);
-        allCards.add(piratesCardL2_1);
-        
-        // Pirates livello 2 #2
-        List<CannonFire> piratesL2_2 = new ArrayList<>();
-        piratesL2_2.add(new CannonFire(Direction.FRONT, Dimension.BIG));
-        piratesL2_2.add(new CannonFire(Direction.BACK, Dimension.BIG));
-        
-        Pirates piratesCardL2_2 = new Pirates(
-            6,                          // cannonStrength
-            5,                          // credit
-            piratesL2_2,                // cannonFire
-            2,                          // lostDays
-            45,                         // id
-            2                           // level
-        );
-        piratesCards.add(piratesCardL2_2);
-        allCards.add(piratesCardL2_2);
-        
-        // Smugglers livello 2 #3
-        List<Color> smugglersL2_3 = new ArrayList<>();
-        smugglersL2_3.add(Color.RED);
-        smugglersL2_3.add(Color.YELLOW);
-        
-        Smugglers smugglersCardL2_3 = new Smugglers(
-            2,                          // cargoLost
-            1,                          // lostDays
-            smugglersL2_3,              // cargo
-            5,                          // cannonStrength
-            46,                         // id
-            2                           // level
-        );
-        smugglersCards.add(smugglersCardL2_3);
-        allCards.add(smugglersCardL2_3);
-        
-        // Slavers livello 2 #3
-        Slavers slaversCardL2_3 = new Slavers(
-            2,                          // numLostAstronauts
-            1,                          // lostDays
-            5,                          // credit
-            6,                          // cannonStrength
-            47,                         // id
-            2                           // level
-        );
-        slaversCards.add(slaversCardL2_3);
-        allCards.add(slaversCardL2_3);
+    }
+
+    private void loadAbandonedStation(){
+        abandonedStationCards = new ArrayList<>();
+        List<Color> cargos = new ArrayList<>();
+        cargos.add(Color.GREEN);
+        cargos.add(Color.RED);
+        cargos.add(Color.BLUE);
+        AbandonedStation card = new AbandonedStation(2, 10, cargos, -1, 1);
+        AbandonedStation card1 = new AbandonedStation(2, 10, cargos, -1, 1);
+        AbandonedStation card2 = new AbandonedStation(2, 10, cargos, -1, 1);
+        AbandonedStation card3 = new AbandonedStation(2, 10, cargos, -1, 1);
+        AbandonedStation card4 = new AbandonedStation(2, 10, cargos, -1, 1);
+        AbandonedStation card5 = new AbandonedStation(2, 10, cargos, -1, 1);
+        AbandonedStation card6 = new AbandonedStation(2, 10, cargos, -1, 1);
+        AbandonedStation card7 = new AbandonedStation(2, 10, cargos, -1, 1);
+        allCards.add(card);
+        allCards.add(card1);
+        allCards.add(card2);
+        allCards.add(card3);
+        allCards.add(card4);
+        allCards.add(card5);
+        allCards.add(card6);
+        allCards.add(card7);
+    }
+
+
+    private void loadAbandonedShip(){
+        abandonedShipCards = new ArrayList<>();
+        AbandonedShip card = new AbandonedShip(2, 1, 10, -1, 1);
+        AbandonedShip card1 = new AbandonedShip(2, 1, 10, -1, 1);
+        AbandonedShip card2 = new AbandonedShip(2, 1, 10, -1, 1);
+        AbandonedShip card3 = new AbandonedShip(2, 1, 10, -1, 1);
+        AbandonedShip card4 = new AbandonedShip(2, 1, 10, -1, 1);
+        AbandonedShip card5 = new AbandonedShip(2, 1, 10, -1, 1);
+        AbandonedShip card6 = new AbandonedShip(2, 1, 10, -1, 1);
+        AbandonedShip card7 = new AbandonedShip(2, 1, 10, -1, 1);
+        allCards.add(card);
+        allCards.add(card1);
+        allCards.add(card2);
+        allCards.add(card3);
+        allCards.add(card4);
+        allCards.add(card5);
+        allCards.add(card6);
+        allCards.add(card7);
+    }
+    private void loadMyCards() {
+//        smugglersCards = new ArrayList<>();
+//        slaversCards = new ArrayList<>();
+//        piratesCards = new ArrayList<>();
+//
+//        // Crea carta Smugglers (basata su smugglers.json id=36)
+//        List<Color> smugglersCargoColors = new ArrayList<>();
+//        smugglersCargoColors.add(Color.YELLOW);
+//        smugglersCargoColors.add(Color.GREEN);
+//        smugglersCargoColors.add(Color.BLUE);
+//
+//        Smugglers smugglersCard = new Smugglers(
+//            2,                          // cargoLost (cargo perso)
+//            1,                          // lostDays (giorni persi)
+//            smugglersCargoColors,       // cargo (colori cargo come ricompensa)
+//            4,                          // cannonStrength (potenza cannone necessaria)
+//            36,                         // id della carta
+//            1                           // level
+//        );
+//        smugglersCards.add(smugglersCard);
+//        allCards.add(smugglersCard);
+//
+//        // Crea carta Slavers (basata su slavers.json id=34)
+//        Slavers slaversCard = new Slavers(
+//            3,                          // numLostAstronauts (astronauti persi)
+//            1,                          // lostDays (giorni persi)
+//            5,                          // credit (crediti come ricompensa)
+//            6,                          // cannonStrength (potenza cannone necessaria)
+//            34,                         // id della carta
+//            1                           // level
+//        );
+//        slaversCards.add(slaversCard);
+//        allCards.add(slaversCard);
+//
+//        // Crea carta Pirates (basata su pirates.json id=24)
+//        List<CannonFire> piratesCannonFire = new ArrayList<>();
+//        // Aggiungo i 3 colpi di cannone specificati nel JSON
+//        piratesCannonFire.add(new CannonFire(Direction.FRONT, Dimension.SMALL));  // direction: 0, dimension: 0
+//        piratesCannonFire.add(new CannonFire(Direction.FRONT, Dimension.BIG));    // direction: 0, dimension: 1
+//        piratesCannonFire.add(new CannonFire(Direction.FRONT, Dimension.SMALL));  // direction: 0, dimension: 0
+//
+//        Pirates piratesCard = new Pirates(
+//            5,                          // cannonStrength (potenza cannone necessaria)
+//            4,                          // credit (crediti come ricompensa)
+//            piratesCannonFire,          // cannonFire (sequenza di colpi di cannone)
+//            1,                          // lostDays (giorni persi)
+//            24,                         // id della carta
+//            1                           // level
+//        );
+//        piratesCards.add(piratesCard);
+//        allCards.add(piratesCard);
+//
+//        // === CARTE AGGIUNTIVE DI LIVELLO 1 (per raggiungere 8 totali) ===
+//
+//        // Smugglers #2 - variante
+//        List<Color> smugglersCargoColors2 = new ArrayList<>();
+//        smugglersCargoColors2.add(Color.RED);
+//        smugglersCargoColors2.add(Color.YELLOW);
+//
+//        Smugglers smugglersCard2 = new Smugglers(
+//            1,                          // cargoLost (cargo perso)
+//            1,                          // lostDays (giorni persi)
+//            smugglersCargoColors2,      // cargo (colori cargo come ricompensa)
+//            3,                          // cannonStrength (potenza cannone necessaria)
+//            37,                         // id della carta
+//            1                           // level
+//        );
+//        smugglersCards.add(smugglersCard2);
+//        allCards.add(smugglersCard2);
+//
+//        // Slavers #2 - variante
+//        Slavers slaversCard2 = new Slavers(
+//            2,                          // numLostAstronauts (astronauti persi)
+//            1,                          // lostDays (giorni persi)
+//            4,                          // credit (crediti come ricompensa)
+//            5,                          // cannonStrength (potenza cannone necessaria)
+//            35,                         // id della carta
+//            1                           // level
+//        );
+//        slaversCards.add(slaversCard2);
+//        allCards.add(slaversCard2);
+//
+//        // Pirates #2 - variante
+//        List<CannonFire> piratesCannonFire2 = new ArrayList<>();
+//        piratesCannonFire2.add(new CannonFire(Direction.FRONT, Dimension.BIG));
+//        piratesCannonFire2.add(new CannonFire(Direction.RIGHT, Dimension.SMALL));
+//
+//        Pirates piratesCard2 = new Pirates(
+//            4,                          // cannonStrength (potenza cannone necessaria)
+//            3,                          // credit (crediti come ricompensa)
+//            piratesCannonFire2,         // cannonFire (sequenza di colpi di cannone)
+//            1,                          // lostDays (giorni persi)
+//            25,                         // id della carta
+//            1                           // level
+//        );
+//        piratesCards.add(piratesCard2);
+//        allCards.add(piratesCard2);
+//
+//        // Smugglers #3 - terza variante
+//        List<Color> smugglersCargoColors3 = new ArrayList<>();
+//        smugglersCargoColors3.add(Color.GREEN);
+//        smugglersCargoColors3.add(Color.BLUE);
+//
+//        Smugglers smugglersCard3 = new Smugglers(
+//            1,                          // cargoLost
+//            1,                          // lostDays
+//            smugglersCargoColors3,      // cargo
+//            3,                          // cannonStrength
+//            38,                         // id
+//            1                           // level
+//        );
+//        smugglersCards.add(smugglersCard3);
+//        allCards.add(smugglersCard3);
+//
+//        // Slavers #3 - terza variante
+//        Slavers slaversCard3 = new Slavers(
+//            1,                          // numLostAstronauts
+//            1,                          // lostDays
+//            3,                          // credit
+//            4,                          // cannonStrength
+//            39,                         // id
+//            1                           // level
+//        );
+//        slaversCards.add(slaversCard3);
+//        allCards.add(slaversCard3);
+//
+//        // === CARTE DI LIVELLO 2 (per supportare il livello 2) ===
+//
+//        // Smugglers livello 2 #1
+//        List<Color> smugglersL2_1 = new ArrayList<>();
+//        smugglersL2_1.add(Color.RED);
+//        smugglersL2_1.add(Color.RED);
+//        smugglersL2_1.add(Color.YELLOW);
+//
+//        Smugglers smugglersCardL2_1 = new Smugglers(
+//            3,                          // cargoLost
+//            2,                          // lostDays
+//            smugglersL2_1,              // cargo
+//            6,                          // cannonStrength
+//            40,                         // id
+//            2                           // level
+//        );
+//        smugglersCards.add(smugglersCardL2_1);
+//        allCards.add(smugglersCardL2_1);
+//
+//        // Smugglers livello 2 #2
+//        List<Color> smugglersL2_2 = new ArrayList<>();
+//        smugglersL2_2.add(Color.YELLOW);
+//        smugglersL2_2.add(Color.GREEN);
+//        smugglersL2_2.add(Color.BLUE);
+//
+//        Smugglers smugglersCardL2_2 = new Smugglers(
+//            2,                          // cargoLost
+//            2,                          // lostDays
+//            smugglersL2_2,              // cargo
+//            5,                          // cannonStrength
+//            41,                         // id
+//            2                           // level
+//        );
+//        smugglersCards.add(smugglersCardL2_2);
+//        allCards.add(smugglersCardL2_2);
+//
+//        // Slavers livello 2 #1
+//        Slavers slaversCardL2_1 = new Slavers(
+//            4,                          // numLostAstronauts
+//            2,                          // lostDays
+//            8,                          // credit
+//            8,                          // cannonStrength
+//            42,                         // id
+//            2                           // level
+//        );
+//        slaversCards.add(slaversCardL2_1);
+//        allCards.add(slaversCardL2_1);
+//
+//        // Slavers livello 2 #2
+//        Slavers slaversCardL2_2 = new Slavers(
+//            3,                          // numLostAstronauts
+//            2,                          // lostDays
+//            6,                          // credit
+//            7,                          // cannonStrength
+//            43,                         // id
+//            2                           // level
+//        );
+//        slaversCards.add(slaversCardL2_2);
+//        allCards.add(slaversCardL2_2);
+//
+//        // Pirates livello 2 #1
+//        List<CannonFire> piratesL2_1 = new ArrayList<>();
+//        piratesL2_1.add(new CannonFire(Direction.FRONT, Dimension.BIG));
+//        piratesL2_1.add(new CannonFire(Direction.FRONT, Dimension.BIG));
+//        piratesL2_1.add(new CannonFire(Direction.RIGHT, Dimension.BIG));
+//
+//        Pirates piratesCardL2_1 = new Pirates(
+//            7,                          // cannonStrength
+//            6,                          // credit
+//            piratesL2_1,                // cannonFire
+//            2,                          // lostDays
+//            44,                         // id
+//            2                           // level
+//        );
+//        piratesCards.add(piratesCardL2_1);
+//        allCards.add(piratesCardL2_1);
+//
+//        // Pirates livello 2 #2
+//        List<CannonFire> piratesL2_2 = new ArrayList<>();
+//        piratesL2_2.add(new CannonFire(Direction.FRONT, Dimension.BIG));
+//        piratesL2_2.add(new CannonFire(Direction.BACK, Dimension.BIG));
+//
+//        Pirates piratesCardL2_2 = new Pirates(
+//            6,                          // cannonStrength
+//            5,                          // credit
+//            piratesL2_2,                // cannonFire
+//            2,                          // lostDays
+//            45,                         // id
+//            2                           // level
+//        );
+//        piratesCards.add(piratesCardL2_2);
+//        allCards.add(piratesCardL2_2);
+//
+//        // Smugglers livello 2 #3
+//        List<Color> smugglersL2_3 = new ArrayList<>();
+//        smugglersL2_3.add(Color.RED);
+//        smugglersL2_3.add(Color.YELLOW);
+//
+//        Smugglers smugglersCardL2_3 = new Smugglers(
+//            2,                          // cargoLost
+//            1,                          // lostDays
+//            smugglersL2_3,              // cargo
+//            5,                          // cannonStrength
+//            46,                         // id
+//            2                           // level
+//        );
+//        smugglersCards.add(smugglersCardL2_3);
+//        allCards.add(smugglersCardL2_3);
+//
+//        // Slavers livello 2 #3
+//        Slavers slaversCardL2_3 = new Slavers(
+//            2,                          // numLostAstronauts
+//            1,                          // lostDays
+//            5,                          // credit
+//            6,                          // cannonStrength
+//            47,                         // id
+//            2                           // level
+//        );
+//        slaversCards.add(slaversCardL2_3);
+//        allCards.add(slaversCardL2_3);
     }
 
     /**

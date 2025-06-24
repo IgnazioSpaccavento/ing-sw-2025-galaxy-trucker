@@ -4,6 +4,7 @@ import org.example.DataStructures.MutablePair;
 import org.example.Network.DTO.Component.ComponentData;
 import org.example.Player;
 
+import java.awt.*;
 import java.io.Serializable;
 import java.util.Map;
 import java.util.HashMap;
@@ -48,6 +49,18 @@ public class GameStateSnapshot implements Serializable {
     private Double cannonPower;
     private Player currentPlayer;
     private List<MutablePair<Player, Integer>> ranking;
+    private Player playerWhoChose;
+    private List<Player> playersWhoPassed = new ArrayList<>();
+    private int removedAstros;
+
+    // Abandoned Station:
+    private List<String> enoughAstroPlayers;
+    private int currentPlayerTurn;
+    private int landingPlayer;
+    private List<Color> availableCargos;
+
+    //
+
 
     private int currentPlayerIndex;
 
@@ -392,6 +405,68 @@ public class GameStateSnapshot implements Serializable {
             return false;
 
         return true;
+    }
+
+    public void setPlayerWhoChose(Player playerWhoChose){
+        this.playerWhoChose = playerWhoChose;
+    }
+
+    public Player getPlayerWhoChose(){
+        Player temp = playerWhoChose;
+        playerWhoChose = null;
+        return temp;
+    }
+
+    public void setPassedPlayers(List<Player> playersWhoPassed){
+        this.playersWhoPassed = playersWhoPassed;
+    }
+
+    public List<Player> getPlayersWhoPassed(){
+        List<Player> temp = playersWhoPassed;
+        playersWhoPassed.clear();
+        return temp;
+    }
+
+    public void setRemovedAstros(int removedAstros){
+        this.removedAstros = removedAstros;
+    }
+
+    public int getRemovedAstros(){
+        int temp = removedAstros;
+        removedAstros = 0;
+        return temp;
+    }
+
+    public List<String> getEnoughAstroPlayers() {
+        return enoughAstroPlayers;
+    }
+
+    public void setEnoughAstroPlayers(List<String> enoughAstroPlayers) {
+        this.enoughAstroPlayers = enoughAstroPlayers;
+    }
+
+    public int getCurrentPlayerTurn() {
+        return currentPlayerTurn;
+    }
+
+    public void setCurrentPlayerTurn(int currentPlayerTurn) {
+        this.currentPlayerTurn = currentPlayerTurn;
+    }
+
+    public int getLandingPlayer() {
+        return landingPlayer;
+    }
+
+    public void setLandingPlayer(int landingPlayer) {
+        this.landingPlayer = landingPlayer;
+    }
+
+    public List<Color> getAvailableCargos() {
+        return availableCargos;
+    }
+
+    public void setAvailableCargos(List<Color> availableCargos) {
+        this.availableCargos = availableCargos != null ? availableCargos : new ArrayList<>();
     }
 
     @Override

@@ -3,6 +3,7 @@ package org.example.States.AbandonedStation;
 import java.awt.Color;
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
+import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
 
@@ -22,12 +23,20 @@ public class LandStation extends AbandonedStationState {
     private final PropertyChangeSupport support = new PropertyChangeSupport(this);
     private final AbandonedStation card;
     private final Deque<Integer> enoughAstroPlayers;
+    private List<Player> playersWhoPassed;
+    private List<String> enoughAstroNicknames;
 
     /// CONSTRUCTOR: ////////////////////////////////////////////////
     public LandStation(Game game, AbandonedStation card, Deque<Integer> enoughAstroPlayers){
         super(game);
         this.card = card;
         this.enoughAstroPlayers = enoughAstroPlayers;
+        playersWhoPassed = new ArrayList<>();
+
+        enoughAstroNicknames = new ArrayList<>();
+        for(Integer i : enoughAstroPlayers){
+            enoughAstroNicknames.add(game.getRanking().get(i).getKey().getNickname());
+        }
     }
 
     public void addPropertyChangeListener(PropertyChangeListener listener) {
@@ -49,6 +58,15 @@ public class LandStation extends AbandonedStationState {
                 AdventureCardData cardData = AdventureCardDataFactory.createAdventureCardData(card);
                 snapshot.setAbandonedStationCard(cardData);
             }
+
+            snapshot.setPassedPlayers(playersWhoPassed);
+            int currentPlayer = enoughAstroPlayers.peek();
+            snapshot.setCurrentPlayer(game.getRanking().get(currentPlayer).getKey());
+            snapshot.setRanking(game.getRanking());
+            snapshot.setLandingPlayer(getLandingPlayer());
+            snapshot.setEnoughAstroPlayers(enoughAstroNicknames.stream().toList());
+
+
         } catch (Exception e) {
             System.err.println("Error populating LandStation state: " + e.getMessage());
         }
@@ -81,7 +99,7 @@ public class LandStation extends AbandonedStationState {
 
         game.processPlayerAction(player.getNickname(), "skipStation", () -> {
             enoughAstroPlayers.pop();
-
+            playersWhoPassed.add(player);
             game.fireTuiMessage(player.getNickname() + " has passed on landing at the station.");
             game.notifyAllViews("playerAction", player.getNickname(), "skipStation",
                     player.getNickname() + " skipped the abandoned station");
