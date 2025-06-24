@@ -412,9 +412,7 @@ public class GameStateSnapshot implements Serializable {
     }
 
     public Player getPlayerWhoChose(){
-        Player temp = playerWhoChose;
-        playerWhoChose = null;
-        return temp;
+        return playerWhoChose;
     }
 
     public void setPassedPlayers(List<Player> playersWhoPassed){
@@ -422,9 +420,7 @@ public class GameStateSnapshot implements Serializable {
     }
 
     public List<Player> getPlayersWhoPassed(){
-        List<Player> temp = playersWhoPassed;
-        playersWhoPassed.clear();
-        return temp;
+        return playersWhoPassed;
     }
 
     public void setRemovedAstros(int removedAstros){
@@ -432,24 +428,18 @@ public class GameStateSnapshot implements Serializable {
     }
 
     public int getRemovedAstros(){
-        int temp = removedAstros;
-        removedAstros = 0;
-        return temp;
+        return removedAstros;
     }
 
     // ABANDONED STATION
     public List<String> getEnoughAstroPlayers() {
-        List<String> temp = enoughAstroPlayers;
-        enoughAstroPlayers.clear();
-        return temp;
+        return enoughAstroPlayers;
     }
     public void setEnoughAstroPlayers(List<String> enoughAstroPlayers) {
         this.enoughAstroPlayers = enoughAstroPlayers;
     }
     public int getLandingPlayer() {
-        int temp = landingPlayer;
-        landingPlayer = -1;
-        return temp;
+        return landingPlayer;
     }
 
     public void setLandingPlayer(int landingPlayer) {
@@ -457,9 +447,7 @@ public class GameStateSnapshot implements Serializable {
     }
 
     public List<Color> getAvailableCargos() {
-        List<Color> temp = availableCargos;
-        availableCargos.clear();
-        return temp;
+        return availableCargos;
     }
 
     public void setAvailableCargos(List<Color> availableCargos) {

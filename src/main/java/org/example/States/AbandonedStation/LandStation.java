@@ -60,13 +60,13 @@ public class LandStation extends AbandonedStationState {
             }
 
             snapshot.setPassedPlayers(playersWhoPassed);
-            int currentPlayer = enoughAstroPlayers.peek();
-            snapshot.setCurrentPlayer(game.getRanking().get(currentPlayer).getKey());
+            if(enoughAstroPlayers.peek() != null){
+                int currentPlayer = enoughAstroPlayers.peek();
+                snapshot.setCurrentPlayer(game.getRanking().get(currentPlayer).getKey());
+            }
             snapshot.setRanking(game.getRanking());
             snapshot.setLandingPlayer(getLandingPlayer());
             snapshot.setEnoughAstroPlayers(enoughAstroNicknames.stream().toList());
-
-
         } catch (Exception e) {
             System.err.println("Error populating LandStation state: " + e.getMessage());
         }

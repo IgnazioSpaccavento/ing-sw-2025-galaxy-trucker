@@ -3,8 +3,10 @@ package org.example.View.TUI;
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
 
+import org.example.AdventureCard.Epidemic;
 import org.example.Game;
 import org.example.Player;
+import org.example.View.TUI.AdventureCardViews.EpidemicTUIView;
 import org.example.View.TUI.StateViews.*;
 import org.jline.terminal.Terminal;
 
@@ -423,29 +425,33 @@ public class TUIRenderer {
         int width = screenBuffer.getWidth();
         int height = screenBuffer.getHeight() - 4;
 
-            switch (stateName) {
-                case "Ship Building":
-                    ShipBuildingStateTUIView shipBuildingView = new ShipBuildingStateTUIView(game, player.getShip(), game.getLevel());
-                    if (serverSnapshot != null) {
-                        shipBuildingView.setGameSnapshot(serverSnapshot);
-                    }
-                    return shipBuildingView;
+        switch (stateName) {
+            case "Ship Building":
+                ShipBuildingStateTUIView shipBuildingView = new ShipBuildingStateTUIView(game, player.getShip(), game.getLevel());
+                if (serverSnapshot != null) {
+                    shipBuildingView.setGameSnapshot(serverSnapshot);
+                }
+                return shipBuildingView;
 
-                case "No Action":
-                    NoActionStateTUIView noActionView = new NoActionStateTUIView();
-                    if (serverSnapshot != null) {
-                        noActionView.setGameSnapshot(serverSnapshot);
-                    }
-                    return noActionView;
+            case "No Action":
+                NoActionStateTUIView noActionView = new NoActionStateTUIView();
+                if (serverSnapshot != null) {
+                    noActionView.setGameSnapshot(serverSnapshot);
+                }
+                return noActionView;
 
-                case "Draw Card":
-                    DrawCardStateTUIView drawCardView = new DrawCardStateTUIView(game);
-                    if (serverSnapshot != null) {
-                        drawCardView.setGameSnapshot(serverSnapshot);
-                    }
-                    return drawCardView;
+            case "Draw Card":
+                DrawCardStateTUIView drawCardView = new DrawCardStateTUIView(game);
+                if (serverSnapshot != null) {
+                    drawCardView.setGameSnapshot(serverSnapshot);
+                }
+                return drawCardView;
 
             case "Populate Ship":
+                PopulateShipStateTUIView populateShipStateTUIView = new PopulateShipStateTUIView(game, player.getShip());
+                if(serverSnapshot != null){
+                    populateShipStateTUIView.setGameSnapshot(serverSnapshot);
+                }
                 return new PopulateShipStateTUIView(game, player.getShip());
 
             case "Activate Engine":
@@ -470,6 +476,10 @@ public class TUIRenderer {
                 return smallCannonFireView;
 
             case "Defend Cannon Fire":
+                DefendCannonFireStateTUIView defendCannonFireStateTUIView = new DefendCannonFireStateTUIView(game);
+                if(serverSnapshot != null){
+                    defendCannonFireStateTUIView.setGameSnapshot(serverSnapshot);
+                }
                 return new DefendCannonFireStateTUIView(game);
 
             case "Declare Cannon":
@@ -564,9 +574,17 @@ public class TUIRenderer {
                 return landPlanetView;
 
             case "Declare Engine Power":
-                return new DeclareEnginePowerStateTUIView(game);
+                DeclareEnginePowerStateTUIView declareEnginePowerStateTUIView = new DeclareEnginePowerStateTUIView(game);
+                if(serverSnapshot != null){
+                    declareEnginePowerStateTUIView.setGameSnapshot(serverSnapshot);
+                }
+                return declareEnginePowerStateTUIView;
 
             case "Remove Cargo":
+                RemoveCargoStateTUIView removeCargoStateTUIView = new RemoveCargoStateTUIView(game);
+                if(serverSnapshot != null){
+                    removeCargoStateTUIView.setGameSnapshot(serverSnapshot);
+                }
                 return new RemoveCargoStateTUIView(game);
 
             case "Remove Astronaut":
@@ -577,10 +595,18 @@ public class TUIRenderer {
                 return removeAstronautView;
 
             case "Choose Astronaut":
+                ChooseAstronautStateTUIView chooseAstronautStateTUIView = new ChooseAstronautStateTUIView(game);
+                if(serverSnapshot != null){
+                    chooseAstronautStateTUIView.setGameSnapshot(serverSnapshot);
+                }
                 return new ChooseAstronautStateTUIView(game);
 
             case "Cargo Station":
-                return new CargoStationTUIView(game);
+                CargoStationTUIView cargoStationTUIView = new CargoStationTUIView(game);
+                if(serverSnapshot != null){
+                    cargoStationTUIView.setGameSnapshot(serverSnapshot);
+                }
+                return cargoStationTUIView;
 
             case "Planet Cargo":
                 PlanetCargoTUIView planetCargoView = new PlanetCargoTUIView(game);
@@ -604,24 +630,30 @@ public class TUIRenderer {
                 return defendBigMeteorView;
 
             case "Epidemic":
-                EpidemicStateTUIView epidemicView = new EpidemicStateTUIView(game);
-                return epidemicView;
+                EpidemicStateTUIView epidemicTUIView = new EpidemicStateTUIView(game);
+                if(serverSnapshot != null){
+                    epidemicTUIView.setGameSnapshot(serverSnapshot);
+                }
+                return epidemicTUIView;
 
             case "StarDust":
                 StarDustStateTUIView starDustView = new StarDustStateTUIView(game);
+                if(serverSnapshot != null){
+                    starDustView.setGameSnapshot(serverSnapshot);
+                }
                 return starDustView;
 
-                default:
-                return new StateTUIView() {
-                    @Override
-                    public void render(TUIScreenBuffer buffer, Player player, int startY, int maxHeight) {
-                        buffer.writeString(2, startY, "No specific TUI view for state: " + stateName, TUIRenderer.COLOR_RED);
-                    }
-                    @Override
-                    public String renderAvailableCommands() { return "No commands for this state."; }
-                    @Override
-                    public String getStateTitle() { return "Unknown State"; }
-                };
+            default:
+            return new StateTUIView() {
+                @Override
+                public void render(TUIScreenBuffer buffer, Player player, int startY, int maxHeight) {
+                    buffer.writeString(2, startY, "No specific TUI view for state: " + stateName, TUIRenderer.COLOR_RED);
+                }
+                @Override
+                public String renderAvailableCommands() { return "No commands for this state."; }
+                @Override
+                public String getStateTitle() { return "Unknown State"; }
+            };
         }
     }
 

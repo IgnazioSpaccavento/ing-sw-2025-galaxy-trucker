@@ -30,6 +30,7 @@ public class CargoStation extends AbandonedStationState {
         super(game);
         this.card = card;
         this.availableCargos = availableCargos;
+        setLandingPlayer(card.getCurrentLandingPlayer());
     }
 
     public void addPropertyChangeListener(PropertyChangeListener listener) {
@@ -119,7 +120,7 @@ public class CargoStation extends AbandonedStationState {
                 AdventureCardData cardData = AdventureCardDataFactory.createAdventureCardData(card);
                 snapshot.setAbandonedStationCard(cardData);
             }
-            snapshot.setLandingPlayer(getCurrentPlayer());
+            snapshot.setLandingPlayer(card.getCurrentLandingPlayer());
             snapshot.setAvailableCargos(availableCargos);
             snapshot.setRanking(game.getRanking());
             Player currentPlayerObj = getCurrentPlayerObject();
@@ -137,13 +138,8 @@ public class CargoStation extends AbandonedStationState {
         }
     }
 
-    // Metodi pubblici per permettere alla View di ottenere informazioni sullo stato
-    public int getCurrentPlayer() {
-        return getLandingPlayer();
-    }
-
     public Player getCurrentPlayerObject() {
-        int currentPlayer = getCurrentPlayer();
+        int currentPlayer = card.getCurrentLandingPlayer();
         if (currentPlayer >= 0 && currentPlayer < game.getRanking().size()) {
             return game.getRanking().get(currentPlayer).getKey();
         }

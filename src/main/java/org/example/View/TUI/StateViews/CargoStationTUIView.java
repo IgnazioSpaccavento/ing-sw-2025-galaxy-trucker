@@ -101,15 +101,21 @@ public class CargoStationTUIView implements StateTUIView {
 
     private void renderCargoManagementStatusMessage(TUIScreenBuffer buffer, int currX, int currY, int maxY, Player player) {
         int landingPlayer = gameSnapshot.getLandingPlayer();
+        if (landingPlayer < 0 || landingPlayer >= gameSnapshot.getRanking().size()) {
+            buffer.writeString(currX, currY, "❌ No valid landing player", TUIRenderer.COLOR_RED);
+            return;
+        }
         String landingNickname = gameSnapshot.getRanking().get(landingPlayer).getKey().getNickname();
         String terminalPlayer = player.getNickname();
+
         if(landingNickname.equals(terminalPlayer)){
-            buffer.writeString(currX, currY++, String.format("📦Choose among these:"), TUIRenderer.COLOR_BRIGHT_GREEN);
+            buffer.writeString(currX, currY++, String.format("📦 Choose among these:"), TUIRenderer.COLOR_BRIGHT_GREEN);
             renderAvailableCargos(buffer, currX, currY++, maxY, player);
         }
-        else buffer.writeString(currX, currY, String.format("💭%s is selecting the cargos..."), TUIRenderer.COLOR_BRIGHT_GREEN);
+        else {
+            buffer.writeString(currX, currY, String.format("💭 %s is selecting the cargos...", landingNickname), TUIRenderer.COLOR_BRIGHT_GREEN);
+        }
     }
-
     private void renderAvailableCargos(TUIScreenBuffer buffer, int currX, int currY, int maxY, Player player) {
         List<Color> availableCargos = gameSnapshot.getAvailableCargos();
 
@@ -123,20 +129,24 @@ public class CargoStationTUIView implements StateTUIView {
             String color = getColorName(c);
             switch (color){
                 case "red" -> {
-                    buffer.writeString(currX, cargoY, " 🟥 ", TUIRenderer.COLOR_RED);
+                    buffer.writeString(currX, cargoY++, " 🟥 ", TUIRenderer.COLOR_RED);
                     buffer.writeString(currX, cargoY++, " +4 ", TUIRenderer.COLOR_RED);
+                    currX += 5;
                 }
                 case "yellow" -> {
-                    buffer.writeString(currX, cargoY, " 🟨 ", TUIRenderer.COLOR_BRIGHT_YELLOW);
+                    buffer.writeString(currX, cargoY++, " 🟨 ", TUIRenderer.COLOR_BRIGHT_YELLOW);
                     buffer.writeString(currX, cargoY++, " +3 ", TUIRenderer.COLOR_BRIGHT_YELLOW);
+                    currX += 5;
                 }
                 case "green" -> {
-                    buffer.writeString(currX, currY, " 🟩 ", TUIRenderer.COLOR_BRIGHT_GREEN);
-                    buffer.writeString(currX, currY++, " +2 ", TUIRenderer.COLOR_BRIGHT_GREEN);
+                    buffer.writeString(currX, cargoY++, " 🟩 ", TUIRenderer.COLOR_BRIGHT_GREEN);
+                    buffer.writeString(currX, cargoY++, " +2 ", TUIRenderer.COLOR_BRIGHT_GREEN);
+                    currX += 5;
                 }
                 case "blue" -> {
-                    buffer.writeString(currX, currY, " 🟦 ", TUIRenderer.COLOR_BRIGHT_GREEN);
-                    buffer.writeString(currX, currY++, " +1 ", TUIRenderer.COLOR_BRIGHT_GREEN);
+                    buffer.writeString(currX, cargoY++, " 🟦 ", TUIRenderer.COLOR_BRIGHT_GREEN);
+                    buffer.writeString(currX, cargoY++, " +1 ", TUIRenderer.COLOR_BRIGHT_GREEN);
+                    currX += 5;
                 }
             }
         }

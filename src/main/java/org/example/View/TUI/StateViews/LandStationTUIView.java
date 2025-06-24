@@ -103,20 +103,28 @@ public class LandStationTUIView implements StateTUIView {
     }
 
     private void renderLandingStatusMessage(TUIScreenBuffer buffer, Player player, int currX, int currY) {
+        if (gameSnapshot == null) {
+            buffer.writeString(currX, currY, "❌ GameSnapshot is null", TUIRenderer.COLOR_RED);
+            return;
+        }
+
+        if (gameSnapshot.getCurrentPlayer() == null) {
+            buffer.writeString(currX, currY, "❌ Current player is null", TUIRenderer.COLOR_RED);
+            return;
+        }
         List<String> enoughAstroPlayers = gameSnapshot.getEnoughAstroPlayers();
         List<Player> passedPlayers = gameSnapshot.getPlayersWhoPassed();
         List<String> passedNicknames = new ArrayList<>();
         String currentPlayer = gameSnapshot.getCurrentPlayer().getNickname();
         String terminalPlayer = player.getNickname();
 
-        for(int i = 0; i < passedPlayers.size(); i++)
-            passedNicknames.add(passedPlayers.get(i).getNickname());
+        for (Player passedPlayer : passedPlayers) passedNicknames.add(passedPlayer.getNickname());
 
         if(currentPlayer.equals(terminalPlayer)){
             buffer.writeString(currX, currY++, "🚀 Do you want to land on the station?", TUIRenderer.COLOR_BRIGHT_CYAN);
             currY++;
         }
-        else if(passedPlayers.contains(terminalPlayer)){
+        else if(passedNicknames.contains(terminalPlayer)){
             buffer.writeString(currX, currY++, "❌ You've already passed", TUIRenderer.COLOR_BRIGHT_CYAN);
             currY++;
         }
