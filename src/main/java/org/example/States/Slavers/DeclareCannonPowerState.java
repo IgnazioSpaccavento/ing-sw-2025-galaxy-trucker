@@ -208,10 +208,14 @@ public class DeclareCannonPowerState extends SlaversState {
     public void populateStateSnapshot(GameStateSnapshot snapshot) {
         long startTime = System.currentTimeMillis();
         try {
-            // Aggiorna il timestamp dello snapshot
             snapshot.setTimestamp(startTime);
 
-            // Popola i dati della carta direttamente nel GameStateSnapshot
+            // Set the current player as lastActionPlayer
+            Player currentPlayerObj = getCurrentPlayerObject();
+            if (currentPlayerObj != null) {
+                snapshot.setLastActionPlayer(currentPlayerObj.getNickname());
+            }
+
             if (card != null) {
                 AdventureCardData cardData = AdventureCardDataFactory.createAdventureCardData(card);
                 snapshot.setSlaversCard(cardData);

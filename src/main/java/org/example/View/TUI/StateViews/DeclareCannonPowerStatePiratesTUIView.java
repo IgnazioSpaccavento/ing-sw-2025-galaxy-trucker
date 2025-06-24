@@ -82,8 +82,8 @@ public class DeclareCannonPowerStatePiratesTUIView implements StateTUIView {
         int ry = startY + 1;
 
         DeclareCannonPowerState cannonState = null;
-        if (game != null && game.getCurrState() instanceof DeclareCannonPowerState) {
-            cannonState = (DeclareCannonPowerState) game.getCurrState();
+        if (game != null && game.getCurrState() instanceof org.example.States.Pirates.DeclareCannonPowerState) {
+            cannonState = (org.example.States.Pirates.DeclareCannonPowerState) game.getCurrState();
         }
         int cardHeight = 0;
         if (gameSnapshot != null && gameSnapshot.getPiratesCard() != null) {
@@ -113,6 +113,23 @@ public class DeclareCannonPowerStatePiratesTUIView implements StateTUIView {
             }
         }
 
+        // Debug info
+        buffer.writeString(rightCol, ry++, "DEBUG: cannonState is " + (cannonState != null ? "NOT NULL" : "NULL"), TUIRenderer.COLOR_RED);
+        if (cannonState != null) {
+            buffer.writeString(rightCol, ry++, "DEBUG: Current player is " + (cannonState.getCurrentPlayerObject() != null ? cannonState.getCurrentPlayerObject().getNickname() : "NULL"), TUIRenderer.COLOR_RED);
+        }
+
+        // Additional debug info
+        if (game != null) {
+            buffer.writeString(rightCol, ry++, "DEBUG: game.getCurrState() is " + (game.getCurrState() != null ? game.getCurrState().getClass().getSimpleName() : "NULL"), TUIRenderer.COLOR_RED);
+        }
+        if (gameSnapshot != null) {
+            buffer.writeString(rightCol, ry++, "DEBUG: gameSnapshot is NOT NULL", TUIRenderer.COLOR_RED);
+        } else {
+            buffer.writeString(rightCol, ry++, "DEBUG: gameSnapshot is NULL", TUIRenderer.COLOR_RED);
+        }
+        ry++;
+
         if (cannonState != null) {
             String statusMsg = getCannonPowerStatusMessage(cannonState, player);
             if (!statusMsg.isEmpty()) {
@@ -120,12 +137,127 @@ public class DeclareCannonPowerStatePiratesTUIView implements StateTUIView {
                 ry++;
             }
             ry = renderCannonPowerDetails(buffer, rightCol, ry, maxY, cannonState, player);
+        } else if (gameSnapshot != null) {
+            // Try to get state info from gameSnapshot
+            buffer.writeString(rightCol, ry++, "DEBUG: Trying to get state info from gameSnapshot", TUIRenderer.COLOR_RED);
+            ry++;
+
+            // Check state name from gameSnapshot
+            if (gameSnapshot.getStateName() != null) {
+                buffer.writeString(rightCol, ry++, "DEBUG: State name from snapshot: " + gameSnapshot.getStateName(), TUIRenderer.COLOR_RED);
+                ry++;
+            }
+
+            // Check last action player from gameSnapshot
+            if (gameSnapshot.getLastActionPlayer() != null) {
+                buffer.writeString(rightCol, ry++, "DEBUG: Last action player from snapshot: " + gameSnapshot.getLastActionPlayer(), TUIRenderer.COLOR_RED);
+                ry++;
+            }
+
+            // Check if pirates card is available
+            if (gameSnapshot.getPiratesCard() != null) {
+                buffer.writeString(rightCol, ry++, "DEBUG: Pirates card available in snapshot", TUIRenderer.COLOR_RED);
+                ry++;
+            }
+
+            // Try to create a temporary state object from snapshot
+            try {
+                buffer.writeString(rightCol, ry++, "DEBUG: Starting to create Pirates card...", TUIRenderer.COLOR_RED);
+                ry++;
+
+                Pirates piratesCard = null;
+                if (gameSnapshot.getPiratesCard() != null) {
+                    AdventureCardData cardData = gameSnapshot.getPiratesCard();
+                    buffer.writeString(rightCol, ry++, "DEBUG: Creating Pirates card with data...", TUIRenderer.COLOR_RED);
+                    ry++;
+
+                    buffer.writeString(rightCol, ry++, "DEBUG: cannonStrength = " + cardData.getCannonStrength(), TUIRenderer.COLOR_RED);
+                    ry++;
+                    buffer.writeString(rightCol, ry++, "DEBUG: credit = " + cardData.getCredit(), TUIRenderer.COLOR_RED);
+                    ry++;
+                    buffer.writeString(rightCol, ry++, "DEBUG: lostDays = " + cardData.getLostDays(), TUIRenderer.COLOR_RED);
+                    ry++;
+                    buffer.writeString(rightCol, ry++, "DEBUG: id = " + cardData.getId(), TUIRenderer.COLOR_RED);
+                    ry++;
+                    buffer.writeString(rightCol, ry++, "DEBUG: level = " + cardData.getLevel(), TUIRenderer.COLOR_RED);
+                    ry++;
+
+                    piratesCard = new Pirates(
+                            cardData.getCannonStrength() != null ? cardData.getCannonStrength().intValue() : 0,
+                            cardData.getCredit() != null ? cardData.getCredit().intValue() : 0,
+                            new ArrayList<>(),
+                            cardData.getLostDays() != null ? cardData.getLostDays().intValue() : 0,
+                            cardData.getId(),
+                            cardData.getLevel()
+                    );
+                    buffer.writeString(rightCol, ry++, "DEBUG: Pirates card created successfully!", TUIRenderer.COLOR_RED);
+                    ry++;
+                }
+
+                // Create a temporary state object
+                int currentPlayerIndex = 0; // Default
+                if (gameSnapshot.getLastActionPlayer() != null) {
+                    // Debug: show what lastActionPlayer contains
+                    buffer.writeString(rightCol, ry++, "DEBUG: lastActionPlayer = " + gameSnapshot.getLastActionPlayer(), TUIRenderer.COLOR_RED);
+                    ry++;
+
+                    // Try to find the player index from the last action player in RANKING (not players list)
+                    for (int i = 0; i < game.getRanking().size(); i++) {
+                        String playerName = game.getRanking().get(i).getKey().getNickname();
+                        buffer.writeString(rightCol, ry++, "DEBUG: Checking ranking " + i + " = " + playerName, TUIRenderer.COLOR_RED);
+                        ry++;
+
+                        if (playerName.equals(gameSnapshot.getLastActionPlayer())) {
+                            currentPlayerIndex = i;
+                            buffer.writeString(rightCol, ry++, "DEBUG: Found match in ranking! currentPlayerIndex = " + i, TUIRenderer.COLOR_RED);
+                            ry++;
+                            break;
+                        }
+                    }
+                } else {
+                    buffer.writeString(rightCol, ry++, "DEBUG: lastActionPlayer is NULL", TUIRenderer.COLOR_RED);
+                    ry++;
+                }
+
+                buffer.writeString(rightCol, ry++, "DEBUG: Final currentPlayerIndex = " + currentPlayerIndex, TUIRenderer.COLOR_RED);
+                ry++;
+
+                buffer.writeString(rightCol, ry++, "DEBUG: About to create DeclareCannonPowerState...", TUIRenderer.COLOR_RED);
+                ry++;
+                buffer.writeString(rightCol, ry++, "DEBUG: piratesCard is " + (piratesCard != null ? "NOT NULL" : "NULL"), TUIRenderer.COLOR_RED);
+                ry++;
+                buffer.writeString(rightCol, ry++, "DEBUG: game is " + (game != null ? "NOT NULL" : "NULL"), TUIRenderer.COLOR_RED);
+                ry++;
+
+                org.example.States.Pirates.DeclareCannonPowerState tempState = new org.example.States.Pirates.DeclareCannonPowerState(game, piratesCard, currentPlayerIndex, piratesCard != null ? piratesCard.getCannonStrength() : 0);
+
+                buffer.writeString(rightCol, ry++, "DEBUG: DeclareCannonPowerState created successfully!", TUIRenderer.COLOR_RED);
+                ry++;
+
+                // Display state information using the temporary state
+                String statusMsg = getCannonPowerStatusMessage(tempState, player);
+                if (!statusMsg.isEmpty()) {
+                    buffer.writeString(rightCol, ry++, statusMsg, TUIRenderer.COLOR_BRIGHT_CYAN);
+                    ry++;
+                }
+                ry = renderCannonPowerDetails(buffer, rightCol, ry, maxY, tempState, player);
+
+            } catch (Exception e) {
+                buffer.writeString(rightCol, ry++, "DEBUG: Error creating temp state: " + e.getMessage(), TUIRenderer.COLOR_RED);
+                ry++;
+            }
         }
     }
 
     private String getCannonPowerStatusMessage(DeclareCannonPowerState cannonState, Player player) {
         Player currentPlayer = cannonState.getCurrentPlayerObject();
-        if (currentPlayer != null && currentPlayer.equals(player)) {
+        // DEBUG: print nicknames and comparison
+        if (currentPlayer != null) {
+            System.out.println("DEBUG: currentPlayer nickname = '" + currentPlayer.getNickname() + "'");
+            System.out.println("DEBUG: player nickname = '" + player.getNickname() + "'");
+            System.out.println("DEBUG: equals? " + currentPlayer.getNickname().equals(player.getNickname()));
+        }
+        if (currentPlayer != null && currentPlayer.getNickname().equals(player.getNickname())) {
             double currentPower = cannonState.getCannonPower();
             double enemyPower = cannonState.getCannonPowerEnemy();
             return String.format("🎯 YOUR TURN: Select cannons and batteries! Current power: %.1f vs Enemy: %d",
@@ -133,17 +265,17 @@ public class DeclareCannonPowerStatePiratesTUIView implements StateTUIView {
         } else if (currentPlayer != null) {
             return "⏳ Waiting for " + currentPlayer.getNickname() + " to declare cannon power...";
         }
-        return "";
+        return "⏳ Waiting for player to declare cannon power...";
     }
 
     private int renderCardFromSnapshot(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY) {
         AdventureCardData cardData = gameSnapshot.getPiratesCard();
         if (cardData != null && "Pirates".equals(cardData.getCardType())) {
             Pirates tempCard = new Pirates(
-                    cardData.getCannonStrength() != null ? cardData.getCannonStrength() : 0,
-                    cardData.getCredit() != null ? cardData.getCredit() : 0,
+                    cardData.getCannonStrength() != null ? cardData.getCannonStrength().intValue() : 0,
+                    cardData.getCredit() != null ? cardData.getCredit().intValue() : 0,
                     new ArrayList<>(),
-                    cardData.getLostDays() != null ? cardData.getLostDays() : 0,
+                    cardData.getLostDays() != null ? cardData.getLostDays().intValue() : 0,
                     cardData.getId(),
                     cardData.getLevel()
             );
@@ -178,8 +310,6 @@ public class DeclareCannonPowerStatePiratesTUIView implements StateTUIView {
 
     private int renderCannonPowerDetails(TUIScreenBuffer buffer, int startX, int currentY, int maxY,
                                          DeclareCannonPowerState cannonState, Player player) {
-        if (currentY >= maxY - 15) return currentY;
-
         buffer.writeString(startX, currentY++, "🔫 Cannon Power Configuration:", TUIRenderer.COLOR_BRIGHT_PURPLE);
         currentY++;
 
