@@ -162,7 +162,7 @@ public class GUIController implements ViewController, PropertyChangeListener {
     // Campi FXML per i file delle carte
     @FXML private ImageView cardImageView;
     @FXML private GridPane playerShipGrid;
-    
+
     // Bottoni per le carte
     @FXML private Button landButton;
     @FXML private Button chooseCabinButton;
@@ -418,15 +418,6 @@ public class GUIController implements ViewController, PropertyChangeListener {
             }
         } catch (Exception e) {
             displayError("Error sending cannon selection: " + e.getMessage());
-        }
-    }
-
-    // --- DrawCard Initialization Hook ---
-    @Override
-    public void initializeDrawCard() {
-        // ... existing code ...
-        if (isSmugglersCard(currentSnapshot)) {
-            updateSmugglersCardView();
         }
     }
 
@@ -1645,7 +1636,7 @@ public class GUIController implements ViewController, PropertyChangeListener {
                                 try {
                                     Thread.sleep(1000);
                                     if (game != null && game.getCurrState() != null) {
-        String state = game.getCurrState().stateToString();
+                                        String state = game.getCurrState().stateToString();
                                         if (state.toLowerCase().contains("ship") && state.toLowerCase().contains("building")) {
                                             Platform.runLater(this::showShipBuilding);
                                         }
@@ -1656,23 +1647,23 @@ public class GUIController implements ViewController, PropertyChangeListener {
                             }).start();
                         });
                     }
-                break;
+                    break;
 
                 case "playerAction":
                     handlePlayerAction(evt);
                     updateWaitingRoomInfo();
-                break;
+                    break;
 
                 case "shipUpdated":
                     handleShipUpdated(evt);
-                break;
+                    break;
 
                 case "componentsUpdated":
                     if (isShipBuildingInitialized) {
                         refreshFullStateFromServer();
                     }
                     displayMessage("Available components updated");
-                break;
+                    break;
 
                 case "componentBooked":
                     if (isShipBuildingInitialized) {
@@ -1688,9 +1679,9 @@ public class GUIController implements ViewController, PropertyChangeListener {
                     }
                     break;
 
-            default:
+                default:
                     updateWaitingRoomInfo();
-                break;
+                    break;
             }
         } catch (Exception e) {
             displayError("Error handling property change event: " + e.getMessage());
@@ -1772,7 +1763,7 @@ public class GUIController implements ViewController, PropertyChangeListener {
                     bookComponentButton.setDisable(true);
 
                     displayMessage("ERROR CORRECTION: Use 'Remove' to select incorrect components. Click 'Ready' when ship is valid.");
-                    } else {
+                } else {
                     // Normal phase
                     removeButton.setDisable(true);
                     removeButton.setVisible(true);
@@ -1786,9 +1777,9 @@ public class GUIController implements ViewController, PropertyChangeListener {
                     leaveComponentButton.setDisable(componentInHand == null);
                     bookComponentButton.setDisable(componentInHand == null);
                 }
-                }
-            });
-        }
+            }
+        });
+    }
 
     private List<String> cardMessages = new ArrayList<>();
     private Timer cardCollectionTimer;
@@ -3342,7 +3333,7 @@ public class GUIController implements ViewController, PropertyChangeListener {
     @FXML
     private void handleBookComponent() {
         // Strictly disable book during error correction
-            if (inErrorCorrection) {
+        if (inErrorCorrection) {
             displayMessage("You cannot book a component during error correction. Use Remove mode to remove incorrect components.");
             return;
         }
@@ -3869,7 +3860,7 @@ public class GUIController implements ViewController, PropertyChangeListener {
                             Platform.runLater(() -> {
                                 // Controlla se c'è una carta attiva nello snapshot
                                 org.example.Network.DTO.AdventureCardData activeCard = null;
-                                
+
                                 // Controlla tutti i possibili tipi di carta
                                 if (snapshot.getAbandonedShipCard() != null) {
                                     activeCard = snapshot.getAbandonedShipCard();
@@ -3896,7 +3887,7 @@ public class GUIController implements ViewController, PropertyChangeListener {
                                 if (activeCard != null) {
                                     int cardId = activeCard.getId();
                                     displayMessage("Drew card with ID: " + cardId);
-                                    
+
                                     String fxmlFile = "/c_" + cardId + "View.fxml";
                                     try {
                                         FXMLLoader loader = new FXMLLoader(getClass().getResource(fxmlFile));
@@ -3956,8 +3947,8 @@ public class GUIController implements ViewController, PropertyChangeListener {
                                     displayMessage("Card drawn but no active card found in snapshot");
                                 }
                             });
-            }
-        } catch (Exception e) {
+                        }
+                    } catch (Exception e) {
                         Platform.runLater(() -> {
                             displayError("Error checking for drawn card: " + e.getMessage());
                             e.printStackTrace();
@@ -3975,17 +3966,7 @@ public class GUIController implements ViewController, PropertyChangeListener {
     @FXML
     public void onLandShip(ActionEvent event) {}
     @FXML
-    public void onReady(ActionEvent event) {}
-    @FXML
     public void onChooseCabin(ActionEvent event) {}
-    @FXML
-    public void onQuit(ActionEvent event) {}
-    @FXML
-    public void onPass(ActionEvent event) {}
-    @FXML
-    public void onAddCargo(ActionEvent event) {}
-    @FXML
-    public void onRemoveCargo(ActionEvent event) {}
     @FXML
     public void onLandStation(ActionEvent event) {}
     @FXML
@@ -4008,14 +3989,6 @@ public class GUIController implements ViewController, PropertyChangeListener {
     public void onRemoveAstronaut(ActionEvent event) {}
     @FXML
     public void onAddAstronaut(ActionEvent event) {}
-    @FXML
-    public void onChooseBattery(ActionEvent event) {}
-    @FXML
-    public void onDeclareCannon(ActionEvent event) {}
-    @FXML
-    public void onRemoveBattery(ActionEvent event) {}
-    @FXML
-    public void onAddBattery(ActionEvent event) {}
 
     private Game fetchGameFromServer(String gameName) {
         // TODO: Implement actual fetching logic if available
