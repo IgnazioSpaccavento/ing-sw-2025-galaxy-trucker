@@ -4,7 +4,6 @@ import org.example.AdventureCard.AdventureCard;
 import org.example.AdventureCard.CombatZone;
 import org.example.Components.*;
 import org.example.DataStructures.MutablePair;
-import org.example.EnumerationType.ConnectionType;
 import org.example.Game;
 import org.example.Network.DTO.AdventureCardData;
 import org.example.Network.DTO.GameStateSnapshot;
@@ -13,14 +12,11 @@ import org.example.Player;
 import org.example.States.CombatZone.CombatZoneState;
 
 import java.awt.*;
-import java.beans.PropertyChangeListener;
-import java.beans.PropertyChangeSupport;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 
 public class DeclareEnginePowerState extends CombatZoneState {
-    private final PropertyChangeSupport support = new PropertyChangeSupport(this);
     public final HashMap<Player, List<MutablePair<BatteryComponent, Integer>>> battery;
     public final HashMap<Player, List<DoubleEngine>> engine;
     public final HashMap<Player, Integer> power;
@@ -48,10 +44,6 @@ public class DeclareEnginePowerState extends CombatZoneState {
             card.setPlayerTwo(getLessEnginePower());
             card.nextState();
         }
-    }
-
-    public void addPropertyChangeListener(PropertyChangeListener listener) {
-        support.addPropertyChangeListener(listener);
     }
 
     @Override
@@ -106,7 +98,6 @@ public class DeclareEnginePowerState extends CombatZoneState {
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "chooseBattery");
-        support.firePropertyChange("batteryChosen", null, batteryComponent);
     }
 
     @Override
@@ -138,7 +129,6 @@ public class DeclareEnginePowerState extends CombatZoneState {
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "chooseDoubleEngine");
-        support.firePropertyChange("engineToggled", null, engineComponent);
     }
 
     @Override
@@ -179,7 +169,6 @@ public class DeclareEnginePowerState extends CombatZoneState {
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "readyForSpeed");
-        support.firePropertyChange("speedReady", null, player);
     }
 
     private Player getLessEnginePower() {

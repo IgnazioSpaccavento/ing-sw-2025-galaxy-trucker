@@ -1,19 +1,20 @@
 package org.example.States;
 
 import org.example.AdventureCard.AdventureCard;
-import org.example.AdventureCard.Epidemic;
 import org.example.AdventureCard.StarDust;
 import org.example.Components.*;
 import org.example.Game;
 import org.example.GameState;
+import org.example.Network.DTO.AdventureCardDataFactory;
 import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Player;
 
 import java.awt.*;
+import java.util.ArrayList;
 import java.util.List;
 
 public class StarDustState extends GameState {
-    List<Player> readyPlayers;
+    List<Player> readyPlayers = new ArrayList<>();
     private final StarDust card;
 
     public StarDustState(Game game, StarDust card) {
@@ -43,7 +44,9 @@ public class StarDustState extends GameState {
 
     @Override
     public void populateStateSnapshot(GameStateSnapshot snapshot) {
-
+        if (snapshot != null && card != null) {
+            snapshot.setStarDustCard(AdventureCardDataFactory.createAdventureCardData(card));
+        }
     }
 
     @Override

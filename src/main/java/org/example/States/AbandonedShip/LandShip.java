@@ -1,8 +1,6 @@
 package org.example.States.AbandonedShip;
 
 import java.awt.Color;
-import java.beans.PropertyChangeListener;
-import java.beans.PropertyChangeSupport;
 import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
@@ -15,14 +13,12 @@ import org.example.Components.CargoHold;
 import org.example.Components.DoubleCannon;
 import org.example.Components.DoubleEngine;
 import org.example.Game;
-import org.example.GameState;
 import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Player;
 import org.example.Network.DTO.AdventureCardData;
 import org.example.Network.DTO.AdventureCardDataFactory;
 
 public class LandShip extends AbandonedShipState {
-    private final PropertyChangeSupport support = new PropertyChangeSupport(this);
     private int currentPlayer;
     private final List<Player> passPlayer;
 
@@ -36,10 +32,6 @@ public class LandShip extends AbandonedShipState {
         if (currentPlayer >= game.getRanking().size()) {
             card.nextState();
         }
-    }
-
-    public void addPropertyChangeListener(PropertyChangeListener listener) {
-        support.addPropertyChangeListener(listener);
     }
 
     @Override
@@ -86,7 +78,6 @@ public class LandShip extends AbandonedShipState {
         game.forceSnapshotUpdate(player.getNickname(), "landShip");
 
         setNextState();
-        support.firePropertyChange("playerLanded", null, player);
     }
 
     @Override
@@ -122,7 +113,6 @@ public class LandShip extends AbandonedShipState {
             card.nextState();
         }
 
-        support.firePropertyChange("playerPassed", null, player);
     }
 
     private void moveToNextPlayer() {

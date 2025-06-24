@@ -2,8 +2,6 @@ package org.example.States.MeteorSwarm;
 
 import java.awt.Color;
 import java.awt.Point;
-import java.beans.PropertyChangeListener;
-import java.beans.PropertyChangeSupport;
 import java.util.List;
 
 import org.example.AdventureCard.AdventureCard;
@@ -26,7 +24,6 @@ import org.example.Player;
 import org.example.Ship.Ship;
 
 public class DefendBigMeteor extends MeteorSwarmState{
-    private final PropertyChangeSupport support = new PropertyChangeSupport(this);
     private final Direction direction;
     private final MeteorSwarm card;
     private int diceResult;
@@ -38,10 +35,6 @@ public class DefendBigMeteor extends MeteorSwarmState{
         super(game);
         this.direction = direction;
         this.card = card;
-    }
-
-    public void addPropertyChangeListener(PropertyChangeListener listener) {
-        support.addPropertyChangeListener(listener);
     }
 
     @Override
@@ -83,10 +76,8 @@ public class DefendBigMeteor extends MeteorSwarmState{
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "readyBigMeteorDefense");
-        support.firePropertyChange("playerReady", null, player);
     }
 
-    // The player doesn't want to use the previously selected battery component
     @Override
     public void pass(Player player){
         int playerIndex = game.getPlayerIndex(player);

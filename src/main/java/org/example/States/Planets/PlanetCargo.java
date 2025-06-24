@@ -2,8 +2,6 @@ package org.example.States.Planets;
 
 import java.awt.Color;
 import java.awt.Point;
-import java.beans.PropertyChangeListener;
-import java.beans.PropertyChangeSupport;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -25,17 +23,12 @@ import org.example.Player;
 import org.example.States.DrawCardState;
 
 public class PlanetCargo extends PlanetsState{
-    private final PropertyChangeSupport support = new PropertyChangeSupport(this);
     private final List<Player> readyPlayer;
 
     public PlanetCargo(Game game, Planets card) {
         super(game, card);
         this.readyPlayer = new ArrayList<>();
         this.card = card;
-    }
-
-    public void addPropertyChangeListener(PropertyChangeListener listener) {
-        support.addPropertyChangeListener(listener);
     }
 
     @Override
@@ -78,7 +71,6 @@ public class PlanetCargo extends PlanetsState{
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "addCargo");
-        support.firePropertyChange("cargoAdded", null, new Object[]{player, color, cargoHold});
 
     }
 
@@ -101,7 +93,6 @@ public class PlanetCargo extends PlanetsState{
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "removeCargo");
-        support.firePropertyChange("cargoRemoved", null, new Object[]{player, color, cargoHold});
 
     }
 
@@ -130,7 +121,6 @@ public class PlanetCargo extends PlanetsState{
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "readyPlanetCargo");
-        support.firePropertyChange("playerReady", null, player);
     }
 
     @Override

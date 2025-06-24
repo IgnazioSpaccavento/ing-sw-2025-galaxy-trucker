@@ -29,13 +29,11 @@ import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Player;
 
 public class SmallCannonFireState extends PiratesState{
-    private final PropertyChangeSupport support = new PropertyChangeSupport(this);
     private final Pirates card;
     private final int currentPlayer;
     private final CannonFire cannonFire;
     private List<List<Point>> shipPart;
     private boolean chooseShipPart = false;
-    private int lostDays;
 
     public SmallCannonFireState(Game game, Pirates card, int currentPlayer, CannonFire cannonFire) {
         super(game);
@@ -43,10 +41,6 @@ public class SmallCannonFireState extends PiratesState{
         this.card = card;
         this.currentPlayer = currentPlayer;
         this.cannonFire = cannonFire;
-    }
-
-    public void addPropertyChangeListener(PropertyChangeListener listener) {
-        support.addPropertyChangeListener(listener);
     }
 
     @Override
@@ -67,7 +61,6 @@ public class SmallCannonFireState extends PiratesState{
             game.notifyAllViews("playerAction", player.getNickname(), "throwDices", "Dice thrown: " + card.getDices());
         });
         game.forceSnapshotUpdate(player.getNickname(), "throwDices");
-        support.firePropertyChange(null, null, null);
     }
 
     @Override
@@ -88,7 +81,6 @@ public class SmallCannonFireState extends PiratesState{
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "acceptCannonHit");
-        support.firePropertyChange(null, null, null);
     }
 
 
@@ -125,7 +117,6 @@ public class SmallCannonFireState extends PiratesState{
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "activateShield");
-        support.firePropertyChange("shieldActivated", null, new Object[]{player, battery});
     }
 
     @Override
@@ -146,7 +137,6 @@ public class SmallCannonFireState extends PiratesState{
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "choosePartShip");
-        support.firePropertyChange("shipPartChosen", null, new Object[]{player, choice});
     }
 
     @Override
@@ -165,13 +155,11 @@ public class SmallCannonFireState extends PiratesState{
                 snapshot.setPiratesCard(cardData);
             }
 
-            snapshot.setLostDays(getLostDays());
             long endTime = System.currentTimeMillis();
             System.out.println("SERVER: SmallCannonFireState snapshot populated in " + (endTime - startTime) + "ms");
 
         } catch (Exception e) {
             System.err.println("Errore nel popolare SmallCannonFireState snapshot: " + e.getMessage());
-            e.printStackTrace();
         }
     }
 
@@ -371,5 +359,4 @@ public class SmallCannonFireState extends PiratesState{
     @Override
     public void throwComponent(Player player) {throw new IllegalStateException("Wrong State");}
 
-    public int getLostDays() { return lostDays; }
 }

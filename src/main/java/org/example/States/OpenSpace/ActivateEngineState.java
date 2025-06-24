@@ -1,8 +1,6 @@
 package org.example.States.OpenSpace;
 
 import java.awt.Color;
-import java.beans.PropertyChangeListener;
-import java.beans.PropertyChangeSupport;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -15,7 +13,6 @@ import org.example.Components.CargoHold;
 import org.example.Components.DoubleCannon;
 import org.example.Components.DoubleEngine;
 import org.example.DataStructures.MutablePair;
-import org.example.EnumerationType.ConnectionType;
 import org.example.Game;
 import org.example.Network.DTO.AdventureCardData;
 import org.example.Network.DTO.GameStateSnapshot;
@@ -23,7 +20,6 @@ import org.example.Network.DTO.AdventureCardDataFactory;
 import org.example.Player;
 
 public class ActivateEngineState extends OpenSpaceState{
-    private final PropertyChangeSupport support = new PropertyChangeSupport(this);
     private final OpenSpace card;
     private final HashMap<Player, List<MutablePair<BatteryComponent, Integer>>> battery;
     private final HashMap<Player, List<DoubleEngine>> engine;
@@ -62,10 +58,6 @@ public class ActivateEngineState extends OpenSpaceState{
         }
     }
 
-    public void addPropertyChangeListener(PropertyChangeListener listener, BatteryComponent battery) {
-        support.addPropertyChangeListener(listener);
-    }
-
     @Override
     public void chooseDoubleEngine(Player player, DoubleEngine engineComponent){
         if(ready.contains(player)){
@@ -91,7 +83,6 @@ public class ActivateEngineState extends OpenSpaceState{
             game.notifyAllViews("playerAction", player.getNickname(), "chooseDoubleEngine", "Engine selection updated");
         });
         game.forceSnapshotUpdate(player.getNickname(), "chooseDoubleEngine");
-        support.firePropertyChange("engineSelectionChanged", null, new Object[]{player, engineComponent});
     }
 
     @Override
@@ -119,7 +110,6 @@ public class ActivateEngineState extends OpenSpaceState{
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "chooseBattery");
-        support.firePropertyChange("batterySelectionChanged", null, new Object[]{player, batteryComponent});
     }
 
     @Override
@@ -150,7 +140,6 @@ public class ActivateEngineState extends OpenSpaceState{
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "readyEngineActivation");
-        support.firePropertyChange("playerReady", null, player);
     }
 
     private void finishEngineActivation() {

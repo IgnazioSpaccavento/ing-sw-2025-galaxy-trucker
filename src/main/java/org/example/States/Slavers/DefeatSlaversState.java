@@ -1,8 +1,6 @@
 package org.example.States.Slavers;
 
 import java.awt.Color;
-import java.beans.PropertyChangeListener;
-import java.beans.PropertyChangeSupport;
 import java.util.List;
 
 import org.example.AdventureCard.AdventureCard;
@@ -19,7 +17,6 @@ import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Player;
 
 public class DefeatSlaversState extends SlaversState{
-    private final PropertyChangeSupport support = new PropertyChangeSupport(this);
     private final int lostAstronauts;
     private final Slavers card;
     private int removedAstronauts = 0;
@@ -35,10 +32,6 @@ public class DefeatSlaversState extends SlaversState{
         } else {
             this.lostAstronauts = numAstronautPlayer;
         }
-    }
-
-    public void addPropertyChangeListener(PropertyChangeListener listener) {
-        support.addPropertyChangeListener(listener);
     }
 
     @Override
@@ -58,7 +51,6 @@ public class DefeatSlaversState extends SlaversState{
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "removeAstronaut");
-        support.firePropertyChange("astronautRemoved", null, cabin);
     }
 
     @Override
@@ -81,7 +73,6 @@ public class DefeatSlaversState extends SlaversState{
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "addAstronaut");
-        support.firePropertyChange("astronautAdded", null, cabin);
     }
 
     @Override
@@ -105,7 +96,6 @@ public class DefeatSlaversState extends SlaversState{
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "confirmAstronautLosses");
-        support.firePropertyChange("astronautLossesConfirmed", null, player);
     }
 
     @Override
@@ -117,10 +107,8 @@ public class DefeatSlaversState extends SlaversState{
     public void populateStateSnapshot(GameStateSnapshot snapshot) {
         long startTime = System.currentTimeMillis();
         try {
-            // Aggiorna il timestamp dello snapshot
             snapshot.setTimestamp(startTime);
 
-            // Popola i dati della carta direttamente nel GameStateSnapshot
             if (card != null) {
                 AdventureCardData cardData = AdventureCardDataFactory.createAdventureCardData(card);
                 snapshot.setSlaversCard(cardData);
@@ -134,11 +122,9 @@ public class DefeatSlaversState extends SlaversState{
 
         } catch (Exception e) {
             System.err.println("Errore nel popolare DefeatSlaversState snapshot: " + e.getMessage());
-            e.printStackTrace();
         }
     }
 
-    // Metodi pubblici per permettere alla View di ottenere informazioni sullo stato
     public int getCurrentPlayer() {
         return currentPlayer;
     }

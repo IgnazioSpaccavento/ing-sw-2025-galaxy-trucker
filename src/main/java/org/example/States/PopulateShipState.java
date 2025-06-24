@@ -2,8 +2,6 @@ package org.example.States;
 
 import java.awt.Color;
 import java.awt.Point;
-import java.beans.PropertyChangeListener;
-import java.beans.PropertyChangeSupport;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -27,15 +25,10 @@ import org.example.Network.DTO.PopulateShipStateSnapshot;
 import org.example.Player;
 
 public class PopulateShipState extends GameState {
-    private final PropertyChangeSupport support = new PropertyChangeSupport(this);
     List<Player> playersReady = new ArrayList<>();
 
     public PopulateShipState(Game game){
         super(game);
-    }
-
-    public void addPropertyChangeListener(PropertyChangeListener listener) {
-        support.addPropertyChangeListener(listener);
     }
 
     @Override
@@ -81,7 +74,6 @@ public class PopulateShipState extends GameState {
         game.notifyAllViews("playerAction", player.getNickname(), "chooseCabine", "Cabin at (" + x + "," + y + ") modified");
         game.notifyAllViews("shipUpdated", player.getNickname());
         game.forceSnapshotUpdate(player.getNickname(), "chooseCabine");
-        support.firePropertyChange("cabinModified", null, cabin);
     }
 
     private boolean hasBrownVitalSupport(Player player, int x, int y) {
@@ -129,7 +121,6 @@ public class PopulateShipState extends GameState {
 
             }
         }
-        support.firePropertyChange("playerReady", null, player);
     }
 
     @Override

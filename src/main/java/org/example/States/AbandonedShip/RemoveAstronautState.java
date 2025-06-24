@@ -1,8 +1,6 @@
 package org.example.States.AbandonedShip;
 
 import java.awt.Color;
-import java.beans.PropertyChangeListener;
-import java.beans.PropertyChangeSupport;
 import java.util.HashMap;
 import java.util.List;
 
@@ -20,7 +18,6 @@ import org.example.Network.DTO.AdventureCardData;
 import org.example.Network.DTO.AdventureCardDataFactory;
 
 public class RemoveAstronautState extends AbandonedShipState {
-    private final PropertyChangeSupport support = new PropertyChangeSupport(this);
     private int astronautRemoved;
     private final HashMap<Cabine, Integer> tempAstronauts;
 
@@ -29,10 +26,6 @@ public class RemoveAstronautState extends AbandonedShipState {
         this.card = card;
         astronautRemoved = 0;
         tempAstronauts = new HashMap<>();
-    }
-
-    public void addPropertyChangeListener(PropertyChangeListener listener) {
-        support.addPropertyChangeListener(listener);
     }
 
     @Override
@@ -81,7 +74,6 @@ public class RemoveAstronautState extends AbandonedShipState {
         game.forceSnapshotUpdate(player.getNickname(), "confirmAstronautRemoval");
 
         card.nextState();
-        support.firePropertyChange("missionCompleted", null, player);
     }
 
     @Override
@@ -106,7 +98,6 @@ public class RemoveAstronautState extends AbandonedShipState {
             game.notifyAllViews("playerAction", player.getNickname(), "chooseCabine", "Astronaut selection updated");
         });
         game.forceSnapshotUpdate(player.getNickname(), "chooseCabine");
-        support.firePropertyChange("cabineChosen", null, cabine);
     }
 
     @Override

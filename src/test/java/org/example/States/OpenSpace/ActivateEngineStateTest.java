@@ -217,14 +217,6 @@ public class ActivateEngineStateTest {
     }
 
     @Test
-    void testAddPropertyChangeListener() {
-        BatteryComponent battery = (BatteryComponent) player2.getShip().getComponent(9, 5);
-
-        // This should not throw any exception
-        assertDoesNotThrow(() -> state.addPropertyChangeListener(null, battery));
-    }
-
-    @Test
     void testAllPlayersReadyTransitionsState() {
         // Make all players ready
         state.ready(player1);

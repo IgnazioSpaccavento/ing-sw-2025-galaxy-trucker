@@ -1,8 +1,6 @@
 package org.example.States.AbandonedStation;
 
 import java.awt.Color;
-import java.beans.PropertyChangeListener;
-import java.beans.PropertyChangeSupport;
 import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
@@ -20,7 +18,6 @@ import org.example.Network.DTO.AdventureCardDataFactory;
 import org.example.Player;
 
 public class LandStation extends AbandonedStationState {
-    private final PropertyChangeSupport support = new PropertyChangeSupport(this);
     private final AbandonedStation card;
     private final Deque<Integer> enoughAstroPlayers;
     private List<Player> playersWhoPassed;
@@ -37,10 +34,6 @@ public class LandStation extends AbandonedStationState {
         for(Integer i : enoughAstroPlayers){
             enoughAstroNicknames.add(game.getRanking().get(i).getKey().getNickname());
         }
-    }
-
-    public void addPropertyChangeListener(PropertyChangeListener listener) {
-        support.addPropertyChangeListener(listener);
     }
 
     @Override
@@ -89,7 +82,6 @@ public class LandStation extends AbandonedStationState {
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "landAtStation");
-        support.firePropertyChange("stationLanded", null, player);
     }
 
 
@@ -113,7 +105,6 @@ public class LandStation extends AbandonedStationState {
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "skipStation");
-        support.firePropertyChange("stationSkipped", null, player);
     }
 
     public int getCurrentPlayerTurn() {

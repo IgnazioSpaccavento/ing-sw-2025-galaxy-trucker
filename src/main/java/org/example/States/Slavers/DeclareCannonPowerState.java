@@ -2,8 +2,6 @@ package org.example.States.Slavers;
 
 import java.awt.Color;
 import java.awt.Point;
-import java.beans.PropertyChangeListener;
-import java.beans.PropertyChangeSupport;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -24,7 +22,6 @@ import org.example.Network.DTO.AdventureCardDataFactory;
 import org.example.Player;
 
 public class DeclareCannonPowerState extends SlaversState {
-    private final PropertyChangeSupport support = new PropertyChangeSupport(this);
     private final Slavers card;
     private double cannonPower;
     private final int cannonPowerEnemy;
@@ -37,10 +34,6 @@ public class DeclareCannonPowerState extends SlaversState {
         this.card = card;
         this.cannonPowerEnemy = cannonPowerEnemy;
         this.currentPlayer = currentPlayer;
-    }
-
-    public void addPropertyChangeListener(PropertyChangeListener listener) {
-        support.addPropertyChangeListener(listener);
     }
 
     @Override
@@ -89,7 +82,6 @@ public class DeclareCannonPowerState extends SlaversState {
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "chooseBattery");
-        support.firePropertyChange("batteryChosen", null, battery);
     }
 
     @Override
@@ -138,7 +130,6 @@ public class DeclareCannonPowerState extends SlaversState {
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "declareDoubleCannon");
-        support.firePropertyChange("cannonDeclared", null, cannonComponent);
     }
 
     @Override
@@ -156,7 +147,6 @@ public class DeclareCannonPowerState extends SlaversState {
         }
 
         game.processPlayerAction(player.getNickname(), "confirmCannonPower", () -> {
-            // Non consumare le batterie per i slavers (diverso dai smugglers)
             cannonPower += player.getShip().getSingleCannonStrength();
             if (cannonPower > 0) {
                 cannonPower += player.getShip().getPurpleAlien();
@@ -180,7 +170,6 @@ public class DeclareCannonPowerState extends SlaversState {
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "confirmCannonPower");
-        support.firePropertyChange("cannonPowerDeclared", null, player);
     }
 
     public double getCannonPower() {

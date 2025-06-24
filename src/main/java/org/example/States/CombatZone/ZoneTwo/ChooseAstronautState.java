@@ -3,7 +3,6 @@ package org.example.States.CombatZone.ZoneTwo;
 import org.example.AdventureCard.AdventureCard;
 import org.example.AdventureCard.CombatZone;
 import org.example.Components.*;
-import org.example.DataStructures.MutablePair;
 import org.example.Game;
 import org.example.Network.DTO.AdventureCardData;
 import org.example.Network.DTO.GameStateSnapshot;
@@ -12,13 +11,10 @@ import org.example.Player;
 import org.example.States.CombatZone.CombatZoneState;
 
 import java.awt.*;
-import java.beans.PropertyChangeListener;
-import java.beans.PropertyChangeSupport;
 import java.util.HashMap;
 import java.util.List;
 
 public class ChooseAstronautState extends CombatZoneState {
-    private final PropertyChangeSupport support = new PropertyChangeSupport(this);
     private final Player playerWeak;
     private Integer astronautRemoved;
     private final HashMap<Cabine, Integer> tempAstronauts;
@@ -30,10 +26,6 @@ public class ChooseAstronautState extends CombatZoneState {
         tempAstronauts = new HashMap<>();
     }
 
-    public void addPropertyChangeListener(PropertyChangeListener listener) {
-        support.addPropertyChangeListener(listener);
-    }
-
     @Override
     public String stateToString(){
         return "Choose Astronaut";
@@ -43,10 +35,8 @@ public class ChooseAstronautState extends CombatZoneState {
     public void populateStateSnapshot(GameStateSnapshot snapshot) {
         long startTime = System.currentTimeMillis();
         try {
-            // Aggiorna il timestamp dello snapshot
             snapshot.setTimestamp(startTime);
 
-            // Popola i dati della carta direttamente nel GameStateSnapshot
             if (card != null) {
                 AdventureCardData cardData = AdventureCardDataFactory.createAdventureCardData(card);
                 snapshot.setCombatZoneCard(cardData);
@@ -78,7 +68,6 @@ public class ChooseAstronautState extends CombatZoneState {
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "finishAstronautRemoval");
-        support.firePropertyChange("astronautRemovalFinished", null, player);
 
     }
 
@@ -94,12 +83,10 @@ public class ChooseAstronautState extends CombatZoneState {
             }
 
             if(cabine.getNumAstronauts() == tempAstronauts.get(cabine)) {
-                // Reset della cabina - rimuovi tutte le selezioni
                 astronautRemoved -= tempAstronauts.get(cabine);
                 tempAstronauts.put(cabine, 0);
                 game.fireTuiMessage(player.getNickname() + " deselected all astronauts from this cabin");
             } else {
-                // Aggiungi un astronauta alla selezione
                 astronautRemoved++;
                 tempAstronauts.put(cabine, tempAstronauts.get(cabine) + 1);
                 game.fireTuiMessage(player.getNickname() + " selected astronaut for removal from cabin");
@@ -110,7 +97,6 @@ public class ChooseAstronautState extends CombatZoneState {
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "selectAstronaut");
-        support.firePropertyChange("astronautSelected", cabine, tempAstronauts.get(cabine));
     }
 
     public Player getPlayerWeak() {

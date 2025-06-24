@@ -16,7 +16,6 @@ import java.beans.PropertyChangeSupport;
 import java.util.List;
 
 public class ChooseToAttackState extends PiratesState{
-    private final PropertyChangeSupport support = new PropertyChangeSupport(this);
     private final Pirates card;
     private final int currentPlayer;
     private final int lostDays;
@@ -28,10 +27,6 @@ public class ChooseToAttackState extends PiratesState{
         this.currentPlayer = currentPlayer;
         this.credit = credit;
         this.lostDays = lostDays;
-    }
-
-    public void addPropertyChangeListener(PropertyChangeListener listener) {
-        support.addPropertyChangeListener(listener);
     }
 
     @Override
@@ -48,7 +43,6 @@ public class ChooseToAttackState extends PiratesState{
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "fleePirates");
-        support.firePropertyChange("piratesFled", null, player);
     }
 
     @Override
@@ -69,7 +63,6 @@ public class ChooseToAttackState extends PiratesState{
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "attackPirates");
-        support.firePropertyChange("piratesAttacked", null, player);
     }
 
     @Override

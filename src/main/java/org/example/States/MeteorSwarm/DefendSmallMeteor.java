@@ -2,8 +2,6 @@ package org.example.States.MeteorSwarm;
 
 import java.awt.Color;
 import java.awt.Point;
-import java.beans.PropertyChangeListener;
-import java.beans.PropertyChangeSupport;
 import java.util.List;
 
 import org.example.AdventureCard.AdventureCard;
@@ -26,7 +24,6 @@ import org.example.Player;
 import org.example.Ship.Ship;
 
 public class DefendSmallMeteor extends MeteorSwarmState {
-    private final PropertyChangeSupport support = new PropertyChangeSupport(this);
     private final Direction direction;
     private int diceResult;
     private int variable;
@@ -38,10 +35,6 @@ public class DefendSmallMeteor extends MeteorSwarmState {
         super(game);
         this.direction = direction;
         this.card = card;
-    }
-
-    public void addPropertyChangeListener(PropertyChangeListener listener) {
-        support.addPropertyChangeListener(listener);
     }
 
     @Override
@@ -86,7 +79,6 @@ public class DefendSmallMeteor extends MeteorSwarmState {
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "readyDefense");
-        support.firePropertyChange("meteorDefenseReady", null, player);
     }
 
     @Override
@@ -114,7 +106,6 @@ public class DefendSmallMeteor extends MeteorSwarmState {
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "takeMeteorDamage");
-        support.firePropertyChange("meteorDamageTaken", null, player);
     }
 
     @Override
@@ -133,8 +124,6 @@ public class DefendSmallMeteor extends MeteorSwarmState {
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "chooseShipPart");
-        support.firePropertyChange("shipPartChosen", null, player);
-
     }
 
     @Override
@@ -159,7 +148,6 @@ public class DefendSmallMeteor extends MeteorSwarmState {
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "activateShield");
-        support.firePropertyChange("shieldActivated", null, player);
     }
 
     public void start(){

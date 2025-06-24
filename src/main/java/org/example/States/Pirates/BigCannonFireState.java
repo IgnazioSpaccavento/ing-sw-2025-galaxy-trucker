@@ -26,22 +26,15 @@ import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Player;
 
 public class BigCannonFireState extends PiratesState {
-    private final PropertyChangeSupport support = new PropertyChangeSupport(this);
     private final Pirates card;
     private final CannonFire cannonFire;
     private List<List<Point>> shipPart;
     private boolean chooseShipPart = false;
-    private int lostDays;
-    private int credit;
 
     public BigCannonFireState(Game game, Pirates card, int currentPlayer, CannonFire cannonFire) {
         super(game);
         this.card = card;
         this.cannonFire = cannonFire;
-    }
-
-    public void addPropertyChangeListener(PropertyChangeListener listener) {
-        support.addPropertyChangeListener(listener);
     }
 
     @Override
@@ -62,7 +55,6 @@ public class BigCannonFireState extends PiratesState {
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "choosePartShip");
-        support.firePropertyChange("shipPartChosen", null, new Object[]{player, choice});
 
     }
 
@@ -88,7 +80,6 @@ public class BigCannonFireState extends PiratesState {
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "throwDices");
-        support.firePropertyChange("diceThrown", null, new Object[]{player, card.getDices()});
     }
 
     private void performCannonAttack(Player player) {
@@ -176,7 +167,6 @@ public class BigCannonFireState extends PiratesState {
 
         } catch (Exception e) {
             System.err.println("Errore nel popolare BigCannonFireState snapshot: " + e.getMessage());
-            e.printStackTrace();
         }
     }
 
@@ -305,6 +295,4 @@ public class BigCannonFireState extends PiratesState {
     @Override
     public void throwComponent(Player player) {throw new IllegalStateException("Wrong State");}
 
-    public int getLostDays() { return lostDays; }
-    public int getCredit() { return credit; }
 }
