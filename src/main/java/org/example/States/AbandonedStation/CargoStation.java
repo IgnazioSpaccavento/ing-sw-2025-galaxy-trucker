@@ -37,7 +37,7 @@ public class CargoStation extends AbandonedStationState {
 
     @Override
     public void ready(Player player) {
-        if(!allowedToChoose(player, getLandingPlayer()))
+        if(!allowedToChoose(player, card.getCurrentLandingPlayer()))
             throw new IllegalStateException("Not your turn!");
 
         game.processPlayerAction(player.getNickname(), "finishCargoManagement", () -> {

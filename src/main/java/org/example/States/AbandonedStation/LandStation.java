@@ -79,6 +79,7 @@ public class LandStation extends AbandonedStationState {
 
         game.processPlayerAction(player.getNickname(), "landAtStation", () -> {
             setLandingPlayer(game.getPlayerIndex(player));
+            card.setCurrentLandingPlayer(game.getPlayerIndex(player));
 
             game.fireTuiMessage(player.getNickname() + " has landed at the abandoned station!");
             game.notifyAllViews("playerAction", player.getNickname(), "landAtStation",

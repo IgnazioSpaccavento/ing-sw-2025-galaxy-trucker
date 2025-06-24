@@ -20,7 +20,12 @@ public class AbandonedStation extends AdventureCard {
     private final List<Color> cargos ;
     private final Deque<GameState> phases;
     private final Deque<Integer> enoughAstroPlayers;
-    
+    private int currentLandingPlayer = -1;
+
+    public void setCurrentLandingPlayer(int player) { this.currentLandingPlayer = player; }
+    public int getCurrentLandingPlayer() { return this.currentLandingPlayer; }
+
+
     public AbandonedStation(int neededAstros, int lostDays, List<Color> cargos, int id, int level){
         super(id, level);
         this.neededAstros = neededAstros;
