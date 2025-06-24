@@ -87,7 +87,7 @@ public class DefeatSlaversStateTUIView implements StateTUIView {
             defeatState = (DefeatSlaversState) game.getCurrState();
 
         int cardHeight = 0;
-        if (gameSnapshot != null && gameSnapshot.getSmugglersCard() != null) {
+        if (gameSnapshot != null && gameSnapshot.getSlaversCard() != null) {
             cardHeight = renderCardFromSnapshot(buffer, rightCol, ry, maxY);
             ry += cardHeight;
         }
@@ -111,6 +111,12 @@ public class DefeatSlaversStateTUIView implements StateTUIView {
             Player currentPlayer = defeatState.getCurrentPlayerObject();
             if (currentPlayer != null) {
                 buffer.writeString(rightCol, ry++, "🎯 " + currentPlayer.getNickname() + "'s turn", TUIRenderer.COLOR_BRIGHT_YELLOW);
+                ry++;
+            }
+        } else if (gameSnapshot != null && "DefeatSlaversState".equals(gameSnapshot.getStateName())) {
+            // Multiplayer: use lastActionPlayer for turn indicator
+            if (gameSnapshot.getLastActionPlayer() != null) {
+                buffer.writeString(rightCol, ry++, "🎯 " + gameSnapshot.getLastActionPlayer() + "'s turn", TUIRenderer.COLOR_BRIGHT_YELLOW);
                 ry++;
             }
         }

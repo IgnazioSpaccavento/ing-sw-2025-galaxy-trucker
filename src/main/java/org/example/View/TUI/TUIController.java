@@ -50,7 +50,7 @@ public class TUIController implements ViewController {
         this.commandHistory = new ArrayList<>();
         this.historyIndex = -1;
         this.currentInputBuffer = "";
-        
+
         initializeJLine();
 
         // Su Windows, inizializza ottimizzazioni specifiche
@@ -162,8 +162,8 @@ public class TUIController implements ViewController {
 
             // Ottiene le dimensioni del terminale da JLine
             int[] terminalSize = getTerminalSize();
-            int width = terminalSize[0];
-            int height = terminalSize[1] - 1; // -1 per la barra di input
+            int width = TUIRenderer.DEFAULT_WIDTH; // Forza le dimensioni di default
+            int height = TUIRenderer.DEFAULT_HEIGHT; // Forza le dimensioni di default
 
             // Su Windows, applica ottimizzazioni aggiuntive
             if (IS_WINDOWS && terminal != null) {
@@ -427,17 +427,17 @@ public class TUIController implements ViewController {
                 // Fallback al sistema standard
                 result = getStandardInput(finalPrompt, inputBuffer);
             }
-            
+
             // Aggiungi il comando alla cronologia se non è vuoto
             if (result != null && !result.trim().isEmpty()) {
                 addToHistory(result);
             }
-            
+
             // Segnala al renderer che è avvenuto un input per attivare il debouncing
             if (renderer != null) {
                 renderer.notifyUserInput();
             }
-            
+
             return result;
         } catch (Exception e) {
             System.err.println("Error reading input: " + e.getMessage());
@@ -461,7 +461,7 @@ public class TUIController implements ViewController {
         try {
             // Reset della navigazione cronologia all'inizio di un nuovo input
             resetHistoryNavigation();
-            
+
             while (true) {
                 // Aggiorna il renderer con il contenuto corrente e lo stato di navigazione
                 if (renderer != null) {
@@ -533,7 +533,7 @@ public class TUIController implements ViewController {
             int ch1 = terminal.reader().read();
             if (ch1 == '[') {
                 int ch2 = terminal.reader().read();
-                
+
                 switch (ch2) {
                     case 'A': // Freccia SU
                         return navigateHistoryUp(currentInput.toString());
@@ -603,22 +603,22 @@ public class TUIController implements ViewController {
         if (command == null || command.trim().isEmpty()) {
             return;
         }
-        
+
         String trimmedCommand = command.trim();
-        
+
         // Non aggiungere duplicati consecutivi
         if (!commandHistory.isEmpty() && trimmedCommand.equals(commandHistory.get(commandHistory.size() - 1))) {
             return;
         }
-        
+
         // Aggiunge il comando alla cronologia
         commandHistory.add(trimmedCommand);
-        
+
         // Mantiene la dimensione massima della cronologia
         if (commandHistory.size() > MAX_HISTORY_SIZE) {
             commandHistory.remove(0);
         }
-        
+
         // Reset dell'indice di navigazione
         historyIndex = -1;
         currentInputBuffer = "";
@@ -631,7 +631,7 @@ public class TUIController implements ViewController {
         if (commandHistory.isEmpty()) {
             return currentInput;
         }
-        
+
         // Se siamo all'inizio della navigazione, salva l'input corrente
         if (historyIndex == -1) {
             currentInputBuffer = currentInput;
@@ -639,7 +639,7 @@ public class TUIController implements ViewController {
         } else if (historyIndex > 0) {
             historyIndex--;
         }
-        
+
         return commandHistory.get(historyIndex);
     }
 
@@ -650,7 +650,7 @@ public class TUIController implements ViewController {
         if (commandHistory.isEmpty() || historyIndex == -1) {
             return currentInput;
         }
-        
+
         if (historyIndex < commandHistory.size() - 1) {
             historyIndex++;
             return commandHistory.get(historyIndex);
@@ -772,16 +772,16 @@ public class TUIController implements ViewController {
             displayMessage("Nessun comando nella cronologia.");
             return;
         }
-        
+
         displayMessage("📖 Cronologia comandi (ultimi " + Math.min(10, commandHistory.size()) + "):");
-        
+
         // Mostra gli ultimi 10 comandi
         int start = Math.max(0, commandHistory.size() - 10);
         for (int i = start; i < commandHistory.size(); i++) {
             String command = commandHistory.get(i);
             displayMessage("  " + (i + 1) + ") " + command);
         }
-        
+
         displayMessage("💡 Usa ↑/↓ per navigare nella cronologia durante l'input");
     }
 
@@ -790,21 +790,21 @@ public class TUIController implements ViewController {
      */
     public boolean handleSpecialCommands(String input) {
         if (input == null) return false;
-        
+
         String trimmedInput = input.trim().toLowerCase();
-        
+
         switch (trimmedInput) {
             case "history":
             case "hist":
                 showCommandHistory();
                 return true;
-                
+
             case "clear-history":
             case "clearhistory":
                 clearCommandHistory();
                 displayMessage("✅ Cronologia comandi cancellata.");
                 return true;
-                
+
             default:
                 return false;
         }

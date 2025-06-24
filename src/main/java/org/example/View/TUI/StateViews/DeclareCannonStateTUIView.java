@@ -106,16 +106,37 @@ public class DeclareCannonStateTUIView implements StateTUIView {
         }
         ry++;
 
+        // State information
         if (cannonState != null) {
-            String statusMsg = getCannonDeclarationStatusMessage(cannonState, player);
+            // Status message
+            String statusMsg = getStatusMessage(cannonState, player);
             if (!statusMsg.isEmpty()) {
                 buffer.writeString(rightCol, ry++, statusMsg, TUIRenderer.COLOR_BRIGHT_CYAN);
                 ry++;
             }
-            ry = renderCannonDeclarationInfo(buffer, rightCol, ry, maxY, cannonState, player);
+
+            // Cannon power details
+            ry = renderCannonPowerDetails(buffer, rightCol, ry, maxY, cannonState, player);
+        } else if (gameSnapshot != null) {
+            // Verify we're in the correct state
+            if (!"DeclareCannonState".equals(gameSnapshot.getStateName())) {
+                buffer.writeString(rightCol, ry++, "⚠️ Wrong state: " + gameSnapshot.getStateName(), TUIRenderer.COLOR_RED);
+                ry++;
+                return;
+            }
+
+            // Show basic info from snapshot
+            buffer.writeString(rightCol, ry++, "🎯 Combat Zone Active", TUIRenderer.COLOR_BRIGHT_YELLOW);
+            ry++;
+
+            if (gameSnapshot.getLastActionPlayer() != null) {
+                buffer.writeString(rightCol, ry++, "Last action: " + gameSnapshot.getLastActionPlayer(), TUIRenderer.COLOR_BRIGHT_CYAN);
+                ry++;
+            }
         }
     }
-    private String getCannonDeclarationStatusMessage(DeclareCannonState cannonState, Player player) {
+
+    private String getStatusMessage(DeclareCannonState cannonState, Player player) {
         try {
             if (cannonState.isPlayerReady(player)) {
                 return "✅ YOU ARE READY! Waiting for other players...";
@@ -127,7 +148,7 @@ public class DeclareCannonStateTUIView implements StateTUIView {
         }
     }
 
-    private int renderCannonDeclarationInfo(TUIScreenBuffer buffer, int startX, int currentY, int maxY, DeclareCannonState cannonState, Player player) {
+    private int renderCannonPowerDetails(TUIScreenBuffer buffer, int startX, int currentY, int maxY, DeclareCannonState cannonState, Player player) {
         if (currentY >= maxY - 15) return currentY;
 
         buffer.writeString(startX, currentY++, "⚔️ Combat Preparation:", TUIRenderer.COLOR_BRIGHT_PURPLE);

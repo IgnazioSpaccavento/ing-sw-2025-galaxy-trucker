@@ -107,8 +107,12 @@ public class PopulateShipStateTUIView implements StateTUIView{
             }
         }
         ry++;
-        // Placeholder dettagli stato
-        buffer.writeString(rightCol, ry++, "[State details coming soon]", TUIRenderer.COLOR_BRIGHT_YELLOW);
+
+        // State information
+        buffer.writeString(rightCol, ry++, "🚀 Ship Population Phase", TUIRenderer.COLOR_BRIGHT_YELLOW);
+        ry++;
+        buffer.writeString(rightCol, ry++, "Place components on your ship", TUIRenderer.COLOR_BRIGHT_GREEN);
+        ry++;
     }
 
     public String renderAvailableCommands() {

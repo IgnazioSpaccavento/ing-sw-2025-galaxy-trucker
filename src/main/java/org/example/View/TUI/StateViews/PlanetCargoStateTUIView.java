@@ -6,15 +6,22 @@ import org.example.Ship.Ship;
 import org.example.View.TUI.ShipTUIView;
 import org.example.View.TUI.TUIRenderer;
 import org.example.View.TUI.TUIScreenBuffer;
+import org.example.Network.DTO.GameStateSnapshot;
 
 import java.util.List;
 import java.util.stream.Collectors;
 
 public class PlanetCargoStateTUIView implements StateTUIView {
     private Game game;
+    private GameStateSnapshot gameSnapshot;
 
     public PlanetCargoStateTUIView(Game game) {
         this.game = game;
+        this.gameSnapshot = null;
+    }
+
+    public void setGameSnapshot(GameStateSnapshot gameSnapshot) {
+        this.gameSnapshot = gameSnapshot;
     }
 
     @Override
@@ -73,7 +80,12 @@ public class PlanetCargoStateTUIView implements StateTUIView {
             }
         }
         ry++;
-        buffer.writeString(rightCol, ry++, "[State details coming soon]", TUIRenderer.COLOR_BRIGHT_YELLOW);
+
+        // State information
+        buffer.writeString(rightCol, ry++, "🌍 Planet Cargo Selection", TUIRenderer.COLOR_BRIGHT_YELLOW);
+        ry++;
+        buffer.writeString(rightCol, ry++, "Select cargo to take from planet", TUIRenderer.COLOR_BRIGHT_GREEN);
+        ry++;
     }
 
     public String renderAvailableCommands() {
