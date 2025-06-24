@@ -12,6 +12,7 @@ import org.example.Game;
 import org.example.GameState;
 import org.example.Player;
 import org.example.States.DrawCardState;
+import org.example.States.EndGameState;
 import org.example.States.OpenSpace.ActivateEngineState;
 
 public class OpenSpace extends AdventureCard {
@@ -40,6 +41,9 @@ public class OpenSpace extends AdventureCard {
                 List<MutablePair<Player, Integer>> newRanking = game.getRanking();
                 newRanking.remove(game.getPlayerIndex(player));
                 game.setRanking(newRanking);
+                if (game.getRanking().isEmpty()) {
+                    game.setNewGameState(new EndGameState(game));
+                }
             }
             game.setNewGameState(new DrawCardState(game));
         }

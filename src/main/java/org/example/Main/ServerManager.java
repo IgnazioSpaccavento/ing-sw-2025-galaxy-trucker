@@ -29,6 +29,7 @@ import org.example.Network.Client.VirtualView;
 import org.example.Network.RequestHandlers.ClientRequest;
 import org.example.Player;
 import org.example.Ship.Ship;
+import org.example.States.EndGameState;
 import org.example.States.ShipBuildingState;
 import org.example.View.ViewController;
 import org.json.simple.parser.ParseException;
@@ -627,12 +628,16 @@ public class ServerManager {
         VirtualView client = clientMap.get(nickname);
         try {
             AdventureCard card = controller.drawCard(player);
-            synchronized (clients) {
-                for (var c : clients) {
-                    try {
-                        c.receiveMessage(nickname + " has drawn a card: " + card.getClass().getSimpleName());
-                    } catch (RemoteException e) {
-                        manageDisconnection(c);
+            if (card == null) {
+                game.setNewGameState(new EndGameState(game));
+            } else {
+                synchronized (clients) {
+                    for (var c : clients) {
+                        try {
+                            c.receiveMessage(nickname + " has drawn a card: " + card.getClass().getSimpleName());
+                        } catch (RemoteException e) {
+                            manageDisconnection(c);
+                        }
                     }
                 }
             }
