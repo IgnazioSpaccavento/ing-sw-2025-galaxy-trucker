@@ -209,7 +209,6 @@ public class DeclareCannonPowerState extends SmugglersState {
         try {
             snapshot.setTimestamp(startTime);
 
-            // Set the current player as lastActionPlayer
             Player currentPlayerObj = getCurrentPlayerObject();
             if (currentPlayerObj != null) {
                 snapshot.setLastActionPlayer(currentPlayerObj.getNickname());
@@ -219,6 +218,10 @@ public class DeclareCannonPowerState extends SmugglersState {
                 AdventureCardData cardData = AdventureCardDataFactory.createAdventureCardData(card);
                 snapshot.setSmugglersCard(cardData);
             }
+
+            snapshot.setCannonPower(cannonPower);
+            snapshot.setPlayer(currentPlayerObj);
+            snapshot.setRanking(game.getRanking());
 
             long endTime = System.currentTimeMillis();
             System.out.println("SERVER: DeclareCannonPowerState snapshot populated in " + (endTime - startTime) + "ms");

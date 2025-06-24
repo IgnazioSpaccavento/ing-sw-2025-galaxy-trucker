@@ -7,6 +7,7 @@ import org.example.*;
 import org.example.Network.DTO.AdventureCardData;
 import org.example.Network.DTO.AdventureCardData.*;
 import org.example.AdventureCard.*;
+import org.example.Network.DTO.GameStateSnapshot;
 import org.example.States.Smugglers.*;
 import org.example.View.TUI.AdventureCardViews.PiratesTUIView;
 import org.example.View.TUI.AdventureCardViews.SmugglersTUIView;
@@ -20,15 +21,18 @@ import java.util.List;
 
 public class DeclareCannonPowerStateSmugglersTUIView implements StateTUIView {
     private Game game;
-    private org.example.Network.DTO.GameStateSnapshot gameSnapshot;
+    private GameStateSnapshot gameSnapshot;
+    private Player currentPlayer;
 
     public DeclareCannonPowerStateSmugglersTUIView(Game game) {
         this.game = game;
         this.gameSnapshot = null;
+        this.currentPlayer = currentPlayer;
     }
 
-    public void setGameSnapshot(org.example.Network.DTO.GameStateSnapshot gameSnapshot) {
+    public void setGameSnapshot(GameStateSnapshot gameSnapshot) {
         this.gameSnapshot = gameSnapshot;
+        this.currentPlayer = currentPlayer;
     }
 
     @Override
@@ -102,23 +106,13 @@ public class DeclareCannonPowerStateSmugglersTUIView implements StateTUIView {
         ry++;
 
         // Turn indicator
-        if (declareState != null) {
-            Player currentPlayer = declareState.getCurrentPlayerObject();
-            if (currentPlayer != null) {
+
+        if (currentPlayer != null) {
                 buffer.writeString(rightCol, ry++, "🎯 " + currentPlayer.getNickname() + "'s turn", TUIRenderer.COLOR_BRIGHT_YELLOW);
                 ry++;
-            }
         }
 
-        if (declareState != null){
-            String status = getCannonPowerStatusMessage(declareState, player);
-            if(!status.isEmpty()){
-                buffer.writeString(rightCol, ry++, status, TUIRenderer.COLOR_BRIGHT_CYAN);
-                ry++;
-            }
-            ry = renderCannonPowerDetails(buffer, rightCol, ry, maxY, declareState, player);
-        } else if (gameSnapshot != null) {
-            // Try to create a temporary state object from snapshot
+        if (gameSnapshot != null) {
             try {
                 Smugglers smugglersCard = null;
                 if (gameSnapshot.getSmugglersCard() != null) {
@@ -133,10 +127,8 @@ public class DeclareCannonPowerStateSmugglersTUIView implements StateTUIView {
                     );
                 }
 
-                // Create a temporary state object
-                int currentPlayerIndex = 0; // Default
+                int currentPlayerIndex = 0;
                 if (gameSnapshot.getLastActionPlayer() != null) {
-                    // Try to find the player index from the last action player in RANKING (not players list)
                     for (int i = 0; i < game.getRanking().size(); i++) {
                         String playerName = game.getRanking().get(i).getKey().getNickname();
                         if (playerName.equals(gameSnapshot.getLastActionPlayer())) {
@@ -146,7 +138,7 @@ public class DeclareCannonPowerStateSmugglersTUIView implements StateTUIView {
                     }
                 }
 
-                org.example.States.Smugglers.DeclareCannonPowerState tempState = new org.example.States.Smugglers.DeclareCannonPowerState(game, smugglersCard, currentPlayerIndex, smugglersCard != null ? smugglersCard.getCannonStrength() : 0);
+                DeclareCannonPowerState tempState = new DeclareCannonPowerState(game, smugglersCard, currentPlayerIndex, smugglersCard != null ? smugglersCard.getCannonStrength() : 0);
 
                 // Display state information using the temporary state
                 String statusMsg = getCannonPowerStatusMessage(tempState, player);
@@ -211,7 +203,7 @@ public class DeclareCannonPowerStateSmugglersTUIView implements StateTUIView {
         currentY++;
 
         // Informazioni sul potere attuale
-        double currentPower = cannonState.getCannonPower();
+        double currentPower = gameSnapshot.getCannonPower();
         buffer.writeString(startX + 2, currentY++, String.format("Current Cannon Power: %.1f", currentPower), TUIRenderer.COLOR_BRIGHT_GREEN);
 
         // Potere dei cannoni singoli
