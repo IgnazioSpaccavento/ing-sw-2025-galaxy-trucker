@@ -13,6 +13,8 @@ import org.example.Components.CargoHold;
 import org.example.Components.DoubleCannon;
 import org.example.Components.DoubleEngine;
 import org.example.Game;
+import org.example.Network.DTO.AdventureCardData;
+import org.example.Network.DTO.AdventureCardDataFactory;
 import org.example.Player;
 
 /**
@@ -37,10 +39,20 @@ public class CargoStation extends AbandonedStationState {
     public void ready(Player player) {
         if(!allowedToChoose(player, getLandingPlayer()))
             throw new IllegalStateException("Not your turn!");
-        setLandingPlayer(-1);
-        game.stepBack(player, card.getLostDays());
-        card.nextState();
-        support.firePropertyChange(null, null, null);
+
+        game.processPlayerAction(player.getNickname(), "finishCargoManagement", () -> {
+            setLandingPlayer(-1);
+            game.stepBack(player, card.getLostDays());
+
+            game.fireTuiMessage(player.getNickname() + " finished cargo management and lost " + card.getLostDays() + " day(s)!");
+            game.notifyAllViews("playerAction", player.getNickname(), "finishCargoManagement",
+                    player.getNickname() + " finished cargo management, lost " + card.getLostDays() + " days");
+
+            card.nextState();
+        });
+
+        game.forceSnapshotUpdate(player.getNickname(), "finishCargoManagement");
+        support.firePropertyChange("cargoManagementFinished", null, player);
     }
 
     @Override
@@ -57,9 +69,20 @@ public class CargoStation extends AbandonedStationState {
         if (!availableCargos.contains(color)) {
             throw new IllegalArgumentException(player.getNickname() + ", you didn't select a correct color");
         }
-        cargoHold.addCargo(color);
-        availableCargos.remove(color);
-        support.firePropertyChange(null, null, null);
+
+        game.processPlayerAction(player.getNickname(), "addCargo", () -> {
+            cargoHold.addCargo(color);
+            availableCargos.remove(color);
+
+            String colorName = getColorName(color);
+            game.fireTuiMessage(player.getNickname() + " added " + colorName + " cargo to cargo hold!");
+            game.notifyAllViews("playerAction", player.getNickname(), "addCargo",
+                    player.getNickname() + " added " + colorName + " cargo");
+        });
+
+        game.forceSnapshotUpdate(player.getNickname(), "addCargo");
+        support.firePropertyChange("cargoAdded", color, cargoHold);
+
     }
 
     @Override
@@ -70,9 +93,82 @@ public class CargoStation extends AbandonedStationState {
         if (!cargoHold.getCargo().contains(color)) {
             throw new IllegalArgumentException(player.getNickname() + "The CargoHold that you selected don't contains that cargo");
         }
-        cargoHold.removeCargo(color);
-        availableCargos.add(color);
-        support.firePropertyChange(null, null, null);
+
+        game.processPlayerAction(player.getNickname(), "removeCargo", () -> {
+            cargoHold.removeCargo(color);
+            availableCargos.add(color);
+
+            String colorName = getColorName(color);
+            game.fireTuiMessage(player.getNickname() + " removed " + colorName + " cargo from cargo hold!");
+            game.notifyAllViews("playerAction", player.getNickname(), "removeCargo",
+                    player.getNickname() + " removed " + colorName + " cargo");
+        });
+
+        game.forceSnapshotUpdate(player.getNickname(), "removeCargo");
+        support.firePropertyChange("cargoRemoved", color, cargoHold);
+    }
+
+    @Override
+    public void populateStateSnapshot(org.example.Network.DTO.GameStateSnapshot snapshot) {
+        long startTime = System.currentTimeMillis();
+        try {
+
+            snapshot.setTimestamp(startTime);
+
+            if (card != null) {
+                AdventureCardData cardData = AdventureCardDataFactory.createAdventureCardData(card);
+                snapshot.setAbandonedStationCard(cardData);
+            }
+
+        } catch (Exception e) {
+            System.err.println("Errore nel popolare CargoStation snapshot: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+
+    // Metodi pubblici per permettere alla View di ottenere informazioni sullo stato
+    public int getCurrentPlayer() {
+        return getLandingPlayer();
+    }
+
+    public Player getCurrentPlayerObject() {
+        int currentPlayer = getCurrentPlayer();
+        if (currentPlayer >= 0 && currentPlayer < game.getRanking().size()) {
+            return game.getRanking().get(currentPlayer).getKey();
+        }
+        return null;
+    }
+
+    public boolean isPlayerTurn(Player player) {
+        return allowedToChoose(player, getLandingPlayer());
+    }
+
+    public AbandonedStation getCard() {
+        return card;
+    }
+
+    public List<Color> getAvailableCargos() {
+        return availableCargos;
+    }
+
+    public boolean hasAvailableCargos() {
+        return availableCargos != null && !availableCargos.isEmpty();
+    }
+
+    public int getAvailableCargoCount() {
+        return availableCargos != null ? availableCargos.size() : 0;
+    }
+
+    private String getColorName(Color color) {
+        if (color.equals(Color.RED)) return "Red";
+        if (color.equals(Color.BLUE)) return "Blue";
+        if (color.equals(Color.GREEN)) return "Green";
+        if (color.equals(Color.YELLOW)) return "Yellow";
+        if (color.equals(Color.MAGENTA)) return "Purple";
+        if (color.equals(Color.CYAN)) return "Cyan";
+        if (color.equals(Color.ORANGE)) return "Orange";
+        if (color.equals(Color.PINK)) return "Pink";
+        return "Unknown";
     }
 
     @Override
@@ -91,14 +187,6 @@ public class CargoStation extends AbandonedStationState {
     @Override
     public String stateToString(){
         return "Cargo Station";
-    }
-
-    @Override
-    public void populateStateSnapshot(org.example.Network.DTO.GameStateSnapshot snapshot) {
-        if (card != null) {
-            org.example.Network.DTO.AdventureCardData cardData = org.example.Network.DTO.AdventureCardDataFactory.createAdventureCardData(card);
-            snapshot.setAbandonedStationCard(cardData);
-        }
     }
 
     @Override

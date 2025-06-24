@@ -50,11 +50,8 @@ public class RemoveAstronautState extends AbandonedShipState {
                 AdventureCardData cardData = AdventureCardDataFactory.createAdventureCardData(card);
                 snapshot.setAbandonedShipCard(cardData);
             }
-
-            long endTime = System.currentTimeMillis();
         } catch (Exception e) {
-            System.err.println("ERROR: " + e.getMessage());
-            e.printStackTrace();
+            System.err.println("Error populating RemoveAstronautState snapshot: " + e.getMessage());
         }
     }
 

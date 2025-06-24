@@ -5,7 +5,9 @@ import org.example.AdventureCard.CombatZone;
 import org.example.Components.*;
 import org.example.DataStructures.MutablePair;
 import org.example.Game;
+import org.example.Network.DTO.AdventureCardData;
 import org.example.Network.DTO.GameStateSnapshot;
+import org.example.Network.DTO.AdventureCardDataFactory;
 import org.example.Player;
 import org.example.States.CombatZone.CombatZoneState;
 
@@ -39,9 +41,18 @@ public class ChooseAstronautState extends CombatZoneState {
 
     @Override
     public void populateStateSnapshot(GameStateSnapshot snapshot) {
-        if (card != null) {
-            org.example.Network.DTO.AdventureCardData cardData = org.example.Network.DTO.AdventureCardDataFactory.createAdventureCardData(card);
-            snapshot.setCombatZoneCard(cardData);
+        long startTime = System.currentTimeMillis();
+        try {
+            // Aggiorna il timestamp dello snapshot
+            snapshot.setTimestamp(startTime);
+
+            // Popola i dati della carta direttamente nel GameStateSnapshot
+            if (card != null) {
+                AdventureCardData cardData = AdventureCardDataFactory.createAdventureCardData(card);
+                snapshot.setCombatZoneCard(cardData);
+            }
+        } catch (Exception e) {
+            System.err.println("Error populating ChooseAstronautState snapshot: " + e.getMessage());
         }
     }
 
@@ -50,15 +61,25 @@ public class ChooseAstronautState extends CombatZoneState {
         if(!playerWeak.equals(player)) {
             throw new IllegalArgumentException(player.getNickname() + " hasn't landed.");
         }
-        if(astronautRemoved.equals(card.getNumZoneTwo())) {
+        if(!astronautRemoved.equals(card.getNumZoneTwo())) {
+            throw new IllegalStateException(player.getNickname() + " hasn't removed enough astronauts.");
+        }
+
+        game.processPlayerAction(player.getNickname(), "finishAstronautRemoval", () -> {
             for(Cabine c : tempAstronauts.keySet()) {
                 c.removeAstronaut(tempAstronauts.get(c));
             }
+
+            game.fireTuiMessage(player.getNickname() + " finished removing " + astronautRemoved + " astronaut(s) as zone 2 penalty!");
+            game.notifyAllViews("playerAction", player.getNickname(), "finishAstronautRemoval",
+                    player.getNickname() + " completed astronaut removal penalty");
+
             card.nextState();
-        }else{
-            throw new IllegalStateException(player.getNickname() + " hasn't removed enough astronauts.");
-        }
-        support.firePropertyChange(null, null, null);
+        });
+
+        game.forceSnapshotUpdate(player.getNickname(), "finishAstronautRemoval");
+        support.firePropertyChange("astronautRemovalFinished", null, player);
+
     }
 
     @Override
@@ -66,17 +87,66 @@ public class ChooseAstronautState extends CombatZoneState {
         if(!playerWeak.equals(player)) {
             throw new IllegalArgumentException(player.getNickname() + " hasn't landed.");
         }
-        if (!tempAstronauts.containsKey(cabine)) {
-            tempAstronauts.put(cabine, 0);
-        }
-        if(cabine.getNumAstronauts() == tempAstronauts.get(cabine)) {
-            astronautRemoved -= tempAstronauts.get(cabine);
-            tempAstronauts.put(cabine, 0);
-        }else{
-            astronautRemoved++;
-            tempAstronauts.put(cabine, tempAstronauts.get(cabine) + 1);
-        }
-        support.firePropertyChange(null, null, null);
+
+        game.processPlayerAction(player.getNickname(), "selectAstronaut", () -> {
+            if (!tempAstronauts.containsKey(cabine)) {
+                tempAstronauts.put(cabine, 0);
+            }
+
+            if(cabine.getNumAstronauts() == tempAstronauts.get(cabine)) {
+                // Reset della cabina - rimuovi tutte le selezioni
+                astronautRemoved -= tempAstronauts.get(cabine);
+                tempAstronauts.put(cabine, 0);
+                game.fireTuiMessage(player.getNickname() + " deselected all astronauts from this cabin");
+            } else {
+                // Aggiungi un astronauta alla selezione
+                astronautRemoved++;
+                tempAstronauts.put(cabine, tempAstronauts.get(cabine) + 1);
+                game.fireTuiMessage(player.getNickname() + " selected astronaut for removal from cabin");
+            }
+
+            game.notifyAllViews("playerAction", player.getNickname(), "selectAstronaut",
+                    player.getNickname() + " selected astronaut for removal");
+        });
+
+        game.forceSnapshotUpdate(player.getNickname(), "selectAstronaut");
+        support.firePropertyChange("astronautSelected", cabine, tempAstronauts.get(cabine));
+    }
+
+    public Player getPlayerWeak() {
+        return playerWeak;
+    }
+
+    public boolean isPlayerTurn(Player player) {
+        return playerWeak.equals(player);
+    }
+
+    public int getAstronautsToRemove() {
+        return card.getNumZoneTwo();
+    }
+
+    public int getAstronautsRemoved() {
+        return astronautRemoved;
+    }
+
+    public HashMap<Cabine, Integer> getTempAstronauts() {
+        return new HashMap<>(tempAstronauts);
+    }
+
+    public int getAstronautsSelectedFromCabin(Cabine cabin) {
+        return tempAstronauts.getOrDefault(cabin, 0);
+    }
+
+    public boolean canFinish() {
+        return astronautRemoved.equals(card.getNumZoneTwo());
+    }
+
+    public int getRemainingAstronautsToSelect() {
+        return card.getNumZoneTwo() - astronautRemoved;
+    }
+
+    public CombatZone getCard() {
+        return card;
     }
 
     @Override
