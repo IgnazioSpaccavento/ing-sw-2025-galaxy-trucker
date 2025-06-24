@@ -27,6 +27,8 @@ public class DefeatSmugglersState extends SmugglersState {
     private final List<Color> removedCargos;
     private final List<Color> cargoToRemove;
     private final int currentPlayer;
+    private int lostDays;
+    private int credit;
 
     public DefeatSmugglersState(Game game, Smugglers card, int currentPlayer, int lostCargo) {
         super(game);
@@ -189,6 +191,9 @@ public class DefeatSmugglersState extends SmugglersState {
                 snapshot.setSmugglersCard(cardData);
             }
 
+            snapshot.setLostDays(getLostDays());
+            snapshot.setCredit(getCredit());
+
             long endTime = System.currentTimeMillis();
             System.out.println("SERVER: DefeatSmugglersState snapshot populated in " + (endTime - startTime) + "ms");
 
@@ -273,7 +278,7 @@ public class DefeatSmugglersState extends SmugglersState {
     public void chooseCabine(Player player, Cabine cabine) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void chooseDoubleEngine(Player player, DoubleEngine doubleEngine, BatteryComponent batteryComponent) {throw new IllegalStateException("Wrong State");}
+    public void chooseDoubleEngine(Player player, DoubleEngine engineComponent){throw new IllegalStateException("Wrong State");}
 
     @Override
     public void choosePlanet(Player player, int indexOfPlanet) {throw new IllegalStateException("Wrong State");}
@@ -289,9 +294,6 @@ public class DefeatSmugglersState extends SmugglersState {
 
     @Override
     public void declareDoubleCannon(Player player, DoubleCannon cannon) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void deselectDoubleEngine(Player player, DoubleEngine engineComponent){throw new IllegalStateException("Wrong State");}
 
     @Override
     public void leaveComponent(Player player) {
@@ -331,4 +333,7 @@ public class DefeatSmugglersState extends SmugglersState {
     public String takeUncoveredComponent(Player player, int index) {
         throw new IllegalStateException("Wrong State");
     }
+
+    public int getLostDays() { return lostDays; }
+    public int getCredit() { return credit; }
 }

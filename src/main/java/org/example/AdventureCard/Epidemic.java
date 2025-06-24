@@ -1,5 +1,10 @@
 package org.example.AdventureCard;
 
+import java.awt.Point;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
 import org.example.Components.Cabine;
 import org.example.Components.Component;
 import org.example.DataStructures.MutablePair;
@@ -7,12 +12,7 @@ import org.example.EnumerationType.ConnectionType;
 import org.example.Game;
 import org.example.Player;
 import org.example.States.DrawCardState;
-import org.example.States.NoActionState;
-
-import java.awt.*;
-import java.util.List;
-import java.util.HashMap;
-import java.util.Map;
+import org.example.States.EpidemicState;
 
 public class Epidemic extends AdventureCard {
 
@@ -25,7 +25,8 @@ public class Epidemic extends AdventureCard {
         System.out.println("entrato in epidemic!!!!");
         System.out.println(game.getRanking());
         this.game = game;
-        game.setNewGameState(new NoActionState(game));
+        game.setNewGameState(new EpidemicState(game, this));
+
         List<MutablePair<Player, Integer>> ranking = game.getRanking();
 
         for (MutablePair<Player, Integer> pair : ranking) {
@@ -44,7 +45,6 @@ public class Epidemic extends AdventureCard {
                 infectNeighbour(player, cab1, r1, c1, r1 - 1, c1, hit);
             }
         }
-        nextState();
     }
 
     public void infectNeighbour(Player player, Cabine cab1, int r1, int c1, int r2, int c2, boolean[][] hit) {

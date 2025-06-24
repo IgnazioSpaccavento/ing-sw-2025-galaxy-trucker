@@ -35,6 +35,7 @@ public class SmallCannonFireState extends PiratesState{
     private final CannonFire cannonFire;
     private List<List<Point>> shipPart;
     private boolean chooseShipPart = false;
+    private int lostDays;
 
     public SmallCannonFireState(Game game, Pirates card, int currentPlayer, CannonFire cannonFire) {
         super(game);
@@ -164,6 +165,7 @@ public class SmallCannonFireState extends PiratesState{
                 snapshot.setPiratesCard(cardData);
             }
 
+            snapshot.setLostDays(getLostDays());
             long endTime = System.currentTimeMillis();
             System.out.println("SERVER: SmallCannonFireState snapshot populated in " + (endTime - startTime) + "ms");
 
@@ -304,7 +306,7 @@ public class SmallCannonFireState extends PiratesState{
     public void chooseCabine(Player player, Cabine cabine) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void chooseDoubleEngine(Player player, DoubleEngine doubleEngine, BatteryComponent batteryComponent) {throw new IllegalStateException("Wrong State");}
+    public void chooseDoubleEngine(Player player, DoubleEngine engineComponent){throw new IllegalStateException("Wrong State");}
 
     @Override
     public void choosePlanet(Player player, int indexOfPlanet) {throw new IllegalStateException("Wrong State");}
@@ -320,9 +322,6 @@ public class SmallCannonFireState extends PiratesState{
 
     @Override
     public void declareDoubleCannon(Player player, DoubleCannon cannon) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void deselectDoubleEngine(Player player, DoubleEngine engineComponent){throw new IllegalStateException("Wrong State");}
 
     @Override
     public void leaveComponent(Player player) {
@@ -371,4 +370,6 @@ public class SmallCannonFireState extends PiratesState{
 
     @Override
     public void throwComponent(Player player) {throw new IllegalStateException("Wrong State");}
+
+    public int getLostDays() { return lostDays; }
 }

@@ -101,19 +101,26 @@ public class DefeatSmugglersStateTUIView implements StateTUIView {
         }
         ry++;
 
-        // Turn indicator
-        if (defeatState != null) {
-            Player currentPlayer = defeatState.getCurrentPlayerObject();
-            if (currentPlayer != null) {
-                buffer.writeString(rightCol, ry++, "🎯 " + currentPlayer.getNickname() + "'s turn", TUIRenderer.COLOR_BRIGHT_YELLOW);
-                ry++;
+        // --- TURNO E STATO ---
+        String currentPlayerNick = gameSnapshot != null && gameSnapshot.getRanking() != null && gameSnapshot.getCurrentPlayerIndex() >= 0 && gameSnapshot.getCurrentPlayerIndex() < gameSnapshot.getRanking().size() ? gameSnapshot.getRanking().get(gameSnapshot.getCurrentPlayerIndex()).getKey().getNickname() : null;
+        int myIndex = -1;
+        if (gameSnapshot != null && gameSnapshot.getRanking() != null) {
+            for (int i = 0; i < gameSnapshot.getRanking().size(); i++) {
+                if (gameSnapshot.getRanking().get(i).getKey().getNickname().equals(player.getNickname())) {
+                    myIndex = i;
+                    break;
+                }
             }
-        } else if (gameSnapshot != null && "DefeatSmugglersState".equals(gameSnapshot.getStateName())) {
-            // Multiplayer: use lastActionPlayer for turn indicator
-            if (gameSnapshot.getLastActionPlayer() != null) {
-                buffer.writeString(rightCol, ry++, "🎯 " + gameSnapshot.getLastActionPlayer() + "'s turn", TUIRenderer.COLOR_BRIGHT_YELLOW);
-                ry++;
-            }
+        }
+        if (currentPlayerNick != null) {
+            buffer.writeString(rightCol, ry++, "🎯 " + currentPlayerNick + "'s turn", TUIRenderer.COLOR_BRIGHT_YELLOW);
+            ry++;
+        }
+        // Mostra dettagli SOLO se è il tuo turno
+        if (gameSnapshot != null && myIndex == gameSnapshot.getCurrentPlayerIndex()) {
+            buffer.writeString(rightCol, ry++, "It's your turn to manage victory spoils from the smugglers!", TUIRenderer.COLOR_BRIGHT_CYAN);
+        } else {
+            buffer.writeString(rightCol, ry++, "Waiting for " + (currentPlayerNick != null ? currentPlayerNick : "player") + " to manage spoils...", TUIRenderer.COLOR_BRIGHT_CYAN);
         }
 
         // Info di stato (cargo, batterie, messaggi, ecc.)

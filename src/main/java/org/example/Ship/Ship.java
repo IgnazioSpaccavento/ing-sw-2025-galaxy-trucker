@@ -161,6 +161,7 @@ public abstract class Ship{
     }
 
     public List<List<Point>> loseComponent(int x, int y) {
+
         List<MutablePair<Component, Point>> vitalSupports = getComponentType(VitalSupport.class);
         List<MutablePair<Component, Point>> cabins = getComponentType(Cabine.class);
 
@@ -188,17 +189,21 @@ public abstract class Ship{
             }
         }
 
-        // Rimuovi il componente danneggiato
         lostComponents.add(shipMatrix[x][y]);
+        
         shipMatrix[x][y] = new Empty(SMOOTH, SMOOTH, SMOOTH, SMOOTH, -2);
 
-        // Trova tutti i componenti raggiungibili da tutte le cabine
+        Point removedPoint = new Point(x, y);
+        adjacencyList.remove(removedPoint);
+
+        for (List<Point> adjacentPoints : adjacencyList.values()) {
+            adjacentPoints.remove(removedPoint);
+        }
+
         List<Point> reachableFromCabins = findAllComponentsReachableFromCabins();
 
-        // Rimuovi tutti i componenti non raggiungibili da nessuna cabina
         removeUnreachableComponents(reachableFromCabins);
 
-        // Trova i gruppi separati (per compatibilità con il codice esistente)
         List<List<Point>> separatedGroups = findSeparatedGroups();
 
         return filterLostParts(separatedGroups);
@@ -214,11 +219,9 @@ public abstract class Ship{
         for (MutablePair<Component, Point> cabinPair : cabins) {
             Point cabinPoint = cabinPair.getValue();
 
-            // Verifica che la cabina sia ancora presente nella matrice
             if (isComponent(cabinPoint.x, cabinPoint.y)) {
                 List<Point> reachableFromThisCabin = chainLoss(cabinPoint);
 
-                // Aggiungi tutti i punti raggiungibili da questa cabina
                 for (Point point : reachableFromThisCabin) {
                     if (!allReachable.contains(point)) {
                         allReachable.add(point);
@@ -295,20 +298,16 @@ public abstract class Ship{
     }
 
     private boolean isComponent(int x, int y) {
-        int id = shipMatrix[x][y].getId();
+        Component component = shipMatrix[x][y];
+        if (component == null) {
+            return false;
+        }
+        int id = component.getId();
         return id != -1 && id != -2;
     }
 
-    private boolean isContained(List<List<Point>> all, List<Point> candidate) {
-        for (List<Point> list : all) {
-            if (list.containsAll(candidate) && candidate.containsAll(list)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
     public List<List<Point>> filterLostParts(List<List<Point>> parts) {
+
         List<List<Point>> survivingParts = new ArrayList<>();
 
         if (parts.size() == 1) { // un solo gruppo
@@ -317,7 +316,8 @@ public abstract class Ship{
 
         List<MutablePair<Component, Point>> allCabins = getComponentType(Cabine.class);
 
-        for (List<Point> part : parts) {
+        for (int partIndex = 0; partIndex < parts.size(); partIndex++) {
+            List<Point> part = parts.get(partIndex);
             boolean hasCabinWithAstronauts = false;
 
             for (MutablePair<Component, Point> pair : allCabins) {
@@ -335,11 +335,15 @@ public abstract class Ship{
                 survivingParts.add(part);
             } else {
                 for (Point p : part) {
-                    lostComponents.add(shipMatrix[p.x][p.y]);
+                    Component componentAtPoint = shipMatrix[p.x][p.y];
+                    if (componentAtPoint != null) {
+                        lostComponents.add(componentAtPoint);
+                    }
                     shipMatrix[p.x][p.y] = new Empty(SMOOTH, SMOOTH, SMOOTH, SMOOTH, -2);
                 }
             }
         }
+        
         return survivingParts;
     }
 
@@ -361,16 +365,16 @@ public abstract class Ship{
 
         adjacencyList.computeIfAbsent(p, _ -> new ArrayList<>());
 
-        if(topComponent != null && component.getFront().checkCompatibility(topComponent.getBack()))
+        if(topComponent != null && topComponent.getId() != -2  && topComponent.getId() != -1 && component.getFront().checkCompatibility(topComponent.getBack()))
             adjacencyList.get(p).add(new Point(p.x-1, p.y));
 
-        if(bottomComponent != null && component.getBack().checkCompatibility(bottomComponent.getFront()))
+        if(bottomComponent != null && bottomComponent.getId() != -2 && bottomComponent.getId() != -1 && component.getBack().checkCompatibility(bottomComponent.getFront()))
             adjacencyList.get(p).add(new Point(p.x+1, p.y));
 
-        if(leftComponent != null && component.getLeft().checkCompatibility(leftComponent.getRight()))
+        if(leftComponent != null && leftComponent.getId() != -2 && leftComponent.getId() != -1 && component.getLeft().checkCompatibility(leftComponent.getRight()))
             adjacencyList.get(p).add(new Point(p.x, p.y-1));
 
-        if(rightComponent != null && component.getRight().checkCompatibility(rightComponent.getLeft()))
+        if(rightComponent != null && rightComponent.getId() != -2 && rightComponent.getId() != -1 && component.getRight().checkCompatibility(rightComponent.getLeft()))
             adjacencyList.get(p).add(new Point(p.x, p.y+1));
     }
 
@@ -557,27 +561,40 @@ public abstract class Ship{
         int numExposed = 0;
         for (int i = 0; i < 11; i++) {
             for (int j = 0; j < 11; j++) {
+                Component currentComponent = shipMatrix[i][j];
+                if (currentComponent == null) {
+                    continue; // Salta se il componente corrente è null
+                }
+                
                 if (i != 10) {
-                    if (((shipMatrix[i + 1][j].getId() == -1) || (shipMatrix[i + 1][j].getId() == -2)) &&
-                            (shipMatrix[i][j].getRight().equals(UNIVERSAL) || shipMatrix[i][j].getRight().equals(SINGLE) || shipMatrix[i][j].getRight().equals(DOUBLE))) {
+                    Component adjacentComponent = shipMatrix[i + 1][j];
+                    if (adjacentComponent != null && 
+                        ((adjacentComponent.getId() == -1) || (adjacentComponent.getId() == -2)) &&
+                        (currentComponent.getRight().equals(UNIVERSAL) || currentComponent.getRight().equals(SINGLE) || currentComponent.getRight().equals(DOUBLE))) {
                         numExposed++;
                     }
                 }
                 if (i != 0) {
-                    if (((shipMatrix[i - 1][j].getId() == -1) || (shipMatrix[i - 1][j].getId() == -2)) &&
-                            (shipMatrix[i][j].getLeft().equals(UNIVERSAL) || shipMatrix[i][j].getLeft().equals(SINGLE) || shipMatrix[i][j].getLeft().equals(DOUBLE))) {
+                    Component adjacentComponent = shipMatrix[i - 1][j];
+                    if (adjacentComponent != null && 
+                        ((adjacentComponent.getId() == -1) || (adjacentComponent.getId() == -2)) &&
+                        (currentComponent.getLeft().equals(UNIVERSAL) || currentComponent.getLeft().equals(SINGLE) || currentComponent.getLeft().equals(DOUBLE))) {
                         numExposed++;
                     }
                 }
                 if (j != 10) {
-                    if (((shipMatrix[i][j + 1].getId() == -1) || (shipMatrix[i][j + 1].getId() == -2)) &&
-                            (shipMatrix[i][j].getFront().equals(UNIVERSAL) || shipMatrix[i][j].getFront().equals(SINGLE) || shipMatrix[i][j].getFront().equals(DOUBLE))) {
+                    Component adjacentComponent = shipMatrix[i][j + 1];
+                    if (adjacentComponent != null && 
+                        ((adjacentComponent.getId() == -1) || (adjacentComponent.getId() == -2)) &&
+                        (currentComponent.getFront().equals(UNIVERSAL) || currentComponent.getFront().equals(SINGLE) || currentComponent.getFront().equals(DOUBLE))) {
                         numExposed++;
                     }
                 }
                 if (j != 0) {
-                    if (((shipMatrix[i][j - 1].getId() == -1) || (shipMatrix[i][j - 1].getId() == -2)) &&
-                            (shipMatrix[i][j].getBack().equals(UNIVERSAL) || shipMatrix[i][j].getBack().equals(SINGLE) || shipMatrix[i][j].getBack().equals(DOUBLE))) {
+                    Component adjacentComponent = shipMatrix[i][j - 1];
+                    if (adjacentComponent != null && 
+                        ((adjacentComponent.getId() == -1) || (adjacentComponent.getId() == -2)) &&
+                        (currentComponent.getBack().equals(UNIVERSAL) || currentComponent.getBack().equals(SINGLE) || currentComponent.getBack().equals(DOUBLE))) {
                         numExposed++;
                     }
                 }
@@ -627,14 +644,18 @@ public abstract class Ship{
     }
 
     public void choosePart(List<Point> points) {
-        for (int i = 0; i < 11; i++) {
+        List<Component> components = new ArrayList<>();
+
+        for (int i = 0; i < 10; i++) {
             for (int j = 0; j < 11; j++) {
-                if (shipMatrix[i][j].getId() != -1 && !points.contains(new Point(i, j))) {
-                    lostComponents.add(shipMatrix[i][j]);
-                    shipMatrix[i][j] = new Empty(SMOOTH,SMOOTH,SMOOTH,SMOOTH,-2);
+                if (shipMatrix[i][j] != null && shipMatrix[i][j].getId() != -1 &&!points.contains(new Point(i, j))) {
+                    components.add(shipMatrix[i][j]);
+                    shipMatrix[i][j] = new Empty(SMOOTH, SMOOTH, SMOOTH, SMOOTH, -2);
                 }
             }
         }
+
+        lostComponents.addAll(components);
     }
 
     public void removeComponent(int x, int y) {

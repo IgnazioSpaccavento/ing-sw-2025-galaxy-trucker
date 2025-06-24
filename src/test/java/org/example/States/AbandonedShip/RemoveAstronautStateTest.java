@@ -33,7 +33,7 @@ class RemoveAstronautStateTest {
         player1 = new Player("Player1", Color.RED, 1);
         player2 = new Player("Player2", Color.BLUE, 1);
         Player player3 = new Player("Player3", Color.GREEN, 1);
-        
+
         List<MutablePair<Player, Integer>> ranking = new ArrayList<>();
         ranking.add(new MutablePair<>(player1, 0));
         ranking.add(new MutablePair<>(player2, 1));
@@ -74,7 +74,7 @@ class RemoveAstronautStateTest {
         state = new RemoveAstronautState(game, card);
 
         card.playCard(game);
-        
+
         removeAstronautState = new RemoveAstronautState(game, card);
         removeAstronautState.setPlayerWhoChoose(0);
     }
@@ -129,11 +129,10 @@ class RemoveAstronautStateTest {
         assertThrows(IllegalStateException.class, () -> state.addCargo(player1, Color.RED, null));
         assertThrows(IllegalStateException.class, () -> state.bookComponent(player1));
         assertThrows(IllegalStateException.class, () -> state.chooseBattery(player1, null));
-        assertThrows(IllegalStateException.class, () -> state.chooseDoubleEngine(player1, null, null));
+        assertThrows(IllegalStateException.class, () -> state.chooseDoubleEngine(player1, null));
         assertThrows(IllegalStateException.class, () -> state.choosePlanet(player1, 1));
         assertThrows(IllegalStateException.class, () -> state.chooseToAttack(player1, true));
         assertThrows(IllegalStateException.class, () -> state.declareDoubleCannon(player1, null));
-        assertThrows(IllegalStateException.class, () -> state.deselectDoubleEngine(player1, null));
         assertThrows(IllegalStateException.class, () -> state.drawCard(player1));
         assertThrows(IllegalStateException.class, () -> state.finishShip(player1, 0));
         assertThrows(IllegalStateException.class, () -> state.leaveComponent(player1));
@@ -150,5 +149,8 @@ class RemoveAstronautStateTest {
         assertThrows(IllegalStateException.class, () -> state.throwDices(player1));
         assertThrows(IllegalStateException.class, () -> state.throwComponent(player1));
         assertThrows(IllegalStateException.class, () -> state.choosePartShip(player1, 0));
+        assertThrows(IllegalStateException.class, () -> state.viewShip(player1, ""));
+        assertThrows(IllegalStateException.class, () -> state.hideEnemyShip(player1));
+        assertThrows(IllegalStateException.class, () -> state.leaveDeck(player1));
     }
 }

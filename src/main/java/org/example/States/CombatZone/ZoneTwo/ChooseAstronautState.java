@@ -196,7 +196,7 @@ public class ChooseAstronautState extends CombatZoneState {
     }
 
     @Override
-    public void chooseDoubleEngine(Player player, DoubleEngine doubleEngine, BatteryComponent batteryComponent) {
+    public void chooseDoubleEngine(Player player, DoubleEngine doubleEngine) {
         throw new IllegalStateException("Wrong State");
     }
 
@@ -212,9 +212,6 @@ public class ChooseAstronautState extends CombatZoneState {
 
     @Override
     public void declareDoubleCannon(Player player, DoubleCannon cannon) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void deselectDoubleEngine(Player player, DoubleEngine engineComponent){throw new IllegalStateException("Wrong State");}
 
     @Override
     public AdventureCard drawCard(Player player) {

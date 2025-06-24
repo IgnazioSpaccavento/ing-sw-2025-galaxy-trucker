@@ -75,6 +75,10 @@ public class DeclareCannonState extends CombatZoneState {
                 AdventureCardData cardData = AdventureCardDataFactory.createAdventureCardData(card);
                 snapshot.setCombatZoneCard(cardData);
             }
+
+            snapshot.setCurrentZone(getCurrentZone());
+            snapshot.setReadyPlayers(getReadyPlayersNicknames());
+            snapshot.setPlayerCannonPowers(getPlayerCannonPowersMap());
         } catch (Exception e) {
             System.err.println("Error populating DeclareCannonState snapshot: " + e.getMessage());
         }
@@ -310,7 +314,7 @@ public class DeclareCannonState extends CombatZoneState {
     public void chooseCabine(Player player, Cabine cabine) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void chooseDoubleEngine(Player player, DoubleEngine doubleEngine, BatteryComponent batteryComponent) {throw new IllegalStateException("Wrong State");}
+    public void chooseDoubleEngine(Player player, DoubleEngine doubleEngine) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void choosePlanet(Player player, int indexOfPlanet) {throw new IllegalStateException("Wrong State");}
@@ -323,9 +327,6 @@ public class DeclareCannonState extends CombatZoneState {
 
     @Override
     public void finishShip(Player player, int position) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void deselectDoubleEngine(Player player, DoubleEngine engineComponent){throw new IllegalStateException("Wrong State");}
 
     @Override
     public void pass(Player player) {throw new IllegalStateException("Wrong State");}
@@ -383,5 +384,19 @@ public class DeclareCannonState extends CombatZoneState {
     @Override
     public String takeUncoveredComponent(Player player, int index) {
         throw new IllegalStateException("Wrong State");
+    }
+
+    public List<String> getReadyPlayersNicknames() {
+        List<String> nicks = new ArrayList<>();
+        for (Player p : ready) nicks.add(p.getNickname());
+        return nicks;
+    }
+
+    public java.util.Map<String, Double> getPlayerCannonPowersMap() {
+        java.util.Map<String, Double> map = new java.util.HashMap<>();
+        for (Player p : game.getPlayers()) {
+            map.put(p.getNickname(), getPlayerPower(p));
+        }
+        return map;
     }
 }

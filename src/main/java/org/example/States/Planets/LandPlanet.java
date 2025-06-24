@@ -23,6 +23,7 @@ public class LandPlanet extends PlanetsState {
     private final List<Player> passPlayer;
     private int currentPlayer;
 
+
     public LandPlanet(Game game, Planets card) {
         super(game, card);
         currentPlayer = 0;
@@ -92,7 +93,6 @@ public class LandPlanet extends PlanetsState {
 
     @Override
     public void pass(Player player) {
-        System.out.println("ooooooooooooooooooooooo");
         int playerIndex = game.getPlayerIndex(player);
 
         if(playerIndex < currentPlayer) {
@@ -147,24 +147,18 @@ public class LandPlanet extends PlanetsState {
     }
 
     @Override
-    public void populateStateSnapshot(GameStateSnapshot snapshot) {
+    public void populateStateSnapshot(org.example.Network.DTO.GameStateSnapshot snapshot) {
         long startTime = System.currentTimeMillis();
         try {
-            // Aggiorna il timestamp dello snapshot
             snapshot.setTimestamp(startTime);
 
-            // Popola i dati della carta direttamente nel GameStateSnapshot
             if (card != null) {
                 AdventureCardData cardData = AdventureCardDataFactory.createAdventureCardData(card);
-                snapshot.setPlanetsCard(cardData);
+                snapshot.setAbandonedStationCard(cardData);
             }
 
-            long endTime = System.currentTimeMillis();
-            System.out.println("SERVER: LandPlanet snapshot populated in " + (endTime - startTime) + "ms");
-
         } catch (Exception e) {
-            System.err.println("Errore nel popolare LandPlanet snapshot: " + e.getMessage());
-            e.printStackTrace();
+            System.err.println("Error populating LandStation state: " + e.getMessage());
         }
     }
 
@@ -238,16 +232,13 @@ public class LandPlanet extends PlanetsState {
     }
 
     @Override
-    public void chooseDoubleEngine(Player player, DoubleEngine doubleEngine, BatteryComponent batteryComponent) {throw new IllegalStateException("Wrong State");}
+    public void chooseDoubleEngine(Player player, DoubleEngine engineComponent){throw new IllegalStateException("Wrong State");}
 
     @Override
     public void chooseToAttack(Player player, boolean choice) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void declareDoubleCannon(Player player, DoubleCannon cannon) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void deselectDoubleEngine(Player player, DoubleEngine engineComponent){throw new IllegalStateException("Wrong State");}
 
     @Override
     public AdventureCard drawCard(Player player) {throw new IllegalStateException("Wrong State");}

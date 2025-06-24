@@ -89,7 +89,14 @@ public class PlayerTest {
     @Test
     void equalsReturnsTrueWhenSameReference() {
         Player player = new Player("Luca", Color.BLUE, 1);
-        assertEquals(player, player);
+        assertTrue(player.equals(player));
+    }
+
+    @Test
+    void equalsReturnsFalseWhenDifferentReference() {
+        Player player = new Player("Luca", Color.BLUE, 1);
+        Player other = new Player("Battiato", Color.RED, 1);
+        assertFalse(player.equals(other));
     }
 
     @Test

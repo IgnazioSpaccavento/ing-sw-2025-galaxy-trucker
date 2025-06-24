@@ -19,6 +19,9 @@ import java.util.Stack;
 import static org.example.EnumerationType.ConnectionType.*;
 import static org.junit.jupiter.api.Assertions.*;
 
+import org.example.Network.DTO.GameStateSnapshot;
+import org.example.Network.DTO.ShipBuildingStateSnapshot;
+
 public class ShipBuildingStateTest {
     private Game game;
     private Game game2;
@@ -461,16 +464,27 @@ public class ShipBuildingStateTest {
         assertThrows(IllegalStateException.class, () -> state.addCargo(player, Color.RED, null));
         assertThrows(IllegalStateException.class, () -> state.chooseCabine(player, null));
         assertThrows(IllegalStateException.class, () -> state.chooseBattery(player, null));
-        assertThrows(IllegalStateException.class, () -> state.chooseDoubleEngine(player, null, null));
+        assertThrows(IllegalStateException.class, () -> state.chooseDoubleEngine(player, null));
         assertThrows(IllegalStateException.class, () -> state.choosePlanet(player, 1));
         assertThrows(IllegalStateException.class, () -> state.chooseToAttack(player, true));
         assertThrows(IllegalStateException.class, () -> state.declareDoubleCannon(player, null));
-        assertThrows(IllegalStateException.class, () -> state.deselectDoubleEngine(player, null));
         assertThrows(IllegalStateException.class, () -> state.drawCard(player));
         assertThrows(IllegalStateException.class, () -> state.pass(player));
         assertThrows(IllegalStateException.class, () -> state.removeAstronaut(player, null));
         assertThrows(IllegalStateException.class, () -> state.removeBattery(player, null));
         assertThrows(IllegalStateException.class, () -> state.removeCargo(player, Color.GREEN, null));
         assertThrows(IllegalStateException.class, () -> state.throwDices(player));
+
+    }
+
+    @Test
+    void testPopulateStateSnapshot() {
+        GameStateSnapshot snapshot = new GameStateSnapshot();
+        state.populateStateSnapshot(snapshot);
+
+        ShipBuildingStateSnapshot shipSnap = snapshot.getShipBuildingStateSnapshot();
+        assertNotNull(shipSnap);
+        assertEquals(state.getAllComponents().size(), shipSnap.getComponentsCount());
+        // Puoi aggiungere altre asserzioni su uncoveredComponents, ranking, ecc.
     }
 }

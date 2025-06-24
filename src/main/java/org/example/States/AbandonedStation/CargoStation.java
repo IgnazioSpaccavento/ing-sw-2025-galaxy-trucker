@@ -15,6 +15,7 @@ import org.example.Components.DoubleEngine;
 import org.example.Game;
 import org.example.Network.DTO.AdventureCardData;
 import org.example.Network.DTO.AdventureCardDataFactory;
+import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Player;
 
 /**
@@ -29,6 +30,7 @@ public class CargoStation extends AbandonedStationState {
         super(game);
         this.card = card;
         this.availableCargos = availableCargos;
+        setLandingPlayer(card.getCurrentLandingPlayer());
     }
 
     public void addPropertyChangeListener(PropertyChangeListener listener) {
@@ -37,7 +39,7 @@ public class CargoStation extends AbandonedStationState {
 
     @Override
     public void ready(Player player) {
-        if(!allowedToChoose(player, getLandingPlayer()))
+        if(!allowedToChoose(player, card.getCurrentLandingPlayer()))
             throw new IllegalStateException("Not your turn!");
 
         game.processPlayerAction(player.getNickname(), "finishCargoManagement", () -> {
@@ -109,15 +111,25 @@ public class CargoStation extends AbandonedStationState {
     }
 
     @Override
-    public void populateStateSnapshot(org.example.Network.DTO.GameStateSnapshot snapshot) {
+    public void populateStateSnapshot(GameStateSnapshot snapshot) {
         long startTime = System.currentTimeMillis();
         try {
-
             snapshot.setTimestamp(startTime);
 
             if (card != null) {
                 AdventureCardData cardData = AdventureCardDataFactory.createAdventureCardData(card);
                 snapshot.setAbandonedStationCard(cardData);
+            }
+            snapshot.setLandingPlayer(card.getCurrentLandingPlayer());
+            snapshot.setAvailableCargos(availableCargos);
+            snapshot.setRanking(game.getRanking());
+            Player currentPlayerObj = getCurrentPlayerObject();
+            if (currentPlayerObj != null) {
+                snapshot.setCurrentPlayer(currentPlayerObj);
+            }
+
+            if (availableCargos != null) {
+                snapshot.setAvailableCargos(new java.util.ArrayList<>(availableCargos));
             }
 
         } catch (Exception e) {
@@ -126,13 +138,8 @@ public class CargoStation extends AbandonedStationState {
         }
     }
 
-    // Metodi pubblici per permettere alla View di ottenere informazioni sullo stato
-    public int getCurrentPlayer() {
-        return getLandingPlayer();
-    }
-
     public Player getCurrentPlayerObject() {
-        int currentPlayer = getCurrentPlayer();
+        int currentPlayer = card.getCurrentLandingPlayer();
         if (currentPlayer >= 0 && currentPlayer < game.getRanking().size()) {
             return game.getRanking().get(currentPlayer).getKey();
         }
@@ -220,7 +227,7 @@ public class CargoStation extends AbandonedStationState {
     public void chooseCabine(Player player, Cabine cabine) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void chooseDoubleEngine(Player player, DoubleEngine doubleEngine, BatteryComponent batteryComponent) {throw new IllegalStateException("Wrong State");}
+    public void chooseDoubleEngine(Player player, DoubleEngine engineComponent){throw new IllegalStateException("Wrong State");}
 
     @Override
     public void choosePlanet(Player player, int indexOfPlanet) {throw new IllegalStateException("Wrong State");}
@@ -236,9 +243,6 @@ public class CargoStation extends AbandonedStationState {
 
     @Override
     public void declareDoubleCannon(Player player, DoubleCannon cannon) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void deselectDoubleEngine(Player player, DoubleEngine engineComponent){throw new IllegalStateException("Wrong State");}
 
     @Override
     public void leaveComponent(Player player) {

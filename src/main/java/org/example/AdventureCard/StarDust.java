@@ -4,6 +4,8 @@ import org.example.Game;
 import org.example.Player;
 import org.example.States.DrawCardState;
 import org.example.States.NoActionState;
+import org.example.States.StarDustState;
+
 import java.util.HashMap;
 import java.util.Map;
 
@@ -17,7 +19,7 @@ public class StarDust extends AdventureCard {
     public void playCard(Game game) {
         this.game = game;
 
-        game.setNewGameState(new NoActionState(game));
+        game.setNewGameState(new StarDustState(game, this));
 
         for (int i = game.getRanking().size() - 1; i >= 0; i--) {
             Player player = game.getRanking().get(i).getKey();
@@ -26,8 +28,6 @@ public class StarDust extends AdventureCard {
                 game.stepBack(player, exposed);
             }
         }
-
-        nextState();
     }
     @Override
     public void nextState() {

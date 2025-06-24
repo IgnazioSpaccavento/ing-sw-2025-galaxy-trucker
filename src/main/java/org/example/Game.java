@@ -465,7 +465,6 @@ public class Game {
         List<MutablePair<Player, Integer>> playersToRemove = new ArrayList<>();
         for (MutablePair<Player, Integer> pair : ranking) {
             Player player = pair.getKey();
-            System.out.println(player.getShip().getNumAstronaut());
             if (player.getShip().getNumAstronaut() == 0) {
                 lostPlayer(pair.getKey());
                 playersToRemove.add(pair);

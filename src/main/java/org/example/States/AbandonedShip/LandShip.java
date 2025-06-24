@@ -58,17 +58,18 @@ public class LandShip extends AbandonedShipState {
                 snapshot.setAbandonedShipCard(cardData);
             }
 
-            System.currentTimeMillis();
+            snapshot.setPlayerWhoChose(game.getRanking().get(playerWhoChoose).getKey());
+            snapshot.setPassedPlayers(passPlayer);
+            snapshot.setCurrentPlayer(game.getRanking().get(currentPlayer).getKey());
         } catch (Exception e) {
-            System.err.println("ERROR: " + e.getMessage());
-            e.printStackTrace();
+            System.err.println("Error populating LandShip snapshot: " + e.getMessage());
         }
     }
 
     @Override
     public void ready(Player player) {
         if(passPlayer.contains(player)) {
-            throw new IllegalArgumentException(player.getNickname() + " has already passed.");
+            throw new IllegalArgumentException(player.getNickname() + ", you have already passed.");
         }
 
         if(!allowedToChoose(player, currentPlayer)){
@@ -142,29 +143,6 @@ public class LandShip extends AbandonedShipState {
         return currentPlayer;
     }
 
-    public List<Player> getPassedPlayers() {
-        return new ArrayList<>(passPlayer);
-    }
-
-    public boolean hasPlayerPassed(Player player) {
-        return passPlayer.contains(player);
-    }
-
-    public boolean isPlayerTurn(Player player) {
-        return allowedToChoose(player, currentPlayer);
-    }
-
-    public boolean hasSomeoneChosen() {
-        return playerWhoChoose != -1;
-    }
-
-    public Player getPlayerWhoChose() {
-        if (playerWhoChoose >= 0 && playerWhoChoose < game.getRanking().size()) {
-            return game.getRanking().get(playerWhoChoose).getKey();
-        }
-        return null;
-    }
-
     public Player getCurrentPlayerObject() {
         if (currentPlayer >= 0 && currentPlayer < game.getRanking().size()) {
             return game.getRanking().get(currentPlayer).getKey();
@@ -216,7 +194,7 @@ public class LandShip extends AbandonedShipState {
     }
 
     @Override
-    public void chooseDoubleEngine(Player player, DoubleEngine doubleEngine, BatteryComponent batteryComponent) {throw new IllegalStateException("Wrong State");}
+    public void chooseDoubleEngine(Player player, DoubleEngine doubleEngine) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void choosePlanet(Player player, int indexOfPlanet) {
@@ -230,9 +208,6 @@ public class LandShip extends AbandonedShipState {
 
     @Override
     public void declareDoubleCannon(Player player, DoubleCannon cannon) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void deselectDoubleEngine(Player player, DoubleEngine engineComponent){throw new IllegalStateException("Wrong State");}
 
     @Override
     public AdventureCard drawCard(Player player) {

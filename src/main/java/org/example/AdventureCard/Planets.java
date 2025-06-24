@@ -36,8 +36,6 @@ public class Planets extends AdventureCard {
     }
 
     public void playCard(Game game) {
-        System.out.println("entrato in planets!!!!");
-        System.out.println(game.getRanking());
         this.game = game;
         phases.addFirst(new LandPlanet(game, this));
         nextState();

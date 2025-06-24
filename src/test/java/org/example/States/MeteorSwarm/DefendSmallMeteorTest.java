@@ -415,11 +415,10 @@ public class DefendSmallMeteorTest {
         assertThrows(IllegalStateException.class, () -> state.bookComponent(player1));
         assertThrows(IllegalStateException.class, () -> state.chooseBattery(player1, null));
         assertThrows(IllegalStateException.class, () -> state.chooseCabine(player1, null));
-        assertThrows(IllegalStateException.class, () -> state.chooseDoubleEngine(player1, null, null));
+        assertThrows(IllegalStateException.class, () -> state.chooseDoubleEngine(player1, null));
         assertThrows(IllegalStateException.class, () -> state.choosePlanet(player1, 1));
         assertThrows(IllegalStateException.class, () -> state.chooseToAttack(player1, true));
         assertThrows(IllegalStateException.class, () -> state.declareDoubleCannon(player1, null));
-        assertThrows(IllegalStateException.class, () -> state.deselectDoubleEngine(player1, null));
         assertThrows(IllegalStateException.class, () -> state.drawCard(player1));
         assertThrows(IllegalStateException.class, () -> state.finishShip(player1, 0));
         assertThrows(IllegalStateException.class, () -> state.leaveComponent(player1));
@@ -434,5 +433,8 @@ public class DefendSmallMeteorTest {
         assertThrows(IllegalStateException.class, () -> state.takeUncoveredComponent(player1, 0));
         assertThrows(IllegalStateException.class, () -> state.throwDices(player1));
         assertThrows(IllegalStateException.class, () -> state.throwComponent(player1));
+        assertThrows(IllegalStateException.class, () -> state.viewShip(player1, ""));
+        assertThrows(IllegalStateException.class, () -> state.hideEnemyShip(player1));
+        assertThrows(IllegalStateException.class, () -> state.leaveDeck(player1));
     }
 }

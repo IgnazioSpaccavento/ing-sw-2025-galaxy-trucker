@@ -101,19 +101,15 @@ public class ActivateEngineStateTest {
         // Player 2 chooses a double engine using deselectDoubleEngine
         DoubleEngine engine2 = (DoubleEngine) player2.getShip().getComponent(6, 7);
         BatteryComponent battery2 = (BatteryComponent) player2.getShip().getComponent(9, 5);
-        state.deselectDoubleEngine(player2, engine2);
+        state.chooseDoubleEngine(player2, engine2);
         assertEquals(6, state.getPower().get(player2));
         assertEquals(1, battery2.getAvailability());
         assertTrue(state.getEngine().get(player2).contains(engine2));
 
-        // chooseDoubleEngine should throw IllegalStateException
-        IllegalStateException e2 = assertThrows(IllegalStateException.class, () -> state.chooseDoubleEngine(player2, engine2, battery2));
-        assertEquals("Wrong State", e2.getMessage());
-
         // Player 4 tries to choose the same double engine twice using deselectDoubleEngine
         DoubleEngine engine4 = (DoubleEngine) player4.getShip().getComponent(7, 8);
-        state.deselectDoubleEngine(player4, engine4);
-        state.deselectDoubleEngine(player4, engine4); // This should remove it
+        state.chooseDoubleEngine(player4, engine4);
+        state.chooseDoubleEngine(player4, engine4); // This should remove it
         assertFalse(state.getEngine().get(player4).contains(engine4));
     }
 
@@ -122,13 +118,13 @@ public class ActivateEngineStateTest {
         // Player one calls ready method, so he is now in the ready list. He can't call the deselectDoubleEngine method
         state.ready(player1);
         DoubleEngine engine1 = (DoubleEngine) player1.getShip().getComponent(7, 8);
-        IllegalStateException e1 = assertThrows(IllegalStateException.class, () -> state.deselectDoubleEngine(player1, engine1));
+        IllegalStateException e1 = assertThrows(IllegalStateException.class, () -> state.chooseDoubleEngine(player1, engine1));
 
         // Player 4 uses deselectDoubleEngine to add and then remove an engine
         DoubleEngine engine3 = (DoubleEngine) player4.getShip().getComponent(7, 8);
-        state.deselectDoubleEngine(player4, engine3);
+        state.chooseDoubleEngine(player4, engine3);
         assertTrue(state.getEngine().get(player4).contains(engine3));
-        state.deselectDoubleEngine(player4, engine3);
+        state.chooseDoubleEngine(player4, engine3);
         assertFalse(state.getEngine().get(player4).contains(engine3));
     }
 
@@ -191,15 +187,9 @@ public class ActivateEngineStateTest {
         assertThrows(IllegalStateException.class, () -> state.throwDices(player1));
         assertThrows(IllegalStateException.class, () -> state.throwComponent(player1));
         assertThrows(IllegalStateException.class, () -> state.choosePartShip(player1, 0));
-    }
-
-    @Test
-    void testChooseDoubleEngineThrowsException() {
-        DoubleEngine engine = (DoubleEngine) player2.getShip().getComponent(6, 7);
-        BatteryComponent battery = (BatteryComponent) player2.getShip().getComponent(9, 5);
-
-        IllegalStateException e = assertThrows(IllegalStateException.class, () -> state.chooseDoubleEngine(player2, engine, battery));
-        assertEquals("Wrong State", e.getMessage());
+        assertThrows(IllegalStateException.class, () -> state.viewShip(player1, ""));
+        assertThrows(IllegalStateException.class, () -> state.hideEnemyShip(player1));
+        assertThrows(IllegalStateException.class, () -> state.leaveDeck(player1));
     }
 
     @Test
@@ -217,8 +207,8 @@ public class ActivateEngineStateTest {
         // Aggiungi due motori doppi per bilanciare le due batterie
         DoubleEngine engine1 = (DoubleEngine) player2.getShip().getComponent(6, 7);
         DoubleEngine engine2 = (DoubleEngine) player2.getShip().getComponent(7, 8);
-        state.deselectDoubleEngine(player2, engine1);
-        state.deselectDoubleEngine(player2, engine2);
+        state.chooseDoubleEngine(player2, engine1);
+        state.chooseDoubleEngine(player2, engine2);
 
         // Test that ready player can't choose battery
         state.ready(player2);
@@ -256,7 +246,7 @@ public class ActivateEngineStateTest {
     void testReadyWithMismatchedBatteriesAndEngines() {
         // Add a double engine without adding a battery
         DoubleEngine engine = (DoubleEngine) player2.getShip().getComponent(6, 7);
-        state.deselectDoubleEngine(player2, engine);
+        state.chooseDoubleEngine(player2, engine);
 
         // Try to call ready - should fail because batteries != engines
         IllegalStateException e = assertThrows(IllegalStateException.class, () -> state.ready(player2));

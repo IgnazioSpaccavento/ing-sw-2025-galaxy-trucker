@@ -50,6 +50,7 @@ public class RemoveAstronautState extends AbandonedShipState {
                 AdventureCardData cardData = AdventureCardDataFactory.createAdventureCardData(card);
                 snapshot.setAbandonedShipCard(cardData);
             }
+            snapshot.setPlayerWhoChose(game.getRanking().get(playerWhoChoose).getKey());
         } catch (Exception e) {
             System.err.println("Error populating RemoveAstronautState snapshot: " + e.getMessage());
         }
@@ -108,29 +109,6 @@ public class RemoveAstronautState extends AbandonedShipState {
         support.firePropertyChange("cabineChosen", null, cabine);
     }
 
-    public int getAstronautRemoved() {
-        return astronautRemoved;
-    }
-
-    public int getAstronautNeeded() {
-        return card != null ? card.getNumNeededAstronaut() : 0;
-    }
-
-    public HashMap<Cabine, Integer> getTempAstronauts() {
-        return new HashMap<>(tempAstronauts);
-    }
-
-    public boolean isRemovalComplete() {
-        return card != null && astronautRemoved == card.getNumNeededAstronaut();
-    }
-
-    public Player getPlayerWhoChose() {
-        if (playerWhoChoose >= 0 && playerWhoChoose < game.getRanking().size()) {
-            return game.getRanking().get(playerWhoChoose).getKey();
-        }
-        return null;
-    }
-
     @Override
     public void viewShip(Player player, String playerName) {
         throw new IllegalStateException("Wrong State");
@@ -175,7 +153,9 @@ public class RemoveAstronautState extends AbandonedShipState {
     }
 
     @Override
-    public void chooseDoubleEngine(Player player, DoubleEngine doubleEngine, BatteryComponent batteryComponent) {throw new IllegalStateException("Wrong State");}
+    public void chooseDoubleEngine(Player player, DoubleEngine doubleEngine) {
+        throw new IllegalStateException("Wrong State");
+    }
 
     @Override
     public void choosePlanet(Player player, int indexOfPlanet) {
@@ -189,9 +169,6 @@ public class RemoveAstronautState extends AbandonedShipState {
 
     @Override
     public void declareDoubleCannon(Player player, DoubleCannon cannon) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void deselectDoubleEngine(Player player, DoubleEngine engineComponent){throw new IllegalStateException("Wrong State");}
 
     @Override
     public AdventureCard drawCard(Player player) {

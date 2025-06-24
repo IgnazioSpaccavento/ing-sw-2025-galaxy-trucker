@@ -2,10 +2,7 @@ package org.example.GameStartHelpers;
 
 import java.awt.Color;
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.Stack;
+import java.util.*;
 
 import org.example.AdventureCard.AbandonedShip;
 import org.example.AdventureCard.AbandonedStation;
@@ -36,13 +33,16 @@ import org.example.EnumerationType.Direction;
 import org.example.Game;
 import org.json.simple.parser.ParseException;
 
+import static java.awt.Color.blue;
+import static java.awt.Color.red;
+
 /**
  * Responsible for loading and managing all game components and adventure cards.
  *
  * <p>This class handles the initialization of the complete game universe by loading
  * all game components and adventure cards from JSON files. It organizes these elements
  * by type, making them accessible to other parts of the game, particularly during the setup phase.
- * 
+ *
  * <p>The class loads several categories of components:
  * <ul>
  *   <li>Ship structural components (batteries, cabins, cargo holds, etc.)
@@ -51,10 +51,10 @@ import org.json.simple.parser.ParseException;
  *   <li>Defensive components (shields)
  *   <li>Support components (vital support systems)
  * </ul>
- * 
+ *
  * <p>It also loads all adventure cards grouped by type, which provide the
  * events and encounters during gameplay.
- * 
+ *
  * <p>Once initialization is complete, the components and cards can be provided
  * to the game logic to create the actual gameplay experience.
  *
@@ -73,7 +73,7 @@ public class SetGame {
     private List<DoubleEngine> doubleEngineComponents;
     private List<StructuralModules> structuralModulesComponents;
     private List<Shield> shieldComponents;
-    
+
     // Cards
     private final List<AdventureCard> allCards;
     private List<AbandonedShip> abandonedShipCards;
@@ -90,16 +90,16 @@ public class SetGame {
 
     /**
      * Initializes a new game setup by loading all components and cards from JSON files.
-     * 
+     *
      * <p>This constructor performs all the necessary initialization at once:
      * <ol>
      *   <li>Creates empty collections for components and cards
      *   <li>Calls {@link #loadAllComponents()} to load component data
      *   <li>Calls {@link #loadAllCards()} to load adventure card data
      * </ol>
-     * 
+     *
      * <p>After construction, all game elements are ready to be used by the game logic.
-     * 
+     *
      * @throws IOException if there's an error reading any of the JSON files
      * @throws ParseException if there's an error parsing the JSON content
      */
@@ -107,261 +107,333 @@ public class SetGame {
         allComponents = new ArrayList<>();
         allCards = new ArrayList<>();
         loadAllComponents();
-        //loadAllCards();
-        loadMyCards();
+//        loadAllCards();  // Carica TUTTE le carte
+        //loadMyCards();
+        //loadAbandonedShip();
+//        loadAbandonedStation();  // Non serve più caricare solo questa
+        //loadPlanets();
+        loadOpenSpace();
     }
 
-    private void loadMyCards() {
-        smugglersCards = new ArrayList<>();
-        slaversCards = new ArrayList<>();
-        piratesCards = new ArrayList<>();
-        
-        // Crea carta Smugglers (basata su smugglers.json id=36)
-        List<Color> smugglersCargoColors = new ArrayList<>();
-        smugglersCargoColors.add(Color.YELLOW);
-        smugglersCargoColors.add(Color.GREEN);
-        smugglersCargoColors.add(Color.BLUE);
-        
-        Smugglers smugglersCard = new Smugglers(
-            2,                          // cargoLost (cargo perso)
-            1,                          // lostDays (giorni persi)
-            smugglersCargoColors,       // cargo (colori cargo come ricompensa)
-            4,                          // cannonStrength (potenza cannone necessaria)
-            36,                         // id della carta
-            1                           // level
-        );
-        smugglersCards.add(smugglersCard);
-        allCards.add(smugglersCard);
-        
-        // Crea carta Slavers (basata su slavers.json id=34)
-        Slavers slaversCard = new Slavers(
-            3,                          // numLostAstronauts (astronauti persi)
-            1,                          // lostDays (giorni persi)
-            5,                          // credit (crediti come ricompensa)
-            6,                          // cannonStrength (potenza cannone necessaria)
-            34,                         // id della carta
-            1                           // level
-        );
-        slaversCards.add(slaversCard);
-        allCards.add(slaversCard);
-        
-        // Crea carta Pirates (basata su pirates.json id=24)
-        List<CannonFire> piratesCannonFire = new ArrayList<>();
-        // Aggiungo i 3 colpi di cannone specificati nel JSON
-        piratesCannonFire.add(new CannonFire(Direction.FRONT, Dimension.SMALL));  // direction: 0, dimension: 0
-        piratesCannonFire.add(new CannonFire(Direction.FRONT, Dimension.BIG));    // direction: 0, dimension: 1
-        piratesCannonFire.add(new CannonFire(Direction.FRONT, Dimension.SMALL));  // direction: 0, dimension: 0
-        
-        Pirates piratesCard = new Pirates(
-            5,                          // cannonStrength (potenza cannone necessaria)
-            4,                          // credit (crediti come ricompensa)
-            piratesCannonFire,          // cannonFire (sequenza di colpi di cannone)
-            1,                          // lostDays (giorni persi)
-            24,                         // id della carta
-            1                           // level
-        );
-        piratesCards.add(piratesCard);
-        allCards.add(piratesCard);
+    private void loadOpenSpace(){
+        openSpaceCards = new ArrayList<>();
+        OpenSpace card = new OpenSpace(-1, 1);
+        OpenSpace card1 = new OpenSpace(-1, 1);
+        OpenSpace card2 = new OpenSpace(-1, 1);
+        OpenSpace card3 = new OpenSpace(-1, 1);
+        OpenSpace card4 = new OpenSpace(-1, 1);
+        OpenSpace card5 = new OpenSpace(-1, 1);
+        OpenSpace card6 = new OpenSpace(-1, 1);
+        OpenSpace card7 = new OpenSpace(-1, 1);
+        allCards.add(card);
+        allCards.add(card1);
+        allCards.add(card2);
+        allCards.add(card3);
+        allCards.add(card4);
+        allCards.add(card5);
+        allCards.add(card6);
+        allCards.add(card7);
+    }
 
-        // === CARTE AGGIUNTIVE DI LIVELLO 1 (per raggiungere 8 totali) ===
-        
-        // Smugglers #2 - variante
-        List<Color> smugglersCargoColors2 = new ArrayList<>();
-        smugglersCargoColors2.add(Color.RED);
-        smugglersCargoColors2.add(Color.YELLOW);
-        
-        Smugglers smugglersCard2 = new Smugglers(
-            1,                          // cargoLost (cargo perso)
-            1,                          // lostDays (giorni persi)
-            smugglersCargoColors2,      // cargo (colori cargo come ricompensa)
-            3,                          // cannonStrength (potenza cannone necessaria)
-            37,                         // id della carta
-            1                           // level
-        );
-        smugglersCards.add(smugglersCard2);
-        allCards.add(smugglersCard2);
-        
-        // Slavers #2 - variante  
-        Slavers slaversCard2 = new Slavers(
-            2,                          // numLostAstronauts (astronauti persi)
-            1,                          // lostDays (giorni persi)
-            4,                          // credit (crediti come ricompensa)
-            5,                          // cannonStrength (potenza cannone necessaria)
-            35,                         // id della carta
-            1                           // level
-        );
-        slaversCards.add(slaversCard2);
-        allCards.add(slaversCard2);
-        
-        // Pirates #2 - variante
-        List<CannonFire> piratesCannonFire2 = new ArrayList<>();
-        piratesCannonFire2.add(new CannonFire(Direction.FRONT, Dimension.BIG));
-        piratesCannonFire2.add(new CannonFire(Direction.RIGHT, Dimension.SMALL));
-        
-        Pirates piratesCard2 = new Pirates(
-            4,                          // cannonStrength (potenza cannone necessaria)
-            3,                          // credit (crediti come ricompensa)
-            piratesCannonFire2,         // cannonFire (sequenza di colpi di cannone)
-            1,                          // lostDays (giorni persi)
-            25,                         // id della carta
-            1                           // level
-        );
-        piratesCards.add(piratesCard2);
-        allCards.add(piratesCard2);
-        
-        // Smugglers #3 - terza variante
-        List<Color> smugglersCargoColors3 = new ArrayList<>();
-        smugglersCargoColors3.add(Color.GREEN);
-        smugglersCargoColors3.add(Color.BLUE);
-        
-        Smugglers smugglersCard3 = new Smugglers(
-            1,                          // cargoLost
-            1,                          // lostDays
-            smugglersCargoColors3,      // cargo
-            3,                          // cannonStrength
-            38,                         // id
-            1                           // level
-        );
-        smugglersCards.add(smugglersCard3);
-        allCards.add(smugglersCard3);
-        
-        // Slavers #3 - terza variante
-        Slavers slaversCard3 = new Slavers(
-            1,                          // numLostAstronauts
-            1,                          // lostDays
-            3,                          // credit
-            4,                          // cannonStrength
-            39,                         // id
-            1                           // level
-        );
-        slaversCards.add(slaversCard3);
-        allCards.add(slaversCard3);
-        
-        // === CARTE DI LIVELLO 2 (per supportare il livello 2) ===
-        
-        // Smugglers livello 2 #1
-        List<Color> smugglersL2_1 = new ArrayList<>();
-        smugglersL2_1.add(Color.RED);
-        smugglersL2_1.add(Color.RED);
-        smugglersL2_1.add(Color.YELLOW);
-        
-        Smugglers smugglersCardL2_1 = new Smugglers(
-            3,                          // cargoLost
-            2,                          // lostDays
-            smugglersL2_1,              // cargo
-            6,                          // cannonStrength
-            40,                         // id
-            2                           // level
-        );
-        smugglersCards.add(smugglersCardL2_1);
-        allCards.add(smugglersCardL2_1);
-        
-        // Smugglers livello 2 #2
-        List<Color> smugglersL2_2 = new ArrayList<>();
-        smugglersL2_2.add(Color.YELLOW);
-        smugglersL2_2.add(Color.GREEN);
-        smugglersL2_2.add(Color.BLUE);
-        
-        Smugglers smugglersCardL2_2 = new Smugglers(
-            2,                          // cargoLost
-            2,                          // lostDays
-            smugglersL2_2,              // cargo
-            5,                          // cannonStrength
-            41,                         // id
-            2                           // level
-        );
-        smugglersCards.add(smugglersCardL2_2);
-        allCards.add(smugglersCardL2_2);
-        
-        // Slavers livello 2 #1
-        Slavers slaversCardL2_1 = new Slavers(
-            4,                          // numLostAstronauts
-            2,                          // lostDays
-            8,                          // credit
-            8,                          // cannonStrength
-            42,                         // id
-            2                           // level
-        );
-        slaversCards.add(slaversCardL2_1);
-        allCards.add(slaversCardL2_1);
-        
-        // Slavers livello 2 #2
-        Slavers slaversCardL2_2 = new Slavers(
-            3,                          // numLostAstronauts
-            2,                          // lostDays
-            6,                          // credit
-            7,                          // cannonStrength
-            43,                         // id
-            2                           // level
-        );
-        slaversCards.add(slaversCardL2_2);
-        allCards.add(slaversCardL2_2);
-        
-        // Pirates livello 2 #1
-        List<CannonFire> piratesL2_1 = new ArrayList<>();
-        piratesL2_1.add(new CannonFire(Direction.FRONT, Dimension.BIG));
-        piratesL2_1.add(new CannonFire(Direction.FRONT, Dimension.BIG));
-        piratesL2_1.add(new CannonFire(Direction.RIGHT, Dimension.BIG));
-        
-        Pirates piratesCardL2_1 = new Pirates(
-            7,                          // cannonStrength
-            6,                          // credit
-            piratesL2_1,                // cannonFire
-            2,                          // lostDays
-            44,                         // id
-            2                           // level
-        );
-        piratesCards.add(piratesCardL2_1);
-        allCards.add(piratesCardL2_1);
-        
-        // Pirates livello 2 #2
-        List<CannonFire> piratesL2_2 = new ArrayList<>();
-        piratesL2_2.add(new CannonFire(Direction.FRONT, Dimension.BIG));
-        piratesL2_2.add(new CannonFire(Direction.BACK, Dimension.BIG));
-        
-        Pirates piratesCardL2_2 = new Pirates(
-            6,                          // cannonStrength
-            5,                          // credit
-            piratesL2_2,                // cannonFire
-            2,                          // lostDays
-            45,                         // id
-            2                           // level
-        );
-        piratesCards.add(piratesCardL2_2);
-        allCards.add(piratesCardL2_2);
-        
-        // Smugglers livello 2 #3
-        List<Color> smugglersL2_3 = new ArrayList<>();
-        smugglersL2_3.add(Color.RED);
-        smugglersL2_3.add(Color.YELLOW);
-        
-        Smugglers smugglersCardL2_3 = new Smugglers(
-            2,                          // cargoLost
-            1,                          // lostDays
-            smugglersL2_3,              // cargo
-            5,                          // cannonStrength
-            46,                         // id
-            2                           // level
-        );
-        smugglersCards.add(smugglersCardL2_3);
-        allCards.add(smugglersCardL2_3);
-        
-        // Slavers livello 2 #3
-        Slavers slaversCardL2_3 = new Slavers(
-            2,                          // numLostAstronauts
-            1,                          // lostDays
-            5,                          // credit
-            6,                          // cannonStrength
-            47,                         // id
-            2                           // level
-        );
-        slaversCards.add(slaversCardL2_3);
-        allCards.add(slaversCardL2_3);
+    private void loadPlanets(){
+
+    }
+
+    private void loadAbandonedStation(){
+        abandonedStationCards = new ArrayList<>();
+        List<Color> cargos = new ArrayList<>();
+        cargos.add(Color.GREEN);
+        cargos.add(Color.RED);
+        cargos.add(Color.BLUE);
+        AbandonedStation card = new AbandonedStation(2, 10, cargos, -1, 1);
+        AbandonedStation card1 = new AbandonedStation(2, 10, cargos, -1, 1);
+        AbandonedStation card2 = new AbandonedStation(2, 10, cargos, -1, 1);
+        AbandonedStation card3 = new AbandonedStation(2, 10, cargos, -1, 1);
+        AbandonedStation card4 = new AbandonedStation(2, 10, cargos, -1, 1);
+        AbandonedStation card5 = new AbandonedStation(2, 10, cargos, -1, 1);
+        AbandonedStation card6 = new AbandonedStation(2, 10, cargos, -1, 1);
+        AbandonedStation card7 = new AbandonedStation(2, 10, cargos, -1, 1);
+        allCards.add(card);
+        allCards.add(card1);
+        allCards.add(card2);
+        allCards.add(card3);
+        allCards.add(card4);
+        allCards.add(card5);
+        allCards.add(card6);
+        allCards.add(card7);
+    }
+
+
+    private void loadAbandonedShip(){
+        abandonedShipCards = new ArrayList<>();
+        AbandonedShip card = new AbandonedShip(2, 1, 10, -1, 1);
+        AbandonedShip card1 = new AbandonedShip(2, 1, 10, -1, 1);
+        AbandonedShip card2 = new AbandonedShip(2, 1, 10, -1, 1);
+        AbandonedShip card3 = new AbandonedShip(2, 1, 10, -1, 1);
+        AbandonedShip card4 = new AbandonedShip(2, 1, 10, -1, 1);
+        AbandonedShip card5 = new AbandonedShip(2, 1, 10, -1, 1);
+        AbandonedShip card6 = new AbandonedShip(2, 1, 10, -1, 1);
+        AbandonedShip card7 = new AbandonedShip(2, 1, 10, -1, 1);
+        allCards.add(card);
+        allCards.add(card1);
+        allCards.add(card2);
+        allCards.add(card3);
+        allCards.add(card4);
+        allCards.add(card5);
+        allCards.add(card6);
+        allCards.add(card7);
+    }
+    private void loadMyCards() {
+//        smugglersCards = new ArrayList<>();
+//        slaversCards = new ArrayList<>();
+//        piratesCards = new ArrayList<>();
+//
+//        // Crea carta Smugglers (basata su smugglers.json id=36)
+//        List<Color> smugglersCargoColors = new ArrayList<>();
+//        smugglersCargoColors.add(Color.YELLOW);
+//        smugglersCargoColors.add(Color.GREEN);
+//        smugglersCargoColors.add(Color.BLUE);
+//
+//        Smugglers smugglersCard = new Smugglers(
+//            2,                          // cargoLost (cargo perso)
+//            1,                          // lostDays (giorni persi)
+//            smugglersCargoColors,       // cargo (colori cargo come ricompensa)
+//            4,                          // cannonStrength (potenza cannone necessaria)
+//            36,                         // id della carta
+//            1                           // level
+//        );
+//        smugglersCards.add(smugglersCard);
+//        allCards.add(smugglersCard);
+//
+//        // Crea carta Slavers (basata su slavers.json id=34)
+//        Slavers slaversCard = new Slavers(
+//            3,                          // numLostAstronauts (astronauti persi)
+//            1,                          // lostDays (giorni persi)
+//            5,                          // credit (crediti come ricompensa)
+//            6,                          // cannonStrength (potenza cannone necessaria)
+//            34,                         // id della carta
+//            1                           // level
+//        );
+//        slaversCards.add(slaversCard);
+//        allCards.add(slaversCard);
+//
+//        // Crea carta Pirates (basata su pirates.json id=24)
+//        List<CannonFire> piratesCannonFire = new ArrayList<>();
+//        // Aggiungo i 3 colpi di cannone specificati nel JSON
+//        piratesCannonFire.add(new CannonFire(Direction.FRONT, Dimension.SMALL));  // direction: 0, dimension: 0
+//        piratesCannonFire.add(new CannonFire(Direction.FRONT, Dimension.BIG));    // direction: 0, dimension: 1
+//        piratesCannonFire.add(new CannonFire(Direction.FRONT, Dimension.SMALL));  // direction: 0, dimension: 0
+//
+//        Pirates piratesCard = new Pirates(
+//            5,                          // cannonStrength (potenza cannone necessaria)
+//            4,                          // credit (crediti come ricompensa)
+//            piratesCannonFire,          // cannonFire (sequenza di colpi di cannone)
+//            1,                          // lostDays (giorni persi)
+//            24,                         // id della carta
+//            1                           // level
+//        );
+//        piratesCards.add(piratesCard);
+//        allCards.add(piratesCard);
+//
+//        // === CARTE AGGIUNTIVE DI LIVELLO 1 (per raggiungere 8 totali) ===
+//
+//        // Smugglers #2 - variante
+//        List<Color> smugglersCargoColors2 = new ArrayList<>();
+//        smugglersCargoColors2.add(Color.RED);
+//        smugglersCargoColors2.add(Color.YELLOW);
+//
+//        Smugglers smugglersCard2 = new Smugglers(
+//            1,                          // cargoLost (cargo perso)
+//            1,                          // lostDays (giorni persi)
+//            smugglersCargoColors2,      // cargo (colori cargo come ricompensa)
+//            3,                          // cannonStrength (potenza cannone necessaria)
+//            37,                         // id della carta
+//            1                           // level
+//        );
+//        smugglersCards.add(smugglersCard2);
+//        allCards.add(smugglersCard2);
+//
+//        // Slavers #2 - variante
+//        Slavers slaversCard2 = new Slavers(
+//            2,                          // numLostAstronauts (astronauti persi)
+//            1,                          // lostDays (giorni persi)
+//            4,                          // credit (crediti come ricompensa)
+//            5,                          // cannonStrength (potenza cannone necessaria)
+//            35,                         // id della carta
+//            1                           // level
+//        );
+//        slaversCards.add(slaversCard2);
+//        allCards.add(slaversCard2);
+//
+//        // Pirates #2 - variante
+//        List<CannonFire> piratesCannonFire2 = new ArrayList<>();
+//        piratesCannonFire2.add(new CannonFire(Direction.FRONT, Dimension.BIG));
+//        piratesCannonFire2.add(new CannonFire(Direction.RIGHT, Dimension.SMALL));
+//
+//        Pirates piratesCard2 = new Pirates(
+//            4,                          // cannonStrength (potenza cannone necessaria)
+//            3,                          // credit (crediti come ricompensa)
+//            piratesCannonFire2,         // cannonFire (sequenza di colpi di cannone)
+//            1,                          // lostDays (giorni persi)
+//            25,                         // id della carta
+//            1                           // level
+//        );
+//        piratesCards.add(piratesCard2);
+//        allCards.add(piratesCard2);
+//
+//        // Smugglers #3 - terza variante
+//        List<Color> smugglersCargoColors3 = new ArrayList<>();
+//        smugglersCargoColors3.add(Color.GREEN);
+//        smugglersCargoColors3.add(Color.BLUE);
+//
+//        Smugglers smugglersCard3 = new Smugglers(
+//            1,                          // cargoLost
+//            1,                          // lostDays
+//            smugglersCargoColors3,      // cargo
+//            3,                          // cannonStrength
+//            38,                         // id
+//            1                           // level
+//        );
+//        smugglersCards.add(smugglersCard3);
+//        allCards.add(smugglersCard3);
+//
+//        // Slavers #3 - terza variante
+//        Slavers slaversCard3 = new Slavers(
+//            1,                          // numLostAstronauts
+//            1,                          // lostDays
+//            3,                          // credit
+//            4,                          // cannonStrength
+//            39,                         // id
+//            1                           // level
+//        );
+//        slaversCards.add(slaversCard3);
+//        allCards.add(slaversCard3);
+//
+//        // === CARTE DI LIVELLO 2 (per supportare il livello 2) ===
+//
+//        // Smugglers livello 2 #1
+//        List<Color> smugglersL2_1 = new ArrayList<>();
+//        smugglersL2_1.add(Color.RED);
+//        smugglersL2_1.add(Color.RED);
+//        smugglersL2_1.add(Color.YELLOW);
+//
+//        Smugglers smugglersCardL2_1 = new Smugglers(
+//            3,                          // cargoLost
+//            2,                          // lostDays
+//            smugglersL2_1,              // cargo
+//            6,                          // cannonStrength
+//            40,                         // id
+//            2                           // level
+//        );
+//        smugglersCards.add(smugglersCardL2_1);
+//        allCards.add(smugglersCardL2_1);
+//
+//        // Smugglers livello 2 #2
+//        List<Color> smugglersL2_2 = new ArrayList<>();
+//        smugglersL2_2.add(Color.YELLOW);
+//        smugglersL2_2.add(Color.GREEN);
+//        smugglersL2_2.add(Color.BLUE);
+//
+//        Smugglers smugglersCardL2_2 = new Smugglers(
+//            2,                          // cargoLost
+//            2,                          // lostDays
+//            smugglersL2_2,              // cargo
+//            5,                          // cannonStrength
+//            41,                         // id
+//            2                           // level
+//        );
+//        smugglersCards.add(smugglersCardL2_2);
+//        allCards.add(smugglersCardL2_2);
+//
+//        // Slavers livello 2 #1
+//        Slavers slaversCardL2_1 = new Slavers(
+//            4,                          // numLostAstronauts
+//            2,                          // lostDays
+//            8,                          // credit
+//            8,                          // cannonStrength
+//            42,                         // id
+//            2                           // level
+//        );
+//        slaversCards.add(slaversCardL2_1);
+//        allCards.add(slaversCardL2_1);
+//
+//        // Slavers livello 2 #2
+//        Slavers slaversCardL2_2 = new Slavers(
+//            3,                          // numLostAstronauts
+//            2,                          // lostDays
+//            6,                          // credit
+//            7,                          // cannonStrength
+//            43,                         // id
+//            2                           // level
+//        );
+//        slaversCards.add(slaversCardL2_2);
+//        allCards.add(slaversCardL2_2);
+//
+//        // Pirates livello 2 #1
+//        List<CannonFire> piratesL2_1 = new ArrayList<>();
+//        piratesL2_1.add(new CannonFire(Direction.FRONT, Dimension.BIG));
+//        piratesL2_1.add(new CannonFire(Direction.FRONT, Dimension.BIG));
+//        piratesL2_1.add(new CannonFire(Direction.RIGHT, Dimension.BIG));
+//
+//        Pirates piratesCardL2_1 = new Pirates(
+//            7,                          // cannonStrength
+//            6,                          // credit
+//            piratesL2_1,                // cannonFire
+//            2,                          // lostDays
+//            44,                         // id
+//            2                           // level
+//        );
+//        piratesCards.add(piratesCardL2_1);
+//        allCards.add(piratesCardL2_1);
+//
+//        // Pirates livello 2 #2
+//        List<CannonFire> piratesL2_2 = new ArrayList<>();
+//        piratesL2_2.add(new CannonFire(Direction.FRONT, Dimension.BIG));
+//        piratesL2_2.add(new CannonFire(Direction.BACK, Dimension.BIG));
+//
+//        Pirates piratesCardL2_2 = new Pirates(
+//            6,                          // cannonStrength
+//            5,                          // credit
+//            piratesL2_2,                // cannonFire
+//            2,                          // lostDays
+//            45,                         // id
+//            2                           // level
+//        );
+//        piratesCards.add(piratesCardL2_2);
+//        allCards.add(piratesCardL2_2);
+//
+//        // Smugglers livello 2 #3
+//        List<Color> smugglersL2_3 = new ArrayList<>();
+//        smugglersL2_3.add(Color.RED);
+//        smugglersL2_3.add(Color.YELLOW);
+//
+//        Smugglers smugglersCardL2_3 = new Smugglers(
+//            2,                          // cargoLost
+//            1,                          // lostDays
+//            smugglersL2_3,              // cargo
+//            5,                          // cannonStrength
+//            46,                         // id
+//            2                           // level
+//        );
+//        smugglersCards.add(smugglersCardL2_3);
+//        allCards.add(smugglersCardL2_3);
+//
+//        // Slavers livello 2 #3
+//        Slavers slaversCardL2_3 = new Slavers(
+//            2,                          // numLostAstronauts
+//            1,                          // lostDays
+//            5,                          // credit
+//            6,                          // cannonStrength
+//            47,                         // id
+//            2                           // level
+//        );
+//        slaversCards.add(slaversCardL2_3);
+//        allCards.add(slaversCardL2_3);
     }
 
     /**
      * Loads all game components from their respective JSON files.
-     * 
+     *
      * <p>This method handles loading of all component types in sequence:
      * <ol>
      *   <li>Battery components (energy sources)
@@ -373,10 +445,10 @@ public class SetGame {
      *   <li>Structural modules (for ship construction)
      *   <li>Shield components (for defense)
      * </ol>
-     * 
+     *
      * <p>As each component type is loaded, it is added to both its specific collection
      * and to the master {@link #allComponents} list.
-     * 
+     *
      * @throws IOException if there's an error reading any of the JSON files
      * @throws ParseException if there's an error parsing the JSON content
      */
@@ -384,51 +456,51 @@ public class SetGame {
         // Load battery components
         batteryComponents = ComponentLoader.loadBatteryComponentsFromJson("tiles/battery_tiles.json");
         allComponents.addAll(batteryComponents);
-        
+
         // Load cargo hold components
         cargoHoldComponents = new ArrayList<>();
         cargoHoldComponents.addAll(ComponentLoader.loadCargoHoldComponentsFromJson("tiles/blue_storage_tiles.json"));
         cargoHoldComponents.addAll(ComponentLoader.loadCargoHoldComponentsFromJson("tiles/red_storage_tiles.json"));
         allComponents.addAll(cargoHoldComponents);
-        
+
         // Load vital support components
         vitalSupportComponents = new ArrayList<>();
         vitalSupportComponents.addAll(ComponentLoader.loadVitalSupportComponentsFromJson("tiles/brown_crew_tiles.json", new Color(139, 69, 19)));
         vitalSupportComponents.addAll(ComponentLoader.loadVitalSupportComponentsFromJson("tiles/purple_crew_tiles.json", new Color(128, 0, 128)));
         allComponents.addAll(vitalSupportComponents);
-        
+
         // Load cabin components
         cabineComponents = new ArrayList<>();
         cabineComponents.addAll(ComponentLoader.loadCabineComponentsFromJson("tiles/cabin_tiles.json"));
         cabineComponents.addAll(ComponentLoader.loadCabineComponentsFromJson("tiles/core_tiles.json"));
         allComponents.addAll(cabineComponents);
-        
+
         // Load cannon components
         List<?>[] cannonComponents = ComponentLoader.loadCannonComponentsFromJson("tiles/cannon_tiles.json");
         singleCannonComponents = (List<SingleCannon>) cannonComponents[0];
         doubleCannonComponents = (List<DoubleCannon>) cannonComponents[1];
         allComponents.addAll(singleCannonComponents);
         allComponents.addAll(doubleCannonComponents);
-        
+
         // Load engine components
         List<?>[] engineComponents = ComponentLoader.loadEngineComponentsFromJson("tiles/engine_tiles.json");
         singleEngineComponents = (List<SingleEngine>) engineComponents[0];
         doubleEngineComponents = (List<DoubleEngine>) engineComponents[1];
         allComponents.addAll(singleEngineComponents);
         allComponents.addAll(doubleEngineComponents);
-        
+
         // Load structural modules
         structuralModulesComponents = ComponentLoader.loadStructuralModulesComponentsFromJson("tiles/structural_tiles.json");
         allComponents.addAll(structuralModulesComponents);
-        
+
         // Load shields
         shieldComponents = ComponentLoader.loadShieldComponentsFromJson("tiles/shield_tiles.json");
         allComponents.addAll(shieldComponents);
     }
-    
+
     /**
      * Loads all adventure cards from their respective JSON files.
-     * 
+     *
      * <p>This method sequentially loads each card type, storing instances in type-specific
      * collections and adding them to the master {@link #allCards} list:
      * <ul>
@@ -444,7 +516,7 @@ public class SetGame {
      *   <li>Smugglers cards - potentially beneficial encounters
      *   <li>Star Dust cards - special space phenomena
      * </ul>
-     * 
+     *
      * @throws IOException if there's an error reading any of the JSON files
      * @throws ParseException if there's an error parsing the JSON content
      */
@@ -452,43 +524,43 @@ public class SetGame {
         // Load AbandonedShip cards
         abandonedShipCards = CardLoader.loadAbandonedShipCardsFromJson("cards/abandonedShip.json");
         allCards.addAll(abandonedShipCards);
-        
+
         // Load AbandonedStation cards
         abandonedStationCards = CardLoader.loadAbandonedStationCardsFromJson("cards/abandonedStation.json");
         allCards.addAll(abandonedStationCards);
-        
+
         // Load CombatZone cards
         combatZoneCards = CardLoader.loadCombatZoneCardsFromJson("cards/combatZone.json");
         allCards.addAll(combatZoneCards);
-        
+
         // Load Epidemic cards
         epidemicCards = CardLoader.loadEpidemicCardsFromJson("cards/epidemic.json");
         allCards.addAll(epidemicCards);
-        
+
         // Load MeteorSwarm cards
         meteorSwarmCards = CardLoader.loadMeteorSwarmCardsFromJson("cards/meteorSwarm.json");
         allCards.addAll(meteorSwarmCards);
-        
+
         // Load OpenSpace cards
         openSpaceCards = CardLoader.loadOpenSpaceCardsFromJson("cards/openSpace.json");
         allCards.addAll(openSpaceCards);
-        
+
         // Load Pirates cards
         piratesCards = CardLoader.loadPiratesCardsFromJson("cards/pirates.json");
         allCards.addAll(piratesCards);
-        
+
         // Load Planets cards
         planetsCards = CardLoader.loadPlanetsCardsFromJson("cards/planets.json");
         allCards.addAll(planetsCards);
-        
+
         // Load Slavers cards
         slaversCards = CardLoader.loadSlaversCardsFromJson("cards/slavers.json");
         allCards.addAll(slaversCards);
-        
+
         // Load Smugglers cards
         smugglersCards = CardLoader.loadSmugglersCardsFromJson("cards/smugglers.json");
         allCards.addAll(smugglersCards);
-        
+
         // Load StarDust cards
         starDustCards = CardLoader.loadStarDustCardsFromJson("cards/stardust.json");
         allCards.addAll(starDustCards);
@@ -496,7 +568,7 @@ public class SetGame {
 
     /**
      * Prepares the deck of cards based on the game level.
-     * 
+     *
      * <p>Filters and shuffles cards by level, then selects the appropriate number
      * for the current game level:
      * <ul>
@@ -508,11 +580,11 @@ public class SetGame {
      */
     public void prepareDeckForLevel(Game game) {
         Stack<AdventureCard> gameDeck = new Stack<>();
-        
+
         // Split cards by level
         List<AdventureCard> level1Cards = new ArrayList<>();
         List<AdventureCard> level2Cards = new ArrayList<>();
-        
+
         for (AdventureCard card : allCards) {
             if (card.getLevel() == 1) {
                 level1Cards.add(card);
@@ -520,11 +592,11 @@ public class SetGame {
                 level2Cards.add(card);
             }
         }
-        
+
         // Shuffle the cards
         //Collections.shuffle(level1Cards);
         Collections.shuffle(level2Cards);
-        
+
         if (game.getLevel() == 1) {
             // For level 1, take 8 level 1 cards
             for (int i = 0; i < 8 && i < level1Cards.size(); i++) {
@@ -535,12 +607,12 @@ public class SetGame {
             for (int i = 0; i < 8 && i < level2Cards.size(); i++) {
                 gameDeck.push(level2Cards.get(i));
             }
-            
+
             for (int i = 0; i < 4 && i < level1Cards.size(); i++) {
                 gameDeck.push(level1Cards.get(i));
             }
         }
-        
+
         // Set the deck in the game
         Stack<AdventureCard> currentDeck = game.getDeck();
         currentDeck.clear();
@@ -549,17 +621,17 @@ public class SetGame {
 
     /**
      * Creates 4 small decks for level 2, each with 2 level 2 cards and 1 level 1 card.
-     * 
+     *
      * <p>This method should only be called if the game level is 2. It distributes all cards from
      * the main deck into 4 smaller decks. Each small deck contains 2 level 2 cards and 1 level 1 card.
-     * 
+     *
      * <p>The method performs validation checks to ensure:
      * <ul>
      *   <li>The game is at level 2
      *   <li>The deck has exactly 12 cards
      *   <li>There are enough level 1 cards (at least 4) and level 2 cards (at least 8)
      * </ul>
-     * 
+     *
      * @param game the game for which to create the small decks
      */
     public void createSmallDecks(Game game) {
@@ -576,7 +648,7 @@ public class SetGame {
                 level2Cards.add(card);
             }
         }
-        
+
         // Create 4 small decks
         List<List<AdventureCard>> smallDecks = new ArrayList<>();
 
@@ -606,13 +678,13 @@ public class SetGame {
 
         // Set the small decks in the game
         game.setSmallDecks(smallDecks);
-        
+
         // Non rimuoviamo le carte dal mazzo principale
-        
+
         // Mescoliamo il mazzo principale
         List<AdventureCard> deckList = new ArrayList<>(deck);
         Collections.shuffle(deckList);
-        
+
         // Aggiorniamo il mazzo principale con le carte mischiate
         deck.clear();
         deck.addAll(deckList);
@@ -620,7 +692,7 @@ public class SetGame {
 
     /**
      * Shuffles components and prepares them for use in the game.
-     * 
+     *
      * <p>Creates a copy of the provided component list, shuffles it,
      * converts it to a stack, and sets it as the available components in the game.
      *
@@ -630,18 +702,18 @@ public class SetGame {
         // Create a copy of the list and shuffle it
         List<Component> shuffledComponents = new ArrayList<>(allComponents);
         Collections.shuffle(shuffledComponents);
-        
+
         // Convert to stack and set in game
         Stack<Component> componentStack = new Stack<>();
         componentStack.addAll(shuffledComponents);
-        
+
         // Set available components in game
         game.setAvailableComponents(componentStack);
     }
 
     /**
      * Initializes the game with prepared decks and components.
-     * 
+     *
      * <p>This is the main entry point for game setup that:
      * <ol>
      *   <li>Prepares the appropriate deck of cards based on game level
@@ -655,10 +727,10 @@ public class SetGame {
     public void initializeGame(Game game) {
         // Prepare deck based on level
         prepareDeckForLevel(game);
-        
+
         // Shuffle and prepare components
         shuffleAndPrepareComponents(game);
-        
+
         // Create small decks:
         createSmallDecks(game);
 
@@ -670,22 +742,22 @@ public class SetGame {
 
     /**
      * Returns a list of all components loaded for the game.
-     * 
+     *
      * <p>This master list contains all game components of every type, allowing
      * for operations that need to work with the complete component universe.
-     * 
+     *
      * @return unmodifiable list of all components
      */
     public List<Component> getAllComponents() {
         return allComponents;
     }
-    
+
     /**
      * Returns a list of all adventure cards loaded for the game.
-     * 
+     *
      * <p>This master list contains all adventure cards of every type, allowing
      * for operations that need to work with the complete card universe.
-     * 
+     *
      * @return unmodifiable list of all adventure cards
      */
     public List<AdventureCard> getAllCards() {
@@ -694,10 +766,10 @@ public class SetGame {
 
     /**
      * Returns all battery components.
-     * 
+     *
      * <p>Battery components provide power to ships and are essential
      * for operating various systems.
-     * 
+     *
      * @return list of battery components
      */
     public List<BatteryComponent> getBatteryComponents() {
@@ -706,10 +778,10 @@ public class SetGame {
 
     /**
      * Returns all cargo hold components.
-     * 
+     *
      * <p>Cargo hold components allow ships to store goods, which
      * can be traded or used in various game events.
-     * 
+     *
      * @return list of cargo hold components
      */
     public List<CargoHold> getCargoHoldComponents() {
@@ -718,10 +790,10 @@ public class SetGame {
 
     /**
      * Returns all vital support components.
-     * 
+     *
      * <p>Vital support components provide essential life support
      * functions for the ship's crew.
-     * 
+     *
      * @return list of vital support components
      */
     public List<VitalSupport> getVitalSupportComponents() {
@@ -730,10 +802,10 @@ public class SetGame {
 
     /**
      * Returns all cabin components.
-     * 
+     *
      * <p>Cabin components house the crew and provide space for
      * astronauts to operate from.
-     * 
+     *
      * @return list of cabin components
      */
     public List<Cabine> getCabineComponents() {
@@ -742,10 +814,10 @@ public class SetGame {
 
     /**
      * Returns all single cannon components.
-     * 
+     *
      * <p>Single cannons provide basic offensive capabilities for ships,
      * allowing them to defend against threats.
-     * 
+     *
      * @return list of single cannon components
      */
     public List<SingleCannon> getSingleCannonComponents() {
@@ -754,10 +826,10 @@ public class SetGame {
 
     /**
      * Returns all double cannon components.
-     * 
+     *
      * <p>Double cannons provide enhanced firepower compared to single cannons,
      * at the cost of using more resources.
-     * 
+     *
      * @return list of double cannon components
      */
     public List<DoubleCannon> getDoubleCannonComponents() {
@@ -766,10 +838,10 @@ public class SetGame {
 
     /**
      * Returns all single engine components.
-     * 
+     *
      * <p>Single engines provide basic propulsion for ships, allowing
      * them to navigate space.
-     * 
+     *
      * @return list of single engine components
      */
     public List<SingleEngine> getSingleEngineComponents() {
@@ -778,10 +850,10 @@ public class SetGame {
 
     /**
      * Returns all double engine components.
-     * 
+     *
      * <p>Double engines provide enhanced propulsion compared to single engines,
      * at the cost of using more resources.
-     * 
+     *
      * @return list of double engine components
      */
     public List<DoubleEngine> getDoubleEngineComponents() {
@@ -790,10 +862,10 @@ public class SetGame {
 
     /**
      * Returns all structural module components.
-     * 
+     *
      * <p>Structural modules form the framework of ships, connecting
      * other components together.
-     * 
+     *
      * @return list of structural module components
      */
     public List<StructuralModules> getStructuralModulesComponents() {
@@ -802,142 +874,142 @@ public class SetGame {
 
     /**
      * Returns all shield components.
-     * 
+     *
      * <p>Shield components provide defensive capabilities for ships,
      * protecting them from damage.
-     * 
+     *
      * @return list of shield components
      */
     public List<Shield> getShieldComponents() {
         return shieldComponents;
     }
-    
+
     /**
      * Returns all Abandoned Ship cards.
-     * 
+     *
      * <p>These cards represent encounters with derelict ships that
      * players can explore for resources or other benefits.
-     * 
+     *
      * @return list of Abandoned Ship cards
      */
     public List<AbandonedShip> getAbandonedShipCards() {
         return abandonedShipCards;
     }
-    
+
     /**
      * Returns all Abandoned Station cards.
-     * 
+     *
      * <p>These cards represent encounters with abandoned space stations
      * that players can explore for resources or other benefits.
-     * 
+     *
      * @return list of Abandoned Station cards
      */
     public List<AbandonedStation> getAbandonedStationCards() {
         return abandonedStationCards;
     }
-    
+
     /**
      * Returns all Combat Zone cards.
-     * 
+     *
      * <p>These cards represent dangerous areas of space where combat
      * is likely to occur.
-     * 
+     *
      * @return list of Combat Zone cards
      */
     public List<CombatZone> getCombatZoneCards() {
         return combatZoneCards;
     }
-    
+
     /**
      * Returns all Epidemic cards.
-     * 
+     *
      * <p>These cards represent disease outbreaks that can affect
      * the ship's crew.
-     * 
+     *
      * @return list of Epidemic cards
      */
     public List<Epidemic> getEpidemicCards() {
         return epidemicCards;
     }
-    
+
     /**
      * Returns all Meteor Swarm cards.
-     * 
+     *
      * <p>These cards represent dangerous meteor fields that can
      * damage ships passing through them.
-     * 
+     *
      * @return list of Meteor Swarm cards
      */
     public List<MeteorSwarm> getMeteorSwarmCards() {
         return meteorSwarmCards;
     }
-    
+
     /**
      * Returns all Open Space cards.
-     * 
+     *
      * <p>These cards represent relatively safe areas of space with
      * various minor events.
-     * 
+     *
      * @return list of Open Space cards
      */
     public List<OpenSpace> getOpenSpaceCards() {
         return openSpaceCards;
     }
-    
+
     /**
      * Returns all Pirates cards.
-     * 
+     *
      * <p>These cards represent encounters with hostile pirate ships
      * that may attack the player.
-     * 
+     *
      * @return list of Pirates cards
      */
     public List<Pirates> getPiratesCards() {
         return piratesCards;
     }
-    
+
     /**
      * Returns all Planets cards.
-     * 
+     *
      * <p>These cards represent planets that players can visit for
      * resources or other interactions.
-     * 
+     *
      * @return list of Planets cards
      */
     public List<Planets> getPlanetsCards() {
         return planetsCards;
     }
-    
+
     /**
      * Returns all Slavers cards.
-     * 
+     *
      * <p>These cards represent encounters with hostile slaver ships
      * that may try to capture the player's crew.
-     * 
+     *
      * @return list of Slavers cards
      */
     public List<Slavers> getSlaversCards() {
         return slaversCards;
     }
-    
+
     /**
      * Returns all Smugglers cards.
-     * 
+     *
      * <p>These cards represent encounters with smuggler ships that
      * may offer trades or other interactions.
-     * 
+     *
      * @return list of Smugglers cards
      */
     public List<Smugglers> getSmugglersCards() {
         return smugglersCards;
     }
-    
+
     /**
      * Returns all Star Dust cards.
-     * 
+     *
      * <p>These cards represent areas of space with star dust that
      * can affect ship systems or provide benefits.
-     * 
+     *
      * @return list of Star Dust cards
      */
     public List<StarDust> getStarDustCards() {
@@ -946,7 +1018,7 @@ public class SetGame {
 
     /**
      * Prints a detailed summary of all loaded components and cards to the console.
-     * 
+     *
      * <p>This method is useful for debugging purposes and to verify that all game
      * elements have been loaded correctly. It outputs:
      * <ul>
@@ -967,7 +1039,7 @@ public class SetGame {
         System.out.println("- Double Engine components: " + doubleEngineComponents.size());
         System.out.println("- Structural Module components: " + structuralModulesComponents.size());
         System.out.println("- Shield components: " + shieldComponents.size());
-        
+
         System.out.println("\nGame cards loaded successfully:");
         System.out.println("Total cards: " + allCards.size());
         System.out.println("- Abandoned Ship cards: " + abandonedShipCards.size());
@@ -982,4 +1054,4 @@ public class SetGame {
         System.out.println("- Smugglers cards: " + smugglersCards.size());
         System.out.println("- Star Dust cards: " + starDustCards.size());
     }
-} 
+}

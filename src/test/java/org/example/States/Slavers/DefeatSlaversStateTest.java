@@ -114,11 +114,10 @@ public class DefeatSlaversStateTest {
         assertThrows(IllegalStateException.class, () -> state.bookComponent(player));
         assertThrows(IllegalStateException.class, () -> state.chooseBattery(player, null));
         assertThrows(IllegalStateException.class, () -> state.chooseCabine(player, null));
-        assertThrows(IllegalStateException.class, () -> state.chooseDoubleEngine(player, null, null));
+        assertThrows(IllegalStateException.class, () -> state.chooseDoubleEngine(player, null));
         assertThrows(IllegalStateException.class, () -> state.choosePlanet(player, 1));
         assertThrows(IllegalStateException.class, () -> state.chooseToAttack(player, true));
         assertThrows(IllegalStateException.class, () -> state.declareDoubleCannon(player, null));
-        assertThrows(IllegalStateException.class, () -> state.deselectDoubleEngine(player, null));
         assertThrows(IllegalStateException.class, () -> state.drawCard(player));
         assertThrows(IllegalStateException.class, () -> state.finishShip(player, 0));
         assertThrows(IllegalStateException.class, () -> state.leaveComponent(player));
@@ -134,5 +133,8 @@ public class DefeatSlaversStateTest {
         assertThrows(IllegalStateException.class, () -> state.throwDices(player));
         assertThrows(IllegalStateException.class, () -> state.throwComponent(player));
         assertThrows(IllegalStateException.class, () -> state.choosePartShip(player, 0));
+        assertThrows(IllegalStateException.class, () -> state.viewShip(player, ""));
+        assertThrows(IllegalStateException.class, () -> state.hideEnemyShip(player));
+        assertThrows(IllegalStateException.class, () -> state.leaveDeck(player));
     }
 }

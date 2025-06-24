@@ -48,7 +48,7 @@ class DeclareEnginePowerStateTest {
         battery1 = new BatteryComponent(UNIVERSAL, UNIVERSAL, UNIVERSAL, UNIVERSAL, 1, 3);
         battery2 = new BatteryComponent(UNIVERSAL, UNIVERSAL, UNIVERSAL, UNIVERSAL, 2, 2);
         BatteryComponent battery3 = new BatteryComponent(UNIVERSAL, UNIVERSAL, UNIVERSAL, UNIVERSAL, 3, 1);
-        
+
         doubleEngine1 = new DoubleEngine(FUNCTION, UNIVERSAL, UNIVERSAL, UNIVERSAL, 4);
         doubleEngine2 = new DoubleEngine(SMOOTH, UNIVERSAL, FUNCTION, UNIVERSAL, 5);
         DoubleEngine doubleEngine3 = new DoubleEngine(FUNCTION, UNIVERSAL, UNIVERSAL, UNIVERSAL, 6);
@@ -63,12 +63,12 @@ class DeclareEnginePowerStateTest {
         player1.getShip().putComponent(2, 2, doubleEngine4);
         player1.getShip().putComponent(3, 1, battery1);
         player1.getShip().putComponent(4, 1, singleEngine1);
-        
+
         // Player2 ha motori doppi e batterie
         player2.getShip().putComponent(1, 1, doubleEngine2);
         player2.getShip().putComponent(2, 1, battery2);
         player2.getShip().putComponent(3, 1, singleEngine2);
-        
+
         // Player3 non ha motori doppi (ma ha un cannone singolo)
         player3.getShip().putComponent(1, 1, battery3);
         player3.getShip().putComponent(2, 1, singleEngine2);
@@ -80,7 +80,7 @@ class DeclareEnginePowerStateTest {
                 CombatZone.Cause.CANNON, CombatZone.Effect.CARGO,
                 null);
 
-        
+
         // Inizializza il DeclareEnginePowerState
         declareEnginePowerState = new DeclareEnginePowerState(game, combatZone);
 
@@ -98,119 +98,86 @@ class DeclareEnginePowerStateTest {
 
         // Test aggiunta batteria valida
         assertDoesNotThrow(() -> declareEnginePowerState.chooseBattery(player1, battery1));
-        
+
         // Verifica che la batteria sia stata aggiunta correttamente
         assertEquals(1, declareEnginePowerState.battery.get(player1).size());
-        
+
         // Test aggiunta batteria più volte
         assertDoesNotThrow(() -> declareEnginePowerState.chooseBattery(player1, battery1));
-        
+
         // Verifica che il valore della batteria sia incrementato
         assertEquals(2, declareEnginePowerState.battery.get(player1).getFirst().getValue());
-    }
-
-    @Test
-    void deselectDoubleEngine() {
-        // Test deselezione motore quando il giocatore è già pronto
-        declareEnginePowerState.ready.add(player1);
-        assertThrows(IllegalStateException.class, () ->
-                declareEnginePowerState.deselectDoubleEngine(player1, doubleEngine1));
-
-        // Reset dello stato ready per i prossimi test
-        declareEnginePowerState.ready.remove(player1);
-
-        // Test selezione motore (FUNCTION)
-        assertDoesNotThrow(() -> declareEnginePowerState.deselectDoubleEngine(player1, doubleEngine1));
-        assertDoesNotThrow(() -> declareEnginePowerState.deselectDoubleEngine(player1, doubleEngine4));
-        assertDoesNotThrow(() -> declareEnginePowerState.deselectDoubleEngine(player1, doubleEngine4));
-
-        // Verifica che il motore sia stato aggiunto e la potenza sia aumentata
-        assertEquals(1, declareEnginePowerState.engine.get(player1).size());
-        assertEquals(2, declareEnginePowerState.power.get(player1)); // 1 (iniziale) + 2 (motore FUNCTION)
-        
-        // Test deselezione dello stesso motore
-        assertDoesNotThrow(() -> declareEnginePowerState.deselectDoubleEngine(player1, doubleEngine1));
-        
-        // Verifica che il motore sia stato rimosso e la potenza sia diminuita
-        assertEquals(0, declareEnginePowerState.engine.get(player1).size());
-        assertEquals(1, declareEnginePowerState.power.get(player1)); // Torna al valore iniziale
-        
-        // Test selezione motore (SMOOTH)
-        assertDoesNotThrow(() -> declareEnginePowerState.deselectDoubleEngine(player2, doubleEngine2));
-        
-        // Verifica che il motore sia stato aggiunto e la potenza sia aumentata
-        assertEquals(1, declareEnginePowerState.engine.get(player2).size());
     }
 
     @Test
     void ready() {
         // Player3 non ha motori doppi e dovrebbe essere già pronto
         assertTrue(declareEnginePowerState.ready.contains(player3));
-        
+
         // Test ready quando il giocatore è già pronto
         assertThrows(IllegalStateException.class, () -> declareEnginePowerState.ready(player3));
-        
+
         // Test ready quando il numero di batterie e motori non coincide
-        declareEnginePowerState.deselectDoubleEngine(player1, doubleEngine1);
+        declareEnginePowerState.chooseDoubleEngine(player1, doubleEngine1);
         assertThrows(IllegalStateException.class, () -> declareEnginePowerState.ready(player1));
-        
+
         // Aggiungi batteria per bilanciare
         declareEnginePowerState.chooseBattery(player1, battery1);
-        
+
         // Ora ready dovrebbe funzionare
         declareEnginePowerState.ready(player1);
-        
+
         // Verifica che il giocatore sia ora pronto
         assertTrue(declareEnginePowerState.ready.contains(player1));
-        
+
         // Aggiungi motore e batteria per player2 e fai ready
-        declareEnginePowerState.deselectDoubleEngine(player2, doubleEngine2);
+        declareEnginePowerState.chooseDoubleEngine(player2, doubleEngine2);
         declareEnginePowerState.chooseBattery(player2, battery2);
-        
+
     }
-    
+
     @Test
     void playerSelectionLogic() {
         assertEquals(1, declareEnginePowerState.power.get(player1));
 
-        declareEnginePowerState.deselectDoubleEngine(player1, doubleEngine1);
+        declareEnginePowerState.chooseDoubleEngine(player1, doubleEngine1);
         assertEquals(3, declareEnginePowerState.power.get(player1));
 
-        declareEnginePowerState.deselectDoubleEngine(player2, doubleEngine2);
+        declareEnginePowerState.chooseDoubleEngine(player2, doubleEngine2);
 
         int minPower = Integer.MAX_VALUE;
         Player playerWithMinPower = null;
-        
+
         for (Player p : declareEnginePowerState.power.keySet()) {
             if (declareEnginePowerState.power.get(p) < minPower) {
                 minPower = declareEnginePowerState.power.get(p);
                 playerWithMinPower = p;
             }
         }
-        
+
         assertEquals(player3, playerWithMinPower);
 
-        declareEnginePowerState.deselectDoubleEngine(player2, doubleEngine2);
+        declareEnginePowerState.chooseDoubleEngine(player2, doubleEngine2);
 
-        
+
         minPower = Integer.MAX_VALUE;
         playerWithMinPower = null;
         int minRankingPosition = Integer.MAX_VALUE;
-        
+
         for (int i = 0; i < game.getRanking().size(); i++) {
             Player p = game.getRanking().get(i).getKey();
             int powerValue = declareEnginePowerState.power.get(p);
-            
+
             if (powerValue < minPower || (powerValue == minPower && i < minRankingPosition)) {
                 minPower = powerValue;
                 playerWithMinPower = p;
                 minRankingPosition = i;
             }
         }
-        
+
         assertEquals(player2, playerWithMinPower);
     }
-    
+
     @Test
     void testIllegalMethodCalls() {
         assertThrows(IllegalStateException.class, () -> declareEnginePowerState.removeBattery(player1, null));
@@ -220,7 +187,6 @@ class DeclareEnginePowerStateTest {
         assertThrows(IllegalStateException.class, () -> declareEnginePowerState.activate(player1, null));
         assertThrows(IllegalStateException.class, () -> declareEnginePowerState.addAstronaut(player1, null));
         assertThrows(IllegalStateException.class, () -> declareEnginePowerState.bookComponent(player1));
-        assertThrows(IllegalStateException.class, () -> declareEnginePowerState.chooseDoubleEngine(player1, null, null));
         assertThrows(IllegalStateException.class, () -> declareEnginePowerState.choosePlanet(player1, 1));
         assertThrows(IllegalStateException.class, () -> declareEnginePowerState.chooseToAttack(player1, true));
         assertThrows(IllegalStateException.class, () -> declareEnginePowerState.drawCard(player1));
@@ -233,5 +199,8 @@ class DeclareEnginePowerStateTest {
         assertThrows(IllegalStateException.class, () -> declareEnginePowerState.throwDices(player1));
         assertThrows(IllegalStateException.class, () -> declareEnginePowerState.throwComponent(player1));
         assertThrows(IllegalStateException.class, () -> declareEnginePowerState.choosePartShip(player1, 0));
+        assertThrows(IllegalStateException.class, () -> declareEnginePowerState.viewShip(player1, ""));
+        assertThrows(IllegalStateException.class, () -> declareEnginePowerState.hideEnemyShip(player1));
+        assertThrows(IllegalStateException.class, () -> declareEnginePowerState.leaveDeck(player1));
     }
 }

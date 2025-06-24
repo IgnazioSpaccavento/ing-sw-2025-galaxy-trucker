@@ -32,7 +32,7 @@ public class DeclareCannonPowerState extends SmugglersState {
     private final List<MutablePair<BatteryComponent, Integer>> batteries = new ArrayList<>();
     private final List<DoubleCannon> cannons = new ArrayList<>();
 
-    public DeclareCannonPowerState(Game game,  Smugglers card, int currentPlayer, int cannonPowerEnemy) {
+    public DeclareCannonPowerState(Game game, Smugglers card, int currentPlayer, int cannonPowerEnemy) {
         super(game);
         this.card = card;
         this.cannonPowerEnemy = cannonPowerEnemy;
@@ -209,7 +209,6 @@ public class DeclareCannonPowerState extends SmugglersState {
         try {
             snapshot.setTimestamp(startTime);
 
-            // Set the current player as lastActionPlayer
             Player currentPlayerObj = getCurrentPlayerObject();
             if (currentPlayerObj != null) {
                 snapshot.setLastActionPlayer(currentPlayerObj.getNickname());
@@ -217,8 +216,14 @@ public class DeclareCannonPowerState extends SmugglersState {
 
             if (card != null) {
                 AdventureCardData cardData = AdventureCardDataFactory.createAdventureCardData(card);
+                cardData.getCardSpecificData().put("currentCannonPower", this.cannonPower);
                 snapshot.setSmugglersCard(cardData);
             }
+            snapshot.setCannonPower(cannonPower);
+            snapshot.setCurrentPlayer(game.getRanking().get(currentPlayer).getKey());
+            snapshot.setRanking(game.getRanking());
+            snapshot.setCurrentPlayerIndex(currentPlayer);
+
 
             long endTime = System.currentTimeMillis();
             System.out.println("SERVER: DeclareCannonPowerState snapshot populated in " + (endTime - startTime) + "ms");
@@ -269,7 +274,7 @@ public class DeclareCannonPowerState extends SmugglersState {
     public void chooseCabine(Player player, Cabine cabine) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void chooseDoubleEngine(Player player, DoubleEngine doubleEngine, BatteryComponent batteryComponent) {throw new IllegalStateException("Wrong State");}
+    public void chooseDoubleEngine(Player player, DoubleEngine engineComponent){throw new IllegalStateException("Wrong State");}
 
     @Override
     public void choosePlanet(Player player, int indexOfPlanet) {throw new IllegalStateException("Wrong State");}
@@ -282,9 +287,6 @@ public class DeclareCannonPowerState extends SmugglersState {
 
     @Override
     public void finishShip(Player player, int position) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void deselectDoubleEngine(Player player, DoubleEngine engineComponent){throw new IllegalStateException("Wrong State");}
 
     @Override
     public void leaveComponent(Player player) {

@@ -48,7 +48,7 @@ class PlanetCargoTest {
         player1.getShip().putComponent(6, 7, cargo1);
         player2.getShip().putComponent(6, 7, cargo2);
         player3.getShip().putComponent(6, 7, cargo3);
-        
+
         List<MutablePair<Player, Integer>> ranking = new ArrayList<>();
         ranking.add(new MutablePair<>(player1, 0));
         ranking.add(new MutablePair<>(player2, 0));
@@ -89,7 +89,7 @@ class PlanetCargoTest {
 
         // Ora siamo in PlanetCargo
         state = (PlanetCargo) game.getCurrState();
-        
+
     }
 
     @Test
@@ -122,14 +122,14 @@ class PlanetCargoTest {
         // Verifica che il giocatore abbia scelto un pianeta
         assertTrue(state.getChoices().containsKey(player1));
         int chosenPlanet = state.getChoices().get(player1);
-        
+
         // Verifica che il pianeta scelto abbia il carico richiesto
         HashMap<Color, Integer> planetCargo = planetsCard.getCargoPlanet().get(chosenPlanet);
         assertTrue(planetCargo.containsKey(Color.RED) && planetCargo.get(Color.RED) > 0);
-        
+
         // Aggiunge il carico
         assertDoesNotThrow(() -> this.state.addCargo(player1, Color.BLUE, cargo1));
-        
+
         // Verifica che il carico sia stato aggiunto al CargoHold
         assertEquals(1, cargo1.getNumOfCargoByColor(Color.BLUE));
         assertEquals(2, cargo1.getAvailableSpace());
@@ -139,10 +139,10 @@ class PlanetCargoTest {
     void testRemoveCargo() {
         // Aggiunge un carico
         state.addCargo(player1, Color.BLUE, cargo1);
-        
+
         // Rimuove il carico
         assertDoesNotThrow(() -> state.removeCargo(player1, Color.BLUE, cargo1));
-        
+
         // Verifica che il carico sia stato rimosso dal CargoHold
         assertEquals(0, cargo1.getNumOfCargoByColor(Color.BLUE));
         assertEquals(3, cargo1.getAvailableSpace());
@@ -161,7 +161,7 @@ class PlanetCargoTest {
 
         // Secondo giocatore preme ready (dovrebbe passare allo stato DrawCardState)
         assertDoesNotThrow(() -> state.ready(player2));
-        
+
         // Verifica che siamo passati allo stato DrawCardState
         assertEquals(DrawCardState.class, game.getCurrState().getClass());
     }
@@ -173,11 +173,10 @@ class PlanetCargoTest {
         assertThrows(IllegalStateException.class, () -> state.bookComponent(player1));
         assertThrows(IllegalStateException.class, () -> state.chooseBattery(player1, null));
         assertThrows(IllegalStateException.class, () -> state.chooseCabine(player1, null));
-        assertThrows(IllegalStateException.class, () -> state.chooseDoubleEngine(player1, null, null));
+        assertThrows(IllegalStateException.class, () -> state.chooseDoubleEngine(player1, null));
         assertThrows(IllegalStateException.class, () -> state.choosePlanet(player1, 1));
         assertThrows(IllegalStateException.class, () -> state.chooseToAttack(player1, true));
         assertThrows(IllegalStateException.class, () -> state.declareDoubleCannon(player1, null));
-        assertThrows(IllegalStateException.class, () -> state.deselectDoubleEngine(player1, null));
         assertThrows(IllegalStateException.class, () -> state.drawCard(player1));
         assertThrows(IllegalStateException.class, () -> state.finishShip(player1, 0));
         assertThrows(IllegalStateException.class, () -> state.leaveComponent(player1));
@@ -193,5 +192,8 @@ class PlanetCargoTest {
         assertThrows(IllegalStateException.class, () -> state.throwDices(player1));
         assertThrows(IllegalStateException.class, () -> state.throwComponent(player1));
         assertThrows(IllegalStateException.class, () -> state.choosePartShip(player1, 0));
+        assertThrows(IllegalStateException.class, () -> state.viewShip(player1, ""));
+        assertThrows(IllegalStateException.class, () -> state.hideEnemyShip(player1));
+        assertThrows(IllegalStateException.class, () -> state.leaveDeck(player1));
     }
 }

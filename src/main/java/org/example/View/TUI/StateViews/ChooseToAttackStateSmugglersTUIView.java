@@ -72,36 +72,33 @@ public class ChooseToAttackStateSmugglersTUIView implements StateTUIView {
             buffer.writeString(leftCol, y++, line, TUIRenderer.COLOR_WHITE);
         }
 
-        // Colonna destra
-        int rightCol = screenWidth / 2 + 2;
-        int ry = startY + 1;
-
-        ChooseToAttackState attackState = null;
-        if(game != null && game.getCurrState() instanceof ChooseToAttackState)
-            attackState = (ChooseToAttackState) game.getCurrState();
-
-        int cardHeight = 0;
-        if (gameSnapshot != null && gameSnapshot.getSmugglersCard() != null) {
-            cardHeight = renderCardFromSnapshot(buffer, rightCol, ry, maxY);
-            ry += cardHeight;
-        }
-        else if (attackState != null && attackState.getCard() != null) {
-            cardHeight = renderCardFromState(buffer, rightCol, ry, maxY, attackState);
-            ry += cardHeight;
-        }
-        // Comandi disponibili
-        buffer.writeString(rightCol, ry++, "\uD83D\uDCA1 Available Commands:", TUIRenderer.COLOR_BRIGHT_CYAN);
-        String[] commands = renderAvailableCommands().split("\\r?\\n");
-        for (String command : commands) {
-            if (!command.trim().isEmpty()) {
-                buffer.writeString(rightCol + 2, ry++, command.trim(), TUIRenderer.COLOR_GREEN);
+        // --- TURNO E STATO ---
+        String currentPlayerNick = gameSnapshot != null && gameSnapshot.getRanking() != null && gameSnapshot.getCurrentPlayerIndex() >= 0 && gameSnapshot.getCurrentPlayerIndex() < gameSnapshot.getRanking().size() ? gameSnapshot.getRanking().get(gameSnapshot.getCurrentPlayerIndex()).getKey().getNickname() : null;
+        int myIndex = -1;
+        if (gameSnapshot != null && gameSnapshot.getRanking() != null) {
+            for (int i = 0; i < gameSnapshot.getRanking().size(); i++) {
+                if (gameSnapshot.getRanking().get(i).getKey().getNickname().equals(player.getNickname())) {
+                    myIndex = i;
+                    break;
+                }
             }
         }
-        ry++;
+        int rightCol = screenWidth / 2 + 2;
+        int ry = startY + 1;
+        if (currentPlayerNick != null) {
+            buffer.writeString(rightCol, ry++, "🎯 " + currentPlayerNick + "'s turn", TUIRenderer.COLOR_BRIGHT_YELLOW);
+            ry++;
+        }
+        // Mostra dettagli SOLO se è il tuo turno
+        if (gameSnapshot != null && myIndex == gameSnapshot.getCurrentPlayerIndex()) {
+            buffer.writeString(rightCol, ry++, "It's your turn to choose whether to attack the smugglers!", TUIRenderer.COLOR_BRIGHT_CYAN);
+        } else {
+            buffer.writeString(rightCol, ry++, "Waiting for " + (currentPlayerNick != null ? currentPlayerNick : "player") + " to choose...", TUIRenderer.COLOR_BRIGHT_CYAN);
+        }
 
         // Info di stato (sposto qui tutte le info che erano già stampate a schermo, se presenti)
-        if (attackState != null) {
-            String statusMsg = getBattleStatusMessage(attackState, player);
+        if (gameSnapshot != null) {
+            String statusMsg = getBattleStatusMessage(gameSnapshot, player);
             if (!statusMsg.isEmpty()) {
                 buffer.writeString(rightCol, ry++, statusMsg, TUIRenderer.COLOR_BRIGHT_CYAN);
                 ry++;
@@ -149,8 +146,8 @@ public class ChooseToAttackStateSmugglersTUIView implements StateTUIView {
         return 0;
     }
 
-    private String getBattleStatusMessage(ChooseToAttackState attackState, Player player) {
-        Player currentPlayer = attackState.getCurrentPlayerObject();
+    private String getBattleStatusMessage(GameStateSnapshot gameSnapshot, Player player) {
+        Player currentPlayer = gameSnapshot.getRanking() != null && gameSnapshot.getCurrentPlayerIndex() >= 0 && gameSnapshot.getCurrentPlayerIndex() < gameSnapshot.getRanking().size() ? gameSnapshot.getRanking().get(gameSnapshot.getCurrentPlayerIndex()).getKey() : null;
 
         if (currentPlayer != null && currentPlayer.equals(player)) {
             return "🎯 YOUR TURN: Choose to attack the smugglers or flee!";

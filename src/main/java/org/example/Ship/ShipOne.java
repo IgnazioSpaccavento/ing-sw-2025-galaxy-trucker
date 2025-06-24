@@ -1,10 +1,24 @@
 package org.example.Ship;
 
+import java.awt.Color;
 import java.io.Serializable;
 
+import org.example.Components.BatteryComponent;
 import org.example.Components.Cabine;
+import org.example.Components.CargoHold;
+import org.example.Components.Component;
+import org.example.Components.DoubleCannon;
+import org.example.Components.DoubleEngine;
 import org.example.Components.Empty;
 import org.example.Components.NotPlaceble;
+import org.example.Components.Shield;
+import org.example.Components.SingleCannon;
+import org.example.Components.SingleEngine;
+import org.example.Components.StructuralModules;
+import org.example.Components.VitalSupport;
+import static org.example.EnumerationType.ConnectionType.DOUBLE;
+import static org.example.EnumerationType.ConnectionType.FUNCTION;
+import static org.example.EnumerationType.ConnectionType.SINGLE;
 import static org.example.EnumerationType.ConnectionType.SMOOTH;
 import static org.example.EnumerationType.ConnectionType.UNIVERSAL;
 
@@ -33,17 +47,17 @@ public class ShipOne extends Ship implements Serializable {
         //setShip();
     }
 
-    /*public void setShip(){
-        shipMatrix[5][7] = new DoubleCannon(FUNCTION, DOUBLE, SMOOTH, SINGLE, 132);
-        shipMatrix[6][7] = new StructuralModules(UNIVERSAL, DOUBLE, DOUBLE, UNIVERSAL, 60);
-        shipMatrix[6][8] = new Cabine(SMOOTH, DOUBLE, SMOOTH, UNIVERSAL, 47, false);
-        shipMatrix[7][4] = new DoubleCannon(FUNCTION, SMOOTH, UNIVERSAL, SINGLE, 132);
+    public void setShip(){
+        shipMatrix[5][7] = new DoubleCannon(FUNCTION, DOUBLE, SMOOTH, SINGLE, 1);
+        shipMatrix[6][7] = new StructuralModules(UNIVERSAL, DOUBLE, DOUBLE, UNIVERSAL, 3);
+        shipMatrix[6][8] = new Cabine(SMOOTH, DOUBLE, SMOOTH, UNIVERSAL, 5, false);
+        shipMatrix[7][4] = new DoubleCannon(FUNCTION, SMOOTH, UNIVERSAL, SINGLE, 2);
         shipMatrix[7][5] = new Shield(SINGLE, SINGLE, UNIVERSAL, SINGLE, 6);
         shipMatrix[7][6] = new SingleEngine(SINGLE, UNIVERSAL, UNIVERSAL, FUNCTION, 20);
         shipMatrix[7][8] = new VitalSupport(DOUBLE, SINGLE, SINGLE, UNIVERSAL, 7, Color.BLACK);
         shipMatrix[7][9] = new SingleCannon(FUNCTION, SINGLE, SMOOTH, UNIVERSAL, 4);
         shipMatrix[8][5] = new CargoHold(SINGLE, SMOOTH, SMOOTH, UNIVERSAL, 10, true, 2);
-        shipMatrix[8][7] = new CargoHold(SINGLE, SINGLE, UNIVERSAL, UNIVERSAL, 11, false, 3);
+        shipMatrix[8][7] = new CargoHold(SMOOTH, SINGLE, UNIVERSAL, UNIVERSAL, 11, false, 3);
         shipMatrix[8][8] = new Cabine(UNIVERSAL, DOUBLE, SINGLE, UNIVERSAL, 8, false);
         shipMatrix[8][9] = new BatteryComponent(SINGLE, SINGLE, SMOOTH, UNIVERSAL, 8, 3);
         shipMatrix[9][5] = new SingleEngine(SINGLE, SINGLE, UNIVERSAL, SINGLE, 6);
@@ -59,5 +73,5 @@ public class ShipOne extends Ship implements Serializable {
                 }
             }
         }
-    }*/
+    }
 }

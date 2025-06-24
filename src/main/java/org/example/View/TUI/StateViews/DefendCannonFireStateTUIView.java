@@ -86,13 +86,46 @@ public class DefendCannonFireStateTUIView implements StateTUIView {
             buffer.writeString(leftCol, y++, line, TUIRenderer.COLOR_BRIGHT_WHITE);
         }
 
-        // Colonna destra - Carta e Info
+        // --- TURNO E STATO ---
+        String currentPlayerNick = gameSnapshot != null && gameSnapshot.getRanking() != null && gameSnapshot.getCurrentPlayerIndex() >= 0 && gameSnapshot.getCurrentPlayerIndex() < gameSnapshot.getRanking().size() ? gameSnapshot.getRanking().get(gameSnapshot.getCurrentPlayerIndex()).getKey().getNickname() : null;
+        int myIndex = -1;
+        if (gameSnapshot != null && gameSnapshot.getRanking() != null) {
+            for (int i = 0; i < gameSnapshot.getRanking().size(); i++) {
+                if (gameSnapshot.getRanking().get(i).getKey().getNickname().equals(player.getNickname())) {
+                    myIndex = i;
+                    break;
+                }
+            }
+        }
         int rightCol = screenWidth / 2 + 2;
         int ry = startY + 1;
-
-        DefendCannonFireState defenseState = null;
-        if(game != null && game.getCurrState() instanceof DefendCannonFireState)
-            defenseState = (DefendCannonFireState) game.getCurrState();
+        if (currentPlayerNick != null) {
+            buffer.writeString(rightCol, ry++, "🎯 " + currentPlayerNick + "'s turn", TUIRenderer.COLOR_BRIGHT_YELLOW);
+            ry++;
+        }
+        // Mostra dettagli SOLO se è il tuo turno
+        if (gameSnapshot != null && myIndex == gameSnapshot.getCurrentPlayerIndex()) {
+            buffer.writeString(rightCol, ry++, "It's your turn to defend against cannon fire in the Combat Zone!", TUIRenderer.COLOR_BRIGHT_CYAN);
+        } else {
+            buffer.writeString(rightCol, ry++, "Waiting for " + (currentPlayerNick != null ? currentPlayerNick : "player") + " to defend...", TUIRenderer.COLOR_BRIGHT_CYAN);
+        }
+        // Mostra dettagli zona e giocatori pronti
+        if (gameSnapshot != null) {
+            buffer.writeString(rightCol, ry++, String.format("Current Zone: %d", gameSnapshot.getCurrentZone()), TUIRenderer.COLOR_BRIGHT_CYAN);
+            if (gameSnapshot.getReadyPlayers() != null && !gameSnapshot.getReadyPlayers().isEmpty()) {
+                buffer.writeString(rightCol, ry++, "Ready Players:", TUIRenderer.COLOR_BRIGHT_GREEN);
+                for (String nick : gameSnapshot.getReadyPlayers()) {
+                    buffer.writeString(rightCol + 2, ry++, nick, TUIRenderer.COLOR_GREEN);
+                }
+            }
+            if (gameSnapshot.getPlayerCannonPowers() != null && !gameSnapshot.getPlayerCannonPowers().isEmpty()) {
+                buffer.writeString(rightCol, ry++, "Cannon Power per Player:", TUIRenderer.COLOR_BRIGHT_YELLOW);
+                for (java.util.Map.Entry<String, Double> entry : gameSnapshot.getPlayerCannonPowers().entrySet()) {
+                    buffer.writeString(rightCol + 2, ry++, entry.getKey() + ": " + entry.getValue(), TUIRenderer.COLOR_YELLOW);
+                }
+            }
+            ry++;
+        }
 
         // Carta Combat Zone
         if (gameSnapshot != null && gameSnapshot.getCombatZoneCard() != null) {
@@ -106,10 +139,6 @@ public class DefendCannonFireStateTUIView implements StateTUIView {
             int cardHeight = renderCardFromSnapshot(buffer, rightCol, ry, maxY);
             ry += cardHeight;
         }
-        else if (defenseState != null && defenseState.getCard() != null) {
-            renderCardFromState(buffer, rightCol, ry, maxY, defenseState.getCard());
-            ry += 12;
-        }
 
         // Comandi disponibili
         ry++;
@@ -122,14 +151,53 @@ public class DefendCannonFireStateTUIView implements StateTUIView {
         }
         ry++;
 
-        // Stato attuale
-        if (defenseState != null) {
-            String statusMsg = getCannonDefenseStatusMessage(defenseState, player);
-            if (!statusMsg.isEmpty()) {
-                buffer.writeString(rightCol, ry++, statusMsg, TUIRenderer.COLOR_BRIGHT_CYAN);
-                ry++;
+        // Stato attuale (snapshot-driven)
+        if (gameSnapshot != null) {
+            // Target player
+            String weakPlayer = gameSnapshot.getWeakPlayer();
+            if (weakPlayer != null) {
+                buffer.writeString(rightCol, ry++, String.format("Target Player: %s", weakPlayer), TUIRenderer.COLOR_RED);
             }
-            ry = renderCannonDefenseInfo(buffer, rightCol, ry, maxY, defenseState, player);
+            // Remaining cannon fires (approssimato: shipParts != null ? shipParts.size() : 0)
+            if (gameSnapshot.getShipParts() != null) {
+                buffer.writeString(rightCol, ry++, String.format("Remaining Cannon Fires: %d", gameSnapshot.getShipParts().size()), TUIRenderer.COLOR_WHITE);
+            }
+            // Cannon fire attuale
+            Integer dir = gameSnapshot.getCurrentCannonFireDirection();
+            Integer dim = gameSnapshot.getCurrentCannonFireDimension();
+            if (dir != null && dim != null) {
+                buffer.writeString(rightCol, ry++, "🎯 Current Cannon Fire:", TUIRenderer.COLOR_CYAN);
+                buffer.writeString(rightCol + 2, ry++, String.format("Direction: %s", getDirectionName(dir)), TUIRenderer.COLOR_WHITE);
+                String dimensionText = (dim == 1) ? "BIG (Shield cannot block)" : "SMALL (Shield can block)";
+                String dimensionColor = (dim == 1) ? TUIRenderer.COLOR_RED : TUIRenderer.COLOR_GREEN;
+                buffer.writeString(rightCol + 2, ry++, String.format("Size: %s", dimensionText), dimensionColor);
+            }
+            // Dadi
+            Integer dices = gameSnapshot.getDices();
+            if (dices != null && dices != -1) {
+                buffer.writeString(rightCol + 2, ry++, String.format("Dice Result: %d", dices), TUIRenderer.COLOR_BRIGHT_YELLOW);
+            }
+            // Ship part choice
+            if (Boolean.TRUE.equals(gameSnapshot.getChooseShipPart())) {
+                buffer.writeString(rightCol, ry++, "💥 CANNON HIT! Choose which ship part to lose!", TUIRenderer.COLOR_RED);
+                var shipParts = gameSnapshot.getShipParts();
+                if (shipParts != null && !shipParts.isEmpty()) {
+                    buffer.writeString(rightCol + 2, ry++, "Available choices:", TUIRenderer.COLOR_WHITE);
+                    for (int i = 0; i < Math.min(shipParts.size(), 5) && ry < maxY - 2; i++) {
+                        var part = shipParts.get(i);
+                        buffer.writeString(rightCol + 4, ry++, String.format("%d. Ship part with %d components", i, part.size()), TUIRenderer.COLOR_YELLOW);
+                    }
+                    if (shipParts.size() > 5) {
+                        buffer.writeString(rightCol + 4, ry++, String.format("... and %d more options", shipParts.size() - 5), TUIRenderer.COLOR_BRIGHT_BLACK);
+                    }
+                } else {
+                    buffer.writeString(rightCol + 2, ry++, "No ship parts available to lose", TUIRenderer.COLOR_BRIGHT_BLACK);
+                }
+            } else if (Boolean.TRUE.equals(gameSnapshot.getNeedsDiceThrow())) {
+                buffer.writeString(rightCol, ry++, "🎲 YOUR TURN: Throw dice to defend against cannon fire!", TUIRenderer.COLOR_BRIGHT_CYAN);
+            } else if (Boolean.TRUE.equals(gameSnapshot.getCanUseShield())) {
+                buffer.writeString(rightCol, ry++, "🛡️ OPTION: Use shield or take damage!", TUIRenderer.COLOR_BRIGHT_CYAN);
+            }
         }
     }
 

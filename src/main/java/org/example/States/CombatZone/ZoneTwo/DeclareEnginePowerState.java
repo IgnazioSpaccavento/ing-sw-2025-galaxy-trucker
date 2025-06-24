@@ -110,12 +110,12 @@ public class DeclareEnginePowerState extends CombatZoneState {
     }
 
     @Override
-    public void deselectDoubleEngine(Player player, DoubleEngine engineComponent) {
+    public void chooseDoubleEngine(Player player, DoubleEngine engineComponent) {
         if(ready.contains(player)){
             throw new IllegalStateException(player.getNickname() + ", you can't add Double Engine when you are ready");
         }
 
-        game.processPlayerAction(player.getNickname(), "toggleDoubleEngine", () -> {
+        game.processPlayerAction(player.getNickname(), "chooseDoubleEngine", () -> {
             boolean flag = false;
             List<DoubleEngine> engines = engine.get(player);
             for(DoubleEngine d: engines){
@@ -133,11 +133,11 @@ public class DeclareEnginePowerState extends CombatZoneState {
                 game.fireTuiMessage(player.getNickname() + " selected double engine (+2 power)");
             }
 
-            game.notifyAllViews("playerAction", player.getNickname(), "toggleDoubleEngine",
+            game.notifyAllViews("playerAction", player.getNickname(), "chooseDoubleEngine",
                     player.getNickname() + " toggled double engine");
         });
 
-        game.forceSnapshotUpdate(player.getNickname(), "toggleDoubleEngine");
+        game.forceSnapshotUpdate(player.getNickname(), "chooseDoubleEngine");
         support.firePropertyChange("engineToggled", null, engineComponent);
     }
 
@@ -277,9 +277,6 @@ public class DeclareEnginePowerState extends CombatZoneState {
     public void bookComponent(Player player) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void chooseDoubleEngine(Player player, DoubleEngine doubleEngine, BatteryComponent batteryComponent) {throw new IllegalStateException("Wrong State");}
-
-    @Override
     public void choosePlanet(Player player, int indexOfPlanet) {throw new IllegalStateException("Wrong State");}
 
     @Override
@@ -337,5 +334,11 @@ public class DeclareEnginePowerState extends CombatZoneState {
     @Override
     public String takeUncoveredComponent(Player player, int index) {
         throw new IllegalStateException("Wrong State");
+    }
+
+    public List<String> getReadyPlayersNicknames() {
+        List<String> nicks = new ArrayList<>();
+        for (Player p : ready) nicks.add(p.getNickname());
+        return nicks;
     }
 }

@@ -135,7 +135,6 @@ public class DefendBigMeteor extends MeteorSwarmState{
     }
 
     public void start(){
-        // Random dice result:
         setDiceResult();
         Point diceResultPoint = getDiceResult();
         this.diceResult = diceResultPoint.x + diceResultPoint.y - 2;
@@ -475,7 +474,7 @@ public class DefendBigMeteor extends MeteorSwarmState{
     }
 
     @Override
-    public void chooseDoubleEngine(Player player, DoubleEngine doubleEngine, BatteryComponent batteryComponent) {throw new IllegalStateException("Wrong State");}
+    public void chooseDoubleEngine(Player player, DoubleEngine doubleEngine) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void choosePlanet(Player player, int indexOfPlanet) {throw new IllegalStateException("Wrong State");}
@@ -491,9 +490,6 @@ public class DefendBigMeteor extends MeteorSwarmState{
 
     @Override
     public void declareDoubleCannon(Player player, DoubleCannon cannon) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void deselectDoubleEngine(Player player, DoubleEngine engineComponent){throw new IllegalStateException("Wrong State");}
 
     @Override
     public void leaveComponent(Player player) {throw new IllegalStateException("Wrong State");}

@@ -96,6 +96,9 @@ public class ChooseToAttackState extends SlaversState {
                 snapshot.setSlaversCard(cardData);
             }
 
+            snapshot.setLostDays(getLostDays());
+            snapshot.setCredit(getCredit());
+
             long endTime = System.currentTimeMillis();
             System.out.println("SERVER: ChooseToAttackState snapshot populated in " + (endTime - startTime) + "ms");
 
@@ -155,7 +158,7 @@ public class ChooseToAttackState extends SlaversState {
     public void chooseCabine(Player player, Cabine cabine) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void chooseDoubleEngine(Player player, DoubleEngine doubleEngine, BatteryComponent batteryComponent) {throw new IllegalStateException("Wrong State");}
+    public void chooseDoubleEngine(Player player, DoubleEngine engineComponent){throw new IllegalStateException("Wrong State");}
 
     @Override
     public void choosePlanet(Player player, int indexOfPlanet) {throw new IllegalStateException("Wrong State");}
@@ -171,9 +174,6 @@ public class ChooseToAttackState extends SlaversState {
 
     @Override
     public void declareDoubleCannon(Player player, DoubleCannon cannon) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void deselectDoubleEngine(Player player, DoubleEngine engineComponent){throw new IllegalStateException("Wrong State");}
 
     @Override
     public void leaveComponent(Player player) {

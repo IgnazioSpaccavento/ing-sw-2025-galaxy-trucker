@@ -20,7 +20,6 @@ import org.example.Network.RequestHandlers.ChooseDoubleEngineRequest;
 import org.example.Network.RequestHandlers.ChoosePartShipRequest;
 import org.example.Network.RequestHandlers.ChoosePlanetRequest;
 import org.example.Network.RequestHandlers.DeclareDoubleCannonRequest;
-import org.example.Network.RequestHandlers.DeselectDoubleEngineRequest;
 import org.example.Network.RequestHandlers.DrawCardRequest;
 import org.example.Network.RequestHandlers.FinishShipRequest;
 import org.example.Network.RequestHandlers.HideEnemyShipRequest;
@@ -194,7 +193,6 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
                 case "take" -> handleTakeCommand(phrase, nickname);
                 case "choose" -> handleChooseCommand(phrase, nickname);
                 case "declare" -> handleDeclareCommand(phrase, nickname);
-                case "deselect" -> handleDeselectCommand(phrase, nickname);
                 case "draw" -> handleDrawCommand(phrase, nickname);
                 case "pass" -> stub.createNewRequest(gameName, new PassRequest(nickname));
                 case "pick" -> handlePickCommand(phrase, nickname);
@@ -373,15 +371,14 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
             } catch (NumberFormatException e) {
                 ui.displayError("Usage: choose cabin <row> <col>");
             }
-        } else if (phrase.length == 9 && phrase[1].equals("double") && phrase[2].equals("engine")
-                && phrase[5].equals("+") && phrase[6].equals("battery")) {
+        } else if (phrase.length == 9 && phrase[1].equals("double") && phrase[2].equals("engine")) {
             try {
-                stub.createNewRequest(gameName, new ChooseDoubleEngineRequest(nickname, parseInt(phrase[3]), parseInt(phrase[4]), parseInt(phrase[7]), parseInt(phrase[8])));
+                stub.createNewRequest(gameName, new ChooseDoubleEngineRequest(nickname, parseInt(phrase[3]), parseInt(phrase[4])));
 
                 scheduleDelayedSyncWithDelay(200);
 
             } catch (NumberFormatException e) {
-                ui.displayError("Usage: choose double engine <r> <c> + battery <r> <c>");
+                ui.displayError("Usage: choose double engine <r> <c>");
             }
         } else if (phrase.length == 3 && phrase[1].equals("planet")) {
             try {
@@ -417,24 +414,6 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
             }
         } else {
             ui.displayError("Usage: declare double cannon <r> <c>");
-        }
-    }
-
-    private void handleDeselectCommand(String[] phrase, String nickname) throws RemoteException {
-        if (phrase.length == 9 && phrase[1].equals("double") && phrase[2].equals("engine")
-                && phrase[5].equals("+") && phrase[6].equals("battery")) {
-            try {
-                stub.createNewRequest(gameName, new DeselectDoubleEngineRequest(nickname,
-                        parseInt(phrase[3]), parseInt(phrase[4]),
-                        parseInt(phrase[7]), parseInt(phrase[8])));
-
-                scheduleDelayedSyncWithDelay(200);
-
-            } catch (NumberFormatException e) {
-                ui.displayError("Usage: deselect double engine <r> <c> + battery <r> <c>");
-            }
-        } else {
-            ui.displayError("Invalid 'deselect' command usage.");
         }
     }
 

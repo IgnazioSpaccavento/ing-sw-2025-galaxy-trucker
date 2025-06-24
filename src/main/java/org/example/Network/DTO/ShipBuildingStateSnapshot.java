@@ -25,6 +25,12 @@ public class ShipBuildingStateSnapshot implements Serializable {
     private int level;
     private List<Integer> smallDecksCount; // Numero di carte in ogni small deck
     
+    // Campi per i timer rimanenti (solo per livello 2)
+    private int currentActiveTimer;
+    private long firstTimerRemainingSeconds;
+    private long secondTimerRemainingSeconds;
+    private long thirdTimerRemainingSeconds;
+    
     // Nuovi campi per gestire i deck visualizzati
     private Map<Integer, String> deckOwners; // Mappa deck index -> nickname giocatore
     private Map<String, Integer> playerViewingDeck; // Mappa nickname -> deck index
@@ -33,27 +39,34 @@ public class ShipBuildingStateSnapshot implements Serializable {
     // Campo per gestire la visualizzazione delle navi nemiche
     private Map<String, String> playerViewingShip; // Mappa nickname -> nickname nave visualizzata
     
-    private Map<String, PlayerShipData> playerShips;
+    // Campo per gestire la modalità rimozione componenti 
+    private Map<String, Boolean> playerRemoveMoment; // Mappa nickname -> se è in modalità rimozione
     
-    private List<Boolean> removeMoment;
+    // Campi per la gestione delle parti della nave divise (livello 2)
+    private Map<String, Boolean> playerChooseShipPart; // Mappa nickname -> se deve scegliere una parte
+    private Map<String, List<List<List<Integer>>>> playerShipParts; // Mappa nickname -> parti della nave (coordinate)
+    
+    private Map<String, PlayerShipData> playerShips;
     
     public ShipBuildingStateSnapshot() {
         this.uncoveredComponents = new ArrayList<>();
         this.initialRanking = new ArrayList<>();
+        this.readyPlayersPositions = new HashMap<>();
         this.smallDecksCount = new ArrayList<>();
         this.deckOwners = new HashMap<>();
         this.playerViewingDeck = new HashMap<>();
         this.playerDeckView = new HashMap<>();
         this.playerViewingShip = new HashMap<>();
+        this.playerRemoveMoment = new HashMap<>();
+        this.playerChooseShipPart = new HashMap<>();
+        this.playerShipParts = new HashMap<>();
         this.playerShips = new HashMap<>();
-        this.readyPlayersPositions = new HashMap<>();
-        this.componentsCount = 0;
-        this.readyPlayersCount = 0;
-        this.secondTimerFinished = false;
-        this.thirdTimerStarted = false;
-        this.timeOut = false;
-        this.level = 1;
-        this.removeMoment = new ArrayList<>();
+        
+        // Valori default per i timer
+        this.currentActiveTimer = 1;
+        this.firstTimerRemainingSeconds = 0;
+        this.secondTimerRemainingSeconds = 0;
+        this.thirdTimerRemainingSeconds = 0;
     }
     
     // Getters and Setters
@@ -170,6 +183,14 @@ public class ShipBuildingStateSnapshot implements Serializable {
         this.playerViewingShip = playerViewingShip != null ? playerViewingShip : new HashMap<>();
     }
     
+    public Map<String, Boolean> getPlayerRemoveMoment() {
+        return playerRemoveMoment;
+    }
+    
+    public void setPlayerRemoveMoment(Map<String, Boolean> playerRemoveMoment) {
+        this.playerRemoveMoment = playerRemoveMoment;
+    }
+    
     public Map<String, PlayerShipData> getPlayerShips() {
         return playerShips;
     }
@@ -183,12 +204,53 @@ public class ShipBuildingStateSnapshot implements Serializable {
         return playerShips.get(nickname);
     }
     
-    public List<Boolean> getRemoveMoment() {
-        return removeMoment;
+    // Getters e Setters per i timer rimanenti
+    public int getCurrentActiveTimer() {
+        return currentActiveTimer;
     }
     
-    public void setRemoveMoment(List<Boolean> removeMoment) {
-        this.removeMoment = removeMoment;
+    public void setCurrentActiveTimer(int currentActiveTimer) {
+        this.currentActiveTimer = currentActiveTimer;
+    }
+    
+    public long getFirstTimerRemainingSeconds() {
+        return firstTimerRemainingSeconds;
+    }
+    
+    public void setFirstTimerRemainingSeconds(long firstTimerRemainingSeconds) {
+        this.firstTimerRemainingSeconds = firstTimerRemainingSeconds;
+    }
+    
+    public long getSecondTimerRemainingSeconds() {
+        return secondTimerRemainingSeconds;
+    }
+    
+    public void setSecondTimerRemainingSeconds(long secondTimerRemainingSeconds) {
+        this.secondTimerRemainingSeconds = secondTimerRemainingSeconds;
+    }
+    
+    public long getThirdTimerRemainingSeconds() {
+        return thirdTimerRemainingSeconds;
+    }
+    
+    public void setThirdTimerRemainingSeconds(long thirdTimerRemainingSeconds) {
+        this.thirdTimerRemainingSeconds = thirdTimerRemainingSeconds;
+    }
+    
+    public Map<String, Boolean> getPlayerChooseShipPart() {
+        return playerChooseShipPart;
+    }
+
+    public void setPlayerChooseShipPart(Map<String, Boolean> playerChooseShipPart) {
+        this.playerChooseShipPart = playerChooseShipPart;
+    }
+
+    public Map<String, List<List<List<Integer>>>> getPlayerShipParts() {
+        return playerShipParts;
+    }
+
+    public void setPlayerShipParts(Map<String, List<List<List<Integer>>>> playerShipParts) {
+        this.playerShipParts = playerShipParts;
     }
     
     @Override
@@ -202,11 +264,16 @@ public class ShipBuildingStateSnapshot implements Serializable {
                 ", thirdTimerStarted=" + thirdTimerStarted +
                 ", timeOut=" + timeOut +
                 ", level=" + level +
+                ", currentActiveTimer=" + currentActiveTimer +
+                ", firstTimerRemainingSeconds=" + firstTimerRemainingSeconds +
+                ", secondTimerRemainingSeconds=" + secondTimerRemainingSeconds +
+                ", thirdTimerRemainingSeconds=" + thirdTimerRemainingSeconds +
                 ", smallDecksCount=" + smallDecksCount +
                 ", deckOwners=" + deckOwners +
                 ", playerViewingDeck=" + playerViewingDeck +
                 ", playerDeckView=" + playerDeckView.keySet() +
                 ", playerViewingShip=" + playerViewingShip +
+                ", playerRemoveMoment=" + playerRemoveMoment +
                 ", playerShips=" + playerShips +
                 '}';
     }

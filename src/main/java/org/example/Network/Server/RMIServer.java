@@ -478,8 +478,8 @@ public class RMIServer implements VirtualServer {
     }
 
     @Override
-    public void chooseDoubleEngine(String gameName, String nickname, int x, int y, int r, int c) throws RemoteException {
-        Lobby.getExisting(gameName).chooseDoubleEngine(nickname, x, y, r, c);
+    public void chooseDoubleEngine(String gameName, String nickname, int x, int y) throws RemoteException {
+        Lobby.getExisting(gameName).chooseDoubleEngine(nickname, x, y);
     }
 
     @Override
@@ -490,11 +490,6 @@ public class RMIServer implements VirtualServer {
     @Override
     public void declareDoubleCannon(String gameName, String nickname, int x, int y) throws RemoteException{
         Lobby.getExisting(gameName).declareDoubleCannon(nickname, x, y);
-    }
-
-    @Override
-    public void deselectDoubleEngine(String gameName, String nickname, int x, int y, int r, int c) throws RemoteException {
-        Lobby.getExisting(gameName).deselectDoubleEngine(nickname, x, y, r, c);
     }
 
     @Override

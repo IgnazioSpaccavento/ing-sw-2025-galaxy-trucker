@@ -15,6 +15,7 @@ import org.example.Components.CargoHold;
 import org.example.Components.DoubleCannon;
 import org.example.Components.DoubleEngine;
 import org.example.DataStructures.MutablePair;
+import org.example.EnumerationType.ConnectionType;
 import org.example.Game;
 import org.example.Network.DTO.AdventureCardData;
 import org.example.Network.DTO.GameStateSnapshot;
@@ -66,12 +67,12 @@ public class ActivateEngineState extends OpenSpaceState{
     }
 
     @Override
-    public void deselectDoubleEngine(Player player, DoubleEngine engineComponent){
+    public void chooseDoubleEngine(Player player, DoubleEngine engineComponent){
         if(ready.contains(player)){
             throw new IllegalStateException(player.getNickname() + ", you can't add Double Engine when you are ready");
         }
 
-        game.processPlayerAction(player.getNickname(), "deselectDoubleEngine", () -> {
+        game.processPlayerAction(player.getNickname(), "chooseDoubleEngine", () -> {
             boolean found = false;
             List<DoubleEngine> engines = engine.get(player);
             for (DoubleEngine d : engines) {
@@ -87,9 +88,9 @@ public class ActivateEngineState extends OpenSpaceState{
                 engines.add(engineComponent);
             }
             game.fireTuiMessage(player.getNickname() + " modified double engine selection - Power: " + power.get(player));
-            game.notifyAllViews("playerAction", player.getNickname(), "deselectDoubleEngine", "Engine selection updated");
+            game.notifyAllViews("playerAction", player.getNickname(), "chooseDoubleEngine", "Engine selection updated");
         });
-        game.forceSnapshotUpdate(player.getNickname(), "deselectDoubleEngine");
+        game.forceSnapshotUpdate(player.getNickname(), "chooseDoubleEngine");
         support.firePropertyChange("engineSelectionChanged", null, new Object[]{player, engineComponent});
     }
 
@@ -179,12 +180,10 @@ public class ActivateEngineState extends OpenSpaceState{
                 snapshot.setOpenSpaceCard(cardData);
             }
 
-            long endTime = System.currentTimeMillis();
-            System.out.println("SERVER: ActivateEngineState snapshot populated in " + (endTime - startTime) + "ms");
+            snapshot.setEnginePowerMap(power);
 
         } catch (Exception e) {
-            System.err.println("Errore nel popolare ActivateEngineState snapshot: " + e.getMessage());
-            e.printStackTrace();
+            System.err.println("Error populating ActivateEngineState snapshot: " + e.getMessage());
         }
     }
 
@@ -250,9 +249,6 @@ public class ActivateEngineState extends OpenSpaceState{
 
     @Override
     public void chooseCabine(Player player, Cabine cabine) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void chooseDoubleEngine(Player player, DoubleEngine doubleEngine, BatteryComponent batteryComponent) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void choosePlanet(Player player, int indexOfPlanet) {throw new IllegalStateException("Wrong State");}

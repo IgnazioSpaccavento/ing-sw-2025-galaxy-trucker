@@ -31,6 +31,8 @@ public class BigCannonFireState extends PiratesState {
     private final CannonFire cannonFire;
     private List<List<Point>> shipPart;
     private boolean chooseShipPart = false;
+    private int lostDays;
+    private int credit;
 
     public BigCannonFireState(Game game, Pirates card, int currentPlayer, CannonFire cannonFire) {
         super(game);
@@ -231,7 +233,7 @@ public class BigCannonFireState extends PiratesState {
     public void chooseCabine(Player player, Cabine cabine) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void chooseDoubleEngine(Player player, DoubleEngine doubleEngine, BatteryComponent batteryComponent) {throw new IllegalStateException("Wrong State");}
+    public void chooseDoubleEngine(Player player, DoubleEngine engineComponent){throw new IllegalStateException("Wrong State");}
 
     @Override
     public void choosePlanet(Player player, int indexOfPlanet) {throw new IllegalStateException("Wrong State");}
@@ -247,9 +249,6 @@ public class BigCannonFireState extends PiratesState {
 
     @Override
     public void declareDoubleCannon(Player player, DoubleCannon cannon) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void deselectDoubleEngine(Player player, DoubleEngine engineComponent){throw new IllegalStateException("Wrong State");}
 
     @Override
     public void leaveComponent(Player player) {
@@ -305,4 +304,7 @@ public class BigCannonFireState extends PiratesState {
 
     @Override
     public void throwComponent(Player player) {throw new IllegalStateException("Wrong State");}
+
+    public int getLostDays() { return lostDays; }
+    public int getCredit() { return credit; }
 }

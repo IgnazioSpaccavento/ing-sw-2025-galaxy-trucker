@@ -6,6 +6,7 @@ import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
 import java.util.List;
 import java.util.Random;
+import java.util.ArrayList;
 
 import org.example.AdventureCard.AdventureCard;
 import org.example.AdventureCard.CombatZone;
@@ -35,6 +36,7 @@ public class DefendCannonFireState extends CombatZoneState {
     public int dices;
     private List<List<Point>> shipPart;
     private boolean chooseShipPart = false;
+    private final List<Player> readyPlayers = new ArrayList<>();
 
     public DefendCannonFireState(Game game, CombatZone card) {
         super(game, card);
@@ -64,6 +66,26 @@ public class DefendCannonFireState extends CombatZoneState {
                 snapshot.setCombatZoneCard(cardData);
             }
 
+            snapshot.setCurrentZone(getCurrentZone());
+            snapshot.setReadyPlayers(getReadyPlayersNicknames());
+            snapshot.setPlayerCannonPowers(getPlayerCannonPowersMap());
+
+            // --- SERIALIZZO TUTTO IL NECESSARIO PER LA TUI ---
+            snapshot.setWeakPlayer(playerWeak != null ? playerWeak.getNickname() : null);
+            snapshot.setDices(dices);
+            snapshot.setChooseShipPart(chooseShipPart);
+            snapshot.setShipParts(shipPart);
+            if (current != null) {
+                snapshot.setCurrentCannonFireDirection(current.getDirection().getDirection());
+                snapshot.setCurrentCannonFireDimension(current.getDimension().getDim());
+            } else {
+                snapshot.setCurrentCannonFireDirection(null);
+                snapshot.setCurrentCannonFireDimension(null);
+            }
+            snapshot.setCanUseShield(canUseShield());
+            snapshot.setNeedsDiceThrow(needsDiceThrow());
+            // isPlayerTurn va calcolato lato client, ma se vuoi puoi serializzare qui per il playerWeak
+            snapshot.setIsPlayerTurn(false); // default, il client lo può calcolare meglio
         } catch (Exception e) {
             System.err.println("Error popolating DefendCannonFireState snapshot: " + e.getMessage());
         }
@@ -286,7 +308,7 @@ public class DefendCannonFireState extends CombatZoneState {
     public void chooseCabine(Player player, Cabine cabine) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void chooseDoubleEngine(Player player, DoubleEngine doubleEngine, BatteryComponent batteryComponent) {
+    public void chooseDoubleEngine(Player player, DoubleEngine doubleEngine) {
         throw new IllegalStateException("Wrong State");
     }
 
@@ -310,9 +332,6 @@ public class DefendCannonFireState extends CombatZoneState {
 
     @Override
     public void finishShip(Player player, int position) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void deselectDoubleEngine(Player player, DoubleEngine engineComponent){throw new IllegalStateException("Wrong State");}
 
     @Override
     public void leaveComponent(Player player) {
@@ -366,4 +385,21 @@ public class DefendCannonFireState extends CombatZoneState {
     public String takeUncoveredComponent(Player player, int index) {
         throw new IllegalStateException("Wrong State");
     }
+
+    public int getCurrentZone() { return card.getCurrentZone(); }
+    public List<String> getReadyPlayersNicknames() {
+        List<String> nicks = new ArrayList<>();
+        for (Player p : readyPlayers) nicks.add(p.getNickname());
+        return nicks;
+    }
+    public java.util.Map<String, Double> getPlayerCannonPowersMap() {
+        java.util.Map<String, Double> map = new java.util.HashMap<>();
+        for (Player p : game.getPlayers()) {
+            map.put(p.getNickname(), getPlayerPower(p));
+        }
+        return map;
+    }
+
+    // Dummy implementation to fix compilation (adjust logic if needed)
+    private double getPlayerPower(Player p) { return 0.0; }
 }

@@ -1693,56 +1693,24 @@ public class GUIController implements ViewController, PropertyChangeListener {
         boolean errorCorrection = false;
 
         if (shipBuildingSnapshot != null) {
-            List<Boolean> removeMoment = shipBuildingSnapshot.getRemoveMoment();
+            Map<String, Boolean> playerRemoveMoment = shipBuildingSnapshot.getPlayerRemoveMoment();
 
-            displayMessage("DEBUG: removeMoment list: " + removeMoment);
-            displayMessage("DEBUG: currentNickname: " + currentNickname);
-
-            if (removeMoment != null && currentNickname != null) {
-                // Check if ANY player is in remove moment and we're that player
-                boolean anyPlayerInRemoveMode = removeMoment.stream().anyMatch(Boolean::booleanValue);
-
-                if (anyPlayerInRemoveMode) {
-                    // Check if we're NOT in the ready players list
-                    Map<String, Integer> readyPlayersPositions = shipBuildingSnapshot.getReadyPlayersPositions();
-                    boolean weAreNotReady = (readyPlayersPositions == null || !readyPlayersPositions.containsKey(currentNickname));
-
-                    if (weAreNotReady) {
-                        errorCorrection = true;
-                        displayMessage("DEBUG: We are in error correction (not in ready list, remove moment active)");
-                    } else {
-                        displayMessage("DEBUG: Another player is in error correction, we are still ready");
-                    }
-                }
-
-                displayMessage("DEBUG: anyPlayerInRemoveMode=" + anyPlayerInRemoveMode + ", errorCorrection=" + errorCorrection);
+            if (playerRemoveMoment != null && currentNickname != null) {
+                Boolean isCurrentPlayerInRemoveMode = playerRemoveMoment.get(currentNickname);
+                System.out.println("DEBUG GUI: playerRemoveMoment for " + currentNickname + " = " + isCurrentPlayerInRemoveMode);
+                errorCorrection = Boolean.TRUE.equals(isCurrentPlayerInRemoveMode);
             }
         }
 
-        boolean wasInErrorCorrection = inErrorCorrection;
         inErrorCorrection = errorCorrection;
+        System.out.println("DEBUG GUI: inErrorCorrection = " + inErrorCorrection);
 
-        // Enhanced state change messages
-        if (inErrorCorrection && !wasInErrorCorrection) {
-            displayMessage("ENTERING ERROR CORRECTION PHASE - your ship still has connection errors");
-            displayMessage("Your ship components are not properly connected. Use Remove button to remove problematic components.");
-            displayMessage("Check that all components have compatible connections (UNIVERSAL, PIPE, etc.)");
-        } else if (!inErrorCorrection && wasInErrorCorrection) {
-            displayMessage("EXITING ERROR CORRECTION PHASE - ship validation passed!");
-            displayMessage("Great! Your ship is now properly connected. Waiting for other players...");
-        } else if (inErrorCorrection && wasInErrorCorrection) {
+        if (inErrorCorrection) {
+            readyButton.setDisable(true);
             displayMessage("STILL IN ERROR CORRECTION - ship still has connection errors after your last change");
             displayMessage("You may need to remove more components or check different connections.");
-        }
-
-        displayMessage("DEBUG: Final inErrorCorrection = " + inErrorCorrection);
-
-        // Update button states
-        updateButtonStatesForCorrection();
-
-        // Refresh ship grid with correct click handlers
-        if (currentShipGrid != null) {
-            displayShipGrid(currentShipGrid);
+        } else {
+            readyButton.setDisable(false);
         }
     }
 
@@ -3444,77 +3412,33 @@ public class GUIController implements ViewController, PropertyChangeListener {
 
         // Clear component in hand IMMEDIATELY when clicking Ready
         if (componentInHand != null) {
-            displayMessage("Ready clicked - automatically clearing component in hand: " + componentInHand.getType());
-            try {
-                serverStub.leaveComponent(currentGameName, currentNickname);
-            } catch (Exception e) {
-                displayMessage("Warning: Could not notify server about leaving component: " + e.getMessage());
-            }
             componentInHand = null;
-            displayComponentInHand();
+            updateComponentInHandDisplay();
         }
 
-        // Clear any pending component as well
-        if (pendingComponent != null) {
-            displayMessage("Ready clicked - clearing pending component placement");
-            pendingComponent = null;
-            pendingRow = -1;
-            pendingCol = -1;
-            pendingRotationCount = 0;
-            if (currentShipGrid != null) {
-                displayShipGrid(currentShipGrid);
-            }
-        }
-
-        // Force exit remove mode if active
-        if (removeModeActive) {
-            removeModeActive = false;
-            if (removeButton != null) {
-                removeButton.setText("Remove");
-            }
-            displayMessage("Ready clicked - exited remove mode.");
-        }
-
-        sendReadyToServer();
-    }
-
-    private void sendReadyToServer() {
         try {
-            displayMessage("Sending ready to server...");
             serverStub.ready(currentGameName, currentNickname);
             readyButton.setDisable(true);
-            displayMessage("Ready sent successfully.");
-
-        } catch (IllegalArgumentException e) {
-            if (e.getMessage() != null && e.getMessage().contains("already ready")) {
-                displayMessage("WARNING: Server thinks we're already ready");
-                displayError("This might be a synchronization issue. Try refreshing or contact admin.");
-
-                // Try to get fresh state
-                refreshFullStateFromServer();
-            } else {
-                displayError("Server rejected ready: " + e.getMessage());
-            }
-            readyButton.setDisable(false);
-
+            displayMessage("Ready status sent to server. Waiting for other players...");
+            // FORZA IL REFRESH DOPO 200ms
+            new Thread(() -> {
+                try {
+                    Thread.sleep(200);
+                    Platform.runLater(this::refreshFullStateFromServer);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+            }).start();
         } catch (Exception e) {
-            displayError("Error sending ready: " + e.getMessage());
-            e.printStackTrace();
+            displayError("Failed to send ready status: " + e.getMessage());
             readyButton.setDisable(false);
         }
-
-        // Always refresh state after attempting ready
-        new Thread(() -> {
-            try {
-                Thread.sleep(500);
-                Platform.runLater(this::refreshFullStateFromServer);
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-            }
-        }).start();
     }
 
-
+    private void updateComponentInHandDisplay() {
+        // Implement any additional logic you want to execute when componentInHand is cleared
+        System.out.println("Component in hand cleared");
+    }
 
     @FXML
     private void handleRemove() {
