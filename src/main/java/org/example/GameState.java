@@ -9,6 +9,7 @@ import org.example.Components.Cabine;
 import org.example.Components.CargoHold;
 import org.example.Components.DoubleCannon;
 import org.example.Components.DoubleEngine;
+import org.example.Network.DTO.GameStateSnapshot;
 
 public abstract class GameState {
     public Game game;
@@ -26,7 +27,7 @@ public abstract class GameState {
      * Popola uno snapshot dello stato specifico per permettere alla TUI di accedere agli attributi dello stato
      * @param snapshot Lo snapshot del gioco da popolare con informazioni specifiche dello stato
      */
-    public abstract void populateStateSnapshot(org.example.Network.DTO.GameStateSnapshot snapshot);
+    public abstract void populateStateSnapshot(GameStateSnapshot snapshot);
 
     public abstract void activate(Player player, BatteryComponent batteryComponent);
     public abstract void addAstronaut(Player player, Cabine cabin);
