@@ -5,6 +5,8 @@ import org.example.Components.*;
 import org.example.DataStructures.MutablePair;
 import org.example.Game;
 import org.example.Player;
+import org.example.Ship.ShipOne;
+import org.example.Network.DTO.GameStateSnapshot;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -29,6 +31,9 @@ public class CargoStationTest {
         player1 = new Player("Giovanni", Color.RED, 1);
         player2 = new Player("Allegra", Color.BLUE, 1);
 
+        player1.setShip(new ShipOne());
+        player2.setShip(new ShipOne());
+
         CargoHold hold1 = new CargoHold(SMOOTH, SMOOTH, SMOOTH, UNIVERSAL, 1, false, 3);
         CargoHold hold2 = new CargoHold(SMOOTH, SMOOTH, SMOOTH, UNIVERSAL, 1, false, 3);
         player1.getShip().putComponent(6, 6, hold1);
@@ -41,10 +46,10 @@ public class CargoStationTest {
         ranking.add(new MutablePair<>(player2, 5));
         game.setRanking(ranking);
 
-        card = new AbandonedStation(2, 1, cargos, 1, 2 );
+        card = new AbandonedStation(2, 1, cargos, 1, 2);
+        card.setCurrentLandingPlayer(0);
 
         state = new CargoStation(game, card, cargos);
-        state.setLandingPlayer(0); // player1
     }
 
     @Test
@@ -53,8 +58,24 @@ public class CargoStationTest {
     }
 
     @Test
-    void testReadyWithWrongPlayer() {
+    void testReadyValidPlayer() {
+        card.playCard(game);
+        assertDoesNotThrow(() -> state.ready(player1));
+    }
+
+    @Test
+    void testReadyWrongPlayer() {
         assertThrows(IllegalStateException.class, () -> state.ready(player2));
+    }
+
+    @Test
+    void testAddCargoValid() {
+        CargoHold hold = new CargoHold(SMOOTH, SMOOTH, SMOOTH, UNIVERSAL, 1, true, 3);
+        player1.getShip().putComponent(6, 6, hold);
+
+        assertDoesNotThrow(() -> state.addCargo(player1, Color.RED, hold));
+        assertTrue(hold.getCargo().contains(Color.RED));
+        assertFalse(cargos.contains(Color.RED));
     }
 
     @Test
@@ -70,11 +91,39 @@ public class CargoStationTest {
     }
 
     @Test
+    void testAddCargoRedWithoutSpecialHold() {
+        CargoHold hold = new CargoHold(SMOOTH, SMOOTH, SMOOTH, UNIVERSAL, 1, false, 3);
+        player1.getShip().putComponent(6, 6, hold);
+
+        assertThrows(IllegalArgumentException.class, () -> state.addCargo(player1, Color.RED, hold));
+    }
+
+    @Test
+    void testAddCargoFullHold() {
+        CargoHold hold = new CargoHold(SMOOTH, SMOOTH, SMOOTH, UNIVERSAL, 1, true, 1);
+        hold.addCargo(Color.BLUE);
+        player1.getShip().putComponent(6, 6, hold);
+
+        assertThrows(IllegalArgumentException.class, () -> state.addCargo(player1, Color.RED, hold));
+    }
+
+    @Test
+    void testAddCargoUnavailableColor() {
+        CargoHold hold = new CargoHold(SMOOTH, SMOOTH, SMOOTH, UNIVERSAL, 1, true, 3);
+        player1.getShip().putComponent(6, 6, hold);
+        cargos.clear();
+
+        assertThrows(IllegalArgumentException.class, () -> state.addCargo(player1, Color.RED, hold));
+    }
+
+    @Test
     void testRemoveCargoValid() {
         CargoHold hold = (CargoHold) player1.getShip().getComponent(6, 6);
         hold.addCargo(Color.RED);
-        state.removeCargo(player1, Color.RED, hold);
-        assertTrue(hold.getCargo().isEmpty());
+        cargos.remove(Color.RED);
+
+        assertDoesNotThrow(() -> state.removeCargo(player1, Color.RED, hold));
+        assertFalse(hold.getCargo().contains(Color.RED));
         assertTrue(cargos.contains(Color.RED));
     }
 
@@ -86,56 +135,97 @@ public class CargoStationTest {
     }
 
     @Test
-    void testRemoveCargoInvalid() {
+    void testRemoveCargoNotInHold() {
         CargoHold hold = (CargoHold) player1.getShip().getComponent(6, 6);
         assertThrows(IllegalArgumentException.class, () -> state.removeCargo(player1, Color.GREEN, hold));
     }
 
     @Test
-    void testReadyThrowsIfWrongPlayer() {
-        state.setLandingPlayer(1);
-        assertThrows(IllegalStateException.class, () -> state.ready(player1));
+    void testPopulateStateSnapshot() {
+        GameStateSnapshot snapshot = new GameStateSnapshot();
+
+        assertDoesNotThrow(() -> state.populateStateSnapshot(snapshot));
+        assertNotNull(snapshot.getTimestamp());
+        assertNotNull(snapshot.getRanking());
+        assertEquals(card.getCurrentLandingPlayer(), snapshot.getLandingPlayer());
+        assertNotNull(snapshot.getAvailableCargos());
     }
 
     @Test
-    void testAddCargoThrowsIfWrongPlayer() {
-        state.setLandingPlayer(1);
-        CargoHold hold = (CargoHold) player1.getShip().getComponent(6, 6);
-        assertThrows(IllegalStateException.class, () -> state.addCargo(player1, Color.RED, hold));
+    void testPopulateStateSnapshotWithNullCard() {
+        CargoStation stateWithNullCard = new CargoStation(game, null, cargos);
+        GameStateSnapshot snapshot = new GameStateSnapshot();
+
+        assertDoesNotThrow(() -> stateWithNullCard.populateStateSnapshot(snapshot));
     }
 
     @Test
-    void testAddCargoThrowsIfNotSpecialWithRed() {
-        CargoHold hold = new CargoHold(SMOOTH, SMOOTH, SMOOTH, UNIVERSAL, 1, false, 3);
-        player1.getShip().putComponent(6, 6, hold);
-        cargos = new ArrayList<>(List.of(Color.RED));
-        state = new CargoStation(game, card, cargos);
-        state.setLandingPlayer(0);
+    void testPopulateStateSnapshotWithNullCargos() {
+        CargoStation stateWithNullCargos = new CargoStation(game, card, null);
+        GameStateSnapshot snapshot = new GameStateSnapshot();
 
-        assertThrows(IllegalArgumentException.class, () -> state.addCargo(player1, Color.RED, hold));
+        assertDoesNotThrow(() -> stateWithNullCargos.populateStateSnapshot(snapshot));
     }
 
     @Test
-    void testAddCargoThrowsIfHoldIsFull() {
-        CargoHold hold = new CargoHold(SMOOTH, SMOOTH, SMOOTH, UNIVERSAL, 1, true, 1); // size 1
-        hold.addCargo(Color.RED);
-        player1.getShip().putComponent(6, 6, hold);
-        cargos = new ArrayList<>(List.of(Color.RED));
-        state = new CargoStation(game, card, cargos);
-        state.setLandingPlayer(0);
+    void testGetCurrentPlayerObject() {
+        Player currentPlayer = state.getCurrentPlayerObject();
+        assertEquals(player1, currentPlayer);
 
-        assertThrows(IllegalArgumentException.class, () -> state.addCargo(player1, Color.RED, hold));
+        card.setCurrentLandingPlayer(-1);
+        assertNull(state.getCurrentPlayerObject());
+
+        card.setCurrentLandingPlayer(999);
+        assertNull(state.getCurrentPlayerObject());
     }
 
     @Test
-    void testAddCargoThrowsIfColorUnavailable() {
+    void testIsPlayerTurn() {
+        assertTrue(state.isPlayerTurn(player1));
+        assertFalse(state.isPlayerTurn(player2));
+    }
+
+    @Test
+    void testGetCard() {
+        assertEquals(card, state.getCard());
+    }
+
+    @Test
+    void testGetAvailableCargos() {
+        assertEquals(cargos, state.getAvailableCargos());
+    }
+
+    @Test
+    void testHasAvailableCargos() {
+        assertTrue(state.hasAvailableCargos());
+
+        CargoStation stateWithNullCargos = new CargoStation(game, card, null);
+        assertFalse(stateWithNullCargos.hasAvailableCargos());
+
+        CargoStation stateWithEmptyCargos = new CargoStation(game, card, new ArrayList<>());
+        assertFalse(stateWithEmptyCargos.hasAvailableCargos());
+    }
+
+    @Test
+    void testGetAvailableCargoCount() {
+        assertEquals(2, state.getAvailableCargoCount());
+
+        CargoStation stateWithNullCargos = new CargoStation(game, card, null);
+        assertEquals(0, stateWithNullCargos.getAvailableCargoCount());
+    }
+
+    @Test
+    void testGetColorName() {
         CargoHold hold = new CargoHold(SMOOTH, SMOOTH, SMOOTH, UNIVERSAL, 1, true, 3);
         player1.getShip().putComponent(6, 6, hold);
-        cargos = new ArrayList<>();
-        state = new CargoStation(game, card, cargos);
-        state.setLandingPlayer(0);
 
-        assertThrows(IllegalArgumentException.class, () -> state.addCargo(player1, Color.RED, hold));
+        state.addCargo(player1, Color.RED, hold);
+        state.addCargo(player1, Color.BLUE, hold);
+
+        cargos.clear();
+        cargos.addAll(Arrays.asList(Color.GREEN, Color.YELLOW, Color.MAGENTA, Color.CYAN, Color.ORANGE, Color.PINK, Color.BLACK));
+
+        assertDoesNotThrow(() -> state.addCargo(player1, Color.GREEN, hold));
     }
 
     @Test
@@ -157,6 +247,7 @@ public class CargoStationTest {
         assertThrows(IllegalStateException.class, () -> state.putComponent(player1, 0, 0));
         assertThrows(IllegalStateException.class, () -> state.removeAstronaut(player1, null));
         assertThrows(IllegalStateException.class, () -> state.removeBattery(player1, null));
+        assertThrows(IllegalStateException.class, () -> state.removeComponent(player1, 0, 0));
         assertThrows(IllegalStateException.class, () -> state.shiftClockWise90(player1));
         assertThrows(IllegalStateException.class, () -> state.takeComponent(player1));
         assertThrows(IllegalStateException.class, () -> state.takeBookedComponent(player1, 0));

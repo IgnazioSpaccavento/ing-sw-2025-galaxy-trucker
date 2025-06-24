@@ -172,4 +172,13 @@ public class BigCannonFireStateTest {
         assertThrows(IllegalStateException.class, () -> stateFront.hideEnemyShip(player));
         assertThrows(IllegalStateException.class, () -> stateFront.leaveDeck(player));
     }
+
+    @Test
+    void testPopulateStateSnapshot() {
+        org.example.Network.DTO.GameStateSnapshot snapshot = new org.example.Network.DTO.GameStateSnapshot();
+        stateFront.populateStateSnapshot(snapshot);
+
+        assertNotNull(snapshot.getPiratesCard());
+        assertNotNull(snapshot.getTimestamp());
+    }
 }

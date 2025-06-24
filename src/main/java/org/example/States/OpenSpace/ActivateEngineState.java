@@ -38,23 +38,6 @@ public class ActivateEngineState extends OpenSpaceState{
             power.put(player, player.getShip().getSingleEngineStrength());
             engine.put(player, new ArrayList<>());
             battery.put(player, new ArrayList<>());
-            if(player.getShip().getComponentType(DoubleEngine.class).isEmpty()){
-                if (power.get(player) > 0) {
-                    power.put(player, power.get(player) + player.getShip().getBrownAlien());
-                } else {
-                    card.addEliminatedPlayer(player);
-                }
-                ready.add(player);
-            }
-        }
-
-        if(ready.size() == game.getRanking().size()){
-            List<Integer> steps = new ArrayList<>();
-            for(int i = 0; i < game.getRanking().size(); i++) {
-                steps.add(power.get(game.getRanking().get(i).getKey()));
-            }
-            game.stepForwardGroup(steps);
-            card.nextState();
         }
     }
 
@@ -127,12 +110,14 @@ public class ActivateEngineState extends OpenSpaceState{
         game.processPlayerAction(player.getNickname(), "readyEngineActivation", () -> {
             if (power.get(player) > 0) {
                 power.put(player, power.get(player) + player.getShip().getBrownAlien());
+            } else {
+                card.addEliminatedPlayer(player);
             }
             ready.add(player);
 
             game.fireTuiMessage(player.getNickname() + " is ready with engine power: " + power.get(player));
-            game.notifyAllViews("playerAction", player.getNickname(), "readyEngineActivation",
-                    player.getNickname() + " ready with power " + power.get(player));
+
+            game.notifyAllViews("playerAction", player.getNickname(), "readyEngineActivation", player.getNickname() + " ready with power " + power.get(player));
 
             if (ready.size() == game.getRanking().size()) {
                 finishEngineActivation();

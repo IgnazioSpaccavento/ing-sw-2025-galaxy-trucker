@@ -162,4 +162,13 @@ class LandPlanetTest {
         assertThrows(IllegalStateException.class, () -> state.hideEnemyShip(player1));
         assertThrows(IllegalStateException.class, () -> state.leaveDeck(player1));
     }
+
+    @Test
+    void testPopulateStateSnapshot() {
+        org.example.Network.DTO.GameStateSnapshot snapshot = new org.example.Network.DTO.GameStateSnapshot();
+        state.populateStateSnapshot(snapshot);
+
+        assertNotNull(snapshot.getPlanetsCard());
+        assertNotNull(snapshot.getTimestamp());
+    }
 }

@@ -20,8 +20,8 @@ import org.example.Player;
 public class LandStation extends AbandonedStationState {
     private final AbandonedStation card;
     private final Deque<Integer> enoughAstroPlayers;
-    private List<Player> playersWhoPassed;
-    private List<String> enoughAstroNicknames;
+    private final List<Player> playersWhoPassed;
+    private final List<String> enoughAstroNicknames;
 
     /// CONSTRUCTOR: ////////////////////////////////////////////////
     public LandStation(Game game, AbandonedStation card, Deque<Integer> enoughAstroPlayers){

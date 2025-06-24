@@ -22,6 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 class DefendCannonFireStateTest {
     private DefendCannonFireState defendCannonFireState;
@@ -125,5 +126,14 @@ class DefendCannonFireStateTest {
         assertThrows(IllegalStateException.class, () -> defendCannonFireState.viewShip(player1, ""));
         assertThrows(IllegalStateException.class, () -> defendCannonFireState.hideEnemyShip(player1));
         assertThrows(IllegalStateException.class, () -> defendCannonFireState.leaveDeck(player1));
+    }
+
+    @Test
+    void testPopulateStateSnapshot() {
+        org.example.Network.DTO.GameStateSnapshot snapshot = new org.example.Network.DTO.GameStateSnapshot();
+        defendCannonFireState.populateStateSnapshot(snapshot);
+
+        assertNotNull(snapshot.getCombatZoneCard());
+        assertNotNull(snapshot.getTimestamp());
     }
 }

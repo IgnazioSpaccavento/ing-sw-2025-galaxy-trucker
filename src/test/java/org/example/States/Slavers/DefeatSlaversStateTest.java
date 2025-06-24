@@ -137,4 +137,13 @@ public class DefeatSlaversStateTest {
         assertThrows(IllegalStateException.class, () -> state.hideEnemyShip(player));
         assertThrows(IllegalStateException.class, () -> state.leaveDeck(player));
     }
+
+    @Test
+    void testPopulateStateSnapshot() {
+        org.example.Network.DTO.GameStateSnapshot snapshot = new org.example.Network.DTO.GameStateSnapshot();
+        state.populateStateSnapshot(snapshot);
+
+        assertNotNull(snapshot.getSlaversCard());
+        assertNotNull(snapshot.getTimestamp());
+    }
 }

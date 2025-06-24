@@ -15,10 +15,13 @@ import org.example.Game;
 import org.example.Player;
 import org.example.States.DrawCardState;
 
+import static org.junit.Assert.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -195,5 +198,13 @@ class PlanetCargoTest {
         assertThrows(IllegalStateException.class, () -> state.viewShip(player1, ""));
         assertThrows(IllegalStateException.class, () -> state.hideEnemyShip(player1));
         assertThrows(IllegalStateException.class, () -> state.leaveDeck(player1));
+    }
+
+    @Test
+    void testPopulateStateSnapshot() {
+        org.example.Network.DTO.GameStateSnapshot snapshot = new org.example.Network.DTO.GameStateSnapshot();
+        state.populateStateSnapshot(snapshot);
+
+        Assertions.assertNotNull(snapshot.getPlanetsCard());
     }
 }

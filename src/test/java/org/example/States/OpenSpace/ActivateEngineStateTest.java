@@ -198,11 +198,11 @@ public class ActivateEngineStateTest {
 
         // Test adding a battery
         state.chooseBattery(player2, battery);
-        assertEquals(1, state.getBattery().get(player2).get(0).getValue());
+        assertEquals(1, state.getBattery().get(player2).getFirst().getValue());
 
         // Test adding the same battery again
         state.chooseBattery(player2, battery);
-        assertEquals(2, state.getBattery().get(player2).get(0).getValue());
+        assertEquals(2, state.getBattery().get(player2).getFirst().getValue());
 
         // Aggiungi due motori doppi per bilanciare le due batterie
         DoubleEngine engine1 = (DoubleEngine) player2.getShip().getComponent(6, 7);
@@ -243,5 +243,14 @@ public class ActivateEngineStateTest {
         // Try to call ready - should fail because batteries != engines
         IllegalStateException e = assertThrows(IllegalStateException.class, () -> state.ready(player2));
         assertEquals("Kim, you don't have selected the same number of batteries and Double cannons", e.getMessage());
+    }
+
+    @Test
+    void testPopulateStateSnapshot() {
+        org.example.Network.DTO.GameStateSnapshot snapshot = new org.example.Network.DTO.GameStateSnapshot();
+        state.populateStateSnapshot(snapshot);
+
+        assertNotNull(snapshot.getOpenSpaceCard());
+        assertNotNull(snapshot.getTimestamp());
     }
 }
