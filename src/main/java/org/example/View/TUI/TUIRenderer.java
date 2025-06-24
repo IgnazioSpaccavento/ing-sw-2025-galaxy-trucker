@@ -5,7 +5,36 @@ import java.io.PrintStream;
 
 import org.example.Game;
 import org.example.Player;
-import org.example.View.TUI.StateViews.*;
+import org.example.View.TUI.StateViews.ActivateEngineStateTUIView;
+import org.example.View.TUI.StateViews.BigCannonFireStateTUIView;
+import org.example.View.TUI.StateViews.CargoStationTUIView;
+import org.example.View.TUI.StateViews.ChooseAstronautStateTUIView;
+import org.example.View.TUI.StateViews.ChooseToAttackStatePiratesTUIView;
+import org.example.View.TUI.StateViews.ChooseToAttackStateSlaversTUIView;
+import org.example.View.TUI.StateViews.ChooseToAttackStateSmugglersTUIView;
+import org.example.View.TUI.StateViews.DeclareCannonPowerStatePiratesTUIView;
+import org.example.View.TUI.StateViews.DeclareCannonPowerStateSlaversTUIView;
+import org.example.View.TUI.StateViews.DeclareCannonPowerStateSmugglersTUIView;
+import org.example.View.TUI.StateViews.DeclareCannonStateTUIView;
+import org.example.View.TUI.StateViews.DeclareEnginePowerStateTUIView;
+import org.example.View.TUI.StateViews.DefeatSlaversStateTUIView;
+import org.example.View.TUI.StateViews.DefeatSmugglersStateTUIView;
+import org.example.View.TUI.StateViews.DefendBigMeteorTUIView;
+import org.example.View.TUI.StateViews.DefendCannonFireStateTUIView;
+import org.example.View.TUI.StateViews.DefendSmallMeteorTUIView;
+import org.example.View.TUI.StateViews.DrawCardStateTUIView;
+import org.example.View.TUI.StateViews.LandPlanetTUIView;
+import org.example.View.TUI.StateViews.LandShipTUIView;
+import org.example.View.TUI.StateViews.LandStationTUIView;
+import org.example.View.TUI.StateViews.NoActionStateTUIView;
+import org.example.View.TUI.StateViews.PlanetCargoTUIView;
+import org.example.View.TUI.StateViews.PopulateShipStateTUIView;
+import org.example.View.TUI.StateViews.RemoveAstronautStateTUIView;
+import org.example.View.TUI.StateViews.RemoveCargoStateTUIView;
+import org.example.View.TUI.StateViews.ShipBuildingStateTUIView;
+import org.example.View.TUI.StateViews.SmallCannonFireStateTUIView;
+import org.example.View.TUI.StateViews.StateTUIView;
+import org.example.View.TUI.StateViews.VictorySmugglersStateTUIView;
 import org.jline.terminal.Terminal;
 
 public class TUIRenderer {
@@ -33,9 +62,9 @@ public class TUIRenderer {
 
     // Sistema operativo detection per ottimizzazioni specifiche
     private static final boolean IS_WINDOWS = System.getProperty("os.name").toLowerCase().contains("windows");
-    private static final boolean USE_OPTIMIZED_CLEARING = false; // Disabilitato temporaneamente per risolvere il problema di rendering
+    private static final boolean USE_OPTIMIZED_CLEARING = true;
 
-    private final TUIScreenBuffer screenBuffer;
+    private TUIScreenBuffer screenBuffer;
     private final TUIView tuiView;
     private final Game game;
     private final Player player;
@@ -87,7 +116,7 @@ public class TUIRenderer {
 
         // Usa le dimensioni del terminale JLine se disponibile
         if (terminal != null) {
-            this.screenBuffer = new TUIScreenBuffer(terminal.getWidth(), terminal.getHeight() - 1);
+            this.screenBuffer = new TUIScreenBuffer(terminal.getWidth(), terminal.getHeight() - 5);
         } else {
             this.screenBuffer = new TUIScreenBuffer(width, height);
         }
@@ -124,6 +153,20 @@ public class TUIRenderer {
             lastRenderTime = currentTime;
 
             long startTime = System.currentTimeMillis();
+
+            int newWidth = terminal != null ? terminal.getWidth() : DEFAULT_WIDTH;
+            int heightReduction = 1;
+            try {
+                String state = game != null && game.getCurrState() != null ? game.getCurrState().stateToString() : "";
+                if (!"No Action".equals(state) && !"BME Screen".equals(state)) {
+                    heightReduction = 8;
+                }
+            } catch (Exception e) { /* fallback a 1 */ }
+
+            int newHeight = terminal != null ? terminal.getHeight() - heightReduction : DEFAULT_HEIGHT;
+            if (screenBuffer.getWidth() != newWidth || screenBuffer.getHeight() != newHeight) {
+                screenBuffer = new TUIScreenBuffer(newWidth, newHeight);
+            }
 
             // Pulisce il buffer (ma NON l'ultima riga per l'input)
             screenBuffer.clearExceptLastLine();
@@ -222,20 +265,11 @@ public class TUIRenderer {
                 lastRenderedContent = content;
             }
         } catch (Exception e) {
-            // Fallback più robusto per Windows
-            try {
-                // Prova a pulire lo schermo con comando completo
-                String clearCommand = "\033[2J\033[H";
-                if (terminal != null) {
-                    terminal.writer().print(clearCommand);
-                    terminal.writer().print(content);
-                } else {
-                    System.out.print(clearCommand);
-                    System.out.print(content);
-                }
-                lastRenderedContent = content;
-            } catch (Exception e2) {
-                // Fallback finale: stampa direttamente
+            // Fallback al metodo standard
+            clearGameArea();
+            if (terminal != null) {
+                terminal.writer().print(content);
+            } else {
                 System.out.print(content);
             }
         }
@@ -304,7 +338,7 @@ public class TUIRenderer {
             // Rimuove caratteri di controllo e newline dal messaggio
             leftInfo = persistentMessage.replaceAll("[\n\r\t]", " ").trim();
             leftColor = persistentMessageColor;
-
+            
             // Aggiunge un prefisso visivo per i messaggi
             if (persistentMessageColor.equals(COLOR_BRIGHT_RED)) {
                 leftInfo = "❌ " + leftInfo; // Errore
@@ -318,9 +352,9 @@ public class TUIRenderer {
             leftInfo = "✨ Ready for commands";
             leftColor = COLOR_BRIGHT_GREEN;
         }
-
+        
         String playerInfo = "Players: " + game.getConnectedPlayers() + "/" + game.getNumPlayers();
-
+        
         // Informazioni sulla cronologia comandi
         String historyInfo = "Use ↑↓ for command history";
 
@@ -328,18 +362,18 @@ public class TUIRenderer {
         int rightInfoLength = playerInfo.length() + 4; // +4 per margini
         int centerInfoLength = historyInfo.length();
         int availableSpace = screenBuffer.getWidth() - rightInfoLength - centerInfoLength - 6; // -6 per margini extra
-
+        
         // Tronca il messaggio se troppo lungo
         if (leftInfo.length() > availableSpace) {
             leftInfo = leftInfo.substring(0, Math.max(10, availableSpace - 3)) + "...";
         }
 
         screenBuffer.writeString(2, footerY + 1, leftInfo, leftColor);
-
+        
         // Calcola la posizione per centrare le informazioni sulla cronologia
         int centerX = (screenBuffer.getWidth() - historyInfo.length()) / 2;
         screenBuffer.writeString(centerX, footerY + 1, historyInfo, COLOR_BRIGHT_BLUE);
-
+        
         screenBuffer.writeString(screenBuffer.getWidth() - playerInfo.length() - 2, footerY + 1, playerInfo, COLOR_GREEN);
     }
 
@@ -347,12 +381,12 @@ public class TUIRenderer {
      * Renderizza la schermata di attesa
      */
     private void renderWaitingScreen() {
-        int startY = 4;
+        int startY = 3; // Spostato da 5 a 3 per iniziare subito dopo l'header
         int centerX = screenBuffer.getWidth() / 2;
 
-        // Box centrale
+        // Box centrale - ridotto l'altezza da 10 a 8
         int boxWidth = 60;
-        int boxHeight = 10;
+        int boxHeight = 8; // Ridotto da 10 a 8
         int boxX = centerX - boxWidth / 2;
 
         screenBuffer.drawUnicodeBox(boxX, startY, boxWidth, boxHeight, COLOR_YELLOW);
@@ -363,12 +397,12 @@ public class TUIRenderer {
         screenBuffer.writeCenteredString(startY + 5, "Waiting for " + (game.getNumPlayers() - game.getConnectedPlayers()) + " more players...", COLOR_CYAN);
 
         // Comandi disponibili
-        screenBuffer.writeCenteredString(startY + 7, "Commands: -chat <message> | state | quit", COLOR_GREEN);
+        screenBuffer.writeCenteredString(startY + 6, "Commands: quit", COLOR_GREEN); // Spostato da 7 a 6
     }
 
     private void renderGameScreen() {
-        int contentStartY = 3;
-        int contentHeight = screenBuffer.getHeight() - 6;
+        int contentStartY = 3; // Inizia subito dopo l'header (riga 3 invece di 4)
+        int contentHeight = screenBuffer.getHeight() - 6; // Spazio per header (3) e footer (3)
 
         try {
             // Prima prova a usare il sistema StateView specifico per lo stato corrente
@@ -672,7 +706,7 @@ public class TUIRenderer {
         // Modifica il prompt se si sta navigando nella cronologia
         String displayPrompt = currentInputPrompt;
         String displayColor = COLOR_BRIGHT_WHITE;
-
+        
         if (isNavigatingHistory) {
             displayPrompt = "📖 " + currentInputPrompt; // Emoji libro per indicare cronologia
             displayColor = COLOR_BRIGHT_CYAN; // Colore diverso per evidenziare la navigazione
@@ -770,9 +804,9 @@ public class TUIRenderer {
      */
     private void renderPersistentMessage() {
         // I messaggi persistenti sono ora gestiti direttamente nel footer
-        // Questo metodo può rimanere vuoto o essere rimosso, dato che
+        // Questo metodo può rimanere vuoto o essere rimosso, dato che 
         // la logica è stata spostata in renderFooter()
-
+        
         // Non fare nulla - i messaggi sono ora nel footer
         return;
     }

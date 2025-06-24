@@ -25,6 +25,12 @@ public class ShipBuildingStateSnapshot implements Serializable {
     private int level;
     private List<Integer> smallDecksCount; // Numero di carte in ogni small deck
     
+    // Campi per i timer rimanenti (solo per livello 2)
+    private int currentActiveTimer;
+    private long firstTimerRemainingSeconds;
+    private long secondTimerRemainingSeconds;
+    private long thirdTimerRemainingSeconds;
+    
     // Nuovi campi per gestire i deck visualizzati
     private Map<Integer, String> deckOwners; // Mappa deck index -> nickname giocatore
     private Map<String, Integer> playerViewingDeck; // Mappa nickname -> deck index
@@ -51,6 +57,10 @@ public class ShipBuildingStateSnapshot implements Serializable {
         this.thirdTimerStarted = false;
         this.timeOut = false;
         this.level = 1;
+        this.currentActiveTimer = 0;
+        this.firstTimerRemainingSeconds = 0;
+        this.secondTimerRemainingSeconds = 0;
+        this.thirdTimerRemainingSeconds = 0;
     }
     
     // Getters and Setters
@@ -180,6 +190,39 @@ public class ShipBuildingStateSnapshot implements Serializable {
         return playerShips.get(nickname);
     }
     
+    // Getters e Setters per i timer rimanenti
+    public int getCurrentActiveTimer() {
+        return currentActiveTimer;
+    }
+    
+    public void setCurrentActiveTimer(int currentActiveTimer) {
+        this.currentActiveTimer = currentActiveTimer;
+    }
+    
+    public long getFirstTimerRemainingSeconds() {
+        return firstTimerRemainingSeconds;
+    }
+    
+    public void setFirstTimerRemainingSeconds(long firstTimerRemainingSeconds) {
+        this.firstTimerRemainingSeconds = firstTimerRemainingSeconds;
+    }
+    
+    public long getSecondTimerRemainingSeconds() {
+        return secondTimerRemainingSeconds;
+    }
+    
+    public void setSecondTimerRemainingSeconds(long secondTimerRemainingSeconds) {
+        this.secondTimerRemainingSeconds = secondTimerRemainingSeconds;
+    }
+    
+    public long getThirdTimerRemainingSeconds() {
+        return thirdTimerRemainingSeconds;
+    }
+    
+    public void setThirdTimerRemainingSeconds(long thirdTimerRemainingSeconds) {
+        this.thirdTimerRemainingSeconds = thirdTimerRemainingSeconds;
+    }
+    
     @Override
     public String toString() {
         return "ShipBuildingStateSnapshot{" +
@@ -191,6 +234,10 @@ public class ShipBuildingStateSnapshot implements Serializable {
                 ", thirdTimerStarted=" + thirdTimerStarted +
                 ", timeOut=" + timeOut +
                 ", level=" + level +
+                ", currentActiveTimer=" + currentActiveTimer +
+                ", firstTimerRemainingSeconds=" + firstTimerRemainingSeconds +
+                ", secondTimerRemainingSeconds=" + secondTimerRemainingSeconds +
+                ", thirdTimerRemainingSeconds=" + thirdTimerRemainingSeconds +
                 ", smallDecksCount=" + smallDecksCount +
                 ", deckOwners=" + deckOwners +
                 ", playerViewingDeck=" + playerViewingDeck +
