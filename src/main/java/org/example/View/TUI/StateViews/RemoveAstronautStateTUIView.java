@@ -23,10 +23,11 @@ import java.util.stream.Collectors;
 public class RemoveAstronautStateTUIView implements StateTUIView {
     private Game game;
     private GameStateSnapshot gameSnapshot;
+    private AbandonedShip card;
 
     public RemoveAstronautStateTUIView(Game game) {
         this.game = game;
-        this.gameSnapshot = null;
+        this.gameSnapshot = gameSnapshot;
     }
 
     public void setGameSnapshot(GameStateSnapshot gameSnapshot) {
@@ -85,22 +86,14 @@ public class RemoveAstronautStateTUIView implements StateTUIView {
         int rightCol = screenWidth / 2 + 2;
         int ry = startY + 1;
 
-        RemoveAstronautState removeState = null;
-        if(game != null && game.getCurrState() instanceof RemoveAstronautState)
-            removeState = (RemoveAstronautState) game.getCurrState();
-
         // Carta Abandoned Ship
         if (gameSnapshot != null && gameSnapshot.getAbandonedShipCard() != null) {
-            renderCardFromSnapshot(buffer, rightCol, ry, maxY);
-            ry += 12;
-        }
-        else if (removeState != null && removeState.getCard() != null) {
-            renderCardFromState(buffer, rightCol, ry, maxY, removeState.getCard());
+            card = renderCardFromSnapshot(buffer, rightCol, ry, maxY);
             ry += 12;
         }
 
         // Comandi disponibili
-        ry++;
+        ry += 5;
         buffer.writeString(rightCol, ry++, "💡 Available Commands:", TUIRenderer.COLOR_BRIGHT_CYAN);
         String[] commands = renderAvailableCommands().split("\\r?\\n");
         for (String command : commands) {
@@ -110,150 +103,140 @@ public class RemoveAstronautStateTUIView implements StateTUIView {
         }
         ry++;
 
-        // Stato attuale
-        if (removeState != null) {
-            String statusMsg = getMissionStatusMessage(removeState, player);
+        // Enhanced information display
+        if (gameSnapshot != null) {
+            Player playerWhoChose = gameSnapshot.getPlayerWhoChose();
+            if (playerWhoChose != null) {
+                buffer.writeString(rightCol, ry++, String.format("Mission Commander: %s", playerWhoChose.getNickname()), TUIRenderer.COLOR_BRIGHT_CYAN);
+            }
+
+            String statusMsg = getMissionStatusMessage(player);
             if (!statusMsg.isEmpty()) {
                 buffer.writeString(rightCol, ry++, statusMsg, TUIRenderer.COLOR_BRIGHT_CYAN);
                 ry++;
             }
-            ry = renderMissionInfo(buffer, rightCol, ry, maxY, removeState, player);
+
+            String msg = getTurnStatusMessage(player);
+            if (!msg.isEmpty()) {
+                buffer.writeString(rightCol, ry++, msg, TUIRenderer.COLOR_BRIGHT_CYAN);
+            }
+            ry++;
+
+            // Add persistent cabin selection information
+            ry = renderAstronautSelectionInfo(buffer, rightCol, ry, maxY, player);
+
+            // Add recent actions for persistence
+            ry = renderRecentActions(buffer, rightCol, ry, maxY);
         }
     }
 
-    private String getMissionStatusMessage(RemoveAstronautState removeState, Player player) {
-        try {
-            Player landingPlayer = removeState.getPlayerWhoChose();
-            int removed = removeState.getAstronautRemoved();
-            int needed = removeState.getAstronautNeeded();
+    private String getMissionStatusMessage(Player player) {
+        Player landingPlayer = gameSnapshot.getPlayerWhoChose();
+        int removed = gameSnapshot.getRemovedAstros();
+        int needed = card != null ? card.getNumNeededAstronaut() : 0;
 
-            if (landingPlayer != null && landingPlayer.equals(player)) {
-                if (removeState.isRemovalComplete()) {
-                    return "✅ Ready to confirm removal! (" + removed + "/" + needed + " selected)";
-                } else {
-                    int remaining = needed - removed;
-                    return "🎯 Select " + remaining + " more astronaut(s) to remove (" + removed + "/" + needed + ")";
-                }
-            } else if (landingPlayer != null) {
-                return "⏳ " + landingPlayer.getNickname() + " is removing astronauts (" + removed + "/" + needed + ")";
-            }
-        } catch (Exception e) {
-            return "👨‍🚀 Astronaut removal in progress...";
+        if (landingPlayer != null && player.equals(landingPlayer)) {
+            return String.format("✅ Mission Progress: (%d/%d) astronauts selected!", removed, needed);
+        } else if (landingPlayer != null && !player.equals(landingPlayer)) {
+            return String.format("⏳ %s is removing astronauts (%d/%d)", landingPlayer.getNickname(), removed, needed);
         }
         return "";
     }
 
-    private int renderMissionInfo(TUIScreenBuffer buffer, int startX, int currentY, int maxY, RemoveAstronautState removeState, Player player) {
-        if (currentY >= maxY - 15) return currentY;
-
-        buffer.writeString(startX, currentY++, "🚀 Abandoned Ship Mission:", TUIRenderer.COLOR_BRIGHT_PURPLE);
-        currentY++;
-
-        // Informazioni sulla missione
-        AbandonedShip card = removeState.getCard();
-        Player landingPlayer = removeState.getPlayerWhoChose();
-
-        if (landingPlayer != null) {
-            buffer.writeString(startX + 2, currentY++, String.format("Mission Leader: %s", landingPlayer.getNickname()), TUIRenderer.COLOR_BRIGHT_GREEN);
-        }
-
-        if (card != null) {
-            buffer.writeString(startX + 2, currentY++, "📋 Mission Details:", TUIRenderer.COLOR_CYAN);
-            buffer.writeString(startX + 4, currentY++, String.format("Astronauts to remove: %d", card.getNumNeededAstronaut()), TUIRenderer.COLOR_WHITE);
-            buffer.writeString(startX + 4, currentY++, String.format("Mission reward: %d credits", card.getReward()), TUIRenderer.COLOR_BRIGHT_GREEN);
-            buffer.writeString(startX + 4, currentY++, String.format("Days lost: %d", card.getLostDays()), TUIRenderer.COLOR_RED);
-            currentY++;
-        }
-
-        // Progresso rimozione
-        int removed = removeState.getAstronautRemoved();
-        int needed = removeState.getAstronautNeeded();
-        String progressColor = removed >= needed ? TUIRenderer.COLOR_BRIGHT_GREEN : TUIRenderer.COLOR_YELLOW;
-
-        buffer.writeString(startX + 2, currentY++, "🎯 Mission Progress:", TUIRenderer.COLOR_CYAN);
-        buffer.writeString(startX + 4, currentY++, String.format("Astronauts removed: %d/%d", removed, needed), progressColor);
-        currentY++;
-
-        // Informazioni specifiche per il giocatore
-        if (landingPlayer != null && landingPlayer.equals(player)) {
-            currentY = renderPlayerCabins(buffer, startX, currentY, maxY, removeState, player);
-        } else {
-            buffer.writeString(startX + 2, currentY++, "⏳ Waiting for mission leader to complete removal", TUIRenderer.COLOR_BRIGHT_BLACK);
-        }
-
-        return currentY;
-    }
-
-    private int renderPlayerCabins(TUIScreenBuffer buffer, int startX, int currentY, int maxY, RemoveAstronautState removeState, Player player) {
-        if (currentY >= maxY - 10) return currentY;
-
-        buffer.writeString(startX + 2, currentY++, "🏠 Your Cabins and Astronaut Selection:", TUIRenderer.COLOR_CYAN);
-
-        List<MutablePair<Component, Point>> cabins = player.getShip().getComponentType(Cabine.class);
-        HashMap<Cabine, Integer> tempSelections = removeState.getTempAstronauts();
-
-        if (cabins.isEmpty()) {
-            buffer.writeString(startX + 4, currentY++, "• No cabins on your ship", TUIRenderer.COLOR_BRIGHT_BLACK);
-        } else {
-            for (int i = 0; i < cabins.size() && currentY < maxY - 3; i++) {
-                Cabine cabin = (Cabine) cabins.get(i).getKey();
-                Point position = cabins.get(i).getValue();
-
-                int totalAstronauts = cabin.getNumAstronauts();
-                int selectedForRemoval = tempSelections.getOrDefault(cabin, 0);
-                int remaining = totalAstronauts - selectedForRemoval;
-
-                String cabinInfo = String.format("Cabin %d at (%d,%d):", i + 1, position.x, position.y);
-                buffer.writeString(startX + 4, currentY++, cabinInfo, TUIRenderer.COLOR_WHITE);
-
-                String astronautInfo;
-                String statusColor;
-                if (selectedForRemoval > 0) {
-                    astronautInfo = String.format("  Astronauts: %d total, %d selected for removal, %d remaining",
-                            totalAstronauts, selectedForRemoval, remaining);
-                    statusColor = TUIRenderer.COLOR_RED;
-                } else {
-                    astronautInfo = String.format("  Astronauts: %d total (none selected)", totalAstronauts);
-                    statusColor = TUIRenderer.COLOR_BRIGHT_WHITE;
-                }
-
-                buffer.writeString(startX + 4, currentY++, astronautInfo, statusColor);
-
-                // Indicazione se la cabina può essere selezionata
-                if (totalAstronauts > 0) {
-                    if (selectedForRemoval < totalAstronauts) {
-                        buffer.writeString(startX + 6, currentY++, "→ Click to select astronaut for mission", TUIRenderer.COLOR_GREEN);
-                    } else {
-                        buffer.writeString(startX + 6, currentY++, "→ Click to deselect all astronauts", TUIRenderer.COLOR_YELLOW);
-                    }
-                } else {
-                    buffer.writeString(startX + 6, currentY++, "→ No astronauts available", TUIRenderer.COLOR_BRIGHT_BLACK);
-                }
-
-                if (i < cabins.size() - 1) currentY++; // Spazio tra cabine
+    private String getTurnStatusMessage(Player player) {
+        Player currentPlayer = gameSnapshot.getCurrentPlayer();
+        if (currentPlayer != null) {
+            if (currentPlayer.getNickname().equals(player.getNickname())) {
+                return "🚀 YOUR TURN: Select astronauts for the mission!";
+            } else {
+                return String.format("❌ %s's turn!", currentPlayer.getNickname());
             }
         }
+        return "";
+    }
 
-        currentY++;
+    private int renderAstronautSelectionInfo(TUIScreenBuffer buffer, int startX, int currentY, int maxY, Player player) {
+        if (currentY >= maxY - 10) return currentY;
 
-        // Istruzioni per il completamento
-        if (removeState.isRemovalComplete()) {
-            buffer.writeString(startX + 2, currentY++, "✅ Selection Complete:", TUIRenderer.COLOR_BRIGHT_GREEN);
-            buffer.writeString(startX + 4, currentY++, "• Use 'ready' to confirm and complete the mission", TUIRenderer.COLOR_BRIGHT_GREEN);
-        } else {
-            int remaining = removeState.getAstronautNeeded() - removeState.getAstronautRemoved();
-            buffer.writeString(startX + 2, currentY++, "📝 Instructions:", TUIRenderer.COLOR_CYAN);
-            buffer.writeString(startX + 4, currentY++, "• Use 'choose cabin <cabin_index>' to select/deselect astronauts", TUIRenderer.COLOR_GREEN);
-            buffer.writeString(startX + 4, currentY++, String.format("• Select %d more astronaut(s) to complete the mission", remaining), TUIRenderer.COLOR_YELLOW);
+        Player missionCommander = gameSnapshot.getPlayerWhoChose();
+        if (missionCommander != null && missionCommander.getNickname().equals(player.getNickname())) {
+            buffer.writeString(startX, currentY++, "🏠 Your Cabins:", TUIRenderer.COLOR_BRIGHT_CYAN);
+
+            List<MutablePair<Component, Point>> cabins = player.getShip().getComponentType(Cabine.class);
+            int cabinIndex = 1;
+
+            for (MutablePair<Component, Point> cabinPair : cabins) {
+                if (currentY >= maxY) break;
+
+                Cabine cabin = (Cabine) cabinPair.getKey();
+                Point position = cabinPair.getValue();
+
+                String cabinInfo = String.format("Cabin %d [%d,%d]: %d astronauts",
+                        cabinIndex, position.x, position.y, cabin.getNumAstronauts());
+
+                buffer.writeString(startX + 2, currentY++, cabinInfo, TUIRenderer.COLOR_WHITE);
+                cabinIndex++;
+            }
+
+            currentY++;
+
+            // Show progress persistently
+            if (card != null) {
+                int removed = gameSnapshot.getRemovedAstros();
+                int needed = card.getNumNeededAstronaut();
+
+                buffer.writeString(startX, currentY++, "📊 Selection Progress:", TUIRenderer.COLOR_BRIGHT_CYAN);
+                buffer.writeString(startX + 2, currentY++,
+                        String.format("Selected: %d/%d astronauts", removed, needed),
+                        TUIRenderer.COLOR_WHITE);
+
+                if (removed < needed) {
+                    buffer.writeString(startX + 2, currentY++,
+                            String.format("⚠️ Need %d more astronauts", needed - removed),
+                            TUIRenderer.COLOR_YELLOW);
+                } else if (removed == needed) {
+                    buffer.writeString(startX + 2, currentY++,
+                            "✅ Ready to confirm mission!",
+                            TUIRenderer.COLOR_BRIGHT_GREEN);
+                }
+            }
         }
 
         return currentY + 1;
     }
 
-    private void renderCardFromSnapshot(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY) {
+    private int renderRecentActions(TUIScreenBuffer buffer, int startX, int currentY, int maxY) {
+        if (currentY >= maxY - 4) return currentY;
+
+        String lastAction = gameSnapshot.getLastAction();
+        String lastActionPlayer = gameSnapshot.getLastActionPlayer();
+
+        if (lastAction != null && lastActionPlayer != null) {
+            buffer.writeString(startX, currentY++, "📝 Recent Action:", TUIRenderer.COLOR_BRIGHT_CYAN);
+            String actionText = "";
+            switch (lastAction) {
+                case "chooseCabine":
+                    actionText = String.format("%s selected/deselected astronaut", lastActionPlayer);
+                    buffer.writeString(startX + 2, currentY++, actionText, TUIRenderer.COLOR_BRIGHT_GREEN);
+                    break;
+                case "confirmAstronautRemoval":
+                    actionText = String.format("%s completed the mission!", lastActionPlayer);
+                    buffer.writeString(startX + 2, currentY++, actionText, TUIRenderer.COLOR_BRIGHT_GREEN);
+                    break;
+                default:
+                    actionText = String.format("%s: %s", lastActionPlayer, lastAction);
+                    buffer.writeString(startX + 2, currentY++, actionText, TUIRenderer.COLOR_WHITE);
+            }
+        }
+
+        return currentY + 1;
+    }
+
+    private AbandonedShip renderCardFromSnapshot(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY) {
         AdventureCardData cardData = gameSnapshot.getAbandonedShipCard();
+        AbandonedShip tempCard = null;
         if (cardData != null && "AbandonedShip".equals(cardData.getCardType())) {
-            AbandonedShip tempCard = new AbandonedShip(
+            tempCard = new AbandonedShip(
                     cardData.getNumNeededAstronaut() != null ? cardData.getNumNeededAstronaut() : 0,
                     cardData.getReward() != null ? cardData.getReward() : 0,
                     cardData.getLostDays() != null ? cardData.getLostDays() : 0,
@@ -267,19 +250,7 @@ public class RemoveAstronautStateTUIView implements StateTUIView {
                 buffer.writeString(cardStartX, cardStartY + i, cardLines[i], TUIRenderer.COLOR_BRIGHT_CYAN);
             }
         }
-    }
-
-    private void renderCardFromState(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY, AbandonedShip card) {
-        if(card != null){
-            AbandonedShipTUIView cardView = new AbandonedShipTUIView();
-            String cardArt = cardView.renderCard(card);
-            String[] cardLines = cardArt.split("\\r?\\n");
-            for (int i = 0; i < cardLines.length && cardStartY + i < maxY; i++) {
-                buffer.writeString(cardStartX, cardStartY + i, cardLines[i], TUIRenderer.COLOR_BRIGHT_CYAN);
-            }
-        } else {
-            buffer.writeString(cardStartX, cardStartY, "🚀 Abandoned Ship Card", TUIRenderer.COLOR_BRIGHT_CYAN);
-        }
+        return tempCard;
     }
 
     public String renderAvailableCommands() {

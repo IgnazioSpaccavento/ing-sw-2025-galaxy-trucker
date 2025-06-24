@@ -58,17 +58,18 @@ public class LandShip extends AbandonedShipState {
                 snapshot.setAbandonedShipCard(cardData);
             }
 
-            System.currentTimeMillis();
+            snapshot.setPlayerWhoChose(game.getRanking().get(playerWhoChoose).getKey());
+            snapshot.setPassedPlayers(passPlayer);
+            snapshot.setCurrentPlayer(game.getRanking().get(currentPlayer).getKey());
         } catch (Exception e) {
-            System.err.println("ERROR: " + e.getMessage());
-            e.printStackTrace();
+            System.err.println("Error populating LandShip snapshot: " + e.getMessage());
         }
     }
 
     @Override
     public void ready(Player player) {
         if(passPlayer.contains(player)) {
-            throw new IllegalArgumentException(player.getNickname() + " has already passed.");
+            throw new IllegalArgumentException(player.getNickname() + ", you have already passed.");
         }
 
         if(!allowedToChoose(player, currentPlayer)){
@@ -140,29 +141,6 @@ public class LandShip extends AbandonedShipState {
 
     public int getCurrentPlayer() {
         return currentPlayer;
-    }
-
-    public List<Player> getPassedPlayers() {
-        return new ArrayList<>(passPlayer);
-    }
-
-    public boolean hasPlayerPassed(Player player) {
-        return passPlayer.contains(player);
-    }
-
-    public boolean isPlayerTurn(Player player) {
-        return allowedToChoose(player, currentPlayer);
-    }
-
-    public boolean hasSomeoneChosen() {
-        return playerWhoChoose != -1;
-    }
-
-    public Player getPlayerWhoChose() {
-        if (playerWhoChoose >= 0 && playerWhoChoose < game.getRanking().size()) {
-            return game.getRanking().get(playerWhoChoose).getKey();
-        }
-        return null;
     }
 
     public Player getCurrentPlayerObject() {

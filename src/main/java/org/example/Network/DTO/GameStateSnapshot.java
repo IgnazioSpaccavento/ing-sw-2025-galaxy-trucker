@@ -47,6 +47,9 @@ public class GameStateSnapshot implements Serializable {
     private Double cannonPower;
     private Player currentPlayer;
     private List<MutablePair<Player, Integer>> ranking;
+    private Player playerWhoChose;
+    private List<Player> playersWhoPassed = new ArrayList<>();
+    private int removedAstros;
 
     public Double getCannonPower(){
         return cannonPower;
@@ -342,6 +345,36 @@ public class GameStateSnapshot implements Serializable {
             return false;
 
         return true;
+    }
+
+    public void setPlayerWhoChose(Player playerWhoChose){
+        this.playerWhoChose = playerWhoChose;
+    }
+
+    public Player getPlayerWhoChose(){
+        Player temp = playerWhoChose;
+        playerWhoChose = null;
+        return temp;
+    }
+
+    public void setPassedPlayers(List<Player> playersWhoPassed){
+        this.playersWhoPassed = playersWhoPassed;
+    }
+
+    public List<Player> getPlayersWhoPassed(){
+        List<Player> temp = playersWhoPassed;
+        playersWhoPassed.clear();
+        return temp;
+    }
+
+    public void setRemovedAstros(int removedAstros){
+        this.removedAstros = removedAstros;
+    }
+
+    public int getRemovedAstros(){
+        int temp = removedAstros;
+        removedAstros = 0;
+        return temp;
     }
 
     @Override
