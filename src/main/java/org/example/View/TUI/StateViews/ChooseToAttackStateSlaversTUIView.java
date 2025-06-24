@@ -78,57 +78,44 @@ public class ChooseToAttackStateSlaversTUIView implements StateTUIView {
             buffer.writeString(leftCol, y++, line, TUIRenderer.COLOR_WHITE);
         }
 
-        // Colonna destra
+        // --- TURNO E STATO ---
+        String currentPlayerNick = gameSnapshot != null && gameSnapshot.getRanking() != null && gameSnapshot.getCurrentPlayerIndex() >= 0 && gameSnapshot.getCurrentPlayerIndex() < gameSnapshot.getRanking().size() ? gameSnapshot.getRanking().get(gameSnapshot.getCurrentPlayerIndex()).getKey().getNickname() : null;
+        int myIndex = -1;
+        if (gameSnapshot != null && gameSnapshot.getRanking() != null) {
+            for (int i = 0; i < gameSnapshot.getRanking().size(); i++) {
+                if (gameSnapshot.getRanking().get(i).getKey().getNickname().equals(player.getNickname())) {
+                    myIndex = i;
+                    break;
+                }
+            }
+        }
         int rightCol = screenWidth / 2 + 2;
         int ry = startY + 1;
-
-        ChooseToAttackState attackState = null;
-        if(game != null && game.getCurrState() instanceof ChooseToAttackState)
-            attackState = (ChooseToAttackState) game.getCurrState();
-
-        int cardHeight = 0;
-        if (gameSnapshot != null && gameSnapshot.getSmugglersCard() != null) {
-            cardHeight = renderCardFromSnapshot(buffer, rightCol, ry, maxY);
-            ry += cardHeight;
+        if (currentPlayerNick != null) {
+            buffer.writeString(rightCol, ry++, "🎯 " + currentPlayerNick + "'s turn", TUIRenderer.COLOR_BRIGHT_YELLOW);
+            ry++;
         }
-        else if (attackState != null && attackState.getCard() != null) {
-            cardHeight = renderCardFromState(buffer, rightCol, ry, maxY, attackState);
-            ry += cardHeight;
-        }
-
-        // Comandi disponibili
-        buffer.writeString(rightCol, ry++, "\uD83D\uDCA1 Available Commands:", TUIRenderer.COLOR_BRIGHT_CYAN);
-        String[] commands = renderAvailableCommands().split("\\r?\\n");
-        for (String command : commands) {
-            if (!command.trim().isEmpty()) {
-                buffer.writeString(rightCol + 2, ry++, command.trim(), TUIRenderer.COLOR_GREEN);
-            }
-        }
-        ry++;
-
-        // Turn indicator
-        if (attackState != null) {
-            Player currentPlayer = attackState.getCurrentPlayerObject();
-            if (currentPlayer != null) {
-                buffer.writeString(rightCol, ry++, "🎯 " + currentPlayer.getNickname() + "'s turn", TUIRenderer.COLOR_BRIGHT_YELLOW);
-                ry++;
-            }
+        // Mostra dettagli SOLO se è il tuo turno
+        if (gameSnapshot != null && myIndex == gameSnapshot.getCurrentPlayerIndex()) {
+            buffer.writeString(rightCol, ry++, "It's your turn to choose whether to attack the slavers!", TUIRenderer.COLOR_BRIGHT_CYAN);
+        } else {
+            buffer.writeString(rightCol, ry++, "Waiting for " + (currentPlayerNick != null ? currentPlayerNick : "player") + " to choose...", TUIRenderer.COLOR_BRIGHT_CYAN);
         }
 
         // State info:
-        if (attackState != null) {
-            String statusMsg = getAttackDecisionStatusMessage(attackState, player);
+        if (gameSnapshot != null && gameSnapshot.getSlaversCard() != null) {
+            String statusMsg = getAttackDecisionStatusMessage(gameSnapshot, player);
             if (!statusMsg.isEmpty()) {
                 buffer.writeString(rightCol, ry++, statusMsg, TUIRenderer.COLOR_BRIGHT_CYAN);
                 ry++;
             }
-            ry = renderAttackDecisionInfo(buffer, rightCol, ry, maxY, attackState, player);
+            ry = renderAttackDecisionInfo(buffer, rightCol, ry, maxY, gameSnapshot, player);
         }
 
     }
 
-    private String getAttackDecisionStatusMessage(ChooseToAttackState attackState, Player player) {
-        Player currentPlayer = attackState.getCurrentPlayerObject();
+    private String getAttackDecisionStatusMessage(GameStateSnapshot gameSnapshot, Player player) {
+        Player currentPlayer = gameSnapshot.getRanking() != null && gameSnapshot.getCurrentPlayerIndex() >= 0 && gameSnapshot.getCurrentPlayerIndex() < gameSnapshot.getRanking().size() ? gameSnapshot.getRanking().get(gameSnapshot.getCurrentPlayerIndex()).getKey() : null;
 
         if (currentPlayer != null && currentPlayer.equals(player)) {
             return "⚔️ YOUR TURN: Choose to attack the slavers or flee!";
@@ -138,7 +125,7 @@ public class ChooseToAttackStateSlaversTUIView implements StateTUIView {
         return "";
     }
 
-    private int renderAttackDecisionInfo(TUIScreenBuffer buffer, int startX, int currentY, int maxY, ChooseToAttackState attackState, Player player) {
+    private int renderAttackDecisionInfo(TUIScreenBuffer buffer, int startX, int currentY, int maxY, GameStateSnapshot gameSnapshot, Player player) {
         if (currentY >= maxY - 10) return currentY;
 
         buffer.writeString(startX, currentY++, "⚔️ Attack Decision:", TUIRenderer.COLOR_BRIGHT_PURPLE);
@@ -158,8 +145,8 @@ public class ChooseToAttackStateSlaversTUIView implements StateTUIView {
         // Opzione 2: Attaccare (ready)
         buffer.writeString(startX + 4, currentY++, "⚔️ ATTACK (ready):", TUIRenderer.COLOR_RED);
 
-        int credit = attackState.getCredit();
-        int lostDays = attackState.getLostDays();
+        int credit = gameSnapshot.getSlaversCard() != null ? gameSnapshot.getSlaversCard().getCredit() : 0;
+        int lostDays = gameSnapshot.getSlaversCard() != null ? gameSnapshot.getSlaversCard().getLostDays() : 0;
 
         buffer.writeString(startX + 6, currentY++, String.format("• Gain %d credit(s)", credit), TUIRenderer.COLOR_GREEN);
         buffer.writeString(startX + 6, currentY++, String.format("• Lose %d day(s)", lostDays), TUIRenderer.COLOR_RED);
@@ -167,7 +154,7 @@ public class ChooseToAttackStateSlaversTUIView implements StateTUIView {
         currentY++;
 
         // Informazioni sui slavers
-        if (gameSnapshot != null && gameSnapshot.getSlaversCard() != null) {
+        if (gameSnapshot.getSlaversCard() != null) {
             AdventureCardData cardData = gameSnapshot.getSlaversCard();
             buffer.writeString(startX + 2, currentY++, "👥 Slavers Information:", TUIRenderer.COLOR_CYAN);
 

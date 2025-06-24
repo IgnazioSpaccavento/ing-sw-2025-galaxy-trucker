@@ -136,6 +136,8 @@ public class VictorySmugglersState extends SmugglersState {
                 snapshot.setSmugglersCard(cardData);
             }
 
+            snapshot.setLostDays(getLostDays());
+
             long endTime = System.currentTimeMillis();
             System.out.println("SERVER: VictorySmugglersState snapshot populated in " + (endTime - startTime) + "ms");
 

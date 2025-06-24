@@ -75,6 +75,10 @@ public class DeclareCannonState extends CombatZoneState {
                 AdventureCardData cardData = AdventureCardDataFactory.createAdventureCardData(card);
                 snapshot.setCombatZoneCard(cardData);
             }
+
+            snapshot.setCurrentZone(getCurrentZone());
+            snapshot.setReadyPlayers(getReadyPlayersNicknames());
+            snapshot.setPlayerCannonPowers(getPlayerCannonPowersMap());
         } catch (Exception e) {
             System.err.println("Error populating DeclareCannonState snapshot: " + e.getMessage());
         }
@@ -383,5 +387,19 @@ public class DeclareCannonState extends CombatZoneState {
     @Override
     public String takeUncoveredComponent(Player player, int index) {
         throw new IllegalStateException("Wrong State");
+    }
+
+    public List<String> getReadyPlayersNicknames() {
+        List<String> nicks = new ArrayList<>();
+        for (Player p : ready) nicks.add(p.getNickname());
+        return nicks;
+    }
+
+    public java.util.Map<String, Double> getPlayerCannonPowersMap() {
+        java.util.Map<String, Double> map = new java.util.HashMap<>();
+        for (Player p : game.getPlayers()) {
+            map.put(p.getNickname(), getPlayerPower(p));
+        }
+        return map;
     }
 }

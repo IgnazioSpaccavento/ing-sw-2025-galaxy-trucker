@@ -121,6 +121,9 @@ public class DefeatSlaversState extends SlaversState{
                 snapshot.setSlaversCard(cardData);
             }
 
+            snapshot.setLostAstronauts(getLostAstronauts());
+            snapshot.setRemovedAstronauts(getRemovedAstronauts());
+
             long endTime = System.currentTimeMillis();
             System.out.println("SERVER: DefeatSlaversState snapshot populated in " + (endTime - startTime) + "ms");
 

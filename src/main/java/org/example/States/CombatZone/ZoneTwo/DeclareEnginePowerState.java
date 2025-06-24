@@ -338,4 +338,10 @@ public class DeclareEnginePowerState extends CombatZoneState {
     public String takeUncoveredComponent(Player player, int index) {
         throw new IllegalStateException("Wrong State");
     }
+
+    public List<String> getReadyPlayersNicknames() {
+        List<String> nicks = new ArrayList<>();
+        for (Player p : ready) nicks.add(p.getNickname());
+        return nicks;
+    }
 }

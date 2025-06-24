@@ -70,59 +70,47 @@ public class ChooseToAttackStatePiratesTUIView implements StateTUIView {
             buffer.writeString(leftCol, y++, line, TUIRenderer.COLOR_WHITE);
         }
 
-        // Colonna destra
+        // --- TURNO E STATO ---
+        String currentPlayerNick = gameSnapshot != null && gameSnapshot.getRanking() != null && gameSnapshot.getCurrentPlayerIndex() >= 0 && gameSnapshot.getCurrentPlayerIndex() < gameSnapshot.getRanking().size() ? gameSnapshot.getRanking().get(gameSnapshot.getCurrentPlayerIndex()).getKey().getNickname() : null;
+        int myIndex = -1;
+        if (gameSnapshot != null && gameSnapshot.getRanking() != null) {
+            for (int i = 0; i < gameSnapshot.getRanking().size(); i++) {
+                if (gameSnapshot.getRanking().get(i).getKey().getNickname().equals(player.getNickname())) {
+                    myIndex = i;
+                    break;
+                }
+            }
+        }
         int rightCol = screenWidth / 2 + 2;
-        int ry = currentY;
-        // Carta
-        ChooseToAttackState attackState = null;
-        if (game != null && game.getCurrState() instanceof ChooseToAttackState) {
-            attackState = (ChooseToAttackState) game.getCurrState();
+        int ry = startY + 1;
+        if (currentPlayerNick != null) {
+            buffer.writeString(rightCol, ry++, "🎯 " + currentPlayerNick + "'s turn", TUIRenderer.COLOR_BRIGHT_YELLOW);
+            ry++;
         }
-        int cardHeight = 0;
-        if (gameSnapshot != null && gameSnapshot.getPiratesCard() != null) {
-            cardHeight = renderCardFromSnapshot(buffer, rightCol, ry, maxY);
-            ry += cardHeight;
-        } else if (attackState != null && attackState.getCard() != null) {
-            cardHeight = renderCardFromState(buffer, rightCol, ry, maxY, attackState);
-            ry += cardHeight;
-        }
-        // Comandi disponibili
-        buffer.writeString(rightCol, ry++, "\uD83D\uDCA1 Available Commands:", TUIRenderer.COLOR_BRIGHT_CYAN);
-        String[] commands = renderAvailableCommands().split("\\r?\\n");
-        for (String command : commands) {
-            if (!command.trim().isEmpty()) {
-                buffer.writeString(rightCol + 2, ry++, command.trim(), TUIRenderer.COLOR_GREEN);
-            }
-        }
-        ry++;
-
-        // Turn indicator
-        if (attackState != null) {
-            Player currentPlayer = attackState.getCurrentPlayerObject();
-            if (currentPlayer != null) {
-                buffer.writeString(rightCol, ry++, "🎯 " + currentPlayer.getNickname() + "'s turn", TUIRenderer.COLOR_BRIGHT_YELLOW);
-                ry++;
-            }
+        // Mostra dettagli SOLO se è il tuo turno
+        if (gameSnapshot != null && myIndex == gameSnapshot.getCurrentPlayerIndex()) {
+            buffer.writeString(rightCol, ry++, "It's your turn to choose whether to attack the pirates!", TUIRenderer.COLOR_BRIGHT_CYAN);
+        } else {
+            buffer.writeString(rightCol, ry++, "Waiting for " + (currentPlayerNick != null ? currentPlayerNick : "player") + " to choose...", TUIRenderer.COLOR_BRIGHT_CYAN);
         }
 
         // Info di stato (statusMsg, battle info)
-        if (attackState != null) {
-            String statusMsg = getBattleStatusMessage(attackState, player);
+        if (gameSnapshot != null && gameSnapshot.getPiratesCard() != null) {
+            String statusMsg = getBattleStatusMessage(gameSnapshot, player);
             if (!statusMsg.isEmpty()) {
                 buffer.writeString(rightCol, ry++, statusMsg, TUIRenderer.COLOR_BRIGHT_CYAN);
                 ry++;
             }
-            ry = renderBattleInfo(buffer, rightCol, ry, maxY, attackState, player);
+            ry = renderBattleInfo(buffer, rightCol, ry, maxY, gameSnapshot, player);
         }
     }
 
-    private String getBattleStatusMessage(ChooseToAttackState attackState, Player player) {
-        Player currentPlayer = attackState.getCurrentPlayerObject();
-
-        if (currentPlayer != null && currentPlayer.equals(player)) {
+    private String getBattleStatusMessage(GameStateSnapshot gameSnapshot, Player player) {
+        String currentPlayerNick = gameSnapshot.getRanking() != null && gameSnapshot.getCurrentPlayerIndex() >= 0 && gameSnapshot.getCurrentPlayerIndex() < gameSnapshot.getRanking().size() ? gameSnapshot.getRanking().get(gameSnapshot.getCurrentPlayerIndex()).getKey().getNickname() : null;
+        if (currentPlayerNick != null && currentPlayerNick.equals(player.getNickname())) {
             return "🎯 YOUR TURN: Choose to attack the pirates or flee!";
-        } else if (currentPlayer != null) {
-            return "⏳ Waiting for " + currentPlayer.getNickname() + " to decide whether to attack...";
+        } else if (currentPlayerNick != null) {
+            return "⏳ Waiting for " + currentPlayerNick + " to decide whether to attack...";
         }
         return "";
     }
@@ -168,17 +156,17 @@ public class ChooseToAttackStatePiratesTUIView implements StateTUIView {
     }
 
     private int renderBattleInfo(TUIScreenBuffer buffer, int startX, int currentY, int maxY,
-                                 ChooseToAttackState state, Player player) {
+                                 GameStateSnapshot gameSnapshot, Player player) {
         if (currentY >= maxY - 10) return currentY;
 
         buffer.writeString(startX, currentY++, "⚔️ Battle Decision:", TUIRenderer.COLOR_BRIGHT_PURPLE);
         currentY++;
 
-        Pirates card = state.getCard();
-        if (card != null) {
-            buffer.writeString(startX + 2, currentY++, "Pirates Cannon Strength: " + card.getCannonStrength(), TUIRenderer.COLOR_RED);
-            buffer.writeString(startX + 2, currentY++, "💰 Reward for attacking: " + state.getCredit() + " credits", TUIRenderer.COLOR_GREEN);
-            buffer.writeString(startX + 2, currentY++, "⏰ Cost for attacking: " + state.getLostDays() + " days lost", TUIRenderer.COLOR_YELLOW);
+        AdventureCardData cardData = gameSnapshot.getPiratesCard();
+        if (cardData != null) {
+            buffer.writeString(startX + 2, currentY++, "Pirates Cannon Strength: " + cardData.getCannonStrength(), TUIRenderer.COLOR_RED);
+            buffer.writeString(startX + 2, currentY++, "💰 Reward for attacking: " + cardData.getCredit() + " credits", TUIRenderer.COLOR_GREEN);
+            buffer.writeString(startX + 2, currentY++, "⏰ Cost for attacking: " + cardData.getLostDays() + " days lost", TUIRenderer.COLOR_YELLOW);
             currentY++;
 
             buffer.writeString(startX + 2, currentY++, "Choose your strategy:", TUIRenderer.COLOR_CYAN);

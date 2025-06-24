@@ -204,10 +204,12 @@ public class DeclareCannonPowerState extends PiratesState{
                 AdventureCardData cardData = AdventureCardDataFactory.createAdventureCardData(card);
                 cardData.getCardSpecificData().put("currentCannonPower", this.cannonPower);
                 snapshot.setPiratesCard(cardData);
+                snapshot.setDefeatedPlayers(card.getDefeatPlayersNicknames());
             }
             snapshot.setCannonPower(cannonPower);
             snapshot.setCurrentPlayer(game.getRanking().get(currentPlayer).getKey());
             snapshot.setRanking(game.getRanking());
+            snapshot.setCurrentPlayerIndex(currentPlayer);
 
             long endTime = System.currentTimeMillis();
             System.out.println("SERVER: DeclareCannonPowerState snapshot populated in " + (endTime - startTime) + "ms");

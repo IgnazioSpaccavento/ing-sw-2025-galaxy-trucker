@@ -88,6 +88,9 @@ public class ChooseToAttackState extends PiratesState{
                 snapshot.setPiratesCard(cardData);
             }
 
+            snapshot.setLostDays(getLostDays());
+            snapshot.setCredit(getCredit());
+
             long endTime = System.currentTimeMillis();
         } catch (Exception e) {
             e.printStackTrace();
