@@ -15,6 +15,7 @@ import org.example.Components.CargoHold;
 import org.example.Components.DoubleCannon;
 import org.example.Components.DoubleEngine;
 import org.example.DataStructures.MutablePair;
+import org.example.EnumerationType.ConnectionType;
 import org.example.Game;
 import org.example.Network.DTO.AdventureCardData;
 import org.example.Network.DTO.GameStateSnapshot;
@@ -179,12 +180,10 @@ public class ActivateEngineState extends OpenSpaceState{
                 snapshot.setOpenSpaceCard(cardData);
             }
 
-            long endTime = System.currentTimeMillis();
-            System.out.println("SERVER: ActivateEngineState snapshot populated in " + (endTime - startTime) + "ms");
+            snapshot.setEnginePowerMap(power);
 
         } catch (Exception e) {
-            System.err.println("Errore nel popolare ActivateEngineState snapshot: " + e.getMessage());
-            e.printStackTrace();
+            System.err.println("Error populating ActivateEngineState snapshot: " + e.getMessage());
         }
     }
 

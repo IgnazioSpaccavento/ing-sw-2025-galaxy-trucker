@@ -39,7 +39,7 @@ public class LandStationTUIView implements StateTUIView {
         int maxY = startY + maxHeight - 5;
         int screenWidth = buffer.getWidth();
 
-        // Colonna sinistra
+        // Left
         int leftCol = startX;
         int y = currentY;
         buffer.writeString(leftCol, y++, getStateTitle(), TUIRenderer.COLOR_BRIGHT_YELLOW);
@@ -77,7 +77,7 @@ public class LandStationTUIView implements StateTUIView {
             buffer.writeString(leftCol, y++, line, TUIRenderer.COLOR_BRIGHT_WHITE);
         }
 
-        // Colonna destra
+        // Right
         int rightCol = screenWidth / 2 + 2;
         int ry = startY + 1;
 
@@ -96,22 +96,12 @@ public class LandStationTUIView implements StateTUIView {
         }
         ry++;
 
-        // Enhanced persistent information display
         if (gameSnapshot != null) {
             renderLandingStatusMessage(buffer, player, rightCol, ry++);
         }
     }
 
     private void renderLandingStatusMessage(TUIScreenBuffer buffer, Player player, int currX, int currY) {
-        if (gameSnapshot == null) {
-            buffer.writeString(currX, currY, "❌ GameSnapshot is null", TUIRenderer.COLOR_RED);
-            return;
-        }
-
-        if (gameSnapshot.getCurrentPlayer() == null) {
-            buffer.writeString(currX, currY, "❌ Current player is null", TUIRenderer.COLOR_RED);
-            return;
-        }
         List<String> enoughAstroPlayers = gameSnapshot.getEnoughAstroPlayers();
         List<Player> passedPlayers = gameSnapshot.getPlayersWhoPassed();
         List<String> passedNicknames = new ArrayList<>();
@@ -157,7 +147,7 @@ public class LandStationTUIView implements StateTUIView {
             String cardArt = cardView.renderCard(tempCard);
             String[] cardLines = cardArt.split("\\r?\\n");
             for (int i = 0; i < cardLines.length && cardStartY + i < maxY; i++) {
-                buffer.writeString(cardStartX, cardStartY + i, cardLines[i], TUIRenderer.COLOR_BRIGHT_CYAN);
+                buffer.writeString(cardStartX, cardStartY + i, cardLines[i], TUIRenderer.COLOR_WHITE);
             }
         }
 
