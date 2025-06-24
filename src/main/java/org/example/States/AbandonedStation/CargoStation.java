@@ -15,6 +15,7 @@ import org.example.Components.DoubleEngine;
 import org.example.Game;
 import org.example.Network.DTO.AdventureCardData;
 import org.example.Network.DTO.AdventureCardDataFactory;
+import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Player;
 
 /**
@@ -29,6 +30,7 @@ public class CargoStation extends AbandonedStationState {
         super(game);
         this.card = card;
         this.availableCargos = availableCargos;
+        setLandingPlayer(card.getCurrentLandingPlayer());
     }
 
     public void addPropertyChangeListener(PropertyChangeListener listener) {
@@ -37,7 +39,7 @@ public class CargoStation extends AbandonedStationState {
 
     @Override
     public void ready(Player player) {
-        if(!allowedToChoose(player, getLandingPlayer()))
+        if(!allowedToChoose(player, card.getCurrentLandingPlayer()))
             throw new IllegalStateException("Not your turn!");
 
         game.processPlayerAction(player.getNickname(), "finishCargoManagement", () -> {
@@ -109,7 +111,7 @@ public class CargoStation extends AbandonedStationState {
     }
 
     @Override
-    public void populateStateSnapshot(org.example.Network.DTO.GameStateSnapshot snapshot) {
+    public void populateStateSnapshot(GameStateSnapshot snapshot) {
         long startTime = System.currentTimeMillis();
         try {
             snapshot.setTimestamp(startTime);
@@ -118,9 +120,9 @@ public class CargoStation extends AbandonedStationState {
                 AdventureCardData cardData = AdventureCardDataFactory.createAdventureCardData(card);
                 snapshot.setAbandonedStationCard(cardData);
             }
-
-            snapshot.setLandingPlayer(getLandingPlayer());
-
+            snapshot.setLandingPlayer(card.getCurrentLandingPlayer());
+            snapshot.setAvailableCargos(availableCargos);
+            snapshot.setRanking(game.getRanking());
             Player currentPlayerObj = getCurrentPlayerObject();
             if (currentPlayerObj != null) {
                 snapshot.setCurrentPlayer(currentPlayerObj);
@@ -136,13 +138,8 @@ public class CargoStation extends AbandonedStationState {
         }
     }
 
-    // Metodi pubblici per permettere alla View di ottenere informazioni sullo stato
-    public int getCurrentPlayer() {
-        return getLandingPlayer();
-    }
-
     public Player getCurrentPlayerObject() {
-        int currentPlayer = getCurrentPlayer();
+        int currentPlayer = card.getCurrentLandingPlayer();
         if (currentPlayer >= 0 && currentPlayer < game.getRanking().size()) {
             return game.getRanking().get(currentPlayer).getKey();
         }

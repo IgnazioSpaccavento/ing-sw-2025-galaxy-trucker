@@ -60,13 +60,13 @@ public class LandStation extends AbandonedStationState {
             }
 
             snapshot.setPassedPlayers(playersWhoPassed);
-            int currentPlayer = enoughAstroPlayers.peek();
-            snapshot.setCurrentPlayer(game.getRanking().get(currentPlayer).getKey());
+            if(enoughAstroPlayers.peek() != null){
+                int currentPlayer = enoughAstroPlayers.peek();
+                snapshot.setCurrentPlayer(game.getRanking().get(currentPlayer).getKey());
+            }
             snapshot.setRanking(game.getRanking());
             snapshot.setLandingPlayer(getLandingPlayer());
             snapshot.setEnoughAstroPlayers(enoughAstroNicknames.stream().toList());
-
-
         } catch (Exception e) {
             System.err.println("Error populating LandStation state: " + e.getMessage());
         }
@@ -79,6 +79,7 @@ public class LandStation extends AbandonedStationState {
 
         game.processPlayerAction(player.getNickname(), "landAtStation", () -> {
             setLandingPlayer(game.getPlayerIndex(player));
+            card.setCurrentLandingPlayer(game.getPlayerIndex(player));
 
             game.fireTuiMessage(player.getNickname() + " has landed at the abandoned station!");
             game.notifyAllViews("playerAction", player.getNickname(), "landAtStation",

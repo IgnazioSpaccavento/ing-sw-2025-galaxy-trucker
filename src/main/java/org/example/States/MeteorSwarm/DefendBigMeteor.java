@@ -135,7 +135,6 @@ public class DefendBigMeteor extends MeteorSwarmState{
     }
 
     public void start(){
-        // Random dice result:
         setDiceResult();
         Point diceResultPoint = getDiceResult();
         this.diceResult = diceResultPoint.x + diceResultPoint.y - 2;
