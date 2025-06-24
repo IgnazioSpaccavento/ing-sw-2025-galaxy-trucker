@@ -25,8 +25,6 @@ public class OpenSpace extends AdventureCard {
 
     @Override
     public void playCard(Game game) {
-        System.out.println("entrato in open space!!!!");
-        System.out.println(game.getRanking());
         this.game = game;
         this.phases.add(new ActivateEngineState(game, this));
         nextState();

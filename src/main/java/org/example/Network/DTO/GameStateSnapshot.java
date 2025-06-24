@@ -454,6 +454,13 @@ public class GameStateSnapshot implements Serializable {
         this.availableCargos = availableCargos != null ? availableCargos : new ArrayList<>();
     }
 
+    // OPEN SPACE:
+    private Map<Player, Integer> enginePowerMap;
+    public void setEnginePowerMap(Map<Player, Integer> enginePowerMap){
+        this.enginePowerMap = enginePowerMap;
+    }
+    public Map<Player, Integer> getEnginePowerMap(){return enginePowerMap;}
+
     @Override
     public String toString() {
         return "GameStateSnapshot{" +

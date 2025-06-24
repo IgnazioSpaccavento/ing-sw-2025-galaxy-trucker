@@ -110,8 +110,29 @@ public class SetGame {
 //        loadAllCards();  // Carica TUTTE le carte
         //loadMyCards();
         //loadAbandonedShip();
-        loadAbandonedStation();  // Non serve più caricare solo questa
+//        loadAbandonedStation();  // Non serve più caricare solo questa
         //loadPlanets();
+        loadOpenSpace();
+    }
+
+    private void loadOpenSpace(){
+        openSpaceCards = new ArrayList<>();
+        OpenSpace card = new OpenSpace(-1, 1);
+        OpenSpace card1 = new OpenSpace(-1, 1);
+        OpenSpace card2 = new OpenSpace(-1, 1);
+        OpenSpace card3 = new OpenSpace(-1, 1);
+        OpenSpace card4 = new OpenSpace(-1, 1);
+        OpenSpace card5 = new OpenSpace(-1, 1);
+        OpenSpace card6 = new OpenSpace(-1, 1);
+        OpenSpace card7 = new OpenSpace(-1, 1);
+        allCards.add(card);
+        allCards.add(card1);
+        allCards.add(card2);
+        allCards.add(card3);
+        allCards.add(card4);
+        allCards.add(card5);
+        allCards.add(card6);
+        allCards.add(card7);
     }
 
     private void loadPlanets(){
