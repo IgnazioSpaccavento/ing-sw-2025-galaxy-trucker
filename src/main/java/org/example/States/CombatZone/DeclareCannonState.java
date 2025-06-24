@@ -7,6 +7,8 @@ import org.example.Components.Component;
 import org.example.DataStructures.MutablePair;
 import org.example.EnumerationType.ConnectionType;
 import org.example.Game;
+import org.example.Network.DTO.AdventureCardData;
+import org.example.Network.DTO.AdventureCardDataFactory;
 import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Player;
 
@@ -65,9 +67,16 @@ public class DeclareCannonState extends CombatZoneState {
 
     @Override
     public void populateStateSnapshot(GameStateSnapshot snapshot) {
-        if (card != null) {
-            org.example.Network.DTO.AdventureCardData cardData = org.example.Network.DTO.AdventureCardDataFactory.createAdventureCardData(card);
-            snapshot.setCombatZoneCard(cardData);
+        long startTime = System.currentTimeMillis();
+        try {
+            snapshot.setTimestamp(startTime);
+
+            if (card != null) {
+                AdventureCardData cardData = AdventureCardDataFactory.createAdventureCardData(card);
+                snapshot.setCombatZoneCard(cardData);
+            }
+        } catch (Exception e) {
+            System.err.println("Error populating DeclareCannonState snapshot: " + e.getMessage());
         }
     }
 
@@ -93,24 +102,33 @@ public class DeclareCannonState extends CombatZoneState {
             throw new IllegalArgumentException(player.getNickname() + ", you can't add this battery");
         }
 
-        flag = false;
+        game.processPlayerAction(player.getNickname(), "chooseBattery", () -> {
+            boolean found = false;
 
-        List<MutablePair<BatteryComponent, Integer>> batterys = battery.get(player);
-        for(MutablePair<BatteryComponent, Integer> b: batterys){
-            if(b.getKey().equals(batteryComponent)){
-                if(b.getValue() == b.getKey().getAvailability()){
-                    b.setValue(0);
-                }else{
-                    b.setValue(b.getValue() + 1);
+            List<MutablePair<BatteryComponent, Integer>> batterys = battery.get(player);
+            for(MutablePair<BatteryComponent, Integer> b: batterys){
+                if(b.getKey().equals(batteryComponent)){
+                    if(b.getValue() == b.getKey().getAvailability()){
+                        b.setValue(0);
+                        game.fireTuiMessage(player.getNickname() + " removed all batteries from " + batteryComponent.getClass().getSimpleName());
+                    }else{
+                        b.setValue(b.getValue() + 1);
+                        game.fireTuiMessage(player.getNickname() + " added battery to " + batteryComponent.getClass().getSimpleName());
+                    }
+                    found = true;
+                    break;
                 }
-                flag = true;
-                break;
             }
-        }
-        if(!flag){
-            batterys.add(new MutablePair<BatteryComponent, Integer>(batteryComponent, 1));
-        }
-        support.firePropertyChange(null, null, null);
+            if(!found){
+                batterys.add(new MutablePair<BatteryComponent, Integer>(batteryComponent, 1));
+                game.fireTuiMessage(player.getNickname() + " selected " + batteryComponent.getClass().getSimpleName() + " for cannon power");
+            }
+
+            game.notifyAllViews("playerAction", player.getNickname(), "chooseBattery", player.getNickname() + " selected battery for cannon");
+        });
+
+        game.forceSnapshotUpdate(player.getNickname(), "chooseBattery");
+        support.firePropertyChange("batteryChosen", null, batteryComponent);
     }
 
     @Override
@@ -130,32 +148,42 @@ public class DeclareCannonState extends CombatZoneState {
             }
         }
         if(!flag){
-            throw new IllegalArgumentException(player.getNickname() + ", you can't add this battery");
+            throw new IllegalArgumentException(player.getNickname() + ", you can't add this cannon");
         }
 
-        flag = false;
-        List<DoubleCannon> cannons = cannon.get(player);
-        for(DoubleCannon d: cannons){
-            if(cannonComponent.equals(d)){
-                flag = true;
-                if(cannonComponent.getFront() == ConnectionType.FUNCTION){
-                    power.put(player, power.get(player) - 2);
-                }else{
-                    power.put(player, power.get(player) - 1);
+        game.processPlayerAction(player.getNickname(), "declareDoubleCannon", () -> {
+            boolean found = false;
+            List<DoubleCannon> cannons = cannon.get(player);
+            for(DoubleCannon d: cannons){
+                if(cannonComponent.equals(d)){
+                    found = true;
+                    if(cannonComponent.getFront() == ConnectionType.FUNCTION){
+                        power.put(player, power.get(player) - 2);
+                        game.fireTuiMessage(player.getNickname() + " deselected functional double cannon (-2 power)");
+                    }else{
+                        power.put(player, power.get(player) - 1);
+                        game.fireTuiMessage(player.getNickname() + " deselected double cannon (-1 power)");
+                    }
+                    cannons.remove(d);
+                    break;
                 }
-                cannons.remove(d);
-                break;
             }
-        }
-        if(!flag){
-            if(cannonComponent.getFront() == ConnectionType.FUNCTION){
-                power.put(player, power.get(player) + 2);
-            }else{
-                power.put(player, power.get(player) + 1);
+            if(!found){
+                if(cannonComponent.getFront() == ConnectionType.FUNCTION){
+                    power.put(player, power.get(player) + 2);
+                    game.fireTuiMessage(player.getNickname() + " selected functional double cannon (+2 power)");
+                }else{
+                    power.put(player, power.get(player) + 1);
+                    game.fireTuiMessage(player.getNickname() + " selected double cannon (+1 power)");
+                }
+                cannons.add(cannonComponent);
             }
-            cannons.add(cannonComponent);
-        }
-        support.firePropertyChange(null, null, null);
+
+            game.notifyAllViews("playerAction", player.getNickname(), "declareDoubleCannon", player.getNickname() + " declared double cannon");
+        });
+
+        game.forceSnapshotUpdate(player.getNickname(), "declareDoubleCannon");
+        support.firePropertyChange("cannonDeclared", null, cannonComponent);
     }
 
     @Override
@@ -170,22 +198,36 @@ public class DeclareCannonState extends CombatZoneState {
         if(numBatteries != cannon.get(player).size()){
             throw new IllegalStateException(player.getNickname() + ", you don't have selected the same number of batteries and Double cannons");
         }
-        for(MutablePair<BatteryComponent, Integer> b: battery.get(player)){
-            b.getKey().setAvailable(b.getKey().getAvailability() - b.getValue());
-        }
-        if (power.get(player) > 0) {
-            power.put(player, power.get(player) + player.getShip().getPurpleAlien());
-        }
-        ready.add(player);
-        if(ready.size() == game.getRanking().size()){
-            if(currentZone == 1){
-                card.setPlayerOne(getLessCannonPower());
-            }else{
-                card.setPlayerThree(getLessCannonPower());
+
+        game.processPlayerAction(player.getNickname(), "readyForCombat", () -> {
+            for(MutablePair<BatteryComponent, Integer> b: battery.get(player)){
+                b.getKey().setAvailable(b.getKey().getAvailability() - b.getValue());
             }
-            card.nextState();
-        }
-        support.firePropertyChange(null, null, null);
+            if (power.get(player) > 0) {
+                power.put(player, power.get(player) + player.getShip().getPurpleAlien());
+            }
+            ready.add(player);
+
+            double finalPower = power.get(player);
+            game.fireTuiMessage(player.getNickname() + " is ready for combat with " + finalPower + " cannon power!");
+            game.notifyAllViews("playerAction", player.getNickname(), "readyForCombat",
+                    player.getNickname() + " ready for combat: " + finalPower + " power");
+
+            if(ready.size() == game.getRanking().size()){
+                Player weakestPlayer = getLessCannonPower();
+                if(currentZone == 1){
+                    card.setPlayerOne(weakestPlayer);
+                    game.fireTuiMessage("All players ready! " + weakestPlayer.getNickname() + " has lowest power and goes to zone 1!");
+                }else{
+                    card.setPlayerThree(weakestPlayer);
+                    game.fireTuiMessage("All players ready! " + weakestPlayer.getNickname() + " has lowest power and goes to zone 3!");
+                }
+                card.nextState();
+            }
+        });
+
+        game.forceSnapshotUpdate(player.getNickname(), "readyForCombat");
+        support.firePropertyChange("combatReady", null, player);
     }
 
     private Player getLessCannonPower() {
@@ -198,6 +240,50 @@ public class DeclareCannonState extends CombatZoneState {
             }
         }
         return result;
+    }
+
+    public CombatZone getCard() {
+        return card;
+    }
+
+    public int getCurrentZone() {
+        return currentZone;
+    }
+
+    public boolean isPlayerReady(Player player) {
+        return ready.contains(player);
+    }
+
+    public List<Player> getReadyPlayers() {
+        return new ArrayList<>(ready);
+    }
+
+    public double getPlayerPower(Player player) {
+        return power.getOrDefault(player, 0.0);
+    }
+
+    public List<DoubleCannon> getPlayerCannons(Player player) {
+        return cannon.getOrDefault(player, new ArrayList<>());
+    }
+
+    public List<MutablePair<BatteryComponent, Integer>> getPlayerBatteries(Player player) {
+        return battery.getOrDefault(player, new ArrayList<>());
+    }
+
+    public boolean canPlayerAct(Player player) {
+        return !ready.contains(player);
+    }
+
+    public int getTotalPlayersReady() {
+        return ready.size();
+    }
+
+    public int getTotalPlayers() {
+        return game.getRanking().size();
+    }
+
+    public boolean allPlayersReady() {
+        return ready.size() == game.getRanking().size();
     }
 
     @Override

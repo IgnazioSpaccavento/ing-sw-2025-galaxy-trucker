@@ -85,13 +85,15 @@ public class ChooseToAttackStateSlaversTUIView implements StateTUIView {
         ChooseToAttackState attackState = null;
         if(game != null && game.getCurrState() instanceof ChooseToAttackState)
             attackState = (ChooseToAttackState) game.getCurrState();
+
+        int cardHeight = 0;
         if (gameSnapshot != null && gameSnapshot.getSmugglersCard() != null) {
-            renderCardFromSnapshot(buffer, rightCol, ry, maxY);
-            ry += 10;
+            cardHeight = renderCardFromSnapshot(buffer, rightCol, ry, maxY);
+            ry += cardHeight;
         }
         else if (attackState != null && attackState.getCard() != null) {
-            renderCardFromState(buffer, rightCol, ry, maxY, attackState);
-            ry += 10;
+            cardHeight = renderCardFromState(buffer, rightCol, ry, maxY, attackState);
+            ry += cardHeight;
         }
 
         // Comandi disponibili
@@ -104,6 +106,15 @@ public class ChooseToAttackStateSlaversTUIView implements StateTUIView {
         }
         ry++;
 
+        // Turn indicator
+        if (attackState != null) {
+            Player currentPlayer = attackState.getCurrentPlayerObject();
+            if (currentPlayer != null) {
+                buffer.writeString(rightCol, ry++, "🎯 " + currentPlayer.getNickname() + "'s turn", TUIRenderer.COLOR_BRIGHT_YELLOW);
+                ry++;
+            }
+        }
+
         // State info:
         if (attackState != null) {
             String statusMsg = getAttackDecisionStatusMessage(attackState, player);
@@ -111,9 +122,7 @@ public class ChooseToAttackStateSlaversTUIView implements StateTUIView {
                 buffer.writeString(rightCol, ry++, statusMsg, TUIRenderer.COLOR_BRIGHT_CYAN);
                 ry++;
             }
-            if (attackState.isPlayerTurn(player)) {
-                ry = renderAttackDecisionInfo(buffer, rightCol, ry, maxY, attackState, player);
-            }
+            ry = renderAttackDecisionInfo(buffer, rightCol, ry, maxY, attackState, player);
         }
 
     }
@@ -183,7 +192,7 @@ public class ChooseToAttackStateSlaversTUIView implements StateTUIView {
         return currentY + 1;
     }
 
-    public void renderCardFromSnapshot(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY){
+    public int renderCardFromSnapshot(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY){
         AdventureCardData cardData = gameSnapshot.getSlaversCard();
         if (cardData != null && "Slavers".equals(cardData.getCardType())) {
             Smugglers tempCard = new Smugglers(
@@ -197,22 +206,30 @@ public class ChooseToAttackStateSlaversTUIView implements StateTUIView {
             SlaversTUIView cardView = new SlaversTUIView();
             String cardArt = cardView.renderCard(tempCard);
             String[] cardLines = cardArt.split("\\r?\\n");
+            int linesRendered = 0;
             for (int i = 0; i < cardLines.length && cardStartY + i < maxY; i++) {
                 buffer.writeString(cardStartX, cardStartY + i, cardLines[i], TUIRenderer.COLOR_BRIGHT_CYAN);
+                linesRendered++;
             }
+            return linesRendered;
         }
+        return 0;
     }
 
-    public void renderCardFromState(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY, ChooseToAttackState state){
+    public int renderCardFromState(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY, ChooseToAttackState state){
         Slavers card = state.getCard();
         if(card != null){
             SlaversTUIView cardView = new SlaversTUIView();
             String cardArt = cardView.renderCard(card);
             String[] cardLines = cardArt.split("\\r?\\n");
+            int linesRendered = 0;
             for (int i = 0; i < cardLines.length && cardStartY + i < maxY; i++) {
                 buffer.writeString(cardStartX, cardStartY + i, cardLines[i], TUIRenderer.COLOR_BRIGHT_CYAN);
+                linesRendered++;
             }
+            return linesRendered;
         }
+        return 0;
     }
 
     public String renderAvailableCommands() {

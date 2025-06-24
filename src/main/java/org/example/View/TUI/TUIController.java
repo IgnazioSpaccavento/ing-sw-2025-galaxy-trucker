@@ -2,6 +2,8 @@ package org.example.View.TUI;
 
 import java.beans.PropertyChangeEvent;
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Scanner;
 
@@ -36,8 +38,19 @@ public class TUIController implements ViewController {
     private boolean isRemoteClient = false;
     private boolean isInitialized = false;
 
+    // Sistema di cronologia comandi
+    private final List<String> commandHistory;
+    private int historyIndex;
+    private String currentInputBuffer; // Buffer per salvare l'input corrente durante la navigazione
+    private static final int MAX_HISTORY_SIZE = 100;
+
     public TUIController() {
         this.scanner = new Scanner(System.in);
+        // Inizializza il sistema di cronologia comandi
+        this.commandHistory = new ArrayList<>();
+        this.historyIndex = -1;
+        this.currentInputBuffer = "";
+        
         initializeJLine();
 
         // Su Windows, inizializza ottimizzazioni specifiche
@@ -56,9 +69,7 @@ public class TUIController implements ViewController {
                 terminal.writer().print("\033[?1049h"); // Entra nel buffer alternativo
                 terminal.writer().flush();
 
-                // Disabilita il cursore lampeggiante
-                terminal.writer().print("\033[?25l");
-                terminal.writer().flush();
+                // Cursore gestito dal terminale - non più disabilitato
             }
         } catch (Exception e) {
             System.err.println("Warning: Could not initialize Windows optimizations: " + e.getMessage());
@@ -158,8 +169,8 @@ public class TUIController implements ViewController {
             if (IS_WINDOWS && terminal != null) {
                 // Configura il terminale per ridurre il flickering
                 terminal.writer().print("\033[?7h");  // Abilita line wrapping
-                terminal.writer().print("\033[?25l"); // Nasconde il cursore durante il rendering
                 terminal.writer().flush();
+                // Cursore gestito dal terminale - non più nascosto
             }
 
             // Crea il nuovo renderer e thread con dimensioni ottimali
@@ -411,10 +422,15 @@ public class TUIController implements ViewController {
             String result;
             if (useJLine && lineReader != null && terminal != null && renderer != null) {
                 // Usa JLine con gestione carattere per carattere
-                result = getJLineInput(finalPrompt, inputBuffer);
+                result = getJLineInputWithHistory(finalPrompt, inputBuffer);
             } else {
                 // Fallback al sistema standard
                 result = getStandardInput(finalPrompt, inputBuffer);
+            }
+            
+            // Aggiungi il comando alla cronologia se non è vuoto
+            if (result != null && !result.trim().isEmpty()) {
+                addToHistory(result);
             }
             
             // Segnala al renderer che è avvenuto un input per attivare il debouncing
@@ -439,14 +455,18 @@ public class TUIController implements ViewController {
     }
 
     /**
-     * Input con JLine - gestione carattere per carattere per input persistente
+     * Input con JLine - gestione carattere per carattere con supporto cronologia
      */
-    private String getJLineInput(String prompt, StringBuilder inputBuffer) {
+    private String getJLineInputWithHistory(String prompt, StringBuilder inputBuffer) {
         try {
+            // Reset della navigazione cronologia all'inizio di un nuovo input
+            resetHistoryNavigation();
+            
             while (true) {
-                // Aggiorna il renderer con il contenuto corrente
+                // Aggiorna il renderer con il contenuto corrente e lo stato di navigazione
                 if (renderer != null) {
-                    renderer.updateInputText(prompt, inputBuffer.toString());
+                    boolean navigating = (historyIndex != -1);
+                    renderer.updateInputTextWithHistory(prompt, inputBuffer.toString(), navigating);
                 }
 
                 // Legge un singolo carattere
@@ -462,6 +482,16 @@ public class TUIController implements ViewController {
                     // BACKSPACE
                     if (inputBuffer.length() > 0) {
                         inputBuffer.deleteCharAt(inputBuffer.length() - 1);
+                        // Reset navigazione cronologia quando si modifica l'input
+                        resetHistoryNavigation();
+                    }
+                } else if (ch == 27) {
+                    // Sequenza di escape - potrebbe essere una freccia
+                    String arrowSequence = handleArrowKeys(inputBuffer);
+                    if (arrowSequence != null) {
+                        // Sostituisce l'input corrente con il comando dalla cronologia
+                        inputBuffer.setLength(0);
+                        inputBuffer.append(arrowSequence);
                     }
                 } else if (ch == 3) {
                     // Ctrl+C
@@ -472,6 +502,8 @@ public class TUIController implements ViewController {
                 } else if (ch >= 32 && ch <= 126) {
                     // Carattere stampabile
                     inputBuffer.append((char) ch);
+                    // Reset navigazione cronologia quando si aggiunge testo
+                    resetHistoryNavigation();
                 }
 
                 // Piccola pausa per non sovraccaricare il sistema
@@ -479,7 +511,7 @@ public class TUIController implements ViewController {
             }
 
         } catch (Exception e) {
-            System.err.println("Error in JLine input: " + e.getMessage());
+            System.err.println("Error in JLine input with history: " + e.getMessage());
         }
 
         String result = inputBuffer.toString().trim();
@@ -490,6 +522,35 @@ public class TUIController implements ViewController {
         }
 
         return result;
+    }
+
+    /**
+     * Gestisce le sequenze di escape delle frecce direzionali
+     */
+    private String handleArrowKeys(StringBuilder currentInput) {
+        try {
+            // Legge i prossimi due caratteri della sequenza di escape
+            int ch1 = terminal.reader().read();
+            if (ch1 == '[') {
+                int ch2 = terminal.reader().read();
+                
+                switch (ch2) {
+                    case 'A': // Freccia SU
+                        return navigateHistoryUp(currentInput.toString());
+                    case 'B': // Freccia GIÙ
+                        return navigateHistoryDown(currentInput.toString());
+                    case 'C': // Freccia DESTRA (opzionale: muovi cursore)
+                    case 'D': // Freccia SINISTRA (opzionale: muovi cursore)
+                        // Per ora ignoriamo destra/sinistra, ma potrebbero essere implementate
+                        return null;
+                    default:
+                        return null;
+                }
+            }
+        } catch (Exception e) {
+            // Ignora errori nella lettura delle sequenze di escape
+        }
+        return null;
     }
 
     /**
@@ -533,6 +594,81 @@ public class TUIController implements ViewController {
             }
             return "quit";
         }
+    }
+
+    /**
+     * Aggiunge un comando alla cronologia
+     */
+    private void addToHistory(String command) {
+        if (command == null || command.trim().isEmpty()) {
+            return;
+        }
+        
+        String trimmedCommand = command.trim();
+        
+        // Non aggiungere duplicati consecutivi
+        if (!commandHistory.isEmpty() && trimmedCommand.equals(commandHistory.get(commandHistory.size() - 1))) {
+            return;
+        }
+        
+        // Aggiunge il comando alla cronologia
+        commandHistory.add(trimmedCommand);
+        
+        // Mantiene la dimensione massima della cronologia
+        if (commandHistory.size() > MAX_HISTORY_SIZE) {
+            commandHistory.remove(0);
+        }
+        
+        // Reset dell'indice di navigazione
+        historyIndex = -1;
+        currentInputBuffer = "";
+    }
+
+    /**
+     * Naviga nella cronologia verso l'alto (comandi più recenti)
+     */
+    private String navigateHistoryUp(String currentInput) {
+        if (commandHistory.isEmpty()) {
+            return currentInput;
+        }
+        
+        // Se siamo all'inizio della navigazione, salva l'input corrente
+        if (historyIndex == -1) {
+            currentInputBuffer = currentInput;
+            historyIndex = commandHistory.size() - 1;
+        } else if (historyIndex > 0) {
+            historyIndex--;
+        }
+        
+        return commandHistory.get(historyIndex);
+    }
+
+    /**
+     * Naviga nella cronologia verso il basso (comandi più vecchi)
+     */
+    private String navigateHistoryDown(String currentInput) {
+        if (commandHistory.isEmpty() || historyIndex == -1) {
+            return currentInput;
+        }
+        
+        if (historyIndex < commandHistory.size() - 1) {
+            historyIndex++;
+            return commandHistory.get(historyIndex);
+        } else {
+            // Torna all'input originale
+            historyIndex = -1;
+            String originalInput = currentInputBuffer;
+            currentInputBuffer = "";
+            return originalInput;
+        }
+    }
+
+    /**
+     * Reset della navigazione nella cronologia
+     */
+    private void resetHistoryNavigation() {
+        historyIndex = -1;
+        currentInputBuffer = "";
     }
 
     /**
@@ -607,6 +743,74 @@ public class TUIController implements ViewController {
     }
 
     /**
+     * Ottiene la cronologia dei comandi (per debug o esportazione)
+     */
+    public List<String> getCommandHistory() {
+        return Collections.unmodifiableList(commandHistory);
+    }
+
+    /**
+     * Pulisce la cronologia dei comandi
+     */
+    public void clearCommandHistory() {
+        commandHistory.clear();
+        resetHistoryNavigation();
+    }
+
+    /**
+     * Ottiene il numero di comandi nella cronologia
+     */
+    public int getHistorySize() {
+        return commandHistory.size();
+    }
+
+    /**
+     * Mostra la cronologia dei comandi all'utente
+     */
+    public void showCommandHistory() {
+        if (commandHistory.isEmpty()) {
+            displayMessage("Nessun comando nella cronologia.");
+            return;
+        }
+        
+        displayMessage("📖 Cronologia comandi (ultimi " + Math.min(10, commandHistory.size()) + "):");
+        
+        // Mostra gli ultimi 10 comandi
+        int start = Math.max(0, commandHistory.size() - 10);
+        for (int i = start; i < commandHistory.size(); i++) {
+            String command = commandHistory.get(i);
+            displayMessage("  " + (i + 1) + ") " + command);
+        }
+        
+        displayMessage("💡 Usa ↑/↓ per navigare nella cronologia durante l'input");
+    }
+
+    /**
+     * Gestisce comandi speciali della cronologia
+     */
+    public boolean handleSpecialCommands(String input) {
+        if (input == null) return false;
+        
+        String trimmedInput = input.trim().toLowerCase();
+        
+        switch (trimmedInput) {
+            case "history":
+            case "hist":
+                showCommandHistory();
+                return true;
+                
+            case "clear-history":
+            case "clearhistory":
+                clearCommandHistory();
+                displayMessage("✅ Cronologia comandi cancellata.");
+                return true;
+                
+            default:
+                return false;
+        }
+    }
+
+    /**
      * Pulizia migliorata con supporto per Windows
      */
     private void cleanupJLine() {
@@ -620,9 +824,7 @@ public class TUIController implements ViewController {
                         terminal.writer().flush();
                     }
 
-                    // Riabilita il cursore
-                    terminal.writer().print("\033[?25h");
-                    terminal.writer().flush();
+                    // Cursore gestito dal terminale - non serve riabilitarlo
                 }
 
                 terminal.close();

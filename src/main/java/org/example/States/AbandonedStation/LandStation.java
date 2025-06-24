@@ -14,6 +14,8 @@ import org.example.Components.CargoHold;
 import org.example.Components.DoubleCannon;
 import org.example.Components.DoubleEngine;
 import org.example.Game;
+import org.example.Network.DTO.AdventureCardData;
+import org.example.Network.DTO.AdventureCardDataFactory;
 import org.example.Player;
 
 public class LandStation extends AbandonedStationState {
@@ -39,36 +41,88 @@ public class LandStation extends AbandonedStationState {
 
     @Override
     public void populateStateSnapshot(org.example.Network.DTO.GameStateSnapshot snapshot) {
-        if (card != null) {
-            org.example.Network.DTO.AdventureCardData cardData = org.example.Network.DTO.AdventureCardDataFactory.createAdventureCardData(card);
-            snapshot.setAbandonedStationCard(cardData);
+        long startTime = System.currentTimeMillis();
+        try {
+            snapshot.setTimestamp(startTime);
+
+            if (card != null) {
+                AdventureCardData cardData = AdventureCardDataFactory.createAdventureCardData(card);
+                snapshot.setAbandonedStationCard(cardData);
+            }
+        } catch (Exception e) {
+            System.err.println("Error populating LandStation state: " + e.getMessage());
         }
     }
 
     @Override
     public void ready(Player player){
-        // is it your turn?
-        if(!allowedToChoose(player, enoughAstroPlayers.peek()))
+        if(enoughAstroPlayers.peek() != null && !allowedToChoose(player, enoughAstroPlayers.peek()))
             throw new IllegalStateException(player.getNickname() + " isn't your turn now");
 
-        setLandingPlayer(game.getPlayerIndex(player));
-        card.nextState();
-        support.firePropertyChange(null, null, null);
+        game.processPlayerAction(player.getNickname(), "landAtStation", () -> {
+            setLandingPlayer(game.getPlayerIndex(player));
+
+            game.fireTuiMessage(player.getNickname() + " has landed at the abandoned station!");
+            game.notifyAllViews("playerAction", player.getNickname(), "landAtStation",
+                    player.getNickname() + " landed at the abandoned station");
+
+            card.nextState();
+        });
+
+        game.forceSnapshotUpdate(player.getNickname(), "landAtStation");
+        support.firePropertyChange("stationLanded", null, player);
     }
 
 
     @Override
     public void pass(Player player){
-        // is it your turn?
-        if(!allowedToChoose(player, enoughAstroPlayers.peek()))
+        if(enoughAstroPlayers.peek() != null && !allowedToChoose(player, enoughAstroPlayers.peek()))
             throw new IllegalStateException(player.getNickname() + " isn't your turn now");
 
-        enoughAstroPlayers.pop();
-        if(enoughAstroPlayers.isEmpty()){
-            card.nextState();
-            card.nextState();
+        game.processPlayerAction(player.getNickname(), "skipStation", () -> {
+            enoughAstroPlayers.pop();
+
+            game.fireTuiMessage(player.getNickname() + " has passed on landing at the station.");
+            game.notifyAllViews("playerAction", player.getNickname(), "skipStation",
+                    player.getNickname() + " skipped the abandoned station");
+
+            if(enoughAstroPlayers.isEmpty()){
+                game.fireTuiMessage("All players have made their choice. Moving to next phase.");
+                card.nextState();
+                card.nextState();
+            }
+        });
+
+        game.forceSnapshotUpdate(player.getNickname(), "skipStation");
+        support.firePropertyChange("stationSkipped", null, player);
+    }
+
+    public int getCurrentPlayerTurn() {
+        return enoughAstroPlayers.isEmpty() ? -1 : enoughAstroPlayers.peek();
+    }
+
+    public Player getCurrentPlayerObject() {
+        int currentPlayer = getCurrentPlayerTurn();
+        if (currentPlayer >= 0 && currentPlayer < game.getRanking().size()) {
+            return game.getRanking().get(currentPlayer).getKey();
         }
-        support.firePropertyChange(null, null, null);
+        return null;
+    }
+
+    public boolean isPlayerTurn(Player player) {
+        return allowedToChoose(player, getCurrentPlayerTurn());
+    }
+
+    public AbandonedStation getCard() {
+        return card;
+    }
+
+    public Deque<Integer> getEnoughAstroPlayers() {
+        return enoughAstroPlayers;
+    }
+
+    public boolean hasPlayersWaiting() {
+        return !enoughAstroPlayers.isEmpty();
     }
 
     @Override

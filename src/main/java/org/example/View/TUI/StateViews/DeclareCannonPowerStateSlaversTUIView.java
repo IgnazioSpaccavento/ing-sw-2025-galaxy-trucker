@@ -1,6 +1,5 @@
 package org.example.View.TUI.StateViews;
 
-import org.example.AdventureCard.Smugglers;
 import org.example.Game;
 import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Network.DTO.AdventureCardData;
@@ -18,6 +17,7 @@ import org.example.DataStructures.MutablePair;
 
 import java.awt.Point;
 import java.util.List;
+import java.util.ArrayList;
 
 public class DeclareCannonPowerStateSlaversTUIView implements StateTUIView {
     private Game game;
@@ -84,16 +84,17 @@ public class DeclareCannonPowerStateSlaversTUIView implements StateTUIView {
         int ry = startY + 1;
 
         DeclareCannonPowerState declareState = null;
-        if(game != null && game.getCurrState() instanceof DeclareCannonPowerState)
-            declareState = (DeclareCannonPowerState) game.getCurrState();
-        if (gameSnapshot != null && gameSnapshot.getSmugglersCard() != null) {
-            System.out.println(gameSnapshot);
-            renderCardFromSnapshot(buffer, rightCol, ry, maxY);
-            ry += 10;
+        if(game != null && game.getCurrState() instanceof org.example.States.Slavers.DeclareCannonPowerState)
+            declareState = (org.example.States.Slavers.DeclareCannonPowerState) game.getCurrState();
+
+        int cardHeight = 0;
+        if (gameSnapshot != null && gameSnapshot.getSlaversCard() != null) {
+            cardHeight = renderCardFromSnapshot(buffer, rightCol, ry, maxY);
+            ry += cardHeight;
         }
         else if (declareState != null && declareState.getCard() != null) {
-            renderCardFromState(buffer, rightCol, ry, maxY, declareState);
-            ry += 10;
+            cardHeight = renderCardFromState(buffer, rightCol, ry, maxY, declareState);
+            ry += cardHeight;
         }
 
         // Comandi disponibili
@@ -106,6 +107,22 @@ public class DeclareCannonPowerStateSlaversTUIView implements StateTUIView {
         }
         ry++;
 
+        // Turn indicator
+        if (declareState != null) {
+            Player currentPlayer = declareState.getCurrentPlayerObject();
+            if (currentPlayer != null) {
+                buffer.writeString(rightCol, ry++, "🎯 " + currentPlayer.getNickname() + "'s turn", TUIRenderer.COLOR_BRIGHT_YELLOW);
+                ry++;
+            }
+        }
+
+        // Debug info
+        buffer.writeString(rightCol, ry++, "DEBUG: declareState is " + (declareState != null ? "NOT NULL" : "NULL"), TUIRenderer.COLOR_RED);
+        if (declareState != null) {
+            buffer.writeString(rightCol, ry++, "DEBUG: Current player is " + (declareState.getCurrentPlayerObject() != null ? declareState.getCurrentPlayerObject().getNickname() : "NULL"), TUIRenderer.COLOR_RED);
+        }
+        ry++;
+
         // State info:
         if (declareState != null) {
             String statusMsg = getCannonPowerStatusMessage(declareState, player);
@@ -113,16 +130,106 @@ public class DeclareCannonPowerStateSlaversTUIView implements StateTUIView {
                 buffer.writeString(rightCol, ry++, statusMsg, TUIRenderer.COLOR_BRIGHT_CYAN);
                 ry++;
             }
-            if (declareState.isPlayerTurn(player)) {
-                ry = renderCannonPowerDetails(buffer, rightCol, ry, maxY, declareState, player);
+            ry = renderCannonPowerDetails(buffer, rightCol, ry, maxY, declareState, player);
+        } else if (gameSnapshot != null) {
+            // Try to create a temporary state object from snapshot
+            try {
+                buffer.writeString(rightCol, ry++, "DEBUG: Starting to create Slavers card...", TUIRenderer.COLOR_RED);
+                ry++;
+
+                Slavers slaversCard = null;
+                if (gameSnapshot.getSlaversCard() != null) {
+                    AdventureCardData cardData = gameSnapshot.getSlaversCard();
+                    buffer.writeString(rightCol, ry++, "DEBUG: Creating Slavers card with data...", TUIRenderer.COLOR_RED);
+                    ry++;
+
+                    buffer.writeString(rightCol, ry++, "DEBUG: cannonStrength = " + cardData.getCannonStrength(), TUIRenderer.COLOR_RED);
+                    ry++;
+                    buffer.writeString(rightCol, ry++, "DEBUG: lostCargo = " + cardData.getLostCargo(), TUIRenderer.COLOR_RED);
+                    ry++;
+                    buffer.writeString(rightCol, ry++, "DEBUG: lostDays = " + cardData.getLostDays(), TUIRenderer.COLOR_RED);
+                    ry++;
+                    buffer.writeString(rightCol, ry++, "DEBUG: id = " + cardData.getId(), TUIRenderer.COLOR_RED);
+                    ry++;
+                    buffer.writeString(rightCol, ry++, "DEBUG: level = " + cardData.getLevel(), TUIRenderer.COLOR_RED);
+                    ry++;
+
+                    slaversCard = new Slavers(
+                            cardData.getLostCargo() != null ? cardData.getLostCargo().intValue() : 0,
+                            cardData.getLostDays() != null ? cardData.getLostDays().intValue() : 0,
+                            cardData.getCredit() != null ? cardData.getCredit().intValue() : 0,
+                            cardData.getCannonStrength() != null ? cardData.getCannonStrength().intValue() : 0,
+                            cardData.getId(),
+                            cardData.getLevel()
+                    );
+                    buffer.writeString(rightCol, ry++, "DEBUG: Slavers card created successfully!", TUIRenderer.COLOR_RED);
+                    ry++;
+                }
+
+                // Create a temporary state object
+                int currentPlayerIndex = 0; // Default
+                if (gameSnapshot.getLastActionPlayer() != null) {
+                    // Debug: show what lastActionPlayer contains
+                    buffer.writeString(rightCol, ry++, "DEBUG: lastActionPlayer = " + gameSnapshot.getLastActionPlayer(), TUIRenderer.COLOR_RED);
+                    ry++;
+
+                    // Try to find the player index from the last action player in RANKING (not players list)
+                    for (int i = 0; i < game.getRanking().size(); i++) {
+                        String playerName = game.getRanking().get(i).getKey().getNickname();
+                        buffer.writeString(rightCol, ry++, "DEBUG: Checking ranking " + i + " = " + playerName, TUIRenderer.COLOR_RED);
+                        ry++;
+
+                        if (playerName.equals(gameSnapshot.getLastActionPlayer())) {
+                            currentPlayerIndex = i;
+                            buffer.writeString(rightCol, ry++, "DEBUG: Found match in ranking! currentPlayerIndex = " + i, TUIRenderer.COLOR_RED);
+                            ry++;
+                            break;
+                        }
+                    }
+                } else {
+                    buffer.writeString(rightCol, ry++, "DEBUG: lastActionPlayer is NULL", TUIRenderer.COLOR_RED);
+                    ry++;
+                }
+
+                buffer.writeString(rightCol, ry++, "DEBUG: Final currentPlayerIndex = " + currentPlayerIndex, TUIRenderer.COLOR_RED);
+                ry++;
+
+                buffer.writeString(rightCol, ry++, "DEBUG: About to create DeclareCannonPowerState...", TUIRenderer.COLOR_RED);
+                ry++;
+                buffer.writeString(rightCol, ry++, "DEBUG: slaversCard is " + (slaversCard != null ? "NOT NULL" : "NULL"), TUIRenderer.COLOR_RED);
+                ry++;
+                buffer.writeString(rightCol, ry++, "DEBUG: game is " + (game != null ? "NOT NULL" : "NULL"), TUIRenderer.COLOR_RED);
+                ry++;
+
+                org.example.States.Slavers.DeclareCannonPowerState tempState = new org.example.States.Slavers.DeclareCannonPowerState(game, slaversCard, currentPlayerIndex, slaversCard != null ? slaversCard.getCannonStrength() : 0);
+
+                buffer.writeString(rightCol, ry++, "DEBUG: DeclareCannonPowerState created successfully!", TUIRenderer.COLOR_RED);
+                ry++;
+
+                // Display state information using the temporary state
+                String statusMsg = getCannonPowerStatusMessage(tempState, player);
+                if (!statusMsg.isEmpty()) {
+                    buffer.writeString(rightCol, ry++, statusMsg, TUIRenderer.COLOR_BRIGHT_CYAN);
+                    ry++;
+                }
+                ry = renderCannonPowerDetails(buffer, rightCol, ry, maxY, tempState, player);
+
+            } catch (Exception e) {
+                buffer.writeString(rightCol, ry++, "DEBUG: Error creating temp state: " + e.getMessage(), TUIRenderer.COLOR_RED);
+                ry++;
             }
         }
     }
 
     private String getCannonPowerStatusMessage(DeclareCannonPowerState cannonState, Player player) {
         Player currentPlayer = cannonState.getCurrentPlayerObject();
-
-        if (currentPlayer != null && currentPlayer.equals(player)) {
+        // DEBUG: print nicknames and comparison
+        if (currentPlayer != null) {
+            System.out.println("DEBUG: currentPlayer nickname = '" + currentPlayer.getNickname() + "'");
+            System.out.println("DEBUG: player nickname = '" + player.getNickname() + "'");
+            System.out.println("DEBUG: equals? " + currentPlayer.getNickname().equals(player.getNickname()));
+        }
+        if (currentPlayer != null && currentPlayer.getNickname().equals(player.getNickname())) {
             double currentPower = cannonState.getCannonPower();
             int enemyPower = cannonState.getCannonPowerEnemy();
             return String.format("🎯 YOUR TURN: Select cannons and batteries! Current power: %.1f vs Enemy: %d",
@@ -130,13 +237,11 @@ public class DeclareCannonPowerStateSlaversTUIView implements StateTUIView {
         } else if (currentPlayer != null) {
             return "⏳ Waiting for " + currentPlayer.getNickname() + " to declare cannon power...";
         }
-        return "";
+        return "⏳ Waiting for player to declare cannon power...";
     }
 
     private int renderCannonPowerDetails(TUIScreenBuffer buffer, int startX, int currentY, int maxY,
                                          DeclareCannonPowerState cannonState, Player player) {
-        if (currentY >= maxY - 10) return currentY;
-
         buffer.writeString(startX, currentY++, "🔫 Cannon Power vs Slavers:", TUIRenderer.COLOR_BRIGHT_PURPLE);
         currentY++;
 
@@ -207,36 +312,44 @@ public class DeclareCannonPowerStateSlaversTUIView implements StateTUIView {
         return currentY + 1;
     }
 
-    public void renderCardFromSnapshot(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY){
+    public int renderCardFromSnapshot(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY){
         AdventureCardData cardData = gameSnapshot.getSlaversCard();
         if (cardData != null && "Slavers".equals(cardData.getCardType())) {
-            Smugglers tempCard = new Smugglers(
-                    cardData.getLostCargo(),
-                    cardData.getLostDays(),
-                    cardData.getCargos(),
-                    cardData.getCannonStrength(),
+            Slavers tempCard = new Slavers(
+                    cardData.getLostCargo() != null ? cardData.getLostCargo().intValue() : 0,
+                    cardData.getLostDays() != null ? cardData.getLostDays().intValue() : 0,
+                    cardData.getCredit() != null ? cardData.getCredit().intValue() : 0,
+                    cardData.getCannonStrength() != null ? cardData.getCannonStrength().intValue() : 0,
                     cardData.getId(),
                     cardData.getLevel()
             );
             SlaversTUIView cardView = new SlaversTUIView();
             String cardArt = cardView.renderCard(tempCard);
             String[] cardLines = cardArt.split("\\r?\\n");
+            int linesRendered = 0;
             for (int i = 0; i < cardLines.length && cardStartY + i < maxY; i++) {
                 buffer.writeString(cardStartX, cardStartY + i, cardLines[i], TUIRenderer.COLOR_BRIGHT_CYAN);
+                linesRendered++;
             }
+            return linesRendered;
         }
+        return 0;
     }
 
-    public void renderCardFromState(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY, DeclareCannonPowerState state){
+    public int renderCardFromState(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY, DeclareCannonPowerState state){
         Slavers card = state.getCard();
         if(card != null){
             SlaversTUIView cardView = new SlaversTUIView();
             String cardArt = cardView.renderCard(card);
             String[] cardLines = cardArt.split("\\r?\\n");
+            int linesRendered = 0;
             for (int i = 0; i < cardLines.length && cardStartY + i < maxY; i++) {
                 buffer.writeString(cardStartX, cardStartY + i, cardLines[i], TUIRenderer.COLOR_BRIGHT_CYAN);
+                linesRendered++;
             }
+            return linesRendered;
         }
+        return 0;
     }
 
     public String renderAvailableCommands() {

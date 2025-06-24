@@ -403,7 +403,7 @@ public class ServerManager {
                 }
             }
 
-        } catch (IllegalArgumentException e) {
+        } catch (Exception e) {
             try {
                 client.receiveError(e.getMessage());
             } catch (RemoteException e1) {
@@ -435,7 +435,7 @@ public class ServerManager {
                 } catch (RemoteException e) {
                     manageDisconnection(client);
                 }
-            } catch (IllegalStateException | IllegalArgumentException e) {
+            } catch (Exception e) {
                 try {
                     client.receiveError(e.getMessage());
                 } catch (RemoteException e2) {
@@ -459,7 +459,7 @@ public class ServerManager {
                 } catch (RemoteException e) {
                     manageDisconnection(client);
                 }
-            } catch (IllegalStateException | IllegalArgumentException e) {
+            } catch (Exception e) {
                 try {
                     client.receiveError(e.getMessage());
                 } catch (RemoteException e2) {
@@ -485,7 +485,7 @@ public class ServerManager {
                 } catch (RemoteException e) {
                     manageDisconnection(client);
                 }
-            } catch (IllegalStateException | IllegalArgumentException e) {
+            } catch (Exception e) {
                 try {
                     client.receiveError(e.getMessage());
                 } catch (RemoteException e1) {
@@ -507,7 +507,7 @@ public class ServerManager {
             game.notifyShipUpdated(nickname);
             game.notifyComponentsUpdated();
             game.notifyAllViews("refresh");
-        } catch (IllegalStateException | IllegalCallerException | NullPointerException e) {
+        } catch (Exception e) {
             try {
                 client.receiveError(e.getMessage());
             } catch (RemoteException e1) {
@@ -523,7 +523,7 @@ public class ServerManager {
         if (ship.isCorrectComponent(Cabine.class, new Point(x, y))) {
             try {
                 controller.chooseCabine(player, (Cabine) ship.getComponent(x, y));
-            } catch (IllegalStateException | IllegalArgumentException e) {
+            } catch (Exception e) {
                 try {
                     client.receiveError(e.getMessage());
                 } catch (RemoteException e1) {
@@ -550,7 +550,7 @@ public class ServerManager {
                     } catch (RemoteException e1) {
                         manageDisconnection(client);
                     }
-                } catch (IllegalStateException | IllegalArgumentException e) {
+                } catch (Exception e) {
                     try {
                         client.receiveError(e.getMessage());
                     } catch (RemoteException e1) {
@@ -579,7 +579,7 @@ public class ServerManager {
             } catch (RemoteException e) {
                 manageDisconnection(client);
             }
-        } catch (IllegalArgumentException e) {
+        } catch (Exception e) {
             try {
                 client.receiveError(e.getMessage());
             } catch (RemoteException e1) {
@@ -598,7 +598,7 @@ public class ServerManager {
             } catch (RemoteException e) {
                 manageDisconnection(client);
             }
-        } catch (IllegalArgumentException e) {
+        } catch (Exception e) {
             try {
                 client.receiveError(e.getMessage());
             } catch (RemoteException e1) {
@@ -614,7 +614,7 @@ public class ServerManager {
         if (ship.isCorrectComponent(DoubleCannon.class, new Point(x, y))) {
             try {
                 controller.declareDoubleCannon(player, (DoubleCannon) ship.getComponent(x, y));
-            } catch (IllegalCallerException e) {
+            } catch (Exception e) {
                 try {
                     client.receiveError(e.getMessage());
                 } catch (RemoteException e1) {
@@ -641,7 +641,7 @@ public class ServerManager {
                     } catch (RemoteException e) {
                         manageDisconnection(client);
                     }
-                } catch (IllegalStateException | IllegalArgumentException e) {
+                } catch (Exception e) {
                     try {
                         client.receiveError(e.getMessage());
                     } catch (RemoteException e1) {
@@ -674,7 +674,7 @@ public class ServerManager {
                     }
                 }
             }
-        } catch (IllegalStateException | NullPointerException e) {
+        } catch (Exception e) {
             try {
                 client.receiveError(e.getMessage());
             } catch (RemoteException e1) {
@@ -703,7 +703,7 @@ public class ServerManager {
             } catch (RemoteException e) {
                 manageDisconnection(client);
             }
-        } catch (IllegalArgumentException e) {
+        } catch (Exception e) {
             VirtualView client = clientMap.get(nickname);
             try {
                 client.receiveError(e.getMessage());
@@ -723,7 +723,7 @@ public class ServerManager {
             } catch (RemoteException e) {
                 manageDisconnection(client);
             }
-        } catch (IllegalStateException | NullPointerException e) {
+        } catch (Exception e) {
             try {
                 client.receiveError(e.getMessage());
             } catch (RemoteException e1) {
@@ -737,7 +737,7 @@ public class ServerManager {
         try {
             Player player = playerMap.get(nickname);
             controller.pass(player);
-        } catch (IllegalStateException | IllegalArgumentException e) {
+        } catch (Exception e) {
             try {
                 client.receiveError(e.getMessage());
             } catch (RemoteException e1) {
@@ -758,7 +758,7 @@ public class ServerManager {
                     manageDisconnection(client);
                 }
             }
-        } catch (IllegalArgumentException | IllegalStateException e) {
+        } catch (Exception e) {
             try {
                 client.receiveError(e.getMessage());
             } catch (RemoteException e1) {
@@ -893,7 +893,7 @@ public class ServerManager {
             } catch (RemoteException e) {
                 manageDisconnection(client);
             }
-        } catch (NullPointerException | IllegalArgumentException | IllegalStateException e) {
+        } catch (Exception e) {
             try {
                 client.receiveError(e.getMessage());
             } catch (RemoteException e1) {
@@ -907,7 +907,7 @@ public class ServerManager {
         try {
             Player player = playerMap.get(nickname);
             controller.ready(player);
-        } catch (IllegalStateException | IllegalArgumentException e) {
+        } catch (Exception e) {
             try {
                 client.receiveError(e.getMessage());
             } catch (RemoteException e1) {
@@ -923,7 +923,7 @@ public class ServerManager {
         if (ship.isCorrectComponent(BatteryComponent.class, new Point(x, y))) {
             try {
                 controller.removeBattery(player, (BatteryComponent) ship.getComponent(x, y));
-            } catch (IllegalStateException | IllegalArgumentException e) {
+            } catch (Exception e) {
                 try {
                     client.receiveError(e.getMessage());
                 } catch (RemoteException e1) {
@@ -945,7 +945,7 @@ public class ServerManager {
             try {
                 Color c = stringToColor(color);
                 controller.removeCargo(player, c, (CargoHold) ship.getComponent(x, y));
-            } catch (IllegalStateException | IllegalArgumentException e) {
+            } catch (Exception e) {
                 try {
                     client.receiveError(e.getMessage());
                 } catch (RemoteException e1) {
@@ -964,7 +964,7 @@ public class ServerManager {
         VirtualView client = clientMap.get(nickname);
         try {
             controller.removeComponent(player, x, y);
-        } catch (IllegalStateException | IllegalArgumentException e) {
+        } catch (Exception e) {
             try {
                 client.receiveError(e.getMessage());
             } catch (RemoteException e1) {
@@ -983,7 +983,7 @@ public class ServerManager {
             } catch (RemoteException e) {
                 manageDisconnection(client);
             }
-        } catch (NullPointerException e) {
+        } catch (Exception e) {
             try {
                 client.receiveError(e.getMessage());
             } catch (RemoteException e1) {
@@ -1034,15 +1034,13 @@ public class ServerManager {
 
             game.start();
             for (VirtualView c : clients)
-                c.receiveMessage(nicknames.getFirst() + " started the Game!");
-        } catch (IllegalStateException e) {
+                c.receiveMessage(nickname + " started the Game!");
+        } catch (Exception e) {
             try {
                 client.receiveError(e.getMessage());
             } catch (RemoteException e1) {
                 manageDisconnection(client);
             }
-        } catch (IOException | ParseException e) {
-            throw new RuntimeException(e);
         }
     }
 
@@ -1075,7 +1073,7 @@ public class ServerManager {
         VirtualView client = clientMap.get(nickname);
         try {
             controller.takeBookedComponent(player, index);
-        } catch (IndexOutOfBoundsException | NullPointerException e) {
+        } catch (Exception e) {
             try {
                 client.receiveError(e.getMessage());
             } catch (RemoteException e1) {
@@ -1090,7 +1088,7 @@ public class ServerManager {
         try {
             controller.throwComponent(player);
 
-        } catch (IllegalArgumentException e) {
+        } catch (Exception e) {
             try {
                 client.receiveError(e.getMessage());
             } catch (RemoteException e1) {
@@ -1111,7 +1109,7 @@ public class ServerManager {
                     manageDisconnection(c);
                 }
             }
-        } catch (IllegalArgumentException e) {
+        } catch (Exception e) {
             try {
                 client.receiveError(e.getMessage());
             } catch (RemoteException e1) {
@@ -1131,7 +1129,7 @@ public class ServerManager {
             } catch (RemoteException e) {
                 manageDisconnection(client);
             }
-        } catch (IllegalArgumentException | IllegalStateException e) {
+        } catch (Exception e) {
             try {
                 client.receiveError(e.getMessage());
             } catch (RemoteException e1) {

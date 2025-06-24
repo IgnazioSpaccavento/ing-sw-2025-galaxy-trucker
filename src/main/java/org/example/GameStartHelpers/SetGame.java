@@ -112,7 +112,6 @@ public class SetGame {
     }
 
     private void loadMyCards() {
-        // Inizializza le liste delle carte
         smugglersCards = new ArrayList<>();
         slaversCards = new ArrayList<>();
         piratesCards = new ArrayList<>();
@@ -523,7 +522,7 @@ public class SetGame {
         }
         
         // Shuffle the cards
-        Collections.shuffle(level1Cards);
+        //Collections.shuffle(level1Cards);
         Collections.shuffle(level2Cards);
         
         if (game.getLevel() == 1) {
@@ -612,7 +611,7 @@ public class SetGame {
         
         // Mescoliamo il mazzo principale
         List<AdventureCard> deckList = new ArrayList<>(deck);
-//        Collections.shuffle(deckList); TOLTO SOLO PER IL TESTING
+        Collections.shuffle(deckList);
         
         // Aggiorniamo il mazzo principale con le carte mischiate
         deck.clear();

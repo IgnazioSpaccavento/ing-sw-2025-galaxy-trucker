@@ -194,6 +194,12 @@ public class DeclareCannonPowerState extends PiratesState{
         try {
             snapshot.setTimestamp(startTime);
 
+            // Set the current player as lastActionPlayer
+            Player currentPlayerObj = getCurrentPlayerObject();
+            if (currentPlayerObj != null) {
+                snapshot.setLastActionPlayer(currentPlayerObj.getNickname());
+            }
+
             if (card != null) {
                 AdventureCardData cardData = AdventureCardDataFactory.createAdventureCardData(card);
                 snapshot.setPiratesCard(cardData);
