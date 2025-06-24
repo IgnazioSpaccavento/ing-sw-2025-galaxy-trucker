@@ -39,25 +39,31 @@ public class ShipBuildingStateSnapshot implements Serializable {
     // Campo per gestire la visualizzazione delle navi nemiche
     private Map<String, String> playerViewingShip; // Mappa nickname -> nickname nave visualizzata
     
+    // Campo per gestire la modalità rimozione componenti 
+    private Map<String, Boolean> playerRemoveMoment; // Mappa nickname -> se è in modalità rimozione
+    
+    // Campi per la gestione delle parti della nave divise (livello 2)
+    private Map<String, Boolean> playerChooseShipPart; // Mappa nickname -> se deve scegliere una parte
+    private Map<String, List<List<List<Integer>>>> playerShipParts; // Mappa nickname -> parti della nave (coordinate)
+    
     private Map<String, PlayerShipData> playerShips;
     
     public ShipBuildingStateSnapshot() {
         this.uncoveredComponents = new ArrayList<>();
         this.initialRanking = new ArrayList<>();
+        this.readyPlayersPositions = new HashMap<>();
         this.smallDecksCount = new ArrayList<>();
         this.deckOwners = new HashMap<>();
         this.playerViewingDeck = new HashMap<>();
         this.playerDeckView = new HashMap<>();
         this.playerViewingShip = new HashMap<>();
+        this.playerRemoveMoment = new HashMap<>();
+        this.playerChooseShipPart = new HashMap<>();
+        this.playerShipParts = new HashMap<>();
         this.playerShips = new HashMap<>();
-        this.readyPlayersPositions = new HashMap<>();
-        this.componentsCount = 0;
-        this.readyPlayersCount = 0;
-        this.secondTimerFinished = false;
-        this.thirdTimerStarted = false;
-        this.timeOut = false;
-        this.level = 1;
-        this.currentActiveTimer = 0;
+        
+        // Valori default per i timer
+        this.currentActiveTimer = 1;
         this.firstTimerRemainingSeconds = 0;
         this.secondTimerRemainingSeconds = 0;
         this.thirdTimerRemainingSeconds = 0;
@@ -177,6 +183,14 @@ public class ShipBuildingStateSnapshot implements Serializable {
         this.playerViewingShip = playerViewingShip != null ? playerViewingShip : new HashMap<>();
     }
     
+    public Map<String, Boolean> getPlayerRemoveMoment() {
+        return playerRemoveMoment;
+    }
+    
+    public void setPlayerRemoveMoment(Map<String, Boolean> playerRemoveMoment) {
+        this.playerRemoveMoment = playerRemoveMoment;
+    }
+    
     public Map<String, PlayerShipData> getPlayerShips() {
         return playerShips;
     }
@@ -223,6 +237,22 @@ public class ShipBuildingStateSnapshot implements Serializable {
         this.thirdTimerRemainingSeconds = thirdTimerRemainingSeconds;
     }
     
+    public Map<String, Boolean> getPlayerChooseShipPart() {
+        return playerChooseShipPart;
+    }
+
+    public void setPlayerChooseShipPart(Map<String, Boolean> playerChooseShipPart) {
+        this.playerChooseShipPart = playerChooseShipPart;
+    }
+
+    public Map<String, List<List<List<Integer>>>> getPlayerShipParts() {
+        return playerShipParts;
+    }
+
+    public void setPlayerShipParts(Map<String, List<List<List<Integer>>>> playerShipParts) {
+        this.playerShipParts = playerShipParts;
+    }
+    
     @Override
     public String toString() {
         return "ShipBuildingStateSnapshot{" +
@@ -243,6 +273,7 @@ public class ShipBuildingStateSnapshot implements Serializable {
                 ", playerViewingDeck=" + playerViewingDeck +
                 ", playerDeckView=" + playerDeckView.keySet() +
                 ", playerViewingShip=" + playerViewingShip +
+                ", playerRemoveMoment=" + playerRemoveMoment +
                 ", playerShips=" + playerShips +
                 '}';
     }

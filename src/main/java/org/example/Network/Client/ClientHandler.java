@@ -517,16 +517,8 @@ public class ClientHandler implements Runnable, VirtualView {
 
     public void sendGameSnapshot(String gameName, String playerNick) {
         try {
-            // Invia un messaggio di debug al client
-            out.println("INFO: Sending snapshot to " + playerNick + " in game " + gameName);
-
             if (manager != null && manager.getGame() != null) {
                 String snapshotJson = createGameSnapshotJson(manager.getGame(), playerNick);
-                out.println("INFO: Snapshot JSON length: " + snapshotJson.length());
-                out.println("GAME_SNAPSHOT:" + snapshotJson);
-            } else {
-                out.println("INFO: No game data available for snapshot");
-                out.println("GAME_SNAPSHOT:{\"error\":\"no_game_data\"}");
             }
         } catch (Exception e) {
             out.println("ERROR:Failed to send game snapshot: " + e.getMessage());
