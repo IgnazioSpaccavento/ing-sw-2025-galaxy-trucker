@@ -64,7 +64,7 @@ public class TUIRenderer {
     private static final boolean IS_WINDOWS = System.getProperty("os.name").toLowerCase().contains("windows");
     private static final boolean USE_OPTIMIZED_CLEARING = true;
 
-    private final TUIScreenBuffer screenBuffer;
+    private TUIScreenBuffer screenBuffer;
     private final TUIView tuiView;
     private final Game game;
     private final Player player;
@@ -116,7 +116,7 @@ public class TUIRenderer {
 
         // Usa le dimensioni del terminale JLine se disponibile
         if (terminal != null) {
-            this.screenBuffer = new TUIScreenBuffer(terminal.getWidth(), terminal.getHeight() - 1);
+            this.screenBuffer = new TUIScreenBuffer(terminal.getWidth(), terminal.getHeight() - 5);
         } else {
             this.screenBuffer = new TUIScreenBuffer(width, height);
         }
@@ -153,6 +153,20 @@ public class TUIRenderer {
             lastRenderTime = currentTime;
 
             long startTime = System.currentTimeMillis();
+
+            int newWidth = terminal != null ? terminal.getWidth() : DEFAULT_WIDTH;
+            int heightReduction = 1;
+            try {
+                String state = game != null && game.getCurrState() != null ? game.getCurrState().stateToString() : "";
+                if (!"No Action".equals(state) && !"BME Screen".equals(state)) {
+                    heightReduction = 8;
+                }
+            } catch (Exception e) { /* fallback a 1 */ }
+
+            int newHeight = terminal != null ? terminal.getHeight() - heightReduction : DEFAULT_HEIGHT;
+            if (screenBuffer.getWidth() != newWidth || screenBuffer.getHeight() != newHeight) {
+                screenBuffer = new TUIScreenBuffer(newWidth, newHeight);
+            }
 
             // Pulisce il buffer (ma NON l'ultima riga per l'input)
             screenBuffer.clearExceptLastLine();
@@ -367,12 +381,12 @@ public class TUIRenderer {
      * Renderizza la schermata di attesa
      */
     private void renderWaitingScreen() {
-        int startY = 5;
+        int startY = 3; // Spostato da 5 a 3 per iniziare subito dopo l'header
         int centerX = screenBuffer.getWidth() / 2;
 
-        // Box centrale
+        // Box centrale - ridotto l'altezza da 10 a 8
         int boxWidth = 60;
-        int boxHeight = 10;
+        int boxHeight = 8; // Ridotto da 10 a 8
         int boxX = centerX - boxWidth / 2;
 
         screenBuffer.drawUnicodeBox(boxX, startY, boxWidth, boxHeight, COLOR_YELLOW);
@@ -383,12 +397,12 @@ public class TUIRenderer {
         screenBuffer.writeCenteredString(startY + 5, "Waiting for " + (game.getNumPlayers() - game.getConnectedPlayers()) + " more players...", COLOR_CYAN);
 
         // Comandi disponibili
-        screenBuffer.writeCenteredString(startY + 7, "Commands: -chat <message> | state | quit", COLOR_GREEN);
+        screenBuffer.writeCenteredString(startY + 6, "Commands: quit", COLOR_GREEN); // Spostato da 7 a 6
     }
 
     private void renderGameScreen() {
-        int contentStartY = 4;
-        int contentHeight = screenBuffer.getHeight() - 7; // Spazio per header e footer
+        int contentStartY = 3; // Inizia subito dopo l'header (riga 3 invece di 4)
+        int contentHeight = screenBuffer.getHeight() - 6; // Spazio per header (3) e footer (3)
 
         try {
             // Prima prova a usare il sistema StateView specifico per lo stato corrente

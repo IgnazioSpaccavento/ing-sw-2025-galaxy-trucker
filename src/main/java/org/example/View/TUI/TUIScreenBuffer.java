@@ -16,6 +16,10 @@ public class TUIScreenBuffer {
     // StringBuilder riutilizzabile per il rendering per ottimizzare le performance
     private StringBuilder renderBuilder;
     
+    /**
+     * Crea un buffer dello schermo per la TUI.
+     * L'altezza effettiva può essere ridotta rispetto all'altezza del terminale per evitare problemi di visualizzazione su schermi grandi o a schermo intero.
+     */
     public TUIScreenBuffer(int width, int height) {
         this.width = width;
         this.height = height;
@@ -41,10 +45,11 @@ public class TUIScreenBuffer {
 
     /**
      * Pulisce il buffer tranne l'ultima riga (per preservare l'input)
-     * Ora pulisce anche la penultima riga dato che i messaggi sono nel footer
+     * Ottimizzato per ridurre lo spazio sprecato
      */
     public void clearExceptLastLine() {
-        for (int y = 0; y < height - 1; y++) {  // height - 1 per non toccare l'ultima riga (input)
+        // Pulisce tutto tranne l'ultima riga (input bar)
+        for (int y = 0; y < height - 1; y++) {
             for (int x = 0; x < width; x++) {
                 buffer[y][x] = ' ';
                 colorBuffer[y][x] = COLOR_RESET;

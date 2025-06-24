@@ -36,6 +36,8 @@ import org.example.Ship.Ship;
 import org.json.simple.parser.ParseException;
 
 public class ShipBuildingState extends GameState {
+    private static int instanceCounter = 0; // Contatore statico per tutte le istanze
+    private final int instanceId; // ID unico per questa istanza
     private final PropertyChangeSupport support = new PropertyChangeSupport(this);
     private final Stack<Component> allTheComponents;
     private final List<List<AdventureCard>> smallDecks;
@@ -59,6 +61,12 @@ public class ShipBuildingState extends GameState {
     // Gestione visualizzazione navi nemiche
     private final Map<String, String> playerViewingShip = new HashMap<>(); // playerNickname -> targetPlayerName
 
+    // Campi per tracciare i tempi (solo per livello 2)
+    private long firstTimerStartTime = 0;
+    private long secondTimerStartTime = 0;
+    private long thirdTimerStartTime = 0;
+    private static final long TIMER_DURATION_SECONDS = 90; // 90 secondi per ogni timer
+
     public ShipBuildingState(Game game) throws IOException, ParseException {
         super(game);
 
@@ -74,12 +82,26 @@ public class ShipBuildingState extends GameState {
         if (game.getLevel() == 2) {
             startTimers();
         }
+
+        instanceCounter++;
+        instanceId = instanceCounter;
     }
 
     private void startTimers() {
+        firstTimerStartTime = System.currentTimeMillis();
+
+        // Timer per aggiornare il DTO ogni secondo
+        scheduler.scheduleAtFixedRate(() -> {
+            if (game.getLevel() == 2) {
+                game.forceSnapshotUpdate("timer", "periodic_update");
+            }
+        }, 1, 1, TimeUnit.SECONDS);
+        
         scheduler.schedule(() -> {
             game.fireTuiMessage("First hourglass finished");
             game.fireTuiMessage("Second hourglass started");
+            secondTimerStartTime = System.currentTimeMillis();
+
             scheduler.schedule(() -> {
                 game.fireTuiMessage("Second hourglass finished");
                 secondTimerFinished = true;
@@ -96,6 +118,8 @@ public class ShipBuildingState extends GameState {
         if (readyCalled && secondTimerFinished && !thirdTimerStarted) {
             game.fireTuiMessage("Third hourglass started");
             thirdTimerStarted = true;
+            thirdTimerStartTime = System.currentTimeMillis();
+
             scheduler.schedule(() -> {
                 game.fireTuiMessage("Third hourglass finished : TIMEOUT");
                 timeOut = true;
@@ -109,6 +133,73 @@ public class ShipBuildingState extends GameState {
 
     public boolean getThirdTimerFinished() {
         return thirdTimerStarted;
+    }
+
+    /**
+     * Calcola il tempo rimanente per il primo timer (solo per livello 2)
+     */
+    public long getFirstTimerRemainingSeconds() {
+        if (game.getLevel() != 2 || firstTimerStartTime == 0) {
+            return 0;
+        }
+        
+        long elapsedTime = (System.currentTimeMillis() - firstTimerStartTime) / 1000;
+        long remaining = TIMER_DURATION_SECONDS - elapsedTime;
+        long result = Math.max(0, remaining);
+
+
+        return result;
+    }
+
+    /**
+     * Calcola il tempo rimanente per il secondo timer (solo per livello 2)
+     */
+    public long getSecondTimerRemainingSeconds() {
+        if (game.getLevel() != 2 || secondTimerStartTime == 0 || secondTimerFinished) {
+            return 0;
+        }
+        
+        long elapsedTime = (System.currentTimeMillis() - secondTimerStartTime) / 1000;
+        long remaining = TIMER_DURATION_SECONDS - elapsedTime;
+        long result = Math.max(0, remaining);
+
+        return result;
+    }
+
+    /**
+     * Calcola il tempo rimanente per il terzo timer (solo per livello 2)
+     */
+    public long getThirdTimerRemainingSeconds() {
+        if (game.getLevel() != 2 || thirdTimerStartTime == 0 || !thirdTimerStarted) {
+            return 0;
+        }
+        
+        long elapsedTime = (System.currentTimeMillis() - thirdTimerStartTime) / 1000;
+        long remaining = TIMER_DURATION_SECONDS - elapsedTime;
+        long result = Math.max(0, remaining);
+
+        return result;
+    }
+
+    /**
+     * Ottiene il timer attualmente attivo (1, 2, o 3) o 0 se nessuno è attivo
+     */
+    public int getCurrentActiveTimer() {
+        if (game.getLevel() != 2) {
+            return 0;
+        }
+        
+        int activeTimer = 0;
+        
+        if (thirdTimerStarted && !timeOut) {
+            activeTimer = 3;
+        } else if (secondTimerStartTime > 0 && !secondTimerFinished) {
+            activeTimer = 2;
+        } else if (firstTimerStartTime > 0 && secondTimerStartTime == 0) {
+            activeTimer = 1;
+        }
+        
+        return activeTimer;
     }
 
     public void manageShipError(Player player) {
@@ -267,6 +358,20 @@ public class ShipBuildingState extends GameState {
             shipBuildingSnapshot.setThirdTimerStarted(thirdTimerStarted);
             shipBuildingSnapshot.setTimeOut(timeOut);
             shipBuildingSnapshot.setLevel(game.getLevel());
+            
+            // Popola le informazioni sui timer rimanenti (solo per livello 2)
+            if (game.getLevel() == 2) {
+                int activeTimer = getCurrentActiveTimer();
+                long firstRemaining = getFirstTimerRemainingSeconds();
+                long secondRemaining = getSecondTimerRemainingSeconds();
+                long thirdRemaining = getThirdTimerRemainingSeconds();
+
+                shipBuildingSnapshot.setCurrentActiveTimer(activeTimer);
+                shipBuildingSnapshot.setFirstTimerRemainingSeconds(firstRemaining);
+                shipBuildingSnapshot.setSecondTimerRemainingSeconds(secondRemaining);
+                shipBuildingSnapshot.setThirdTimerRemainingSeconds(thirdRemaining);
+                
+            }
             
             // Popola le informazioni sui small decks
             if (smallDecks != null) {

@@ -71,7 +71,6 @@ public class ComponentImageManager {
                 default -> "c_0.jpg"; // Default to blue
             };
             
-            System.out.println("DEBUG: Loading central cabin image for color " + color + ": " + cabinImageName);
             return "/images/" + cabinImageName;
         }
 
