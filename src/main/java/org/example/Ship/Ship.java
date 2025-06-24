@@ -189,31 +189,24 @@ public abstract class Ship{
             }
         }
 
-        // Rimuovi il componente danneggiato
         lostComponents.add(shipMatrix[x][y]);
         
         shipMatrix[x][y] = new Empty(SMOOTH, SMOOTH, SMOOTH, SMOOTH, -2);
 
-        // Rimuovi dalla adjacency list
         Point removedPoint = new Point(x, y);
         adjacencyList.remove(removedPoint);
-        // Rimuovi questo punto dalle adjacency list di altri componenti
+
         for (List<Point> adjacentPoints : adjacencyList.values()) {
             adjacentPoints.remove(removedPoint);
         }
 
-        // Trova tutti i componenti raggiungibili da tutte le cabine
         List<Point> reachableFromCabins = findAllComponentsReachableFromCabins();
 
-        // Rimuovi tutti i componenti non raggiungibili da nessuna cabina
         removeUnreachableComponents(reachableFromCabins);
 
-        // Trova i gruppi separati (per compatibilità con il codice esistente)
         List<List<Point>> separatedGroups = findSeparatedGroups();
 
-        List<List<Point>> result = filterLostParts(separatedGroups);
-        
-        return result;
+        return filterLostParts(separatedGroups);
     }
 
     /**
@@ -226,11 +219,9 @@ public abstract class Ship{
         for (MutablePair<Component, Point> cabinPair : cabins) {
             Point cabinPoint = cabinPair.getValue();
 
-            // Verifica che la cabina sia ancora presente nella matrice
             if (isComponent(cabinPoint.x, cabinPoint.y)) {
                 List<Point> reachableFromThisCabin = chainLoss(cabinPoint);
 
-                // Aggiungi tutti i punti raggiungibili da questa cabina
                 for (Point point : reachableFromThisCabin) {
                     if (!allReachable.contains(point)) {
                         allReachable.add(point);
