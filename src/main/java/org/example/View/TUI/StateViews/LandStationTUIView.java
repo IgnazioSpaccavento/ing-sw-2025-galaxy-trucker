@@ -81,7 +81,6 @@ public class LandStationTUIView implements StateTUIView {
         int rightCol = screenWidth / 2 + 2;
         int ry = startY + 1;
 
-        // Carta Abandoned Station
         if (gameSnapshot != null && gameSnapshot.getAbandonedStationCard() != null) {
             this.card = renderCardFromSnapshot(buffer, rightCol, ry, maxY);
             ry += 12;

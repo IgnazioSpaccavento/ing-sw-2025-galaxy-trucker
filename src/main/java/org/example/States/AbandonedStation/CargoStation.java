@@ -15,6 +15,7 @@ import org.example.Components.DoubleEngine;
 import org.example.Game;
 import org.example.Network.DTO.AdventureCardData;
 import org.example.Network.DTO.AdventureCardDataFactory;
+import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Player;
 
 /**
@@ -109,7 +110,7 @@ public class CargoStation extends AbandonedStationState {
     }
 
     @Override
-    public void populateStateSnapshot(org.example.Network.DTO.GameStateSnapshot snapshot) {
+    public void populateStateSnapshot(GameStateSnapshot snapshot) {
         long startTime = System.currentTimeMillis();
         try {
             snapshot.setTimestamp(startTime);
@@ -118,9 +119,9 @@ public class CargoStation extends AbandonedStationState {
                 AdventureCardData cardData = AdventureCardDataFactory.createAdventureCardData(card);
                 snapshot.setAbandonedStationCard(cardData);
             }
-
-            snapshot.setLandingPlayer(getLandingPlayer());
-
+            snapshot.setLandingPlayer(getCurrentPlayer());
+            snapshot.setAvailableCargos(availableCargos);
+            snapshot.setRanking(game.getRanking());
             Player currentPlayerObj = getCurrentPlayerObject();
             if (currentPlayerObj != null) {
                 snapshot.setCurrentPlayer(currentPlayerObj);
