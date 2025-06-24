@@ -7,8 +7,8 @@ package org.example.View.TUI;
 public class TUIRenderThread extends Thread {
     // Specific optimizations for Windows
     private static final boolean IS_WINDOWS = System.getProperty("os.name").toLowerCase().contains("windows");
-    private static final int TARGET_FPS_WINDOWS = 10;  // Reduced FPS on Windows to avoid flickering
-    private static final int TARGET_FPS_OTHER = 15;    // Normal FPS on other OS
+    private static final int TARGET_FPS_WINDOWS = 8;   // Ridotto ulteriormente per Windows
+    private static final int TARGET_FPS_OTHER = 12;    // Ridotto per altri OS
     
     private static final int TARGET_FPS = IS_WINDOWS ? TARGET_FPS_WINDOWS : TARGET_FPS_OTHER;
     private static final long FRAME_TIME_NS = 1_000_000_000 / TARGET_FPS;
@@ -24,7 +24,7 @@ public class TUIRenderThread extends Thread {
     // Adaptive rendering system for Windows
     private long lastContentChangeTime = 0;
     private String lastContentHash = "";
-    private static final long WINDOWS_IDLE_TIMEOUT = 100_000_000; // 100ms in nanosecondi
+    private static final long WINDOWS_IDLE_TIMEOUT = 150_000_000; // Aumentato a 150ms per ridurre il carico
 
     public TUIRenderThread(TUIRenderer renderer) {
         this.renderer = renderer;
@@ -91,7 +91,7 @@ public class TUIRenderThread extends Thread {
             } else {
                 // If paused, wait a bit before checking again
                 try {
-                    Thread.sleep(IS_WINDOWS ? 100 : 50); // Longer pause on Windows
+                    Thread.sleep(IS_WINDOWS ? 200 : 100); // Aumentato il timeout di pausa per ridurre il carico
                 } catch (InterruptedException e) {
                     Thread.currentThread().interrupt();
                     break;

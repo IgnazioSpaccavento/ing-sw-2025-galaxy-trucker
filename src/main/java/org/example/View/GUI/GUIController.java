@@ -1252,7 +1252,6 @@ public class GUIController implements ViewController, PropertyChangeListener {
             Platform.runLater(() -> {
                 GameStateSnapshot snapshot = (GameStateSnapshot) evt.getNewValue();
                 if (snapshot == null) {
-                    displayMessage("DEBUG: Received null snapshot");
                     return;
                 }
 
@@ -1262,19 +1261,15 @@ public class GUIController implements ViewController, PropertyChangeListener {
                 if (shipBuildingSnapshot != null) {
                     displayCardDecks(shipBuildingSnapshot);
 
-                    displayMessage("DEBUG: Received new snapshot. Current player nickname: '" + currentNickname + "'");
-                    
+
                     Map<String, Integer> viewingDeckMap = shipBuildingSnapshot.getPlayerViewingDeck();
                     if (viewingDeckMap != null && viewingDeckMap.containsKey(currentNickname)) {
                         Integer deckIndex = viewingDeckMap.get(currentNickname);
-                        displayMessage("DEBUG: CONDITION MET: Player '" + currentNickname + "' is viewing deck " + deckIndex);
-                        
+
                         Map<String, List<AdventureCardData>> deckViewMap = shipBuildingSnapshot.getPlayerDeckView();
                         if (deckIndex != null && deckViewMap != null && deckViewMap.containsKey(currentNickname)) {
                             List<AdventureCardData> cardNames = deckViewMap.get(currentNickname);
                             showDeckCardsModal(deckIndex, cardNames);
-                        } else {
-                            displayMessage("DEBUG: Error: Deck content not available for player " + currentNickname);
                         }
                     }
                 }
@@ -1380,7 +1375,6 @@ public class GUIController implements ViewController, PropertyChangeListener {
         if (message.startsWith("Card: ")) {
             String cardName = message.substring(6);
             cardMessages.add(cardName);
-            displayMessage("DEBUG: Added card: " + cardName + " (total: " + cardMessages.size() + ")");
 
             if (cardCollectionTimer != null) {
                 cardCollectionTimer.cancel();
@@ -1392,7 +1386,6 @@ public class GUIController implements ViewController, PropertyChangeListener {
                 public void run() {
                     Platform.runLater(() -> {
                         if (!cardMessages.isEmpty()) {
-                            displayMessage("DEBUG: Showing modal with " + cardMessages.size() + " cards");
                             cardMessages.clear();
                         }
                     });
@@ -1977,8 +1970,6 @@ public class GUIController implements ViewController, PropertyChangeListener {
 
                     if (currentShipGrid[7][7] == null || currentShipGrid[7][7].getId() != 0) {
                         placeCentralCabin();
-                    } else {
-                        displayMessage("DEBUG: Central cabin already present at [7][7]");
                     }
 
                     int componentCount = 0;
@@ -1991,9 +1982,6 @@ public class GUIController implements ViewController, PropertyChangeListener {
                             }
                         }
                     }
-                    displayMessage("DEBUG: Total components in ship grid: " + componentCount);
-                } else {
-                    displayMessage("DEBUG: No player ship data in snapshot");
                 }
 
                 refreshComponentGrid();
@@ -2247,7 +2235,6 @@ public class GUIController implements ViewController, PropertyChangeListener {
         if (opponentShipsContainer != null) {
             opponentShipsContainer.getChildren().clear();
         }
-        displayMessage("DEBUG: Opponent ships display cleared");
     }
 
     private VBox createDeckContainer(int deckIndex, String ownerNickname) {
@@ -2270,7 +2257,7 @@ public class GUIController implements ViewController, PropertyChangeListener {
                 Image defaultImage = new Image(getClass().getResourceAsStream("/images/GT-cards_I_IT_0121.jpg"));
                 deckImage.setImage(defaultImage);
             } catch (Exception ex) {
-                displayMessage("DEBUG: Could not load deck image for deck " + deckIndex);
+                displayMessage(ex.getMessage());
             }
         }
 
@@ -2411,7 +2398,7 @@ public class GUIController implements ViewController, PropertyChangeListener {
                     }
                 }
             } catch (Exception e) {
-                displayMessage("DEBUG: Error checking current state: " + e.getMessage());
+                displayMessage(e.getMessage());
             }
             
             serverStub.createNewRequest(currentGameName, new PickSmallDeckRequest(currentNickname, deckIndex));
@@ -2438,11 +2425,10 @@ public class GUIController implements ViewController, PropertyChangeListener {
                     if (viewingDeckMap != null && viewingDeckMap.containsKey(currentNickname)) {
                         Integer currentDeck = viewingDeckMap.get(currentNickname);
                     } else {
-                        displayMessage("DEBUG: Not currently viewing any deck");
                     }
                 }
             } catch (Exception e) {
-                displayMessage("DEBUG: Error checking state before leaving: " + e.getMessage());
+                displayMessage(e.getMessage());
             }
             
             serverStub.createNewRequest(currentGameName, new LeaveDeckRequest(currentNickname));

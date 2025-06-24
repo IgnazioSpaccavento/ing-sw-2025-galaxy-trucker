@@ -218,14 +218,18 @@ public class DeclareCannonPowerState extends SlaversState {
 
             if (card != null) {
                 AdventureCardData cardData = AdventureCardDataFactory.createAdventureCardData(card);
+                cardData.getCardSpecificData().put("currentCannonPower", this.cannonPower);
                 snapshot.setSlaversCard(cardData);
             }
+            snapshot.setCannonPower(cannonPower);
+            snapshot.setCurrentPlayer(game.getRanking().get(currentPlayer).getKey());
+            snapshot.setRanking(game.getRanking());
 
             long endTime = System.currentTimeMillis();
-            System.out.println("SERVER: DeclareCannonPowerState (Slavers) snapshot populated in " + (endTime - startTime) + "ms");
+            System.out.println("SERVER: DeclareCannonPowerState snapshot populated in " + (endTime - startTime) + "ms");
 
         } catch (Exception e) {
-            System.err.println("Errore nel popolare DeclareCannonPowerState (Slavers) snapshot: " + e.getMessage());
+            System.err.println("Errore nel popolare DeclareCannonPowerState snapshot: " + e.getMessage());
             e.printStackTrace();
         }
     }

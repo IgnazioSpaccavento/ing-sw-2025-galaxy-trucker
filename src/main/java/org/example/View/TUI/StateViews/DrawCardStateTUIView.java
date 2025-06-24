@@ -103,9 +103,9 @@ public class DrawCardStateTUIView implements StateTUIView {
         }
 
         // Single player: use local game ranking
-        Player current = game.getRanking().isEmpty() ? null : game.getRanking().getFirst().getKey();
-        if (current != null) {
-            return "Turno di: " + current.getNickname();
+
+        if (gameSnapshot != null && gameSnapshot.getRanking() != null) {
+            return "Turno di: " + gameSnapshot.getRanking().getFirst().getKey().getNickname();
         } else {
             return "In attesa del prossimo turno...";
         }

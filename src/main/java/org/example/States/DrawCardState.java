@@ -15,6 +15,7 @@ import org.example.Components.DoubleEngine;
 import org.example.DataStructures.MutablePair;
 import org.example.Game;
 import org.example.GameState;
+import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Player;
 
 public class DrawCardState extends GameState {
@@ -60,7 +61,8 @@ public class DrawCardState extends GameState {
     }
 
     @Override
-    public void populateStateSnapshot(org.example.Network.DTO.GameStateSnapshot snapshot) {
+    public void populateStateSnapshot(GameStateSnapshot snapshot) {
+        snapshot.setRanking(game.getRanking());
     }
 
     @Override

@@ -9,20 +9,24 @@ public class TUIScreenBuffer {
     private final int height;
     private final char[][] buffer;
     private final String[][] colorBuffer;
-
+    
     // Codici colore ANSI
     public static final String COLOR_RESET = "\u001B[0m";
-
+    
     // StringBuilder riutilizzabile per il rendering per ottimizzare le performance
     private StringBuilder renderBuilder;
-
+    
+    /**
+     * Crea un buffer dello schermo per la TUI.
+     * L'altezza effettiva può essere ridotta rispetto all'altezza del terminale per evitare problemi di visualizzazione su schermi grandi o a schermo intero.
+     */
     public TUIScreenBuffer(int width, int height) {
         this.width = width;
         this.height = height;
         this.buffer = new char[height][width];
         this.colorBuffer = new String[height][width];
         this.renderBuilder = new StringBuilder(width * height * 2); // Pre-allocazione per performance
-
+        
         // Inizializza il buffer con spazi vuoti
         clear();
     }
@@ -41,9 +45,11 @@ public class TUIScreenBuffer {
 
     /**
      * Pulisce il buffer tranne l'ultima riga (per preservare l'input)
+     * Ottimizzato per ridurre lo spazio sprecato
      */
     public void clearExceptLastLine() {
-        for (int y = 0; y < height - 1; y++) {  // height - 1 per non toccare l'ultima riga (input)
+        // Pulisce tutto tranne l'ultima riga (input bar)
+        for (int y = 0; y < height - 1; y++) {
             for (int x = 0; x < width; x++) {
                 buffer[y][x] = ' ';
                 colorBuffer[y][x] = COLOR_RESET;
@@ -56,7 +62,7 @@ public class TUIScreenBuffer {
      */
     public void writeString(int x, int y, String text, String color) {
         if (text == null || y < 0 || y >= height) return;
-
+        
         for (int i = 0; i < text.length() && (x + i) < width; i++) {
             if (x + i >= 0) {
                 char newChar = text.charAt(i);
@@ -73,7 +79,7 @@ public class TUIScreenBuffer {
      */
     public void writeCenteredString(int y, String text, String color) {
         if (text == null || y < 0 || y >= height) return;
-
+        
         int x = Math.max(0, (width - text.length()) / 2);
         writeString(x, y, text, color);
     }
@@ -83,7 +89,7 @@ public class TUIScreenBuffer {
      */
     public void drawUnicodeBox(int x, int y, int boxWidth, int boxHeight, String color) {
         if (boxWidth <= 0 || boxHeight <= 0) return;
-
+        
         // Caratteri Unicode per il bordo
         String topLeft = "╔";
         String topRight = "╗";
@@ -91,20 +97,20 @@ public class TUIScreenBuffer {
         String bottomRight = "╝";
         String horizontal = "═";
         String vertical = "║";
-
+        
         // Disegna il bordo superiore
         writeString(x, y, topLeft, color);
         for (int i = 1; i < boxWidth - 1; i++) {
             writeString(x + i, y, horizontal, color);
         }
         writeString(x + boxWidth - 1, y, topRight, color);
-
+        
         // Disegna i lati
         for (int i = 1; i < boxHeight - 1; i++) {
             writeString(x, y + i, vertical, color);
             writeString(x + boxWidth - 1, y + i, vertical, color);
         }
-
+        
         // Disegna il bordo inferiore
         if (boxHeight > 1) {
             writeString(x, y + boxHeight - 1, bottomLeft, color);
@@ -122,33 +128,33 @@ public class TUIScreenBuffer {
     public String renderToString() {
         // Riutilizza il StringBuilder per evitare allocazioni
         renderBuilder.setLength(0);
-
+        
         String currentColor = COLOR_RESET;
-
+        
         for (int y = 0; y < height; y++) {
             for (int x = 0; x < width; x++) {
                 String newColor = colorBuffer[y][x];
-
+                
                 // Cambia colore solo se necessario
                 if (!newColor.equals(currentColor)) {
                     renderBuilder.append(newColor);
                     currentColor = newColor;
                 }
-
+                
                 renderBuilder.append(buffer[y][x]);
             }
-
+            
             // Vai alla riga successiva (tranne per l'ultima riga)
             if (y < height - 1) {
                 renderBuilder.append('\n');
             }
         }
-
+        
         // Reset del colore alla fine
         if (!currentColor.equals(COLOR_RESET)) {
             renderBuilder.append(COLOR_RESET);
         }
-
+        
         String result = renderBuilder.toString();
         return result;
     }
@@ -172,4 +178,4 @@ public class TUIScreenBuffer {
     public int getHeight() {
         return height;
     }
-}
+} 
