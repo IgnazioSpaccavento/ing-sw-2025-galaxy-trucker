@@ -1,27 +1,17 @@
 package org.example.View.TUI.StateViews;
 
-import org.example.Components.BatteryComponent;
-import org.example.Components.Component;
-import org.example.Components.DoubleEngine;
-import org.example.DataStructures.MutablePair;
 import org.example.Game;
 import org.example.Network.DTO.AdventureCardData;
 import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Player;
-import org.example.Ship.Ship;
-import org.example.States.OpenSpace.ActivateEngineState;
-import org.example.States.Pirates.SmallCannonFireState;
 import org.example.View.TUI.ShipTUIView;
 import org.example.View.TUI.TUIRenderer;
 import org.example.View.TUI.TUIScreenBuffer;
 import org.example.View.TUI.AdventureCardViews.OpenSpaceTUIView;
 import org.example.AdventureCard.OpenSpace;
-import org.example.View.TUI.TUIView;
 
-import java.awt.*;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 public class ActivateEngineStateTUIView implements StateTUIView {
     private Game game;
@@ -103,20 +93,26 @@ public class ActivateEngineStateTUIView implements StateTUIView {
         ry++;
 
         if (gameSnapshot != null) {
-            renderActivationMessage(buffer, player, rightCol, ry++);
+            renderActivationMessage(buffer, player, rightCol - 7, ry++);
         }
     }
 
     private void renderActivationMessage(TUIScreenBuffer buffer, Player player, int currX, int currY){
         Map<Player, Integer> enginePower = gameSnapshot.getEnginePowerMap();
         String terminalPlayer = player.getNickname();
+
+        if (enginePower == null || enginePower.isEmpty()) return;
+
         for(Player p : enginePower.keySet()){
             String nickname = p.getNickname();
             int power = enginePower.get(p);
+
             if(nickname.equals(terminalPlayer)){
-                buffer.writeString(currX, currY, String.format("🚀  YOU currently have %d engine power!", power), TUIRenderer.COLOR_BRIGHT_GREEN);
+                buffer.writeString(currX, currY++, String.format("🚀  YOU currently have %d engine power!", power), TUIRenderer.COLOR_BRIGHT_GREEN);
             }
-            else buffer.writeString(currX, currY, String.format("🚀  %s currently has %d engine power!", nickname, power), TUIRenderer.COLOR_BRIGHT_BLUE);
+            else {
+                buffer.writeString(currX+1, currY++, String.format("🚀  %s currently has %d engine power!", nickname, power), TUIRenderer.COLOR_BRIGHT_BLUE);
+            }
         }
     }
 
@@ -140,7 +136,7 @@ public class ActivateEngineStateTUIView implements StateTUIView {
 
     public String renderAvailableCommands() {
         return """
-                qui                               - Exit the game
+                quit                              - Exit the game
                 choose double engine <row> <col>  - Choose a double engine and the battery component
                 choose battery <row> <col>        - Choose a battery component
                 ready                             - Activate engines and go straight on
