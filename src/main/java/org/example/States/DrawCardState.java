@@ -24,10 +24,6 @@ public class DrawCardState extends GameState {
         super(game);
     }
 
-    public void addPropertyChangeListener(PropertyChangeListener listener) {
-        support.addPropertyChangeListener(listener);
-    }
-
     @Override
     public AdventureCard drawCard(Player player) {
         if(!allowedToChoose(player, 0)) {
@@ -40,7 +36,6 @@ public class DrawCardState extends GameState {
                 return drawCard(player);
             }
             card.playCard(game);
-            support.firePropertyChange(null, null, null);
             return card;
         }
         return null;
@@ -52,7 +47,9 @@ public class DrawCardState extends GameState {
         List<MutablePair<Player, Integer>> newRanking = game.getRanking();
         newRanking.remove(game.getPlayerIndex(player));
         game.setRanking(newRanking);
-        support.firePropertyChange(null, null, null);
+        if (game.getRanking().isEmpty()) {
+            game.setNewGameState(new EndGameState(game));
+        }
     }
 
     @Override

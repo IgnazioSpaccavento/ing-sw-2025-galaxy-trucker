@@ -2,8 +2,6 @@ package org.example.States;
 
 import java.awt.Color;
 import java.awt.Point;
-import java.beans.PropertyChangeListener;
-import java.beans.PropertyChangeSupport;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -38,8 +36,7 @@ import org.example.Ship.Ship;
 import org.json.simple.parser.ParseException;
 
 public class ShipBuildingState extends GameState {
-    private static int instanceCounter = 0; // Contatore statico per tutte le istanze
-    private final PropertyChangeSupport support = new PropertyChangeSupport(this);
+    private static int instanceCounter = 0;
     private final Stack<Component> allTheComponents;
     private final List<List<AdventureCard>> smallDecks;
     private final List<Component> uncoveredComponents;
@@ -51,23 +48,19 @@ public class ShipBuildingState extends GameState {
     private boolean timeOut = false;
     private boolean book = false;
     private List<List<Point>> shipPart;
-    private List<Boolean> removeMoment;
+    private final List<Boolean> removeMoment;
 
-    // Nuovi campi per gestire i deck
-    private final Map<Integer, String> deckOwners = new HashMap<>(); // deckIndex -> playerNickname
-    private final Map<String, Integer> playerViewingDeck = new HashMap<>(); // playerNickname -> deckIndex
-    private final Map<String, List<AdventureCard>> playerDeckView = new HashMap<>(); // playerNickname -> deck content
+    private final Map<Integer, String> deckOwners = new HashMap<>();
+    private final Map<String, Integer> playerViewingDeck = new HashMap<>();
+    private final Map<String, List<AdventureCard>> playerDeckView = new HashMap<>();
 
-    // Gestione visualizzazione navi nemiche
-    private final Map<String, String> playerViewingShip = new HashMap<>(); // playerNickname -> targetPlayerName
+    private final Map<String, String> playerViewingShip = new HashMap<>();
 
-    // Campi per tracciare i tempi (solo per livello 2)
     private long firstTimerStartTime = 0;
     private long secondTimerStartTime = 0;
     private long thirdTimerStartTime = 0;
-    private static final long TIMER_DURATION_SECONDS = 90; // 90 secondi per ogni timer
+    private static final long TIMER_DURATION_SECONDS = 90;
 
-    // Mappa per tracciare i giocatori che devono scegliere una parte della nave (livello 2)
     private final Map<String, List<List<Point>>> playerShipParts = new HashMap<>();
     private final Map<String, Boolean> playerChooseShipPart = new HashMap<>();
 
@@ -80,7 +73,6 @@ public class ShipBuildingState extends GameState {
         uncoveredComponents = new ArrayList<>();
         initialRanking = new ArrayList<>(Collections.nCopies(game.getNumPlayers(), null));
         
-        // Inizializza removeMoment come lista di boolean, uno per ogni giocatore
         removeMoment = new ArrayList<>(Collections.nCopies(game.getNumPlayers(), false));
 
         if (game.getLevel() == 2) {
@@ -93,7 +85,6 @@ public class ShipBuildingState extends GameState {
     private void startTimers() {
         firstTimerStartTime = System.currentTimeMillis();
 
-        // Timer per aggiornare il DTO ogni secondo
         scheduler.scheduleAtFixedRate(() -> {
             if (game.getLevel() == 2) {
                 game.forceSnapshotUpdate("timer", "periodic_update");
@@ -111,10 +102,6 @@ public class ShipBuildingState extends GameState {
                 tryStartThirdTimer();
             }, 90, TimeUnit.SECONDS);
         }, 90, TimeUnit.SECONDS);
-    }
-
-    public void addPropertyChangeListener(PropertyChangeListener listener) {
-        support.addPropertyChangeListener(listener);
     }
 
     public void tryStartThirdTimer() {
@@ -148,10 +135,9 @@ public class ShipBuildingState extends GameState {
         
         long elapsedTime = (System.currentTimeMillis() - firstTimerStartTime) / 1000;
         long remaining = TIMER_DURATION_SECONDS - elapsedTime;
-        long result = Math.max(0, remaining);
 
 
-        return result;
+        return Math.max(0, remaining);
     }
 
     /**
@@ -164,9 +150,8 @@ public class ShipBuildingState extends GameState {
         
         long elapsedTime = (System.currentTimeMillis() - secondTimerStartTime) / 1000;
         long remaining = TIMER_DURATION_SECONDS - elapsedTime;
-        long result = Math.max(0, remaining);
 
-        return result;
+        return Math.max(0, remaining);
     }
 
     /**
@@ -179,9 +164,8 @@ public class ShipBuildingState extends GameState {
         
         long elapsedTime = (System.currentTimeMillis() - thirdTimerStartTime) / 1000;
         long remaining = TIMER_DURATION_SECONDS - elapsedTime;
-        long result = Math.max(0, remaining);
 
-        return result;
+        return Math.max(0, remaining);
     }
 
     /**
@@ -211,7 +195,6 @@ public class ShipBuildingState extends GameState {
         Component[][] matrix = ship.getShipMatrix();
         List<Point> toRemove = new ArrayList<>();
 
-        // Collect all components to check
         for (int i = 0; i < matrix.length; i++) {
             for (int j = 0; j < matrix[i].length; j++) {
                 Component component = matrix[i][j];
@@ -226,30 +209,23 @@ public class ShipBuildingState extends GameState {
         }
 
         if (!toRemove.isEmpty()) {
-            // Per il livello 1: lancia un'eccezione per indicare che ci sono errori
             if (game.getLevel() == 1) {
                 throw new IllegalArgumentException("Ship has connection errors that must be fixed!");
             }
             
-            // Per il livello 2: rimuovi il primo componente problematico - loseComponent gestisce tutto
-            Point firstProblematic = toRemove.get(0);
+            Point firstProblematic = toRemove.getFirst();
 
             List<List<Point>> problematicShipParts = ship.loseComponent(firstProblematic.x, firstProblematic.y);
 
-            // Check if there are problematic parts
             if (problematicShipParts != null && problematicShipParts.size() > 1) {
-                // Store the ship parts for this player
                 playerShipParts.put(player.getNickname(), problematicShipParts);
                 
-                // Set the flag to indicate this player needs to choose a ship part
                 playerChooseShipPart.put(player.getNickname(), true);
 
-                // Notify the player about the ship division
-                String message = String.format("Your ship has been divided into %d parts. Choose which one to keep!", 
+                String message = String.format("Your ship has been divided into %d parts. Choose which one to keep!",
                     problematicShipParts.size());
                 game.fireTuiMessage(player.getNickname() + ": " + message);
                 
-                // Force immediate snapshot update
                 game.forceSnapshotUpdate(player.getNickname(), "shipDivision");
                 
             }
@@ -263,7 +239,6 @@ public class ShipBuildingState extends GameState {
     private boolean isComponentProperlyConnected(Ship ship, int x, int y) {
         Component component = ship.getComponent(x, y);
         
-        // Controlla connessione frontale (componente sopra)
         Component frontComponent = ship.getComponent(x - 1, y);
         if (frontComponent.getId() != -1 && frontComponent.getId() != -2) {
             if (!component.getFront().checkCompatibility(frontComponent.getBack())) {
@@ -271,7 +246,6 @@ public class ShipBuildingState extends GameState {
             }
         }
         
-        // Controlla connessione destra
         Component rightComponent = ship.getComponent(x, y + 1);
         if (rightComponent.getId() != -1 && rightComponent.getId() != -2) {
             if (!component.getRight().checkCompatibility(rightComponent.getLeft())) {
@@ -279,7 +253,6 @@ public class ShipBuildingState extends GameState {
             }
         }
         
-        // Controlla connessione posteriore (componente sotto)
         Component backComponent = ship.getComponent(x + 1, y);
         if (backComponent.getId() != -1 && backComponent.getId() != -2) {
             if (!component.getBack().checkCompatibility(backComponent.getFront())) {
@@ -287,12 +260,9 @@ public class ShipBuildingState extends GameState {
             }
         }
         
-        // Controlla connessione sinistra
         Component leftComponent = ship.getComponent(x, y - 1);
         if (leftComponent.getId() != -1 && leftComponent.getId() != -2) {
-            if (!component.getLeft().checkCompatibility(leftComponent.getRight())) {
-                return false;
-            }
+            return component.getLeft().checkCompatibility(leftComponent.getRight());
         }
         
         return true;
@@ -303,7 +273,6 @@ public class ShipBuildingState extends GameState {
             return;
         }
         
-        // Verifica che l'elemento successivo esista e non sia null
         if (i + 1 < initialRanking.size() && initialRanking.get(i + 1) != null) {
             Player player = initialRanking.get(i + 1).getKey();
             if (i == 0) {
@@ -325,19 +294,15 @@ public class ShipBuildingState extends GameState {
     public void populateStateSnapshot(GameStateSnapshot snapshot) {
         long startTime = System.currentTimeMillis();
         try {
-            // Aggiorna il timestamp dello snapshot
             snapshot.setTimestamp(startTime);
             
-            // Crea il DTO specifico per ShipBuildingState
             ShipBuildingStateSnapshot shipBuildingSnapshot = new ShipBuildingStateSnapshot();
             
-            // Popola i componenti rimanenti nel deck
             if (allTheComponents != null) {
                 shipBuildingSnapshot.setComponentsCount(allTheComponents.size());
                 snapshot.setComponentsCount(allTheComponents.size());
             }
             
-            // Popola gli uncovered components
             if (uncoveredComponents != null) {
                 List<ComponentData> uncoveredData = new ArrayList<>();
                 for (org.example.Components.Component component : uncoveredComponents) {
@@ -351,20 +316,16 @@ public class ShipBuildingState extends GameState {
                 }
                 shipBuildingSnapshot.setUncoveredComponents(uncoveredData);
                 
-                // Aggiorna anche il campo legacy per compatibilità
                 snapshot.setUncoveredComponents(uncoveredData);
                 
             }
             
-            // Popola il ranking iniziale (chi è pronto)
             if (initialRanking != null) {
                 List<Integer> rankingData = new ArrayList<>();
                 List<String> playerNamesInRanking = new ArrayList<>();
                 
-                // Creiamo una mappa per associare ogni giocatore ready alla sua posizione
                 Map<String, Integer> readyPlayersWithPositions = new HashMap<>();
                 
-                // Conta i giocatori pronti filtrando i null
                 int readyCount = 0;
                 for (MutablePair<Player, Integer> playerPosition : initialRanking) {
                     if (playerPosition != null) {
@@ -377,22 +338,17 @@ public class ShipBuildingState extends GameState {
                         readyCount++;
                     }
                 }
-                
-                System.out.println("Ready players count: " + readyCount);
-                System.out.println("Ready players mapping: " + readyPlayersWithPositions);
-                
+
                 shipBuildingSnapshot.setInitialRanking(rankingData);
                 shipBuildingSnapshot.setReadyPlayersCount(readyCount);
                 shipBuildingSnapshot.setReadyPlayersPositions(readyPlayersWithPositions);
             }
             
-            // Popola le informazioni sui timer
             shipBuildingSnapshot.setSecondTimerFinished(secondTimerFinished);
             shipBuildingSnapshot.setThirdTimerStarted(thirdTimerStarted);
             shipBuildingSnapshot.setTimeOut(timeOut);
             shipBuildingSnapshot.setLevel(game.getLevel());
             
-            // Popola le informazioni sui timer rimanenti (solo per livello 2)
             if (game.getLevel() == 2) {
                 int activeTimer = getCurrentActiveTimer();
                 long firstRemaining = getFirstTimerRemainingSeconds();
@@ -406,7 +362,6 @@ public class ShipBuildingState extends GameState {
                 
             }
             
-            // Popola le informazioni sui small decks
             if (smallDecks != null) {
                 List<Integer> decksCount = new ArrayList<>();
                 for (List<org.example.AdventureCard.AdventureCard> deck : smallDecks) {
@@ -415,20 +370,16 @@ public class ShipBuildingState extends GameState {
                 shipBuildingSnapshot.setSmallDecksCount(decksCount);
             }
             
-            // Popola le informazioni sui deck visualizzati dai giocatori
             Map<Integer, String> deckOwnersSnapshot = new HashMap<>(deckOwners);
             Map<String, Integer> playerViewingDeckSnapshot = new HashMap<>(playerViewingDeck);
             Map<String, List<AdventureCardData>> playerDeckViewSnapshot = new HashMap<>();
             
-            // Conversione per playerDeckView usando i DTO
             for (Map.Entry<String, List<AdventureCard>> entry : playerDeckView.entrySet()) {
 
                 try {
                     List<AdventureCardData> cardDataList = AdventureCardDataFactory.createAdventureCardDataList(entry.getValue());
                     playerDeckViewSnapshot.put(entry.getKey(), cardDataList);
                 } catch (Exception e) {
-                    e.printStackTrace();
-                    // In caso di errore, inserisci una lista vuota
                     playerDeckViewSnapshot.put(entry.getKey(), new ArrayList<>());
                 }
             }
@@ -437,11 +388,9 @@ public class ShipBuildingState extends GameState {
             shipBuildingSnapshot.setPlayerViewingDeck(playerViewingDeckSnapshot);
             shipBuildingSnapshot.setPlayerDeckView(playerDeckViewSnapshot);
             
-            // Popola le informazioni sulla visualizzazione delle navi nemiche
             Map<String, String> playerViewingShipSnapshot = new HashMap<>(playerViewingShip);
             shipBuildingSnapshot.setPlayerViewingShip(playerViewingShipSnapshot);
             
-            // Popola le informazioni sulla modalità rimozione componenti per ogni giocatore
             Map<String, Boolean> playerRemoveMomentSnapshot = new HashMap<>();
             List<Player> connectedPlayers = game.getConnectedPlayersList();
             for (int i = 0; i < connectedPlayers.size() && i < removeMoment.size(); i++) {
@@ -451,11 +400,9 @@ public class ShipBuildingState extends GameState {
             }
             shipBuildingSnapshot.setPlayerRemoveMoment(playerRemoveMomentSnapshot);
             
-            // Popola le informazioni sulla modalità scelta parti della nave per ogni giocatore (livello 2)
             Map<String, Boolean> playerChooseShipPartSnapshot = new HashMap<>(playerChooseShipPart);
             shipBuildingSnapshot.setPlayerChooseShipPart(playerChooseShipPartSnapshot);
-            
-            // Popola le parti della nave per ogni giocatore (livello 2)
+
             Map<String, List<List<List<Integer>>>> playerShipPartsSnapshot = new HashMap<>();
             for (Map.Entry<String, List<List<Point>>> entry : playerShipParts.entrySet()) {
                 String nickname = entry.getKey();
@@ -476,17 +423,15 @@ public class ShipBuildingState extends GameState {
             }
             shipBuildingSnapshot.setPlayerShipParts(playerShipPartsSnapshot);
             
-            // Aggiunge il snapshot specifico al snapshot generale
             snapshot.setShipBuildingStateSnapshot(shipBuildingSnapshot);
-            
-            long endTime = System.currentTimeMillis();
+
+            System.currentTimeMillis();
 
         } catch (Exception e) {
             System.err.println("Errore nel popolare ShipBuildingStateSnapshot: " + e.getMessage());
-            e.printStackTrace();
         }
     }
-    
+
     @Override
     public void finishShip(Player player, int position) {
         if (game.getLevel() == 1) {
@@ -522,14 +467,11 @@ public class ShipBuildingState extends GameState {
         readyCalled = true;
         tryStartThirdTimer();
 
-        // Forza l'aggiornamento immediato degli snapshot
         game.forceSnapshotUpdate(player.getNickname(), "finishShip");
 
         if (!initialRanking.contains(null)) {
             finishState();
         }
-
-        support.firePropertyChange("playerReady", null, player);
     }
 
     public void finishState() {
@@ -539,7 +481,6 @@ public class ShipBuildingState extends GameState {
             }
         }
         
-        // Controlla se ci sono giocatori che devono ancora scegliere parti della nave
         boolean hasPlayersChoosingShipParts = false;
         for (Boolean choosingShipPart : playerChooseShipPart.values()) {
             if (choosingShipPart != null && choosingShipPart) {
@@ -549,11 +490,9 @@ public class ShipBuildingState extends GameState {
         }
         
         if (hasPlayersChoosingShipParts) {
-            // Non passare al prossimo stato se ci sono giocatori che devono scegliere parti
             return;
         }
         
-        // Filtra gli elementi null prima di passare il ranking al game
         List<MutablePair<Player, Integer>> filteredRanking = new ArrayList<>();
         for (MutablePair<Player, Integer> pair : initialRanking) {
             if (pair != null) {
@@ -596,15 +535,12 @@ public class ShipBuildingState extends GameState {
         game.notifyAllViews("playerAction", player.getNickname(), "ready", "Player is ready");
         game.notifyAllViews("shipUpdated", player.getNickname());
         
-        // Forza l'aggiornamento immediato degli snapshot
         game.forceSnapshotUpdate(player.getNickname(), "ready");
 
         if (!initialRanking.contains(null)) {
-            // Controlla tutti i giocatori per errori contemporaneamente
             List<Player> playersWithErrors = new ArrayList<>();
             List<Integer> positionsToRemove = new ArrayList<>();
             
-            // Prima fase: identifica tutti i giocatori con errori
             for (int i = 0; i < initialRanking.size(); i++) {
                 if (initialRanking.get(i) != null) {
                     try {
@@ -618,7 +554,6 @@ public class ShipBuildingState extends GameState {
             }
             
             if (!playersWithErrors.isEmpty()) {
-                // PRIMA: Imposta tutti i giocatori con errori in modalità rimozione
                 for (Player playerWithError : playersWithErrors) {
                     setPlayerRemoveMoment(playerWithError, true);
                     game.fireTuiMessage("═══════════════════════════════════════════════════════════");
@@ -630,24 +565,20 @@ public class ShipBuildingState extends GameState {
                     game.fireTuiMessage("═══════════════════════════════════════════════════════════");
                 }
                 
-                // POI: Rimuovi le posizioni in ordine inverso per non alterare gli indici
                 for (int i = positionsToRemove.size() - 1; i >= 0; i--) {
                     int position = positionsToRemove.get(i);
                     initialRanking.set(position, null);
                 }
                 
-                // Correggi il ranking dopo tutte le rimozioni
                 for (int i = 0; i < initialRanking.size(); i++) {
                     correctRanking(i);
                 }
                 
-                // Forza l'aggiornamento immediato degli snapshot per tutti i giocatori interessati
                 for (Player playerWithError : playersWithErrors) {
                     game.forceSnapshotUpdate(playerWithError.getNickname(), "shipError");
                 }
             }
 
-            // Se tutti i giocatori rimanenti sono senza errori, procedi allo stato successivo
             if (!initialRanking.contains(null)) {
                 try {
                     game.setRanking(initialRanking);
@@ -657,7 +588,6 @@ public class ShipBuildingState extends GameState {
                 }
             }
         }
-        support.firePropertyChange("playerReady", null, player);
     }
 
     @Override
@@ -694,10 +624,8 @@ public class ShipBuildingState extends GameState {
             ship.takeComponent(component);
         });
         
-        // Forza l'aggiornamento immediato degli snapshot
         game.notifyComponentsUpdated();
         game.forceSnapshotUpdate(player.getNickname(), "takeComponent");
-        support.firePropertyChange("componentTaken", null, player);
     }
 
     @Override
@@ -736,9 +664,7 @@ public class ShipBuildingState extends GameState {
             game.fireTuiMessage("Component placed successfully at (" + x + "," + y + ")");
         });
 
-        // Forza l'aggiornamento immediato degli snapshot
         game.forceSnapshotUpdate(player.getNickname(), "putComponent");
-        support.firePropertyChange("componentPlaced", null, new int[]{x, y});
     }
 
     @Override
@@ -775,9 +701,7 @@ public class ShipBuildingState extends GameState {
             book = false;
         });
 
-        // Forza l'aggiornamento immediato degli snapshot
         game.forceSnapshotUpdate(player.getNickname(), "bookComponent");
-        support.firePropertyChange("componentBooked", null, player);
     }
 
     @Override
@@ -814,10 +738,8 @@ public class ShipBuildingState extends GameState {
             game.fireTuiMessage("Component left successfully (ID: " + tookComponent.getId() + ")");
         });
 
-        // Forza l'aggiornamento immediato degli snapshot
         game.notifyComponentsUpdated();
         game.forceSnapshotUpdate(player.getNickname(), "leaveComponent");
-        support.firePropertyChange("componentLeft", null, player);
     }
 
     @Override
@@ -854,10 +776,8 @@ public class ShipBuildingState extends GameState {
             game.fireTuiMessage("Component throw successfully (ID: " + tookComponent.getId() + ")");
         });
 
-        // Forza l'aggiornamento immediato degli snapshot
         game.notifyComponentsUpdated();
         game.forceSnapshotUpdate(player.getNickname(), "throwComponent");
-        support.firePropertyChange("componentThrow", null, player);
     }
 
     @Override
@@ -888,10 +808,8 @@ public class ShipBuildingState extends GameState {
             game.fireTuiMessage("Component rotated 90° (ID: " + tookComponent.getId() + ")");
         });
 
-        // Forza l'aggiornamento immediato degli snapshot
         game.notifyComponentsUpdated();
         game.forceSnapshotUpdate(player.getNickname(), "shiftComponent");
-        support.firePropertyChange("componentRotated", null, player);
     }
 
     @Override
@@ -923,10 +841,8 @@ public class ShipBuildingState extends GameState {
             
             game.fireTuiMessage("Part of the ship choose successfully!");
             
-            // Se il livello è 2, continua con finishState per verificare se tutti hanno finito
             if (game.getLevel() == 2) {
                 
-                // Controlla se ci sono ancora giocatori che devono scegliere parti
                 boolean anyPlayerChoosingPart = playerChooseShipPart.values().stream().anyMatch(Boolean::booleanValue);
 
                 if (!anyPlayerChoosingPart) {
@@ -953,7 +869,6 @@ public class ShipBuildingState extends GameState {
             }
         }
 
-        // Controlla se il giocatore sta già visualizzando un deck
         if (playerViewingDeck.containsKey(player.getNickname())) {
             throw new IllegalStateException("You are already viewing a deck! Use 'leave deck' first.");
         }
@@ -963,26 +878,21 @@ public class ShipBuildingState extends GameState {
         if (deckIndex > 3 || deckIndex < 0)
             throw new IllegalArgumentException("Not valid index of deck!");
 
-        // Controlla se il deck è già occupato da un altro giocatore
         if (deckOwners.containsKey(deckIndex)) {
             String ownerNickname = deckOwners.get(deckIndex);
             throw new IllegalStateException("Deck " + deckIndex + " is currently being viewed by " + ownerNickname);
         }
 
-        // Assegna il deck al giocatore
         deckOwners.put(deckIndex, player.getNickname());
         playerViewingDeck.put(player.getNickname(), deckIndex);
         
-        // Crea una copia del deck per il giocatore
         List<AdventureCard> deckCopy = new ArrayList<>(smallDecks.get(deckIndex));
         playerDeckView.put(player.getNickname(), deckCopy);
 
         game.notifyAllViews("playerAction", player.getNickname(), "pickDeck", "Deck " + deckIndex + " picked and is now being viewed");
         
-        // Forza l'aggiornamento immediato degli snapshot
         game.forceSnapshotUpdate(player.getNickname(), "pickDeck");
 
-        support.firePropertyChange("deckPicked", null, deckIndex);
         return deckCopy;
     }
 
@@ -1011,12 +921,7 @@ public class ShipBuildingState extends GameState {
             throw new IllegalArgumentException("You have not taken a right component");
         }
 
-        game.processPlayerAction(player.getNickname(), "removeComponent", () -> {
-            ship.removeComponent(x, y);
-        });
-
-        // Dopo aver rimosso il componente, esci dal remove moment
-        setPlayerRemoveMoment(player, false);
+        game.processPlayerAction(player.getNickname(), "removeComponent", () -> ship.removeComponent(x, y));
 
         game.fireTuiMessage("═══════════════════════════════════════════════════════════");
         game.fireTuiMessage("✅ " + player.getNickname() + " - Component successfully removed!");
@@ -1027,11 +932,9 @@ public class ShipBuildingState extends GameState {
         game.fireTuiMessage("   • Use 'ready' when your ship is complete");
         game.fireTuiMessage("═══════════════════════════════════════════════════════════");
 
-        // Forza l'aggiornamento immediato degli snapshot
         game.notifyComponentsUpdated();
         game.notifyAllViews("shipUpdated", player.getNickname());
         game.forceSnapshotUpdate(player.getNickname(), "removeComponent");
-        support.firePropertyChange("componentRemoved", null, player);
     }
 
     /**
@@ -1049,26 +952,19 @@ public class ShipBuildingState extends GameState {
 
         String playerNickname = player.getNickname();
 
-        // Verifica se il giocatore sta effettivamente visualizzando un deck
         if (!playerViewingDeck.containsKey(playerNickname)) {
             System.out.println("You are not currently viewing any deck.");
             return;
         }
 
-        // Ottieni l'indice del deck che il giocatore stava visualizzando
         int deckIndex = playerViewingDeck.get(playerNickname);
 
-        // Rimuovi il giocatore dalla visualizzazione del deck
         playerViewingDeck.remove(playerNickname);
         playerDeckView.remove(playerNickname);
 
-        // Libera il deck
         deckOwners.remove(deckIndex);
 
         System.out.println("You have left the deck view.");
-
-        // Notifica il cambiamento dello stato per aggiornare l'interfaccia
-        support.firePropertyChange("deckViewChanged", null, playerNickname);
     }
 
     @Override
@@ -1088,7 +984,6 @@ public class ShipBuildingState extends GameState {
 
         String playerNickname = player.getNickname();
 
-        // Verifica che il giocatore target esista
         Player targetPlayer = null;
         for (Player p : game.getConnectedPlayersList()) {
             if (p.getNickname().equals(targetPlayerName)) {
@@ -1102,19 +997,14 @@ public class ShipBuildingState extends GameState {
             return;
         }
 
-        // Non permettere di visualizzare la propria nave
         if (targetPlayer.getNickname().equals(playerNickname)) {
             System.out.println("You cannot view your own ship. Use the normal interface.");
             return;
         }
 
-        // Imposta la visualizzazione della nave nemica
         playerViewingShip.put(playerNickname, targetPlayerName);
 
         System.out.println("Now viewing " + targetPlayerName + "'s ship. Use 'hide enemy ship' to return to normal view.");
-
-        // Notifica il cambiamento dello stato per aggiornare l'interfaccia
-        support.firePropertyChange("shipViewChanged", null, playerNickname);
     }
 
     @Override
@@ -1129,19 +1019,14 @@ public class ShipBuildingState extends GameState {
 
         String playerNickname = player.getNickname();
 
-        // Verifica se il giocatore sta effettivamente visualizzando una nave nemica
         if (!playerViewingShip.containsKey(playerNickname)) {
             System.out.println("You are not currently viewing any enemy ship.");
             return;
         }
 
-        // Rimuovi la visualizzazione della nave nemica
         playerViewingShip.remove(playerNickname);
 
         System.out.println("Returned to normal view.");
-
-        // Notifica il cambiamento dello stato per aggiornare l'interfaccia
-        support.firePropertyChange("shipViewChanged", null, playerNickname);
     }
 
     @Override
@@ -1178,10 +1063,7 @@ public class ShipBuildingState extends GameState {
         game.notifyAllViews("playerAction", player.getNickname(), "takeBookedComponent", "Booked component taken (Index: " + index + ", ID: " + bookedComponent.getId() + ")");
         game.notifyAllViews("shipUpdated", player.getNickname());
 
-        // Forza l'aggiornamento immediato degli snapshot
         game.forceSnapshotUpdate(player.getNickname(), "takeBookedComponent");
-        
-        support.firePropertyChange("bookedComponentTaken", null, index);
     }
 
     public boolean checkPutable(Player player, int x, int y) {
@@ -1248,9 +1130,8 @@ public class ShipBuildingState extends GameState {
             return false;
         }
 
-        // Verifica se la posizione è valida
         if (ship.getComponent(x, y).getId() != -2) {
-            return false; // La posizione deve essere Empty per poter piazzare un componente
+            return false;
         }
 
         ConnectionType front = tookComponent.getFront();
@@ -1270,7 +1151,6 @@ public class ShipBuildingState extends GameState {
 
         boolean hasValidConnection = false;
 
-        // Controlla connessione frontale
         if (frontId != -1 && frontId != -2) {
             ConnectionType frontComponentConnection = frontComponent.getBack();
             if (front.checkCompatibility(frontComponentConnection)) {
@@ -1278,7 +1158,6 @@ public class ShipBuildingState extends GameState {
             }
         }
 
-        // Controlla connessione destra
         if (rightId != -1 && rightId != -2) {
             ConnectionType rightComponentConnection = rightComponent.getLeft();
             if (right.checkCompatibility(rightComponentConnection)) {
@@ -1286,7 +1165,6 @@ public class ShipBuildingState extends GameState {
             }
         }
 
-        // Controlla connessione posteriore
         if (backId != -1 && backId != -2) {
             ConnectionType backComponentConnection = backComponent.getFront();
             if (back.checkCompatibility(backComponentConnection)) {
@@ -1294,7 +1172,6 @@ public class ShipBuildingState extends GameState {
             }
         }
 
-        // Controlla connessione sinistra
         if (leftId != -1 && leftId != -2) {
             ConnectionType leftComponentConnection = leftComponent.getRight();
             if (left.checkCompatibility(leftComponentConnection)) {
@@ -1354,7 +1231,6 @@ public class ShipBuildingState extends GameState {
         game.notifyAllViews("componentsUpdated");
         game.notifyAllViews("shipUpdated", player.getNickname());
 
-        // Forza l'aggiornamento immediato degli snapshot
         game.forceSnapshotUpdate(player.getNickname(), "takeUncoveredComponent");
 
         return "Component taken successfully!";

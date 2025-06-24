@@ -125,5 +125,8 @@ class ChooseAstronautStateTest {
         assertThrows(IllegalStateException.class, () -> chooseAstronautState.finishShip(player1, 0));
         assertThrows(IllegalStateException.class, () -> chooseAstronautState.throwComponent(player1));
         assertThrows(IllegalStateException.class, () -> chooseAstronautState.choosePartShip(player1, 0));
+        assertThrows(IllegalStateException.class, () -> chooseAstronautState.viewShip(player1, ""));
+        assertThrows(IllegalStateException.class, () -> chooseAstronautState.hideEnemyShip(player1));
+        assertThrows(IllegalStateException.class, () -> chooseAstronautState.leaveDeck(player1));
     }
 }

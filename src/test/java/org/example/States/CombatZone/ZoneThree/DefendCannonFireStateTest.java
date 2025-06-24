@@ -122,6 +122,8 @@ class DefendCannonFireStateTest {
         assertThrows(IllegalStateException.class, () -> defendCannonFireState.takeComponent(player1));
         assertThrows(IllegalStateException.class, () -> defendCannonFireState.throwComponent(player1));
         assertThrows(IllegalStateException.class, () -> defendCannonFireState.choosePartShip(player1, 0));
+        assertThrows(IllegalStateException.class, () -> defendCannonFireState.viewShip(player1, ""));
+        assertThrows(IllegalStateException.class, () -> defendCannonFireState.hideEnemyShip(player1));
+        assertThrows(IllegalStateException.class, () -> defendCannonFireState.leaveDeck(player1));
     }
-
 }

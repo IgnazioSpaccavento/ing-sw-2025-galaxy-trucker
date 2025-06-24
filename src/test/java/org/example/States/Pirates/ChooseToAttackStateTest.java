@@ -95,5 +95,8 @@ public class ChooseToAttackStateTest {
         assertThrows(IllegalStateException.class, () -> state.throwDices(player));
         assertThrows(IllegalStateException.class, () -> state.throwComponent(player));
         assertThrows(IllegalStateException.class, () -> state.choosePartShip(player, 0));
+        assertThrows(IllegalStateException.class, () -> state.viewShip(player, ""));
+        assertThrows(IllegalStateException.class, () -> state.hideEnemyShip(player));
+        assertThrows(IllegalStateException.class, () -> state.leaveDeck(player));
     }
 }

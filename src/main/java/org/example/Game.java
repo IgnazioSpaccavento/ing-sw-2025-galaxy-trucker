@@ -19,6 +19,7 @@ import org.example.Components.Component;
 import org.example.DataStructures.MutablePair;
 import org.example.GameStartHelpers.SetGame;
 import org.example.Network.Client.VirtualView;
+import org.example.States.EndGameState;
 import org.example.States.NoActionState;
 import org.example.States.ShipBuildingState;
 import org.json.simple.parser.ParseException;
@@ -268,6 +269,9 @@ public class Game {
                     if (ranking.getFirst().getValue() - ranking.get(i).getValue() >= num) {
                         lostPlayer(player);
                         ranking.remove(getPlayerIndex(player));
+                        if (ranking.isEmpty()) {
+                            setNewGameState(new EndGameState(this));
+                        }
                         break;
                     }
                 }
@@ -290,6 +294,8 @@ public class Game {
             }
         }
         ranking.sort(Comparator.comparing(MutablePair<Player, Integer>::getValue).reversed());
+
+        //devo fare il controllo anche qua se un bro è superato
 
         notifyAllViews("refresh");
     }
@@ -315,6 +321,9 @@ public class Game {
                     if (ranking.get(i).getValue() - ranking.get(indexOfPlayer).getValue() >= num) {
                         lostPlayer(player);
                         ranking.remove(getPlayerIndex(player));
+                        if (ranking.isEmpty()) {
+                            setNewGameState(new EndGameState(this));
+                        }
                         break;
                     }
                 }
@@ -346,14 +355,6 @@ public class Game {
 
     public Color getFirstAvailableColor(){
         return this.colors.pop();
-    }
-
-    public Color getSpecificColor(Color color) {
-        if (colors.contains(color)) {
-            colors.remove(color);
-            return color;
-        }
-        return null;
     }
 
     public Player getMinAstronautPlayer() {
@@ -471,6 +472,9 @@ public class Game {
             }
         }
         ranking.removeAll(playersToRemove);
+        if (ranking.isEmpty()) {
+            setNewGameState(new EndGameState(this));
+        }
     }
 
     public void lostPlayer(Player player) {

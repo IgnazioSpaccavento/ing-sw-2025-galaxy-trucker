@@ -179,5 +179,8 @@ class DeclareCannonStateTest {
         assertThrows(IllegalStateException.class, () -> declareCannonState.throwDices(player1));
         assertThrows(IllegalStateException.class, () -> declareCannonState.throwComponent(player1));
         assertThrows(IllegalStateException.class, () -> declareCannonState.choosePartShip(player1, 0));
+        assertThrows(IllegalStateException.class, () -> declareCannonState.viewShip(player1, ""));
+        assertThrows(IllegalStateException.class, () -> declareCannonState.hideEnemyShip(player1));
+        assertThrows(IllegalStateException.class, () -> declareCannonState.leaveDeck(player1));
     }
 }

@@ -12,6 +12,7 @@ import org.example.EnumerationType.Dimension;
 import org.example.EnumerationType.Direction;
 import org.example.Game;
 import org.example.Player;
+import org.example.Network.DTO.GameStateSnapshot;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -107,5 +108,15 @@ class DrawCardStateTest {
         assertThrows(IllegalStateException.class, () -> state.throwDices(player));
         assertThrows(IllegalStateException.class, () -> state.throwComponent(player));
         assertThrows(IllegalStateException.class, () -> state.choosePartShip(player, 0));
+        assertThrows(IllegalStateException.class, () -> state.viewShip(player, ""));
+        assertThrows(IllegalStateException.class, () -> state.hideEnemyShip(player));
+        assertThrows(IllegalStateException.class, () -> state.leaveDeck(player));
+    }
+
+    @Test
+    void testPopulateStateSnapshot() {
+        GameStateSnapshot snapshot = new GameStateSnapshot();
+        state.populateStateSnapshot(snapshot);
+        assertEquals(game.getRanking(), snapshot.getRanking());
     }
 }

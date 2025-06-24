@@ -15,6 +15,9 @@ import java.util.List;
 import static org.example.EnumerationType.ConnectionType.*;
 import static org.junit.jupiter.api.Assertions.*;
 
+import org.example.Network.DTO.GameStateSnapshot;
+import org.example.Network.DTO.PopulateShipStateSnapshot;
+
 public class PopulateShipStateTest {
     private Game game;
     private PopulateShipState state;
@@ -123,5 +126,24 @@ public class PopulateShipStateTest {
         assertThrows(IllegalStateException.class, () -> state.takeBookedComponent(player, 0));
         assertThrows(IllegalStateException.class, () -> state.takeUncoveredComponent(player, 0));
         assertThrows(IllegalStateException.class, () -> state.throwDices(player));
+        assertThrows(IllegalStateException.class, () -> state.viewShip(player, ""));
+        assertThrows(IllegalStateException.class, () -> state.hideEnemyShip(player));
+        assertThrows(IllegalStateException.class, () -> state.leaveDeck(player));
+    }
+
+    @Test
+    void testPopulateStateSnapshot() {
+        GameStateSnapshot snapshot = new GameStateSnapshot();
+        state.ready(player);
+        state.ready(player2);
+        state.populateStateSnapshot(snapshot);
+
+        PopulateShipStateSnapshot popSnap = snapshot.getPopulateShipStateSnapshot();
+        assertNotNull(popSnap);
+        assertEquals(2, popSnap.getNumPlayersReady());
+        assertEquals(2, popSnap.getTotalPlayers());
+        assertTrue(popSnap.isPhaseCompleted());
+        assertTrue(popSnap.getPlayersReady().contains(player.getNickname()));
+        assertTrue(popSnap.getPlayersReady().contains(player2.getNickname()));
     }
 }

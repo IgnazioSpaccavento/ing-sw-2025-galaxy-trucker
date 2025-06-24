@@ -199,5 +199,8 @@ class DeclareEnginePowerStateTest {
         assertThrows(IllegalStateException.class, () -> declareEnginePowerState.throwDices(player1));
         assertThrows(IllegalStateException.class, () -> declareEnginePowerState.throwComponent(player1));
         assertThrows(IllegalStateException.class, () -> declareEnginePowerState.choosePartShip(player1, 0));
+        assertThrows(IllegalStateException.class, () -> declareEnginePowerState.viewShip(player1, ""));
+        assertThrows(IllegalStateException.class, () -> declareEnginePowerState.hideEnemyShip(player1));
+        assertThrows(IllegalStateException.class, () -> declareEnginePowerState.leaveDeck(player1));
     }
 }

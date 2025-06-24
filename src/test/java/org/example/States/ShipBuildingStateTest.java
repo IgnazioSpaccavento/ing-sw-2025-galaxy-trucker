@@ -19,6 +19,9 @@ import java.util.Stack;
 import static org.example.EnumerationType.ConnectionType.*;
 import static org.junit.jupiter.api.Assertions.*;
 
+import org.example.Network.DTO.GameStateSnapshot;
+import org.example.Network.DTO.ShipBuildingStateSnapshot;
+
 public class ShipBuildingStateTest {
     private Game game;
     private Game game2;
@@ -471,5 +474,17 @@ public class ShipBuildingStateTest {
         assertThrows(IllegalStateException.class, () -> state.removeBattery(player, null));
         assertThrows(IllegalStateException.class, () -> state.removeCargo(player, Color.GREEN, null));
         assertThrows(IllegalStateException.class, () -> state.throwDices(player));
+
+    }
+
+    @Test
+    void testPopulateStateSnapshot() {
+        GameStateSnapshot snapshot = new GameStateSnapshot();
+        state.populateStateSnapshot(snapshot);
+
+        ShipBuildingStateSnapshot shipSnap = snapshot.getShipBuildingStateSnapshot();
+        assertNotNull(shipSnap);
+        assertEquals(state.getAllComponents().size(), shipSnap.getComponentsCount());
+        // Puoi aggiungere altre asserzioni su uncoveredComponents, ranking, ecc.
     }
 }

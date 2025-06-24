@@ -3,10 +3,8 @@ package org.example.View.TUI;
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
 
-import org.example.AdventureCard.Epidemic;
 import org.example.Game;
 import org.example.Player;
-import org.example.View.TUI.AdventureCardViews.EpidemicTUIView;
 import org.example.View.TUI.StateViews.*;
 import org.jline.terminal.Terminal;
 
@@ -422,8 +420,6 @@ public class TUIRenderer {
      * Crea l'istanza StateView appropriata per lo stato corrente
      */
     private StateTUIView createStateView(String stateName) {
-        int width = screenBuffer.getWidth();
-        int height = screenBuffer.getHeight() - 4;
 
         switch (stateName) {
             case "Ship Building":
@@ -589,7 +585,7 @@ public class TUIRenderer {
 
             case "Remove Astronaut":
                 RemoveAstronautStateTUIView removeAstronautView = new RemoveAstronautStateTUIView(game);
-                    if (serverSnapshot != null) {
+                if (serverSnapshot != null) {
                     removeAstronautView.setGameSnapshot(serverSnapshot);
                 }
                 return removeAstronautView;
@@ -644,16 +640,16 @@ public class TUIRenderer {
                 return starDustView;
 
             default:
-            return new StateTUIView() {
-                @Override
-                public void render(TUIScreenBuffer buffer, Player player, int startY, int maxHeight) {
-                    buffer.writeString(2, startY, "No specific TUI view for state: " + stateName, TUIRenderer.COLOR_RED);
-                }
-                @Override
-                public String renderAvailableCommands() { return "No commands for this state."; }
-                @Override
-                public String getStateTitle() { return "Unknown State"; }
-            };
+                return new StateTUIView() {
+                    @Override
+                    public void render(TUIScreenBuffer buffer, Player player, int startY, int maxHeight) {
+                        buffer.writeString(2, startY, "No specific TUI view for state: " + stateName, TUIRenderer.COLOR_RED);
+                    }
+                    @Override
+                    public String renderAvailableCommands() { return "No commands for this state."; }
+                    @Override
+                    public String getStateTitle() { return "Unknown State"; }
+                };
         }
     }
 

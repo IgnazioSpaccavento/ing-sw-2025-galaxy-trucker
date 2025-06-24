@@ -433,5 +433,8 @@ public class DefendSmallMeteorTest {
         assertThrows(IllegalStateException.class, () -> state.takeUncoveredComponent(player1, 0));
         assertThrows(IllegalStateException.class, () -> state.throwDices(player1));
         assertThrows(IllegalStateException.class, () -> state.throwComponent(player1));
+        assertThrows(IllegalStateException.class, () -> state.viewShip(player1, ""));
+        assertThrows(IllegalStateException.class, () -> state.hideEnemyShip(player1));
+        assertThrows(IllegalStateException.class, () -> state.leaveDeck(player1));
     }
 }
