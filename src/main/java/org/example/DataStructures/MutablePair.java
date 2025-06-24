@@ -1,8 +1,10 @@
 package org.example.DataStructures;
 
 import java.util.*;
+import java.io.Serializable;
 
-public class MutablePair<K, V> {
+public class MutablePair<K, V> implements Serializable {
+    private static final long serialVersionUID = 1L;
     private final K key;
     private V value;
 

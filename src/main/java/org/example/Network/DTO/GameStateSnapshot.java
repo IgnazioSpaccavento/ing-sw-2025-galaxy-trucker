@@ -1,6 +1,8 @@
 package org.example.Network.DTO;
 
+import org.example.DataStructures.MutablePair;
 import org.example.Network.DTO.Component.ComponentData;
+import org.example.Player;
 
 import java.io.Serializable;
 import java.util.Map;
@@ -41,6 +43,26 @@ public class GameStateSnapshot implements Serializable {
     private AdventureCardData openSpaceCard;
     private AdventureCardData epidemicCard;
     private AdventureCardData starDustCard;
+
+    private Double cannonPower;
+    private Player currentPlayer;
+    private List<MutablePair<Player, Integer>> ranking;
+
+    public Double getCannonPower(){
+        return cannonPower;
+    }
+    public void setCannonPower(Double cannonPower){this.cannonPower = cannonPower;}
+
+    public Player getCurrentPlayer(){
+        return currentPlayer;
+    }
+    public void setCurrentPlayer(Player currentPlayer){this.currentPlayer = currentPlayer;}
+
+    public List<MutablePair<Player, Integer>> getRanking(){
+        return ranking;
+    }
+    public void setRanking(List<MutablePair<Player, Integer>> ranking){this.ranking = ranking;}
+
 
     public GameStateSnapshot() {
         this.otherPlayersShips = new HashMap<>();
@@ -335,6 +357,3 @@ public class GameStateSnapshot implements Serializable {
                 '}';
     }
 }
-
-
-

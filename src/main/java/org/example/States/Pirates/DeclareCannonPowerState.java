@@ -195,21 +195,25 @@ public class DeclareCannonPowerState extends PiratesState{
             snapshot.setTimestamp(startTime);
 
             // Set the current player as lastActionPlayer
-            Player currentPlayerObj = getCurrentPlayerObject();
-            if (currentPlayerObj != null) {
-                snapshot.setLastActionPlayer(currentPlayerObj.getNickname());
-            }
+//            Player currentPlayerObj = getCurrentPlayerObject();
+//            if (currentPlayerObj != null) {
+//                snapshot.setLastActionPlayer(currentPlayerObj.getNickname());
+//            }
 
             if (card != null) {
                 AdventureCardData cardData = AdventureCardDataFactory.createAdventureCardData(card);
+                cardData.getCardSpecificData().put("currentCannonPower", this.cannonPower);
                 snapshot.setPiratesCard(cardData);
             }
+            snapshot.setCannonPower(cannonPower);
+            snapshot.setCurrentPlayer(game.getRanking().get(currentPlayer).getKey());
+            snapshot.setRanking(game.getRanking());
 
             long endTime = System.currentTimeMillis();
-            System.out.println("SERVER: DeclareCannonPowerState (Pirates) snapshot populated in " + (endTime - startTime) + "ms");
+            System.out.println("SERVER: DeclareCannonPowerState snapshot populated in " + (endTime - startTime) + "ms");
 
         } catch (Exception e) {
-            System.err.println("Errore nel popolare DeclareCannonPowerState (Pirates) snapshot: " + e.getMessage());
+            System.err.println("Errore nel popolare DeclareCannonPowerState snapshot: " + e.getMessage());
             e.printStackTrace();
         }
     }

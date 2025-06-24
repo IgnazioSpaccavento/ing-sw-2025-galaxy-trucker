@@ -14,6 +14,6 @@ public class DeclareDoubleCannonRequest extends ClientRequest{
     }
     @Override
     public void handle(ServerManager server) throws RemoteException {
-
+        server.declareDoubleCannon(nickname, x, y);
     }
 }
