@@ -33,8 +33,6 @@ public class AbandonedStation extends AdventureCard {
 
     @Override
     public void playCard(Game game) {
-        System.out.println("entrato in abbandoned station!!!!");
-        System.out.println(game.getRanking());
         this.game = game;
 
         for(int i = 0; i < game.getRanking().size(); i++)
@@ -68,8 +66,7 @@ public class AbandonedStation extends AdventureCard {
         Map<String, Object> specificData = new HashMap<>();
         specificData.put("neededAstros", this.neededAstros);
         specificData.put("lostDays", this.lostDays);
-        
-        // Converte la lista di colori in una rappresentazione serializzabile
+
         List<String> cargoNames = new ArrayList<>();
         for (Color color : this.cargos) {
             cargoNames.add(color.toString());

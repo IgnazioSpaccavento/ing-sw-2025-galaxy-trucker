@@ -2,10 +2,7 @@ package org.example.GameStartHelpers;
 
 import java.awt.Color;
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.Stack;
+import java.util.*;
 
 import org.example.AdventureCard.AbandonedShip;
 import org.example.AdventureCard.AbandonedStation;
@@ -35,6 +32,9 @@ import org.example.EnumerationType.Dimension;
 import org.example.EnumerationType.Direction;
 import org.example.Game;
 import org.json.simple.parser.ParseException;
+
+import static java.awt.Color.blue;
+import static java.awt.Color.red;
 
 /**
  * Responsible for loading and managing all game components and adventure cards.
@@ -111,6 +111,11 @@ public class SetGame {
 //        loadMyCards();
 //        loadAbandonedShip();
         loadAbandonedStation();
+//        loadPlanets();
+    }
+
+    private void loadPlanets(){
+
     }
 
     private void loadAbandonedStation(){

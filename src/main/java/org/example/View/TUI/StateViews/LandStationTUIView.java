@@ -14,6 +14,7 @@ import org.example.AdventureCard.AbandonedStation;
 import org.example.Network.DTO.AdventureCardData;
 
 import java.awt.*;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -86,7 +87,7 @@ public class LandStationTUIView implements StateTUIView {
             ry += 12;
         }
 
-        ry++;
+        ry += 5;
         buffer.writeString(rightCol, ry++, "💡 Available Commands:", TUIRenderer.COLOR_BRIGHT_CYAN);
         String[] commands = renderAvailableCommands().split("\\r?\\n");
         for (String command : commands) {
@@ -98,238 +99,38 @@ public class LandStationTUIView implements StateTUIView {
 
         // Enhanced persistent information display
         if (gameSnapshot != null) {
-            String statusMsg = getLandingStatusMessage(player);
-            if (!statusMsg.isEmpty()) {
-                buffer.writeString(rightCol, ry++, statusMsg, TUIRenderer.COLOR_BRIGHT_CYAN);
-                ry++;
-            }
-
-            ry = renderStationLandingInfo(buffer, rightCol, ry, maxY, player);
-
-            // Add recent actions for persistence
-            ry = renderRecentActions(buffer, rightCol, ry, maxY);
+            renderLandingStatusMessage(buffer, player, rightCol, ry++);
         }
     }
 
-    private String getLandingStatusMessage(Player player) {
-        if (gameSnapshot == null) return "";
+    private void renderLandingStatusMessage(TUIScreenBuffer buffer, Player player, int currX, int currY) {
+        List<String> enoughAstroPlayers = gameSnapshot.getEnoughAstroPlayers();
+        List<Player> passedPlayers = gameSnapshot.getPlayersWhoPassed();
+        List<String> passedNicknames = new ArrayList<>();
+        String currentPlayer = gameSnapshot.getCurrentPlayer().getNickname();
+        String terminalPlayer = player.getNickname();
 
-        try {
-            int playerIndex = getPlayerIndex(player);
-            int currentTurn = gameSnapshot.getCurrentPlayerTurn();
-            int landingPlayer = gameSnapshot.getLandingPlayer();
+        for(int i = 0; i < passedPlayers.size(); i++)
+            passedNicknames.add(passedPlayers.get(i).getNickname());
 
-            if (landingPlayer != -1) {
-                Player landingPlayerObj = getPlayerByIndex(landingPlayer);
-                if (landingPlayerObj != null) {
-                    if (landingPlayerObj.getNickname().equals(player.getNickname())) {
-                        return "✅ You have landed at the station!";
-                    } else {
-                        return String.format("✅ %s has landed at the station!", landingPlayerObj.getNickname());
-                    }
-                }
-            }
-
-            if (currentTurn == -1) {
-                return "✅ Station landing phase completed!";
-            }
-
-            if (currentTurn == playerIndex) {
-                return "🚀 YOUR TURN: Choose to land at the station or pass!";
-            } else {
-                Player currentPlayerObj = getPlayerByIndex(currentTurn);
-                if (currentPlayerObj != null) {
-                    return String.format("⏳ WAITING: %s's turn to decide", currentPlayerObj.getNickname());
-                }
-            }
-        } catch (Exception e) {
-            return "🏭 Station docking available...";
+        if(currentPlayer.equals(terminalPlayer)){
+            buffer.writeString(currX, currY++, "🚀 Do you want to land on the station?", TUIRenderer.COLOR_BRIGHT_CYAN);
+            currY++;
+        }
+        else if(passedPlayers.contains(terminalPlayer)){
+            buffer.writeString(currX, currY++, "❌ You've already passed", TUIRenderer.COLOR_BRIGHT_CYAN);
+            currY++;
+        }
+        else if(!enoughAstroPlayers.contains(terminalPlayer)){
+            buffer.writeString(currX, currY++, "❌ You don't have enough astros", TUIRenderer.COLOR_BRIGHT_CYAN);
+            currY++;
         }
 
-        return "";
-    }
-
-    private int renderStationLandingInfo(TUIScreenBuffer buffer, int startX, int currentY, int maxY, Player player) {
-        if (currentY >= maxY - 10) return currentY;
-
-        buffer.writeString(startX, currentY++, "🏭 Abandoned Station Landing:", TUIRenderer.COLOR_BRIGHT_PURPLE);
-        currentY++;
-
-        // Informazioni sulla stazione
-        if (card != null) {
-            buffer.writeString(startX + 2, currentY++, "📋 Station Requirements:", TUIRenderer.COLOR_CYAN);
-            buffer.writeString(startX + 4, currentY++, String.format("Required Astronauts: %d", card.getNeededAstros()), TUIRenderer.COLOR_WHITE);
-            buffer.writeString(startX + 4, currentY++, String.format("Days Lost if Landing: %d", card.getLostDays()), TUIRenderer.COLOR_WHITE);
-            currentY++;
-
-            // Ricompense disponibili
-            if (card.getCargoList() != null && !card.getCargoList().isEmpty()) {
-                buffer.writeString(startX + 2, currentY++, "🎁 Available Rewards:", TUIRenderer.COLOR_CYAN);
-                for (int i = 0; i < card.getCargoList().size() && currentY < maxY - 3; i++) {
-                    String cargoColor = getColorName(card.getCargoList().get(i));
-                    buffer.writeString(startX + 4, currentY++, String.format("• %s Cargo", cargoColor), getColorCode(card.getCargoList().get(i)));
-                }
-                currentY++;
-            }
+        int landingIndex = gameSnapshot.getLandingPlayer();
+        if(landingIndex == -1){
+            buffer.writeString(currX, currY++, String.format("💭 %s is choosing..", currentPlayer), TUIRenderer.COLOR_BRIGHT_CYAN);
+            currY++;
         }
-
-        // Stato del giocatore corrente
-        currentY = renderPlayerLandingStatus(buffer, startX, currentY, maxY, player);
-
-        // Coda giocatori - PERSISTENT DISPLAY
-        if (currentY < maxY - 3) {
-            currentY = renderPlayerQueue(buffer, startX, currentY, maxY);
-        }
-
-        return currentY + 1;
-    }
-
-    private int renderPlayerLandingStatus(TUIScreenBuffer buffer, int startX, int currentY, int maxY, Player player) {
-        if (currentY >= maxY - 8) return currentY;
-
-        buffer.writeString(startX + 2, currentY++, "👨‍🚀 Your Landing Status:", TUIRenderer.COLOR_CYAN);
-
-        // Conta astronauti disponibili
-        List<MutablePair<Component, Point>> cabins = player.getShip().getComponentType(Cabine.class);
-        int availableAstronauts = 0;
-        for (MutablePair<Component, Point> cabinPair : cabins) {
-            Cabine cabin = (Cabine) cabinPair.getKey();
-            availableAstronauts += cabin.getNumAstronauts();
-        }
-
-        buffer.writeString(startX + 4, currentY++, String.format("Available Astronauts: %d", availableAstronauts), TUIRenderer.COLOR_WHITE);
-
-        if (card != null) {
-            boolean canLand = availableAstronauts >= card.getNeededAstros();
-            String eligibilityText = canLand ? "✅ ELIGIBLE to land" : "❌ NOT ENOUGH astronauts";
-            String eligibilityColor = canLand ? TUIRenderer.COLOR_BRIGHT_GREEN : TUIRenderer.COLOR_BRIGHT_RED;
-            buffer.writeString(startX + 4, currentY++, eligibilityText, eligibilityColor);
-
-            // Show turn information persistently
-            int playerIndex = getPlayerIndex(player);
-            int currentTurn = gameSnapshot.getCurrentPlayerTurn();
-
-            if (currentTurn == playerIndex) {
-                buffer.writeString(startX + 4, currentY++, "🚀 YOUR TURN!", TUIRenderer.COLOR_BRIGHT_GREEN);
-                if (canLand) {
-                    buffer.writeString(startX + 4, currentY++, "• Use 'ready' to land at the station", TUIRenderer.COLOR_GREEN);
-                    buffer.writeString(startX + 4, currentY++, "• Use 'pass' to skip this station", TUIRenderer.COLOR_YELLOW);
-                } else {
-                    buffer.writeString(startX + 4, currentY++, String.format("• Need %d more astronauts", card.getNeededAstros() - availableAstronauts), TUIRenderer.COLOR_RED);
-                    buffer.writeString(startX + 4, currentY++, "• Use 'pass' to skip this station", TUIRenderer.COLOR_YELLOW);
-                }
-            } else {
-                Player currentPlayerObj = getPlayerByIndex(currentTurn);
-                if (currentPlayerObj != null) {
-                    buffer.writeString(startX + 4, currentY++, String.format("⏳ %s's turn", currentPlayerObj.getNickname()), TUIRenderer.COLOR_YELLOW);
-                }
-                buffer.writeString(startX + 4, currentY++, "• Wait for your turn", TUIRenderer.COLOR_BRIGHT_BLACK);
-            }
-        }
-
-        return currentY + 1;
-    }
-
-    private int renderPlayerQueue(TUIScreenBuffer buffer, int startX, int currentY, int maxY) {
-        if (currentY >= maxY - 5 || gameSnapshot == null) return currentY;
-
-        List<Integer> queue = gameSnapshot.getEnoughAstroPlayers();
-        if (queue == null || queue.isEmpty()) {
-            buffer.writeString(startX + 2, currentY++, "🏁 All eligible players have decided", TUIRenderer.COLOR_BRIGHT_GREEN);
-            return currentY;
-        }
-
-        buffer.writeString(startX + 2, currentY++, "📋 Landing Queue:", TUIRenderer.COLOR_CYAN);
-        currentY++;
-
-        int maxToShow = Math.min(queue.size(), Math.min(5, maxY - currentY - 2));
-
-        for (int i = 0; i < maxToShow; i++) {
-            int playerIndex = queue.get(i);
-            Player queuePlayer = getPlayerByIndex(playerIndex);
-            if (queuePlayer != null) {
-                String playerName = queuePlayer.getNickname();
-                String prefix = (i == 0) ? "→ " : "  ";
-                String status = (i == 0) ? " (Current Turn)" : "";
-                String color = (i == 0) ? TUIRenderer.COLOR_BRIGHT_YELLOW : TUIRenderer.COLOR_WHITE;
-
-                buffer.writeString(startX + 4, currentY++, String.format("%s%d. %s%s", prefix, i + 1, playerName, status), color);
-            }
-        }
-
-        if (queue.size() > maxToShow) {
-            buffer.writeString(startX + 4, currentY++, String.format("  ... and %d more players", queue.size() - maxToShow), TUIRenderer.COLOR_BRIGHT_BLACK);
-        }
-
-        return currentY;
-    }
-
-    private int renderRecentActions(TUIScreenBuffer buffer, int startX, int currentY, int maxY) {
-        if (currentY >= maxY - 4 || gameSnapshot == null) return currentY;
-
-        String lastAction = gameSnapshot.getLastAction();
-        String lastActionPlayer = gameSnapshot.getLastActionPlayer();
-
-        if (lastAction != null && lastActionPlayer != null) {
-            buffer.writeString(startX, currentY++, "📝 Recent Action:", TUIRenderer.COLOR_BRIGHT_CYAN);
-            String actionText = "";
-            switch (lastAction) {
-                case "landAtStation":
-                    actionText = String.format("%s landed at the station!", lastActionPlayer);
-                    buffer.writeString(startX + 2, currentY++, actionText, TUIRenderer.COLOR_BRIGHT_GREEN);
-                    break;
-                case "skipStation":
-                    actionText = String.format("%s skipped the station", lastActionPlayer);
-                    buffer.writeString(startX + 2, currentY++, actionText, TUIRenderer.COLOR_YELLOW);
-                    break;
-                default:
-                    actionText = String.format("%s: %s", lastActionPlayer, lastAction);
-                    buffer.writeString(startX + 2, currentY++, actionText, TUIRenderer.COLOR_WHITE);
-            }
-        }
-
-        return currentY + 1;
-    }
-
-    // Helper methods to get player information from game
-    private int getPlayerIndex(Player player) {
-        List<Player> players = game.getPlayers();
-        for (int i = 0; i < players.size(); i++) {
-            if (players.get(i).getNickname().equals(player.getNickname())) {
-                return i;
-            }
-        }
-        return -1;
-    }
-
-    private Player getPlayerByIndex(int index) {
-        List<Player> players = game.getPlayers();
-        if (index >= 0 && index < players.size()) {
-            return players.get(index);
-        }
-        return null;
-    }
-
-    private String getColorName(Color color) {
-        if (color.equals(Color.RED)) return "Red";
-        if (color.equals(Color.BLUE)) return "Blue";
-        if (color.equals(Color.GREEN)) return "Green";
-        if (color.equals(Color.YELLOW)) return "Yellow";
-        if (color.equals(Color.MAGENTA)) return "Purple";
-        if (color.equals(Color.CYAN)) return "Cyan";
-        if (color.equals(Color.ORANGE)) return "Orange";
-        if (color.equals(Color.PINK)) return "Pink";
-        return "Unknown";
-    }
-
-    private String getColorCode(Color color) {
-        if (color.equals(Color.RED)) return TUIRenderer.COLOR_RED;
-        if (color.equals(Color.BLUE)) return TUIRenderer.COLOR_BLUE;
-        if (color.equals(Color.GREEN)) return TUIRenderer.COLOR_GREEN;
-        if (color.equals(Color.YELLOW)) return TUIRenderer.COLOR_YELLOW;
-        if (color.equals(Color.MAGENTA)) return TUIRenderer.COLOR_PURPLE;
-        if (color.equals(Color.CYAN)) return TUIRenderer.COLOR_CYAN;
-        return TUIRenderer.COLOR_WHITE;
     }
 
     private AbandonedStation renderCardFromSnapshot(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY) {
@@ -366,6 +167,6 @@ public class LandStationTUIView implements StateTUIView {
 
     @Override
     public String getStateTitle() {
-        return "🏭 LAND STATION - Dock at the abandoned station! 🏭";
+        return "🏭 LAND STATION - Loot the abandoned station! 🏭";
     }
 }
