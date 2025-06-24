@@ -259,7 +259,8 @@ public class DeclareCannonState extends CombatZoneState {
     }
 
     public double getPlayerPower(Player player) {
-        return power.getOrDefault(player, 0.0);
+        Double powerValue = power.get(player);
+        return powerValue != null ? powerValue.doubleValue() : 0.0;
     }
 
     public List<DoubleCannon> getPlayerCannons(Player player) {

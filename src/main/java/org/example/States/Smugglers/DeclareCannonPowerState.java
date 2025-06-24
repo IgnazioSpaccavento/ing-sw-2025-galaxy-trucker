@@ -183,7 +183,7 @@ public class DeclareCannonPowerState extends SmugglersState {
     }
 
     public double getCannonPower() {
-        return this.cannonPower;
+        return cannonPower;
     }
 
     public int getCannonPowerEnemy() {
