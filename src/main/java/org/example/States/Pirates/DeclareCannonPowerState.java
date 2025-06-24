@@ -194,12 +194,6 @@ public class DeclareCannonPowerState extends PiratesState{
         try {
             snapshot.setTimestamp(startTime);
 
-            // Set the current player as lastActionPlayer
-//            Player currentPlayerObj = getCurrentPlayerObject();
-//            if (currentPlayerObj != null) {
-//                snapshot.setLastActionPlayer(currentPlayerObj.getNickname());
-//            }
-
             if (card != null) {
                 AdventureCardData cardData = AdventureCardDataFactory.createAdventureCardData(card);
                 cardData.getCardSpecificData().put("currentCannonPower", this.cannonPower);
@@ -210,13 +204,10 @@ public class DeclareCannonPowerState extends PiratesState{
             snapshot.setCurrentPlayer(game.getRanking().get(currentPlayer).getKey());
             snapshot.setRanking(game.getRanking());
             snapshot.setCurrentPlayerIndex(currentPlayer);
-
-            long endTime = System.currentTimeMillis();
-            System.out.println("SERVER: DeclareCannonPowerState snapshot populated in " + (endTime - startTime) + "ms");
+            snapshot.setEnemyPower(cannonPowerEnemy);
 
         } catch (Exception e) {
-            System.err.println("Errore nel popolare DeclareCannonPowerState snapshot: " + e.getMessage());
-            e.printStackTrace();
+            System.err.println("Error populating DeclareCannonPowerState snapshot: " + e.getMessage());
         }
     }
 
@@ -239,9 +230,6 @@ public class DeclareCannonPowerState extends PiratesState{
         return card;
     }
 
-    public int getCannonPowerEnemy() {
-        return cannonPowerEnemy;
-    }
 
     public List<MutablePair<BatteryComponent, Integer>> getBatteries() {
         return new ArrayList<>(batteries);

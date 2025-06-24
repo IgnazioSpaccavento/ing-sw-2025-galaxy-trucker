@@ -41,8 +41,6 @@ public class Pirates extends AdventureCard {
 
     @Override
     public void playCard(Game game) {
-        System.out.println("entrato in pirates!!!!");
-        System.out.println(game.getRanking());
         this.game = game;
         phases.add(new DeclareCannonPowerState(game, this, currentPlayer, cannonStrength));
         phases.add(new ChooseToAttackState(game, this, currentPlayer, lostDays, credit));

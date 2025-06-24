@@ -18,10 +18,7 @@ import org.example.Components.DoubleCannon;
 import org.example.Components.DoubleEngine;
 import org.example.Components.Shield;
 import org.example.DataStructures.MutablePair;
-import static org.example.EnumerationType.Direction.BACK;
-import static org.example.EnumerationType.Direction.FRONT;
-import static org.example.EnumerationType.Direction.LEFT;
-import static org.example.EnumerationType.Direction.RIGHT;
+
 import org.example.Game;
 import org.example.Network.DTO.AdventureCardData;
 import org.example.Network.DTO.AdventureCardDataFactory;
@@ -36,6 +33,9 @@ public class SmallCannonFireState extends PiratesState{
     private List<List<Point>> shipPart;
     private boolean chooseShipPart = false;
     private int lostDays;
+
+    int diceResult;
+    boolean needsThrown = true;
 
     public SmallCannonFireState(Game game, Pirates card, int currentPlayer, CannonFire cannonFire) {
         super(game);
@@ -61,13 +61,14 @@ public class SmallCannonFireState extends PiratesState{
         game.processPlayerAction(player.getNickname(), "throwDices", () -> {
             if(card.getDices() == 0) {
                 Random rand = new Random();
-                card.setDices(rand.nextInt(6) + 1);
+                diceResult = rand.nextInt(6) + 1;
+                card.setDices(diceResult);
+                needsThrown = false;
                 game.fireTuiMessage(player.getNickname() + " rolled: " + card.getDices() + " for small cannon fire");
             }
             game.notifyAllViews("playerAction", player.getNickname(), "throwDices", "Dice thrown: " + card.getDices());
         });
         game.forceSnapshotUpdate(player.getNickname(), "throwDices");
-        support.firePropertyChange(null, null, null);
     }
 
     @Override
@@ -82,7 +83,7 @@ public class SmallCannonFireState extends PiratesState{
         game.processPlayerAction(player.getNickname(), "acceptCannonHit", () -> {
             performCannonAttack(player);
             card.nextPlayerCannon();
-
+            needsThrown = true;
             game.fireTuiMessage(player.getNickname() + " accepted the cannon hit!");
             game.notifyAllViews("playerAction", player.getNickname(), "acceptCannonHit", "Cannon hit accepted");
         });
@@ -118,7 +119,7 @@ public class SmallCannonFireState extends PiratesState{
         game.processPlayerAction(player.getNickname(), "activateShield", () -> {
             battery.removeBattery();
             card.nextPlayerCannon();
-
+            needsThrown = false;
             game.fireTuiMessage(player.getNickname() + " activated shield to deflect the cannon fire!");
             game.notifyAllViews("playerAction", player.getNickname(), "activateShield",
                     "Shield activated - cannon fire deflected");
@@ -141,12 +142,10 @@ public class SmallCannonFireState extends PiratesState{
             chooseShipPart = false;
 
             game.fireTuiMessage(player.getNickname() + " chose ship part " + choice + " successfully!");
-            game.notifyAllViews("playerAction", player.getNickname(), "choosePartShip",
-                    "Ship part " + choice + " chosen");
+            game.notifyAllViews("playerAction", player.getNickname(), "choosePartShip", "Ship part " + choice + " chosen");
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "choosePartShip");
-        support.firePropertyChange("shipPartChosen", null, new Object[]{player, choice});
     }
 
     @Override
@@ -165,13 +164,16 @@ public class SmallCannonFireState extends PiratesState{
                 snapshot.setPiratesCard(cardData);
             }
 
-            snapshot.setLostDays(getLostDays());
-            long endTime = System.currentTimeMillis();
-            System.out.println("SERVER: SmallCannonFireState snapshot populated in " + (endTime - startTime) + "ms");
+            snapshot.setCurrentPlayer(game.getRanking().get(currentPlayer).getKey());
+            snapshot.setNeedsDiceThrow(needsThrown);
+            snapshot.setDices(diceResult);
+            diceResult = 0;
+            snapshot.setChooseShipPart(chooseShipPart);
+            snapshot.setCurrentCannonFireDimension(cannonFire.getDimension().getDim());
+            snapshot.setCurrentCannonFireDimension(cannonFire.getDirection().getDirection());
 
         } catch (Exception e) {
-            System.err.println("Errore nel popolare SmallCannonFireState snapshot: " + e.getMessage());
-            e.printStackTrace();
+            System.err.println("Error populating SmallCannonFireState snapshot: " + e.getMessage());
         }
     }
 
