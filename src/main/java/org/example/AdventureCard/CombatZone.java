@@ -83,7 +83,7 @@ public class CombatZone extends AdventureCard {
     private Player playerThree;
     private List<Color> cargoToRemove;
 
-    public CombatZone(int id, int level, 
+    public CombatZone(int id, int level,
                      Cause zoneOneCause, Effect zoneOneEffect, int days,
                      Cause zoneTwoCause, Effect zoneTwoEffect, int numZoneTwo,
                      Cause zoneThreeCause, Effect zoneThreeEffect,
@@ -91,7 +91,7 @@ public class CombatZone extends AdventureCard {
         super(id, level);
         this.zoneOne = new Zone(zoneOneCause, zoneOneEffect, days);
         this.zoneTwo = new Zone(zoneTwoCause, zoneTwoEffect, numZoneTwo);
-        
+
         if (cannonFires != null && zoneThreeEffect == Effect.CANNONFIRE) {
             this.zoneThree = new Zone(zoneThreeCause, zoneThreeEffect, cannonFires);
         } else {
@@ -212,30 +212,32 @@ public class CombatZone extends AdventureCard {
     // Getters
     public int getId() {return id;}
 
+    public int getCurrentZone() { return currentZone; }
+
     @Override
     public Map<String, Object> createSpecificData() {
         Map<String, Object> specificData = new HashMap<>();
-        
+
         // Zone One
         Map<String, Object> zoneOneData = new HashMap<>();
         zoneOneData.put("cause", this.zoneOne.getCause().toString());
         zoneOneData.put("effect", this.zoneOne.getEffect().toString());
         zoneOneData.put("effectParameter", this.zoneOne.getEffetctParameter());
         specificData.put("zoneOne", zoneOneData);
-        
+
         // Zone Two
         Map<String, Object> zoneTwoData = new HashMap<>();
         zoneTwoData.put("cause", this.zoneTwo.getCause().toString());
         zoneTwoData.put("effect", this.zoneTwo.getEffect().toString());
         zoneTwoData.put("effectParameter", this.zoneTwo.getEffetctParameter());
         specificData.put("zoneTwo", zoneTwoData);
-        
+
         // Zone Three
         Map<String, Object> zoneThreeData = new HashMap<>();
         zoneThreeData.put("cause", this.zoneThree.getCause().toString());
         zoneThreeData.put("effect", this.zoneThree.getEffect().toString());
         zoneThreeData.put("effectParameter", this.zoneThree.getEffetctParameter());
-        
+
         // Cannon fires per zone three se presenti
         if (!this.zoneThree.getCannonFires().isEmpty()) {
             List<Map<String, Object>> cannonFireData = new ArrayList<>();
@@ -248,9 +250,9 @@ public class CombatZone extends AdventureCard {
             zoneThreeData.put("cannonFires", cannonFireData);
         }
         specificData.put("zoneThree", zoneThreeData);
-        
+
         specificData.put("currentZone", this.currentZone);
-        
+
         return specificData;
     }
 }

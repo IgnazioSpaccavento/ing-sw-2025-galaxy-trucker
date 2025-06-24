@@ -96,6 +96,9 @@ public class ChooseToAttackState extends SlaversState {
                 snapshot.setSlaversCard(cardData);
             }
 
+            snapshot.setLostDays(getLostDays());
+            snapshot.setCredit(getCredit());
+
             long endTime = System.currentTimeMillis();
             System.out.println("SERVER: ChooseToAttackState snapshot populated in " + (endTime - startTime) + "ms");
 

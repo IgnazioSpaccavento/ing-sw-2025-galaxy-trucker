@@ -78,21 +78,38 @@ public class DeclareCannonStateTUIView implements StateTUIView {
             buffer.writeString(leftCol, y++, line, TUIRenderer.COLOR_BRIGHT_WHITE);
         }
 
-        // Colonna destra
+        // --- TURNO E STATO ---
+        String currentPlayerNick = gameSnapshot != null && gameSnapshot.getRanking() != null && gameSnapshot.getCurrentPlayerIndex() >= 0 && gameSnapshot.getCurrentPlayerIndex() < gameSnapshot.getRanking().size() ? gameSnapshot.getRanking().get(gameSnapshot.getCurrentPlayerIndex()).getKey().getNickname() : null;
+        int myIndex = -1;
+        if (gameSnapshot != null && gameSnapshot.getRanking() != null) {
+            for (int i = 0; i < gameSnapshot.getRanking().size(); i++) {
+                if (gameSnapshot.getRanking().get(i).getKey().getNickname().equals(player.getNickname())) {
+                    myIndex = i;
+                    break;
+                }
+            }
+        }
         int rightCol = screenWidth / 2 + 2;
         int ry = startY + 1;
-
-        DeclareCannonState cannonState = null;
-        if(game != null && game.getCurrState() instanceof DeclareCannonState)
-            cannonState = (DeclareCannonState) game.getCurrState();
+        if (currentPlayerNick != null) {
+            buffer.writeString(rightCol, ry++, "🎯 " + currentPlayerNick + "'s turn", TUIRenderer.COLOR_BRIGHT_YELLOW);
+            ry++;
+        }
+        // Mostra dettagli SOLO se è il tuo turno
+        if (gameSnapshot != null && myIndex == gameSnapshot.getCurrentPlayerIndex()) {
+            buffer.writeString(rightCol, ry++, "It's your turn to declare cannon power in the Combat Zone!", TUIRenderer.COLOR_BRIGHT_CYAN);
+            // Qui puoi aggiungere dettagli su cannoni, batterie, potenza, ecc. come nelle altre view
+        } else {
+            buffer.writeString(rightCol, ry++, "Waiting for " + (currentPlayerNick != null ? currentPlayerNick : "player") + " to declare cannon power...", TUIRenderer.COLOR_BRIGHT_CYAN);
+        }
 
         // Carta Combat Zone
         if (gameSnapshot != null && gameSnapshot.getCombatZoneCard() != null) {
             renderCardFromSnapshot(buffer, rightCol, ry, maxY);
             ry += 12;
         }
-        else if (cannonState != null && cannonState.getCard() != null) {
-            renderCardFromState(buffer, rightCol, ry, maxY, cannonState.getCard());
+        else if (game.getCurrState() instanceof DeclareCannonState && ((DeclareCannonState) game.getCurrState()).getCard() != null) {
+            renderCardFromState(buffer, rightCol, ry, maxY, ((DeclareCannonState) game.getCurrState()).getCard());
             ry += 12;
         }
         ry++;
@@ -107,16 +124,16 @@ public class DeclareCannonStateTUIView implements StateTUIView {
         ry++;
 
         // State information
-        if (cannonState != null) {
+        if (game.getCurrState() instanceof DeclareCannonState) {
             // Status message
-            String statusMsg = getStatusMessage(cannonState, player);
+            String statusMsg = getStatusMessage((DeclareCannonState) game.getCurrState(), player);
             if (!statusMsg.isEmpty()) {
                 buffer.writeString(rightCol, ry++, statusMsg, TUIRenderer.COLOR_BRIGHT_CYAN);
                 ry++;
             }
 
             // Cannon power details
-            ry = renderCannonPowerDetails(buffer, rightCol, ry, maxY, cannonState, player);
+            ry = renderCannonPowerDetails(buffer, rightCol, ry, maxY, (DeclareCannonState) game.getCurrState(), player);
         } else if (gameSnapshot != null) {
             // Verify we're in the correct state
             if (!"DeclareCannonState".equals(gameSnapshot.getStateName())) {
@@ -133,6 +150,22 @@ public class DeclareCannonStateTUIView implements StateTUIView {
                 buffer.writeString(rightCol, ry++, "Last action: " + gameSnapshot.getLastActionPlayer(), TUIRenderer.COLOR_BRIGHT_CYAN);
                 ry++;
             }
+
+            // Mostra dettagli zona e giocatori pronti
+            buffer.writeString(rightCol, ry++, String.format("Current Zone: %d", gameSnapshot.getCurrentZone()), TUIRenderer.COLOR_BRIGHT_CYAN);
+            if (gameSnapshot.getReadyPlayers() != null && !gameSnapshot.getReadyPlayers().isEmpty()) {
+                buffer.writeString(rightCol, ry++, "Ready Players:", TUIRenderer.COLOR_BRIGHT_GREEN);
+                for (String nick : gameSnapshot.getReadyPlayers()) {
+                    buffer.writeString(rightCol + 2, ry++, nick, TUIRenderer.COLOR_GREEN);
+                }
+            }
+            if (gameSnapshot.getPlayerCannonPowers() != null && !gameSnapshot.getPlayerCannonPowers().isEmpty()) {
+                buffer.writeString(rightCol, ry++, "Cannon Power per Player:", TUIRenderer.COLOR_BRIGHT_YELLOW);
+                for (java.util.Map.Entry<String, Double> entry : gameSnapshot.getPlayerCannonPowers().entrySet()) {
+                    buffer.writeString(rightCol + 2, ry++, entry.getKey() + ": " + entry.getValue(), TUIRenderer.COLOR_YELLOW);
+                }
+            }
+            ry++;
         }
     }
 

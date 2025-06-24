@@ -125,13 +125,21 @@ public class Pirates extends AdventureCard {
         return lostDays;
     }
 
+    public List<String> getDefeatPlayersNicknames() {
+        List<String> nicks = new ArrayList<>();
+        for (Player p : defeatedPlayers) {
+            nicks.add(p.getNickname());
+        }
+        return nicks;
+    }
+
     @Override
     public Map<String, Object> createSpecificData() {
         Map<String, Object> specificData = new HashMap<>();
         specificData.put("cannonStrength", this.cannonStrength);
         specificData.put("credit", this.credit);
         specificData.put("lostDays", this.lostDays);
-        
+
         // Converte la lista di CannonFire in una rappresentazione serializzabile
         List<Map<String, Object>> fireData = new ArrayList<>();
         for (CannonFire fire : this.fire) {
@@ -141,7 +149,7 @@ public class Pirates extends AdventureCard {
             fireData.add(fireMap);
         }
         specificData.put("fire", fireData);
-        
+
         return specificData;
     }
 }

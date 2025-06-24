@@ -14,7 +14,7 @@ import java.util.stream.Collectors;
 
 public class DrawCardStateTUIView implements StateTUIView {
 
-    private Game game;
+    private final Game game;
     private org.example.Network.DTO.GameStateSnapshot gameSnapshot;
 
     public DrawCardStateTUIView(Game game) {
@@ -33,7 +33,6 @@ public class DrawCardStateTUIView implements StateTUIView {
         int maxY = startY + maxHeight - 5;
         int screenWidth = buffer.getWidth();
 
-        // Colonna sinistra
         int leftCol = startX;
         int y = currentY;
         buffer.writeString(leftCol, y++, getStateTitle(), TUIRenderer.COLOR_BRIGHT_YELLOW);
@@ -68,12 +67,12 @@ public class DrawCardStateTUIView implements StateTUIView {
             buffer.writeString(leftCol, y++, line, TUIRenderer.COLOR_BRIGHT_WHITE);
         }
 
-        // Colonna destra
         int rightCol = screenWidth / 2 + 2;
         int ry = startY + 1;
-        // Messaggio di turno
-        String turnoMsg = renderTurnMessage();
-        buffer.writeString(rightCol, ry++, turnoMsg, TUIRenderer.COLOR_PURPLE);
+
+        String turnMsg = renderTurnMessage();
+
+        buffer.writeString(rightCol, ry++, turnMsg, TUIRenderer.COLOR_PURPLE);
         ry++;
         buffer.writeString(rightCol, ry++, "💡 Available Commands:", TUIRenderer.COLOR_BRIGHT_CYAN);
         String[] commands = renderAvailableCommands().split("\\r?\\n");
@@ -97,17 +96,9 @@ public class DrawCardStateTUIView implements StateTUIView {
     }
 
     private String renderTurnMessage() {
-        // Multiplayer: use gameSnapshot if available
-        if (gameSnapshot != null && gameSnapshot.getLastActionPlayer() != null) {
-            return "Turno di: " + gameSnapshot.getLastActionPlayer();
+        if (gameSnapshot != null && gameSnapshot.getRanking().getFirst() != null) {
+            return "Giocatore che deve pescare: " + gameSnapshot.getRanking().getFirst().getKey().getNickname();
         }
-
-        // Single player: use local game ranking
-
-        if (gameSnapshot != null && gameSnapshot.getRanking() != null) {
-            return "Turno di: " + gameSnapshot.getRanking().getFirst().getKey().getNickname();
-        } else {
-            return "In attesa del prossimo turno...";
-        }
+        return "In attesa del prossimo turno...";
     }
 }

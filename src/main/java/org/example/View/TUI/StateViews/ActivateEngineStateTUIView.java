@@ -82,23 +82,45 @@ public class ActivateEngineStateTUIView implements StateTUIView {
             buffer.writeString(leftCol, y++, line, TUIRenderer.COLOR_BRIGHT_WHITE);
         }
 
-        // Colonna destra
+        // --- TURNO E STATO ---
+        String currentPlayerNick = gameSnapshot != null && gameSnapshot.getRanking() != null && gameSnapshot.getCurrentPlayerIndex() >= 0 && gameSnapshot.getCurrentPlayerIndex() < gameSnapshot.getRanking().size() ? gameSnapshot.getRanking().get(gameSnapshot.getCurrentPlayerIndex()).getKey().getNickname() : null;
+        int myIndex = -1;
+        if (gameSnapshot != null && gameSnapshot.getRanking() != null) {
+            for (int i = 0; i < gameSnapshot.getRanking().size(); i++) {
+                if (gameSnapshot.getRanking().get(i).getKey().getNickname().equals(player.getNickname())) {
+                    myIndex = i;
+                    break;
+                }
+            }
+        }
         int rightCol = screenWidth / 2 + 2;
-        int ry = currentY;
-
-        ActivateEngineState engineState = null;
-        if (game != null && game.getCurrState() instanceof ActivateEngineState) {
-            engineState = (ActivateEngineState) game.getCurrState();
+        int ry = startY + 1;
+        if (currentPlayerNick != null) {
+            buffer.writeString(rightCol, ry++, "🎯 " + currentPlayerNick + "'s turn", TUIRenderer.COLOR_BRIGHT_YELLOW);
+            ry++;
         }
-        if (gameSnapshot != null && gameSnapshot.getOpenSpaceCard() != null) {
-            renderCardFromSnapshot(buffer, rightCol, ry, maxY);
-            ry += 12;
-        } else if (engineState != null && engineState.getCard() != null) {
-            renderCardFromState(buffer, rightCol, ry, maxY, engineState);
-            ry += 12;
+        // Mostra dettagli SOLO se è il tuo turno
+        if (gameSnapshot != null && myIndex == gameSnapshot.getCurrentPlayerIndex()) {
+            buffer.writeString(rightCol, ry++, "It's your turn to activate engine in the Combat Zone!", TUIRenderer.COLOR_BRIGHT_CYAN);
+        } else {
+            buffer.writeString(rightCol, ry++, "Waiting for " + (currentPlayerNick != null ? currentPlayerNick : "player") + " to activate engine...", TUIRenderer.COLOR_BRIGHT_CYAN);
         }
-        if (engineState != null) {
-            ry = renderEngineActivationInfo(buffer, rightCol, ry, maxY, engineState, player);
+        // Mostra dettagli zona e giocatori pronti
+        if (gameSnapshot != null) {
+            buffer.writeString(rightCol, ry++, String.format("Current Zone: %d", gameSnapshot.getCurrentZone()), TUIRenderer.COLOR_BRIGHT_CYAN);
+            if (gameSnapshot.getReadyPlayers() != null && !gameSnapshot.getReadyPlayers().isEmpty()) {
+                buffer.writeString(rightCol, ry++, "Ready Players:", TUIRenderer.COLOR_BRIGHT_GREEN);
+                for (String nick : gameSnapshot.getReadyPlayers()) {
+                    buffer.writeString(rightCol + 2, ry++, nick, TUIRenderer.COLOR_GREEN);
+                }
+            }
+            if (gameSnapshot.getPlayerCannonPowers() != null && !gameSnapshot.getPlayerCannonPowers().isEmpty()) {
+                buffer.writeString(rightCol, ry++, "Engine Power per Player:", TUIRenderer.COLOR_BRIGHT_YELLOW);
+                for (java.util.Map.Entry<String, Double> entry : gameSnapshot.getPlayerCannonPowers().entrySet()) {
+                    buffer.writeString(rightCol + 2, ry++, entry.getKey() + ": " + entry.getValue(), TUIRenderer.COLOR_YELLOW);
+                }
+            }
+            ry++;
         }
 
         buffer.writeString(rightCol, ry++, "💡 Available Commands:", TUIRenderer.COLOR_BRIGHT_CYAN);
@@ -108,26 +130,23 @@ public class ActivateEngineStateTUIView implements StateTUIView {
                 buffer.writeString(rightCol + 2, ry++, command.trim(), TUIRenderer.COLOR_GREEN);
             }
         }
-        if (engineState != null) {
-            String statusMsg = getStatusMessage(engineState, player);
+        if (gameSnapshot != null) {
+            String statusMsg = getStatusMessage(gameSnapshot, player);
             if (!statusMsg.isEmpty()) {
                 buffer.writeString(rightCol, ry++, statusMsg, TUIRenderer.COLOR_BRIGHT_CYAN);
             }
             ry++;
-
-            ry = renderEngineActivationInfo(buffer, rightCol, ry, maxY, engineState, player);
         }
     }
 
-    private String getStatusMessage(ActivateEngineState engineState, Player player) {
-        if (engineState.isPlayerReady(player)) {
-            int readyCount = engineState.getReady().size();
-            int totalPlayers = game.getNumPlayers();
-            return "✅ You are ready! Waiting for other players... (" + readyCount + "/" + totalPlayers + ")";
+    private String getStatusMessage(org.example.Network.DTO.GameStateSnapshot gameSnapshot, Player player) {
+        if (gameSnapshot.getOpenSpaceCard() != null) {
+            return "🚂 You are in the Open Space!";
         }
-
-        int playerPower = engineState.getPlayerPower(player);
-        return "🚂 Configure your engines! Current power: " + playerPower;
+        if (gameSnapshot.getCurrentZone() > 0) {
+            return "🚂 You are in the Combat Zone!";
+        }
+        return "🚂 Waiting for your turn...";
     }
 
     private void renderCardFromSnapshot(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY) {

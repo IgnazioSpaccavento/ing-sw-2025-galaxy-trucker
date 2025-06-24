@@ -84,65 +84,47 @@ public class VictorySmugglersStateTUIView implements StateTUIView {
         }
 
         // Colonna destra
+        String currentPlayerNick = gameSnapshot != null && gameSnapshot.getRanking() != null && gameSnapshot.getCurrentPlayerIndex() >= 0 && gameSnapshot.getCurrentPlayerIndex() < gameSnapshot.getRanking().size() ? gameSnapshot.getRanking().get(gameSnapshot.getCurrentPlayerIndex()).getKey().getNickname() : null;
+        int myIndex = -1;
+        if (gameSnapshot != null && gameSnapshot.getRanking() != null) {
+            for (int i = 0; i < gameSnapshot.getRanking().size(); i++) {
+                if (gameSnapshot.getRanking().get(i).getKey().getNickname().equals(player.getNickname())) {
+                    myIndex = i;
+                    break;
+                }
+            }
+        }
         int rightCol = screenWidth / 2 + 2;
-        int ry = currentY;
-        // Carta
-        VictorySmugglersState victoryState = null;
-        if (game != null && game.getCurrState() instanceof VictorySmugglersState) {
-            victoryState = (VictorySmugglersState) game.getCurrState();
+        int ry = startY + 1;
+        if (currentPlayerNick != null) {
+            buffer.writeString(rightCol, ry++, "🎯 " + currentPlayerNick + "'s turn", TUIRenderer.COLOR_BRIGHT_YELLOW);
+            ry++;
         }
-
-        int cardHeight = 0;
-        if (gameSnapshot != null && gameSnapshot.getSmugglersCard() != null) {
-            cardHeight = renderCardFromSnapshot(buffer, rightCol, ry, maxY);
-            ry += cardHeight;
-        } else if (victoryState != null && victoryState.getCard() != null) {
-            cardHeight = renderCardFromState(buffer, rightCol, ry, maxY, victoryState);
-            ry += cardHeight;
-        }
-        // Comandi disponibili
-        buffer.writeString(rightCol, ry++, "\uD83D\uDCA1 Available Commands:", TUIRenderer.COLOR_BRIGHT_CYAN);
-        String[] commands = renderAvailableCommands().split("\\r?\\n");
-        for (String command : commands) {
-            if (!command.trim().isEmpty()) {
-                buffer.writeString(rightCol + 2, ry++, command.trim(), TUIRenderer.COLOR_GREEN);
-            }
-        }
-        ry++;
-
-        // Turn indicator
-        if (victoryState != null) {
-            Player currentPlayer = victoryState.getCurrentPlayerObject();
-            if (currentPlayer != null) {
-                buffer.writeString(rightCol, ry++, "🎯 " + currentPlayer.getNickname() + "'s turn", TUIRenderer.COLOR_BRIGHT_YELLOW);
-                ry++;
-            }
-        } else if (gameSnapshot != null && "VictorySmugglersState".equals(gameSnapshot.getStateName())) {
-            // Multiplayer: use lastActionPlayer for turn indicator
-            if (gameSnapshot.getLastActionPlayer() != null) {
-                buffer.writeString(rightCol, ry++, "🎯 " + gameSnapshot.getLastActionPlayer() + "'s turn", TUIRenderer.COLOR_BRIGHT_YELLOW);
-                ry++;
-            }
+        // Mostra dettagli SOLO se è il tuo turno
+        if (gameSnapshot != null && myIndex == gameSnapshot.getCurrentPlayerIndex()) {
+            buffer.writeString(rightCol, ry++, "It's your turn to collect cargo from the smugglers!", TUIRenderer.COLOR_BRIGHT_CYAN);
+        } else {
+            buffer.writeString(rightCol, ry++, "Waiting for " + (currentPlayerNick != null ? currentPlayerNick : "player") + " to collect cargo...", TUIRenderer.COLOR_BRIGHT_CYAN);
         }
 
         // Info di stato (statusMsg, cargo management)
-        if (victoryState != null) {
-            String statusMsg = getVictoryStatusMessage(victoryState, player);
+        if (gameSnapshot != null && "VictorySmugglersState".equals(gameSnapshot.getStateName())) {
+            String statusMsg = getVictoryStatusMessage(gameSnapshot, player);
             if (!statusMsg.isEmpty()) {
                 buffer.writeString(rightCol, ry++, statusMsg, TUIRenderer.COLOR_BRIGHT_CYAN);
                 ry++;
             }
-            ry = renderCargoManagement(buffer, rightCol, ry, maxY, victoryState, player);
+            ry = renderCargoManagement(buffer, rightCol, ry, maxY, gameSnapshot, player);
         }
     }
 
     // Metodo helper per ottenere il messaggio di status
-    private String getVictoryStatusMessage(VictorySmugglersState victoryState, Player player) {
-        Player currentPlayer = victoryState.getCurrentPlayerObject();
+    private String getVictoryStatusMessage(GameStateSnapshot gameSnapshot, Player player) {
+        Player currentPlayer = gameSnapshot.getRanking() != null && gameSnapshot.getCurrentPlayerIndex() >= 0 && gameSnapshot.getCurrentPlayerIndex() < gameSnapshot.getRanking().size() ? gameSnapshot.getRanking().get(gameSnapshot.getCurrentPlayerIndex()).getKey() : null;
 
         if (currentPlayer != null && currentPlayer.equals(player)) {
-            List<Color> cargoToAdd = victoryState.getCargoToAdd();
-            int lostDays = victoryState.getLostDays();
+            List<Color> cargoToAdd = gameSnapshot.getSmugglersCard() != null ? gameSnapshot.getSmugglersCard().getCargo() : new ArrayList<>();
+            int lostDays = gameSnapshot.getLostDays();
             return String.format("🏆 YOUR TURN: Add %d cargo(s) from smugglers! Lost days: %d",
                     cargoToAdd.size(), lostDays);
         } else if (currentPlayer != null) {
@@ -193,14 +175,14 @@ public class VictorySmugglersStateTUIView implements StateTUIView {
 
     // Metodo per renderizzare la gestione dei cargo
     private int renderCargoManagement(TUIScreenBuffer buffer, int startX, int currentY, int maxY,
-                                      VictorySmugglersState victoryState, Player player) {
+                                      GameStateSnapshot gameSnapshot, Player player) {
         if (currentY >= maxY - 15) return currentY;
 
         buffer.writeString(startX, currentY++, "🏆 Smugglers' Cargo Collection:", TUIRenderer.COLOR_BRIGHT_PURPLE);
         currentY++;
 
         // Cargo da aggiungere
-        List<Color> cargoToAdd = victoryState.getCargoToAdd();
+        List<Color> cargoToAdd = gameSnapshot.getSmugglersCard() != null ? gameSnapshot.getSmugglersCard().getCargo() : new ArrayList<>();
         if (!cargoToAdd.isEmpty()) {
             buffer.writeString(startX + 2, currentY++, "📦 Cargo to Add:", TUIRenderer.COLOR_CYAN);
             String cargoList = cargoToAdd.stream()
@@ -214,7 +196,7 @@ public class VictorySmugglersStateTUIView implements StateTUIView {
         }
 
         // Informazioni sui giorni persi
-        int lostDays = victoryState.getLostDays();
+        int lostDays = gameSnapshot.getLostDays();
         if (lostDays > 0) {
             buffer.writeString(startX + 2, currentY++, String.format("⏰ Days Lost: %d", lostDays), TUIRenderer.COLOR_RED);
             currentY++;
