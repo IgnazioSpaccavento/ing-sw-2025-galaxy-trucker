@@ -1,16 +1,10 @@
 package org.example.Ship;
 
-import java.awt.*;
 import java.io.Serializable;
-import java.util.ArrayList;
 
-import org.example.Components.*;
-import org.example.Components.Component;
-import org.example.DataStructures.MutablePair;
-
-import static org.example.EnumerationType.ConnectionType.DOUBLE;
-import static org.example.EnumerationType.ConnectionType.FUNCTION;
-import static org.example.EnumerationType.ConnectionType.SINGLE;
+import org.example.Components.Cabine;
+import org.example.Components.Empty;
+import org.example.Components.NotPlaceble;
 import static org.example.EnumerationType.ConnectionType.SMOOTH;
 import static org.example.EnumerationType.ConnectionType.UNIVERSAL;
 
@@ -36,14 +30,14 @@ public class ShipOne extends Ship implements Serializable {
         shipMatrix[7][7] = new Cabine(UNIVERSAL, UNIVERSAL, UNIVERSAL, UNIVERSAL, 0, true);
         putComponent(7, 7, shipMatrix[7][7]);
 
-        setShip();
+        //setShip();
     }
 
-    public void setShip(){
-        shipMatrix[5][7] = new DoubleCannon(FUNCTION, DOUBLE, SMOOTH, SINGLE, 1);
-        shipMatrix[6][7] = new StructuralModules(UNIVERSAL, DOUBLE, DOUBLE, UNIVERSAL, 3);
-        shipMatrix[6][8] = new Cabine(SMOOTH, DOUBLE, SMOOTH, UNIVERSAL, 5, false);
-        shipMatrix[7][4] = new DoubleCannon(FUNCTION, SMOOTH, UNIVERSAL, SINGLE, 2);
+    /*public void setShip(){
+        shipMatrix[5][7] = new DoubleCannon(FUNCTION, DOUBLE, SMOOTH, SINGLE, 132);
+        shipMatrix[6][7] = new StructuralModules(UNIVERSAL, DOUBLE, DOUBLE, UNIVERSAL, 60);
+        shipMatrix[6][8] = new Cabine(SMOOTH, DOUBLE, SMOOTH, UNIVERSAL, 47, false);
+        shipMatrix[7][4] = new DoubleCannon(FUNCTION, SMOOTH, UNIVERSAL, SINGLE, 132);
         shipMatrix[7][5] = new Shield(SINGLE, SINGLE, UNIVERSAL, SINGLE, 6);
         shipMatrix[7][6] = new SingleEngine(SINGLE, UNIVERSAL, UNIVERSAL, FUNCTION, 20);
         shipMatrix[7][8] = new VitalSupport(DOUBLE, SINGLE, SINGLE, UNIVERSAL, 7, Color.BLACK);
@@ -65,5 +59,5 @@ public class ShipOne extends Ship implements Serializable {
                 }
             }
         }
-    }
+    }*/
 }

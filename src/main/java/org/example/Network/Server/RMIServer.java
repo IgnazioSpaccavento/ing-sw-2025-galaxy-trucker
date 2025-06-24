@@ -2,6 +2,7 @@ package org.example.Network.Server;
 
 
 import java.awt.Color;
+import java.awt.Point;
 import java.net.Inet4Address;
 import java.net.InetAddress;
 import java.net.NetworkInterface;
@@ -366,6 +367,19 @@ public class RMIServer implements VirtualServer {
                 } catch (Exception e) {
                     System.err.println("Error setting booked components: " + e.getMessage());
                     e.printStackTrace();
+                }
+
+                try {
+                    List<Point> incorrectPositions = new ArrayList<>();
+                    for (Component comp : player.getShip().getLostComponents()) {
+                        Point pos = player.getShip().getComponentPosition(comp);
+                        if (pos != null) {
+                            incorrectPositions.add(pos);
+                        }
+                    }
+                    shipData.setIncorrectComponentPositions(incorrectPositions);
+                } catch (Exception e) {
+                    System.err.println("Error setting incorrect component positions: " + e.getMessage());
                 }
             }
 

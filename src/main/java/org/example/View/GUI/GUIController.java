@@ -1,5 +1,6 @@
 package org.example.View.GUI;
 
+import java.awt.Point;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.io.IOException;
@@ -36,6 +37,7 @@ import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
+import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
@@ -182,6 +184,251 @@ public class GUIController implements ViewController, PropertyChangeListener {
     @FXML private Button quitButton;
 
     private static int selectedLevel = 1;
+
+    // Add this field to cache incorrect positions for the current player
+    private List<Point> incorrectComponentPositions = new ArrayList<>();
+
+    // --- Smugglers Card State Management ---
+    private enum SmugglersPhase {
+        NONE, CHOOSE_ATTACK, DECLARE_CANNON, DEFEAT, VICTORY
+    }
+    private SmugglersPhase smugglersPhase = SmugglersPhase.NONE;
+    private final List<Point> selectedCannons = new ArrayList<>();
+    private final List<Point> selectedBatteries = new ArrayList<>();
+    private boolean cannonSelectionMode = false;
+    private boolean batterySelectionMode = false;
+    private Point pendingDoubleCannon = null;
+
+    private boolean isSmugglersCard(GameStateSnapshot snapshot) {
+        return snapshot != null && snapshot.getSmugglersCard() != null;
+    }
+
+    // Call this in initializeDrawCard() if Smugglers card is detected
+    private void updateSmugglersCardView() {
+        String state = game.getCurrState().stateToString();
+        disableAllCardButtons();
+        cannonSelectionMode = false;
+        batterySelectionMode = false;
+        pendingDoubleCannon = null;
+        switch (state) {
+            case "ChooseToAttackState":
+                smugglersPhase = SmugglersPhase.CHOOSE_ATTACK;
+                declareCannonButton.setDisable(false);
+                passButton.setDisable(false);
+                quitButton.setDisable(false);
+                displayMessage("Choose to fight the Smugglers or pass.");
+                break;
+            case "DeclareCannonPowerState":
+                smugglersPhase = SmugglersPhase.DECLARE_CANNON;
+                declareCannonButton.setDisable(false);
+                chooseBatteryButton.setDisable(false);
+                quitButton.setDisable(false);
+                cannonSelectionMode = true;
+                displayMessage("Select cannons to use. For double cannons, select a battery.");
+                enableCannonSelection();
+                break;
+            case "DefeatSmugglersState":
+                smugglersPhase = SmugglersPhase.DEFEAT;
+                removeCargoButton.setDisable(false);
+                removeBatteryButton.setDisable(false);
+                readyButton.setDisable(false);
+                quitButton.setDisable(false);
+                displayMessage("Remove cargo or batteries as penalty.");
+                enableCargoBatteryRemoval();
+                break;
+            case "VictorySmugglersState":
+                smugglersPhase = SmugglersPhase.VICTORY;
+                addCargoButton.setDisable(false);
+                readyButton.setDisable(false);
+                quitButton.setDisable(false);
+                displayMessage("Add cargo from Smugglers as reward.");
+                enableCargoAddition();
+                break;
+            default:
+                smugglersPhase = SmugglersPhase.NONE;
+                break;
+        }
+    }
+
+    private void disableAllCardButtons() {
+        if (declareCannonButton != null) declareCannonButton.setDisable(true);
+        if (chooseBatteryButton != null) chooseBatteryButton.setDisable(true);
+        if (readyButton != null) readyButton.setDisable(true);
+        if (passButton != null) passButton.setDisable(true);
+        if (addCargoButton != null) addCargoButton.setDisable(true);
+        if (removeCargoButton != null) removeCargoButton.setDisable(true);
+        if (addBatteryButton != null) addBatteryButton.setDisable(true);
+        if (removeBatteryButton != null) removeBatteryButton.setDisable(true);
+        if (quitButton != null) quitButton.setDisable(true);
+    }
+
+    private void enableCannonSelection() {
+        // Make playerShipGrid interactive for cannon selection
+        if (playerShipGrid != null && currentShipGrid != null) {
+            playerShipGrid.setDisable(false);
+            playerShipGrid.setOnMouseClicked(event -> {
+                if (!cannonSelectionMode) return;
+                int col = (int) (event.getX() / (playerShipGrid.getWidth() / playerShipGrid.getColumnCount()));
+                int row = (int) (event.getY() / (playerShipGrid.getHeight() / playerShipGrid.getRowCount()));
+                if (isCannonComponent(row, col)) {
+                    Point p = new Point(row, col);
+                    if (selectedCannons.contains(p)) {
+                        selectedCannons.remove(p);
+                    } else {
+                        selectedCannons.add(p);
+                        // If double cannon, require battery selection
+                        if (isDoubleCannon(row, col)) {
+                            pendingDoubleCannon = p;
+                            batterySelectionMode = true;
+                            displayMessage("Select a battery for the double cannon at (" + row + "," + col + ")");
+                        }
+                    }
+                    highlightSelectedCannons();
+                }
+                if (batterySelectionMode && isBatteryComponent(row, col)) {
+                    if (pendingDoubleCannon != null) {
+                        selectedBatteries.add(new Point(row, col));
+                        displayMessage("Battery selected for double cannon at " + pendingDoubleCannon);
+                        batterySelectionMode = false;
+                        pendingDoubleCannon = null;
+                    }
+                }
+            });
+        }
+    }
+
+    private boolean isCannonComponent(int row, int col) {
+        if (currentShipGrid == null || row < 0 || col < 0 || row >= currentShipGrid.length || col >= currentShipGrid[row].length) return false;
+        ComponentData comp = currentShipGrid[row][col];
+        if (comp == null) return false;
+        String type = comp.getType();
+        return "SingleCannon".equals(type) || "DoubleCannon".equals(type);
+    }
+    private boolean isDoubleCannon(int row, int col) {
+        if (currentShipGrid == null || row < 0 || col < 0 || row >= currentShipGrid.length || col >= currentShipGrid[row].length) return false;
+        ComponentData comp = currentShipGrid[row][col];
+        return comp != null && "DoubleCannon".equals(comp.getType());
+    }
+    private boolean isBatteryComponent(int row, int col) {
+        if (currentShipGrid == null || row < 0 || col < 0 || row >= currentShipGrid.length || col >= currentShipGrid[row].length) return false;
+        ComponentData comp = currentShipGrid[row][col];
+        return comp != null && "BatteryComponent".equals(comp.getType());
+    }
+    private void highlightSelectedCannons() {
+        // Optionally update the GUI to highlight selected cannons
+        // (Implementation depends on your cell rendering logic)
+    }
+    private void enableCargoBatteryRemoval() {
+        // Make playerShipGrid interactive for cargo/battery removal
+        // (Implementation depends on your cell rendering logic)
+    }
+    private void enableCargoAddition() {
+        // Make playerShipGrid interactive for cargo addition
+        // (Implementation depends on your cell rendering logic)
+    }
+
+    // --- Button Handlers ---
+    @FXML
+    public void onDeclareCannon(ActionEvent event) {
+        if (smugglersPhase == SmugglersPhase.CHOOSE_ATTACK) {
+            sendPlayerActionToServer("declareCannon");
+        } else if (smugglersPhase == SmugglersPhase.DECLARE_CANNON) {
+            sendCannonSelectionToServer();
+        }
+    }
+
+    @FXML
+    public void onChooseBattery(ActionEvent event) {
+        if (smugglersPhase == SmugglersPhase.DECLARE_CANNON) {
+            batterySelectionMode = true;
+            displayMessage("Click a battery to assign to a double cannon.");
+        }
+    }
+
+    @FXML
+    public void onReady(ActionEvent event) {
+        if (smugglersPhase == SmugglersPhase.DEFEAT || smugglersPhase == SmugglersPhase.VICTORY) {
+            sendPlayerActionToServer("ready");
+        }
+    }
+
+    @FXML
+    public void onPass(ActionEvent event) {
+        if (smugglersPhase == SmugglersPhase.CHOOSE_ATTACK) {
+            sendPlayerActionToServer("pass");
+        }
+    }
+
+    @FXML
+    public void onAddCargo(ActionEvent event) {
+        if (smugglersPhase == SmugglersPhase.VICTORY) {
+            sendPlayerActionToServer("addCargo");
+        }
+    }
+
+    @FXML
+    public void onRemoveCargo(ActionEvent event) {
+        if (smugglersPhase == SmugglersPhase.DEFEAT) {
+            sendPlayerActionToServer("removeCargo");
+        }
+    }
+
+    @FXML
+    public void onAddBattery(ActionEvent event) {
+        if (smugglersPhase == SmugglersPhase.VICTORY) {
+            sendPlayerActionToServer("addBattery");
+        }
+    }
+
+    @FXML
+    public void onRemoveBattery(ActionEvent event) {
+        if (smugglersPhase == SmugglersPhase.DEFEAT) {
+            sendPlayerActionToServer("removeBattery");
+        }
+    }
+
+    @FXML
+    public void onQuit(ActionEvent event) {
+        showMainMenu();
+    }
+
+    // --- Server Communication Helpers ---
+    private void sendPlayerActionToServer(String action) {
+        try {
+            if (serverStub != null && currentGameName != null && currentNickname != null) {
+                // TODO: Replace with your actual request class for each action
+                // Example: serverStub.createNewRequest(currentGameName, new SomeRequest(currentNickname, ...));
+                // Placeholder: just print action for now
+                System.out.println("Would send action to server: " + action);
+                refreshDrawCardState();
+            }
+        } catch (Exception e) {
+            displayError("Error sending action: " + action + ", " + e.getMessage());
+        }
+    }
+
+    private void sendCannonSelectionToServer() {
+        try {
+            if (serverStub != null && currentGameName != null && currentNickname != null) {
+                // TODO: Replace with your actual request class for cannon selection
+                // Example: serverStub.createNewRequest(currentGameName, new DeclareCannonRequest(currentNickname, selectedCannons, selectedBatteries));
+                // Placeholder: just print selection for now
+                System.out.println("Would send cannon selection to server: " + selectedCannons + ", batteries: " + selectedBatteries);
+                refreshDrawCardState();
+            }
+        } catch (Exception e) {
+            displayError("Error sending cannon selection: " + e.getMessage());
+        }
+    }
+
+    // --- DrawCard Initialization Hook ---
+    @Override
+    public void initializeDrawCard() {
+        // ... existing code ...
+        if (isSmugglersCard(currentSnapshot)) {
+            updateSmugglersCardView();
+        }
+    }
 
     @FXML
     private void handleTestConnection() {
@@ -901,6 +1148,15 @@ public class GUIController implements ViewController, PropertyChangeListener {
                 e.printStackTrace();
             }
 
+            try {
+                if (serverStub != null && rmiClient != null && currentGameName != null) {
+                    serverStub.registerForUpdates(currentGameName, ((RMIClient) rmiClient).getGuiVirtualView());
+                    displayMessage("Registered GUIVirtualView for updates on game: " + currentGameName);
+                }
+            } catch (Exception e) {
+                displayError("Failed to register GUIVirtualView for updates: " + e.getMessage());
+            }
+
         } catch (Exception e) {
             displayError("Error creating game: " + e.getMessage());
             e.printStackTrace();
@@ -983,6 +1239,15 @@ public class GUIController implements ViewController, PropertyChangeListener {
             } catch (Exception e) {
                 displayError("Error configuring RMI client: " + e.getMessage());
                 e.printStackTrace();
+            }
+
+            try {
+                if (serverStub != null && rmiClient != null && currentGameName != null) {
+                    serverStub.registerForUpdates(currentGameName, ((RMIClient) rmiClient).getGuiVirtualView());
+                    displayMessage("Registered GUIVirtualView for updates on game: " + currentGameName);
+                }
+            } catch (Exception e) {
+                displayError("Failed to register GUIVirtualView for updates: " + e.getMessage());
             }
 
         } catch (Exception e) {
@@ -1330,6 +1595,7 @@ public class GUIController implements ViewController, PropertyChangeListener {
                     if (cardDecksContainer != null) {
                         cardDecksContainer.getChildren().clear();
                     }
+                    handleRemoveMoment(null);
                 }
             });
             return;
@@ -1359,11 +1625,7 @@ public class GUIController implements ViewController, PropertyChangeListener {
                         }
 
                         if (newState.toLowerCase().contains("ship") && newState.toLowerCase().contains("building")) {
-                            Platform.runLater(() -> {
-                                if (!isShipBuildingInitialized) {
-                                    showShipBuilding();
-                                }
-                            });
+                            Platform.runLater(this::showShipBuilding);
                         }
                     }
                     updateGameView();
@@ -1383,13 +1645,9 @@ public class GUIController implements ViewController, PropertyChangeListener {
                                 try {
                                     Thread.sleep(1000);
                                     if (game != null && game.getCurrState() != null) {
-                                        String state = game.getCurrState().stateToString();
+        String state = game.getCurrState().stateToString();
                                         if (state.toLowerCase().contains("ship") && state.toLowerCase().contains("building")) {
-                                            Platform.runLater(() -> {
-                                                if (!isShipBuildingInitialized) {
-                                                    showShipBuilding();
-                                                }
-                                            });
+                                            Platform.runLater(this::showShipBuilding);
                                         }
                                     }
                                 } catch (InterruptedException e) {
@@ -1398,23 +1656,23 @@ public class GUIController implements ViewController, PropertyChangeListener {
                             }).start();
                         });
                     }
-                    break;
+                break;
 
                 case "playerAction":
                     handlePlayerAction(evt);
                     updateWaitingRoomInfo();
-                    break;
+                break;
 
                 case "shipUpdated":
                     handleShipUpdated(evt);
-                    break;
+                break;
 
                 case "componentsUpdated":
                     if (isShipBuildingInitialized) {
                         refreshFullStateFromServer();
                     }
                     displayMessage("Available components updated");
-                    break;
+                break;
 
                 case "componentBooked":
                     if (isShipBuildingInitialized) {
@@ -1430,9 +1688,9 @@ public class GUIController implements ViewController, PropertyChangeListener {
                     }
                     break;
 
-                default:
+            default:
                     updateWaitingRoomInfo();
-                    break;
+                break;
             }
         } catch (Exception e) {
             displayError("Error handling property change event: " + e.getMessage());
@@ -1442,40 +1700,95 @@ public class GUIController implements ViewController, PropertyChangeListener {
 
     private void handleRemoveMoment(ShipBuildingStateSnapshot shipBuildingSnapshot) {
         boolean errorCorrection = false;
-        boolean allPlayersValid = true;
 
-        List<Boolean> removeMoment = shipBuildingSnapshot.getRemoveMoment();
-        Map<String, Integer> readyPlayersPositions = shipBuildingSnapshot.getReadyPlayersPositions();
+        if (shipBuildingSnapshot != null) {
+            List<Boolean> removeMoment = shipBuildingSnapshot.getRemoveMoment();
 
-        Integer playerIndex = null;
-        if (removeMoment != null && readyPlayersPositions != null && currentNickname != null) {
-            playerIndex = readyPlayersPositions.get(currentNickname);
-            if (playerIndex != null && playerIndex >= 0 && playerIndex < removeMoment.size()) {
-                errorCorrection = removeMoment.get(playerIndex);
+            displayMessage("DEBUG: removeMoment list: " + removeMoment);
+            displayMessage("DEBUG: currentNickname: " + currentNickname);
+
+            if (removeMoment != null && currentNickname != null) {
+                // Check if ANY player is in remove moment and we're that player
+                boolean anyPlayerInRemoveMode = removeMoment.stream().anyMatch(Boolean::booleanValue);
+
+                if (anyPlayerInRemoveMode) {
+                    // Check if we're NOT in the ready players list
+                    Map<String, Integer> readyPlayersPositions = shipBuildingSnapshot.getReadyPlayersPositions();
+                    boolean weAreNotReady = (readyPlayersPositions == null || !readyPlayersPositions.containsKey(currentNickname));
+
+                    if (weAreNotReady) {
+                        errorCorrection = true;
+                        displayMessage("DEBUG: We are in error correction (not in ready list, remove moment active)");
+                    } else {
+                        displayMessage("DEBUG: Another player is in error correction, we are still ready");
+                    }
+                }
+
+                displayMessage("DEBUG: anyPlayerInRemoveMode=" + anyPlayerInRemoveMode + ", errorCorrection=" + errorCorrection);
             }
-            allPlayersValid = removeMoment.stream().allMatch(b -> !b);
         }
 
+        boolean wasInErrorCorrection = inErrorCorrection;
         inErrorCorrection = errorCorrection;
-        if (readyButton != null && removeButton != null && leaveComponentButton != null && bookComponentButton != null) {
-            if (inErrorCorrection) {
-                readyButton.setDisable(false);
-                removeButton.setDisable(false);
-                leaveComponentButton.setDisable(true);
-                bookComponentButton.setDisable(true);
-                displayMessage("Your ship has errors. Please remove components until it is valid, then click Ready again.");
-            } else {
-                removeButton.setDisable(true);
-                removeModeActive = false;
-                if (removeButton.getText().equals("Cancel Remove")) {
-                    removeButton.setText("Remove");
-                }
-                readyButton.setDisable(false);
-                leaveComponentButton.setDisable(componentInHand == null);
-                bookComponentButton.setDisable(componentInHand == null);
-            }
+
+        // Enhanced state change messages
+        if (inErrorCorrection && !wasInErrorCorrection) {
+            displayMessage("ENTERING ERROR CORRECTION PHASE - your ship still has connection errors");
+            displayMessage("Your ship components are not properly connected. Use Remove button to remove problematic components.");
+            displayMessage("Check that all components have compatible connections (UNIVERSAL, PIPE, etc.)");
+        } else if (!inErrorCorrection && wasInErrorCorrection) {
+            displayMessage("EXITING ERROR CORRECTION PHASE - ship validation passed!");
+            displayMessage("Great! Your ship is now properly connected. Waiting for other players...");
+        } else if (inErrorCorrection && wasInErrorCorrection) {
+            displayMessage("STILL IN ERROR CORRECTION - ship still has connection errors after your last change");
+            displayMessage("You may need to remove more components or check different connections.");
+        }
+
+        displayMessage("DEBUG: Final inErrorCorrection = " + inErrorCorrection);
+
+        // Update button states
+        updateButtonStatesForCorrection();
+
+        // Refresh ship grid with correct click handlers
+        if (currentShipGrid != null) {
+            displayShipGrid(currentShipGrid);
         }
     }
+
+    private void updateButtonStatesForCorrectionPhase() {
+        Platform.runLater(() -> {
+            if (readyButton != null && removeButton != null && leaveComponentButton != null && bookComponentButton != null) {
+                if (inErrorCorrection) {
+                    // During error correction phase
+                    readyButton.setDisable(false);
+                    readyButton.setText("Ready");
+
+                    removeButton.setDisable(false);
+                    removeButton.setVisible(true);
+                    removeButton.setText(removeModeActive ? "Cancel Remove" : "Remove");
+
+                    // These should be disabled during correction
+                    leaveComponentButton.setDisable(true);
+                    bookComponentButton.setDisable(true);
+
+                    displayMessage("ERROR CORRECTION: Use 'Remove' to select incorrect components. Click 'Ready' when ship is valid.");
+                    } else {
+                    // Normal phase
+                    removeButton.setDisable(true);
+                    removeButton.setVisible(true);
+                    removeButton.setText("Remove");
+                    removeModeActive = false;
+
+                    readyButton.setDisable(false);
+                    readyButton.setText("Ready");
+
+                    // These depend on whether there's a component in hand
+                    leaveComponentButton.setDisable(componentInHand == null);
+                    bookComponentButton.setDisable(componentInHand == null);
+                }
+                }
+            });
+        }
 
     private List<String> cardMessages = new ArrayList<>();
     private Timer cardCollectionTimer;
@@ -1841,32 +2154,55 @@ public class GUIController implements ViewController, PropertyChangeListener {
         cell.setStyle("-fx-background-color: rgba(0,0,0,0.0);" +
                 "-fx-border-color: rgba(255,255,255,0.2); " +
                 "-fx-border-width: 1;");
+
+        // Central cabin styling
         if (gameRow == 7 && gameCol == 7) {
             cell.setStyle("-fx-background-color: rgba(0,0,0,0.0);" +
                     "-fx-border-color: rgba(255,255,255,0.5); " +
                     "-fx-border-width: 2;");
             return cell;
         }
-        cell.setOnDragOver(event -> {
-            if (event.getGestureSource() != cell && event.getDragboard().hasString()) {
-                event.acceptTransferModes(javafx.scene.input.TransferMode.MOVE);
+
+        if (inErrorCorrection) {
+            // Check if there's a removable component
+            boolean hasRemovableComponent = (currentShipGrid != null &&
+                    gameRow < currentShipGrid.length &&
+                    gameCol < currentShipGrid[gameRow].length &&
+                    currentShipGrid[gameRow][gameCol] != null &&
+                    currentShipGrid[gameRow][gameCol].getId() > 0);
+
+            if (hasRemovableComponent) {
+                if (removeModeActive) {
+                    // In remove mode - make components clickable
+                    cell.setOnMouseClicked(event -> handleRemoveComponent(gameRow, gameCol));
+
+                    // Highlight based on server feedback
+                    boolean isServerMarkedIncorrect = incorrectComponentPositions != null &&
+                            incorrectComponentPositions.stream().anyMatch(p -> p.x == gameRow && p.y == gameCol);
+
+                    if (isServerMarkedIncorrect) {
+                        cell.setStyle(cell.getStyle() + "-fx-border-color: #FF4444; -fx-border-width: 3; -fx-background-color: rgba(255,68,68,0.3);");
+                        Tooltip.install(cell, new Tooltip("Server marked as incorrect - Click to remove"));
+                    } else {
+                        cell.setStyle(cell.getStyle() + "-fx-border-color: #FFAA44; -fx-border-width: 2; -fx-background-color: rgba(255,170,68,0.2);");
+                        Tooltip.install(cell, new Tooltip("Click to remove this component"));
+                    }
+                } else {
+                    // Not in remove mode
+                    cell.setOnMouseClicked(null);
+                    boolean isServerMarkedIncorrect = incorrectComponentPositions != null &&
+                            incorrectComponentPositions.stream().anyMatch(p -> p.x == gameRow && p.y == gameCol);
+
+                    if (isServerMarkedIncorrect) {
+                        cell.setStyle(cell.getStyle() + "-fx-border-color: #FF4444; -fx-border-width: 3;");
+                        Tooltip.install(cell, new Tooltip("Server marked as incorrect - use Remove mode"));
+                    }
+                }
+            } else {
+                cell.setOnMouseClicked(null);
             }
-            event.consume();
-        });
-        cell.setOnDragDropped(event -> {
-            boolean success = false;
-            if (event.getDragboard().hasString() && "component_in_hand".equals(event.getDragboard().getString())) {
-                success = handleComponentDrop(gameRow, gameCol);
-            }
-            event.setDropCompleted(success);
-            event.consume();
-        });
-        if (removeModeActive && inErrorCorrection) {
-            cell.setOnMouseClicked(event -> {
-                handleRemoveComponent(gameRow, gameCol);
-            });
-            cell.setStyle(cell.getStyle() + "-fx-border-color: #FF4444; -fx-border-width: 3;");
         } else {
+            // Normal building phase
             cell.setOnMouseClicked(event -> {
                 if (pendingComponent != null && pendingRow == gameRow && pendingCol == gameCol) {
                     rotatePendingComponent();
@@ -1876,11 +2212,105 @@ public class GUIController implements ViewController, PropertyChangeListener {
                 }
             });
         }
-        if (removeModeActive && inErrorCorrection) {
-            cell.setStyle(cell.getStyle() + "-fx-border-color: #FF4444; -fx-border-width: 3;");
-        }
+
         return cell;
     }
+
+
+    private void handleRemoveComponent(int gameRow, int gameCol) {
+        if (!inErrorCorrection || !removeModeActive) {
+            displayMessage("You need to be in error correction phase and activate remove mode first.");
+            return;
+        }
+
+        if (serverStub == null || currentGameName == null || currentNickname == null) {
+            displayError("Not connected to server");
+            return;
+        }
+
+        if (currentShipGrid == null || gameRow >= currentShipGrid.length ||
+                gameCol >= currentShipGrid[gameRow].length ||
+                currentShipGrid[gameRow][gameCol] == null) {
+            displayError("No component at position [" + gameRow + ", " + gameCol + "]");
+            return;
+        }
+
+        ComponentData componentAtPosition = currentShipGrid[gameRow][gameCol];
+
+        if (componentAtPosition.getId() == -1 || componentAtPosition.getId() == -2) {
+            displayError("No component to remove at this position");
+            return;
+        }
+
+        if (componentAtPosition.getId() == 0) {
+            displayError("Cannot remove the central cabin!");
+            return;
+        }
+
+        try {
+            displayMessage("Removing " + componentAtPosition.getType() + " at [" + gameRow + ", " + gameCol + "]");
+
+            // Send removal request to server
+            serverStub.createNewRequest(currentGameName,
+                    new org.example.Network.RequestHandlers.RemoveComponentRequest(currentNickname, gameRow, gameCol));
+
+            // Auto-exit remove mode after removal request
+            removeModeActive = false;
+            removeButton.setText("Remove");
+
+            displayMessage("Component removal sent. You can remove more components or click Ready when done.");
+
+            // Refresh after delay
+            new Thread(() -> {
+                try {
+                    Thread.sleep(800);
+                    Platform.runLater(() -> refreshFullStateFromServer());
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+            }).start();
+
+        } catch (Exception e) {
+            displayError("Error removing component: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+
+    private void updateButtonStatesForCorrection() {
+        Platform.runLater(() -> {
+            if (readyButton != null && removeButton != null && leaveComponentButton != null && bookComponentButton != null) {
+                if (inErrorCorrection) {
+                    // Error correction mode
+                    readyButton.setDisable(true);
+                    readyButton.setText("Ready");
+
+                    removeButton.setDisable(false);
+                    removeButton.setVisible(true);
+                    removeButton.setText(removeModeActive ? "Cancel Remove" : "Remove");
+
+                    // Force disable these during correction
+                    leaveComponentButton.setDisable(true);
+                    bookComponentButton.setDisable(true);
+
+                    displayMessage("ERROR CORRECTION: Fix your ship before you can be ready. Use 'Remove' to select incorrect components. Click 'Ready' when ship is valid.");
+                } else {
+                    // Normal building mode
+                    readyButton.setDisable(false);
+                    readyButton.setText("Ready");
+
+                    removeButton.setDisable(true);
+                    removeButton.setVisible(true);
+                    removeButton.setText("Remove");
+                    removeModeActive = false;
+
+                    // Normal state for these buttons
+                    leaveComponentButton.setDisable(componentInHand == null);
+                    bookComponentButton.setDisable(componentInHand == null);
+                }
+            }
+        });
+    }
+
 
     private boolean handleComponentDrop(int gameRow, int gameCol) {
         if (componentInHand == null) {
@@ -2107,31 +2537,29 @@ public class GUIController implements ViewController, PropertyChangeListener {
     }
 
     private void displayComponentInHand() {
-        componentInHandPane.getChildren().clear();
-        if (componentInHand != null) {
-            ImageView componentImage = ComponentImageManager.getImageForComponent(componentInHand, 50, 50);
-            if (componentImage != null) {
-                componentInHandPane.getChildren().add(componentImage);
-                componentInHandPane.setOnDragDetected(event -> {
-                    Dragboard db = componentInHandPane.startDragAndDrop(TransferMode.MOVE);
-                    ClipboardContent content = new ClipboardContent();
-                    content.putString("component_in_hand");
-                    db.setContent(content);
-                    event.consume();
-                });
-            }
-        } else {
-            componentInHandPane.setOnDragDetected(null);
-        }
-        if (leaveComponentButton != null && bookComponentButton != null) {
-            if (inErrorCorrection) {
-                leaveComponentButton.setDisable(true);
-                bookComponentButton.setDisable(true);
+        if (componentInHandPane != null) {
+            componentInHandPane.getChildren().clear();
+
+            // Show component only if not in error correction
+            if (componentInHand != null && !inErrorCorrection) {
+                ImageView componentImage = ComponentImageManager.getImageForComponent(componentInHand, 50, 50);
+                if (componentImage != null) {
+                    componentInHandPane.getChildren().add(componentImage);
+                    componentInHandPane.setOnDragDetected(event -> {
+                        Dragboard db = componentInHandPane.startDragAndDrop(TransferMode.MOVE);
+                        ClipboardContent content = new ClipboardContent();
+                        content.putString("component_in_hand");
+                        db.setContent(content);
+                        event.consume();
+                    });
+                }
             } else {
-                leaveComponentButton.setDisable(componentInHand == null);
-                bookComponentButton.setDisable(componentInHand == null);        
+                componentInHandPane.setOnDragDetected(null);
             }
         }
+
+        // Update button states
+        updateButtonStatesForCorrection();
     }
 
     private void checkForStateChange() {
@@ -2207,7 +2635,8 @@ public class GUIController implements ViewController, PropertyChangeListener {
                 this.componentInHand = snapshot.getTookComponent();
                 if(snapshot.getPlayerShip() != null) {
                     this.currentShipGrid = snapshot.getPlayerShip().getShipGrid();
-
+                    // Cache incorrect component positions for the current player
+                    this.incorrectComponentPositions = snapshot.getPlayerShip().getIncorrectComponentPositions();
                     if (currentShipGrid[7][7] == null || currentShipGrid[7][7].getId() != 0) {
                         placeCentralCabin();
                     }
@@ -2236,10 +2665,12 @@ public class GUIController implements ViewController, PropertyChangeListener {
                     if (snapshot.getPlayerShip() != null) {
                         displayBookedComponents(snapshot.getPlayerShip().getBookedComponents());
                     }
+                    handleRemoveMoment(shipBuildingSnapshot);
                 } else {
                     if (cardDecksContainer != null) {
                         cardDecksContainer.getChildren().clear();
                     }
+                    handleRemoveMoment(null);
                 }
             });
         } catch (Exception e) {
@@ -2313,18 +2744,23 @@ public class GUIController implements ViewController, PropertyChangeListener {
 
     @FXML
     private void handleLeaveComponent() {
+        if (inErrorCorrection) {
+            displayMessage("Leave component is disabled during error correction phase.");
+            return;
+        }
+
         confirmPendingComponent();
         if (componentInHand != null) {
             try {
                 serverStub.leaveComponent(currentGameName, currentNickname);
                 componentInHand = null;
                 displayComponentInHand();
-                displayMessage("You have left the component.");
+                displayMessage("Component left successfully.");
             } catch (Exception e) {
                 displayError("Error leaving component: " + e.getMessage());
             }
         } else {
-            displayMessage("You don't have any component in hand to leave.");
+            displayMessage("No component in hand to leave.");
         }
     }
 
@@ -2526,8 +2962,60 @@ public class GUIController implements ViewController, PropertyChangeListener {
                 nameLabel.setStyle("-fx-font-size: 12px; -fx-text-fill: white; -fx-font-weight: bold;");
 
                 if (shipData != null) {
-                    GridPane shipGrid = createOpponentShipGrid(shipData);
-                    shipContainer.getChildren().addAll(nameLabel, shipGrid);
+                    StackPane shipPane = new StackPane();
+                    double size = 120;
+                    shipPane.setPrefSize(size, size);
+                    shipPane.setMinSize(size, size);
+                    shipPane.setMaxSize(size, size);
+                    ImageView bg = new ImageView(new Image(getClass().getResourceAsStream("/images/cardboard-1.jpg")));
+                    bg.setFitWidth(size);
+                    bg.setFitHeight(size);
+                    bg.setPreserveRatio(false);
+                    // Use the same logic as displayShipGrid, but on a new GridPane
+                    GridPane grid = new GridPane();
+                    for (int gameRow = 5; gameRow <= 9; gameRow++) {
+                        for (int gameCol = 4; gameCol <= 10; gameCol++) {
+                            if (isValidShipPosition(gameRow, gameCol)) {
+                                StackPane cell = createShipCell(gameRow, gameCol);
+                                cell.setPrefSize(20, 20);
+                                cell.setMinSize(20, 20);
+                                cell.setMaxSize(20, 20);
+                                ComponentData[][] displayGrid = shipData.getShipGrid();
+                                ComponentData comp = null;
+                                if (gameRow < displayGrid.length && gameCol < displayGrid[gameRow].length) {
+                                    comp = displayGrid[gameRow][gameCol];
+                                }
+                                int rotationDegrees = 0;
+                                if (comp != null) {
+                                    Integer storedRotation = componentRotations.get(comp.getId());
+                                    if (storedRotation != null) {
+                                        rotationDegrees = storedRotation * 90;
+                                    }
+                                }
+                                ImageView img = null;
+                                if (comp != null) {
+                                    if (comp.getId() == 0 && "Cabine".equals(comp.getType())) {
+                                        img = ComponentImageManager.getImageForComponent(comp, 18, 18, rotationDegrees, shipData.getPlayerColor());
+                                    } else {
+                                        img = ComponentImageManager.getImageForComponent(comp, 18, 18, rotationDegrees);
+                                    }
+                                }
+                                if (img != null) {
+                                    cell.getChildren().add(img);
+                                }
+                                int gridCol = gameCol - 4;
+                                int gridRow = gameRow - 5;
+                                grid.add(cell, gridCol, gridRow);
+                            }
+                        }
+                    }
+                    grid.setHgap(0);
+                    grid.setVgap(0);
+                    grid.setPadding(Insets.EMPTY);
+                    grid.setAlignment(Pos.CENTER);
+                    grid.setMouseTransparent(true);
+                    shipPane.getChildren().addAll(bg, grid);
+                    shipContainer.getChildren().addAll(nameLabel, shipPane);
                 } else {
                     shipContainer.getChildren().add(nameLabel);
                 }
@@ -2853,6 +3341,11 @@ public class GUIController implements ViewController, PropertyChangeListener {
 
     @FXML
     private void handleBookComponent() {
+        // Strictly disable book during error correction
+            if (inErrorCorrection) {
+            displayMessage("You cannot book a component during error correction. Use Remove mode to remove incorrect components.");
+            return;
+        }
         if (componentInHand == null) {
             displayError("You must have a component in hand to book it.");
             return;
@@ -2950,15 +3443,76 @@ public class GUIController implements ViewController, PropertyChangeListener {
             displayError("Not connected to server or missing game/player info");
             return;
         }
+
+        // Block Ready if in error correction
+        if (inErrorCorrection) {
+            displayError("You must fix your ship before you can be ready. Remove or reposition incorrect components as indicated, then try again.");
+            readyButton.setDisable(true);
+            return;
+        }
+
+        // Clear component in hand IMMEDIATELY when clicking Ready
+        if (componentInHand != null) {
+            displayMessage("Ready clicked - automatically clearing component in hand: " + componentInHand.getType());
+            try {
+                serverStub.leaveComponent(currentGameName, currentNickname);
+            } catch (Exception e) {
+                displayMessage("Warning: Could not notify server about leaving component: " + e.getMessage());
+            }
+            componentInHand = null;
+            displayComponentInHand();
+        }
+
+        // Clear any pending component as well
+        if (pendingComponent != null) {
+            displayMessage("Ready clicked - clearing pending component placement");
+            pendingComponent = null;
+            pendingRow = -1;
+            pendingCol = -1;
+            pendingRotationCount = 0;
+            if (currentShipGrid != null) {
+                displayShipGrid(currentShipGrid);
+            }
+        }
+
+        // Force exit remove mode if active
+        if (removeModeActive) {
+            removeModeActive = false;
+            if (removeButton != null) {
+                removeButton.setText("Remove");
+            }
+            displayMessage("Ready clicked - exited remove mode.");
+        }
+
+        sendReadyToServer();
+    }
+
+    private void sendReadyToServer() {
         try {
+            displayMessage("Sending ready to server...");
             serverStub.ready(currentGameName, currentNickname);
             readyButton.setDisable(true);
-            displayMessage("Ready sent. Waiting for server validation...");
+            displayMessage("Ready sent successfully.");
+
+        } catch (IllegalArgumentException e) {
+            if (e.getMessage() != null && e.getMessage().contains("already ready")) {
+                displayMessage("WARNING: Server thinks we're already ready");
+                displayError("This might be a synchronization issue. Try refreshing or contact admin.");
+
+                // Try to get fresh state
+                refreshFullStateFromServer();
+            } else {
+                displayError("Server rejected ready: " + e.getMessage());
+            }
+            readyButton.setDisable(false);
+
         } catch (Exception e) {
             displayError("Error sending ready: " + e.getMessage());
             e.printStackTrace();
+            readyButton.setDisable(false);
         }
 
+        // Always refresh state after attempting ready
         new Thread(() -> {
             try {
                 Thread.sleep(500);
@@ -2969,46 +3523,33 @@ public class GUIController implements ViewController, PropertyChangeListener {
         }).start();
     }
 
+
+
     @FXML
     private void handleRemove() {
         if (!inErrorCorrection) {
-            displayError("You can only remove components during error correction phase.");
+            displayError("Remove mode is only available during error correction phase.");
             return;
         }
+
         removeModeActive = !removeModeActive;
+
         if (removeModeActive) {
-            displayMessage("Remove mode active: click a component on your ship to remove it.");
+            displayMessage("REMOVE MODE: Click on any component to remove it.");
             removeButton.setText("Cancel Remove");
         } else {
             displayMessage("Remove mode cancelled.");
             removeButton.setText("Remove");
         }
+
+        // Update ship grid for remove mode
+        if (currentShipGrid != null) {
+            displayShipGrid(currentShipGrid);
+        }
     }
 
-    private void handleRemoveComponent(int gameRow, int gameCol) {
-        if (!inErrorCorrection || !removeModeActive) {
-            displayError("You can only remove components during error correction phase and when remove mode is active.");
-            return;
-        }
-        if (serverStub == null || currentGameName == null || currentNickname == null) {
-            displayError("Not connected to server or missing game/player info");
-            return;
-        }
-        if (currentShipGrid == null || currentShipGrid[gameRow][gameCol] == null) {
-            displayError("No component to remove at this position.");
-            return;
-        }
-        try {
-            serverStub.createNewRequest(currentGameName, new org.example.Network.RequestHandlers.RemoveComponentRequest(currentNickname, gameRow, gameCol));
-            displayMessage("Component removal requested at [" + gameRow + ", " + gameCol + "]");
-            removeModeActive = false;
-            removeButton.setText("Remove");
-            readyButton.setDisable(false);
-        } catch (Exception e) {
-            displayError("Error removing component: " + e.getMessage());
-            e.printStackTrace();
-        }
-    }
+
+
 
     private void showDrawCard() {
         if (primaryStage != null) {
@@ -3028,8 +3569,6 @@ public class GUIController implements ViewController, PropertyChangeListener {
                     controller.serverStub = this.serverStub;
                     controller.currentGameName = this.currentGameName;
                     controller.currentNickname = this.currentNickname;
-                    controller.game = this.game;
-                    controller.player = this.player;  
                     controller.currentShipGrid = this.currentShipGrid;
                     controller.currentSnapshot = this.currentSnapshot;
                     controller.serverIp = this.serverIp;
@@ -3037,14 +3576,26 @@ public class GUIController implements ViewController, PropertyChangeListener {
                     controller.tcpClient = this.tcpClient;
                     controller.selectedColorCache = this.selectedColorCache;
 
-                    if (this.game != null && this.player != null) {
-                        controller.setGameContext(this.game, this.player);
+                    // --- FIX: Always set game and player context ---
+                    Game gameToSet = this.game;
+                    Player playerToSet = this.player;
+                    if (gameToSet == null) {
+                        gameToSet = fetchGameFromServer(currentGameName);
+                    }
+                    if (playerToSet == null) {
+                        playerToSet = fetchPlayerFromServer(currentGameName, currentNickname);
+                    }
+                    controller.game = gameToSet;
+                    controller.player = playerToSet;
+                    if (gameToSet != null && playerToSet != null) {
+                        controller.setGameContext(gameToSet, playerToSet);
                         displayMessage("Game context transferred successfully to DrawCard controller");
                     } else {
                         displayError("Cannot transfer game context: game or player is null in current controller");
-                        displayMessage("Game: " + (this.game != null ? "OK" : "NULL"));
-                        displayMessage("Player: " + (this.player != null ? "OK" : "NULL"));
+                        displayMessage("Game: " + (gameToSet != null ? "OK" : "NULL"));
+                        displayMessage("Player: " + (playerToSet != null ? "OK" : "NULL"));
                     }
+                    // --- END FIX ---
 
                     if (this.virtualView instanceof GUIVirtualView) {
                         GUIVirtualView guiVirtualView = (GUIVirtualView) this.virtualView;
@@ -3052,8 +3603,8 @@ public class GUIController implements ViewController, PropertyChangeListener {
                         controller.virtualView = guiVirtualView;
                     }
 
-                    if (this.game != null) {
-                        this.game.removePropertyChangeListener(this);
+                    if (gameToSet != null) {
+                        gameToSet.removePropertyChangeListener(this);
                         controller.game.addPropertyChangeListener(controller);
                     }
 
@@ -3073,36 +3624,26 @@ public class GUIController implements ViewController, PropertyChangeListener {
         try {
             displayMessage("Initializing DrawCard view...");
 
-            if (game == null) {
-                displayError("Cannot initialize DrawCard: game context is null");
+            if (currentSnapshot == null) {
+                displayError("Cannot initialize DrawCard: snapshot is null");
                 return;
             }
 
-            if (player == null) {
-                displayError("Cannot initialize DrawCard: player context is null");
-                return;
-            }
-
-            displayMessage("DrawCard initialized for player: " + player.getNickname());
-
-            if (currentShipGrid != null && drawCardPlayerShipGrid != null) {
-                displayMessage("Displaying player ship...");
+            // Use the snapshot for ships
+            if (currentSnapshot.getPlayerShip() != null) {
+                currentShipGrid = currentSnapshot.getPlayerShip().getShipGrid();
                 displayDrawCardPlayerShip();
             } else {
-                displayMessage("Warning: currentShipGrid=" + (currentShipGrid != null ? "OK" : "NULL") +
-                        ", drawCardPlayerShipGrid=" + (drawCardPlayerShipGrid != null ? "OK" : "NULL"));
+                displayError("No player ship data in snapshot");
             }
 
-            if (currentSnapshot != null && currentSnapshot.getOtherPlayersShips() != null && drawCardOpponentShipsContainer != null) {
-                displayMessage("Displaying opponent ships...");
+            if (currentSnapshot.getOtherPlayersShips() != null) {
                 displayDrawCardOpponentShips(currentSnapshot.getOtherPlayersShips());
             } else {
-                displayMessage("Warning: currentSnapshot=" + (currentSnapshot != null ? "OK" : "NULL") +
-                        ", drawCardOpponentShipsContainer=" + (drawCardOpponentShipsContainer != null ? "OK" : "NULL"));
+                displayError("No opponent ships data in snapshot");
             }
 
             startDrawCardAutoRefresh();
-
             displayMessage("DrawCard initialization completed successfully");
 
         } catch (Exception e) {
@@ -3112,78 +3653,142 @@ public class GUIController implements ViewController, PropertyChangeListener {
     }
 
     private void displayDrawCardPlayerShip() {
-        if (drawCardPlayerShipGrid == null) {
-            displayError("drawCardPlayerShipGrid is null - check FXML binding");
-            return;
-        }
-
-        if (currentShipGrid == null) {
-            displayError("currentShipGrid is null - no ship data available");
-            return;
-        }
-
-        Platform.runLater(() -> {
-            try {
-                drawCardPlayerShipGrid.getChildren().clear();
-                displayMessage("Clearing and rebuilding player ship display...");
-
-                int componentsFound = 0;
-                for (int gameRow = 5; gameRow <= 9; gameRow++) {
-                    for (int gameCol = 4; gameCol <= 10; gameCol++) {
-                        if (isValidShipPosition(gameRow, gameCol)) {
-                            ComponentData comp = currentShipGrid[gameRow][gameCol];
-
-                            if (comp != null && comp.getId() != -1) {
-                                componentsFound++;
-                                ImageView img = ComponentImageManager.getImageForComponent(comp, 25, 25);
-                                if (img != null) {
-                                    int gridCol = gameCol - 4;
-                                    int gridRow = gameRow - 5;
-                                    drawCardPlayerShipGrid.add(img, gridCol, gridRow);
-                                    displayMessage("Added component " + comp.getType() + " at grid position [" + gridRow + "," + gridCol + "]");
-                                } else {
-                                    displayMessage("Could not create image for component: " + comp.getType());
-                                }
+        VBox container = new VBox(5);
+        container.setAlignment(Pos.CENTER);
+        Label nameLabel = new Label(currentNickname != null ? currentNickname : "You");
+        nameLabel.setStyle("-fx-font-size: 16px; -fx-text-fill: white; -fx-font-weight: bold;");
+        StackPane shipPane = new StackPane();
+        double size = 300;
+        shipPane.setPrefSize(size, size);
+        shipPane.setMinSize(size, size);
+        shipPane.setMaxSize(size, size);
+        ImageView bg = new ImageView(new Image(getClass().getResourceAsStream("/images/cardboard-1.jpg")));
+        bg.setFitWidth(size);
+        bg.setFitHeight(size);
+        bg.setPreserveRatio(false);
+        GridPane grid = new GridPane();
+        if (currentShipGrid != null) {
+            for (int gameRow = 5; gameRow <= 9; gameRow++) {
+                for (int gameCol = 4; gameCol <= 10; gameCol++) {
+                    if (isValidShipPosition(gameRow, gameCol)) {
+                        StackPane cell = createShipCell(gameRow, gameCol);
+                        cell.setPrefSize(40, 40);
+                        cell.setMinSize(40, 40);
+                        cell.setMaxSize(40, 40);
+                        ComponentData comp = null;
+                        if (gameRow < currentShipGrid.length && gameCol < currentShipGrid[gameRow].length) {
+                            comp = currentShipGrid[gameRow][gameCol];
+                        }
+                        int rotationDegrees = 0;
+                        if (comp != null) {
+                            Integer storedRotation = componentRotations.get(comp.getId());
+                            if (storedRotation != null) {
+                                rotationDegrees = storedRotation * 90;
                             }
                         }
+                        ImageView img = null;
+                        if (comp != null) {
+                            if (comp.getId() == 0 && "Cabine".equals(comp.getType())) {
+                                img = ComponentImageManager.getImageForComponent(comp, 36, 36, rotationDegrees, getSelectedColor());
+                            } else {
+                                img = ComponentImageManager.getImageForComponent(comp, 36, 36, rotationDegrees);
+                            }
+                        }
+                        if (img != null) {
+                            cell.getChildren().add(img);
+                        }
+                        int gridCol = gameCol - 4;
+                        int gridRow = gameRow - 5;
+                        grid.add(cell, gridCol, gridRow);
                     }
                 }
-
-                displayMessage("Player ship display completed. Components found: " + componentsFound);
-
-            } catch (Exception e) {
-                displayError("Error displaying player ship: " + e.getMessage());
-                e.printStackTrace();
             }
-        });
+        }
+        grid.setHgap(0);
+        grid.setVgap(0);
+        grid.setPadding(Insets.EMPTY);
+        grid.setAlignment(Pos.CENTER);
+        grid.setMouseTransparent(true);
+        shipPane.getChildren().addAll(bg, grid);
+        container.getChildren().addAll(nameLabel, shipPane);
+        if (drawCardPlayerShipGrid != null && drawCardPlayerShipGrid.getParent() instanceof VBox parent) {
+            parent.getChildren().clear();
+            parent.getChildren().add(container);
+        }
     }
 
     private void displayDrawCardOpponentShips(Map<String, PlayerShipData> opponentShips) {
-        if (drawCardOpponentShipsContainer == null || opponentShips == null) {
+        HBox container = (drawCardOpponentShipsContainer != null) ? drawCardOpponentShipsContainer : opponentShipsContainer;
+        if (container == null || opponentShips == null) {
             return;
         }
-
         Platform.runLater(() -> {
-            drawCardOpponentShipsContainer.getChildren().clear();
-
+            container.getChildren().clear();
             for (Map.Entry<String, PlayerShipData> entry : opponentShips.entrySet()) {
                 String playerName = entry.getKey();
                 PlayerShipData shipData = entry.getValue();
-
                 VBox shipContainer = new VBox(5);
                 shipContainer.setAlignment(Pos.CENTER);
-
                 Label nameLabel = new Label(playerName);
-                nameLabel.setStyle("-fx-font-size: 12px; -fx-text-fill: white; -fx-font-weight: bold;");
-
+                nameLabel.setStyle("-fx-font-size: 16px; -fx-text-fill: white; -fx-font-weight: bold;");
                 if (shipData != null) {
-                    GridPane shipGrid = createOpponentShipGrid(shipData);
-                    shipContainer.getChildren().addAll(nameLabel, shipGrid);
+                    StackPane shipPane = new StackPane();
+                    double size = 300;
+                    shipPane.setPrefSize(size, size);
+                    shipPane.setMinSize(size, size);
+                    shipPane.setMaxSize(size, size);
+                    ImageView bg = new ImageView(new Image(getClass().getResourceAsStream("/images/cardboard-1.jpg")));
+                    bg.setFitWidth(size);
+                    bg.setFitHeight(size);
+                    bg.setPreserveRatio(false);
+                    GridPane grid = new GridPane();
+                    for (int gameRow = 5; gameRow <= 9; gameRow++) {
+                        for (int gameCol = 4; gameCol <= 10; gameCol++) {
+                            if (isValidShipPosition(gameRow, gameCol)) {
+                                StackPane cell = createShipCell(gameRow, gameCol);
+                                cell.setPrefSize(40, 40);
+                                cell.setMinSize(40, 40);
+                                cell.setMaxSize(40, 40);
+                                ComponentData[][] displayGrid = shipData.getShipGrid();
+                                ComponentData comp = null;
+                                if (gameRow < displayGrid.length && gameCol < displayGrid[gameRow].length) {
+                                    comp = displayGrid[gameRow][gameCol];
+                                }
+                                int rotationDegrees = 0;
+                                if (comp != null) {
+                                    Integer storedRotation = componentRotations.get(comp.getId());
+                                    if (storedRotation != null) {
+                                        rotationDegrees = storedRotation * 90;
+                                    }
+                                }
+                                ImageView img = null;
+                                if (comp != null) {
+                                    if (comp.getId() == 0 && "Cabine".equals(comp.getType())) {
+                                        img = ComponentImageManager.getImageForComponent(comp, 36, 36, rotationDegrees, shipData.getPlayerColor());
+                                    } else {
+                                        img = ComponentImageManager.getImageForComponent(comp, 36, 36, rotationDegrees);
+                                    }
+                                }
+                                if (img != null) {
+                                    cell.getChildren().add(img);
+                                }
+                                int gridCol = gameCol - 4;
+                                int gridRow = gameRow - 5;
+                                grid.add(cell, gridCol, gridRow);
+                            }
+                        }
+                    }
+                    grid.setHgap(0);
+                    grid.setVgap(0);
+                    grid.setPadding(Insets.EMPTY);
+                    grid.setAlignment(Pos.CENTER);
+                    grid.setMouseTransparent(true);
+                    shipPane.getChildren().addAll(bg, grid);
+                    shipContainer.getChildren().addAll(nameLabel, shipPane);
                 } else {
                     shipContainer.getChildren().add(nameLabel);
                 }
-
-                drawCardOpponentShipsContainer.getChildren().add(shipContainer);
+                container.getChildren().add(shipContainer);
             }
         });
     }
@@ -3298,8 +3903,23 @@ public class GUIController implements ViewController, PropertyChangeListener {
                                         Parent cardRoot = loader.load();
                                         GUIController cardController = loader.getController();
 
-                                        // Passa il contesto del gioco al nuovo controller
-                                        cardController.setGameContext(game, player);
+                                        // --- FIX: Always set game and player context ---
+                                        Game gameToSet = game;
+                                        Player playerToSet = player;
+                                        if (gameToSet == null) {
+                                            gameToSet = fetchGameFromServer(currentGameName);
+                                        }
+                                        if (playerToSet == null) {
+                                            playerToSet = fetchPlayerFromServer(currentGameName, currentNickname);
+                                        }
+                                        cardController.game = gameToSet;
+                                        cardController.player = playerToSet;
+                                        if (gameToSet != null && playerToSet != null) {
+                                            cardController.setGameContext(gameToSet, playerToSet);
+                                        } else {
+                                            displayError("Failed to initialize game context: null game or player");
+                                        }
+                                        // --- END FIX ---
 
                                         // Passa tutte le informazioni di connessione
                                         cardController.setPrimaryStage(primaryStage);
@@ -3319,12 +3939,13 @@ public class GUIController implements ViewController, PropertyChangeListener {
                                             cardController.virtualView = guiVirtualView;
                                         }
 
-                                        if (game != null) {
-                                            game.removePropertyChangeListener(GUIController.this);
+                                        if (gameToSet != null) {
+                                            gameToSet.removePropertyChangeListener(GUIController.this);
                                             cardController.game.addPropertyChangeListener(cardController);
                                         }
 
-                                        displayMessage("Transitioning to card view...");
+                                        cardController.initializeDrawCard();
+
                                         transitionWithType(cardRoot, "Galaxy Trucker - Card " + cardId, "fade");
 
                                     } catch (IOException e) {
@@ -3335,8 +3956,8 @@ public class GUIController implements ViewController, PropertyChangeListener {
                                     displayMessage("Card drawn but no active card found in snapshot");
                                 }
                             });
-                        }
-                    } catch (Exception e) {
+            }
+        } catch (Exception e) {
                         Platform.runLater(() -> {
                             displayError("Error checking for drawn card: " + e.getMessage());
                             e.printStackTrace();
@@ -3395,4 +4016,16 @@ public class GUIController implements ViewController, PropertyChangeListener {
     public void onRemoveBattery(ActionEvent event) {}
     @FXML
     public void onAddBattery(ActionEvent event) {}
+
+    private Game fetchGameFromServer(String gameName) {
+        // TODO: Implement actual fetching logic if available
+        // For now, return null (or use a static context if you have one)
+        return null;
+    }
+
+    private Player fetchPlayerFromServer(String gameName, String nickname) {
+        // TODO: Implement actual fetching logic if available
+        // For now, return null (or use a static context if you have one)
+        return null;
+    }
 }

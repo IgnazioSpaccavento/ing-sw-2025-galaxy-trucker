@@ -236,6 +236,12 @@ public class GUIVirtualView implements VirtualView, Serializable {
     @Override
     public void onGameStateChanged(String newStateName) throws RemoteException {
         guiController.displayMessage("Game state changed to: " + newStateName);
+        if (newStateName != null) {
+            String lower = newStateName.toLowerCase();
+            if (lower.contains("ship") && lower.contains("building")) {
+                javafx.application.Platform.runLater(() -> guiController.showShipBuilding());
+            }
+        }
     }
 
     @Override

@@ -1,13 +1,14 @@
 package org.example.Network.DTO;
 
-import org.example.Network.DTO.Component.ComponentData;
-
 import java.awt.Color;
+import java.awt.Point;
 import java.io.Serializable;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.ArrayList;
 import java.util.Objects;
+
+import org.example.Network.DTO.Component.ComponentData;
 
 public class PlayerShipData implements Serializable {
     private static final long serialVersionUID = 1L;
@@ -29,6 +30,7 @@ public class PlayerShipData implements Serializable {
     private List<ComponentData> lostComponents;
     private int bookableComponentsLeft;
     private boolean hasTookComponent;
+    private List<Point> incorrectComponentPositions;
 
     public PlayerShipData() {
         this.bookedComponents = new ArrayList<>();
@@ -41,6 +43,7 @@ public class PlayerShipData implements Serializable {
         this.exposedConnectors = 0;
         this.bookableComponentsLeft = 2;
         this.hasTookComponent = false;
+        this.incorrectComponentPositions = new ArrayList<>();
     }
 
     public String getPlayerNickname() {
@@ -217,6 +220,14 @@ public class PlayerShipData implements Serializable {
         if (isValidPosition(x, y)) {
             shipGrid[x][y] = component;
         }
+    }
+
+    public List<Point> getIncorrectComponentPositions() {
+        return incorrectComponentPositions;
+    }
+
+    public void setIncorrectComponentPositions(List<Point> incorrectComponentPositions) {
+        this.incorrectComponentPositions = incorrectComponentPositions != null ? incorrectComponentPositions : new ArrayList<>();
     }
 
     @Override
