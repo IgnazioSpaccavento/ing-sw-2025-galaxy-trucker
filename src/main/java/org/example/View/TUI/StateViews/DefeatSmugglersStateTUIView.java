@@ -108,6 +108,12 @@ public class DefeatSmugglersStateTUIView implements StateTUIView {
                 buffer.writeString(rightCol, ry++, "🎯 " + currentPlayer.getNickname() + "'s turn", TUIRenderer.COLOR_BRIGHT_YELLOW);
                 ry++;
             }
+        } else if (gameSnapshot != null && "DefeatSmugglersState".equals(gameSnapshot.getStateName())) {
+            // Multiplayer: use lastActionPlayer for turn indicator
+            if (gameSnapshot.getLastActionPlayer() != null) {
+                buffer.writeString(rightCol, ry++, "🎯 " + gameSnapshot.getLastActionPlayer() + "'s turn", TUIRenderer.COLOR_BRIGHT_YELLOW);
+                ry++;
+            }
         }
 
         // Info di stato (cargo, batterie, messaggi, ecc.)

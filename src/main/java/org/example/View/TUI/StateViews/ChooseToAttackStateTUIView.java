@@ -12,6 +12,7 @@ import java.util.stream.Collectors;
 
 public class ChooseToAttackStateTUIView implements StateTUIView {
     private Game game;
+    private org.example.Network.DTO.GameStateSnapshot gameSnapshot;
 
     public ChooseToAttackStateTUIView() {
         this.game = null;
@@ -19,6 +20,11 @@ public class ChooseToAttackStateTUIView implements StateTUIView {
 
     public ChooseToAttackStateTUIView(Game game) {
         this.game = game;
+        this.gameSnapshot = null;
+    }
+
+    public void setGameSnapshot(org.example.Network.DTO.GameStateSnapshot gameSnapshot) {
+        this.gameSnapshot = gameSnapshot;
     }
 
     @Override

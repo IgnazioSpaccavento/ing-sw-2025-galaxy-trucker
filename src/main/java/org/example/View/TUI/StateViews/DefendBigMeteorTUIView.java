@@ -112,6 +112,13 @@ public class DefendBigMeteorTUIView implements StateTUIView {
                 buffer.writeString(rightCol + 2, ry++, command.trim(), TUIRenderer.COLOR_GREEN);
             }
         }
+        ry++;
+
+        // State information
+        buffer.writeString(rightCol, ry++, "☄️ Big Meteor Defense", TUIRenderer.COLOR_BRIGHT_YELLOW);
+        ry++;
+        buffer.writeString(rightCol, ry++, "Defend against big meteor!", TUIRenderer.COLOR_BRIGHT_RED);
+        ry++;
 
         if (meteorState != null) {
             String statusMsg = getStatusMessage(meteorState, player);

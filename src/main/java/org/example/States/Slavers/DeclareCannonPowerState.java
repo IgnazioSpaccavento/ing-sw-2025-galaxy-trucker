@@ -184,7 +184,7 @@ public class DeclareCannonPowerState extends SlaversState {
     }
 
     public double getCannonPower() {
-        return this.cannonPower;
+        return cannonPower;
     }
 
     public int getCannonPowerEnemy() {

@@ -85,9 +85,12 @@ public class DeclareCannonPowerStateTUIView implements StateTUIView {
             }
         }
         ry++;
-        // Info di stato (sposto qui tutte le info che erano già stampate a schermo, se presenti)
-        // Ad esempio: dettagli cannon, messaggi, ecc. (aggiungi qui la logica specifica del tuo stato)
-        buffer.writeString(rightCol, ry++, "[State details coming soon]", TUIRenderer.COLOR_BRIGHT_YELLOW);
+
+        // State information
+        buffer.writeString(rightCol, ry++, "🔫 Cannon Power Declaration", TUIRenderer.COLOR_BRIGHT_YELLOW);
+        ry++;
+        buffer.writeString(rightCol, ry++, "Select cannons and batteries", TUIRenderer.COLOR_BRIGHT_GREEN);
+        ry++;
     }
 
     public String renderAvailableCommands() {
