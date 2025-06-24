@@ -1,8 +1,8 @@
 package org.example.Network.RequestHandlers;
 
-import org.example.Main.ServerManager;
-
 import java.rmi.RemoteException;
+
+import org.example.Main.ServerManager;
 
 public class ChoosePartShipRequest extends ClientRequest{
     int choice;
@@ -12,6 +12,6 @@ public class ChoosePartShipRequest extends ClientRequest{
     }
     @Override
     public void handle(ServerManager server) throws RemoteException {
-        server.choosePlanet(nickname, choice);
+        server.choosePartShip(nickname, choice);
     }
 }

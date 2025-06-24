@@ -46,7 +46,7 @@ public class PopulateShipStateTest {
 
     @Test
     void testStateToString() {
-        assertEquals("Populate Ship State", state.stateToString());
+        assertEquals("Populate Ship", state.stateToString());
     }
 
     @Test
@@ -104,12 +104,11 @@ public class PopulateShipStateTest {
         assertThrows(IllegalStateException.class, () -> state.addAstronaut(player, null));
         assertThrows(IllegalStateException.class, () -> state.addCargo(player, Color.RED, null));
         assertThrows(IllegalStateException.class, () -> state.bookComponent(player));
-        assertThrows(IllegalStateException.class, () -> state.chooseDoubleEngine(player, null, null));
+        assertThrows(IllegalStateException.class, () -> state.chooseDoubleEngine(player, null));
         assertThrows(IllegalStateException.class, () -> state.choosePlanet(player, 1));
         assertThrows(IllegalStateException.class, () -> state.chooseToAttack(player, true));
         assertThrows(IllegalStateException.class, () -> state.chooseBattery(player, null));
         assertThrows(IllegalStateException.class, () -> state.declareDoubleCannon(player, null));
-        assertThrows(IllegalStateException.class, () -> state.deselectDoubleEngine(player, null));
         assertThrows(IllegalStateException.class, () -> state.drawCard(player));
         assertThrows(IllegalStateException.class, () -> state.finishShip(player, 0));
         assertThrows(IllegalStateException.class, () -> state.leaveComponent(player));

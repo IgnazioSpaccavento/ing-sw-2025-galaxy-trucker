@@ -231,7 +231,7 @@ public class CargoStation extends AbandonedStationState {
     public void chooseCabine(Player player, Cabine cabine) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void chooseDoubleEngine(Player player, DoubleEngine doubleEngine, BatteryComponent batteryComponent) {throw new IllegalStateException("Wrong State");}
+    public void chooseDoubleEngine(Player player, DoubleEngine engineComponent){throw new IllegalStateException("Wrong State");}
 
     @Override
     public void choosePlanet(Player player, int indexOfPlanet) {throw new IllegalStateException("Wrong State");}
@@ -247,9 +247,6 @@ public class CargoStation extends AbandonedStationState {
 
     @Override
     public void declareDoubleCannon(Player player, DoubleCannon cannon) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void deselectDoubleEngine(Player player, DoubleEngine engineComponent){throw new IllegalStateException("Wrong State");}
 
     @Override
     public void leaveComponent(Player player) {

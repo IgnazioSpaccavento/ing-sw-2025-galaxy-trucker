@@ -537,14 +537,13 @@ public class ServerManager {
         }
     }
 
-    public void chooseDoubleEngine(String nickname, int x, int y, int r, int c) {
+    public void chooseDoubleEngine(String nickname, int x, int y) {
         Player player = playerMap.get(nickname);
         Ship ship = player.getShip();
         VirtualView client = clientMap.get(nickname);
         if (ship.isCorrectComponent(DoubleEngine.class, new Point(x, y))) {
-            if (ship.isCorrectComponent(BatteryComponent.class, new Point(r, c))) {
                 try {
-                    controller.chooseDoubleEngine(player, (DoubleEngine) ship.getComponent(x, y), (BatteryComponent) ship.getComponent(r, c));
+                    controller.chooseDoubleEngine(player, (DoubleEngine) ship.getComponent(x, y));
                     try {
                         client.receiveMessage("Correctly selected!");
                     } catch (RemoteException e1) {
@@ -557,11 +556,6 @@ public class ServerManager {
                         manageDisconnection(client);
                     }
                 }
-            } else try {
-                client.receiveError("You must select a Battery Component!");
-            } catch (RemoteException e) {
-                manageDisconnection(client);
-            }
         } else try {
             client.receiveError("You must select a Double Engine!");
         } catch (RemoteException e) {
@@ -623,38 +617,6 @@ public class ServerManager {
             }
         } else try {
             client.receiveError("You must select a Double Cannon!");
-        } catch (RemoteException e) {
-            manageDisconnection(client);
-        }
-    }
-
-    public void deselectDoubleEngine(String nickname, int x, int y, int r, int c) {
-        Player player = playerMap.get(nickname);
-        Ship ship = player.getShip();
-        VirtualView client = clientMap.get(nickname);
-        if (ship.isCorrectComponent(DoubleEngine.class, new Point(x, y))) {
-            if (ship.isCorrectComponent(BatteryComponent.class, new Point(r, c))) {
-                try {
-                    controller.chooseDoubleEngine(player, (DoubleEngine) ship.getComponent(x, y), (BatteryComponent) ship.getComponent(r, c));
-                    try {
-                        client.receiveMessage("Correctly deselected!");
-                    } catch (RemoteException e) {
-                        manageDisconnection(client);
-                    }
-                } catch (Exception e) {
-                    try {
-                        client.receiveError(e.getMessage());
-                    } catch (RemoteException e1) {
-                        manageDisconnection(client);
-                    }
-                }
-            } else try {
-                client.receiveError("You must select a Battery Component!");
-            } catch (RemoteException e) {
-                manageDisconnection(client);
-            }
-        } else try {
-            client.receiveError("You must select a Double Engine!");
         } catch (RemoteException e) {
             manageDisconnection(client);
         }
@@ -780,16 +742,7 @@ public class ServerManager {
                 throw new IllegalStateException("Client not found: " + nickname);
             }
 
-            // Verifica che il gioco sia nello stato corretto
-            if (!(game.getCurrState() instanceof org.example.States.ShipBuildingState)) {
-                client.receiveError("You can only leave deck during ship building!");
-                return;
-            }
-
-            org.example.States.ShipBuildingState shipBuildingState =
-                (org.example.States.ShipBuildingState) game.getCurrState();
-
-            shipBuildingState.leaveDeck(player);
+            controller.leaveDeck(player);
 
             client.receiveMessage("Successfully left deck view");
 
@@ -823,13 +776,7 @@ public class ServerManager {
                 return;
             }
 
-            // Verifica che il gioco sia nello stato corretto
-            if (!(game.getCurrState() instanceof ShipBuildingState shipBuildingState)) {
-                client.receiveError("You can only view ships during ship building!");
-                return;
-            }
-
-            shipBuildingState.viewShip(player, targetPlayerName);
+            controller.viewShip(player, targetPlayerName);
 
             client.receiveMessage("Now viewing " + targetPlayerName + "'s ship in detail");
 
@@ -858,15 +805,7 @@ public class ServerManager {
                 throw new IllegalStateException("Client not found: " + nickname);
             }
 
-            // Verifica che il gioco sia nello stato corretto
-            if (!(game.getCurrState().stateToString()).equals("Ship Building")) {
-                client.receiveError("You can only hide enemy ships during ship building!");
-                return;
-            }
-
-            ShipBuildingState shipBuildingState = (ShipBuildingState) game.getCurrState();
-
-            shipBuildingState.hideEnemyShip(player);
+            controller.hideEnemyShip(player);
 
             client.receiveMessage("Returned to normal view");
 
@@ -1031,7 +970,6 @@ public class ServerManager {
                     return;
                 }
             }
-
             game.start();
             for (VirtualView c : clients)
                 c.receiveMessage(nickname + " started the Game!");

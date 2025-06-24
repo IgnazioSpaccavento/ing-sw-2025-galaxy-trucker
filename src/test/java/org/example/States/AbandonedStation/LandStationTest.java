@@ -81,6 +81,7 @@ public class LandStationTest {
         LandStation state = (LandStation) game.getCurrState();
 
         assertDoesNotThrow(() -> state.pass(player1));
+        assertDoesNotThrow(() -> state.pass(player2));
         assertEquals("DrawCardState", game.getCurrState().getClass().getSimpleName(), "Lo stato del gioco non è quello corretto.");
     }
 
@@ -100,10 +101,9 @@ public class LandStationTest {
         assertThrows(IllegalStateException.class, () -> state.bookComponent(player1));
         assertThrows(IllegalStateException.class, () -> state.chooseBattery(player1, null));
         assertThrows(IllegalStateException.class, () -> state.chooseCabine(player1, null));
-        assertThrows(IllegalStateException.class, () -> state.chooseDoubleEngine(player1, null, null));
+        assertThrows(IllegalStateException.class, () -> state.chooseDoubleEngine(player1, null));
         assertThrows(IllegalStateException.class, () -> state.choosePlanet(player1, 1));
         assertThrows(IllegalStateException.class, () -> state.chooseToAttack(player1, true));
-        assertThrows(IllegalStateException.class, () -> state.deselectDoubleEngine(player1, null));
         assertThrows(IllegalStateException.class, () -> state.drawCard(player1));
         assertThrows(IllegalStateException.class, () -> state.finishShip(player1, 0));
         assertThrows(IllegalStateException.class, () -> state.leaveComponent(player1));

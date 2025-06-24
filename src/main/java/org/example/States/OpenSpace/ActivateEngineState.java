@@ -66,12 +66,12 @@ public class ActivateEngineState extends OpenSpaceState{
     }
 
     @Override
-    public void deselectDoubleEngine(Player player, DoubleEngine engineComponent){
+    public void chooseDoubleEngine(Player player, DoubleEngine engineComponent){
         if(ready.contains(player)){
             throw new IllegalStateException(player.getNickname() + ", you can't add Double Engine when you are ready");
         }
 
-        game.processPlayerAction(player.getNickname(), "deselectDoubleEngine", () -> {
+        game.processPlayerAction(player.getNickname(), "chooseDoubleEngine", () -> {
             boolean found = false;
             List<DoubleEngine> engines = engine.get(player);
             for (DoubleEngine d : engines) {
@@ -87,9 +87,9 @@ public class ActivateEngineState extends OpenSpaceState{
                 engines.add(engineComponent);
             }
             game.fireTuiMessage(player.getNickname() + " modified double engine selection - Power: " + power.get(player));
-            game.notifyAllViews("playerAction", player.getNickname(), "deselectDoubleEngine", "Engine selection updated");
+            game.notifyAllViews("playerAction", player.getNickname(), "chooseDoubleEngine", "Engine selection updated");
         });
-        game.forceSnapshotUpdate(player.getNickname(), "deselectDoubleEngine");
+        game.forceSnapshotUpdate(player.getNickname(), "chooseDoubleEngine");
         support.firePropertyChange("engineSelectionChanged", null, new Object[]{player, engineComponent});
     }
 
@@ -250,9 +250,6 @@ public class ActivateEngineState extends OpenSpaceState{
 
     @Override
     public void chooseCabine(Player player, Cabine cabine) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void chooseDoubleEngine(Player player, DoubleEngine doubleEngine, BatteryComponent batteryComponent) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void choosePlanet(Player player, int indexOfPlanet) {throw new IllegalStateException("Wrong State");}

@@ -167,7 +167,7 @@ class DeclareCannonStateTest {
         assertThrows(IllegalStateException.class, () -> declareCannonState.activate(player1, new BatteryComponent(SMOOTH, SMOOTH, SMOOTH, UNIVERSAL, 1, 2)));
         assertThrows(IllegalStateException.class, () -> declareCannonState.addAstronaut(player1, new Cabine(SMOOTH, SMOOTH, SMOOTH, UNIVERSAL, 1, false)));
         assertThrows(IllegalStateException.class, () -> declareCannonState.addCargo(player1, Color.BLUE, new CargoHold(SMOOTH, SMOOTH, SMOOTH, UNIVERSAL, 1, false, 2)));
-        assertThrows(IllegalStateException.class, () -> declareCannonState.chooseDoubleEngine(player1, new DoubleEngine(SMOOTH, SMOOTH, SMOOTH, FUNCTION, 1), new BatteryComponent(SMOOTH, SMOOTH, SMOOTH, UNIVERSAL, 1, 2)));
+        assertThrows(IllegalStateException.class, () -> declareCannonState.chooseDoubleEngine(player1, new DoubleEngine(SMOOTH, SMOOTH, SMOOTH, FUNCTION, 1)));
         assertThrows(IllegalStateException.class, () -> declareCannonState.choosePlanet(player1, 0));
         assertThrows(IllegalStateException.class, () -> declareCannonState.chooseToAttack(player1, true));
         assertThrows(IllegalStateException.class, () -> declareCannonState.drawCard(player1));

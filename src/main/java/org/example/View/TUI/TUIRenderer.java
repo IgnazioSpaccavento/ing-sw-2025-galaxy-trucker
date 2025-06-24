@@ -455,7 +455,6 @@ public class TUIRenderer {
                 }
                 return activateEngineView;
 
-            // Stati di Combattimento/Attacco
             case "Big Cannon Fire":
                 BigCannonFireStateTUIView bigCannonFireView = new BigCannonFireStateTUIView(game);
                 if (serverSnapshot != null) {
@@ -603,6 +602,14 @@ public class TUIRenderer {
                     defendBigMeteorView.setGameSnapshot(serverSnapshot);
                 }
                 return defendBigMeteorView;
+
+            case "Epidemic":
+                EpidemicStateTUIView epidemicView = new EpidemicStateTUIView(game);
+                return epidemicView;
+
+            case "StarDust":
+                StarDustStateTUIView starDustView = new StarDustStateTUIView(game);
+                return starDustView;
 
                 default:
                 return new StateTUIView() {

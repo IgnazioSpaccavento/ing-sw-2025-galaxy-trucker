@@ -1,4 +1,5 @@
 package org.example;
+
 import java.awt.Color;
 import java.util.List;
 
@@ -8,6 +9,7 @@ import org.example.Components.Cabine;
 import org.example.Components.CargoHold;
 import org.example.Components.DoubleCannon;
 import org.example.Components.DoubleEngine;
+import org.example.Network.DTO.GameStateSnapshot;
 
 public abstract class GameState {
     public Game game;
@@ -20,12 +22,12 @@ public abstract class GameState {
 
     // METODI ABSTRACT ESISTENTI
     public abstract String stateToString();
-    
+
     /**
      * Popola uno snapshot dello stato specifico per permettere alla TUI di accedere agli attributi dello stato
      * @param snapshot Lo snapshot del gioco da popolare con informazioni specifiche dello stato
      */
-    public abstract void populateStateSnapshot(org.example.Network.DTO.GameStateSnapshot snapshot);
+    public abstract void populateStateSnapshot(GameStateSnapshot snapshot);
 
     public abstract void activate(Player player, BatteryComponent batteryComponent);
     public abstract void addAstronaut(Player player, Cabine cabin);
@@ -33,12 +35,11 @@ public abstract class GameState {
     public abstract void addCargo(Player player, Color color, CargoHold cargoHold);
     public abstract void bookComponent(Player player);
     public abstract void chooseCabine(Player player, Cabine cabine);
-    public abstract void chooseDoubleEngine(Player player, DoubleEngine doubleEngine, BatteryComponent batteryComponent);
+    public abstract void chooseDoubleEngine(Player player, DoubleEngine doubleEngine);
     public abstract void choosePlanet(Player player, int indexOfPlanet);
     public abstract void chooseToAttack(Player player, boolean choice);
     public abstract void choosePartShip(Player player, int choice);
     public abstract void declareDoubleCannon(Player player, DoubleCannon cannon);
-    public abstract void deselectDoubleEngine(Player player, DoubleEngine engineComponent);
     public abstract AdventureCard drawCard(Player player);
     public abstract void finishShip(Player player, int position);
     public abstract void leaveComponent(Player player);
@@ -57,9 +58,7 @@ public abstract class GameState {
     public abstract void throwDices(Player player);
     public abstract void throwComponent(Player player);
     public abstract void leaveDeck(Player player);
-
     public abstract void viewShip(Player player, String playerName);
     public abstract void hideEnemyShip(Player player);
-
     public boolean allowedToChoose(Player player, int allowedIndex){return game.getPlayerIndex(player) == allowedIndex;}
 }
