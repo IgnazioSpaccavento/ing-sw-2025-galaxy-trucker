@@ -55,16 +55,16 @@ public class DeclareCannonStateTUIView implements StateTUIView {
         buffer.writeString(leftCol, y++, "--- Enemy Ships ---", TUIRenderer.COLOR_BRIGHT_RED);
         if (gameSnapshot.getOtherPlayersShips() != null) {
             for (Map.Entry<String, PlayerShipData> entry : gameSnapshot.getOtherPlayersShips().entrySet()) {
-                if (y >= maxY) break;
+            if (y >= maxY) break;
                 String enemyNickname = entry.getKey();
                 PlayerShipData enemyShipData = entry.getValue();
                 buffer.writeString(leftCol, y++, enemyNickname + "'s Ship", TUIRenderer.COLOR_YELLOW);
                 String[] enemyShipArt = renderCompactEnemyShipFromData(enemyShipData).split("\\r?\\n");
-                for (String line : enemyShipArt) {
-                    if (y >= maxY) break;
-                    buffer.writeString(leftCol, y++, line, TUIRenderer.COLOR_WHITE);
-                }
-                y++;
+            for (String line : enemyShipArt) {
+                if (y >= maxY) break;
+                buffer.writeString(leftCol, y++, line, TUIRenderer.COLOR_WHITE);
+            }
+            y++;
             }
         }
 
@@ -80,7 +80,7 @@ public class DeclareCannonStateTUIView implements StateTUIView {
         if (gameSnapshot != null && gameSnapshot.getCombatZoneCard() != null) {
             combatZoneCard = gameSnapshot.getCombatZoneCard();
         }
-        int cardCol = leftCol + 50; // posizione a destra della nave
+        int cardCol = leftCol + 70; // posizione a destra della nave
         int cardY = startY + 1;
         if (combatZoneCard != null) {
             CombatZoneTUIView cardView = new CombatZoneTUIView();
@@ -88,12 +88,12 @@ public class DeclareCannonStateTUIView implements StateTUIView {
             String[] cardLines = cardArt.split("\\r?\\n");
             for (String line : cardLines) {
                 if (cardY >= maxY) break;
-                buffer.writeString(cardCol, cardY++, line, TUIRenderer.COLOR_BRIGHT_RED);
+                buffer.writeString(cardCol, cardY++, line, TUIRenderer.COLOR_WHITE);
             }
         }
 
         // Dopo la carta, stampa aggiornamenti di stato e comandi disponibili
-        int infoCol = leftCol + 90;
+        int infoCol = leftCol + 105;
         int infoY = startY + 1;
 
         // Calcola myIndex
@@ -290,7 +290,7 @@ public class DeclareCannonStateTUIView implements StateTUIView {
         
         return sb.toString();
     }
-
+    
     public String renderAvailableCommands() {
         return """
                 quit - Exit the game

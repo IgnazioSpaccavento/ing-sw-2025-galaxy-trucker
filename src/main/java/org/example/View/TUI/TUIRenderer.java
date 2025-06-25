@@ -11,6 +11,7 @@ import org.example.View.TUI.StateViews.CombatZone.ChooseAstronautStateTUIView;
 import org.example.View.TUI.StateViews.CombatZone.DeclareCannonStateTUIView;
 import org.example.View.TUI.StateViews.CombatZone.DeclareEnginePowerStateTUIView;
 import org.example.View.TUI.StateViews.CombatZone.DefendCannonFireStateTUIView;
+import org.example.View.TUI.StateViews.CombatZone.MinAstronautStateTUIView;
 import org.example.View.TUI.StateViews.CombatZone.RemoveCargoStateTUIView;
 import org.jline.terminal.Terminal;
 
@@ -598,6 +599,13 @@ public class TUIRenderer {
                     chooseAstronautStateTUIView.setGameSnapshot(serverSnapshot);
                 }
                 return chooseAstronautStateTUIView;
+
+            case "MinAstronautState":
+                MinAstronautStateTUIView minAstronautStateTUIView = new MinAstronautStateTUIView();
+                if(serverSnapshot != null){
+                    minAstronautStateTUIView.setGameSnapshot(serverSnapshot);
+                }
+                return minAstronautStateTUIView;
 
             case "Cargo Station":
                 CargoStationTUIView cargoStationTUIView = new CargoStationTUIView(game);

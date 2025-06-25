@@ -102,6 +102,11 @@ public class GameStateSnapshot implements Serializable {
     private Map<String, Map<String, Integer>> tempAstronautSelections; // player -> cabin position -> astronauts selected
     private Boolean canFinishAstronautRemoval;
 
+    private String minAstronautPlayer;
+    private String zoneType;
+
+    private List<String> playerNames;
+
     public Double getCannonPower(){
         return cannonPower;
     }
@@ -194,6 +199,7 @@ public class GameStateSnapshot implements Serializable {
         this.playerSelectedCannons = new HashMap<>();
         this.playerSelectedCannonBatteries = new HashMap<>();
         this.tempAstronautSelections = new HashMap<>();
+        this.playerNames = new ArrayList<>();
     }
 
     public int getLevel() {
@@ -650,4 +656,38 @@ public class GameStateSnapshot implements Serializable {
     public void setShipPartsList(List<List<List<Point>>> shipPartList){this.shipPartList = shipPartList;}
     public List<List<List<Point>>> getShipPartList(){return this.shipPartList;}
 
+    public Integer getCurrentCannonFireDirection() { return currentCannonFireDirection; }
+    public void setCurrentCannonFireDirection(Integer dir) { this.currentCannonFireDirection = dir; }
+    public Integer getCurrentCannonFireDimension() { return currentCannonFireDimension; }
+    public void setCurrentCannonFireDimension(Integer dim) { this.currentCannonFireDimension = dim; }
+    public Boolean getCanUseShield() { return canUseShield; }
+    public void setCanUseShield(Boolean canUseShield) { this.canUseShield = canUseShield; }
+    public Boolean getNeedsDiceThrow() { return needsDiceThrow; }
+    public void setNeedsDiceThrow(Boolean needsDiceThrow) { this.needsDiceThrow = needsDiceThrow; }
+    public Boolean getIsPlayerTurn() { return isPlayerTurn; }
+    public void setIsPlayerTurn(Boolean isPlayerTurn) { this.isPlayerTurn = isPlayerTurn; }
+
+    public String getMinAstronautPlayer() {
+        return minAstronautPlayer;
+    }
+
+    public void setMinAstronautPlayer(String minAstronautPlayer) {
+        this.minAstronautPlayer = minAstronautPlayer;
+    }
+
+    public String getZoneType() {
+        return zoneType;
+    }
+
+    public void setZoneType(String zoneType) {
+        this.zoneType = zoneType;
+    }
+
+    public List<String> getPlayerNames() {
+        return playerNames;
+    }
+
+    public void setPlayerNames(List<String> playerNames) {
+        this.playerNames = playerNames;
+    }
 }
