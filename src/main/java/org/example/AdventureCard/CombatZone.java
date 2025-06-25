@@ -178,7 +178,6 @@ public class CombatZone extends AdventureCard {
     }
 
     public void setPlayerTwo(Player player) {
-        System.out.println("player2: " + player.getNickname());
         this.playerTwo = player;
     }
 

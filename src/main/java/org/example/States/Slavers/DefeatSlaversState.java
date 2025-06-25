@@ -42,6 +42,7 @@ public class DefeatSlaversState extends SlaversState{
         if(cabin.getNumAstronauts() == 0) {
             throw new IllegalArgumentException(player.getNickname() + ", you didn't select a correct Cabin");
         }
+
         game.processPlayerAction(player.getNickname(), "removeAstronaut", () -> {
             cabin.removeAstronaut(1);
             removedAstronauts++;
@@ -49,7 +50,6 @@ public class DefeatSlaversState extends SlaversState{
             game.fireTuiMessage(player.getNickname() + " removed astronaut captured by slavers (removed: " + removedAstronauts + "/" + lostAstronauts + ")");
             game.notifyAllViews("playerAction", player.getNickname(), "removeAstronaut", "Astronaut removed from cabin");
         });
-
         game.forceSnapshotUpdate(player.getNickname(), "removeAstronaut");
     }
 

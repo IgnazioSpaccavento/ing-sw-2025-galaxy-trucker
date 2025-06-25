@@ -169,11 +169,16 @@ public class ServerManager {
     }
 
     private Color stringToColor(String color) {
+        color = color.trim().toLowerCase();
         return switch (color) {
             case "r" -> red;
             case "g" -> green;
             case "b" -> blue;
             case "y" -> yellow;
+            case "red" -> red;
+            case "green" -> green;
+            case "blue" -> blue;
+            case "yellow" -> yellow;
             default -> throw new IllegalArgumentException("Not an available color");
         };
     }

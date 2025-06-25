@@ -30,7 +30,7 @@ public class DefendSmallMeteor extends MeteorSwarmState {
     private int variable;
     private final MeteorSwarm card;
     private List<List<List<Point>>> shipPart = new ArrayList<>();
-    private List<Boolean> chooseShipPart = new ArrayList<>();
+    private final List<Boolean> chooseShipPart = new ArrayList<>();
     private boolean dicesThrown = false;
 
     public DefendSmallMeteor(Game game, Direction direction, MeteorSwarm card){

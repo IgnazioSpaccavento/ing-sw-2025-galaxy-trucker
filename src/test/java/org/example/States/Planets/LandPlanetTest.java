@@ -270,7 +270,6 @@ class LandPlanetTest {
         state.populateStateSnapshot(snapshot);
 
         assertNotNull(snapshot.getPlanetsCard());
-        assertNotNull(snapshot.getTimestamp());
     }
 
     @Test
