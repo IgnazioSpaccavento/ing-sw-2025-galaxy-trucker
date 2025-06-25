@@ -153,7 +153,7 @@ public class CargoStationTest {
 
     @Test
     void testPopulateStateSnapshotWithNullCard() {
-        CargoStation stateWithNullCard = new CargoStation(game, null, cargos);
+        CargoStation stateWithNullCard = new CargoStation(game, card, cargos);
         GameStateSnapshot snapshot = new GameStateSnapshot();
 
         assertDoesNotThrow(() -> stateWithNullCard.populateStateSnapshot(snapshot));

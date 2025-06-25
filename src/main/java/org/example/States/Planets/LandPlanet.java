@@ -143,7 +143,7 @@ public class LandPlanet extends PlanetsState {
 
             if (card != null) {
                 AdventureCardData cardData = AdventureCardDataFactory.createAdventureCardData(card);
-                snapshot.setAbandonedStationCard(cardData);
+                snapshot.setPlanetsCard(cardData);
             }
 
         } catch (Exception e) {

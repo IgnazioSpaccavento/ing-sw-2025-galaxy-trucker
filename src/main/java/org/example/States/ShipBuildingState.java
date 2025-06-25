@@ -446,7 +446,7 @@ public class ShipBuildingState extends GameState {
 
         for (MutablePair<Player, Integer> pair : initialRanking) {
             if (pair != null && pair.getKey().equals(player)) {
-                throw new IllegalArgumentException(pair.getKey().getNickname() + "you're already ready!");
+                throw new IllegalStateException(pair.getKey().getNickname() + "you're already ready!");
             }
         }
 
@@ -515,7 +515,7 @@ public class ShipBuildingState extends GameState {
         }
         for (MutablePair<Player, Integer> pair : initialRanking) {
             if (pair != null && pair.getKey().equals(player)) {
-                throw new IllegalArgumentException(pair.getKey().getNickname() + "you're already ready!");
+                throw new IllegalStateException(pair.getKey().getNickname() + "you're already ready!");
             }
         }
 
@@ -604,7 +604,7 @@ public class ShipBuildingState extends GameState {
 
         for (MutablePair<Player, Integer> pair : initialRanking) {
             if (pair != null && pair.getKey().equals(player)) {
-                throw new IllegalArgumentException(pair.getKey().getNickname() + "you're already ready!");
+                throw new IllegalStateException(pair.getKey().getNickname() + "you're already ready!");
             }
         }
 
@@ -642,7 +642,7 @@ public class ShipBuildingState extends GameState {
 
         for (MutablePair<Player, Integer> pair : initialRanking) {
             if (pair != null && pair.getKey().equals(player)) {
-                throw new IllegalArgumentException(pair.getKey().getNickname() + "you're already ready!");
+                throw new IllegalStateException(pair.getKey().getNickname() + "you're already ready!");
             }
         }
 
@@ -681,7 +681,7 @@ public class ShipBuildingState extends GameState {
 
         for (MutablePair<Player, Integer> pair : initialRanking) {
             if (pair != null && pair.getKey().equals(player)) {
-                throw new IllegalArgumentException(pair.getKey().getNickname() + "you're already ready!");
+                throw new IllegalStateException(pair.getKey().getNickname() + "you're already ready!");
             }
         }
 
@@ -718,7 +718,7 @@ public class ShipBuildingState extends GameState {
 
         for (MutablePair<Player, Integer> pair : initialRanking) {
             if (pair != null && pair.getKey().equals(player)) {
-                throw new IllegalArgumentException(pair.getKey().getNickname() + "you're already ready!");
+                throw new IllegalStateException(pair.getKey().getNickname() + "you're already ready!");
             }
         }
 
@@ -756,7 +756,7 @@ public class ShipBuildingState extends GameState {
 
         for (MutablePair<Player, Integer> pair : initialRanking) {
             if (pair != null && pair.getKey().equals(player)) {
-                throw new IllegalArgumentException(pair.getKey().getNickname() + "you're already ready!");
+                throw new IllegalStateException(pair.getKey().getNickname() + "you're already ready!");
             }
         }
 
@@ -794,7 +794,7 @@ public class ShipBuildingState extends GameState {
 
         for (MutablePair<Player, Integer> pair : initialRanking) {
             if (pair != null && pair.getKey().equals(player)) {
-                throw new IllegalArgumentException(pair.getKey().getNickname() + "you're already ready!");
+                throw new IllegalStateException(pair.getKey().getNickname() + "you're already ready!");
             }
         }
 
@@ -865,7 +865,7 @@ public class ShipBuildingState extends GameState {
 
         for (MutablePair<Player, Integer> pair : initialRanking) {
             if (pair != null && pair.getKey().equals(player)) {
-                throw new IllegalArgumentException(pair.getKey().getNickname() + "you're already ready!");
+                throw new IllegalStateException(pair.getKey().getNickname() + "you're already ready!");
             }
         }
 
@@ -908,7 +908,7 @@ public class ShipBuildingState extends GameState {
 
         for (MutablePair<Player, Integer> pair : initialRanking) {
             if (pair != null && pair.getKey().equals(player)) {
-                throw new IllegalArgumentException(pair.getKey().getNickname() + "you're already ready!");
+                throw new IllegalStateException(pair.getKey().getNickname() + "you're already ready!");
             }
         }
 
@@ -1043,7 +1043,7 @@ public class ShipBuildingState extends GameState {
 
         for (MutablePair<Player, Integer> pair : initialRanking) {
             if (pair != null && pair.getKey().equals(player)) {
-                throw new IllegalArgumentException(pair.getKey().getNickname() + "you're already ready!");
+                throw new IllegalStateException(pair.getKey().getNickname() + "you're already ready!");
             }
         }
 
@@ -1206,6 +1206,11 @@ public class ShipBuildingState extends GameState {
         }
         if (isPlayerInRemoveMoment(player)) {
             throw new IllegalStateException("You have to remove components now!");
+        }
+        for (MutablePair<Player, Integer> pair : initialRanking) {
+            if (pair != null && pair.getKey().equals(player)) {
+                throw new IllegalStateException(pair.getKey().getNickname() + "you're already ready!");
+            }
         }
 
         if (uncoveredComponents.isEmpty()) {

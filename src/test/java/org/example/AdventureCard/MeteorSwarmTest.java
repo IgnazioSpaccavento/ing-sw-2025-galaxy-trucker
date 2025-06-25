@@ -40,7 +40,7 @@ class MeteorSwarmTest {
         Deque<Meteor> meteorQueue = new ArrayDeque<>();
         meteorQueue.add(new Meteor(BACK, BIG));
         meteorQueue.add(new Meteor(FRONT, SMALL));
-        card = new MeteorSwarm(new ArrayDeque<>(meteorQueue), 1, 2);
+        card = new MeteorSwarm(meteorQueue, 1, 2);
     }
 
     @Test
