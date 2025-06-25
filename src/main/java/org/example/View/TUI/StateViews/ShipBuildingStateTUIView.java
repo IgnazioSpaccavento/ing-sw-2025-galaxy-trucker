@@ -21,6 +21,7 @@ import org.example.View.TUI.ComponentViews.ComponentTUIView;
 import org.example.View.TUI.ShipTUIView;
 import org.example.View.TUI.TUIRenderer;
 import org.example.View.TUI.TUIScreenBuffer;
+import org.example.View.TUI.CircularGameBoardTUIView;
 
 public class ShipBuildingStateTUIView implements StateTUIView {
     private final Ship ship;
@@ -142,7 +143,6 @@ public class ShipBuildingStateTUIView implements StateTUIView {
             // Modalità normale
             renderNormalView(buffer, currentY, maxY, player);
         }
-        
     }
 
     /**

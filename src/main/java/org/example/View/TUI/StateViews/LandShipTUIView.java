@@ -14,6 +14,7 @@ import org.example.AdventureCard.AbandonedShip;
 import org.example.Components.Cabine;
 import org.example.Components.Component;
 import org.example.DataStructures.MutablePair;
+import org.example.View.TUI.CircularGameBoardTUIView;
 
 import java.awt.Point;
 import java.util.List;
@@ -103,6 +104,10 @@ public class LandShipTUIView implements StateTUIView {
             // Add recent actions history to make information persistent
             ry = renderRecentActions(buffer, rightCol, ry, maxY);
         }
+
+        // Render game board and color legend using the dedicated class
+        CircularGameBoardTUIView.renderGameBoard(buffer, gameSnapshot, screenWidth, maxY);
+        CircularGameBoardTUIView.renderColorLegend(buffer, gameSnapshot, screenWidth, maxY);
     }
 
     private AbandonedShip renderCardFromSnapshot(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY) {

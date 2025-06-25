@@ -12,6 +12,7 @@ import org.example.View.TUI.AdventureCardViews.AbandonedStationTUIView;
 import org.example.View.TUI.ShipTUIView;
 import org.example.View.TUI.TUIRenderer;
 import org.example.View.TUI.TUIScreenBuffer;
+import org.example.View.TUI.CircularGameBoardTUIView;
 
 import java.awt.*;
 import java.util.List;
@@ -97,6 +98,10 @@ public class CargoStationTUIView implements StateTUIView {
         if (gameSnapshot != null) {
             renderCargoManagementStatusMessage(buffer, rightCol, ry++, maxY, player);
         }
+
+        // Render game board and color legend using the dedicated class
+        CircularGameBoardTUIView.renderGameBoard(buffer, gameSnapshot, screenWidth, maxY);
+        CircularGameBoardTUIView.renderColorLegend(buffer, gameSnapshot, screenWidth, maxY);
     }
 
     private void renderCargoManagementStatusMessage(TUIScreenBuffer buffer, int currX, int currY, int maxY, Player player) {

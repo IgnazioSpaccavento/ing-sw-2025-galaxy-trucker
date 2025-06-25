@@ -13,6 +13,7 @@ import org.example.View.TUI.ShipTUIView;
 import org.example.View.TUI.TUIRenderer;
 import org.example.View.TUI.TUIScreenBuffer;
 import org.example.View.TUI.AdventureCardViews.PiratesTUIView;
+import org.example.View.TUI.CircularGameBoardTUIView;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -103,6 +104,10 @@ public class ChooseToAttackStatePiratesTUIView implements StateTUIView {
                 ry++;
             }
         }
+
+        // Render game board and color legend using the dedicated class
+        CircularGameBoardTUIView.renderGameBoard(buffer, gameSnapshot, screenWidth, maxY);
+        CircularGameBoardTUIView.renderColorLegend(buffer, gameSnapshot, screenWidth, maxY);
     }
 
     private String getBattleStatusMessage(GameStateSnapshot gameSnapshot, Player player) {

@@ -16,6 +16,7 @@ import org.example.View.TUI.TUIScreenBuffer;
 import org.example.View.TUI.TUIView;
 import org.example.View.TUI.AdventureCardViews.MeteorSwarmTUIView;
 import org.example.AdventureCard.MeteorSwarm;
+import org.example.View.TUI.CircularGameBoardTUIView;
 
 import java.awt.*;
 import java.util.*;
@@ -145,6 +146,10 @@ public class DefendBigMeteorTUIView implements StateTUIView {
                 }
             }
         }
+
+        // Render game board and color legend using the dedicated class
+        CircularGameBoardTUIView.renderGameBoard(buffer, gameSnapshot, screenWidth, maxY);
+        CircularGameBoardTUIView.renderColorLegend(buffer, gameSnapshot, screenWidth, maxY);
     }
 
     private void renderCardFromSnapshot(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY) {

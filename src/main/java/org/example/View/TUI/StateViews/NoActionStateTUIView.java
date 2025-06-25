@@ -5,6 +5,7 @@ import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Player;
 import org.example.View.TUI.TUIRenderer;
 import org.example.View.TUI.TUIScreenBuffer;
+import org.example.View.TUI.CircularGameBoardTUIView;
 
 
 public class NoActionStateTUIView implements StateTUIView {
@@ -97,6 +98,10 @@ public class NoActionStateTUIView implements StateTUIView {
                 }
             }
         }
+
+        // Render game board and color legend using the dedicated class
+        CircularGameBoardTUIView.renderGameBoard(buffer, gameSnapshot, screenWidth, maxY);
+        CircularGameBoardTUIView.renderColorLegend(buffer, gameSnapshot, screenWidth, maxY);
     }
 
     @Override

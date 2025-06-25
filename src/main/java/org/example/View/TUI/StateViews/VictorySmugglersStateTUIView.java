@@ -1,5 +1,12 @@
 package org.example.View.TUI.StateViews;
 
+import java.awt.Color;
+import java.awt.Point;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+
 import org.example.AdventureCard.Smugglers;
 import org.example.Components.CargoHold;
 import org.example.Components.Component;
@@ -9,16 +16,10 @@ import org.example.Network.DTO.AdventureCardData;
 import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Player;
 import org.example.View.TUI.AdventureCardViews.SmugglersTUIView;
+import org.example.View.TUI.CircularGameBoardTUIView;
 import org.example.View.TUI.ShipTUIView;
 import org.example.View.TUI.TUIRenderer;
 import org.example.View.TUI.TUIScreenBuffer;
-
-import java.awt.Color;
-import java.awt.Point;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.stream.Collectors;
 
 public class VictorySmugglersStateTUIView implements StateTUIView {
     private Game game;
@@ -101,6 +102,9 @@ public class VictorySmugglersStateTUIView implements StateTUIView {
             ry = renderCargoCollectionInfo(buffer, rightCol, ry, maxY, player);
             ry = renderRecentActions(buffer, rightCol, ry, maxY);
         }
+
+        CircularGameBoardTUIView.renderGameBoard(buffer, gameSnapshot, screenWidth, maxY);
+        CircularGameBoardTUIView.renderColorLegend(buffer, gameSnapshot, screenWidth, maxY);
     }
 
     private Smugglers renderCardFromSnapshot(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY) {

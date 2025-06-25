@@ -10,17 +10,21 @@ import org.example.Player;
 import org.example.View.TUI.ShipTUIView;
 import org.example.View.TUI.TUIRenderer;
 import org.example.View.TUI.TUIScreenBuffer;
+import org.example.View.TUI.CircularGameBoardTUIView;
 
 public class PopulateShipStateTUIView implements StateTUIView{
     private final Game game;
     private PopulateShipStateSnapshot populateSnapshot;
+    private GameStateSnapshot gameSnapshot;
 
     public PopulateShipStateTUIView(Game game) {
         this.game = game;
         this.populateSnapshot = null;
+        this.gameSnapshot = null;
     }
 
     public void setGameSnapshot(GameStateSnapshot gameSnapshot) {
+        this.gameSnapshot = gameSnapshot;
         if (gameSnapshot != null && gameSnapshot.getPopulateShipStateSnapshot() != null) {
             this.populateSnapshot = gameSnapshot.getPopulateShipStateSnapshot();
         }

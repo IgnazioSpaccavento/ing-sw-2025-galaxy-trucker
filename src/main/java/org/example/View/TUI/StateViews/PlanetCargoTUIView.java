@@ -22,6 +22,7 @@ import org.example.View.TUI.ShipTUIView;
 import org.example.View.TUI.TUIRenderer;
 import org.example.View.TUI.TUIScreenBuffer;
 import org.example.View.TUI.AdventureCardViews.PlanetsTUIView;
+import org.example.View.TUI.CircularGameBoardTUIView;
 
 public class PlanetCargoTUIView implements StateTUIView {
     private Game game;
@@ -108,6 +109,10 @@ public class PlanetCargoTUIView implements StateTUIView {
             }
             renderAvailableCargos(buffer, rightCol, ry);
         }
+
+        // Render game board and color legend using the dedicated class
+        CircularGameBoardTUIView.renderGameBoard(buffer, gameSnapshot, screenWidth, maxY);
+        CircularGameBoardTUIView.renderColorLegend(buffer, gameSnapshot, screenWidth, maxY);
     }
 
     private String getStatusMessage(Player player) {

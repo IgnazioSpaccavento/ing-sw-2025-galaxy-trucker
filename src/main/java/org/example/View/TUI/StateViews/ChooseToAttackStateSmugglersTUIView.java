@@ -12,6 +12,7 @@ import org.example.View.TUI.TUIRenderer;
 import org.example.View.TUI.TUIScreenBuffer;
 import org.example.View.TUI.AdventureCardViews.SmugglersTUIView;
 import org.example.AdventureCard.Smugglers;
+import org.example.View.TUI.CircularGameBoardTUIView;
 
 import java.util.List;
 import java.util.ArrayList;
@@ -101,6 +102,10 @@ public class ChooseToAttackStateSmugglersTUIView implements StateTUIView {
                 ry++;
             }
         }
+
+        // Render game board and color legend using the dedicated class
+        CircularGameBoardTUIView.renderGameBoard(buffer, gameSnapshot, screenWidth, maxY);
+        CircularGameBoardTUIView.renderColorLegend(buffer, gameSnapshot, screenWidth, maxY);
     }
 
     public int renderCardFromSnapshot(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY){

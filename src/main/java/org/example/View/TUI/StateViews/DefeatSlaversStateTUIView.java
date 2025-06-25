@@ -17,6 +17,7 @@ import org.example.AdventureCard.Slavers;
 import org.example.Components.Cabine;
 import org.example.Components.Component;
 import org.example.DataStructures.MutablePair;
+import org.example.View.TUI.CircularGameBoardTUIView;
 
 import java.awt.Point;
 import java.util.ArrayList;
@@ -107,6 +108,10 @@ public class DefeatSlaversStateTUIView implements StateTUIView {
                 ry++;
             }
         }
+
+        // Render game board and color legend using the dedicated class
+        CircularGameBoardTUIView.renderGameBoard(buffer, gameSnapshot, screenWidth, maxY);
+        CircularGameBoardTUIView.renderColorLegend(buffer, gameSnapshot, screenWidth, maxY);
     }
 
     private String getDefeatStatusMessage(GameStateSnapshot gameSnapshot, Player player) {

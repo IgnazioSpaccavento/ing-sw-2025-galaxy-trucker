@@ -58,31 +58,6 @@ public class StarDust extends AdventureCard {
         game.getRanking().get(indexOfPlayer).setValue(newPosition);
     }
 
-    /*
-    public void stepBack(Player player, int lostDays){
-        processPlayerAction(player.getNickname(), "stepBack", () -> {
-            int indexOfPlayer = getPlayerIndex(player);
-            int newPosition = ranking.get(indexOfPlayer).getValue() - lostDays;
-            for(int i = indexOfPlayer + 1; i < ranking.size(); i++){
-                if(ranking.get(i).getValue() >= newPosition){
-                    newPosition--;
-                }else{
-                    break;
-                }
-            }
-            ranking.get(indexOfPlayer).setValue(newPosition);
-            ranking.sort(Comparator.comparing(MutablePair<Player, Integer>::getValue).reversed());
-
-            int num = 18;
-            if(level == 2) {num = 24;}
-            if (newPosition + num < ranking.get(0).getValue()){
-                lostPlayer(player);
-                ranking.remove(getPlayerIndex(player));
-            }
-        });
-    }
-    */
-
     @Override
     public void nextState() {
         game.setNewGameState(new DrawCardState(game));
