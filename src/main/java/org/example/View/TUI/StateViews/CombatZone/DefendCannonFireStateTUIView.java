@@ -2,6 +2,7 @@ package org.example.View.TUI.StateViews.CombatZone;
 
 import java.util.Map;
 
+import org.example.Game;
 import org.example.Network.DTO.AdventureCardData;
 import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Network.DTO.PlayerShipData;
@@ -14,8 +15,10 @@ import org.example.View.TUI.TUIScreenBuffer;
 
 public class DefendCannonFireStateTUIView implements StateTUIView {
     private GameStateSnapshot gameSnapshot;
+    private Game game;
 
-    public DefendCannonFireStateTUIView() {
+    public DefendCannonFireStateTUIView(Game game) {
+        this.game = game;
         this.gameSnapshot = null;
     }
 
