@@ -9,6 +9,7 @@ import org.example.View.TUI.TUIRenderer;
 import org.example.View.TUI.TUIScreenBuffer;
 import org.example.View.TUI.AdventureCardViews.OpenSpaceTUIView;
 import org.example.AdventureCard.OpenSpace;
+import org.example.View.TUI.CircularGameBoardTUIView;
 
 import java.util.List;
 import java.util.Map;
@@ -94,6 +95,10 @@ public class ActivateEngineStateTUIView implements StateTUIView {
         if (gameSnapshot != null) {
             renderActivationMessage(buffer, player, rightCol - 7, ry++);
         }
+
+        // Render game board and color legend using the dedicated class
+        CircularGameBoardTUIView.renderGameBoard(buffer, gameSnapshot, screenWidth, maxY);
+        CircularGameBoardTUIView.renderColorLegend(buffer, gameSnapshot, screenWidth, maxY);
     }
 
     private void renderActivationMessage(TUIScreenBuffer buffer, Player player, int currX, int currY){

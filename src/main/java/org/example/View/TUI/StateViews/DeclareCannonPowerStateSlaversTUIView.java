@@ -10,6 +10,7 @@ import org.example.View.TUI.TUIScreenBuffer;
 import org.example.View.TUI.AdventureCardViews.SlaversTUIView;
 import org.example.AdventureCard.Slavers;
 import java.util.List;
+import org.example.View.TUI.CircularGameBoardTUIView;
 
 public class DeclareCannonPowerStateSlaversTUIView implements StateTUIView {
     private Game game;
@@ -114,6 +115,10 @@ public class DeclareCannonPowerStateSlaversTUIView implements StateTUIView {
             buffer.writeString(rightCol+4, ry++, String.format("🔋 Batteries needed: %d", gameSnapshot.getNeededBatteries()), TUIRenderer.COLOR_BRIGHT_CYAN);
             ry++;
         }
+
+        // Render game board and color legend using the dedicated class
+        CircularGameBoardTUIView.renderGameBoard(buffer, gameSnapshot, screenWidth, maxY);
+        CircularGameBoardTUIView.renderColorLegend(buffer, gameSnapshot, screenWidth, maxY);
     }
 
     public int renderCardFromSnapshot(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY){

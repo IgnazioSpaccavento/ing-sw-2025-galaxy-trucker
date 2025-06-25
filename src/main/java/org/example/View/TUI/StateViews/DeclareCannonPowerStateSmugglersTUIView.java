@@ -1,16 +1,18 @@
 package org.example.View.TUI.StateViews;
 
-import org.example.*;
+import java.util.ArrayList;
+import java.util.List;
+
+import org.example.AdventureCard.Smugglers;
+import org.example.Game;
 import org.example.Network.DTO.AdventureCardData;
-import org.example.AdventureCard.*;
 import org.example.Network.DTO.GameStateSnapshot;
+import org.example.Player;
 import org.example.View.TUI.AdventureCardViews.SmugglersTUIView;
+import org.example.View.TUI.CircularGameBoardTUIView;
 import org.example.View.TUI.ShipTUIView;
 import org.example.View.TUI.TUIRenderer;
 import org.example.View.TUI.TUIScreenBuffer;
-
-import java.util.*;
-import java.util.List;
 
 public class DeclareCannonPowerStateSmugglersTUIView implements StateTUIView {
     private Game game;
@@ -159,6 +161,10 @@ public class DeclareCannonPowerStateSmugglersTUIView implements StateTUIView {
                 }
             }
         }
+
+        // Render game board and color legend using the dedicated class
+        CircularGameBoardTUIView.renderGameBoard(buffer, gameSnapshot, screenWidth, maxY);
+        CircularGameBoardTUIView.renderColorLegend(buffer, gameSnapshot, screenWidth, maxY);
     }
 
     public int renderCardFromSnapshot(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY){

@@ -1,17 +1,19 @@
 package org.example.View.TUI.StateViews;
 
+import java.util.List;
+import java.util.stream.Collectors;
+
 import org.example.AdventureCard.StarDust;
 import org.example.Game;
 import org.example.Network.DTO.AdventureCardData;
 import org.example.Network.DTO.GameStateSnapshot;
+import org.example.Network.DTO.PlayerShipData;
 import org.example.Player;
 import org.example.View.TUI.AdventureCardViews.StardustTUIView;
 import org.example.View.TUI.ShipTUIView;
 import org.example.View.TUI.TUIRenderer;
 import org.example.View.TUI.TUIScreenBuffer;
-
-import java.util.List;
-import java.util.stream.Collectors;
+import org.example.View.TUI.CircularGameBoardTUIView;
 
 public class StarDustStateTUIView implements StateTUIView {
     private Game game;
@@ -94,6 +96,10 @@ public class StarDustStateTUIView implements StateTUIView {
             ry = renderReadyPlayersInfo(buffer, rightCol, ry, maxY);
             ry = renderRecentActions(buffer, rightCol, ry, maxY);
         }
+
+        // Render game board and color legend using the dedicated class
+        CircularGameBoardTUIView.renderGameBoard(buffer, gameSnapshot, screenWidth, maxY);
+        CircularGameBoardTUIView.renderColorLegend(buffer, gameSnapshot, screenWidth, maxY);
     }
 
     private StarDust renderCardFromSnapshot(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY) {
@@ -211,5 +217,20 @@ public class StarDustStateTUIView implements StateTUIView {
     @Override
     public String getStateTitle() {
         return "✨ STAR DUST ✨";
+    }
+
+    /**
+     * Converte il colore del giocatore nel codice colore TUI corrispondente
+     */
+    private String getPlayerTUIColor(String playerColor) {
+        if (playerColor == null) return TUIRenderer.COLOR_WHITE;
+        
+        return switch (playerColor.toLowerCase()) {
+            case "red", "r" -> TUIRenderer.COLOR_BRIGHT_RED;
+            case "green", "g" -> TUIRenderer.COLOR_BRIGHT_GREEN;
+            case "blue", "b" -> TUIRenderer.COLOR_BRIGHT_BLUE;
+            case "yellow", "y" -> TUIRenderer.COLOR_BRIGHT_YELLOW;
+            default -> TUIRenderer.COLOR_WHITE;
+        };
     }
 }

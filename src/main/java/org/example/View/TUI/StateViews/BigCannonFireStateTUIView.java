@@ -16,6 +16,7 @@ import org.example.View.TUI.ShipTUIView;
 import org.example.View.TUI.TUIRenderer;
 import org.example.View.TUI.TUIScreenBuffer;
 import org.example.View.TUI.AdventureCardViews.PiratesTUIView;
+import org.example.View.TUI.CircularGameBoardTUIView;
 
 public class BigCannonFireStateTUIView implements StateTUIView {
     private Game game;
@@ -98,6 +99,10 @@ public class BigCannonFireStateTUIView implements StateTUIView {
         buffer.writeString(rightCol, ry++, status, TUIRenderer.COLOR_BRIGHT_CYAN);
 
         ry = renderCannonFireInfo(buffer, rightCol, ry++, maxY, player);
+
+        // Render game board and color legend using the dedicated class
+        CircularGameBoardTUIView.renderGameBoard(buffer, gameSnapshot, screenWidth, maxY);
+        CircularGameBoardTUIView.renderColorLegend(buffer, gameSnapshot, screenWidth, maxY);
     }
 
     private String getStatusMessage(Player player, String currentPlayer) {

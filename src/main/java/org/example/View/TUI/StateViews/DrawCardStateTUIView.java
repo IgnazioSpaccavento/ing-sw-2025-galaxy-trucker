@@ -1,12 +1,13 @@
 package org.example.View.TUI.StateViews;
 
+import java.util.List;
+
 import org.example.Game;
 import org.example.Player;
+import org.example.View.TUI.CircularGameBoardTUIView;
 import org.example.View.TUI.ShipTUIView;
 import org.example.View.TUI.TUIRenderer;
 import org.example.View.TUI.TUIScreenBuffer;
-
-import java.util.List;
 
 public class DrawCardStateTUIView implements StateTUIView {
 
@@ -77,6 +78,10 @@ public class DrawCardStateTUIView implements StateTUIView {
                 buffer.writeString(rightCol + 2, ry++, command.trim(), TUIRenderer.COLOR_GREEN);
             }
         }
+
+        // Render game board and color legend using the dedicated class
+        CircularGameBoardTUIView.renderGameBoard(buffer, gameSnapshot, screenWidth, maxY);
+        CircularGameBoardTUIView.renderColorLegend(buffer, gameSnapshot, screenWidth, maxY);
     }
 
     @Override

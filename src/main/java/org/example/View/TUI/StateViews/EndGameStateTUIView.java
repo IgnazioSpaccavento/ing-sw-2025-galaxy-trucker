@@ -5,6 +5,7 @@ import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Player;
 import org.example.View.TUI.TUIRenderer;
 import org.example.View.TUI.TUIScreenBuffer;
+import org.example.View.TUI.CircularGameBoardTUIView;
 
 import java.awt.*;
 import java.util.List;
@@ -48,6 +49,10 @@ public class EndGameStateTUIView implements StateTUIView {
         buffer.writeString(centerX - 8, y++, "Thank you for playing!", TUIRenderer.COLOR_BRIGHT_CYAN);
         y++;
         buffer.writeString(centerX - 10, y++, "Press 'quit' to exit", TUIRenderer.COLOR_WHITE);
+
+        // Render game board and color legend using the dedicated class
+        CircularGameBoardTUIView.renderGameBoard(buffer, gameSnapshot, screenWidth, maxY);
+        CircularGameBoardTUIView.renderColorLegend(buffer, gameSnapshot, screenWidth, maxY);
     }
 
     private int renderFinalRankings(TUIScreenBuffer buffer, int centerX, int currentY, int maxY) {

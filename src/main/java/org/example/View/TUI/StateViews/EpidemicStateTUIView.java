@@ -9,6 +9,7 @@ import org.example.View.TUI.AdventureCardViews.EpidemicTUIView;
 import org.example.View.TUI.ShipTUIView;
 import org.example.View.TUI.TUIRenderer;
 import org.example.View.TUI.TUIScreenBuffer;
+import org.example.View.TUI.CircularGameBoardTUIView;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -95,6 +96,10 @@ public class EpidemicStateTUIView implements StateTUIView {
             ry = renderReadyPlayersInfo(buffer, rightCol, ry, maxY);
             ry = renderRecentActions(buffer, rightCol, ry, maxY);
         }
+
+        // Render game board and color legend using the dedicated class
+        CircularGameBoardTUIView.renderGameBoard(buffer, gameSnapshot, screenWidth, maxY);
+        CircularGameBoardTUIView.renderColorLegend(buffer, gameSnapshot, screenWidth, maxY);
     }
 
     private Epidemic renderCardFromSnapshot(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY) {

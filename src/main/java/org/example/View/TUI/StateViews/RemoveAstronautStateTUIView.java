@@ -14,6 +14,7 @@ import org.example.AdventureCard.AbandonedShip;
 import org.example.Components.Cabine;
 import org.example.Components.Component;
 import org.example.DataStructures.MutablePair;
+import org.example.View.TUI.CircularGameBoardTUIView;
 
 import java.awt.Point;
 import java.util.HashMap;
@@ -128,6 +129,10 @@ public class RemoveAstronautStateTUIView implements StateTUIView {
             // Add recent actions for persistence
             ry = renderRecentActions(buffer, rightCol, ry, maxY);
         }
+
+        // Render game board and color legend using the dedicated class
+        CircularGameBoardTUIView.renderGameBoard(buffer, gameSnapshot, screenWidth, maxY);
+        CircularGameBoardTUIView.renderColorLegend(buffer, gameSnapshot, screenWidth, maxY);
     }
 
     private String getMissionStatusMessage(Player player) {
@@ -249,9 +254,9 @@ public class RemoveAstronautStateTUIView implements StateTUIView {
 
     public String renderAvailableCommands() {
         return """
-                quit - Exit the game
-                choose cabin <cabin_index> - Select/deselect astronaut from cabin
-                ready - Confirm astronaut removal and complete mission
+                quit                            - Exit the game
+                choose cabine <row> <col>       - Select/deselect astronaut from cabin
+                ready                           - Confirm astronaut removal and complete mission
                 """;
     }
 

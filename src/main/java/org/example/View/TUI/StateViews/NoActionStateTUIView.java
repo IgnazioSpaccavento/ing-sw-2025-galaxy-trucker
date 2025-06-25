@@ -5,6 +5,7 @@ import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Player;
 import org.example.View.TUI.TUIRenderer;
 import org.example.View.TUI.TUIScreenBuffer;
+import org.example.View.TUI.CircularGameBoardTUIView;
 
 
 public class NoActionStateTUIView implements StateTUIView {

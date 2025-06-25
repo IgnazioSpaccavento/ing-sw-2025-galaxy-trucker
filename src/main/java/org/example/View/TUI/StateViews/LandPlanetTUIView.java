@@ -12,6 +12,7 @@ import org.example.View.TUI.TUIRenderer;
 import org.example.View.TUI.TUIScreenBuffer;
 import org.example.View.TUI.AdventureCardViews.PlanetsTUIView;
 import org.example.AdventureCard.Planets;
+import org.example.View.TUI.CircularGameBoardTUIView;
 
 import java.awt.Color;
 import java.util.ArrayList;
@@ -104,6 +105,10 @@ public class LandPlanetTUIView implements StateTUIView {
                 ry++;
             }
         }
+
+        // Render game board and color legend using the dedicated class
+        CircularGameBoardTUIView.renderGameBoard(buffer, gameSnapshot, screenWidth, maxY);
+        CircularGameBoardTUIView.renderColorLegend(buffer, gameSnapshot, screenWidth, maxY);
     }
 
     private String getPlanetSelectionStatusMessage(Player player) {
@@ -152,7 +157,7 @@ public class LandPlanetTUIView implements StateTUIView {
 
     public String renderAvailableCommands() {
         return """
-                choose planet <planet_number>   - Select a planet to land on
+                choose planet <index>           - Select a planet to land on
                 pass                            - Skip 
                 ready                           - Finish
                 quit                            - Exit the game

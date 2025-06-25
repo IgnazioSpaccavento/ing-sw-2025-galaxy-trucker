@@ -13,6 +13,7 @@ import org.example.View.TUI.AdventureCardViews.SmugglersTUIView;
 import org.example.View.TUI.ShipTUIView;
 import org.example.View.TUI.TUIRenderer;
 import org.example.View.TUI.TUIScreenBuffer;
+import org.example.View.TUI.CircularGameBoardTUIView;
 
 import java.awt.Color;
 import java.awt.Point;
@@ -107,6 +108,10 @@ public class DefeatSmugglersStateTUIView implements StateTUIView {
             ry = renderVictorySpoilsInfo(buffer, rightCol, ry, maxY, player);
             ry = renderRecentActions(buffer, rightCol, ry, maxY);
         }
+
+        // Render game board and color legend using the dedicated class
+        CircularGameBoardTUIView.renderGameBoard(buffer, gameSnapshot, screenWidth, maxY);
+        CircularGameBoardTUIView.renderColorLegend(buffer, gameSnapshot, screenWidth, maxY);
     }
 
     private Smugglers renderCardFromSnapshot(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY) {
