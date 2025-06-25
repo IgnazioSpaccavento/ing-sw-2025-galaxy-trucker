@@ -20,6 +20,7 @@ public class StarDustState extends GameState {
     public StarDustState(Game game, StarDust card) {
         super(game);
         this.card = card;
+        readyPlayers = new ArrayList<>();
     }
 
     public StarDust getCard() {
