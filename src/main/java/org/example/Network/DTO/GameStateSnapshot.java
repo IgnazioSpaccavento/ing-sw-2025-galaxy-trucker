@@ -577,8 +577,6 @@ public class GameStateSnapshot implements Serializable {
     private List<String> finalRankings;
     private List<Integer> finalScores;
     private List<String> beautifulShipPlayers;
-    private Integer playerCargoScore;
-    private Integer playerLostComponents;
 
     public List<String> getFinalRankings() { return finalRankings; }
     public void setFinalRankings(List<String> finalRankings) { this.finalRankings = finalRankings != null ? finalRankings : new ArrayList<>(); }
@@ -588,10 +586,4 @@ public class GameStateSnapshot implements Serializable {
 
     public List<String> getBeautifulShipPlayers() { return beautifulShipPlayers; }
     public void setBeautifulShipPlayers(List<String> beautifulShipPlayers) { this.beautifulShipPlayers = beautifulShipPlayers != null ? beautifulShipPlayers : new ArrayList<>(); }
-
-    public Integer getPlayerCargoScore() { return playerCargoScore; }
-    public void setPlayerCargoScore(Integer playerCargoScore) { this.playerCargoScore = playerCargoScore; }
-
-    public Integer getPlayerLostComponents() { return playerLostComponents; }
-    public void setPlayerLostComponents(Integer playerLostComponents) { this.playerLostComponents = playerLostComponents; }
 }
