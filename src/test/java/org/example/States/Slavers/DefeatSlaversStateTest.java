@@ -116,7 +116,6 @@ public class DefeatSlaversStateTest {
         assertThrows(IllegalStateException.class, () -> state.chooseCabine(player, null));
         assertThrows(IllegalStateException.class, () -> state.chooseDoubleEngine(player, null));
         assertThrows(IllegalStateException.class, () -> state.choosePlanet(player, 1));
-        assertThrows(IllegalStateException.class, () -> state.chooseToAttack(player, true));
         assertThrows(IllegalStateException.class, () -> state.declareDoubleCannon(player, null));
         assertThrows(IllegalStateException.class, () -> state.drawCard(player));
         assertThrows(IllegalStateException.class, () -> state.finishShip(player, 0));

@@ -150,7 +150,6 @@ public class BigCannonFireStateTest {
         assertThrows(IllegalStateException.class, () -> stateFront.chooseCabine(player, null));
         assertThrows(IllegalStateException.class, () -> stateFront.chooseDoubleEngine(player, null));
         assertThrows(IllegalStateException.class, () -> stateFront.choosePlanet(player, 1));
-        assertThrows(IllegalStateException.class, () -> stateFront.chooseToAttack(player, true));
         assertThrows(IllegalStateException.class, () -> stateFront.declareDoubleCannon(player, null));
         assertThrows(IllegalStateException.class, () -> stateFront.drawCard(player));
         assertThrows(IllegalStateException.class, () -> stateFront.finishShip(player, 0));

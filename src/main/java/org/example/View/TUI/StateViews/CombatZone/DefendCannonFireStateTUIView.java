@@ -15,10 +15,8 @@ import org.example.View.TUI.TUIScreenBuffer;
 
 public class DefendCannonFireStateTUIView implements StateTUIView {
     private GameStateSnapshot gameSnapshot;
-    private Game game;
 
-    public DefendCannonFireStateTUIView(Game game) {
-        this.game = game;
+    public DefendCannonFireStateTUIView() {
         this.gameSnapshot = null;
     }
 

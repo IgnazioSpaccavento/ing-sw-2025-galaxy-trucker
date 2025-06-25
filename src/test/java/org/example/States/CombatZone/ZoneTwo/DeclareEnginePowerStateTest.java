@@ -186,7 +186,6 @@ class DeclareEnginePowerStateTest {
         assertThrows(IllegalStateException.class, () -> declareEnginePowerState.addAstronaut(player1, null));
         assertThrows(IllegalStateException.class, () -> declareEnginePowerState.bookComponent(player1));
         assertThrows(IllegalStateException.class, () -> declareEnginePowerState.choosePlanet(player1, 1));
-        assertThrows(IllegalStateException.class, () -> declareEnginePowerState.chooseToAttack(player1, true));
         assertThrows(IllegalStateException.class, () -> declareEnginePowerState.drawCard(player1));
         assertThrows(IllegalStateException.class, () -> declareEnginePowerState.finishShip(player1, 0));
         assertThrows(IllegalStateException.class, () -> declareEnginePowerState.pass(player1));

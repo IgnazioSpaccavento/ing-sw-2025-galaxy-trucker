@@ -111,7 +111,6 @@ class DefendCannonFireStateTest {
         assertThrows(IllegalStateException.class, () -> defendCannonFireState.chooseBattery(player1, null));
         assertThrows(IllegalStateException.class, () -> defendCannonFireState.chooseDoubleEngine(player1, null));
         assertThrows(IllegalStateException.class, () -> defendCannonFireState.choosePlanet(player1, 1));
-        assertThrows(IllegalStateException.class, () -> defendCannonFireState.chooseToAttack(player1, true));
         assertThrows(IllegalStateException.class, () -> defendCannonFireState.drawCard(player1));
         assertThrows(IllegalStateException.class, () -> defendCannonFireState.finishShip(player1, 0));
         assertThrows(IllegalStateException.class, () -> defendCannonFireState.pass(player1));
