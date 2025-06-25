@@ -19,11 +19,9 @@ import java.util.ArrayList;
 import java.util.stream.Collectors;
 
 public class ChooseToAttackStateSmugglersTUIView implements StateTUIView {
-    private Game game;
     private GameStateSnapshot gameSnapshot;
 
-    public ChooseToAttackStateSmugglersTUIView(Game game) {
-        this.game = game;
+    public ChooseToAttackStateSmugglersTUIView() {
         this.gameSnapshot = null;
     }
 
@@ -52,7 +50,7 @@ public class ChooseToAttackStateSmugglersTUIView implements StateTUIView {
         y++;
 
         buffer.writeString(startX, y++, "--- Enemy Ships ---", TUIRenderer.COLOR_BRIGHT_RED);
-        List<Player> enemies = game.getPlayers().stream()
+        List<Player> enemies = gameSnapshot.getPlayers().stream()
                 .filter(p -> !p.getNickname().equals(player.getNickname()))
                 .toList();
         for (Player enemy : enemies) {
