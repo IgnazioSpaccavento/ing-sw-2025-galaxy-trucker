@@ -352,14 +352,14 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
             } catch (NumberFormatException e) {
                 ui.displayError("Usage: choose battery <row> <col>");
             }
-        } else if (phrase.length == 9 && phrase[1].equals("double") && phrase[2].equals("engine")) {
+        } else if (phrase.length == 5 && phrase[1].equals("double") && phrase[2].equals("engine")) {
             try {
                 stub.createNewRequest(gameName, new ChooseDoubleEngineRequest(nickname, parseInt(phrase[3]), parseInt(phrase[4])));
 
                 scheduleDelayedSyncWithDelay(200);
 
             } catch (NumberFormatException e) {
-                ui.displayError("Usage: choose double engine <r> <c>");
+                ui.displayError("Usage: choose double engine <row> <col>");
             }
         } else if (phrase.length == 3 && phrase[1].equals("planet")) {
             try {
@@ -390,7 +390,7 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
                 ui.displayError("Usage: declare double cannon <row> <col>");
             }
         } else {
-            ui.displayError("Usage: declare double cannon <r> <c>");
+            ui.displayError("Usage: declare double cannon <row> <col>");
         }
     }
 

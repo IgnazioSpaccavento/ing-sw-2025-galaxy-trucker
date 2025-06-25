@@ -33,8 +33,8 @@ import org.example.EnumerationType.Direction;
 import org.example.Game;
 import org.json.simple.parser.ParseException;
 
-import static java.awt.Color.blue;
-import static java.awt.Color.red;
+import static org.example.EnumerationType.Dimension.SMALL;
+import static org.example.EnumerationType.Direction.FRONT;
 
 /**
  * Responsible for loading and managing all game components and adventure cards.
@@ -111,6 +111,8 @@ public class SetGame {
         //loadMyCards();
         //loadAbandonedShip();
         //loadAbandonedStation();
+        //loadAllCards();
+        //loadCombatZone();
         //loadPlanets();
         //loadOpenSpace();
         //loadOpenSpace();
@@ -119,9 +121,9 @@ public class SetGame {
 
     private void loadPirates(){
         List<CannonFire> piratesCannonFire = new ArrayList<>();
-        piratesCannonFire.add(new CannonFire(Direction.FRONT, Dimension.SMALL));  // direction: 0, dimension: 0
-        piratesCannonFire.add(new CannonFire(Direction.FRONT, Dimension.BIG));    // direction: 0, dimension: 1
-        piratesCannonFire.add(new CannonFire(Direction.FRONT, Dimension.SMALL));  // direction: 0, dimension: 0
+        piratesCannonFire.add(new CannonFire(FRONT, SMALL));  // direction: 0, dimension: 0
+        piratesCannonFire.add(new CannonFire(FRONT, Dimension.BIG));    // direction: 0, dimension: 1
+        piratesCannonFire.add(new CannonFire(FRONT, SMALL));  // direction: 0, dimension: 0
 
         Pirates piratesCard = new Pirates(
             5,
@@ -137,8 +139,8 @@ public class SetGame {
         allCards.add(piratesCard);
 
         List<CannonFire> piratesCannonFire2 = new ArrayList<>();
-        piratesCannonFire2.add(new CannonFire(Direction.FRONT, Dimension.BIG));
-        piratesCannonFire2.add(new CannonFire(Direction.RIGHT, Dimension.SMALL));
+        piratesCannonFire2.add(new CannonFire(FRONT, Dimension.BIG));
+        piratesCannonFire2.add(new CannonFire(Direction.RIGHT, SMALL));
         Pirates piratesCard2 = new Pirates(
             4,                          // cannonStrength (potenza cannone necessaria)
             3,                          // credit (crediti come ricompensa)
@@ -168,6 +170,37 @@ public class SetGame {
 //        piratesCards.add(piratesCardL2_1);
 //        allCards.add(piratesCardL2_1);
     }
+
+    private void loadCombatZone() {
+        combatZoneCards = new ArrayList<>();
+        try {
+            List<CombatZone> loaded = CardLoader.loadCombatZoneCardsFromJson("cards/combatZone.json");
+            for (CombatZone card : loaded) {
+                for (int i = 0; i < 8; i++) {
+                    // Crea una nuova istanza per ogni copia
+                    CombatZone newCard = new CombatZone(
+                        card.getId(),
+                        card.getLevel(),
+                        card.getZoneOne().getCause(),
+                        card.getZoneOne().getEffect(),
+                        card.getZoneOne().getEffetctParameter(),
+                        card.getZoneTwo().getCause(),
+                        card.getZoneTwo().getEffect(),
+                        card.getZoneTwo().getEffetctParameter(),
+                        card.getZoneThree().getCause(),
+                        card.getZoneThree().getEffect(),
+                        card.getZoneThree().getCannonFires()
+                    );
+                    combatZoneCards.add(newCard);
+                    allCards.add(newCard);
+                }
+            }
+        } catch (Exception e) {
+            System.err.println("Errore caricamento CombatZone: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+
 
     private void loadOpenSpace(){
         openSpaceCards = new ArrayList<>();
