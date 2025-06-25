@@ -41,10 +41,7 @@ public class LandShip extends AbandonedShipState {
 
     @Override
     public void populateStateSnapshot(GameStateSnapshot snapshot) {
-        long startTime = System.currentTimeMillis();
         try {
-            snapshot.setTimestamp(startTime);
-
             if (card != null) {
                 AdventureCardData cardData = AdventureCardDataFactory.createAdventureCardData(card);
                 snapshot.setAbandonedShipCard(cardData);

@@ -52,8 +52,6 @@ public class MeteorSwarm extends AdventureCard{
     @Override
     public Map<String, Object> createSpecificData() {
         Map<String, Object> specificData = new HashMap<>();
-
-        // Converte la lista di Meteor in una rappresentazione serializzabile
         List<Map<String, Object>> meteorData = new ArrayList<>();
         for (Meteor meteor : this.meteors) {
             Map<String, Object> meteorMap = new HashMap<>();

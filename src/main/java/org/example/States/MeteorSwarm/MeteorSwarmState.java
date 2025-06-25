@@ -18,8 +18,6 @@ public abstract class MeteorSwarmState extends GameState {
     private List<MutablePair<Player, BatteryComponent>> usedComponent;
     private Point diceResult;
 
-
-    /// CONSTRUCTOR:
     public MeteorSwarmState(Game game){super(game);}
 
     public boolean allReady(){
