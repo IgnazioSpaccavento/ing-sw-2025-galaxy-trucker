@@ -25,10 +25,9 @@ public class LandShip extends AbandonedShipState {
     public LandShip(Game game, AbandonedShip card) {
         super(game);
         this.card = card;
-        currentPlayer = -1;
+        currentPlayer = 0;
         passPlayer = new ArrayList<>();
         playerWhoChoose = -1;
-        moveToNextPlayer();
         if (currentPlayer >= game.getRanking().size()) {
             card.nextState();
         }
@@ -50,9 +49,17 @@ public class LandShip extends AbandonedShipState {
                 snapshot.setAbandonedShipCard(cardData);
             }
 
-            snapshot.setPlayerWhoChose(game.getRanking().get(playerWhoChoose).getKey());
+            if (playerWhoChoose >= 0 && playerWhoChoose < game.getRanking().size()) {
+                snapshot.setPlayerWhoChose(game.getRanking().get(playerWhoChoose).getKey());
+            } else {
+                snapshot.setPlayerWhoChose(null);
+            }
             snapshot.setPassedPlayers(passPlayer);
-            snapshot.setCurrentPlayer(game.getRanking().get(currentPlayer).getKey());
+            if (currentPlayer >= 0 && currentPlayer < game.getRanking().size()) {
+                snapshot.setCurrentPlayer(game.getRanking().get(currentPlayer).getKey());
+            } else {
+                snapshot.setCurrentPlayer(null);
+            }
         } catch (Exception e) {
             System.err.println("Error populating LandShip snapshot: " + e.getMessage());
         }
@@ -106,7 +113,7 @@ public class LandShip extends AbandonedShipState {
         game.forceSnapshotUpdate(player.getNickname(), "passLanding");
 
         if(allowedToChoose(player, currentPlayer)) {
-            moveToNextPlayer();
+            currentPlayer++;
         }
 
         if (currentPlayer >= game.getRanking().size()) {

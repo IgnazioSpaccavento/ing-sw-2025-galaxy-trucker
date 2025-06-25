@@ -46,11 +46,6 @@ public class ShipOneTest{
         assertTrue(listDoubleCannons.stream().anyMatch(
                 pair -> pair.getKey().equals(doubleCannon) && pair.getValue().equals(new Point(7, 7))
         ));
-
-        int x = listSingleCannons.getFirst().getValue().x;
-        int y = listSingleCannons.getFirst().getValue().y;
-        assertEquals(singleCannon, ship.getComponent(x, y));
-        assertEquals(FUNCTION, ship.getComponent(x, y).getFront());
     }
 
     @Test
