@@ -78,8 +78,8 @@ public abstract class MeteorSwarmState extends GameState {
     // diceResult
     public void setDiceResult(){
         Random rand = new Random();
-        int x = rand.nextInt(6) + 1;
-        int y = rand.nextInt(6) + 1;
+        int x = rand.nextInt(5) + 1;
+        int y = rand.nextInt(5) + 1;
         this.diceResult = new Point(x, y);
     }
     public Point getDiceResult(){return this.diceResult;}

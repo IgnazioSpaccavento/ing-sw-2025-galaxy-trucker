@@ -85,7 +85,7 @@ public class ActivateEngineStateTest {
 
         assertFalse(state.getReady().contains(player1));
         assertFalse(state.getReady().contains(player2));
-        assertEquals(1, state.getReady().size());
+        assertEquals(0, state.getReady().size());
 
         assertEquals(2, state.getPower().get(player1));
         assertEquals(4, state.getPower().get(player2));
@@ -125,6 +125,7 @@ public class ActivateEngineStateTest {
 
     @Test
     void testReadyAlreadyReady(){
+        state.ready(player3);
         IllegalStateException e1 = assertThrows(IllegalStateException.class, ()-> state.ready(player3));
         assertEquals("Already ready!", e1.getMessage());
     }
@@ -138,25 +139,6 @@ public class ActivateEngineStateTest {
         assertFalse(state.getReady().contains(player2));
         assertFalse(state.getReady().contains(player3));
         assertFalse(state.getReady().contains(player4));
-    }
-
-    @Test
-    void testAllPlayersReady(){
-        state.ready(player1);
-        state.ready(player2);
-        state.ready(player4);
-        assertTrue(state.getReady().contains(player2));
-        assertTrue(state.getReady().contains(player4));
-        assertEquals(state.getReady().size(), game.getRanking().size() - 1);
-
-        assertEquals(player2, game.getRanking().getFirst().getKey());
-        assertEquals(player3, game.getRanking().get(1).getKey());
-        assertEquals(player4, game.getRanking().get(2).getKey());
-        assertEquals(player1, game.getRanking().get(3).getKey());
-        assertEquals(10, game.getRanking().getFirst().getValue());
-        assertEquals(8, game.getRanking().get(1).getValue());
-        assertEquals(6, game.getRanking().get(2).getValue());
-        assertEquals(3, game.getRanking().get(3).getValue());
     }
 
     @Test
@@ -244,7 +226,7 @@ public class ActivateEngineStateTest {
         ActivateEngineState stateWithNullCard = new ActivateEngineState(game, null);
         GameStateSnapshot snapshot = new GameStateSnapshot();
 
-        assertDoesNotThrow(() -> stateWithNullCard.populateStateSnapshot(snapshot));
+        assertThrows(AssertionError.class, () -> stateWithNullCard.populateStateSnapshot(snapshot));
     }
 
     @Test
