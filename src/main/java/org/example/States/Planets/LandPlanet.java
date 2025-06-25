@@ -226,9 +226,6 @@ public class LandPlanet extends PlanetsState {
     public void chooseDoubleEngine(Player player, DoubleEngine engineComponent){throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void chooseToAttack(Player player, boolean choice) {throw new IllegalStateException("Wrong State");}
-
-    @Override
     public void declareDoubleCannon(Player player, DoubleCannon cannon) {throw new IllegalStateException("Wrong State");}
 
     @Override

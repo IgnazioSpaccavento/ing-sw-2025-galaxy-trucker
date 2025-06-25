@@ -30,7 +30,6 @@ public class GameController {
     public void chooseDoubleEngine(Player player, DoubleEngine doubleEngine) {game.getCurrState().chooseDoubleEngine(player, doubleEngine);}
     public void choosePlanet(Player player, int indexOfPlanet) {game.getCurrState().choosePlanet(player, indexOfPlanet);}
     public  void choosePartShip(Player player, int choice) {game.getCurrState().choosePartShip(player, choice);};
-    public void chooseToAttack(Player player, boolean choice) {game.getCurrState().chooseToAttack(player, choice);}
     public void chooseBattery(Player player, BatteryComponent battery) {game.getCurrState().chooseBattery(player, battery);}
     public void declareDoubleCannon(Player player, DoubleCannon cannonComponent) {game.getCurrState().declareDoubleCannon(player, cannonComponent);}
     public AdventureCard drawCard(Player player) {return game.getCurrState().drawCard(player);}
