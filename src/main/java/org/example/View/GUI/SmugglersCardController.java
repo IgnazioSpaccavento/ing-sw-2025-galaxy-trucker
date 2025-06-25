@@ -1129,7 +1129,20 @@ public class SmugglersCardController {
                         if (!currentState.contains("Smugglers")) {
                             System.out.println("[DEBUG] No longer in Smugglers state: " + currentState);
                             stopAutoRefresh();
-                            goToDrawCardScene();
+                            
+                            // DELAY per dare tempo al server di notificare tutti i client
+                            System.out.println("[DEBUG] Waiting 1 second for server to notify all clients...");
+                            new Thread(() -> {
+                                try {
+                                    Thread.sleep(1000); // 1 secondo di attesa
+                                    Platform.runLater(() -> {
+                                        System.out.println("[DEBUG] Changing to DrawCard scene after delay");
+                                        goToDrawCardScene();
+                                    });
+                                } catch (InterruptedException e) {
+                                    Thread.currentThread().interrupt();
+                                }
+                            }).start();
                             return;
                         }
                     }

@@ -56,6 +56,7 @@ import javafx.scene.image.ImageView;
 import javafx.scene.input.ClipboardContent;
 import javafx.scene.input.Dragboard;
 import javafx.scene.input.TransferMode;
+import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
@@ -185,6 +186,13 @@ public class GUIController implements ViewController, PropertyChangeListener {
     private static int selectedLevel = 1;
 
     private List<Point> incorrectComponentPositions = new ArrayList<>();
+
+    @FXML private AnchorPane boardPane;
+    @FXML private ImageView boardBackground;
+    @FXML private ImageView pawn1;
+    @FXML private ImageView pawn2;
+    @FXML private ImageView pawn3;
+    @FXML private ImageView pawn4;
 
     private void setMessage(String msg) {
         if (messageLabel != null) messageLabel.setText(msg);
@@ -1343,7 +1351,8 @@ public class GUIController implements ViewController, PropertyChangeListener {
                     FXMLLoader loader = new FXMLLoader(fxmlUrl);
                     Parent root = loader.load();
                     SmugglersCardController controller = loader.getController();
-
+                    controller.setMainController(this);
+                    System.out.println("[DEBUG] mainController SET su SmugglersCardController: " + this);
                     controller.updateServerContext(this.serverStub, this.currentGameName, this.serverIp);
                     controller.updateClientContext(this.rmiClient, this.tcpClient, this.virtualView);
                     controller.updatePlayerContext(this.selectedColorCache);
@@ -1551,7 +1560,8 @@ public class GUIController implements ViewController, PropertyChangeListener {
                             Parent root = loader.load();
                             System.out.println("DEBUG: Loaded c_36View.fxml, got root: " + root);
                             SmugglersCardController controller = loader.getController();
-                            System.out.println("DEBUG: Got SmugglersCardController: " + controller);
+                            controller.setMainController(this);
+                            System.out.println("[DEBUG] mainController SET su SmugglersCardController: " + this);
                             Game gameToSet = this.game;
                             Player playerToSet = this.player;
                             if (gameToSet == null) {
@@ -1616,7 +1626,8 @@ public class GUIController implements ViewController, PropertyChangeListener {
                                         System.out.println("DEBUG: Loaded c_36View.fxml, got root: " + root);
 
                                         SmugglersCardController controller = loader.getController();
-                                        System.out.println("DEBUG: Got SmugglersCardController: " + controller);
+                                        controller.setMainController(this);
+                                        System.out.println("[DEBUG] mainController SET su SmugglersCardController: " + this);
 
                                         Game gameToSet = this.game;
                                         Player playerToSet = this.player;
@@ -3493,33 +3504,26 @@ public class GUIController implements ViewController, PropertyChangeListener {
                     controller.setPrimaryStage(primaryStage);
                     controller.currentScreen = "drawcard";
 
-                    controller.serverStub = this.serverStub;
+                    // PATCH: passa tutto il contesto aggiornato
+                    controller.currentSnapshot = this.currentSnapshot;
+                    controller.currentShipGrid = this.currentShipGrid;
                     controller.currentGameName = this.currentGameName;
                     controller.currentNickname = this.currentNickname;
-                    controller.currentShipGrid = this.currentShipGrid;
-                    controller.currentSnapshot = this.currentSnapshot;
+                    controller.serverStub = this.serverStub;
                     controller.serverIp = this.serverIp;
                     controller.rmiClient = this.rmiClient;
                     controller.tcpClient = this.tcpClient;
                     controller.selectedColorCache = this.selectedColorCache;
+                    controller.game = this.game;
+                    controller.player = this.player;
 
-                    Game gameToSet = this.game;
-                    Player playerToSet = this.player;
-                    if (gameToSet == null) {
-                        gameToSet = fetchGameFromServer(currentGameName);
-                    }
-                    if (playerToSet == null) {
-                        playerToSet = fetchPlayerFromServer(currentGameName, currentNickname);
-                    }
-                    controller.game = gameToSet;
-                    controller.player = playerToSet;
-                    if (gameToSet != null && playerToSet != null) {
-                        controller.setGameContext(gameToSet, playerToSet);
+                    if (game != null && player != null) {
+                        controller.setGameContext(game, player);
                         displayMessage("Game context transferred successfully to DrawCard controller");
                     } else {
                         displayError("Cannot transfer game context: game or player is null in current controller");
-                        displayMessage("Game: " + (gameToSet != null ? "OK" : "NULL"));
-                        displayMessage("Player: " + (playerToSet != null ? "OK" : "NULL"));
+                        displayMessage("Game: " + (game != null ? "OK" : "NULL"));
+                        displayMessage("Player: " + (player != null ? "OK" : "NULL"));
                     }
 
                     if (this.virtualView instanceof GUIVirtualView) {
@@ -3528,11 +3532,12 @@ public class GUIController implements ViewController, PropertyChangeListener {
                         controller.virtualView = guiVirtualView;
                     }
 
-                    if (gameToSet != null) {
-                        gameToSet.removePropertyChangeListener(this);
+                    if (game != null) {
+                        game.removePropertyChangeListener(this);
                         controller.game.addPropertyChangeListener(controller);
                     }
 
+                    // PATCH: inizializza subito la view
                     controller.initializeDrawCard();
 
                     transitionWithType(root, "Galaxy Trucker - Draw Cards", "fade");
@@ -3567,6 +3572,8 @@ public class GUIController implements ViewController, PropertyChangeListener {
             }
             startDrawCardAutoRefresh();
             displayMessage("DrawCard initialization completed successfully");
+            // PATCH: aggiorna le pedine sulla board
+            updateBoardPawns();
         } catch (Exception e) {
             displayError("Error initializing DrawCard: " + e.getMessage());
             e.printStackTrace();
@@ -3751,6 +3758,8 @@ public class GUIController implements ViewController, PropertyChangeListener {
                         if (snapshot.getOtherPlayersShips() != null && drawCardOpponentShipsContainer != null) {
                             displayDrawCardOpponentShips(snapshot.getOtherPlayersShips());
                         }
+                        // PATCH: aggiorna sempre le pedine dopo ogni refresh
+                        updateBoardPawns();
                     });
                 } else {
                 }
@@ -3930,6 +3939,79 @@ public class GUIController implements ViewController, PropertyChangeListener {
                     }
                 }
             }
+        }
+    }
+
+    private void updateBoardPawns() {
+        if (currentSnapshot == null) return;
+        // Ottieni il ranking (lista ordinata di Player)
+        java.util.List<org.example.Player> ranking = new java.util.ArrayList<>();
+        try {
+            if (game != null && game.getRanking() != null) {
+                for (var pair : game.getRanking()) {
+                    ranking.add(pair.getKey());
+                }
+            } else if (currentSnapshot.getAllPlayersData() != null) {
+                // fallback: ordina per posizione
+                var allPlayers = new java.util.ArrayList<>(currentSnapshot.getAllPlayersData().values());
+                allPlayers.sort(java.util.Comparator.comparingInt(org.example.Network.DTO.PlayerShipData::getPosition));
+                for (var ship : allPlayers) {
+                    ranking.add(new org.example.Player(ship.getPlayerNickname(), mapColorStringToAwt(ship.getPlayerColor()), 1));
+                }
+            }
+        } catch (Exception e) {
+            System.err.println("[DEBUG] Error getting ranking for pawns: " + e.getMessage());
+        }
+        System.out.println("[DEBUG] Ranking size: " + ranking.size());
+        for (int i = 0; i < ranking.size(); i++) {
+            System.out.println("[DEBUG] Pos " + (i+1) + ": " + ranking.get(i).getNickname() + " color: " + mapAwtColorToString(ranking.get(i).getColor()));
+        }
+        // Mappa posizione -> pawn ImageView
+        ImageView[] pawns = {pawn1, pawn2, pawn3, pawn4};
+        for (int i = 0; i < pawns.length; i++) {
+            if (pawns[i] != null) {
+                pawns[i].setVisible(false);
+            }
+        }
+        for (int i = 0; i < ranking.size() && i < pawns.length; i++) {
+            org.example.Player p = ranking.get(i);
+            String color = mapAwtColorToString(p.getColor());
+            String imgPath = "/images/" + color + ".png";
+            try {
+                java.io.InputStream is = getClass().getResourceAsStream(imgPath);
+                if (is == null) {
+                    System.err.println("[DEBUG] Pawn image NOT FOUND: " + imgPath);
+                    pawns[i].setVisible(false);
+                    continue;
+                }
+                Image pawnImg = new Image(is);
+                pawns[i].setImage(pawnImg);
+                pawns[i].setVisible(true);
+                System.out.println("[DEBUG] Pawn " + (i+1) + " set to color " + color + " at " + imgPath);
+            } catch (Exception e) {
+                System.err.println("[DEBUG] Error loading pawn image for color " + color + ": " + e.getMessage());
+                pawns[i].setVisible(false);
+            }
+        }
+    }
+
+    private String mapAwtColorToString(java.awt.Color color) {
+        if (color == null) return "red";
+        if (color.equals(java.awt.Color.RED)) return "red";
+        if (color.equals(java.awt.Color.YELLOW)) return "yellow";
+        if (color.equals(java.awt.Color.GREEN)) return "green";
+        if (color.equals(java.awt.Color.BLUE)) return "blue";
+        return "red";
+    }
+
+    private java.awt.Color mapColorStringToAwt(String color) {
+        if (color == null) return java.awt.Color.RED;
+        switch (color.toLowerCase()) {
+            case "red": return java.awt.Color.RED;
+            case "yellow": return java.awt.Color.YELLOW;
+            case "green": return java.awt.Color.GREEN;
+            case "blue": return java.awt.Color.BLUE;
+            default: return java.awt.Color.RED;
         }
     }
 }

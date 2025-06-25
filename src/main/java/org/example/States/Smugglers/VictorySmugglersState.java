@@ -3,7 +3,6 @@ package org.example.States.Smugglers;
 import java.awt.Color;
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
-import java.util.ArrayList;
 import java.util.List;
 
 import org.example.AdventureCard.AdventureCard;
@@ -122,9 +121,9 @@ public class VictorySmugglersState extends SmugglersState {
                 game.notifyAllViews("playerAction", player.getNickname(), "finishVictory",
                         player.getNickname() + " completed smugglers victory");
 
-                System.out.println("[SERVER] Calling card.nextState() in VictorySmugglersState");
-                card.nextState();
-                System.out.println("[SERVER] card.nextState() called, new state: " + game.getCurrState().stateToString());
+                System.out.println("[SERVER] Calling card.endCard() in VictorySmugglersState (fasi completate)");
+                card.endCard();
+                System.out.println("[SERVER] card.endCard() called, new state: " + game.getCurrState().stateToString());
             });
 
             game.forceSnapshotUpdate(player.getNickname(), "finishVictory");
@@ -135,7 +134,6 @@ public class VictorySmugglersState extends SmugglersState {
             e.printStackTrace();
             throw e;
         }
-        game.forceSnapshotUpdate(player.getNickname(), "finishVictory");
     }
 
     @Override

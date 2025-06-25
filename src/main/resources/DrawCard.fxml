@@ -36,5 +36,16 @@
                 </VBox>
             </HBox>
         </VBox>
+        <AnchorPane fx:id="boardPane" prefWidth="400" prefHeight="222" layoutX="20" layoutY="20">
+            <ImageView fx:id="boardBackground" fitWidth="400" fitHeight="222" pickOnBounds="true" preserveRatio="false">
+                <image>
+                    <Image url="@images/cardboard-3.png" />
+                </image>
+            </ImageView>
+            <ImageView fx:id="pawn1" fitWidth="24" fitHeight="24" layoutX="295" layoutY="45" />
+            <ImageView fx:id="pawn2" fitWidth="24" fitHeight="24" layoutX="245" layoutY="20" />
+            <ImageView fx:id="pawn3" fitWidth="24" fitHeight="24" layoutX="140" layoutY="20" />
+            <ImageView fx:id="pawn4" fitWidth="24" fitHeight="24" layoutX="80" layoutY="45" />
+        </AnchorPane>
     </children>
 </AnchorPane>
