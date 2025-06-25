@@ -1,11 +1,9 @@
 package org.example.View.TUI;
 
-import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
-import java.util.ArrayList;
-import java.util.List;
 
 import org.example.Components.Component;
+import org.example.Components.Shield;
 import org.example.Player;
 import org.example.Ship.Ship;
 import org.example.View.TUI.ComponentViews.ComponentTUIView;
@@ -66,6 +64,14 @@ public class ShipTUIView implements PropertyChangeListener {
      * Renders a compact table with detailed information about the ship's status.
      */
     public String renderCompactShipDetails() {
+        return renderCompactShipDetails(null);
+    }
+    
+    /**
+     * Renders a compact table with detailed information about the ship's status,
+     * including pending changes from the snapshot.
+     */
+    public String renderCompactShipDetails(java.util.Map<java.awt.Point, org.example.Network.DTO.Component.CabineData> pendingChanges) {
         StringBuilder sb = new StringBuilder();
         sb.append("📊 Ship Details:\n");
 
@@ -79,9 +85,31 @@ public class ShipTUIView implements PropertyChangeListener {
                 if (matrix[i][j] instanceof org.example.Components.Cabine) {
                     hasCabins = true;
                     org.example.Components.Cabine cabin = (org.example.Components.Cabine) matrix[i][j];
-                    sb.append(String.format("    - Pos(%d,%d): 🧑x%d", i, j, cabin.getNumAstronauts()));
-                    if (cabin.hasBrownAlien()) sb.append(", 🟤x1");
-                    if (cabin.hasPurpleAlien()) sb.append(", 🟣x1");
+                    
+                    // Controlla se ci sono cambiamenti pendenti per questa cabina
+                    java.awt.Point pos = new java.awt.Point(i, j);
+                    org.example.Network.DTO.Component.CabineData pendingCabin = null;
+                    if (pendingChanges != null) {
+                        pendingCabin = pendingChanges.get(pos);
+                    }
+                    
+                    if (pendingCabin != null) {
+                        // Usa i dati del preview
+                        sb.append(String.format("    - Pos(%d,%d): ", i, j));
+                        if (pendingCabin.isHasBrownAlien()) {
+                            sb.append("🟤x1");
+                        } else if (pendingCabin.isHasPurpleAlien()) {
+                            sb.append("🟣x1");
+                        } else {
+                            sb.append(String.format("🧑x%d", pendingCabin.getNumAstronauts()));
+                        }
+                        sb.append(" [PENDING]");
+                    } else {
+                        // Usa i dati attuali
+                        sb.append(String.format("    - Pos(%d,%d): 🧑x%d", i, j, cabin.getNumAstronauts()));
+                        if (cabin.hasBrownAlien()) sb.append(", 🟤x1");
+                        if (cabin.hasPurpleAlien()) sb.append(", 🟣x1");
+                    }
                     sb.append("\n");
                 }
             }
@@ -150,8 +178,8 @@ public class ShipTUIView implements PropertyChangeListener {
         java.util.Set<Integer> allDirections = new java.util.HashSet<>();
         for (int i = 0; i < matrix.length; i++) {
             for (int j = 0; j < matrix[i].length; j++) {
-                if (matrix[i][j] instanceof org.example.Components.Shield) {
-                    org.example.Components.Shield shield = (org.example.Components.Shield) matrix[i][j];
+                if (matrix[i][j] instanceof Shield) {
+                    Shield shield = (Shield) matrix[i][j];
                     allDirections.add(shield.getDir1());
                     allDirections.add(shield.getDir2());
                 }
@@ -166,6 +194,31 @@ public class ShipTUIView implements PropertyChangeListener {
                     .map(this::getDirectionSymbol)
                     .collect(java.util.stream.Collectors.joining(", "));
             sb.append("    - Covered Directions: ").append(directions).append("\n");
+        }
+
+        // --- Vital Support ---
+        sb.append("  🧬 Vital Support:\n");
+        java.util.Map<String, Integer> vitalSupportColors = new java.util.HashMap<>();
+        for (int i = 0; i < matrix.length; i++) {
+            for (int j = 0; j < matrix[i].length; j++) {
+                if (matrix[i][j] instanceof org.example.Components.VitalSupport) {
+                    org.example.Components.VitalSupport vital = (org.example.Components.VitalSupport) matrix[i][j];
+                    String color = colorToString(vital.getAlienColor());
+                    vitalSupportColors.put(color, vitalSupportColors.getOrDefault(color, 0) + 1);
+                }
+            }
+        }
+        if (vitalSupportColors.isEmpty()) {
+            sb.append("    - None\n");
+        } else {
+            for (java.util.Map.Entry<String, Integer> entry : vitalSupportColors.entrySet()) {
+                String color = entry.getKey();
+                if(color.equals("Black")) color = "Brown";
+                if(color.equals("Pink")) color = "Purple";
+                int count = entry.getValue();
+                String emoji = getVitalSupportEmoji(color);
+                sb.append(String.format("    - %s %s x%d\n", emoji, color, count));
+            }
         }
 
         return sb.toString();
@@ -207,61 +260,7 @@ public class ShipTUIView implements PropertyChangeListener {
             return "┌───┐\n│ER │\n└───┘";
         }
     }
-
-    /**
-     * Returns the legend explaining component symbols and connection types
-     */
-    public String renderLegend() {
-        return """
-                ═══════════════ LEGEND ═══════════════
-                Components:
-                🛸 - Cabine           🔫 - SingleCannon
-                🔫D - DoubleCannon    🚂 - SingleEngine
-                🚂D - DoubleEngine    🔋 - BatteryComponent
-                🛡️ - Shield          ⚙️ - StructuralModules
-                👽 - VitalSupport     📦 - CargoHold
-                ⬜ - Empty            ❌ - NotPlaceable
-                
-                Connection Types:
-                Front/Back: 3=Universal 2=Double 1=Single ↑↓=Function ─=Smooth
-                Left/Right: 3=Universal 2=Double 1=Single ←→=Function │=Smooth
-                ═══════════════════════════════════════
-                """;
-    }
-
-    @Override
-    public void propertyChange(PropertyChangeEvent evt) {
-
-    }
-
-//    /**
-//     * Renders all enemy ships in a compact format
-//     */
-//    public void renderEnemyShips(List<Player> allPlayers, String currentPlayerNickname) {
-//        try {
-//            List<Player> otherPlayers = new ArrayList<>();
-//
-//            for (Player p : allPlayers) {
-//                if (!p.getNickname().equals(currentPlayerNickname)) {
-//                    otherPlayers.add(p);
-//                }
-//            }
-//
-//            if (otherPlayers.isEmpty()) {
-//                System.out.println("No other players to display");
-//                return;
-//            }
-//
-//            for (Player otherPlayer : otherPlayers) {
-//                System.out.println("\n" + otherPlayer.getNickname() + "'s ship:");
-//                renderCompactEnemyShip(otherPlayer);
-//            }
-//
-//        } catch (Exception e) {
-//            System.err.println("Error rendering enemy ships: " + e.getMessage());
-//        }
-//    }
-
+    
     /**
      * Renders enemy ships in a more compact format for better space utilization
      */
@@ -297,6 +296,26 @@ public class ShipTUIView implements PropertyChangeListener {
         }
 
         return shipDisplay.toString();
+    }
+
+    // Converte il Color in stringa (Black, Pink, ecc)
+    private String colorToString(java.awt.Color color) {
+        if (color.equals(java.awt.Color.BLACK)) return "Black";
+        if (color.equals(java.awt.Color.PINK)) return "Pink";
+        // Altri colori se servono
+        return color.toString();
+    }
+
+    // Restituisce l'emoji giusta per la legenda
+    private String getVitalSupportEmoji(String color) {
+        if (color.equalsIgnoreCase("Black")) return "🟤";
+        if (color.equalsIgnoreCase("Pink")) return "🟣";
+        return "❓";
+    }
+
+    @Override
+    public void propertyChange(java.beans.PropertyChangeEvent evt) {
+        // Non serve implementazione per la visualizzazione statica
     }
 }
 

@@ -13,14 +13,12 @@ import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Player;
 
 import java.awt.*;
-import java.beans.PropertyChangeListener;
-import java.beans.PropertyChangeSupport;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class DeclareCannonState extends CombatZoneState {
-    private final PropertyChangeSupport support = new PropertyChangeSupport(this);
     private final HashMap<Player, List<MutablePair<BatteryComponent, Integer>>> battery;
     private final HashMap<Player, List<DoubleCannon>> cannon;
     private final HashMap<Player, Double> power;
@@ -56,10 +54,6 @@ public class DeclareCannonState extends CombatZoneState {
         }
     }
 
-    public void addPropertyChangeListener(PropertyChangeListener listener) {
-        support.addPropertyChangeListener(listener);
-    }
-
     @Override
     public String stateToString(){
         return "Declare Cannon";
@@ -69,18 +63,73 @@ public class DeclareCannonState extends CombatZoneState {
     public void populateStateSnapshot(GameStateSnapshot snapshot) {
         long startTime = System.currentTimeMillis();
         try {
+            System.out.println("SERVER: Populating DeclareCannonState snapshot...");
+            
             snapshot.setTimestamp(startTime);
 
             if (card != null) {
                 AdventureCardData cardData = AdventureCardDataFactory.createAdventureCardData(card);
                 snapshot.setCombatZoneCard(cardData);
+                System.out.println("SERVER: CombatZone card data set in snapshot");
             }
 
             snapshot.setCurrentZone(getCurrentZone());
             snapshot.setReadyPlayers(getReadyPlayersNicknames());
             snapshot.setPlayerCannonPowers(getPlayerCannonPowersMap());
+            
+            // Popola le selezioni dei cannoni per ogni giocatore
+            Map<String, List<String>> playerCannonsMap = new HashMap<>();
+            Map<String, Map<String, Integer>> playerBatteriesMap = new HashMap<>();
+            
+            for (Player p : game.getPlayers()) {
+                // Cannoni selezionati
+                List<DoubleCannon> playerCannons = cannon.get(p);
+                List<String> cannonNames = new ArrayList<>();
+                if (playerCannons != null) {
+                    for (DoubleCannon cannon : playerCannons) {
+                        cannonNames.add(cannon.getClass().getSimpleName());
+                    }
+                }
+                playerCannonsMap.put(p.getNickname(), cannonNames);
+                
+                // Batterie selezionate
+                List<MutablePair<BatteryComponent, Integer>> playerBatteries = battery.get(p);
+                Map<String, Integer> batteryMap = new HashMap<>();
+                if (playerBatteries != null) {
+                    for (MutablePair<BatteryComponent, Integer> batteryPair : playerBatteries) {
+                        String batteryName = batteryPair.getKey().getClass().getSimpleName();
+                        batteryMap.put(batteryName, batteryPair.getValue());
+                    }
+                }
+                playerBatteriesMap.put(p.getNickname(), batteryMap);
+            }
+            
+            snapshot.setPlayerSelectedCannons(playerCannonsMap);
+            snapshot.setPlayerSelectedCannonBatteries(playerBatteriesMap);
+            
+            // DEBUG: Stampa informazioni dettagliate
+            System.out.println("SERVER: Cannon Power Debug Info:");
+            for (Player p : game.getPlayers()) {
+                List<DoubleCannon> cannons = cannon.get(p);
+                List<MutablePair<BatteryComponent, Integer>> batteries = battery.get(p);
+                Double powerValue = power.get(p);
+                int totalBatteries = batteries.stream().mapToInt(pair -> pair.getValue()).sum();
+                
+                System.out.println("SERVER: " + p.getNickname() + 
+                    " - Cannons: " + (cannons != null ? cannons.size() : 0) + 
+                    " - Batteries: " + (batteries != null ? batteries.stream().mapToInt(pair -> pair.getValue()).sum() : 0) + 
+                    " - Total Batteries: " + totalBatteries +
+                    " - Power: " + (powerValue != null ? powerValue : 0.0) +
+                    " - Ready: " + ready.contains(p) +
+                    " - Zone: " + getCurrentZone());
+            }
+            
+            long endTime = System.currentTimeMillis();
+            System.out.println("SERVER: DeclareCannonState snapshot populated in " + (endTime - startTime) + "ms");
+            
         } catch (Exception e) {
-            System.err.println("Error populating DeclareCannonState snapshot: " + e.getMessage());
+            System.err.println("SERVER: Error populating DeclareCannonState snapshot: " + e.getMessage());
+            e.printStackTrace();
         }
     }
 
@@ -132,7 +181,6 @@ public class DeclareCannonState extends CombatZoneState {
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "chooseBattery");
-        support.firePropertyChange("batteryChosen", null, batteryComponent);
     }
 
     @Override
@@ -187,7 +235,6 @@ public class DeclareCannonState extends CombatZoneState {
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "declareDoubleCannon");
-        support.firePropertyChange("cannonDeclared", null, cannonComponent);
     }
 
     @Override
@@ -231,7 +278,6 @@ public class DeclareCannonState extends CombatZoneState {
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "readyForCombat");
-        support.firePropertyChange("combatReady", null, player);
     }
 
     private Player getLessCannonPower() {
@@ -318,9 +364,6 @@ public class DeclareCannonState extends CombatZoneState {
 
     @Override
     public void choosePlanet(Player player, int indexOfPlanet) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void chooseToAttack(Player player, boolean choice) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public AdventureCard drawCard(Player player) {throw new IllegalStateException("Wrong State");}

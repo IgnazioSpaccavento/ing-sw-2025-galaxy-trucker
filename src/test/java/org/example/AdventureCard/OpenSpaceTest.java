@@ -34,4 +34,5 @@ public class OpenSpaceTest {
         card.nextState();
         assertEquals("DrawCardState", game.getCurrState().getClass().getSimpleName(), "Lo stato del gioco non è quello corretto.");
     }
+
 }

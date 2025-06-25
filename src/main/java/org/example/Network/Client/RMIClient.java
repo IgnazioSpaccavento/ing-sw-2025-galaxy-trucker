@@ -11,34 +11,7 @@ import java.util.Timer;
 
 import org.example.Game;
 import org.example.Network.DTO.GameStateSnapshot;
-import org.example.Network.RequestHandlers.ActivateRequest;
-import org.example.Network.RequestHandlers.AddCargoRequest;
-import org.example.Network.RequestHandlers.BookComponentRequest;
-import org.example.Network.RequestHandlers.ChooseBatteryRequest;
-import org.example.Network.RequestHandlers.ChooseCabineRequest;
-import org.example.Network.RequestHandlers.ChooseDoubleEngineRequest;
-import org.example.Network.RequestHandlers.ChoosePartShipRequest;
-import org.example.Network.RequestHandlers.ChoosePlanetRequest;
-import org.example.Network.RequestHandlers.DeclareDoubleCannonRequest;
-import org.example.Network.RequestHandlers.DrawCardRequest;
-import org.example.Network.RequestHandlers.FinishShipRequest;
-import org.example.Network.RequestHandlers.HideEnemyShipRequest;
-import org.example.Network.RequestHandlers.LeaveComponentRequest;
-import org.example.Network.RequestHandlers.LeaveDeckRequest;
-import org.example.Network.RequestHandlers.PassRequest;
-import org.example.Network.RequestHandlers.PickSmallDeckRequest;
-import org.example.Network.RequestHandlers.PutComponentRequest;
-import org.example.Network.RequestHandlers.ReadyRequest;
-import org.example.Network.RequestHandlers.RemoveBatteryRequest;
-import org.example.Network.RequestHandlers.RemoveCargoRequest;
-import org.example.Network.RequestHandlers.RemoveComponentRequest;
-import org.example.Network.RequestHandlers.ShiftComponentRequest;
-import org.example.Network.RequestHandlers.StartGameRequest;
-import org.example.Network.RequestHandlers.TakeBookedComponentRequest;
-import org.example.Network.RequestHandlers.TakeComponentRequest;
-import org.example.Network.RequestHandlers.TakeUncoveredComponent;
-import org.example.Network.RequestHandlers.ThrowDicesRequest;
-import org.example.Network.RequestHandlers.ViewShipRequest;
+import org.example.Network.RequestHandlers.*;
 import org.example.Network.Server.VirtualServer;
 import org.example.Player;
 import org.example.View.GUI.GUIController;
@@ -203,10 +176,6 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
                 case "finish" -> handleFinishCommand(phrase, nickname);
                 case "view" -> handleViewCommand(phrase, nickname);
                 case "hide" -> handleHideCommand(phrase, nickname);
-                case "refresh" -> {
-                    performImmediateSync();
-                    ui.displayMessage("Manual refresh completed");
-                }
                 default -> ui.displayMessage("Unknown command: " + input);
             }
         } catch (RemoteException e) {
@@ -219,7 +188,7 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
         if (phrase.length == 3 && phrase[1].equals("ship")) {
             stub.createNewRequest(gameName, new FinishShipRequest(nickname, parseInt(phrase[2])));
         } else {
-            ui.displayError("Usage: finish ship");
+            ui.displayError("Usage: finish ship <position>");
         }
     }
 
@@ -346,15 +315,14 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
             } catch (NumberFormatException e) {
                 ui.displayError("Usage: add cargo <color> <row> <col>");
             }
-        } else if (phrase.length == 4 && phrase[1].equals("battery")) {
+        } else if (phrase.length == 4 && phrase[1].equals("astronaut")) {
             try {
-                stub.createNewRequest(gameName, new ChooseBatteryRequest(nickname,
-                        parseInt(phrase[2]), parseInt(phrase[3])));
+                stub.createNewRequest(gameName, new AddAstronautRequest(nickname, parseInt(phrase[2]), parseInt(phrase[3])));
 
                 scheduleDelayedSyncWithDelay(200);
 
             } catch (NumberFormatException e) {
-                ui.displayError("Usage: add battery <row> <col>");
+                ui.displayError("Usage: add astronaut <row> <col>");
             }
         } else {
             ui.displayError("Usage: 'add battery <row> <col>' or 'add cargo <color> <row> <col>'");
@@ -371,14 +339,23 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
             } catch (NumberFormatException e) {
                 ui.displayError("Usage: choose cabin <row> <col>");
             }
-        } else if (phrase.length == 9 && phrase[1].equals("double") && phrase[2].equals("engine")) {
+        } else if (phrase.length == 4 && phrase[1].equals("battery")) {
+            try {
+                stub.createNewRequest(gameName, new ChooseBatteryRequest(nickname, parseInt(phrase[2]), parseInt(phrase[3])));
+
+                scheduleDelayedSyncWithDelay(200);
+
+            } catch (NumberFormatException e) {
+                ui.displayError("Usage: choose battery <row> <col>");
+            }
+        } else if (phrase.length == 5 && phrase[1].equals("double") && phrase[2].equals("engine")) {
             try {
                 stub.createNewRequest(gameName, new ChooseDoubleEngineRequest(nickname, parseInt(phrase[3]), parseInt(phrase[4])));
 
                 scheduleDelayedSyncWithDelay(200);
 
             } catch (NumberFormatException e) {
-                ui.displayError("Usage: choose double engine <r> <c>");
+                ui.displayError("Usage: choose double engine <row> <col>");
             }
         } else if (phrase.length == 3 && phrase[1].equals("planet")) {
             try {
@@ -399,21 +376,17 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
     }
 
     private void handleDeclareCommand(String[] phrase, String nickname) throws RemoteException {
-        if (phrase.length >= 3 && phrase[1].equals("double") && phrase[2].equals("cannon")) {
-            if (phrase.length == 5) {
-                try {
-                    stub.createNewRequest(gameName, new DeclareDoubleCannonRequest(nickname, parseInt(phrase[3]), parseInt(phrase[4])));
+        if (phrase.length == 5 && phrase[1].equals("double") && phrase[2].equals("cannon")) {
+            try {
+                stub.createNewRequest(gameName, new DeclareDoubleCannonRequest(nickname, parseInt(phrase[3]), parseInt(phrase[4])));
 
-                    scheduleDelayedSyncWithDelay(200);
+                scheduleDelayedSyncWithDelay(200);
 
-                } catch (NumberFormatException e) {
-                    ui.displayError("Usage: declare double cannon <row> <col>");
-                }
-            } else {
-                ui.displayError("Usage: declare double cannon <r> <c>");
+            } catch (NumberFormatException e) {
+                ui.displayError("Usage: declare double cannon <row> <col>");
             }
         } else {
-            ui.displayError("Usage: declare double cannon <r> <c>");
+            ui.displayError("Usage: declare double cannon <row> <col>");
         }
     }
 
@@ -459,6 +432,15 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
             } catch (NumberFormatException e) {
                 ui.displayError("Usage: remove cargo <color> <row> <col>");
             }
+        } else if (phrase.length == 4 && phrase[1].equals("astronaut")) {
+            try {
+                stub.createNewRequest(gameName, new RemoveAstronautRequest(nickname, parseInt(phrase[2]), parseInt(phrase[3])));
+
+                scheduleDelayedSyncWithDelay(200);
+
+            } catch (NumberFormatException e) {
+                ui.displayError("Usage: remove astronaut <row> <col>");
+            }
         } else if (phrase.length == 4 && phrase[1].equals("component")) {
             try {
                 stub.createNewRequest(gameName, new RemoveComponentRequest(nickname, parseInt(phrase[2]), parseInt(phrase[3])));
@@ -484,8 +466,10 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
     private void handleThrowCommand(String[] phrase, String nickname) throws RemoteException {
         if (phrase.length == 2 && phrase[1].equals("dices")) {
             stub.createNewRequest(gameName, new ThrowDicesRequest(nickname));
+        } else if (phrase.length == 2 && phrase[1].equals("component")) {
+            stub.createNewRequest(gameName, new ThrowComponentRequest(nickname));
         } else {
-            ui.displayError("Usage: throw dices");
+            ui.displayError("Usage: 'throw dices' or 'throw component'");
         }
     }
 

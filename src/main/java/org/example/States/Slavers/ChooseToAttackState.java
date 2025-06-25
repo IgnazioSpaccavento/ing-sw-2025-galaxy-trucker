@@ -1,8 +1,6 @@
 package org.example.States.Slavers;
 
 import java.awt.Color;
-import java.beans.PropertyChangeListener;
-import java.beans.PropertyChangeSupport;
 import java.util.List;
 
 import org.example.AdventureCard.AdventureCard;
@@ -19,7 +17,6 @@ import org.example.Network.DTO.AdventureCardDataFactory;
 import org.example.Player;
 
 public class ChooseToAttackState extends SlaversState {
-    private final PropertyChangeSupport support = new PropertyChangeSupport(this);
     private final Slavers card;
     private final int currentPlayer;
     private final int lostDays;
@@ -31,10 +28,6 @@ public class ChooseToAttackState extends SlaversState {
         this.currentPlayer = currentPlayer;
         this.lostDays = lostDays;
         this.credit = credit;
-    }
-
-    public void addPropertyChangeListener(PropertyChangeListener listener) {
-        support.addPropertyChangeListener(listener);
     }
 
     @Override
@@ -51,7 +44,6 @@ public class ChooseToAttackState extends SlaversState {
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "fleeSlavers");
-        support.firePropertyChange("slaversFled", null, player);
     }
 
     @Override
@@ -60,22 +52,17 @@ public class ChooseToAttackState extends SlaversState {
             throw new IllegalStateException("Not your turn!");
 
         game.processPlayerAction(player.getNickname(), "attackSlavers", () -> {
-            // Aggiungi i crediti al giocatore
             player.setCredit(player.getCredit() + credit);
 
-            // Applica la penalità di giorni persi
             game.stepBack(player, lostDays);
 
-            game.fireTuiMessage(player.getNickname() + " chose to attack the slavers! Gained " + credit +
-                    " credit(s), lost " + lostDays + " day(s)");
-            game.notifyAllViews("playerAction", player.getNickname(), "attackSlavers",
-                    player.getNickname() + " attacked slavers: +" + credit + " credits, -" + lostDays + " days");
+            game.fireTuiMessage(player.getNickname() + " chose to attack the slavers! Gained " + credit + " credit(s), lost " + lostDays + " day(s)");
+            game.notifyAllViews("playerAction", player.getNickname(), "attackSlavers", player.getNickname() + " attacked slavers: +" + credit + " credits, -" + lostDays + " days");
 
             card.endCard();
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "attackSlavers");
-        support.firePropertyChange("slaversAttacked", null, player);
     }
 
     @Override
@@ -87,54 +74,20 @@ public class ChooseToAttackState extends SlaversState {
     public void populateStateSnapshot(GameStateSnapshot snapshot) {
         long startTime = System.currentTimeMillis();
         try {
-            // Aggiorna il timestamp dello snapshot
             snapshot.setTimestamp(startTime);
 
-            // Popola i dati della carta direttamente nel GameStateSnapshot
             if (card != null) {
                 AdventureCardData cardData = AdventureCardDataFactory.createAdventureCardData(card);
                 snapshot.setSlaversCard(cardData);
             }
 
-            snapshot.setLostDays(getLostDays());
-            snapshot.setCredit(getCredit());
-
-            long endTime = System.currentTimeMillis();
-            System.out.println("SERVER: ChooseToAttackState snapshot populated in " + (endTime - startTime) + "ms");
+            snapshot.setCurrentPlayer(game.getRanking().get(currentPlayer).getKey());
 
         } catch (Exception e) {
-            System.err.println("Errore nel popolare ChooseToAttackState snapshot: " + e.getMessage());
-            e.printStackTrace();
+            System.err.println("Error populating ChooseToAttackState snapshot: " + e.getMessage());
         }
     }
 
-    // Metodi pubblici per permettere alla View di ottenere informazioni sullo stato
-    public int getCurrentPlayer() {
-        return currentPlayer;
-    }
-
-    public Player getCurrentPlayerObject() {
-        if (currentPlayer >= 0 && currentPlayer < game.getRanking().size()) {
-            return game.getRanking().get(currentPlayer).getKey();
-        }
-        return null;
-    }
-
-    public boolean isPlayerTurn(Player player) {
-        return allowedToChoose(player, currentPlayer);
-    }
-
-    public Slavers getCard() {
-        return card;
-    }
-
-    public int getLostDays() {
-        return lostDays;
-    }
-
-    public int getCredit() {
-        return credit;
-    }
     @Override
     public void viewShip(Player player, String playerName) {
         throw new IllegalStateException("Wrong State");
@@ -162,9 +115,6 @@ public class ChooseToAttackState extends SlaversState {
 
     @Override
     public void choosePlanet(Player player, int indexOfPlanet) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void chooseToAttack(Player player, boolean choice) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public AdventureCard drawCard(Player player) {throw new IllegalStateException("Wrong State");}

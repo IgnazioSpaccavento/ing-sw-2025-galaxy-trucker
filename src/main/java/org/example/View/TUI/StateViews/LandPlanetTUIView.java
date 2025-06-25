@@ -23,6 +23,7 @@ import java.util.stream.Collectors;
 public class LandPlanetTUIView implements StateTUIView {
     private Game game;
     private GameStateSnapshot gameSnapshot;
+    private Planets card;
 
     public LandPlanetTUIView(Game game) {
         this.game = game;
@@ -40,13 +41,11 @@ public class LandPlanetTUIView implements StateTUIView {
         int maxY = startY + maxHeight - 5;
         int screenWidth = buffer.getWidth();
 
-        // Colonna sinistra
         int leftCol = startX;
         int y = currentY;
         buffer.writeString(leftCol, y++, getStateTitle(), TUIRenderer.COLOR_BRIGHT_YELLOW);
         y++;
 
-        // Nave giocatore
         buffer.writeString(leftCol, y++, player.getNickname() + "'s Ship (You)", TUIRenderer.COLOR_BRIGHT_GREEN);
         ShipTUIView playerShipView = new ShipTUIView(player.getShip());
         String[] playerShipArt = playerShipView.renderShip().split("\\r?\\n");
@@ -56,7 +55,6 @@ public class LandPlanetTUIView implements StateTUIView {
         }
         y++;
 
-        // Navi nemiche
         buffer.writeString(leftCol, y++, "--- Enemy Ships ---", TUIRenderer.COLOR_BRIGHT_RED);
         List<Player> enemies = game.getPlayers().stream()
                 .filter(p -> !p.getNickname().equals(player.getNickname()))
@@ -80,25 +78,17 @@ public class LandPlanetTUIView implements StateTUIView {
             buffer.writeString(leftCol, y++, line, TUIRenderer.COLOR_WHITE);
         }
 
-        // Colonna destra
+        // Right
         int rightCol = screenWidth / 2 + 2;
-        int ry = currentY;
+        int ry = startY + 1;
 
-        LandPlanet landState = null;
-        if (game != null && game.getCurrState() instanceof LandPlanet) {
-            landState = (LandPlanet) game.getCurrState();
-        }
-        int cardHeight = 0;
         if (gameSnapshot != null && gameSnapshot.getPlanetsCard() != null) {
-            cardHeight = renderCardFromSnapshot(buffer, rightCol, ry, maxY);
-            ry += cardHeight;
-        } else if (landState != null && landState.getCard() != null) {
-            cardHeight = renderCardFromState(buffer, rightCol, ry, maxY, landState);
-            ry += cardHeight;
+            renderCardFromSnapshot(buffer, rightCol, ry, maxY);
+            ry += 12;
         }
 
         // Available commands:
-        buffer.writeString(rightCol, ry++, "\uD83D\uDCA1 Available Commands:", TUIRenderer.COLOR_BRIGHT_CYAN);
+        buffer.writeString(rightCol, ry++, "💡 Available Commands:", TUIRenderer.COLOR_BRIGHT_CYAN);
         String[] commands = renderAvailableCommands().split("\\r?\\n");
         for (String command : commands) {
             if (!command.trim().isEmpty()) {
@@ -107,149 +97,33 @@ public class LandPlanetTUIView implements StateTUIView {
         }
         ry++;
 
-        // State info:
-        if (landState != null) {
-            String statusMsg = getPlanetSelectionStatusMessage(landState, player);
+        if (gameSnapshot != null) {
+            String statusMsg = getPlanetSelectionStatusMessage(player);
             if (!statusMsg.isEmpty()) {
                 buffer.writeString(rightCol, ry++, statusMsg, TUIRenderer.COLOR_BRIGHT_CYAN);
                 ry++;
             }
-            if (landState.isPlayerTurn(player)) {
-                ry = renderPlanetSelection(buffer, rightCol, ry, maxY, landState, player);
-            }
-            ry = renderPlayerChoices(buffer, rightCol, ry, maxY, landState);
         }
     }
 
-    private String getPlanetSelectionStatusMessage(LandPlanet landState, Player player) {
-        Player currentPlayer = landState.getCurrentPlayerObject();
+    private String getPlanetSelectionStatusMessage(Player player) {
+        String currentPlayer = gameSnapshot.getCurrentPlayer().getNickname();
+        String terminalPlayer = player.getNickname();
 
-        if (currentPlayer != null && currentPlayer.equals(player)) {
-            if (landState.hasPlayerChosen(player)) {
-                int chosenPlanet = landState.getPlayerChoice(player);
-                return String.format("🌍 YOUR TURN: Chosen planet %d - Use 'ready' to confirm or 'pass' to skip", chosenPlanet);
+        if (currentPlayer != null && currentPlayer.equals(terminalPlayer)) {
+            Map<Player, Integer> choices = gameSnapshot.getChoices();
+            if (choices.containsKey(player)) {
+                int chosenPlanet = choices.get(player);
+                return String.format("🌍 Chosen planet %d - Type 'ready' to confirm", chosenPlanet);
             } else {
-                return "🌍 YOUR TURN: Choose a planet to land on, or 'pass' to skip this opportunity";
-            }
-        } else if (currentPlayer != null) {
-            return "⏳ Waiting for " + currentPlayer.getNickname() + " to choose a planet...";
-        }
-        return "";
-    }
-
-    // Metodo per renderizzare la selezione dei pianeti
-    private int renderPlanetSelection(TUIScreenBuffer buffer, int startX, int currentY, int maxY,
-                                      LandPlanet landState, Player player) {
-        if (currentY >= maxY - 15) return currentY;
-
-        buffer.writeString(startX, currentY++, "🌍 Planet Selection:", TUIRenderer.COLOR_BRIGHT_PURPLE);
-        currentY++;
-
-        Planets card = landState.getCard();
-        if (card != null) {
-            int numPlanets = card.getCargoPlanet().size();
-            List<HashMap<Color, Integer>> cargoForPlanet = card.getCargoPlanet();
-
-            buffer.writeString(startX + 2, currentY++, "Available Planets:", TUIRenderer.COLOR_CYAN);
-
-            for (int i = 0; i < numPlanets && currentY < maxY; i++) {
-                boolean isOccupied = landState.isPlanetOccupied(i);
-                boolean isPlayerChoice = landState.hasPlayerChosen(player) && landState.getPlayerChoice(player) == i;
-
-                String planetStatus = "";
-                if (isOccupied) {
-                    planetStatus = " [OCCUPIED]";
-                } else if (isPlayerChoice) {
-                    planetStatus = " [YOUR CHOICE]";
-                } else {
-                    planetStatus = " [AVAILABLE]";
-                }
-
-                String planetInfo = String.format("  %d. Planet %d%s", i, i, planetStatus);
-
-                String color;
-                if (isPlayerChoice) {
-                    color = TUIRenderer.COLOR_BRIGHT_GREEN;
-                } else if (isOccupied) {
-                    color = TUIRenderer.COLOR_RED;
-                } else {
-                    color = TUIRenderer.COLOR_WHITE;
-                }
-
-                buffer.writeString(startX + 4, currentY++, planetInfo, color);
-
-                // Mostra i cargo reward del pianeta
-                if (i < cargoForPlanet.size()) {
-                    HashMap<Color, Integer> cargo = cargoForPlanet.get(i);
-                    if (!cargo.isEmpty()) {
-                        StringBuilder cargoStr = new StringBuilder("     Rewards: ");
-                        for (Map.Entry<Color, Integer> entry : cargo.entrySet()) {
-                            String colorName = getColorName(entry.getKey());
-                            cargoStr.append(String.format("%s x%d ", colorName, entry.getValue()));
-                        }
-                        buffer.writeString(startX + 4, currentY++, cargoStr.toString(), TUIRenderer.COLOR_YELLOW);
-                    }
-                }
-            }
-
-            currentY++;
-
-            // Informazioni sulla selezione
-            if (landState.hasPlayerChosen(player)) {
-                int chosenPlanet = landState.getPlayerChoice(player);
-                buffer.writeString(startX + 2, currentY++, String.format("✅ You selected Planet %d", chosenPlanet), TUIRenderer.COLOR_BRIGHT_GREEN);
-                buffer.writeString(startX + 2, currentY++, "Use 'ready' to confirm or choose a different planet", TUIRenderer.COLOR_CYAN);
-            } else {
-                buffer.writeString(startX + 2, currentY++, "💡 Choose a planet with 'choose planet <number>' or 'pass' to skip", TUIRenderer.COLOR_CYAN);
+                return "🌍 YOUR TURN: Choose a planet to land on, or type 'pass' ";
             }
         }
-
-        return currentY + 1;
+        return "⏳ Waiting for " + currentPlayer + " to choose a planet...";
     }
 
-    private int renderPlayerChoices(TUIScreenBuffer buffer, int startX, int currentY, int maxY, LandPlanet landState) {
-        if (currentY >= maxY - 8) return currentY;
 
-        buffer.writeString(startX, currentY++, "👥 Player Choices:", TUIRenderer.COLOR_BRIGHT_PURPLE);
-        currentY++;
-
-        Map<Player, Integer> choices = landState.getChoices();
-        List<Player> passedPlayers = landState.getPassedPlayers();
-
-        if (game != null) {
-            for (Player p : game.getPlayers()) {
-                if (currentY >= maxY) break;
-
-                String status;
-                String color;
-
-                if (choices.containsKey(p)) {
-                    int planetChoice = choices.get(p);
-                    status = String.format("chose Planet %d", planetChoice);
-                    color = TUIRenderer.COLOR_GREEN;
-                } else if (passedPlayers.contains(p)) {
-                    status = "passed";
-                    color = TUIRenderer.COLOR_BRIGHT_BLACK;
-                } else {
-                    Player currentPlayer = landState.getCurrentPlayerObject();
-                    if (p.equals(currentPlayer)) {
-                        status = "choosing...";
-                        color = TUIRenderer.COLOR_BRIGHT_YELLOW;
-                    } else {
-                        status = "waiting";
-                        color = TUIRenderer.COLOR_WHITE;
-                    }
-                }
-
-                String playerInfo = String.format("  %s: %s", p.getNickname(), status);
-                buffer.writeString(startX + 2, currentY++, playerInfo, color);
-            }
-        }
-
-        return currentY + 1;
-    }
-
-    private int renderCardFromSnapshot(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY) {
+    private void renderCardFromSnapshot(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY) {
         AdventureCardData cardData = gameSnapshot.getPlanetsCard();
         if (cardData != null && "Planets".equals(cardData.getCardType())) {
             List<HashMap<Color, Integer>> cargoList = new ArrayList<>();
@@ -273,52 +147,20 @@ public class LandPlanetTUIView implements StateTUIView {
                 buffer.writeString(cardStartX, cardStartY + i, cardLines[i], TUIRenderer.COLOR_WHITE);
                 linesRendered++;
             }
-            return linesRendered;
         }
-        return 0;
-    }
-
-    private int renderCardFromState(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY, LandPlanet state) {
-        Planets card = state.getCard();
-        if (card != null) {
-            PlanetsTUIView cardView = new PlanetsTUIView();
-            String cardArt = cardView.renderCard(card);
-            String[] cardLines = cardArt.split("\\r?\\n");
-            int linesRendered = 0;
-            for (int i = 0; i < cardLines.length && cardStartY + i < maxY; i++) {
-                buffer.writeString(cardStartX, cardStartY + i, cardLines[i], TUIRenderer.COLOR_WHITE);
-                linesRendered++;
-            }
-            return linesRendered;
-        }
-        return 0;
-    }
-
-    private String getColorName(Color color) {
-        if (Color.RED.equals(color)) return "Red";
-        if (Color.BLUE.equals(color)) return "Blue";
-        if (Color.GREEN.equals(color)) return "Green";
-        if (Color.YELLOW.equals(color)) return "Yellow";
-        if (Color.MAGENTA.equals(color)) return "Purple";
-        if (Color.CYAN.equals(color)) return "Cyan";
-        if (Color.WHITE.equals(color)) return "White";
-        if (Color.BLACK.equals(color)) return "Black";
-        if (Color.ORANGE.equals(color)) return "Orange";
-        if (Color.PINK.equals(color)) return "Pink";
-        return "Unknown";
     }
 
     public String renderAvailableCommands() {
         return """
-                quit - Exit the game
-                choose planet <planet_number> - Select a planet to land on
-                ready - Confirm your planet choice
-                pass - Skip planet selection this turn
+                choose planet <planet_number>   - Select a planet to land on
+                pass                            - Skip 
+                ready                           - Finish
+                quit                            - Exit the game
                 """;
     }
 
     @Override
     public String getStateTitle() {
-        return "🌍 LAND PLANET - Choose your destination! 🌍";
+        return "🌍 LAND ON A PLANET 🌍";
     }
 }

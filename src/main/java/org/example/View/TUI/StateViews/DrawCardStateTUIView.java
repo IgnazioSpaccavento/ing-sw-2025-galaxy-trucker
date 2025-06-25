@@ -1,16 +1,12 @@
 package org.example.View.TUI.StateViews;
 
 import org.example.Game;
-import org.example.Network.DTO.AdventureCardData;
 import org.example.Player;
-import org.example.Ship.Ship;
 import org.example.View.TUI.ShipTUIView;
 import org.example.View.TUI.TUIRenderer;
 import org.example.View.TUI.TUIScreenBuffer;
 
-import java.awt.*;
 import java.util.List;
-import java.util.stream.Collectors;
 
 public class DrawCardStateTUIView implements StateTUIView {
 
@@ -85,20 +81,21 @@ public class DrawCardStateTUIView implements StateTUIView {
 
     @Override
     public String renderAvailableCommands() {
-        return "draw card - Draws a card from the deck (only the leader can do that)\n" +
-               "pass - Forfeit and leave the trip.\n"+
-                "quit - Disconnect from the server";
+        return """
+               draw card   - Draw (only first player)
+               quit        - Exit the game
+               """;
     }
 
     @Override
     public String getStateTitle() {
-        return "--- DRAW CARD PHASE ---";
+        return "🃏DRAW CARD PHASE 🃏";
     }
 
     private String renderTurnMessage() {
         if (gameSnapshot != null && gameSnapshot.getRanking().getFirst() != null) {
-            return "Giocatore che deve pescare: " + gameSnapshot.getRanking().getFirst().getKey().getNickname();
+            return "Player that have to draw: " + gameSnapshot.getRanking().getFirst().getKey().getNickname();
         }
-        return "In attesa del prossimo turno...";
+        return "Waiting...";
     }
 }

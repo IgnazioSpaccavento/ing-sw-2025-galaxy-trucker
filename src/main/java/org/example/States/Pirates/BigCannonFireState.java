@@ -26,22 +26,15 @@ import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Player;
 
 public class BigCannonFireState extends PiratesState {
-    private final PropertyChangeSupport support = new PropertyChangeSupport(this);
     private final Pirates card;
     private final CannonFire cannonFire;
     private List<List<Point>> shipPart;
     private boolean chooseShipPart = false;
-    private int lostDays;
-    private int credit;
 
     public BigCannonFireState(Game game, Pirates card, int currentPlayer, CannonFire cannonFire) {
         super(game);
         this.card = card;
         this.cannonFire = cannonFire;
-    }
-
-    public void addPropertyChangeListener(PropertyChangeListener listener) {
-        support.addPropertyChangeListener(listener);
     }
 
     @Override
@@ -62,7 +55,6 @@ public class BigCannonFireState extends PiratesState {
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "choosePartShip");
-        support.firePropertyChange("shipPartChosen", null, new Object[]{player, choice});
 
     }
 
@@ -88,7 +80,6 @@ public class BigCannonFireState extends PiratesState {
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "throwDices");
-        support.firePropertyChange("diceThrown", null, new Object[]{player, card.getDices()});
     }
 
     private void performCannonAttack(Player player) {
@@ -166,34 +157,24 @@ public class BigCannonFireState extends PiratesState {
         long startTime = System.currentTimeMillis();
         try {
             snapshot.setTimestamp(startTime);
-
             if (card != null) {
                 AdventureCardData cardData = AdventureCardDataFactory.createAdventureCardData(card);
                 snapshot.setPiratesCard(cardData);
             }
 
-            long endTime = System.currentTimeMillis();
-
+            snapshot.setCurrentPlayer(game.getRanking().get(getCurrentDiceValue()).getKey());
+            snapshot.setChooseShipPart(chooseShipPart);
+            snapshot.setCurrentCannonFireDirection(cannonFire.getDirection().getDirection());
+            snapshot.setCurrentCannonFireDimension(cannonFire.getDimension().getDim());
+            snapshot.setDices(card.getDices());
+            snapshot.setShipParts(shipPart);
         } catch (Exception e) {
-            System.err.println("Errore nel popolare BigCannonFireState snapshot: " + e.getMessage());
-            e.printStackTrace();
+            System.err.println("Error populating BigCannonFireState snapshot: " + e.getMessage());
         }
     }
 
     public Pirates getCard() {
         return card;
-    }
-
-    public CannonFire getCannonFire() {
-        return cannonFire;
-    }
-
-    public boolean isChooseShipPart() {
-        return chooseShipPart;
-    }
-
-    public List<List<Point>> getShipPart() {
-        return shipPart;
     }
 
     public Player getCurrentPlayer() {
@@ -237,9 +218,6 @@ public class BigCannonFireState extends PiratesState {
 
     @Override
     public void choosePlanet(Player player, int indexOfPlanet) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void chooseToAttack(Player player, boolean choice) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public AdventureCard drawCard(Player player) {throw new IllegalStateException("Wrong State");}
@@ -305,6 +283,4 @@ public class BigCannonFireState extends PiratesState {
     @Override
     public void throwComponent(Player player) {throw new IllegalStateException("Wrong State");}
 
-    public int getLostDays() { return lostDays; }
-    public int getCredit() { return credit; }
 }

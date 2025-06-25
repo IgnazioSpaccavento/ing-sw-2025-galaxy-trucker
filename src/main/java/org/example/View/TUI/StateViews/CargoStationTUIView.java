@@ -186,15 +186,15 @@ public class CargoStationTUIView implements StateTUIView {
 
     public String renderAvailableCommands() {
         return """
-                quit - Exit the game
-                ready - Finish cargo management and proceed
-                add cargo <color> <hold_index> - Add cargo to hold
-                remove cargo <color> <hold_index> - Remove cargo from hold
+                add cargo <color> <row> <col>       - Add cargo to hold
+                remove cargo <color> <row> <col>    - Remove cargo from hold
+                ready                               - Finish
+                quit                                - Exit the game
                 """;
     }
 
     @Override
     public String getStateTitle() {
-        return "📦 CARGO STATION - Manage your cargo holds! 📦";
+        return "📦 LOOT THE CARGOS 📦";
     }
 }

@@ -52,7 +52,6 @@ public class GameControllerTest {
         controller.chooseCabine(player, cabine);
         controller.chooseDoubleEngine(player, engine);
         controller.choosePlanet(player, 0);
-        controller.chooseToAttack(player, true);
         controller.choosePartShip(player, 0);
         controller.chooseBattery(player, null);
         controller.declareDoubleCannon(player, cannon);
@@ -120,7 +119,6 @@ public class GameControllerTest {
         @Override public void chooseCabine(Player p, Cabine c) {}
         @Override public void chooseDoubleEngine(Player player, DoubleEngine doubleEngine) {}
         @Override public void choosePlanet(Player p, int i) {}
-        @Override public void chooseToAttack(Player p, boolean b) {}
         @Override public void choosePartShip(Player player, int choice) {}
         @Override public void declareDoubleCannon(Player p, DoubleCannon c) {}
         @Override public void leaveComponent(Player p) {}

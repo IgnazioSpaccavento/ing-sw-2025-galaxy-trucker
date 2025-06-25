@@ -2,8 +2,6 @@ package org.example.States.Slavers;
 
 import java.awt.Color;
 import java.awt.Point;
-import java.beans.PropertyChangeListener;
-import java.beans.PropertyChangeSupport;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -24,7 +22,6 @@ import org.example.Network.DTO.AdventureCardDataFactory;
 import org.example.Player;
 
 public class DeclareCannonPowerState extends SlaversState {
-    private final PropertyChangeSupport support = new PropertyChangeSupport(this);
     private final Slavers card;
     private double cannonPower;
     private final int cannonPowerEnemy;
@@ -37,10 +34,6 @@ public class DeclareCannonPowerState extends SlaversState {
         this.card = card;
         this.cannonPowerEnemy = cannonPowerEnemy;
         this.currentPlayer = currentPlayer;
-    }
-
-    public void addPropertyChangeListener(PropertyChangeListener listener) {
-        support.addPropertyChangeListener(listener);
     }
 
     @Override
@@ -89,7 +82,6 @@ public class DeclareCannonPowerState extends SlaversState {
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "chooseBattery");
-        support.firePropertyChange("batteryChosen", null, battery);
     }
 
     @Override
@@ -138,7 +130,6 @@ public class DeclareCannonPowerState extends SlaversState {
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "declareDoubleCannon");
-        support.firePropertyChange("cannonDeclared", null, cannonComponent);
     }
 
     @Override
@@ -156,7 +147,6 @@ public class DeclareCannonPowerState extends SlaversState {
         }
 
         game.processPlayerAction(player.getNickname(), "confirmCannonPower", () -> {
-            // Non consumare le batterie per i slavers (diverso dai smugglers)
             cannonPower += player.getShip().getSingleCannonStrength();
             if (cannonPower > 0) {
                 cannonPower += player.getShip().getPurpleAlien();
@@ -180,23 +170,10 @@ public class DeclareCannonPowerState extends SlaversState {
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "confirmCannonPower");
-        support.firePropertyChange("cannonPowerDeclared", null, player);
     }
 
     public double getCannonPower() {
         return cannonPower;
-    }
-
-    public int getCannonPowerEnemy() {
-        return cannonPowerEnemy;
-    }
-
-    public List<MutablePair<BatteryComponent, Integer>> getBatteries() {
-        return new ArrayList<>(batteries);
-    }
-
-    public List<DoubleCannon> getCannons() {
-        return new ArrayList<>(cannons);
     }
 
     @Override
@@ -210,12 +187,6 @@ public class DeclareCannonPowerState extends SlaversState {
         try {
             snapshot.setTimestamp(startTime);
 
-            // Set the current player as lastActionPlayer
-            Player currentPlayerObj = getCurrentPlayerObject();
-            if (currentPlayerObj != null) {
-                snapshot.setLastActionPlayer(currentPlayerObj.getNickname());
-            }
-
             if (card != null) {
                 AdventureCardData cardData = AdventureCardDataFactory.createAdventureCardData(card);
                 cardData.getCardSpecificData().put("currentCannonPower", this.cannonPower);
@@ -223,36 +194,15 @@ public class DeclareCannonPowerState extends SlaversState {
             }
             snapshot.setCannonPower(cannonPower);
             snapshot.setCurrentPlayer(game.getRanking().get(currentPlayer).getKey());
+            snapshot.setNeededBatteries(cannons.size());
+            snapshot.setBatteryMap(batteries);
             snapshot.setRanking(game.getRanking());
             snapshot.setCurrentPlayerIndex(currentPlayer);
-
-            long endTime = System.currentTimeMillis();
-            System.out.println("SERVER: DeclareCannonPowerState snapshot populated in " + (endTime - startTime) + "ms");
+            snapshot.setEnemyPower(cannonPowerEnemy);
 
         } catch (Exception e) {
-            System.err.println("Errore nel popolare DeclareCannonPowerState snapshot: " + e.getMessage());
-            e.printStackTrace();
+            System.err.println("Error populating DeclareCannonPowerState snapshot: " + e.getMessage());
         }
-    }
-
-    // Metodi pubblici per permettere alla View di ottenere informazioni sullo stato
-    public int getCurrentPlayer() {
-        return currentPlayer;
-    }
-
-    public Player getCurrentPlayerObject() {
-        if (currentPlayer >= 0 && currentPlayer < game.getRanking().size()) {
-            return game.getRanking().get(currentPlayer).getKey();
-        }
-        return null;
-    }
-
-    public boolean isPlayerTurn(Player player) {
-        return allowedToChoose(player, currentPlayer);
-    }
-
-    public Slavers getCard() {
-        return card;
     }
 
     @Override
@@ -279,9 +229,6 @@ public class DeclareCannonPowerState extends SlaversState {
 
     @Override
     public void choosePlanet(Player player, int indexOfPlanet) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void chooseToAttack(Player player, boolean choice) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public AdventureCard drawCard(Player player) {throw new IllegalStateException("Wrong State");}

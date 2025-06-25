@@ -32,7 +32,6 @@ public class ShipTwo extends Ship implements Serializable {
         shipMatrix[5][6] = new Empty(SMOOTH,SMOOTH,SMOOTH,SMOOTH,-2);
         shipMatrix[5][8] = new Empty(SMOOTH,SMOOTH,SMOOTH,SMOOTH,-2);
         shipMatrix[7][7] = new Cabine(UNIVERSAL, UNIVERSAL, UNIVERSAL, UNIVERSAL, 0, true);
-        shipMatrix[7][7] = new Cabine(UNIVERSAL, UNIVERSAL, UNIVERSAL, UNIVERSAL, 0, true);
         putComponent(7, 7, shipMatrix[7][7]);
         //setShip();
     }
@@ -65,4 +64,4 @@ public class ShipTwo extends Ship implements Serializable {
             }
         }
     }*/
-}   
+}

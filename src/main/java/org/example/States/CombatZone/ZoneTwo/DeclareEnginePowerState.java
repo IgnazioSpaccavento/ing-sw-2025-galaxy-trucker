@@ -4,7 +4,6 @@ import org.example.AdventureCard.AdventureCard;
 import org.example.AdventureCard.CombatZone;
 import org.example.Components.*;
 import org.example.DataStructures.MutablePair;
-import org.example.EnumerationType.ConnectionType;
 import org.example.Game;
 import org.example.Network.DTO.AdventureCardData;
 import org.example.Network.DTO.GameStateSnapshot;
@@ -13,14 +12,12 @@ import org.example.Player;
 import org.example.States.CombatZone.CombatZoneState;
 
 import java.awt.*;
-import java.beans.PropertyChangeListener;
-import java.beans.PropertyChangeSupport;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class DeclareEnginePowerState extends CombatZoneState {
-    private final PropertyChangeSupport support = new PropertyChangeSupport(this);
     public final HashMap<Player, List<MutablePair<BatteryComponent, Integer>>> battery;
     public final HashMap<Player, List<DoubleEngine>> engine;
     public final HashMap<Player, Integer> power;
@@ -50,10 +47,6 @@ public class DeclareEnginePowerState extends CombatZoneState {
         }
     }
 
-    public void addPropertyChangeListener(PropertyChangeListener listener) {
-        support.addPropertyChangeListener(listener);
-    }
-
     @Override
     public String stateToString(){
         return "Declare Engine Power";
@@ -63,19 +56,91 @@ public class DeclareEnginePowerState extends CombatZoneState {
     public void populateStateSnapshot(GameStateSnapshot snapshot) {
         long startTime = System.currentTimeMillis();
         try {
+            System.out.println("SERVER: Populating DeclareEnginePowerState snapshot...");
+            
             snapshot.setTimestamp(startTime);
 
             if (card != null) {
                 AdventureCardData cardData = AdventureCardDataFactory.createAdventureCardData(card);
                 snapshot.setCombatZoneCard(cardData);
+                System.out.println("SERVER: CombatZone card data set in snapshot");
             }
+
+            // Imposta la zona corrente
+            snapshot.setCurrentZone(2); // Zone 2 per engine power
+            
+            // Prepara la lista dei giocatori pronti
+            List<String> readyPlayersList = new ArrayList<>();
+            for (Player p : ready) {
+                readyPlayersList.add(p.getNickname());
+            }
+            snapshot.setReadyPlayers(readyPlayersList);
+            
+            // Prepara la mappa delle potenze dei motori
+            Map<String, Double> enginePowerMap = new HashMap<>();
+            Map<String, List<String>> selectedEnginesMap = new HashMap<>();
+            Map<String, Map<String, Integer>> selectedBatteriesMap = new HashMap<>();
+
+            for (Player p : game.getPlayers()) {
+                // Potenza motori
+                Integer powerValue = power.get(p);
+                if (powerValue != null) {
+                    enginePowerMap.put(p.getNickname(), powerValue.doubleValue());
+                }
+
+                // Motori selezionati
+                List<DoubleEngine> playerEngines = engine.get(p);
+                if (playerEngines != null) {
+                    List<String> engineNames = new ArrayList<>();
+                    for (DoubleEngine de : playerEngines) {
+                        engineNames.add(de.getClass().getSimpleName());
+                    }
+                    selectedEnginesMap.put(p.getNickname(), engineNames);
+                }
+
+                // Batterie selezionate
+                List<MutablePair<BatteryComponent, Integer>> playerBatteries = battery.get(p);
+                if (playerBatteries != null) {
+                    Map<String, Integer> batteryInfo = new HashMap<>();
+                    for (MutablePair<BatteryComponent, Integer> pair : playerBatteries) {
+                        batteryInfo.put(pair.getKey().getClass().getSimpleName(), pair.getValue());
+                    }
+                    selectedBatteriesMap.put(p.getNickname(), batteryInfo);
+                }
+            }
+            
+            snapshot.setPlayerEnginePowers(enginePowerMap);
+            snapshot.setPlayerSelectedEngines(selectedEnginesMap);
+            snapshot.setPlayerSelectedBatteries(selectedBatteriesMap);
+            
+            // DEBUG: Stampa informazioni dettagliate
+            System.out.println("SERVER: Engine Power Debug Info:");
+            for (Player p : game.getPlayers()) {
+                List<DoubleEngine> engines = engine.get(p);
+                List<MutablePair<BatteryComponent, Integer>> batteries = battery.get(p);
+                Integer powerValue = power.get(p);
+                int totalBatteries = batteries.stream().mapToInt(pair -> pair.getValue()).sum();
+                
+                System.out.println("SERVER: " + p.getNickname() + 
+                    " - Engines: " + (engines != null ? engines.size() : 0) + 
+                    " - Batteries: " + (batteries != null ? batteries.stream().mapToInt(pair -> pair.getValue()).sum() : 0) + 
+                    " - Total Batteries: " + totalBatteries +
+                    " - Power: " + (powerValue != null ? powerValue : 0) +
+                    " - Ready: " + ready.contains(p));
+            }
+            
+            long endTime = System.currentTimeMillis();
+            System.out.println("SERVER: DeclareEnginePowerState snapshot populated in " + (endTime - startTime) + "ms");
+            
         } catch (Exception e) {
-            System.err.println("Error populating DeclareEnginePowerState snapshot: " + e.getMessage());
+            System.err.println("SERVER: Error populating DeclareEnginePowerState snapshot: " + e.getMessage());
+            e.printStackTrace();
         }
     }
 
     @Override
     public void chooseBattery(Player player, BatteryComponent batteryComponent) {
+        System.out.println("SERVER: [chooseBattery] Chiamato da " + player.getNickname() + " con componente " + batteryComponent.getClass().getSimpleName());
         if(ready.contains(player)){
             throw new IllegalStateException(player.getNickname() + ", you can't add battery when you are ready");
         }
@@ -100,17 +165,18 @@ public class DeclareEnginePowerState extends CombatZoneState {
                 batterys.add(new MutablePair<BatteryComponent, Integer>(batteryComponent, 1));
                 game.fireTuiMessage(player.getNickname() + " selected " + batteryComponent.getClass().getSimpleName() + " for engine power");
             }
-
+            // DEBUG stato batterie dopo modifica
+            System.out.println("SERVER: [chooseBattery] Stato batterie per " + player.getNickname() + ": " + batterys);
             game.notifyAllViews("playerAction", player.getNickname(), "chooseBattery",
                     player.getNickname() + " selected battery for engine");
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "chooseBattery");
-        support.firePropertyChange("batteryChosen", null, batteryComponent);
     }
 
     @Override
     public void chooseDoubleEngine(Player player, DoubleEngine engineComponent) {
+        System.out.println("SERVER: [chooseDoubleEngine] Chiamato da " + player.getNickname() + " con componente " + engineComponent.getClass().getSimpleName());
         if(ready.contains(player)){
             throw new IllegalStateException(player.getNickname() + ", you can't add Double Engine when you are ready");
         }
@@ -132,17 +198,19 @@ public class DeclareEnginePowerState extends CombatZoneState {
                 engines.add(engineComponent);
                 game.fireTuiMessage(player.getNickname() + " selected double engine (+2 power)");
             }
-
+            // DEBUG stato motori dopo modifica
+            System.out.println("SERVER: [chooseDoubleEngine] Stato motori per " + player.getNickname() + ": " + engines);
+            System.out.println("SERVER: [chooseDoubleEngine] Power attuale: " + power.get(player));
             game.notifyAllViews("playerAction", player.getNickname(), "chooseDoubleEngine",
                     player.getNickname() + " toggled double engine");
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "chooseDoubleEngine");
-        support.firePropertyChange("engineToggled", null, engineComponent);
     }
 
     @Override
     public void ready(Player player) {
+        System.out.println("SERVER: [ready] Chiamato da " + player.getNickname());
         if(ready.contains(player)){
             throw new IllegalStateException(player.getNickname() + ", you are already ready");
         }
@@ -167,6 +235,8 @@ public class DeclareEnginePowerState extends CombatZoneState {
 
             int finalPower = power.get(player);
             game.fireTuiMessage(player.getNickname() + " is ready for speed phase with " + finalPower + " engine power!");
+            // DEBUG stato finale dopo ready
+            System.out.println("SERVER: [ready] Stato finale per " + player.getNickname() + ": motori=" + engine.get(player) + ", batterie=" + battery.get(player) + ", power=" + finalPower);
             game.notifyAllViews("playerAction", player.getNickname(), "readyForSpeed",
                     player.getNickname() + " ready for speed: " + finalPower + " power");
 
@@ -179,7 +249,6 @@ public class DeclareEnginePowerState extends CombatZoneState {
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "readyForSpeed");
-        support.firePropertyChange("speedReady", null, player);
     }
 
     private Player getLessEnginePower() {
@@ -189,7 +258,7 @@ public class DeclareEnginePowerState extends CombatZoneState {
         for(int i = 0; i < game.getRanking().size(); i++){
             Player player = game.getRanking().get(i).getKey();
             int currentPower = power.get(player);
-
+            System.out.println(player.getNickname() + " currentPower: " + currentPower);
             if(currentPower < min){
                 min = currentPower;
                 result = player;
@@ -278,9 +347,6 @@ public class DeclareEnginePowerState extends CombatZoneState {
 
     @Override
     public void choosePlanet(Player player, int indexOfPlanet) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void chooseToAttack(Player player, boolean choice) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void declareDoubleCannon(Player player, DoubleCannon cannon) {throw new IllegalStateException("Wrong State");}

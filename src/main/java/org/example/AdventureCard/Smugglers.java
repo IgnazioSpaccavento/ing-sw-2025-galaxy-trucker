@@ -40,8 +40,6 @@ public class Smugglers extends AdventureCard {
 
     @Override
     public void playCard(Game game) {
-        System.out.println("entrato in smugglers!!!!");
-        System.out.println(game.getRanking());
         this.game = game;
         phases.add(new DeclareCannonPowerState(game, this, currentPlayer, cannonStrength));
         phases.add(new DefeatSmugglersState(game, this, currentPlayer, lostCargo));

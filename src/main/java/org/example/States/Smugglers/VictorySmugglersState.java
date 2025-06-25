@@ -135,6 +135,7 @@ public class VictorySmugglersState extends SmugglersState {
             e.printStackTrace();
             throw e;
         }
+        game.forceSnapshotUpdate(player.getNickname(), "finishVictory");
     }
 
     @Override
@@ -154,49 +155,25 @@ public class VictorySmugglersState extends SmugglersState {
             }
             snapshot.setLostDays(getLostDays());
             System.out.println("SERVER: VictorySmugglersState snapshot populated");
+            snapshot.setCurrentPlayer(game.getRanking().get(currentPlayer).getKey());
+            snapshot.setCurrentPlayerIndex(currentPlayer);
+            snapshot.setLostDays(lostDays);
+            snapshot.setCargoToAdd(cargoToAdd);
         } catch (Exception e) {
-            System.err.println("Errore nel popolare VictorySmugglersState snapshot: " + e.getMessage());
-            e.printStackTrace();
+            System.err.println("Error populating VictorySmugglersState snapshot: " + e.getMessage());
         }
     }
 
-    // Metodi pubblici per permettere alla View di ottenere informazioni sullo stato
-    public int getCurrentPlayer() {
-        return currentPlayer;
-    }
-
-    public Player getCurrentPlayerObject() {
-        if (currentPlayer >= 0 && currentPlayer < game.getRanking().size()) {
-            return game.getRanking().get(currentPlayer).getKey();
-        }
-        return null;
-    }
-
-    public boolean isPlayerTurn(Player player) {
-        return allowedToChoose(player, currentPlayer);
-    }
-
-    public Smugglers getCard() {
-        return card;
-    }
-
-    public List<Color> getCargoToAdd() {
-        return new ArrayList<>(cargoToAdd);
-    }
-
-    public int getLostDays() {
-        return lostDays;
-    }
-
-    // Helper per ottenere il nome del colore
     private String getColorName(Color color) {
         if (color.equals(Color.RED)) return "Red";
         if (color.equals(Color.GREEN)) return "Green";
         if (color.equals(Color.BLUE)) return "Blue";
         if (color.equals(Color.YELLOW)) return "Yellow";
-        if (color.equals(Color.WHITE)) return "White";
-        if (color.equals(Color.BLACK)) return "Black";
         return "Unknown";
+    }
+
+    public int getLostDays() {
+        return lostDays;
     }
 
     @Override
@@ -238,9 +215,6 @@ public class VictorySmugglersState extends SmugglersState {
 
     @Override
     public void choosePlanet(Player player, int indexOfPlanet) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void chooseToAttack(Player player, boolean choice) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void choosePartShip(Player player, int choice) {throw new IllegalStateException("Wrong State");}

@@ -284,7 +284,6 @@ public class DefeatSmugglersState extends SmugglersState {
     @Override
     public void choosePlanet(Player player, int indexOfPlanet) {throw new IllegalStateException("Wrong State");}
 
-    @Override
     public void chooseToAttack(Player player, boolean choice) {throw new IllegalStateException("Wrong State");}
 
     @Override

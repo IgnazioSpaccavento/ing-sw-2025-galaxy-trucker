@@ -18,10 +18,7 @@ import org.example.Components.DoubleCannon;
 import org.example.Components.DoubleEngine;
 import org.example.Components.Shield;
 import org.example.DataStructures.MutablePair;
-import static org.example.EnumerationType.Direction.BACK;
-import static org.example.EnumerationType.Direction.FRONT;
-import static org.example.EnumerationType.Direction.LEFT;
-import static org.example.EnumerationType.Direction.RIGHT;
+
 import org.example.Game;
 import org.example.Network.DTO.AdventureCardData;
 import org.example.Network.DTO.AdventureCardDataFactory;
@@ -29,13 +26,14 @@ import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Player;
 
 public class SmallCannonFireState extends PiratesState{
-    private final PropertyChangeSupport support = new PropertyChangeSupport(this);
     private final Pirates card;
     private final int currentPlayer;
     private final CannonFire cannonFire;
     private List<List<Point>> shipPart;
     private boolean chooseShipPart = false;
-    private int lostDays;
+
+    int diceResult;
+    boolean needsThrown = true;
 
     public SmallCannonFireState(Game game, Pirates card, int currentPlayer, CannonFire cannonFire) {
         super(game);
@@ -43,10 +41,6 @@ public class SmallCannonFireState extends PiratesState{
         this.card = card;
         this.currentPlayer = currentPlayer;
         this.cannonFire = cannonFire;
-    }
-
-    public void addPropertyChangeListener(PropertyChangeListener listener) {
-        support.addPropertyChangeListener(listener);
     }
 
     @Override
@@ -61,13 +55,14 @@ public class SmallCannonFireState extends PiratesState{
         game.processPlayerAction(player.getNickname(), "throwDices", () -> {
             if(card.getDices() == 0) {
                 Random rand = new Random();
-                card.setDices(rand.nextInt(6) + 1);
+                diceResult = rand.nextInt(6) + 1;
+                card.setDices(diceResult);
+                needsThrown = false;
                 game.fireTuiMessage(player.getNickname() + " rolled: " + card.getDices() + " for small cannon fire");
             }
             game.notifyAllViews("playerAction", player.getNickname(), "throwDices", "Dice thrown: " + card.getDices());
         });
         game.forceSnapshotUpdate(player.getNickname(), "throwDices");
-        support.firePropertyChange(null, null, null);
     }
 
     @Override
@@ -82,13 +77,12 @@ public class SmallCannonFireState extends PiratesState{
         game.processPlayerAction(player.getNickname(), "acceptCannonHit", () -> {
             performCannonAttack(player);
             card.nextPlayerCannon();
-
+            needsThrown = true;
             game.fireTuiMessage(player.getNickname() + " accepted the cannon hit!");
             game.notifyAllViews("playerAction", player.getNickname(), "acceptCannonHit", "Cannon hit accepted");
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "acceptCannonHit");
-        support.firePropertyChange(null, null, null);
     }
 
 
@@ -118,14 +112,13 @@ public class SmallCannonFireState extends PiratesState{
         game.processPlayerAction(player.getNickname(), "activateShield", () -> {
             battery.removeBattery();
             card.nextPlayerCannon();
-
+            needsThrown = false;
             game.fireTuiMessage(player.getNickname() + " activated shield to deflect the cannon fire!");
             game.notifyAllViews("playerAction", player.getNickname(), "activateShield",
                     "Shield activated - cannon fire deflected");
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "activateShield");
-        support.firePropertyChange("shieldActivated", null, new Object[]{player, battery});
     }
 
     @Override
@@ -141,12 +134,10 @@ public class SmallCannonFireState extends PiratesState{
             chooseShipPart = false;
 
             game.fireTuiMessage(player.getNickname() + " chose ship part " + choice + " successfully!");
-            game.notifyAllViews("playerAction", player.getNickname(), "choosePartShip",
-                    "Ship part " + choice + " chosen");
+            game.notifyAllViews("playerAction", player.getNickname(), "choosePartShip", "Ship part " + choice + " chosen");
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "choosePartShip");
-        support.firePropertyChange("shipPartChosen", null, new Object[]{player, choice});
     }
 
     @Override
@@ -165,13 +156,16 @@ public class SmallCannonFireState extends PiratesState{
                 snapshot.setPiratesCard(cardData);
             }
 
-            snapshot.setLostDays(getLostDays());
-            long endTime = System.currentTimeMillis();
-            System.out.println("SERVER: SmallCannonFireState snapshot populated in " + (endTime - startTime) + "ms");
+            snapshot.setCurrentPlayer(game.getRanking().get(currentPlayer).getKey());
+            snapshot.setNeedsDiceThrow(needsThrown);
+            snapshot.setDices(diceResult);
+            diceResult = 0;
+            snapshot.setChooseShipPart(chooseShipPart);
+            snapshot.setCurrentCannonFireDimension(cannonFire.getDimension().getDim());
+            snapshot.setCurrentCannonFireDimension(cannonFire.getDirection().getDirection());
 
         } catch (Exception e) {
-            System.err.println("Errore nel popolare SmallCannonFireState snapshot: " + e.getMessage());
-            e.printStackTrace();
+            System.err.println("Error populating SmallCannonFireState snapshot: " + e.getMessage());
         }
     }
 
@@ -240,46 +234,6 @@ public class SmallCannonFireState extends PiratesState{
         }
     }
 
-    public Pirates getCard() {
-        return card;
-    }
-
-    public CannonFire getCannonFire() {
-        return cannonFire;
-    }
-
-    public boolean isChooseShipPart() {
-        return chooseShipPart;
-    }
-
-    public List<List<Point>> getShipPart() {
-        return shipPart;
-    }
-
-    public Player getCurrentPlayer() {
-        return game.getRanking().get(currentPlayer).getKey();
-    }
-
-    public boolean isPlayerTurn(Player player) {
-        return card.checkPlayerCannon(player);
-    }
-
-    public int getCurrentDiceValue() {
-        return card.getDices();
-    }
-
-    public boolean hasShieldInDirection(Player player) {
-        List<MutablePair<Component, Point>> listShield = player.getShip().getComponentType(Shield.class);
-        for (MutablePair<Component, Point> pair : listShield) {
-            Shield shield = (Shield) pair.getKey();
-            if (shield.getDir1() == cannonFire.getDirection().getDirection() ||
-                    shield.getDir2() == cannonFire.getDirection().getDirection()) {
-                return true;
-            }
-        }
-        return false;
-    }
-
     @Override
     public void viewShip(Player player, String playerName) {
         throw new IllegalStateException("Wrong State");
@@ -310,9 +264,6 @@ public class SmallCannonFireState extends PiratesState{
 
     @Override
     public void choosePlanet(Player player, int indexOfPlanet) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void chooseToAttack(Player player, boolean choice) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public AdventureCard drawCard(Player player) {throw new IllegalStateException("Wrong State");}
@@ -371,5 +322,4 @@ public class SmallCannonFireState extends PiratesState{
     @Override
     public void throwComponent(Player player) {throw new IllegalStateException("Wrong State");}
 
-    public int getLostDays() { return lostDays; }
 }

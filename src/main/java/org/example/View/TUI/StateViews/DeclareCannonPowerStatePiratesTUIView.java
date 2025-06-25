@@ -9,11 +9,11 @@ import org.example.Components.BatteryComponent;
 import org.example.Components.Component;
 import org.example.Components.DoubleCannon;
 import org.example.DataStructures.MutablePair;
+import org.example.EnumerationType.ConnectionType;
 import org.example.Game;
 import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Network.DTO.AdventureCardData;
 import org.example.Player;
-import org.example.States.Pirates.DeclareCannonPowerState;
 import org.example.View.TUI.ShipTUIView;
 import org.example.View.TUI.TUIRenderer;
 import org.example.View.TUI.TUIScreenBuffer;
@@ -22,6 +22,7 @@ import org.example.View.TUI.AdventureCardViews.PiratesTUIView;
 public class DeclareCannonPowerStatePiratesTUIView implements StateTUIView {
     private final Game game;
     private GameStateSnapshot gameSnapshot;
+    private Pirates card;
 
     public DeclareCannonPowerStatePiratesTUIView(Game game) {
         this.game = game;
@@ -43,6 +44,7 @@ public class DeclareCannonPowerStatePiratesTUIView implements StateTUIView {
         int y = currentY;
         buffer.writeString(leftCol, y++, getStateTitle(), TUIRenderer.COLOR_BRIGHT_YELLOW);
         y++;
+
         buffer.writeString(leftCol, y++, player.getNickname() + "'s Ship (You)", TUIRenderer.COLOR_BRIGHT_GREEN);
         ShipTUIView playerShipView = new ShipTUIView(player.getShip());
         String[] playerShipArt = playerShipView.renderShip().split("\\r?\\n");
@@ -51,6 +53,7 @@ public class DeclareCannonPowerStatePiratesTUIView implements StateTUIView {
             buffer.writeString(leftCol, y++, line, TUIRenderer.COLOR_WHITE);
         }
         y++;
+
         buffer.writeString(leftCol, y++, "--- Enemy Ships ---", TUIRenderer.COLOR_BRIGHT_RED);
         List<Player> enemies = game.getPlayers().stream()
                 .filter(p -> !p.getNickname().equals(player.getNickname()))
@@ -66,6 +69,7 @@ public class DeclareCannonPowerStatePiratesTUIView implements StateTUIView {
             }
             y++;
         }
+
         buffer.writeString(leftCol, y++, "--- Ship Details ---", TUIRenderer.COLOR_BRIGHT_CYAN);
         String[] details = playerShipView.renderCompactShipDetails().split("\\r?\\n");
         for (String line : details) {
@@ -82,90 +86,94 @@ public class DeclareCannonPowerStatePiratesTUIView implements StateTUIView {
             ry += cardHeight;
         }
 
-        buffer.writeString(rightCol, ry++, "\uD83D\uDCA1 Available Commands:", TUIRenderer.COLOR_BRIGHT_CYAN);
+        ry += 3;
+        buffer.writeString(rightCol, ry++, "💡 Available Commands:", TUIRenderer.COLOR_BRIGHT_CYAN);
         String[] commands = renderAvailableCommands().split("\\r?\\n");
         for (String command : commands) {
             if (!command.trim().isEmpty()) {
                 buffer.writeString(rightCol + 2, ry++, command.trim(), TUIRenderer.COLOR_GREEN);
             }
         }
-        ry++;
 
-        Double currentCannonPower = gameSnapshot != null ? gameSnapshot.getCannonPower() : null;
-        String currentPlayerNick = gameSnapshot != null && gameSnapshot.getRanking() != null && gameSnapshot.getCurrentPlayerIndex() >= 0 && gameSnapshot.getCurrentPlayerIndex() < gameSnapshot.getRanking().size() ? gameSnapshot.getRanking().get(gameSnapshot.getCurrentPlayerIndex()).getKey().getNickname() : null;
-        int myIndex = -1;
-        if (gameSnapshot != null && gameSnapshot.getRanking() != null) {
-            for (int i = 0; i < gameSnapshot.getRanking().size(); i++) {
-                if (gameSnapshot.getRanking().get(i).getKey().getNickname().equals(player.getNickname())) {
-                    myIndex = i;
-                    break;
-                }
-            }
+        Double currentCannonPower = gameSnapshot.getCannonPower();
+        String currentPlayerNick = gameSnapshot.getCurrentPlayer().getNickname();
+        String terminalPlayer = player.getNickname();
+
+        if (currentPlayerNick != null && !player.getNickname().equals(currentPlayerNick)) {
+            buffer.writeString(rightCol-5, ry++, "🎯 " + currentPlayerNick + "'s turn", TUIRenderer.COLOR_BRIGHT_BLUE);
+            ry++;
         }
-        if (currentPlayerNick != null) {
-            buffer.writeString(rightCol, ry++, "🎯 " + currentPlayerNick + "'s turn", TUIRenderer.COLOR_BRIGHT_YELLOW);
+        else if (player.getNickname().equals(currentPlayerNick)){
+            buffer.writeString(rightCol-5, ry++, "🎯 It's your turn!", TUIRenderer.COLOR_BRIGHT_GREEN);
             ry++;
         }
         if (currentCannonPower != null) {
-            buffer.writeString(rightCol, ry++, String.format("🎯 CURRENT CANNON POWER: %.1f", currentCannonPower), TUIRenderer.COLOR_BRIGHT_CYAN);
+            int enemyPower = gameSnapshot.getEnemyPower();
+            int singlePower = player.getShip().getSingleEngineStrength();
+            currentCannonPower += singlePower;
+            buffer.writeString(rightCol+4, ry++, String.format("🎯 Cannon Power: (%.1f / %.1f)", currentCannonPower, enemyPower), TUIRenderer.COLOR_BRIGHT_CYAN);
+            ry++;
+            buffer.writeString(rightCol+4, ry++, String.format("🔋 Batteries needed: %d", gameSnapshot.getNeededBatteries()), TUIRenderer.COLOR_BRIGHT_CYAN);
             ry++;
         }
-        // Mostra dettagli SOLO se è il tuo turno
-        if (gameSnapshot != null && myIndex == gameSnapshot.getCurrentPlayerIndex()) {
-            // Visualizza cannoni disponibili
+
+        // Available cannons:
+        if (currentPlayerNick != null && currentPlayerNick.equals(terminalPlayer)) {
             List<MutablePair<Component, Point>> cannons = player.getShip().getComponentType(DoubleCannon.class);
             if (!cannons.isEmpty()) {
-                buffer.writeString(rightCol + 2, ry++, "Available Double Cannons:", TUIRenderer.COLOR_CYAN);
-                for (int i = 0; i < cannons.size() && ry < maxY; i++) {
+                buffer.writeString(rightCol + 2, ry++, "Your double cannons:", TUIRenderer.COLOR_CYAN);
+                for (int i = 0; i < cannons.size(); i++) {
                     DoubleCannon cannon = (DoubleCannon) cannons.get(i).getKey();
                     Point pos = cannons.get(i).getValue();
-                    String cannonInfo = String.format("  %d. Cannon at (%d,%d) - Power: %s",
-                            i, pos.x, pos.y, cannon.getFront() == org.example.EnumerationType.ConnectionType.FUNCTION ? "2" : "1");
+
+                    String direction;
+                    if(cannon.getFront() == ConnectionType.FUNCTION)
+                        direction = "↑";
+                    else if(cannon.getRight() == ConnectionType.FUNCTION)
+                        direction = "→";
+                    else if(cannon.getBack() == ConnectionType.FUNCTION)
+                        direction = "↓";
+                    else direction = "←";
+                    String cannonInfo = String.format("  %d. Cannon at (%d,%d) - Power: %s", i, pos.x, pos.y, direction);
                     buffer.writeString(rightCol + 4, ry++, cannonInfo, TUIRenderer.COLOR_WHITE);
                 }
-            } else {
-                buffer.writeString(rightCol + 2, ry++, "No double cannons available", TUIRenderer.COLOR_RED);
-            }
+            } else buffer.writeString(rightCol-5, ry++, "You don't have any double cannon...", TUIRenderer.COLOR_RED);
             ry++;
-            // Visualizza batterie disponibili
+
+            // Available batteries:
             List<MutablePair<Component, Point>> batteries = player.getShip().getComponentType(BatteryComponent.class);
+            List<Integer> usedBatteries;
+            boolean flag = false;
             if (!batteries.isEmpty()) {
-                buffer.writeString(rightCol + 2, ry++, "Available Batteries:", TUIRenderer.COLOR_CYAN);
+                buffer.writeString(rightCol-4, ry++, "Available batteris:", TUIRenderer.COLOR_CYAN);
                 for (int i = 0; i < batteries.size() && ry < maxY; i++) {
                     BatteryComponent battery = (BatteryComponent) batteries.get(i).getKey();
                     Point pos = batteries.get(i).getValue();
-                    String batteryInfo = String.format("  %d. Battery at (%d,%d) - Available: %d",
-                            i, pos.x, pos.y, battery.getAvailability());
+                    String batteryInfo = String.format("  %d. Battery at (%d,%d) - Available: %d", i, pos.x, pos.y, battery.getAvailability());
                     buffer.writeString(rightCol + 4, ry++, batteryInfo, TUIRenderer.COLOR_WHITE);
                 }
-            } else {
-                buffer.writeString(rightCol + 2, ry++, "No batteries available", TUIRenderer.COLOR_RED);
-            }
+            } else buffer.writeString(rightCol-4, ry++, "You ran out of battery...", TUIRenderer.COLOR_RED);
             ry++;
-            // Potenza attuale e stato scontro
-            double enemyPower = gameSnapshot != null && gameSnapshot.getPiratesCard() != null && gameSnapshot.getPiratesCard().getCannonStrength() != null ? gameSnapshot.getPiratesCard().getCannonStrength() : 0;
-            buffer.writeString(rightCol + 2, ry++, String.format("Current Cannon Power: %.1f", currentCannonPower != null ? currentCannonPower : 0), TUIRenderer.COLOR_BRIGHT_GREEN);
-            buffer.writeString(rightCol + 2, ry++, String.format("Enemy Cannon Power: %d", enemyPower), TUIRenderer.COLOR_BRIGHT_RED);
+
+
+            int enemyPower = gameSnapshot.getEnemyPower();
             double singleCannonPower = player.getShip().getSingleCannonStrength();
-            if (singleCannonPower > 0) {
-                buffer.writeString(rightCol + 2, ry++, String.format("Single Cannons Power: %.0f", singleCannonPower), TUIRenderer.COLOR_GREEN);
-            }
-            int purpleAlien = player.getShip().getPurpleAlien();
-            if (purpleAlien > 0 && (currentCannonPower != null && currentCannonPower > 0)) {
-                buffer.writeString(rightCol + 2, ry++, String.format("Purple Alien Bonus: +%d", purpleAlien), TUIRenderer.COLOR_PURPLE);
-            }
-            // Stato scontro (vincendo/pareggiando/perdendo)
+            buffer.writeString(rightCol, ry++, String.format("Single Cannons Power: (%.1f)", singleCannonPower), TUIRenderer.COLOR_GREEN);
+            buffer.writeString(rightCol, ry++, String.format("Purple Alien Bonus: (+%d)", player.getShip().getPurpleAlien()), TUIRenderer.COLOR_PURPLE);
+
+            ry++;
             if (currentCannonPower != null) {
                 if (currentCannonPower > enemyPower) {
-                    buffer.writeString(rightCol + 2, ry++, "You are WINNING this battle!", TUIRenderer.COLOR_BRIGHT_GREEN);
+                    buffer.writeString(rightCol, ry++, "You are WINNING this battle!", TUIRenderer.COLOR_BRIGHT_GREEN);
                 } else if (currentCannonPower < enemyPower) {
-                    buffer.writeString(rightCol + 2, ry++, "You are LOSING this battle!", TUIRenderer.COLOR_BRIGHT_RED);
+                    buffer.writeString(rightCol, ry++, "You are LOSING this battle!", TUIRenderer.COLOR_BRIGHT_RED);
                 } else {
-                    buffer.writeString(rightCol + 2, ry++, "You are TIED with the enemy!", TUIRenderer.COLOR_BRIGHT_YELLOW);
+                    buffer.writeString(rightCol, ry++, "You are TIED with the enemy!", TUIRenderer.COLOR_BRIGHT_YELLOW);
                 }
             }
         }
-        // Mostra la lista dei giocatori sconfitti
+
+        // Defeated players:
         if (gameSnapshot != null && gameSnapshot.getDefeatedPlayers() != null && !gameSnapshot.getDefeatedPlayers().isEmpty()) {
             buffer.writeString(rightCol, ry++, "💀 Defeated Players:", TUIRenderer.COLOR_BRIGHT_RED);
             for (String defeated : gameSnapshot.getDefeatedPlayers()) {
@@ -177,40 +185,40 @@ public class DeclareCannonPowerStatePiratesTUIView implements StateTUIView {
 
     private int renderCardFromSnapshot(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY) {
         AdventureCardData cardData = gameSnapshot.getPiratesCard();
-        if (cardData != null && "Pirates".equals(cardData.getCardType())) {
-            Pirates tempCard = new Pirates(
-                    cardData.getCannonStrength() != null ? cardData.getCannonStrength().intValue() : 0,
-                    cardData.getCredit() != null ? cardData.getCredit().intValue() : 0,
-                    new ArrayList<>(),
-                    cardData.getLostDays() != null ? cardData.getLostDays().intValue() : 0,
-                    cardData.getId(),
-                    cardData.getLevel()
-            );
-            PiratesTUIView cardView = new PiratesTUIView();
-            String cardArt = cardView.renderCard(tempCard);
-            String[] cardLines = cardArt.split("\\r?\\n");
-            int linesRendered = 0;
-            for (int i = 0; i < cardLines.length && cardStartY + i < maxY; i++) {
-                buffer.writeString(cardStartX, cardStartY + i, cardLines[i], TUIRenderer.COLOR_WHITE);
-                linesRendered++;
-            }
-            return linesRendered;
+
+        Pirates tempCard = new Pirates(
+                cardData.getCannonStrength() != null ? cardData.getCannonStrength().intValue() : 0,
+                cardData.getCredit() != null ? cardData.getCredit().intValue() : 0,
+                new ArrayList<>(),
+                cardData.getLostDays() != null ? cardData.getLostDays().intValue() : 0,
+                cardData.getId(),
+                cardData.getLevel()
+        );
+
+        PiratesTUIView cardView = new PiratesTUIView();
+        String cardArt = cardView.renderCard(tempCard);
+        String[] cardLines = cardArt.split("\\r?\\n");
+        int linesRendered = 0;
+        for (int i = 0; i < cardLines.length && cardStartY + i < maxY; i++) {
+            buffer.writeString(cardStartX, cardStartY + i, cardLines[i], TUIRenderer.COLOR_WHITE);
+            linesRendered++;
         }
-        return 0;
+
+        return linesRendered;
     }
 
     @Override
     public String renderAvailableCommands() {
         return """
-                quit - Exit the game
-                choose battery <battery_index> - Select/deselect battery
-                declare double cannon <cannon_index> - Select/deselect cannon
-                ready - Confirm cannon power declaration
+                add battery <row> <col>             - Select/deselect battery
+                declare double cannon <row> <col>   - Select/deselect cannon
+                ready                               - Finish
+                quit                                - Exit the game
                 """;
     }
 
     @Override
     public String getStateTitle() {
-        return "🔫 PIRATES CANNON POWER - Declare your strength! 🔫";
+        return "🔫 PIRATES CANNON POWER 🔫";
     }
 }

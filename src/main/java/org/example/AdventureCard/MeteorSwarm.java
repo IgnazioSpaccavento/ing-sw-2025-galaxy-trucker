@@ -23,8 +23,6 @@ public class MeteorSwarm extends AdventureCard{
 
     @Override
     public void playCard(Game game) {
-        System.out.println("entrato in meteor swarm!!!!");
-        System.out.println(game.getRanking());
         this.game = game;
         nextState();
     }
@@ -34,18 +32,13 @@ public class MeteorSwarm extends AdventureCard{
         if(!meteors.isEmpty()){
             Meteor currMet = meteors.pop();
             if (currMet.getDimension().equals(SMALL)){
-                DefendSmallMeteor state = new DefendSmallMeteor(this.game, currMet.getDirection(), this);
-                game.setNewGameState(state);
-                state.start();
+                game.setNewGameState(new DefendSmallMeteor(game, currMet.getDirection(), this));
             }
-            else if(currMet.getDimension() == BIG){
-                DefendBigMeteor state = new DefendBigMeteor(this.game, currMet.getDirection(), this);
-                game.setNewGameState(state);
-                state.start();
+            else if(currMet.getDimension().equals(BIG)){
+                game.setNewGameState(new DefendBigMeteor(game, currMet.getDirection(), this));
             }
         }
-        else
-            game.setNewGameState(new DrawCardState(this.game));
+        else game.setNewGameState(new DrawCardState(this.game));
     }
 
     // Getters:
@@ -54,8 +47,6 @@ public class MeteorSwarm extends AdventureCard{
     @Override
     public Map<String, Object> createSpecificData() {
         Map<String, Object> specificData = new HashMap<>();
-        
-        // Converte la lista di Meteor in una rappresentazione serializzabile
         List<Map<String, Object>> meteorData = new ArrayList<>();
         for (Meteor meteor : this.meteors) {
             Map<String, Object> meteorMap = new HashMap<>();
@@ -64,7 +55,7 @@ public class MeteorSwarm extends AdventureCard{
             meteorData.add(meteorMap);
         }
         specificData.put("meteors", meteorData);
-        
+
         return specificData;
     }
 }

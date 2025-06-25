@@ -1,8 +1,6 @@
 package org.example.States.AbandonedShip;
 
 import java.awt.Color;
-import java.beans.PropertyChangeListener;
-import java.beans.PropertyChangeSupport;
 import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
@@ -15,31 +13,24 @@ import org.example.Components.CargoHold;
 import org.example.Components.DoubleCannon;
 import org.example.Components.DoubleEngine;
 import org.example.Game;
-import org.example.GameState;
 import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Player;
 import org.example.Network.DTO.AdventureCardData;
 import org.example.Network.DTO.AdventureCardDataFactory;
 
 public class LandShip extends AbandonedShipState {
-    private final PropertyChangeSupport support = new PropertyChangeSupport(this);
     private int currentPlayer;
     private final List<Player> passPlayer;
 
     public LandShip(Game game, AbandonedShip card) {
         super(game);
         this.card = card;
-        currentPlayer = -1;
+        currentPlayer = 0;
         passPlayer = new ArrayList<>();
         playerWhoChoose = -1;
-        moveToNextPlayer();
         if (currentPlayer >= game.getRanking().size()) {
             card.nextState();
         }
-    }
-
-    public void addPropertyChangeListener(PropertyChangeListener listener) {
-        support.addPropertyChangeListener(listener);
     }
 
     @Override
@@ -49,18 +40,23 @@ public class LandShip extends AbandonedShipState {
 
     @Override
     public void populateStateSnapshot(GameStateSnapshot snapshot) {
-        long startTime = System.currentTimeMillis();
         try {
-            snapshot.setTimestamp(startTime);
-
             if (card != null) {
                 AdventureCardData cardData = AdventureCardDataFactory.createAdventureCardData(card);
                 snapshot.setAbandonedShipCard(cardData);
             }
 
-            snapshot.setPlayerWhoChose(game.getRanking().get(playerWhoChoose).getKey());
+            if (playerWhoChoose >= 0 && playerWhoChoose < game.getRanking().size()) {
+                snapshot.setPlayerWhoChose(game.getRanking().get(playerWhoChoose).getKey());
+            } else {
+                snapshot.setPlayerWhoChose(null);
+            }
             snapshot.setPassedPlayers(passPlayer);
-            snapshot.setCurrentPlayer(game.getRanking().get(currentPlayer).getKey());
+            if (currentPlayer >= 0 && currentPlayer < game.getRanking().size()) {
+                snapshot.setCurrentPlayer(game.getRanking().get(currentPlayer).getKey());
+            } else {
+                snapshot.setCurrentPlayer(null);
+            }
         } catch (Exception e) {
             System.err.println("Error populating LandShip snapshot: " + e.getMessage());
         }
@@ -86,7 +82,6 @@ public class LandShip extends AbandonedShipState {
         game.forceSnapshotUpdate(player.getNickname(), "landShip");
 
         setNextState();
-        support.firePropertyChange("playerLanded", null, player);
     }
 
     @Override
@@ -115,14 +110,13 @@ public class LandShip extends AbandonedShipState {
         game.forceSnapshotUpdate(player.getNickname(), "passLanding");
 
         if(allowedToChoose(player, currentPlayer)) {
-            moveToNextPlayer();
+            currentPlayer++;
         }
 
         if (currentPlayer >= game.getRanking().size()) {
             card.nextState();
         }
 
-        support.firePropertyChange("playerPassed", null, player);
     }
 
     private void moveToNextPlayer() {
@@ -198,11 +192,6 @@ public class LandShip extends AbandonedShipState {
 
     @Override
     public void choosePlanet(Player player, int indexOfPlanet) {
-        throw new IllegalStateException("Wrong State");
-    }
-
-    @Override
-    public void chooseToAttack(Player player, boolean choice) {
         throw new IllegalStateException("Wrong State");
     }
 

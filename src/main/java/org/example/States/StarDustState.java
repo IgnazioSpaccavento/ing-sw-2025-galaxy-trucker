@@ -1,24 +1,26 @@
 package org.example.States;
 
 import org.example.AdventureCard.AdventureCard;
-import org.example.AdventureCard.Epidemic;
 import org.example.AdventureCard.StarDust;
 import org.example.Components.*;
 import org.example.Game;
 import org.example.GameState;
+import org.example.Network.DTO.AdventureCardDataFactory;
 import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Player;
 
 import java.awt.*;
+import java.util.ArrayList;
 import java.util.List;
 
 public class StarDustState extends GameState {
-    List<Player> readyPlayers;
+    List<Player> readyPlayers = new ArrayList<>();
     private final StarDust card;
 
     public StarDustState(Game game, StarDust card) {
         super(game);
         this.card = card;
+        readyPlayers = new ArrayList<>();
     }
 
     public StarDust getCard() {
@@ -35,15 +37,43 @@ public class StarDustState extends GameState {
         if (readyPlayers.contains(player)) {
             throw new IllegalStateException("You're already ready!");
         }
-        readyPlayers.add(player);
-        if (readyPlayers.size() == game.getRanking().size()) {
-            card.nextState();
-        }
+
+        game.processPlayerAction(player.getNickname(), "ready", () -> {
+            readyPlayers.add(player);
+
+            game.fireTuiMessage(player.getNickname() + " is ready to continue the journey!");
+            game.notifyAllViews("playerAction", player.getNickname(), "ready",
+                    player.getNickname() + " is ready");
+
+            if (readyPlayers.size() == game.getRanking().size()) {
+                game.fireTuiMessage("All players are ready! Continuing journey...");
+                card.nextState();
+            }
+        });
+
+        game.forceSnapshotUpdate(player.getNickname(), "ready");
     }
 
     @Override
     public void populateStateSnapshot(GameStateSnapshot snapshot) {
+        long startTime = System.currentTimeMillis();
+        try {
+            snapshot.setTimestamp(startTime);
 
+            if (card != null) {
+                snapshot.setStarDustCard(AdventureCardDataFactory.createAdventureCardData(card));
+            }
+
+            List<String> readyPlayerNames = new ArrayList<>();
+            for (Player player : readyPlayers) {
+                readyPlayerNames.add(player.getNickname());
+            }
+            snapshot.setReadyPlayers(readyPlayerNames);
+            snapshot.setRanking(game.getRanking());
+
+        } catch (Exception e) {
+            System.err.println("Error populating StarDustState snapshot: " + e.getMessage());
+        }
     }
 
     @Override
@@ -69,9 +99,6 @@ public class StarDustState extends GameState {
 
     @Override
     public void choosePlanet(Player player, int indexOfPlanet) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void chooseToAttack(Player player, boolean choice) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void choosePartShip(Player player, int choice) {throw new IllegalStateException("Wrong State");}

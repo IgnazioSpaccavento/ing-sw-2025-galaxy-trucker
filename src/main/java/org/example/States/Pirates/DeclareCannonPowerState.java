@@ -2,10 +2,10 @@ package org.example.States.Pirates;
 
 import java.awt.Color;
 import java.awt.Point;
-import java.beans.PropertyChangeListener;
-import java.beans.PropertyChangeSupport;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.example.AdventureCard.AdventureCard;
 import org.example.AdventureCard.Pirates;
@@ -24,7 +24,6 @@ import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Player;
 
 public class DeclareCannonPowerState extends PiratesState{
-    private final PropertyChangeSupport support = new PropertyChangeSupport(this);
     private final Pirates card;
     private double cannonPower;
     private final int cannonPowerEnemy;
@@ -37,10 +36,6 @@ public class DeclareCannonPowerState extends PiratesState{
         this.card = card;
         this.cannonPowerEnemy = cannonPowerEnemy;
         this.currentPlayer = currentPlayer;
-    }
-
-    public void addPropertyChangeListener(PropertyChangeListener listener) {
-        support.addPropertyChangeListener(listener);
     }
 
     @Override
@@ -87,7 +82,6 @@ public class DeclareCannonPowerState extends PiratesState{
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "chooseBattery");
-        support.firePropertyChange("batteryChosen", null, battery);
 
     }
 
@@ -137,7 +131,6 @@ public class DeclareCannonPowerState extends PiratesState{
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "declareDoubleCannon");
-        support.firePropertyChange("cannonDeclared", null, cannonComponent);
     }
 
     @Override
@@ -180,7 +173,6 @@ public class DeclareCannonPowerState extends PiratesState{
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "confirmCannonPower");
-        support.firePropertyChange("cannonPowerDeclared", null, player);
     }
 
     @Override
@@ -194,29 +186,22 @@ public class DeclareCannonPowerState extends PiratesState{
         try {
             snapshot.setTimestamp(startTime);
 
-            // Set the current player as lastActionPlayer
-//            Player currentPlayerObj = getCurrentPlayerObject();
-//            if (currentPlayerObj != null) {
-//                snapshot.setLastActionPlayer(currentPlayerObj.getNickname());
-//            }
-
             if (card != null) {
                 AdventureCardData cardData = AdventureCardDataFactory.createAdventureCardData(card);
                 cardData.getCardSpecificData().put("currentCannonPower", this.cannonPower);
                 snapshot.setPiratesCard(cardData);
-                snapshot.setDefeatedPlayers(card.getDefeatPlayersNicknames());
             }
+            snapshot.setDefeatedPlayers(card.getDefeatPlayersNicknames());
             snapshot.setCannonPower(cannonPower);
             snapshot.setCurrentPlayer(game.getRanking().get(currentPlayer).getKey());
+            snapshot.setNeededBatteries(cannons.size());
+            snapshot.setBatteryMap(batteries);
             snapshot.setRanking(game.getRanking());
             snapshot.setCurrentPlayerIndex(currentPlayer);
-
-            long endTime = System.currentTimeMillis();
-            System.out.println("SERVER: DeclareCannonPowerState snapshot populated in " + (endTime - startTime) + "ms");
+            snapshot.setEnemyPower(cannonPowerEnemy);
 
         } catch (Exception e) {
             System.err.println("Errore nel popolare DeclareCannonPowerState snapshot: " + e.getMessage());
-            e.printStackTrace();
         }
     }
 
@@ -239,9 +224,6 @@ public class DeclareCannonPowerState extends PiratesState{
         return card;
     }
 
-    public int getCannonPowerEnemy() {
-        return cannonPowerEnemy;
-    }
 
     public List<MutablePair<BatteryComponent, Integer>> getBatteries() {
         return new ArrayList<>(batteries);
@@ -279,9 +261,6 @@ public class DeclareCannonPowerState extends PiratesState{
 
     @Override
     public void choosePlanet(Player player, int indexOfPlanet) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void chooseToAttack(Player player, boolean choice) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public AdventureCard drawCard(Player player) {throw new IllegalStateException("Wrong State");}

@@ -1,8 +1,6 @@
 package org.example.States;
 
 import java.awt.Color;
-import java.beans.PropertyChangeListener;
-import java.beans.PropertyChangeSupport;
 import java.util.List;
 
 import org.example.AdventureCard.AdventureCard;
@@ -19,17 +17,13 @@ import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Player;
 
 public class DrawCardState extends GameState {
-    private final PropertyChangeSupport support = new PropertyChangeSupport(this);
     public DrawCardState(Game game) {
         super(game);
     }
 
-    public void addPropertyChangeListener(PropertyChangeListener listener) {
-        support.addPropertyChangeListener(listener);
-    }
-
     @Override
     public AdventureCard drawCard(Player player) {
+        System.out.println("Dimensione: " + game.getRanking().size());
         if(!allowedToChoose(player, 0)) {
             throw new IllegalStateException("Only " + game.getRanking().getFirst().getKey().getNickname() + " can draw the card!");
         }
@@ -40,7 +34,6 @@ public class DrawCardState extends GameState {
                 return drawCard(player);
             }
             card.playCard(game);
-            support.firePropertyChange(null, null, null);
             return card;
         }
         return null;
@@ -52,7 +45,9 @@ public class DrawCardState extends GameState {
         List<MutablePair<Player, Integer>> newRanking = game.getRanking();
         newRanking.remove(game.getPlayerIndex(player));
         game.setRanking(newRanking);
-        support.firePropertyChange(null, null, null);
+        if (game.getRanking().isEmpty()) {
+            game.setNewGameState(new EndGameState(game));
+        }
     }
 
     @Override
@@ -146,9 +141,6 @@ public class DrawCardState extends GameState {
 
     @Override
     public void choosePlanet(Player player, int indexOfPlanet){throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void chooseToAttack(Player player, boolean choice) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void choosePartShip(Player player, int choice) {throw new IllegalStateException("Wrong State");}

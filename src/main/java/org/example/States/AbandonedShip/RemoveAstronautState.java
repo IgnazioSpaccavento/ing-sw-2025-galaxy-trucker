@@ -1,8 +1,6 @@
 package org.example.States.AbandonedShip;
 
 import java.awt.Color;
-import java.beans.PropertyChangeListener;
-import java.beans.PropertyChangeSupport;
 import java.util.HashMap;
 import java.util.List;
 
@@ -20,7 +18,6 @@ import org.example.Network.DTO.AdventureCardData;
 import org.example.Network.DTO.AdventureCardDataFactory;
 
 public class RemoveAstronautState extends AbandonedShipState {
-    private final PropertyChangeSupport support = new PropertyChangeSupport(this);
     private int astronautRemoved;
     private final HashMap<Cabine, Integer> tempAstronauts;
 
@@ -29,10 +26,6 @@ public class RemoveAstronautState extends AbandonedShipState {
         this.card = card;
         astronautRemoved = 0;
         tempAstronauts = new HashMap<>();
-    }
-
-    public void addPropertyChangeListener(PropertyChangeListener listener) {
-        support.addPropertyChangeListener(listener);
     }
 
     @Override
@@ -51,6 +44,7 @@ public class RemoveAstronautState extends AbandonedShipState {
                 snapshot.setAbandonedShipCard(cardData);
             }
             snapshot.setPlayerWhoChose(game.getRanking().get(playerWhoChoose).getKey());
+            snapshot.setAStroCabine(tempAstronauts);
         } catch (Exception e) {
             System.err.println("Error populating RemoveAstronautState snapshot: " + e.getMessage());
         }
@@ -81,7 +75,6 @@ public class RemoveAstronautState extends AbandonedShipState {
         game.forceSnapshotUpdate(player.getNickname(), "confirmAstronautRemoval");
 
         card.nextState();
-        support.firePropertyChange("missionCompleted", null, player);
     }
 
     @Override
@@ -106,7 +99,6 @@ public class RemoveAstronautState extends AbandonedShipState {
             game.notifyAllViews("playerAction", player.getNickname(), "chooseCabine", "Astronaut selection updated");
         });
         game.forceSnapshotUpdate(player.getNickname(), "chooseCabine");
-        support.firePropertyChange("cabineChosen", null, cabine);
     }
 
     @Override
@@ -162,10 +154,6 @@ public class RemoveAstronautState extends AbandonedShipState {
         throw new IllegalStateException("Wrong State");
     }
 
-    @Override
-    public void chooseToAttack(Player player, boolean choice) {
-        throw new IllegalStateException("Wrong State");
-    }
 
     @Override
     public void declareDoubleCannon(Player player, DoubleCannon cannon) {throw new IllegalStateException("Wrong State");}

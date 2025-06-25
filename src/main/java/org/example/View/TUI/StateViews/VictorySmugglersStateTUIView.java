@@ -1,20 +1,17 @@
 package org.example.View.TUI.StateViews;
 
-import org.example.Game;
-import org.example.Network.DTO.GameStateSnapshot;
-import org.example.Network.DTO.AdventureCardData;
-import org.example.Player;
-import org.example.States.Smugglers.DeclareCannonPowerState;
-import org.example.States.Smugglers.SmugglersState;
-import org.example.States.Smugglers.VictorySmugglersState;
-import org.example.View.TUI.ShipTUIView;
-import org.example.View.TUI.TUIRenderer;
-import org.example.View.TUI.TUIScreenBuffer;
-import org.example.View.TUI.AdventureCardViews.SmugglersTUIView;
 import org.example.AdventureCard.Smugglers;
 import org.example.Components.CargoHold;
 import org.example.Components.Component;
 import org.example.DataStructures.MutablePair;
+import org.example.Game;
+import org.example.Network.DTO.AdventureCardData;
+import org.example.Network.DTO.GameStateSnapshot;
+import org.example.Player;
+import org.example.View.TUI.AdventureCardViews.SmugglersTUIView;
+import org.example.View.TUI.ShipTUIView;
+import org.example.View.TUI.TUIRenderer;
+import org.example.View.TUI.TUIScreenBuffer;
 
 import java.awt.Color;
 import java.awt.Point;
@@ -26,11 +23,7 @@ import java.util.stream.Collectors;
 public class VictorySmugglersStateTUIView implements StateTUIView {
     private Game game;
     private GameStateSnapshot gameSnapshot;
-
-    public VictorySmugglersStateTUIView() {
-        this.game = null;
-        this.gameSnapshot = null;
-    }
+    private Smugglers card;
 
     public VictorySmugglersStateTUIView(Game game) {
         this.game = game;
@@ -48,11 +41,11 @@ public class VictorySmugglersStateTUIView implements StateTUIView {
         int maxY = startY + maxHeight - 5;
         int screenWidth = buffer.getWidth();
 
-        // Colonna sinistra
         int leftCol = startX;
         int y = currentY;
         buffer.writeString(leftCol, y++, getStateTitle(), TUIRenderer.COLOR_BRIGHT_YELLOW);
         y++;
+
         buffer.writeString(leftCol, y++, player.getNickname() + "'s Ship (You)", TUIRenderer.COLOR_BRIGHT_GREEN);
         ShipTUIView playerShipView = new ShipTUIView(player.getShip());
         String[] playerShipArt = playerShipView.renderShip().split("\\r?\\n");
@@ -61,6 +54,7 @@ public class VictorySmugglersStateTUIView implements StateTUIView {
             buffer.writeString(leftCol, y++, line, TUIRenderer.COLOR_WHITE);
         }
         y++;
+
         buffer.writeString(leftCol, y++, "--- Enemy Ships ---", TUIRenderer.COLOR_BRIGHT_RED);
         List<Player> enemies = game.getPlayers().stream()
                 .filter(p -> !p.getNickname().equals(player.getNickname()))
@@ -76,160 +70,203 @@ public class VictorySmugglersStateTUIView implements StateTUIView {
             }
             y++;
         }
+
         buffer.writeString(leftCol, y++, "--- Ship Details ---", TUIRenderer.COLOR_BRIGHT_CYAN);
         String[] details = playerShipView.renderCompactShipDetails().split("\\r?\\n");
         for (String line : details) {
             if (y >= maxY) break;
-            buffer.writeString(leftCol, y++, line, TUIRenderer.COLOR_WHITE);
+            buffer.writeString(leftCol, y++, line, TUIRenderer.COLOR_BRIGHT_WHITE);
         }
 
-        // Colonna destra
-        String currentPlayerNick = gameSnapshot != null && gameSnapshot.getRanking() != null && gameSnapshot.getCurrentPlayerIndex() >= 0 && gameSnapshot.getCurrentPlayerIndex() < gameSnapshot.getRanking().size() ? gameSnapshot.getRanking().get(gameSnapshot.getCurrentPlayerIndex()).getKey().getNickname() : null;
-        int myIndex = -1;
-        if (gameSnapshot != null && gameSnapshot.getRanking() != null) {
-            for (int i = 0; i < gameSnapshot.getRanking().size(); i++) {
-                if (gameSnapshot.getRanking().get(i).getKey().getNickname().equals(player.getNickname())) {
-                    myIndex = i;
-                    break;
-                }
-            }
-        }
         int rightCol = screenWidth / 2 + 2;
         int ry = startY + 1;
-        if (currentPlayerNick != null) {
-            buffer.writeString(rightCol, ry++, "🎯 " + currentPlayerNick + "'s turn", TUIRenderer.COLOR_BRIGHT_YELLOW);
-            ry++;
-        }
-        // Mostra dettagli SOLO se è il tuo turno
-        if (gameSnapshot != null && myIndex == gameSnapshot.getCurrentPlayerIndex()) {
-            buffer.writeString(rightCol, ry++, "It's your turn to collect cargo from the smugglers!", TUIRenderer.COLOR_BRIGHT_CYAN);
-        } else {
-            buffer.writeString(rightCol, ry++, "Waiting for " + (currentPlayerNick != null ? currentPlayerNick : "player") + " to collect cargo...", TUIRenderer.COLOR_BRIGHT_CYAN);
+
+        if (gameSnapshot != null && gameSnapshot.getSmugglersCard() != null) {
+            this.card = renderCardFromSnapshot(buffer, rightCol, ry, maxY);
+            ry += 12;
         }
 
-        // Info di stato (statusMsg, cargo management)
-        if (gameSnapshot != null && "VictorySmugglersState".equals(gameSnapshot.getStateName())) {
-            String statusMsg = getVictoryStatusMessage(gameSnapshot, player);
-            if (!statusMsg.isEmpty()) {
-                buffer.writeString(rightCol, ry++, statusMsg, TUIRenderer.COLOR_BRIGHT_CYAN);
-                ry++;
+        ry += 5;
+        buffer.writeString(rightCol, ry++, "💡 Available Commands:", TUIRenderer.COLOR_BRIGHT_CYAN);
+        String[] commands = renderAvailableCommands().split("\\r?\\n");
+        for (String command : commands) {
+            if (!command.trim().isEmpty()) {
+                buffer.writeString(rightCol + 2, ry++, command.trim(), TUIRenderer.COLOR_GREEN);
             }
-            ry = renderCargoManagement(buffer, rightCol, ry, maxY, gameSnapshot, player);
+        }
+        ry++;
+
+        if (gameSnapshot != null) {
+            ry = renderVictoryStatusMessage(buffer, rightCol, ry, maxY, player);
+            ry = renderCargoCollectionInfo(buffer, rightCol, ry, maxY, player);
+            ry = renderRecentActions(buffer, rightCol, ry, maxY);
         }
     }
 
-    // Metodo helper per ottenere il messaggio di status
-    private String getVictoryStatusMessage(GameStateSnapshot gameSnapshot, Player player) {
-        Player currentPlayer = gameSnapshot.getRanking() != null && gameSnapshot.getCurrentPlayerIndex() >= 0 && gameSnapshot.getCurrentPlayerIndex() < gameSnapshot.getRanking().size() ? gameSnapshot.getRanking().get(gameSnapshot.getCurrentPlayerIndex()).getKey() : null;
-
-        if (currentPlayer != null && currentPlayer.equals(player)) {
-            List<Color> cargoToAdd = gameSnapshot.getSmugglersCard() != null ? gameSnapshot.getSmugglersCard().getCargo() : new ArrayList<>();
-            int lostDays = gameSnapshot.getLostDays();
-            return String.format("🏆 YOUR TURN: Add %d cargo(s) from smugglers! Lost days: %d",
-                    cargoToAdd.size(), lostDays);
-        } else if (currentPlayer != null) {
-            return "⏳ Waiting for " + currentPlayer.getNickname() + " to collect smugglers' cargo...";
-        }
-        return "";
-    }
-
-    public int renderCardFromSnapshot(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY) {
+    private Smugglers renderCardFromSnapshot(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY) {
         AdventureCardData cardData = gameSnapshot.getSmugglersCard();
+        Smugglers tempCard = null;
+
         if (cardData != null && "Smugglers".equals(cardData.getCardType())) {
-            Smugglers tempCard = new Smugglers(
-                    cardData.getLostCargo(),
-                    cardData.getLostDays(),
-                    new ArrayList<>(cardData.getCargo()),
-                    cardData.getCannonStrength(),
+            tempCard = new Smugglers(
+                    cardData.getLostCargo() != null ? cardData.getLostCargo() : 0,
+                    cardData.getLostDays() != null ? cardData.getLostDays() : 0,
+                    cardData.getCargos() != null ? cardData.getCargos() : new ArrayList<>(),
+                    cardData.getCannonStrength() != null ? cardData.getCannonStrength() : 0,
                     cardData.getId(),
                     cardData.getLevel()
             );
+
             SmugglersTUIView cardView = new SmugglersTUIView();
             String cardArt = cardView.renderCard(tempCard);
             String[] cardLines = cardArt.split("\\r?\\n");
-            int linesRendered = 0;
             for (int i = 0; i < cardLines.length && cardStartY + i < maxY; i++) {
-                buffer.writeString(cardStartX, cardStartY + i, cardLines[i], TUIRenderer.COLOR_WHITE);
-                linesRendered++;
+                buffer.writeString(cardStartX, cardStartY + i, cardLines[i], TUIRenderer.COLOR_BRIGHT_CYAN);
             }
-            return linesRendered;
         }
-        return 0;
+
+        return tempCard;
     }
 
-    public int renderCardFromState(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY, VictorySmugglersState state){
-        Smugglers card = state.getCard();
-        if(card != null){
-            SmugglersTUIView cardView = new SmugglersTUIView();
-            String cardArt = cardView.renderCard(card);
-            String[] cardLines = cardArt.split("\\r?\\n");
-            int linesRendered = 0;
-            for (int i = 0; i < cardLines.length && cardStartY + i < maxY; i++) {
-                buffer.writeString(cardStartX, cardStartY + i, cardLines[i], TUIRenderer.COLOR_WHITE);
-                linesRendered++;
+    private int renderVictoryStatusMessage(TUIScreenBuffer buffer, int startX, int currentY, int maxY, Player player) {
+        if (currentY >= maxY - 8) return currentY;
+
+        Player currentPlayer = gameSnapshot.getCurrentPlayer();
+        if (currentPlayer != null) {
+            if (currentPlayer.getNickname().equals(player.getNickname())) {
+                buffer.writeString(startX, currentY++, "🏆 YOUR TURN: Collect victory cargo!", TUIRenderer.COLOR_BRIGHT_GREEN);
+                buffer.writeString(startX + 2, currentY++, "Victory over the smugglers brings rewards!", TUIRenderer.COLOR_BRIGHT_CYAN);
+            } else {
+                buffer.writeString(startX, currentY++, String.format("⏳ %s is collecting cargo...", currentPlayer.getNickname()), TUIRenderer.COLOR_YELLOW);
+                buffer.writeString(startX + 2, currentY++, "Wait for your turn to collect rewards", TUIRenderer.COLOR_WHITE);
             }
-            return linesRendered;
         }
-        return 0;
+
+        return currentY + 1;
     }
 
-    // Metodo per renderizzare la gestione dei cargo
-    private int renderCargoManagement(TUIScreenBuffer buffer, int startX, int currentY, int maxY,
-                                      GameStateSnapshot gameSnapshot, Player player) {
+    private int renderCargoCollectionInfo(TUIScreenBuffer buffer, int startX, int currentY, int maxY, Player player) {
         if (currentY >= maxY - 15) return currentY;
 
-        buffer.writeString(startX, currentY++, "🏆 Smugglers' Cargo Collection:", TUIRenderer.COLOR_BRIGHT_PURPLE);
-        currentY++;
-
-        // Cargo da aggiungere
-        List<Color> cargoToAdd = gameSnapshot.getSmugglersCard() != null ? gameSnapshot.getSmugglersCard().getCargo() : new ArrayList<>();
-        if (!cargoToAdd.isEmpty()) {
-            buffer.writeString(startX + 2, currentY++, "📦 Cargo to Add:", TUIRenderer.COLOR_CYAN);
-            String cargoList = cargoToAdd.stream()
-                    .map(this::getColorName)
-                    .collect(Collectors.joining(", "));
-            buffer.writeString(startX + 4, currentY++, cargoList, TUIRenderer.COLOR_BRIGHT_GREEN);
+        Player currentPlayer = gameSnapshot.getCurrentPlayer();
+        if (currentPlayer != null && currentPlayer.getNickname().equals(player.getNickname())) {
+            buffer.writeString(startX, currentY++, "🏆 Victory Cargo Collection:", TUIRenderer.COLOR_BRIGHT_PURPLE);
             currentY++;
+
+            currentY = renderCargoProgress(buffer, startX, currentY, maxY);
+            currentY = renderCargoHoldsInfo(buffer, startX, currentY, maxY, player);
+            currentY = renderCargoRules(buffer, startX, currentY, maxY);
         } else {
-            buffer.writeString(startX + 2, currentY++, "✅ All cargo collected!", TUIRenderer.COLOR_BRIGHT_GREEN);
-            currentY++;
+            buffer.writeString(startX, currentY++, "🏆 Awaiting cargo collection...", TUIRenderer.COLOR_BRIGHT_PURPLE);
+            if (currentPlayer != null) {
+                buffer.writeString(startX + 2, currentY++, String.format("%s is collecting smugglers' cargo", currentPlayer.getNickname()), TUIRenderer.COLOR_WHITE);
+            }
         }
 
-        // Informazioni sui giorni persi
+        return currentY + 1;
+    }
+
+    private int renderCargoProgress(TUIScreenBuffer buffer, int startX, int currentY, int maxY) {
+        if (currentY >= maxY - 8) return currentY;
+
+        List<Color> cargoToAdd = gameSnapshot.getCargoToAdd();
         int lostDays = gameSnapshot.getLostDays();
-        if (lostDays > 0) {
-            buffer.writeString(startX + 2, currentY++, String.format("⏰ Days Lost: %d", lostDays), TUIRenderer.COLOR_RED);
-            currentY++;
+
+        buffer.writeString(startX + 2, currentY++, "📊 Collection Progress:", TUIRenderer.COLOR_BRIGHT_CYAN);
+
+        if (cargoToAdd != null && !cargoToAdd.isEmpty()) {
+            buffer.writeString(startX + 4, currentY++, "Cargo to collect:", TUIRenderer.COLOR_BRIGHT_GREEN);
+            String cargoList = cargoToAdd.stream().map(this::getColorName).collect(Collectors.joining(", "));
+            buffer.writeString(startX + 6, currentY++, cargoList, TUIRenderer.COLOR_WHITE);
+        } else {
+            buffer.writeString(startX + 4, currentY++, "✅ All cargo collected!", TUIRenderer.COLOR_BRIGHT_GREEN);
         }
 
-        // Cargo Holds disponibili
+        if (lostDays > 0) {
+            buffer.writeString(startX + 4, currentY++, String.format("⏰ Days Lost: %d", lostDays), TUIRenderer.COLOR_RED);
+        }
+
+        boolean canFinish = cargoToAdd == null || cargoToAdd.isEmpty();
+        if (canFinish) {
+            buffer.writeString(startX + 4, currentY++, "✅ Ready to finish victory!", TUIRenderer.COLOR_BRIGHT_GREEN);
+        } else {
+            buffer.writeString(startX + 4, currentY++, "⚠️ Collect remaining cargo or forfeit", TUIRenderer.COLOR_YELLOW);
+        }
+
+        return currentY + 1;
+    }
+
+    private int renderCargoHoldsInfo(TUIScreenBuffer buffer, int startX, int currentY, int maxY, Player player) {
+        if (currentY >= maxY - 8) return currentY;
+
         List<MutablePair<Component, Point>> cargoHolds = player.getShip().getComponentType(CargoHold.class);
-        if (!cargoHolds.isEmpty()) {
-            buffer.writeString(startX + 2, currentY++, "Available Cargo Holds:", TUIRenderer.COLOR_CYAN);
-            for (int i = 0; i < cargoHolds.size() && currentY < maxY; i++) {
+
+        buffer.writeString(startX + 2, currentY++, "📦 Available Cargo Holds:", TUIRenderer.COLOR_CYAN);
+
+        if (cargoHolds.isEmpty()) {
+            buffer.writeString(startX + 4, currentY++, "• No cargo holds available", TUIRenderer.COLOR_BRIGHT_BLACK);
+        } else {
+            for (int i = 0; i < cargoHolds.size() && currentY < maxY - 3; i++) {
                 CargoHold cargoHold = (CargoHold) cargoHolds.get(i).getKey();
                 Point pos = cargoHolds.get(i).getValue();
-                String specialNote = cargoHold.getSpecial() ? " (Special - can hold Red)" : "";
-                String cargoInfo = String.format("  %d. CargoHold at (%d,%d)%s - %d/%d - Contents: %s",
-                        i, pos.x, pos.y, specialNote, cargoHold.getCargo().size(), cargoHold.getSize(),
-                        formatCargoHoldContents(cargoHold));
-                buffer.writeString(startX + 4, currentY++, cargoInfo, TUIRenderer.COLOR_WHITE);
-            }
-        } else {
-            buffer.writeString(startX + 2, currentY++, "No cargo holds available", TUIRenderer.COLOR_RED);
-        }
-        currentY++;
 
-        // Note sui tipi di cargo
+                String specialText = cargoHold.getSpecial() ? " (Special)" : "";
+                String cargoInfo = String.format("• Hold %d at (%d,%d)%s:", i, pos.x, pos.y, specialText);
+                buffer.writeString(startX + 4, currentY++, cargoInfo, TUIRenderer.COLOR_WHITE);
+
+                String spaceInfo = String.format("  Space: %d/%d", cargoHold.getCargo().size(), cargoHold.getSize());
+                String contents = formatCargoHoldContents(cargoHold);
+                buffer.writeString(startX + 6, currentY++, spaceInfo + " - " + contents, TUIRenderer.COLOR_BRIGHT_WHITE);
+
+                if (i < cargoHolds.size() - 1) currentY++;
+            }
+        }
+
+        return currentY + 1;
+    }
+
+    private int renderCargoRules(TUIScreenBuffer buffer, int startX, int currentY, int maxY) {
+        if (currentY >= maxY - 5) return currentY;
+
         buffer.writeString(startX + 2, currentY++, "💡 Cargo Rules:", TUIRenderer.COLOR_YELLOW);
-        buffer.writeString(startX + 4, currentY++, "• Red cargo can only be placed in Special cargo holds", TUIRenderer.COLOR_WHITE);
-        buffer.writeString(startX + 4, currentY++, "• Other colors can be placed in any cargo hold", TUIRenderer.COLOR_WHITE);
+        buffer.writeString(startX + 4, currentY++, "• Red cargo requires Special cargo holds", TUIRenderer.COLOR_WHITE);
+        buffer.writeString(startX + 4, currentY++, "• Other colors fit in any cargo hold", TUIRenderer.COLOR_WHITE);
         buffer.writeString(startX + 4, currentY++, "• Use 'remove cargo' to undo placements", TUIRenderer.COLOR_WHITE);
 
         return currentY + 1;
     }
 
-    // Helper per formattare il contenuto di un cargo hold
+    private int renderRecentActions(TUIScreenBuffer buffer, int startX, int currentY, int maxY) {
+        if (currentY >= maxY - 4) return currentY;
+
+        String lastAction = gameSnapshot.getLastAction();
+        String lastActionPlayer = gameSnapshot.getLastActionPlayer();
+
+        if (lastAction != null && lastActionPlayer != null) {
+            buffer.writeString(startX, currentY++, "📝 Recent Action:", TUIRenderer.COLOR_BRIGHT_CYAN);
+            String actionText;
+            switch (lastAction) {
+                case "addCargo":
+                    actionText = String.format("%s added smugglers' cargo to hold", lastActionPlayer);
+                    buffer.writeString(startX + 2, currentY++, actionText, TUIRenderer.COLOR_BRIGHT_GREEN);
+                    break;
+                case "removeCargo":
+                    actionText = String.format("%s removed cargo back to loot", lastActionPlayer);
+                    buffer.writeString(startX + 2, currentY++, actionText, TUIRenderer.COLOR_YELLOW);
+                    break;
+                case "finishVictory":
+                    actionText = String.format("%s completed smugglers victory", lastActionPlayer);
+                    buffer.writeString(startX + 2, currentY++, actionText, TUIRenderer.COLOR_BRIGHT_GREEN);
+                    break;
+                default:
+                    actionText = String.format("%s: %s", lastActionPlayer, lastAction);
+                    buffer.writeString(startX + 2, currentY++, actionText, TUIRenderer.COLOR_WHITE);
+            }
+        }
+
+        return currentY + 1;
+    }
+
     private String formatCargoHoldContents(CargoHold cargoHold) {
         if (cargoHold.getCargo().isEmpty()) {
             return "Empty";
@@ -243,28 +280,25 @@ public class VictorySmugglersStateTUIView implements StateTUIView {
                 .collect(Collectors.joining(", "));
     }
 
-    // Helper per ottenere il nome del colore
     private String getColorName(Color color) {
         if (color.equals(Color.RED)) return "Red";
         if (color.equals(Color.GREEN)) return "Green";
         if (color.equals(Color.BLUE)) return "Blue";
         if (color.equals(Color.YELLOW)) return "Yellow";
-        if (color.equals(Color.WHITE)) return "White";
-        if (color.equals(Color.BLACK)) return "Black";
         return "Unknown";
     }
 
     public String renderAvailableCommands() {
         return """
-                quit - Exit the game
-                add cargo <color> <cargohold_index> - Add smugglers' cargo to hold
-                remove cargo <color> <cargohold_index> - Remove cargo from hold
-                ready - Finish collecting cargo and accept day penalty
+                add cargo <color> <row>           - Add smugglers' cargo to hold
+                remove cargo <color> <row> <col>  - Remove cargo from hold
+                ready                             - Finish
+                quit                              - Exit the game
                 """;
     }
 
     @Override
     public String getStateTitle() {
-        return "🏆 VICTORY SMUGGLERS - You won! 🏆";
+        return "🏆 VICTORY SMUGGLERS 🏆";
     }
 }

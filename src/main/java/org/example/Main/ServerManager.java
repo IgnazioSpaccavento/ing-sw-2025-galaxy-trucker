@@ -28,6 +28,8 @@ import org.example.Network.Client.VirtualView;
 import org.example.Network.RequestHandlers.ClientRequest;
 import org.example.Player;
 import org.example.Ship.Ship;
+import org.example.States.EndGameState;
+import org.example.States.ShipBuildingState;
 import org.example.View.ViewController;
 
 public class ServerManager {
@@ -442,6 +444,32 @@ public class ServerManager {
         }
     }
 
+    public void addAstronaut(String nickname, int x, int y) {
+        Player player = playerMap.get(nickname);
+        VirtualView client = clientMap.get(nickname);
+        Ship ship = player.getShip();
+        if (ship.isCorrectComponent(Cabine.class, new Point(x, y))) {
+            try {
+                controller.addAstronaut(player, (Cabine) ship.getComponent(x, y));
+                try {
+                    client.receiveMessage("You correctly added an astronaut!");
+                } catch (RemoteException e) {
+                    manageDisconnection(client);
+                }
+            } catch (Exception e) {
+                try {
+                    client.receiveError(e.getMessage());
+                } catch (RemoteException e1) {
+                    manageDisconnection(client);
+                }
+            }
+        } else try {
+            client.receiveError("You must select a Cabine!");
+        } catch (RemoteException e) {
+            manageDisconnection(client);
+        }
+    }
+
     public void addCargo(String nickname, String color, int x, int y) {
         Player player = playerMap.get(nickname);
         VirtualView client = clientMap.get(nickname);
@@ -505,6 +533,11 @@ public class ServerManager {
             game.notifyShipUpdated(nickname);
             game.notifyComponentsUpdated();
             game.notifyAllViews("refresh");
+            try {
+                client.receiveMessage("You correctly bokked a component!");
+            } catch (RemoteException e) {
+                manageDisconnection(client);
+            }
         } catch (Exception e) {
             try {
                 client.receiveError(e.getMessage());
@@ -521,6 +554,11 @@ public class ServerManager {
         if (ship.isCorrectComponent(Cabine.class, new Point(x, y))) {
             try {
                 controller.chooseCabine(player, (Cabine) ship.getComponent(x, y));
+                try {
+                    client.receiveMessage("You correctly choosed a cabin!");
+                } catch (RemoteException e) {
+                    manageDisconnection(client);
+                }
             } catch (Exception e) {
                 try {
                     client.receiveError(e.getMessage());
@@ -607,6 +645,11 @@ public class ServerManager {
         if (ship.isCorrectComponent(DoubleCannon.class, new Point(x, y))) {
             try {
                 controller.declareDoubleCannon(player, (DoubleCannon) ship.getComponent(x, y));
+                try {
+                    client.receiveMessage("You correctly declared a double cannon!");
+                } catch (RemoteException e) {
+                    manageDisconnection(client);
+                }
             } catch (Exception e) {
                 try {
                     client.receiveError(e.getMessage());
@@ -626,12 +669,16 @@ public class ServerManager {
         VirtualView client = clientMap.get(nickname);
         try {
             AdventureCard card = controller.drawCard(player);
-            synchronized (clients) {
-                for (var c : clients) {
-                    try {
-                        c.receiveMessage(nickname + " has drawn a card: " + card.getClass().getSimpleName());
-                    } catch (RemoteException e) {
-                        manageDisconnection(c);
+            if (card == null) {
+                game.setNewGameState(new EndGameState(game));
+            } else {
+                synchronized (clients) {
+                    for (var c : clients) {
+                        try {
+                            c.receiveMessage(nickname + " has drawn a card: " + card.getClass().getSimpleName());
+                        } catch (RemoteException e) {
+                            manageDisconnection(c);
+                        }
                     }
                 }
             }
@@ -698,6 +745,11 @@ public class ServerManager {
         try {
             Player player = playerMap.get(nickname);
             controller.pass(player);
+            try {
+                client.receiveMessage("You correctly passed!");
+            } catch (RemoteException e) {
+                manageDisconnection(client);
+            }
         } catch (Exception e) {
             try {
                 client.receiveError(e.getMessage());
@@ -863,6 +915,11 @@ public class ServerManager {
         if (ship.isCorrectComponent(BatteryComponent.class, new Point(x, y))) {
             try {
                 controller.removeBattery(player, (BatteryComponent) ship.getComponent(x, y));
+                try {
+                    client.receiveMessage("You correctly removed a battery!");
+                } catch (RemoteException e) {
+                    manageDisconnection(client);
+                }
             } catch (Exception e) {
                 try {
                     client.receiveError(e.getMessage());
@@ -877,6 +934,32 @@ public class ServerManager {
         }
     }
 
+    public void removeAstronaut(String nickname, int x, int y) {
+        Player player = playerMap.get(nickname);
+        VirtualView client = clientMap.get(nickname);
+        Ship ship = player.getShip();
+        if (ship.isCorrectComponent(Cabine.class, new Point(x, y))) {
+            try {
+                controller.removeAstronaut(player, (Cabine) ship.getComponent(x, y));
+                try {
+                    client.receiveMessage("You correctly removed an astronaut!");
+                } catch (RemoteException e) {
+                    manageDisconnection(client);
+                }
+            } catch (Exception e) {
+                try {
+                    client.receiveError(e.getMessage());
+                } catch (RemoteException e1) {
+                    manageDisconnection(client);
+                }
+            }
+        } else try {
+            client.receiveError("You must select a Cabine!");
+        } catch (RemoteException e) {
+            manageDisconnection(client);
+        }
+    }
+
     public void removeCargo(String nickname, String color, int x, int y) {
         Player player = playerMap.get(nickname);
         VirtualView client = clientMap.get(nickname);
@@ -885,6 +968,11 @@ public class ServerManager {
             try {
                 Color c = stringToColor(color);
                 controller.removeCargo(player, c, (CargoHold) ship.getComponent(x, y));
+                try {
+                    client.receiveMessage("You correctly removed a cargo!");
+                } catch (RemoteException e) {
+                    manageDisconnection(client);
+                }
             } catch (Exception e) {
                 try {
                     client.receiveError(e.getMessage());
@@ -904,6 +992,11 @@ public class ServerManager {
         VirtualView client = clientMap.get(nickname);
         try {
             controller.removeComponent(player, x, y);
+            try {
+                client.receiveMessage("You correctly removed the component!");
+            } catch (RemoteException e) {
+                manageDisconnection(client);
+            }
         } catch (Exception e) {
             try {
                 client.receiveError(e.getMessage());

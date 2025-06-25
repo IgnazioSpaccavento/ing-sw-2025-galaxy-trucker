@@ -34,6 +34,9 @@ import org.example.Components.VitalSupport;
 import org.example.Game;
 import org.json.simple.parser.ParseException;
 
+import static org.example.EnumerationType.Dimension.SMALL;
+import static org.example.EnumerationType.Direction.FRONT;
+
 /**
  * Responsible for loading and managing all game components and adventure cards.
  *
@@ -101,10 +104,15 @@ public class SetGame {
      * @throws IOException if there's an error reading any of the JSON files
      * @throws ParseException if there's an error parsing the JSON content
      */
-    public SetGame() throws IOException, ParseException {
+    public SetGame(int level) throws IOException, ParseException {
         allComponents = new ArrayList<>();
         allCards = new ArrayList<>();
         loadAllComponents();
+        loadAllCards();
+        if (level == 1) {
+            allCards.removeIf(card -> card.getId() != 1 && card.getId() != 4 && card.getId() != 8 && card.getId() != 11 && card.getId() != 17 && card.getId() != 27 && card.getId() != 36 && card.getId() != 38);
+            System.out.println(allCards.size());
+        }
         //loadMyCards();
         //loadAbandonedShip();
         //loadAbandonedStation();
@@ -268,7 +276,6 @@ public class SetGame {
         // Load cabin components
         cabineComponents = new ArrayList<>();
         cabineComponents.addAll(ComponentLoader.loadCabineComponentsFromJson("tiles/cabin_tiles.json"));
-        cabineComponents.addAll(ComponentLoader.loadCabineComponentsFromJson("tiles/core_tiles.json"));
         allComponents.addAll(cabineComponents);
 
         // Load cannon components
@@ -394,10 +401,39 @@ public class SetGame {
         Collections.shuffle(level2Cards);
 
         if (game.getLevel() == 1) {
-            // For level 1, take 8 level 1 cards
-            for (int i = 0; i < 8 && i < level1Cards.size(); i++) {
-                gameDeck.push(level1Cards.get(i));
-            }
+            // Crea direttamente le 8 carte richieste per il livello 1
+            Stack<AdventureCard> level1Deck = new Stack<>();
+            // 1. Smugglers id=36
+            List<Color> smugglersCargo1 = new ArrayList<>();
+            smugglersCargo1.add(Color.YELLOW);
+            smugglersCargo1.add(Color.GREEN);
+            smugglersCargo1.add(Color.BLUE);
+            level1Deck.push(new Smugglers(2, 1, smugglersCargo1, 4, 36, 1));
+            // 2. Slavers id=34
+            level1Deck.push(new Slavers(3, 1, 5, 6, 34, 1));
+            // 3. Smugglers id=37 (forzato a livello 1)
+            List<Color> smugglersCargo2 = new ArrayList<>();
+            smugglersCargo2.add(Color.RED);
+            smugglersCargo2.add(Color.YELLOW);
+            smugglersCargo2.add(Color.YELLOW);
+            level1Deck.push(new Smugglers(3, 1, smugglersCargo2, 8, 37, 1));
+            // 4. Slavers id=35 (forzato a livello 1)
+            level1Deck.push(new Slavers(4, 2, 8, 7, 35, 1));
+            // 5. Stardust id=38
+            level1Deck.push(new StarDust(38, 1));
+            // 6. Stardust id=39 (forzato a livello 1)
+            level1Deck.push(new StarDust(39, 1));
+            // 7. Smugglers id=40 (forzato a livello 1)
+            List<Color> smugglersCargo3 = new ArrayList<>();
+            smugglersCargo3.add(Color.RED);
+            smugglersCargo3.add(Color.RED);
+            smugglersCargo3.add(Color.YELLOW);
+            level1Deck.push(new Smugglers(3, 2, smugglersCargo3, 6, 40, 1));
+            // 8. Slavers id=41 (forzato a livello 1)
+            level1Deck.push(new Slavers(2, 1, 6, 5, 41, 1));
+            // Mischia il mazzo
+            Collections.shuffle(level1Deck);
+            gameDeck.addAll(level1Deck);
         } else if (game.getLevel() == 2) {
             // For level 2, take 8 level 2 cards and 4 level 1 cards
             for (int i = 0; i < 8 && i < level2Cards.size(); i++) {

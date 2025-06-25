@@ -1,10 +1,7 @@
 package org.example.States.Planets;
 
 import java.awt.Color;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Stack;
+import java.util.*;
 
 import org.example.AdventureCard.AdventureCard;
 import org.example.AdventureCard.Planets;
@@ -15,10 +12,13 @@ import org.example.Game;
 import org.example.Player;
 import org.example.States.DrawCardState;
 
+import static org.junit.Assert.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -124,7 +124,7 @@ class PlanetCargoTest {
         int chosenPlanet = state.getChoices().get(player1);
 
         // Verifica che il pianeta scelto abbia il carico richiesto
-        HashMap<Color, Integer> planetCargo = planetsCard.getCargoPlanet().get(chosenPlanet);
+        Map<Color, Integer> planetCargo = planetsCard.getCargoPlanet().get(chosenPlanet);
         assertTrue(planetCargo.containsKey(Color.RED) && planetCargo.get(Color.RED) > 0);
 
         // Aggiunge il carico
@@ -175,7 +175,6 @@ class PlanetCargoTest {
         assertThrows(IllegalStateException.class, () -> state.chooseCabine(player1, null));
         assertThrows(IllegalStateException.class, () -> state.chooseDoubleEngine(player1, null));
         assertThrows(IllegalStateException.class, () -> state.choosePlanet(player1, 1));
-        assertThrows(IllegalStateException.class, () -> state.chooseToAttack(player1, true));
         assertThrows(IllegalStateException.class, () -> state.declareDoubleCannon(player1, null));
         assertThrows(IllegalStateException.class, () -> state.drawCard(player1));
         assertThrows(IllegalStateException.class, () -> state.finishShip(player1, 0));
@@ -195,5 +194,13 @@ class PlanetCargoTest {
         assertThrows(IllegalStateException.class, () -> state.viewShip(player1, ""));
         assertThrows(IllegalStateException.class, () -> state.hideEnemyShip(player1));
         assertThrows(IllegalStateException.class, () -> state.leaveDeck(player1));
+    }
+
+    @Test
+    void testPopulateStateSnapshot() {
+        org.example.Network.DTO.GameStateSnapshot snapshot = new org.example.Network.DTO.GameStateSnapshot();
+        state.populateStateSnapshot(snapshot);
+
+        Assertions.assertNotNull(snapshot.getPlanetsCard());
     }
 }

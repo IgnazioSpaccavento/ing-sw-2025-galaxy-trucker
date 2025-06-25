@@ -207,14 +207,14 @@ public class LandShipTUIView implements StateTUIView {
 
     public String renderAvailableCommands() {
         return """
-                quit - Exit the game
-                ready - Land on the abandoned ship (requires enough astronauts)
-                pass - Skip this mission and continue journey
+                pass    - Skip
+                ready   - Finish
+                quit    - Exit the game
                 """;
     }
 
     @Override
     public String getStateTitle() {
-        return "🚀 LAND SHIP - Explore the abandoned ship! 🚀";
+        return "🚀 EXPLORE ABANDONED SHIP 🚀";
     }
 }

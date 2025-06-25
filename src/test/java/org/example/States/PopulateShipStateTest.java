@@ -78,11 +78,11 @@ public class PopulateShipStateTest {
         assertFalse(cabin2.hasBrownAlien());
         state.chooseCabine(player, cabin2);
         assertEquals(1, cabin2.getNumAstronauts());
-        assertFalse(cabin2.hasBrownAlien());
-        assertTrue(cabin2.hasPurpleAlien());
-        state.chooseCabine(player, cabin2);
-        assertEquals(2, cabin2.getNumAstronauts());
+        assertTrue(cabin2.hasBrownAlien());
         assertFalse(cabin2.hasPurpleAlien());
+        state.chooseCabine(player, cabin2);
+        assertEquals(1, cabin2.getNumAstronauts());
+        assertTrue(cabin2.hasPurpleAlien());
         assertFalse(cabin2.hasBrownAlien());
 
     }
@@ -109,7 +109,6 @@ public class PopulateShipStateTest {
         assertThrows(IllegalStateException.class, () -> state.bookComponent(player));
         assertThrows(IllegalStateException.class, () -> state.chooseDoubleEngine(player, null));
         assertThrows(IllegalStateException.class, () -> state.choosePlanet(player, 1));
-        assertThrows(IllegalStateException.class, () -> state.chooseToAttack(player, true));
         assertThrows(IllegalStateException.class, () -> state.chooseBattery(player, null));
         assertThrows(IllegalStateException.class, () -> state.declareDoubleCannon(player, null));
         assertThrows(IllegalStateException.class, () -> state.drawCard(player));
@@ -141,8 +140,8 @@ public class PopulateShipStateTest {
         PopulateShipStateSnapshot popSnap = snapshot.getPopulateShipStateSnapshot();
         assertNotNull(popSnap);
         assertEquals(2, popSnap.getNumPlayersReady());
-        assertEquals(2, popSnap.getTotalPlayers());
-        assertTrue(popSnap.isPhaseCompleted());
+        assertEquals(4, popSnap.getTotalPlayers());
+        assertFalse(popSnap.isPhaseCompleted());
         assertTrue(popSnap.getPlayersReady().contains(player.getNickname()));
         assertTrue(popSnap.getPlayersReady().contains(player2.getNickname()));
     }

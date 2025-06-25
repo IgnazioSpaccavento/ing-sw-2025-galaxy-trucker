@@ -1,30 +1,31 @@
 package org.example.View.TUI.StateViews;
 
 import org.example.AdventureCard.ExternalAttack.Meteor;
-import org.example.Game;
-import org.example.Network.DTO.GameStateSnapshot;
-import org.example.Network.DTO.AdventureCardData;
-import org.example.Player;
-import org.example.States.MeteorSwarm.DefendSmallMeteor;
-import org.example.View.TUI.ShipTUIView;
-import org.example.View.TUI.TUIRenderer;
-import org.example.View.TUI.TUIScreenBuffer;
-import org.example.View.TUI.AdventureCardViews.MeteorSwarmTUIView;
 import org.example.AdventureCard.MeteorSwarm;
 import org.example.Components.BatteryComponent;
 import org.example.Components.Component;
 import org.example.Components.Shield;
 import org.example.DataStructures.MutablePair;
 import org.example.EnumerationType.Direction;
+import org.example.Game;
+import org.example.Network.DTO.AdventureCardData;
+import org.example.Network.DTO.GameStateSnapshot;
+import org.example.Network.DTO.ShipBuildingStateSnapshot;
+import org.example.Player;
+import org.example.Ship.Ship;
+import org.example.View.TUI.AdventureCardViews.MeteorSwarmTUIView;
+import org.example.View.TUI.ShipTUIView;
+import org.example.View.TUI.TUIRenderer;
+import org.example.View.TUI.TUIScreenBuffer;
 
+import javax.swing.*;
 import java.awt.Point;
-import java.util.List;
-import java.util.Deque;
-import java.util.LinkedList;
+import java.util.*;
 
 public class DefendSmallMeteorTUIView implements StateTUIView {
     private Game game;
     private GameStateSnapshot gameSnapshot;
+    private MeteorSwarm card;
 
     public DefendSmallMeteorTUIView(Game game) {
         this.game = game;
@@ -42,12 +43,12 @@ public class DefendSmallMeteorTUIView implements StateTUIView {
         int maxY = startY + maxHeight - 5;
         int screenWidth = buffer.getWidth();
 
-        // Colonna sinistra
         int leftCol = startX;
         int y = currentY;
 
         buffer.writeString(leftCol, y++, getStateTitle(), TUIRenderer.COLOR_BRIGHT_YELLOW);
         y++;
+
         buffer.writeString(leftCol, y++, player.getNickname() + "'s Ship (You)", TUIRenderer.COLOR_BRIGHT_GREEN);
         ShipTUIView playerShipView = new ShipTUIView(player.getShip());
         String[] playerShipArt = playerShipView.renderShip().split("\\r?\\n");
@@ -80,25 +81,16 @@ public class DefendSmallMeteorTUIView implements StateTUIView {
             buffer.writeString(leftCol, y++, line, TUIRenderer.COLOR_BRIGHT_WHITE);
         }
 
-        // Colonna destra
         int rightCol = screenWidth / 2 + 2;
         int ry = startY + 1;
 
-        // Card:
-        DefendSmallMeteor meteorState = null;
-        if(game != null && game.getCurrState() instanceof DefendSmallMeteor)
-            meteorState = (DefendSmallMeteor) game.getCurrState();
-
         if (gameSnapshot != null && gameSnapshot.getMeteorSwarmCard() != null) {
-            renderCardFromSnapshot(buffer, rightCol, ry, maxY);
-            ry += 10;
-        }
-        else if (meteorState != null) {
-            renderCardFromState(buffer, rightCol, ry, maxY, meteorState);
-            ry += 10;
+            this.card = renderCardFromSnapshot(buffer, rightCol, ry, maxY);
+            ry += 12;
         }
 
-        buffer.writeString(rightCol, ry++, "\uD83D\uDCA1 Available Commands:", TUIRenderer.COLOR_BRIGHT_CYAN);
+        ry += 5;
+        buffer.writeString(rightCol, ry++, "💡 Available Commands:", TUIRenderer.COLOR_BRIGHT_CYAN);
         String[] commands = renderAvailableCommands().split("\\r?\\n");
         for (String command : commands) {
             if (!command.trim().isEmpty()) {
@@ -107,203 +99,57 @@ public class DefendSmallMeteorTUIView implements StateTUIView {
         }
         ry++;
 
-        if (meteorState != null) {
-            String statusMsg = getMeteorDefenseStatusMessage(meteorState, player);
-            if (!statusMsg.isEmpty()) {
-                buffer.writeString(rightCol, ry++, statusMsg, TUIRenderer.COLOR_BRIGHT_CYAN);
-                ry++;
+        String direction = renderMeteorDirection();
+        int temp = ry++;
+        buffer.writeString(rightCol + 2, temp, "Approaching: " + direction, TUIRenderer.COLOR_GREEN);
+        if(gameSnapshot != null){
+            if(gameSnapshot.getNeedsDiceThrow()){
+                String firstPlayerNickname = gameSnapshot.getRanking().getFirst().getKey().getNickname();
+                buffer.writeString(rightCol + 2, ry++, String.format("🎲 %s throwing the dices...", firstPlayerNickname), TUIRenderer.COLOR_GREEN);
             }
-            ry = renderMeteorDefenseInfo(buffer, rightCol, ry, maxY, meteorState, player);
-        }
-    }
+            else{
+                int diceResult = gameSnapshot.getDices();
+                buffer.writeString(rightCol + 18, temp, String.format(": %d", diceResult), TUIRenderer.COLOR_GREEN);
 
-
-    private String getMeteorDefenseStatusMessage(DefendSmallMeteor meteorState, Player player) {
-        try {
-            int playerIndex = game.getPlayerIndex(player);
-
-            if (meteorState.isChooseShipPart()) {
-                return "🚨 CHOOSE SHIP PART: Select which part of your ship to lose!";
-            }
-
-            if (meteorState.getReady().get(playerIndex) == 1) {
-                return "✅ You are ready - waiting for other players...";
-            }
-
-            if (playerIndex < meteorState.getDefended().size()) {
-                int defenseStatus = meteorState.getDefended().get(playerIndex);
-                switch (defenseStatus) {
-                    case 0:
-                        return "💥 METEOR HIT: Your ship was damaged!";
-                    case 1:
-                        return "🛡️ AUTOMATICALLY DEFENDED: Your ship surface protected you!";
-                    case 2:
-                        return "⚡ YOUR TURN: Use a shield to defend or take damage!";
-                    default:
-                        return "🌌 Preparing meteor defense...";
+                List<MutablePair<Player, Integer>> ranking = gameSnapshot.getRanking();
+                int i = 1;
+                for(MutablePair<Player, Integer> mp : ranking){
+                    Player currentPlayer = mp.getKey();
+                    String currentPlayerNickname = currentPlayer.getNickname();
+                    String terminalPlayer = player.getNickname();
+                    boolean choosePart = gameSnapshot.getListChooseShipPart().get(i-1);
+                    if(currentPlayerNickname.equals(terminalPlayer)){
+                        if(choosePart)
+                            renderChooseShipPartsMessage(buffer, ry++, maxY, mp.getKey());
+                        else if(gameSnapshot.getCanUseShield().get(i-1) == 2)
+                            buffer.writeString(rightCol, ry++, String.format("%d. 🛡️ You can activate a shield to defend!", i), TUIRenderer.COLOR_BRIGHT_YELLOW);
+                        else if(gameSnapshot.getCanUseShield().get(i-1) == 0)
+                            buffer.writeString(rightCol, ry++, String.format("%d. 💀️ You will take the damage!", i), TUIRenderer.COLOR_BRIGHT_RED);
+                        else if(gameSnapshot.getCanUseShield().get(i-1) == 1)
+                            buffer.writeString(rightCol, ry++, String.format("%d. ✅ You defended yourself!", i), TUIRenderer.COLOR_BRIGHT_GREEN);
+                    }
+                    else{
+                        if(gameSnapshot.getCanUseShield().get(i-1) == 2)
+                            buffer.writeString(rightCol, ry++, String.format("%d. 🛡️ %s can activate a shield to defend!", i, currentPlayerNickname), TUIRenderer.COLOR_BRIGHT_YELLOW);
+                        else if(gameSnapshot.getCanUseShield().get(i-1) == 0)
+                            buffer.writeString(rightCol, ry++, String.format("%d. 💀️ %s will take the damage!", i, currentPlayerNickname), TUIRenderer.COLOR_BRIGHT_RED);
+                        else if(gameSnapshot.getCanUseShield().get(i-1) == 1)
+                            buffer.writeString(rightCol, ry++, String.format("%d. ✅ %s defended himself!", i, currentPlayerNickname), TUIRenderer.COLOR_BRIGHT_GREEN);
+                    }
+                    i++;
                 }
             }
-
-            return "🌌 Preparing meteor defense...";
-        } catch (Exception e) {
-            return "⚠️ Meteor incoming - prepare your defenses!";
         }
     }
 
-    private int renderMeteorDefenseInfo(TUIScreenBuffer buffer, int startX, int currentY, int maxY, DefendSmallMeteor meteorState, Player player) {
-        if (currentY >= maxY - 10) return currentY;
-
-        buffer.writeString(startX, currentY++, "☄️ Meteor Defense System:", TUIRenderer.COLOR_BRIGHT_PURPLE);
-        currentY++;
-
-        // Informazioni sul meteorite
-        buffer.writeString(startX + 2, currentY++, "🎯 Meteor Information:", TUIRenderer.COLOR_CYAN);
-        buffer.writeString(startX + 4, currentY++, String.format("Direction: %s", getDirectionName(meteorState.getDirection())), TUIRenderer.COLOR_WHITE);
-        buffer.writeString(startX + 4, currentY++, String.format("Impact Position: %d", meteorState.getDiceResult()), TUIRenderer.COLOR_WHITE);
-        currentY++;
-
-        // Stato di difesa del giocatore
-        int playerIndex = game.getPlayerIndex(player);
-
-        if (playerIndex < meteorState.getDefended().size()) {
-            int defenseStatus = meteorState.getDefended().get(playerIndex);
-            renderPlayerDefenseStatus(buffer, startX, currentY, defenseStatus, player);
-            currentY += 6;
-        }
-
-        // Controlli di difesa disponibili
-        if (playerIndex < meteorState.getDefended().size() && meteorState.getDefended().get(playerIndex) == 2) {
-            currentY = renderDefenseOptions(buffer, startX, currentY, maxY, player, meteorState.getDirection());
-        }
-
-        // Mostra scelte parti della nave se necessario
-        if (meteorState.isChooseShipPart() && meteorState.getShipPart() != null) {
-            currentY = renderShipPartChoices(buffer, startX, currentY, maxY, meteorState.getShipPart());
-        }
-
-        return currentY + 1;
-    }
-
-    private void renderPlayerDefenseStatus(TUIScreenBuffer buffer, int startX, int currentY, int defenseStatus, Player player) {
-        buffer.writeString(startX + 2, currentY++, "🛡️ Your Defense Status:", TUIRenderer.COLOR_CYAN);
-
-        switch (defenseStatus) {
-            case 0:
-                buffer.writeString(startX + 4, currentY++, "💥 DAMAGED: Meteor hit your ship!", TUIRenderer.COLOR_BRIGHT_RED);
-                buffer.writeString(startX + 4, currentY++, "• No smooth connections found", TUIRenderer.COLOR_WHITE);
-                buffer.writeString(startX + 4, currentY++, "• No shields or batteries available", TUIRenderer.COLOR_WHITE);
-                break;
-            case 1:
-                buffer.writeString(startX + 4, currentY++, "✅ DEFENDED: Smooth surface deflected meteor!", TUIRenderer.COLOR_BRIGHT_GREEN);
-                buffer.writeString(startX + 4, currentY++, "• Your ship's surface connections saved you", TUIRenderer.COLOR_WHITE);
-                break;
-            case 2:
-                buffer.writeString(startX + 4, currentY++, "⚡ ACTION REQUIRED: Use shield or take damage!", TUIRenderer.COLOR_BRIGHT_YELLOW);
-                buffer.writeString(startX + 4, currentY++, "• You can activate a shield with a battery", TUIRenderer.COLOR_WHITE);
-                buffer.writeString(startX + 4, currentY++, "• Or choose to take the damage (pass)", TUIRenderer.COLOR_WHITE);
-                break;
-            default:
-                buffer.writeString(startX + 4, currentY++, "🌌 Analyzing meteor trajectory...", TUIRenderer.COLOR_WHITE);
-                break;
-        }
-    }
-
-    private int renderDefenseOptions(TUIScreenBuffer buffer, int startX, int currentY, int maxY, Player player, Direction direction) {
-        if (currentY >= maxY - 8) return currentY;
-
-        buffer.writeString(startX + 2, currentY++, "⚔️ Defense Options:", TUIRenderer.COLOR_YELLOW);
-        currentY++;
-
-        // Mostra scudi disponibili
-        List<MutablePair<Component, Point>> shields = player.getShip().getComponentType(Shield.class);
-        if (!shields.isEmpty()) {
-            buffer.writeString(startX + 4, currentY++, "🛡️ Available Shields:", TUIRenderer.COLOR_CYAN);
-            for (int i = 0; i < shields.size() && currentY < maxY; i++) {
-                Shield shield = (Shield) shields.get(i).getKey();
-                Point pos = shields.get(i).getValue();
-
-                boolean canDefend = (shield.getDir1() == direction.getDirection() ||
-                        shield.getDir2() == direction.getDirection());
-
-                String shieldInfo = String.format("  Shield at (%d,%d) - Directions: %d,%d",
-                        pos.x, pos.y, shield.getDir1(), shield.getDir2());
-
-                String color = canDefend ? TUIRenderer.COLOR_GREEN : TUIRenderer.COLOR_BRIGHT_BLACK;
-                buffer.writeString(startX + 6, currentY++, shieldInfo, color);
-
-                if (canDefend) {
-                    buffer.writeString(startX + 8, currentY++, "→ Can defend against this meteor!", TUIRenderer.COLOR_BRIGHT_GREEN);
-                }
-            }
-        } else {
-            buffer.writeString(startX + 4, currentY++, "❌ No shields available", TUIRenderer.COLOR_RED);
-        }
-
-        currentY++;
-
-        // Mostra batterie disponibili
-        List<MutablePair<Component, Point>> batteries = player.getShip().getComponentType(BatteryComponent.class);
-        int availableBatteries = 0;
-        for (MutablePair<Component, Point> batteryPair : batteries) {
-            BatteryComponent battery = (BatteryComponent) batteryPair.getKey();
-            if (battery.getAvailability() > 0) {
-                availableBatteries++;
-            }
-        }
-
-        buffer.writeString(startX + 4, currentY++, String.format("🔋 Available Batteries: %d", availableBatteries),
-                availableBatteries > 0 ? TUIRenderer.COLOR_GREEN : TUIRenderer.COLOR_RED);
-
-        return currentY;
-    }
-
-    private int renderShipPartChoices(TUIScreenBuffer buffer, int startX, int currentY, int maxY, List<List<Point>> shipParts) {
-        if (currentY >= maxY - 5) return currentY;
-
-        buffer.writeString(startX + 2, currentY++, "🚨 Choose Ship Part to Lose:", TUIRenderer.COLOR_BRIGHT_RED);
-        currentY++;
-
-        for (int i = 0; i < shipParts.size() && currentY < maxY; i++) {
-            List<Point> part = shipParts.get(i);
-            String partInfo = String.format("  %d. Part with %d components", i, part.size());
-            buffer.writeString(startX + 4, currentY++, partInfo, TUIRenderer.COLOR_YELLOW);
-
-            // Mostra le prime coordinate della parte
-            if (!part.isEmpty() && currentY < maxY) {
-                String coords = "     Coordinates: ";
-                for (int j = 0; j < Math.min(3, part.size()); j++) {
-                    Point p = part.get(j);
-                    coords += String.format("(%d,%d)", p.x, p.y);
-                    if (j < Math.min(2, part.size() - 1)) coords += ", ";
-                }
-                if (part.size() > 3) coords += "...";
-                buffer.writeString(startX + 4, currentY++, coords, TUIRenderer.COLOR_WHITE);
-            }
-        }
-
-        if (currentY < maxY) {
-            buffer.writeString(startX + 4, currentY++, "Use: choose part ship <index>", TUIRenderer.COLOR_BRIGHT_CYAN);
-        }
-
-        return currentY;
-    }
-
-    private String getDirectionName(Direction direction) {
-        if (direction == null) return "Unknown";
-        switch (direction.getDirection()) {
-            case 0: return "North (Top)";
-            case 1: return "East (Right)";
-            case 2: return "South (Bottom)";
-            case 3: return "West (Left)";
-            default: return "Unknown (" + direction.getDirection() + ")";
-        }
-    }
-
-    public void renderCardFromSnapshot(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY) {
+    private MeteorSwarm renderCardFromSnapshot(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY) {
         AdventureCardData cardData = gameSnapshot.getMeteorSwarmCard();
+        MeteorSwarm tempCard = null;
+
         if (cardData != null && "MeteorSwarm".equals(cardData.getCardType())) {
-            Deque<org.example.AdventureCard.ExternalAttack.Meteor> meteors = new LinkedList<>();
-            MeteorSwarm tempCard = new MeteorSwarm(meteors, cardData.getId(), cardData.getLevel());
+            Deque<Meteor> meteors = new ArrayDeque<>();
+            tempCard = new MeteorSwarm(meteors, cardData.getId(), cardData.getLevel());
+
             MeteorSwarmTUIView cardView = new MeteorSwarmTUIView();
             String cardArt = cardView.renderCard(tempCard);
             String[] cardLines = cardArt.split("\\r?\\n");
@@ -311,34 +157,209 @@ public class DefendSmallMeteorTUIView implements StateTUIView {
                 buffer.writeString(cardStartX, cardStartY + i, cardLines[i], TUIRenderer.COLOR_BRIGHT_CYAN);
             }
         }
+
+        return tempCard;
     }
 
-    public void renderCardFromState(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY, DefendSmallMeteor state) {
-        MeteorSwarm card = state.getCard();
-        if(card != null){
-            MeteorSwarmTUIView cardView = new MeteorSwarmTUIView();
-            String cardArt = cardView.renderCard(card);
-            String[] cardLines = cardArt.split("\\r?\\n");
-            for (int i = 0; i < cardLines.length && cardStartY + i < maxY; i++) {
-                buffer.writeString(cardStartX, cardStartY + i, cardLines[i], TUIRenderer.COLOR_BRIGHT_CYAN);
+    private String renderMeteorDirection(){
+        int direction = gameSnapshot.getCurrentCannonFireDirection();
+        switch (direction){
+            case 0 -> {
+                return "☄️   ↓";
             }
-        } else {
-            buffer.writeString(cardStartX, cardStartY, "☄️ Meteor Swarm Card", TUIRenderer.COLOR_BRIGHT_CYAN);
+            case 1 -> {
+                return "☄️   ←";
+            }
+            case 2 -> {
+                return "☄️   ↑";
+            }
+            case 3 -> {
+                return "☄️   →";
+            }
+            default -> {
+                return "error rendering direction";
+            }
+        }
+    }
+
+    private void renderChooseShipPartsMessage(TUIScreenBuffer buffer, int startY, int maxY, Player player) {
+        String playerNickname = player.getNickname();
+        Map<String, List<List<List<Integer>>>> playerShipParts = null;
+        ShipBuildingStateSnapshot shipBuildingSnapshot = gameSnapshot.getShipBuildingStateSnapshot();
+
+        if (shipBuildingSnapshot != null) {
+            playerShipParts = shipBuildingSnapshot.getPlayerShipParts();
+        }
+        if (playerShipParts == null || !playerShipParts.containsKey(playerNickname)) {
+            buffer.writeString(2, startY, "No ship parts available", TUIRenderer.COLOR_BRIGHT_RED);
+            return;
+        }
+        List<List<List<Integer>>> parts = playerShipParts.get(playerNickname);
+        if (parts == null || parts.isEmpty()) {
+            buffer.writeString(2, startY, "No ship parts available", TUIRenderer.COLOR_BRIGHT_RED);
+            return;
+        }
+        int bufferWidth = buffer.getWidth();
+        int currentY = startY;
+
+        String headerText = "🔥 SHIP DIVISION - Choose which part to keep! 🔥";
+        int headerX = Math.max(0, (bufferWidth - getVisualWidth(headerText)) / 2);
+        buffer.writeString(headerX, currentY++, headerText, TUIRenderer.COLOR_BRIGHT_YELLOW);
+
+        String partsInfo = "Your ship has been divided into " + parts.size() + " parts. Use: choose part <index>";
+        int partsX = Math.max(0, (bufferWidth - getVisualWidth(partsInfo)) / 2);
+        buffer.writeString(partsX, currentY++, partsInfo, TUIRenderer.COLOR_BRIGHT_CYAN);
+        currentY++;
+        // Colori per le parti
+        String[] partColors = {
+                TUIRenderer.COLOR_BRIGHT_RED,
+                TUIRenderer.COLOR_BRIGHT_GREEN,
+                TUIRenderer.COLOR_BRIGHT_BLUE,
+                TUIRenderer.COLOR_BRIGHT_PURPLE,
+                TUIRenderer.COLOR_BRIGHT_YELLOW,
+                TUIRenderer.COLOR_BRIGHT_CYAN
+        };
+        // Renderizza la nave estesa con le parti evidenziate, centrata
+        String shipTitle = "🚀 Your Ship with highlighted parts:";
+        int shipTitleX = Math.max(0, (bufferWidth - getVisualWidth(shipTitle)) / 2);
+        buffer.writeString(shipTitleX, currentY++, shipTitle, TUIRenderer.COLOR_BRIGHT_BLUE);
+        // Ottieni la nave del giocatore
+        Ship playerShip = player.getShip();
+        if (playerShip == null) {
+            buffer.writeString(4, currentY++, "❌ Ship not available", TUIRenderer.COLOR_RED);
+            return;
+        }
+        Component[][] matrix = playerShip.getShipMatrix();
+        if (matrix == null) {
+            buffer.writeString(4, currentY++, "❌ Ship matrix not available", TUIRenderer.COLOR_RED);
+            return;
+        }
+        // Mappa delle posizioni alle parti
+        Map<String, Integer> positionToPartMap = new HashMap<>();
+        for (int partIndex = 0; partIndex < parts.size(); partIndex++) {
+            List<List<Integer>> part = parts.get(partIndex);
+            for (List<Integer> position : part) {
+                if (position.size() >= 2) {
+                    String posKey = position.get(0) + "," + position.get(1);
+                    positionToPartMap.put(posKey, partIndex);
+                }
+            }
+        }
+        // Renderizza la nave centrata
+        ShipTUIView shipTUIView = new ShipTUIView(player.getShip());
+        String[] fullShipLines = shipTUIView.renderShip().split("\n");
+        int naveMaxWidth = 0;
+        for (String l : fullShipLines) naveMaxWidth = Math.max(naveMaxWidth, getVisualWidth(l));
+        int naveStartX = Math.max(0, (bufferWidth - naveMaxWidth) / 2);
+        for (int lineIndex = 0; lineIndex < fullShipLines.length && (currentY + lineIndex) < maxY; lineIndex++) {
+            String line = fullShipLines[lineIndex];
+            int y = currentY + lineIndex;
+            // Colorazione delle parti
+            boolean isComponentRow = lineIndex > 0;
+            if (isComponentRow && matrix != null) {
+                int matrixRow = 5 + ((lineIndex - 1) / 3);
+                if (matrixRow >= 5 && matrixRow <= 9) {
+                    renderLineWithColorsCentered(buffer, naveStartX, y, line, matrixRow, positionToPartMap, partColors, naveMaxWidth);
+                } else {
+                    buffer.writeString(naveStartX, y, line, TUIRenderer.COLOR_WHITE);
+                }
+            } else {
+                buffer.writeString(naveStartX, y, line, TUIRenderer.COLOR_WHITE);
+            }
+        }
+        currentY += fullShipLines.length;
+        currentY++;
+
+        if (currentY < maxY - 8) {
+            String detailsTitle = "📊 Ship Details:";
+            int detailsTitleX = Math.max(0, (bufferWidth - getVisualWidth(detailsTitle)) / 2);
+            buffer.writeString(detailsTitleX, currentY++, detailsTitle, TUIRenderer.COLOR_BRIGHT_YELLOW);
+            ShipTUIView tempShipView = new ShipTUIView(playerShip);
+            String details = tempShipView.renderCompactShipDetails();
+            String[] detailLines = details.split("\n");
+            for (String line : detailLines) {
+                if (currentY < maxY && !line.trim().isEmpty()) {
+                    int dx = Math.max(0, (bufferWidth - getVisualWidth(line)) / 2);
+                    buffer.writeString(dx, currentY++, line, TUIRenderer.COLOR_WHITE);
+                }
+            }
+        }
+        currentY++;
+
+        if (currentY < maxY - parts.size() - 2) {
+            String legendTitle = "🎨 Parts Legend:";
+            int legendTitleX = Math.max(0, (bufferWidth - getVisualWidth(legendTitle)) / 2);
+            buffer.writeString(legendTitleX, currentY++, legendTitle, TUIRenderer.COLOR_BRIGHT_WHITE);
+            for (int i = 0; i < parts.size(); i++) {
+                String partInfo = "  Part " + i + ": " + parts.get(i).size() + " components";
+                String colorToUse = (i < partColors.length) ? partColors[i] : TUIRenderer.COLOR_WHITE;
+                int px = Math.max(0, (bufferWidth - getVisualWidth(partInfo)) / 2);
+                if (currentY < maxY) {
+                    buffer.writeString(px, currentY++, partInfo, colorToUse);
+                }
+            }
+        }
+    }
+
+    private int getVisualWidth(String text) {
+        if (text == null) return 0;
+
+        int width = 0;
+        for (int i = 0; i < text.length(); ) {
+            int codePoint = text.codePointAt(i);
+            if (isWideCharacter(codePoint)) {
+                width += 2;
+            } else {
+                width += 1;
+            }
+            i += Character.charCount(codePoint);
+        }
+        return width;
+    }
+
+    private boolean isWideCharacter(int codePoint) {
+        return (codePoint >= 0x1F300 && codePoint <= 0x1F9FF) ||
+                (codePoint >= 0x1F600 && codePoint <= 0x1F64F) ||
+                (codePoint >= 0x2600 && codePoint <= 0x26FF) ||
+                (codePoint >= 0x2700 && codePoint <= 0x27BF) ||
+                (codePoint >= 0xFE00 && codePoint <= 0xFE0F) ||
+                (codePoint >= 0x1F1E6 && codePoint <= 0x1F1FF);
+    }
+
+    private void renderLineWithColorsCentered(TUIScreenBuffer buffer, int naveStartX, int y, String line, int matrixRow, Map<String, Integer> positionToPartMap, String[] partColors, int naveMaxWidth) {
+        for (int i = 0; i < line.length(); i++) {
+            char c = line.charAt(i);
+            String color = TUIRenderer.COLOR_WHITE;
+            if (i >= 4) {
+                int adjustedIndex = i - 4;
+                int matrixCol = 4 + (adjustedIndex / 5);
+                if (matrixCol >= 4 && matrixCol <= 10) {
+                    String posKey = matrixRow + "," + matrixCol;
+                    if (positionToPartMap.containsKey(posKey)) {
+                        int partIndex = positionToPartMap.get(posKey);
+                        if (partIndex < partColors.length) {
+                            color = partColors[partIndex];
+                        }
+                    }
+                }
+            }
+            buffer.writeString(naveStartX + i, y, String.valueOf(c), color);
         }
     }
 
     public String renderAvailableCommands() {
         return """
+                throw dices                 - Throw the dices
                 choose part ship <index>    - Choose which ship part to lose
-                activate <row> <col>        - Activate shield with battery at position
-                pass                        - Take meteor damage (don't use shield)
-                ready                       - Confirm your choice
+                activate <row> <col>        - Use shield using battery component at: (row, col)
+                pass                        - Take meteor damage instead of using shield
+                ready                       - Confirm you're ready to continue
                 quit                        - Exit the game
                 """;
     }
 
     @Override
     public String getStateTitle() {
-        return "☄️ DEFEND SMALL METEOR - Protect your ship! ☄️";
+        return "☄️ DEFEND SMALL METEOR ☄️";
     }
 }

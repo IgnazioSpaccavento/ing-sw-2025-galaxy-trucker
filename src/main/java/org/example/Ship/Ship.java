@@ -2,6 +2,7 @@ package org.example.Ship;
 
 import java.awt.Color;
 import java.awt.Point;
+import java.beans.ConstructorProperties;
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
 import java.util.ArrayDeque;
@@ -28,6 +29,8 @@ import static org.example.EnumerationType.ConnectionType.FUNCTION;
 import static org.example.EnumerationType.ConnectionType.SINGLE;
 import static org.example.EnumerationType.ConnectionType.SMOOTH;
 import static org.example.EnumerationType.ConnectionType.UNIVERSAL;
+
+import org.example.EnumerationType.ConnectionType;
 import org.example.EnumerationType.Direction;
 
 public abstract class Ship{
@@ -469,16 +472,12 @@ public abstract class Ship{
 
     public Point getVulnerableComponent(int dices, Direction direction) {
 
-        List<MutablePair<Component, Point>> notPlaceableList = this.getComponentType(NotPlaceble.class);
-        List<MutablePair<Component, Point>> emptyList = this.getComponentType(Empty.class);
-
         switch (direction) {
             case FRONT:
                 for (int row = 0; row < shipMatrix.length; row++) {
                     if (dices >= 0 && dices < shipMatrix[row].length) {
                         Point currentPoint = new Point(row, dices);
-                        boolean isAComponent = isEmptyOrIsNotPlaceable(currentPoint, notPlaceableList, emptyList);
-                        if (!isAComponent) {
+                        if (shipMatrix[row][dices] != null && shipMatrix[row][dices].getId() != -2 && shipMatrix[row][dices].getId() != -1) {
                             return currentPoint;
                         }
                     }
@@ -489,8 +488,8 @@ public abstract class Ship{
                 for (int row = shipMatrix.length - 1; row >= 0; row--) {
                     if (dices >= 0 && dices < shipMatrix[row].length) {
                         Point currentPoint = new Point(row, dices);
-                        boolean isAComponent = isEmptyOrIsNotPlaceable(currentPoint, notPlaceableList, emptyList);
-                        if (!isAComponent) {
+                        System.out.println (currentPoint.x + " " + currentPoint.y);
+                        if (shipMatrix[row][dices] != null && shipMatrix[row][dices].getId() != -2 && shipMatrix[row][dices].getId() != -1) {
                             return currentPoint;
                         }
                     }
@@ -501,8 +500,7 @@ public abstract class Ship{
                 if (dices >= 0 && dices < shipMatrix.length) {
                     for (int col = 0; col < shipMatrix[dices].length; col++) {
                         Point currentPoint = new Point(dices, col);
-                        boolean isAComponent = isEmptyOrIsNotPlaceable(currentPoint, notPlaceableList, emptyList);
-                        if (!isAComponent) {
+                        if (shipMatrix[dices][col] != null && shipMatrix[dices][col].getId() != -2 && shipMatrix[dices][col].getId() != -1) {
                             return currentPoint;
                         }
                     }
@@ -513,8 +511,7 @@ public abstract class Ship{
                 if (dices >= 0 && dices < shipMatrix.length) {
                     for (int col = shipMatrix[dices].length - 1; col >= 0; col--) {
                         Point currentPoint = new Point(dices, col);
-                        boolean isAComponent = isEmptyOrIsNotPlaceable(currentPoint, notPlaceableList, emptyList);
-                        if (!isAComponent) {
+                        if (shipMatrix[dices][col] != null && shipMatrix[dices][col].getId() != -2 && shipMatrix[dices][col].getId() != -1) {
                             return currentPoint;
                         }
                     }
@@ -522,31 +519,6 @@ public abstract class Ship{
                 break;
         }
         return null;
-    }
-
-    private boolean isEmptyOrIsNotPlaceable(Point currentPoint, List<MutablePair<Component, Point>> notPlaceableList, List<MutablePair<Component, Point>> emptyList) {
-        boolean isAComponent = false;
-        Component component = this.getComponent(currentPoint.x, currentPoint.y);
-        if (component == null) {
-            return false;
-        }
-
-        for (MutablePair<Component, Point> pair : notPlaceableList) {
-            if (pair.getValue().equals(currentPoint)) {
-                isAComponent = true;
-                break;
-            }
-        }
-
-        if (!isAComponent) {
-            for (MutablePair<Component, Point> pair : emptyList) {
-                if (pair.getValue().equals(currentPoint)) {
-                    isAComponent = true;
-                    break;
-                }
-            }
-        }
-        return isAComponent;
     }
 
     public boolean isCabine(int x, int y){
@@ -562,41 +534,24 @@ public abstract class Ship{
         for (int i = 0; i < 11; i++) {
             for (int j = 0; j < 11; j++) {
                 Component currentComponent = shipMatrix[i][j];
-                if (currentComponent == null) {
+                if (currentComponent == null || currentComponent.getId() == -1 || currentComponent.getId() == -2) {
                     continue; // Salta se il componente corrente è null
                 }
                 
-                if (i != 10) {
-                    Component adjacentComponent = shipMatrix[i + 1][j];
-                    if (adjacentComponent != null && 
-                        ((adjacentComponent.getId() == -1) || (adjacentComponent.getId() == -2)) &&
-                        (currentComponent.getRight().equals(UNIVERSAL) || currentComponent.getRight().equals(SINGLE) || currentComponent.getRight().equals(DOUBLE))) {
-                        numExposed++;
-                    }
+                if(currentComponent.getRight() != ConnectionType.SMOOTH && currentComponent.getRight() != FUNCTION && (shipMatrix[i][j + 1].getId() == -2 || shipMatrix[i][j + 1].getId() == -1)) {
+                    numExposed++;
                 }
-                if (i != 0) {
-                    Component adjacentComponent = shipMatrix[i - 1][j];
-                    if (adjacentComponent != null && 
-                        ((adjacentComponent.getId() == -1) || (adjacentComponent.getId() == -2)) &&
-                        (currentComponent.getLeft().equals(UNIVERSAL) || currentComponent.getLeft().equals(SINGLE) || currentComponent.getLeft().equals(DOUBLE))) {
-                        numExposed++;
-                    }
+
+                if(currentComponent.getLeft() != ConnectionType.SMOOTH && currentComponent.getLeft() != FUNCTION && (shipMatrix[i][j - 1].getId() == -2 || shipMatrix[i][j - 1].getId() == -1)) {
+                    numExposed++;
                 }
-                if (j != 10) {
-                    Component adjacentComponent = shipMatrix[i][j + 1];
-                    if (adjacentComponent != null && 
-                        ((adjacentComponent.getId() == -1) || (adjacentComponent.getId() == -2)) &&
-                        (currentComponent.getFront().equals(UNIVERSAL) || currentComponent.getFront().equals(SINGLE) || currentComponent.getFront().equals(DOUBLE))) {
-                        numExposed++;
-                    }
+
+                if(currentComponent.getBack() != ConnectionType.SMOOTH  && currentComponent.getBack() != FUNCTION && currentComponent.getRight() != FUNCTION&& (shipMatrix[i + 1][j].getId() == -2 || shipMatrix[i + 1][j].getId() == -1)) {
+                    numExposed++;
                 }
-                if (j != 0) {
-                    Component adjacentComponent = shipMatrix[i][j - 1];
-                    if (adjacentComponent != null && 
-                        ((adjacentComponent.getId() == -1) || (adjacentComponent.getId() == -2)) &&
-                        (currentComponent.getBack().equals(UNIVERSAL) || currentComponent.getBack().equals(SINGLE) || currentComponent.getBack().equals(DOUBLE))) {
-                        numExposed++;
-                    }
+
+                if(currentComponent.getFront() != ConnectionType.SMOOTH  && currentComponent.getFront() != FUNCTION&& (shipMatrix[i - 1][j].getId() == -2 || shipMatrix[i - 1][j].getId() == -1)) {
+                    numExposed++;
                 }
             }
         }

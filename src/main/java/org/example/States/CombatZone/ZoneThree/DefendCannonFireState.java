@@ -2,8 +2,6 @@ package org.example.States.CombatZone.ZoneThree;
 
 import java.awt.Color;
 import java.awt.Point;
-import java.beans.PropertyChangeListener;
-import java.beans.PropertyChangeSupport;
 import java.util.List;
 import java.util.Random;
 import java.util.ArrayList;
@@ -29,7 +27,6 @@ import org.example.Player;
 import org.example.States.CombatZone.CombatZoneState;
 
 public class DefendCannonFireState extends CombatZoneState {
-    private final PropertyChangeSupport support = new PropertyChangeSupport(this);
     private final Player playerWeak;
     private final List<CannonFire> cannonFireList;
     private CannonFire current;
@@ -44,10 +41,6 @@ public class DefendCannonFireState extends CombatZoneState {
         cannonFireList = card.getCannonFire();
         current = cannonFireList.getFirst();
         dices = -1;
-    }
-
-    public void addPropertyChangeListener(PropertyChangeListener listener) {
-        support.addPropertyChangeListener(listener);
     }
 
     @Override
@@ -70,7 +63,6 @@ public class DefendCannonFireState extends CombatZoneState {
             snapshot.setReadyPlayers(getReadyPlayersNicknames());
             snapshot.setPlayerCannonPowers(getPlayerCannonPowersMap());
 
-            // --- SERIALIZZO TUTTO IL NECESSARIO PER LA TUI ---
             snapshot.setWeakPlayer(playerWeak != null ? playerWeak.getNickname() : null);
             snapshot.setDices(dices);
             snapshot.setChooseShipPart(chooseShipPart);
@@ -78,14 +70,11 @@ public class DefendCannonFireState extends CombatZoneState {
             if (current != null) {
                 snapshot.setCurrentCannonFireDirection(current.getDirection().getDirection());
                 snapshot.setCurrentCannonFireDimension(current.getDimension().getDim());
-            } else {
-                snapshot.setCurrentCannonFireDirection(null);
-                snapshot.setCurrentCannonFireDimension(null);
             }
-            snapshot.setCanUseShield(canUseShield());
-            snapshot.setNeedsDiceThrow(needsDiceThrow());
-            // isPlayerTurn va calcolato lato client, ma se vuoi puoi serializzare qui per il playerWeak
-            snapshot.setIsPlayerTurn(false); // default, il client lo può calcolare meglio
+//            snapshot.setCanUseShield(canUseShield());
+//            snapshot.setNeedsDiceThrow(needsDiceThrow());
+
+            snapshot.setIsPlayerTurn(false);
         } catch (Exception e) {
             System.err.println("Error popolating DefendCannonFireState snapshot: " + e.getMessage());
         }
@@ -127,7 +116,6 @@ public class DefendCannonFireState extends CombatZoneState {
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "activateShield");
-        support.firePropertyChange("shieldActivated", null, batteryComponent);
     }
 
     @Override
@@ -152,14 +140,14 @@ public class DefendCannonFireState extends CombatZoneState {
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "throwDicesDefense");
-        support.firePropertyChange("dicesThrown", null, dices);
     }
 
     private void nextCannonFire() {
         while(current.getDimension() == Dimension.BIG || !hasShield()){
             Point p = playerWeak.getShip().getVulnerableComponent(dices, current.getDirection());
+            System.out.println("Da colpire: " + p.x + " " + p.y);
             if(p != null){
-                if(playerWeak.getShip().getComponent(p.x, p.y).getConnectionType(current.getDirection())!= ConnectionType.SMOOTH || current.getDimension() == Dimension.BIG){
+                if(playerWeak.getShip().getComponent(p.x, p.y).getConnectionType(current.getDirection()) != ConnectionType.SMOOTH || current.getDimension() == Dimension.BIG){
                     shipPart = playerWeak.getShip().loseComponent(p.x, p.y);
                     if (shipPart != null) {
                         chooseShipPart = true;
@@ -224,40 +212,6 @@ public class DefendCannonFireState extends CombatZoneState {
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "chooseShipPart");
-        support.firePropertyChange("shipPartChosen", null, choice);
-    }
-
-    // Metodi pubblici per permettere alla View di ottenere informazioni sullo stato
-    public Player getPlayerWeak() {
-        return playerWeak;
-    }
-
-    public boolean isPlayerTurn(Player player) {
-        return playerWeak.equals(player);
-    }
-
-    public List<CannonFire> getCannonFireList() {
-        return cannonFireList;
-    }
-
-    public CannonFire getCurrentCannonFire() {
-        return current;
-    }
-
-    public int getDices() {
-        return dices;
-    }
-
-    public boolean isChooseShipPart() {
-        return chooseShipPart;
-    }
-
-    public List<List<Point>> getShipPart() {
-        return shipPart;
-    }
-
-    public int getRemainingCannonFires() {
-        return cannonFireList.size();
     }
 
     public boolean canUseShield() {
@@ -266,10 +220,6 @@ public class DefendCannonFireState extends CombatZoneState {
 
     public boolean needsDiceThrow() {
         return dices == -1 && !chooseShipPart && !cannonFireList.isEmpty();
-    }
-
-    public CombatZone getCard() {
-        return card;
     }
 
     @Override
@@ -314,11 +264,6 @@ public class DefendCannonFireState extends CombatZoneState {
 
     @Override
     public void choosePlanet(Player player, int indexOfPlanet) {
-        throw new IllegalStateException("Wrong State");
-    }
-
-    @Override
-    public void chooseToAttack(Player player, boolean choice) {
         throw new IllegalStateException("Wrong State");
     }
 

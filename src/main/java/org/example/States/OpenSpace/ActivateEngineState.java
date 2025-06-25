@@ -1,8 +1,6 @@
 package org.example.States.OpenSpace;
 
 import java.awt.Color;
-import java.beans.PropertyChangeListener;
-import java.beans.PropertyChangeSupport;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -15,7 +13,6 @@ import org.example.Components.CargoHold;
 import org.example.Components.DoubleCannon;
 import org.example.Components.DoubleEngine;
 import org.example.DataStructures.MutablePair;
-import org.example.EnumerationType.ConnectionType;
 import org.example.Game;
 import org.example.Network.DTO.AdventureCardData;
 import org.example.Network.DTO.GameStateSnapshot;
@@ -23,7 +20,6 @@ import org.example.Network.DTO.AdventureCardDataFactory;
 import org.example.Player;
 
 public class ActivateEngineState extends OpenSpaceState{
-    private final PropertyChangeSupport support = new PropertyChangeSupport(this);
     private final OpenSpace card;
     private final HashMap<Player, List<MutablePair<BatteryComponent, Integer>>> battery;
     private final HashMap<Player, List<DoubleEngine>> engine;
@@ -42,28 +38,7 @@ public class ActivateEngineState extends OpenSpaceState{
             power.put(player, player.getShip().getSingleEngineStrength());
             engine.put(player, new ArrayList<>());
             battery.put(player, new ArrayList<>());
-            if(player.getShip().getComponentType(DoubleEngine.class).isEmpty()){
-                if (power.get(player) > 0) {
-                    power.put(player, power.get(player) + player.getShip().getBrownAlien());
-                } else {
-                    card.addEliminatedPlayer(player);
-                }
-                ready.add(player);
-            }
         }
-
-        if(ready.size() == game.getRanking().size()){
-            List<Integer> steps = new ArrayList<>();
-            for(int i = 0; i < game.getRanking().size(); i++) {
-                steps.add(power.get(game.getRanking().get(i).getKey()));
-            }
-            game.stepForwardGroup(steps);
-            card.nextState();
-        }
-    }
-
-    public void addPropertyChangeListener(PropertyChangeListener listener, BatteryComponent battery) {
-        support.addPropertyChangeListener(listener);
     }
 
     @Override
@@ -91,7 +66,6 @@ public class ActivateEngineState extends OpenSpaceState{
             game.notifyAllViews("playerAction", player.getNickname(), "chooseDoubleEngine", "Engine selection updated");
         });
         game.forceSnapshotUpdate(player.getNickname(), "chooseDoubleEngine");
-        support.firePropertyChange("engineSelectionChanged", null, new Object[]{player, engineComponent});
     }
 
     @Override
@@ -119,7 +93,6 @@ public class ActivateEngineState extends OpenSpaceState{
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "chooseBattery");
-        support.firePropertyChange("batterySelectionChanged", null, new Object[]{player, batteryComponent});
     }
 
     @Override
@@ -137,12 +110,14 @@ public class ActivateEngineState extends OpenSpaceState{
         game.processPlayerAction(player.getNickname(), "readyEngineActivation", () -> {
             if (power.get(player) > 0) {
                 power.put(player, power.get(player) + player.getShip().getBrownAlien());
+            } else {
+                card.addEliminatedPlayer(player);
             }
             ready.add(player);
 
             game.fireTuiMessage(player.getNickname() + " is ready with engine power: " + power.get(player));
-            game.notifyAllViews("playerAction", player.getNickname(), "readyEngineActivation",
-                    player.getNickname() + " ready with power " + power.get(player));
+
+            game.notifyAllViews("playerAction", player.getNickname(), "readyEngineActivation", player.getNickname() + " ready with power " + power.get(player));
 
             if (ready.size() == game.getRanking().size()) {
                 finishEngineActivation();
@@ -150,7 +125,6 @@ public class ActivateEngineState extends OpenSpaceState{
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "readyEngineActivation");
-        support.firePropertyChange("playerReady", null, player);
     }
 
     private void finishEngineActivation() {
@@ -181,6 +155,12 @@ public class ActivateEngineState extends OpenSpaceState{
             }
 
             snapshot.setEnginePowerMap(power);
+            List<String> eliminated = new ArrayList<>();
+            assert card != null;
+            for(Player p : card.getEliminatedPlayers()){
+                eliminated.add(p.getNickname());
+            }
+            snapshot.setEliminatedPlayers(eliminated);
 
         } catch (Exception e) {
             System.err.println("Error populating ActivateEngineState snapshot: " + e.getMessage());
@@ -252,9 +232,6 @@ public class ActivateEngineState extends OpenSpaceState{
 
     @Override
     public void choosePlanet(Player player, int indexOfPlanet) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void chooseToAttack(Player player, boolean choice) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public AdventureCard drawCard(Player player) {throw new IllegalStateException("Wrong State");}

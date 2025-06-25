@@ -131,7 +131,6 @@ class RemoveAstronautStateTest {
         assertThrows(IllegalStateException.class, () -> state.chooseBattery(player1, null));
         assertThrows(IllegalStateException.class, () -> state.chooseDoubleEngine(player1, null));
         assertThrows(IllegalStateException.class, () -> state.choosePlanet(player1, 1));
-        assertThrows(IllegalStateException.class, () -> state.chooseToAttack(player1, true));
         assertThrows(IllegalStateException.class, () -> state.declareDoubleCannon(player1, null));
         assertThrows(IllegalStateException.class, () -> state.drawCard(player1));
         assertThrows(IllegalStateException.class, () -> state.finishShip(player1, 0));
@@ -152,5 +151,14 @@ class RemoveAstronautStateTest {
         assertThrows(IllegalStateException.class, () -> state.viewShip(player1, ""));
         assertThrows(IllegalStateException.class, () -> state.hideEnemyShip(player1));
         assertThrows(IllegalStateException.class, () -> state.leaveDeck(player1));
+    }
+
+    @Test
+    void testPopulateStateSnapshot() {
+        org.example.Network.DTO.GameStateSnapshot snapshot = new org.example.Network.DTO.GameStateSnapshot();
+        state.populateStateSnapshot(snapshot);
+
+        assertNotNull(snapshot.getAbandonedShipCard());
+        assertNotNull(snapshot.getTimestamp());
     }
 }

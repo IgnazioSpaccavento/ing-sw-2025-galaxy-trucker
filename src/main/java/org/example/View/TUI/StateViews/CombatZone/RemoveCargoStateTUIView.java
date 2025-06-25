@@ -1,24 +1,24 @@
-package org.example.View.TUI.StateViews;
-
-import org.example.Game;
-import org.example.Network.DTO.GameStateSnapshot;
-import org.example.Network.DTO.AdventureCardData;
-import org.example.Player;
-import org.example.States.CombatZone.ZoneTwo.RemoveCargoState;
-import org.example.View.TUI.ShipTUIView;
-import org.example.View.TUI.TUIRenderer;
-import org.example.View.TUI.TUIScreenBuffer;
-import org.example.View.TUI.AdventureCardViews.CombatZoneTUIView;
-import org.example.AdventureCard.CombatZone;
-import org.example.Components.BatteryComponent;
-import org.example.Components.CargoHold;
-import org.example.Components.Component;
-import org.example.DataStructures.MutablePair;
+package org.example.View.TUI.StateViews.CombatZone;
 
 import java.awt.Color;
 import java.awt.Point;
 import java.util.HashMap;
 import java.util.List;
+
+import org.example.AdventureCard.CombatZone;
+import org.example.Components.BatteryComponent;
+import org.example.Components.CargoHold;
+import org.example.Components.Component;
+import org.example.DataStructures.MutablePair;
+import org.example.Game;
+import org.example.Network.DTO.GameStateSnapshot;
+import org.example.Player;
+import org.example.States.CombatZone.ZoneTwo.RemoveCargoState;
+import org.example.View.TUI.AdventureCardViews.CombatZoneTUIView;
+import org.example.View.TUI.ShipTUIView;
+import org.example.View.TUI.StateViews.StateTUIView;
+import org.example.View.TUI.TUIRenderer;
+import org.example.View.TUI.TUIScreenBuffer;
 
 public class RemoveCargoStateTUIView implements StateTUIView {
     private Game game;
@@ -40,12 +40,13 @@ public class RemoveCargoStateTUIView implements StateTUIView {
         int maxY = startY + maxHeight - 5;
         int screenWidth = buffer.getWidth();
 
-        // Colonna sinistra
+        // Colonna sinistra - Navi
         int leftCol = startX;
         int y = currentY;
         buffer.writeString(leftCol, y++, getStateTitle(), TUIRenderer.COLOR_BRIGHT_YELLOW);
         y++;
 
+        // Nave del giocatore
         buffer.writeString(leftCol, y++, player.getNickname() + "'s Ship (You)", TUIRenderer.COLOR_BRIGHT_GREEN);
         ShipTUIView playerShipView = new ShipTUIView(player.getShip());
         String[] playerShipArt = playerShipView.renderShip().split("\\r?\\n");
@@ -55,6 +56,7 @@ public class RemoveCargoStateTUIView implements StateTUIView {
         }
         y++;
 
+        // Navi nemiche
         buffer.writeString(leftCol, y++, "--- Enemy Ships ---", TUIRenderer.COLOR_BRIGHT_RED);
         List<Player> enemies = game.getPlayers().stream()
                 .filter(p -> !p.getNickname().equals(player.getNickname()))
@@ -71,6 +73,7 @@ public class RemoveCargoStateTUIView implements StateTUIView {
             y++;
         }
 
+        // Dettagli nave
         buffer.writeString(leftCol, y++, "--- Ship Details ---", TUIRenderer.COLOR_BRIGHT_CYAN);
         String[] details = playerShipView.renderCompactShipDetails().split("\\r?\\n");
         for (String line : details) {
@@ -78,48 +81,50 @@ public class RemoveCargoStateTUIView implements StateTUIView {
             buffer.writeString(leftCol, y++, line, TUIRenderer.COLOR_BRIGHT_WHITE);
         }
 
-        // Colonna destra
-        int rightCol = screenWidth / 2 + 2;
-        int ry = startY + 1;
-
+        // --- STAMPA CARTA COMBAT ZONE ---
+        CombatZone combatZoneCard = null;
         RemoveCargoState cargoState = null;
-        if(game != null && game.getCurrState() instanceof RemoveCargoState)
+        if(game != null && game.getCurrState() instanceof RemoveCargoState) {
             cargoState = (RemoveCargoState) game.getCurrState();
-
-        // Carta Combat Zone
-        if (gameSnapshot != null && gameSnapshot.getCombatZoneCard() != null) {
-            // Verify we're in the correct state
-            if (!"RemoveCargoState".equals(gameSnapshot.getStateName())) {
-                buffer.writeString(rightCol, ry++, "⚠️ Wrong state: " + gameSnapshot.getStateName(), TUIRenderer.COLOR_RED);
-                ry++;
-                return;
+            if (cargoState.getCard() != null) {
+                combatZoneCard = cargoState.getCard();
             }
+        }
+        int cardCol = leftCol + 30; // posizione a destra della nave
+        int cardY = startY + 1;
+        if (combatZoneCard != null) {
+            CombatZoneTUIView cardView = new CombatZoneTUIView();
+            String cardArt = cardView.renderCard(combatZoneCard);
+            String[] cardLines = cardArt.split("\\r?\\n");
+            for (String line : cardLines) {
+                if(cardY >= maxY) break;
+                buffer.writeString(cardCol, cardY++, line, TUIRenderer.COLOR_BRIGHT_RED);
+            }
+        }
 
-            int cardHeight = renderCardFromSnapshot(buffer, rightCol, ry, maxY);
-            ry += cardHeight;
-        }
-        else if (cargoState != null && cargoState.getCard() != null) {
-            renderCardFromState(buffer, rightCol, ry, maxY, cargoState.getCard());
-            ry += 12;
-        }
+        // Dopo la carta, stampa aggiornamenti di stato e comandi disponibili
+        int infoCol = cardCol + 32;
+        int infoY = startY + 1;
 
         // Comandi disponibili
-        buffer.writeString(rightCol, ry++, "\uD83D\uDCA1 Available Commands:", TUIRenderer.COLOR_BRIGHT_CYAN);
+        infoY++;
+        buffer.writeString(infoCol, infoY++, "💡 Available Commands:", TUIRenderer.COLOR_BRIGHT_CYAN);
         String[] commands = renderAvailableCommands().split("\\r?\\n");
         for (String command : commands) {
             if (!command.trim().isEmpty()) {
-                buffer.writeString(rightCol + 2, ry++, command.trim(), TUIRenderer.COLOR_GREEN);
+                buffer.writeString(infoCol + 2, infoY++, command.trim(), TUIRenderer.COLOR_GREEN);
             }
         }
-        ry++;
+        infoY++;
 
+        // Stato attuale
         if (cargoState != null) {
             String statusMsg = getCargoRemovalStatusMessage(cargoState, player);
             if (!statusMsg.isEmpty()) {
-                buffer.writeString(rightCol, ry++, statusMsg, TUIRenderer.COLOR_BRIGHT_CYAN);
-                ry++;
+                buffer.writeString(infoCol, infoY++, statusMsg, TUIRenderer.COLOR_BRIGHT_CYAN);
+                infoY++;
             }
-            ry = renderCargoRemovalInfo(buffer, rightCol, ry, maxY, cargoState, player);
+            infoY = renderCargoRemovalInfo(buffer, infoCol, infoY, maxY, cargoState, player);
         }
     }
 
@@ -321,46 +326,19 @@ public class RemoveCargoStateTUIView implements StateTUIView {
         return TUIRenderer.COLOR_WHITE;
     }
 
-    private int renderCardFromSnapshot(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY) {
-        AdventureCardData cardData = gameSnapshot.getCombatZoneCard();
-        if (cardData != null && "CombatZone".equals(cardData.getCardType())) {
-            // Render basic combat zone info since we can't recreate the full card
-            buffer.writeString(cardStartX, cardStartY, "⚔️ COMBAT ZONE CARD ⚔️", TUIRenderer.COLOR_BRIGHT_RED);
-            buffer.writeString(cardStartX, cardStartY + 1, "Zone 2 Penalty Phase", TUIRenderer.COLOR_WHITE);
-            return 2;
-        }
-        return 0;
-    }
-
-    private void renderCardFromState(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY, CombatZone card) {
-        if(card != null){
-            try {
-                CombatZoneTUIView cardView = new CombatZoneTUIView();
-                String cardArt = cardView.renderCard(card);
-                String[] cardLines = cardArt.split("\\r?\\n");
-                for (int i = 0; i < cardLines.length && cardStartY + i < maxY; i++) {
-                    buffer.writeString(cardStartX, cardStartY + i, cardLines[i], TUIRenderer.COLOR_BRIGHT_RED);
-                }
-            } catch (Exception e) {
-                buffer.writeString(cardStartX, cardStartY, "⚔️ Combat Zone - Zone 2 Penalty", TUIRenderer.COLOR_BRIGHT_RED);
-            }
-        } else {
-            buffer.writeString(cardStartX, cardStartY, "⚔️ Combat Zone - Zone 2 Penalty", TUIRenderer.COLOR_BRIGHT_RED);
-        }
-    }
 
     public String renderAvailableCommands() {
         return """
-                quit - Exit the game
-                remove cargo <color> <hold_index> - Remove cargo from hold
-                add cargo <color> <hold_index> - Add cargo back to hold
-                remove battery <battery_name> - Select battery for removal
-                ready - Confirm penalty completion
+                quit                                - Exit the game
+                remove cargo <color> <row> <col>    - Remove cargo from hold
+                add cargo <color> <row> <col>       - Add cargo back to hold
+                remove battery <row> <col>          - Select battery for removal
+                ready                               - Finish
                 """;
     }
 
     @Override
     public String getStateTitle() {
-        return "💀 REMOVE CARGO - Zone 2 Combat Penalty! 💀";
+        return "📦 REMOVE CARGO 📦";
     }
 }

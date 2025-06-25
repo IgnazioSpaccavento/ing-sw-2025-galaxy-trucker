@@ -13,12 +13,14 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Stack;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import org.example.AdventureCard.AdventureCard;
 import org.example.Components.Component;
 import org.example.DataStructures.MutablePair;
 import org.example.GameStartHelpers.SetGame;
 import org.example.Network.Client.VirtualView;
+import org.example.States.EndGameState;
 import org.example.Network.DTO.GameStateSnapshot;
 import org.example.States.NoActionState;
 import org.example.States.ShipBuildingState;
@@ -38,7 +40,6 @@ public class Game {
     private int numPlayers;
     private final List<Player> eliminatedPlayers = new ArrayList<>();
     private boolean gameInitialized = false;
-    private boolean isInitializing = false;
 
     private final List<VirtualView> connectedViews = new ArrayList<>();
 
@@ -248,6 +249,7 @@ public class Game {
     }
 
     public void stepForward(Player player, int steps){
+        AtomicInteger cP = new AtomicInteger();
         processPlayerAction(player.getNickname(), "stepForward", () -> {
             int playerIndex = getPlayerIndex(player);
             for(int i = 0; i < steps; i++){
@@ -260,19 +262,15 @@ public class Game {
                         ranking.get(playerIndex).setValue(currentPosition);
                     }
                 }
+                cP.set(currentPosition);
             }
             ranking.sort(Comparator.comparing(MutablePair<Player, Integer>::getValue).reversed());
 
             int num = 18;
             if(level == 2) {num = 24;}
-            if (ranking.getFirst().getKey().equals(player)) {
-                for (int i = ranking.size() - 1; i > 0; i--) {
-                    if (ranking.getFirst().getValue() - ranking.get(i).getValue() >= num) {
-                        lostPlayer(player);
-                        ranking.remove(getPlayerIndex(player));
-                        break;
-                    }
-                }
+            if (cP.get() + steps > ranking.get(ranking.size() - 1).getValue() + num){
+                lostPlayer(player);
+                ranking.remove(getPlayerIndex(player));
             }
         });
     }
@@ -291,7 +289,10 @@ public class Game {
                 }
             }
         }
+
         ranking.sort(Comparator.comparing(MutablePair<Player, Integer>::getValue).reversed());
+
+        //devo fare il controllo anche qua se un bro è superato
 
         notifyAllViews("refresh");
     }
@@ -312,14 +313,9 @@ public class Game {
 
             int num = 18;
             if(level == 2) {num = 24;}
-            if (ranking.getLast().getKey().equals(player)) {
-                for (int i = 0; i < indexOfPlayer; i++) {
-                    if (ranking.get(i).getValue() - ranking.get(indexOfPlayer).getValue() >= num) {
-                        lostPlayer(player);
-                        ranking.remove(getPlayerIndex(player));
-                        break;
-                    }
-                }
+            if (newPosition + num < ranking.get(0).getValue()){
+                lostPlayer(player);
+                ranking.remove(getPlayerIndex(player));
             }
         });
     }
@@ -335,7 +331,7 @@ public class Game {
 
     public void setUpGame() {
         try {
-            SetGame setGame = new SetGame();
+            SetGame setGame = new SetGame(level);
             setGame.initializeGame(this);
         } catch (IOException | ParseException e) {
             System.err.println("Error during the initialization of the game: " + e.getMessage());
@@ -348,14 +344,6 @@ public class Game {
 
     public Color getFirstAvailableColor(){
         return this.colors.pop();
-    }
-
-    public Color getSpecificColor(Color color) {
-        if (colors.contains(color)) {
-            colors.remove(color);
-            return color;
-        }
-        return null;
     }
 
     public Player getMinAstronautPlayer() {
@@ -447,7 +435,7 @@ public class Game {
         return result;
     }
 
-    private List<Player> getPlayersBeautifulShip() {
+    public List<Player> getPlayersBeautifulShip() {
         List<Player> players = new ArrayList<>();
         for (MutablePair<Player, Integer> pair : ranking) {
             boolean flag = true;
@@ -467,12 +455,16 @@ public class Game {
         List<MutablePair<Player, Integer>> playersToRemove = new ArrayList<>();
         for (MutablePair<Player, Integer> pair : ranking) {
             Player player = pair.getKey();
+            System.out.println(player.getShip().getNumAstronaut());
             if (player.getShip().getNumAstronaut() == 0) {
                 lostPlayer(pair.getKey());
                 playersToRemove.add(pair);
             }
         }
         ranking.removeAll(playersToRemove);
+        if (ranking.isEmpty()) {
+            setNewGameState(new EndGameState(this));
+        }
     }
 
     public void lostPlayer(Player player) {
@@ -612,8 +604,6 @@ public class Game {
             forceSnapshotUpdate(playerNick, action);
 
         } catch (Exception e) {
-            System.err.println("Error processing action " + action +
-                    " for player " + playerNick + ": " + e.getMessage());
             notifyPlayerAction(playerNick, action, "Action failed: " + e.getMessage());
             throw e;
         }

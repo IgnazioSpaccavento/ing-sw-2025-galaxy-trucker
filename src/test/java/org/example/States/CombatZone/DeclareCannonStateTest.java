@@ -16,11 +16,10 @@ import org.example.EnumerationType.ConnectionType;
 import static org.example.EnumerationType.ConnectionType.FUNCTION;
 import static org.example.EnumerationType.ConnectionType.SMOOTH;
 import static org.example.EnumerationType.ConnectionType.UNIVERSAL;
+import static org.junit.jupiter.api.Assertions.*;
+
 import org.example.Game;
 import org.example.Player;
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -169,7 +168,6 @@ class DeclareCannonStateTest {
         assertThrows(IllegalStateException.class, () -> declareCannonState.addCargo(player1, Color.BLUE, new CargoHold(SMOOTH, SMOOTH, SMOOTH, UNIVERSAL, 1, false, 2)));
         assertThrows(IllegalStateException.class, () -> declareCannonState.chooseDoubleEngine(player1, new DoubleEngine(SMOOTH, SMOOTH, SMOOTH, FUNCTION, 1)));
         assertThrows(IllegalStateException.class, () -> declareCannonState.choosePlanet(player1, 0));
-        assertThrows(IllegalStateException.class, () -> declareCannonState.chooseToAttack(player1, true));
         assertThrows(IllegalStateException.class, () -> declareCannonState.drawCard(player1));
         assertThrows(IllegalStateException.class, () -> declareCannonState.finishShip(player1, 0));
         assertThrows(IllegalStateException.class, () -> declareCannonState.pass(player1));
@@ -182,5 +180,14 @@ class DeclareCannonStateTest {
         assertThrows(IllegalStateException.class, () -> declareCannonState.viewShip(player1, ""));
         assertThrows(IllegalStateException.class, () -> declareCannonState.hideEnemyShip(player1));
         assertThrows(IllegalStateException.class, () -> declareCannonState.leaveDeck(player1));
+    }
+
+    @Test
+    void testPopulateStateSnapshot() {
+        org.example.Network.DTO.GameStateSnapshot snapshot = new org.example.Network.DTO.GameStateSnapshot();
+        declareCannonState.populateStateSnapshot(snapshot);
+
+        assertNotNull(snapshot.getCombatZoneCard());
+        assertNotNull(snapshot.getTimestamp());
     }
 }

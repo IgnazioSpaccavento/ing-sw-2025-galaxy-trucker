@@ -1,0 +1,44 @@
+# UML DI ALTO LIVELLO - PROGETTO SOFTWARE
+
+## Componenti principali
+
+- **Client**
+  - GUI
+  - TUI
+  - Network (ClientHandler, DataConverter, ecc.)
+- **Server**
+  - Network (TCPServer, RMIServer, VirtualServer)
+  - GameController
+  - GameState
+  - Lobby
+- **Model**
+  - Ship, ShipOne, ShipTwo
+  - AdventureCard (AbandonedShip, Pirates, Smugglers, ecc.)
+  - Components (BatteryComponent, Cabine, CargoHold, ecc.)
+  - States (DrawCardState, DeclareCannonPowerState, ecc.)
+- **DTO/Network**
+  - GameStateSnapshot
+  - AdventureCardData
+  - ComponentData
+
+## Relazioni principali
+
+- **Client <-> Server**: comunicazione tramite Network/DTO (TCP/RMI)
+- **Server <-> Model**: GameController gestisce GameState e Model
+- **Client <-> Model**: tramite View (GUI/TUI) e snapshot ricevuti dal server
+
+## Protocollo di comunicazione (alto livello)
+
+1. **Connessione**: Client si connette al Server (TCP/RMI)
+2. **Scambio messaggi**: Client invia richieste (es. join, mossa, azione), Server risponde con snapshot aggiornati
+3. **Sincronizzazione**: Tutti i client ricevono aggiornamenti dello stato di gioco tramite DTO
+
+## Suggerimenti per Lucidchart
+- Crea un rettangolo per ogni macro-componente (Client, Server, Model, DTO)
+- Sotto-componenti come blocchi interni o note
+- Usa frecce per indicare le comunicazioni principali
+- Aggiungi una nota o una freccia per il protocollo (scambio messaggi, snapshot, ecc.)
+
+---
+
+**Questo schema è pronto da ricopiare in Lucidchart come diagramma a blocchi!**

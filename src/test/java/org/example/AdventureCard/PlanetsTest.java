@@ -35,7 +35,7 @@ class PlanetsTest {
 
     @Test
     void testGetCargoPlanet() {
-        List<HashMap<Color, Integer>> cargo = planet.getCargoPlanet();
+        List<Map<Color, Integer>> cargo = planet.getCargoPlanet();
         assertNotNull(cargo);
         assertEquals(1, cargo.size());
         assertEquals(2, cargo.getFirst().get(Color.RED));

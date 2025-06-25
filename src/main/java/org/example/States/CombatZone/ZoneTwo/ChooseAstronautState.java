@@ -1,21 +1,25 @@
 package org.example.States.CombatZone.ZoneTwo;
 
-import org.example.AdventureCard.AdventureCard;
-import org.example.AdventureCard.CombatZone;
-import org.example.Components.*;
-import org.example.DataStructures.MutablePair;
-import org.example.Game;
-import org.example.Network.DTO.AdventureCardData;
-import org.example.Network.DTO.GameStateSnapshot;
-import org.example.Network.DTO.AdventureCardDataFactory;
-import org.example.Player;
-import org.example.States.CombatZone.CombatZoneState;
-
-import java.awt.*;
+import java.awt.Color;
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+
+import org.example.AdventureCard.AdventureCard;
+import org.example.AdventureCard.CombatZone;
+import org.example.Components.BatteryComponent;
+import org.example.Components.Cabine;
+import org.example.Components.CargoHold;
+import org.example.Components.DoubleCannon;
+import org.example.Components.DoubleEngine;
+import org.example.Game;
+import org.example.Network.DTO.AdventureCardData;
+import org.example.Network.DTO.AdventureCardDataFactory;
+import org.example.Network.DTO.GameStateSnapshot;
+import org.example.Player;
+import org.example.States.CombatZone.CombatZoneState;
 
 public class ChooseAstronautState extends CombatZoneState {
     private final PropertyChangeSupport support = new PropertyChangeSupport(this);
@@ -41,18 +45,81 @@ public class ChooseAstronautState extends CombatZoneState {
 
     @Override
     public void populateStateSnapshot(GameStateSnapshot snapshot) {
-        long startTime = System.currentTimeMillis();
         try {
-            // Aggiorna il timestamp dello snapshot
-            snapshot.setTimestamp(startTime);
-
-            // Popola i dati della carta direttamente nel GameStateSnapshot
+            snapshot.setTimestamp(System.currentTimeMillis());
+            
+            System.out.println("[DEBUG] populateStateSnapshot called");
+            System.out.println("[DEBUG] astronautRemoved: " + astronautRemoved);
+            System.out.println("[DEBUG] tempAstronauts size: " + tempAstronauts.size());
+            
+            // Popola i dati della carta Combat Zone se presente
             if (card != null) {
                 AdventureCardData cardData = AdventureCardDataFactory.createAdventureCardData(card);
                 snapshot.setCombatZoneCard(cardData);
             }
+
+            // Imposta il giocatore debole
+            if (playerWeak != null) {
+                snapshot.setAstronautWeakPlayer(playerWeak.getNickname());
+            }
+
+            // Imposta il numero di astronauti da rimuovere
+            if (card != null) {
+                snapshot.setAstronautsToRemove(card.getNumZoneTwo());
+            }
+
+            // Imposta il numero di astronauti già rimossi
+            snapshot.setAstronautsRemoved(astronautRemoved);
+
+            // Converte le selezioni temporanee per il client
+            Map<String, Map<String, Integer>> tempSelectionsForClient = new HashMap<>();
+            Map<String, Integer> playerSelections = new HashMap<>();
+            
+            if (playerWeak != null && playerWeak.getShip() != null) {
+                // Ottieni tutte le cabine dalla nave del giocatore
+                List<org.example.DataStructures.MutablePair<org.example.Components.Component, java.awt.Point>> cabins = 
+                    playerWeak.getShip().getComponentType(org.example.Components.Cabine.class);
+                
+                for (Map.Entry<Cabine, Integer> entry : tempAstronauts.entrySet()) {
+                    Cabine cabin = entry.getKey();
+                    Integer selections = entry.getValue();
+                    
+                    // Trova le coordinate di questa cabina nella nave
+                    String coordinates = null;
+                    for (org.example.DataStructures.MutablePair<org.example.Components.Component, java.awt.Point> pair : cabins) {
+                        if (pair.getKey() == cabin) {
+                            java.awt.Point position = pair.getValue();
+                            coordinates = position.x + "," + position.y;
+                            break;
+                        }
+                    }
+                    
+                    if (coordinates != null) {
+                        playerSelections.put(coordinates, selections);
+                        System.out.println("[DEBUG] Added cabin at " + coordinates + " with " + selections + " selections");
+                    } else {
+                        // Fallback usando la rappresentazione della cabina
+                        String cabinKey = cabin.getClass().getSimpleName() + "@" + System.identityHashCode(cabin);
+                        playerSelections.put(cabinKey, selections);
+                        System.out.println("[DEBUG] Fallback: Added cabin " + cabinKey + " with " + selections + " selections");
+                    }
+                }
+            }
+            
+            tempSelectionsForClient.put(playerWeak != null ? playerWeak.getNickname() : "unknown", playerSelections);
+            snapshot.setTempAstronautSelections(tempSelectionsForClient);
+            
+            // Determina se si può finire la rimozione degli astronauti
+            boolean canFinish = astronautRemoved != null && card != null && 
+                               astronautRemoved.equals(card.getNumZoneTwo());
+            snapshot.setCanFinishAstronautRemoval(canFinish);
+            
+            System.out.println("[DEBUG] Snapshot populated - canFinish: " + canFinish);
+            System.out.println("[DEBUG] tempSelectionsForClient: " + tempSelectionsForClient);
+            
         } catch (Exception e) {
             System.err.println("Error populating ChooseAstronautState snapshot: " + e.getMessage());
+            e.printStackTrace();
         }
     }
 
@@ -85,7 +152,7 @@ public class ChooseAstronautState extends CombatZoneState {
     @Override
     public void chooseCabine(Player player, Cabine cabine) {
         if(!playerWeak.equals(player)) {
-            throw new IllegalArgumentException(player.getNickname() + " hasn't landed.");
+            throw new IllegalArgumentException(player.getNickname() + " hasn't penalties.");
         }
 
         game.processPlayerAction(player.getNickname(), "selectAstronaut", () -> {
@@ -202,11 +269,6 @@ public class ChooseAstronautState extends CombatZoneState {
 
     @Override
     public void choosePlanet(Player player, int indexOfPlanet) {
-        throw new IllegalStateException("Wrong State");
-    }
-
-    @Override
-    public void chooseToAttack(Player player, boolean choice) {
         throw new IllegalStateException("Wrong State");
     }
 

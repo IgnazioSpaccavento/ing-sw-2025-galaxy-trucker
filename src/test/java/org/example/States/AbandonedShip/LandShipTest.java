@@ -5,10 +5,12 @@ import org.example.Components.*;
 import org.example.DataStructures.MutablePair;
 import org.example.Game;
 import org.example.Player;
+import org.json.simple.parser.ParseException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.awt.*;
+import java.io.IOException;
 import java.util.*;
 import java.util.List;
 
@@ -21,8 +23,10 @@ public class LandShipTest {
     private LandShip state;
 
     @BeforeEach
-    void setup() {
+    void setup() throws IOException, ParseException {
         Game game = new Game();
+        game.setLevel(1);
+        game.setNumPlayers(2);
         player1 = new Player("Giovanni", Color.RED, 1);
         player2 = new Player("Allegra", Color.BLUE, 1);
 
@@ -39,6 +43,7 @@ public class LandShipTest {
 
         AbandonedShip card = new AbandonedShip(1, 2, 3, 4, 5);
         card.setPhases(new ArrayDeque<>());
+        card.playCard(game);
 
         state = new LandShip(game, card);
     }
@@ -93,7 +98,6 @@ public class LandShipTest {
         assertThrows(IllegalStateException.class, () -> state.chooseCabine(player1, null));
         assertThrows(IllegalStateException.class, () -> state.chooseDoubleEngine(player1, null));
         assertThrows(IllegalStateException.class, () -> state.choosePlanet(player1, 1));
-        assertThrows(IllegalStateException.class, () -> state.chooseToAttack(player1, true));
         assertThrows(IllegalStateException.class, () -> state.declareDoubleCannon(player1, null));
         assertThrows(IllegalStateException.class, () -> state.drawCard(player1));
         assertThrows(IllegalStateException.class, () -> state.finishShip(player1, 0));
@@ -113,5 +117,14 @@ public class LandShipTest {
         assertThrows(IllegalStateException.class, () -> state.viewShip(player1, ""));
         assertThrows(IllegalStateException.class, () -> state.hideEnemyShip(player1));
         assertThrows(IllegalStateException.class, () -> state.leaveDeck(player1));
+    }
+
+    @Test
+    void testPopulateStateSnapshot() {
+        org.example.Network.DTO.GameStateSnapshot snapshot = new org.example.Network.DTO.GameStateSnapshot();
+        state.populateStateSnapshot(snapshot);
+
+        assertNotNull(snapshot.getAbandonedShipCard());
+        assertNotNull(snapshot.getTimestamp());
     }
 }
