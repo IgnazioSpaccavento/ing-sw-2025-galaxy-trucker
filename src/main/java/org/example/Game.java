@@ -446,7 +446,7 @@ public class Game {
         return result;
     }
 
-    private List<Player> getPlayersBeautifulShip() {
+    public List<Player> getPlayersBeautifulShip() {
         List<Player> players = new ArrayList<>();
         for (MutablePair<Player, Integer> pair : ranking) {
             boolean flag = true;

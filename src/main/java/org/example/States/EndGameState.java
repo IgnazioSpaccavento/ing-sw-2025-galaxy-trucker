@@ -4,6 +4,7 @@ import org.example.AdventureCard.AdventureCard;
 import org.example.AdventureCard.Epidemic;
 import org.example.AdventureCard.Smugglers;
 import org.example.Components.*;
+import org.example.DataStructures.MutablePair;
 import org.example.Game;
 import org.example.GameState;
 import org.example.Network.DTO.GameStateSnapshot;
@@ -11,6 +12,7 @@ import org.example.Network.DTO.AdventureCardDataFactory;
 import org.example.Player;
 
 import java.awt.*;
+import java.util.ArrayList;
 import java.util.List;
 
 public class EndGameState extends GameState {
@@ -32,7 +34,39 @@ public class EndGameState extends GameState {
 
     @Override
     public void populateStateSnapshot(GameStateSnapshot snapshot) {
+        long startTime = System.currentTimeMillis();
+        try {
+            snapshot.setTimestamp(startTime);
+            snapshot.setLevel(game.getLevel());
 
+            List<Player> sortedPlayers = getSortedPlayersByScore();
+            List<String> finalRankings = new ArrayList<>();
+            List<Integer> finalScores = new ArrayList<>();
+
+            for (Player player : sortedPlayers) {
+                finalRankings.add(player.getNickname());
+                finalScores.add(player.getCredit());
+            }
+
+            snapshot.setFinalRankings(finalRankings);
+            snapshot.setFinalScores(finalScores);
+
+            List<Player> beautifulShipPlayers = game.getPlayersBeautifulShip();
+            List<String> beautifulShipNames = new ArrayList<>();
+            for (Player player : beautifulShipPlayers) {
+                beautifulShipNames.add(player.getNickname());
+            }
+            snapshot.setBeautifulShipPlayers(beautifulShipNames);
+
+        } catch (Exception e) {
+            System.err.println("Error populating EndGameState snapshot: " + e.getMessage());
+        }
+    }
+
+    private List<Player> getSortedPlayersByScore() {
+        List<Player> players = new ArrayList<>(game.getConnectedPlayersList());
+        players.sort((p1, p2) -> Integer.compare(p2.getCredit(), p1.getCredit()));
+        return players;
     }
 
     @Override

@@ -573,4 +573,25 @@ public class GameStateSnapshot implements Serializable {
     private List<Color> cargoToAdd;
     public List<Color> getCargoToAdd() { return cargoToAdd; }
     public void setCargoToAdd(List<Color> cargoToAdd) { this.cargoToAdd = cargoToAdd != null ? cargoToAdd : new ArrayList<>(); }
+
+    private List<String> finalRankings;
+    private List<Integer> finalScores;
+    private List<String> beautifulShipPlayers;
+    private Integer playerCargoScore;
+    private Integer playerLostComponents;
+
+    public List<String> getFinalRankings() { return finalRankings; }
+    public void setFinalRankings(List<String> finalRankings) { this.finalRankings = finalRankings != null ? finalRankings : new ArrayList<>(); }
+
+    public List<Integer> getFinalScores() { return finalScores; }
+    public void setFinalScores(List<Integer> finalScores) { this.finalScores = finalScores != null ? finalScores : new ArrayList<>(); }
+
+    public List<String> getBeautifulShipPlayers() { return beautifulShipPlayers; }
+    public void setBeautifulShipPlayers(List<String> beautifulShipPlayers) { this.beautifulShipPlayers = beautifulShipPlayers != null ? beautifulShipPlayers : new ArrayList<>(); }
+
+    public Integer getPlayerCargoScore() { return playerCargoScore; }
+    public void setPlayerCargoScore(Integer playerCargoScore) { this.playerCargoScore = playerCargoScore; }
+
+    public Integer getPlayerLostComponents() { return playerLostComponents; }
+    public void setPlayerLostComponents(Integer playerLostComponents) { this.playerLostComponents = playerLostComponents; }
 }
