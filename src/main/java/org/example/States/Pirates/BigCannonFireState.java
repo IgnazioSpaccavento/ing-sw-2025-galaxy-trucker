@@ -157,33 +157,24 @@ public class BigCannonFireState extends PiratesState {
         long startTime = System.currentTimeMillis();
         try {
             snapshot.setTimestamp(startTime);
-
             if (card != null) {
                 AdventureCardData cardData = AdventureCardDataFactory.createAdventureCardData(card);
                 snapshot.setPiratesCard(cardData);
             }
 
-            long endTime = System.currentTimeMillis();
-
+            snapshot.setCurrentPlayer(game.getRanking().get(getCurrentDiceValue()).getKey());
+            snapshot.setChooseShipPart(chooseShipPart);
+            snapshot.setCurrentCannonFireDirection(cannonFire.getDirection().getDirection());
+            snapshot.setCurrentCannonFireDimension(cannonFire.getDimension().getDim());
+            snapshot.setDices(card.getDices());
+            snapshot.setShipParts(shipPart);
         } catch (Exception e) {
-            System.err.println("Errore nel popolare BigCannonFireState snapshot: " + e.getMessage());
+            System.err.println("Error populating BigCannonFireState snapshot: " + e.getMessage());
         }
     }
 
     public Pirates getCard() {
         return card;
-    }
-
-    public CannonFire getCannonFire() {
-        return cannonFire;
-    }
-
-    public boolean isChooseShipPart() {
-        return chooseShipPart;
-    }
-
-    public List<List<Point>> getShipPart() {
-        return shipPart;
     }
 
     public Player getCurrentPlayer() {

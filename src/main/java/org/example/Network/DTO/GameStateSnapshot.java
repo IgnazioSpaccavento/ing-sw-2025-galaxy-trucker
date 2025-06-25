@@ -511,6 +511,7 @@ public class GameStateSnapshot implements Serializable {
                 '}';
     }
 
+    private Map<Player, Integer> choices;
     public void setNeededBatteries(int neededBatteries){this.neededBatteries = neededBatteries;}
     public int getNeededBatteries(){return neededBatteries;}
     public void setBatteryMap(List<MutablePair<BatteryComponent, Integer>> batteryMap){this.batteryMap = batteryMap;}
@@ -533,4 +534,6 @@ public class GameStateSnapshot implements Serializable {
     public void setNeedsDiceThrow(boolean needsDiceThrow) { this.needsDiceThrow = needsDiceThrow; }
     public boolean getIsPlayerTurn() { return isPlayerTurn; }
     public void setIsPlayerTurn(boolean isPlayerTurn) { this.isPlayerTurn = isPlayerTurn; }
+    public void setChoices(Map<Player, Integer> choices){this.choices = choices;}
+    public Map<Player, Integer> getChoices(){return choices;}
 }

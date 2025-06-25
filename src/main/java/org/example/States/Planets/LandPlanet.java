@@ -146,6 +146,9 @@ public class LandPlanet extends PlanetsState {
                 snapshot.setPlanetsCard(cardData);
             }
 
+            snapshot.setCurrentPlayer(game.getRanking().get(currentPlayer).getKey());
+
+
         } catch (Exception e) {
             System.err.println("Error populating LandStation state: " + e.getMessage());
         }

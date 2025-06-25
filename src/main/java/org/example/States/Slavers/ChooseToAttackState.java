@@ -83,9 +83,7 @@ public class ChooseToAttackState extends SlaversState {
 
             snapshot.setLostDays(getLostDays());
             snapshot.setCredit(getCredit());
-
-            long endTime = System.currentTimeMillis();
-            System.out.println("SERVER: ChooseToAttackState snapshot populated in " + (endTime - startTime) + "ms");
+            snapshot.setCurrentPlayer(game.getRanking().get(currentPlayer).getKey());
 
         } catch (Exception e) {
             System.err.println("Errore nel popolare ChooseToAttackState snapshot: " + e.getMessage());

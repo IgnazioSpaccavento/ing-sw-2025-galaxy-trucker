@@ -72,7 +72,6 @@ public class ActivateEngineStateTUIView implements StateTUIView {
             buffer.writeString(leftCol, y++, line, TUIRenderer.COLOR_BRIGHT_WHITE);
         }
 
-
         // Right
         int rightCol = screenWidth / 2 + 2;
         int ry = startY + 1;
