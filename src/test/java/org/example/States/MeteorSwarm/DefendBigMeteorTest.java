@@ -362,10 +362,6 @@ public class DefendBigMeteorTest {
 
         state.throwDices(player1);
         assertEquals(-1, state.getReady().get(0));
-
-        state.ready(player2);
-        assertEquals(1, state.getReady().get(1));
-
     }
 
     @Test

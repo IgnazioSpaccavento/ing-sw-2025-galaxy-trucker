@@ -656,15 +656,9 @@ public class GameStateSnapshot implements Serializable {
     public void setShipPartsList(List<List<List<Point>>> shipPartList){this.shipPartList = shipPartList;}
     public List<List<List<Point>>> getShipPartList(){return this.shipPartList;}
 
-    public Integer getCurrentCannonFireDirection() { return currentCannonFireDirection; }
     public void setCurrentCannonFireDirection(Integer dir) { this.currentCannonFireDirection = dir; }
-    public Integer getCurrentCannonFireDimension() { return currentCannonFireDimension; }
     public void setCurrentCannonFireDimension(Integer dim) { this.currentCannonFireDimension = dim; }
-    public Boolean getCanUseShield() { return canUseShield; }
-    public void setCanUseShield(Boolean canUseShield) { this.canUseShield = canUseShield; }
-    public Boolean getNeedsDiceThrow() { return needsDiceThrow; }
     public void setNeedsDiceThrow(Boolean needsDiceThrow) { this.needsDiceThrow = needsDiceThrow; }
-    public Boolean getIsPlayerTurn() { return isPlayerTurn; }
     public void setIsPlayerTurn(Boolean isPlayerTurn) { this.isPlayerTurn = isPlayerTurn; }
 
     public String getMinAstronautPlayer() {

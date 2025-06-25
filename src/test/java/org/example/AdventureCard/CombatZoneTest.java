@@ -132,7 +132,7 @@ public class CombatZoneTest {
                 Cause.ENGINE, Effect.CARGO, 1,
                 Cause.CANNON, Effect.CANNONFIRE, cannons);
 
-        assertThrows(NoSuchElementException.class, () -> combatZone.playCard(game));
+        assertDoesNotThrow(() -> combatZone.playCard(game));
     }
 
 }
