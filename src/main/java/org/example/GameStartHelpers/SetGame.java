@@ -105,9 +105,21 @@ public class SetGame {
         allCards = new ArrayList<>();
         loadAllComponents();
         //loadAllCards();  // Carica TUTTE le carte
-        loadCombatZone();
+        loadStardust();
         //loadPlanets();
         //loadOpenSpace();
+    }
+
+    private void loadStardust() throws IOException, ParseException {
+        StarDust card = CardLoader.loadStarDustCardsFromJson("cards/stardust.json").getFirst();
+        allCards.add(card);
+        allCards.add(card);
+        allCards.add(card);
+        allCards.add(card);
+        allCards.add(card);
+        allCards.add(card);
+        allCards.add(card);
+        allCards.add(card);
     }
 
     private void loadCombatZone() {

@@ -10,6 +10,7 @@ import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Player;
 
 import java.awt.*;
+import java.util.ArrayList;
 import java.util.List;
 
 public class StarDustState extends GameState {
@@ -19,6 +20,7 @@ public class StarDustState extends GameState {
     public StarDustState(Game game, StarDust card) {
         super(game);
         this.card = card;
+        readyPlayers = new ArrayList<>();
     }
 
     public StarDust getCard() {

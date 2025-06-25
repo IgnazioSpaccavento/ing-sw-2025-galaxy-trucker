@@ -30,6 +30,7 @@ public class DrawCardState extends GameState {
 
     @Override
     public AdventureCard drawCard(Player player) {
+        System.out.println("Dimensione: " + game.getRanking().size());
         if(!allowedToChoose(player, 0)) {
             throw new IllegalStateException("Only " + game.getRanking().getFirst().getKey().getNickname() + " can draw the card!");
         }
