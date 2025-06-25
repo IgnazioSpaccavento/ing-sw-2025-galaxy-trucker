@@ -15,7 +15,7 @@ import org.example.View.TUI.TUIRenderer;
 import org.example.View.TUI.TUIScreenBuffer;
 
 public class DeclareCannonPowerStateSmugglersTUIView implements StateTUIView {
-    private Game game;
+    private final Game game;
     private GameStateSnapshot gameSnapshot;
 
     public DeclareCannonPowerStateSmugglersTUIView(Game game) {
