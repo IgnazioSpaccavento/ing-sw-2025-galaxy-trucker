@@ -29,9 +29,7 @@ public class DefendBigMeteor extends MeteorSwarmState{
     private final MeteorSwarm card;
     private int diceResult;
     private int variable;
-    private final List<List<List<Point>>> shipPart = new ArrayList<>();
-    private final List<Boolean> chooseShipPart = new ArrayList<>();
-    private boolean dicesThrown = false;
+
 
     public DefendBigMeteor(Game game, Direction direction, MeteorSwarm card){
         super(game);
@@ -56,7 +54,8 @@ public class DefendBigMeteor extends MeteorSwarmState{
 
         game.processPlayerAction(player.getNickname(), "readyBigMeteorDefense", () -> {
             setReady(playerIndex);
-            if (getReadySize() == getDefended().size()) {
+            if (allReady()) {
+                boolean flag = true;
                 for (int i = 0; i < getReadySize(); i++) {
                     Player currentPlayer = game.getRanking().get(i).getKey();
                     if (getDefended(i) == 0 || getDefended(i) == 2) {
@@ -65,6 +64,7 @@ public class DefendBigMeteor extends MeteorSwarmState{
                             shipPart.set(i, broken);
                             if (broken != null) {
                                 chooseShipPart.set(i, true);
+                                flag = false;
                                 game.fireTuiMessage(currentPlayer.getNickname() + " you have to choose a part of the ship!");
                             }
                         } else {
@@ -72,12 +72,14 @@ public class DefendBigMeteor extends MeteorSwarmState{
                             shipPart.set(i, broken);
                             if (broken != null) {
                                 chooseShipPart.set(i, true);
+                                flag = false;
                                 game.fireTuiMessage(currentPlayer.getNickname() + " you have to choose a part of the ship!");
                             }
                         }
                     }
                 }
-                card.nextState();
+                if(flag)
+                    card.nextState();
             }
 
             game.fireTuiMessage(player.getNickname() + " is ready for big meteor defense!");
@@ -93,7 +95,7 @@ public class DefendBigMeteor extends MeteorSwarmState{
         int playerIndex = game.getPlayerIndex(player);
         if(!dicesThrown)
             throw new IllegalStateException("Throw the dices first");
-        if (getDefended(playerIndex) != 2)
+        if (getDefended(playerIndex) != 2 || getUsedComponent(player) == null)
             throw new IllegalStateException("You don't have to pass!");
         if (chooseShipPart.get(playerIndex))
             throw new IllegalStateException("You have to choose a part of the ship now!");
@@ -117,6 +119,8 @@ public class DefendBigMeteor extends MeteorSwarmState{
     @Override
     public void activate(Player player, BatteryComponent batteryComponent) {
         int playerIndex = game.getPlayerIndex(player);
+        if(!dicesThrown)
+            throw new IllegalStateException("Throw the dices first");
         if (getDefended(playerIndex) != 2)
             throw new IllegalStateException("Not your time to choose");
         if (!(batteryComponent.getAvailability() > 0))
@@ -128,7 +132,6 @@ public class DefendBigMeteor extends MeteorSwarmState{
         game.processPlayerAction(player.getNickname(), "activateBatteryDefense", () -> {
             setUsedComponent(player, batteryComponent);
             batteryComponent.removeBattery();
-            setDefended(playerIndex, 1);
 
             game.fireTuiMessage(player.getNickname() + " activated battery for meteor defense!");
             game.notifyAllViews("playerAction", player.getNickname(), "activateBatteryDefense", "Battery activated for defense");
@@ -142,6 +145,9 @@ public class DefendBigMeteor extends MeteorSwarmState{
         initReady();
         initUsedComponent();
 
+        Point diceResultPoint = getDiceResult();
+        diceResult = diceResultPoint.x + diceResultPoint.y;
+
         for(int i = 0; i < game.getRanking().size(); i++){
             Player currentPlayer = game.getRanking().get(i).getKey();
             Ship ship = currentPlayer.getShip();
@@ -151,209 +157,176 @@ public class DefendBigMeteor extends MeteorSwarmState{
             boolean defended = false;
             switch(direction.getDirection()){
                 case 0:
-                    for(int j = 4; j < 11; j++) {
-                        if (ship.getComponent(j, diceResult).getId() != -1 && ship.getComponent(j, diceResult).getId() != -2) {
-                            this.variable = j;
-                            // Se non ci sono cannoni nella posizione (j, diceResult), il giocatore NON si più difendere ==> setDefended(i, 0)
-                            // Se c'è un cannone singolo nella posizione (j, diceResult), il giocatore si difende automaticamente ==> setDefended(i, 1)
-                            // Se c'è un cannone doppio nella posizione (j, diceResult), il giocatore può difendersi ==> ==> setDefended(i, 2)
-                            for (MutablePair<Component, Point> componentPointMutablePair : listSingleCannon) {
-                                Point coordinates = componentPointMutablePair.getValue();
-                                SingleCannon cannon = (SingleCannon) componentPointMutablePair.getKey();
-                                if (game.getLevel() == 1) {
-                                    if (cannon.getFront() == FUNCTION && coordinates.x == variable && coordinates.y == diceResult) {
-                                        setDefended(i, 1);
-                                        defended = true;
-                                    }
-                                } else if (game.getLevel() == 2) {
-                                    if (cannon.getFront() == FUNCTION && coordinates.x == variable && (coordinates.y == diceResult || coordinates.y == diceResult + 1 || coordinates.y == diceResult - 1)) {
-                                        setDefended(i, 1);
-                                        defended = true;
-                                    }
-                                }
-                            }
-                            if(!defended){
-                                for (MutablePair<Component, Point> componentPointMutablePair : listDoubleCannon) {
-                                    Point coordinates = componentPointMutablePair.getValue();
-                                    DoubleCannon doubleCannon = (DoubleCannon) componentPointMutablePair.getKey();
-                                    if (game.getLevel() == 1) {
-                                        if (doubleCannon.getFront() == FUNCTION && coordinates.x == variable && coordinates.y == diceResult) {
-                                            setDefended(i, 2);
-                                            defended = true;
-                                        }
-                                    } else if (game.getLevel() == 2) {
-                                        if (doubleCannon.getFront() == FUNCTION && coordinates.x == variable && (coordinates.y == diceResult || coordinates.y == diceResult + 1 || coordinates.y == diceResult - 1)) {
-                                            setDefended(i, 2);
-                                            defended = true;
-                                        }
-                                    }
-                                }
-                            }
-                            if(!defended){
-                                setDefended(i, 0);
-                                List<List<Point>> broken = ship.loseComponent(variable, diceResult);
-                                shipPart.set(i, broken);
-                                if (broken != null) {
-                                    chooseShipPart.set(i, true);
-                                    game.fireTuiMessage("You have to choose a part of the ship!");
-                                }
+                    for (MutablePair<Component, Point> componentPointMutablePair : listSingleCannon) {
+                        Point coordinates = componentPointMutablePair.getValue();
+                        SingleCannon cannon = (SingleCannon) componentPointMutablePair.getKey();
+                        if (cannon.getFront() == FUNCTION && coordinates.y == diceResult) {
+                            setDefended(i, 1);
+                            defended = true;
+                            break;
+                        }
+                    }
+                    if(!defended){
+                        for (MutablePair<Component, Point> componentPointMutablePair : listDoubleCannon) {
+                            Point coordinates = componentPointMutablePair.getValue();
+                            DoubleCannon doubleCannon = (DoubleCannon) componentPointMutablePair.getKey();
+                            if (doubleCannon.getFront() == FUNCTION && coordinates.y == diceResult) {
+                                setDefended(i, 2);
+                                defended = true;
+                                break;
                             }
                         }
                     }
-                case 1:
-                    for(int j = 10; j > 3; j--) {
-                        if (ship.getComponent(diceResult, j).getId() != -1 && ship.getComponent(diceResult, j).getId() != -2) {
-                            this.variable = j;
-                            // Se non ci sono cannoni nella posizione (diceResult, j), il giocatore NON si più difendere ==> setDefended(i, 0)
-                            // Se c'è un cannone singolo nella posizione (diceResult, j), il giocatore si difende automaticamente ==> setDefended(i, 1)
-                            // Se c'è un cannone doppio nella posizione (diceResult, j), il giocatore può difendersi ==> ==> setDefended(i, 2)
-                            for (MutablePair<Component, Point> pointMutablePair : listSingleCannon) {
-                                Point coordinates = pointMutablePair.getValue();
-                                SingleCannon cannon = (SingleCannon) pointMutablePair.getKey();
-                                if (game.getLevel() == 1) {
-                                    if (cannon.getRight() == FUNCTION && coordinates.x == diceResult && coordinates.y == variable) {
-                                        setDefended(i, 1);
-                                        defended = true;
-                                    }
-                                } else if (game.getLevel() == 2) {
-                                    if (cannon.getRight() == FUNCTION && (coordinates.x == diceResult || coordinates.x == diceResult + 1 || coordinates.x == diceResult - 1) && coordinates.y == variable) {
-                                        setDefended(i, 1);
-                                        defended = true;
-                                    }
-                                }
-                            }
-                            if(!defended){
-                                for (MutablePair<Component, Point> componentPointMutablePair : listDoubleCannon) {
-                                    Point coordinates = componentPointMutablePair.getValue();
-                                    DoubleCannon cannon = (DoubleCannon) componentPointMutablePair.getKey();
-                                    if (game.getLevel() == 1) {
-                                        if (cannon.getRight() == FUNCTION && coordinates.x == diceResult && coordinates.y == variable) {
-                                            setDefended(i, 2);
-                                            defended = true;
-                                        }
-                                    } else if (game.getLevel() == 2) {
-                                        if (cannon.getRight() == FUNCTION && (coordinates.x == diceResult || coordinates.x == diceResult + 1 || coordinates.x == diceResult - 1) && coordinates.y == variable) {
-                                            setDefended(i, 2);
-                                            defended = true;
-                                        }
-                                    }
-                                }
-                            }
-                            if(!defended){
-                                setDefended(i, 0);
-                                List<List<Point>> broken = ship.loseComponent(diceResult, variable);
-                                shipPart.set(i, broken);
-                                if (broken != null) {
-                                    chooseShipPart.set(i, true);
-                                    game.fireTuiMessage("You have to choose a part of the ship!");
-                                }
-                            }
-                        }
-                    }
+                    int emptyCount = 0;
+                    if(!defended)
+                        for(int j = 4; j < 11; j++)
+                            if (ship.getComponent(j, diceResult).getId() == -1 && ship.getComponent(j, diceResult).getId() == -2)
+                                emptyCount++;
 
+                    if(emptyCount != 7 && !defended){
+                        setDefended(i, 0);
+                        List<List<Point>> broken = ship.loseComponent(variable, diceResult);
+                        shipPart.set(i, broken);
+                        if (broken != null) {
+                            chooseShipPart.set(i, true);
+                            game.fireTuiMessage("You have to choose a part of the ship!");
+                        }
+                    }
+                    break;
+
+                case 1:
+                    for (MutablePair<Component, Point> componentPointMutablePair : listSingleCannon) {
+                        Point coordinates = componentPointMutablePair.getValue();
+                        SingleCannon cannon = (SingleCannon) componentPointMutablePair.getKey();
+                        if (cannon.getRight() == FUNCTION && coordinates.x == diceResult) {
+                            setDefended(i, 1);
+                            defended = true;
+                            break;
+                        }
+                        if (game.getLevel() == 2 && cannon.getRight() == FUNCTION && (coordinates.x == diceResult - 1 || coordinates.x == diceResult + 1)) {
+                            setDefended(i, 1);
+                            defended = true;
+                            break;
+                        }
+                    }
+                    if(!defended){
+                        for (MutablePair<Component, Point> componentPointMutablePair : listDoubleCannon) {
+                            Point coordinates = componentPointMutablePair.getValue();
+                            DoubleCannon doubleCannon = (DoubleCannon) componentPointMutablePair.getKey();
+                            if (doubleCannon.getRight() == FUNCTION && coordinates.x == diceResult) {
+                                setDefended(i, 2);
+                                defended = true;
+                                break;
+                            }
+                            if (game.getLevel() == 2 && doubleCannon.getRight() == FUNCTION && (coordinates.x == diceResult - 1 || coordinates.x == diceResult + 1)) {
+                                setDefended(i, 2);
+                                defended = true;
+                                break;
+                            }
+                        }
+                    }
+                    emptyCount = 0;
+                    if(!defended)
+                        for(int j = 10; j > 4; j--)
+                            if (ship.getComponent(diceResult, j).getId() == -1 && ship.getComponent(diceResult, j).getId() == -2)
+                                emptyCount++;
+
+                    if(emptyCount != 5 && !defended){
+                        setDefended(i, 0);
+                        List<List<Point>> broken = ship.loseComponent(diceResult, variable);
+                        shipPart.set(i, broken);
+                        if (broken != null) {
+                            chooseShipPart.set(i, true);
+                            game.fireTuiMessage("You have to choose a part of the ship!");
+                        }
+                    }
+                    break;
                 case 2:
-                    for(int j = 9; j > 4; j--) {
-                        if (ship.getComponent(j, diceResult).getId() != -1 && ship.getComponent(j, diceResult).getId() != -2) {
-                            this.variable = j;
-                            // Se non ci sono cannoni nella posizione (diceResult, j), il giocatore NON si più difendere ==> setDefended(i, 0)
-                            // Se c'è un cannone singolo nella posizione (diceResult, j), il giocatore si difende automaticamente ==> setDefended(i, 1)
-                            // Se c'è un cannone doppio nella posizione (diceResult, j), il giocatore può difendersi ==> ==> setDefended(i, 2)
-                            for (MutablePair<Component, Point> componentPointMutablePair : listSingleCannon) {
-                                Point coordinates = componentPointMutablePair.getValue();
-                                SingleCannon cannon = (SingleCannon) componentPointMutablePair.getKey();
-                                if (game.getLevel() == 1) {
-                                    if (cannon.getBack() == FUNCTION && coordinates.x == variable && coordinates.y == diceResult) {
-                                        setDefended(i, 1);
-                                        defended = true;
-                                    }
-                                } else if (game.getLevel() == 2) {
-                                    if (cannon.getBack() == FUNCTION && coordinates.x == variable && (coordinates.y == diceResult || coordinates.y == diceResult + 1 || coordinates.y == diceResult - 1)) {
-                                        setDefended(i, 1);
-                                        defended = true;
-                                    }
-                                }
-                            }
-                            if(!defended){
-                                for (MutablePair<Component, Point> componentPointMutablePair : listDoubleCannon) {
-                                    Point coordinates = componentPointMutablePair.getValue();
-                                    DoubleCannon cannon = (DoubleCannon) componentPointMutablePair.getKey();
-                                    if (game.getLevel() == 1) {
-                                        if (cannon.getBack() == FUNCTION && coordinates.x == variable && coordinates.y == diceResult) {
-                                            setDefended(i, 2);
-                                            defended = true;
-                                        }
-                                    } else if (game.getLevel() == 2) {
-                                        if (cannon.getBack() == FUNCTION && coordinates.x == variable && (coordinates.y == diceResult || coordinates.y == diceResult + 1 || coordinates.y == diceResult - 1)) {
-                                            setDefended(i, 2);
-                                            defended = true;
-                                        }
-                                    }
-                                }
-                            }
-                            if(!defended){
-                                setDefended(i, 0);
-                                List<List<Point>> broken = ship.loseComponent(variable, diceResult);
-                                shipPart.set(i, broken);
-                                if (broken != null) {
-                                    chooseShipPart.set(i, true);
-                                    game.fireTuiMessage("You have to choose a part of the ship!");
-                                }
+                    for (MutablePair<Component, Point> componentPointMutablePair : listSingleCannon) {
+                        Point coordinates = componentPointMutablePair.getValue();
+                        SingleCannon cannon = (SingleCannon) componentPointMutablePair.getKey();
+                        if (cannon.getBack() == FUNCTION && coordinates.y == diceResult) {
+                            setDefended(i, 1);
+                            defended = true;
+                            break;
+                        }
+                    }
+                    if(!defended) {
+                        for (MutablePair<Component, Point> componentPointMutablePair : listDoubleCannon) {
+                            Point coordinates = componentPointMutablePair.getValue();
+                            DoubleCannon doubleCannon = (DoubleCannon) componentPointMutablePair.getKey();
+                            if (doubleCannon.getBack() == FUNCTION && coordinates.y == diceResult) {
+                                setDefended(i, 2);
+                                defended = true;
+                                break;
                             }
                         }
                     }
+                    emptyCount = 0;
+                    if(!defended)
+                        for(int j = 10; j > 4; j--)
+                            if (ship.getComponent(j, diceResult).getId() == -1 && ship.getComponent(j, diceResult).getId()== -2)
+                                emptyCount++;
+                    if(emptyCount != 5 && !defended){
+                        setDefended(i, 0);
+                        List<List<Point>> broken = ship.loseComponent(variable, diceResult);
+                        shipPart.set(i, broken);
+                        if (broken != null) {
+                            chooseShipPart.set(i, true);
+                            game.fireTuiMessage("You have to choose a part of the ship!");
+                        }
+                    }
+                    break;
+
                 case 3:
-                    for(int j = 3; j < 11; j++) {
-                        if (ship.getComponent(diceResult, j).getId() != -1 && ship.getComponent(diceResult, j).getId() != -2) {
-                            // Se non ci sono cannoni nella posizione (diceResult, j), il giocatore NON si più difendere ==> setDefended(i, 0)
-                            // Se c'è un cannone singolo nella posizione (diceResult, j), il giocatore si difende automaticamente ==> setDefended(i, 1)
-                            // Se c'è un cannone doppio nella posizione (diceResult, j), il giocatore può difendersi ==> ==> setDefended(i, 2)
-                            for (MutablePair<Component, Point> componentPointMutablePair : listSingleCannon) {
-                                Point coordinates = componentPointMutablePair.getValue();
-                                SingleCannon cannon = (SingleCannon) componentPointMutablePair.getKey();
-                                if (game.getLevel() == 1) {
-                                    if (cannon.getLeft() == FUNCTION && coordinates.x == diceResult && coordinates.y == variable) {
-                                        setDefended(i, 1);
-                                        defended = true;
-                                    }
-                                } else if (game.getLevel() == 2) {
-                                    if (cannon.getLeft() == FUNCTION && (coordinates.x == diceResult || coordinates.x == diceResult + 1 || coordinates.x == diceResult - 1) && coordinates.y == variable) {
-                                        setDefended(i, 1);
-                                        defended = true;
-                                    }
-                                }
+                    for (MutablePair<Component, Point> componentPointMutablePair : listSingleCannon) {
+                        Point coordinates = componentPointMutablePair.getValue();
+                        SingleCannon cannon = (SingleCannon) componentPointMutablePair.getKey();
+                        if (cannon.getLeft() == FUNCTION && coordinates.x == diceResult) {
+                            setDefended(i, 1);
+                            defended = true;
+                            break;
+                        }
+                        if (game.getLevel() == 2 && cannon.getLeft() == FUNCTION && (coordinates.x == diceResult - 1 || coordinates.x == diceResult + 1)) {
+                            setDefended(i, 1);
+                            defended = true;
+                            break;
+                        }
+                    }
+                    if(!defended) {
+                        for (MutablePair<Component, Point> componentPointMutablePair : listDoubleCannon) {
+                            Point coordinates = componentPointMutablePair.getValue();
+                            DoubleCannon doubleCannon = (DoubleCannon) componentPointMutablePair.getKey();
+                            if (doubleCannon.getLeft() == FUNCTION && coordinates.x == diceResult) {
+                                setDefended(i, 2);
+                                defended = true;
+                                break;
                             }
-                            if(!defended){
-                                for (MutablePair<Component, Point> componentPointMutablePair : listDoubleCannon) {
-                                    Point coordinates = componentPointMutablePair.getValue();
-                                    DoubleCannon cannon = (DoubleCannon) componentPointMutablePair.getKey();
-                                    if (game.getLevel() == 1) {
-                                        if (cannon.getLeft() == FUNCTION && coordinates.x == diceResult && coordinates.y == j) {
-                                            setDefended(i, 2);
-                                            defended = true;
-                                        }
-                                    } else if (game.getLevel() == 2) {
-                                        if (cannon.getLeft() == FUNCTION && (coordinates.x == diceResult || coordinates.x == diceResult + 1 || coordinates.x == diceResult - 1) && coordinates.y == variable) {
-                                            setDefended(i, 1);
-                                            defended = true;
-                                        }
-                                    }
-                                }
-                            }
-                            if(!defended){
-                                setDefended(i, 0);
-                                List<List<Point>> broken = ship.loseComponent(diceResult, variable);
-                                shipPart.set(i, broken);
-                                if (broken != null) {
-                                    chooseShipPart.set(i, true);
-                                    game.fireTuiMessage("You have to choose a part of the ship!");
-                                }
+                            if (game.getLevel() == 2 && doubleCannon.getLeft() == FUNCTION && (coordinates.x == diceResult - 1 || coordinates.x == diceResult + 1)) {
+                                setDefended(i, 2);
+                                defended = true;
+                                break;
                             }
                         }
                     }
+                    emptyCount = 0;
+                    if(!defended)
+                        for(int j = 4; j < 10; j++)
+                            if (ship.getComponent(diceResult, j).getId() == -1 && ship.getComponent(diceResult, j).getId() == -2)
+                                emptyCount++;
+                    if(emptyCount != 5 && !defended){
+                        setDefended(i, 0);
+                        List<List<Point>> broken = ship.loseComponent(diceResult, variable);
+                        shipPart.set(i, broken);
+                        if (broken != null) {
+                            chooseShipPart.set(i, true);
+                            game.fireTuiMessage("You have to choose a part of the ship!");
+                        }
+                    }
+                    break;
             }
         }
     }
-
     @Override
     public void choosePartShip(Player player, int choice) {
         int playerIndex = game.getPlayerIndex(player);
@@ -365,6 +338,13 @@ public class DefendBigMeteor extends MeteorSwarmState{
         game.processPlayerAction(player.getNickname(), "choosePartShip", () -> {
             player.getShip().choosePart(shipPart.get(playerIndex).get(choice));
             chooseShipPart.set(playerIndex, false);
+
+            boolean flag = true;
+            for(Boolean b : chooseShipPart)
+                if(b) flag = false;
+
+            if(allReady() && flag)
+                card.nextState();
             game.fireTuiMessage("Part of the ship choose successfully!");
 
             game.notifyAllViews("playerAction", player.getNickname(), "choosePartShip",
@@ -384,8 +364,6 @@ public class DefendBigMeteor extends MeteorSwarmState{
 
         game.processPlayerAction(player.getNickname(), "dicesThrown", () -> {
             setDiceResult();
-            Point diceResultPoint = getDiceResult();
-            diceResult = diceResultPoint.x + diceResultPoint.y;
             dicesThrown = true;
             start();
             game.fireTuiMessage(player.getNickname() + " threw the dices");

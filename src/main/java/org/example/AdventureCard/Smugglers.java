@@ -51,6 +51,7 @@ public class Smugglers extends AdventureCard {
     public void setDefeat(int defeat) {this.defeat = defeat;}
     public void setFinishChoose(int pass) {this.finishChoose = pass;}
 
+    @Override
     public void nextState() {
         if (defeat == 1) {  //se smugglers sconfitti
             if (finishChoose == 0) {  //se siamo in declareCannonPower

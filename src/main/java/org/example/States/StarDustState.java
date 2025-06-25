@@ -23,10 +23,6 @@ public class StarDustState extends GameState {
         readyPlayers = new ArrayList<>();
     }
 
-    public StarDust getCard() {
-        return card;
-    }
-
     @Override
     public String stateToString() {
         return "StarDust";
