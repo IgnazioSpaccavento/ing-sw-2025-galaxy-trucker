@@ -2,6 +2,7 @@ package org.example.View.TUI.StateViews;
 
 import java.util.Map;
 
+import org.example.AdventureCard.Slavers;
 import org.example.AdventureCard.Smugglers;
 import org.example.Network.DTO.AdventureCardData;
 import org.example.Network.DTO.GameStateSnapshot;
