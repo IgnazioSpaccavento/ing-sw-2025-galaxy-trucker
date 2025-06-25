@@ -273,11 +273,6 @@ public class ChooseAstronautState extends CombatZoneState {
     }
 
     @Override
-    public void chooseToAttack(Player player, boolean choice) {
-        throw new IllegalStateException("Wrong State");
-    }
-
-    @Override
     public void declareDoubleCannon(Player player, DoubleCannon cannon) {throw new IllegalStateException("Wrong State");}
 
     @Override

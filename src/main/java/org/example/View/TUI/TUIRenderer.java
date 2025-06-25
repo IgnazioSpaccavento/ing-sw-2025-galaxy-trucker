@@ -503,11 +503,11 @@ public class TUIRenderer {
                 return smallCannonFireView;
 
             case "Defend Cannon Fire":
-                DefendCannonFireStateTUIView defendCannonFireStateTUIView = new DefendCannonFireStateTUIView(game);
+                DefendCannonFireStateTUIView defendCannonFireStateTUIView = new DefendCannonFireStateTUIView();
                 if(serverSnapshot != null){
                     defendCannonFireStateTUIView.setGameSnapshot(serverSnapshot);
                 }
-                return new DefendCannonFireStateTUIView(game);
+                return defendCannonFireStateTUIView;
 
             case "Declare Cannon":
                 DeclareCannonStateTUIView declareCannonView = new DeclareCannonStateTUIView();
