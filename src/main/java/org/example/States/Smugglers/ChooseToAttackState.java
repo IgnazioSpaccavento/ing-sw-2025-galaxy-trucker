@@ -51,6 +51,7 @@ public class ChooseToAttackState extends SmugglersState {
 
     @Override
     public void ready(Player player) {
+        System.out.println("[SERVER] ChooseToAttackState.ready called for " + player.getNickname());
         if(!allowedToChoose(player, currentPlayer))
             throw new IllegalStateException("Not your turn!");
 
@@ -63,7 +64,10 @@ public class ChooseToAttackState extends SmugglersState {
         });
         game.forceSnapshotUpdate(player.getNickname(), "attackSmugglers");
 
+        System.out.println("[SERVER] Calling card.nextState() in ChooseToAttackState");
         card.nextState();
+        System.out.println("[SERVER] card.nextState() called, new state: " + game.getCurrState().stateToString());
+
         support.firePropertyChange("ready", null, player);
     }
 

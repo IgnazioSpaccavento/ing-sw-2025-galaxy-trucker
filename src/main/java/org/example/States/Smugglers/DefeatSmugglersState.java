@@ -157,22 +157,27 @@ public class DefeatSmugglersState extends SmugglersState {
 
     @Override
     public void ready(Player player) {
-        if(!allowedToChoose(player, currentPlayer))
-            throw new IllegalStateException("Not your turn!");
-        if (batteriesToRemove != 0 || !cargoToRemove.isEmpty()) {
-            throw new IllegalStateException(player.getNickname() + ", you didn't removed all required cargo and batteries");
+        System.out.println("[SERVER] DefeatSmugglersState.ready called for " + player.getNickname());
+        try {
+            if(!allowedToChoose(player, currentPlayer))
+                throw new IllegalStateException("Not your turn!");
+            if (batteriesToRemove != 0 || !cargoToRemove.isEmpty()) {
+                throw new IllegalStateException(player.getNickname() + ", you didn't removed all required cargo and batteries");
+            }
+
+            game.processPlayerAction(player.getNickname(), "confirmSpoils", () -> {
+                game.fireTuiMessage(player.getNickname() + " confirmed victory spoils distribution");
+                System.out.println("[SERVER] Calling card.nextState() in DefeatSmugglersState");
+                card.nextState();
+                System.out.println("[SERVER] card.nextState() called, new state: " + game.getCurrState().stateToString());
+            });
+
+            game.forceSnapshotUpdate(player.getNickname(), "confirmSpoils");
+            support.firePropertyChange("spoilsConfirmed", null, player);
+        } catch (Exception e) {
+            System.out.println("[SERVER] Exception in DefeatSmugglersState.ready: " + e.getMessage());
+            throw e;
         }
-
-        game.processPlayerAction(player.getNickname(), "confirmSpoils", () -> {
-            game.fireTuiMessage(player.getNickname() + " confirmed victory spoils distribution");
-            card.nextPlayer();
-
-            game.notifyAllViews("playerAction", player.getNickname(), "confirmSpoils",
-                    player.getNickname() + " completed spoils distribution");
-        });
-
-        game.forceSnapshotUpdate(player.getNickname(), "confirmSpoils");
-        support.firePropertyChange("spoilsConfirmed", null, player);
     }
 
     @Override

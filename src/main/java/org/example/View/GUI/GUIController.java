@@ -3478,7 +3478,7 @@ public class GUIController implements ViewController, PropertyChangeListener {
 
 
 
-    private void showDrawCard() {
+    public void showDrawCard() {
         if (primaryStage != null) {
             Platform.runLater(() -> {
                 try {

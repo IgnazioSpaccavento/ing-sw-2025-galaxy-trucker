@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.Timer;
 
 import org.example.Game;
+import org.example.Network.DTO.Component.CargoHoldData;
 import org.example.Network.DTO.Component.ComponentData;
 import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Network.DTO.PlayerShipData;
@@ -83,6 +84,12 @@ public class SmugglersCardController {
 
     // --- Auto refresh timer (same pattern as GUIController) ---
     private Timer autoRefreshTimer;
+
+    // --- Riferimento al controller principale (GUIController) ---
+    private GUIController mainController;
+    public void setMainController(GUIController mainController) {
+        this.mainController = mainController;
+    }
 
     // --- Public context setters (same pattern as GUIController) ---
     public void setGameContext(Game game, Player player, GameStateSnapshot snapshot) {
@@ -258,15 +265,22 @@ public class SmugglersCardController {
 
             case DECLARE_CANNON:
                 // Enable "Declare Cannon" only if:
-                // 1. At least one cannon is selected
-                // 2. All double cannons have batteries assigned
-                boolean canDeclare = !selectedCannons.isEmpty() && allDoubleCannonHaveBatteries;
+                // 1. Almeno un cannone selezionato
+                // 2. Tutti i DoubleCannon hanno la batteria associata
+                // 3. Il numero di batterie è esattamente uguale al numero di DoubleCannon selezionati
+                boolean canDeclare = !selectedCannons.isEmpty() && allDoubleCannonHaveBatteries && (doubleCannonToBattery.size() == doubleCannonCount);
                 declareCannonButton.setDisable(!canDeclare);
 
-                if (!canDeclare && doubleCannonCount > 0 && !allDoubleCannonHaveBatteries) {
-                    setMessage("Assign batteries to all double cannons before declaring!");
-                } else if (canDeclare) {
-                    setMessage("Ready to declare cannon power! Click 'Declare Cannon'.");
+                if (!canDeclare) {
+                    if (doubleCannonCount > 0 && !allDoubleCannonHaveBatteries) {
+                        setMessage("Assegna una batteria a ogni doppio cannone!");
+                    } else if (doubleCannonToBattery.size() != doubleCannonCount) {
+                        setMessage("Il numero di batterie deve essere uguale ai doppi cannoni selezionati!");
+                    } else {
+                        setMessage("Seleziona almeno un cannone valido per dichiarare.");
+                    }
+                } else {
+                    setMessage("Pronto a dichiarare la potenza! Clicca 'Declare Cannon'.");
                 }
 
                 chooseBatteryButton.setDisable(!batterySelectionMode);
@@ -282,6 +296,13 @@ public class SmugglersCardController {
                 addCargoButton.setDisable(false);
                 addBatteryButton.setDisable(false);
                 readyButton.setDisable(false);
+                // Disabilita addCargoButton se non ci sono più cargo da aggiungere
+                if (snapshot != null && snapshot.getSmugglersCard() != null) {
+                    java.util.List<?> cargoToAddList = snapshot.getSmugglersCard().getCargo();
+                    if (cargoToAddList == null || cargoToAddList.isEmpty()) {
+                        addCargoButton.setDisable(true);
+                    }
+                }
                 break;
 
             default:
@@ -503,6 +524,18 @@ public class SmugglersCardController {
                     cell.setOnMouseClicked(null);
                 }
 
+                // Mostra visivamente i cargo nei CargoHold
+                if (comp != null && "CargoHold".equals(comp.getType()) && comp instanceof CargoHoldData cargoHoldData && cargoHoldData.getCargoColors() != null && !cargoHoldData.getCargoColors().isEmpty()) {
+                    for (String cargoColor : cargoHoldData.getCargoColors()) {
+                        // Mostra l'immagine cargo.png per ogni cargo presente
+                        ImageView cargoImg = new ImageView(new Image(getClass().getResourceAsStream("/images/cargo.png")));
+                        cargoImg.setFitWidth(18);
+                        cargoImg.setFitHeight(18);
+                        cargoImg.setPreserveRatio(true);
+                        cell.getChildren().add(cargoImg);
+                    }
+                }
+
                 int gridCol = finalGameCol - 4;
                 int gridRow = finalGameRow - 5;
                 grid.add(cell, gridCol, gridRow);
@@ -627,7 +660,8 @@ public class SmugglersCardController {
 
         if (smugglersPhase == SmugglersPhase.VICTORY) {
             System.out.println("[DEBUG] Handling VICTORY phase - finishing reward collection");
-            sendPlayerActionToServer("ready"); // Finisce raccolta ricompense
+            sendPlayerActionToServer("ready");
+            goToDrawCardScene();
         } else if (smugglersPhase == SmugglersPhase.DEFEAT) {
             System.out.println("[DEBUG] Handling DEFEAT phase - finishing penalty");
             sendPlayerActionToServer("ready"); // Finisce penalità
@@ -961,11 +995,24 @@ public class SmugglersCardController {
         }
     }
 
+    // Mappa i nomi dei colori alle lettere accettate dal server
+    private String mapColorToServerCode(String color) {
+        if (color == null) return "y";
+        return switch (color.toLowerCase()) {
+            case "yellow", "y" -> "y";
+            case "red", "r" -> "r";
+            case "green", "g" -> "g";
+            case "blue", "b" -> "b";
+            default -> "y"; // fallback su yellow
+        };
+    }
+
     private void sendAddCargoToServer(int x, int y, String color) {
         try {
             if (serverStub != null && currentGameName != null && currentNickname != null) {
+                String serverColor = mapColorToServerCode(color);
                 serverStub.createNewRequest(currentGameName,
-                        new AddCargoRequest(currentNickname, color, x, y));
+                        new AddCargoRequest(currentNickname, serverColor, x, y));
                 setMessage("Cargo addition requested at [" + x + ", " + y + "]");
 
                 // Refresh after action
@@ -1067,11 +1114,6 @@ public class SmugglersCardController {
                 System.out.println("[DEBUG] refreshStateFromServer - old state: '" + oldState + "'");
                 System.out.println("[DEBUG] refreshStateFromServer - new state: '" + newState + "'");
 
-                // Check if state actually changed
-                if (!newState.equals(oldState)) {
-                    System.out.println("[DEBUG] STATE CHANGE DETECTED! " + oldState + " -> " + newState);
-                }
-
                 Platform.runLater(() -> {
                     // Update our state with fresh data
                     this.snapshot = freshSnapshot;
@@ -1087,7 +1129,18 @@ public class SmugglersCardController {
                         if (!currentState.contains("Smugglers")) {
                             System.out.println("[DEBUG] No longer in Smugglers state: " + currentState);
                             stopAutoRefresh();
-                            // TODO: Could trigger navigation back to appropriate view
+                            goToDrawCardScene();
+                            return;
+                        }
+                    }
+
+                    // --- LOGICA: se siamo in VICTORY e cargo è vuoto, invia ReadyRequest e cambia scena ---
+                    if (currentState != null && currentState.contains("Victory Smugglers") && snapshot != null && snapshot.getSmugglersCard() != null) {
+                        java.util.List<?> cargoToAddList = snapshot.getSmugglersCard().getCargo();
+                        if (cargoToAddList == null || cargoToAddList.isEmpty()) {
+                            System.out.println("[DEBUG] Tutti i cargo aggiunti, invio ReadyRequest e cambio scena automaticamente");
+                            sendPlayerActionToServer("ready");
+                            goToDrawCardScene();
                             return;
                         }
                     }
@@ -1168,5 +1221,15 @@ public class SmugglersCardController {
 
     public String getCurrentStateName() {
         return snapshot != null ? snapshot.getStateName() : "Unknown";
+    }
+
+    // --- PATCH: cambio scena robusto ---
+    private void goToDrawCardScene() {
+        if (mainController != null) {
+            mainController.showDrawCard();
+        } else {
+            setMessage("[ERRORE] Impossibile cambiare scena: mainController non disponibile!");
+            System.err.println("[ERRORE] Impossibile cambiare scena: mainController non disponibile!");
+        }
     }
 }
