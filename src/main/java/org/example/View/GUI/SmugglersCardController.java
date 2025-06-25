@@ -2,7 +2,9 @@ package org.example.View.GUI;
 
 import java.awt.Point;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Timer;
 
 import org.example.Game;
@@ -74,7 +76,7 @@ public class SmugglersCardController {
     }
     private SmugglersPhase smugglersPhase = SmugglersPhase.NONE;
     private final List<Point> selectedCannons = new ArrayList<>();
-    private final List<Point> selectedBatteries = new ArrayList<>();
+    private final Map<Point, Point> doubleCannonToBattery = new HashMap<>();
     private boolean cannonSelectionMode = false;
     private boolean batterySelectionMode = false;
     private Point pendingDoubleCannon = null;
@@ -135,24 +137,29 @@ public class SmugglersCardController {
         batterySelectionMode = false;
         pendingDoubleCannon = null;
 
-        // --- PATCH: Riconoscimento robusto delle fasi Smugglers ---
-        String stateLower = state != null ? state.toLowerCase() : "";
-        if (stateLower.contains("choose") && stateLower.contains("smugglers")) {
+        // IMPORTANTE: NON cancellare le selezioni se siamo nella stessa fase
+        SmugglersPhase previousPhase = smugglersPhase;
+
+        // Handle each specific state (exact same logic as TUI views)
+        if (state.contains("Choose To Attack Smugglers")) {
             System.out.println("[DEBUG] Setting up CHOOSE_ATTACK phase");
             if (smugglersPhase != SmugglersPhase.CHOOSE_ATTACK) {
+                // Solo cancella le selezioni se cambiamo fase
                 selectedCannons.clear();
-                selectedBatteries.clear();
+                doubleCannonToBattery.clear();
             }
             smugglersPhase = SmugglersPhase.CHOOSE_ATTACK;
             declareCannonButton.setDisable(false);
             passButton.setDisable(false);
             quitButton.setDisable(false);
             setMessage("Choose to fight the Smugglers or pass.");
-        } else if (stateLower.contains("declare") && stateLower.contains("cannon") && stateLower.contains("smugglers")) {
+
+        } else if (state.contains("Declare Cannon Power Smugglers")) {
             System.out.println("[DEBUG] Setting up DECLARE_CANNON phase");
             if (smugglersPhase != SmugglersPhase.DECLARE_CANNON) {
+                // Solo cancella le selezioni se cambiamo fase
                 selectedCannons.clear();
-                selectedBatteries.clear();
+                doubleCannonToBattery.clear();
             }
             smugglersPhase = SmugglersPhase.DECLARE_CANNON;
             declareCannonButton.setDisable(false);
@@ -160,11 +167,13 @@ public class SmugglersCardController {
             quitButton.setDisable(false);
             cannonSelectionMode = true;
             setMessage("Select cannons to use. For double cannons, select a battery.");
-        } else if (stateLower.contains("defeat") && stateLower.contains("smugglers")) {
+
+        } else if (state.contains("Defeat Smugglers")) {
             System.out.println("[DEBUG] Setting up DEFEAT phase");
             if (smugglersPhase != SmugglersPhase.DEFEAT) {
+                // Solo cancella le selezioni se cambiamo fase
                 selectedCannons.clear();
-                selectedBatteries.clear();
+                doubleCannonToBattery.clear();
             }
             smugglersPhase = SmugglersPhase.DEFEAT;
             removeCargoButton.setDisable(false);
@@ -172,11 +181,13 @@ public class SmugglersCardController {
             readyButton.setDisable(false);
             quitButton.setDisable(false);
             setMessage("Remove cargo or batteries as penalty.");
-        } else if (stateLower.contains("victory") && stateLower.contains("smugglers")) {
+
+        } else if (state.contains("Victory Smugglers")) {
             System.out.println("[DEBUG] Setting up VICTORY phase");
             if (smugglersPhase != SmugglersPhase.VICTORY) {
+                // Solo cancella le selezioni se cambiamo fase
                 selectedCannons.clear();
-                selectedBatteries.clear();
+                doubleCannonToBattery.clear();
             }
             smugglersPhase = SmugglersPhase.VICTORY;
             addCargoButton.setDisable(false);
@@ -184,11 +195,13 @@ public class SmugglersCardController {
             readyButton.setDisable(false);
             quitButton.setDisable(false);
             setMessage("Add cargo from Smugglers as reward.");
+
         } else {
             System.out.println("[DEBUG] Unknown or NONE phase: '" + state + "'");
             if (smugglersPhase != SmugglersPhase.NONE) {
+                // Solo cancella le selezioni se cambiamo fase
                 selectedCannons.clear();
-                selectedBatteries.clear();
+                doubleCannonToBattery.clear();
             }
             smugglersPhase = SmugglersPhase.NONE;
             setMessage("Smugglers card active - State: " + state);
@@ -198,7 +211,7 @@ public class SmugglersCardController {
                 ", cannonSelectionMode: " + cannonSelectionMode +
                 ", batterySelectionMode: " + batterySelectionMode +
                 ", selectedCannons preserved: " + selectedCannons.size() +
-                ", selectedBatteries preserved: " + selectedBatteries.size());
+                ", doubleCannonToBattery preserved: " + doubleCannonToBattery.size());
 
         // Update the display
         displayPlayerShip();
@@ -210,7 +223,31 @@ public class SmugglersCardController {
         System.out.println("[DEBUG] updateButtonStates - phase: " + smugglersPhase +
                 ", cannonSelectionMode: " + cannonSelectionMode +
                 ", selectedCannons: " + selectedCannons.size() +
+                ", doubleCannonToBattery: " + doubleCannonToBattery.size() +
                 ", batterySelectionMode: " + batterySelectionMode);
+
+        // Controlla se tutti i doppi cannoni hanno le batterie assegnate
+        boolean allDoubleCannonHaveBatteries = true;
+        int doubleCannonCount = 0;
+
+        if (currentShipGrid != null) {
+            for (Point cannonPos : selectedCannons) {
+                if (cannonPos.x < currentShipGrid.length && cannonPos.y < currentShipGrid[cannonPos.x].length) {
+                    ComponentData comp = currentShipGrid[cannonPos.x][cannonPos.y];
+                    if (comp != null && "DoubleCannon".equals(comp.getType())) {
+                        doubleCannonCount++;
+                        // Controlla se questo doppio cannone ha una batteria assegnata
+                        boolean hasBattery = doubleCannonToBattery.containsKey(cannonPos);
+                        if (!hasBattery) {
+                            allDoubleCannonHaveBatteries = false;
+                            System.out.println("[DEBUG] DoubleCannon at (" + cannonPos.x + "," + cannonPos.y + ") is missing battery");
+                        }
+                    }
+                }
+            }
+        }
+
+        System.out.println("[DEBUG] DoubleCannonCount: " + doubleCannonCount + ", allHaveBatteries: " + allDoubleCannonHaveBatteries);
 
         // Update button states based on current phase
         switch (smugglersPhase) {
@@ -220,8 +257,18 @@ public class SmugglersCardController {
                 break;
 
             case DECLARE_CANNON:
-                // Enable "Declare Cannon" only if you have selected at least one cannon
-                declareCannonButton.setDisable(selectedCannons.isEmpty());
+                // Enable "Declare Cannon" only if:
+                // 1. At least one cannon is selected
+                // 2. All double cannons have batteries assigned
+                boolean canDeclare = !selectedCannons.isEmpty() && allDoubleCannonHaveBatteries;
+                declareCannonButton.setDisable(!canDeclare);
+
+                if (!canDeclare && doubleCannonCount > 0 && !allDoubleCannonHaveBatteries) {
+                    setMessage("Assign batteries to all double cannons before declaring!");
+                } else if (canDeclare) {
+                    setMessage("Ready to declare cannon power! Click 'Declare Cannon'.");
+                }
+
                 chooseBatteryButton.setDisable(!batterySelectionMode);
                 break;
 
@@ -325,7 +372,7 @@ public class SmugglersCardController {
 
                 // Styling based on selection (same logic as main controller)
                 boolean isSelectedCannon = selectedCannons.contains(p);
-                boolean isSelectedBattery = selectedBatteries.contains(p);
+                boolean isSelectedBattery = doubleCannonToBattery.containsValue(p);
 
                 if (isSelectedCannon) {
                     cell.setStyle("-fx-border-color: yellow; -fx-border-width: 3; -fx-background-color: rgba(255,255,0,0.15);");
@@ -355,7 +402,8 @@ public class SmugglersCardController {
                                     // Remove associated battery and reset mode
                                     batterySelectionMode = false;
                                     pendingDoubleCannon = null;
-                                    selectedBatteries.removeIf(battery -> battery.equals(p));
+                                    // Rimuovi la batteria associata a questo doppio cannone
+                                    doubleCannonToBattery.remove(p);
                                     setMessage("Double cannon deselected. Select cannons to use.");
                                 }
                             } else {
@@ -364,11 +412,18 @@ public class SmugglersCardController {
                                 System.out.println("[DEBUG] Selected cannon");
 
                                 if ("DoubleCannon".equals(comp.getType())) {
-                                    // Activate battery selection mode for double cannon
-                                    batterySelectionMode = true;
-                                    pendingDoubleCannon = p;
-                                    setMessage("Double cannon selected! Now click on a battery to assign to it.");
-                                    System.out.println("[DEBUG] Activated battery selection mode for double cannon");
+                                    // Controlla se questo doppio cannone ha già una batteria assegnata
+                                    boolean hasAssignedBattery = doubleCannonToBattery.containsKey(p);
+
+                                    if (!hasAssignedBattery) {
+                                        // Activate battery selection mode for double cannon
+                                        batterySelectionMode = true;
+                                        pendingDoubleCannon = p;
+                                        setMessage("Double cannon selected! Now click on a battery to assign to it.");
+                                        System.out.println("[DEBUG] Activated battery selection mode for double cannon at (" + finalGameRow + "," + finalGameCol + ")");
+                                    } else {
+                                        setMessage("Double cannon with battery selected.");
+                                    }
                                 } else {
                                     setMessage("Single cannon selected. Select more cannons or declare your power.");
                                 }
@@ -391,19 +446,11 @@ public class SmugglersCardController {
                         cell.setOnMouseClicked(e -> {
                             System.out.println("[DEBUG] Click on battery at (" + finalGameRow + "," + finalGameCol + ")");
 
-                            if (selectedBatteries.contains(p)) {
-                                // Deselect battery
-                                selectedBatteries.remove(p);
-                                batterySelectionMode = false;
-                                pendingDoubleCannon = null;
-                                setMessage("Battery deselected. Select cannons to use.");
-                            } else {
-                                // Select battery
-                                selectedBatteries.add(p);
-                                batterySelectionMode = false;
-                                pendingDoubleCannon = null;
-                                setMessage("Battery assigned to double cannon! Select more cannons or declare your power.");
-                            }
+                            // Associa la batteria al DoubleCannon selezionato
+                            doubleCannonToBattery.put(pendingDoubleCannon, p);
+                            batterySelectionMode = false;
+                            pendingDoubleCannon = null;
+                            setMessage("Battery assigned to double cannon! Select more cannons or declare your power.");
 
                             displayPlayerShip();
                             updateButtonStates();
@@ -413,7 +460,7 @@ public class SmugglersCardController {
                         Tooltip.install(cell, new Tooltip("Click to assign battery to double cannon"));
 
                         // Special styling for selectable batteries
-                        if (!isSelectedBattery) {
+                        if (!doubleCannonToBattery.containsValue(p)) {
                             cell.setStyle("-fx-border-color: #ADD8E6; -fx-border-width: 2; -fx-background-color: rgba(173,216,230,0.1);");
                         }
                     }
@@ -474,7 +521,7 @@ public class SmugglersCardController {
         updateButtonStates();
 
         System.out.println("[DEBUG] displayPlayerShip completed - selectedCannons: " + selectedCannons.size() +
-                ", selectedBatteries: " + selectedBatteries.size());
+                ", doubleCannonToBattery: " + doubleCannonToBattery.size());
     }
 
     private void displayOpponentShips() {
@@ -554,67 +601,109 @@ public class SmugglersCardController {
         }
     }
 
-    // --- Button Handlers (same pattern as GUIController) ---
+    // --- Button Handlers (adattati all'ordine effettivo) ---
     @FXML
     public void onDeclareCannon(ActionEvent event) {
-        if (smugglersPhase == SmugglersPhase.CHOOSE_ATTACK) {
-            sendPlayerActionToServer("declareCannon");
-        } else if (smugglersPhase == SmugglersPhase.DECLARE_CANNON) {
-            sendCannonSelectionToServer(); // send selected cannons and batteries
-        }
-    }
+        System.out.println("[DEBUG] *** DECLARE CANNON BUTTON CLICKED ***");
+        System.out.println("[DEBUG] Current phase: " + smugglersPhase);
+        System.out.println("[DEBUG] Selected cannons: " + selectedCannons.size());
+        System.out.println("[DEBUG] doubleCannonToBattery: " + doubleCannonToBattery.size());
 
-    @FXML
-    public void onChooseBattery(ActionEvent event) {
-        System.out.println("[DEBUG] onChooseBattery clicked");
-        if (smugglersPhase == SmugglersPhase.DECLARE_CANNON) {
-            batterySelectionMode = true;
-            setMessage("Click a battery to assign to a double cannon.");
-            displayPlayerShip(); // Refresh to show battery selection mode
+        if (smugglersPhase == SmugglersPhase.CHOOSE_ATTACK) {
+            System.out.println("[DEBUG] Handling CHOOSE_ATTACK phase - attacking smugglers");
+            sendPlayerActionToServer("ready"); // Sceglie di attaccare
+        } else if (smugglersPhase == SmugglersPhase.DECLARE_CANNON) {
+            System.out.println("[DEBUG] Handling DECLARE_CANNON phase - declaring cannon power");
+            sendCannonSelectionToServer(); // Invia selezione cannoni e batterie
+        } else {
+            System.out.println("[DEBUG] Unexpected phase for Declare Cannon: " + smugglersPhase);
         }
     }
 
     @FXML
     public void onReady(ActionEvent event) {
-        if (smugglersPhase == SmugglersPhase.CHOOSE_ATTACK) {
-            sendPlayerActionToServer("ready"); // call server to attack
-        } else if (smugglersPhase == SmugglersPhase.VICTORY || smugglersPhase == SmugglersPhase.DEFEAT) {
-            sendPlayerActionToServer("ready"); // confirm in victory/defeat
+        System.out.println("[DEBUG] *** READY BUTTON CLICKED ***");
+        System.out.println("[DEBUG] Current phase: " + smugglersPhase);
+
+        if (smugglersPhase == SmugglersPhase.VICTORY) {
+            System.out.println("[DEBUG] Handling VICTORY phase - finishing reward collection");
+            sendPlayerActionToServer("ready"); // Finisce raccolta ricompense
+        } else if (smugglersPhase == SmugglersPhase.DEFEAT) {
+            System.out.println("[DEBUG] Handling DEFEAT phase - finishing penalty");
+            sendPlayerActionToServer("ready"); // Finisce penalità
+        } else if (smugglersPhase == SmugglersPhase.DECLARE_CANNON) {
+            System.out.println("[DEBUG] Handling DECLARE_CANNON phase - confirming cannon power");
+            sendPlayerActionToServer("ready"); // Conferma potenza cannoni
+        } else {
+            System.out.println("[DEBUG] Unexpected phase for Ready: " + smugglersPhase);
+        }
+    }
+
+    @FXML
+    public void onChooseBattery(ActionEvent event) {
+        System.out.println("[DEBUG] *** CHOOSE BATTERY BUTTON CLICKED ***");
+        System.out.println("[DEBUG] Current phase: " + smugglersPhase);
+
+        if (smugglersPhase == SmugglersPhase.DECLARE_CANNON) {
+            System.out.println("[DEBUG] Activating battery selection mode");
+            batterySelectionMode = true;
+            setMessage("Click a battery to assign to a double cannon.");
+            displayPlayerShip(); // Refresh to show battery selection mode
+        } else {
+            System.out.println("[DEBUG] Unexpected phase for Choose Battery: " + smugglersPhase);
         }
     }
 
     @FXML
     public void onPass(ActionEvent event) {
+        System.out.println("[DEBUG] *** PASS BUTTON CLICKED ***");
+        System.out.println("[DEBUG] Current phase: " + smugglersPhase);
+
         if (smugglersPhase == SmugglersPhase.CHOOSE_ATTACK) {
-            sendPlayerActionToServer("pass"); // call server to pass
+            System.out.println("[DEBUG] Handling CHOOSE_ATTACK phase - fleeing from smugglers");
+            sendPlayerActionToServer("pass"); // Sceglie di fuggire
+        } else {
+            System.out.println("[DEBUG] Unexpected phase for Pass: " + smugglersPhase);
         }
     }
 
     @FXML
     public void onAddCargo(ActionEvent event) {
+        System.out.println("[DEBUG] *** ADD CARGO BUTTON CLICKED ***");
         if (smugglersPhase == SmugglersPhase.VICTORY) {
-            sendPlayerActionToServer("addCargo");
+            setMessage("Click on a cargo hold to add cargo from Smugglers");
+        } else {
+            System.out.println("[DEBUG] Unexpected phase for Add Cargo: " + smugglersPhase);
         }
     }
 
     @FXML
     public void onRemoveCargo(ActionEvent event) {
+        System.out.println("[DEBUG] *** REMOVE CARGO BUTTON CLICKED ***");
         if (smugglersPhase == SmugglersPhase.DEFEAT) {
-            sendPlayerActionToServer("removeCargo");
+            setMessage("Click on a cargo hold to remove cargo as penalty");
+        } else {
+            System.out.println("[DEBUG] Unexpected phase for Remove Cargo: " + smugglersPhase);
         }
     }
 
     @FXML
     public void onAddBattery(ActionEvent event) {
+        System.out.println("[DEBUG] *** ADD BATTERY BUTTON CLICKED ***");
         if (smugglersPhase == SmugglersPhase.VICTORY) {
-            sendPlayerActionToServer("addBattery");
+            setMessage("Click on a battery to add charge from Smugglers");
+        } else {
+            System.out.println("[DEBUG] Unexpected phase for Add Battery: " + smugglersPhase);
         }
     }
 
     @FXML
     public void onRemoveBattery(ActionEvent event) {
+        System.out.println("[DEBUG] *** REMOVE BATTERY BUTTON CLICKED ***");
         if (smugglersPhase == SmugglersPhase.DEFEAT) {
-            sendPlayerActionToServer("removeBattery");
+            setMessage("Click on a battery to remove charge as penalty");
+        } else {
+            System.out.println("[DEBUG] Unexpected phase for Remove Battery: " + smugglersPhase);
         }
     }
 
@@ -622,7 +711,41 @@ public class SmugglersCardController {
     public void onQuit(ActionEvent event) {
         // TODO: Navigate back to main menu or previous screen (same as GUIController)
         System.out.println("[DEBUG] Quit button clicked");
+
+        // DEBUG: Simula il cambio di stato per testare
+        if (System.getProperty("DEBUG_MODE") != null) {
+            simulateStateChange();
+        }
+
         // Could call showMainMenu() if you have access to the main controller
+    }
+
+    // METODO DEBUG per simulare i cambi di stato
+    private void simulateStateChange() {
+        Platform.runLater(() -> {
+            // Simula vittoria o sconfitta casualmente
+            boolean victory = Math.random() > 0.5;
+
+            String newStateName;
+            if (victory) {
+                newStateName = "Victory Smugglers";
+                System.out.println("[DEBUG] Simulating VICTORY state");
+            } else {
+                newStateName = "Defeat Smugglers";
+                System.out.println("[DEBUG] Simulating DEFEAT state");
+            }
+
+            // Crea uno snapshot mock con il nuovo stato
+            if (snapshot != null) {
+                // Aggiorna lo stato nel snapshot corrente
+                snapshot.setStateName(newStateName);
+
+                // Aggiorna la vista
+                updateSmugglersCardView();
+
+                System.out.println("[DEBUG] State simulated: " + newStateName);
+            }
+        });
     }
 
     // --- Server Communication Helpers (EXACT same pattern as GUIController) ---
@@ -705,41 +828,70 @@ public class SmugglersCardController {
         System.out.println("[DEBUG] currentGameName: " + currentGameName);
         System.out.println("[DEBUG] currentNickname: " + currentNickname);
         System.out.println("[DEBUG] selectedCannons: " + selectedCannons.size());
-        System.out.println("[DEBUG] selectedBatteries: " + selectedBatteries.size());
+        System.out.println("[DEBUG] doubleCannonToBattery: " + doubleCannonToBattery.size());
 
         try {
             if (serverStub != null && currentGameName != null && currentNickname != null) {
                 System.out.println("[DEBUG] Sending cannon selection to server");
                 System.out.println("[DEBUG] Selected cannons: " + selectedCannons);
-                System.out.println("[DEBUG] Selected batteries: " + selectedBatteries);
+                System.out.println("[DEBUG] doubleCannonToBattery: " + doubleCannonToBattery);
 
-                // Send cannon declarations
+                // Invia solo per DoubleCannon
                 for (Point cannon : selectedCannons) {
-                    System.out.println("[DEBUG] Sending DeclareDoubleCannonRequest for cannon at [" + cannon.x + ", " + cannon.y + "]");
-                    serverStub.createNewRequest(currentGameName,
-                            new DeclareDoubleCannonRequest(currentNickname, cannon.x, cannon.y));
+                    if (cannon.x < currentShipGrid.length && cannon.y < currentShipGrid[cannon.x].length) {
+                        ComponentData comp = currentShipGrid[cannon.x][cannon.y];
+                        if (comp != null && "DoubleCannon".equals(comp.getType())) {
+                            System.out.println("[DEBUG] Sending DeclareDoubleCannonRequest for cannon at [" + cannon.x + ", " + cannon.y + "]");
+                            serverStub.createNewRequest(currentGameName,
+                                    new DeclareDoubleCannonRequest(currentNickname, cannon.x, cannon.y));
+                            // Invia anche la batteria associata
+                            Point battery = doubleCannonToBattery.get(cannon);
+                            if (battery != null) {
+                                System.out.println("[DEBUG] Sending ChooseBatteryRequest for battery at [" + battery.x + ", " + battery.y + "]");
+                                serverStub.createNewRequest(currentGameName,
+                                        new ChooseBatteryRequest(currentNickname, battery.x, battery.y));
+                            } else {
+                                System.out.println("[DEBUG] WARNING: DoubleCannon selected without battery!");
+                            }
+                        }
+                        // Se è un SingleCannon, non fare nulla!
+                    }
                 }
 
-                // Send battery choices
-                for (Point battery : selectedBatteries) {
-                    System.out.println("[DEBUG] Sending ChooseBatteryRequest for battery at [" + battery.x + ", " + battery.y + "]");
-                    serverStub.createNewRequest(currentGameName,
-                            new ChooseBatteryRequest(currentNickname, battery.x, battery.y));
+                // Se ci sono cannoni selezionati e nessun DoubleCannon, invia comunque la dichiarazione
+                boolean hasDoubleCannon = selectedCannons.stream().anyMatch(p -> {
+                    ComponentData comp = currentShipGrid[p.x][p.y];
+                    return comp != null && "DoubleCannon".equals(comp.getType());
+                });
+                if (!hasDoubleCannon && !selectedCannons.isEmpty()) {
+                    System.out.println("[DEBUG] Sending ReadyRequest for SingleCannon selection");
+                    serverStub.createNewRequest(currentGameName, new ReadyRequest(currentNickname));
                 }
 
                 setMessage("Cannon power declared! Waiting for battle resolution...");
 
-                // Refresh state after sending (same pattern as GUIController)
-                Platform.runLater(() -> {
-                    new Thread(() -> {
-                        try {
-                            Thread.sleep(500);
-                            Platform.runLater(this::refreshStateFromServer);
-                        } catch (InterruptedException e) {
-                            Thread.currentThread().interrupt();
-                        }
-                    }).start();
-                });
+                // Invia la ReadyRequest dopo un piccolo delay per dare tempo al server di processare le altre request
+                new Thread(() -> {
+                    try {
+                        Thread.sleep(200); // 200ms di attesa
+                        Platform.runLater(() -> {
+                            try {
+                                System.out.println("[DEBUG] Sending final ReadyRequest after all selections");
+                                serverStub.createNewRequest(currentGameName, new ReadyRequest(currentNickname));
+                                // Dopo l'invio, disabilita i bottoni e mostra messaggio di attesa
+                                declareCannonButton.setDisable(true);
+                                chooseBatteryButton.setDisable(true);
+                                setMessage("Attendi la risoluzione dello scontro con gli Smugglers...");
+                            } catch (Exception e) {
+                                setMessage("Error sending final ReadyRequest");
+                                System.err.println("Error sending final ReadyRequest: " + e.getMessage());
+                                e.printStackTrace();
+                            }
+                        });
+                    } catch (InterruptedException e) {
+                        Thread.currentThread().interrupt();
+                    }
+                }).start();
 
             } else {
                 setMessage("Error: Not connected to server");
@@ -885,7 +1037,7 @@ public class SmugglersCardController {
     private boolean isUserInteracting() {
         return (smugglersPhase == SmugglersPhase.DECLARE_CANNON &&
                 (cannonSelectionMode || batterySelectionMode ||
-                        !selectedCannons.isEmpty() || !selectedBatteries.isEmpty()));
+                        !selectedCannons.isEmpty() || !doubleCannonToBattery.isEmpty()));
     }
 
     private void stopAutoRefresh() {
@@ -960,7 +1112,7 @@ public class SmugglersCardController {
 
         // Clear selections
         selectedCannons.clear();
-        selectedBatteries.clear();
+        doubleCannonToBattery.clear();
         cannonSelectionMode = false;
         batterySelectionMode = false;
         pendingDoubleCannon = null;
@@ -1011,7 +1163,7 @@ public class SmugglersCardController {
     }
 
     public List<Point> getSelectedBatteries() {
-        return new ArrayList<>(selectedBatteries);
+        return new ArrayList<>(doubleCannonToBattery.values());
     }
 
     public String getCurrentStateName() {

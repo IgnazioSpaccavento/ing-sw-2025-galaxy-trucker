@@ -5,84 +5,10 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="223026be-a803-4eb5-ae1d-d327e9f9168e" name="Changes" comment="merge main into greta">
-      <change afterPath="$PROJECT_DIR$/src/main/java/org/example/View/GUI/AbandonedShipCardController.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/java/org/example/View/GUI/AbandonedStationCardController.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/java/org/example/View/GUI/CombatZoneCardController.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/java/org/example/View/GUI/EpidemicCardController.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/java/org/example/View/GUI/MeteorSwarmCardController.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/java/org/example/View/GUI/OpenSpaceCardController.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/java/org/example/View/GUI/PiratesCardController.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/java/org/example/View/GUI/PlanetsCardController.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/java/org/example/View/GUI/SlaversCardController.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/java/org/example/View/GUI/StarDustCardController.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Game.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Game.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/GameStartHelpers/SetGame.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/GameStartHelpers/SetGame.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Network/DTO/GameStateSnapshot.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Network/DTO/GameStateSnapshot.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/States/Smugglers/ChooseToAttackState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/States/Smugglers/ChooseToAttackState.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Main/ServerManager.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Main/ServerManager.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/org/example/States/Smugglers/DeclareCannonPowerState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/States/Smugglers/DeclareCannonPowerState.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/States/Smugglers/DefeatSmugglersState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/States/Smugglers/DefeatSmugglersState.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/States/Smugglers/VictorySmugglersState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/States/Smugglers/VictorySmugglersState.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/View/GUI/GUIController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/View/GUI/GUIController.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/org/example/View/GUI/SmugglersCardController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/View/GUI/SmugglersCardController.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/c_0View.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/c_0View.fxml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/c_10View.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/c_10View.fxml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/c_11View.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/c_11View.fxml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/c_12View.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/c_12View.fxml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/c_13View.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/c_13View.fxml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/c_14View.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/c_14View.fxml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/c_15View.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/c_15View.fxml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/c_16View.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/c_16View.fxml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/c_17View.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/c_17View.fxml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/c_18View.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/c_18View.fxml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/c_19View.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/c_19View.fxml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/c_1View.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/c_1View.fxml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/c_20View.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/c_20View.fxml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/c_21View.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/c_21View.fxml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/c_22View.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/c_22View.fxml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/c_23View.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/c_23View.fxml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/c_24View.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/c_24View.fxml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/c_25View.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/c_25View.fxml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/c_26View.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/c_26View.fxml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/c_27View.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/c_27View.fxml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/c_28View.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/c_28View.fxml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/c_29View.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/c_29View.fxml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/c_2View.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/c_2View.fxml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/c_30View.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/c_30View.fxml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/c_31View.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/c_31View.fxml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/c_32View.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/c_32View.fxml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/c_33View.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/c_33View.fxml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/c_34View.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/c_34View.fxml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/c_35View.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/c_35View.fxml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/c_36View.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/c_36View.fxml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/c_38View.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/c_38View.fxml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/c_39View.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/c_39View.fxml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/c_3View.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/c_3View.fxml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/c_4View.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/c_4View.fxml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/c_5View.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/c_5View.fxml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/c_6View.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/c_6View.fxml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/c_7View.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/c_7View.fxml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/c_8View.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/c_8View.fxml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/c_9View.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/c_9View.fxml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/ActivateEngineStateTUIView.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/ActivateEngineStateTUIView.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/BigCannonFireStateTUIView.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/BigCannonFireStateTUIView.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/CargoStationTUIView.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/CargoStationTUIView.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/ChooseAstronautStateTUIView.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/ChooseAstronautStateTUIView.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/ChooseToAttackStateSlaversTUIView.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/ChooseToAttackStateSlaversTUIView.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/DeclareCannonPowerStatePiratesTUIView.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/DeclareCannonPowerStatePiratesTUIView.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/DeclareCannonPowerStateSlaversTUIView.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/DeclareCannonPowerStateSlaversTUIView.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/DeclareCannonStateTUIView.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/DeclareCannonStateTUIView.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/DeclareEnginePowerStateTUIView.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/DeclareEnginePowerStateTUIView.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/DefeatSlaversStateTUIView.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/DefeatSlaversStateTUIView.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/DefeatSmugglersStateTUIView.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/DefeatSmugglersStateTUIView.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/DefendBigMeteorTUIView.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/DefendBigMeteorTUIView.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/DefendSmallMeteorTUIView.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/DefendSmallMeteorTUIView.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/LandShipTUIView.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/LandShipTUIView.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/LandStationTUIView.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/LandStationTUIView.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/PlanetCargoTUIView.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/PlanetCargoTUIView.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/RemoveCargoStateTUIView.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/RemoveCargoStateTUIView.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/ShipBuildingStateTUIView.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/ShipBuildingStateTUIView.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/SmallCannonFireStateTUIView.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/SmallCannonFireStateTUIView.class" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />

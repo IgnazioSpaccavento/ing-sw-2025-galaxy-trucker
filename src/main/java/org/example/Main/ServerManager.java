@@ -6,7 +6,6 @@ import static java.awt.Color.green;
 import static java.awt.Color.red;
 import static java.awt.Color.yellow;
 import java.awt.Point;
-import java.io.IOException;
 import java.lang.reflect.Field;
 import java.rmi.RemoteException;
 import java.util.ArrayList;
@@ -29,9 +28,7 @@ import org.example.Network.Client.VirtualView;
 import org.example.Network.RequestHandlers.ClientRequest;
 import org.example.Player;
 import org.example.Ship.Ship;
-import org.example.States.ShipBuildingState;
 import org.example.View.ViewController;
-import org.json.simple.parser.ParseException;
 
 public class ServerManager {
     private int serverCapacity = 1;
@@ -474,6 +471,7 @@ public class ServerManager {
     }
 
     public void chooseBattery(String nickname, int x, int y) {
+        System.out.println("[SERVER] chooseBattery: " + nickname + " at (" + x + "," + y + ")");
         Player player = playerMap.get(nickname);
         VirtualView client = clientMap.get(nickname);
         Ship ship = player.getShip();
@@ -602,6 +600,7 @@ public class ServerManager {
     }
 
     public void declareDoubleCannon(String nickname, int x, int y) {
+        System.out.println("[SERVER] declareDoubleCannon: " + nickname + " at (" + x + "," + y + ")");
         Player player = playerMap.get(nickname);
         Ship ship = player.getShip();
         VirtualView client = clientMap.get(nickname);
@@ -842,11 +841,13 @@ public class ServerManager {
     }
 
     public void ready(String nickname) {
+        System.out.println("[SERVER] ready: " + nickname);
         VirtualView client = clientMap.get(nickname);
         try {
             Player player = playerMap.get(nickname);
             controller.ready(player);
         } catch (Exception e) {
+            System.out.println("[SERVER] Exception in ready: " + e.getMessage());
             try {
                 client.receiveError(e.getMessage());
             } catch (RemoteException e1) {
