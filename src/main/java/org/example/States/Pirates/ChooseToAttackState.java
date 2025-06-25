@@ -84,6 +84,7 @@ public class ChooseToAttackState extends PiratesState{
                 AdventureCardData cardData = AdventureCardDataFactory.createAdventureCardData(card);
                 snapshot.setPiratesCard(cardData);
             }
+            snapshot.setCurrentPlayer(game.getRanking().get(currentPlayer).getKey());
 
             snapshot.setLostDays(getLostDays());
             snapshot.setCredit(getCredit());
@@ -104,7 +105,7 @@ public class ChooseToAttackState extends PiratesState{
             }
             snapshot.setAllPlayersData(allPlayersData);
 
-            long endTime = System.currentTimeMillis();
+            System.currentTimeMillis();
         } catch (Exception e) {
             e.printStackTrace();
         }

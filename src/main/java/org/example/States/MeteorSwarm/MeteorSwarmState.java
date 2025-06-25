@@ -13,10 +13,14 @@ import java.util.Random;
 
 
 public abstract class MeteorSwarmState extends GameState {
-    private List<Integer> defended = new ArrayList<>();
-    private List<Integer> ready = new ArrayList<>();
-    private List<MutablePair<Player, BatteryComponent>> usedComponent;
-    private Point diceResult;
+    protected List<Integer> defended = new ArrayList<>();
+    protected List<Integer> ready = new ArrayList<>();
+    protected List<MutablePair<Player, BatteryComponent>> usedComponent = new ArrayList<>();
+    protected Point diceResult;
+    protected List<List<List<Point>>> shipPart = new ArrayList<>();
+    protected List<Boolean> chooseShipPart = new ArrayList<>();
+    protected boolean dicesThrown = false;
+
 
     public MeteorSwarmState(Game game){super(game);}
 
@@ -24,7 +28,6 @@ public abstract class MeteorSwarmState extends GameState {
         for(int i = 0; i < getReadySize(); i++)
             if(ready.get(i) == -1)
                 return false;
-
         return true;
     }
 
@@ -62,10 +65,9 @@ public abstract class MeteorSwarmState extends GameState {
         int i;
         for(i = 0; i < usedComponent.size(); i++)
             if(usedComponent.get(i).getKey().equals(player))
-                break;
+                return this.usedComponent.get(i).getValue();
 
-        return this.usedComponent.get(i).getValue();
-
+        return null;
     }
     public List<MutablePair<Player, BatteryComponent>> getListUsedComponent(){return this.usedComponent;}
     public void removeUsedComponent(Player player){
@@ -82,6 +84,7 @@ public abstract class MeteorSwarmState extends GameState {
         int y = rand.nextInt(5) + 1;
         this.diceResult = new Point(x, y);
     }
+
     public Point getDiceResult(){return this.diceResult;}
 
 
@@ -92,5 +95,35 @@ public abstract class MeteorSwarmState extends GameState {
             res += ((BatteryComponent) listBatteries.get(h).getKey()).getAvailability();
 
         return res;
+    }
+
+
+    // HELPERS for testing:
+    public void setDiceResultTesting(Point diceResult){
+        this.diceResult = diceResult;
+    }
+    public void setDicesThrowsTrue(){dicesThrown = true;}
+    public void setDicesThrownFalse(){dicesThrown = true;}
+    public void setChosenShipPartTrue(int i){chooseShipPart.set(i, true);}
+    public void setChosenShipPartFalse(int i){chooseShipPart.set(i, false);}
+    public void setShipPartNull(int i){shipPart.set(i, null);}
+    public void setShipPartNotNull(int i){shipPart.set(i, new ArrayList<>());}
+
+    public void initChooseShipPart(){
+        chooseShipPart = new ArrayList<>();
+        for(int i = 0; i < game.getNumPlayers(); i++)
+            chooseShipPart.set(i, false);
+    }
+    public void initShipPart(){
+        shipPart = new ArrayList<>();
+        for(int i = 0; i < game.getNumPlayers(); i++)
+            shipPart.set(i, null);
+    }
+    public void setShipPart(int index, List<List<Point>> brokernPart){
+        shipPart.set(index, brokernPart);
+    }
+
+    public List<Boolean> getChooseShipPart(){
+        return chooseShipPart;
     }
 }
