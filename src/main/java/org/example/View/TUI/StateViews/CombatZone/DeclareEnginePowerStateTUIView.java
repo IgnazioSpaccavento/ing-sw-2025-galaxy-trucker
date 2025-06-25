@@ -131,7 +131,7 @@ public class DeclareEnginePowerStateTUIView implements StateTUIView {
             String[] cardLines = cardArt.split("\\r?\\n");
             for (String line : cardLines) {
                 if(cardY >= maxY) break;
-                buffer.writeString(cardCol, cardY++, line, TUIRenderer.COLOR_BRIGHT_RED);
+                buffer.writeString(cardCol, cardY++, line, TUIRenderer.COLOR_WHITE);
             }
         }
     }

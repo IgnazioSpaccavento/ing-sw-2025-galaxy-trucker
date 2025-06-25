@@ -6,7 +6,6 @@ import static java.awt.Color.green;
 import static java.awt.Color.red;
 import static java.awt.Color.yellow;
 import java.awt.Point;
-import java.io.IOException;
 import java.lang.reflect.Field;
 import java.rmi.RemoteException;
 import java.util.ArrayList;
@@ -29,9 +28,7 @@ import org.example.Network.Client.VirtualView;
 import org.example.Network.RequestHandlers.ClientRequest;
 import org.example.Player;
 import org.example.Ship.Ship;
-import org.example.States.ShipBuildingState;
 import org.example.View.ViewController;
-import org.json.simple.parser.ParseException;
 
 public class ServerManager {
     private int serverCapacity = 1;

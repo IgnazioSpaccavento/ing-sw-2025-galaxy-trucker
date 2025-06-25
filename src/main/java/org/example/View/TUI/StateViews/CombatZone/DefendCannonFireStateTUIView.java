@@ -88,19 +88,19 @@ public class DefendCannonFireStateTUIView implements StateTUIView {
 
         // --- STAMPA CARTA COMBAT ZONE ---
         AdventureCardData combatZoneCard = gameSnapshot.getCombatZoneCard();
-        int cardCol = leftCol + 30; // posizione a destra della nave
+        int cardCol = leftCol + 60; // posizione a destra della nave
         int cardY = startY + 1;
         if (combatZoneCard != null) {
             CombatZoneTUIView cardView = new CombatZoneTUIView();
             String cardArt = cardView.renderCardData(combatZoneCard);
             String[] cardLines = cardArt.split("\\r?\\n");
             for (String line : cardLines) {
-                buffer.writeString(cardCol, cardY++, line, TUIRenderer.COLOR_BRIGHT_RED);
+                buffer.writeString(cardCol, cardY++, line, TUIRenderer.COLOR_WHITE);
             }
         }
         
         // Dopo la carta, stampa aggiornamenti di stato e comandi disponibili
-        int infoCol = cardCol + 32;
+        int infoCol = cardCol + 100;
         int infoY = startY + 1;
         
         // Stato attuale (snapshot-driven)

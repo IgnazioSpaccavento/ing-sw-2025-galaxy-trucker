@@ -15,6 +15,7 @@ import org.example.View.TUI.StateViews.CombatZone.ChooseAstronautStateTUIView;
 import org.example.View.TUI.StateViews.CombatZone.DeclareCannonStateTUIView;
 import org.example.View.TUI.StateViews.CombatZone.DeclareEnginePowerStateTUIView;
 import org.example.View.TUI.StateViews.CombatZone.DefendCannonFireStateTUIView;
+import org.example.View.TUI.StateViews.CombatZone.MinAstronautStateTUIView;
 import org.example.View.TUI.StateViews.CombatZone.RemoveCargoStateTUIView;
 import org.example.View.TUI.StateViews.DeclareCannonPowerStatePiratesTUIView;
 import org.example.View.TUI.StateViews.DeclareCannonPowerStateSlaversTUIView;
@@ -503,11 +504,11 @@ public class TUIRenderer {
                 return smallCannonFireView;
 
             case "Defend Cannon Fire":
-                DefendCannonFireStateTUIView defendCannonFireStateTUIView = new DefendCannonFireStateTUIView(game);
+                DefendCannonFireStateTUIView defendCannonFireStateTUIView = new DefendCannonFireStateTUIView();
                 if(serverSnapshot != null){
                     defendCannonFireStateTUIView.setGameSnapshot(serverSnapshot);
                 }
-                return new DefendCannonFireStateTUIView(game);
+                return defendCannonFireStateTUIView;
 
             case "Declare Cannon":
                 DeclareCannonStateTUIView declareCannonView = new DeclareCannonStateTUIView();
@@ -627,6 +628,13 @@ public class TUIRenderer {
                     chooseAstronautStateTUIView.setGameSnapshot(serverSnapshot);
                 }
                 return chooseAstronautStateTUIView;
+
+            case "MinAstronautState":
+                MinAstronautStateTUIView minAstronautStateTUIView = new MinAstronautStateTUIView();
+                if(serverSnapshot != null){
+                    minAstronautStateTUIView.setGameSnapshot(serverSnapshot);
+                }
+                return minAstronautStateTUIView;
 
             case "Cargo Station":
                 CargoStationTUIView cargoStationTUIView = new CargoStationTUIView(game);

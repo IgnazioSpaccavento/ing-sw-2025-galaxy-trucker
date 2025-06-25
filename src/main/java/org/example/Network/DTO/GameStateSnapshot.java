@@ -101,6 +101,11 @@ public class GameStateSnapshot implements Serializable {
     private Map<String, Map<String, Integer>> tempAstronautSelections; // player -> cabin position -> astronauts selected
     private Boolean canFinishAstronautRemoval;
 
+    private String minAstronautPlayer;
+    private String zoneType;
+
+    private List<String> playerNames;
+
     public Double getCannonPower(){
         return cannonPower;
     }
@@ -193,6 +198,7 @@ public class GameStateSnapshot implements Serializable {
         this.playerSelectedCannons = new HashMap<>();
         this.playerSelectedCannonBatteries = new HashMap<>();
         this.tempAstronautSelections = new HashMap<>();
+        this.playerNames = new ArrayList<>();
     }
 
     public int getLevel() {
@@ -546,4 +552,28 @@ public class GameStateSnapshot implements Serializable {
     public void setNeedsDiceThrow(Boolean needsDiceThrow) { this.needsDiceThrow = needsDiceThrow; }
     public Boolean getIsPlayerTurn() { return isPlayerTurn; }
     public void setIsPlayerTurn(Boolean isPlayerTurn) { this.isPlayerTurn = isPlayerTurn; }
+
+    public String getMinAstronautPlayer() {
+        return minAstronautPlayer;
+    }
+
+    public void setMinAstronautPlayer(String minAstronautPlayer) {
+        this.minAstronautPlayer = minAstronautPlayer;
+    }
+
+    public String getZoneType() {
+        return zoneType;
+    }
+
+    public void setZoneType(String zoneType) {
+        this.zoneType = zoneType;
+    }
+
+    public List<String> getPlayerNames() {
+        return playerNames;
+    }
+
+    public void setPlayerNames(List<String> playerNames) {
+        this.playerNames = playerNames;
+    }
 }

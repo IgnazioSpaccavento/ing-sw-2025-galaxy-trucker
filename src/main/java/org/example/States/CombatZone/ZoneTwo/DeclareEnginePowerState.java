@@ -265,7 +265,7 @@ public class DeclareEnginePowerState extends CombatZoneState {
         for(int i = 0; i < game.getRanking().size(); i++){
             Player player = game.getRanking().get(i).getKey();
             int currentPower = power.get(player);
-
+            System.out.println(player.getNickname() + " currentPower: " + currentPower);
             if(currentPower < min){
                 min = currentPower;
                 result = player;
