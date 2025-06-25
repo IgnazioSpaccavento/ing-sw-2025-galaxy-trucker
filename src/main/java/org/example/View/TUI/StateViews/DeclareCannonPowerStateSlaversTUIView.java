@@ -72,48 +72,46 @@ public class DeclareCannonPowerStateSlaversTUIView implements StateTUIView {
         }
 
         // Colonna destra
-        int rightCol = screenWidth / 2 + 2;
+        int rightCol = screenWidth / 2 - 30; // Moved further left to avoid flight dashboard overlap
         int ry = startY + 1;
 
+        // Carta (a sinistra)
+        int cardStartX = rightCol;
         int cardHeight = 0;
         if (gameSnapshot != null && gameSnapshot.getSlaversCard() != null) {
-            cardHeight = renderCardFromSnapshot(buffer, rightCol, ry, maxY);
-            ry += cardHeight;
+            cardHeight = renderCardFromSnapshot(buffer, cardStartX, ry, maxY);
         }
-        ry += 3;
 
-        // Comandi disponibili
-        buffer.writeString(rightCol, ry++, "💡 Available Commands:", TUIRenderer.COLOR_BRIGHT_CYAN);
+        // Comandi disponibili (a destra della carta)
+        int commandsStartX = cardStartX + 35; // Posiziona i comandi a destra della carta
+        int commandsY = ry; // Inizia alla stessa altezza della carta
+        buffer.writeString(commandsStartX, commandsY++, "💡 Available Commands:", TUIRenderer.COLOR_BRIGHT_CYAN);
         String[] commands = renderAvailableCommands().split("\\r?\\n");
         for (String command : commands) {
             if (!command.trim().isEmpty()) {
-                buffer.writeString(rightCol + 2, ry++, command.trim(), TUIRenderer.COLOR_GREEN);
+                buffer.writeString(commandsStartX + 2, commandsY++, command.trim(), TUIRenderer.COLOR_GREEN);
             }
         }
-        ry++;
 
-
+        // Informazioni di stato (sotto carta e comandi)
+        int infoStartY = Math.max(ry + cardHeight, commandsY) + 2; // Prende il massimo tra fine carta e fine comandi + 2 righe
         Double currentCannonPower = gameSnapshot.getCannonPower();
         String currentPlayerNick = gameSnapshot.getCurrentPlayer().getNickname();
         String terminalPlayer = player.getNickname();
 
         if (currentPlayerNick != null && !player.getNickname().equals(currentPlayerNick)) {
-            buffer.writeString(rightCol-5, ry++, "🎯 " + currentPlayerNick + "'s turn", TUIRenderer.COLOR_BRIGHT_BLUE);
-            ry++;
+            buffer.writeString(cardStartX, infoStartY++, "🎯 " + currentPlayerNick + "'s turn", TUIRenderer.COLOR_BRIGHT_BLUE);
         }
         else if (currentPlayerNick.equals(terminalPlayer)){
-            buffer.writeString(rightCol-5, ry++, "🎯 It's your turn!", TUIRenderer.COLOR_BRIGHT_GREEN);
-            ry++;
+            buffer.writeString(cardStartX, infoStartY++, "🎯 It's your turn!", TUIRenderer.COLOR_BRIGHT_GREEN);
         }
 
         if (currentPlayerNick.equals(terminalPlayer)) {
             int enemyPower = gameSnapshot.getEnemyPower();
             int singlePower = player.getShip().getSingleEngineStrength();
             currentCannonPower += singlePower;
-            buffer.writeString(rightCol+4, ry++, String.format("🎯 Cannon Power: (%.1f / %.1f)", currentCannonPower, enemyPower), TUIRenderer.COLOR_BRIGHT_CYAN);
-            ry++;
-            buffer.writeString(rightCol+4, ry++, String.format("🔋 Batteries needed: %d", gameSnapshot.getNeededBatteries()), TUIRenderer.COLOR_BRIGHT_CYAN);
-            ry++;
+            buffer.writeString(cardStartX, infoStartY++, String.format("🎯 Cannon Power: (%.1f / %d)", currentCannonPower, enemyPower), TUIRenderer.COLOR_BRIGHT_CYAN);
+            buffer.writeString(cardStartX, infoStartY++, String.format("🔋 Batteries needed: %d", gameSnapshot.getNeededBatteries()), TUIRenderer.COLOR_BRIGHT_CYAN);
         }
 
         // Render game board and color legend using the dedicated class

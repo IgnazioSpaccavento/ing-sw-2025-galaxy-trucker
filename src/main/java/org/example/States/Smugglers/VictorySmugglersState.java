@@ -123,7 +123,7 @@ public class VictorySmugglersState extends SmugglersState {
                         player.getNickname() + " completed smugglers victory");
 
                 System.out.println("[SERVER] Calling card.nextState() in VictorySmugglersState");
-                card.nextState();
+                card.endCard();
                 System.out.println("[SERVER] card.nextState() called, new state: " + game.getCurrState().stateToString());
             });
 

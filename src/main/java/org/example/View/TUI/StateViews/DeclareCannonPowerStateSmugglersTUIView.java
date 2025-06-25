@@ -100,7 +100,7 @@ public class DeclareCannonPowerStateSmugglersTUIView implements StateTUIView {
             int enemyPower = gameSnapshot.getEnemyPower();
             int singlePower = player.getShip().getSingleEngineStrength();
             currentCannonPower += singlePower;
-            buffer.writeString(rightCol+4, ry++, String.format("🎯 Cannon Power: (%.1f / %.1f)", currentCannonPower, enemyPower), TUIRenderer.COLOR_BRIGHT_CYAN);
+            buffer.writeString(rightCol+4, ry++, String.format("🎯 Cannon Power: (%.1f / %d)", currentCannonPower, enemyPower), TUIRenderer.COLOR_BRIGHT_CYAN);
             buffer.writeString(rightCol+4, ry++, String.format("🔋 Batteries needed: %d", gameSnapshot.getNeededBatteries()), TUIRenderer.COLOR_BRIGHT_CYAN);
         }
         else if (currentPlayerNick != null && currentPlayerNick.equals(terminalPlayer)){
