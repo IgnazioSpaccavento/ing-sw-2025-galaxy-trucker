@@ -32,18 +32,13 @@ public class MeteorSwarm extends AdventureCard{
         if(!meteors.isEmpty()){
             Meteor currMet = meteors.pop();
             if (currMet.getDimension().equals(SMALL)){
-                DefendSmallMeteor state = new DefendSmallMeteor(this.game, currMet.getDirection(), this);
-                game.setNewGameState(state);
-                state.start();
+                game.setNewGameState(new DefendSmallMeteor(game, currMet.getDirection(), this));
             }
             else if(currMet.getDimension().equals(BIG)){
-                DefendBigMeteor state = new DefendBigMeteor(this.game, currMet.getDirection(), this);
-                game.setNewGameState(state);
-                state.start();
+                game.setNewGameState(new DefendBigMeteor(game, currMet.getDirection(), this));
             }
         }
-        else
-            game.setNewGameState(new DrawCardState(this.game));
+        else game.setNewGameState(new DrawCardState(this.game));
     }
 
     // Getters:

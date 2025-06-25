@@ -71,10 +71,10 @@ public class DefendCannonFireState extends CombatZoneState {
                 snapshot.setCurrentCannonFireDirection(current.getDirection().getDirection());
                 snapshot.setCurrentCannonFireDimension(current.getDimension().getDim());
             }
-            snapshot.setCanUseShield(canUseShield());
-            snapshot.setNeedsDiceThrow(needsDiceThrow());
-            // isPlayerTurn va calcolato lato client, ma se vuoi puoi serializzare qui per il playerWeak
-            snapshot.setIsPlayerTurn(false); // default, il client lo può calcolare meglio
+//            snapshot.setCanUseShield(canUseShield());
+//            snapshot.setNeedsDiceThrow(needsDiceThrow());
+
+            snapshot.setIsPlayerTurn(false);
         } catch (Exception e) {
             System.err.println("Error popolating DefendCannonFireState snapshot: " + e.getMessage());
         }
@@ -213,48 +213,12 @@ public class DefendCannonFireState extends CombatZoneState {
         game.forceSnapshotUpdate(player.getNickname(), "chooseShipPart");
     }
 
-    public Player getPlayerWeak() {
-        return playerWeak;
-    }
-
-    public boolean isPlayerTurn(Player player) {
-        return playerWeak.equals(player);
-    }
-
-    public List<CannonFire> getCannonFireList() {
-        return cannonFireList;
-    }
-
-    public CannonFire getCurrentCannonFire() {
-        return current;
-    }
-
-    public int getDices() {
-        return dices;
-    }
-
-    public boolean isChooseShipPart() {
-        return chooseShipPart;
-    }
-
-    public List<List<Point>> getShipPart() {
-        return shipPart;
-    }
-
-    public int getRemainingCannonFires() {
-        return cannonFireList.size();
-    }
-
     public boolean canUseShield() {
         return dices != -1 && hasShield() && current.getDimension() != Dimension.BIG;
     }
 
     public boolean needsDiceThrow() {
         return dices == -1 && !chooseShipPart && !cannonFireList.isEmpty();
-    }
-
-    public CombatZone getCard() {
-        return card;
     }
 
     @Override
