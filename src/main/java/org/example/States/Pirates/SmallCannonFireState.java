@@ -242,46 +242,6 @@ public class SmallCannonFireState extends PiratesState{
         }
     }
 
-    public Pirates getCard() {
-        return card;
-    }
-
-    public CannonFire getCannonFire() {
-        return cannonFire;
-    }
-
-    public boolean isChooseShipPart() {
-        return chooseShipPart;
-    }
-
-    public List<List<Point>> getShipPart() {
-        return shipPart;
-    }
-
-    public Player getCurrentPlayer() {
-        return game.getRanking().get(currentPlayer).getKey();
-    }
-
-    public boolean isPlayerTurn(Player player) {
-        return card.checkPlayerCannon(player);
-    }
-
-    public int getCurrentDiceValue() {
-        return card.getDices();
-    }
-
-    public boolean hasShieldInDirection(Player player) {
-        List<MutablePair<Component, Point>> listShield = player.getShip().getComponentType(Shield.class);
-        for (MutablePair<Component, Point> pair : listShield) {
-            Shield shield = (Shield) pair.getKey();
-            if (shield.getDir1() == cannonFire.getDirection().getDirection() ||
-                    shield.getDir2() == cannonFire.getDirection().getDirection()) {
-                return true;
-            }
-        }
-        return false;
-    }
-
     @Override
     public void viewShip(Player player, String playerName) {
         throw new IllegalStateException("Wrong State");

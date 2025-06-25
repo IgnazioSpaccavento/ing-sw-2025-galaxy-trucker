@@ -24,11 +24,6 @@ public class DefendCannonFireStateTUIView implements StateTUIView {
     private Game game;
     private GameStateSnapshot gameSnapshot;
 
-    public DefendCannonFireStateTUIView() {
-        this.game = null;
-        this.gameSnapshot = null;
-    }
-
     public DefendCannonFireStateTUIView(Game game) {
         this.game = game;
         this.gameSnapshot = null;

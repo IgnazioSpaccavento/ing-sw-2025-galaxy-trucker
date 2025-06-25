@@ -78,9 +78,6 @@ public class DefendCannonFireState extends CombatZoneState {
             if (current != null) {
                 snapshot.setCurrentCannonFireDirection(current.getDirection().getDirection());
                 snapshot.setCurrentCannonFireDimension(current.getDimension().getDim());
-            } else {
-                snapshot.setCurrentCannonFireDirection(null);
-                snapshot.setCurrentCannonFireDimension(null);
             }
             snapshot.setCanUseShield(canUseShield());
             snapshot.setNeedsDiceThrow(needsDiceThrow());

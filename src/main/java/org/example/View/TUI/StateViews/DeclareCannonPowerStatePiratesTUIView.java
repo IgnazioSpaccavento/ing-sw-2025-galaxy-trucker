@@ -109,7 +109,11 @@ public class DeclareCannonPowerStatePiratesTUIView implements StateTUIView {
         }
         if (currentCannonPower != null) {
             int enemyPower = gameSnapshot.getEnemyPower();
-            buffer.writeString(rightCol-5, ry++, String.format("🎯 Cannon Power: (%.1f / %.1f)", currentCannonPower, enemyPower-currentCannonPower), TUIRenderer.COLOR_BRIGHT_CYAN);
+            int singlePower = player.getShip().getSingleEngineStrength();
+            currentCannonPower += singlePower;
+            buffer.writeString(rightCol+4, ry++, String.format("🎯 Cannon Power: (%.1f / %.1f)", currentCannonPower, enemyPower), TUIRenderer.COLOR_BRIGHT_CYAN);
+            ry++;
+            buffer.writeString(rightCol+4, ry++, String.format("🔋 Batteries needed: %d", gameSnapshot.getNeededBatteries()), TUIRenderer.COLOR_BRIGHT_CYAN);
             ry++;
         }
 
@@ -138,6 +142,8 @@ public class DeclareCannonPowerStatePiratesTUIView implements StateTUIView {
 
             // Available batteries:
             List<MutablePair<Component, Point>> batteries = player.getShip().getComponentType(BatteryComponent.class);
+            List<Integer> usedBatteries;
+            boolean flag = false;
             if (!batteries.isEmpty()) {
                 buffer.writeString(rightCol-4, ry++, "Available batteris:", TUIRenderer.COLOR_CYAN);
                 for (int i = 0; i < batteries.size() && ry < maxY; i++) {
@@ -152,7 +158,7 @@ public class DeclareCannonPowerStatePiratesTUIView implements StateTUIView {
 
             int enemyPower = gameSnapshot.getEnemyPower();
             double singleCannonPower = player.getShip().getSingleCannonStrength();
-            buffer.writeString(rightCol, ry++, String.format("Single Cannons Power: (%.0f)", singleCannonPower), TUIRenderer.COLOR_GREEN);
+            buffer.writeString(rightCol, ry++, String.format("Single Cannons Power: (%.1f)", singleCannonPower), TUIRenderer.COLOR_GREEN);
             buffer.writeString(rightCol, ry++, String.format("Purple Alien Bonus: (+%d)", player.getShip().getPurpleAlien()), TUIRenderer.COLOR_PURPLE);
 
             ry++;
@@ -204,7 +210,7 @@ public class DeclareCannonPowerStatePiratesTUIView implements StateTUIView {
     @Override
     public String renderAvailableCommands() {
         return """
-                choose battery <row> <col>          - Select/deselect battery
+                add battery <row> <col>             - Select/deselect battery
                 declare double cannon <row> <col>   - Select/deselect cannon
                 ready                               - Confirm cannon power declaration
                 quit                                - Exit the game
