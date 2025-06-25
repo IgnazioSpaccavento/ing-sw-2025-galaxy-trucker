@@ -232,6 +232,7 @@ public class ClientHandler implements Runnable, VirtualView {
                             }
                         } else {
                             out.println("ERROR:Invalid REQUEST_SNAPSHOT format");
+                            out.flush();
                         }
                         break;
                     }
@@ -455,6 +456,7 @@ public class ClientHandler implements Runnable, VirtualView {
         System.out.println("ClientHandler: onGameStateChanged called with state: " + newStateName);
         System.out.println("ClientHandler: Sending GAME_STATE:" + newStateName + " to client " + nickname);
         out.println("GAME_STATE:" + newStateName);
+        out.flush();
         if (manager != null && manager.getGame() != null && nickname != null) {
             sendGameSnapshot(this.gameName, nickname);
         }
@@ -464,6 +466,7 @@ public class ClientHandler implements Runnable, VirtualView {
     public void onPlayerAction(String playerNick, String action, String details) throws RemoteException {
         System.out.println("ClientHandler: onPlayerAction called - Player: " + playerNick + ", Action: " + action + ", Details: " + details);
         out.println("PLAYER_ACTION:" + playerNick + "|" + action + "|" + (details != null ? details : ""));
+        out.flush();
         if (manager != null && manager.getGame() != null && nickname != null) {
             if (action.contains("Component") || action.equals("takeComponent") ||
                 action.equals("putComponent") || action.equals("bookComponent") ||
@@ -477,6 +480,7 @@ public class ClientHandler implements Runnable, VirtualView {
     @Override
     public void onShipUpdated(String playerNick) throws RemoteException {
         out.println("SHIP_UPDATE:" + playerNick);
+        out.flush();
         if (manager != null && manager.getGame() != null && nickname != null) {
             sendGameSnapshot(this.gameName, nickname);
         }
@@ -485,6 +489,7 @@ public class ClientHandler implements Runnable, VirtualView {
     @Override
     public void onComponentsUpdated() throws RemoteException {
         out.println("COMPONENTS_UPDATE");
+        out.flush();
         if (manager != null && manager.getGame() != null && nickname != null) {
             sendGameSnapshot(this.gameName, nickname);
         }
@@ -493,6 +498,7 @@ public class ClientHandler implements Runnable, VirtualView {
     @Override
     public void refreshView() throws RemoteException {
         out.println("REFRESH_VIEW");
+        out.flush();
         if (manager != null && manager.getGame() != null && nickname != null) {
             sendGameSnapshot(this.gameName, nickname);
         }
@@ -501,20 +507,26 @@ public class ClientHandler implements Runnable, VirtualView {
     @Override
     public void receiveMessage(String message) {
         out.println(new InfoMessage(message).serialize());
+        out.flush();
     }
 
     @Override
     public void receiveError(String err) {
         out.println("ERROR" + err);
+        out.flush();
     }
 
     public void sendGameSnapshot(String gameName, String playerNick) {
         try {
             if (manager != null && manager.getGame() != null) {
                 String snapshotJson = createGameSnapshotJson(manager.getGame(), playerNick);
+                out.println("SNAPSHOT:" + snapshotJson);
+                out.flush();
+                System.out.println("ClientHandler: Sent snapshot to " + playerNick + " - Length: " + snapshotJson.length());
             }
         } catch (Exception e) {
             out.println("ERROR:Failed to send game snapshot: " + e.getMessage());
+            out.flush();
         }
     }
 
@@ -526,12 +538,8 @@ public class ClientHandler implements Runnable, VirtualView {
             json.append("\"level\":").append(game.getLevel()).append(",");
             json.append("\"numPlayers\":").append(game.getNumPlayers()).append(",");
             json.append("\"stateName\":\"").append(game.getCurrState() != null ? game.getCurrState().stateToString() : "No Action").append("\",");
-
-            // NUOVO: Debug per vedere quanti giocatori sono nel gioco
-            System.out.println("ClientHandler: Creating snapshot for " + playerNick + " - Total players in game: " + game.getConnectedPlayers());
-            for (Player p : game.getConnectedPlayersList()) {
-                System.out.println("ClientHandler: Player in game: " + p.getNickname());
-            }
+            json.append("\"playerNickname\":\"").append(playerNick).append("\",");
+            json.append("\"timestamp\":").append(System.currentTimeMillis()).append(",");
 
             Player requestingPlayer = null;
             try {
@@ -550,6 +558,7 @@ public class ClientHandler implements Runnable, VirtualView {
             }
 
             if (requestingPlayer != null) {
+                // PlayerShip data (come in RMI)
                 json.append("\"playerShip\":{");
                 json.append("\"nickname\":\"").append(requestingPlayer.getNickname()).append("\",");
                 json.append("\"color\":\"").append(getColorString(requestingPlayer.getColor())).append("\",");
@@ -599,11 +608,48 @@ public class ClientHandler implements Runnable, VirtualView {
 
                 json.append("},");
 
+                // AllPlayersData (come in RMI)
+                json.append("\"allPlayersData\":{");
+                boolean firstPlayer = true;
+                for (Player p : game.getConnectedPlayersList()) {
+                    if (!firstPlayer) json.append(",");
+                    json.append("\"").append(p.getNickname()).append("\":{");
+                    json.append("\"credit\":").append(p.getCredit()).append(",");
+                    if (p.getShip() != null) {
+                        json.append("\"numAstronaut\":").append(p.getShip().getNumAstronaut());
+                    } else {
+                        json.append("\"numAstronaut\":0");
+                    }
+                    json.append("}");
+                    firstPlayer = false;
+                }
+                json.append("},");
+
+                // OtherPlayersShips (come in RMI)
+                json.append("\"otherPlayersShips\":{");
+                boolean firstOther = true;
+                for (Player p : game.getConnectedPlayersList()) {
+                    if (!p.getNickname().equals(playerNick)) {
+                        if (!firstOther) json.append(",");
+                        json.append("\"").append(p.getNickname()).append("\":{");
+                        json.append("\"credit\":").append(p.getCredit()).append(",");
+                        if (p.getShip() != null) {
+                            json.append("\"numAstronaut\":").append(p.getShip().getNumAstronaut());
+                        } else {
+                            json.append("\"numAstronaut\":0");
+                        }
+                        json.append("}");
+                        firstOther = false;
+                    }
+                }
+                json.append("},");
+
                 if (game.getCurrState() != null && game.getCurrState().stateToString().equals("Ship Building")) {
                     try {
                         List<Component> allComponents = game.getAllComponents();
                         if (allComponents != null) {
                             json.append("\"componentsCount\":").append(allComponents.size()).append(",");
+                            json.append("\"forceUpdate\":true,");
 
                             json.append("\"uncoveredComponents\":[");
                             boolean first = true;
@@ -622,12 +668,28 @@ public class ClientHandler implements Runnable, VirtualView {
                             json.append("]");
                         } else {
                             json.append("\"componentsCount\":0,");
+                            json.append("\"forceUpdate\":true,");
                             json.append("\"uncoveredComponents\":[]");
                         }
                     } catch (Exception e) {
                         json.append("\"componentsCount\":0,");
+                        json.append("\"forceUpdate\":true,");
                         json.append("\"uncoveredComponents\":[]");
                     }
+                } else {
+                    json.append("\"forceUpdate\":false,");
+                }
+
+                // DecksCount (come in RMI)
+                try {
+                    var smallDecks = game.getSmallDecks();
+                    if (smallDecks != null) {
+                        json.append("\"decksCount\":").append(smallDecks.size()).append(",");
+                    } else {
+                        json.append("\"decksCount\":0,");
+                    }
+                } catch (Exception e) {
+                    json.append("\"decksCount\":0,");
                 }
 
                 json.append("\"otherPlayers\":[");
@@ -650,6 +712,8 @@ public class ClientHandler implements Runnable, VirtualView {
             } else {
                 json.append("\"error\":\"player_not_found\",");
                 json.append("\"playerShip\":null,");
+                json.append("\"allPlayersData\":{},");
+                json.append("\"otherPlayersShips\":{},");
                 json.append("\"otherPlayers\":[]");
             }
 
