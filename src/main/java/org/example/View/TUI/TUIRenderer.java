@@ -5,7 +5,38 @@ import java.io.PrintStream;
 
 import org.example.Game;
 import org.example.Player;
-import org.example.View.TUI.StateViews.*;
+import org.example.View.TUI.StateViews.ActivateEngineStateTUIView;
+import org.example.View.TUI.StateViews.BigCannonFireStateTUIView;
+import org.example.View.TUI.StateViews.CargoStationTUIView;
+import org.example.View.TUI.StateViews.ChooseToAttackStatePiratesTUIView;
+import org.example.View.TUI.StateViews.ChooseToAttackStateSlaversTUIView;
+import org.example.View.TUI.StateViews.ChooseToAttackStateSmugglersTUIView;
+import org.example.View.TUI.StateViews.CombatZone.ChooseAstronautStateTUIView;
+import org.example.View.TUI.StateViews.CombatZone.DeclareCannonStateTUIView;
+import org.example.View.TUI.StateViews.CombatZone.DeclareEnginePowerStateTUIView;
+import org.example.View.TUI.StateViews.CombatZone.DefendCannonFireStateTUIView;
+import org.example.View.TUI.StateViews.CombatZone.RemoveCargoStateTUIView;
+import org.example.View.TUI.StateViews.DeclareCannonPowerStatePiratesTUIView;
+import org.example.View.TUI.StateViews.DeclareCannonPowerStateSlaversTUIView;
+import org.example.View.TUI.StateViews.DeclareCannonPowerStateSmugglersTUIView;
+import org.example.View.TUI.StateViews.DefeatSlaversStateTUIView;
+import org.example.View.TUI.StateViews.DefeatSmugglersStateTUIView;
+import org.example.View.TUI.StateViews.DefendBigMeteorTUIView;
+import org.example.View.TUI.StateViews.DefendSmallMeteorTUIView;
+import org.example.View.TUI.StateViews.DrawCardStateTUIView;
+import org.example.View.TUI.StateViews.EpidemicStateTUIView;
+import org.example.View.TUI.StateViews.LandPlanetTUIView;
+import org.example.View.TUI.StateViews.LandShipTUIView;
+import org.example.View.TUI.StateViews.LandStationTUIView;
+import org.example.View.TUI.StateViews.NoActionStateTUIView;
+import org.example.View.TUI.StateViews.PlanetCargoTUIView;
+import org.example.View.TUI.StateViews.PopulateShipStateTUIView;
+import org.example.View.TUI.StateViews.RemoveAstronautStateTUIView;
+import org.example.View.TUI.StateViews.ShipBuildingStateTUIView;
+import org.example.View.TUI.StateViews.SmallCannonFireStateTUIView;
+import org.example.View.TUI.StateViews.StarDustStateTUIView;
+import org.example.View.TUI.StateViews.StateTUIView;
+import org.example.View.TUI.StateViews.VictorySmugglersStateTUIView;
 import org.jline.terminal.Terminal;
 
 public class TUIRenderer {
@@ -444,11 +475,11 @@ public class TUIRenderer {
                 return drawCardView;
 
             case "Populate Ship":
-                PopulateShipStateTUIView populateShipStateTUIView = new PopulateShipStateTUIView(game, player.getShip());
+                PopulateShipStateTUIView populateShipStateTUIView = new PopulateShipStateTUIView(game);
                 if(serverSnapshot != null){
                     populateShipStateTUIView.setGameSnapshot(serverSnapshot);
                 }
-                return new PopulateShipStateTUIView(game, player.getShip());
+                return populateShipStateTUIView;
 
             case "Activate Engine":
                 ActivateEngineStateTUIView activateEngineView = new ActivateEngineStateTUIView(game);
@@ -479,7 +510,7 @@ public class TUIRenderer {
                 return new DefendCannonFireStateTUIView(game);
 
             case "Declare Cannon":
-                DeclareCannonStateTUIView declareCannonView = new DeclareCannonStateTUIView(game);
+                DeclareCannonStateTUIView declareCannonView = new DeclareCannonStateTUIView();
                 if (serverSnapshot != null) {
                     declareCannonView.setGameSnapshot(serverSnapshot);
                 }
@@ -570,7 +601,7 @@ public class TUIRenderer {
                 return landPlanetView;
 
             case "Declare Engine Power":
-                DeclareEnginePowerStateTUIView declareEnginePowerStateTUIView = new DeclareEnginePowerStateTUIView(game);
+                DeclareEnginePowerStateTUIView declareEnginePowerStateTUIView = new DeclareEnginePowerStateTUIView();
                 if(serverSnapshot != null){
                     declareEnginePowerStateTUIView.setGameSnapshot(serverSnapshot);
                 }
@@ -581,7 +612,7 @@ public class TUIRenderer {
                 if(serverSnapshot != null){
                     removeCargoStateTUIView.setGameSnapshot(serverSnapshot);
                 }
-                return new RemoveCargoStateTUIView(game);
+                return removeCargoStateTUIView;
 
             case "Remove Astronaut":
                 RemoveAstronautStateTUIView removeAstronautView = new RemoveAstronautStateTUIView(game);
@@ -591,11 +622,11 @@ public class TUIRenderer {
                 return removeAstronautView;
 
             case "Choose Astronaut":
-                ChooseAstronautStateTUIView chooseAstronautStateTUIView = new ChooseAstronautStateTUIView(game);
+                ChooseAstronautStateTUIView chooseAstronautStateTUIView = new ChooseAstronautStateTUIView();
                 if(serverSnapshot != null){
                     chooseAstronautStateTUIView.setGameSnapshot(serverSnapshot);
                 }
-                return new ChooseAstronautStateTUIView(game);
+                return chooseAstronautStateTUIView;
 
             case "Cargo Station":
                 CargoStationTUIView cargoStationTUIView = new CargoStationTUIView(game);
@@ -829,10 +860,6 @@ public class TUIRenderer {
         if (snapshot != null) {
             this.serverSnapshot = snapshot;
             this.lastSnapshotTime = System.currentTimeMillis();
-
-            // Non forza più il rendering immediato, lascia che il thread di rendering
-            // lo gestisca nel prossimo ciclo rispettando il debouncing
-            // Il rendering avverrà automaticamente nel prossimo frame
         }
     }
 

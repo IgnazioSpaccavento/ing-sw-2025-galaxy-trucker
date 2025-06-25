@@ -1,16 +1,16 @@
 package org.example.Network.DTO;
 
+import java.awt.Color;
+import java.awt.Point;
+import java.io.Serializable;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
 import org.example.DataStructures.MutablePair;
 import org.example.Network.DTO.Component.ComponentData;
 import org.example.Player;
-
-import java.awt.*;
-import java.io.Serializable;
-import java.util.Map;
-import java.util.HashMap;
-import java.util.List;
-import java.util.ArrayList;
-import java.awt.Point;
 
 public class GameStateSnapshot implements Serializable {
     private static final long serialVersionUID = 1L;
@@ -85,6 +85,22 @@ public class GameStateSnapshot implements Serializable {
     private Boolean needsDiceThrow;
     private Boolean isPlayerTurn;
 
+    // DeclareEnginePowerState specific data
+    private Map<String, Double> playerEnginePowers;
+    private Map<String, List<String>> playerSelectedEngines;
+    private Map<String, Map<String, Integer>> playerSelectedBatteries;
+
+    // DeclareCannonState specific data
+    private Map<String, List<String>> playerSelectedCannons;
+    private Map<String, Map<String, Integer>> playerSelectedCannonBatteries;
+
+    // ChooseAstronautState specific data
+    private String astronautWeakPlayer;
+    private Integer astronautsToRemove;
+    private Integer astronautsRemoved;
+    private Map<String, Map<String, Integer>> tempAstronautSelections; // player -> cabin position -> astronauts selected
+    private Boolean canFinishAstronautRemoval;
+
     public Double getCannonPower(){
         return cannonPower;
     }
@@ -127,6 +143,38 @@ public class GameStateSnapshot implements Serializable {
     public java.util.Map<String, Double> getPlayerCannonPowers() { return playerCannonPowers; }
     public void setPlayerCannonPowers(java.util.Map<String, Double> playerCannonPowers) { this.playerCannonPowers = playerCannonPowers; }
 
+    public Map<String, Double> getPlayerEnginePowers() { return playerEnginePowers; }
+    public void setPlayerEnginePowers(Map<String, Double> playerEnginePowers) { this.playerEnginePowers = playerEnginePowers; }
+
+    public Map<String, List<String>> getPlayerSelectedEngines() { return playerSelectedEngines; }
+    public void setPlayerSelectedEngines(Map<String, List<String>> playerSelectedEngines) { this.playerSelectedEngines = playerSelectedEngines; }
+
+    public Map<String, Map<String, Integer>> getPlayerSelectedBatteries() { return playerSelectedBatteries; }
+    public void setPlayerSelectedBatteries(Map<String, Map<String, Integer>> playerSelectedBatteries) { this.playerSelectedBatteries = playerSelectedBatteries; }
+
+    // DeclareCannonState getters and setters
+    public Map<String, List<String>> getPlayerSelectedCannons() { return playerSelectedCannons; }
+    public void setPlayerSelectedCannons(Map<String, List<String>> playerSelectedCannons) { this.playerSelectedCannons = playerSelectedCannons; }
+
+    public Map<String, Map<String, Integer>> getPlayerSelectedCannonBatteries() { return playerSelectedCannonBatteries; }
+    public void setPlayerSelectedCannonBatteries(Map<String, Map<String, Integer>> playerSelectedCannonBatteries) { this.playerSelectedCannonBatteries = playerSelectedCannonBatteries; }
+
+    // ChooseAstronautState getters and setters
+    public String getAstronautWeakPlayer() { return astronautWeakPlayer; }
+    public void setAstronautWeakPlayer(String astronautWeakPlayer) { this.astronautWeakPlayer = astronautWeakPlayer; }
+
+    public Integer getAstronautsToRemove() { return astronautsToRemove; }
+    public void setAstronautsToRemove(Integer astronautsToRemove) { this.astronautsToRemove = astronautsToRemove; }
+
+    public Integer getAstronautsRemoved() { return astronautsRemoved; }
+    public void setAstronautsRemoved(Integer astronautsRemoved) { this.astronautsRemoved = astronautsRemoved; }
+
+    public Map<String, Map<String, Integer>> getTempAstronautSelections() { return tempAstronautSelections; }
+    public void setTempAstronautSelections(Map<String, Map<String, Integer>> tempAstronautSelections) { this.tempAstronautSelections = tempAstronautSelections; }
+
+    public Boolean getCanFinishAstronautRemoval() { return canFinishAstronautRemoval; }
+    public void setCanFinishAstronautRemoval(Boolean canFinishAstronautRemoval) { this.canFinishAstronautRemoval = canFinishAstronautRemoval; }
+
     public GameStateSnapshot() {
         this.otherPlayersShips = new HashMap<>();
         this.allPlayersData = new HashMap<>();
@@ -139,6 +187,12 @@ public class GameStateSnapshot implements Serializable {
         this.forceUpdate = false;
         this.lastAction = null;
         this.lastActionPlayer = null;
+        this.playerEnginePowers = new HashMap<>();
+        this.playerSelectedEngines = new HashMap<>();
+        this.playerSelectedBatteries = new HashMap<>();
+        this.playerSelectedCannons = new HashMap<>();
+        this.playerSelectedCannonBatteries = new HashMap<>();
+        this.tempAstronautSelections = new HashMap<>();
     }
 
     public int getLevel() {

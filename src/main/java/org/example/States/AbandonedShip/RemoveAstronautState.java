@@ -31,10 +31,6 @@ public class RemoveAstronautState extends AbandonedShipState {
         tempAstronauts = new HashMap<>();
     }
 
-    public void addPropertyChangeListener(PropertyChangeListener listener) {
-        support.addPropertyChangeListener(listener);
-    }
-
     @Override
     public String stateToString(){
         return "Remove Astronaut";

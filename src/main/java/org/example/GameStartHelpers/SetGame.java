@@ -2,14 +2,16 @@ package org.example.GameStartHelpers;
 
 import java.awt.Color;
 import java.io.IOException;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Stack;
 
 import org.example.AdventureCard.AbandonedShip;
 import org.example.AdventureCard.AbandonedStation;
 import org.example.AdventureCard.AdventureCard;
 import org.example.AdventureCard.CombatZone;
 import org.example.AdventureCard.Epidemic;
-import org.example.AdventureCard.ExternalAttack.CannonFire;
 import org.example.AdventureCard.MeteorSwarm;
 import org.example.AdventureCard.OpenSpace;
 import org.example.AdventureCard.Pirates;
@@ -28,13 +30,8 @@ import org.example.Components.SingleCannon;
 import org.example.Components.SingleEngine;
 import org.example.Components.StructuralModules;
 import org.example.Components.VitalSupport;
-import org.example.EnumerationType.Dimension;
-import org.example.EnumerationType.Direction;
 import org.example.Game;
 import org.json.simple.parser.ParseException;
-
-import static java.awt.Color.blue;
-import static java.awt.Color.red;
 
 /**
  * Responsible for loading and managing all game components and adventure cards.
@@ -107,13 +104,42 @@ public class SetGame {
         allComponents = new ArrayList<>();
         allCards = new ArrayList<>();
         loadAllComponents();
-//        loadAllCards();  // Carica TUTTE le carte
-        //loadMyCards();
-        //loadAbandonedShip();
-//        loadAbandonedStation();  // Non serve più caricare solo questa
+        //loadAllCards();  // Carica TUTTE le carte
+        loadCombatZone();
         //loadPlanets();
-        loadOpenSpace();
+        //loadOpenSpace();
     }
+
+    private void loadCombatZone() {
+        combatZoneCards = new ArrayList<>();
+        try {
+            List<CombatZone> loaded = CardLoader.loadCombatZoneCardsFromJson("cards/combatZone.json");
+            for (CombatZone card : loaded) {
+                for (int i = 0; i < 8; i++) {
+                    // Crea una nuova istanza per ogni copia
+                    CombatZone newCard = new CombatZone(
+                        card.getId(),
+                        card.getLevel(),
+                        card.getZoneOne().getCause(),
+                        card.getZoneOne().getEffect(),
+                        card.getZoneOne().getEffetctParameter(),
+                        card.getZoneTwo().getCause(),
+                        card.getZoneTwo().getEffect(),
+                        card.getZoneTwo().getEffetctParameter(),
+                        card.getZoneThree().getCause(),
+                        card.getZoneThree().getEffect(),
+                        card.getZoneThree().getCannonFires()
+                    );
+                    combatZoneCards.add(newCard);
+                    allCards.add(newCard);
+                }
+            }
+        } catch (Exception e) {
+            System.err.println("Errore caricamento CombatZone: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+
 
     private void loadOpenSpace(){
         openSpaceCards = new ArrayList<>();

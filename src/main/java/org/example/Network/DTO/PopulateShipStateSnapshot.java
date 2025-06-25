@@ -1,13 +1,13 @@
 package org.example.Network.DTO;
 
-import org.example.Network.DTO.Component.CabineData;
-import org.example.Network.DTO.Component.VitalSupportData;
-
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+
+import org.example.Network.DTO.Component.CabineData;
+import org.example.Network.DTO.Component.VitalSupportData;
 
 
 public class PopulateShipStateSnapshot implements Serializable {
@@ -17,8 +17,13 @@ public class PopulateShipStateSnapshot implements Serializable {
     private Map<String, List<VitalSupportData>> playerVitalSupports;
     private int numPlayersReady;
     private int totalPlayers;
-
     private boolean phaseCompleted;
+    
+    // Campo per tracciare i cambiamenti recenti delle cabine
+    private List<String> recentCabinChanges;
+    
+    // Campo per tracciare i cambiamenti pendenti (non ancora applicati alla ship)
+    private Map<String, List<CabineData>> pendingCabinChanges;
 
     public PopulateShipStateSnapshot() {
         this.playersReady = new ArrayList<>();
@@ -27,6 +32,8 @@ public class PopulateShipStateSnapshot implements Serializable {
         this.numPlayersReady = 0;
         this.totalPlayers = 0;
         this.phaseCompleted = false;
+        this.recentCabinChanges = new ArrayList<>();
+        this.pendingCabinChanges = new HashMap<>();
     }
 
     public List<String> getPlayersReady() {
@@ -76,9 +83,53 @@ public class PopulateShipStateSnapshot implements Serializable {
     public void setPhaseCompleted(boolean phaseCompleted) {
         this.phaseCompleted = phaseCompleted;
     }
+    
+    public List<String> getRecentCabinChanges() {
+        return recentCabinChanges;
+    }
+
+    public void setRecentCabinChanges(List<String> recentCabinChanges) {
+        this.recentCabinChanges = recentCabinChanges != null ? recentCabinChanges : new ArrayList<>();
+    }
+    
+    public void addCabinChange(String change) {
+        if (this.recentCabinChanges == null) {
+            this.recentCabinChanges = new ArrayList<>();
+        }
+        this.recentCabinChanges.add(change);
+        // Mantieni solo gli ultimi 5 cambiamenti
+        if (this.recentCabinChanges.size() > 5) {
+            this.recentCabinChanges.remove(0);
+        }
+    }
+
+    public Map<String, List<CabineData>> getPendingCabinChanges() {
+        return pendingCabinChanges;
+    }
+
+    public void setPendingCabinChanges(Map<String, List<CabineData>> pendingCabinChanges) {
+        this.pendingCabinChanges = pendingCabinChanges != null ? pendingCabinChanges : new HashMap<>();
+    }
+    
+    public void addPendingCabinChange(String playerName, CabineData cabinData) {
+        if (this.pendingCabinChanges == null) {
+            this.pendingCabinChanges = new HashMap<>();
+        }
+        if (!this.pendingCabinChanges.containsKey(playerName)) {
+            this.pendingCabinChanges.put(playerName, new ArrayList<>());
+        }
+        this.pendingCabinChanges.get(playerName).add(cabinData);
+    }
+    
+    public void clearPendingCabinChanges(String playerName) {
+        if (this.pendingCabinChanges != null) {
+            this.pendingCabinChanges.remove(playerName);
+        }
+    }
 
     @Override
     public String toString() {
+        
         return "PopulateShipStateSnapshot{" +
                 "playersReady=" + playersReady +
                 ", playerCabins=" + playerCabins.keySet() +
@@ -86,6 +137,7 @@ public class PopulateShipStateSnapshot implements Serializable {
                 ", numPlayersReady=" + numPlayersReady +
                 ", totalPlayers=" + totalPlayers +
                 ", phaseCompleted=" + phaseCompleted +
+                ", recentCabinChanges=" + recentCabinChanges +
                 '}';
     }
 }
