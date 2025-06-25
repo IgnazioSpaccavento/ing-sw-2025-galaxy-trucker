@@ -166,8 +166,8 @@ public class PopulateShipStateTUIView implements StateTUIView{
 
     public String renderAvailableCommands() {
         return """
-                quit                   - Exit the game
-                chooseCabine - Change from Astronaut to an alien
+                quit                        - Exit the game
+                choose cabine <row> <col>   - Change from Astronaut to an alien
                 ready
                 """;
     }

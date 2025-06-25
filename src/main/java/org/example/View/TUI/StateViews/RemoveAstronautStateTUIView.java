@@ -254,9 +254,9 @@ public class RemoveAstronautStateTUIView implements StateTUIView {
 
     public String renderAvailableCommands() {
         return """
-                quit - Exit the game
-                choose cabin <cabin_index> - Select/deselect astronaut from cabin
-                ready - Confirm astronaut removal and complete mission
+                quit                            - Exit the game
+                choose cabine <row> <col>       - Select/deselect astronaut from cabin
+                ready                           - Confirm astronaut removal and complete mission
                 """;
     }
 

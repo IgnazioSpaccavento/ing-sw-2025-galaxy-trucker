@@ -215,7 +215,7 @@ public class DeclareCannonPowerStatePiratesTUIView implements StateTUIView {
     @Override
     public String renderAvailableCommands() {
         return """
-                add battery <row> <col>             - Select/deselect battery
+                choose battery <row> <col>             - Select/deselect battery
                 declare double cannon <row> <col>   - Select/deselect cannon
                 ready                               - Finish
                 quit                                - Exit the game

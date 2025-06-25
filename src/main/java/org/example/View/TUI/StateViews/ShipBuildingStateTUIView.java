@@ -617,16 +617,21 @@ public class ShipBuildingStateTUIView implements StateTUIView {
                   take component                    - Take a component from the deck
                   book component                    - Book a component
                   take booked component <index>     - Get a reserved component
+                  take uncovered component <index>  - Take uncovered component
                   put component <row> <col>         - Place a component on the ship
                   shift component                   - Rotate the current component
                   leave component                   - Put in the uncovered components
                   throw component                   - Discard only if it's booked
-                  choose part ship <index>          - Choose a part of the ship
+                  pick deck <index>                 - Pick a part of the deck
+                  view ship <name>                  - View enemy ship
                 """;
         if (level == 2) {
             result += "finish ship <position>            - To finish in the desired rank";
+            result += "choose part ship <index>          - Choose a part of the ship if is divided";
+
         } else {
             result += "ready                            - To confirm ship construction";
+            result += "remove component <row> <col>     - To remove a wrong component after ready";
         }
         // Controlla se il giocatore sta visualizzando un deck
         if (shipBuildingSnapshot != null &&

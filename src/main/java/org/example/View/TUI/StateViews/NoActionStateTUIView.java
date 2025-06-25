@@ -98,10 +98,6 @@ public class NoActionStateTUIView implements StateTUIView {
                 }
             }
         }
-
-        // Render game board and color legend using the dedicated class
-        CircularGameBoardTUIView.renderGameBoard(buffer, gameSnapshot, screenWidth, maxY);
-        CircularGameBoardTUIView.renderColorLegend(buffer, gameSnapshot, screenWidth, maxY);
     }
 
     @Override
