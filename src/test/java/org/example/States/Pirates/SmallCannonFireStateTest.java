@@ -87,41 +87,6 @@ public class SmallCannonFireStateTest {
         assertThrows(IllegalStateException.class, () -> state.pass(player2));
     }
 
-//    @Test
-//    void passHandlesFrontDirectionHitCorrectly() {
-//        pirates.setDices(5);
-//        player1.getShip().putComponent(5, 5, battery);
-//        state.pass(player1);
-//        assertTrue(player1.getShip().getComponent(5, 5).getId() < 0);
-//    }
-
-//    @Test
-//    void passHandlesRightDirectionHitCorrectly() {
-//        game.setNewGameState(state2);
-//        pirates.setDices(5);
-//        player1.getShip().putComponent(5, 5, battery);
-//        state2.pass(player1);
-//        assertTrue(player1.getShip().getComponent(5, 5).getId() < 0);
-//    }
-
-//    @Test
-//    void passHandlesLeftDirectionHitCorrectly() {
-//        game.setNewGameState(state3);
-//        pirates.setDices(5);
-//        player1.getShip().putComponent(5, 5, battery);
-//        state3.pass(player1);
-//        assertTrue(player1.getShip().getComponent(5, 5).getId() < 0);
-//    }
-
-//    @Test
-//    void passHandlesBackDirectionHitCorrectly() {
-//        game.setNewGameState(state4);
-//        pirates.setDices(1);
-//        player1.getShip().putComponent(1, 1, battery);
-//        state4.pass(player1);
-//        assertTrue(player1.getShip().getComponent(1, 1).getId() < 0);
-//    }
-
     @Test
     void passHandlesFrontDirectionMiss() {
         game.setNewGameState(state);
@@ -193,13 +158,6 @@ public class SmallCannonFireStateTest {
         assertThrows(IllegalArgumentException.class, () -> state.activate(player1, battery));
     }
 
-//    @Test
-//    void activateIfNoShieldInDirection() {
-//        Shield shield2 = new Shield(SMOOTH, SMOOTH, UNIVERSAL, SINGLE, 2);
-//        player1.getShip().putComponent(5, 5, shield2);
-//        assertThrows(IllegalArgumentException.class, () -> state.activate(player1, battery));
-//    }
-
     @Test
     void testAllMethodsThrowIllegalStateException() {
         assertThrows(IllegalStateException.class, () -> state.addAstronaut(player, null));
@@ -218,6 +176,7 @@ public class SmallCannonFireStateTest {
         assertThrows(IllegalStateException.class, () -> state.ready(player));
         assertThrows(IllegalStateException.class, () -> state.removeAstronaut(player, null));
         assertThrows(IllegalStateException.class, () -> state.removeBattery(player, null));
+        assertThrows(IllegalStateException.class, () -> state.removeComponent(player, 0, 0));
         assertThrows(IllegalStateException.class, () -> state.removeCargo(player, Color.GREEN, null));
         assertThrows(IllegalStateException.class, () -> state.shiftClockWise90(player));
         assertThrows(IllegalStateException.class, () -> state.takeComponent(player));

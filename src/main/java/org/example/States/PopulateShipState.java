@@ -26,13 +26,12 @@ import org.example.Player;
 
 public class PopulateShipState extends GameState {
     List<Player> playersReady = new ArrayList<>();
-    private List<String> recentCabinChanges = new ArrayList<>();
-    // Mappa per tracciare gli alieni per ogni giocatore
-    private Map<String, Boolean> playerHasBrownAlien = new HashMap<>();
-    private Map<String, Boolean> playerHasPurpleAlien = new HashMap<>();
+    private final List<String> recentCabinChanges = new ArrayList<>();
+    private final Map<String, Boolean> playerHasBrownAlien = new HashMap<>();
+    private final Map<String, Boolean> playerHasPurpleAlien = new HashMap<>();
     
     // Mappa per tracciare i cambiamenti pendenti delle cabine
-    private Map<String, Map<Point, CabineData>> pendingCabinChanges = new HashMap<>();
+    private final Map<String, Map<Point, CabineData>> pendingCabinChanges = new HashMap<>();
 
     public PopulateShipState(Game game){
         super(game);
