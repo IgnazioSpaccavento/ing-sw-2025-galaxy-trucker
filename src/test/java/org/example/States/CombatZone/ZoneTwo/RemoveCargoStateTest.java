@@ -16,6 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 class RemoveCargoStateTest {
     private RemoveCargoState removeCargoState;
@@ -190,5 +191,14 @@ class RemoveCargoStateTest {
         assertThrows(IllegalStateException.class, () -> removeCargoState.viewShip(player1, ""));
         assertThrows(IllegalStateException.class, () -> removeCargoState.hideEnemyShip(player1));
         assertThrows(IllegalStateException.class, () -> removeCargoState.leaveDeck(player1));
+    }
+
+    @Test
+    void testPopulateStateSnapshot() {
+        org.example.Network.DTO.GameStateSnapshot snapshot = new org.example.Network.DTO.GameStateSnapshot();
+        removeCargoState.populateStateSnapshot(snapshot);
+
+        assertNotNull(snapshot.getCombatZoneCard());
+        assertNotNull(snapshot.getTimestamp());
     }
 }

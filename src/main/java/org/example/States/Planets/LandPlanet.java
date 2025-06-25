@@ -1,8 +1,6 @@
 package org.example.States.Planets;
 
 import java.awt.Color;
-import java.beans.PropertyChangeListener;
-import java.beans.PropertyChangeSupport;
 import java.util.*;
 
 import org.example.AdventureCard.AdventureCard;
@@ -14,12 +12,10 @@ import org.example.Components.DoubleCannon;
 import org.example.Components.DoubleEngine;
 import org.example.Game;
 import org.example.Network.DTO.AdventureCardData;
-import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Network.DTO.AdventureCardDataFactory;
 import org.example.Player;
 
 public class LandPlanet extends PlanetsState {
-    private final PropertyChangeSupport support = new PropertyChangeSupport(this);
     private final List<Player> passPlayer;
     private int currentPlayer;
 
@@ -29,10 +25,6 @@ public class LandPlanet extends PlanetsState {
         currentPlayer = 0;
         passPlayer = new ArrayList<>();
         choices = new HashMap<>();
-    }
-
-    public void addPropertyChangeListener(PropertyChangeListener listener) {
-        support.addPropertyChangeListener(listener);
     }
 
     @Override
@@ -57,7 +49,6 @@ public class LandPlanet extends PlanetsState {
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "choosePlanet");
-        support.firePropertyChange("planetChosen", null, indexOfPlanet);
     }
 
     @Override
@@ -88,7 +79,6 @@ public class LandPlanet extends PlanetsState {
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "confirmPlanetChoice");
-        support.firePropertyChange("planetConfirmed", null, player);
     }
 
     @Override
@@ -120,7 +110,6 @@ public class LandPlanet extends PlanetsState {
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "passPlanetSelection");
-        support.firePropertyChange("playerPassed", null, player);
     }
 
     private void setPlanetCargoState(){
@@ -154,7 +143,7 @@ public class LandPlanet extends PlanetsState {
 
             if (card != null) {
                 AdventureCardData cardData = AdventureCardDataFactory.createAdventureCardData(card);
-                snapshot.setAbandonedStationCard(cardData);
+                snapshot.setPlanetsCard(cardData);
             }
 
         } catch (Exception e) {
@@ -162,7 +151,6 @@ public class LandPlanet extends PlanetsState {
         }
     }
 
-    // Metodi pubblici per permettere alla View di ottenere informazioni sullo stato
     public int getCurrentPlayer() {
         return currentPlayer;
     }

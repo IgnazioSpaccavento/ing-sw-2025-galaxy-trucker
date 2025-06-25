@@ -38,7 +38,7 @@ public class MeteorSwarm extends AdventureCard{
                 game.setNewGameState(state);
                 state.start();
             }
-            else if(currMet.getDimension() == BIG){
+            else if(currMet.getDimension().equals(BIG)){
                 DefendBigMeteor state = new DefendBigMeteor(this.game, currMet.getDirection(), this);
                 game.setNewGameState(state);
                 state.start();
@@ -54,7 +54,7 @@ public class MeteorSwarm extends AdventureCard{
     @Override
     public Map<String, Object> createSpecificData() {
         Map<String, Object> specificData = new HashMap<>();
-        
+
         // Converte la lista di Meteor in una rappresentazione serializzabile
         List<Map<String, Object>> meteorData = new ArrayList<>();
         for (Meteor meteor : this.meteors) {
@@ -64,7 +64,7 @@ public class MeteorSwarm extends AdventureCard{
             meteorData.add(meteorMap);
         }
         specificData.put("meteors", meteorData);
-        
+
         return specificData;
     }
 }

@@ -129,4 +129,13 @@ class ChooseAstronautStateTest {
         assertThrows(IllegalStateException.class, () -> chooseAstronautState.hideEnemyShip(player1));
         assertThrows(IllegalStateException.class, () -> chooseAstronautState.leaveDeck(player1));
     }
+
+    @Test
+    void testPopulateStateSnapshot() {
+        org.example.Network.DTO.GameStateSnapshot snapshot = new org.example.Network.DTO.GameStateSnapshot();
+        chooseAstronautState.populateStateSnapshot(snapshot);
+
+        assertNotNull(snapshot.getCombatZoneCard());
+        assertNotNull(snapshot.getTimestamp());
+    }
 }

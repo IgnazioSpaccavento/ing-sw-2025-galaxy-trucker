@@ -13,14 +13,11 @@ import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Player;
 
 import java.awt.*;
-import java.beans.PropertyChangeListener;
-import java.beans.PropertyChangeSupport;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 
 public class DeclareCannonState extends CombatZoneState {
-    private final PropertyChangeSupport support = new PropertyChangeSupport(this);
     private final HashMap<Player, List<MutablePair<BatteryComponent, Integer>>> battery;
     private final HashMap<Player, List<DoubleCannon>> cannon;
     private final HashMap<Player, Double> power;
@@ -54,10 +51,6 @@ public class DeclareCannonState extends CombatZoneState {
             }
             card.nextState();
         }
-    }
-
-    public void addPropertyChangeListener(PropertyChangeListener listener) {
-        support.addPropertyChangeListener(listener);
     }
 
     @Override
@@ -132,7 +125,6 @@ public class DeclareCannonState extends CombatZoneState {
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "chooseBattery");
-        support.firePropertyChange("batteryChosen", null, batteryComponent);
     }
 
     @Override
@@ -187,7 +179,6 @@ public class DeclareCannonState extends CombatZoneState {
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "declareDoubleCannon");
-        support.firePropertyChange("cannonDeclared", null, cannonComponent);
     }
 
     @Override
@@ -231,7 +222,6 @@ public class DeclareCannonState extends CombatZoneState {
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "readyForCombat");
-        support.firePropertyChange("combatReady", null, player);
     }
 
     private Player getLessCannonPower() {

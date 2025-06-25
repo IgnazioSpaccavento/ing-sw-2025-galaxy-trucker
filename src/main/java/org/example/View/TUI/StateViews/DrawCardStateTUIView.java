@@ -1,16 +1,12 @@
 package org.example.View.TUI.StateViews;
 
 import org.example.Game;
-import org.example.Network.DTO.AdventureCardData;
 import org.example.Player;
-import org.example.Ship.Ship;
 import org.example.View.TUI.ShipTUIView;
 import org.example.View.TUI.TUIRenderer;
 import org.example.View.TUI.TUIScreenBuffer;
 
-import java.awt.*;
 import java.util.List;
-import java.util.stream.Collectors;
 
 public class DrawCardStateTUIView implements StateTUIView {
 
@@ -97,8 +93,8 @@ public class DrawCardStateTUIView implements StateTUIView {
 
     private String renderTurnMessage() {
         if (gameSnapshot != null && gameSnapshot.getRanking().getFirst() != null) {
-            return "Giocatore che deve pescare: " + gameSnapshot.getRanking().getFirst().getKey().getNickname();
+            return "Player that have to draw: " + gameSnapshot.getRanking().getFirst().getKey().getNickname();
         }
-        return "In attesa del prossimo turno...";
+        return "Waiting...";
     }
 }

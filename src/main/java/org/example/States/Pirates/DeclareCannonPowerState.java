@@ -2,8 +2,6 @@ package org.example.States.Pirates;
 
 import java.awt.Color;
 import java.awt.Point;
-import java.beans.PropertyChangeListener;
-import java.beans.PropertyChangeSupport;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -26,7 +24,6 @@ import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Player;
 
 public class DeclareCannonPowerState extends PiratesState{
-    private final PropertyChangeSupport support = new PropertyChangeSupport(this);
     private final Pirates card;
     private double cannonPower;
     private final int cannonPowerEnemy;
@@ -39,10 +36,6 @@ public class DeclareCannonPowerState extends PiratesState{
         this.card = card;
         this.cannonPowerEnemy = cannonPowerEnemy;
         this.currentPlayer = currentPlayer;
-    }
-
-    public void addPropertyChangeListener(PropertyChangeListener listener) {
-        support.addPropertyChangeListener(listener);
     }
 
     @Override
@@ -89,7 +82,6 @@ public class DeclareCannonPowerState extends PiratesState{
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "chooseBattery");
-        support.firePropertyChange("batteryChosen", null, battery);
 
     }
 
@@ -139,7 +131,6 @@ public class DeclareCannonPowerState extends PiratesState{
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "declareDoubleCannon");
-        support.firePropertyChange("cannonDeclared", null, cannonComponent);
     }
 
     @Override
@@ -182,7 +173,6 @@ public class DeclareCannonPowerState extends PiratesState{
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "confirmCannonPower");
-        support.firePropertyChange("cannonPowerDeclared", null, player);
     }
 
     @Override
@@ -211,7 +201,7 @@ public class DeclareCannonPowerState extends PiratesState{
             snapshot.setEnemyPower(cannonPowerEnemy);
 
         } catch (Exception e) {
-            System.err.println("Error populating DeclareCannonPowerState snapshot: " + e.getMessage());
+            System.err.println("Errore nel popolare DeclareCannonPowerState snapshot: " + e.getMessage());
         }
     }
 

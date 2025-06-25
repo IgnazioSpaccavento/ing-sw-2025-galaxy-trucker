@@ -141,8 +141,8 @@ public class PopulateShipStateTest {
         PopulateShipStateSnapshot popSnap = snapshot.getPopulateShipStateSnapshot();
         assertNotNull(popSnap);
         assertEquals(2, popSnap.getNumPlayersReady());
-        assertEquals(2, popSnap.getTotalPlayers());
-        assertTrue(popSnap.isPhaseCompleted());
+        assertEquals(4, popSnap.getTotalPlayers());
+        assertFalse(popSnap.isPhaseCompleted());
         assertTrue(popSnap.getPlayersReady().contains(player.getNickname()));
         assertTrue(popSnap.getPlayersReady().contains(player2.getNickname()));
     }

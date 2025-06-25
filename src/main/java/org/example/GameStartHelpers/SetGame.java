@@ -107,13 +107,14 @@ public class SetGame {
         allComponents = new ArrayList<>();
         allCards = new ArrayList<>();
         loadAllComponents();
-//        loadAllCards();  // Carica TUTTE le carte
+        loadAllCards();
         //loadMyCards();
         //loadAbandonedShip();
-//        loadAbandonedStation();  // Non serve più caricare solo questa
+        //loadAbandonedStation();
         //loadPlanets();
-//        loadOpenSpace();
-        loadPirates();
+        //loadOpenSpace();
+        //loadOpenSpace();
+        //loadPirates();
     }
 
     private void loadPirates(){

@@ -319,16 +319,6 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
             } catch (NumberFormatException e) {
                 ui.displayError("Usage: add cargo <color> <row> <col>");
             }
-        } else if (phrase.length == 4 && phrase[1].equals("battery")) {
-            try {
-                stub.createNewRequest(gameName, new ChooseBatteryRequest(nickname,
-                        parseInt(phrase[2]), parseInt(phrase[3])));
-
-                scheduleDelayedSyncWithDelay(200);
-
-            } catch (NumberFormatException e) {
-                ui.displayError("Usage: add battery <row> <col>");
-            }
         } else {
             ui.displayError("Usage: 'add battery <row> <col>' or 'add cargo <color> <row> <col>'");
         }
@@ -343,6 +333,15 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
 
             } catch (NumberFormatException e) {
                 ui.displayError("Usage: choose cabin <row> <col>");
+            }
+        } else if (phrase.length == 4 && phrase[1].equals("battery")) {
+            try {
+                stub.createNewRequest(gameName, new ChooseBatteryRequest(nickname, parseInt(phrase[2]), parseInt(phrase[3])));
+
+                scheduleDelayedSyncWithDelay(200);
+
+            } catch (NumberFormatException e) {
+                ui.displayError("Usage: choose battery <row> <col>");
             }
         } else if (phrase.length == 9 && phrase[1].equals("double") && phrase[2].equals("engine")) {
             try {

@@ -2,20 +2,12 @@ package org.example.States.CombatZone.ZoneTwo;
 
 import java.awt.Color;
 import java.awt.Point;
-import java.beans.PropertyChangeListener;
-import java.beans.PropertyChangeSupport;
 import java.util.HashMap;
 import java.util.List;
 
 import org.example.AdventureCard.AdventureCard;
 import org.example.AdventureCard.CombatZone;
-import org.example.Components.BatteryComponent;
-import org.example.Components.Cabine;
-import org.example.Components.CargoHold;
-import org.example.Components.Component;
-import org.example.Components.DoubleCannon;
-import org.example.Components.DoubleEngine;
-import org.example.Components.SingleCannon;
+import org.example.Components.*;
 import org.example.DataStructures.MutablePair;
 import org.example.Game;
 import org.example.Network.DTO.AdventureCardData;
@@ -25,7 +17,6 @@ import org.example.Player;
 import org.example.States.CombatZone.CombatZoneState;
 
 public class RemoveCargoState extends CombatZoneState {
-    private final PropertyChangeSupport support = new PropertyChangeSupport(this);
     private HashMap<Color, Integer> cargoToRemove;
     private final Player playerWeak;
     public HashMap<Color, Integer> cargoRemoved;
@@ -44,10 +35,6 @@ public class RemoveCargoState extends CombatZoneState {
         for(Color c : cargoToRemove.keySet()){
             batteryToRemove -= cargoToRemove.get(c);
         }
-    }
-
-    public void addPropertyChangeListener(PropertyChangeListener listener) {
-        support.addPropertyChangeListener(listener);
     }
 
     private boolean checkIfCargoIsPresent() {
@@ -95,7 +82,6 @@ public class RemoveCargoState extends CombatZoneState {
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "addCargoBack");
-        support.firePropertyChange("cargoAddedBack", color, cargoHold);
     }
 
     @Override
@@ -126,7 +112,6 @@ public class RemoveCargoState extends CombatZoneState {
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "removeCargo");
-        support.firePropertyChange("cargoRemoved", color, cargoHold);
     }
 
 
@@ -182,8 +167,6 @@ public class RemoveCargoState extends CombatZoneState {
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "removeBattery");
-        support.firePropertyChange("batteryRemoved", null, battery);
-
     }
 
     @Override
@@ -218,7 +201,6 @@ public class RemoveCargoState extends CombatZoneState {
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "finishCargoRemoval");
-        support.firePropertyChange("cargoRemovalFinished", null, player);
     }
 
     @Override

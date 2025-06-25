@@ -1,8 +1,6 @@
 package org.example.States.Smugglers;
 
 import java.awt.Color;
-import java.beans.PropertyChangeListener;
-import java.beans.PropertyChangeSupport;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -20,7 +18,6 @@ import org.example.Network.DTO.AdventureCardDataFactory;
 import org.example.Player;
 
 public class VictorySmugglersState extends SmugglersState {
-    private final PropertyChangeSupport support = new PropertyChangeSupport(this);
     private final Smugglers card;
     private final List<Color> cargoToAdd;
     private final int currentPlayer;
@@ -32,10 +29,6 @@ public class VictorySmugglersState extends SmugglersState {
         this.cargoToAdd = cargoToAdd;
         this.currentPlayer = currentPlayer;
         this.lostDays = lostDays;
-    }
-
-    public void addPropertyChangeListener(PropertyChangeListener listener) {
-        support.addPropertyChangeListener(listener);
     }
 
     @Override
@@ -63,7 +56,6 @@ public class VictorySmugglersState extends SmugglersState {
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "addCargo");
-        support.firePropertyChange("cargoAdded", null, color);
     }
 
     @Override
@@ -85,7 +77,6 @@ public class VictorySmugglersState extends SmugglersState {
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "removeCargo");
-        support.firePropertyChange("cargoRemoved", null, color);
     }
 
     @Override
@@ -98,7 +89,6 @@ public class VictorySmugglersState extends SmugglersState {
         }
 
         game.processPlayerAction(player.getNickname(), "finishVictory", () -> {
-            // Applica la penalità di giorni persi
             game.stepBack(player, lostDays);
 
             if (!cargoToAdd.isEmpty()) {
@@ -117,7 +107,6 @@ public class VictorySmugglersState extends SmugglersState {
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "finishVictory");
-        support.firePropertyChange("victoryCompleted", null, player);
     }
 
     @Override
@@ -147,7 +136,6 @@ public class VictorySmugglersState extends SmugglersState {
         }
     }
 
-    // Metodi pubblici per permettere alla View di ottenere informazioni sullo stato
     public int getCurrentPlayer() {
         return currentPlayer;
     }
@@ -175,7 +163,6 @@ public class VictorySmugglersState extends SmugglersState {
         return lostDays;
     }
 
-    // Helper per ottenere il nome del colore
     private String getColorName(Color color) {
         if (color.equals(Color.RED)) return "Red";
         if (color.equals(Color.GREEN)) return "Green";

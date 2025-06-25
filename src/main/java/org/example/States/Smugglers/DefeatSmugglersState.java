@@ -20,15 +20,12 @@ import org.example.Network.DTO.AdventureCardDataFactory;
 import org.example.Player;
 
 public class DefeatSmugglersState extends SmugglersState {
-    private final PropertyChangeSupport support = new PropertyChangeSupport(this);
     private final Smugglers card;
     private int removedBatteries;
     private int batteriesToRemove;
     private final List<Color> removedCargos;
     private final List<Color> cargoToRemove;
     private final int currentPlayer;
-    private int lostDays;
-    private int credit;
 
     public DefeatSmugglersState(Game game, Smugglers card, int currentPlayer, int lostCargo) {
         super(game);
@@ -43,10 +40,6 @@ public class DefeatSmugglersState extends SmugglersState {
         } else {
             this.batteriesToRemove = lostCargo - cargoToRemove.size();
         }
-    }
-
-    public void addPropertyChangeListener(PropertyChangeListener listener) {
-        support.addPropertyChangeListener(listener);
     }
 
     @Override
@@ -72,7 +65,6 @@ public class DefeatSmugglersState extends SmugglersState {
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "removeCargo");
-        support.firePropertyChange("cargoRemoved", null, color);
     }
 
     @Override
@@ -101,7 +93,6 @@ public class DefeatSmugglersState extends SmugglersState {
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "addCargo");
-        support.firePropertyChange("cargoAdded", null, color);
     }
 
 
@@ -127,7 +118,6 @@ public class DefeatSmugglersState extends SmugglersState {
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "removeBattery");
-        support.firePropertyChange("batteryRemoved", null, battery);
     }
 
     @Override
@@ -152,7 +142,6 @@ public class DefeatSmugglersState extends SmugglersState {
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "addBattery");
-        support.firePropertyChange("batteryAdded", null, battery);
     }
 
     @Override
@@ -172,7 +161,6 @@ public class DefeatSmugglersState extends SmugglersState {
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "confirmSpoils");
-        support.firePropertyChange("spoilsConfirmed", null, player);
     }
 
     @Override
@@ -190,9 +178,6 @@ public class DefeatSmugglersState extends SmugglersState {
                 AdventureCardData cardData = AdventureCardDataFactory.createAdventureCardData(card);
                 snapshot.setSmugglersCard(cardData);
             }
-
-            snapshot.setLostDays(getLostDays());
-            snapshot.setCredit(getCredit());
 
             long endTime = System.currentTimeMillis();
             System.out.println("SERVER: DefeatSmugglersState snapshot populated in " + (endTime - startTime) + "ms");
@@ -333,7 +318,4 @@ public class DefeatSmugglersState extends SmugglersState {
     public String takeUncoveredComponent(Player player, int index) {
         throw new IllegalStateException("Wrong State");
     }
-
-    public int getLostDays() { return lostDays; }
-    public int getCredit() { return credit; }
 }

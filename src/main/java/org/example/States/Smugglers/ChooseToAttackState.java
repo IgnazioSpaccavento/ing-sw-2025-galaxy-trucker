@@ -1,8 +1,6 @@
 package org.example.States.Smugglers;
 
 import java.awt.Color;
-import java.beans.PropertyChangeListener;
-import java.beans.PropertyChangeSupport;
 import java.util.List;
 
 import org.example.AdventureCard.AdventureCard;
@@ -19,7 +17,6 @@ import org.example.Network.DTO.AdventureCardDataFactory;
 import org.example.Player;
 
 public class ChooseToAttackState extends SmugglersState {
-    private final PropertyChangeSupport support = new PropertyChangeSupport(this);
     private final Smugglers card;
     private final int currentPlayer;
 
@@ -27,10 +24,6 @@ public class ChooseToAttackState extends SmugglersState {
         super(game);
         this.card = card;
         this.currentPlayer = currentPlayer;
-    }
-
-    public void addPropertyChangeListener(PropertyChangeListener listener) {
-        support.addPropertyChangeListener(listener);
     }
 
     @Override
@@ -46,7 +39,6 @@ public class ChooseToAttackState extends SmugglersState {
         game.forceSnapshotUpdate(player.getNickname(), "fleeFromSmugglers");
 
         card.endCard();
-        support.firePropertyChange("playerPass", null, player);
     }
 
     @Override
@@ -64,7 +56,6 @@ public class ChooseToAttackState extends SmugglersState {
         game.forceSnapshotUpdate(player.getNickname(), "attackSmugglers");
 
         card.nextState();
-        support.firePropertyChange("ready", null, player);
     }
 
     @Override

@@ -12,12 +12,10 @@ import org.example.DataStructures.MutablePair;
 import static org.example.EnumerationType.ConnectionType.FUNCTION;
 import static org.example.EnumerationType.ConnectionType.SMOOTH;
 import static org.example.EnumerationType.ConnectionType.UNIVERSAL;
+import static org.junit.jupiter.api.Assertions.*;
+
 import org.example.Game;
 import org.example.Player;
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -202,5 +200,14 @@ class DeclareEnginePowerStateTest {
         assertThrows(IllegalStateException.class, () -> declareEnginePowerState.viewShip(player1, ""));
         assertThrows(IllegalStateException.class, () -> declareEnginePowerState.hideEnemyShip(player1));
         assertThrows(IllegalStateException.class, () -> declareEnginePowerState.leaveDeck(player1));
+    }
+
+    @Test
+    void testPopulateStateSnapshot() {
+        org.example.Network.DTO.GameStateSnapshot snapshot = new org.example.Network.DTO.GameStateSnapshot();
+        declareEnginePowerState.populateStateSnapshot(snapshot);
+
+        assertNotNull(snapshot.getCombatZoneCard());
+        assertNotNull(snapshot.getTimestamp());
     }
 }

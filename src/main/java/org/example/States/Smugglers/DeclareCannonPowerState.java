@@ -2,8 +2,6 @@ package org.example.States.Smugglers;
 
 import java.awt.Color;
 import java.awt.Point;
-import java.beans.PropertyChangeListener;
-import java.beans.PropertyChangeSupport;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -24,7 +22,6 @@ import org.example.Network.DTO.AdventureCardDataFactory;
 import org.example.Player;
 
 public class DeclareCannonPowerState extends SmugglersState {
-    private final PropertyChangeSupport support = new PropertyChangeSupport(this);
     private final Smugglers card;
     private final int cannonPowerEnemy;
     private final int currentPlayer;
@@ -37,10 +34,6 @@ public class DeclareCannonPowerState extends SmugglersState {
         this.card = card;
         this.cannonPowerEnemy = cannonPowerEnemy;
         this.currentPlayer = currentPlayer;
-    }
-
-    public void addPropertyChangeListener(PropertyChangeListener listener) {
-        support.addPropertyChangeListener(listener);
     }
 
     @Override
@@ -86,7 +79,6 @@ public class DeclareCannonPowerState extends SmugglersState {
             game.notifyAllViews("playerAction", player.getNickname(), "chooseBattery", "Battery selection updated");
         });
         game.forceSnapshotUpdate(player.getNickname(), "chooseBattery");
-        support.firePropertyChange("batteryChosen", null, battery);
     }
 
     @Override
@@ -135,7 +127,6 @@ public class DeclareCannonPowerState extends SmugglersState {
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "declareDoubleCannon");
-        support.firePropertyChange("cannonDeclared", null, cannonComponent);
     }
 
     @Override
@@ -179,7 +170,6 @@ public class DeclareCannonPowerState extends SmugglersState {
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "confirmCannonPower");
-        support.firePropertyChange("cannonPowerDeclared", null, player);
     }
 
     public double getCannonPower() {
@@ -234,7 +224,6 @@ public class DeclareCannonPowerState extends SmugglersState {
         }
     }
 
-    // Metodi pubblici per permettere alla View di ottenere informazioni sullo stato
     public int getCurrentPlayer() {
         return currentPlayer;
     }

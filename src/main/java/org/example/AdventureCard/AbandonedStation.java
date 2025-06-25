@@ -40,9 +40,10 @@ public class AbandonedStation extends AdventureCard {
     public void playCard(Game game) {
         this.game = game;
 
-        for(int i = 0; i < game.getRanking().size(); i++)
-            if(game.getRanking().get(i).getKey().getShip().getNumAstronaut() >= this.neededAstros)
+        for(int i = 0; i < game.getRanking().size(); i++) {
+            if (game.getRanking().get(i).getKey().getShip().getNumAstronaut() >= this.neededAstros)
                 this.enoughAstroPlayers.add(i);
+        }
 
         if(!enoughAstroPlayers.isEmpty()){
             phases.add(new LandStation(game, this, enoughAstroPlayers));

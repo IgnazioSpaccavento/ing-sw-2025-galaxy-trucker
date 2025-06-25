@@ -1,8 +1,6 @@
 package org.example.States.AbandonedStation;
 
 import java.awt.Color;
-import java.beans.PropertyChangeListener;
-import java.beans.PropertyChangeSupport;
 import java.util.List;
 
 import org.example.AdventureCard.AbandonedStation;
@@ -22,7 +20,6 @@ import org.example.Player;
  * In this State, the player can perform actions on the Cargo Holds (removing, redistributing, adding cargos)
  */
 public class CargoStation extends AbandonedStationState {
-    private final PropertyChangeSupport support = new PropertyChangeSupport(this);
     private final AbandonedStation card;
     private final List<Color> availableCargos;
 
@@ -31,10 +28,6 @@ public class CargoStation extends AbandonedStationState {
         this.card = card;
         this.availableCargos = availableCargos;
         setLandingPlayer(card.getCurrentLandingPlayer());
-    }
-
-    public void addPropertyChangeListener(PropertyChangeListener listener) {
-        support.addPropertyChangeListener(listener);
     }
 
     @Override
@@ -54,7 +47,6 @@ public class CargoStation extends AbandonedStationState {
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "finishCargoManagement");
-        support.firePropertyChange("cargoManagementFinished", null, player);
     }
 
     @Override
@@ -83,8 +75,6 @@ public class CargoStation extends AbandonedStationState {
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "addCargo");
-        support.firePropertyChange("cargoAdded", color, cargoHold);
-
     }
 
     @Override
@@ -107,7 +97,6 @@ public class CargoStation extends AbandonedStationState {
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "removeCargo");
-        support.firePropertyChange("cargoRemoved", color, cargoHold);
     }
 
     @Override

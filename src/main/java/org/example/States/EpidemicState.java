@@ -2,7 +2,6 @@ package org.example.States;
 
 import org.example.AdventureCard.AdventureCard;
 import org.example.AdventureCard.Epidemic;
-import org.example.AdventureCard.Smugglers;
 import org.example.Components.*;
 import org.example.Game;
 import org.example.GameState;
@@ -11,10 +10,11 @@ import org.example.Network.DTO.AdventureCardDataFactory;
 import org.example.Player;
 
 import java.awt.*;
+import java.util.ArrayList;
 import java.util.List;
 
 public class EpidemicState extends GameState {
-    List<Player> readyPlayers;
+    List<Player> readyPlayers = new ArrayList<>();
     private final Epidemic card;
 
     public EpidemicState(Game game, Epidemic card) {

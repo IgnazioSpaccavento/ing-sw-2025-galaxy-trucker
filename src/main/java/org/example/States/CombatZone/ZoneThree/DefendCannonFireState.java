@@ -2,8 +2,6 @@ package org.example.States.CombatZone.ZoneThree;
 
 import java.awt.Color;
 import java.awt.Point;
-import java.beans.PropertyChangeListener;
-import java.beans.PropertyChangeSupport;
 import java.util.List;
 import java.util.Random;
 import java.util.ArrayList;
@@ -29,7 +27,6 @@ import org.example.Player;
 import org.example.States.CombatZone.CombatZoneState;
 
 public class DefendCannonFireState extends CombatZoneState {
-    private final PropertyChangeSupport support = new PropertyChangeSupport(this);
     private final Player playerWeak;
     private final List<CannonFire> cannonFireList;
     private CannonFire current;
@@ -44,10 +41,6 @@ public class DefendCannonFireState extends CombatZoneState {
         cannonFireList = card.getCannonFire();
         current = cannonFireList.getFirst();
         dices = -1;
-    }
-
-    public void addPropertyChangeListener(PropertyChangeListener listener) {
-        support.addPropertyChangeListener(listener);
     }
 
     @Override
@@ -70,7 +63,6 @@ public class DefendCannonFireState extends CombatZoneState {
             snapshot.setReadyPlayers(getReadyPlayersNicknames());
             snapshot.setPlayerCannonPowers(getPlayerCannonPowersMap());
 
-            // --- SERIALIZZO TUTTO IL NECESSARIO PER LA TUI ---
             snapshot.setWeakPlayer(playerWeak != null ? playerWeak.getNickname() : null);
             snapshot.setDices(dices);
             snapshot.setChooseShipPart(chooseShipPart);
@@ -124,7 +116,6 @@ public class DefendCannonFireState extends CombatZoneState {
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "activateShield");
-        support.firePropertyChange("shieldActivated", null, batteryComponent);
     }
 
     @Override
@@ -149,7 +140,6 @@ public class DefendCannonFireState extends CombatZoneState {
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "throwDicesDefense");
-        support.firePropertyChange("dicesThrown", null, dices);
     }
 
     private void nextCannonFire() {
@@ -221,10 +211,8 @@ public class DefendCannonFireState extends CombatZoneState {
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "chooseShipPart");
-        support.firePropertyChange("shipPartChosen", null, choice);
     }
 
-    // Metodi pubblici per permettere alla View di ottenere informazioni sullo stato
     public Player getPlayerWeak() {
         return playerWeak;
     }

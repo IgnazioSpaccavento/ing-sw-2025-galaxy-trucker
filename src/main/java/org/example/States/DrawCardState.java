@@ -1,8 +1,6 @@
 package org.example.States;
 
 import java.awt.Color;
-import java.beans.PropertyChangeListener;
-import java.beans.PropertyChangeSupport;
 import java.util.List;
 
 import org.example.AdventureCard.AdventureCard;
@@ -19,7 +17,6 @@ import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Player;
 
 public class DrawCardState extends GameState {
-    private final PropertyChangeSupport support = new PropertyChangeSupport(this);
     public DrawCardState(Game game) {
         super(game);
     }
