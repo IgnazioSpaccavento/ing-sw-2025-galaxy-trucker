@@ -150,6 +150,6 @@ public class ChooseToAttackStatePiratesTUIView implements StateTUIView {
 
     @Override
     public String getStateTitle() {
-        return "⚔️ PIRATES ATTACK ⚔️";
+        return "⚔️ CHOOSE TO ATTACK PIRATES ⚔️";
     }
 }

@@ -79,7 +79,7 @@ public class ChooseToAttackStateSmugglersTUIView implements StateTUIView {
         int ry = startY + 1;
 
         int cardHeight = 0;
-        if (gameSnapshot != null && gameSnapshot.getSlaversCard() != null) {
+        if (gameSnapshot != null && gameSnapshot.getSmugglersCard() != null) {
             cardHeight = renderCardFromSnapshot(buffer, rightCol, ry, maxY);
             ry += cardHeight;
         }
@@ -148,6 +148,6 @@ public class ChooseToAttackStateSmugglersTUIView implements StateTUIView {
 
     @Override
     public String getStateTitle() {
-        return "⚔️ SMUGGLERS ATTACK ⚔️";
+        return "⚔️ CHOOSE TO ATTACK SMUGGLERS ⚔️";
     }
 }

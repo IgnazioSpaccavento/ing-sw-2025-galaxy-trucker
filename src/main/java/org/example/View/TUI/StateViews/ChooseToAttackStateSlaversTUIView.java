@@ -147,6 +147,6 @@ public class ChooseToAttackStateSlaversTUIView implements StateTUIView {
 
     @Override
     public String getStateTitle() {
-        return "⚔️ SLAVERS ENCOUNTER ⚔️";
+        return "⚔️ CHOOSE TO ATTACK SLAVERS ⚔️";
     }
 }

@@ -4,6 +4,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
 
 import org.example.Game;
+import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Player;
 import org.example.View.TUI.StateViews.*;
 import org.example.View.TUI.StateViews.CombatZone.ChooseAstronautStateTUIView;
@@ -63,7 +64,7 @@ public class TUIRenderer {
     private static final long MESSAGE_TIMEOUT_MS = 10000; // 10 secondi
 
     // Snapshot dal server RMI per i client remoti
-    private org.example.Network.DTO.GameStateSnapshot serverSnapshot = null;
+    private GameStateSnapshot serverSnapshot = null;
     private long lastSnapshotTime = 0;
 
     // Sistema di debouncing per evitare rendering corrotto
@@ -308,13 +309,13 @@ public class TUIRenderer {
         }
 
         // Mostra il messaggio persistente invece dello stato, se presente
-        String leftInfo;
-        String leftColor;
+        String leftInfo = "";
+        String leftColor = COLOR_GREEN;
         if (hasPersistentMessage && persistentMessage != null && !persistentMessage.trim().isEmpty()) {
             // Rimuove caratteri di controllo e newline dal messaggio
             leftInfo = persistentMessage.replaceAll("[\n\r\t]", " ").trim();
             leftColor = persistentMessageColor;
-            
+
             // Aggiunge un prefisso visivo per i messaggi
             if (persistentMessageColor.equals(COLOR_BRIGHT_RED)) {
                 leftInfo = "❌ " + leftInfo; // Errore
@@ -323,14 +324,10 @@ public class TUIRenderer {
             } else {
                 leftInfo = "💬 " + leftInfo; // Messaggio generico
             }
-        } else {
-            // Fallback: mostra un messaggio predefinito se non ci sono messaggi
-            leftInfo = "✨ Ready for commands";
-            leftColor = COLOR_BRIGHT_GREEN;
         }
-        
+
         String playerInfo = "Players: " + game.getConnectedPlayers() + "/" + game.getNumPlayers();
-        
+
         // Informazioni sulla cronologia comandi
         String historyInfo = "Use ↑↓ for command history";
 
@@ -338,18 +335,18 @@ public class TUIRenderer {
         int rightInfoLength = playerInfo.length() + 4; // +4 per margini
         int centerInfoLength = historyInfo.length();
         int availableSpace = screenBuffer.getWidth() - rightInfoLength - centerInfoLength - 6; // -6 per margini extra
-        
+
         // Tronca il messaggio se troppo lungo
         if (leftInfo.length() > availableSpace) {
             leftInfo = leftInfo.substring(0, Math.max(10, availableSpace - 3)) + "...";
         }
 
         screenBuffer.writeString(2, footerY + 1, leftInfo, leftColor);
-        
+
         // Calcola la posizione per centrare le informazioni sulla cronologia
         int centerX = (screenBuffer.getWidth() - historyInfo.length()) / 2;
         screenBuffer.writeString(centerX, footerY + 1, historyInfo, COLOR_BRIGHT_BLUE);
-        
+
         screenBuffer.writeString(screenBuffer.getWidth() - playerInfo.length() - 2, footerY + 1, playerInfo, COLOR_GREEN);
     }
 
@@ -720,7 +717,7 @@ public class TUIRenderer {
     private void renderInputBar() {
         int inputY = screenBuffer.getHeight() - 1;
 
-        // Pulisce l'ultima riga
+        // Pulisce l'ultima riga nel buffer
         for (int x = 0; x < screenBuffer.getWidth(); x++) {
             screenBuffer.setChar(x, inputY, ' ', COLOR_RESET);
         }
@@ -728,7 +725,7 @@ public class TUIRenderer {
         // Modifica il prompt se si sta navigando nella cronologia
         String displayPrompt = currentInputPrompt;
         String displayColor = COLOR_BRIGHT_WHITE;
-        
+
         if (isNavigatingHistory) {
             displayPrompt = "📖 " + currentInputPrompt; // Emoji libro per indicare cronologia
             displayColor = COLOR_BRIGHT_CYAN; // Colore diverso per evidenziare la navigazione
@@ -826,9 +823,9 @@ public class TUIRenderer {
      */
     private void renderPersistentMessage() {
         // I messaggi persistenti sono ora gestiti direttamente nel footer
-        // Questo metodo può rimanere vuoto o essere rimosso, dato che 
+        // Questo metodo può rimanere vuoto o essere rimosso, dato che
         // la logica è stata spostata in renderFooter()
-        
+
         // Non fare nulla - i messaggi sono ora nel footer
         return;
     }
@@ -837,7 +834,7 @@ public class TUIRenderer {
      * Aggiorna lo snapshot ricevuto dal server (per client RMI)
      * Usa il sistema di debouncing per evitare rendering corrotto
      */
-    public void updateServerSnapshot(org.example.Network.DTO.GameStateSnapshot snapshot) {
+    public void updateServerSnapshot(GameStateSnapshot snapshot) {
         if (snapshot != null) {
             this.serverSnapshot = snapshot;
             this.lastSnapshotTime = System.currentTimeMillis();

@@ -342,7 +342,7 @@ public class Game {
 
     public void setUpGame() {
         try {
-            SetGame setGame = new SetGame();
+            SetGame setGame = new SetGame(level);
             setGame.initializeGame(this);
         } catch (IOException | ParseException e) {
             System.err.println("Error during the initialization of the game: " + e.getMessage());
