@@ -124,43 +124,13 @@ public class VictorySmugglersState extends SmugglersState {
                 AdventureCardData cardData = AdventureCardDataFactory.createAdventureCardData(card);
                 snapshot.setSmugglersCard(cardData);
             }
-
-            snapshot.setLostDays(getLostDays());
-
-            long endTime = System.currentTimeMillis();
-            System.out.println("SERVER: VictorySmugglersState snapshot populated in " + (endTime - startTime) + "ms");
-
+            snapshot.setCurrentPlayer(game.getRanking().get(currentPlayer).getKey());
+            snapshot.setCurrentPlayerIndex(currentPlayer);
+            snapshot.setLostDays(lostDays);
+            snapshot.setCargoToAdd(cargoToAdd);
         } catch (Exception e) {
-            System.err.println("Errore nel popolare VictorySmugglersState snapshot: " + e.getMessage());
-            e.printStackTrace();
+            System.err.println("Error populating VictorySmugglersState snapshot: " + e.getMessage());
         }
-    }
-
-    public int getCurrentPlayer() {
-        return currentPlayer;
-    }
-
-    public Player getCurrentPlayerObject() {
-        if (currentPlayer >= 0 && currentPlayer < game.getRanking().size()) {
-            return game.getRanking().get(currentPlayer).getKey();
-        }
-        return null;
-    }
-
-    public boolean isPlayerTurn(Player player) {
-        return allowedToChoose(player, currentPlayer);
-    }
-
-    public Smugglers getCard() {
-        return card;
-    }
-
-    public List<Color> getCargoToAdd() {
-        return new ArrayList<>(cargoToAdd);
-    }
-
-    public int getLostDays() {
-        return lostDays;
     }
 
     private String getColorName(Color color) {
@@ -168,8 +138,6 @@ public class VictorySmugglersState extends SmugglersState {
         if (color.equals(Color.GREEN)) return "Green";
         if (color.equals(Color.BLUE)) return "Blue";
         if (color.equals(Color.YELLOW)) return "Yellow";
-        if (color.equals(Color.WHITE)) return "White";
-        if (color.equals(Color.BLACK)) return "Black";
         return "Unknown";
     }
 

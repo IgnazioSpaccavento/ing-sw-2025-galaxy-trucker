@@ -114,38 +114,11 @@ public class DefeatSlaversState extends SlaversState{
                 snapshot.setSlaversCard(cardData);
             }
             snapshot.setCurrentPlayer(game.getRanking().get(currentPlayer).getKey());
-            snapshot.setLostAstronauts(getLostAstronauts());
-            snapshot.setRemovedAstronauts(getRemovedAstronauts());
+            snapshot.setLostAstronauts(lostAstronauts);
+            snapshot.setRemovedAstronauts(removedAstronauts);
         } catch (Exception e) {
             System.err.println("Error populating DefeatSlaversState snapshot: " + e.getMessage());
         }
-    }
-
-    public int getCurrentPlayer() {
-        return currentPlayer;
-    }
-
-    public Player getCurrentPlayerObject() {
-        if (currentPlayer >= 0 && currentPlayer < game.getRanking().size()) {
-            return game.getRanking().get(currentPlayer).getKey();
-        }
-        return null;
-    }
-
-    public boolean isPlayerTurn(Player player) {
-        return allowedToChoose(player, currentPlayer);
-    }
-
-    public Slavers getCard() {
-        return card;
-    }
-
-    public int getLostAstronauts() {
-        return lostAstronauts;
-    }
-
-    public int getRemovedAstronauts() {
-        return removedAstronauts;
     }
 
     @Override

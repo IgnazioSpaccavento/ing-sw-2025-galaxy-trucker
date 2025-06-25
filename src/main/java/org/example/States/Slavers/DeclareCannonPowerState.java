@@ -176,18 +176,6 @@ public class DeclareCannonPowerState extends SlaversState {
         return cannonPower;
     }
 
-    public int getCannonPowerEnemy() {
-        return cannonPowerEnemy;
-    }
-
-    public List<MutablePair<BatteryComponent, Integer>> getBatteries() {
-        return new ArrayList<>(batteries);
-    }
-
-    public List<DoubleCannon> getCannons() {
-        return new ArrayList<>(cannons);
-    }
-
     @Override
     public String stateToString(){
         return "Declare Cannon Power Slavers";
@@ -198,12 +186,6 @@ public class DeclareCannonPowerState extends SlaversState {
         long startTime = System.currentTimeMillis();
         try {
             snapshot.setTimestamp(startTime);
-
-            // Set the current player as lastActionPlayer
-            Player currentPlayerObj = getCurrentPlayerObject();
-            if (currentPlayerObj != null) {
-                snapshot.setLastActionPlayer(currentPlayerObj.getNickname());
-            }
 
             if (card != null) {
                 AdventureCardData cardData = AdventureCardDataFactory.createAdventureCardData(card);
@@ -220,28 +202,7 @@ public class DeclareCannonPowerState extends SlaversState {
 
         } catch (Exception e) {
             System.err.println("Error populating DeclareCannonPowerState snapshot: " + e.getMessage());
-            e.printStackTrace();
         }
-    }
-
-    // Metodi pubblici per permettere alla View di ottenere informazioni sullo stato
-    public int getCurrentPlayer() {
-        return currentPlayer;
-    }
-
-    public Player getCurrentPlayerObject() {
-        if (currentPlayer >= 0 && currentPlayer < game.getRanking().size()) {
-            return game.getRanking().get(currentPlayer).getKey();
-        }
-        return null;
-    }
-
-    public boolean isPlayerTurn(Player player) {
-        return allowedToChoose(player, currentPlayer);
-    }
-
-    public Slavers getCard() {
-        return card;
     }
 
     @Override

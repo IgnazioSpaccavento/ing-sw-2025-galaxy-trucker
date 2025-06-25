@@ -550,4 +550,27 @@ public class GameStateSnapshot implements Serializable {
         this.playerShipData = playerShipData;
     }
     public PlayerShipData getPlayerShipData(){return this.playerShipData;}
+
+    // Campi
+    private int removedBatteries;
+    private int batteriesToRemove;
+    private List<Color> removedCargos;
+    private List<Color> cargoToRemove;
+
+    // Getter e Setter
+    public int getRemovedBatteries() { return removedBatteries; }
+    public void setRemovedBatteries(int removedBatteries) { this.removedBatteries = removedBatteries; }
+
+    public int getBatteriesToRemove() { return batteriesToRemove; }
+    public void setBatteriesToRemove(int batteriesToRemove) { this.batteriesToRemove = batteriesToRemove; }
+
+    public List<Color> getRemovedCargos() { return removedCargos; }
+    public void setRemovedCargos(List<Color> removedCargos) { this.removedCargos = removedCargos != null ? removedCargos : new ArrayList<>(); }
+
+    public List<Color> getCargoToRemove() { return cargoToRemove; }
+    public void setCargoToRemove(List<Color> cargoToRemove) { this.cargoToRemove = cargoToRemove != null ? cargoToRemove : new ArrayList<>(); }
+
+    private List<Color> cargoToAdd;
+    public List<Color> getCargoToAdd() { return cargoToAdd; }
+    public void setCargoToAdd(List<Color> cargoToAdd) { this.cargoToAdd = cargoToAdd != null ? cargoToAdd : new ArrayList<>(); }
 }

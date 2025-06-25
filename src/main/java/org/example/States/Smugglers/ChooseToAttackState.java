@@ -73,10 +73,7 @@ public class ChooseToAttackState extends SmugglersState {
                 AdventureCardData cardData = AdventureCardDataFactory.createAdventureCardData(card);
                 snapshot.setSmugglersCard(cardData);
             }
-
-            long endTime = System.currentTimeMillis();
-            System.out.println("SERVER: ChooseToAttackState snapshot populated in " + (endTime - startTime) + "ms");
-
+            snapshot.setCurrentPlayer(game.getRanking().get(currentPlayer).getKey());
         } catch (Exception e) {
             System.err.println("Errore nel popolare ChooseToAttackState snapshot: " + e.getMessage());
             e.printStackTrace();

@@ -4,20 +4,12 @@ import org.example.Game;
 import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Network.DTO.AdventureCardData;
 import org.example.Player;
-import org.example.States.Slavers.DeclareCannonPowerState;
 import org.example.View.TUI.ShipTUIView;
 import org.example.View.TUI.TUIRenderer;
 import org.example.View.TUI.TUIScreenBuffer;
 import org.example.View.TUI.AdventureCardViews.SlaversTUIView;
 import org.example.AdventureCard.Slavers;
-import org.example.Components.BatteryComponent;
-import org.example.Components.DoubleCannon;
-import org.example.Components.Component;
-import org.example.DataStructures.MutablePair;
-
-import java.awt.Point;
 import java.util.List;
-import java.util.ArrayList;
 
 public class DeclareCannonPowerStateSlaversTUIView implements StateTUIView {
     private Game game;

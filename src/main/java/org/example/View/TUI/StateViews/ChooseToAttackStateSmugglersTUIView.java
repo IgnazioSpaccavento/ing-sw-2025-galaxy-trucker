@@ -37,7 +37,7 @@ public class ChooseToAttackStateSmugglersTUIView implements StateTUIView {
         int maxY = startY + maxHeight - 5;
         int screenWidth = buffer.getWidth();
 
-        // Colonna sinistra
+        // Left:
         int leftCol = startX;
         int y = currentY;
         buffer.writeString(leftCol, y++, getStateTitle(), TUIRenderer.COLOR_BRIGHT_YELLOW);
@@ -50,6 +50,7 @@ public class ChooseToAttackStateSmugglersTUIView implements StateTUIView {
             buffer.writeString(leftCol, y++, line, TUIRenderer.COLOR_WHITE);
         }
         y++;
+
         buffer.writeString(leftCol, y++, "--- Enemy Ships ---", TUIRenderer.COLOR_BRIGHT_RED);
         List<Player> enemies = game.getPlayers().stream()
                 .filter(p -> !p.getNickname().equals(player.getNickname()))
@@ -65,38 +66,34 @@ public class ChooseToAttackStateSmugglersTUIView implements StateTUIView {
             }
             y++;
         }
+
         buffer.writeString(leftCol, y++, "--- Ship Details ---", TUIRenderer.COLOR_BRIGHT_CYAN);
         String[] details = playerShipView.renderCompactShipDetails().split("\\r?\\n");
         for (String line : details) {
             if (y >= maxY) break;
             buffer.writeString(leftCol, y++, line, TUIRenderer.COLOR_WHITE);
         }
+        y++;
 
-        // --- TURNO E STATO ---
-        String currentPlayerNick = gameSnapshot != null && gameSnapshot.getRanking() != null && gameSnapshot.getCurrentPlayerIndex() >= 0 && gameSnapshot.getCurrentPlayerIndex() < gameSnapshot.getRanking().size() ? gameSnapshot.getRanking().get(gameSnapshot.getCurrentPlayerIndex()).getKey().getNickname() : null;
-        int myIndex = -1;
-        if (gameSnapshot != null && gameSnapshot.getRanking() != null) {
-            for (int i = 0; i < gameSnapshot.getRanking().size(); i++) {
-                if (gameSnapshot.getRanking().get(i).getKey().getNickname().equals(player.getNickname())) {
-                    myIndex = i;
-                    break;
-                }
-            }
-        }
         int rightCol = screenWidth / 2 + 2;
         int ry = startY + 1;
-        if (currentPlayerNick != null) {
-            buffer.writeString(rightCol, ry++, "🎯 " + currentPlayerNick + "'s turn", TUIRenderer.COLOR_BRIGHT_YELLOW);
-            ry++;
-        }
-        // Mostra dettagli SOLO se è il tuo turno
-        if (gameSnapshot != null && myIndex == gameSnapshot.getCurrentPlayerIndex()) {
-            buffer.writeString(rightCol, ry++, "It's your turn to choose whether to attack the smugglers!", TUIRenderer.COLOR_BRIGHT_CYAN);
-        } else {
-            buffer.writeString(rightCol, ry++, "Waiting for " + (currentPlayerNick != null ? currentPlayerNick : "player") + " to choose...", TUIRenderer.COLOR_BRIGHT_CYAN);
-        }
 
-        // Info di stato (sposto qui tutte le info che erano già stampate a schermo, se presenti)
+        int cardHeight = 0;
+        if (gameSnapshot != null && gameSnapshot.getSlaversCard() != null) {
+            cardHeight = renderCardFromSnapshot(buffer, rightCol, ry, maxY);
+            ry += cardHeight;
+        }
+        ry += 3;
+
+        buffer.writeString(rightCol, ry++, "💡 Available Commands:", TUIRenderer.COLOR_BRIGHT_CYAN);
+        String[] commands = renderAvailableCommands().split("\\r?\\n");
+        for (String command : commands) {
+            if (!command.trim().isEmpty()) {
+                buffer.writeString(rightCol + 2, ry++, command.trim(), TUIRenderer.COLOR_GREEN);
+            }
+        }
+        ry++;
+
         if (gameSnapshot != null) {
             String statusMsg = getBattleStatusMessage(gameSnapshot, player);
             if (!statusMsg.isEmpty()) {
@@ -130,22 +127,6 @@ public class ChooseToAttackStateSmugglersTUIView implements StateTUIView {
         return 0;
     }
 
-    public int renderCardFromState(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY, ChooseToAttackState state){
-        Smugglers card = state.getCard();
-        if(card != null){
-            SmugglersTUIView cardView = new SmugglersTUIView();
-            String cardArt = cardView.renderCard(card);
-            String[] cardLines = cardArt.split("\\r?\\n");
-            int linesRendered = 0;
-            for (int i = 0; i < cardLines.length && cardStartY + i < maxY; i++) {
-                buffer.writeString(cardStartX, cardStartY + i, cardLines[i], TUIRenderer.COLOR_WHITE);
-                linesRendered++;
-            }
-            return linesRendered;
-        }
-        return 0;
-    }
-
     private String getBattleStatusMessage(GameStateSnapshot gameSnapshot, Player player) {
         Player currentPlayer = gameSnapshot.getRanking() != null && gameSnapshot.getCurrentPlayerIndex() >= 0 && gameSnapshot.getCurrentPlayerIndex() < gameSnapshot.getRanking().size() ? gameSnapshot.getRanking().get(gameSnapshot.getCurrentPlayerIndex()).getKey() : null;
 
@@ -159,9 +140,9 @@ public class ChooseToAttackStateSmugglersTUIView implements StateTUIView {
 
     public String renderAvailableCommands() {
         return """
-                quit                   - Exit the game
-                pass
-                ready
+                quit    - Exit the game
+                pass    - Avoid attack
+                ready   - Attack!
                 """;
     }
 

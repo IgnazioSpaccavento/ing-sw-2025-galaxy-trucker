@@ -100,9 +100,6 @@ public class DefeatSlaversStateTUIView implements StateTUIView {
         }
         ry++;
 
-        String currentPlayerNick = gameSnapshot.getCurrentPlayer().getNickname();
-        String terminalPlayer = player.getNickname();
-
         if (gameSnapshot != null) {
             String statusMsg = getDefeatStatusMessage(gameSnapshot, player);
             if (!statusMsg.isEmpty()) {
