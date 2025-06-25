@@ -176,10 +176,6 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
                 case "finish" -> handleFinishCommand(phrase, nickname);
                 case "view" -> handleViewCommand(phrase, nickname);
                 case "hide" -> handleHideCommand(phrase, nickname);
-                case "refresh" -> {
-                    performImmediateSync();
-                    ui.displayMessage("Manual refresh completed");
-                }
                 default -> ui.displayMessage("Unknown command: " + input);
             }
         } catch (RemoteException e) {

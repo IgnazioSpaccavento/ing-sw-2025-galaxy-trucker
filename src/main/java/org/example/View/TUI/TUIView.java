@@ -17,25 +17,28 @@ public class TUIView {
         ship.addPropertyChangeListener(shipView);
     }
 
-    public void renderGame() {
+    /**
+     * Restituisce la stringa da renderizzare per la TUI (senza stampare su System.out)
+     */
+    public String renderGame() {
+        StringBuilder sb = new StringBuilder();
         try {
-
             if (shipView != null) {
-                System.out.println(shipView.renderShip());
-                renderEnemyShips();
+                sb.append(shipView.renderShip()).append("\n");
+                sb.append(renderEnemyShips());
             }
-
         } catch (Exception e) {
-            System.err.println("Error rendering game: " + e.getMessage());
-            System.out.println("Unable to render game view due to an error.");
+            sb.append("Error rendering game: ").append(e.getMessage()).append("\n");
+            sb.append("Unable to render game view due to an error.\n");
         }
+        return sb.toString();
     }
 
-    private void renderEnemyShips() {
-        try {
-            //shipView.renderEnemyShips(game.getConnectedPlayersList(), player.getNickname());
-        } catch (Exception e) {
-            System.err.println("Error rendering enemy ships: " + e.getMessage());
-        }
+    /**
+     * Restituisce la stringa delle navi nemiche (placeholder, da implementare se serve)
+     */
+    private String renderEnemyShips() {
+        // TODO: implementare se serve la visualizzazione delle navi nemiche
+        return "";
     }
 }

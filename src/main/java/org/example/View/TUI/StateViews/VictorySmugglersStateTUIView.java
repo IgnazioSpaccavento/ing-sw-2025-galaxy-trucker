@@ -244,7 +244,7 @@ public class VictorySmugglersStateTUIView implements StateTUIView {
 
         if (lastAction != null && lastActionPlayer != null) {
             buffer.writeString(startX, currentY++, "📝 Recent Action:", TUIRenderer.COLOR_BRIGHT_CYAN);
-            String actionText = "";
+            String actionText;
             switch (lastAction) {
                 case "addCargo":
                     actionText = String.format("%s added smugglers' cargo to hold", lastActionPlayer);

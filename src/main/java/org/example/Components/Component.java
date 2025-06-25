@@ -2,8 +2,9 @@ package org.example.Components;
 
 import org.example.EnumerationType.ConnectionType;
 import org.example.EnumerationType.Direction;
+import java.io.Serializable;
 
-public abstract class Component {
+public abstract class Component implements Serializable {
     protected ConnectionType front;
     protected ConnectionType left;
     protected ConnectionType right;
