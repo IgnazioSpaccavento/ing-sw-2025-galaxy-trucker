@@ -117,7 +117,21 @@ public class SetGame {
         //loadOpenSpace();
         //loadOpenSpace();
         //loadPirates();
-        loadMeteors();
+//        loadMeteors();
+        loadStardust();
+    }
+
+    private void loadStardust() throws IOException, ParseException {
+        List<StarDust> stardust = CardLoader.loadStarDustCardsFromJson("cards/stardust.json");
+        StarDust card = stardust.getFirst();
+        allCards.add(card);
+        allCards.add(card);
+        allCards.add(card);
+        allCards.add(card);
+        allCards.add(card);
+        allCards.add(card);
+        allCards.add(card);
+        allCards.add(card);
     }
 
     private void loadMeteors() throws IOException, ParseException {
