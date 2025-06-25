@@ -5,6 +5,7 @@ import java.awt.Point;
 import java.util.HashMap;
 import java.util.List;
 import java.util.ArrayList;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 import org.example.AdventureCard.Planets;
@@ -25,7 +26,7 @@ import org.example.View.TUI.AdventureCardViews.PlanetsTUIView;
 public class PlanetCargoTUIView implements StateTUIView {
     private Game game;
     private GameStateSnapshot gameSnapshot;
-
+    private Planets card;
     public PlanetCargoTUIView(Game game) {
         this.game = game;
         this.gameSnapshot = null;
@@ -42,11 +43,12 @@ public class PlanetCargoTUIView implements StateTUIView {
         int maxY = startY + maxHeight - 5;
         int screenWidth = buffer.getWidth();
 
-        // Colonna sinistra
+        // Left
         int leftCol = startX;
         int y = currentY;
         buffer.writeString(leftCol, y++, getStateTitle(), TUIRenderer.COLOR_BRIGHT_YELLOW);
         y++;
+
         buffer.writeString(leftCol, y++, player.getNickname() + "'s Ship (You)", TUIRenderer.COLOR_BRIGHT_GREEN);
         ShipTUIView playerShipView = new ShipTUIView(player.getShip());
         String[] playerShipArt = playerShipView.renderShip().split("\\r?\\n");
@@ -55,6 +57,7 @@ public class PlanetCargoTUIView implements StateTUIView {
             buffer.writeString(leftCol, y++, line, TUIRenderer.COLOR_WHITE);
         }
         y++;
+
         buffer.writeString(leftCol, y++, "--- Enemy Ships ---", TUIRenderer.COLOR_BRIGHT_RED);
         List<Player> enemies = game.getPlayers().stream()
                 .filter(p -> !p.getNickname().equals(player.getNickname()))
@@ -70,6 +73,7 @@ public class PlanetCargoTUIView implements StateTUIView {
             }
             y++;
         }
+
         buffer.writeString(leftCol, y++, "--- Ship Details ---", TUIRenderer.COLOR_BRIGHT_CYAN);
         String[] details = playerShipView.renderCompactShipDetails().split("\\r?\\n");
         for (String line : details) {
@@ -79,24 +83,15 @@ public class PlanetCargoTUIView implements StateTUIView {
 
         // Colonna destra
         int rightCol = screenWidth / 2 + 2;
-        int ry = currentY;
+        int ry = startY + 1;
 
-        // Carta
-        PlanetCargo planetCargoState = null;
-        if (game != null && game.getCurrState() instanceof PlanetCargo) {
-            planetCargoState = (PlanetCargo) game.getCurrState();
-        }
-        int cardHeight = 0;
         if (gameSnapshot != null && gameSnapshot.getPlanetsCard() != null) {
-            cardHeight = renderCardFromSnapshot(buffer, rightCol, ry, maxY);
-            ry += cardHeight;
-        } else if (planetCargoState != null && planetCargoState.getCard() != null) {
-            cardHeight = renderCardFromState(buffer, rightCol, ry, maxY, planetCargoState);
-            ry += cardHeight;
-        }
+            renderCardFromSnapshot(buffer, rightCol, ry, maxY);
+            ry += 12;}
 
-        // Comandi disponibili
-        buffer.writeString(rightCol, ry++, "\uD83D\uDCA1 Available Commands:", TUIRenderer.COLOR_BRIGHT_CYAN);
+
+        // Available commands:
+        buffer.writeString(rightCol, ry++, "💡 Available Commands:", TUIRenderer.COLOR_BRIGHT_CYAN);
         String[] commands = renderAvailableCommands().split("\\r?\\n");
         for (String command : commands) {
             if (!command.trim().isEmpty()) {
@@ -105,31 +100,34 @@ public class PlanetCargoTUIView implements StateTUIView {
         }
         ry++;
 
-        if (planetCargoState != null) {
-            String statusMsg = getStatusMessage(planetCargoState, player);
+        if (gameSnapshot != null) {
+            String statusMsg = getStatusMessage(player);
             if (!statusMsg.isEmpty()) {
                 buffer.writeString(rightCol, ry++, statusMsg, TUIRenderer.COLOR_BRIGHT_CYAN);
                 ry++;
             }
-            ry = renderPlanetCargoInfo(buffer, rightCol, ry, maxY, planetCargoState, player);
+            renderAvailableCargos(buffer, rightCol, ry);
         }
     }
 
-    private String getStatusMessage(PlanetCargo planetCargoState, Player player) {
-        if (!planetCargoState.hasPlayerChosenPlanet(player)) {
+    private String getStatusMessage(Player player) {
+        Map<Player, Integer> choices = gameSnapshot.getChoices();
+        if (!choices.containsKey(player)) {
             return "⚠️ You must choose a planet before managing cargo!";
         }
 
-        if (planetCargoState.isPlayerReady(player)) {
+        List<String> readyPlayers = gameSnapshot.getReadyPlayers();
+        String terminalPlayer = player.getNickname();
+        if (readyPlayers.contains(terminalPlayer)) {
             return "✅ You are ready! Waiting for other players...";
         }
 
-        int readyCount = planetCargoState.getReadyPlayers().size();
-        int totalPlayers = planetCargoState.getChoices().size();
+        int readyCount = readyPlayers.size();
+        int totalPlayers = choices.size();
         return "🌍 Manage your cargo! Ready players: " + readyCount + "/" + totalPlayers;
     }
 
-    private int renderCardFromSnapshot(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY) {
+    private void renderCardFromSnapshot(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY) {
         AdventureCardData cardData = gameSnapshot.getPlanetsCard();
         if (cardData != null && "Planets".equals(cardData.getCardType())) {
             List<HashMap<Color, Integer>> cargoList = new ArrayList<>();
@@ -153,118 +151,70 @@ public class PlanetCargoTUIView implements StateTUIView {
                 buffer.writeString(cardStartX, cardStartY + i, cardLines[i], TUIRenderer.COLOR_WHITE);
                 linesRendered++;
             }
-            return linesRendered;
         }
-        return 0;
     }
 
-    private int renderCardFromState(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY, PlanetCargo state) {
-        Planets card = state.getCard();
-        if (card != null) {
-            PlanetsTUIView cardView = new PlanetsTUIView();
-            String cardArt = cardView.renderCard(card);
-            String[] cardLines = cardArt.split("\\r?\\n");
-            int linesRendered = 0;
-            for (int i = 0; i < cardLines.length && cardStartY + i < maxY; i++) {
-                buffer.writeString(cardStartX, cardStartY + i, cardLines[i], TUIRenderer.COLOR_WHITE);
-                linesRendered++;
-            }
-            return linesRendered;
-        }
-        return 0;
-    }
 
-    private int renderPlanetCargoInfo(TUIScreenBuffer buffer, int startX, int currentY, int maxY, PlanetCargo state, Player player) {
-        if (currentY >= maxY - 15) return currentY;
+    private void renderAvailableCargos(TUIScreenBuffer buffer, int currX, int currY) {
+        List<Map<Color, Integer>> colorForPlanet = gameSnapshot.getCargoPlanet();
 
-        buffer.writeString(startX, currentY++, "🌍 Planet Cargo Management:", TUIRenderer.COLOR_BRIGHT_PURPLE);
-        currentY++;
+        if (colorForPlanet == null || colorForPlanet.isEmpty()) return;
 
-        if (state.hasPlayerChosenPlanet(player)) {
-            Integer planetChoice = state.getPlayerPlanetChoice(player);
-            buffer.writeString(startX + 2, currentY++, "Selected Planet: " + (planetChoice + 1), TUIRenderer.COLOR_CYAN);
+        for (int planetIndex = 0; planetIndex < colorForPlanet.size(); planetIndex++) {
+            Map<Color, Integer> planetCargos = colorForPlanet.get(planetIndex);
+            int currentRowY = currY + planetIndex;
+            int currentX = currX;
 
-            Planets card = state.getCard();
-            if (card != null && planetChoice != null && planetChoice < card.getCargoPlanet().size()) {
-                HashMap<Color, Integer> planetCargo = card.getCargoPlanet().get(planetChoice);
-                buffer.writeString(startX + 2, currentY++, "Available Cargo:", TUIRenderer.COLOR_CYAN);
+            buffer.writeString(currentX, currentRowY, String.format("Planet %d: ", planetIndex + 1),
+                    TUIRenderer.COLOR_BRIGHT_CYAN);
+            currentX += 12;
 
-                for (Color color : planetCargo.keySet()) {
-                    int quantity = planetCargo.get(color);
-                    if (quantity > 0) {
-                        String emoji = getColorEmoji(color);
-                        String cargoInfo = String.format("  %s %s: %d available", emoji, getColorName(color), quantity);
-                        buffer.writeString(startX + 4, currentY++, cargoInfo, TUIRenderer.COLOR_WHITE);
-                    }
+            for (Map.Entry<Color, Integer> entry : planetCargos.entrySet()) {
+                Color color = entry.getKey();
+                Integer quantity = entry.getValue();
+
+                if (quantity <= 0) continue;
+
+                String colorName = getColorName(color);
+                String emoji = getColorEmoji(colorName);
+                String colorCode = getColorCode(colorName);
+
+                for (int i = 0; i < quantity; i++) {
+                    buffer.writeString(currentX, currentRowY, emoji, colorCode);
+                    currentX += 2;
                 }
-            }
-            currentY++;
-        }
 
-        List<MutablePair<Component, Point>> cargoHolds = player.getShip().getComponentType(CargoHold.class);
-        if (!cargoHolds.isEmpty()) {
-            buffer.writeString(startX + 2, currentY++, "Your Cargo Holds:", TUIRenderer.COLOR_CYAN);
-            for (int i = 0; i < cargoHolds.size() && currentY < maxY; i++) {
-                CargoHold cargoHold = (CargoHold) cargoHolds.get(i).getKey();
-                Point pos = cargoHolds.get(i).getValue();
-                String cargoInfo = String.format("  %d. CargoHold at (%d,%d) - %s - Space: %d/%d",
-                        i, pos.x, pos.y,
-                        cargoHold.getSpecial() ? "Special" : "Normal",
-                        cargoHold.getCargo().size(), cargoHold.getAvailableSpace());
-                buffer.writeString(startX + 4, currentY++, cargoInfo, TUIRenderer.COLOR_WHITE);
-
-                if (!cargoHold.getCargo().isEmpty()) {
-                    String contents = formatCargoHoldContents(cargoHold);
-                    buffer.writeString(startX + 6, currentY++, "Contents: " + contents, TUIRenderer.COLOR_GREEN);
-                }
-            }
-        } else {
-            buffer.writeString(startX + 2, currentY++, "No cargo holds available", TUIRenderer.COLOR_RED);
-        }
-        currentY++;
-
-        List<Player> readyPlayers = state.getReadyPlayers();
-        if (!readyPlayers.isEmpty()) {
-            buffer.writeString(startX + 2, currentY++, "Ready Players:", TUIRenderer.COLOR_CYAN);
-            for (Player readyPlayer : readyPlayers) {
-                buffer.writeString(startX + 4, currentY++, "✅ " + readyPlayer.getNickname(), TUIRenderer.COLOR_GREEN);
+                currentX += 1;
             }
         }
-
-        return currentY + 1;
     }
 
-    private String formatCargoHoldContents(CargoHold cargoHold) {
-        if (cargoHold.getCargo().isEmpty()) {
-            return "Empty";
-        }
-
-        java.util.Map<Color, Long> cargoCount = cargoHold.getCargo().stream()
-                .collect(java.util.stream.Collectors.groupingBy(color -> color, java.util.stream.Collectors.counting()));
-
-        return cargoCount.entrySet().stream()
-                .map(entry -> getColorEmoji(entry.getKey()) + " x" + entry.getValue())
-                .collect(java.util.stream.Collectors.joining(", "));
+    private String getColorEmoji(String colorName) {
+        return switch (colorName.toLowerCase()) {
+            case "red" -> "🟥";
+            case "yellow" -> "🟨";
+            case "green" -> "🟩";
+            case "blue" -> "🟦";
+            default -> "⬜";
+        };
     }
 
-    private String getColorEmoji(Color color) {
-        if (color.equals(Color.RED)) return "🟥";
-        if (color.equals(Color.GREEN)) return "🟩";
-        if (color.equals(Color.BLUE)) return "🟦";
-        if (color.equals(Color.YELLOW)) return "🟨";
-        if (color.equals(Color.WHITE)) return "⚪";
-        if (color.equals(Color.BLACK)) return "⚫";
-        return "🔳";
+    private String getColorCode(String colorName) {
+        return switch (colorName.toLowerCase()) {
+            case "red" -> TUIRenderer.COLOR_RED;
+            case "yellow" -> TUIRenderer.COLOR_BRIGHT_YELLOW;
+            case "green" -> TUIRenderer.COLOR_BRIGHT_GREEN;
+            case "blue" -> TUIRenderer.COLOR_BRIGHT_BLUE;
+            default -> TUIRenderer.COLOR_WHITE;
+        };
     }
 
     private String getColorName(Color color) {
-        if (color.equals(Color.RED)) return "Red";
-        if (color.equals(Color.GREEN)) return "Green";
-        if (color.equals(Color.BLUE)) return "Blue";
-        if (color.equals(Color.YELLOW)) return "Yellow";
-        if (color.equals(Color.WHITE)) return "White";
-        if (color.equals(Color.BLACK)) return "Black";
-        return "Unknown";
+        if (color.equals(Color.RED)) return "red";
+        if (color.equals(Color.YELLOW)) return "yellow";
+        if (color.equals(Color.GREEN)) return "green";
+        if (color.equals(Color.BLUE)) return "blue";
+        return "unknown";
     }
 
     @Override

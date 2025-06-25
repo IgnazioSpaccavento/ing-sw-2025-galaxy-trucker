@@ -44,6 +44,7 @@ public class RemoveAstronautState extends AbandonedShipState {
                 snapshot.setAbandonedShipCard(cardData);
             }
             snapshot.setPlayerWhoChose(game.getRanking().get(playerWhoChoose).getKey());
+            snapshot.setAStroCabine(tempAstronauts);
         } catch (Exception e) {
             System.err.println("Error populating RemoveAstronautState snapshot: " + e.getMessage());
         }

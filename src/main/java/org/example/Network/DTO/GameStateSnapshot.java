@@ -1,6 +1,7 @@
 package org.example.Network.DTO;
 
 import org.example.Components.BatteryComponent;
+import org.example.Components.Cabine;
 import org.example.DataStructures.MutablePair;
 import org.example.Network.DTO.Component.ComponentData;
 import org.example.Player;
@@ -512,6 +513,8 @@ public class GameStateSnapshot implements Serializable {
     }
 
     private Map<Player, Integer> choices;
+    private List<Map<Color, Integer>> planetCargo;
+
     public void setNeededBatteries(int neededBatteries){this.neededBatteries = neededBatteries;}
     public int getNeededBatteries(){return neededBatteries;}
     public void setBatteryMap(List<MutablePair<BatteryComponent, Integer>> batteryMap){this.batteryMap = batteryMap;}
@@ -536,4 +539,15 @@ public class GameStateSnapshot implements Serializable {
     public void setIsPlayerTurn(boolean isPlayerTurn) { this.isPlayerTurn = isPlayerTurn; }
     public void setChoices(Map<Player, Integer> choices){this.choices = choices;}
     public Map<Player, Integer> getChoices(){return choices;}
+    public List<Map<Color, Integer>> getCargoPlanet(){return planetCargo;}
+    public void setPlanetCargo(List<Map<Color, Integer>> planetCargo){this.planetCargo = planetCargo;}
+    private HashMap<Cabine, Integer> astroCabine;
+    public void setAStroCabine(HashMap<Cabine, Integer> astroCabine){this.astroCabine = astroCabine;}
+    public HashMap<Cabine, Integer> getAstroCabine(){return astroCabine;}
+
+    private PlayerShipData playerShipData;
+    public void setCurrentPlayerShipData(PlayerShipData playerShipData){
+        this.playerShipData = playerShipData;
+    }
+    public PlayerShipData getPlayerShipData(){return this.playerShipData;}
 }

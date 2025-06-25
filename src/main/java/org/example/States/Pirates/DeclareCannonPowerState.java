@@ -190,8 +190,8 @@ public class DeclareCannonPowerState extends PiratesState{
                 AdventureCardData cardData = AdventureCardDataFactory.createAdventureCardData(card);
                 cardData.getCardSpecificData().put("currentCannonPower", this.cannonPower);
                 snapshot.setPiratesCard(cardData);
-                snapshot.setDefeatedPlayers(card.getDefeatPlayersNicknames());
             }
+            snapshot.setDefeatedPlayers(card.getDefeatPlayersNicknames());
             snapshot.setCannonPower(cannonPower);
             snapshot.setCurrentPlayer(game.getRanking().get(currentPlayer).getKey());
             snapshot.setNeededBatteries(cannons.size());

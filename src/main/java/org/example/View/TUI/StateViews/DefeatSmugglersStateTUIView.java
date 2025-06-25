@@ -26,7 +26,6 @@ public class DefeatSmugglersStateTUIView implements StateTUIView {
         this.gameSnapshot = null;
     }
 
-    // Metodo per aggiornare lo snapshot generale (per compatibilità)
     public void setGameSnapshot(org.example.Network.DTO.GameStateSnapshot gameSnapshot) {
         this.gameSnapshot = gameSnapshot;
     }

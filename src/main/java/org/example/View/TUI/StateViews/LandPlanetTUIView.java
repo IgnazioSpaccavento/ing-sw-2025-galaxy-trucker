@@ -150,49 +150,6 @@ public class LandPlanetTUIView implements StateTUIView {
         }
     }
 
-    private void renderAvailableCargos(TUIScreenBuffer buffer, int currX, int currY, int maxY, Player player) {
-        List<Color> availableCargos = gameSnapshot.getAvailableCargos();
-
-        if (availableCargos == null || availableCargos.isEmpty()) {
-            buffer.writeString(currX, currY++, "😭 No more cargos", TUIRenderer.COLOR_RED);
-        }
-
-        for(Color c : availableCargos){
-            int cargoY = currY;
-            String color = getColorName(c);
-            switch (color){
-                case "red" -> {
-                    buffer.writeString(currX, cargoY++, " 🟥 ", TUIRenderer.COLOR_RED);
-                    buffer.writeString(currX, cargoY++, " +4 ", TUIRenderer.COLOR_RED);
-                    currX += 5;
-                }
-                case "yellow" -> {
-                    buffer.writeString(currX, cargoY++, " 🟨 ", TUIRenderer.COLOR_BRIGHT_YELLOW);
-                    buffer.writeString(currX, cargoY++, " +3 ", TUIRenderer.COLOR_BRIGHT_YELLOW);
-                    currX += 5;
-                }
-                case "green" -> {
-                    buffer.writeString(currX, cargoY++, " 🟩 ", TUIRenderer.COLOR_BRIGHT_GREEN);
-                    buffer.writeString(currX, cargoY++, " +2 ", TUIRenderer.COLOR_BRIGHT_GREEN);
-                    currX += 5;
-                }
-                case "blue" -> {
-                    buffer.writeString(currX, cargoY++, " 🟦 ", TUIRenderer.COLOR_BRIGHT_GREEN);
-                    buffer.writeString(currX, cargoY++, " +1 ", TUIRenderer.COLOR_BRIGHT_GREEN);
-                    currX += 5;
-                }
-            }
-        }
-    }
-
-    private String getColorName(Color color) {
-        if (color.equals(Color.RED)) return "red";
-        if (color.equals(Color.BLUE)) return "blue";
-        if (color.equals(Color.GREEN)) return "green";
-        if (color.equals(Color.YELLOW)) return "yellow";
-        return "Unknown";
-    }
-
     public String renderAvailableCommands() {
         return """
                 quit                            - Exit the game

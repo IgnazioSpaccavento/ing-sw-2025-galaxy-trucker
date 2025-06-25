@@ -162,20 +162,14 @@ public class RemoveAstronautStateTUIView implements StateTUIView {
         if (missionCommander != null && missionCommander.getNickname().equals(player.getNickname())) {
             buffer.writeString(startX, currentY++, "🏠 Your Cabins:", TUIRenderer.COLOR_BRIGHT_CYAN);
 
-            List<MutablePair<Component, Point>> cabins = player.getShip().getComponentType(Cabine.class);
-            int cabinIndex = 1;
-
-            for (MutablePair<Component, Point> cabinPair : cabins) {
-                if (currentY >= maxY) break;
-
-                Cabine cabin = (Cabine) cabinPair.getKey();
-                Point position = cabinPair.getValue();
-
-                String cabinInfo = String.format("Cabin %d [%d,%d]: %d astronauts",
-                        cabinIndex, position.x, position.y, cabin.getNumAstronauts());
+            List<MutablePair<Component, Point>> cabines = missionCommander.getShip().getComponentType(Cabine.class);
+            HashMap<Cabine, Integer> astroCabine = gameSnapshot.getAstroCabine();
+            for (MutablePair<Component, Point> c : cabines) {
+                int x = c.getValue().x;
+                int y = c.getValue().y;
+                String cabinInfo = String.format("Cabin %d [%d,%d]: %d astronauts", x, y);
 
                 buffer.writeString(startX + 2, currentY++, cabinInfo, TUIRenderer.COLOR_WHITE);
-                cabinIndex++;
             }
 
             currentY++;

@@ -212,14 +212,14 @@ public class DeclareCannonPowerState extends SlaversState {
             }
             snapshot.setCannonPower(cannonPower);
             snapshot.setCurrentPlayer(game.getRanking().get(currentPlayer).getKey());
+            snapshot.setNeededBatteries(cannons.size());
+            snapshot.setBatteryMap(batteries);
             snapshot.setRanking(game.getRanking());
             snapshot.setCurrentPlayerIndex(currentPlayer);
-
-            long endTime = System.currentTimeMillis();
-            System.out.println("SERVER: DeclareCannonPowerState snapshot populated in " + (endTime - startTime) + "ms");
+            snapshot.setEnemyPower(cannonPowerEnemy);
 
         } catch (Exception e) {
-            System.err.println("Errore nel popolare DeclareCannonPowerState snapshot: " + e.getMessage());
+            System.err.println("Error populating DeclareCannonPowerState snapshot: " + e.getMessage());
             e.printStackTrace();
         }
     }

@@ -113,15 +113,11 @@ public class DefeatSlaversState extends SlaversState{
                 AdventureCardData cardData = AdventureCardDataFactory.createAdventureCardData(card);
                 snapshot.setSlaversCard(cardData);
             }
-
+            snapshot.setCurrentPlayer(game.getRanking().get(currentPlayer).getKey());
             snapshot.setLostAstronauts(getLostAstronauts());
             snapshot.setRemovedAstronauts(getRemovedAstronauts());
-
-            long endTime = System.currentTimeMillis();
-            System.out.println("SERVER: DefeatSlaversState snapshot populated in " + (endTime - startTime) + "ms");
-
         } catch (Exception e) {
-            System.err.println("Errore nel popolare DefeatSlaversState snapshot: " + e.getMessage());
+            System.err.println("Error populating DefeatSlaversState snapshot: " + e.getMessage());
         }
     }
 

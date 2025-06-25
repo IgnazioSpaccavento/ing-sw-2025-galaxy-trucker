@@ -2,6 +2,7 @@ package org.example.View.TUI.AdventureCardViews;
 
 import java.awt.Color;
 import java.util.HashMap;
+import java.util.Map;
 
 import org.example.AdventureCard.AdventureCard;
 import org.example.AdventureCard.Planets;
@@ -32,7 +33,7 @@ public class PlanetsTUIView extends AdventureCardTUIView {
 
         // Cargo disponibili per ogni pianeta
         for (int i = 0; i < planets.getCargoPlanet().size(); i++) {
-            HashMap<Color, Integer> planetCargo = planets.getCargoPlanet().get(i);
+            Map<Color, Integer> planetCargo = planets.getCargoPlanet().get(i);
 
             sb.append(createContentLine("  Planet " + (i + 1) + " :"));
 
