@@ -29,8 +29,8 @@ public class DefendBigMeteor extends MeteorSwarmState{
     private final MeteorSwarm card;
     private int diceResult;
     private int variable;
-    private List<List<List<Point>>> shipPart = new ArrayList<>();
-    private List<Boolean> chooseShipPart = new ArrayList<>();
+    private final List<List<List<Point>>> shipPart = new ArrayList<>();
+    private final List<Boolean> chooseShipPart = new ArrayList<>();
     private boolean dicesThrown = false;
 
     public DefendBigMeteor(Game game, Direction direction, MeteorSwarm card){
@@ -94,7 +94,7 @@ public class DefendBigMeteor extends MeteorSwarmState{
         if(!dicesThrown)
             throw new IllegalStateException("Throw the dices first");
         if (getDefended(playerIndex) != 2)
-            throw new IllegalStateException("Not your time to choose!");
+            throw new IllegalStateException("You don't have to pass!");
         if (chooseShipPart.get(playerIndex))
             throw new IllegalStateException("You have to choose a part of the ship now!");
 

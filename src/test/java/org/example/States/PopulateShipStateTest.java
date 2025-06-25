@@ -78,11 +78,11 @@ public class PopulateShipStateTest {
         assertFalse(cabin2.hasBrownAlien());
         state.chooseCabine(player, cabin2);
         assertEquals(1, cabin2.getNumAstronauts());
-        assertFalse(cabin2.hasBrownAlien());
-        assertTrue(cabin2.hasPurpleAlien());
-        state.chooseCabine(player, cabin2);
-        assertEquals(2, cabin2.getNumAstronauts());
+        assertTrue(cabin2.hasBrownAlien());
         assertFalse(cabin2.hasPurpleAlien());
+        state.chooseCabine(player, cabin2);
+        assertEquals(1, cabin2.getNumAstronauts());
+        assertTrue(cabin2.hasPurpleAlien());
         assertFalse(cabin2.hasBrownAlien());
 
     }

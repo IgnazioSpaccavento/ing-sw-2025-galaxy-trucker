@@ -236,4 +236,154 @@ class MeteorSwarmTest {
         singleMeteorCard.nextState();
         assertEquals("DrawCardState", game.getCurrState().getClass().getSimpleName());
     }
+
+    // NEW TESTS FOR 100% COVERAGE
+
+    @Test
+    void testPlayCardDirectlyCallsNextState() {
+        // Test per assicurarsi che playCard() chiami nextState()
+        Deque<Meteor> testQueue = new ArrayDeque<>();
+        testQueue.add(new Meteor(FRONT, BIG));
+        MeteorSwarm testCard = new MeteorSwarm(testQueue, 25, 1);
+
+        assertNull(testCard.game);
+        assertEquals(1, testCard.getMeteorList().size());
+
+        testCard.playCard(game);
+
+        assertEquals(game, testCard.game);
+        assertEquals(0, testCard.getMeteorList().size()); // nextState() è stato chiamato
+        assertEquals("DefendBigMeteor", game.getCurrState().getClass().getSimpleName());
+    }
+
+    @Test
+    void testNextStateDirectCallWithoutPlayCard() {
+        // Test nextState() chiamato direttamente senza playCard()
+        Deque<Meteor> testQueue = new ArrayDeque<>();
+        testQueue.add(new Meteor(LEFT, SMALL));
+        MeteorSwarm testCard = new MeteorSwarm(testQueue, 30, 2);
+
+        // Impostiamo manualmente il game reference
+        testCard.game = game;
+
+        assertEquals(1, testCard.getMeteorList().size());
+        testCard.nextState();
+        assertEquals(0, testCard.getMeteorList().size());
+        assertEquals("DefendSmallMeteor", game.getCurrState().getClass().getSimpleName());
+    }
+
+    @Test
+    void testNextStateWithEmptyQueueDirectCall() {
+        // Test nextState() con coda vuota chiamato direttamente
+        Deque<Meteor> emptyQueue = new ArrayDeque<>();
+        MeteorSwarm emptyCard = new MeteorSwarm(emptyQueue, 35, 1);
+
+        emptyCard.game = game;
+        assertTrue(emptyCard.getMeteorList().isEmpty());
+
+        emptyCard.nextState();
+        assertEquals("DrawCardState", game.getCurrState().getClass().getSimpleName());
+    }
+
+    @Test
+    void testCreateSpecificDataAfterPlayCard() {
+        // Test createSpecificData() dopo che alcuni meteori sono stati processati
+        Deque<Meteor> testQueue = new ArrayDeque<>();
+        testQueue.add(new Meteor(FRONT, BIG));
+        testQueue.add(new Meteor(BACK, SMALL));
+        testQueue.add(new Meteor(LEFT, BIG));
+
+        MeteorSwarm testCard = new MeteorSwarm(testQueue, 40, 3);
+
+        // Prima di playCard - 3 meteori
+        Map<String, Object> dataBefore = testCard.createSpecificData();
+        @SuppressWarnings("unchecked")
+        List<Map<String, Object>> meteorDataBefore = (List<Map<String, Object>>) dataBefore.get("meteors");
+        assertEquals(3, meteorDataBefore.size());
+
+        // Dopo playCard - 2 meteori (uno processato)
+        testCard.playCard(game);
+        Map<String, Object> dataAfter = testCard.createSpecificData();
+        @SuppressWarnings("unchecked")
+        List<Map<String, Object>> meteorDataAfter = (List<Map<String, Object>>) dataAfter.get("meteors");
+        assertEquals(2, meteorDataAfter.size());
+
+        // Verifica che i meteori rimanenti siano corretti
+        assertEquals("SMALL", meteorDataAfter.get(0).get("dimension"));
+        assertEquals("BACK", meteorDataAfter.get(0).get("direction"));
+        assertEquals("BIG", meteorDataAfter.get(1).get("dimension"));
+        assertEquals("LEFT", meteorDataAfter.get(1).get("direction"));
+    }
+
+    @Test
+    void testGetMeteorListReturnsActualDeque() {
+        // Test che getMeteorList() ritorni la deque effettiva (non una copia)
+        Deque<Meteor> originalQueue = new ArrayDeque<>();
+        originalQueue.add(new Meteor(RIGHT, BIG));
+
+        MeteorSwarm testCard = new MeteorSwarm(originalQueue, 45, 1);
+
+        Deque<Meteor> returnedQueue = testCard.getMeteorList();
+        assertSame(originalQueue, returnedQueue);
+
+        // Modifica attraverso il reference restituito
+        returnedQueue.add(new Meteor(LEFT, SMALL));
+        assertEquals(2, testCard.getMeteorList().size());
+    }
+
+    @Test
+    void testConstructorWithNullQueue() {
+        // Test edge case con deque null (se supportato)
+        // Nota: questo potrebbe non essere supportato, ma testiamo per completezza
+        assertThrows(NullPointerException.class, () -> {
+            MeteorSwarm testCard = new MeteorSwarm(null, 50, 1);
+            testCard.getMeteorList().isEmpty(); // Questo dovrebbe lanciare NPE
+        });
+    }
+
+    @Test
+    void testCreateSpecificDataPreservesOrder() {
+        // Test che createSpecificData() preservi l'ordine dei meteori
+        Deque<Meteor> orderedQueue = new ArrayDeque<>();
+        orderedQueue.add(new Meteor(FRONT, BIG));    // Primo
+        orderedQueue.add(new Meteor(RIGHT, SMALL));  // Secondo
+        orderedQueue.add(new Meteor(BACK, BIG));     // Terzo
+        orderedQueue.add(new Meteor(LEFT, SMALL));   // Quarto
+
+        MeteorSwarm testCard = new MeteorSwarm(orderedQueue, 55, 2);
+        Map<String, Object> data = testCard.createSpecificData();
+
+        @SuppressWarnings("unchecked")
+        List<Map<String, Object>> meteorData = (List<Map<String, Object>>) data.get("meteors");
+
+        assertEquals(4, meteorData.size());
+        assertEquals("BIG", meteorData.get(0).get("dimension"));
+        assertEquals("FRONT", meteorData.get(0).get("direction"));
+        assertEquals("SMALL", meteorData.get(1).get("dimension"));
+        assertEquals("RIGHT", meteorData.get(1).get("direction"));
+        assertEquals("BIG", meteorData.get(2).get("dimension"));
+        assertEquals("BACK", meteorData.get(2).get("direction"));
+        assertEquals("SMALL", meteorData.get(3).get("dimension"));
+        assertEquals("LEFT", meteorData.get(3).get("direction"));
+    }
+
+    @Test
+    void testMultipleNextStateCallsOnEmptyQueue() {
+        // Test chiamate multiple di nextState() su coda vuota
+        Deque<Meteor> singleMeteorQueue = new ArrayDeque<>();
+        singleMeteorQueue.add(new Meteor(FRONT, SMALL));
+
+        MeteorSwarm testCard = new MeteorSwarm(singleMeteorQueue, 60, 1);
+        testCard.playCard(game); // Processa l'unico meteoro
+
+        assertTrue(testCard.getMeteorList().isEmpty());
+        assertEquals("DefendSmallMeteor", game.getCurrState().getClass().getSimpleName());
+
+        // Chiamate aggiuntive dovrebbero continuare a settare DrawCardState
+        testCard.nextState();
+        assertEquals("DrawCardState", game.getCurrState().getClass().getSimpleName());
+
+        testCard.nextState();
+        assertEquals("DrawCardState", game.getCurrState().getClass().getSimpleName());
+    }
 }

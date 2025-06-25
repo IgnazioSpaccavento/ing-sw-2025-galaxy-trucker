@@ -1,11 +1,11 @@
 package org.example.AdventureCard;
 
-import java.awt.*;
+import java.awt.Color;
 import java.util.ArrayList;
 import java.util.Deque;
+import java.util.HashMap;
 import java.util.LinkedList;
 import java.util.List;
-import java.util.HashMap;
 import java.util.Map;
 
 import org.example.AdventureCard.ExternalAttack.CannonFire;
@@ -13,6 +13,7 @@ import org.example.Game;
 import org.example.GameState;
 import org.example.Player;
 import org.example.States.CombatZone.DeclareCannonState;
+import org.example.States.CombatZone.MinAstronautState;
 import org.example.States.CombatZone.ZoneThree.DefendCannonFireState;
 import org.example.States.CombatZone.ZoneTwo.ChooseAstronautState;
 import org.example.States.CombatZone.ZoneTwo.DeclareEnginePowerState;
@@ -118,12 +119,6 @@ public class CombatZone extends AdventureCard {
     @Override
     public void playCard(Game game) {
         this.game = game;
-        if (zoneOne.getCause() == Cause.ASTRONAUT) {
-            this.playerOne = game.getMinAstronautPlayer();
-        }
-        if (zoneTwo.getCause() == Cause.ENGINE || zoneTwo.getEffect() == Effect.CARGO) {
-            this.playerTwo = game.getMinAstronautPlayer(); // oppure player1
-        }
         createZoneOne();
     }
 
@@ -136,18 +131,25 @@ public class CombatZone extends AdventureCard {
             game.stepBack(playerOne, zoneOne.effetctParameter);
             createZoneTwo();
         }else if(currentZone == 2) {
+            if(zoneTwo.getEffect() == Effect.ASTRONAUT) {
+                phases.add(new ChooseAstronautState(game, this));
+            }else{
+                cargoToRemove = playerTwo.getShip().getCargoToRemove(zoneTwo.effetctParameter);
+                phases.add(new RemoveCargoState(game, this));
+            }
             currentZone++;
             createZoneThree();
         }else if(currentZone == 3) {
             phases.add(new DefendCannonFireState(game, this));
-            game.setNewGameState(new DrawCardState(game));
+            phases.add(new DrawCardState(game));
+            nextState();
         }
     }
 
     private void createZoneThree() {
         if(zoneThree.getCause() == Cause.ASTRONAUT) {
-            playerThree = game.getMinAstronautPlayer();
-        }else{
+            phases.add(new MinAstronautState(game, this, "Zona Tre"));
+        } else {
             phases.add(new DeclareCannonState(game, this, 3));
         }
         nextState();
@@ -155,20 +157,14 @@ public class CombatZone extends AdventureCard {
 
     private void createZoneTwo() {
         phases.add(new DeclareEnginePowerState(game, this));
-        if(zoneTwo.getEffect() == Effect.ASTRONAUT) {
-            phases.add(new ChooseAstronautState(game, this));
-        }else{
-            cargoToRemove = playerTwo.getShip().getCargoToRemove(zoneTwo.effetctParameter);
-            phases.add(new RemoveCargoState(game, this));
-        }
         nextState();
     }
 
     private void createZoneOne() {
         if(zoneOne.getCause() == Cause.CANNON) {
             phases.add(new DeclareCannonState(game, this, 1));
-        }else{
-            playerOne = game.getMinAstronautPlayer();
+        } else if (zoneOne.getCause() == Cause.ASTRONAUT) {
+            phases.add(new MinAstronautState(game, this, "Zona Uno"));
         }
         nextState();
     }
@@ -182,6 +178,7 @@ public class CombatZone extends AdventureCard {
     }
 
     public void setPlayerTwo(Player player) {
+        System.out.println("player2: " + player.getNickname());
         this.playerTwo = player;
     }
 

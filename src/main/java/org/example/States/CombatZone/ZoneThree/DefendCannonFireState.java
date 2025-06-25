@@ -145,8 +145,9 @@ public class DefendCannonFireState extends CombatZoneState {
     private void nextCannonFire() {
         while(current.getDimension() == Dimension.BIG || !hasShield()){
             Point p = playerWeak.getShip().getVulnerableComponent(dices, current.getDirection());
+            System.out.println("Da colpire: " + p.x + " " + p.y);
             if(p != null){
-                if(playerWeak.getShip().getComponent(p.x, p.y).getConnectionType(current.getDirection())!= ConnectionType.SMOOTH || current.getDimension() == Dimension.BIG){
+                if(playerWeak.getShip().getComponent(p.x, p.y).getConnectionType(current.getDirection()) != ConnectionType.SMOOTH || current.getDimension() == Dimension.BIG){
                     shipPart = playerWeak.getShip().loseComponent(p.x, p.y);
                     if (shipPart != null) {
                         chooseShipPart = true;
