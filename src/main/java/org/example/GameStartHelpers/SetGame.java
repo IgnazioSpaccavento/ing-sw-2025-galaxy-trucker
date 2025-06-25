@@ -107,7 +107,7 @@ public class SetGame {
         allComponents = new ArrayList<>();
         allCards = new ArrayList<>();
         loadAllComponents();
-        loadAllCards();
+//        loadAllCards();
         //loadMyCards();
         //loadAbandonedShip();
         //loadAbandonedStation();
@@ -117,6 +117,20 @@ public class SetGame {
         //loadOpenSpace();
         //loadOpenSpace();
         //loadPirates();
+        loadMeteors();
+    }
+
+    private void loadMeteors() throws IOException, ParseException {
+        List<MeteorSwarm> meteors = CardLoader.loadMeteorSwarmCardsFromJson("cards/meteorSwarm.json");
+        MeteorSwarm meteor = meteors.getFirst();
+        allCards.add(meteor);
+        allCards.add(meteor);
+        allCards.add(meteor);
+        allCards.add(meteor);
+        allCards.add(meteor);
+        allCards.add(meteor);
+        allCards.add(meteor);
+        allCards.add(meteor);
     }
 
     private void loadPirates(){

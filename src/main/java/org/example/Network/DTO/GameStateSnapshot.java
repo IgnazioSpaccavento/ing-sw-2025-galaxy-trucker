@@ -8,16 +8,11 @@ import org.example.DataStructures.MutablePair;
 import org.example.Network.DTO.Component.ComponentData;
 import org.example.Player;
 
-import java.awt.*;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-
-import org.example.DataStructures.MutablePair;
-import org.example.Network.DTO.Component.ComponentData;
-import org.example.Player;
 
 public class GameStateSnapshot implements Serializable {
     private static final long serialVersionUID = 1L;
