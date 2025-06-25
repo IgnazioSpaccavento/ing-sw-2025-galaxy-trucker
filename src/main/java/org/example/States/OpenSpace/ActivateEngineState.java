@@ -155,6 +155,12 @@ public class ActivateEngineState extends OpenSpaceState{
             }
 
             snapshot.setEnginePowerMap(power);
+            List<String> eliminated = new ArrayList<>();
+            assert card != null;
+            for(Player p : card.getEliminatedPlayers()){
+                eliminated.add(p.getNickname());
+            }
+            snapshot.setEliminatedPlayers(eliminated);
 
         } catch (Exception e) {
             System.err.println("Error populating ActivateEngineState snapshot: " + e.getMessage());

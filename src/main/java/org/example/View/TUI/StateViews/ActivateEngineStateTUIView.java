@@ -98,20 +98,57 @@ public class ActivateEngineStateTUIView implements StateTUIView {
     }
 
     private void renderActivationMessage(TUIScreenBuffer buffer, Player player, int currX, int currY){
-        Map<Player, Integer> enginePower = gameSnapshot.getEnginePowerMap();
+        Map<String, Integer> enginePowerByName = gameSnapshot.getEnginePowerByName();
         String terminalPlayer = player.getNickname();
 
-        if (enginePower == null || enginePower.isEmpty()) return;
+        if (enginePowerByName == null || enginePowerByName.isEmpty()) {
+            Map<Player, Integer> enginePower = gameSnapshot.getEnginePowerMap();
+            if (enginePower == null || enginePower.isEmpty()) return;
 
-        for(Player p : enginePower.keySet()){
-            String nickname = p.getNickname();
-            int power = enginePower.get(p);
+            buffer.writeString(currX, currY++, "🚀 ENGINE POWER STATUS:", TUIRenderer.COLOR_BRIGHT_CYAN);
+            currY++;
+
+            for(Player p : enginePower.keySet()){
+                String nickname = p.getNickname();
+                int power = enginePower.get(p);
+
+                if(nickname.equals(terminalPlayer)){
+                    buffer.writeString(currX, currY++, String.format("  YOU: %d engine power", power), TUIRenderer.COLOR_BRIGHT_GREEN);
+                } else {
+                    buffer.writeString(currX, currY++, String.format("  %s: %d engine power", nickname, power), TUIRenderer.COLOR_BRIGHT_BLUE);
+                }
+            }
+            return;
+        }
+
+        buffer.writeString(currX, currY++, "🚀 ENGINE POWER STATUS:", TUIRenderer.COLOR_BRIGHT_CYAN);
+        currY++;
+
+        List<String> readyPlayers = gameSnapshot.getReadyPlayers();
+        List<String> eliminatedPlayers = gameSnapshot.getEliminatedPlayers();
+
+        for(Map.Entry<String, Integer> entry : enginePowerByName.entrySet()){
+            String nickname = entry.getKey();
+            int power = entry.getValue();
+
+            String status = "";
+            String color = TUIRenderer.COLOR_WHITE;
+
+            if (eliminatedPlayers != null && eliminatedPlayers.contains(nickname)) {
+                status = " [ELIMINATED]";
+                color = TUIRenderer.COLOR_BRIGHT_RED;
+            } else if (readyPlayers != null && readyPlayers.contains(nickname)) {
+                status = " [READY]";
+                color = TUIRenderer.COLOR_BRIGHT_GREEN;
+            } else {
+                status = " [CHOOSING]";
+                color = TUIRenderer.COLOR_BRIGHT_YELLOW;
+            }
 
             if(nickname.equals(terminalPlayer)){
-                buffer.writeString(currX, currY++, String.format("🚀  YOU currently have %d engine power!", power), TUIRenderer.COLOR_BRIGHT_GREEN);
-            }
-            else {
-                buffer.writeString(currX+1, currY++, String.format("🚀  %s currently has %d engine power!", nickname, power), TUIRenderer.COLOR_BRIGHT_BLUE);
+                buffer.writeString(currX, currY++, String.format("  YOU: %d engine power%s", power, status), color);
+            } else {
+                buffer.writeString(currX, currY++, String.format("  %s: %d engine power%s", nickname, power, status), color);
             }
         }
     }

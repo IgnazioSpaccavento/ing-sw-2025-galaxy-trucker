@@ -2,8 +2,6 @@ package org.example.States.Pirates;
 
 import java.awt.Color;
 import java.awt.Point;
-import java.beans.PropertyChangeListener;
-import java.beans.PropertyChangeSupport;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -196,9 +194,7 @@ public class DeclareCannonPowerState extends PiratesState{
             snapshot.setCurrentPlayer(game.getRanking().get(currentPlayer).getKey());
             snapshot.setRanking(game.getRanking());
             snapshot.setCurrentPlayerIndex(currentPlayer);
-
-            long endTime = System.currentTimeMillis();
-            System.out.println("SERVER: DeclareCannonPowerState snapshot populated in " + (endTime - startTime) + "ms");
+            snapshot.setEnemyPower(cannonPowerEnemy);
 
         } catch (Exception e) {
             System.err.println("Errore nel popolare DeclareCannonPowerState snapshot: " + e.getMessage());
@@ -224,9 +220,6 @@ public class DeclareCannonPowerState extends PiratesState{
         return card;
     }
 
-    public int getCannonPowerEnemy() {
-        return cannonPowerEnemy;
-    }
 
     public List<MutablePair<BatteryComponent, Integer>> getBatteries() {
         return new ArrayList<>(batteries);

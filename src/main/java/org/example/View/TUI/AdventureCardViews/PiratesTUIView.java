@@ -7,6 +7,9 @@ import org.example.EnumerationType.Dimension;
 import org.example.EnumerationType.Direction;
 import org.example.Network.DTO.AdventureCardData;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class PiratesTUIView extends AdventureCardTUIView {
 
     public PiratesTUIView() {}
@@ -27,9 +30,9 @@ public class PiratesTUIView extends AdventureCardTUIView {
         sb.append(createEmptyLine());
         
         // Parametri della carta - usa valori di default per il preview
-        int cannonStrength = 2; // default per preview
-        int credit = 5; // default per preview
-        java.util.List<CannonFire> fireList = new java.util.ArrayList<>(); // default per preview
+        int cannonStrength = 2;
+        int credit = 5;
+        List<CannonFire> fireList = new ArrayList<>();
         
         Pirates pirates = (Pirates) card;
         cannonStrength = pirates.getCannonStrength();
@@ -45,7 +48,7 @@ public class PiratesTUIView extends AdventureCardTUIView {
         sb.append(createContentLine("  Cannon fires:"));
         int fireCount = 0;
         for (CannonFire fire : fireList) {
-            if (fireCount >= 6) break; // Massimo 6 cannonate per non superare le 15 righe
+            if (fireCount >= 6) break;
             String fireInfo = getCannonFireInfo(fire);
             sb.append(createContentLine("    " + fireInfo));
             fireCount++;
@@ -83,7 +86,7 @@ public class PiratesTUIView extends AdventureCardTUIView {
         Integer cannonStrength = cardData.getCannonStrength();
         Integer credit = cardData.getCredit();
         Integer lostDays = cardData.getLostDays();
-        java.util.List<Object> fireList = cardData.getFire();
+        List<Object> fireList = cardData.getFire();
         
         sb.append(createContentLine("  🔫 power needed : " + (cannonStrength != null ? cannonStrength : "N/A")));
         sb.append(createEmptyLine());

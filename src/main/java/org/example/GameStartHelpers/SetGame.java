@@ -113,6 +113,60 @@ public class SetGame {
         //loadAbandonedStation();
         //loadPlanets();
         //loadOpenSpace();
+        //loadOpenSpace();
+        //loadPirates();
+    }
+
+    private void loadPirates(){
+        List<CannonFire> piratesCannonFire = new ArrayList<>();
+        piratesCannonFire.add(new CannonFire(Direction.FRONT, Dimension.SMALL));  // direction: 0, dimension: 0
+        piratesCannonFire.add(new CannonFire(Direction.FRONT, Dimension.BIG));    // direction: 0, dimension: 1
+        piratesCannonFire.add(new CannonFire(Direction.FRONT, Dimension.SMALL));  // direction: 0, dimension: 0
+
+        Pirates piratesCard = new Pirates(
+            5,
+            4,
+            piratesCannonFire,
+            1,
+            24,
+            1
+        );
+        allCards.add(piratesCard);
+        allCards.add(piratesCard);
+        allCards.add(piratesCard);
+        allCards.add(piratesCard);
+
+        List<CannonFire> piratesCannonFire2 = new ArrayList<>();
+        piratesCannonFire2.add(new CannonFire(Direction.FRONT, Dimension.BIG));
+        piratesCannonFire2.add(new CannonFire(Direction.RIGHT, Dimension.SMALL));
+        Pirates piratesCard2 = new Pirates(
+            4,                          // cannonStrength (potenza cannone necessaria)
+            3,                          // credit (crediti come ricompensa)
+            piratesCannonFire2,         // cannonFire (sequenza di colpi di cannone)
+            1,                          // lostDays (giorni persi)
+            25,                         // id della carta
+            1                           // level
+        );
+        allCards.add(piratesCard2);
+        allCards.add(piratesCard2);
+        allCards.add(piratesCard2);
+        allCards.add(piratesCard2);
+
+        //        List<CannonFire> piratesL2_1 = new ArrayList<>();
+//        piratesL2_1.add(new CannonFire(Direction.FRONT, Dimension.BIG));
+//        piratesL2_1.add(new CannonFire(Direction.FRONT, Dimension.BIG));
+//        piratesL2_1.add(new CannonFire(Direction.RIGHT, Dimension.BIG));
+//
+//        Pirates piratesCardL2_1 = new Pirates(
+//            7,                          // cannonStrength
+//            6,                          // credit
+//            piratesL2_1,                // cannonFire
+//            2,                          // lostDays
+//            44,                         // id
+//            2                           // level
+//        );
+//        piratesCards.add(piratesCardL2_1);
+//        allCards.add(piratesCardL2_1);
     }
 
     private void loadOpenSpace(){
@@ -217,23 +271,7 @@ public class SetGame {
 //        slaversCards.add(slaversCard);
 //        allCards.add(slaversCard);
 //
-//        // Crea carta Pirates (basata su pirates.json id=24)
-//        List<CannonFire> piratesCannonFire = new ArrayList<>();
-//        // Aggiungo i 3 colpi di cannone specificati nel JSON
-//        piratesCannonFire.add(new CannonFire(Direction.FRONT, Dimension.SMALL));  // direction: 0, dimension: 0
-//        piratesCannonFire.add(new CannonFire(Direction.FRONT, Dimension.BIG));    // direction: 0, dimension: 1
-//        piratesCannonFire.add(new CannonFire(Direction.FRONT, Dimension.SMALL));  // direction: 0, dimension: 0
-//
-//        Pirates piratesCard = new Pirates(
-//            5,                          // cannonStrength (potenza cannone necessaria)
-//            4,                          // credit (crediti come ricompensa)
-//            piratesCannonFire,          // cannonFire (sequenza di colpi di cannone)
-//            1,                          // lostDays (giorni persi)
-//            24,                         // id della carta
-//            1                           // level
-//        );
-//        piratesCards.add(piratesCard);
-//        allCards.add(piratesCard);
+
 //
 //        // === CARTE AGGIUNTIVE DI LIVELLO 1 (per raggiungere 8 totali) ===
 //
@@ -265,21 +303,6 @@ public class SetGame {
 //        slaversCards.add(slaversCard2);
 //        allCards.add(slaversCard2);
 //
-//        // Pirates #2 - variante
-//        List<CannonFire> piratesCannonFire2 = new ArrayList<>();
-//        piratesCannonFire2.add(new CannonFire(Direction.FRONT, Dimension.BIG));
-//        piratesCannonFire2.add(new CannonFire(Direction.RIGHT, Dimension.SMALL));
-//
-//        Pirates piratesCard2 = new Pirates(
-//            4,                          // cannonStrength (potenza cannone necessaria)
-//            3,                          // credit (crediti come ricompensa)
-//            piratesCannonFire2,         // cannonFire (sequenza di colpi di cannone)
-//            1,                          // lostDays (giorni persi)
-//            25,                         // id della carta
-//            1                           // level
-//        );
-//        piratesCards.add(piratesCard2);
-//        allCards.add(piratesCard2);
 //
 //        // Smugglers #3 - terza variante
 //        List<Color> smugglersCargoColors3 = new ArrayList<>();
@@ -369,22 +392,6 @@ public class SetGame {
 //        slaversCards.add(slaversCardL2_2);
 //        allCards.add(slaversCardL2_2);
 //
-//        // Pirates livello 2 #1
-//        List<CannonFire> piratesL2_1 = new ArrayList<>();
-//        piratesL2_1.add(new CannonFire(Direction.FRONT, Dimension.BIG));
-//        piratesL2_1.add(new CannonFire(Direction.FRONT, Dimension.BIG));
-//        piratesL2_1.add(new CannonFire(Direction.RIGHT, Dimension.BIG));
-//
-//        Pirates piratesCardL2_1 = new Pirates(
-//            7,                          // cannonStrength
-//            6,                          // credit
-//            piratesL2_1,                // cannonFire
-//            2,                          // lostDays
-//            44,                         // id
-//            2                           // level
-//        );
-//        piratesCards.add(piratesCardL2_1);
-//        allCards.add(piratesCardL2_1);
 //
 //        // Pirates livello 2 #2
 //        List<CannonFire> piratesL2_2 = new ArrayList<>();

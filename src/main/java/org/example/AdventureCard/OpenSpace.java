@@ -60,4 +60,8 @@ public class OpenSpace extends AdventureCard {
         specificData.put("description", "Safe passage through space");
         return specificData;
     }
+
+    public List<Player> getEliminatedPlayers() {
+        return this.eliminatedPlayers;
+    }
 }

@@ -22,7 +22,7 @@ public class EndGameState extends GameState {
 
     @Override
     public String stateToString() {
-        return "Epidemic";
+        return "EndGame";
     }
 
     @Override

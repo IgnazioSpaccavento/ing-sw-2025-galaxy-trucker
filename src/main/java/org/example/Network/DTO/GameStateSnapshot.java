@@ -456,10 +456,47 @@ public class GameStateSnapshot implements Serializable {
 
     // OPEN SPACE:
     private Map<Player, Integer> enginePowerMap;
+    private List<String> eliminatedPlayers;  // <- NUOVO CAMPO
+    private Map<String, Integer> enginePowerByName; // <- CAMPO ALTERNATIVO per evitare problemi di serializzazione
+
     public void setEnginePowerMap(Map<Player, Integer> enginePowerMap){
         this.enginePowerMap = enginePowerMap;
+        // Converti anche in una mappa per nome per evitare problemi di serializzazione
+        if (enginePowerMap != null) {
+            this.enginePowerByName = new HashMap<>();
+            for (Map.Entry<Player, Integer> entry : enginePowerMap.entrySet()) {
+                this.enginePowerByName.put(entry.getKey().getNickname(), entry.getValue());
+            }
+        }
     }
-    public Map<Player, Integer> getEnginePowerMap(){return enginePowerMap;}
+
+    public Map<Player, Integer> getEnginePowerMap(){
+        return enginePowerMap;
+    }
+
+    public Map<String, Integer> getEnginePowerByName() {
+        return enginePowerByName;
+    }
+
+    public void setEnginePowerByName(Map<String, Integer> enginePowerByName) {
+        this.enginePowerByName = enginePowerByName;
+    }
+
+    public List<String> getEliminatedPlayers() {
+        return eliminatedPlayers;
+    }
+
+    public void setEliminatedPlayers(List<String> eliminatedPlayers) {
+        this.eliminatedPlayers = eliminatedPlayers;
+    }
+
+    // PIRATES:
+    private int enemyPower;
+    public void setEnemyPower(int enemyPower){
+        this.enemyPower = enemyPower;
+    }
+    public int getEnemyPower(){return this.enemyPower;}
+
 
     @Override
     public String toString() {

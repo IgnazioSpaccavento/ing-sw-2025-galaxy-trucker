@@ -64,8 +64,7 @@ public class DefendCannonFireStateTUIView implements StateTUIView {
         // Navi nemiche
         buffer.writeString(leftCol, y++, "--- Enemy Ships ---", TUIRenderer.COLOR_BRIGHT_RED);
         List<Player> enemies = game.getPlayers().stream()
-                .filter(p -> !p.getNickname().equals(player.getNickname()))
-                .collect(java.util.stream.Collectors.toList());
+                .filter(p -> !p.getNickname().equals(player.getNickname())).collect(java.util.stream.Collectors.toList());
         for (Player enemy : enemies) {
             if (y >= maxY) break;
             buffer.writeString(leftCol, y++, enemy.getNickname() + "'s Ship", TUIRenderer.COLOR_YELLOW);

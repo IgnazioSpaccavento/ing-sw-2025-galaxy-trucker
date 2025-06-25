@@ -5,6 +5,7 @@ import java.io.PrintStream;
 
 import org.example.Game;
 import org.example.Player;
+import org.example.States.EndGameState;
 import org.example.View.TUI.StateViews.*;
 import org.jline.terminal.Terminal;
 
@@ -638,6 +639,11 @@ public class TUIRenderer {
                     starDustView.setGameSnapshot(serverSnapshot);
                 }
                 return starDustView;
+            case "EndGame":
+                EndGameStateTUIView endGameState = new EndGameStateTUIView(game);
+                if(serverSnapshot != null){
+                    endGameState.setGameSnapshot(serverSnapshot);
+                }
 
             default:
                 return new StateTUIView() {

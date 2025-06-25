@@ -614,8 +614,6 @@ public class Game {
             forceSnapshotUpdate(playerNick, action);
 
         } catch (Exception e) {
-            System.err.println("Error processing action " + action +
-                    " for player " + playerNick + ": " + e.getMessage());
             notifyPlayerAction(playerNick, action, "Action failed: " + e.getMessage());
             throw e;
         }
