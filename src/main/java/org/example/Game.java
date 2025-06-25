@@ -21,6 +21,7 @@ import org.example.DataStructures.MutablePair;
 import org.example.GameStartHelpers.SetGame;
 import org.example.Network.Client.VirtualView;
 import org.example.States.EndGameState;
+import org.example.Network.DTO.GameStateSnapshot;
 import org.example.States.NoActionState;
 import org.example.States.ShipBuildingState;
 import org.json.simple.parser.ParseException;
@@ -168,6 +169,7 @@ public class Game {
         if (oldState == null || !oldState.stateToString().equals(newState.stateToString())) {
             notifyGameStateChanged();
         }
+        support.firePropertyChange("gameState", null, createGameStateSnapshot());
     }
 
     public void forceUpdateGameState(GameState newState) {
@@ -638,5 +640,11 @@ public class Game {
 
     public boolean isGameInitialized() {
         return gameInitialized;
+    }
+
+    public GameStateSnapshot createGameStateSnapshot() {
+        GameStateSnapshot snapshot = new GameStateSnapshot();
+        // ... populate snapshot fields from current game state ...
+        return snapshot;
     }
 }

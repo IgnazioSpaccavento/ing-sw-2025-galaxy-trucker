@@ -647,5 +647,19 @@ public abstract class Ship{
             lostComponents.add(component);
         }
     }
+
+    /**
+     * Returns the (x, y) position of the given component in the shipMatrix, or null if not found.
+     */
+    public Point getComponentPosition(Component comp) {
+        for (int i = 0; i < shipMatrix.length; i++) {
+            for (int j = 0; j < shipMatrix[i].length; j++) {
+                if (shipMatrix[i][j] == comp) {
+                    return new Point(i, j);
+                }
+            }
+        }
+        return null;
+    }
 }
 
