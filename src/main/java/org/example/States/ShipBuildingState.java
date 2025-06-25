@@ -1325,11 +1325,6 @@ public class ShipBuildingState extends GameState {
     }
 
     @Override
-    public void chooseToAttack(Player player, boolean choice) {
-        throw new IllegalStateException("Wrong State: chooseToAttack not available in Ship Building");
-    }
-
-    @Override
     public AdventureCard drawCard(Player player) {
         throw new IllegalStateException("Wrong State: drawCard not available in Ship Building");
     }

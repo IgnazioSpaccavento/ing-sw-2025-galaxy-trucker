@@ -3,7 +3,9 @@ package org.example.States.Pirates;
 import java.awt.Color;
 import java.awt.Point;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.example.AdventureCard.AdventureCard;
 import org.example.AdventureCard.Pirates;
@@ -188,10 +190,12 @@ public class DeclareCannonPowerState extends PiratesState{
                 AdventureCardData cardData = AdventureCardDataFactory.createAdventureCardData(card);
                 cardData.getCardSpecificData().put("currentCannonPower", this.cannonPower);
                 snapshot.setPiratesCard(cardData);
-                snapshot.setDefeatedPlayers(card.getDefeatPlayersNicknames());
             }
+            snapshot.setDefeatedPlayers(card.getDefeatPlayersNicknames());
             snapshot.setCannonPower(cannonPower);
             snapshot.setCurrentPlayer(game.getRanking().get(currentPlayer).getKey());
+            snapshot.setNeededBatteries(cannons.size());
+            snapshot.setBatteryMap(batteries);
             snapshot.setRanking(game.getRanking());
             snapshot.setCurrentPlayerIndex(currentPlayer);
             snapshot.setEnemyPower(cannonPowerEnemy);
@@ -257,9 +261,6 @@ public class DeclareCannonPowerState extends PiratesState{
 
     @Override
     public void choosePlanet(Player player, int indexOfPlanet) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void chooseToAttack(Player player, boolean choice) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public AdventureCard drawCard(Player player) {throw new IllegalStateException("Wrong State");}

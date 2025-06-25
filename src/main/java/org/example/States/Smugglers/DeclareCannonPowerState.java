@@ -211,16 +211,13 @@ public class DeclareCannonPowerState extends SmugglersState {
             }
             snapshot.setCannonPower(cannonPower);
             snapshot.setCurrentPlayer(game.getRanking().get(currentPlayer).getKey());
+            snapshot.setNeededBatteries(cannons.size());
+            snapshot.setBatteryMap(batteries);
             snapshot.setRanking(game.getRanking());
             snapshot.setCurrentPlayerIndex(currentPlayer);
-
-
-            long endTime = System.currentTimeMillis();
-            System.out.println("SERVER: DeclareCannonPowerState snapshot populated in " + (endTime - startTime) + "ms");
-
+            snapshot.setEnemyPower(cannonPowerEnemy);
         } catch (Exception e) {
-            System.err.println("Errore nel popolare DeclareCannonPowerState snapshot: " + e.getMessage());
-            e.printStackTrace();
+            System.err.println("Error populating DeclareCannonPowerState snapshot: " + e.getMessage());
         }
     }
 
@@ -267,9 +264,6 @@ public class DeclareCannonPowerState extends SmugglersState {
 
     @Override
     public void choosePlanet(Player player, int indexOfPlanet) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void chooseToAttack(Player player, boolean choice) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public AdventureCard drawCard(Player player) {throw new IllegalStateException("Wrong State");}

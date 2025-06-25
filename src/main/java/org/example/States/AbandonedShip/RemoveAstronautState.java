@@ -44,6 +44,7 @@ public class RemoveAstronautState extends AbandonedShipState {
                 snapshot.setAbandonedShipCard(cardData);
             }
             snapshot.setPlayerWhoChose(game.getRanking().get(playerWhoChoose).getKey());
+            snapshot.setAStroCabine(tempAstronauts);
         } catch (Exception e) {
             System.err.println("Error populating RemoveAstronautState snapshot: " + e.getMessage());
         }
@@ -153,10 +154,6 @@ public class RemoveAstronautState extends AbandonedShipState {
         throw new IllegalStateException("Wrong State");
     }
 
-    @Override
-    public void chooseToAttack(Player player, boolean choice) {
-        throw new IllegalStateException("Wrong State");
-    }
 
     @Override
     public void declareDoubleCannon(Player player, DoubleCannon cannon) {throw new IllegalStateException("Wrong State");}

@@ -1,5 +1,7 @@
 package org.example.Network.DTO;
 
+import org.example.Components.BatteryComponent;
+import org.example.Components.Cabine;
 import org.example.DataStructures.MutablePair;
 import org.example.Network.DTO.Component.ComponentData;
 import org.example.Player;
@@ -59,9 +61,6 @@ public class GameStateSnapshot implements Serializable {
     private int landingPlayer;
     private List<Color> availableCargos;
 
-    //
-
-
     private int currentPlayerIndex;
 
     private int lostDays;
@@ -73,18 +72,20 @@ public class GameStateSnapshot implements Serializable {
 
     private int currentZone;
     private List<String> readyPlayers;
-    private java.util.Map<String, Double> playerCannonPowers;
+    private Map<String, Double> playerCannonPowers;
 
     private String weakPlayer;
-    private Integer dices;
-    private Boolean chooseShipPart;
+    private int dices;
+    private boolean chooseShipPart;
     private List<List<Point>> shipParts;
-    private Integer currentCannonFireDirection;
-    private Integer currentCannonFireDimension;
-    private Boolean canUseShield;
-    private Boolean needsDiceThrow;
-    private Boolean isPlayerTurn;
+    private int currentCannonFireDirection;
+    private int currentCannonFireDimension;
+    private boolean canUseShield;
+    private boolean needsDiceThrow;
+    private boolean isPlayerTurn;
 
+    private int neededBatteries;
+    private List<MutablePair<BatteryComponent, Integer>> batteryMap;
     public Double getCannonPower(){
         return cannonPower;
     }
@@ -511,22 +512,78 @@ public class GameStateSnapshot implements Serializable {
                 '}';
     }
 
+    private Map<Player, Integer> choices;
+    private List<Map<Color, Integer>> planetCargo;
+
+    public void setNeededBatteries(int neededBatteries){this.neededBatteries = neededBatteries;}
+    public int getNeededBatteries(){return neededBatteries;}
+    public void setBatteryMap(List<MutablePair<BatteryComponent, Integer>> batteryMap){this.batteryMap = batteryMap;}
+    public List<MutablePair<BatteryComponent, Integer>> getBatteryMap(){return batteryMap;}
     public String getWeakPlayer() { return weakPlayer; }
     public void setWeakPlayer(String weakPlayer) { this.weakPlayer = weakPlayer; }
-    public Integer getDices() { return dices; }
+    public int getDices() { return dices; }
     public void setDices(Integer dices) { this.dices = dices; }
-    public Boolean getChooseShipPart() { return chooseShipPart; }
-    public void setChooseShipPart(Boolean chooseShipPart) { this.chooseShipPart = chooseShipPart; }
+    public boolean getChooseShipPart() { return chooseShipPart; }
+    public void setChooseShipPart(boolean chooseShipPart) { this.chooseShipPart = chooseShipPart; }
     public List<List<Point>> getShipParts() { return shipParts; }
     public void setShipParts(List<List<Point>> shipParts) { this.shipParts = shipParts; }
-    public Integer getCurrentCannonFireDirection() { return currentCannonFireDirection; }
-    public void setCurrentCannonFireDirection(Integer dir) { this.currentCannonFireDirection = dir; }
-    public Integer getCurrentCannonFireDimension() { return currentCannonFireDimension; }
-    public void setCurrentCannonFireDimension(Integer dim) { this.currentCannonFireDimension = dim; }
-    public Boolean getCanUseShield() { return canUseShield; }
-    public void setCanUseShield(Boolean canUseShield) { this.canUseShield = canUseShield; }
-    public Boolean getNeedsDiceThrow() { return needsDiceThrow; }
-    public void setNeedsDiceThrow(Boolean needsDiceThrow) { this.needsDiceThrow = needsDiceThrow; }
-    public Boolean getIsPlayerTurn() { return isPlayerTurn; }
-    public void setIsPlayerTurn(Boolean isPlayerTurn) { this.isPlayerTurn = isPlayerTurn; }
+    public int getCurrentCannonFireDirection() { return currentCannonFireDirection; }
+    public void setCurrentCannonFireDirection(int dir) { this.currentCannonFireDirection = dir; }
+    public int getCurrentCannonFireDimension() { return currentCannonFireDimension; }
+    public void setCurrentCannonFireDimension(int dim) { this.currentCannonFireDimension = dim; }
+    public boolean getCanUseShield() { return canUseShield; }
+    public void setCanUseShield(boolean canUseShield) { this.canUseShield = canUseShield; }
+    public boolean getNeedsDiceThrow() { return needsDiceThrow; }
+    public void setNeedsDiceThrow(boolean needsDiceThrow) { this.needsDiceThrow = needsDiceThrow; }
+    public boolean getIsPlayerTurn() { return isPlayerTurn; }
+    public void setIsPlayerTurn(boolean isPlayerTurn) { this.isPlayerTurn = isPlayerTurn; }
+    public void setChoices(Map<Player, Integer> choices){this.choices = choices;}
+    public Map<Player, Integer> getChoices(){return choices;}
+    public List<Map<Color, Integer>> getCargoPlanet(){return planetCargo;}
+    public void setPlanetCargo(List<Map<Color, Integer>> planetCargo){this.planetCargo = planetCargo;}
+    private HashMap<Cabine, Integer> astroCabine;
+    public void setAStroCabine(HashMap<Cabine, Integer> astroCabine){this.astroCabine = astroCabine;}
+    public HashMap<Cabine, Integer> getAstroCabine(){return astroCabine;}
+
+    private PlayerShipData playerShipData;
+    public void setCurrentPlayerShipData(PlayerShipData playerShipData){
+        this.playerShipData = playerShipData;
+    }
+    public PlayerShipData getPlayerShipData(){return this.playerShipData;}
+
+    // Campi
+    private int removedBatteries;
+    private int batteriesToRemove;
+    private List<Color> removedCargos;
+    private List<Color> cargoToRemove;
+
+    // Getter e Setter
+    public int getRemovedBatteries() { return removedBatteries; }
+    public void setRemovedBatteries(int removedBatteries) { this.removedBatteries = removedBatteries; }
+
+    public int getBatteriesToRemove() { return batteriesToRemove; }
+    public void setBatteriesToRemove(int batteriesToRemove) { this.batteriesToRemove = batteriesToRemove; }
+
+    public List<Color> getRemovedCargos() { return removedCargos; }
+    public void setRemovedCargos(List<Color> removedCargos) { this.removedCargos = removedCargos != null ? removedCargos : new ArrayList<>(); }
+
+    public List<Color> getCargoToRemove() { return cargoToRemove; }
+    public void setCargoToRemove(List<Color> cargoToRemove) { this.cargoToRemove = cargoToRemove != null ? cargoToRemove : new ArrayList<>(); }
+
+    private List<Color> cargoToAdd;
+    public List<Color> getCargoToAdd() { return cargoToAdd; }
+    public void setCargoToAdd(List<Color> cargoToAdd) { this.cargoToAdd = cargoToAdd != null ? cargoToAdd : new ArrayList<>(); }
+
+    private List<String> finalRankings;
+    private List<Integer> finalScores;
+    private List<String> beautifulShipPlayers;
+
+    public List<String> getFinalRankings() { return finalRankings; }
+    public void setFinalRankings(List<String> finalRankings) { this.finalRankings = finalRankings != null ? finalRankings : new ArrayList<>(); }
+
+    public List<Integer> getFinalScores() { return finalScores; }
+    public void setFinalScores(List<Integer> finalScores) { this.finalScores = finalScores != null ? finalScores : new ArrayList<>(); }
+
+    public List<String> getBeautifulShipPlayers() { return beautifulShipPlayers; }
+    public void setBeautifulShipPlayers(List<String> beautifulShipPlayers) { this.beautifulShipPlayers = beautifulShipPlayers != null ? beautifulShipPlayers : new ArrayList<>(); }
 }

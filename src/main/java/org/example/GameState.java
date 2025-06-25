@@ -31,34 +31,44 @@ public abstract class GameState {
 
     public abstract void activate(Player player, BatteryComponent batteryComponent);
     public abstract void addAstronaut(Player player, Cabine cabin);
-    public abstract void chooseBattery(Player player, BatteryComponent batteryComponent);
     public abstract void addCargo(Player player, Color color, CargoHold cargoHold);
+
     public abstract void bookComponent(Player player);
+
+    public abstract void chooseBattery(Player player, BatteryComponent batteryComponent);
     public abstract void chooseCabine(Player player, Cabine cabine);
     public abstract void chooseDoubleEngine(Player player, DoubleEngine doubleEngine);
     public abstract void choosePlanet(Player player, int indexOfPlanet);
-    public abstract void chooseToAttack(Player player, boolean choice);
     public abstract void choosePartShip(Player player, int choice);
+
     public abstract void declareDoubleCannon(Player player, DoubleCannon cannon);
     public abstract AdventureCard drawCard(Player player);
+
     public abstract void finishShip(Player player, int position);
+
+    public abstract void hideEnemyShip(Player player);
+
     public abstract void leaveComponent(Player player);
+    public abstract void leaveDeck(Player player);
+
     public abstract void pass(Player player);
     public abstract List<AdventureCard> pickDeck(Player player, int deckIndex);
     public abstract void putComponent(Player player, int x, int y);
+
     public abstract void ready(Player player);
     public abstract void removeAstronaut(Player player, Cabine cabine);
     public abstract void removeBattery(Player player, BatteryComponent battery);
     public abstract void removeCargo(Player player, Color color, CargoHold cargoHold);
     public abstract void removeComponent(Player player, int x, int y);
+
     public abstract void shiftClockWise90(Player player);
     public abstract void takeComponent(Player player);
     public abstract void takeBookedComponent(Player player, int index);
     public abstract String takeUncoveredComponent(Player player, int index);
     public abstract void throwDices(Player player);
     public abstract void throwComponent(Player player);
-    public abstract void leaveDeck(Player player);
+
     public abstract void viewShip(Player player, String playerName);
-    public abstract void hideEnemyShip(Player player);
+
     public boolean allowedToChoose(Player player, int allowedIndex){return game.getPlayerIndex(player) == allowedIndex;}
 }

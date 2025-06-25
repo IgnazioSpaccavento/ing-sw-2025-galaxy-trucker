@@ -5,6 +5,7 @@ import java.awt.Point;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.example.AdventureCard.AdventureCard;
 import org.example.AdventureCard.Planets;
@@ -47,7 +48,7 @@ public class PlanetCargo extends PlanetsState{
             throw new IllegalArgumentException(player.getNickname() + ", you must choose a planet first.");
         }
 
-        HashMap<Color, Integer> cargo = card.getCargoPlanet().get(choices.get(player));
+        Map<Color, Integer> cargo = card.getCargoPlanet().get(choices.get(player));
 
         if (!cargo.containsKey(color) || cargo.get(color) <= 0) {
             throw new IllegalArgumentException(player.getNickname() + ", you don't have " + color + " cargo available.");
@@ -84,7 +85,7 @@ public class PlanetCargo extends PlanetsState{
         }
         game.processPlayerAction(player.getNickname(), "removeCargo", () -> {
             cargoHold.removeCargo(color);
-            HashMap<Color, Integer> cargo = card.getCargoPlanet().get(choices.get(player));
+            Map<Color, Integer> cargo = card.getCargoPlanet().get(choices.get(player));
             cargo.put(color, cargo.get(color) + 1);
 
             game.fireTuiMessage(player.getNickname() + " removed " + getColorName(color) + " cargo from cargo hold");
@@ -138,9 +139,13 @@ public class PlanetCargo extends PlanetsState{
                 AdventureCardData cardData = AdventureCardDataFactory.createAdventureCardData(card);
                 snapshot.setPlanetsCard(cardData);
             }
+            List<String> readyPlayers = new ArrayList<>();
+            for(Player p : readyPlayer)
+                readyPlayers.add(p.getNickname());
 
-            long endTime = System.currentTimeMillis();
-
+            snapshot.setReadyPlayers(readyPlayers);
+            snapshot.setChoices(choices);
+            snapshot.setPlanetCargo(card.getCargoPlanet());
         } catch (Exception e) {
             e.printStackTrace();
         }
@@ -213,9 +218,6 @@ public class PlanetCargo extends PlanetsState{
 
     @Override
     public void choosePlanet(Player player, int indexOfPlanet) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void chooseToAttack(Player player, boolean choice) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void declareDoubleCannon(Player player, DoubleCannon cannon) {throw new IllegalStateException("Wrong State");}

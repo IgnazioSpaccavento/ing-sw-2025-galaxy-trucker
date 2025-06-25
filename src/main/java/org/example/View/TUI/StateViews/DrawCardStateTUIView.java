@@ -81,14 +81,15 @@ public class DrawCardStateTUIView implements StateTUIView {
 
     @Override
     public String renderAvailableCommands() {
-        return "draw card - Draws a card from the deck (only the leader can do that)\n" +
-               "pass - Forfeit and leave the trip.\n"+
-                "quit - Disconnect from the server";
+        return """
+               draw card   - Draw (only first player)
+               quit        - Exit the game
+               """;
     }
 
     @Override
     public String getStateTitle() {
-        return "--- DRAW CARD PHASE ---";
+        return "🃏DRAW CARD PHASE 🃏";
     }
 
     private String renderTurnMessage() {

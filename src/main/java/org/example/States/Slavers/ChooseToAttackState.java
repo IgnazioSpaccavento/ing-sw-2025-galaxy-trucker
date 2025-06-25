@@ -81,43 +81,13 @@ public class ChooseToAttackState extends SlaversState {
                 snapshot.setSlaversCard(cardData);
             }
 
-            snapshot.setLostDays(getLostDays());
-            snapshot.setCredit(getCredit());
-
-            long endTime = System.currentTimeMillis();
-            System.out.println("SERVER: ChooseToAttackState snapshot populated in " + (endTime - startTime) + "ms");
+            snapshot.setCurrentPlayer(game.getRanking().get(currentPlayer).getKey());
 
         } catch (Exception e) {
-            System.err.println("Errore nel popolare ChooseToAttackState snapshot: " + e.getMessage());
+            System.err.println("Error populating ChooseToAttackState snapshot: " + e.getMessage());
         }
     }
 
-    public int getCurrentPlayer() {
-        return currentPlayer;
-    }
-
-    public Player getCurrentPlayerObject() {
-        if (currentPlayer >= 0 && currentPlayer < game.getRanking().size()) {
-            return game.getRanking().get(currentPlayer).getKey();
-        }
-        return null;
-    }
-
-    public boolean isPlayerTurn(Player player) {
-        return allowedToChoose(player, currentPlayer);
-    }
-
-    public Slavers getCard() {
-        return card;
-    }
-
-    public int getLostDays() {
-        return lostDays;
-    }
-
-    public int getCredit() {
-        return credit;
-    }
     @Override
     public void viewShip(Player player, String playerName) {
         throw new IllegalStateException("Wrong State");
@@ -145,9 +115,6 @@ public class ChooseToAttackState extends SlaversState {
 
     @Override
     public void choosePlanet(Player player, int indexOfPlanet) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void chooseToAttack(Player player, boolean choice) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public AdventureCard drawCard(Player player) {throw new IllegalStateException("Wrong State");}

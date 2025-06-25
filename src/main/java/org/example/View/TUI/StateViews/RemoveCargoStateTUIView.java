@@ -351,16 +351,16 @@ public class RemoveCargoStateTUIView implements StateTUIView {
 
     public String renderAvailableCommands() {
         return """
-                quit - Exit the game
-                remove cargo <color> <hold_index> - Remove cargo from hold
-                add cargo <color> <hold_index> - Add cargo back to hold
-                remove battery <battery_name> - Select battery for removal
-                ready - Confirm penalty completion
+                quit                                - Exit the game
+                remove cargo <color> <row> <col>    - Remove cargo from hold
+                add cargo <color> <row> <col>       - Add cargo back to hold
+                remove battery <row> <col>          - Select battery for removal
+                ready                               - Finish
                 """;
     }
 
     @Override
     public String getStateTitle() {
-        return "💀 REMOVE CARGO - Zone 2 Combat Penalty! 💀";
+        return "📦 REMOVE CARGO 📦";
     }
 }

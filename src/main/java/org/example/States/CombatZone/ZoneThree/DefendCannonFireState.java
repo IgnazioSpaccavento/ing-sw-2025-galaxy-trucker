@@ -70,9 +70,6 @@ public class DefendCannonFireState extends CombatZoneState {
             if (current != null) {
                 snapshot.setCurrentCannonFireDirection(current.getDirection().getDirection());
                 snapshot.setCurrentCannonFireDimension(current.getDimension().getDim());
-            } else {
-                snapshot.setCurrentCannonFireDirection(null);
-                snapshot.setCurrentCannonFireDimension(null);
             }
             snapshot.setCanUseShield(canUseShield());
             snapshot.setNeedsDiceThrow(needsDiceThrow());
@@ -302,11 +299,6 @@ public class DefendCannonFireState extends CombatZoneState {
 
     @Override
     public void choosePlanet(Player player, int indexOfPlanet) {
-        throw new IllegalStateException("Wrong State");
-    }
-
-    @Override
-    public void chooseToAttack(Player player, boolean choice) {
         throw new IllegalStateException("Wrong State");
     }
 

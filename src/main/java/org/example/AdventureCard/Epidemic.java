@@ -23,8 +23,6 @@ public class Epidemic extends AdventureCard {
 
     @Override
     public void playCard(Game game) {
-        System.out.println("entrato in epidemic!!!!");
-        System.out.println(game.getRanking());
         this.game = game;
         game.setNewGameState(new EpidemicState(game, this));
 

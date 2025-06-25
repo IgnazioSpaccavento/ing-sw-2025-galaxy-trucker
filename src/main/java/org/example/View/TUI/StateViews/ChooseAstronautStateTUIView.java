@@ -275,14 +275,14 @@ public class ChooseAstronautStateTUIView implements StateTUIView {
 
     public String renderAvailableCommands() {
         return """
-                quit - Exit the game
-                choose cabin <cabin_index> - Select/deselect astronaut from cabin
-                ready - Confirm astronaut removal (when enough selected)
+                choose cabin <row> <col>    - Select/deselect astronaut from cabin
+                ready                       - Finish
+                quit                        - Exit the game
                 """;
     }
 
     @Override
     public String getStateTitle() {
-        return "👨‍🚀 CHOOSE ASTRONAUT - Zone 2 astronaut removal penalty! 👨‍🚀";
+        return "👨‍🚀 CHOOSE ASTRONAUTS 👨‍🚀";
     }
 }

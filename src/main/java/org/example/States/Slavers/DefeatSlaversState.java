@@ -113,43 +113,12 @@ public class DefeatSlaversState extends SlaversState{
                 AdventureCardData cardData = AdventureCardDataFactory.createAdventureCardData(card);
                 snapshot.setSlaversCard(cardData);
             }
-
-            snapshot.setLostAstronauts(getLostAstronauts());
-            snapshot.setRemovedAstronauts(getRemovedAstronauts());
-
-            long endTime = System.currentTimeMillis();
-            System.out.println("SERVER: DefeatSlaversState snapshot populated in " + (endTime - startTime) + "ms");
-
+            snapshot.setCurrentPlayer(game.getRanking().get(currentPlayer).getKey());
+            snapshot.setLostAstronauts(lostAstronauts);
+            snapshot.setRemovedAstronauts(removedAstronauts);
         } catch (Exception e) {
-            System.err.println("Errore nel popolare DefeatSlaversState snapshot: " + e.getMessage());
+            System.err.println("Error populating DefeatSlaversState snapshot: " + e.getMessage());
         }
-    }
-
-    public int getCurrentPlayer() {
-        return currentPlayer;
-    }
-
-    public Player getCurrentPlayerObject() {
-        if (currentPlayer >= 0 && currentPlayer < game.getRanking().size()) {
-            return game.getRanking().get(currentPlayer).getKey();
-        }
-        return null;
-    }
-
-    public boolean isPlayerTurn(Player player) {
-        return allowedToChoose(player, currentPlayer);
-    }
-
-    public Slavers getCard() {
-        return card;
-    }
-
-    public int getLostAstronauts() {
-        return lostAstronauts;
-    }
-
-    public int getRemovedAstronauts() {
-        return removedAstronauts;
     }
 
     @Override
@@ -188,9 +157,6 @@ public class DefeatSlaversState extends SlaversState{
 
     @Override
     public void choosePlanet(Player player, int indexOfPlanet) {throw new IllegalStateException("Wrong State");}
-
-    @Override
-    public void chooseToAttack(Player player, boolean choice) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public AdventureCard drawCard(Player player) {throw new IllegalStateException("Wrong State");}

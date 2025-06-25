@@ -23,8 +23,6 @@ public class MeteorSwarm extends AdventureCard{
 
     @Override
     public void playCard(Game game) {
-        System.out.println("entrato in meteor swarm!!!!");
-        System.out.println(game.getRanking());
         this.game = game;
         nextState();
     }

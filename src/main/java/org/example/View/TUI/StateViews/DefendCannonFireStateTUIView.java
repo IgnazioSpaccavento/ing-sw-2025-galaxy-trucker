@@ -24,11 +24,6 @@ public class DefendCannonFireStateTUIView implements StateTUIView {
     private Game game;
     private GameStateSnapshot gameSnapshot;
 
-    public DefendCannonFireStateTUIView() {
-        this.game = null;
-        this.gameSnapshot = null;
-    }
-
     public DefendCannonFireStateTUIView(Game game) {
         this.game = game;
         this.gameSnapshot = null;
@@ -411,15 +406,15 @@ public class DefendCannonFireStateTUIView implements StateTUIView {
 
     public String renderAvailableCommands() {
         return """
-                quit - Exit the game
-                throw dice - Roll dice for cannon fire defense
-                activate <battery_name> - Use shield to block cannon fire
-                choose part <index> - Select ship part to lose (when hit)
+                quit                   - Exit the game
+                throw dice             - Roll dice for cannon fire defense
+                activate <row> <col>   - Use shield to block cannon fire
+                choose part <index>    - Select ship part to lose (when hit)
                 """;
     }
 
     @Override
     public String getStateTitle() {
-        return "🛡️ DEFEND CANNON FIRE - Zone 3 combat penalty! 🛡️";
+        return "🛡️ DEFEND CANNON FIRE 🛡️";
     }
 }

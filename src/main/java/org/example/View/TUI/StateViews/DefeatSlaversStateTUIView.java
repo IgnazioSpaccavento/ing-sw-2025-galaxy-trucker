@@ -56,6 +56,7 @@ public class DefeatSlaversStateTUIView implements StateTUIView {
             buffer.writeString(leftCol, y++, line, TUIRenderer.COLOR_WHITE);
         }
         y++;
+
         buffer.writeString(leftCol, y++, "--- Enemy Ships ---", TUIRenderer.COLOR_BRIGHT_RED);
         List<Player> enemies = game.getPlayers().stream()
                 .filter(p -> !p.getNickname().equals(player.getNickname()))
@@ -71,61 +72,52 @@ public class DefeatSlaversStateTUIView implements StateTUIView {
             }
             y++;
         }
+
         buffer.writeString(leftCol, y++, "--- Ship Details ---", TUIRenderer.COLOR_BRIGHT_CYAN);
         String[] details = playerShipView.renderCompactShipDetails().split("\\r?\\n");
         for (String line : details) {
             if (y >= maxY) break;
             buffer.writeString(leftCol, y++, line, TUIRenderer.COLOR_WHITE);
         }
+        y++;
 
-        // --- TURNO E STATO ---
-        String currentPlayerNick = gameSnapshot != null && gameSnapshot.getRanking() != null && gameSnapshot.getCurrentPlayerIndex() >= 0 && gameSnapshot.getCurrentPlayerIndex() < gameSnapshot.getRanking().size() ? gameSnapshot.getRanking().get(gameSnapshot.getCurrentPlayerIndex()).getKey().getNickname() : null;
-        int myIndex = -1;
-        if (gameSnapshot != null && gameSnapshot.getRanking() != null) {
-            for (int i = 0; i < gameSnapshot.getRanking().size(); i++) {
-                if (gameSnapshot.getRanking().get(i).getKey().getNickname().equals(player.getNickname())) {
-                    myIndex = i;
-                    break;
-                }
-            }
-        }
         int rightCol = screenWidth / 2 + 2;
         int ry = startY + 1;
-        if (currentPlayerNick != null) {
-            buffer.writeString(rightCol, ry++, "🎯 " + currentPlayerNick + "'s turn", TUIRenderer.COLOR_BRIGHT_YELLOW);
-            ry++;
-        }
-        // Mostra dettagli SOLO se è il tuo turno
-        if (gameSnapshot != null && myIndex == gameSnapshot.getCurrentPlayerIndex()) {
-            buffer.writeString(rightCol, ry++, "It's your turn to manage astronaut losses from the slavers!", TUIRenderer.COLOR_BRIGHT_CYAN);
-        } else {
-            buffer.writeString(rightCol, ry++, "Waiting for " + (currentPlayerNick != null ? currentPlayerNick : "player") + " to manage losses...", TUIRenderer.COLOR_BRIGHT_CYAN);
-        }
 
-        // Info di stato (statusMsg, astronaut management)
-        if (gameSnapshot != null && "DefeatSlaversState".equals(gameSnapshot.getStateName())) {
+        int cardHeight = 0;
+        if (gameSnapshot != null && gameSnapshot.getSlaversCard() != null) {
+            cardHeight = renderCardFromSnapshot(buffer, rightCol, ry, maxY);
+            ry += cardHeight;
+        }
+        ry += 3;
+
+        buffer.writeString(rightCol, ry++, "💡 Available Commands:", TUIRenderer.COLOR_BRIGHT_CYAN);
+        String[] commands = renderAvailableCommands().split("\\r?\\n");
+        for (String command : commands) {
+            if (!command.trim().isEmpty()) {
+                buffer.writeString(rightCol + 2, ry++, command.trim(), TUIRenderer.COLOR_GREEN);
+            }
+        }
+        ry++;
+
+        if (gameSnapshot != null) {
             String statusMsg = getDefeatStatusMessage(gameSnapshot, player);
             if (!statusMsg.isEmpty()) {
                 buffer.writeString(rightCol, ry++, statusMsg, TUIRenderer.COLOR_BRIGHT_CYAN);
                 ry++;
             }
-            ry = renderAstronautManagement(buffer, rightCol, ry, maxY, gameSnapshot, player);
         }
     }
 
     private String getDefeatStatusMessage(GameStateSnapshot gameSnapshot, Player player) {
-        Player currentPlayer = gameSnapshot.getRanking() != null && gameSnapshot.getCurrentPlayerIndex() >= 0 && gameSnapshot.getCurrentPlayerIndex() < gameSnapshot.getRanking().size() ? gameSnapshot.getRanking().get(gameSnapshot.getCurrentPlayerIndex()).getKey() : null;
+        String currentPlayer = gameSnapshot.getCurrentPlayer().getNickname();
+        String terminalPlayer = player.getNickname();
 
-        if (currentPlayer != null && currentPlayer.equals(player)) {
+        if (currentPlayer != null && currentPlayer.equals(terminalPlayer)) {
             int astronautsToRemove = gameSnapshot.getLostAstronauts();
             int removedAstronauts = gameSnapshot.getRemovedAstronauts();
-            int remaining = astronautsToRemove - removedAstronauts;
-            return String.format("💀 YOUR TURN: Remove %d more astronaut(s) captured by slavers! (%d/%d removed)",
-                    remaining, removedAstronauts, astronautsToRemove);
-        } else if (currentPlayer != null) {
-            return "⏳ Waiting for " + currentPlayer.getNickname() + " to manage astronaut losses...";
-        }
-        return "";
+            return String.format("Astronauts removed: (%d / %d)", removedAstronauts, astronautsToRemove);
+        } else return "⏳ Waiting for " + currentPlayer + " to manage astronaut losses...";
     }
 
     public int renderCardFromSnapshot(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY){
@@ -152,98 +144,17 @@ public class DefeatSlaversStateTUIView implements StateTUIView {
         return 0;
     }
 
-    public int renderCardFromState(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY, DefeatSlaversState state){
-        Slavers card = state.getCard();
-        if(card != null){
-            SlaversTUIView cardView = new SlaversTUIView();
-            String cardArt = cardView.renderCard(card);
-            String[] cardLines = cardArt.split("\\r?\\n");
-            int linesRendered = 0;
-            for (int i = 0; i < cardLines.length && cardStartY + i < maxY; i++) {
-                buffer.writeString(cardStartX, cardStartY + i, cardLines[i], TUIRenderer.COLOR_BRIGHT_CYAN);
-                linesRendered++;
-            }
-            return linesRendered;
-        }
-        return 0;
-    }
-
-    // Metodo per renderizzare la gestione degli astronauti
-    private int renderAstronautManagement(TUIScreenBuffer buffer, int startX, int currentY, int maxY,
-                                          GameStateSnapshot gameSnapshot, Player player) {
-        if (currentY >= maxY - 15) return currentY;
-
-        buffer.writeString(startX, currentY++, "💀 Slavers Defeat - Astronaut Losses:", TUIRenderer.COLOR_BRIGHT_PURPLE);
-        currentY++;
-
-        // Informazioni sugli astronauti da rimuovere
-        int astronautsToRemove = gameSnapshot.getLostAstronauts();
-        int removedAstronauts = gameSnapshot.getRemovedAstronauts();
-        int remaining = astronautsToRemove - removedAstronauts;
-
-        buffer.writeString(startX + 2, currentY++, "👥 Astronaut Management:", TUIRenderer.COLOR_CYAN);
-        buffer.writeString(startX + 4, currentY++, String.format("Total to remove: %d", astronautsToRemove), TUIRenderer.COLOR_RED);
-        buffer.writeString(startX + 4, currentY++, String.format("Already removed: %d", removedAstronauts), TUIRenderer.COLOR_YELLOW);
-        buffer.writeString(startX + 4, currentY++, String.format("Remaining to remove: %d", remaining),
-                remaining > 0 ? TUIRenderer.COLOR_BRIGHT_RED : TUIRenderer.COLOR_BRIGHT_GREEN);
-        currentY++;
-
-        // Cabine disponibili
-        List<MutablePair<Component, Point>> cabins = player.getShip().getComponentType(Cabine.class);
-        if (!cabins.isEmpty()) {
-            buffer.writeString(startX + 2, currentY++, "🏠 Available Cabins:", TUIRenderer.COLOR_CYAN);
-            int totalAstronauts = 0;
-
-            for (int i = 0; i < cabins.size() && currentY < maxY; i++) {
-                Cabine cabin = (Cabine) cabins.get(i).getKey();
-                Point pos = cabins.get(i).getValue();
-                int astronauts = cabin.getNumAstronauts();
-                totalAstronauts += astronauts;
-
-                String specialNote = "";
-                if (cabin.hasBrownAlien()) specialNote += " +Brown";
-                if (cabin.hasPurpleAlien()) specialNote += " +Purple";
-
-                String cabinInfo = String.format("  %d. Cabin at (%d,%d) - Astronauts: %d/2%s",
-                        i, pos.x, pos.y, astronauts, specialNote);
-
-                String color = astronauts > 0 ? TUIRenderer.COLOR_WHITE : TUIRenderer.COLOR_BRIGHT_BLACK;
-                buffer.writeString(startX + 4, currentY++, cabinInfo, color);
-            }
-
-            currentY++;
-            buffer.writeString(startX + 4, currentY++, String.format("Total Astronauts on Ship: %d", totalAstronauts),
-                    totalAstronauts > remaining ? TUIRenderer.COLOR_GREEN : TUIRenderer.COLOR_RED);
-        } else {
-            buffer.writeString(startX + 2, currentY++, "No cabins available", TUIRenderer.COLOR_RED);
-        }
-        currentY++;
-
-        // Note operative
-        buffer.writeString(startX + 2, currentY++, "💡 Instructions:", TUIRenderer.COLOR_YELLOW);
-        buffer.writeString(startX + 4, currentY++, "• Remove astronauts from cabins with 'remove astronaut <cabin_index>'", TUIRenderer.COLOR_WHITE);
-        buffer.writeString(startX + 4, currentY++, "• Add back astronauts with 'add astronaut <cabin_index>' if needed", TUIRenderer.COLOR_WHITE);
-        buffer.writeString(startX + 4, currentY++, "• Use 'ready' when you've removed exactly the required number", TUIRenderer.COLOR_WHITE);
-
-        if (remaining > 0) {
-            currentY++;
-            buffer.writeString(startX + 4, currentY++, "⚠️ You must remove exactly the required astronauts before confirming!", TUIRenderer.COLOR_BRIGHT_RED);
-        }
-
-        return currentY + 1;
-    }
-
     public String renderAvailableCommands() {
         return """
-                quit - Exit the game
-                remove astronaut <cabin_index> - Remove astronaut from cabin
-                add astronaut <cabin_index> - Add astronaut back to cabin
-                ready - Confirm astronaut losses to slavers
+                remove astronaut <row> <col>    - Remove astronaut from cabin (row, col)
+                add astronaut <row> <col>       - Add astronaut back to cabin (row, col)
+                ready                           - Finish
+                quit                            - Exit the game
                 """;
     }
 
     @Override
     public String getStateTitle() {
-        return "💀 DEFEAT BY SLAVERS - Astronaut losses! 💀";
+        return "💀 DEFEAT BY SLAVERS 💀";
     }
 }

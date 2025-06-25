@@ -117,9 +117,9 @@ public class PopulateShipStateTUIView implements StateTUIView{
 
     public String renderAvailableCommands() {
         return """
-                quit                   - Exit the game
-                chooseCabine - Change from Astronaut to an alien
-                ready
+                ready                        - Finish
+                quit                         - Exit the game
+                choose cabin <row> <col>     - Change from Astronaut to an alien
                 """;
     }
 
@@ -428,22 +428,6 @@ public class PopulateShipStateTUIView implements StateTUIView{
         buffer.writeString(4, startY, debugInfo, TUIRenderer.COLOR_RED);
     }
 
-    private int getVisualWidth(String text) {
-        if (text == null) return 0;
-
-        int width = 0;
-        for (int i = 0; i < text.length(); ) {
-            int codePoint = text.codePointAt(i);
-            if (isWideCharacter(codePoint)) {
-                width += 2;
-            } else {
-                width += 1;
-            }
-            i += Character.charCount(codePoint);
-        }
-        return width;
-    }
-
     private boolean isWideCharacter(int codePoint) {
         return (codePoint >= 0x1F300 && codePoint <= 0x1F9FF) ||
                 (codePoint >= 0x1F600 && codePoint <= 0x1F64F) ||
@@ -453,12 +437,4 @@ public class PopulateShipStateTUIView implements StateTUIView{
                 (codePoint >= 0x1F1E6 && codePoint <= 0x1F1FF);
     }
 
-    private String padToVisualWidth(String text, int targetWidth) {
-        if (text == null) text = "";
-
-        int currentWidth = getVisualWidth(text);
-        int padding = Math.max(0, targetWidth - currentWidth);
-
-        return text + " ".repeat(padding);
-    }
 }

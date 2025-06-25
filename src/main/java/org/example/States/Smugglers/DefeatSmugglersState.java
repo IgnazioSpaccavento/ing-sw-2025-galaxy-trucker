@@ -68,9 +68,6 @@ public class DefeatSmugglersState extends SmugglersState {
     }
 
     @Override
-    public void removeComponent(Player player, int x, int y) {throw new IllegalStateException("Wrong State");}
-
-    @Override
     public void addCargo(Player player, Color color, CargoHold cargoHold) {
         if(!allowedToChoose(player, currentPlayer)) {
             throw new IllegalStateException("Not your turn!");
@@ -178,13 +175,14 @@ public class DefeatSmugglersState extends SmugglersState {
                 AdventureCardData cardData = AdventureCardDataFactory.createAdventureCardData(card);
                 snapshot.setSmugglersCard(cardData);
             }
-
-            long endTime = System.currentTimeMillis();
-            System.out.println("SERVER: DefeatSmugglersState snapshot populated in " + (endTime - startTime) + "ms");
+            snapshot.setCurrentPlayerIndex(currentPlayer);
+            snapshot.setRemovedBatteries(removedBatteries);
+            snapshot.setBatteriesToRemove(batteriesToRemove);
+            snapshot.setRemovedCargos(removedCargos);
+            snapshot.setCargoToRemove(cargoToRemove);
 
         } catch (Exception e) {
-            System.err.println("Errore nel popolare DefeatSmugglersState snapshot: " + e.getMessage());
-            e.printStackTrace();
+            System.err.println("Error populating DefeatSmugglersState snapshot: " + e.getMessage());
         }
     }
 
@@ -269,9 +267,6 @@ public class DefeatSmugglersState extends SmugglersState {
     public void choosePlanet(Player player, int indexOfPlanet) {throw new IllegalStateException("Wrong State");}
 
     @Override
-    public void chooseToAttack(Player player, boolean choice) {throw new IllegalStateException("Wrong State");}
-
-    @Override
     public AdventureCard drawCard(Player player) {throw new IllegalStateException("Wrong State");}
 
     @Override
@@ -308,6 +303,10 @@ public class DefeatSmugglersState extends SmugglersState {
 
     @Override
     public void takeComponent(Player player) {throw new IllegalStateException("Wrong State");}
+
+
+    @Override
+    public void removeComponent(Player player, int x, int y) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void takeBookedComponent(Player player, int index) {

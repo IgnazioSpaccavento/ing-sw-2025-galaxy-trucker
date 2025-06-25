@@ -22,11 +22,6 @@ public class ChooseToAttackStateSlaversTUIView implements StateTUIView {
     private Game game;
     private GameStateSnapshot gameSnapshot;
 
-    public ChooseToAttackStateSlaversTUIView() {
-        this.game = null;
-        this.gameSnapshot = null;
-    }
-
     public ChooseToAttackStateSlaversTUIView(Game game) {
         this.game = game;
         this.gameSnapshot = null;
@@ -78,28 +73,25 @@ public class ChooseToAttackStateSlaversTUIView implements StateTUIView {
             buffer.writeString(leftCol, y++, line, TUIRenderer.COLOR_WHITE);
         }
 
-        // --- TURNO E STATO ---
-        String currentPlayerNick = gameSnapshot != null && gameSnapshot.getRanking() != null && gameSnapshot.getCurrentPlayerIndex() >= 0 && gameSnapshot.getCurrentPlayerIndex() < gameSnapshot.getRanking().size() ? gameSnapshot.getRanking().get(gameSnapshot.getCurrentPlayerIndex()).getKey().getNickname() : null;
-        int myIndex = -1;
-        if (gameSnapshot != null && gameSnapshot.getRanking() != null) {
-            for (int i = 0; i < gameSnapshot.getRanking().size(); i++) {
-                if (gameSnapshot.getRanking().get(i).getKey().getNickname().equals(player.getNickname())) {
-                    myIndex = i;
-                    break;
-                }
-            }
-        }
+        String currentPlayerNick = gameSnapshot.getCurrentPlayer().getNickname();
+        String terminalPlayer = player.getNickname();
+
         int rightCol = screenWidth / 2 + 2;
         int ry = startY + 1;
-        if (currentPlayerNick != null) {
-            buffer.writeString(rightCol, ry++, "🎯 " + currentPlayerNick + "'s turn", TUIRenderer.COLOR_BRIGHT_YELLOW);
-            ry++;
+
+        int cardheight = 0;
+        if (gameSnapshot != null && gameSnapshot.getPiratesCard() != null) {
+            cardheight = renderCardFromSnapshot(buffer, rightCol, ry, maxY);
+            ry += 12;
         }
-        // Mostra dettagli SOLO se è il tuo turno
-        if (gameSnapshot != null && myIndex == gameSnapshot.getCurrentPlayerIndex()) {
-            buffer.writeString(rightCol, ry++, "It's your turn to choose whether to attack the slavers!", TUIRenderer.COLOR_BRIGHT_CYAN);
-        } else {
-            buffer.writeString(rightCol, ry++, "Waiting for " + (currentPlayerNick != null ? currentPlayerNick : "player") + " to choose...", TUIRenderer.COLOR_BRIGHT_CYAN);
+
+        ry += 3;
+        buffer.writeString(rightCol, ry++, "💡 Available Commands:", TUIRenderer.COLOR_BRIGHT_CYAN);
+        String[] commands = renderAvailableCommands().split("\\r?\\n");
+        for (String command : commands) {
+            if (!command.trim().isEmpty()) {
+                buffer.writeString(rightCol + 2, ry++, command.trim(), TUIRenderer.COLOR_GREEN);
+            }
         }
 
         // State info:
@@ -109,74 +101,16 @@ public class ChooseToAttackStateSlaversTUIView implements StateTUIView {
                 buffer.writeString(rightCol, ry++, statusMsg, TUIRenderer.COLOR_BRIGHT_CYAN);
                 ry++;
             }
-            ry = renderAttackDecisionInfo(buffer, rightCol, ry, maxY, gameSnapshot, player);
         }
-
     }
 
     private String getAttackDecisionStatusMessage(GameStateSnapshot gameSnapshot, Player player) {
-        Player currentPlayer = gameSnapshot.getRanking() != null && gameSnapshot.getCurrentPlayerIndex() >= 0 && gameSnapshot.getCurrentPlayerIndex() < gameSnapshot.getRanking().size() ? gameSnapshot.getRanking().get(gameSnapshot.getCurrentPlayerIndex()).getKey() : null;
-
-        if (currentPlayer != null && currentPlayer.equals(player)) {
+        String currentPlayer = gameSnapshot.getCurrentPlayer().getNickname();
+        String terminalPlayer = player.getNickname();
+        if (currentPlayer != null && currentPlayer.equals(terminalPlayer)) {
             return "⚔️ YOUR TURN: Choose to attack the slavers or flee!";
-        } else if (currentPlayer != null) {
-            return "⏳ Waiting for " + currentPlayer.getNickname() + " to decide whether to attack or flee...";
-        }
-        return "";
-    }
-
-    private int renderAttackDecisionInfo(TUIScreenBuffer buffer, int startX, int currentY, int maxY, GameStateSnapshot gameSnapshot, Player player) {
-        if (currentY >= maxY - 10) return currentY;
-
-        buffer.writeString(startX, currentY++, "⚔️ Attack Decision:", TUIRenderer.COLOR_BRIGHT_PURPLE);
-        currentY++;
-
-        // Opzioni disponibili
-        buffer.writeString(startX + 2, currentY++, "📊 Your Options:", TUIRenderer.COLOR_CYAN);
-        currentY++;
-
-        // Opzione 1: Fuggire (pass)
-        buffer.writeString(startX + 4, currentY++, "🏃 FLEE (pass):", TUIRenderer.COLOR_YELLOW);
-        buffer.writeString(startX + 6, currentY++, "• Avoid the fight", TUIRenderer.COLOR_WHITE);
-        buffer.writeString(startX + 6, currentY++, "• No rewards or penalties", TUIRenderer.COLOR_WHITE);
-        buffer.writeString(startX + 6, currentY++, "• Continue your journey safely", TUIRenderer.COLOR_WHITE);
-        currentY++;
-
-        // Opzione 2: Attaccare (ready)
-        buffer.writeString(startX + 4, currentY++, "⚔️ ATTACK (ready):", TUIRenderer.COLOR_RED);
-
-        int credit = gameSnapshot.getSlaversCard() != null ? gameSnapshot.getSlaversCard().getCredit() : 0;
-        int lostDays = gameSnapshot.getSlaversCard() != null ? gameSnapshot.getSlaversCard().getLostDays() : 0;
-
-        buffer.writeString(startX + 6, currentY++, String.format("• Gain %d credit(s)", credit), TUIRenderer.COLOR_GREEN);
-        buffer.writeString(startX + 6, currentY++, String.format("• Lose %d day(s)", lostDays), TUIRenderer.COLOR_RED);
-        buffer.writeString(startX + 6, currentY++, "• Take the risk for rewards!", TUIRenderer.COLOR_WHITE);
-        currentY++;
-
-        // Informazioni sui slavers
-        if (gameSnapshot.getSlaversCard() != null) {
-            AdventureCardData cardData = gameSnapshot.getSlaversCard();
-            buffer.writeString(startX + 2, currentY++, "👥 Slavers Information:", TUIRenderer.COLOR_CYAN);
-
-            if (cardData.getCannonStrength() != null && cardData.getCannonStrength() > 0) {
-                buffer.writeString(startX + 4, currentY++,
-                        String.format("• Cannon Strength: %d", cardData.getCannonStrength()), TUIRenderer.COLOR_WHITE);
-            }
-
-            if (cardData.getNumLostAstronauts() != null && cardData.getNumLostAstronauts() > 0) {
-                buffer.writeString(startX + 4, currentY++,
-                        String.format("• Astronauts at risk: %d", cardData.getNumLostAstronauts()), TUIRenderer.COLOR_RED);
-            }
-        }
-
-        // Raccomandazione strategica
-        currentY++;
-        buffer.writeString(startX + 2, currentY++, "💡 Strategic Considerations:", TUIRenderer.COLOR_YELLOW);
-        buffer.writeString(startX + 4, currentY++, "• Do you need the credits?", TUIRenderer.COLOR_WHITE);
-        buffer.writeString(startX + 4, currentY++, "• Can you afford the time loss?", TUIRenderer.COLOR_WHITE);
-        buffer.writeString(startX + 4, currentY++, "• Is it worth the risk?", TUIRenderer.COLOR_WHITE);
-
-        return currentY + 1;
+        } else
+            return "⏳ Waiting for " + currentPlayer + " to decide...";
     }
 
     public int renderCardFromSnapshot(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY){
@@ -203,32 +137,16 @@ public class ChooseToAttackStateSlaversTUIView implements StateTUIView {
         return 0;
     }
 
-    public int renderCardFromState(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY, ChooseToAttackState state){
-        Slavers card = state.getCard();
-        if(card != null){
-            SlaversTUIView cardView = new SlaversTUIView();
-            String cardArt = cardView.renderCard(card);
-            String[] cardLines = cardArt.split("\\r?\\n");
-            int linesRendered = 0;
-            for (int i = 0; i < cardLines.length && cardStartY + i < maxY; i++) {
-                buffer.writeString(cardStartX, cardStartY + i, cardLines[i], TUIRenderer.COLOR_BRIGHT_CYAN);
-                linesRendered++;
-            }
-            return linesRendered;
-        }
-        return 0;
-    }
-
     public String renderAvailableCommands() {
         return """
-                quit - Exit the game
-                pass - Flee from the slavers (avoid fight)
-                ready - Attack the slavers (gain credit, lose days)
+                pass      - Skip
+                ready     - Finish
+                quit      - Exit the game
                 """;
     }
 
     @Override
     public String getStateTitle() {
-        return "⚔️ SLAVERS ENCOUNTER - Choose to fight or flee! ⚔️";
+        return "⚔️ SLAVERS ENCOUNTER ⚔️";
     }
 }

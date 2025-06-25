@@ -13,7 +13,7 @@ import org.example.States.Planets.LandPlanet;
 import org.example.States.Planets.PlanetsState;
 
 public class Planets extends AdventureCard {
-    private final List<HashMap<Color, Integer>> cargoPlanet;
+    private final List<Map<Color, Integer>> cargoPlanet;
     private final int lostDays;
     private Deque<PlanetsState> phases;
 
@@ -31,7 +31,7 @@ public class Planets extends AdventureCard {
         }
     }
 
-    public List<HashMap<Color, Integer>> getCargoPlanet(){
+    public List<Map<Color, Integer>> getCargoPlanet(){
         return cargoPlanet;
     }
 
@@ -65,7 +65,7 @@ public class Planets extends AdventureCard {
         specificData.put("lostDays", this.lostDays);
 
         List<Map<String, Integer>> cargoData = new ArrayList<>();
-        for (HashMap<Color, Integer> cargoMap : this.cargoPlanet) {
+        for (Map<Color, Integer> cargoMap : this.cargoPlanet) {
             Map<String, Integer> planetMap = new HashMap<>();
             for (Color color : cargoMap.keySet()) {
                 planetMap.put(color.toString(), cargoMap.get(color));
