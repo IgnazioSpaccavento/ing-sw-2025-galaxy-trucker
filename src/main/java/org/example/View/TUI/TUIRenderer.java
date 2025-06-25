@@ -582,7 +582,7 @@ public class TUIRenderer {
                 if(serverSnapshot != null){
                     removeCargoStateTUIView.setGameSnapshot(serverSnapshot);
                 }
-                return new RemoveCargoStateTUIView(game);
+                return removeCargoStateTUIView;
 
             case "Remove Astronaut":
                 RemoveAstronautStateTUIView removeAstronautView = new RemoveAstronautStateTUIView(game);
@@ -596,7 +596,7 @@ public class TUIRenderer {
                 if(serverSnapshot != null){
                     chooseAstronautStateTUIView.setGameSnapshot(serverSnapshot);
                 }
-                return new ChooseAstronautStateTUIView(game);
+                return chooseAstronautStateTUIView;
 
             case "Cargo Station":
                 CargoStationTUIView cargoStationTUIView = new CargoStationTUIView(game);

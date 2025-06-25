@@ -733,7 +733,7 @@ public class ShipBuildingStateTUIView implements StateTUIView {
      */
     private String renderTookComponent(Player player) {
         if (player == null || player.getShip().getTookComponent() == null) {
-            return "Nessun componente in mano";
+            return "No took component";
         }
         
         Component tookComponent = player.getShip().getTookComponent();
@@ -752,12 +752,12 @@ public class ShipBuildingStateTUIView implements StateTUIView {
      */
     private String renderBookedComponent(Player player) {
         if (player == null) {
-            return "Nessun componente prenotato";
+            return "No booked component";
         }
         
         List<Component> bookedComponents = player.getShip().getBookedComponents();
         if (bookedComponents.isEmpty()) {
-            return "Nessun componente prenotato";
+            return "No booked component";
         }
 
         StringBuilder result = new StringBuilder();
