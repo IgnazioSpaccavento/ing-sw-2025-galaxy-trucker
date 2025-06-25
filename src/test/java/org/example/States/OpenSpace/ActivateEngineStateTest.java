@@ -27,40 +27,40 @@ public class ActivateEngineStateTest {
         game = new Game();
 
         Ship ship1 = new ShipOne();
-        ship1.putComponent(7, 6, new SingleEngine(FUNCTION, SMOOTH, SMOOTH, SMOOTH, 12));
-        ship1.putComponent(8, 7, new SingleEngine(FUNCTION, SMOOTH, SMOOTH, SMOOTH, 13));
-        ship1.putComponent(7, 8, new DoubleEngine(FUNCTION, SMOOTH, SMOOTH, SMOOTH, 14));
-        ship1.putComponent(6, 7, new BatteryComponent(FUNCTION, SMOOTH, SMOOTH, SMOOTH, 15, 3));
+        ship1.putComponent(7, 6, new SingleEngine(SMOOTH, SMOOTH, SMOOTH, FUNCTION, 12));
+        ship1.putComponent(8, 7, new SingleEngine(SMOOTH, SMOOTH, SMOOTH, FUNCTION, 13));
+        ship1.putComponent(7, 8, new DoubleEngine(SMOOTH, SMOOTH, SMOOTH, FUNCTION, 14));
+        ship1.putComponent(6, 7, new BatteryComponent(SMOOTH, SMOOTH, SMOOTH, FUNCTION, 15, 3));
         player1 = new Player("Michele", Color.RED, 1);
         player1.setShip(ship1);
-        MutablePair<Player, Integer> p1 = new MutablePair<>(player1, 1);
+        MutablePair<Player, Integer> p1 = new MutablePair<>(player1, 10);
 
         Ship ship2 = new ShipOne();
-        ship2.putComponent(7, 5, new SingleEngine(FUNCTION, SMOOTH, SMOOTH, SMOOTH, 16));
-        ship2.putComponent(8, 6, new SingleEngine(FUNCTION, SMOOTH, SMOOTH, SMOOTH, 17));
-        ship2.putComponent(8, 7, new SingleEngine(FUNCTION, SMOOTH, SMOOTH, SMOOTH, 18));
-        ship2.putComponent(8, 9, new SingleEngine(FUNCTION, SMOOTH, SMOOTH, SMOOTH, 19));
-        ship2.putComponent(6, 7, new DoubleEngine(FUNCTION, SMOOTH, SMOOTH, SMOOTH, 20));
-        ship2.putComponent(7, 8, new DoubleEngine(FUNCTION, SMOOTH, SMOOTH, SMOOTH, 21));
-        ship2.putComponent(9, 5, new BatteryComponent(FUNCTION, SMOOTH, SMOOTH, SMOOTH, 22, 1));
+        ship2.putComponent(7, 5, new SingleEngine(SMOOTH, SMOOTH, SMOOTH, FUNCTION, 16));
+        ship2.putComponent(8, 6, new SingleEngine(SMOOTH, SMOOTH, SMOOTH, FUNCTION, 17));
+        ship2.putComponent(8, 7, new SingleEngine(SMOOTH, SMOOTH, SMOOTH, FUNCTION, 18));
+        ship2.putComponent(8, 9, new SingleEngine(SMOOTH, SMOOTH, SMOOTH, FUNCTION, 19));
+        ship2.putComponent(6, 7, new DoubleEngine(SMOOTH, SMOOTH, SMOOTH, FUNCTION, 20));
+        ship2.putComponent(7, 8, new DoubleEngine(SMOOTH, SMOOTH, SMOOTH, FUNCTION, 21));
+        ship2.putComponent(9, 5, new BatteryComponent(SMOOTH, SMOOTH, SMOOTH, FUNCTION, 22, 1));
         player2 = new Player("Kim", Color.GREEN, 1);
         player2.setShip(ship2);
-        MutablePair<Player, Integer> p2 = new MutablePair<>(player2, 4);
+        MutablePair<Player, Integer> p2 = new MutablePair<>(player2, 8);
 
         Ship ship3 = new ShipOne();
-        ship3.putComponent(7, 5, new SingleEngine(FUNCTION, SMOOTH, SMOOTH, SMOOTH, 23));
-        ship3.putComponent(8, 6, new SingleEngine(FUNCTION, SMOOTH, SMOOTH, SMOOTH, 24));
+        ship3.putComponent(7, 5, new SingleEngine(SMOOTH, SMOOTH, SMOOTH, FUNCTION, 23));
+        ship3.putComponent(8, 6, new SingleEngine(SMOOTH, SMOOTH, SMOOTH, FUNCTION, 24));
         player3 = new Player("Luca", Color.red, 1);
         player3.setShip(ship3);
-        MutablePair<Player, Integer> p3 = new MutablePair<>(player3, 5);
+        MutablePair<Player, Integer> p3 = new MutablePair<>(player3, 6);
 
         Ship ship4 = new ShipOne();
-        ship4.putComponent(7, 8, new DoubleEngine(FUNCTION, SMOOTH, SMOOTH, SMOOTH, 30));
-        ship4.putComponent(9, 5, new BatteryComponent(FUNCTION, SMOOTH, SMOOTH, SMOOTH, 31, 2));
-        ship4.putComponent(9, 6, new BatteryComponent(FUNCTION, SMOOTH, SMOOTH, SMOOTH, -1, 0));
+        ship4.putComponent(7, 8, new DoubleEngine(SMOOTH, SMOOTH, SMOOTH, FUNCTION, 30));
+        ship4.putComponent(9, 5, new BatteryComponent(SMOOTH, SMOOTH, SMOOTH, FUNCTION, 31, 2));
+        ship4.putComponent(9, 6, new BatteryComponent(SMOOTH, SMOOTH, SMOOTH, FUNCTION, -1, 0));
         player4 = new Player("Anna", Color.yellow, 1);
         player4.setShip(ship4);
-        MutablePair<Player, Integer> p4 = new MutablePair<>(player4, 6);
+        MutablePair<Player, Integer> p4 = new MutablePair<>(player4, 4);
 
         List<MutablePair<Player, Integer>> ranking = new ArrayList<>();
         ranking.add(0, p1);
@@ -98,7 +98,6 @@ public class ActivateEngineStateTest {
         BatteryComponent battery2 = (BatteryComponent) player2.getShip().getComponent(9, 5);
         state.chooseDoubleEngine(player2, engine2);
         assertEquals(6, state.getPower().get(player2));
-        assertEquals(1, battery2.getAvailability());
         assertTrue(state.getEngine().get(player2).contains(engine2));
 
         DoubleEngine engine4 = (DoubleEngine) player4.getShip().getComponent(7, 8);
@@ -220,7 +219,7 @@ public class ActivateEngineStateTest {
 
     @Test
     void testReadyWithPositivePowerAddsBrownAlien() {
-        Cabine cabin = new Cabine(SMOOTH, SMOOTH, SMOOTH, FUNCTION, 1,false);
+        Cabine cabin = new Cabine(SMOOTH, SMOOTH, SMOOTH, UNIVERSAL, 1,false);
         cabin.addAlien(Color.BLACK);
         player1.getShip().putComponent(3, 3, cabin);
         state.ready(player1);

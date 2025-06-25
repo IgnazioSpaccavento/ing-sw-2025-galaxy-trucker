@@ -13,7 +13,7 @@ class EndGameStateTest {
     @Test
     void testStateToString() {
         EndGameState state = new EndGameState(new Game());
-        assertEquals("Epidemic", state.stateToString());
+        assertEquals("EndGame", state.stateToString());
     }
 
     @Test
