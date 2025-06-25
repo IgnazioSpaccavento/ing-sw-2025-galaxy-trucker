@@ -130,7 +130,7 @@ public class StarDustStateTUIView implements StateTUIView {
             buffer.writeString(startX, currentY++, "✅ You are ready!", TUIRenderer.COLOR_BRIGHT_GREEN);
             buffer.writeString(startX + 2, currentY++, "Waiting for other players...", TUIRenderer.COLOR_WHITE);
         } else {
-            buffer.writeString(startX, currentY++, "⏰ YOUR TURN: Get ready to continue!", TUIRenderer.COLOR_BRIGHT_GREEN);
+            buffer.writeString(startX, currentY++, "⏰ Type ready to continue!", TUIRenderer.COLOR_BRIGHT_GREEN);
             buffer.writeString(startX + 2, currentY++, "Use 'ready' command when prepared", TUIRenderer.COLOR_BRIGHT_CYAN);
         }
 
@@ -141,9 +141,7 @@ public class StarDustStateTUIView implements StateTUIView {
         if (currentY >= maxY - 10) return currentY;
 
         List<String> readyPlayers = gameSnapshot.getReadyPlayers();
-        int totalPlayers = gameSnapshot.getRanking() != null ? gameSnapshot.getRanking().size() : 0;
-
-        buffer.writeString(startX, currentY++, "👥 Player Readiness:", TUIRenderer.COLOR_BRIGHT_CYAN);
+        int totalPlayers = gameSnapshot.getRanking().size();
 
         if (readyPlayers != null && totalPlayers > 0) {
             buffer.writeString(startX + 2, currentY++, String.format("Ready: %d/%d players", readyPlayers.size(), totalPlayers), TUIRenderer.COLOR_WHITE);

@@ -123,10 +123,10 @@ public class DefeatSlaversStateTUIView implements StateTUIView {
     public int renderCardFromSnapshot(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY){
         AdventureCardData cardData = gameSnapshot.getSlaversCard();
         if (cardData != null && "Slavers".equals(cardData.getCardType())) {
-            Smugglers tempCard = new Smugglers(
-                    cardData.getLostCargo(),
+            Slavers tempCard = new Slavers(
+                    cardData.getNumLostAstronauts(),
                     cardData.getLostDays(),
-                    cardData.getCargos(),
+                    cardData.getCredit(),
                     cardData.getCannonStrength(),
                     cardData.getId(),
                     cardData.getLevel()

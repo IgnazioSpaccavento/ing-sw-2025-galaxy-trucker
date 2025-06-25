@@ -19,7 +19,6 @@ public class StarDust extends AdventureCard {
     public void playCard(Game game) {
         this.game = game;
         game.setNewGameState(new StarDustState(game, this));
-
         for (int i = game.getRanking().size() - 1; i >= 0; i--) {
             Player player = game.getRanking().get(i).getKey();
             int exposed = player.getShip().getExposedConnectors();

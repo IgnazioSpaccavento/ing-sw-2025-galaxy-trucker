@@ -22,10 +22,6 @@ public class StarDustState extends GameState {
         this.card = card;
     }
 
-    public StarDust getCard() {
-        return card;
-    }
-
     @Override
     public String stateToString() {
         return "StarDust";
