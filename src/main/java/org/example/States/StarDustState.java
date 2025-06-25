@@ -1,17 +1,24 @@
 package org.example.States;
 
+import java.awt.Color;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
 import org.example.AdventureCard.AdventureCard;
 import org.example.AdventureCard.StarDust;
-import org.example.Components.*;
+import org.example.Components.BatteryComponent;
+import org.example.Components.Cabine;
+import org.example.Components.CargoHold;
+import org.example.Components.DoubleCannon;
+import org.example.Components.DoubleEngine;
 import org.example.Game;
 import org.example.GameState;
 import org.example.Network.DTO.AdventureCardDataFactory;
 import org.example.Network.DTO.GameStateSnapshot;
+import org.example.Network.DTO.PlayerShipData;
 import org.example.Player;
-
-import java.awt.*;
-import java.util.ArrayList;
-import java.util.List;
 
 public class StarDustState extends GameState {
     List<Player> readyPlayers = new ArrayList<>();
@@ -58,6 +65,7 @@ public class StarDustState extends GameState {
     public void populateStateSnapshot(GameStateSnapshot snapshot) {
         long startTime = System.currentTimeMillis();
         try {
+            snapshot.setStateName(stateToString());
             snapshot.setTimestamp(startTime);
 
             if (card != null) {
@@ -70,9 +78,18 @@ public class StarDustState extends GameState {
             }
             snapshot.setReadyPlayers(readyPlayerNames);
             snapshot.setRanking(game.getRanking());
+            
+            Map<String, PlayerShipData> allPlayersData = new HashMap<>();
+            for (Player player : game.getPlayers()) {
+                PlayerShipData playerData = convertPlayerToShipData(player);
+                allPlayersData.put(player.getNickname(), playerData);
+            }
+            snapshot.setAllPlayersData(allPlayersData);
 
+            System.out.println("SERVER: StarDustState snapshot populated");
         } catch (Exception e) {
-            System.err.println("Error populating StarDustState snapshot: " + e.getMessage());
+            System.err.println("Errore nel popolare StarDustState snapshot: " + e.getMessage());
+            e.printStackTrace();
         }
     }
 

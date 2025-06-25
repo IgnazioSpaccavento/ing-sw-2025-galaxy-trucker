@@ -1,12 +1,12 @@
 package org.example.View.TUI.StateViews;
 
 import java.util.ArrayList;
-import java.util.List;
+import java.util.Map;
 
 import org.example.AdventureCard.Smugglers;
-import org.example.Game;
 import org.example.Network.DTO.AdventureCardData;
 import org.example.Network.DTO.GameStateSnapshot;
+import org.example.Network.DTO.PlayerShipData;
 import org.example.Player;
 import org.example.View.TUI.AdventureCardViews.SmugglersTUIView;
 import org.example.View.TUI.CircularGameBoardTUIView;
@@ -15,11 +15,9 @@ import org.example.View.TUI.TUIRenderer;
 import org.example.View.TUI.TUIScreenBuffer;
 
 public class DeclareCannonPowerStateSmugglersTUIView implements StateTUIView {
-    private Game game;
     private GameStateSnapshot gameSnapshot;
 
-    public DeclareCannonPowerStateSmugglersTUIView(Game game) {
-        this.game = game;
+    public DeclareCannonPowerStateSmugglersTUIView() {
         this.gameSnapshot = null;
     }
 
@@ -29,6 +27,11 @@ public class DeclareCannonPowerStateSmugglersTUIView implements StateTUIView {
 
     @Override
     public void render(TUIScreenBuffer buffer, Player player, int startY, int maxHeight) {
+        if (gameSnapshot == null) {
+            buffer.writeString(2, startY, "Game state not available", TUIRenderer.COLOR_RED);
+            return;
+        }
+
         int currentY = startY + 1;
         int startX = 2;
         int maxY = startY + maxHeight - 5;
@@ -50,19 +53,21 @@ public class DeclareCannonPowerStateSmugglersTUIView implements StateTUIView {
         y++;
 
         buffer.writeString(leftCol, y++, "--- Enemy Ships ---", TUIRenderer.COLOR_BRIGHT_RED);
-        List<Player> enemies = game.getPlayers().stream()
-                .filter(p -> !p.getNickname().equals(player.getNickname()))
-                .collect(java.util.stream.Collectors.toList());
-        for (Player enemy : enemies) {
-            if (y >= maxY) break;
-            buffer.writeString(leftCol, y++, enemy.getNickname() + "'s Ship", TUIRenderer.COLOR_YELLOW);
-            ShipTUIView enemyShipView = new ShipTUIView(enemy.getShip());
-            String[] enemyShipArt = enemyShipView.renderCompactEnemyShip(enemy).split("\\r?\\n");
-            for (String line : enemyShipArt) {
-                if (y >= maxY) break;
-                buffer.writeString(leftCol, y++, line, TUIRenderer.COLOR_WHITE);
+        if (gameSnapshot.getAllPlayersData() != null) {
+            for (Map.Entry<String, PlayerShipData> entry : gameSnapshot.getAllPlayersData().entrySet()) {
+                String enemyNickname = entry.getKey();
+                if (!enemyNickname.equals(player.getNickname())) {
+                    if (y >= maxY) break;
+                    buffer.writeString(leftCol, y++, enemyNickname + "'s Ship", TUIRenderer.COLOR_YELLOW);
+                    String compactInfo = renderCompactEnemyShipFromData(entry.getValue());
+                    String[] compactLines = compactInfo.split("\\r?\\n");
+                    for (String line : compactLines) {
+                        if (y >= maxY) break;
+                        buffer.writeString(leftCol, y++, line, TUIRenderer.COLOR_WHITE);
+                    }
+                    y++;
+                }
             }
-            y++;
         }
         buffer.writeString(leftCol, y++, "--- Ship Details ---", TUIRenderer.COLOR_BRIGHT_CYAN);
         String[] details = playerShipView.renderCompactShipDetails().split("\\r?\\n");
@@ -92,7 +97,7 @@ public class DeclareCannonPowerStateSmugglersTUIView implements StateTUIView {
         ry++;
 
         Double currentCannonPower = gameSnapshot.getCannonPower();
-        String currentPlayerNick = gameSnapshot.getCurrentPlayer().getNickname();
+        String currentPlayerNick = gameSnapshot.getCurrentPlayer() != null ? gameSnapshot.getCurrentPlayer().getNickname() : null;
         String terminalPlayer = player.getNickname();
         if (currentPlayerNick != null && !player.getNickname().equals(currentPlayerNick)) {
             buffer.writeString(rightCol-5, ry++, "🎯 " + currentPlayerNick + "'s turn", TUIRenderer.COLOR_BRIGHT_BLUE);
@@ -165,6 +170,15 @@ public class DeclareCannonPowerStateSmugglersTUIView implements StateTUIView {
         // Render game board and color legend using the dedicated class
         CircularGameBoardTUIView.renderGameBoard(buffer, gameSnapshot, screenWidth, maxY);
         CircularGameBoardTUIView.renderColorLegend(buffer, gameSnapshot, screenWidth, maxY);
+    }
+
+    private String renderCompactEnemyShipFromData(PlayerShipData playerData) {
+        StringBuilder sb = new StringBuilder();
+        sb.append("  Color: ").append(playerData.getPlayerColor()).append("\n");
+        sb.append("  Credit: ").append(playerData.getCredit()).append("\n");
+        sb.append("  Astronauts: ").append(playerData.getNumAstronaut()).append("\n");
+        sb.append("  Connectors: ").append(playerData.getExposedConnectors());
+        return sb.toString();
     }
 
     public int renderCardFromSnapshot(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY){

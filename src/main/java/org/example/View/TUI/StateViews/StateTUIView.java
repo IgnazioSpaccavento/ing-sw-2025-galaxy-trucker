@@ -1,6 +1,5 @@
 package org.example.View.TUI.StateViews;
 
-import org.example.Game;
 import org.example.Player;
 import org.example.View.TUI.TUIScreenBuffer;
 

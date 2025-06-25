@@ -1,21 +1,18 @@
 package org.example.View.TUI.StateViews;
 
-import org.example.Game;
-import org.example.Network.DTO.GameStateSnapshot;
-import org.example.Player;
-import org.example.View.TUI.TUIRenderer;
-import org.example.View.TUI.TUIScreenBuffer;
-import org.example.View.TUI.CircularGameBoardTUIView;
-
-import java.awt.*;
+import java.awt.Color;
 import java.util.List;
 
+import org.example.Network.DTO.GameStateSnapshot;
+import org.example.Player;
+import org.example.View.TUI.CircularGameBoardTUIView;
+import org.example.View.TUI.TUIRenderer;
+import org.example.View.TUI.TUIScreenBuffer;
+
 public class EndGameStateTUIView implements StateTUIView {
-    private Game game;
     private GameStateSnapshot gameSnapshot;
 
-    public EndGameStateTUIView(Game game) {
-        this.game = game;
+    public EndGameStateTUIView() {
         this.gameSnapshot = null;
     }
 
@@ -25,6 +22,11 @@ public class EndGameStateTUIView implements StateTUIView {
 
     @Override
     public void render(TUIScreenBuffer buffer, Player player, int startY, int maxHeight) {
+        if (gameSnapshot == null) {
+            buffer.writeString(2, startY, "Game state not available", TUIRenderer.COLOR_RED);
+            return;
+        }
+
         int currentY = startY + 1;
         int maxY = startY + maxHeight - 5;
         int screenWidth = buffer.getWidth();

@@ -1,30 +1,28 @@
 package org.example.View.TUI.StateViews;
 
-import org.example.Game;
-import org.example.Network.DTO.AdventureCardData;
-import org.example.Network.DTO.GameStateSnapshot;
-import org.example.Player;
-import org.example.View.TUI.ShipTUIView;
-import org.example.View.TUI.TUIRenderer;
-import org.example.View.TUI.TUIScreenBuffer;
-import org.example.View.TUI.AdventureCardViews.OpenSpaceTUIView;
-import org.example.AdventureCard.OpenSpace;
-import org.example.View.TUI.CircularGameBoardTUIView;
-
 import java.util.List;
 import java.util.Map;
 
+import org.example.AdventureCard.OpenSpace;
+import org.example.Network.DTO.AdventureCardData;
+import org.example.Network.DTO.GameStateSnapshot;
+import org.example.Network.DTO.PlayerShipData;
+import org.example.Player;
+import org.example.View.TUI.AdventureCardViews.OpenSpaceTUIView;
+import org.example.View.TUI.CircularGameBoardTUIView;
+import org.example.View.TUI.ShipTUIView;
+import org.example.View.TUI.TUIRenderer;
+import org.example.View.TUI.TUIScreenBuffer;
+
 public class ActivateEngineStateTUIView implements StateTUIView {
-    private Game game;
     private GameStateSnapshot gameSnapshot;
     private OpenSpace card;
 
-    public ActivateEngineStateTUIView(Game game) {
-        this.game = game;
+    public ActivateEngineStateTUIView() {
         this.gameSnapshot = null;
     }
 
-    public void setGameSnapshot(org.example.Network.DTO.GameStateSnapshot gameSnapshot) {
+    public void setGameSnapshot(GameStateSnapshot gameSnapshot) {
         this.gameSnapshot = gameSnapshot;
     }
 
@@ -51,19 +49,24 @@ public class ActivateEngineStateTUIView implements StateTUIView {
         y++;
 
         buffer.writeString(leftCol, y++, "--- Enemy Ships ---", TUIRenderer.COLOR_BRIGHT_RED);
-        List<Player> enemies = game.getPlayers().stream()
-                .filter(p -> !p.getNickname().equals(player.getNickname()))
-                .collect(java.util.stream.Collectors.toList());
-        for (Player enemy : enemies) {
-            if (y >= maxY) break;
-            buffer.writeString(leftCol, y++, enemy.getNickname() + "'s Ship", TUIRenderer.COLOR_YELLOW);
-            ShipTUIView enemyShipView = new ShipTUIView(enemy.getShip());
-            String[] enemyShipArt = enemyShipView.renderCompactEnemyShip(enemy).split("\\r?\\n");
-            for (String line : enemyShipArt) {
-                if (y >= maxY) break;
-                buffer.writeString(leftCol, y++, line, TUIRenderer.COLOR_WHITE);
+        // Ottiene i dati delle navi degli altri giocatori dal gameSnapshot
+        if (gameSnapshot != null && gameSnapshot.getAllPlayersData() != null) {
+            for (Map.Entry<String, PlayerShipData> entry : gameSnapshot.getAllPlayersData().entrySet()) {
+                String nickname = entry.getKey();
+                PlayerShipData shipData = entry.getValue();
+                
+                if (!nickname.equals(player.getNickname())) {
+                    if (y >= maxY) break;
+                    buffer.writeString(leftCol, y++, nickname + "'s Ship", TUIRenderer.COLOR_YELLOW);
+                    // Renderizza informazioni compatte sulla nave del nemico
+                    String[] enemyShipInfo = renderCompactEnemyShipFromData(shipData).split("\\r?\\n");
+                    for (String line : enemyShipInfo) {
+                        if (y >= maxY) break;
+                        buffer.writeString(leftCol, y++, line, TUIRenderer.COLOR_WHITE);
+                    }
+                    y++;
+                }
             }
-            y++;
         }
 
         buffer.writeString(leftCol, y++, "--- Ship Details ---", TUIRenderer.COLOR_BRIGHT_CYAN);
@@ -99,6 +102,13 @@ public class ActivateEngineStateTUIView implements StateTUIView {
         // Render game board and color legend using the dedicated class
         CircularGameBoardTUIView.renderGameBoard(buffer, gameSnapshot, screenWidth, maxY);
         CircularGameBoardTUIView.renderColorLegend(buffer, gameSnapshot, screenWidth, maxY);
+    }
+
+    private String renderCompactEnemyShipFromData(PlayerShipData shipData) {
+        StringBuilder sb = new StringBuilder();
+        sb.append(String.format("  Credits: %d, Astronauts: %d\n", shipData.getCredit(), shipData.getNumAstronaut()));
+        sb.append(String.format("  Exposed Connectors: %d", shipData.getExposedConnectors()));
+        return sb.toString();
     }
 
     private void renderActivationMessage(TUIScreenBuffer buffer, Player player, int currX, int currY){

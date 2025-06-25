@@ -1,33 +1,31 @@
 package org.example.View.TUI.StateViews;
 
-import org.example.AdventureCard.*;
-import org.example.AdventureCard.ExternalAttack.*;
+import java.awt.Point;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+
+import org.example.AdventureCard.Pirates;
+import org.example.Components.BatteryComponent;
 import org.example.Components.Component;
-import org.example.Components.*;
+import org.example.Components.Shield;
 import org.example.DataStructures.MutablePair;
-import org.example.EnumerationType.Direction;
-import org.example.Game;
-import org.example.Network.DTO.*;
+import org.example.Network.DTO.AdventureCardData;
+import org.example.Network.DTO.GameStateSnapshot;
+import org.example.Network.DTO.PlayerShipData;
 import org.example.Player;
-import org.example.States.Pirates.SmallCannonFireState;
 import org.example.View.TUI.AdventureCardViews.PiratesTUIView;
+import org.example.View.TUI.CircularGameBoardTUIView;
 import org.example.View.TUI.ShipTUIView;
 import org.example.View.TUI.TUIRenderer;
 import org.example.View.TUI.TUIScreenBuffer;
-import org.example.View.TUI.CircularGameBoardTUIView;
-
-import java.awt.*;
-import java.util.*;
-import java.util.List;
 
 public class SmallCannonFireStateTUIView implements StateTUIView {
-    private Game game;
     private GameStateSnapshot gameSnapshot;
     private Pirates card;
 
-    public SmallCannonFireStateTUIView(Game game) {
-        this.game = game;
-        this.gameSnapshot = null;
+    public SmallCannonFireStateTUIView() {
+        // Costruttore senza parametri
     }
 
     public void setGameSnapshot(GameStateSnapshot gameSnapshot) {
@@ -36,6 +34,11 @@ public class SmallCannonFireStateTUIView implements StateTUIView {
 
     @Override
     public void render(TUIScreenBuffer buffer, Player player, int startY, int maxHeight) {
+        if (gameSnapshot == null) {
+            System.out.println("ERRORE: GameSnapshot non disponibile per SmallCannonFireStateTUIView");
+            return;
+        }
+
         int currentY = startY + 1;
         int startX = 2;
         int maxY = startY + maxHeight - 5;
@@ -56,19 +59,21 @@ public class SmallCannonFireStateTUIView implements StateTUIView {
         y++;
 
         buffer.writeString(leftCol, y++, "--- Enemy Ships ---", TUIRenderer.COLOR_BRIGHT_RED);
-        List<Player> enemies = game.getPlayers().stream()
-                .filter(p -> !p.getNickname().equals(player.getNickname()))
-                .collect(java.util.stream.Collectors.toList());
-        for (Player enemy : enemies) {
-            if (y >= maxY) break;
-            buffer.writeString(leftCol, y++, enemy.getNickname() + "'s Ship", TUIRenderer.COLOR_YELLOW);
-            ShipTUIView enemyShipView = new ShipTUIView(enemy.getShip());
-            String[] enemyShipArt = enemyShipView.renderCompactEnemyShip(enemy).split("\\r?\\n");
-            for (String line : enemyShipArt) {
+        if (gameSnapshot.getAllPlayersData() != null) {
+            for (Map.Entry<String, PlayerShipData> entry : gameSnapshot.getAllPlayersData().entrySet()) {
+                String nickname = entry.getKey();
+                PlayerShipData playerData = entry.getValue();
+                
+                // Non mostrare la nave del giocatore corrente
+                if (nickname.equals(player.getNickname())) {
+                    continue;
+                }
+                
                 if (y >= maxY) break;
-                buffer.writeString(leftCol, y++, line, TUIRenderer.COLOR_WHITE);
+                buffer.writeString(leftCol, y++, nickname + "'s Ship", TUIRenderer.COLOR_YELLOW);
+                renderCompactEnemyShipFromData(buffer, leftCol, y, maxY, nickname, playerData);
+                y += 4; // Spazio per la nave nemica
             }
-            y++;
         }
 
         buffer.writeString(leftCol, y++, "--- Ship Details ---", TUIRenderer.COLOR_BRIGHT_CYAN);
@@ -83,7 +88,7 @@ public class SmallCannonFireStateTUIView implements StateTUIView {
         int ry = startY + 1;
 
         int cardHeight = 0;
-        if (gameSnapshot != null && gameSnapshot.getPiratesCard() != null) {
+        if (gameSnapshot.getPiratesCard() != null) {
             cardHeight = renderCardFromSnapshot(buffer, rightCol, ry, maxY);
             ry += cardHeight;
         }
@@ -107,12 +112,21 @@ public class SmallCannonFireStateTUIView implements StateTUIView {
         CircularGameBoardTUIView.renderColorLegend(buffer, gameSnapshot, screenWidth, maxY);
     }
 
+    private void renderCompactEnemyShipFromData(TUIScreenBuffer buffer, int x, int y, int maxY, String nickname, PlayerShipData playerData) {
+        if (y >= maxY) return;
+        
+        buffer.writeString(x, y++, "   🚀 " + nickname + " (" + playerData.getPlayerColor() + ")", TUIRenderer.COLOR_WHITE);
+        buffer.writeString(x, y++, "      💰 Credits: " + playerData.getCredit(), TUIRenderer.COLOR_WHITE);
+        buffer.writeString(x, y++, "      👨‍🚀 Astronauts: " + playerData.getNumAstronaut(), TUIRenderer.COLOR_WHITE);
+        buffer.writeString(x, y++, "      🔌 Exposed Connectors: " + playerData.getExposedConnectors(), TUIRenderer.COLOR_WHITE);
+    }
+
     private String getStatusMessage(Player player) {
         if (gameSnapshot.getChooseShipPart()) {
             return "🔧 Choose which ship part to keep after component destruction!";
         }
 
-        String currentPlayer = gameSnapshot.getCurrentPlayer().getNickname();
+        String currentPlayer = gameSnapshot.getCurrentPlayer() != null ? gameSnapshot.getCurrentPlayer().getNickname() : null;
         String terminalPlayer = player.getNickname();
         if (currentPlayer != null && currentPlayer.equals(terminalPlayer))
             return "🎯 Your turn! Defend against cannon fire or accept the hit!";
@@ -165,8 +179,8 @@ public class SmallCannonFireStateTUIView implements StateTUIView {
         currentY++;
 
         String terminalPlayer = player.getNickname();
-        String currentPlayer = gameSnapshot.getCurrentPlayer().getNickname();
-        if (currentPlayer.equals(terminalPlayer) && diceValue > 0) {
+        String currentPlayer = gameSnapshot.getCurrentPlayer() != null ? gameSnapshot.getCurrentPlayer().getNickname() : null;
+        if (currentPlayer != null && currentPlayer.equals(terminalPlayer) && diceValue > 0) {
             buffer.writeString(startX + 2, currentY++, "🛡️ Defense Options:", TUIRenderer.COLOR_BRIGHT_CYAN);
             List<MutablePair<Component, Point>> shields = player.getShip().getComponentType(Shield.class);
             if (!shields.isEmpty()) {
@@ -193,7 +207,7 @@ public class SmallCannonFireStateTUIView implements StateTUIView {
             currentY++;
         }
 
-        if (gameSnapshot.getChooseShipPart() && currentPlayer.equals(terminalPlayer)) {
+        if (gameSnapshot.getChooseShipPart() && currentPlayer != null && currentPlayer.equals(terminalPlayer)) {
             buffer.writeString(startX + 2, currentY++, "🔧 Component Destroyed! Choose ship part:", TUIRenderer.COLOR_BRIGHT_RED);
             List<List<Point>> shipParts = gameSnapshot.getShipParts();
             if (shipParts != null && !shipParts.isEmpty()) {

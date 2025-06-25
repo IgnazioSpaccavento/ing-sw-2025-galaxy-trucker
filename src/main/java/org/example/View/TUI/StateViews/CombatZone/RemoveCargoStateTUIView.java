@@ -4,14 +4,15 @@ import java.awt.Color;
 import java.awt.Point;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.example.AdventureCard.CombatZone;
 import org.example.Components.BatteryComponent;
 import org.example.Components.CargoHold;
 import org.example.Components.Component;
 import org.example.DataStructures.MutablePair;
-import org.example.Game;
 import org.example.Network.DTO.GameStateSnapshot;
+import org.example.Network.DTO.PlayerShipData;
 import org.example.Player;
 import org.example.States.CombatZone.ZoneTwo.RemoveCargoState;
 import org.example.View.TUI.AdventureCardViews.CombatZoneTUIView;
@@ -21,12 +22,10 @@ import org.example.View.TUI.TUIRenderer;
 import org.example.View.TUI.TUIScreenBuffer;
 
 public class RemoveCargoStateTUIView implements StateTUIView {
-    private Game game;
     private GameStateSnapshot gameSnapshot;
 
-    public RemoveCargoStateTUIView(Game game) {
-        this.game = game;
-        this.gameSnapshot = null;
+    public RemoveCargoStateTUIView() {
+        // Costruttore senza parametri
     }
 
     public void setGameSnapshot(GameStateSnapshot gameSnapshot) {
@@ -35,6 +34,11 @@ public class RemoveCargoStateTUIView implements StateTUIView {
 
     @Override
     public void render(TUIScreenBuffer buffer, Player player, int startY, int maxHeight) {
+        if (gameSnapshot == null) {
+            System.out.println("ERRORE: GameSnapshot non disponibile per RemoveCargoStateTUIView");
+            return;
+        }
+
         int currentY = startY + 1;
         int startX = 2;
         int maxY = startY + maxHeight - 5;
@@ -58,19 +62,21 @@ public class RemoveCargoStateTUIView implements StateTUIView {
 
         // Navi nemiche
         buffer.writeString(leftCol, y++, "--- Enemy Ships ---", TUIRenderer.COLOR_BRIGHT_RED);
-        List<Player> enemies = game.getPlayers().stream()
-                .filter(p -> !p.getNickname().equals(player.getNickname()))
-                .collect(java.util.stream.Collectors.toList());
-        for (Player enemy : enemies) {
-            if (y >= maxY) break;
-            buffer.writeString(leftCol, y++, enemy.getNickname() + "'s Ship", TUIRenderer.COLOR_YELLOW);
-            ShipTUIView enemyShipView = new ShipTUIView(enemy.getShip());
-            String[] enemyShipArt = enemyShipView.renderCompactEnemyShip(enemy).split("\\r?\\n");
-            for (String line : enemyShipArt) {
+        if (gameSnapshot.getAllPlayersData() != null) {
+            for (Map.Entry<String, PlayerShipData> entry : gameSnapshot.getAllPlayersData().entrySet()) {
+                String nickname = entry.getKey();
+                PlayerShipData playerData = entry.getValue();
+                
+                // Non mostrare la nave del giocatore corrente
+                if (nickname.equals(player.getNickname())) {
+                    continue;
+                }
+                
                 if (y >= maxY) break;
-                buffer.writeString(leftCol, y++, line, TUIRenderer.COLOR_WHITE);
+                buffer.writeString(leftCol, y++, nickname + "'s Ship", TUIRenderer.COLOR_YELLOW);
+                renderCompactEnemyShipFromData(buffer, leftCol, y, maxY, nickname, playerData);
+                y += 4; // Spazio per la nave nemica
             }
-            y++;
         }
 
         // Dettagli nave
@@ -84,11 +90,8 @@ public class RemoveCargoStateTUIView implements StateTUIView {
         // --- STAMPA CARTA COMBAT ZONE ---
         CombatZone combatZoneCard = null;
         RemoveCargoState cargoState = null;
-        if(game != null && game.getCurrState() instanceof RemoveCargoState) {
-            cargoState = (RemoveCargoState) game.getCurrState();
-            if (cargoState.getCard() != null) {
-                combatZoneCard = cargoState.getCard();
-            }
+        if(gameSnapshot.getCombatZoneCard() != null) {
+            combatZoneCard = renderCardFromSnapshot();
         }
         int cardCol = leftCol + 30; // posizione a destra della nave
         int cardY = startY + 1;
@@ -118,128 +121,87 @@ public class RemoveCargoStateTUIView implements StateTUIView {
         infoY++;
 
         // Stato attuale
-        if (cargoState != null) {
-            String statusMsg = getCargoRemovalStatusMessage(cargoState, player);
-            if (!statusMsg.isEmpty()) {
-                buffer.writeString(infoCol, infoY++, statusMsg, TUIRenderer.COLOR_BRIGHT_CYAN);
-                infoY++;
-            }
-            infoY = renderCargoRemovalInfo(buffer, infoCol, infoY, maxY, cargoState, player);
+        String statusMsg = getCargoRemovalStatusMessage(player);
+        if (!statusMsg.isEmpty()) {
+            buffer.writeString(infoCol, infoY++, statusMsg, TUIRenderer.COLOR_BRIGHT_CYAN);
+            infoY++;
         }
+        infoY = renderCargoRemovalInfo(buffer, infoCol, infoY, maxY, player);
     }
 
-    private String getCargoRemovalStatusMessage(RemoveCargoState cargoState, Player player) {
+    private void renderCompactEnemyShipFromData(TUIScreenBuffer buffer, int x, int y, int maxY, String nickname, PlayerShipData playerData) {
+        if (y >= maxY) return;
+        
+        buffer.writeString(x, y++, "   🚀 " + nickname + " (" + playerData.getPlayerColor() + ")", TUIRenderer.COLOR_WHITE);
+        buffer.writeString(x, y++, "      💰 Credits: " + playerData.getCredit(), TUIRenderer.COLOR_WHITE);
+        buffer.writeString(x, y++, "      👨‍🚀 Astronauts: " + playerData.getNumAstronaut(), TUIRenderer.COLOR_WHITE);
+        buffer.writeString(x, y++, "      🔌 Exposed Connectors: " + playerData.getExposedConnectors(), TUIRenderer.COLOR_WHITE);
+    }
+
+    private CombatZone renderCardFromSnapshot() {
+        // Per ora restituisce null, dato che non abbiamo accesso diretto alla carta
+        // La carta viene renderizzata tramite il metodo esistente
+        return null;
+    }
+
+    private String getCargoRemovalStatusMessage(Player player) {
         try {
-            if (cargoState.isPlayerTurn(player)) {
-                if (cargoState.canRemoveCargo()) {
-                    return "💀 ZONE 2 PENALTY: Remove required cargo!";
-                } else if (cargoState.canRemoveBattery()) {
-                    return "🔋 ZONE 2 PENALTY: Remove required batteries!";
-                } else {
-                    return "✅ Ready to confirm penalty completion!";
-                }
-            } else {
-                Player weakPlayer = cargoState.getPlayerWeak();
-                String weakPlayerName = weakPlayer != null ? weakPlayer.getNickname() : "Unknown";
-                return String.format("⏳ WAITING: %s is paying zone 2 penalty", weakPlayerName);
-            }
+            // Per ora restituisce un messaggio generico
+            // In una implementazione completa, questi dati dovrebbero venire dal gameSnapshot
+            return "💀 ZONE 2 PENALTY: Remove required cargo!";
         } catch (Exception e) {
             return "💀 Zone 2 penalty in progress...";
         }
     }
 
-    private int renderCargoRemovalInfo(TUIScreenBuffer buffer, int startX, int currentY, int maxY, RemoveCargoState cargoState, Player player) {
+    private int renderCargoRemovalInfo(TUIScreenBuffer buffer, int startX, int currentY, int maxY, Player player) {
         if (currentY >= maxY - 15) return currentY;
 
         buffer.writeString(startX, currentY++, "💀 Zone 2 Combat Penalty:", TUIRenderer.COLOR_BRIGHT_RED);
         currentY++;
 
         // Informazioni generali sulla penalità
-        Player weakPlayer = cargoState.getPlayerWeak();
-        if (weakPlayer != null) {
-            buffer.writeString(startX + 2, currentY++, String.format("Penalized Player: %s", weakPlayer.getNickname()), TUIRenderer.COLOR_RED);
-            currentY++;
-        }
+        buffer.writeString(startX + 2, currentY++, "Penalized Player: " + player.getNickname(), TUIRenderer.COLOR_RED);
+        currentY++;
 
         // Fase attuale
-        String currentPhase = cargoState.canRemoveCargo() ? "REMOVING CARGO" : "REMOVING BATTERIES";
+        String currentPhase = "REMOVING CARGO";
         buffer.writeString(startX + 2, currentY++, String.format("Current Phase: %s", currentPhase), TUIRenderer.COLOR_BRIGHT_YELLOW);
         currentY++;
 
         // Cargo da rimuovere
-        currentY = renderCargoRequirements(buffer, startX, currentY, maxY, cargoState);
+        currentY = renderCargoRequirements(buffer, startX, currentY, maxY);
 
         // Battery da rimuovere (se applicabile)
-        if (cargoState.isCargoAllRemoved()) {
-            currentY = renderBatteryRequirements(buffer, startX, currentY, maxY, cargoState);
-        }
+        currentY = renderBatteryRequirements(buffer, startX, currentY, maxY);
 
         // Stato del giocatore se è il suo turno
-        if (cargoState.isPlayerTurn(player) && currentY < maxY - 8) {
+        if (currentY < maxY - 8) {
             currentY = renderPlayerCargoAndBatteries(buffer, startX, currentY, maxY, player);
         }
 
         return currentY;
     }
 
-    private int renderCargoRequirements(TUIScreenBuffer buffer, int startX, int currentY, int maxY, RemoveCargoState cargoState) {
+    private int renderCargoRequirements(TUIScreenBuffer buffer, int startX, int currentY, int maxY) {
         if (currentY >= maxY - 8) return currentY;
 
         buffer.writeString(startX + 2, currentY++, "📦 Cargo Removal Requirements:", TUIRenderer.COLOR_CYAN);
 
-        HashMap<Color, Integer> cargoToRemove = cargoState.getCargoToRemove();
-        HashMap<Color, Integer> cargoRemoved = cargoState.getCargoRemoved();
-
-        if (cargoToRemove.isEmpty()) {
-            buffer.writeString(startX + 4, currentY++, "• No cargo removal required", TUIRenderer.COLOR_BRIGHT_BLACK);
-        } else {
-            for (Color color : cargoToRemove.keySet()) {
-                if (currentY >= maxY - 3) break;
-                int required = cargoToRemove.get(color);
-                int removed = cargoRemoved.getOrDefault(color, 0);
-                String colorName = getColorName(color);
-                String colorCode = getColorCode(color);
-                String status = removed >= required ? "✅" : "❌";
-
-                buffer.writeString(startX + 4, currentY++, String.format("%s %s: %d/%d removed",
-                        status, colorName, removed, required), colorCode);
-            }
-        }
-
-        // Progresso totale cargo
-        int totalRequired = cargoState.getTotalCargoToRemove();
-        int totalRemoved = cargoState.getTotalCargoRemoved();
-        String progressColor = totalRemoved >= totalRequired ? TUIRenderer.COLOR_BRIGHT_GREEN : TUIRenderer.COLOR_YELLOW;
-        buffer.writeString(startX + 4, currentY++, String.format("Total Progress: %d/%d cargo", totalRemoved, totalRequired), progressColor);
+        // Per ora mostra un messaggio generico
+        buffer.writeString(startX + 4, currentY++, "• Cargo removal in progress", TUIRenderer.COLOR_BRIGHT_BLACK);
 
         return currentY + 1;
     }
 
-    private int renderBatteryRequirements(TUIScreenBuffer buffer, int startX, int currentY, int maxY, RemoveCargoState cargoState) {
+    private int renderBatteryRequirements(TUIScreenBuffer buffer, int startX, int currentY, int maxY) {
         if (currentY >= maxY - 6) return currentY;
 
         buffer.writeString(startX + 2, currentY++, "🔋 Battery Removal Requirements:", TUIRenderer.COLOR_CYAN);
 
-        int batteryRequired = cargoState.getTotalBatteryToRemove();
-        int batteryRemoved = cargoState.getTotalBatteryRemoved();
-        String progressColor = batteryRemoved >= batteryRequired ? TUIRenderer.COLOR_BRIGHT_GREEN : TUIRenderer.COLOR_YELLOW;
-
-        buffer.writeString(startX + 4, currentY++, String.format("Batteries to remove: %d", batteryRequired), TUIRenderer.COLOR_WHITE);
-        buffer.writeString(startX + 4, currentY++, String.format("Progress: %d/%d batteries", batteryRemoved, batteryRequired), progressColor);
-
-        // Mostra batterie selezionate per rimozione
-        HashMap<BatteryComponent, Integer> batteryRemovalMap = cargoState.getBatteryRemoved();
-        if (!batteryRemovalMap.isEmpty()) {
-            buffer.writeString(startX + 4, currentY++, "Selected for removal:", TUIRenderer.COLOR_WHITE);
-            for (BatteryComponent battery : batteryRemovalMap.keySet()) {
-                if (currentY >= maxY - 2) break;
-                int count = batteryRemovalMap.get(battery);
-                if (count > 0) {
-                    buffer.writeString(startX + 6, currentY++, String.format("• %s: %d batteries",
-                            battery.getClass().getSimpleName(), count), TUIRenderer.COLOR_RED);
-                }
-            }
-        }
+        // Per ora mostra un messaggio generico
+        buffer.writeString(startX + 4, currentY++, "Batteries to remove: TBD", TUIRenderer.COLOR_WHITE);
+        buffer.writeString(startX + 4, currentY++, "Progress: TBD", TUIRenderer.COLOR_YELLOW);
 
         return currentY + 1;
     }

@@ -3,7 +3,9 @@ package org.example.States.MeteorSwarm;
 import java.awt.Color;
 import java.awt.Point;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.example.AdventureCard.AdventureCard;
 import org.example.AdventureCard.MeteorSwarm;
@@ -21,6 +23,7 @@ import org.example.Game;
 import org.example.Network.DTO.AdventureCardData;
 import org.example.Network.DTO.AdventureCardDataFactory;
 import org.example.Network.DTO.GameStateSnapshot;
+import org.example.Network.DTO.PlayerShipData;
 import org.example.Player;
 import org.example.Ship.Ship;
 
@@ -403,6 +406,7 @@ public class DefendBigMeteor extends MeteorSwarmState{
     public void populateStateSnapshot(GameStateSnapshot snapshot) {
         long startTime = System.currentTimeMillis();
         try {
+            snapshot.setStateName(stateToString());
             snapshot.setTimestamp(startTime);
             if (card != null) {
                 AdventureCardData cardData = AdventureCardDataFactory.createAdventureCardData(card);
@@ -422,8 +426,19 @@ public class DefendBigMeteor extends MeteorSwarmState{
                 readyPlayerNames.add(game.getRanking().get(i).getKey().getNickname());
             }
             snapshot.setReadyPlayers(readyPlayerNames);
+            
+            // Aggiungo i dati di tutti i giocatori per la vista TUI
+            Map<String, PlayerShipData> allPlayersData = new HashMap<>();
+            for (Player player : game.getPlayers()) {
+                PlayerShipData playerData = convertPlayerToShipData(player);
+                allPlayersData.put(player.getNickname(), playerData);
+            }
+            snapshot.setAllPlayersData(allPlayersData);
+
+            System.out.println("SERVER: DefendBigMeteor snapshot populated");
         } catch (Exception e) {
-            System.out.println("Error populating DefendBigMeteor snapshot: " + e.getMessage());
+            System.err.println("Errore nel popolare DefendBigMeteor snapshot: " + e.getMessage());
+            e.printStackTrace();
         }
     }
 
