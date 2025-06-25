@@ -19,8 +19,8 @@ import org.example.DataStructures.MutablePair;
 import org.example.EnumerationType.ConnectionType;
 import org.example.Game;
 import org.example.Network.DTO.AdventureCardData;
-import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Network.DTO.AdventureCardDataFactory;
+import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Player;
 
 public class DeclareCannonPowerState extends SmugglersState {
@@ -205,15 +205,14 @@ public class DeclareCannonPowerState extends SmugglersState {
 
     @Override
     public void populateStateSnapshot(GameStateSnapshot snapshot) {
+        snapshot.setStateName(stateToString());
         long startTime = System.currentTimeMillis();
         try {
             snapshot.setTimestamp(startTime);
-
             Player currentPlayerObj = getCurrentPlayerObject();
             if (currentPlayerObj != null) {
                 snapshot.setLastActionPlayer(currentPlayerObj.getNickname());
             }
-
             if (card != null) {
                 AdventureCardData cardData = AdventureCardDataFactory.createAdventureCardData(card);
                 cardData.getCardSpecificData().put("currentCannonPower", this.cannonPower);
@@ -223,11 +222,7 @@ public class DeclareCannonPowerState extends SmugglersState {
             snapshot.setCurrentPlayer(game.getRanking().get(currentPlayer).getKey());
             snapshot.setRanking(game.getRanking());
             snapshot.setCurrentPlayerIndex(currentPlayer);
-
-
-            long endTime = System.currentTimeMillis();
-            System.out.println("SERVER: DeclareCannonPowerState snapshot populated in " + (endTime - startTime) + "ms");
-
+            System.out.println("SERVER: DeclareCannonPowerState snapshot populated");
         } catch (Exception e) {
             System.err.println("Errore nel popolare DeclareCannonPowerState snapshot: " + e.getMessage());
             e.printStackTrace();

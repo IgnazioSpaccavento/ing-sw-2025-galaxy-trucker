@@ -14,8 +14,8 @@ import org.example.Components.DoubleCannon;
 import org.example.Components.DoubleEngine;
 import org.example.Game;
 import org.example.Network.DTO.AdventureCardData;
-import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Network.DTO.AdventureCardDataFactory;
+import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Player;
 
 public class ChooseToAttackState extends SmugglersState {
@@ -74,18 +74,15 @@ public class ChooseToAttackState extends SmugglersState {
 
     @Override
     public void populateStateSnapshot(GameStateSnapshot snapshot) {
+        snapshot.setStateName(stateToString());
         long startTime = System.currentTimeMillis();
         try {
             snapshot.setTimestamp(startTime);
-
             if (card != null) {
                 AdventureCardData cardData = AdventureCardDataFactory.createAdventureCardData(card);
                 snapshot.setSmugglersCard(cardData);
             }
-
-            long endTime = System.currentTimeMillis();
-            System.out.println("SERVER: ChooseToAttackState snapshot populated in " + (endTime - startTime) + "ms");
-
+            System.out.println("SERVER: ChooseToAttackState snapshot populated");
         } catch (Exception e) {
             System.err.println("Errore nel popolare ChooseToAttackState snapshot: " + e.getMessage());
             e.printStackTrace();

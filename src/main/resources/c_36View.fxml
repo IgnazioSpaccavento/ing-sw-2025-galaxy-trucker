@@ -25,6 +25,8 @@
                         <Image url="@images/c_36.jpg" />
                     </image>
                 </ImageView>
+                <!-- Message label -->
+                <Label fx:id="messageLabel" text="Select cannons to use. For double cannons, select a battery." style="-fx-font-size: 16px; -fx-text-fill: white; -fx-font-weight: bold;" />
             </VBox>
 
             <!-- Bottom section with ships -->

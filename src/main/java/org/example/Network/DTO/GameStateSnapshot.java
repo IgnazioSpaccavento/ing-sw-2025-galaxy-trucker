@@ -1,16 +1,16 @@
 package org.example.Network.DTO;
 
+import java.awt.Color;
+import java.awt.Point;
+import java.io.Serializable;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
 import org.example.DataStructures.MutablePair;
 import org.example.Network.DTO.Component.ComponentData;
 import org.example.Player;
-
-import java.awt.*;
-import java.io.Serializable;
-import java.util.Map;
-import java.util.HashMap;
-import java.util.List;
-import java.util.ArrayList;
-import java.awt.Point;
 
 public class GameStateSnapshot implements Serializable {
     private static final long serialVersionUID = 1L;
@@ -336,8 +336,9 @@ public class GameStateSnapshot implements Serializable {
     public AdventureCardData getSmugglersCard() {
         return smugglersCard;
     }
-    public void setSmugglersCard(AdventureCardData smugglersCard) {
-        this.smugglersCard = smugglersCard;
+
+    public void setSmugglersCard(AdventureCardData card) {
+        this.smugglersCard = card;
     }
 
     public AdventureCardData getPlanetsCard() {
