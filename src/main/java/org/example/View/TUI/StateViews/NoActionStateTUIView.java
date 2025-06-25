@@ -101,7 +101,7 @@ public class NoActionStateTUIView implements StateTUIView {
 
     @Override
     public String getStateTitle() {
-        return "⏸️ NO ACTION - Waiting for other players ⏸️";
+        return "⏸️  NO ACTION - Waiting for other players ⏸️";
     }
 
     public String renderInstructions() {

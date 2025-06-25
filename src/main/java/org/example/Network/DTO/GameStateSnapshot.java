@@ -76,11 +76,11 @@ public class GameStateSnapshot implements Serializable {
 
     private String weakPlayer;
     private int dices;
-    private boolean chooseShipPart;
+    private Boolean chooseShipPart;
     private List<List<Point>> shipParts;
     private int currentCannonFireDirection;
     private int currentCannonFireDimension;
-    private boolean canUseShield;
+    private List<Integer> canUseShield;
     private boolean needsDiceThrow;
     private boolean isPlayerTurn;
 
@@ -577,16 +577,16 @@ public class GameStateSnapshot implements Serializable {
     public void setWeakPlayer(String weakPlayer) { this.weakPlayer = weakPlayer; }
     public int getDices() { return dices; }
     public void setDices(Integer dices) { this.dices = dices; }
-    public boolean getChooseShipPart() { return chooseShipPart; }
-    public void setChooseShipPart(boolean chooseShipPart) { this.chooseShipPart = chooseShipPart; }
+    public Boolean getChooseShipPart() { return chooseShipPart; }
+    public void setChooseShipPart(Boolean chooseShipPart) { this.chooseShipPart = chooseShipPart; }
     public List<List<Point>> getShipParts() { return shipParts; }
     public void setShipParts(List<List<Point>> shipParts) { this.shipParts = shipParts; }
     public int getCurrentCannonFireDirection() { return currentCannonFireDirection; }
     public void setCurrentCannonFireDirection(int dir) { this.currentCannonFireDirection = dir; }
     public int getCurrentCannonFireDimension() { return currentCannonFireDimension; }
     public void setCurrentCannonFireDimension(int dim) { this.currentCannonFireDimension = dim; }
-    public boolean getCanUseShield() { return canUseShield; }
-    public void setCanUseShield(boolean canUseShield) { this.canUseShield = canUseShield; }
+    public List<Integer> getCanUseShield() { return canUseShield; }
+    public void setCanUseShield(List<Integer> canUseShield) { this.canUseShield = canUseShield; }
     public boolean getNeedsDiceThrow() { return needsDiceThrow; }
     public void setNeedsDiceThrow(boolean needsDiceThrow) { this.needsDiceThrow = needsDiceThrow; }
     public boolean getIsPlayerTurn() { return isPlayerTurn; }
@@ -640,4 +640,14 @@ public class GameStateSnapshot implements Serializable {
 
     public List<String> getBeautifulShipPlayers() { return beautifulShipPlayers; }
     public void setBeautifulShipPlayers(List<String> beautifulShipPlayers) { this.beautifulShipPlayers = beautifulShipPlayers != null ? beautifulShipPlayers : new ArrayList<>(); }
+
+    private List<Boolean> listChooseShipPart;
+    private List<List<List<Point>>> shipPartList;
+    public void setChooseShipPartList(List<Boolean> listChooseShipPart){
+        this.listChooseShipPart = listChooseShipPart;
+    }
+    public List<Boolean> getListChooseShipPart(){return this.listChooseShipPart;}
+    public void setShipPartsList(List<List<List<Point>>> shipPartList){this.shipPartList = shipPartList;}
+    public List<List<List<Point>>> getShipPartList(){return this.shipPartList;}
+
 }

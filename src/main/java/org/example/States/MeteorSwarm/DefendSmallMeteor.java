@@ -29,23 +29,30 @@ public class DefendSmallMeteor extends MeteorSwarmState {
     private int diceResult;
     private int variable;
     private final MeteorSwarm card;
-    private List<List<Point>> shipPart;
-    private boolean chooseShipPart = false;
+    private List<List<List<Point>>> shipPart = new ArrayList<>();
+    private List<Boolean> chooseShipPart = new ArrayList<>();
+    private boolean dicesThrown = false;
 
     public DefendSmallMeteor(Game game, Direction direction, MeteorSwarm card){
         super(game);
         this.direction = direction;
         this.card = card;
+        for(int i = 0; i < game.getNumPlayers(); i++)
+            chooseShipPart.add(false);
+        for(int i = 0; i < game.getNumPlayers(); i++)
+            shipPart.add(i, null);
     }
 
     @Override
     public void ready(Player player) {
         int playerIndex = game.getPlayerIndex(player);
+        if(!dicesThrown)
+            throw new IllegalStateException("Throw the dices first!");
         if(getReady().get(playerIndex) == 1)
             throw new IllegalStateException("Already ready!");
-        if (chooseShipPart) {
+        if (chooseShipPart.get(game.getPlayerIndex(player)))
             throw new IllegalStateException("You have to choose a part of the ship now!");
-        }
+
 
         game.processPlayerAction(player.getNickname(), "readyDefense", () -> {
             setReady(playerIndex);
@@ -59,16 +66,18 @@ public class DefendSmallMeteor extends MeteorSwarmState {
                     Player currentPlayer = game.getRanking().get(i).getKey();
                     if(getDefended(i) != 1){
                         if(direction.getDirection() % 2 == 0) {
-                            shipPart = currentPlayer.getShip().loseComponent(variable, diceResult);
-                            if (shipPart != null) {
-                                chooseShipPart = true;
+                            List<List<Point>> broken = currentPlayer.getShip().loseComponent(variable, diceResult);
+                            shipPart.set(i, broken);
+                            if (broken != null) {
+                                chooseShipPart.add(i, true);
                                 game.fireTuiMessage(currentPlayer.getNickname() + " you have to choose a part of the ship!");
                             }
                         }
                         else {
-                            shipPart = currentPlayer.getShip().loseComponent(diceResult, variable);
-                            if (shipPart != null) {
-                                chooseShipPart = true;
+                            List<List<Point>> broken = currentPlayer.getShip().loseComponent(diceResult, variable);
+                            shipPart.set(i, broken);
+                            if (broken != null) {
+                                chooseShipPart.add(i, true);
                                 game.fireTuiMessage(currentPlayer.getNickname() + " you have to choose a part of the ship!");
                             }
                         }
@@ -85,12 +94,14 @@ public class DefendSmallMeteor extends MeteorSwarmState {
     @Override
     public void pass(Player player) {
         int playerIndex = game.getPlayerIndex(player);
+        if(!dicesThrown)
+            throw new IllegalStateException("Throw the dices first");
         if(getReady().get(playerIndex) == 1)
-            throw new IllegalStateException("Not your time to choose!");
-
-        if (chooseShipPart) {
+            throw new IllegalStateException("You are already ready!");
+        if (chooseShipPart.get(game.getPlayerIndex(player)))
             throw new IllegalStateException("You have to choose a part of the ship now!");
-        }
+        if(getDefended().get(playerIndex) != 2)
+            throw new IllegalStateException("Not your time to choose!");
 
         game.processPlayerAction(player.getNickname(), "takeMeteorDamage", () -> {
             BatteryComponent usedComponent = getUsedComponent(player);
@@ -111,12 +122,14 @@ public class DefendSmallMeteor extends MeteorSwarmState {
 
     @Override
     public void choosePartShip(Player player, int choice) {
-        if (!chooseShipPart) {
+        int playerIndex = game.getPlayerIndex(player);
+        if(!dicesThrown)
+            throw new IllegalStateException("Throw the dices first");
+        if (!chooseShipPart.get(playerIndex))
             throw new IllegalStateException("Not the time to choose ship part!");
-        }
 
         game.processPlayerAction(player.getNickname(), "chooseShipPart", () -> {
-            chooseShipPart = false;
+            chooseShipPart.set(playerIndex, false);
             shipPart = null;
 
             game.fireTuiMessage(player.getNickname() + " chose which part of the ship to sacrifice to the meteor.");
@@ -132,10 +145,10 @@ public class DefendSmallMeteor extends MeteorSwarmState {
         int playerIndex = game.getPlayerIndex(player);
         if(getReady().get(playerIndex) == 1)
             throw new IllegalStateException("Not your time to choose!");
-
-        if (chooseShipPart) {
+        if(!dicesThrown)
+            throw new IllegalStateException("Throw the dices first");
+        if (chooseShipPart.get(playerIndex))
             throw new IllegalStateException("You have to choose a part of the ship now!");
-        }
 
         game.processPlayerAction(player.getNickname(), "activateShield", () -> {
             setUsedComponent(player, batteryComponent);
@@ -152,11 +165,6 @@ public class DefendSmallMeteor extends MeteorSwarmState {
     }
 
     public void start(){
-        setDiceResult();
-
-        Point diceResultPoint = getDiceResult();
-        this.diceResult = diceResultPoint.x + diceResultPoint.y;
-
         initDefended();
         initReady();
         initUsedComponent();
@@ -177,7 +185,6 @@ public class DefendSmallMeteor extends MeteorSwarmState {
                             Component component = ship.getComponent(j, diceResult);
                             if (component.getFront().equals(SMOOTH)) {
                                 setDefended(i, 1);
-//                                setReady(i);
                                 defended = true;
                                 break;
                             }
@@ -195,20 +202,18 @@ public class DefendSmallMeteor extends MeteorSwarmState {
                             }
                             if(!defended){
                                 setDefended(i, 0);
-//                                setReady(i);
-                                shipPart = ship.loseComponent(variable, diceResult);
+                                shipPart.set(i, ship.loseComponent(variable, diceResult));
                                 if (shipPart != null) {
-                                    chooseShipPart = true;
+                                    chooseShipPart.set(i, true);
                                     game.fireTuiMessage("You have to choose a part of the ship!");
                                 }
                             }
                         }
                         else{
                             setDefended(i, 0);
-//                            setReady(i);
-                            shipPart = ship.loseComponent(variable, diceResult);
+                            shipPart.set(i, ship.loseComponent(variable, diceResult));
                             if (shipPart != null) {
-                                chooseShipPart = true;
+                                chooseShipPart.set(i, true);
                                 game.fireTuiMessage("You have to choose a part of the ship!");
                             }
                         }
@@ -222,7 +227,6 @@ public class DefendSmallMeteor extends MeteorSwarmState {
                             Component component = ship.getComponent(diceResult, j);
                             if (component.getRight().equals(SMOOTH)){
                                 setDefended(i, 1);
-//                                setReady(i);
                                 defended = true;
                                 break;
                             }
@@ -240,20 +244,18 @@ public class DefendSmallMeteor extends MeteorSwarmState {
                             }
                             if(!defended){
                                 setDefended(i, 0);
-//                                setReady(i);
-                                shipPart = ship.loseComponent(diceResult, variable);
+                                shipPart.set(i, ship.loseComponent(diceResult, variable));
                                 if (shipPart != null) {
-                                    chooseShipPart = true;
+                                    chooseShipPart.set(i, true);
                                     game.fireTuiMessage("You have to choose a part of the ship!");
                                 }
                             }
                         }
                         else{
                             setDefended(i, 0);
-//                            setReady(i);
-                            shipPart = ship.loseComponent(diceResult, variable);
+                            shipPart.set(i, ship.loseComponent(diceResult, variable));
                             if (shipPart != null) {
-                                chooseShipPart = true;
+                                chooseShipPart.set(i, true);
                                 game.fireTuiMessage("You have to choose a part of the ship!");
                             }
                         }
@@ -267,7 +269,6 @@ public class DefendSmallMeteor extends MeteorSwarmState {
                             Component component = ship.getComponent(j, diceResult);
                             if (component.getBack().equals(SMOOTH)){
                                 setDefended(i, 1);
-//                                setReady(i);
                                 defended = true;
                                 break;
                             }
@@ -285,24 +286,23 @@ public class DefendSmallMeteor extends MeteorSwarmState {
                             }
                             if(!defended){
                                 setDefended(i, 0);
-//                                setReady(i);
-                                shipPart = ship.loseComponent(variable, diceResult);
+                                shipPart.set(i, ship.loseComponent(variable, diceResult));
                                 if (shipPart != null) {
-                                    chooseShipPart = true;
+                                    chooseShipPart.set(i, true);
                                     game.fireTuiMessage("You have to choose a part of the ship!");
                                 }
                             }
                         }else{
                             setDefended(i, 0);
-//                            setReady(i);
-                            shipPart = ship.loseComponent(variable, diceResult);
+                            shipPart.set(i, ship.loseComponent(variable, diceResult));
                             if (shipPart != null) {
-                                chooseShipPart = true;
+                                chooseShipPart.set(i, true);
                                 game.fireTuiMessage("You have to choose a part of the ship!");
                             }
                         }
                     }
                     break;
+
                 case 3:
                     for(int j = 4; j < 11; j++) {
                         if (ship.getComponent(diceResult, j).getId() != -1 && ship.getComponent(diceResult, j).getId() != -2) {
@@ -310,7 +310,6 @@ public class DefendSmallMeteor extends MeteorSwarmState {
                             Component component = ship.getComponent(diceResult, j);
                             if (component.getLeft() == SMOOTH){
                                 setDefended(i, 1);
-//                                setReady(i);
                                 defended = true;
                                 break;
                             }
@@ -328,19 +327,17 @@ public class DefendSmallMeteor extends MeteorSwarmState {
                             }
                             if(!defended){
                                 setDefended(i, 0);
-//                                setReady(i);
-                                shipPart = ship.loseComponent(diceResult, variable);
+                                shipPart.set(i, ship.loseComponent(diceResult, variable));
                                 if (shipPart != null) {
-                                    chooseShipPart = true;
+                                    chooseShipPart.set(i, true);
                                     game.fireTuiMessage("You have to choose a part of the ship!");
                                 }
                             }
                         }else {
                             setDefended(i, 0);
-//                            setReady(i);
-                            shipPart = ship.loseComponent(diceResult, variable);
+                            shipPart.set(i, ship.loseComponent(diceResult, variable));
                             if (shipPart != null) {
-                                chooseShipPart = true;
+                                chooseShipPart.set(i, true);
                                 game.fireTuiMessage("You have to choose a part of the ship!");
                             }
                         }
@@ -348,6 +345,28 @@ public class DefendSmallMeteor extends MeteorSwarmState {
                     break;
             }
         }
+    }
+
+
+    @Override
+    public void throwDices(Player player){
+        String firstPlayer = game.getRanking().getFirst().getKey().getNickname();
+        if(!allowedToChoose(player, 0))
+            throw new IllegalStateException("Only " + firstPlayer + " can throw the dices");
+        if(dicesThrown)
+            throw new IllegalStateException("Dices already thrown!");
+
+        game.processPlayerAction(player.getNickname(), "dicesThrown", () -> {
+            setDiceResult();
+            Point diceResultPoint = getDiceResult();
+            diceResult = diceResultPoint.x + diceResultPoint.y;
+            dicesThrown = true;
+            start();
+            game.fireTuiMessage(player.getNickname() + " threw the dices");
+            game.notifyAllViews("playerAction", player.getNickname(), "dicesThrown",
+                    player.getNickname() + " threw the dices");
+        });
+
     }
 
     @Override
@@ -364,55 +383,22 @@ public class DefendSmallMeteor extends MeteorSwarmState {
             }
 
             snapshot.setDices(diceResult);
-            snapshot.setChooseShipPart(chooseShipPart);
-            snapshot.setShipParts(shipPart);
-            snapshot.setCanUseShield(hasAvailableShieldDefense());
-            snapshot.setNeedsDiceThrow(false);
+            snapshot.setChooseShipPartList(chooseShipPart);
+            snapshot.setShipPartsList(shipPart);
+            snapshot.setCanUseShield(getDefended());
+            snapshot.setNeedsDiceThrow(!dicesThrown);
+            snapshot.setRanking(game.getRanking());
+            snapshot.setCurrentCannonFireDirection(direction.getDirection());
 
             List<String> readyPlayerNames = new ArrayList<>();
-            String currentPlayerName = null;
-
-            for (int i = 0; i < game.getRanking().size(); i++) {
-                Player player = game.getRanking().get(i).getKey();
-
-                if (i < getReadySize() && getReady().get(i) == 1) {
-                    readyPlayerNames.add(player.getNickname());
-                }
-
-                if (i < getDefended().size() && getDefended().get(i) == 2 &&
-                        (i >= getReadySize() || getReady().get(i) != 1)) {
-                    currentPlayerName = player.getNickname();
-                }
+            for(Integer i : getReady()){
+                readyPlayerNames.add(game.getRanking().get(i).getKey().getNickname());
             }
-
             snapshot.setReadyPlayers(readyPlayerNames);
-            snapshot.setWeakPlayer(currentPlayerName);
-            snapshot.setIsPlayerTurn(currentPlayerName != null);
-            snapshot.setRanking(game.getRanking());
-
         } catch (Exception e) {
             System.err.println("Error populating DefendSmallMeteor snapshot: " + e.getMessage());
             e.printStackTrace();
         }
-    }
-
-    private boolean hasAvailableShieldDefense() {
-        for (int i = 0; i < game.getRanking().size(); i++) {
-            if (i < getDefended().size() && getDefended().get(i) == 2) {
-                Player player = game.getRanking().get(i).getKey();
-                if (getNumBatteries(player.getShip()) > 0) {
-                    List<MutablePair<Component, Point>> shields = player.getShip().getComponentType(Shield.class);
-                    for (MutablePair<Component, Point> shieldPair : shields) {
-                        Shield shield = (Shield) shieldPair.getKey();
-                        if (shield.getDir1() == direction.getDirection() ||
-                                shield.getDir2() == direction.getDirection()) {
-                            return true;
-                        }
-                    }
-                }
-            }
-        }
-        return false;
     }
 
     @Override
@@ -500,7 +486,4 @@ public class DefendSmallMeteor extends MeteorSwarmState {
     public void takeBookedComponent(Player player, int index) {
         throw new IllegalStateException("Wrong State");
     }
-
-    @Override
-    public void throwDices(Player player) {throw new IllegalStateException("Wrong State");}
 }
