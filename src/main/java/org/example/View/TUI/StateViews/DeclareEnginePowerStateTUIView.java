@@ -337,15 +337,15 @@ public class DeclareEnginePowerStateTUIView implements StateTUIView {
 
     public String renderAvailableCommands() {
         return """
-                quit - Exit the game
-                choose battery <battery_name> - Select/deselect battery for engine
-                choose double engine <engine_name> - Select/deselect double engine
-                ready - Lock in your engine configuration
+                choose battery <row> <col>          - Select/deselect battery for engine
+                choose double engine <row> <col>    - Select/deselect double engine
+                ready                               - Finish
+                quit                                - Exit the game
                 """;
     }
 
     @Override
     public String getStateTitle() {
-        return "⚡ DECLARE ENGINE POWER - Set your speed for combat zones! ⚡";
+        return "🚀 DECLARE ENGINE POWER 🚀";
     }
 }

@@ -156,14 +156,14 @@ public class LandStationTUIView implements StateTUIView {
 
     public String renderAvailableCommands() {
         return """
-                quit - Exit the game
-                ready - Land at the station (requires enough astronauts)
-                pass - Skip this station and continue journey
+                pass     - Skip 
+                ready    - Finish
+                quit     - Exit the game
                 """;
     }
 
     @Override
     public String getStateTitle() {
-        return "🏭 LAND STATION - Loot the abandoned station! 🏭";
+        return "🏭 EXPLORE ABANDONED STATION 🏭";
     }
 }

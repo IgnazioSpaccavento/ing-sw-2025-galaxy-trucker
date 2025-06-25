@@ -218,16 +218,16 @@ public class SmallCannonFireStateTUIView implements StateTUIView {
     @Override
     public String renderAvailableCommands() {
         return """
-                quit                        - Exit the game
                 throw dices                 - Roll dice for cannon attack
                 activate <row> <col>        - Use shield (if available)
                 choose ship part <index>    - Choose ship part to keep
-                pass                        - Accept cannon hits
+                pass                        - Skip
+                quit                        - Exit the game
                 """;
     }
 
     @Override
     public String getStateTitle() {
-        return "💥 SMALL CANNON FIRE - Defend from the small cannon fires! 💥";
+        return "💥 SMALL CANNON FIRE 💥";
     }
 }

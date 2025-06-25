@@ -297,14 +297,14 @@ public class DefendBigMeteorTUIView implements StateTUIView {
         return """
                 activate <row> <col>        - Use battery for double cannon defense
                 choose part ship <index>    - Choose ship part to keep
-                pass                        - Don't use battery (take meteor damage)
-                ready                       - Confirm defense choices
+                pass                        - Skip
+                ready                       - Finish
                 quit                        - Exit the game
                 """;
     }
 
     @Override
     public String getStateTitle() {
-        return "☄️ DEFEND BIG METEOR - Major threat incoming! ☄️";
+        return "☄️ DEFEND BIG METEOR ☄️";
     }
 }

@@ -229,6 +229,6 @@ public class PlanetCargoTUIView implements StateTUIView {
 
     @Override
     public String getStateTitle() {
-        return "🌍 PLANET CARGO - Manage your resources! 🌍";
+        return "🌍 LOOT THE PLANET 🌍";
     }
 }

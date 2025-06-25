@@ -330,15 +330,15 @@ public class DefendSmallMeteorTUIView implements StateTUIView {
     public String renderAvailableCommands() {
         return """
                 choose part ship <index>    - Choose which ship part to lose
-                activate <row> <col>        - Activate shield with battery at position
-                pass                        - Take meteor damage (don't use shield)
-                ready                       - Confirm your choice
+                activate <row> <col>        - Activate shield 
+                pass                        - Skip
+                ready                       - Finish
                 quit                        - Exit the game
                 """;
     }
 
     @Override
     public String getStateTitle() {
-        return "☄️ DEFEND SMALL METEOR - Protect your ship! ☄️";
+        return "☄️ DEFEND SMALL METEOR ☄️";
     }
 }

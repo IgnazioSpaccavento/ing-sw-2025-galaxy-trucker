@@ -203,13 +203,13 @@ public class StarDustStateTUIView implements StateTUIView {
 
     public String renderAvailableCommands() {
         return """
-                quit - Exit the game
-                ready - Confirm readiness to continue the journey
+                ready   - Finish
+                quit    - Exit the game
                 """;
     }
 
     @Override
     public String getStateTitle() {
-        return "✨ STAR DUST - Cosmic encounter! ✨";
+        return "✨ STAR DUST ✨";
     }
 }

@@ -146,15 +146,15 @@ public class DefeatSlaversStateTUIView implements StateTUIView {
 
     public String renderAvailableCommands() {
         return """
-                quit - Exit the game
-                remove astronaut <cabin_index> - Remove astronaut from cabin
-                add astronaut <cabin_index> - Add astronaut back to cabin
-                ready - Confirm astronaut losses to slavers
+                remove astronaut <row> <col>    - Remove astronaut from cabin (row, col)
+                add astronaut <row> <col>       - Add astronaut back to cabin (row, col)
+                ready                           - Finish
+                quit                            - Exit the game
                 """;
     }
 
     @Override
     public String getStateTitle() {
-        return "💀 DEFEAT BY SLAVERS - Astronaut losses! 💀";
+        return "💀 DEFEAT BY SLAVERS 💀";
     }
 }

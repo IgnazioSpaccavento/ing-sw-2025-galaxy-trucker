@@ -257,6 +257,6 @@ public class RemoveAstronautStateTUIView implements StateTUIView {
 
     @Override
     public String getStateTitle() {
-        return "👨‍🚀 REMOVE ASTRONAUT - Complete the abandoned ship mission! 👨‍🚀";
+        return "👨‍🚀 REMOVE ASTRONAUT 👨‍🚀";
     }
 }

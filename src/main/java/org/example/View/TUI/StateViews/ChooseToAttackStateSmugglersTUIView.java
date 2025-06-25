@@ -140,14 +140,14 @@ public class ChooseToAttackStateSmugglersTUIView implements StateTUIView {
 
     public String renderAvailableCommands() {
         return """
+                pass    - Skip
+                ready   - Finish
                 quit    - Exit the game
-                pass    - Avoid attack
-                ready   - Attack!
                 """;
     }
 
     @Override
     public String getStateTitle() {
-        return "⚔️ SMUGGLERS ATTACK - Choose to fight or flee! ⚔️";
+        return "⚔️ SMUGGLERS ATTACK ⚔️";
     }
 }

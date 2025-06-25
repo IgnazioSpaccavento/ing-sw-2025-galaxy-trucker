@@ -32,16 +32,42 @@ public class EpidemicState extends GameState {
         if (readyPlayers.contains(player)) {
             throw new IllegalStateException("You're already ready!");
         }
-        readyPlayers.add(player);
-        if (readyPlayers.size() == game.getRanking().size()) {
-            card.nextState();
-        }
+
+        game.processPlayerAction(player.getNickname(), "ready", () -> {
+            readyPlayers.add(player);
+
+            game.fireTuiMessage(player.getNickname() + " finished assessing epidemic damage!");
+            game.notifyAllViews("playerAction", player.getNickname(), "ready",
+                    player.getNickname() + " assessed epidemic damage");
+
+            if (readyPlayers.size() == game.getRanking().size()) {
+                game.fireTuiMessage("All players have assessed the epidemic damage. Continuing journey...");
+                card.nextState();
+            }
+        });
+
+        game.forceSnapshotUpdate(player.getNickname(), "ready");
     }
 
     @Override
     public void populateStateSnapshot(GameStateSnapshot snapshot) {
-        if (snapshot != null && card != null) {
-            snapshot.setEpidemicCard(AdventureCardDataFactory.createAdventureCardData(card));
+        long startTime = System.currentTimeMillis();
+        try {
+            snapshot.setTimestamp(startTime);
+
+            if (card != null) {
+                snapshot.setEpidemicCard(AdventureCardDataFactory.createAdventureCardData(card));
+            }
+
+            List<String> readyPlayerNames = new ArrayList<>();
+            for (Player player : readyPlayers) {
+                readyPlayerNames.add(player.getNickname());
+            }
+            snapshot.setReadyPlayers(readyPlayerNames);
+            snapshot.setRanking(game.getRanking());
+
+        } catch (Exception e) {
+            System.err.println("Error populating EpidemicState snapshot: " + e.getMessage());
         }
     }
 

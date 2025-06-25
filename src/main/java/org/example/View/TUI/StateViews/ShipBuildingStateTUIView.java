@@ -603,7 +603,7 @@ public class ShipBuildingStateTUIView implements StateTUIView {
 
     @Override
     public String getStateTitle() {
-        return "🚀 SHIP CONSTRUCTION - Build your ship! 🚀";
+        return "🚀 BUILD YOUR SHIP 🚀";
     }
 
     public String renderInstructions() {

@@ -184,14 +184,14 @@ public class BigCannonFireStateTUIView implements StateTUIView {
     @Override
     public String renderAvailableCommands() {
         return """
-                quit                        - Exit the game
                 throw dices                 - Roll dice for cannon attack
                 choose part ship <index>    - Choose ship part to keep
+                quit                        - Exit the game
                 """;
     }
 
     @Override
     public String getStateTitle() {
-        return "💥 BIG CANNON FIRE - Defend against the attack! 💥";
+        return "💥 BIG CANNON FIRE 💥";
     }
 }

@@ -346,17 +346,17 @@ public class DefeatSmugglersStateTUIView implements StateTUIView {
 
     public String renderAvailableCommands() {
         return """
-                quit - Exit the game
-                remove cargo <color> <cargohold_index> - Remove cargo from hold as spoils
-                add cargo <color> <cargohold_index> - Add cargo back to hold
-                remove battery <battery_index> - Remove battery unit as spoils
-                choose battery <battery_index> - Restore battery unit
-                ready - Confirm spoils distribution and proceed
+                remove cargo <color> <row> <col>    - Remove cargo from hold
+                add cargo <color> <row> <col>       - Add cargo to hold at (row, col)
+                remove battery <row> <col>          - Remove battery unit as spoils
+                choose battery <row> <col>          - User battery unit (select the same twice to restore)
+                ready                               - Finish
+                quit                                - Exit the game
                 """;
     }
 
     @Override
     public String getStateTitle() {
-        return "🎯 DEFEAT SMUGGLERS - Collect victory spoils! 🎯";
+        return "🎯 DEFEAT SMUGGLERS 🎯";
     }
 }

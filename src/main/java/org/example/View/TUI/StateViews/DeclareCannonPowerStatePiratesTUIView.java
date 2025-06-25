@@ -212,13 +212,13 @@ public class DeclareCannonPowerStatePiratesTUIView implements StateTUIView {
         return """
                 add battery <row> <col>             - Select/deselect battery
                 declare double cannon <row> <col>   - Select/deselect cannon
-                ready                               - Confirm cannon power declaration
+                ready                               - Finish
                 quit                                - Exit the game
                 """;
     }
 
     @Override
     public String getStateTitle() {
-        return "🔫 PIRATES CANNON POWER - Declare your strength! 🔫";
+        return "🔫 PIRATES CANNON POWER 🔫";
     }
 }

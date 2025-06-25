@@ -152,15 +152,15 @@ public class LandPlanetTUIView implements StateTUIView {
 
     public String renderAvailableCommands() {
         return """
-                quit                            - Exit the game
                 choose planet <planet_number>   - Select a planet to land on
-                ready                           - Confirm your planet choice
-                pass                            - Skip planet selection this turn
+                pass                            - Skip 
+                ready                           - Finish
+                quit                            - Exit the game
                 """;
     }
 
     @Override
     public String getStateTitle() {
-        return "🌍 LAND PLANET - Choose your destination! 🌍";
+        return "🌍 LAND ON A PLANET 🌍";
     }
 }

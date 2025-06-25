@@ -139,14 +139,14 @@ public class ChooseToAttackStateSlaversTUIView implements StateTUIView {
 
     public String renderAvailableCommands() {
         return """
+                pass      - Skip
+                ready     - Finish
                 quit      - Exit the game
-                pass      - Avoid fight
-                ready     - Attack the slavers
                 """;
     }
 
     @Override
     public String getStateTitle() {
-        return "⚔️ SLAVERS ENCOUNTER - Choose to fight or flee! ⚔️";
+        return "⚔️ SLAVERS ENCOUNTER ⚔️";
     }
 }

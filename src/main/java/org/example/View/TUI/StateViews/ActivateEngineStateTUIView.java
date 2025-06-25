@@ -172,16 +172,16 @@ public class ActivateEngineStateTUIView implements StateTUIView {
 
     public String renderAvailableCommands() {
         return """
-                quit                              - Exit the game
                 choose double engine <row> <col>  - Choose a double engine and the battery component
                 choose battery <row> <col>        - Choose a battery component
-                ready                             - Activate engines and go straight on
+                ready                             - Finish
+                quit                              - Exit the game
                 """;
     }
 
     @Override
     public String getStateTitle() {
-        return "🚂 ACTIVATE ENGINE - Power up your ship! 🚂";
+        return "🚂 ACTIVATE YOUR ENGINES 🚂";
     }
 
 }

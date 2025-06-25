@@ -137,15 +137,15 @@ public class DeclareCannonPowerStateSmugglersTUIView implements StateTUIView {
 
     public String renderAvailableCommands() {
         return  """
-                quit                                   - Exit the game
                 choose battery <row> <col>             - Select/deselect battery for cannon power
                 declare double cannon <row> <col>      - Select/deselect double cannon
-                ready                                  - Confirm cannon power and fight slavers
+                ready                                  - Finish
+                quit                                   - Exit the game
                 """;
     }
 
     @Override
     public String getStateTitle() {
-        return "🔫 SMUGGLERS CANNON POWER - Declare your strength! 🔫";
+        return "🔫 SMUGGLERS CANNON POWER 🔫";
     }
 }

@@ -290,15 +290,15 @@ public class VictorySmugglersStateTUIView implements StateTUIView {
 
     public String renderAvailableCommands() {
         return """
-                quit - Exit the game
-                add cargo <color> <cargohold_index> - Add smugglers' cargo to hold
-                remove cargo <color> <cargohold_index> - Remove cargo from hold
-                ready - Finish collecting cargo and accept day penalty
+                add cargo <color> <row>           - Add smugglers' cargo to hold
+                remove cargo <color> <row> <col>  - Remove cargo from hold
+                ready                             - Finish
+                quit                              - Exit the game
                 """;
     }
 
     @Override
     public String getStateTitle() {
-        return "🏆 VICTORY SMUGGLERS - Collect your rewards! 🏆";
+        return "🏆 VICTORY SMUGGLERS 🏆";
     }
 }

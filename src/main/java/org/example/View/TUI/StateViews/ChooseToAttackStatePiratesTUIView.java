@@ -142,14 +142,14 @@ public class ChooseToAttackStatePiratesTUIView implements StateTUIView {
     @Override
     public String renderAvailableCommands() {
         return """
-                quit - Exit the game
-                ready - Attack the pirates (gain credits, lose days)
-                pass - Flee from the pirates (avoid battle)
+                pass    - Skip
+                ready   - Finish
+                quit    - Exit the game
                 """;
     }
 
     @Override
     public String getStateTitle() {
-        return "⚔️ PIRATES ATTACK - Choose to fight or flee! ⚔️";
+        return "⚔️ PIRATES ATTACK ⚔️";
     }
 }
