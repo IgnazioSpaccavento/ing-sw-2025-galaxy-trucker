@@ -39,42 +39,40 @@ public class ChooseToAttackStateSmugglersTUIView implements StateTUIView {
         int screenWidth = buffer.getWidth();
 
         // Left:
-        int leftCol = startX;
         int y = currentY;
-        buffer.writeString(leftCol, y++, getStateTitle(), TUIRenderer.COLOR_BRIGHT_YELLOW);
+        buffer.writeString(startX, y++, getStateTitle(), TUIRenderer.COLOR_BRIGHT_YELLOW);
         y++;
-        buffer.writeString(leftCol, y++, player.getNickname() + "'s Ship (You)", TUIRenderer.COLOR_BRIGHT_GREEN);
+        buffer.writeString(startX, y++, player.getNickname() + "'s Ship (You)", TUIRenderer.COLOR_BRIGHT_GREEN);
         ShipTUIView playerShipView = new ShipTUIView(player.getShip());
         String[] playerShipArt = playerShipView.renderShip().split("\\r?\\n");
         for (String line : playerShipArt) {
             if (y >= maxY) break;
-            buffer.writeString(leftCol, y++, line, TUIRenderer.COLOR_WHITE);
+            buffer.writeString(startX, y++, line, TUIRenderer.COLOR_WHITE);
         }
         y++;
 
-        buffer.writeString(leftCol, y++, "--- Enemy Ships ---", TUIRenderer.COLOR_BRIGHT_RED);
+        buffer.writeString(startX, y++, "--- Enemy Ships ---", TUIRenderer.COLOR_BRIGHT_RED);
         List<Player> enemies = game.getPlayers().stream()
                 .filter(p -> !p.getNickname().equals(player.getNickname()))
-                .collect(java.util.stream.Collectors.toList());
+                .toList();
         for (Player enemy : enemies) {
             if (y >= maxY) break;
-            buffer.writeString(leftCol, y++, enemy.getNickname() + "'s Ship", TUIRenderer.COLOR_YELLOW);
+            buffer.writeString(startX, y++, enemy.getNickname() + "'s Ship", TUIRenderer.COLOR_YELLOW);
             ShipTUIView enemyShipView = new ShipTUIView(enemy.getShip());
             String[] enemyShipArt = enemyShipView.renderCompactEnemyShip(enemy).split("\\r?\\n");
             for (String line : enemyShipArt) {
                 if (y >= maxY) break;
-                buffer.writeString(leftCol, y++, line, TUIRenderer.COLOR_WHITE);
+                buffer.writeString(startX, y++, line, TUIRenderer.COLOR_WHITE);
             }
             y++;
         }
 
-        buffer.writeString(leftCol, y++, "--- Ship Details ---", TUIRenderer.COLOR_BRIGHT_CYAN);
+        buffer.writeString(startX, y++, "--- Ship Details ---", TUIRenderer.COLOR_BRIGHT_CYAN);
         String[] details = playerShipView.renderCompactShipDetails().split("\\r?\\n");
         for (String line : details) {
             if (y >= maxY) break;
-            buffer.writeString(leftCol, y++, line, TUIRenderer.COLOR_WHITE);
+            buffer.writeString(startX, y++, line, TUIRenderer.COLOR_WHITE);
         }
-        y++;
 
         int rightCol = screenWidth / 2 + 2;
         int ry = startY + 1;
@@ -99,11 +97,9 @@ public class ChooseToAttackStateSmugglersTUIView implements StateTUIView {
             String statusMsg = getBattleStatusMessage(gameSnapshot, player);
             if (!statusMsg.isEmpty()) {
                 buffer.writeString(rightCol, ry++, statusMsg, TUIRenderer.COLOR_BRIGHT_CYAN);
-                ry++;
             }
         }
 
-        // Render game board and color legend using the dedicated class
         CircularGameBoardTUIView.renderGameBoard(buffer, gameSnapshot, screenWidth, maxY);
         CircularGameBoardTUIView.renderColorLegend(buffer, gameSnapshot, screenWidth, maxY);
     }
@@ -133,12 +129,12 @@ public class ChooseToAttackStateSmugglersTUIView implements StateTUIView {
     }
 
     private String getBattleStatusMessage(GameStateSnapshot gameSnapshot, Player player) {
-        Player currentPlayer = gameSnapshot.getRanking() != null && gameSnapshot.getCurrentPlayerIndex() >= 0 && gameSnapshot.getCurrentPlayerIndex() < gameSnapshot.getRanking().size() ? gameSnapshot.getRanking().get(gameSnapshot.getCurrentPlayerIndex()).getKey() : null;
-
-        if (currentPlayer != null && currentPlayer.equals(player)) {
+        String currentPlayerNick = gameSnapshot.getCurrentPlayer().getNickname();
+        String terminalPlayer = player.getNickname();
+        if (currentPlayerNick != null && !player.getNickname().equals(currentPlayerNick)) {
+            return "⏳ Waiting for " + currentPlayerNick + " to decide whether to attack...";
+        } else if (currentPlayerNick.equals(terminalPlayer)) {
             return "🎯 YOUR TURN: Choose to attack the smugglers or flee!";
-        } else if (currentPlayer != null) {
-            return "⏳ Waiting for " + currentPlayer.getNickname() + " to decide whether to attack...";
         }
         return "";
     }

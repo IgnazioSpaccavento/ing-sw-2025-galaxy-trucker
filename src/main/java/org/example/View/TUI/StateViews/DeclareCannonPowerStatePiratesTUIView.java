@@ -23,7 +23,6 @@ import org.example.View.TUI.CircularGameBoardTUIView;
 public class DeclareCannonPowerStatePiratesTUIView implements StateTUIView {
     private final Game game;
     private GameStateSnapshot gameSnapshot;
-    private Pirates card;
 
     public DeclareCannonPowerStatePiratesTUIView(Game game) {
         this.game = game;
@@ -41,47 +40,46 @@ public class DeclareCannonPowerStatePiratesTUIView implements StateTUIView {
         int maxY = startY + maxHeight - 5;
         int screenWidth = buffer.getWidth();
 
-        int leftCol = startX;
         int y = currentY;
-        buffer.writeString(leftCol, y++, getStateTitle(), TUIRenderer.COLOR_BRIGHT_YELLOW);
+        buffer.writeString(startX, y++, getStateTitle(), TUIRenderer.COLOR_BRIGHT_YELLOW);
         y++;
 
-        buffer.writeString(leftCol, y++, player.getNickname() + "'s Ship (You)", TUIRenderer.COLOR_BRIGHT_GREEN);
+        buffer.writeString(startX, y++, player.getNickname() + "'s Ship (You)", TUIRenderer.COLOR_BRIGHT_GREEN);
         ShipTUIView playerShipView = new ShipTUIView(player.getShip());
         String[] playerShipArt = playerShipView.renderShip().split("\\r?\\n");
         for (String line : playerShipArt) {
             if (y >= maxY) break;
-            buffer.writeString(leftCol, y++, line, TUIRenderer.COLOR_WHITE);
+            buffer.writeString(startX, y++, line, TUIRenderer.COLOR_WHITE);
         }
         y++;
 
-        buffer.writeString(leftCol, y++, "--- Enemy Ships ---", TUIRenderer.COLOR_BRIGHT_RED);
+        buffer.writeString(startX, y++, "--- Enemy Ships ---", TUIRenderer.COLOR_BRIGHT_RED);
         List<Player> enemies = game.getPlayers().stream()
                 .filter(p -> !p.getNickname().equals(player.getNickname()))
-                .collect(java.util.stream.Collectors.toList());
+                .toList();
         for (Player enemy : enemies) {
             if (y >= maxY) break;
-            buffer.writeString(leftCol, y++, enemy.getNickname() + "'s Ship", TUIRenderer.COLOR_YELLOW);
+            buffer.writeString(startX, y++, enemy.getNickname() + "'s Ship", TUIRenderer.COLOR_YELLOW);
             ShipTUIView enemyShipView = new ShipTUIView(enemy.getShip());
             String[] enemyShipArt = enemyShipView.renderCompactEnemyShip(enemy).split("\\r?\\n");
             for (String line : enemyShipArt) {
                 if (y >= maxY) break;
-                buffer.writeString(leftCol, y++, line, TUIRenderer.COLOR_WHITE);
+                buffer.writeString(startX, y++, line, TUIRenderer.COLOR_WHITE);
             }
             y++;
         }
 
-        buffer.writeString(leftCol, y++, "--- Ship Details ---", TUIRenderer.COLOR_BRIGHT_CYAN);
+        buffer.writeString(startX, y++, "--- Ship Details ---", TUIRenderer.COLOR_BRIGHT_CYAN);
         String[] details = playerShipView.renderCompactShipDetails().split("\\r?\\n");
         for (String line : details) {
             if (y >= maxY) break;
-            buffer.writeString(leftCol, y++, line, TUIRenderer.COLOR_WHITE);
+            buffer.writeString(startX, y++, line, TUIRenderer.COLOR_WHITE);
         }
 
         int rightCol = screenWidth / 2 + 2;
         int ry = startY + 1;
 
-        int cardHeight = 0;
+        int cardHeight;
         if (gameSnapshot != null && gameSnapshot.getPiratesCard() != null) {
             cardHeight = renderCardFromSnapshot(buffer, rightCol, ry, maxY);
             ry += cardHeight;
@@ -112,7 +110,7 @@ public class DeclareCannonPowerStatePiratesTUIView implements StateTUIView {
             int enemyPower = gameSnapshot.getEnemyPower();
             int singlePower = player.getShip().getSingleEngineStrength();
             currentCannonPower += singlePower;
-            buffer.writeString(rightCol+4, ry++, String.format("🎯 Cannon Power: (%.1f / %.1f)", currentCannonPower, enemyPower), TUIRenderer.COLOR_BRIGHT_CYAN);
+            buffer.writeString(rightCol+4, ry++, String.format("🎯 Cannon Power: (%.1f / %d)", currentCannonPower, enemyPower), TUIRenderer.COLOR_BRIGHT_CYAN);
             ry++;
             buffer.writeString(rightCol+4, ry++, String.format("🔋 Batteries needed: %d", gameSnapshot.getNeededBatteries()), TUIRenderer.COLOR_BRIGHT_CYAN);
             ry++;
@@ -143,8 +141,6 @@ public class DeclareCannonPowerStatePiratesTUIView implements StateTUIView {
 
             // Available batteries:
             List<MutablePair<Component, Point>> batteries = player.getShip().getComponentType(BatteryComponent.class);
-            List<Integer> usedBatteries;
-            boolean flag = false;
             if (!batteries.isEmpty()) {
                 buffer.writeString(rightCol-4, ry++, "Available batteris:", TUIRenderer.COLOR_CYAN);
                 for (int i = 0; i < batteries.size() && ry < maxY; i++) {
@@ -180,7 +176,6 @@ public class DeclareCannonPowerStatePiratesTUIView implements StateTUIView {
             for (String defeated : gameSnapshot.getDefeatedPlayers()) {
                 buffer.writeString(rightCol + 2, ry++, defeated, TUIRenderer.COLOR_RED);
             }
-            ry++;
         }
 
         // Render game board and color legend using the dedicated class
@@ -192,10 +187,10 @@ public class DeclareCannonPowerStatePiratesTUIView implements StateTUIView {
         AdventureCardData cardData = gameSnapshot.getPiratesCard();
 
         Pirates tempCard = new Pirates(
-                cardData.getCannonStrength() != null ? cardData.getCannonStrength().intValue() : 0,
-                cardData.getCredit() != null ? cardData.getCredit().intValue() : 0,
+                cardData.getCannonStrength() != null ? cardData.getCannonStrength() : 0,
+                cardData.getCredit() != null ? cardData.getCredit() : 0,
                 new ArrayList<>(),
-                cardData.getLostDays() != null ? cardData.getLostDays().intValue() : 0,
+                cardData.getLostDays() != null ? cardData.getLostDays() : 0,
                 cardData.getId(),
                 cardData.getLevel()
         );

@@ -79,6 +79,8 @@ public class ChooseToAttackState extends SlaversState {
             if (card != null) {
                 AdventureCardData cardData = AdventureCardDataFactory.createAdventureCardData(card);
                 snapshot.setSlaversCard(cardData);
+                snapshot.setCurrentPlayer(game.getRanking().get(currentPlayer).getKey());
+
             }
 
             snapshot.setCurrentPlayer(game.getRanking().get(currentPlayer).getKey());
