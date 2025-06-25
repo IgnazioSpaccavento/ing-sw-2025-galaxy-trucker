@@ -192,7 +192,7 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
         if (phrase.length == 3 && phrase[1].equals("ship")) {
             stub.createNewRequest(gameName, new FinishShipRequest(nickname, parseInt(phrase[2])));
         } else {
-            ui.displayError("Usage: finish ship");
+            ui.displayError("Usage: finish ship <position>");
         }
     }
 
@@ -319,6 +319,15 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
             } catch (NumberFormatException e) {
                 ui.displayError("Usage: add cargo <color> <row> <col>");
             }
+        } else if (phrase.length == 4 && phrase[1].equals("astronaut")) {
+            try {
+                stub.createNewRequest(gameName, new AddAstronautRequest(nickname, parseInt(phrase[2]), parseInt(phrase[3])));
+
+                scheduleDelayedSyncWithDelay(200);
+
+            } catch (NumberFormatException e) {
+                ui.displayError("Usage: add astronaut <row> <col>");
+            }
         } else {
             ui.displayError("Usage: 'add battery <row> <col>' or 'add cargo <color> <row> <col>'");
         }
@@ -371,18 +380,14 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
     }
 
     private void handleDeclareCommand(String[] phrase, String nickname) throws RemoteException {
-        if (phrase.length >= 3 && phrase[1].equals("double") && phrase[2].equals("cannon")) {
-            if (phrase.length == 5) {
-                try {
-                    stub.createNewRequest(gameName, new DeclareDoubleCannonRequest(nickname, parseInt(phrase[3]), parseInt(phrase[4])));
+        if (phrase.length == 5 && phrase[1].equals("double") && phrase[2].equals("cannon")) {
+            try {
+                stub.createNewRequest(gameName, new DeclareDoubleCannonRequest(nickname, parseInt(phrase[3]), parseInt(phrase[4])));
 
-                    scheduleDelayedSyncWithDelay(200);
+                scheduleDelayedSyncWithDelay(200);
 
-                } catch (NumberFormatException e) {
-                    ui.displayError("Usage: declare double cannon <row> <col>");
-                }
-            } else {
-                ui.displayError("Usage: declare double cannon <r> <c>");
+            } catch (NumberFormatException e) {
+                ui.displayError("Usage: declare double cannon <row> <col>");
             }
         } else {
             ui.displayError("Usage: declare double cannon <r> <c>");
@@ -431,6 +436,15 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
             } catch (NumberFormatException e) {
                 ui.displayError("Usage: remove cargo <color> <row> <col>");
             }
+        } else if (phrase.length == 4 && phrase[1].equals("astronaut")) {
+            try {
+                stub.createNewRequest(gameName, new RemoveAstronautRequest(nickname, parseInt(phrase[2]), parseInt(phrase[3])));
+
+                scheduleDelayedSyncWithDelay(200);
+
+            } catch (NumberFormatException e) {
+                ui.displayError("Usage: remove astronaut <row> <col>");
+            }
         } else if (phrase.length == 4 && phrase[1].equals("component")) {
             try {
                 stub.createNewRequest(gameName, new RemoveComponentRequest(nickname, parseInt(phrase[2]), parseInt(phrase[3])));
@@ -456,8 +470,10 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
     private void handleThrowCommand(String[] phrase, String nickname) throws RemoteException {
         if (phrase.length == 2 && phrase[1].equals("dices")) {
             stub.createNewRequest(gameName, new ThrowDicesRequest(nickname));
+        } else if (phrase.length == 2 && phrase[1].equals("component")) {
+            stub.createNewRequest(gameName, new ThrowComponentRequest(nickname));
         } else {
-            ui.displayError("Usage: throw dices");
+            ui.displayError("Usage: 'throw dices' or 'throw component'");
         }
     }
 

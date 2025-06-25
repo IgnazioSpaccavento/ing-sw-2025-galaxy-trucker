@@ -446,6 +446,27 @@ public class ServerManager {
         }
     }
 
+    public void addAstronaut(String nickname, int x, int y) {
+        Player player = playerMap.get(nickname);
+        VirtualView client = clientMap.get(nickname);
+        Ship ship = player.getShip();
+        if (ship.isCorrectComponent(Cabine.class, new Point(x, y))) {
+            try {
+                controller.addAstronaut(player, (Cabine) ship.getComponent(x, y));
+            } catch (Exception e) {
+                try {
+                    client.receiveError(e.getMessage());
+                } catch (RemoteException e1) {
+                    manageDisconnection(client);
+                }
+            }
+        } else try {
+            client.receiveError("You must select a Cabine!");
+        } catch (RemoteException e) {
+            manageDisconnection(client);
+        }
+    }
+
     public void addCargo(String nickname, String color, int x, int y) {
         Player player = playerMap.get(nickname);
         VirtualView client = clientMap.get(nickname);
@@ -876,6 +897,27 @@ public class ServerManager {
             }
         } else try {
             client.receiveError("You must select a Battery Component!");
+        } catch (RemoteException e) {
+            manageDisconnection(client);
+        }
+    }
+
+    public void removeAstronaut(String nickname, int x, int y) {
+        Player player = playerMap.get(nickname);
+        VirtualView client = clientMap.get(nickname);
+        Ship ship = player.getShip();
+        if (ship.isCorrectComponent(Cabine.class, new Point(x, y))) {
+            try {
+                controller.removeAstronaut(player, (Cabine) ship.getComponent(x, y));
+            } catch (Exception e) {
+                try {
+                    client.receiveError(e.getMessage());
+                } catch (RemoteException e1) {
+                    manageDisconnection(client);
+                }
+            }
+        } else try {
+            client.receiveError("You must select a Cabine!");
         } catch (RemoteException e) {
             manageDisconnection(client);
         }
