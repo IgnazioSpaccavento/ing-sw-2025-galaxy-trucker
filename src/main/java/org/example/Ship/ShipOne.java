@@ -67,7 +67,7 @@ public class ShipOne extends Ship implements Serializable {
         for (int i = 0; i < shipMatrix.length; i++) {
             for (int j = 0; j < shipMatrix[i].length; j++) {
                 Component c = shipMatrix[i][j];
-                if (c != null && c.getId() != -2 && c.getId() != -1) {
+                if (!(i == 7 && j == 7) && c != null && c.getId() != -2 && c.getId() != -1) {
                     putComponent(i, j, c);
                 }
             }
