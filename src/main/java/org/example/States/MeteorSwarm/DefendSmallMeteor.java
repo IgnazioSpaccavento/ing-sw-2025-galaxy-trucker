@@ -411,7 +411,6 @@ public class DefendSmallMeteor extends MeteorSwarmState {
             snapshot.setShipPartsList(shipPart);
             snapshot.setCanUseShield(getDefended());
             snapshot.setNeedsDiceThrow(!dicesThrown);
-            snapshot.setRanking(game.getRanking());
             snapshot.setCurrentCannonFireDirection(direction.getDirection());
 
             List<String> readyPlayerNames = new ArrayList<>();

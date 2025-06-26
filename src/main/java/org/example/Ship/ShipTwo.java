@@ -35,6 +35,21 @@ public class ShipTwo extends Ship implements Serializable {
         putComponent(7, 7, shipMatrix[7][7]);
 
         //setShip();
+        alienShip();
+    }
+
+    private void alienShip() {
+    shipMatrix[8][7] = new VitalSupport(UNIVERSAL, SMOOTH, UNIVERSAL, SMOOTH, 1, Color.BLACK);
+        shipMatrix[8][8] = new Cabine(SMOOTH, UNIVERSAL, SMOOTH, DOUBLE, 1, false);
+
+        for (int i = 0; i < shipMatrix.length; i++) {
+            for (int j = 0; j < shipMatrix[i].length; j++) {
+                Component c = shipMatrix[i][j];
+                if (!(i == 7 && j == 7) && c != null && c.getId() != -2 && c.getId() != -1) {
+                    putComponent(i, j, c);
+                }
+            }
+        }
     }
 
     public void setShip(){

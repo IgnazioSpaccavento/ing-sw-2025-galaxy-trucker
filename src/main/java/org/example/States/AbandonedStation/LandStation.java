@@ -63,7 +63,6 @@ public class LandStation extends AbandonedStationState {
                 int currentPlayer = enoughAstroPlayers.peek();
                 snapshot.setCurrentPlayer(game.getRanking().get(currentPlayer).getKey());
             }
-            snapshot.setRanking(game.getRanking());
 
             snapshot.setEnoughAstroPlayers(enoughAstroNicknames.stream().toList());
             

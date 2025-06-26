@@ -198,7 +198,6 @@ public class DeclareCannonPowerState extends PiratesState{
             snapshot.setCurrentPlayer(game.getRanking().get(currentPlayer).getKey());
             snapshot.setNeededBatteries(cannons.size());
             snapshot.setBatteryMap(batteries);
-            snapshot.setRanking(game.getRanking());
             snapshot.setCurrentPlayerIndex(currentPlayer);
             snapshot.setEnemyPower(cannonPowerEnemy);
 

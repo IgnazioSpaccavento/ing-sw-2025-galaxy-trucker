@@ -1552,6 +1552,11 @@ public class ShipBuildingState extends GameState {
                         if (shipMatrix[i][j] != null) {
                             ComponentData convertedComponent = ComponentDataFactory.createComponentData(shipMatrix[i][j]);
                             if (convertedComponent != null) {
+                                // Se è una Cabine, imposta le coordinate
+                                if (convertedComponent instanceof org.example.Network.DTO.Component.CabineData cabineData) {
+                                    cabineData.setX(i);
+                                    cabineData.setY(j);
+                                }
                                 grid[i][j] = convertedComponent;
                             }
                         }

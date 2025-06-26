@@ -24,6 +24,7 @@ public class Cabine extends Component {
     }
 
     public void addAlien(Color color) {
+        System.out.println("Adding alien of color: " + color);
         if(color.equals(Color.PINK)) {
             purpleAlien = true;
         } else {

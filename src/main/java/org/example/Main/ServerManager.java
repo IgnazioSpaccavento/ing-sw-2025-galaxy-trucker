@@ -561,10 +561,12 @@ public class ServerManager {
                     manageDisconnection(client);
                 }
             }
-        } else try {
-            client.receiveError("You must select a cabin!");
-        } catch (RemoteException e) {
-            manageDisconnection(client);
+        } else{
+            try {
+                client.receiveError("You must select a cabin!");
+            } catch (RemoteException e) {
+                manageDisconnection(client);
+            }
         }
     }
 

@@ -150,7 +150,6 @@ public class PlanetCargo extends PlanetsState{
             for (int i = 0; i < game.getRanking().size(); i++) {
                 listChoices.add(choices.get(game.getRanking().get(i).getKey()));
             }
-            snapshot.setRanking(game.getRanking());
             snapshot.setListChoices(listChoices);
             snapshot.setPlanetCargo(card.getCargoPlanet());
             Map<String, PlayerShipData> allPlayersData = new HashMap<>();

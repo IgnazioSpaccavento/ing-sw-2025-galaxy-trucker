@@ -14,6 +14,8 @@ import org.example.Components.CargoHold;
 import org.example.Components.DoubleCannon;
 import org.example.Components.DoubleEngine;
 import org.example.Game;
+import org.example.Network.DTO.AdventureCardData;
+import org.example.Network.DTO.AdventureCardDataFactory;
 import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Network.DTO.PlayerShipData;
 import org.example.Player;
@@ -43,6 +45,12 @@ public class MinAstronautState extends CombatZoneState {
         snapshot.setCurrentZone(card.getCurrentZone());
         snapshot.setMinAstronautPlayer(selectedPlayer.getNickname());
         snapshot.setZoneType(zoneType);
+        
+        // Imposta la carta CombatZone nello snapshot
+        if (card != null) {
+            AdventureCardData cardData = AdventureCardDataFactory.createAdventureCardData(card);
+            snapshot.setCombatZoneCard(cardData);
+        }
         
         // Popola l'elenco dei nomi dei giocatori
         List<String> playerNames = new ArrayList<>();

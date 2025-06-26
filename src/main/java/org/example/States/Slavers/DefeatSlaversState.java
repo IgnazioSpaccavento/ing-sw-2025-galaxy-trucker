@@ -131,7 +131,6 @@ public class DefeatSlaversState extends SlaversState{
                 snapshot.setSlaversCard(cardData);
             }
             snapshot.setCurrentPlayer(game.getRanking().get(currentPlayer).getKey());
-            snapshot.setRanking(game.getRanking());
             snapshot.setCurrentPlayerIndex(currentPlayer);
             snapshot.setLostAstronauts(lostAstronauts);
             snapshot.setRemovedAstronauts(removedAstronauts);
