@@ -13,6 +13,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Stack;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import org.example.AdventureCard.AdventureCard;
 import org.example.Components.Component;
@@ -20,6 +21,7 @@ import org.example.DataStructures.MutablePair;
 import org.example.GameStartHelpers.SetGame;
 import org.example.Network.Client.VirtualView;
 import org.example.States.EndGameState;
+import org.example.Network.DTO.GameStateSnapshot;
 import org.example.States.NoActionState;
 import org.example.States.ShipBuildingState;
 import org.json.simple.parser.ParseException;
@@ -38,7 +40,6 @@ public class Game {
     private int numPlayers;
     private final List<Player> eliminatedPlayers = new ArrayList<>();
     private boolean gameInitialized = false;
-    private boolean isInitializing = false;
 
     private final List<VirtualView> connectedViews = new ArrayList<>();
 
@@ -168,6 +169,7 @@ public class Game {
         if (oldState == null || !oldState.stateToString().equals(newState.stateToString())) {
             notifyGameStateChanged();
         }
+        support.firePropertyChange("gameState", null, createGameStateSnapshot());
     }
 
     public void forceUpdateGameState(GameState newState) {
@@ -247,6 +249,7 @@ public class Game {
     }
 
     public void stepForward(Player player, int steps){
+        AtomicInteger cP = new AtomicInteger();
         processPlayerAction(player.getNickname(), "stepForward", () -> {
             int playerIndex = getPlayerIndex(player);
             for(int i = 0; i < steps; i++){
@@ -259,22 +262,15 @@ public class Game {
                         ranking.get(playerIndex).setValue(currentPosition);
                     }
                 }
+                cP.set(currentPosition);
             }
             ranking.sort(Comparator.comparing(MutablePair<Player, Integer>::getValue).reversed());
 
             int num = 18;
             if(level == 2) {num = 24;}
-            if (ranking.getFirst().getKey().equals(player)) {
-                for (int i = ranking.size() - 1; i > 0; i--) {
-                    if (ranking.getFirst().getValue() - ranking.get(i).getValue() >= num) {
-                        lostPlayer(player);
-                        ranking.remove(getPlayerIndex(player));
-                        if (ranking.isEmpty()) {
-                            setNewGameState(new EndGameState(this));
-                        }
-                        break;
-                    }
-                }
+            if (cP.get() + steps > ranking.get(ranking.size() - 1).getValue() + num){
+                lostPlayer(player);
+                ranking.remove(getPlayerIndex(player));
             }
         });
     }
@@ -293,6 +289,7 @@ public class Game {
                 }
             }
         }
+
         ranking.sort(Comparator.comparing(MutablePair<Player, Integer>::getValue).reversed());
 
         //devo fare il controllo anche qua se un bro è superato
@@ -316,17 +313,9 @@ public class Game {
 
             int num = 18;
             if(level == 2) {num = 24;}
-            if (ranking.getLast().getKey().equals(player)) {
-                for (int i = 0; i < indexOfPlayer; i++) {
-                    if (ranking.get(i).getValue() - ranking.get(indexOfPlayer).getValue() >= num) {
-                        lostPlayer(player);
-                        ranking.remove(getPlayerIndex(player));
-                        if (ranking.isEmpty()) {
-                            setNewGameState(new EndGameState(this));
-                        }
-                        break;
-                    }
-                }
+            if (newPosition + num < ranking.get(0).getValue()){
+                lostPlayer(player);
+                ranking.remove(getPlayerIndex(player));
             }
         });
     }
@@ -651,5 +640,11 @@ public class Game {
 
     public boolean isGameInitialized() {
         return gameInitialized;
+    }
+
+    public GameStateSnapshot createGameStateSnapshot() {
+        GameStateSnapshot snapshot = new GameStateSnapshot();
+        // ... populate snapshot fields from current game state ...
+        return snapshot;
     }
 }

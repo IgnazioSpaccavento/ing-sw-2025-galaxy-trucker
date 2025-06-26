@@ -1,5 +1,10 @@
 package org.example.AdventureCard;
 
+import java.awt.Point;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
 import org.example.Components.Cabine;
 import org.example.Components.Component;
 import org.example.DataStructures.MutablePair;
@@ -8,12 +13,6 @@ import org.example.Game;
 import org.example.Player;
 import org.example.States.DrawCardState;
 import org.example.States.EpidemicState;
-import org.example.States.NoActionState;
-
-import java.awt.*;
-import java.util.List;
-import java.util.HashMap;
-import java.util.Map;
 
 public class Epidemic extends AdventureCard {
 

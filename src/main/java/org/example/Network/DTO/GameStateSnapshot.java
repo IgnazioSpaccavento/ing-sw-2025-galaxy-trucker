@@ -2,6 +2,8 @@ package org.example.Network.DTO;
 
 import java.awt.Color;
 import java.awt.Point;
+import java.awt.Color;
+import java.awt.Point;
 import org.example.Components.BatteryComponent;
 import org.example.Components.Cabine;
 import org.example.DataStructures.MutablePair;
@@ -12,6 +14,11 @@ import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+
+import org.example.DataStructures.MutablePair;
+import org.example.Network.DTO.Component.ComponentData;
+import org.example.Player;
 import java.util.Map;
 
 public class GameStateSnapshot implements Serializable {
@@ -397,8 +404,9 @@ public class GameStateSnapshot implements Serializable {
     public AdventureCardData getSmugglersCard() {
         return smugglersCard;
     }
-    public void setSmugglersCard(AdventureCardData smugglersCard) {
-        this.smugglersCard = smugglersCard;
+
+    public void setSmugglersCard(AdventureCardData card) {
+        this.smugglersCard = card;
     }
 
     public AdventureCardData getPlanetsCard() {

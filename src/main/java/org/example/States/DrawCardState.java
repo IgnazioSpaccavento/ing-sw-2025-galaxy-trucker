@@ -1,7 +1,9 @@
 package org.example.States;
 
 import java.awt.Color;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.example.AdventureCard.AdventureCard;
 import org.example.AdventureCard.CombatZone;
@@ -14,6 +16,7 @@ import org.example.DataStructures.MutablePair;
 import org.example.Game;
 import org.example.GameState;
 import org.example.Network.DTO.GameStateSnapshot;
+import org.example.Network.DTO.PlayerShipData;
 import org.example.Player;
 
 public class DrawCardState extends GameState {
@@ -23,6 +26,7 @@ public class DrawCardState extends GameState {
 
     @Override
     public AdventureCard drawCard(Player player) {
+        System.out.println("Dimensione: " + game.getRanking().size());
         if(!allowedToChoose(player, 0)) {
             throw new IllegalStateException("Only " + game.getRanking().getFirst().getKey().getNickname() + " can draw the card!");
         }
@@ -56,7 +60,25 @@ public class DrawCardState extends GameState {
 
     @Override
     public void populateStateSnapshot(GameStateSnapshot snapshot) {
-        snapshot.setRanking(game.getRanking());
+        long startTime = System.currentTimeMillis();
+        try {
+            snapshot.setStateName(stateToString());
+            snapshot.setTimestamp(startTime);
+            snapshot.setRanking(game.getRanking());
+            
+            // Aggiungo i dati di tutti i giocatori per la vista TUI
+            Map<String, PlayerShipData> allPlayersData = new HashMap<>();
+            for (Player player : game.getPlayers()) {
+                PlayerShipData playerData = convertPlayerToShipData(player);
+                allPlayersData.put(player.getNickname(), playerData);
+            }
+            snapshot.setAllPlayersData(allPlayersData);
+
+            System.out.println("SERVER: DrawCardState snapshot populated");
+        } catch (Exception e) {
+            System.err.println("Errore nel popolare DrawCardState snapshot: " + e.getMessage());
+            e.printStackTrace();
+        }
     }
 
     @Override

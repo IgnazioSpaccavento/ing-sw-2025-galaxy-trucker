@@ -18,8 +18,9 @@ import org.example.Components.DoubleEngine;
 import org.example.DataStructures.MutablePair;
 import org.example.Game;
 import org.example.Network.DTO.AdventureCardData;
-import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Network.DTO.AdventureCardDataFactory;
+import org.example.Network.DTO.GameStateSnapshot;
+import org.example.Network.DTO.PlayerShipData;
 import org.example.Player;
 import org.example.States.DrawCardState;
 
@@ -133,6 +134,7 @@ public class PlanetCargo extends PlanetsState{
     public void populateStateSnapshot(GameStateSnapshot snapshot) {
         long startTime = System.currentTimeMillis();
         try {
+            snapshot.setStateName(stateToString());
             snapshot.setTimestamp(startTime);
 
             if (card != null) {
@@ -146,7 +148,17 @@ public class PlanetCargo extends PlanetsState{
             snapshot.setReadyPlayers(readyPlayers);
             snapshot.setChoices(choices);
             snapshot.setPlanetCargo(card.getCargoPlanet());
+            
+            Map<String, PlayerShipData> allPlayersData = new HashMap<>();
+            for (Player player : game.getPlayers()) {
+                PlayerShipData playerData = convertPlayerToShipData(player);
+                allPlayersData.put(player.getNickname(), playerData);
+            }
+            snapshot.setAllPlayersData(allPlayersData);
+
+            System.out.println("SERVER: PlanetCargo snapshot populated");
         } catch (Exception e) {
+            System.err.println("Errore nel popolare PlanetCargo snapshot: " + e.getMessage());
             e.printStackTrace();
         }
     }

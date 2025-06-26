@@ -10,6 +10,7 @@ import org.example.Components.CargoHold;
 import org.example.Components.DoubleCannon;
 import org.example.Components.DoubleEngine;
 import org.example.Network.DTO.GameStateSnapshot;
+import org.example.Network.DTO.PlayerShipData;
 
 public abstract class GameState {
     public Game game;
@@ -22,6 +23,36 @@ public abstract class GameState {
 
     // METODI ABSTRACT ESISTENTI
     public abstract String stateToString();
+
+    protected PlayerShipData convertPlayerToShipData(Player player) {
+        PlayerShipData shipData = new PlayerShipData();
+
+        try {
+            shipData.setPlayerNickname(player.getNickname());
+            shipData.setPlayerColor(getColorString(player.getColor()));
+            shipData.setCredit(player.getCredit());
+
+            if (player.getShip() != null) {
+                shipData.setNumAstronaut(player.getShip().getNumAstronaut());
+                shipData.setExposedConnectors(player.getShip().getExposedConnectors());
+            }
+        } catch (Exception e) {
+            System.err.println("Errore nella conversione del giocatore: " + e.getMessage());
+        }
+
+        return shipData;
+    }
+
+    protected String getColorString(Color color) {
+        if (color == null) return "unknown";
+        if (color.equals(Color.RED)) return "red";
+        if (color.equals(Color.BLUE)) return "blue";
+        if (color.equals(Color.GREEN)) return "green";
+        if (color.equals(Color.YELLOW)) return "yellow";
+        if (color.equals(Color.BLACK)) return "black";
+        if (color.equals(Color.WHITE)) return "white";
+        return "unknown";
+    }
 
     /**
      * Popola uno snapshot dello stato specifico per permettere alla TUI di accedere agli attributi dello stato

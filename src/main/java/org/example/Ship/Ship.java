@@ -2,6 +2,7 @@ package org.example.Ship;
 
 import java.awt.Color;
 import java.awt.Point;
+import java.beans.ConstructorProperties;
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
 import java.util.ArrayDeque;
@@ -28,6 +29,8 @@ import static org.example.EnumerationType.ConnectionType.FUNCTION;
 import static org.example.EnumerationType.ConnectionType.SINGLE;
 import static org.example.EnumerationType.ConnectionType.SMOOTH;
 import static org.example.EnumerationType.ConnectionType.UNIVERSAL;
+
+import org.example.EnumerationType.ConnectionType;
 import org.example.EnumerationType.Direction;
 
 public abstract class Ship{
@@ -531,41 +534,24 @@ public abstract class Ship{
         for (int i = 0; i < 11; i++) {
             for (int j = 0; j < 11; j++) {
                 Component currentComponent = shipMatrix[i][j];
-                if (currentComponent == null) {
+                if (currentComponent == null || currentComponent.getId() == -1 || currentComponent.getId() == -2) {
                     continue; // Salta se il componente corrente è null
                 }
                 
-                if (i != 10) {
-                    Component adjacentComponent = shipMatrix[i + 1][j];
-                    if (adjacentComponent != null && 
-                        ((adjacentComponent.getId() == -1) || (adjacentComponent.getId() == -2)) &&
-                        (currentComponent.getRight().equals(UNIVERSAL) || currentComponent.getRight().equals(SINGLE) || currentComponent.getRight().equals(DOUBLE))) {
-                        numExposed++;
-                    }
+                if(currentComponent.getRight() != ConnectionType.SMOOTH && currentComponent.getRight() != FUNCTION && (shipMatrix[i][j + 1].getId() == -2 || shipMatrix[i][j + 1].getId() == -1)) {
+                    numExposed++;
                 }
-                if (i != 0) {
-                    Component adjacentComponent = shipMatrix[i - 1][j];
-                    if (adjacentComponent != null && 
-                        ((adjacentComponent.getId() == -1) || (adjacentComponent.getId() == -2)) &&
-                        (currentComponent.getLeft().equals(UNIVERSAL) || currentComponent.getLeft().equals(SINGLE) || currentComponent.getLeft().equals(DOUBLE))) {
-                        numExposed++;
-                    }
+
+                if(currentComponent.getLeft() != ConnectionType.SMOOTH && currentComponent.getLeft() != FUNCTION && (shipMatrix[i][j - 1].getId() == -2 || shipMatrix[i][j - 1].getId() == -1)) {
+                    numExposed++;
                 }
-                if (j != 10) {
-                    Component adjacentComponent = shipMatrix[i][j + 1];
-                    if (adjacentComponent != null && 
-                        ((adjacentComponent.getId() == -1) || (adjacentComponent.getId() == -2)) &&
-                        (currentComponent.getFront().equals(UNIVERSAL) || currentComponent.getFront().equals(SINGLE) || currentComponent.getFront().equals(DOUBLE))) {
-                        numExposed++;
-                    }
+
+                if(currentComponent.getBack() != ConnectionType.SMOOTH  && currentComponent.getBack() != FUNCTION && currentComponent.getRight() != FUNCTION&& (shipMatrix[i + 1][j].getId() == -2 || shipMatrix[i + 1][j].getId() == -1)) {
+                    numExposed++;
                 }
-                if (j != 0) {
-                    Component adjacentComponent = shipMatrix[i][j - 1];
-                    if (adjacentComponent != null && 
-                        ((adjacentComponent.getId() == -1) || (adjacentComponent.getId() == -2)) &&
-                        (currentComponent.getBack().equals(UNIVERSAL) || currentComponent.getBack().equals(SINGLE) || currentComponent.getBack().equals(DOUBLE))) {
-                        numExposed++;
-                    }
+
+                if(currentComponent.getFront() != ConnectionType.SMOOTH  && currentComponent.getFront() != FUNCTION&& (shipMatrix[i - 1][j].getId() == -2 || shipMatrix[i - 1][j].getId() == -1)) {
+                    numExposed++;
                 }
             }
         }
@@ -660,6 +646,20 @@ public abstract class Ship{
         if (component != null) {
             lostComponents.add(component);
         }
+    }
+
+    /**
+     * Returns the (x, y) position of the given component in the shipMatrix, or null if not found.
+     */
+    public Point getComponentPosition(Component comp) {
+        for (int i = 0; i < shipMatrix.length; i++) {
+            for (int j = 0; j < shipMatrix[i].length; j++) {
+                if (shipMatrix[i][j] == comp) {
+                    return new Point(i, j);
+                }
+            }
+        }
+        return null;
     }
 }
 

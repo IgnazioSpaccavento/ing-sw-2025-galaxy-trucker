@@ -935,6 +935,29 @@ public class ShipBuildingState extends GameState {
         game.notifyComponentsUpdated();
         game.notifyAllViews("shipUpdated", player.getNickname());
         game.forceSnapshotUpdate(player.getNickname(), "removeComponent");
+
+        // Dopo la rimozione, controlla se la nave è ora valida
+        Ship shipAfterRemoval = player.getShip();
+        Component[][] matrixAfterRemoval = shipAfterRemoval.getShipMatrix();
+        boolean hasErrorsAfterRemoval = false;
+        for (int i = 0; i < matrixAfterRemoval.length; i++) {
+            for (int j = 0; j < matrixAfterRemoval[i].length; j++) {
+                Component componentAfterRemoval = matrixAfterRemoval[i][j];
+                if (componentAfterRemoval != null && !componentAfterRemoval.getClass().getSimpleName().equals("NotPlaceble") &&
+                        !componentAfterRemoval.getClass().getSimpleName().equals("Cabine") &&
+                        !componentAfterRemoval.getClass().getSimpleName().equals("Empty")) {
+                    if (!isComponentProperlyConnected(shipAfterRemoval, i, j)) {
+                        hasErrorsAfterRemoval = true;
+                        break;
+                    }
+                }
+            }
+            if (hasErrorsAfterRemoval) break;
+        }
+        if (!hasErrorsAfterRemoval) {
+            setPlayerRemoveMoment(player, false);
+            game.forceSnapshotUpdate(player.getNickname(), "removeComponentFixed");
+        }
     }
 
     /**

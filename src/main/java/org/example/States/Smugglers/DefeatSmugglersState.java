@@ -4,7 +4,9 @@ import java.awt.Color;
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.example.AdventureCard.AdventureCard;
 import org.example.AdventureCard.Smugglers;
@@ -15,17 +17,21 @@ import org.example.Components.DoubleCannon;
 import org.example.Components.DoubleEngine;
 import org.example.Game;
 import org.example.Network.DTO.AdventureCardData;
-import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Network.DTO.AdventureCardDataFactory;
+import org.example.Network.DTO.GameStateSnapshot;
+import org.example.Network.DTO.PlayerShipData;
 import org.example.Player;
 
 public class DefeatSmugglersState extends SmugglersState {
+    private final PropertyChangeSupport support = new PropertyChangeSupport(this);
     private final Smugglers card;
     private int removedBatteries;
     private int batteriesToRemove;
     private final List<Color> removedCargos;
     private final List<Color> cargoToRemove;
     private final int currentPlayer;
+    private int lostDays;
+    private int credit;
 
     public DefeatSmugglersState(Game game, Smugglers card, int currentPlayer, int lostCargo) {
         super(game);
@@ -40,6 +46,10 @@ public class DefeatSmugglersState extends SmugglersState {
         } else {
             this.batteriesToRemove = lostCargo - cargoToRemove.size();
         }
+    }
+
+    public void addPropertyChangeListener(PropertyChangeListener listener) {
+        support.addPropertyChangeListener(listener);
     }
 
     @Override
@@ -65,7 +75,11 @@ public class DefeatSmugglersState extends SmugglersState {
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "removeCargo");
+        support.firePropertyChange("cargoRemoved", null, color);
     }
+
+    @Override
+    public void removeComponent(Player player, int x, int y) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void addCargo(Player player, Color color, CargoHold cargoHold) {
@@ -90,6 +104,7 @@ public class DefeatSmugglersState extends SmugglersState {
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "addCargo");
+        support.firePropertyChange("cargoAdded", null, color);
     }
 
 
@@ -115,6 +130,7 @@ public class DefeatSmugglersState extends SmugglersState {
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "removeBattery");
+        support.firePropertyChange("batteryRemoved", null, battery);
     }
 
     @Override
@@ -139,25 +155,32 @@ public class DefeatSmugglersState extends SmugglersState {
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "addBattery");
+        support.firePropertyChange("batteryAdded", null, battery);
     }
 
     @Override
     public void ready(Player player) {
-        if(!allowedToChoose(player, currentPlayer))
-            throw new IllegalStateException("Not your turn!");
-        if (batteriesToRemove != 0 || !cargoToRemove.isEmpty()) {
-            throw new IllegalStateException(player.getNickname() + ", you didn't removed all required cargo and batteries");
+        System.out.println("[SERVER] DefeatSmugglersState.ready called for " + player.getNickname());
+        try {
+            if(!allowedToChoose(player, currentPlayer))
+                throw new IllegalStateException("Not your turn!");
+            if (batteriesToRemove != 0 || !cargoToRemove.isEmpty()) {
+                throw new IllegalStateException(player.getNickname() + ", you didn't removed all required cargo and batteries");
+            }
+
+            game.processPlayerAction(player.getNickname(), "confirmSpoils", () -> {
+                game.fireTuiMessage(player.getNickname() + " confirmed victory spoils distribution");
+                System.out.println("[SERVER] Calling card.nextState() in DefeatSmugglersState");
+                card.nextState();
+                System.out.println("[SERVER] card.nextState() called, new state: " + game.getCurrState().stateToString());
+            });
+
+            game.forceSnapshotUpdate(player.getNickname(), "confirmSpoils");
+            support.firePropertyChange("spoilsConfirmed", null, player);
+        } catch (Exception e) {
+            System.out.println("[SERVER] Exception in DefeatSmugglersState.ready: " + e.getMessage());
+            throw e;
         }
-
-        game.processPlayerAction(player.getNickname(), "confirmSpoils", () -> {
-            game.fireTuiMessage(player.getNickname() + " confirmed victory spoils distribution");
-            card.nextPlayer();
-
-            game.notifyAllViews("playerAction", player.getNickname(), "confirmSpoils",
-                    player.getNickname() + " completed spoils distribution");
-        });
-
-        game.forceSnapshotUpdate(player.getNickname(), "confirmSpoils");
     }
 
     @Override
@@ -167,22 +190,43 @@ public class DefeatSmugglersState extends SmugglersState {
 
     @Override
     public void populateStateSnapshot(GameStateSnapshot snapshot) {
+        snapshot.setStateName(stateToString());
         long startTime = System.currentTimeMillis();
         try {
             snapshot.setTimestamp(startTime);
-
             if (card != null) {
                 AdventureCardData cardData = AdventureCardDataFactory.createAdventureCardData(card);
                 snapshot.setSmugglersCard(cardData);
             }
+            snapshot.setLostDays(getLostDays());
+            snapshot.setCredit(getCredit());
+            
+            // Aggiungo i dati del giocatore corrente e ranking
+            Player currentPlayerObj = getCurrentPlayerObject();
+            if (currentPlayerObj != null) {
+                snapshot.setCurrentPlayer(currentPlayerObj);
+            }
             snapshot.setCurrentPlayerIndex(currentPlayer);
-            snapshot.setRemovedBatteries(removedBatteries);
-            snapshot.setBatteriesToRemove(batteriesToRemove);
-            snapshot.setRemovedCargos(removedCargos);
+            snapshot.setRanking(game.getRanking());
+            
+            // Aggiungo i dati specifici per la gestione dei bottini
             snapshot.setCargoToRemove(cargoToRemove);
+            snapshot.setRemovedCargos(removedCargos);
+            snapshot.setBatteriesToRemove(batteriesToRemove);
+            snapshot.setRemovedBatteries(removedBatteries);
 
+            // Aggiungo i dati di tutti i giocatori per la vista TUI
+            Map<String, PlayerShipData> allPlayersData = new HashMap<>();
+            for (Player player : game.getPlayers()) {
+                PlayerShipData playerData = convertPlayerToShipData(player);
+                allPlayersData.put(player.getNickname(), playerData);
+            }
+            snapshot.setAllPlayersData(allPlayersData);
+
+            System.out.println("SERVER: DefeatSmugglersState snapshot populated");
         } catch (Exception e) {
-            System.err.println("Error populating DefeatSmugglersState snapshot: " + e.getMessage());
+            System.err.println("Errore nel popolare DefeatSmugglersState snapshot: " + e.getMessage());
+            e.printStackTrace();
         }
     }
 
@@ -266,6 +310,8 @@ public class DefeatSmugglersState extends SmugglersState {
     @Override
     public void choosePlanet(Player player, int indexOfPlanet) {throw new IllegalStateException("Wrong State");}
 
+    public void chooseToAttack(Player player, boolean choice) {throw new IllegalStateException("Wrong State");}
+
     @Override
     public AdventureCard drawCard(Player player) {throw new IllegalStateException("Wrong State");}
 
@@ -304,10 +350,6 @@ public class DefeatSmugglersState extends SmugglersState {
     @Override
     public void takeComponent(Player player) {throw new IllegalStateException("Wrong State");}
 
-
-    @Override
-    public void removeComponent(Player player, int x, int y) {throw new IllegalStateException("Wrong State");}
-
     @Override
     public void takeBookedComponent(Player player, int index) {
         throw new IllegalStateException("Wrong State");
@@ -317,4 +359,7 @@ public class DefeatSmugglersState extends SmugglersState {
     public String takeUncoveredComponent(Player player, int index) {
         throw new IllegalStateException("Wrong State");
     }
+
+    public int getLostDays() { return lostDays; }
+    public int getCredit() { return credit; }
 }

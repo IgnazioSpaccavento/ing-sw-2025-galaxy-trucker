@@ -1,7 +1,9 @@
 package org.example.States.Slavers;
 
 import java.awt.Color;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.example.AdventureCard.AdventureCard;
 import org.example.AdventureCard.Slavers;
@@ -14,6 +16,7 @@ import org.example.Game;
 import org.example.Network.DTO.AdventureCardData;
 import org.example.Network.DTO.AdventureCardDataFactory;
 import org.example.Network.DTO.GameStateSnapshot;
+import org.example.Network.DTO.PlayerShipData;
 import org.example.Player;
 
 public class DefeatSlaversState extends SlaversState{
@@ -42,6 +45,7 @@ public class DefeatSlaversState extends SlaversState{
         if(cabin.getNumAstronauts() == 0) {
             throw new IllegalArgumentException(player.getNickname() + ", you didn't select a correct Cabin");
         }
+
         game.processPlayerAction(player.getNickname(), "removeAstronaut", () -> {
             cabin.removeAstronaut(1);
             removedAstronauts++;
@@ -49,7 +53,6 @@ public class DefeatSlaversState extends SlaversState{
             game.fireTuiMessage(player.getNickname() + " removed astronaut captured by slavers (removed: " + removedAstronauts + "/" + lostAstronauts + ")");
             game.notifyAllViews("playerAction", player.getNickname(), "removeAstronaut", "Astronaut removed from cabin");
         });
-
         game.forceSnapshotUpdate(player.getNickname(), "removeAstronaut");
     }
 
@@ -114,8 +117,18 @@ public class DefeatSlaversState extends SlaversState{
                 snapshot.setSlaversCard(cardData);
             }
             snapshot.setCurrentPlayer(game.getRanking().get(currentPlayer).getKey());
+            snapshot.setRanking(game.getRanking());
+            snapshot.setCurrentPlayerIndex(currentPlayer);
             snapshot.setLostAstronauts(lostAstronauts);
             snapshot.setRemovedAstronauts(removedAstronauts);
+
+            Map<String, PlayerShipData> allPlayersData = new HashMap<>();
+            for (Player player : game.getPlayers()) {
+                PlayerShipData playerData = convertPlayerToShipData(player);
+                allPlayersData.put(player.getNickname(), playerData);
+            }
+            snapshot.setAllPlayersData(allPlayersData);
+
         } catch (Exception e) {
             System.err.println("Error populating DefeatSlaversState snapshot: " + e.getMessage());
         }

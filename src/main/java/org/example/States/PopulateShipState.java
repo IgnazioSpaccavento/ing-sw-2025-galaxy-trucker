@@ -21,18 +21,18 @@ import org.example.GameState;
 import org.example.Network.DTO.Component.CabineData;
 import org.example.Network.DTO.Component.VitalSupportData;
 import org.example.Network.DTO.GameStateSnapshot;
+import org.example.Network.DTO.PlayerShipData;
 import org.example.Network.DTO.PopulateShipStateSnapshot;
 import org.example.Player;
 
 public class PopulateShipState extends GameState {
     List<Player> playersReady = new ArrayList<>();
-    private List<String> recentCabinChanges = new ArrayList<>();
-    // Mappa per tracciare gli alieni per ogni giocatore
-    private Map<String, Boolean> playerHasBrownAlien = new HashMap<>();
-    private Map<String, Boolean> playerHasPurpleAlien = new HashMap<>();
+    private final List<String> recentCabinChanges = new ArrayList<>();
+    private final Map<String, Boolean> playerHasBrownAlien = new HashMap<>();
+    private final Map<String, Boolean> playerHasPurpleAlien = new HashMap<>();
     
     // Mappa per tracciare i cambiamenti pendenti delle cabine
-    private Map<String, Map<Point, CabineData>> pendingCabinChanges = new HashMap<>();
+    private final Map<String, Map<Point, CabineData>> pendingCabinChanges = new HashMap<>();
 
     public PopulateShipState(Game game){
         super(game);
@@ -318,6 +318,7 @@ public class PopulateShipState extends GameState {
     public void populateStateSnapshot(GameStateSnapshot snapshot) {
         long startTime = System.currentTimeMillis();
         try {
+            snapshot.setStateName(stateToString());
             snapshot.setTimestamp(startTime);
 
             PopulateShipStateSnapshot populateSnapshot = new PopulateShipStateSnapshot();
@@ -392,9 +393,16 @@ public class PopulateShipState extends GameState {
             populateSnapshot.setPendingCabinChanges(pendingChanges);
 
             snapshot.setPopulateShipStateSnapshot(populateSnapshot);
+            
+            // Aggiungo i dati di tutti i giocatori per la vista TUI
+            Map<String, PlayerShipData> allPlayersData = new HashMap<>();
+            for (Player player : game.getPlayers()) {
+                PlayerShipData playerData = convertPlayerToShipData(player);
+                allPlayersData.put(player.getNickname(), playerData);
+            }
+            snapshot.setAllPlayersData(allPlayersData);
 
-            long endTime = System.currentTimeMillis();
-
+            System.out.println("SERVER: PopulateShipState snapshot populated");
         } catch (Exception e) {
             System.err.println("Errore nel popolare PopulateShipStateSnapshot: " + e.getMessage());
             e.printStackTrace();

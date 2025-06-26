@@ -494,6 +494,9 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
     @Override
     public void onGameStateChanged(String newStateName) throws RemoteException {
         performImmediateSync();
+        if (guiVirtualView != null) {
+            guiVirtualView.onGameStateChanged(newStateName);
+        }
     }
 
     @Override
@@ -866,5 +869,9 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
 
     public void setInitialPlayersNumber(int playersNumber) {
         this.initialPlayersNumber = playersNumber;
+    }
+
+    public GUIVirtualView getGuiVirtualView() {
+        return guiVirtualView;
     }
 }

@@ -2,14 +2,17 @@ package org.example.GameStartHelpers;
 
 import java.awt.Color;
 import java.io.IOException;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+import java.util.Stack;
 
 import org.example.AdventureCard.AbandonedShip;
 import org.example.AdventureCard.AbandonedStation;
 import org.example.AdventureCard.AdventureCard;
 import org.example.AdventureCard.CombatZone;
 import org.example.AdventureCard.Epidemic;
-import org.example.AdventureCard.ExternalAttack.CannonFire;
 import org.example.AdventureCard.MeteorSwarm;
 import org.example.AdventureCard.OpenSpace;
 import org.example.AdventureCard.Pirates;
@@ -28,13 +31,8 @@ import org.example.Components.SingleCannon;
 import org.example.Components.SingleEngine;
 import org.example.Components.StructuralModules;
 import org.example.Components.VitalSupport;
-import org.example.EnumerationType.Dimension;
-import org.example.EnumerationType.Direction;
 import org.example.Game;
 import org.json.simple.parser.ParseException;
-
-import static org.example.EnumerationType.Dimension.SMALL;
-import static org.example.EnumerationType.Direction.FRONT;
 
 /**
  * Responsible for loading and managing all game components and adventure cards.
@@ -103,145 +101,37 @@ public class SetGame {
      * @throws IOException if there's an error reading any of the JSON files
      * @throws ParseException if there's an error parsing the JSON content
      */
-    public SetGame(int ì) throws IOException, ParseException {
+    public SetGame(int level) throws IOException, ParseException {
         allComponents = new ArrayList<>();
         allCards = new ArrayList<>();
         loadAllComponents();
-//        loadAllCards();
-//        if (level == 1) {
-//            allCards.removeIf(card -> card.getId() != 1 && card.getId() != 4 && card.getId() != 8 && card.getId() != 11 && card.getId() != 17 && card.getId() != 27 && card.getId() != 36 && card.getId() != 38);
-//            System.out.println(allCards.size());
-//        }
+        loadAllCards();
 
-        loadStardust();
-    }
-
-    private void loadStardust() {
-        StarDust card = new StarDust(-1, 1);
-        allCards.add(card);
-        allCards.add(card);
-        allCards.add(card);
-        allCards.add(card);
-        allCards.add(card);
-        allCards.add(card);
-        allCards.add(card);
-        allCards.add(card);
-    }
-
-    private void loadSlavers() throws IOException, ParseException {
-        Slavers slavers = new Slavers(2, 1, 5, 3, 1, 1);
-        Slavers slavers2 = new Slavers(2, 1, 5, 3, 2, 1);
-        Slavers slavers3 = new Slavers(2, 1, 5, 3, 3, 1);
-        Slavers slavers4 = new Slavers(2, 1, 5, 3, 4, 1);
-        Slavers slavers5 = new Slavers(2, 1, 5, 3, 5, 1);
-        Slavers slavers6 = new Slavers(2, 1, 5, 3, 6, 1);
-        Slavers slavers7 = new Slavers(2, 1, 5, 3, 7, 1);
-        Slavers slavers8 = new Slavers(2, 1, 5, 3, 8, 1);
-        allCards.add(slavers);
-        allCards.add(slavers2);
-        allCards.add(slavers3);
-        allCards.add(slavers4);
-        allCards.add(slavers5);
-        allCards.add(slavers6);
-        allCards.add(slavers7);
-        allCards.add(slavers8);
-    }
-
-    private void loadMeteors() throws IOException, ParseException {
-        List<MeteorSwarm> meteors = CardLoader.loadMeteorSwarmCardsFromJson("cards/meteorSwarm.json");
-        MeteorSwarm meteor = meteors.getFirst();
-        allCards.add(meteor);
-        allCards.add(meteor);
-        allCards.add(meteor);
-        allCards.add(meteor);
-        allCards.add(meteor);
-        allCards.add(meteor);
-        allCards.add(meteor);
-        allCards.add(meteor);
-    }
-
-    private void loadPirates(){
-        List<CannonFire> piratesCannonFire = new ArrayList<>();
-        piratesCannonFire.add(new CannonFire(FRONT, SMALL));  // direction: 0, dimension: 0
-        piratesCannonFire.add(new CannonFire(FRONT, Dimension.BIG));    // direction: 0, dimension: 1
-        piratesCannonFire.add(new CannonFire(FRONT, SMALL));  // direction: 0, dimension: 0
-
-        Pirates piratesCard = new Pirates(
-            5,
-            4,
-            piratesCannonFire,
-            1,
-            24,
-            1
-        );
-        allCards.add(piratesCard);
-        allCards.add(piratesCard);
-        allCards.add(piratesCard);
-        allCards.add(piratesCard);
-
-        List<CannonFire> piratesCannonFire2 = new ArrayList<>();
-        piratesCannonFire2.add(new CannonFire(FRONT, Dimension.BIG));
-        piratesCannonFire2.add(new CannonFire(Direction.RIGHT, SMALL));
-        Pirates piratesCard2 = new Pirates(
-            4,                          // cannonStrength (potenza cannone necessaria)
-            3,                          // credit (crediti come ricompensa)
-            piratesCannonFire2,         // cannonFire (sequenza di colpi di cannone)
-            1,                          // lostDays (giorni persi)
-            25,                         // id della carta
-            1                           // level
-        );
-        allCards.add(piratesCard2);
-        allCards.add(piratesCard2);
-        allCards.add(piratesCard2);
-        allCards.add(piratesCard2);
-
-        //        List<CannonFire> piratesL2_1 = new ArrayList<>();
-//        piratesL2_1.add(new CannonFire(Direction.FRONT, Dimension.BIG));
-//        piratesL2_1.add(new CannonFire(Direction.FRONT, Dimension.BIG));
-//        piratesL2_1.add(new CannonFire(Direction.RIGHT, Dimension.BIG));
-//
-//        Pirates piratesCardL2_1 = new Pirates(
-//            7,                          // cannonStrength
-//            6,                          // credit
-//            piratesL2_1,                // cannonFire
-//            2,                          // lostDays
-//            44,                         // id
-//            2                           // level
-//        );
-//        piratesCards.add(piratesCardL2_1);
-//        allCards.add(piratesCardL2_1);
-    }
-
-    private void loadCombatZone() {
-        combatZoneCards = new ArrayList<>();
-        try {
-            List<CombatZone> loaded = CardLoader.loadCombatZoneCardsFromJson("cards/combatZone.json");
-            for (CombatZone card : loaded) {
-                for (int i = 0; i < 8; i++) {
-                    // Crea una nuova istanza per ogni copia
-                    CombatZone newCard = new CombatZone(
-                        card.getId(),
-                        card.getLevel(),
-                        card.getZoneOne().getCause(),
-                        card.getZoneOne().getEffect(),
-                        card.getZoneOne().getEffetctParameter(),
-                        card.getZoneTwo().getCause(),
-                        card.getZoneTwo().getEffect(),
-                        card.getZoneTwo().getEffetctParameter(),
-                        card.getZoneThree().getCause(),
-                        card.getZoneThree().getEffect(),
-                        card.getZoneThree().getCannonFires()
-                    );
-                    combatZoneCards.add(newCard);
-                    allCards.add(newCard);
-                }
-            }
-        } catch (Exception e) {
-            System.err.println("Errore caricamento CombatZone: " + e.getMessage());
-            e.printStackTrace();
+        if (level == 1) {
+            allCards.removeIf(card -> card.getId() != 1 && card.getId() != 4 && card.getId() != 8 && card.getId() != 11 && card.getId() != 17 && card.getId() != 27 && card.getId() != 36 && card.getId() != 38);
         }
+        //loadMyCards();
+        //loadAbandonedShip();
+        //loadAbandonedStation();
+        //loadPlanets();
+        //loadOpenSpace();
+        //loadSmugglers();
     }
 
+    private void loadSmugglers() {
+        smugglersCards = new ArrayList<>();
+        List<Color> cargoColors = Arrays.asList(Color.YELLOW, Color.GREEN, Color.BLUE);
+        Smugglers card = new Smugglers(2, 1, cargoColors, 4, 36, 1);
+        smugglersCards.add(card);
+        allCards.add(card);
+        allCards.add(card);
+        allCards.add(card);
+        allCards.add(card);
+        allCards.add(card);
+        allCards.add(card);
+        allCards.add(card);
+        allCards.add(card);
+    }
 
     private void loadOpenSpace(){
         openSpaceCards = new ArrayList<>();
@@ -310,6 +200,36 @@ public class SetGame {
         allCards.add(card5);
         allCards.add(card6);
         allCards.add(card7);
+    }
+    private void loadMyCards() {
+        smugglersCards = new ArrayList<>();
+        // --- SMUGGLERS LIVELLO 1 ---
+        for (int i = 0; i < 8; i++) {
+            List<Color> cargo = new ArrayList<>();
+            if (i % 3 == 0) { cargo.add(Color.YELLOW); cargo.add(Color.GREEN); cargo.add(Color.BLUE); }
+            else if (i % 3 == 1) { cargo.add(Color.RED); cargo.add(Color.YELLOW); }
+            else { cargo.add(Color.GREEN); cargo.add(Color.BLUE); }
+            int cargoLost = (i % 3 == 0) ? 2 : 1;
+            int cannonStrength = (i % 3 == 0) ? 4 : 3;
+            int id = 36;
+            Smugglers card = new Smugglers(cargoLost, 1, cargo, cannonStrength, id, 1);
+            smugglersCards.add(card);
+            allCards.add(card);
+        }
+        // --- SMUGGLERS LIVELLO 2 ---
+        for (int i = 0; i < 8; i++) {
+            List<Color> cargo = new ArrayList<>();
+            if (i % 3 == 0) { cargo.add(Color.RED); cargo.add(Color.RED); cargo.add(Color.YELLOW); }
+            else if (i % 3 == 1) { cargo.add(Color.YELLOW); cargo.add(Color.GREEN); cargo.add(Color.BLUE); }
+            else { cargo.add(Color.RED); cargo.add(Color.YELLOW); }
+            int cargoLost = (i % 3 == 0) ? 3 : 2;
+            int lostDays = (i % 3 == 2) ? 1 : 2;
+            int cannonStrength = (i % 3 == 0) ? 6 : 5;
+            int id = 36;
+            Smugglers card = new Smugglers(cargoLost, lostDays, cargo, cannonStrength, id, 2);
+            smugglersCards.add(card);
+            allCards.add(card);
+        }
     }
 
     /**
@@ -478,39 +398,10 @@ public class SetGame {
         Collections.shuffle(level2Cards);
 
         if (game.getLevel() == 1) {
-            // Crea direttamente le 8 carte richieste per il livello 1
-            Stack<AdventureCard> level1Deck = new Stack<>();
-            // 1. Smugglers id=36
-            List<Color> smugglersCargo1 = new ArrayList<>();
-            smugglersCargo1.add(Color.YELLOW);
-            smugglersCargo1.add(Color.GREEN);
-            smugglersCargo1.add(Color.BLUE);
-            level1Deck.push(new Smugglers(2, 1, smugglersCargo1, 4, 36, 1));
-            // 2. Slavers id=34
-            level1Deck.push(new Slavers(3, 1, 5, 6, 34, 1));
-            // 3. Smugglers id=37 (forzato a livello 1)
-            List<Color> smugglersCargo2 = new ArrayList<>();
-            smugglersCargo2.add(Color.RED);
-            smugglersCargo2.add(Color.YELLOW);
-            smugglersCargo2.add(Color.YELLOW);
-            level1Deck.push(new Smugglers(3, 1, smugglersCargo2, 8, 37, 1));
-            // 4. Slavers id=35 (forzato a livello 1)
-            level1Deck.push(new Slavers(4, 2, 8, 7, 35, 1));
-            // 5. Stardust id=38
-            level1Deck.push(new StarDust(38, 1));
-            // 6. Stardust id=39 (forzato a livello 1)
-            level1Deck.push(new StarDust(39, 1));
-            // 7. Smugglers id=40 (forzato a livello 1)
-            List<Color> smugglersCargo3 = new ArrayList<>();
-            smugglersCargo3.add(Color.RED);
-            smugglersCargo3.add(Color.RED);
-            smugglersCargo3.add(Color.YELLOW);
-            level1Deck.push(new Smugglers(3, 2, smugglersCargo3, 6, 40, 1));
-            // 8. Slavers id=41 (forzato a livello 1)
-            level1Deck.push(new Slavers(2, 1, 6, 5, 41, 1));
-            // Mischia il mazzo
-            Collections.shuffle(level1Deck);
-            gameDeck.addAll(level1Deck);
+            // For level 1, take 8 level 1 cards
+            for (int i = 0; i < 8 && i < level1Cards.size(); i++) {
+                gameDeck.push(level1Cards.get(i));
+            }
         } else if (game.getLevel() == 2) {
             // For level 2, take 8 level 2 cards and 4 level 1 cards
             for (int i = 0; i < 8 && i < level2Cards.size(); i++) {

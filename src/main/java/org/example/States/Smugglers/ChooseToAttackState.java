@@ -1,7 +1,11 @@
 package org.example.States.Smugglers;
 
 import java.awt.Color;
+import java.beans.PropertyChangeListener;
+import java.beans.PropertyChangeSupport;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.example.AdventureCard.AdventureCard;
 import org.example.AdventureCard.Smugglers;
@@ -12,11 +16,13 @@ import org.example.Components.DoubleCannon;
 import org.example.Components.DoubleEngine;
 import org.example.Game;
 import org.example.Network.DTO.AdventureCardData;
-import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Network.DTO.AdventureCardDataFactory;
+import org.example.Network.DTO.GameStateSnapshot;
+import org.example.Network.DTO.PlayerShipData;
 import org.example.Player;
 
 public class ChooseToAttackState extends SmugglersState {
+    private final PropertyChangeSupport support = new PropertyChangeSupport(this);
     private final Smugglers card;
     private final int currentPlayer;
 
@@ -24,6 +30,10 @@ public class ChooseToAttackState extends SmugglersState {
         super(game);
         this.card = card;
         this.currentPlayer = currentPlayer;
+    }
+
+    public void addPropertyChangeListener(PropertyChangeListener listener) {
+        support.addPropertyChangeListener(listener);
     }
 
     @Override
@@ -39,10 +49,12 @@ public class ChooseToAttackState extends SmugglersState {
         game.forceSnapshotUpdate(player.getNickname(), "fleeFromSmugglers");
 
         card.endCard();
+        support.firePropertyChange("playerPass", null, player);
     }
 
     @Override
     public void ready(Player player) {
+        System.out.println("[SERVER] ChooseToAttackState.ready called for " + player.getNickname());
         if(!allowedToChoose(player, currentPlayer))
             throw new IllegalStateException("Not your turn!");
 
@@ -55,7 +67,11 @@ public class ChooseToAttackState extends SmugglersState {
         });
         game.forceSnapshotUpdate(player.getNickname(), "attackSmugglers");
 
+        System.out.println("[SERVER] Calling card.nextState() in ChooseToAttackState");
         card.nextState();
+        System.out.println("[SERVER] card.nextState() called, new state: " + game.getCurrState().stateToString());
+
+        support.firePropertyChange("ready", null, player);
     }
 
     @Override
@@ -65,15 +81,31 @@ public class ChooseToAttackState extends SmugglersState {
 
     @Override
     public void populateStateSnapshot(GameStateSnapshot snapshot) {
+        snapshot.setStateName(stateToString());
         long startTime = System.currentTimeMillis();
         try {
             snapshot.setTimestamp(startTime);
-
             if (card != null) {
                 AdventureCardData cardData = AdventureCardDataFactory.createAdventureCardData(card);
                 snapshot.setSmugglersCard(cardData);
+                snapshot.setCurrentPlayer(game.getRanking().get(currentPlayer).getKey());
             }
-            snapshot.setCurrentPlayer(game.getRanking().get(currentPlayer).getKey());
+            
+            Player currentPlayerObj = getCurrentPlayerObject();
+            if (currentPlayerObj != null) {
+                snapshot.setCurrentPlayer(currentPlayerObj);
+            }
+            snapshot.setCurrentPlayerIndex(currentPlayer);
+            snapshot.setRanking(game.getRanking());
+
+            Map<String, PlayerShipData> allPlayersData = new HashMap<>();
+            for (Player player : game.getPlayers()) {
+                PlayerShipData playerData = convertPlayerToShipData(player);
+                allPlayersData.put(player.getNickname(), playerData);
+            }
+            snapshot.setAllPlayersData(allPlayersData);
+            
+            System.out.println("SERVER: ChooseToAttackState snapshot populated");
         } catch (Exception e) {
             System.err.println("Errore nel popolare ChooseToAttackState snapshot: " + e.getMessage());
             e.printStackTrace();
@@ -138,6 +170,8 @@ public class ChooseToAttackState extends SmugglersState {
 
     @Override
     public void choosePlanet(Player player, int indexOfPlanet) {throw new IllegalStateException("Wrong State");}
+
+    public void chooseToAttack(Player player, boolean choice) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public AdventureCard drawCard(Player player) {throw new IllegalStateException("Wrong State");}

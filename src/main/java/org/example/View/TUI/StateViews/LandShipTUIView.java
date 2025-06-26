@@ -1,31 +1,27 @@
 package org.example.View.TUI.StateViews;
 
-import org.example.Game;
-import org.example.Network.DTO.GameStateSnapshot;
-import org.example.Network.DTO.AdventureCardData;
-import org.example.Player;
-import org.example.States.AbandonedShip.AbandonedShipState;
-import org.example.States.AbandonedShip.LandShip;
-import org.example.View.TUI.ShipTUIView;
-import org.example.View.TUI.TUIRenderer;
-import org.example.View.TUI.TUIScreenBuffer;
-import org.example.View.TUI.AdventureCardViews.AbandonedShipTUIView;
+import java.awt.Point;
+import java.util.List;
+import java.util.Map;
+
 import org.example.AdventureCard.AbandonedShip;
 import org.example.Components.Cabine;
 import org.example.Components.Component;
 import org.example.DataStructures.MutablePair;
-
-import java.awt.Point;
-import java.util.List;
-import java.util.stream.Collectors;
+import org.example.Network.DTO.AdventureCardData;
+import org.example.Network.DTO.GameStateSnapshot;
+import org.example.Network.DTO.PlayerShipData;
+import org.example.Player;
+import org.example.View.TUI.AdventureCardViews.AbandonedShipTUIView;
+import org.example.View.TUI.CircularGameBoardTUIView;
+import org.example.View.TUI.ShipTUIView;
+import org.example.View.TUI.TUIRenderer;
+import org.example.View.TUI.TUIScreenBuffer;
 
 public class LandShipTUIView implements StateTUIView {
-    private Game game;
     private GameStateSnapshot gameSnapshot;
-    private AbandonedShip card;
 
-    public LandShipTUIView(Game game) {
-        this.game = game;
+    public LandShipTUIView() {
         this.gameSnapshot = null;
     }
 
@@ -35,58 +31,62 @@ public class LandShipTUIView implements StateTUIView {
 
     @Override
     public void render(TUIScreenBuffer buffer, Player player, int startY, int maxHeight) {
+        if (gameSnapshot == null) {
+            System.out.println("ERRORE: GameSnapshot non disponibile per LandShipTUIView");
+            return;
+        }
+
         int currentY = startY + 1;
         int startX = 2;
         int maxY = startY + maxHeight - 5;
         int screenWidth = buffer.getWidth();
 
-        int leftCol = startX;
         int y = currentY;
-        buffer.writeString(leftCol, y++, getStateTitle(), TUIRenderer.COLOR_BRIGHT_YELLOW);
+        buffer.writeString(startX, y++, getStateTitle(), TUIRenderer.COLOR_BRIGHT_YELLOW);
         y++;
 
-        buffer.writeString(leftCol, y++, player.getNickname() + "'s Ship (You)", TUIRenderer.COLOR_BRIGHT_GREEN);
+        buffer.writeString(startX, y++, player.getNickname() + "'s Ship (You)", TUIRenderer.COLOR_BRIGHT_GREEN);
         ShipTUIView playerShipView = new ShipTUIView(player.getShip());
         String[] playerShipArt = playerShipView.renderShip().split("\\r?\\n");
         for (String line : playerShipArt) {
             if (y >= maxY) break;
-            buffer.writeString(leftCol, y++, line, TUIRenderer.COLOR_WHITE);
+            buffer.writeString(startX, y++, line, TUIRenderer.COLOR_WHITE);
         }
         y++;
 
-        buffer.writeString(leftCol, y++, "--- Enemy Ships ---", TUIRenderer.COLOR_BRIGHT_RED);
-        List<Player> enemies = game.getPlayers().stream()
-                .filter(p -> !p.getNickname().equals(player.getNickname()))
-                .collect(Collectors.toList());
-        for (Player enemy : enemies) {
-            if (y >= maxY) break;
-            buffer.writeString(leftCol, y++, enemy.getNickname() + "'s Ship", TUIRenderer.COLOR_YELLOW);
-            ShipTUIView enemyShipView = new ShipTUIView(enemy.getShip());
-            String[] enemyShipArt = enemyShipView.renderCompactEnemyShip(enemy).split("\\r?\\n");
-            for (String line : enemyShipArt) {
+        buffer.writeString(startX, y++, "--- Enemy Ships ---", TUIRenderer.COLOR_BRIGHT_RED);
+        if (gameSnapshot.getAllPlayersData() != null) {
+            for (Map.Entry<String, PlayerShipData> entry : gameSnapshot.getAllPlayersData().entrySet()) {
+                String nickname = entry.getKey();
+                PlayerShipData playerData = entry.getValue();
+                
+                if (nickname.equals(player.getNickname())) {
+                    continue;
+                }
+                
                 if (y >= maxY) break;
-                buffer.writeString(leftCol, y++, line, TUIRenderer.COLOR_WHITE);
+                buffer.writeString(startX, y++, nickname + "'s Ship", TUIRenderer.COLOR_YELLOW);
+                renderCompactEnemyShipFromData(buffer, startX, y, maxY, nickname, playerData);
+                y += 4;
             }
-            y++;
         }
 
-        buffer.writeString(leftCol, y++, "--- Ship Details ---", TUIRenderer.COLOR_BRIGHT_CYAN);
+        buffer.writeString(startX, y++, "--- Ship Details ---", TUIRenderer.COLOR_BRIGHT_CYAN);
         String[] details = playerShipView.renderCompactShipDetails().split("\\r?\\n");
         for (String line : details) {
             if (y >= maxY) break;
-            buffer.writeString(leftCol, y++, line, TUIRenderer.COLOR_BRIGHT_WHITE);
+            buffer.writeString(startX, y++, line, TUIRenderer.COLOR_BRIGHT_WHITE);
         }
 
-        // right column
         int rightCol = screenWidth / 2 + 2;
         int ry = startY + 1;
-        if (gameSnapshot != null && gameSnapshot.getAbandonedShipCard() != null) {
-            this.card = renderCardFromSnapshot(buffer, rightCol, ry, maxY);
-            ry += 12;
+        int cardHeight;
+        if (gameSnapshot.getAbandonedShipCard() != null) {
+            cardHeight = renderCardFromSnapshot(buffer, rightCol, ry, maxY);
+            ry += cardHeight;
         }
 
-        // Comandi disponibili
-        ry += 5;
+        ry += 3;
         buffer.writeString(rightCol, ry++, "💡 Available Commands:", TUIRenderer.COLOR_BRIGHT_GREEN);
         String[] commands = renderAvailableCommands().split("\\r?\\n");
         for (String command : commands) {
@@ -96,16 +96,24 @@ public class LandShipTUIView implements StateTUIView {
         }
         ry++;
 
-        // Enhanced persistent information display
-        if (gameSnapshot != null) {
+        if (gameSnapshot.getCurrentPlayer() != null) {
             ry = renderPlayerEligibility(buffer, rightCol, ry, maxY, player);
-
-            // Add recent actions history to make information persistent
-            ry = renderRecentActions(buffer, rightCol, ry, maxY);
         }
+
+        CircularGameBoardTUIView.renderGameBoard(buffer, gameSnapshot, screenWidth, maxY);
+        CircularGameBoardTUIView.renderColorLegend(buffer, gameSnapshot, screenWidth, maxY);
     }
 
-    private AbandonedShip renderCardFromSnapshot(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY) {
+    private void renderCompactEnemyShipFromData(TUIScreenBuffer buffer, int x, int y, int maxY, String nickname, PlayerShipData playerData) {
+        if (y >= maxY) return;
+        
+        buffer.writeString(x, y++, "   🚀 " + nickname + " (" + playerData.getPlayerColor() + ")", TUIRenderer.COLOR_WHITE);
+        buffer.writeString(x, y++, "      💰 Credits: " + playerData.getCredit(), TUIRenderer.COLOR_WHITE);
+        buffer.writeString(x, y++, "      👨‍🚀 Astronauts: " + playerData.getNumAstronaut(), TUIRenderer.COLOR_WHITE);
+        buffer.writeString(x, y++, "      🔌 Exposed Connectors: " + playerData.getExposedConnectors(), TUIRenderer.COLOR_WHITE);
+    }
+
+    private int renderCardFromSnapshot(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY) {
         AdventureCardData cardData = gameSnapshot.getAbandonedShipCard();
 
         AbandonedShip tempCard = new AbandonedShip(
@@ -118,11 +126,12 @@ public class LandShipTUIView implements StateTUIView {
         AbandonedShipTUIView cardView = new AbandonedShipTUIView();
         String cardArt = cardView.renderCard(tempCard);
         String[] cardLines = cardArt.split("\\r?\\n");
+        int linesRendered = 0;
         for (int i = 0; i < cardLines.length && cardStartY + i < maxY; i++) {
             buffer.writeString(cardStartX, cardStartY + i, cardLines[i], TUIRenderer.COLOR_BRIGHT_CYAN);
+            linesRendered++;
         }
-
-        return tempCard;
+        return linesRendered;
     }
 
     private int renderPlayerEligibility(TUIScreenBuffer buffer, int startX, int currentY, int maxY, Player player) {
@@ -139,18 +148,16 @@ public class LandShipTUIView implements StateTUIView {
 
         buffer.writeString(startX + 4, currentY++, String.format("Astronauts: %d", availableAstronauts), TUIRenderer.COLOR_WHITE);
 
-        if (card != null) {
-            boolean canLand = availableAstronauts >= card.getNumNeededAstronaut();
+        if (gameSnapshot.getAbandonedShipCard() != null) {
+            boolean canLand = availableAstronauts >= gameSnapshot.getAbandonedShipCard().getNumNeededAstronaut();
             String eligibilityText = canLand ? "✅ You can land" : "❌ No enough astronauts";
             String eligibilityColor = canLand ? TUIRenderer.COLOR_BRIGHT_GREEN : TUIRenderer.COLOR_BRIGHT_RED;
             buffer.writeString(startX + 4, currentY++, eligibilityText, eligibilityColor);
 
-            // Status specifico del giocatore - ENHANCED PERSISTENCE
             Player currentPlayer = gameSnapshot.getCurrentPlayer();
             List<Player> playersWhoPassed = gameSnapshot.getPlayersWhoPassed();
             Player playerWhoChose = gameSnapshot.getPlayerWhoChose();
 
-            // Show current turn information persistently
             if (currentPlayer != null) {
                 if (currentPlayer.getNickname().equals(player.getNickname())) {
                     buffer.writeString(startX + 4, currentY++, "🚀 YOUR TURN!", TUIRenderer.COLOR_BRIGHT_GREEN);
@@ -165,7 +172,6 @@ public class LandShipTUIView implements StateTUIView {
                 else buffer.writeString(startX + 4, currentY++, String.format("🫣 %s chose to land!", playerWhoChose.getNickname()), TUIRenderer.COLOR_BRIGHT_GREEN);
             }
 
-            // Show all players who passed - PERSISTENT LIST
             if (!playersWhoPassed.isEmpty()) {
                 buffer.writeString(startX + 4, currentY++, "--- Players who passed ---", TUIRenderer.COLOR_BRIGHT_CYAN);
                 for(Player p : playersWhoPassed){

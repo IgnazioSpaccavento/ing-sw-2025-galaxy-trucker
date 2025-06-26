@@ -1,31 +1,17 @@
 package org.example.View.TUI.StateViews;
 
-import org.example.Game;
 import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Player;
 import org.example.View.TUI.TUIRenderer;
 import org.example.View.TUI.TUIScreenBuffer;
 
-
 public class NoActionStateTUIView implements StateTUIView {
     private GameStateSnapshot gameSnapshot;
 
-    // Costruttore senza parametri per compatibilità con TUIRenderer esistente
     public NoActionStateTUIView() {
         this.gameSnapshot = null;
     }
 
-    // Costruttore che accetta il GameStateSnapshot
-    public NoActionStateTUIView(GameStateSnapshot gameSnapshot) {
-        this.gameSnapshot = gameSnapshot;
-    }
-
-    // Costruttore che accetta il Game
-    public NoActionStateTUIView(Game game) {
-        this.gameSnapshot = null;
-    }
-
-    // Metodo per aggiornare lo snapshot
     public void setGameSnapshot(GameStateSnapshot gameSnapshot) {
         this.gameSnapshot = gameSnapshot;
     }
@@ -36,11 +22,9 @@ public class NoActionStateTUIView implements StateTUIView {
         int startX = 2;
         int maxY = startY + maxHeight - 5;
 
-        // Titolo dello stato
         buffer.writeString(startX, currentY++, getStateTitle(), TUIRenderer.COLOR_BRIGHT_CYAN);
         currentY++;
 
-        // Informazioni sui giocatori connessi usando i DTO
         if (currentY < maxY && gameSnapshot != null) {
             int connectedPlayers = gameSnapshot.getAllPlayersData() != null ?
                 gameSnapshot.getAllPlayersData().size() : 1;
@@ -51,7 +35,6 @@ public class NoActionStateTUIView implements StateTUIView {
             buffer.writeString(startX, currentY++, playersInfo, TUIRenderer.COLOR_BRIGHT_WHITE);
             currentY++;
 
-            // Messaggio di attesa o pronto per iniziare
             if (currentY < maxY) {
                 if (connectedPlayers < totalPlayers) {
                     String waitingMsg = String.format("Waiting for %d players...",
@@ -63,12 +46,10 @@ public class NoActionStateTUIView implements StateTUIView {
                 currentY += 2;
             }
         } else if (currentY < maxY) {
-            // Fallback se non abbiamo gameSnapshot
             buffer.writeString(startX, currentY++, "Waiting for player information...", TUIRenderer.COLOR_YELLOW);
             currentY += 2;
         }
 
-        // Lista dei giocatori connessi (se c'è spazio)
         if (currentY < maxY - 4 && gameSnapshot != null && gameSnapshot.getAllPlayersData() != null) {
             buffer.writeString(startX, currentY++, "👥 Connected players:", TUIRenderer.COLOR_BRIGHT_CYAN);
             currentY++;
@@ -84,7 +65,6 @@ public class NoActionStateTUIView implements StateTUIView {
             currentY++;
         }
 
-        // Available commands (if there's space)
         if (currentY < maxY - 2) {
             buffer.writeString(startX, currentY++, "💡 Available commands:", TUIRenderer.COLOR_BRIGHT_CYAN);
             currentY++;

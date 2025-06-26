@@ -2,6 +2,7 @@ package org.example.States.Pirates;
 
 import org.example.AdventureCard.ExternalAttack.CannonFire;
 import org.example.AdventureCard.Pirates;
+import org.example.Components.BatteryComponent;
 import org.example.Game;
 import org.example.Player;
 import org.junit.jupiter.api.BeforeEach;
@@ -10,6 +11,8 @@ import org.junit.jupiter.api.Test;
 import java.awt.*;
 import java.util.List;
 
+import static org.example.EnumerationType.ConnectionType.SMOOTH;
+import static org.example.EnumerationType.ConnectionType.UNIVERSAL;
 import static org.example.EnumerationType.Dimension.BIG;
 import static org.example.EnumerationType.Direction.*;
 import static org.junit.jupiter.api.Assertions.*;
@@ -51,52 +54,12 @@ public class BigCannonFireStateTest {
         assertEquals("Big Cannon Fire", stateFront.stateToString());
     }
 
-//    @Test
-//    void throwDicesIfSet() {
-//        pirates.setDices(7);
-//        stateFront.throwDices(player1);
-//        assertEquals(7, pirates.getDices());
-//    }
-
     @Test
     void throwDicesIfNotSet() {
         pirates.setDices(0);
         stateFront.throwDices(player1);
         assertNotEquals(0, pirates.getDices());
     }
-
-//    @Test
-//    void throwDicesFrontHit() {
-//        pirates.setDices(5);
-//        player1.getShip().putComponent(3, 5, battery);
-//        stateFront.throwDices(player1);
-//        assertTrue(player1.getShip().getComponent(3, 5).getId() < 0);
-//    }
-
-//    @Test
-//    void throwDicesRightHit() {
-//        pirates.setDices(5);
-//        player1.getShip().putComponent(5, 7, battery);
-//        stateRight.throwDices(player1);
-//        assertTrue(player1.getShip().getComponent(5, 7).getId() < 0);
-//    }
-
-//    @Test
-//    void throwDicesLeftHit() {
-//        pirates.setDices(5);
-//        player1.getShip().putComponent(5, 2, battery);
-//        stateLeft.throwDices(player1);
-//        assertTrue(player1.getShip().getComponent(5, 2).getId() < 0);
-//    }
-
-//    @Test
-//    void throwDicesBackHit() {
-//        game.setNewGameState(stateBack);
-//        pirates.setDices(1);
-//        player1.getShip().putComponent(1, 1, battery);
-//        stateBack.throwDices(player1);
-//        assertTrue(player1.getShip().getComponent(1, 1).getId() < 0);
-//    }
 
     @Test
     void throwDicesFrontMissNoComponentHit() {
@@ -134,6 +97,71 @@ public class BigCannonFireStateTest {
         }
     }
 
+    @Test
+    void testGetCard() {
+        assertEquals(pirates, stateFront.getCard());
+    }
+
+    @Test
+    void testGetCurrentDiceValue() {
+        pirates.setDices(4);
+        assertEquals(4, stateFront.getCurrentDiceValue());
+    }
+
+    @Test
+    void testIsPlayerTurnTrue() {
+        assertTrue(stateFront.isPlayerTurn(player1));
+    }
+
+    @Test
+    void testIsPlayerTurnFalse() {
+        assertFalse(stateFront.isPlayerTurn(player2));
+    }
+
+    @Test
+    void testChoosePartShipThrowsIfNotInRightMoment() {
+        assertThrows(IllegalStateException.class, () -> stateFront.choosePartShip(player1, 0));
+    }
+
+    @Test
+    void testPerformCannonAttackHitFront() {
+        pirates.setDices(4);
+        player1.getShip().putComponent(0, 4, new BatteryComponent(UNIVERSAL, SMOOTH, SMOOTH, SMOOTH, 1, 2));
+        stateFront.throwDices(player1);
+        assertTrue(player1.getShip().getComponent(0, 4).getId() < 0);
+    }
+
+    @Test
+    void testPerformCannonAttackHitRight() {
+        pirates.setDices(4);
+        player1.getShip().putComponent(4, 10, new BatteryComponent(UNIVERSAL, SMOOTH, SMOOTH, SMOOTH, 1, 2));
+        stateRight.throwDices(player1);
+        assertTrue(player1.getShip().getComponent(4, 10).getId() < 0);
+    }
+
+    @Test
+    void testPerformCannonAttackHitLeft() {
+        pirates.setDices(4);
+        player1.getShip().putComponent(4, 0, new BatteryComponent(UNIVERSAL, SMOOTH, SMOOTH, SMOOTH, 1, 2));
+        stateLeft.throwDices(player1);
+        assertTrue(player1.getShip().getComponent(4, 0).getId() < 0);
+    }
+
+    @Test
+    void testPerformCannonAttackHitBack() {
+        pirates.setDices(4);
+        player1.getShip().putComponent(10, 4, new BatteryComponent(UNIVERSAL, SMOOTH, SMOOTH, SMOOTH, 1, 2));
+        stateBack.throwDices(player1);
+        assertTrue(player1.getShip().getComponent(10, 4).getId() < 0);
+    }
+
+    @Test
+    void testHandleComponentDestructionWithNullShipPart() {
+        pirates.setDices(4);
+        player1.getShip().putComponent(0, 4, new BatteryComponent(UNIVERSAL, SMOOTH, SMOOTH, SMOOTH, 1, 2));
+        stateFront.throwDices(player1);
+    }
+
 
     @Test
     void throwDicesWrongPlayerThrows() {
@@ -160,6 +188,7 @@ public class BigCannonFireStateTest {
         assertThrows(IllegalStateException.class, () -> stateFront.ready(player));
         assertThrows(IllegalStateException.class, () -> stateFront.removeAstronaut(player, null));
         assertThrows(IllegalStateException.class, () -> stateFront.removeBattery(player, null));
+        assertThrows(IllegalStateException.class, () -> stateFront.removeComponent(player, 0, 0));
         assertThrows(IllegalStateException.class, () -> stateFront.removeCargo(player, Color.GREEN, null));
         assertThrows(IllegalStateException.class, () -> stateFront.shiftClockWise90(player));
         assertThrows(IllegalStateException.class, () -> stateFront.takeComponent(player));
@@ -178,6 +207,5 @@ public class BigCannonFireStateTest {
         stateFront.populateStateSnapshot(snapshot);
 
         assertNotNull(snapshot.getPiratesCard());
-        assertNotNull(snapshot.getTimestamp());
     }
 }

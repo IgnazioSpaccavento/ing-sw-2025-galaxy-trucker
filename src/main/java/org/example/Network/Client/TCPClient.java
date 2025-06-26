@@ -134,6 +134,10 @@ public class TCPClient {
             } else if (message.startsWith("GAME_SNAPSHOT:")) {
                 String snapshotData = message.substring("GAME_SNAPSHOT:".length()).trim();
                 handleGameSnapshot(snapshotData);
+            } else if (message.startsWith("SNAPSHOT:")) {
+                String snapshotData = message.substring("SNAPSHOT:".length()).trim();
+                log("TCPClient: Received SNAPSHOT - Length: " + snapshotData.length());
+                handleGameSnapshot(snapshotData);
             } else if (message.startsWith("GAME_STATE:")) {
                 String newStateName = message.substring("GAME_STATE:".length()).trim();
                 handleGameStateChange(newStateName);
@@ -638,6 +642,8 @@ public class TCPClient {
         if (associatedPlayer != null && gameName != null) {
             String command = "REQUEST_SNAPSHOT " + gameName + " " + associatedPlayer.getNickname();
             out.println(command);
+            out.flush();
+            log("TCPClient: Requested snapshot for " + associatedPlayer.getNickname());
         }
     }
 

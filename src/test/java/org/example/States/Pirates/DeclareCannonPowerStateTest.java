@@ -140,6 +140,7 @@ public class DeclareCannonPowerStateTest {
         assertThrows(IllegalStateException.class, () -> state.putComponent(player, 0, 0));
         assertThrows(IllegalStateException.class, () -> state.removeAstronaut(player, null));
         assertThrows(IllegalStateException.class, () -> state.removeBattery(player, null));
+        assertThrows(IllegalStateException.class, () -> state.removeComponent(player, 0, 0));
         assertThrows(IllegalStateException.class, () -> state.removeCargo(player, Color.GREEN, null));
         assertThrows(IllegalStateException.class, () -> state.shiftClockWise90(player));
         assertThrows(IllegalStateException.class, () -> state.takeComponent(player));

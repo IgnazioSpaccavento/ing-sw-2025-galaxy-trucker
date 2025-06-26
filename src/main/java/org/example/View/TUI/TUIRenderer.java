@@ -6,13 +6,40 @@ import java.io.PrintStream;
 import org.example.Game;
 import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Player;
-import org.example.View.TUI.StateViews.*;
+import org.example.View.TUI.StateViews.ActivateEngineStateTUIView;
+import org.example.View.TUI.StateViews.BigCannonFireStateTUIView;
+import org.example.View.TUI.StateViews.CargoStationTUIView;
+import org.example.View.TUI.StateViews.ChooseToAttackStatePiratesTUIView;
+import org.example.View.TUI.StateViews.ChooseToAttackStateSlaversTUIView;
+import org.example.View.TUI.StateViews.ChooseToAttackStateSmugglersTUIView;
 import org.example.View.TUI.StateViews.CombatZone.ChooseAstronautStateTUIView;
 import org.example.View.TUI.StateViews.CombatZone.DeclareCannonStateTUIView;
 import org.example.View.TUI.StateViews.CombatZone.DeclareEnginePowerStateTUIView;
 import org.example.View.TUI.StateViews.CombatZone.DefendCannonFireStateTUIView;
 import org.example.View.TUI.StateViews.CombatZone.MinAstronautStateTUIView;
 import org.example.View.TUI.StateViews.CombatZone.RemoveCargoStateTUIView;
+import org.example.View.TUI.StateViews.DeclareCannonPowerStatePiratesTUIView;
+import org.example.View.TUI.StateViews.DeclareCannonPowerStateSlaversTUIView;
+import org.example.View.TUI.StateViews.DeclareCannonPowerStateSmugglersTUIView;
+import org.example.View.TUI.StateViews.DefeatSlaversStateTUIView;
+import org.example.View.TUI.StateViews.DefeatSmugglersStateTUIView;
+import org.example.View.TUI.StateViews.DefendBigMeteorTUIView;
+import org.example.View.TUI.StateViews.DefendSmallMeteorTUIView;
+import org.example.View.TUI.StateViews.DrawCardStateTUIView;
+import org.example.View.TUI.StateViews.EndGameStateTUIView;
+import org.example.View.TUI.StateViews.EpidemicStateTUIView;
+import org.example.View.TUI.StateViews.LandPlanetTUIView;
+import org.example.View.TUI.StateViews.LandShipTUIView;
+import org.example.View.TUI.StateViews.LandStationTUIView;
+import org.example.View.TUI.StateViews.NoActionStateTUIView;
+import org.example.View.TUI.StateViews.PlanetCargoTUIView;
+import org.example.View.TUI.StateViews.PopulateShipStateTUIView;
+import org.example.View.TUI.StateViews.RemoveAstronautStateTUIView;
+import org.example.View.TUI.StateViews.ShipBuildingStateTUIView;
+import org.example.View.TUI.StateViews.SmallCannonFireStateTUIView;
+import org.example.View.TUI.StateViews.StarDustStateTUIView;
+import org.example.View.TUI.StateViews.StateTUIView;
+import org.example.View.TUI.StateViews.VictorySmugglersStateTUIView;
 import org.jline.terminal.Terminal;
 
 public class TUIRenderer {
@@ -440,35 +467,31 @@ public class TUIRenderer {
                 return noActionView;
 
             case "Draw Card":
-                DrawCardStateTUIView drawCardView = new DrawCardStateTUIView(game);
-                if (serverSnapshot != null) {
-                    drawCardView.setGameSnapshot(serverSnapshot);
-                }
+                DrawCardStateTUIView drawCardView = new DrawCardStateTUIView();
+                drawCardView.setGameSnapshot(serverSnapshot);
                 return drawCardView;
 
             case "Populate Ship":
-                PopulateShipStateTUIView populateShipStateTUIView = new PopulateShipStateTUIView(game);
+                PopulateShipStateTUIView populateShipStateTUIView = new PopulateShipStateTUIView();
                 if(serverSnapshot != null){
                     populateShipStateTUIView.setGameSnapshot(serverSnapshot);
                 }
                 return populateShipStateTUIView;
 
             case "Activate Engine":
-                ActivateEngineStateTUIView activateEngineView = new ActivateEngineStateTUIView(game);
+                ActivateEngineStateTUIView activateEngineView = new ActivateEngineStateTUIView();
                 if (serverSnapshot != null) {
                     activateEngineView.setGameSnapshot(serverSnapshot);
                 }
                 return activateEngineView;
 
             case "Big Cannon Fire":
-                BigCannonFireStateTUIView bigCannonFireView = new BigCannonFireStateTUIView(game);
-                if (serverSnapshot != null) {
-                    bigCannonFireView.setGameSnapshot(serverSnapshot);
-                }
+                BigCannonFireStateTUIView bigCannonFireView = new BigCannonFireStateTUIView();
+                bigCannonFireView.setGameSnapshot(serverSnapshot);
                 return bigCannonFireView;
 
             case "Small Cannon Fire":
-                SmallCannonFireStateTUIView smallCannonFireView = new SmallCannonFireStateTUIView(game);
+                SmallCannonFireStateTUIView smallCannonFireView = new SmallCannonFireStateTUIView();
                 if (serverSnapshot != null) {
                     smallCannonFireView.setGameSnapshot(serverSnapshot);
                 }
@@ -489,87 +512,63 @@ public class TUIRenderer {
                 return declareCannonView;
 
             case "Declare Cannon Power Slavers":
-                DeclareCannonPowerStateSlaversTUIView declareCannonPowerSlaversView = new DeclareCannonPowerStateSlaversTUIView(game);
-                if (serverSnapshot != null) {
-                    declareCannonPowerSlaversView.setGameSnapshot(serverSnapshot);
-                }
+                DeclareCannonPowerStateSlaversTUIView declareCannonPowerSlaversView = new DeclareCannonPowerStateSlaversTUIView();
+                declareCannonPowerSlaversView.setGameSnapshot(serverSnapshot);
                 return declareCannonPowerSlaversView;
 
             case "Declare Cannon Power Smugglers":
-                DeclareCannonPowerStateSmugglersTUIView declareCannonPowerSmugglersView = new DeclareCannonPowerStateSmugglersTUIView(game);
-                if (serverSnapshot != null) {
-                    declareCannonPowerSmugglersView.setGameSnapshot(serverSnapshot);
-                }
+                DeclareCannonPowerStateSmugglersTUIView declareCannonPowerSmugglersView = new DeclareCannonPowerStateSmugglersTUIView();
+                declareCannonPowerSmugglersView.setGameSnapshot(serverSnapshot);
                 return declareCannonPowerSmugglersView;
 
             case "Declare Cannon Power Pirates":
-                DeclareCannonPowerStatePiratesTUIView declareCannonPowerPiratesView = new DeclareCannonPowerStatePiratesTUIView(game);
-                if (serverSnapshot != null) {
-                    declareCannonPowerPiratesView.setGameSnapshot(serverSnapshot);
-                }
+                DeclareCannonPowerStatePiratesTUIView declareCannonPowerPiratesView = new DeclareCannonPowerStatePiratesTUIView();
+                declareCannonPowerPiratesView.setGameSnapshot(serverSnapshot);
                 return declareCannonPowerPiratesView;
 
             case "Choose To Attack Slavers":
-                ChooseToAttackStateSlaversTUIView chooseToAttackSlaversView = new ChooseToAttackStateSlaversTUIView(game);
-                if (serverSnapshot != null) {
-                    chooseToAttackSlaversView.setGameSnapshot(serverSnapshot);
-                }
+                ChooseToAttackStateSlaversTUIView chooseToAttackSlaversView = new ChooseToAttackStateSlaversTUIView();
+                chooseToAttackSlaversView.setGameSnapshot(serverSnapshot);
                 return chooseToAttackSlaversView;
 
             case "Choose To Attack Smugglers":
-                ChooseToAttackStateSmugglersTUIView chooseToAttackSmugglersView = new ChooseToAttackStateSmugglersTUIView(game);
-                if (serverSnapshot != null) {
-                    chooseToAttackSmugglersView.setGameSnapshot(serverSnapshot);
-                }
+                ChooseToAttackStateSmugglersTUIView chooseToAttackSmugglersView = new ChooseToAttackStateSmugglersTUIView();
+                chooseToAttackSmugglersView.setGameSnapshot(serverSnapshot);
                 return chooseToAttackSmugglersView;
 
             case "Choose To Attack Pirates":
-                ChooseToAttackStatePiratesTUIView chooseToAttackPiratesView = new ChooseToAttackStatePiratesTUIView(game);
-                if (serverSnapshot != null) {
-                    chooseToAttackPiratesView.setGameSnapshot(serverSnapshot);
-                }
+                ChooseToAttackStatePiratesTUIView chooseToAttackPiratesView = new ChooseToAttackStatePiratesTUIView();
+                chooseToAttackPiratesView.setGameSnapshot(serverSnapshot);
                 return chooseToAttackPiratesView;
 
             case "Defeat Smugglers":
-                DefeatSmugglersStateTUIView defeatSmugglersView = new DefeatSmugglersStateTUIView(game);
-                if (serverSnapshot != null) {
-                    defeatSmugglersView.setGameSnapshot(serverSnapshot);
-                }
+                DefeatSmugglersStateTUIView defeatSmugglersView = new DefeatSmugglersStateTUIView();
+                defeatSmugglersView.setGameSnapshot(serverSnapshot);
                 return defeatSmugglersView;
 
             case "Defeat Slavers":
-                DefeatSlaversStateTUIView defeatSlaversView = new DefeatSlaversStateTUIView(game);
-                if (serverSnapshot != null) {
-                    defeatSlaversView.setGameSnapshot(serverSnapshot);
-                }
+                DefeatSlaversStateTUIView defeatSlaversView = new DefeatSlaversStateTUIView();
+                defeatSlaversView.setGameSnapshot(serverSnapshot);
                 return defeatSlaversView;
 
             case "Victory Smugglers":
-                VictorySmugglersStateTUIView victorySmugglersView = new VictorySmugglersStateTUIView(game);
-                if (serverSnapshot != null) {
-                    victorySmugglersView.setGameSnapshot(serverSnapshot);
-                }
+                VictorySmugglersStateTUIView victorySmugglersView = new VictorySmugglersStateTUIView();
+                victorySmugglersView.setGameSnapshot(serverSnapshot);
                 return victorySmugglersView;
 
             case "Land Ship":
-                LandShipTUIView landShipView = new LandShipTUIView(game);
-                if (serverSnapshot != null) {
-                    landShipView.setGameSnapshot(serverSnapshot);
-                }
-                return landShipView;
+                LandShipTUIView landShipTUIView = new LandShipTUIView();
+                landShipTUIView.setGameSnapshot(serverSnapshot);
+                return landShipTUIView;
 
             case "Land Station":
-                LandStationTUIView landStationView = new LandStationTUIView(game);
-                if (serverSnapshot != null) {
-                    landStationView.setGameSnapshot(serverSnapshot);
-                }
-                return landStationView;
+                LandStationTUIView landStationTUIView = new LandStationTUIView();
+                landStationTUIView.setGameSnapshot(serverSnapshot);
+                return landStationTUIView;
 
             case "Land Planet":
-                LandPlanetTUIView landPlanetView = new LandPlanetTUIView(game);
-                if (serverSnapshot != null) {
-                    landPlanetView.setGameSnapshot(serverSnapshot);
-                }
+                LandPlanetTUIView landPlanetView = new LandPlanetTUIView();
+                landPlanetView.setGameSnapshot(serverSnapshot);
                 return landPlanetView;
 
             case "Declare Engine Power":
@@ -580,14 +579,12 @@ public class TUIRenderer {
                 return declareEnginePowerStateTUIView;
 
             case "Remove Cargo":
-                RemoveCargoStateTUIView removeCargoStateTUIView = new RemoveCargoStateTUIView(game);
-                if(serverSnapshot != null){
-                    removeCargoStateTUIView.setGameSnapshot(serverSnapshot);
-                }
+                RemoveCargoStateTUIView removeCargoStateTUIView = new RemoveCargoStateTUIView();
+                removeCargoStateTUIView.setGameSnapshot(serverSnapshot);
                 return removeCargoStateTUIView;
 
             case "Remove Astronaut":
-                RemoveAstronautStateTUIView removeAstronautView = new RemoveAstronautStateTUIView(game);
+                RemoveAstronautStateTUIView removeAstronautView = new RemoveAstronautStateTUIView();
                 if (serverSnapshot != null) {
                     removeAstronautView.setGameSnapshot(serverSnapshot);
                 }
@@ -608,52 +605,38 @@ public class TUIRenderer {
                 return minAstronautStateTUIView;
 
             case "Cargo Station":
-                CargoStationTUIView cargoStationTUIView = new CargoStationTUIView(game);
-                if(serverSnapshot != null){
-                    cargoStationTUIView.setGameSnapshot(serverSnapshot);
-                }
+                CargoStationTUIView cargoStationTUIView = new CargoStationTUIView();
+                cargoStationTUIView.setGameSnapshot(serverSnapshot);
                 return cargoStationTUIView;
 
             case "Planet Cargo":
-                PlanetCargoTUIView planetCargoView = new PlanetCargoTUIView(game);
-                if (serverSnapshot != null) {
-                    planetCargoView.setGameSnapshot(serverSnapshot);
-                }
-                return planetCargoView;
+                PlanetCargoTUIView planetCargoTUIView = new PlanetCargoTUIView();
+                planetCargoTUIView.setGameSnapshot(serverSnapshot);
+                return planetCargoTUIView;
 
             case "Defend Small Meteor":
-                DefendSmallMeteorTUIView defendSmallMeteorView = new DefendSmallMeteorTUIView(game);
-                if (serverSnapshot != null) {
-                    defendSmallMeteorView.setGameSnapshot(serverSnapshot);
-                }
+                DefendSmallMeteorTUIView defendSmallMeteorView = new DefendSmallMeteorTUIView();
+                defendSmallMeteorView.setGameSnapshot(serverSnapshot);
                 return defendSmallMeteorView;
 
             case "Defend Big Meteor":
-                DefendBigMeteorTUIView defendBigMeteorView = new DefendBigMeteorTUIView(game);
-                if (serverSnapshot != null) {
-                    defendBigMeteorView.setGameSnapshot(serverSnapshot);
-                }
+                DefendBigMeteorTUIView defendBigMeteorView = new DefendBigMeteorTUIView();
+                defendBigMeteorView.setGameSnapshot(serverSnapshot);
                 return defendBigMeteorView;
 
             case "Epidemic":
-                EpidemicStateTUIView epidemicTUIView = new EpidemicStateTUIView(game);
-                if(serverSnapshot != null){
-                    epidemicTUIView.setGameSnapshot(serverSnapshot);
-                }
+                EpidemicStateTUIView epidemicTUIView = new EpidemicStateTUIView();
+                epidemicTUIView.setGameSnapshot(serverSnapshot);
                 return epidemicTUIView;
 
             case "StarDust":
-                StarDustStateTUIView starDustView = new StarDustStateTUIView(game);
-                if(serverSnapshot != null){
-                    starDustView.setGameSnapshot(serverSnapshot);
-                }
-                return starDustView;
+                StarDustStateTUIView starDustTUIView = new StarDustStateTUIView();
+                starDustTUIView.setGameSnapshot(serverSnapshot);
+                return starDustTUIView;
 
             case "EndGame":
-                EndGameStateTUIView endGameView = new EndGameStateTUIView(game);
-                if(serverSnapshot != null){
-                    endGameView.setGameSnapshot(serverSnapshot);
-                }
+                EndGameStateTUIView endGameView = new EndGameStateTUIView();
+                endGameView.setGameSnapshot(serverSnapshot);
                 return endGameView;
 
             default:

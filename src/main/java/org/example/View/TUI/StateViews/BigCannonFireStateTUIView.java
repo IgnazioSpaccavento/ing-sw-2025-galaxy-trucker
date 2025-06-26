@@ -1,29 +1,25 @@
 package org.example.View.TUI.StateViews;
 
-import java.awt.*;
+import java.awt.Point;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Collectors;
+import java.util.Map;
 
-import org.example.AdventureCard.ExternalAttack.CannonFire;
 import org.example.AdventureCard.Pirates;
-import org.example.Game;
-import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Network.DTO.AdventureCardData;
+import org.example.Network.DTO.GameStateSnapshot;
+import org.example.Network.DTO.PlayerShipData;
 import org.example.Player;
-import org.example.States.Pirates.BigCannonFireState;
+import org.example.View.TUI.AdventureCardViews.PiratesTUIView;
+import org.example.View.TUI.CircularGameBoardTUIView;
 import org.example.View.TUI.ShipTUIView;
 import org.example.View.TUI.TUIRenderer;
 import org.example.View.TUI.TUIScreenBuffer;
-import org.example.View.TUI.AdventureCardViews.PiratesTUIView;
 
 public class BigCannonFireStateTUIView implements StateTUIView {
-    private Game game;
     private GameStateSnapshot gameSnapshot;
-    private Pirates card;
 
-    public BigCannonFireStateTUIView(Game game) {
-        this.game = game;
+    public BigCannonFireStateTUIView() {
         this.gameSnapshot = null;
     }
 
@@ -33,18 +29,20 @@ public class BigCannonFireStateTUIView implements StateTUIView {
 
     @Override
     public void render(TUIScreenBuffer buffer, Player player, int startY, int maxHeight) {
-        int currentY = startY + 1;
-        int startX = 2;
-        int maxY = startY + maxHeight - 5;
+        if (gameSnapshot == null) {
+            buffer.writeString(2, startY, "Game state not available", TUIRenderer.COLOR_RED);
+            return;
+        }
+
         int screenWidth = buffer.getWidth();
+        int maxY = startY + maxHeight;
 
-        int leftCol = startX;
-        int y = currentY;
+        buffer.writeString(2, startY, getStateTitle(), TUIRenderer.COLOR_BRIGHT_PURPLE);
 
-        buffer.writeString(leftCol, y++, getStateTitle(), TUIRenderer.COLOR_BRIGHT_YELLOW);
-        y++;
+        int leftCol = 2;
+        int y = startY + 2;
 
-        buffer.writeString(leftCol, y++, player.getNickname() + "'s Ship (You)", TUIRenderer.COLOR_BRIGHT_GREEN);
+        buffer.writeString(leftCol, y++, "--- Your Ship ---", TUIRenderer.COLOR_BRIGHT_GREEN);
         ShipTUIView playerShipView = new ShipTUIView(player.getShip());
         String[] playerShipArt = playerShipView.renderShip().split("\\r?\\n");
         for (String line : playerShipArt) {
@@ -54,19 +52,21 @@ public class BigCannonFireStateTUIView implements StateTUIView {
         y++;
 
         buffer.writeString(leftCol, y++, "--- Enemy Ships ---", TUIRenderer.COLOR_BRIGHT_RED);
-        List<Player> enemies = game.getPlayers().stream()
-                .filter(p -> !p.getNickname().equals(player.getNickname()))
-                .collect(java.util.stream.Collectors.toList());
-        for (Player enemy : enemies) {
-            if (y >= maxY) break;
-            buffer.writeString(leftCol, y++, enemy.getNickname() + "'s Ship", TUIRenderer.COLOR_YELLOW);
-            ShipTUIView enemyShipView = new ShipTUIView(enemy.getShip());
-            String[] enemyShipArt = enemyShipView.renderCompactEnemyShip(enemy).split("\\r?\\n");
-            for (String line : enemyShipArt) {
-                if (y >= maxY) break;
-                buffer.writeString(leftCol, y++, line, TUIRenderer.COLOR_WHITE);
+        if (gameSnapshot.getAllPlayersData() != null) {
+            for (Map.Entry<String, PlayerShipData> entry : gameSnapshot.getAllPlayersData().entrySet()) {
+                String enemyNickname = entry.getKey();
+                if (!enemyNickname.equals(player.getNickname())) {
+                    if (y >= maxY) break;
+                    buffer.writeString(leftCol, y++, enemyNickname + "'s Ship", TUIRenderer.COLOR_YELLOW);
+                    String compactInfo = renderCompactEnemyShipFromData(entry.getValue());
+                    String[] compactLines = compactInfo.split("\\r?\\n");
+                    for (String line : compactLines) {
+                        if (y >= maxY) break;
+                        buffer.writeString(leftCol, y++, line, TUIRenderer.COLOR_WHITE);
+                    }
+                    y++;
+                }
             }
-            y++;
         }
 
         buffer.writeString(leftCol, y++, "--- Ship Details ---", TUIRenderer.COLOR_BRIGHT_CYAN);
@@ -79,7 +79,7 @@ public class BigCannonFireStateTUIView implements StateTUIView {
         int rightCol = screenWidth / 2 + 2;
         int ry = startY + 1;
 
-        int cardHeight = 0;
+        int cardHeight;
         if (gameSnapshot != null && gameSnapshot.getPiratesCard() != null) {
             cardHeight = renderCardFromSnapshot(buffer, rightCol, ry, maxY);
             ry += cardHeight;
@@ -98,6 +98,16 @@ public class BigCannonFireStateTUIView implements StateTUIView {
         buffer.writeString(rightCol, ry++, status, TUIRenderer.COLOR_BRIGHT_CYAN);
 
         ry = renderCannonFireInfo(buffer, rightCol, ry++, maxY, player);
+
+        CircularGameBoardTUIView.renderGameBoard(buffer, gameSnapshot, screenWidth, maxY);
+        CircularGameBoardTUIView.renderColorLegend(buffer, gameSnapshot, screenWidth, maxY);
+    }
+
+    private String renderCompactEnemyShipFromData(PlayerShipData playerData) {
+        return "  Color: " + playerData.getPlayerColor() + "\n" +
+                "  Credit: " + playerData.getCredit() + "\n" +
+                "  Astronauts: " + playerData.getNumAstronaut() + "\n" +
+                "  Connectors: " + playerData.getExposedConnectors();
     }
 
     private String getStatusMessage(Player player, String currentPlayer) {

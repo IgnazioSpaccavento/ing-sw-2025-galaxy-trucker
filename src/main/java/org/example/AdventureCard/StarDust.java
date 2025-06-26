@@ -1,18 +1,25 @@
 package org.example.AdventureCard;
 
+import org.example.DataStructures.MutablePair;
 import org.example.Game;
 import org.example.Player;
 import org.example.States.DrawCardState;
 import org.example.States.NoActionState;
 import org.example.States.StarDustState;
 
+import javax.print.attribute.standard.PrintQuality;
+import java.util.Comparator;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 public class StarDust extends AdventureCard {
 
+    HashMap<Integer, Integer> retroFront;
+
     public StarDust(int id, int level) {
         super(id, level);
+        retroFront = new HashMap<>();
     }
 
     @Override
@@ -23,10 +30,33 @@ public class StarDust extends AdventureCard {
             Player player = game.getRanking().get(i).getKey();
             int exposed = player.getShip().getExposedConnectors();
             if (exposed > 0) {
-                game.stepBack(player, exposed);
+                retroFront.put(i, exposed);
+            }
+        }
+        stepBackGroup();
+    }
+
+    public void stepBackGroup(){
+        for(int i = game.getRanking().size() - 1; i >= 0; i--){
+            if(retroFront.containsKey(i)){
+                stepBack(i, retroFront.get(i));
             }
         }
     }
+
+    public void stepBack(int indexOfPlayer, int lostDays){
+        List<MutablePair<Player, Integer>> ranking = game.getRanking();
+        int newPosition = ranking.get(indexOfPlayer).getValue() - lostDays;
+        for(int i = indexOfPlayer + 1; i < ranking.size(); i++){
+            if(ranking.get(i).getValue() >= newPosition){
+                newPosition--;
+            }else{
+                break;
+            }
+        }
+        game.getRanking().get(indexOfPlayer).setValue(newPosition);
+    }
+
     @Override
     public void nextState() {
         game.setNewGameState(new DrawCardState(game));

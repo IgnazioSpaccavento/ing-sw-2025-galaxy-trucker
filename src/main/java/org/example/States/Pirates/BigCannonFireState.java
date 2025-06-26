@@ -2,9 +2,9 @@ package org.example.States.Pirates;
 
 import java.awt.Color;
 import java.awt.Point;
-import java.beans.PropertyChangeListener;
-import java.beans.PropertyChangeSupport;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 
 import org.example.AdventureCard.AdventureCard;
@@ -23,6 +23,7 @@ import org.example.Game;
 import org.example.Network.DTO.AdventureCardData;
 import org.example.Network.DTO.AdventureCardDataFactory;
 import org.example.Network.DTO.GameStateSnapshot;
+import org.example.Network.DTO.PlayerShipData;
 import org.example.Player;
 
 public class BigCannonFireState extends PiratesState {
@@ -154,25 +155,32 @@ public class BigCannonFireState extends PiratesState {
 
     @Override
     public void populateStateSnapshot(GameStateSnapshot snapshot) {
-        long startTime = System.currentTimeMillis();
         try {
-            snapshot.setTimestamp(startTime);
+            snapshot.setTimestamp(System.currentTimeMillis());
+            
             if (card != null) {
                 AdventureCardData cardData = AdventureCardDataFactory.createAdventureCardData(card);
                 snapshot.setPiratesCard(cardData);
+                
+                snapshot.setCurrentPlayer(getCurrentPlayer());
+                snapshot.setChooseShipPart(chooseShipPart);
+                snapshot.setCurrentCannonFireDirection(cannonFire.getDirection().getDirection());
+                snapshot.setCurrentCannonFireDimension(cannonFire.getDimension().getDim());
+                snapshot.setDices(getCurrentDiceValue());
+                snapshot.setShipParts(shipPart);
+                
+                Map<String, PlayerShipData> allPlayersData = new HashMap<>();
+                for (Player player : game.getPlayers()) {
+                    PlayerShipData playerData = convertPlayerToShipData(player);
+                    allPlayersData.put(player.getNickname(), playerData);
+                }
+                snapshot.setAllPlayersData(allPlayersData);
             }
-
-            snapshot.setCurrentPlayer(game.getRanking().get(getCurrentDiceValue()).getKey());
-            snapshot.setChooseShipPart(chooseShipPart);
-            snapshot.setCurrentCannonFireDirection(cannonFire.getDirection().getDirection());
-            snapshot.setCurrentCannonFireDimension(cannonFire.getDimension().getDim());
-            snapshot.setDices(card.getDices());
-            snapshot.setShipParts(shipPart);
         } catch (Exception e) {
-            System.err.println("Error populating BigCannonFireState snapshot: " + e.getMessage());
+            System.err.println("Errore durante il popolamento dello snapshot: " + e.getMessage());
         }
     }
-
+    
     public Pirates getCard() {
         return card;
     }

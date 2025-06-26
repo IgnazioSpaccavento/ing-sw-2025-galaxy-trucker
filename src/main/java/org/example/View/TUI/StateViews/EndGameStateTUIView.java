@@ -1,20 +1,18 @@
 package org.example.View.TUI.StateViews;
 
-import org.example.Game;
+import java.awt.Color;
+import java.util.List;
+
 import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Player;
+import org.example.View.TUI.CircularGameBoardTUIView;
 import org.example.View.TUI.TUIRenderer;
 import org.example.View.TUI.TUIScreenBuffer;
 
-import java.awt.*;
-import java.util.List;
-
 public class EndGameStateTUIView implements StateTUIView {
-    private Game game;
     private GameStateSnapshot gameSnapshot;
 
-    public EndGameStateTUIView(Game game) {
-        this.game = game;
+    public EndGameStateTUIView() {
         this.gameSnapshot = null;
     }
 
@@ -24,6 +22,11 @@ public class EndGameStateTUIView implements StateTUIView {
 
     @Override
     public void render(TUIScreenBuffer buffer, Player player, int startY, int maxHeight) {
+        if (gameSnapshot == null) {
+            buffer.writeString(2, startY, "Game state not available", TUIRenderer.COLOR_RED);
+            return;
+        }
+
         int currentY = startY + 1;
         int maxY = startY + maxHeight - 5;
         int screenWidth = buffer.getWidth();
@@ -48,6 +51,9 @@ public class EndGameStateTUIView implements StateTUIView {
         buffer.writeString(centerX - 8, y++, "Thank you for playing!", TUIRenderer.COLOR_BRIGHT_CYAN);
         y++;
         buffer.writeString(centerX - 10, y++, "Press 'quit' to exit", TUIRenderer.COLOR_WHITE);
+
+        CircularGameBoardTUIView.renderGameBoard(buffer, gameSnapshot, screenWidth, maxY);
+        CircularGameBoardTUIView.renderColorLegend(buffer, gameSnapshot, screenWidth, maxY);
     }
 
     private int renderFinalRankings(TUIScreenBuffer buffer, int centerX, int currentY, int maxY) {
@@ -137,21 +143,21 @@ public class EndGameStateTUIView implements StateTUIView {
     }
 
     private String getPositionText(int position) {
-        switch (position) {
-            case 1: return "🥇 1st";
-            case 2: return "🥈 2nd";
-            case 3: return "🥉 3rd";
-            default: return String.format("🏅 %dth", position);
-        }
+        return switch (position) {
+            case 1 -> "🥇 1st";
+            case 2 -> "🥈 2nd";
+            case 3 -> "🥉 3rd";
+            default -> String.format("🏅 %dth", position);
+        };
     }
 
     private String getRankingColor(int position) {
-        switch (position) {
-            case 0: return TUIRenderer.COLOR_BRIGHT_YELLOW;
-            case 1: return TUIRenderer.COLOR_WHITE;
-            case 2: return TUIRenderer.COLOR_YELLOW;
-            default: return TUIRenderer.COLOR_BRIGHT_WHITE;
-        }
+        return switch (position) {
+            case 0 -> TUIRenderer.COLOR_BRIGHT_YELLOW;
+            case 1 -> TUIRenderer.COLOR_WHITE;
+            case 2 -> TUIRenderer.COLOR_YELLOW;
+            default -> TUIRenderer.COLOR_BRIGHT_WHITE;
+        };
     }
 
     public String renderAvailableCommands() {

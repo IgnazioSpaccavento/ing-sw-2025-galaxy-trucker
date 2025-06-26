@@ -2,8 +2,12 @@ package org.example.States.Smugglers;
 
 import java.awt.Color;
 import java.awt.Point;
+import java.beans.PropertyChangeListener;
+import java.beans.PropertyChangeSupport;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.example.AdventureCard.AdventureCard;
 import org.example.AdventureCard.Smugglers;
@@ -17,11 +21,13 @@ import org.example.DataStructures.MutablePair;
 import org.example.EnumerationType.ConnectionType;
 import org.example.Game;
 import org.example.Network.DTO.AdventureCardData;
-import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Network.DTO.AdventureCardDataFactory;
+import org.example.Network.DTO.GameStateSnapshot;
+import org.example.Network.DTO.PlayerShipData;
 import org.example.Player;
 
 public class DeclareCannonPowerState extends SmugglersState {
+    private final PropertyChangeSupport support = new PropertyChangeSupport(this);
     private final Smugglers card;
     private final int cannonPowerEnemy;
     private final int currentPlayer;
@@ -34,6 +40,10 @@ public class DeclareCannonPowerState extends SmugglersState {
         this.card = card;
         this.cannonPowerEnemy = cannonPowerEnemy;
         this.currentPlayer = currentPlayer;
+    }
+
+    public void addPropertyChangeListener(PropertyChangeListener listener) {
+        support.addPropertyChangeListener(listener);
     }
 
     @Override
@@ -79,6 +89,7 @@ public class DeclareCannonPowerState extends SmugglersState {
             game.notifyAllViews("playerAction", player.getNickname(), "chooseBattery", "Battery selection updated");
         });
         game.forceSnapshotUpdate(player.getNickname(), "chooseBattery");
+        support.firePropertyChange("batteryChosen", null, battery);
     }
 
     @Override
@@ -127,14 +138,16 @@ public class DeclareCannonPowerState extends SmugglersState {
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "declareDoubleCannon");
+        support.firePropertyChange("cannonDeclared", null, cannonComponent);
     }
 
     @Override
     public void ready(Player player) {
+        System.out.println("[SERVER] DeclareCannonPowerState.ready called for " + player.getNickname());
+        System.out.println("[SERVER] cannons.size() = " + cannons.size() + ", batteries.size() = " + batteries.size());
         if(!allowedToChoose(player, currentPlayer)) {
             throw new IllegalStateException("Not your turn!");
         }
-
         int numBatteries = 0;
         for(MutablePair<BatteryComponent, Integer> b: batteries){
             numBatteries += b.getValue();
@@ -142,34 +155,44 @@ public class DeclareCannonPowerState extends SmugglersState {
         if(numBatteries != cannons.size()){
             throw new IllegalStateException(player.getNickname() + ", you don't have selected the same number of batteries and Double cannons");
         }
+        try {
+            game.processPlayerAction(player.getNickname(), "confirmCannonPower", () -> {
+                for(MutablePair<BatteryComponent, Integer> b: batteries){
+                    b.getKey().setAvailable(b.getKey().getAvailability() - b.getValue());
+                }
+                cannonPower += player.getShip().getSingleCannonStrength();
+                if (cannonPower > 0) {
+                    cannonPower += player.getShip().getPurpleAlien();
+                }
 
-        game.processPlayerAction(player.getNickname(), "confirmCannonPower", () -> {
-            for(MutablePair<BatteryComponent, Integer> b: batteries){
-                b.getKey().setAvailable(b.getKey().getAvailability() - b.getValue());
-            }
-            cannonPower += player.getShip().getSingleCannonStrength();
-            if (cannonPower > 0) {
-                cannonPower += player.getShip().getPurpleAlien();
-            }
+                if (cannonPower > cannonPowerEnemy) {
+                    card.setDefeat(1);
+                    game.fireTuiMessage(player.getNickname() + " defeated the smugglers with cannon power " + cannonPower + "!");
+                    System.out.println("[SERVER] Calling card.nextState() with defeat=1");
+                    card.nextState();
+                    System.out.println("[SERVER] card.nextState() called, new state: " + game.getCurrState().stateToString());
+                } else if (cannonPower < cannonPowerEnemy) {
+                    card.setDefeat(0);
+                    game.fireTuiMessage(player.getNickname() + " was defeated by the smugglers (power " + cannonPower + " vs " + cannonPowerEnemy + ")");
+                    System.out.println("[SERVER] Calling card.nextState() with defeat=0");
+                    card.nextState();
+                    System.out.println("[SERVER] card.nextState() called, new state: " + game.getCurrState().stateToString());
+                } else {
+                    game.fireTuiMessage("Tie! Next player will decide the battle outcome.");
+                    System.out.println("[SERVER] Calling card.nextPlayer() for tie");
+                    card.nextPlayer();
+                    System.out.println("[SERVER] card.nextPlayer() called, new state: " + game.getCurrState().stateToString());
+                }
 
-            if (cannonPower > cannonPowerEnemy) {
-                card.setDefeat(1);
-                game.fireTuiMessage(player.getNickname() + " defeated the smugglers with cannon power " + cannonPower + "!");
-                card.nextState();
-            } else if (cannonPower < cannonPowerEnemy) {
-                card.setDefeat(0);
-                game.fireTuiMessage(player.getNickname() + " was defeated by the smugglers (power " + cannonPower + " vs " + cannonPowerEnemy + ")");
-                card.nextState();
-            } else {
-                game.fireTuiMessage("Tie! Next player will decide the battle outcome.");
-                card.nextPlayer();
-            }
-
-            game.notifyAllViews("playerAction", player.getNickname(), "confirmCannonPower",
-                    player.getNickname() + " declared final cannon power: " + cannonPower);
-        });
-
+                game.notifyAllViews("playerAction", player.getNickname(), "confirmCannonPower",
+                        player.getNickname() + " declared final cannon power: " + cannonPower);
+            });
+        } catch (Exception e) {
+            System.out.println("[SERVER] Exception during processPlayerAction in ready: " + e.getMessage());
+            throw e;
+        }
         game.forceSnapshotUpdate(player.getNickname(), "confirmCannonPower");
+        support.firePropertyChange("cannonPowerDeclared", null, player);
     }
 
     public double getCannonPower() {
@@ -195,15 +218,14 @@ public class DeclareCannonPowerState extends SmugglersState {
 
     @Override
     public void populateStateSnapshot(GameStateSnapshot snapshot) {
+        snapshot.setStateName(stateToString());
         long startTime = System.currentTimeMillis();
         try {
             snapshot.setTimestamp(startTime);
-
             Player currentPlayerObj = getCurrentPlayerObject();
             if (currentPlayerObj != null) {
                 snapshot.setLastActionPlayer(currentPlayerObj.getNickname());
             }
-
             if (card != null) {
                 AdventureCardData cardData = AdventureCardDataFactory.createAdventureCardData(card);
                 cardData.getCardSpecificData().put("currentCannonPower", this.cannonPower);
@@ -211,16 +233,28 @@ public class DeclareCannonPowerState extends SmugglersState {
             }
             snapshot.setCannonPower(cannonPower);
             snapshot.setCurrentPlayer(game.getRanking().get(currentPlayer).getKey());
-            snapshot.setNeededBatteries(cannons.size());
-            snapshot.setBatteryMap(batteries);
             snapshot.setRanking(game.getRanking());
             snapshot.setCurrentPlayerIndex(currentPlayer);
             snapshot.setEnemyPower(cannonPowerEnemy);
+            snapshot.setNeededBatteries(cannons.size());
+            snapshot.setBatteryMap(batteries);
+
+            // Aggiungo i dati di tutti i giocatori per la vista TUI
+            Map<String, PlayerShipData> allPlayersData = new HashMap<>();
+            for (Player player : game.getPlayers()) {
+                PlayerShipData playerData = convertPlayerToShipData(player);
+                allPlayersData.put(player.getNickname(), playerData);
+            }
+            snapshot.setAllPlayersData(allPlayersData);
+
+            System.out.println("SERVER: DeclareCannonPowerState snapshot populated");
         } catch (Exception e) {
-            System.err.println("Error populating DeclareCannonPowerState snapshot: " + e.getMessage());
+            System.err.println("Errore nel popolare DeclareCannonPowerState snapshot: " + e.getMessage());
+            e.printStackTrace();
         }
     }
 
+    // Metodi pubblici per permettere alla View di ottenere informazioni sullo stato
     public int getCurrentPlayer() {
         return currentPlayer;
     }
@@ -264,6 +298,8 @@ public class DeclareCannonPowerState extends SmugglersState {
 
     @Override
     public void choosePlanet(Player player, int indexOfPlanet) {throw new IllegalStateException("Wrong State");}
+
+    public void chooseToAttack(Player player, boolean choice) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public AdventureCard drawCard(Player player) {throw new IllegalStateException("Wrong State");}

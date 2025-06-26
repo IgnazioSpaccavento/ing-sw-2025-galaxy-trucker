@@ -1,33 +1,30 @@
 package org.example.View.TUI.StateViews;
 
-import org.example.Game;
-import org.example.Network.DTO.GameStateSnapshot;
-import org.example.Network.DTO.AdventureCardData;
-import org.example.Player;
-import org.example.States.AbandonedShip.AbandonedShipState;
-import org.example.States.AbandonedShip.RemoveAstronautState;
-import org.example.View.TUI.ShipTUIView;
-import org.example.View.TUI.TUIRenderer;
-import org.example.View.TUI.TUIScreenBuffer;
-import org.example.View.TUI.AdventureCardViews.AbandonedShipTUIView;
+import java.awt.Point;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
 import org.example.AdventureCard.AbandonedShip;
 import org.example.Components.Cabine;
 import org.example.Components.Component;
 import org.example.DataStructures.MutablePair;
-
-import java.awt.Point;
-import java.util.HashMap;
-import java.util.List;
-import java.util.stream.Collectors;
+import org.example.Network.DTO.AdventureCardData;
+import org.example.Network.DTO.GameStateSnapshot;
+import org.example.Network.DTO.PlayerShipData;
+import org.example.Player;
+import org.example.View.TUI.AdventureCardViews.AbandonedShipTUIView;
+import org.example.View.TUI.CircularGameBoardTUIView;
+import org.example.View.TUI.ShipTUIView;
+import org.example.View.TUI.TUIRenderer;
+import org.example.View.TUI.TUIScreenBuffer;
 
 public class RemoveAstronautStateTUIView implements StateTUIView {
-    private Game game;
     private GameStateSnapshot gameSnapshot;
     private AbandonedShip card;
 
-    public RemoveAstronautStateTUIView(Game game) {
-        this.game = game;
-        this.gameSnapshot = gameSnapshot;
+    public RemoveAstronautStateTUIView() {
+        this.gameSnapshot = null;
     }
 
     public void setGameSnapshot(GameStateSnapshot gameSnapshot) {
@@ -36,63 +33,62 @@ public class RemoveAstronautStateTUIView implements StateTUIView {
 
     @Override
     public void render(TUIScreenBuffer buffer, Player player, int startY, int maxHeight) {
+        if (gameSnapshot == null) {
+            System.out.println("ERRORE: GameSnapshot non disponibile per RemoveAstronautStateTUIView");
+            return;
+        }
+
         int currentY = startY + 1;
         int startX = 2;
         int maxY = startY + maxHeight - 5;
         int screenWidth = buffer.getWidth();
 
-        // Colonna sinistra - Navi
-        int leftCol = startX;
         int y = currentY;
-        buffer.writeString(leftCol, y++, getStateTitle(), TUIRenderer.COLOR_BRIGHT_YELLOW);
+        buffer.writeString(startX, y++, getStateTitle(), TUIRenderer.COLOR_BRIGHT_YELLOW);
         y++;
 
-        // Nave del giocatore
-        buffer.writeString(leftCol, y++, player.getNickname() + "'s Ship (You)", TUIRenderer.COLOR_BRIGHT_GREEN);
+        buffer.writeString(startX, y++, player.getNickname() + "'s Ship (You)", TUIRenderer.COLOR_BRIGHT_GREEN);
         ShipTUIView playerShipView = new ShipTUIView(player.getShip());
         String[] playerShipArt = playerShipView.renderShip().split("\\r?\\n");
         for (String line : playerShipArt) {
             if (y >= maxY) break;
-            buffer.writeString(leftCol, y++, line, TUIRenderer.COLOR_WHITE);
+            buffer.writeString(startX, y++, line, TUIRenderer.COLOR_WHITE);
         }
         y++;
 
-        // Navi nemiche
-        buffer.writeString(leftCol, y++, "--- Enemy Ships ---", TUIRenderer.COLOR_BRIGHT_RED);
-        List<Player> enemies = game.getPlayers().stream()
-                .filter(p -> !p.getNickname().equals(player.getNickname()))
-                .collect(Collectors.toList());
-        for (Player enemy : enemies) {
-            if (y >= maxY) break;
-            buffer.writeString(leftCol, y++, enemy.getNickname() + "'s Ship", TUIRenderer.COLOR_YELLOW);
-            ShipTUIView enemyShipView = new ShipTUIView(enemy.getShip());
-            String[] enemyShipArt = enemyShipView.renderCompactEnemyShip(enemy).split("\\r?\\n");
-            for (String line : enemyShipArt) {
+        buffer.writeString(startX, y++, "--- Enemy Ships ---", TUIRenderer.COLOR_BRIGHT_RED);
+        if (gameSnapshot.getAllPlayersData() != null) {
+            for (Map.Entry<String, PlayerShipData> entry : gameSnapshot.getAllPlayersData().entrySet()) {
+                String nickname = entry.getKey();
+                PlayerShipData playerData = entry.getValue();
+                
+                if (nickname.equals(player.getNickname())) {
+                    continue;
+                }
+                
                 if (y >= maxY) break;
-                buffer.writeString(leftCol, y++, line, TUIRenderer.COLOR_WHITE);
+                buffer.writeString(startX, y++, nickname + "'s Ship", TUIRenderer.COLOR_YELLOW);
+                renderCompactEnemyShipFromData(buffer, startX, y, maxY, nickname, playerData);
+                y += 4;
             }
-            y++;
         }
 
-        // Dettagli nave
-        buffer.writeString(leftCol, y++, "--- Ship Details ---", TUIRenderer.COLOR_BRIGHT_CYAN);
+        buffer.writeString(startX, y++, "--- Ship Details ---", TUIRenderer.COLOR_BRIGHT_CYAN);
         String[] details = playerShipView.renderCompactShipDetails().split("\\r?\\n");
         for (String line : details) {
             if (y >= maxY) break;
-            buffer.writeString(leftCol, y++, line, TUIRenderer.COLOR_BRIGHT_WHITE);
+            buffer.writeString(startX, y++, line, TUIRenderer.COLOR_BRIGHT_WHITE);
         }
 
-        // Colonna destra - Carta e Info
         int rightCol = screenWidth / 2 + 2;
         int ry = startY + 1;
 
-        // Carta Abandoned Ship
-        if (gameSnapshot != null && gameSnapshot.getAbandonedShipCard() != null) {
-            card = renderCardFromSnapshot(buffer, rightCol, ry, maxY);
-            ry += 12;
+        int cardHeight;
+        if (gameSnapshot.getAbandonedShipCard() != null) {
+            cardHeight = renderCardFromSnapshot(buffer, rightCol, ry, maxY);
+            ry += cardHeight;
         }
 
-        // Comandi disponibili
         ry += 5;
         buffer.writeString(rightCol, ry++, "💡 Available Commands:", TUIRenderer.COLOR_BRIGHT_CYAN);
         String[] commands = renderAvailableCommands().split("\\r?\\n");
@@ -103,31 +99,36 @@ public class RemoveAstronautStateTUIView implements StateTUIView {
         }
         ry++;
 
-        // Enhanced information display
-        if (gameSnapshot != null) {
-            Player playerWhoChose = gameSnapshot.getPlayerWhoChose();
-            if (playerWhoChose != null) {
-                buffer.writeString(rightCol, ry++, String.format("Mission Commander: %s", playerWhoChose.getNickname()), TUIRenderer.COLOR_BRIGHT_CYAN);
-            }
-
-            String statusMsg = getMissionStatusMessage(player);
-            if (!statusMsg.isEmpty()) {
-                buffer.writeString(rightCol, ry++, statusMsg, TUIRenderer.COLOR_BRIGHT_CYAN);
-                ry++;
-            }
-
-            String msg = getTurnStatusMessage(player);
-            if (!msg.isEmpty()) {
-                buffer.writeString(rightCol, ry++, msg, TUIRenderer.COLOR_BRIGHT_CYAN);
-            }
-            ry++;
-
-            // Add persistent cabin selection information
-            ry = renderAstronautSelectionInfo(buffer, rightCol, ry, maxY, player);
-
-            // Add recent actions for persistence
-            ry = renderRecentActions(buffer, rightCol, ry, maxY);
+        Player playerWhoChose = gameSnapshot.getPlayerWhoChose();
+        if (playerWhoChose != null) {
+            buffer.writeString(rightCol, ry++, String.format("Mission Commander: %s", playerWhoChose.getNickname()), TUIRenderer.COLOR_BRIGHT_CYAN);
         }
+
+        String statusMsg = getMissionStatusMessage(player);
+        if (!statusMsg.isEmpty()) {
+            buffer.writeString(rightCol, ry++, statusMsg, TUIRenderer.COLOR_BRIGHT_CYAN);
+            ry++;
+        }
+
+        String msg = getTurnStatusMessage(player);
+        if (!msg.isEmpty()) {
+            buffer.writeString(rightCol, ry++, msg, TUIRenderer.COLOR_BRIGHT_CYAN);
+        }
+        ry++;
+
+        ry = renderAstronautSelectionInfo(buffer, rightCol, ry, maxY, player);
+
+        CircularGameBoardTUIView.renderGameBoard(buffer, gameSnapshot, screenWidth, maxY);
+        CircularGameBoardTUIView.renderColorLegend(buffer, gameSnapshot, screenWidth, maxY);
+    }
+
+    private void renderCompactEnemyShipFromData(TUIScreenBuffer buffer, int x, int y, int maxY, String nickname, PlayerShipData playerData) {
+        if (y >= maxY) return;
+        
+        buffer.writeString(x, y++, "   🚀 " + nickname + " (" + playerData.getPlayerColor() + ")", TUIRenderer.COLOR_WHITE);
+        buffer.writeString(x, y++, "      💰 Credits: " + playerData.getCredit(), TUIRenderer.COLOR_WHITE);
+        buffer.writeString(x, y++, "      👨‍🚀 Astronauts: " + playerData.getNumAstronaut(), TUIRenderer.COLOR_WHITE);
+        buffer.writeString(x, y++, "      🔌 Exposed Connectors: " + playerData.getExposedConnectors(), TUIRenderer.COLOR_WHITE);
     }
 
     private String getMissionStatusMessage(Player player) {
@@ -135,7 +136,7 @@ public class RemoveAstronautStateTUIView implements StateTUIView {
         int removed = gameSnapshot.getRemovedAstros();
         int needed = card != null ? card.getNumNeededAstronaut() : 0;
 
-        if (landingPlayer != null && player.equals(landingPlayer)) {
+        if (player.equals(landingPlayer)) {
             return String.format("✅ Mission Progress: (%d/%d) astronauts selected!", removed, needed);
         } else if (landingPlayer != null && !player.equals(landingPlayer)) {
             return String.format("⏳ %s is removing astronauts (%d/%d)", landingPlayer.getNickname(), removed, needed);
@@ -163,7 +164,6 @@ public class RemoveAstronautStateTUIView implements StateTUIView {
             buffer.writeString(startX, currentY++, "🏠 Your Cabins:", TUIRenderer.COLOR_BRIGHT_CYAN);
 
             List<MutablePair<Component, Point>> cabines = missionCommander.getShip().getComponentType(Cabine.class);
-            HashMap<Cabine, Integer> astroCabine = gameSnapshot.getAstroCabine();
             for (MutablePair<Component, Point> c : cabines) {
                 int x = c.getValue().x;
                 int y = c.getValue().y;
@@ -174,7 +174,6 @@ public class RemoveAstronautStateTUIView implements StateTUIView {
 
             currentY++;
 
-            // Show progress persistently
             if (card != null) {
                 int removed = gameSnapshot.getRemovedAstros();
                 int needed = card.getNumNeededAstronaut();
@@ -226,9 +225,9 @@ public class RemoveAstronautStateTUIView implements StateTUIView {
         return currentY + 1;
     }
 
-    private AbandonedShip renderCardFromSnapshot(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY) {
+    private int renderCardFromSnapshot(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY) {
         AdventureCardData cardData = gameSnapshot.getAbandonedShipCard();
-        AbandonedShip tempCard = null;
+        AbandonedShip tempCard;
         if (cardData != null && "AbandonedShip".equals(cardData.getCardType())) {
             tempCard = new AbandonedShip(
                     cardData.getNumNeededAstronaut() != null ? cardData.getNumNeededAstronaut() : 0,
@@ -240,18 +239,21 @@ public class RemoveAstronautStateTUIView implements StateTUIView {
             AbandonedShipTUIView cardView = new AbandonedShipTUIView();
             String cardArt = cardView.renderCard(tempCard);
             String[] cardLines = cardArt.split("\\r?\\n");
+            int linesRendered = 0;
             for (int i = 0; i < cardLines.length && cardStartY + i < maxY; i++) {
                 buffer.writeString(cardStartX, cardStartY + i, cardLines[i], TUIRenderer.COLOR_BRIGHT_CYAN);
+                linesRendered++;
             }
+            return linesRendered;
         }
-        return tempCard;
+        return 0;
     }
 
     public String renderAvailableCommands() {
         return """
-                quit - Exit the game
-                choose cabin <cabin_index> - Select/deselect astronaut from cabin
-                ready - Confirm astronaut removal and complete mission
+                quit                            - Exit the game
+                choose cabine <row> <col>       - Select/deselect astronaut from cabin
+                ready                           - Confirm astronaut removal and complete mission
                 """;
     }
 
