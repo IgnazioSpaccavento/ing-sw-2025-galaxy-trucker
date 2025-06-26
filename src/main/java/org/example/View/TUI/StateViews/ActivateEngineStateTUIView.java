@@ -74,12 +74,13 @@ public class ActivateEngineStateTUIView implements StateTUIView {
         int rightCol = screenWidth / 2 + 2;
         int ry = startY + 1;
 
-        int cardHeight = 0;
-        if (gameSnapshot != null && gameSnapshot.getSlaversCard() != null) {
+        int cardHeight;
+        if (gameSnapshot != null && gameSnapshot.getOpenSpaceCard() != null) {
             cardHeight = renderCardFromSnapshot(buffer, rightCol, ry, maxY);
+            ry += cardHeight;
         }
 
-        ry += 5;
+        ry += 3;
         buffer.writeString(rightCol, ry++, "💡 Available Commands:", TUIRenderer.COLOR_BRIGHT_CYAN);
         String[] commands = renderAvailableCommands().split("\\r?\\n");
         for (String command : commands) {

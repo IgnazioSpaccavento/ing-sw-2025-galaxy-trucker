@@ -89,7 +89,7 @@ public class LandPlanet extends PlanetsState {
     private void setPlanetCargoState(){
         if (!choices.isEmpty()) {
             PlanetCargo planetCargo = new PlanetCargo(game, card);
-            planetCargo.setChoices(choices);
+            planetCargo.choices = choices;
             Deque<GameState> phases = card.getPhases();
             phases.addFirst(planetCargo);
             card.setPhases(phases);

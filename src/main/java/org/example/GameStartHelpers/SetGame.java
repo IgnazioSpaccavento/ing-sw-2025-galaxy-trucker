@@ -102,17 +102,30 @@ public class SetGame {
         allCards = new ArrayList<>();
         loadAllComponents();
 
-        //loadAllCards();
-//        if (level == 1) {
-//            allCards.removeIf(card -> card.getId() != 1 && card.getId() != 4 && card.getId() != 8 && card.getId() != 11 && card.getId() != 17 && card.getId() != 27 && card.getId() != 36 && card.getId() != 38);
-//        }
+        loadAllCards();
+        if (level == 1) {
+            allCards.removeIf(card -> card.getId() != 1 && card.getId() != 4 && card.getId() != 8 && card.getId() != 11 && card.getId() != 17 && card.getId() != 27 && card.getId() != 36 && card.getId() != 38);
+        }
 
         //loadMyCards();
         //loadAbandonedShip();
         //loadAbandonedStation();
-        loadPlanets();
+        //loadPlanets();
         //loadOpenSpace();
         //loadSmugglers();
+        //loadSlavers();
+    }
+
+    private void loadSlavers() {
+        Slavers card = new Slavers(2, 1, 5, 4, 36, 1);
+        allCards.add(card);
+        allCards.add(card);
+        allCards.add(card);
+        allCards.add(card);
+        allCards.add(card);
+        allCards.add(card);
+        allCards.add(card);
+        allCards.add(card);
     }
 
     private void loadSmugglers() {

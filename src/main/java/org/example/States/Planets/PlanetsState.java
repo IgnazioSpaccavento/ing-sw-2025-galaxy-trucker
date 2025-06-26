@@ -15,12 +15,4 @@ public abstract class PlanetsState extends GameState {
         super(game);
         this.card = card;
     }
-
-    public void setChoices(HashMap<Player, Integer> choices) {
-        this.choices = choices;
-    }
-
-    public HashMap<Player, Integer> getChoices() {
-        return choices;
-    }
 }
