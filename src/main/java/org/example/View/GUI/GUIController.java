@@ -1332,7 +1332,40 @@ public class GUIController implements ViewController, PropertyChangeListener {
 
         // Smugglers
         if (message != null && message.startsWith("Game state changed to:") && message.contains("Smugglers")) {
-            // ... codice Smugglers già presente ...
+            Platform.runLater(() -> {
+                try {
+                    String stateName = message.replace("Game state changed to: ", "").trim();
+                    GameStateSnapshot snapshot = null;
+                    if (serverStub != null && currentGameName != null && currentNickname != null) {
+                        try { snapshot = serverStub.getGameSnapshot(currentGameName, currentNickname); } catch (Exception ignored) {}
+                    }
+                    String fxmlPath = "/c_36View.fxml";
+                    if (snapshot != null && snapshot.getSmugglersCard() != null) {
+                        Integer cardId = snapshot.getSmugglersCard().getId();
+                        if (cardId != null) {
+                            if (cardId == 36) fxmlPath = "/c_36View.fxml";
+                            else if (cardId == 37) fxmlPath = "/c_37View.fxml";
+                        }
+                    }
+                    FXMLLoader loader = new FXMLLoader(getClass().getResource(fxmlPath));
+                    Parent root = loader.load();
+                    SmugglersCardController controller = loader.getController();
+                    controller.setMainController(this);
+                    controller.updateServerContext(this.serverStub, this.currentGameName, this.serverIp);
+                    controller.updateClientContext(this.rmiClient, this.tcpClient, this.virtualView);
+                    controller.updatePlayerContext(this.selectedColorCache);
+                    if (snapshot == null || !stateName.equals(snapshot.getStateName())) {
+                        if (snapshot == null) snapshot = createMockSnapshot(stateName);
+                        else snapshot.setStateName(stateName);
+                    }
+                    Game gameToSet = this.game;
+                    Player playerToSet = this.player;
+                    if (gameToSet == null) gameToSet = fetchGameFromServer(currentGameName);
+                    if (playerToSet == null) playerToSet = fetchPlayerFromServer(currentGameName, currentNickname);
+                    controller.setGameContext(gameToSet, playerToSet, snapshot);
+                    transitionWithType(root, "Galaxy Trucker - Smugglers", "gentle");
+                } catch (Exception e) { displayError("Error loading Smugglers view: " + e.getMessage()); }
+            });
         }
         // Pirates
         if (message != null && message.startsWith("Game state changed to:") && message.contains("Pirates")) {
@@ -1343,7 +1376,7 @@ public class GUIController implements ViewController, PropertyChangeListener {
                     if (serverStub != null && currentGameName != null && currentNickname != null) {
                         try { snapshot = serverStub.getGameSnapshot(currentGameName, currentNickname); } catch (Exception ignored) {}
                     }
-                    String fxmlPath = "/c_37View.fxml";
+                    String fxmlPath = "/c_24View.fxml";
                     if (snapshot != null && snapshot.getPiratesCard() != null) {
                         Integer cardId = snapshot.getPiratesCard().getId();
                         if (cardId != null) {
@@ -1367,7 +1400,7 @@ public class GUIController implements ViewController, PropertyChangeListener {
                     if (gameToSet == null) gameToSet = fetchGameFromServer(currentGameName);
                     if (playerToSet == null) playerToSet = fetchPlayerFromServer(currentGameName, currentNickname);
                     controller.setGameContext(gameToSet, playerToSet, snapshot);
-                    transitionWithType(root, "Galaxy Trucker - Pirates", "fade");
+                    transitionWithType(root, "Galaxy Trucker - Pirates", "gentle");
                 } catch (Exception e) { displayError("Error loading Pirates view: " + e.getMessage()); }
             });
         }
@@ -1406,7 +1439,7 @@ public class GUIController implements ViewController, PropertyChangeListener {
                     if (gameToSet == null) gameToSet = fetchGameFromServer(currentGameName);
                     if (playerToSet == null) playerToSet = fetchPlayerFromServer(currentGameName, currentNickname);
                     controller.setGameContext(gameToSet, playerToSet, snapshot);
-                    transitionWithType(root, "Galaxy Trucker - Abandoned Ship", "fade");
+                    transitionWithType(root, "Galaxy Trucker - Abandoned Ship", "gentle");
                 } catch (Exception e) { displayError("Error loading AbandonedShip view: " + e.getMessage()); }
             });
         }
@@ -1445,7 +1478,7 @@ public class GUIController implements ViewController, PropertyChangeListener {
                     if (gameToSet == null) gameToSet = fetchGameFromServer(currentGameName);
                     if (playerToSet == null) playerToSet = fetchPlayerFromServer(currentGameName, currentNickname);
                     controller.setGameContext(gameToSet, playerToSet, snapshot);
-                    transitionWithType(root, "Galaxy Trucker - Abandoned Station", "fade");
+                    transitionWithType(root, "Galaxy Trucker - Abandoned Station", "gentle");
                 } catch (Exception e) { displayError("Error loading AbandonedStation view: " + e.getMessage()); }
             });
         }
@@ -1479,7 +1512,7 @@ public class GUIController implements ViewController, PropertyChangeListener {
                     if (gameToSet == null) gameToSet = fetchGameFromServer(currentGameName);
                     if (playerToSet == null) playerToSet = fetchPlayerFromServer(currentGameName, currentNickname);
                     controller.setGameContext(gameToSet, playerToSet, snapshot);
-                    transitionWithType(root, "Galaxy Trucker - Epidemic", "fade");
+                    transitionWithType(root, "Galaxy Trucker - Epidemic", "gentle");
                 } catch (Exception e) { displayError("Error loading Epidemic view: " + e.getMessage()); }
             });
         }
@@ -1513,7 +1546,7 @@ public class GUIController implements ViewController, PropertyChangeListener {
                     if (gameToSet == null) gameToSet = fetchGameFromServer(currentGameName);
                     if (playerToSet == null) playerToSet = fetchPlayerFromServer(currentGameName, currentNickname);
                     controller.setGameContext(gameToSet, playerToSet, snapshot);
-                    transitionWithType(root, "Galaxy Trucker - Meteor Swarm", "fade");
+                    transitionWithType(root, "Galaxy Trucker - Meteor Swarm", "gentle");
                 } catch (Exception e) { displayError("Error loading MeteorSwarm view: " + e.getMessage()); }
             });
         }
@@ -1547,7 +1580,7 @@ public class GUIController implements ViewController, PropertyChangeListener {
                     if (gameToSet == null) gameToSet = fetchGameFromServer(currentGameName);
                     if (playerToSet == null) playerToSet = fetchPlayerFromServer(currentGameName, currentNickname);
                     controller.setGameContext(gameToSet, playerToSet, snapshot);
-                    transitionWithType(root, "Galaxy Trucker - Open Space", "fade");
+                    transitionWithType(root, "Galaxy Trucker - Open Space", "gentle");
                 } catch (Exception e) { displayError("Error loading OpenSpace view: " + e.getMessage()); }
             });
         }
@@ -1581,12 +1614,12 @@ public class GUIController implements ViewController, PropertyChangeListener {
                     if (gameToSet == null) gameToSet = fetchGameFromServer(currentGameName);
                     if (playerToSet == null) playerToSet = fetchPlayerFromServer(currentGameName, currentNickname);
                     controller.setGameContext(gameToSet, playerToSet, snapshot);
-                    transitionWithType(root, "Galaxy Trucker - Planets", "fade");
+                    transitionWithType(root, "Galaxy Trucker - Planets", "gentle");
                 } catch (Exception e) { displayError("Error loading Planets view: " + e.getMessage()); }
             });
         }
         // Slavers
-        if (message != null && message.startsWith("Game state changed to:") && (message.contains("Choose To Attack") || message.contains("Declare Cannon Power") || message.contains("Defeat Slavers") || message.contains("Slavers"))) {
+        if (message != null && message.startsWith("Game state changed to:") && (message.contains("Choose To Attack Slavers") || message.contains("Declare Cannon Power Slavers") || message.contains("Defeat Slavers") || message.contains("Slavers"))) {
             Platform.runLater(() -> {
                 try {
                     String stateName = message.replace("Game state changed to: ", "").trim();
@@ -1618,7 +1651,7 @@ public class GUIController implements ViewController, PropertyChangeListener {
                     if (gameToSet == null) gameToSet = fetchGameFromServer(currentGameName);
                     if (playerToSet == null) playerToSet = fetchPlayerFromServer(currentGameName, currentNickname);
                     controller.setGameContext(gameToSet, playerToSet, snapshot);
-                    transitionWithType(root, "Galaxy Trucker - Slavers", "fade");
+                    transitionWithType(root, "Galaxy Trucker - Slavers", "gentle");
                 } catch (Exception e) { displayError("Error loading Slavers view: " + e.getMessage()); }
             });
         }
@@ -1655,7 +1688,7 @@ public class GUIController implements ViewController, PropertyChangeListener {
                     if (gameToSet == null) gameToSet = fetchGameFromServer(currentGameName);
                     if (playerToSet == null) playerToSet = fetchPlayerFromServer(currentGameName, currentNickname);
                     controller.setGameContext(gameToSet, playerToSet, snapshot);
-                    transitionWithType(root, "Galaxy Trucker - Star Dust", "fade");
+                    transitionWithType(root, "Galaxy Trucker - Star Dust", "gentle");
                 } catch (Exception e) { displayError("Error loading StarDust view: " + e.getMessage()); }
             });
         }
@@ -1801,7 +1834,7 @@ public class GUIController implements ViewController, PropertyChangeListener {
                 String currentState = snapshot.getStateName();
                 System.out.println("DEBUG: propertyChange currentState = " + currentState);
 
-                if (currentState != null && currentState.contains("Declare Cannon Power")) {
+                if (currentState != null && currentState.contains("Declare Cannon Power Smugglers")) {
                     System.out.println("DEBUG: About to transition to Smugglers card view! currentState = " + currentState);
                     java.net.URL fxmlUrl = getClass().getResource("/c_36View.fxml");
                     System.out.println("DEBUG: FXML resource URL: " + fxmlUrl);
@@ -1824,7 +1857,7 @@ public class GUIController implements ViewController, PropertyChangeListener {
                             }
                             controller.setGameContext(gameToSet, playerToSet, snapshot);
                             System.out.println("DEBUG: Set game context on SmugglersCardController");
-                            transitionWithType(root, "Galaxy Trucker - Smugglers", "fade");
+                            transitionWithType(root, "Galaxy Trucker - Smugglers", "gentle");
                             System.out.println("DEBUG: Called transitionWithType for Smugglers view");
                         } catch (IOException e) {
                             displayError("Error loading Smugglers card view: " + e.getMessage());
@@ -1893,7 +1926,7 @@ public class GUIController implements ViewController, PropertyChangeListener {
                                         controller.setGameContext(gameToSet, playerToSet, snapshot);
                                         System.out.println("DEBUG: Set game context on SmugglersCardController");
 
-                                        transitionWithType(root, "Galaxy Trucker - Smugglers", "fade");
+                                        transitionWithType(root, "Galaxy Trucker - Smugglers", "gentle");
                                         System.out.println("DEBUG: Called transitionWithType for Smugglers view");
 
                                     } catch (IOException e) {
@@ -1952,7 +1985,7 @@ public class GUIController implements ViewController, PropertyChangeListener {
                                         controller.setGameContext(gameToSet, playerToSet, snapshot);
                                         System.out.println("DEBUG: Set game context on SlaversCardController");
 
-                                        transitionWithType(root, "Galaxy Trucker - Slavers", "fade");
+                                        transitionWithType(root, "Galaxy Trucker - Slavers", "gentle");
                                         System.out.println("DEBUG: Called transitionWithType for Slavers view");
 
                                     } catch (IOException e) {
@@ -2008,13 +2041,10 @@ public class GUIController implements ViewController, PropertyChangeListener {
                                         controller.setGameContext(gameToSet, playerToSet, snapshot);
                                         System.out.println("DEBUG: Set game context on StarDustCardController");
 
-                                        transitionWithType(root, "Galaxy Trucker - Star Dust", "fade");
+                                        transitionWithType(root, "Galaxy Trucker - Star Dust", "gentle");
                                         System.out.println("DEBUG: Called transitionWithType for StarDust view");
 
-                                    } catch (IOException e) {
-                                        displayError("Error loading StarDust card view: " + e.getMessage());
-                                        e.printStackTrace();
-                                    }
+                                    } catch (Exception e) { displayError("Error loading StarDust view: " + e.getMessage()); }
                                 });
                                 return;
                             }
@@ -3907,7 +3937,7 @@ public class GUIController implements ViewController, PropertyChangeListener {
                     // PATCH: inizializza subito la view
                     controller.initializeDrawCard();
 
-                    transitionWithType(root, "Galaxy Trucker - Draw Cards", "fade");
+                    transitionWithType(root, "Galaxy Trucker - Draw Cards", "gentle");
 
                 } catch (IOException e) {
                     displayError("Error loading Draw Card screen: " + e.getMessage());
@@ -4181,8 +4211,8 @@ public class GUIController implements ViewController, PropertyChangeListener {
             try {
                 GameStateSnapshot snapshot = serverStub.getGameSnapshot(gameName, nickname);
                 String playerNick = (snapshot != null && snapshot.getPlayerNickname() != null)
-                    ? snapshot.getPlayerNickname()
-                    : nickname;
+                        ? snapshot.getPlayerNickname()
+                        : nickname;
                 if (playerNick != null) {
                     // Optionally, try to get color/level from snapshot if available
                     return new Player(playerNick, java.awt.Color.YELLOW, 1);
@@ -4215,7 +4245,7 @@ public class GUIController implements ViewController, PropertyChangeListener {
         batterySelectionMode = false;
         pendingDoubleCannon = null;
         String stateLower = state.toLowerCase();
-        if (stateLower.contains("choose") && stateLower.contains("attack")) {
+        if (stateLower.contains("Choose to Attack Smugglers") && stateLower.contains("attack")) {
             smugglersPhase = SmugglersPhase.CHOOSE_ATTACK;
             declareCannonButton.setDisable(false);
             passButton.setDisable(false);
