@@ -11,6 +11,8 @@ import org.example.Components.Component;
 import org.example.Components.Shield;
 import org.example.Game;
 import org.example.Network.DTO.AdventureCardData;
+import org.example.Network.DTO.Component.BatteryComponentData;
+import org.example.Network.DTO.Component.CargoHoldData;
 import org.example.Network.DTO.Component.ComponentData;
 import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Network.DTO.ShipBuildingStateSnapshot;
@@ -21,7 +23,6 @@ import org.example.View.TUI.ComponentViews.ComponentTUIView;
 import org.example.View.TUI.ShipTUIView;
 import org.example.View.TUI.TUIRenderer;
 import org.example.View.TUI.TUIScreenBuffer;
-import org.example.View.TUI.CircularGameBoardTUIView;
 
 public class ShipBuildingStateTUIView implements StateTUIView {
     private final Ship ship;
@@ -398,18 +399,10 @@ public class ShipBuildingStateTUIView implements StateTUIView {
         
         StringBuilder details = new StringBuilder();
         
-        // Shield details - ShieldData non ha campi specifici, le direzioni sono nelle connessioni
-        if (componentData instanceof org.example.Network.DTO.Component.ShieldData) {
-            // Per gli shield, non abbiamo le direzioni specifiche nei DTO, quindi saltiamo
-            details.append("Shield");
-        }
         // CargoHold details  
-        else if (componentData instanceof org.example.Network.DTO.Component.CargoHoldData) {
-            org.example.Network.DTO.Component.CargoHoldData cargoData = 
-                (org.example.Network.DTO.Component.CargoHoldData) componentData;
+        if (componentData instanceof CargoHoldData cargoData) {
             
             int size = cargoData.getCargoSize();
-            int occupied = cargoData.getCargoColors().size();
             if (cargoData.isSpecialCargo()) {
                 details.append("Sp ");
             }
@@ -417,9 +410,7 @@ public class ShipBuildingStateTUIView implements StateTUIView {
 
         }
         // Battery details
-        else if (componentData instanceof org.example.Network.DTO.Component.BatteryComponentData) {
-            org.example.Network.DTO.Component.BatteryComponentData batteryData = 
-                (org.example.Network.DTO.Component.BatteryComponentData) componentData;
+        else if (componentData instanceof BatteryComponentData batteryData) {
             
             details.append("En: ").append(batteryData.getBatteryAvailable());
         }

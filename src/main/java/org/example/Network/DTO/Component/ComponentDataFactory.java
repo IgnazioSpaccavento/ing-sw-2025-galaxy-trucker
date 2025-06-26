@@ -7,6 +7,7 @@ import org.example.Components.Cabine;
 import org.example.Components.CargoHold;
 import org.example.Components.Component;
 import org.example.Components.VitalSupport;
+import org.example.Components.Shield;
 
 /**
  * Factory per convertire Component in ComponentData appropriati
@@ -104,6 +105,12 @@ public class ComponentDataFactory {
                     cabineData.setNumAstronauts(cabine.getNumAstronauts());
                     cabineData.setHasPurpleAlien(cabine.hasPurpleAlien());
                     cabineData.setHasBrownAlien(cabine.hasBrownAlien());
+                }
+            }
+            case Shield shield -> {
+                if (data instanceof ShieldData shieldData) {
+                    shieldData.setDir1(shield.getDir1());
+                    shieldData.setDir2(shield.getDir2());
                 }
             }
             default -> {

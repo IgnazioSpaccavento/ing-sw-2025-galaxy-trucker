@@ -337,6 +337,12 @@ public class TUIController implements ViewController {
     }
 
     public void onComponentsUpdated() {
+        if (renderer != null) {
+            renderer.invalidateShipViews();
+        }
+
+        forceUpdate();
+
         if (!isRemoteClient) return;
     }
 
