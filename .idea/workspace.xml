@@ -6,10 +6,9 @@
   <component name="ChangeListManager">
     <list default="true" id="223026be-a803-4eb5-ae1d-d327e9f9168e" name="Changes" comment="merge main into greta">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/AdventureCard/Smugglers.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/AdventureCard/Smugglers.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/States/MeteorSwarm/DefendBigMeteor.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/States/MeteorSwarm/DefendBigMeteor.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/States/MeteorSwarm/MeteorSwarmState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/States/MeteorSwarm/MeteorSwarmState.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/States/MeteorSwarm/DefendSmallMeteor.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/States/MeteorSwarm/DefendSmallMeteor.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/test/java/org/example/States/MeteorSwarm/DefendBigMeteorTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/org/example/States/MeteorSwarm/DefendBigMeteorTest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/test/java/org/example/States/MeteorSwarm/DefendSmallMeteorTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/org/example/States/MeteorSwarm/DefendSmallMeteorTest.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -188,7 +187,7 @@
     "JUnit.StarDustStateTest.executor": "Coverage",
     "JUnit.StarDustTest.executor": "Run",
     "JUnit.VictorySmugglersStateTest.executor": "Run",
-    "JUnit.example in untitled.executor": "Run",
+    "JUnit.example in untitled.executor": "Coverage",
     "JUnit.java in untitled.executor": "Coverage",
     "JUnit.org.example in untitled.executor": "Coverage",
     "JUnit.org.example.AdventureCard in untitled.executor": "Coverage",
@@ -246,7 +245,7 @@
       <recent name="org.example.EnumerationType" />
     </key>
   </component>
-  <component name="RunManager" selected="JUnit.DefendBigMeteorTest">
+  <component name="RunManager">
     <configuration name="DefendBigMeteorTest" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
       <module name="untitled" />
       <extension name="coverage">
@@ -258,38 +257,6 @@
       <option name="PACKAGE_NAME" value="org.example.States.MeteorSwarm" />
       <option name="MAIN_CLASS_NAME" value="org.example.States.MeteorSwarm.DefendBigMeteorTest" />
       <option name="TEST_OBJECT" value="class" />
-      <method v="2">
-        <option name="Make" enabled="true" />
-      </method>
-    </configuration>
-    <configuration name="DefendBigMeteorTest.start_left" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
-      <module name="untitled" />
-      <extension name="coverage">
-        <pattern>
-          <option name="PATTERN" value="org.example.States.MeteorSwarm.*" />
-          <option name="ENABLED" value="true" />
-        </pattern>
-      </extension>
-      <option name="PACKAGE_NAME" value="org.example.States.MeteorSwarm" />
-      <option name="MAIN_CLASS_NAME" value="org.example.States.MeteorSwarm.DefendBigMeteorTest" />
-      <option name="METHOD_NAME" value="start_left" />
-      <option name="TEST_OBJECT" value="method" />
-      <method v="2">
-        <option name="Make" enabled="true" />
-      </method>
-    </configuration>
-    <configuration name="DefendBigMeteorTest.start_left3" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
-      <module name="untitled" />
-      <extension name="coverage">
-        <pattern>
-          <option name="PATTERN" value="org.example.States.MeteorSwarm.*" />
-          <option name="ENABLED" value="true" />
-        </pattern>
-      </extension>
-      <option name="PACKAGE_NAME" value="org.example.States.MeteorSwarm" />
-      <option name="MAIN_CLASS_NAME" value="org.example.States.MeteorSwarm.DefendBigMeteorTest" />
-      <option name="METHOD_NAME" value="start_left3" />
-      <option name="TEST_OBJECT" value="method" />
       <method v="2">
         <option name="Make" enabled="true" />
       </method>
@@ -326,6 +293,29 @@
         <option name="Make" enabled="true" />
       </method>
     </configuration>
+    <configuration name="DefendSmallMeteorTest" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+      <module name="untitled" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="org.example.States.MeteorSwarm.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <option name="PACKAGE_NAME" value="org.example.States.MeteorSwarm" />
+      <option name="MAIN_CLASS_NAME" value="org.example.States.MeteorSwarm.DefendSmallMeteorTest" />
+      <option name="TEST_OBJECT" value="class" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="example in untitled" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+      <module name="untitled" />
+      <option name="TEST_OBJECT" value="directory" />
+      <dir value="$PROJECT_DIR$/src/test/java/org/example" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
     <configuration default="true" type="JetRunConfigurationType">
       <module name="sw-2025" />
       <method v="2">
@@ -339,18 +329,18 @@
     </configuration>
     <list>
       <item itemvalue="JUnit.DefendBigMeteorTest" />
-      <item itemvalue="JUnit.DefendBigMeteorTest.start_left" />
-      <item itemvalue="JUnit.DefendBigMeteorTest.start_left3" />
       <item itemvalue="JUnit.DefendBigMeteorTest.start_right" />
       <item itemvalue="JUnit.DefendBigMeteorTest.start_right2" />
+      <item itemvalue="JUnit.DefendSmallMeteorTest" />
+      <item itemvalue="JUnit.example in untitled" />
     </list>
     <recent_temporary>
       <list>
+        <item itemvalue="JUnit.DefendSmallMeteorTest" />
+        <item itemvalue="JUnit.example in untitled" />
         <item itemvalue="JUnit.DefendBigMeteorTest" />
         <item itemvalue="JUnit.DefendBigMeteorTest.start_right2" />
         <item itemvalue="JUnit.DefendBigMeteorTest.start_right" />
-        <item itemvalue="JUnit.DefendBigMeteorTest.start_left" />
-        <item itemvalue="JUnit.DefendBigMeteorTest.start_left3" />
       </list>
     </recent_temporary>
   </component>
@@ -669,8 +659,8 @@
     <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$org_example_AdventureCard_in_untitled.ic" NAME="org.example.AdventureCard in untitled Coverage Results" MODIFIED="1747174318826" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
       <FILTER>org.example.AdventureCard.*</FILTER>
     </SUITE>
-    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$example_in_untitled.ic" NAME="example in untitled Coverage Results" MODIFIED="1750876552519" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true" />
-    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$DefendBigMeteorTest.ic" NAME="DefendBigMeteorTest Coverage Results" MODIFIED="1750891509692" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
+    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$example_in_untitled.ic" NAME="example in untitled Coverage Results" MODIFIED="1750891839353" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true" />
+    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$DefendBigMeteorTest.ic" NAME="DefendBigMeteorTest Coverage Results" MODIFIED="1750891761721" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
       <FILTER>org.example.States.MeteorSwarm.*</FILTER>
     </SUITE>
     <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$ShipOneTest.ic" NAME="ShipOneTest Coverage Results" MODIFIED="1744721954235" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">

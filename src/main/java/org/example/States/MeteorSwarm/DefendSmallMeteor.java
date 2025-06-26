@@ -29,9 +29,6 @@ public class DefendSmallMeteor extends MeteorSwarmState {
     private int diceResult;
     private int variable;
     private final MeteorSwarm card;
-    private List<List<List<Point>>> shipPart = new ArrayList<>();
-    private List<Boolean> chooseShipPart = new ArrayList<>();
-    private boolean dicesThrown = false;
 
     public DefendSmallMeteor(Game game, Direction direction, MeteorSwarm card){
         super(game);
@@ -169,14 +166,14 @@ public class DefendSmallMeteor extends MeteorSwarmState {
         initReady();
         initUsedComponent();
 
-        // - Chi non può difendersi (defended.add(0))
-        // - Chi riesce a difendersi automaticamente (defended.add(1))
-        // - Chi può potenzialmente difendersi con lo scudo (defended.add(2))
+        Point diceResultPoint = getDiceResult();
+        diceResult = diceResultPoint.x + diceResultPoint.y;
         for(int i = 0; i < game.getRanking().size(); i++){
             Ship ship = game.getRanking().get(i).getKey().getShip();
             List<MutablePair<Component, Point>> listShields = ship.getComponentType(Shield.class);
             int numBatteries = getNumBatteries(ship);
             boolean defended = false;
+
             switch(direction.getDirection()){
                 case 0:
                     for(int j = 4; j < 11; j++) {
@@ -358,8 +355,7 @@ public class DefendSmallMeteor extends MeteorSwarmState {
 
         game.processPlayerAction(player.getNickname(), "dicesThrown", () -> {
             setDiceResult();
-            Point diceResultPoint = getDiceResult();
-            diceResult = diceResultPoint.x + diceResultPoint.y;
+
             dicesThrown = true;
             start();
             game.fireTuiMessage(player.getNickname() + " threw the dices");
