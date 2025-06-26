@@ -30,6 +30,7 @@ import org.example.Network.DTO.AdventureCardDataFactory;
 import org.example.Network.DTO.Component.ComponentData;
 import org.example.Network.DTO.Component.ComponentDataFactory;
 import org.example.Network.DTO.GameStateSnapshot;
+import org.example.Network.DTO.PlayerShipData;
 import org.example.Network.DTO.ShipBuildingStateSnapshot;
 import org.example.Player;
 import org.example.Ship.Ship;
@@ -424,6 +425,20 @@ public class ShipBuildingState extends GameState {
                 playerShipPartsSnapshot.put(nickname, convertedParts);
             }
             shipBuildingSnapshot.setPlayerShipParts(playerShipPartsSnapshot);
+
+            // Popola i dati dei giocatori con i loro lostComponents
+            Map<String, PlayerShipData> playerShipsData = new HashMap<>();
+            for (Player player : game.getConnectedPlayersList()) {
+                try {
+                    PlayerShipData playerData = convertPlayerToShipData(player);
+                    if (playerData != null) {
+                        playerShipsData.put(player.getNickname(), playerData);
+                    }
+                } catch (Exception e) {
+                    System.err.println("Errore nella conversione dei dati del giocatore " + player.getNickname() + ": " + e.getMessage());
+                }
+            }
+            shipBuildingSnapshot.setPlayerShips(playerShipsData);
 
             snapshot.setShipBuildingStateSnapshot(shipBuildingSnapshot);
 
@@ -1405,5 +1420,139 @@ public class ShipBuildingState extends GameState {
      */
     public Map<String, Boolean> getPlayerChooseShipPart() {
         return new HashMap<>(playerChooseShipPart);
+    }
+
+    /**
+     * Converte un Player in PlayerShipData includendo tutti i dati necessari per la TUI
+     */
+    @Override
+    protected PlayerShipData convertPlayerToShipData(Player player) {
+        PlayerShipData shipData = new PlayerShipData();
+
+        try {
+            shipData.setPlayerNickname(player.getNickname());
+            shipData.setPlayerColor(getColorString(player.getColor()));
+            shipData.setCredit(player.getCredit());
+
+            if (player.getShip() != null) {
+                shipData.setNumAstronaut(player.getShip().getNumAstronaut());
+                shipData.setExposedConnectors(player.getShip().getExposedConnectors());
+
+                try {
+                    List<String> cargoStrings = new ArrayList<>();
+                    List<Color> cargoColors = new ArrayList<>();
+                    for (Color color : player.getShip().getCargo()) {
+                        cargoStrings.add(getColorString(color));
+                        cargoColors.add(color);
+                    }
+                    shipData.setCargoList(cargoStrings);
+                    shipData.setCargo(cargoColors);
+                } catch (Exception e) {
+                    System.err.println("Error converting cargo: " + e.getMessage());
+                }
+
+                try {
+                    ComponentData[][] grid = convertShipGrid(player.getShip().getShipMatrix());
+                    shipData.setShipGrid(grid);
+                } catch (Exception e) {
+                    System.err.println("Error converting ship grid: " + e.getMessage());
+                }
+
+                try {
+                    List<ComponentData> lostComponents = new ArrayList<>();
+                    for (Component comp : player.getShip().getLostComponents()) {
+                        ComponentData convertedComp = ComponentDataFactory.createComponentData(comp);
+                        if (convertedComp != null) {
+                            lostComponents.add(convertedComp);
+                        }
+                    }
+                    shipData.setLostComponents(lostComponents);
+                } catch (Exception e) {
+                    System.err.println("Error converting lost components: " + e.getMessage());
+                }
+
+                try {
+                    Component tookComponent = player.getShip().getTookComponent();
+                    if (tookComponent != null) {
+                        ComponentData tookComponentData = ComponentDataFactory.createComponentData(tookComponent);
+                        shipData.setTookComponent(tookComponentData);
+                    } else {
+                        shipData.setTookComponent(null);
+                    }
+                } catch (Exception e) {
+                    System.err.println("Error setting took component: " + e.getMessage());
+                }
+
+                try {
+                    List<Component> bookedComponents = player.getShip().getBookedComponents();
+                    List<ComponentData> bookedComponentsData = new ArrayList<>();
+
+                    if (bookedComponents != null) {
+                        for (Component component : bookedComponents) {
+                            if (component != null) {
+                                ComponentData componentData = ComponentDataFactory.createComponentData(component);
+                                if (componentData != null) {
+                                    bookedComponentsData.add(componentData);
+                                }
+                            }
+                        }
+                    }
+
+                    shipData.setBookedComponents(bookedComponentsData);
+                    shipData.setBookableComponentsLeft(player.getShip().getBookableComponent());
+                } catch (Exception e) {
+                    System.err.println("Error setting booked components: " + e.getMessage());
+                }
+
+                try {
+                    List<Point> incorrectPositions = new ArrayList<>();
+                    for (Component comp : player.getShip().getLostComponents()) {
+                        Point pos = player.getShip().getComponentPosition(comp);
+                        if (pos != null) {
+                            incorrectPositions.add(pos);
+                        }
+                    }
+                    shipData.setIncorrectComponentPositions(incorrectPositions);
+                } catch (Exception e) {
+                    System.err.println("Error setting incorrect component positions: " + e.getMessage());
+                }
+            }
+
+        } catch (Exception e) {
+            System.err.println("Error converting player to ship data: " + e.getMessage());
+        }
+
+        return shipData;
+    }
+
+    /**
+     * Converte la griglia della nave in ComponentData
+     */
+    private ComponentData[][] convertShipGrid(Component[][] shipMatrix) {
+        if (shipMatrix == null) return new ComponentData[12][12];
+
+        ComponentData[][] grid = new ComponentData[12][12];
+
+        int maxRows = Math.min(12, shipMatrix.length);
+
+        for (int i = 0; i < maxRows; i++) {
+            if (shipMatrix[i] != null) {
+                int maxCols = Math.min(12, shipMatrix[i].length);
+                for (int j = 0; j < maxCols; j++) {
+                    try {
+                        if (shipMatrix[i][j] != null) {
+                            ComponentData convertedComponent = ComponentDataFactory.createComponentData(shipMatrix[i][j]);
+                            if (convertedComponent != null) {
+                                grid[i][j] = convertedComponent;
+                            }
+                        }
+                    } catch (Exception e) {
+                        System.err.println("Error converting component at [" + i + "," + j + "]: " + e.getMessage());
+                    }
+                }
+            }
+        }
+
+        return grid;
     }
 }
