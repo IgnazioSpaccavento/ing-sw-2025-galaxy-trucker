@@ -113,7 +113,7 @@ public class PlanetCargo extends PlanetsState{
             game.notifyAllViews("playerAction", player.getNickname(), "readyPlanetCargo",
                     player.getNickname() + " is ready");
 
-            if (readyPlayer.size() == choices.size()) {
+            if (readyPlayer.size() == game.getRanking().size()) {
                 for (int i = readyPlayer.size() - 1; i >= 0; i--) {
                     game.stepBack(readyPlayer.get(i), card.getLostDays());
                 }

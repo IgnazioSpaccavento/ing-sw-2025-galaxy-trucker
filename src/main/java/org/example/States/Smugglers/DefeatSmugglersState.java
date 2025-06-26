@@ -171,7 +171,7 @@ public class DefeatSmugglersState extends SmugglersState {
             game.processPlayerAction(player.getNickname(), "confirmSpoils", () -> {
                 game.fireTuiMessage(player.getNickname() + " confirmed victory spoils distribution");
                 System.out.println("[SERVER] Calling card.nextState() in DefeatSmugglersState");
-                card.endCard();
+                card.nextPlayer();
                 System.out.println("[SERVER] card.nextState() called, new state: " + game.getCurrState().stateToString());
             });
 

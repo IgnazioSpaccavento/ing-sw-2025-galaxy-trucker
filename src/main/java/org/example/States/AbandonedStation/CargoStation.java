@@ -30,7 +30,6 @@ public class CargoStation extends AbandonedStationState {
         super(game);
         this.card = card;
         this.availableCargos = availableCargos;
-        setLandingPlayer(card.getCurrentLandingPlayer());
     }
 
     @Override
@@ -39,7 +38,6 @@ public class CargoStation extends AbandonedStationState {
             throw new IllegalStateException("Not your turn!");
 
         game.processPlayerAction(player.getNickname(), "finishCargoManagement", () -> {
-            setLandingPlayer(-1);
             game.stepBack(player, card.getLostDays());
 
             game.fireTuiMessage(player.getNickname() + " finished cargo management and lost " + card.getLostDays() + " day(s)!");
@@ -54,7 +52,7 @@ public class CargoStation extends AbandonedStationState {
 
     @Override
     public void addCargo(Player player, Color color, CargoHold cargoHold) {
-        if(!allowedToChoose(player, getLandingPlayer()))
+        if(!allowedToChoose(player, card.getCurrentLandingPlayer()))
             throw new IllegalStateException("Not your turn!");
 
         if (color.equals(Color.RED) && !cargoHold.getSpecial()) {
@@ -82,7 +80,7 @@ public class CargoStation extends AbandonedStationState {
 
     @Override
     public void removeCargo(Player player, Color color, CargoHold cargoHold) {
-        if(!allowedToChoose(player, getLandingPlayer())) {
+        if(!allowedToChoose(player, card.getCurrentLandingPlayer())) {
             throw new IllegalStateException("Not your turn!");
         }
         if (!cargoHold.getCargo().contains(color)) {
@@ -111,8 +109,8 @@ public class CargoStation extends AbandonedStationState {
             if (card != null) {
                 AdventureCardData cardData = AdventureCardDataFactory.createAdventureCardData(card);
                 snapshot.setAbandonedStationCard(cardData);
+                snapshot.setLandingPlayer(card.getCurrentLandingPlayer());
             }
-            snapshot.setLandingPlayer(card.getCurrentLandingPlayer());
             snapshot.setAvailableCargos(availableCargos);
             snapshot.setRanking(game.getRanking());
             Player currentPlayerObj = getCurrentPlayerObject();
@@ -124,7 +122,6 @@ public class CargoStation extends AbandonedStationState {
                 snapshot.setAvailableCargos(new java.util.ArrayList<>(availableCargos));
             }
 
-            // Aggiungo i dati di tutti i giocatori per la vista TUI
             Map<String, PlayerShipData> allPlayersData = new HashMap<>();
             for (Player player : game.getPlayers()) {
                 PlayerShipData playerData = convertPlayerToShipData(player);
@@ -147,7 +144,7 @@ public class CargoStation extends AbandonedStationState {
     }
 
     public boolean isPlayerTurn(Player player) {
-        return allowedToChoose(player, getLandingPlayer());
+        return allowedToChoose(player, card.getCurrentLandingPlayer());
     }
 
     public AbandonedStation getCard() {

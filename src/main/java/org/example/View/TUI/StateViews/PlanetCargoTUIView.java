@@ -167,44 +167,10 @@ public class PlanetCargoTUIView implements StateTUIView {
 
     private void renderAvailableCargos(TUIScreenBuffer buffer, int currX, int currY, int indexPlayer) {
         List<Integer> choices = gameSnapshot.getListChoices();
-        List<Map<Color, Integer>> planets = gameSnapshot.getCargoPlanet();
         if (choices.get(indexPlayer) == null) {
             buffer.writeString(currX, currY, "Nessun pianeta scelto!", TUIRenderer.COLOR_RED);
-            return;
-        }
-        Map<Color, Integer> cargoForPlanet = planets.get(choices.get(indexPlayer));
-        List<Color> availableCargos = new ArrayList<>();
-        for (Color c : cargoForPlanet.keySet()) {
-            for (int i = 0; i < cargoForPlanet.get(c); i++) {
-                availableCargos.add(c);
-            }
-        }
-
-        for(Color c : availableCargos) {
-            int cargoY = currY;
-            String color = getColorName(c);
-            switch (color) {
-                case "red" -> {
-                    buffer.writeString(currX, cargoY++, " 🟥 ", TUIRenderer.COLOR_RED);
-                    buffer.writeString(currX, cargoY++, " +4 ", TUIRenderer.COLOR_RED);
-                    currX += 5;
-                }
-                case "yellow" -> {
-                    buffer.writeString(currX, cargoY++, " 🟨 ", TUIRenderer.COLOR_BRIGHT_YELLOW);
-                    buffer.writeString(currX, cargoY++, " +3 ", TUIRenderer.COLOR_BRIGHT_YELLOW);
-                    currX += 5;
-                }
-                case "green" -> {
-                    buffer.writeString(currX, cargoY++, " 🟩 ", TUIRenderer.COLOR_BRIGHT_GREEN);
-                    buffer.writeString(currX, cargoY++, " +2 ", TUIRenderer.COLOR_BRIGHT_GREEN);
-                    currX += 5;
-                }
-                case "blue" -> {
-                    buffer.writeString(currX, cargoY++, " 🟦 ", TUIRenderer.COLOR_BRIGHT_GREEN);
-                    buffer.writeString(currX, cargoY++, " +1 ", TUIRenderer.COLOR_BRIGHT_GREEN);
-                    currX += 5;
-                }
-            }
+        } else {
+            buffer.writeString(currX, currY, "Your planet:" + choices.get(indexPlayer), TUIRenderer.COLOR_RED);
         }
     }
 

@@ -120,7 +120,7 @@ class RemoveCargoStateTest {
 
     @Test
     void testStateToString() {
-        assertEquals("Remove Cargo State", removeCargoState.stateToString());
+        assertEquals("Remove Cargo", removeCargoState.stateToString());
     }
 
     @Test

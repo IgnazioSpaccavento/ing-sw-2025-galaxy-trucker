@@ -117,9 +117,8 @@ public class LandPlanetTUIView implements StateTUIView {
 
     private String getPlanetSelectionStatusMessage(Player player) {
         String currentPlayer = gameSnapshot.getCurrentPlayer().getNickname();
-        String terminalPlayer = player.getNickname();
 
-        if (currentPlayer != null && currentPlayer.equals(terminalPlayer)) {
+        if (currentPlayer != null && currentPlayer.equals(player.getNickname())) {
             Map<Player, Integer> choices = gameSnapshot.getChoices();
             if (choices.containsKey(player)) {
                 int chosenPlanet = choices.get(player);

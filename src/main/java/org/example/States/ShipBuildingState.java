@@ -462,13 +462,10 @@ public class ShipBuildingState extends GameState {
 
         if(position == 1){
             initialRanking.set(readyPlayer, new MutablePair<>(player, 7));
-            System.out.println(7);
         }else if(position == 2){
             initialRanking.set(readyPlayer, new MutablePair<>(player, 4));
-            System.out.println(4);
         }else{
-            initialRanking.set(readyPlayer, new MutablePair<>(player, 4 - position));
-            System.out.println(4 - position);
+            initialRanking.set(readyPlayer, new MutablePair<>(player, 5 - position));
         }
         
         readyPlayer ++;

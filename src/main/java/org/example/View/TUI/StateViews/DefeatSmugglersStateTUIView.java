@@ -163,7 +163,7 @@ public class DefeatSmugglersStateTUIView implements StateTUIView {
 
         Player currentPlayer = gameSnapshot.getCurrentPlayer();
         if (currentPlayer != null && currentPlayer.getNickname().equals(player.getNickname())) {
-            buffer.writeString(startX, currentY++, "🎁 Victory Spoils Management:", TUIRenderer.COLOR_BRIGHT_PURPLE);
+            buffer.writeString(startX, currentY++, "🎁 Defeat Spoils Management:", TUIRenderer.COLOR_BRIGHT_PURPLE);
             currentY++;
 
             currentY = renderSpoilsProgress(buffer, startX, currentY, maxY);
@@ -177,7 +177,6 @@ public class DefeatSmugglersStateTUIView implements StateTUIView {
             buffer.writeString(startX + 2, currentY++, "• Use 'add' commands to restore items if needed", TUIRenderer.COLOR_GREEN);
             buffer.writeString(startX + 2, currentY++, "• Use 'ready' when finished managing spoils", TUIRenderer.COLOR_GREEN);
         } else {
-            buffer.writeString(startX, currentY++, "🎁 Awaiting spoils distribution...", TUIRenderer.COLOR_BRIGHT_PURPLE);
             if (currentPlayer != null) {
                 buffer.writeString(startX + 2, currentY++, String.format("%s is removing lost cargos", currentPlayer.getNickname()), TUIRenderer.COLOR_WHITE);
             }

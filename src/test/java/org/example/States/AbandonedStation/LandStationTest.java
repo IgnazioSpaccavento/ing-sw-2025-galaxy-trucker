@@ -70,7 +70,7 @@ public class LandStationTest {
         LandStation currentState = (LandStation) game.getCurrState();
 
         assertDoesNotThrow(() -> currentState.ready(player1));
-        assertEquals(0, currentState.getLandingPlayer());
+        assertEquals(0, card.getCurrentLandingPlayer());
         assertEquals("CargoStation", game.getCurrState().getClass().getSimpleName());
     }
 

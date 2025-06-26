@@ -49,7 +49,8 @@ public class LandShipTUIView implements StateTUIView {
         ShipTUIView playerShipView = new ShipTUIView(player.getShip());
         String[] playerShipArt = playerShipView.renderShip().split("\\r?\\n");
         for (String line : playerShipArt) {
-            if (y >= maxY) break;
+            if (y >= maxY)
+                break;
             buffer.writeString(startX, y++, line, TUIRenderer.COLOR_WHITE);
         }
         y++;
@@ -74,7 +75,8 @@ public class LandShipTUIView implements StateTUIView {
         buffer.writeString(startX, y++, "--- Ship Details ---", TUIRenderer.COLOR_BRIGHT_CYAN);
         String[] details = playerShipView.renderCompactShipDetails().split("\\r?\\n");
         for (String line : details) {
-            if (y >= maxY) break;
+            if (y >= maxY)
+                break;
             buffer.writeString(startX, y++, line, TUIRenderer.COLOR_BRIGHT_WHITE);
         }
 
@@ -85,8 +87,8 @@ public class LandShipTUIView implements StateTUIView {
             cardHeight = renderCardFromSnapshot(buffer, rightCol, ry, maxY);
             ry += cardHeight;
         }
-
         ry += 3;
+
         buffer.writeString(rightCol, ry++, "💡 Available Commands:", TUIRenderer.COLOR_BRIGHT_GREEN);
         String[] commands = renderAvailableCommands().split("\\r?\\n");
         for (String command : commands) {
@@ -117,9 +119,9 @@ public class LandShipTUIView implements StateTUIView {
         AdventureCardData cardData = gameSnapshot.getAbandonedShipCard();
 
         AbandonedShip tempCard = new AbandonedShip(
-                cardData.getNumNeededAstronaut() != null ? cardData.getNumNeededAstronaut() : 0,
-                cardData.getReward() != null ? cardData.getReward() : 0,
-                cardData.getLostDays() != null ? cardData.getLostDays() : 0,
+                cardData.getNumNeededAstronaut(),
+                cardData.getReward(),
+                cardData.getLostDays(),
                 cardData.getId(),
                 cardData.getLevel()
         );

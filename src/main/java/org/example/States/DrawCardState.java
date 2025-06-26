@@ -65,7 +65,6 @@ public class DrawCardState extends GameState {
             snapshot.setTimestamp(startTime);
             snapshot.setRanking(game.getRanking());
             
-            // Aggiungo i dati di tutti i giocatori per la vista TUI
             Map<String, PlayerShipData> allPlayersData = new HashMap<>();
             for (Player player : game.getPlayers()) {
                 PlayerShipData playerData = convertPlayerToShipData(player);
@@ -76,7 +75,6 @@ public class DrawCardState extends GameState {
             System.out.println("SERVER: DrawCardState snapshot populated");
         } catch (Exception e) {
             System.err.println("Errore nel popolare DrawCardState snapshot: " + e.getMessage());
-            e.printStackTrace();
         }
     }
 
