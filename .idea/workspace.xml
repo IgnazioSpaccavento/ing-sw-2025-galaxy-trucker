@@ -6,22 +6,19 @@
   <component name="ChangeListManager">
     <list default="true" id="223026be-a803-4eb5-ae1d-d327e9f9168e" name="Changes" comment="merge main into greta">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/AdventureCard/MeteorSwarm.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/AdventureCard/MeteorSwarm.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Main/ServerManager.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Main/ServerManager.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Network/Client/ClientHandler.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Network/Client/ClientHandler.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Network/Client/TCPClient.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Network/Client/TCPClient.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Network/DTO/GameStateSnapshot.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Network/DTO/GameStateSnapshot.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/States/DrawCardState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/States/DrawCardState.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/AdventureCard/Pirates.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/AdventureCard/Pirates.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/GameStartHelpers/SetGame.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/GameStartHelpers/SetGame.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Ship/ShipOne.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Ship/ShipOne.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/org/example/States/MeteorSwarm/DefendBigMeteor.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/States/MeteorSwarm/DefendBigMeteor.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/States/Planets/LandPlanet.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/States/Planets/LandPlanet.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/States/ShipBuildingState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/States/ShipBuildingState.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/States/StarDustState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/States/StarDustState.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/View/GUI/PlanetsCardController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/View/GUI/PlanetsCardController.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/AdventureCardViews/MeteorSwarmTUIView.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/AdventureCardViews/MeteorSwarmTUIView.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/StateViews/DefeatSmugglersStateTUIView.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/StateViews/DefeatSmugglersStateTUIView.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/StateViews/LandPlanetTUIView.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/StateViews/LandPlanetTUIView.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/StateViews/PlanetCargoTUIView.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/StateViews/PlanetCargoTUIView.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/tcp_client_debug.log" beforeDir="false" afterPath="$PROJECT_DIR$/tcp_client_debug.log" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/States/Pirates/BigCannonFireState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/States/Pirates/BigCannonFireState.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/States/Pirates/SmallCannonFireState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/States/Pirates/SmallCannonFireState.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/AdventureCardViews/PiratesTUIView.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/AdventureCardViews/PiratesTUIView.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/StateViews/BigCannonFireStateTUIView.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/StateViews/BigCannonFireStateTUIView.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/StateViews/ChooseToAttackStatePiratesTUIView.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/StateViews/ChooseToAttackStatePiratesTUIView.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/StateViews/DeclareCannonPowerStatePiratesTUIView.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/StateViews/DeclareCannonPowerStatePiratesTUIView.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/StateViews/SmallCannonFireStateTUIView.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/StateViews/SmallCannonFireStateTUIView.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/test/java/org/example/States/Pirates/SmallCannonFireStateTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/org/example/States/Pirates/SmallCannonFireStateTest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/PopulateShipStateTUIView.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/PopulateShipStateTUIView.class" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -470,6 +467,7 @@
       <workItem from="1750805703766" duration="6496000" />
       <workItem from="1750847121492" duration="1059000" />
       <workItem from="1750863677228" duration="2248000" />
+      <workItem from="1750979499349" duration="1738000" />
     </task>
     <task id="LOCAL-00001" summary="merge main into greta">
       <option name="closed" value="true" />
@@ -637,7 +635,7 @@
     <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$EpidemicTest_testInfectionFailsWhenNoAstronautsInCabin.ic" NAME="EpidemicTest.testInfectionFailsWhenNoAstronautsInCabin Coverage Results" MODIFIED="1744719082533" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
       <FILTER>org.example.AdventureCard.*</FILTER>
     </SUITE>
-    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$example_in_untitled.ic" NAME="example in untitled Coverage Results" MODIFIED="1750959417319" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true" />
+    <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$example_in_untitled.ic" NAME="example in untitled Coverage Results" MODIFIED="1750975624589" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true" />
     <SUITE FILE_PATH="coverage/ing_sw_2025_spaccavento_selva_severi_shin$PiratesTest_testNextPlayerEnd.ic" NAME="PiratesTest.testNextPlayerEnd Coverage Results" MODIFIED="1743695413336" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="true">
       <FILTER>org.example.AdventureCard.*</FILTER>
     </SUITE>

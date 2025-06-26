@@ -61,11 +61,11 @@ public class SmallCannonFireStateTUIView implements StateTUIView {
             for (Map.Entry<String, PlayerShipData> entry : gameSnapshot.getAllPlayersData().entrySet()) {
                 String nickname = entry.getKey();
                 PlayerShipData playerData = entry.getValue();
-                
+
                 if (nickname.equals(player.getNickname())) {
                     continue;
                 }
-                
+
                 if (y >= maxY) break;
                 buffer.writeString(startX, y++, nickname + "'s Ship", TUIRenderer.COLOR_YELLOW);
                 renderCompactEnemyShipFromData(buffer, startX, y, maxY, nickname, playerData);
@@ -108,7 +108,7 @@ public class SmallCannonFireStateTUIView implements StateTUIView {
 
     private void renderCompactEnemyShipFromData(TUIScreenBuffer buffer, int x, int y, int maxY, String nickname, PlayerShipData playerData) {
         if (y >= maxY) return;
-        
+
         buffer.writeString(x, y++, "   🚀 " + nickname + " (" + playerData.getPlayerColor() + ")", TUIRenderer.COLOR_WHITE);
         buffer.writeString(x, y++, "      💰 Credits: " + playerData.getCredit(), TUIRenderer.COLOR_WHITE);
         buffer.writeString(x, y++, "      👨‍🚀 Astronauts: " + playerData.getNumAstronaut(), TUIRenderer.COLOR_WHITE);
@@ -121,25 +121,28 @@ public class SmallCannonFireStateTUIView implements StateTUIView {
         }
 
         String currentPlayer = gameSnapshot.getCurrentPlayer() != null ? gameSnapshot.getCurrentPlayer().getNickname() : null;
-        if (currentPlayer != null && currentPlayer.equals(player.getNickname()))
-            return "🎯 Your turn! Defend against cannon fire or accept the hit!";
-        else
-            return "⏳ Waiting for " + currentPlayer + " to handle cannon fire...";
+        boolean needsDice = gameSnapshot.getNeedsDiceThrow();
+
+        if (currentPlayer != null && currentPlayer.equals(player.getNickname())) {
+            if (needsDice) {
+                return "🎲 FIRST DEFEATED TURN: Throw dice for cannon fire!";
+            } else {
+                return "✅ Dice thrown - waiting for defeated players to defend...";
+            }
+        } else {
+            if (needsDice) {
+                return "⏳ Waiting for first defeated player to throw dice...";
+            } else {
+                return "🛡️ DEFEATED PLAYER: Defend with shield or accept the hit!";
+            }
+        }
     }
 
     private int renderCardFromSnapshot(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY) {
         AdventureCardData cardData = gameSnapshot.getPiratesCard();
         if (cardData != null && "Pirates".equals(cardData.getCardType())) {
-            Pirates tempCard = new Pirates(
-                    cardData.getCannonStrength() != null ? cardData.getCannonStrength() : 0,
-                    cardData.getCredit() != null ? cardData.getCredit() : 0,
-                    new ArrayList<>(),
-                    cardData.getLostDays() != null ? cardData.getLostDays() : 0,
-                    cardData.getId(),
-                    cardData.getLevel()
-            );
             PiratesTUIView cardView = new PiratesTUIView();
-            String cardArt = cardView.renderCard(tempCard);
+            String cardArt = cardView.renderCardData(cardData);
             String[] cardLines = cardArt.split("\\r?\\n");
             int linesRendered = 0;
             for (int i = 0; i < cardLines.length && cardStartY + i < maxY; i++) {
@@ -163,6 +166,10 @@ public class SmallCannonFireStateTUIView implements StateTUIView {
         }
         buffer.writeString(startX + 2, currentY++, "⚠️ Attack Direction:️" + dir, TUIRenderer.COLOR_RED);
 
+        // Mostra che è una cannonata SMALL
+        buffer.writeString(startX + 2, currentY++, "🛡️ SMALL CANNON - Shield can block!", TUIRenderer.COLOR_BRIGHT_GREEN);
+        currentY++;
+
         int diceValue = gameSnapshot.getDices();
         boolean needsDice = gameSnapshot.getNeedsDiceThrow();
         if (needsDice) {
@@ -174,7 +181,8 @@ public class SmallCannonFireStateTUIView implements StateTUIView {
 
         String terminalPlayer = player.getNickname();
         String currentPlayer = gameSnapshot.getCurrentPlayer() != null ? gameSnapshot.getCurrentPlayer().getNickname() : null;
-        if (currentPlayer != null && currentPlayer.equals(terminalPlayer) && diceValue > 0) {
+
+        if (currentPlayer != null && currentPlayer.equals(terminalPlayer) && diceValue > 0 && !needsDice) {
             buffer.writeString(startX + 2, currentY++, "🛡️ Defense Options:", TUIRenderer.COLOR_BRIGHT_CYAN);
             List<MutablePair<Component, Point>> shields = player.getShip().getComponentType(Shield.class);
             if (!shields.isEmpty()) {
@@ -198,7 +206,8 @@ public class SmallCannonFireStateTUIView implements StateTUIView {
                 buffer.writeString(startX + 4, currentY++, "❌ No shield available", TUIRenderer.COLOR_RED);
                 buffer.writeString(startX + 4, currentY++, "You must accept the hit", TUIRenderer.COLOR_YELLOW);
             }
-            currentY++;
+        } else if (currentPlayer != null && currentPlayer.equals(terminalPlayer) && needsDice) {
+            buffer.writeString(startX + 2, currentY++, "🎲 You need to throw dice first!", TUIRenderer.COLOR_BRIGHT_YELLOW);
         }
 
         if (gameSnapshot.getChooseShipPart() && currentPlayer != null && currentPlayer.equals(terminalPlayer)) {
@@ -231,10 +240,10 @@ public class SmallCannonFireStateTUIView implements StateTUIView {
     @Override
     public String renderAvailableCommands() {
         return """
-                throw dices                 - Roll dice for cannon attack
-                activate <row> <col>        - Use shield (if available)
+                throw dices                 - Roll dice for cannon attack (FIRST DEFEATED ONLY)
+                activate <battery_id>       - Use shield (DEFEATED PLAYERS ONLY)
+                pass                        - Accept the cannon hit (DEFEATED PLAYERS ONLY)
                 choose ship part <index>    - Choose ship part to keep
-                pass                        - Skip
                 quit                        - Exit the game
                 """;
     }

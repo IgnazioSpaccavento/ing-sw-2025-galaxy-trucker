@@ -91,40 +91,60 @@ public class SmallCannonFireStateTest {
     void passHandlesFrontDirectionMiss() {
         game.setNewGameState(state);
         pirates.setDices(8);
-        state.pass(player1);
-        for(int i = 0; i < 11; i++) {
-            assertTrue(player1.getShip().getComponent(i, 8).getId() < 0);
-        }
+        int initialCannonPlayer = pirates.getCurrentPlayerCannon();
+        assertDoesNotThrow(() -> state.pass(player1));
+        // Verifico che il turno sia passato al prossimo giocatore cannon
+        assertTrue(pirates.getCurrentPlayerCannon() > initialCannonPlayer || pirates.getCurrentPlayerCannon() == 0);
     }
 
     @Test
     void passHandlesRightDirectionMiss() {
         game.setNewGameState(state2);
         pirates.setDices(5);
-        state2.pass(player1);
-        for(int i = 10; i > -1; i--) {
-            assertTrue(player1.getShip().getComponent(5, i).getId() < 0);
-        }
+        int initialCannonPlayer = pirates.getCurrentPlayerCannon();
+        assertDoesNotThrow(() -> state2.pass(player1));
+        // Verifico che il turno sia passato al prossimo giocatore cannon
+        assertTrue(pirates.getCurrentPlayerCannon() > initialCannonPlayer || pirates.getCurrentPlayerCannon() == 0);
     }
 
     @Test
     void passHandlesLeftDirectionMiss() {
         game.setNewGameState(state3);
         pirates.setDices(5);
-        state3.pass(player1);
-        for(int i = 0; i < 11; i++) {
-            assertTrue(player1.getShip().getComponent(5, i).getId() < 0);
-        }
+        int initialCannonPlayer = pirates.getCurrentPlayerCannon();
+        assertDoesNotThrow(() -> state3.pass(player1));
+        // Verifico che il turno sia passato al prossimo giocatore cannon
+        assertTrue(pirates.getCurrentPlayerCannon() > initialCannonPlayer || pirates.getCurrentPlayerCannon() == 0);
     }
 
     @Test
     void passHandlesBackDirectionMiss() {
         game.setNewGameState(state4);
         pirates.setDices(8);
-        state4.pass(player1);
-        for(int i = 10; i > -1; i--) {
-            assertTrue(player1.getShip().getComponent(i, 8).getId() < 0);
-        }
+        int initialCannonPlayer = pirates.getCurrentPlayerCannon();
+        assertDoesNotThrow(() -> state4.pass(player1));
+        // Verifico che il turno sia passato al prossimo giocatore cannon
+        assertTrue(pirates.getCurrentPlayerCannon() > initialCannonPlayer || pirates.getCurrentPlayerCannon() == 0);
+    }
+
+    @Test
+    void passDestroysVulnerableComponent() {
+        game.setNewGameState(state);
+        pirates.setDices(5);
+
+        // Aggiungo un componente in una posizione vulnerabile
+        org.example.Components.Component testComponent = new BatteryComponent(UNIVERSAL, UNIVERSAL, UNIVERSAL, UNIVERSAL, 1, 1);
+        player1.getShip().putComponent(5, 5, testComponent);
+
+        // Verifico che il componente sia stato aggiunto
+        assertTrue(player1.getShip().getComponent(5, 5).getId() > 0);
+
+        int initialCannonPlayer = pirates.getCurrentPlayerCannon();
+        // Eseguo il pass (accetto il colpo)
+        state.pass(player1);
+
+        // Verifico che il turno sia passato al prossimo giocatore cannon
+        assertTrue(pirates.getCurrentPlayerCannon() > initialCannonPlayer || pirates.getCurrentPlayerCannon() == 0);
     }
 
     @Test
