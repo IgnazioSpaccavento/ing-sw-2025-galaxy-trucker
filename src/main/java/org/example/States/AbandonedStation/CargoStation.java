@@ -153,6 +153,8 @@ public class CargoStation extends AbandonedStationState {
             }
             snapshot.setAllPlayersData(allPlayersData);
 
+            // PATCH: stampa SERVER per debug sincronizzazione GUI
+            System.out.println("SERVER: CargoStation snapshot populated");
         } catch (Exception e) {
             System.err.println("Errore nel popolare CargoStation snapshot: " + e.getMessage());
             e.printStackTrace();

@@ -3,6 +3,8 @@ package org.example.View.GUI;
 import java.awt.Color;
 import java.util.List;
 import java.util.Map;
+import java.util.Timer;
+import java.util.TimerTask;
 
 import org.example.Game;
 import org.example.Network.Client.RMIClient;
@@ -27,6 +29,7 @@ import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
 public class AbandonedStationCardController {
@@ -59,6 +62,14 @@ public class AbandonedStationCardController {
     }
     private AbandonedStationPhase currentPhase = AbandonedStationPhase.NONE;
 
+    // Variabili per feedback visivo sulla selezione
+    private int selectedCargoRow = -1;
+    private int selectedCargoCol = -1;
+    private boolean isAddingCargo = false;
+    private boolean isRemovingCargo = false;
+
+    private Timer autoRefreshTimer;
+
     public void setMainController(GUIController mainController) {
         this.mainController = mainController;
     }
@@ -88,6 +99,7 @@ public class AbandonedStationCardController {
             updatePhaseFromSnapshot(snapshot);
             updateUI();
         }
+        startAutoRefresh();
     }
 
     private void updatePhaseFromSnapshot(GameStateSnapshot snapshot) {
@@ -151,12 +163,50 @@ public class AbandonedStationCardController {
         
         for (int row = 0; row < shipGrid.length; row++) {
             for (int col = 0; col < shipGrid[row].length; col++) {
+                final int rowFinal = row;
+                final int colFinal = col;
                 ComponentData comp = shipGrid[row][col];
                 if (comp != null && comp.getId() >= 0) {
                     javafx.scene.Node node = ComponentImageManager.getImageForComponent(comp, 30, 30);
-                    if (node != null) {
-                        grid.add(node, col, row);
+                    StackPane cell = new StackPane();
+                    if (node != null) cell.getChildren().add(node);
+
+                    // SOLO in fase CARGO_STATION, rendi cliccabili i CargoHold
+                    if (currentPhase == AbandonedStationPhase.CARGO_STATION
+                        && "CargoHold".equals(comp.getType())) {
+                        cell.setOnMouseClicked(e -> {
+                            handleCargoHoldClick(rowFinal, colFinal);
+                        });
+                        cell.setStyle("-fx-cursor: hand;");
+                        // Feedback visivo: bordo evidenziato se selezionato
+                        if (rowFinal == selectedCargoRow && colFinal == selectedCargoCol) {
+                            cell.setStyle(cell.getStyle() + ";-fx-border-color: #ffe81f; -fx-border-width: 3px;");
+                        }
                     }
+
+                    // Mostra i cargo visivamente sopra il CargoHold
+                    if ("CargoHold".equals(comp.getType())) {
+                        int numCargo = 0;
+                        try {
+                            java.lang.reflect.Method getNumCargo = comp.getClass().getMethod("getNumCargo");
+                            Object result = getNumCargo.invoke(comp);
+                            if (result instanceof Integer) numCargo = (Integer) result;
+                        } catch (Exception ignored) {}
+                        if (numCargo > 0) {
+                            javafx.scene.image.Image cargoImg = new javafx.scene.image.Image(getClass().getResourceAsStream("/images/cargo.png"));
+                            HBox cargoBox = new HBox(2);
+                            for (int i = 0; i < numCargo; i++) {
+                                javafx.scene.image.ImageView cargoView = new javafx.scene.image.ImageView(cargoImg);
+                                cargoView.setFitWidth(16);
+                                cargoView.setFitHeight(16);
+                                cargoBox.getChildren().add(cargoView);
+                            }
+                            cargoBox.setAlignment(javafx.geometry.Pos.CENTER);
+                            cell.getChildren().add(cargoBox);
+                        }
+                    }
+
+                    grid.add(cell, col, row);
                 }
             }
         }
@@ -275,6 +325,42 @@ public class AbandonedStationCardController {
         return "UNKNOWN";
     }
 
+    private void handleCargoHoldClick(int row, int col) {
+        selectedCargoRow = row;
+        selectedCargoCol = col;
+        updatePlayerShip(); // aggiorna feedback visivo
+        // Se è stato premuto "Aggiungi" o "Rimuovi" cargo, invia subito la richiesta SOLO se ancora in fase CARGO_STATION
+        if (currentPhase == AbandonedStationPhase.CARGO_STATION) {
+            if (isAddingCargo) {
+                sendAddCargoRequest(row, col);
+                isAddingCargo = false;
+            } else if (isRemovingCargo) {
+                sendRemoveCargoRequest(row, col);
+                isRemovingCargo = false;
+            }
+        }
+    }
+
+    private void sendAddCargoRequest(int row, int col) {
+        if (serverStub == null || currentGameName == null || player == null) return;
+        // Per ora aggiungi sempre RED, puoi estendere con selezione colore
+        try {
+            serverStub.createNewRequest(currentGameName, new AddCargoRequest(player.getNickname(), "RED", row, col));
+        } catch (Exception e) {
+            System.err.println("Error adding cargo: " + e.getMessage());
+        }
+    }
+
+    private void sendRemoveCargoRequest(int row, int col) {
+        if (serverStub == null || currentGameName == null || player == null) return;
+        // Per ora rimuovi sempre RED, puoi estendere con selezione colore
+        try {
+            serverStub.createNewRequest(currentGameName, new RemoveCargoRequest(player.getNickname(), "RED", row, col));
+        } catch (Exception e) {
+            System.err.println("Error removing cargo: " + e.getMessage());
+        }
+    }
+
     @FXML
     private void onLandStation() {
         if (serverStub == null || currentGameName == null || player == null) {
@@ -322,40 +408,21 @@ public class AbandonedStationCardController {
 
     @FXML
     private void onAddCargo() {
-        if (serverStub == null || currentGameName == null || player == null) {
-            System.err.println("Cannot add cargo: missing server connection or player info");
-            return;
-        }
-
-        try {
-            System.out.println("[SERVER] Sending add cargo request for player: " + player.getNickname());
-            // For now, we'll use a default cargo selection. In a full implementation,
-            // you'd want to show a dialog or UI for the player to select which cargo and cargo hold
-            serverStub.createNewRequest(currentGameName, new AddCargoRequest(player.getNickname(), "RED", 0, 0));
-        } catch (Exception e) {
-            System.err.println("Error adding cargo: " + e.getMessage());
-        }
+        isAddingCargo = true;
+        isRemovingCargo = false;
+        setMessage("Seleziona un CargoHold dove aggiungere il cargo");
     }
 
     @FXML
     private void onRemoveCargo() {
-        if (serverStub == null || currentGameName == null || player == null) {
-            System.err.println("Cannot remove cargo: missing server connection or player info");
-            return;
-        }
-
-        try {
-            System.out.println("[SERVER] Sending remove cargo request for player: " + player.getNickname());
-            // For now, we'll use a default cargo selection. In a full implementation,
-            // you'd want to show a dialog or UI for the player to select which cargo and cargo hold
-            serverStub.createNewRequest(currentGameName, new RemoveCargoRequest(player.getNickname(), "RED", 0, 0));
-        } catch (Exception e) {
-            System.err.println("Error removing cargo: " + e.getMessage());
-        }
+        isAddingCargo = false;
+        isRemovingCargo = true;
+        setMessage("Seleziona un CargoHold da cui rimuovere il cargo");
     }
 
     @FXML
     private void onQuit() {
+        stopAutoRefresh();
         if (mainController != null) {
             mainController.showMainMenu();
         }
@@ -363,7 +430,78 @@ public class AbandonedStationCardController {
 
     public void refreshFromSnapshot(GameStateSnapshot snapshot) {
         this.currentSnapshot = snapshot;
+        if (mainController != null) {
+            mainController.updateBoardPawns();
+        }
         updatePhaseFromSnapshot(snapshot);
+        // Reset feedback visivo alla selezione ogni volta che arriva uno snapshot nuovo
+        selectedCargoRow = -1;
+        selectedCargoCol = -1;
+
+        // Aggiorna sempre le ship con lo snapshot più recente
+        updatePlayerShip();
+        updateOpponentShips();
+
+        String state = snapshot.getStateName() != null ? snapshot.getStateName().toLowerCase() : "";
+        boolean isAbandonedStationPhase = state.contains("abandonedstation") || state.contains("land station") || state.contains("cargo station");
+        if (!isAbandonedStationPhase) {
+            // DISABILITA TUTTI I BOTTONI E L'INTERAZIONE
+            Platform.runLater(() -> {
+                if (landStationButton != null) landStationButton.setDisable(true);
+                if (readyButton != null) readyButton.setDisable(true);
+                if (passButton != null) passButton.setDisable(true);
+                if (addCargoButton != null) addCargoButton.setDisable(true);
+                if (removeCargoButton != null) removeCargoButton.setDisable(true);
+                if (quitButton != null) quitButton.setDisable(true);
+                if (playerShipGrid != null) playerShipGrid.setDisable(true);
+                if (opponentShipsContainer != null) opponentShipsContainer.setDisable(true);
+            });
+            stopAutoRefresh();
+            if (mainController != null) {
+                javafx.application.Platform.runLater(() -> mainController.showDrawCard());
+            }
+            return;
+        }
+        // Se ancora in fase valida, riabilita la view
+        Platform.runLater(() -> {
+            if (playerShipGrid != null) playerShipGrid.setDisable(false);
+            if (opponentShipsContainer != null) opponentShipsContainer.setDisable(false);
+        });
         updateUI();
     }
+
+    private void setMessage(String msg) {
+        if (messageLabel != null) messageLabel.setText(msg);
+    }
+
+    private void startAutoRefresh() {
+        stopAutoRefresh();
+        autoRefreshTimer = new Timer(true);
+        autoRefreshTimer.scheduleAtFixedRate(new TimerTask() {
+            @Override
+            public void run() {
+                refreshStateFromServer();
+            }
+        }, 1000, 1000);
+    }
+
+    private void stopAutoRefresh() {
+        if (autoRefreshTimer != null) {
+            autoRefreshTimer.cancel();
+            autoRefreshTimer = null;
+        }
+    }
+
+    private void refreshStateFromServer() {
+        if (serverStub == null || currentGameName == null || player == null) return;
+        try {
+            GameStateSnapshot freshSnapshot = serverStub.getGameSnapshot(currentGameName, player.getNickname());
+            if (freshSnapshot != null) {
+                Platform.runLater(() -> refreshFromSnapshot(freshSnapshot));
+            }
+        } catch (Exception e) {
+            System.err.println("[AbandonedStation] Error refreshing state: " + e.getMessage());
+        }
+    }
 }
+

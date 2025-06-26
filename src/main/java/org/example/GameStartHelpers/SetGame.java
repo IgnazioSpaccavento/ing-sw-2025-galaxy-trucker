@@ -110,11 +110,12 @@ public class SetGame {
         loadAllComponents();
         //loadMyCards();
         //loadAbandonedShip();
-        //loadAbandonedStation();
+        loadAbandonedStation();
         //loadPlanets();
         //loadOpenSpace();
-        loadSmugglers();
+        //loadSmugglers();
         //loadPirates();
+        //loadAllCards();
     }
 
     private void loadPirates() {
@@ -180,14 +181,14 @@ public class SetGame {
         cargos.add(Color.GREEN);
         cargos.add(Color.RED);
         cargos.add(Color.BLUE);
-        AbandonedStation card = new AbandonedStation(2, 10, cargos, -1, 1);
-        AbandonedStation card1 = new AbandonedStation(2, 10, cargos, -1, 1);
-        AbandonedStation card2 = new AbandonedStation(2, 10, cargos, -1, 1);
-        AbandonedStation card3 = new AbandonedStation(2, 10, cargos, -1, 1);
-        AbandonedStation card4 = new AbandonedStation(2, 10, cargos, -1, 1);
-        AbandonedStation card5 = new AbandonedStation(2, 10, cargos, -1, 1);
-        AbandonedStation card6 = new AbandonedStation(2, 10, cargos, -1, 1);
-        AbandonedStation card7 = new AbandonedStation(2, 10, cargos, -1, 1);
+        AbandonedStation card = new AbandonedStation(2, 10, cargos, 4, 1);
+        AbandonedStation card1 = new AbandonedStation(2, 10, cargos, 5, 1);
+        AbandonedStation card2 = new AbandonedStation(2, 10, cargos, 6, 1);
+        AbandonedStation card3 = new AbandonedStation(2, 10, cargos, 7, 1);
+        AbandonedStation card4 = new AbandonedStation(2, 10, cargos, 4, 1);
+        AbandonedStation card5 = new AbandonedStation(2, 10, cargos, 5, 1);
+        AbandonedStation card6 = new AbandonedStation(2, 10, cargos, 6, 1);
+        AbandonedStation card7 = new AbandonedStation(2, 10, cargos, 7, 1);
         allCards.add(card);
         allCards.add(card1);
         allCards.add(card2);
@@ -201,14 +202,14 @@ public class SetGame {
 
     private void loadAbandonedShip(){
         abandonedShipCards = new ArrayList<>();
-        AbandonedShip card = new AbandonedShip(2, 1, 10, -1, 1);
-        AbandonedShip card1 = new AbandonedShip(2, 1, 10, -1, 1);
-        AbandonedShip card2 = new AbandonedShip(2, 1, 10, -1, 1);
-        AbandonedShip card3 = new AbandonedShip(2, 1, 10, -1, 1);
-        AbandonedShip card4 = new AbandonedShip(2, 1, 10, -1, 1);
-        AbandonedShip card5 = new AbandonedShip(2, 1, 10, -1, 1);
-        AbandonedShip card6 = new AbandonedShip(2, 1, 10, -1, 1);
-        AbandonedShip card7 = new AbandonedShip(2, 1, 10, -1, 1);
+        AbandonedShip card = new AbandonedShip(2, 1, 10, 0, 1);
+        AbandonedShip card1 = new AbandonedShip(2, 1, 10, 1, 1);
+        AbandonedShip card2 = new AbandonedShip(2, 1, 10, 2, 1);
+        AbandonedShip card3 = new AbandonedShip(2, 1, 10, 2, 1);
+        AbandonedShip card4 = new AbandonedShip(2, 1, 10, 3, 1);
+        AbandonedShip card5 = new AbandonedShip(2, 1, 10, 3, 1);
+        AbandonedShip card6 = new AbandonedShip(2, 1, 10, 2, 1);
+        AbandonedShip card7 = new AbandonedShip(2, 1, 10, 1, 1);
         allCards.add(card);
         allCards.add(card1);
         allCards.add(card2);

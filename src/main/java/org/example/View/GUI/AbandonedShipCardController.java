@@ -1,6 +1,8 @@
 package org.example.View.GUI;
 
 import java.util.Map;
+import java.util.Timer;
+import java.util.TimerTask;
 
 import org.example.Game;
 import org.example.Network.Client.RMIClient;
@@ -53,6 +55,12 @@ public class AbandonedShipCardController {
     }
     private AbandonedShipPhase currentPhase = AbandonedShipPhase.NONE;
 
+    // Variabile per feedback visivo sulla cabina selezionata
+    private int selectedCabinRow = -1;
+    private int selectedCabinCol = -1;
+
+    private Timer autoRefreshTimer;
+
     public void setMainController(GUIController mainController) {
         this.mainController = mainController;
     }
@@ -82,6 +90,7 @@ public class AbandonedShipCardController {
             updatePhaseFromSnapshot(snapshot);
             updateUI();
         }
+        startAutoRefresh();
     }
 
     private void updatePhaseFromSnapshot(GameStateSnapshot snapshot) {
@@ -145,9 +154,28 @@ public class AbandonedShipCardController {
         
         for (int row = 0; row < shipGrid.length; row++) {
             for (int col = 0; col < shipGrid[row].length; col++) {
+                final int rowFinal = row;
+                final int colFinal = col;
                 ComponentData comp = shipGrid[row][col];
                 if (comp != null && comp.getId() >= 0) {
                     javafx.scene.Node node = ComponentImageManager.getImageForComponent(comp, 30, 30);
+
+                    // SOLO in fase REMOVE_ASTRONAUT, rendi cliccabili le cabine con astronauti
+                    if (currentPhase == AbandonedShipPhase.REMOVE_ASTRONAUT
+                        && "Cabine".equals(comp.getType())
+                        && comp instanceof org.example.Network.DTO.Component.CabineData cabine
+                        && cabine.getNumAstronauts() > 0) {
+
+                        node.setOnMouseClicked(e -> {
+                            handleCabinClick(rowFinal, colFinal);
+                        });
+                        node.setStyle("-fx-cursor: hand;");
+                        // Feedback visivo: bordo evidenziato se selezionata
+                        if (rowFinal == selectedCabinRow && colFinal == selectedCabinCol) {
+                            node.setStyle(node.getStyle() + ";-fx-border-color: #ffe81f; -fx-border-width: 3px;");
+                        }
+                    }
+
                     if (node != null) {
                         grid.add(node, col, row);
                     }
@@ -191,7 +219,7 @@ public class AbandonedShipCardController {
             case REMOVE_ASTRONAUT:
                 landButton.setDisable(true);
                 readyButton.setDisable(false);
-                chooseCabinButton.setDisable(false);
+                chooseCabinButton.setDisable(true);
                 break;
             default:
                 landButton.setDisable(true);
@@ -290,6 +318,7 @@ public class AbandonedShipCardController {
 
     @FXML
     private void onQuit() {
+        stopAutoRefresh();
         if (mainController != null) {
             mainController.showMainMenu();
         }
@@ -297,7 +326,87 @@ public class AbandonedShipCardController {
 
     public void refreshFromSnapshot(GameStateSnapshot snapshot) {
         this.currentSnapshot = snapshot;
+        if (mainController != null) {
+            mainController.updateBoardPawns();
+        }
         updatePhaseFromSnapshot(snapshot);
+        // Reset feedback visivo alla selezione ogni volta che arriva uno snapshot nuovo
+        selectedCabinRow = -1;
+        selectedCabinCol = -1;
+
+        // Aggiorna sempre le ship con lo snapshot più recente
+        updatePlayerShip();
+        updateOpponentShips();
+
+        String state = snapshot.getStateName() != null ? snapshot.getStateName().toLowerCase() : "";
+        boolean isAbandonedShipPhase = state.contains("abandonedship") || state.contains("land ship") || state.contains("remove astronaut");
+        if (!isAbandonedShipPhase) {
+            // DISABILITA TUTTI I BOTTONI E L'INTERAZIONE
+            Platform.runLater(() -> {
+                if (landButton != null) landButton.setDisable(true);
+                if (readyButton != null) readyButton.setDisable(true);
+                if (chooseCabinButton != null) chooseCabinButton.setDisable(true);
+                if (quitButton != null) quitButton.setDisable(true);
+                if (playerShipGrid != null) playerShipGrid.setDisable(true);
+                if (opponentShipsContainer != null) opponentShipsContainer.setDisable(true);
+            });
+            stopAutoRefresh();
+            if (mainController != null) {
+                javafx.application.Platform.runLater(() -> mainController.showDrawCard());
+            }
+            return;
+        }
+        // Se ancora in fase valida, riabilita la view
+        Platform.runLater(() -> {
+            if (playerShipGrid != null) playerShipGrid.setDisable(false);
+            if (opponentShipsContainer != null) opponentShipsContainer.setDisable(false);
+        });
         updateUI();
+    }
+
+    private void handleCabinClick(int row, int col) {
+        selectedCabinRow = row;
+        selectedCabinCol = col;
+        updatePlayerShip(); // forza refresh per feedback visivo
+        if (serverStub == null || currentGameName == null || player == null) {
+            System.err.println("Cannot choose cabin: missing server connection or player info");
+            return;
+        }
+        try {
+            System.out.println("[SERVER] Sending choose cabin request for player: " + player.getNickname() + " at (" + row + "," + col + ")");
+            serverStub.createNewRequest(currentGameName, new ChooseCabineRequest(player.getNickname(), row, col));
+        } catch (Exception e) {
+            System.err.println("Error choosing cabin: " + e.getMessage());
+        }
+    }
+
+    private void startAutoRefresh() {
+        stopAutoRefresh();
+        autoRefreshTimer = new Timer(true);
+        autoRefreshTimer.scheduleAtFixedRate(new TimerTask() {
+            @Override
+            public void run() {
+                refreshStateFromServer();
+            }
+        }, 1000, 1000);
+    }
+
+    private void stopAutoRefresh() {
+        if (autoRefreshTimer != null) {
+            autoRefreshTimer.cancel();
+            autoRefreshTimer = null;
+        }
+    }
+
+    private void refreshStateFromServer() {
+        if (serverStub == null || currentGameName == null || player == null) return;
+        try {
+            GameStateSnapshot freshSnapshot = serverStub.getGameSnapshot(currentGameName, player.getNickname());
+            if (freshSnapshot != null) {
+                Platform.runLater(() -> refreshFromSnapshot(freshSnapshot));
+            }
+        } catch (Exception e) {
+            System.err.println("[AbandonedShip] Error refreshing state: " + e.getMessage());
+        }
     }
 }

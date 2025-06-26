@@ -585,12 +585,14 @@ public class GUIController implements ViewController, PropertyChangeListener {
             level1Button.setOnAction(e -> {
                 level2Button.setSelected(false);
                 selectedLevel = 1;
+                System.out.println("DEBUG: level1Button selected, selectedLevel = " + selectedLevel);
             });
         }
         if (level2Button != null) {
             level2Button.setOnAction(e -> {
                 level1Button.setSelected(false);
                 selectedLevel = 2;
+                System.out.println("DEBUG: level2Button selected, selectedLevel = " + selectedLevel);
             });
         }
 
@@ -889,17 +891,6 @@ public class GUIController implements ViewController, PropertyChangeListener {
 
             serverStub.startGame(currentGameName, currentNickname);
 
-            Platform.runLater(() -> {
-                new Thread(() -> {
-                    try {
-                        Thread.sleep(500);
-                        Platform.runLater(() -> showShipBuilding());
-                    } catch (InterruptedException e) {
-                        Thread.currentThread().interrupt();
-                    }
-                }).start();
-            });
-
         } catch (Exception e) {
             displayError("Error starting game: " + e.getMessage());
             e.printStackTrace();
@@ -972,6 +963,10 @@ public class GUIController implements ViewController, PropertyChangeListener {
         if (!validateCreateGameFields()) {
             return;
         }
+
+        // PATCH: aggiorna il valore statico selectedLevel con quello scelto
+        selectedLevel = getSelectedLevel();
+        System.out.println("DEBUG: handleConfirmCreate(), selectedLevel = " + selectedLevel);
 
         try {
             String gameName = gameNameField.getText().trim();
@@ -1067,6 +1062,10 @@ public class GUIController implements ViewController, PropertyChangeListener {
         if (!validateJoinGameFields()) {
             return;
         }
+
+        // PATCH: aggiorna il valore statico selectedLevel con quello scelto
+        selectedLevel = getSelectedLevel();
+        System.out.println("DEBUG: handleConfirmJoin(), selectedLevel = " + selectedLevel);
 
         try {
             String gameName = gameComboBox.getValue().trim();
@@ -1413,6 +1412,13 @@ public class GUIController implements ViewController, PropertyChangeListener {
                     if (serverStub != null && currentGameName != null && currentNickname != null) {
                         try { snapshot = serverStub.getGameSnapshot(currentGameName, currentNickname); } catch (Exception ignored) {}
                     }
+                    // PATCH: se lo stato NON è più una fase AbandonedShip, vai direttamente a DrawCard
+                    String state = (snapshot != null && snapshot.getStateName() != null) ? snapshot.getStateName().toLowerCase() : "";
+                    boolean isAbandonedShipPhase = state.contains("abandonedship") || state.contains("land ship") || state.contains("remove astronaut");
+                    if (!isAbandonedShipPhase) {
+                        showDrawCard();
+                        return;
+                    }
                     String fxmlPath = "/c_0View.fxml";
                     if (snapshot != null && snapshot.getAbandonedShipCard() != null) {
                         Integer cardId = snapshot.getAbandonedShipCard().getId();
@@ -1440,7 +1446,7 @@ public class GUIController implements ViewController, PropertyChangeListener {
                     if (playerToSet == null) playerToSet = fetchPlayerFromServer(currentGameName, currentNickname);
                     controller.setGameContext(gameToSet, playerToSet, snapshot);
                     transitionWithType(root, "Galaxy Trucker - Abandoned Ship", "gentle");
-                } catch (Exception e) { displayError("Error loading AbandonedShip view: " + e.getMessage()); }
+                } catch (IOException e) { displayError("Error loading AbandonedShip view: " + e.getMessage()); }
             });
         }
         // AbandonedStation
@@ -2387,6 +2393,10 @@ public class GUIController implements ViewController, PropertyChangeListener {
     public void showShipBuilding() {
         stopAutoRefresh();
 
+        // PATCH: priorità assoluta allo snapshot per il livello
+        int gameLevel = (currentSnapshot != null && currentSnapshot.getLevel() != 0) ? currentSnapshot.getLevel() : (game != null ? game.getLevel() : getSelectedLevel());
+        System.out.println("DEBUG: showShipBuilding(), gameLevel = " + gameLevel);
+
         if (primaryStage != null) {
             Platform.runLater(() -> {
                 try {
@@ -2397,7 +2407,7 @@ public class GUIController implements ViewController, PropertyChangeListener {
                     FXMLLoader loader;
                     Parent root;
                     GUIController controller;
-                    if (getSelectedLevel() == 2) {
+                    if (gameLevel == 2) {
                         loader = new FXMLLoader(getClass().getResource("/shipBuilding_2.fxml"));
                         root = loader.load();
                         controller = loader.getController();
@@ -2991,6 +3001,7 @@ public class GUIController implements ViewController, PropertyChangeListener {
         }
         try {
             final GameStateSnapshot snapshot = serverStub.getGameSnapshot(currentGameName, currentNickname);
+            System.out.println("REFRESH: snapshot.getLevel() = " + (snapshot != null ? snapshot.getLevel() : "null"));
             final List<ComponentData> mainStack = serverStub.getUncoveredComponents(currentGameName);
 
             Platform.runLater(() -> {
@@ -2999,6 +3010,15 @@ public class GUIController implements ViewController, PropertyChangeListener {
                 }
 
                 String currentState = snapshot.getStateName();
+                boolean isShipBuilding = false;
+                if (currentState != null) {
+                    String lowerState = currentState.toLowerCase();
+                    isShipBuilding = lowerState.contains("ship building");
+                }
+                // PATCH: chiama sempre showShipBuilding quando lo snapshot è ship building
+                if (isShipBuilding) {
+                    showShipBuilding();
+                }
 
                 boolean isDrawCardState = false;
                 if (currentState != null) {
@@ -3894,6 +3914,15 @@ public class GUIController implements ViewController, PropertyChangeListener {
 
                     stopShipBuildingAutoRefresh();
 
+                    // Recupera sempre lo snapshot più recente dal server
+                    if (serverStub != null && currentGameName != null && currentNickname != null) {
+                        try {
+                            currentSnapshot = serverStub.getGameSnapshot(currentGameName, currentNickname);
+                        } catch (Exception e) {
+                            displayError("Error fetching latest snapshot for DrawCard: " + e.getMessage());
+                        }
+                    }
+
                     FXMLLoader loader = new FXMLLoader(getClass().getResource("/DrawCard.fxml"));
                     Parent root = loader.load();
                     GUIController controller = loader.getController();
@@ -3901,7 +3930,7 @@ public class GUIController implements ViewController, PropertyChangeListener {
                     controller.setPrimaryStage(primaryStage);
                     controller.currentScreen = "drawcard";
 
-                    // PATCH: passa tutto il contesto aggiornato
+                    // Ripristino: passa tutto il contesto aggiornato
                     controller.currentSnapshot = this.currentSnapshot;
                     controller.currentShipGrid = this.currentShipGrid;
                     controller.currentGameName = this.currentGameName;
@@ -3934,8 +3963,9 @@ public class GUIController implements ViewController, PropertyChangeListener {
                         controller.game.addPropertyChangeListener(controller);
                     }
 
-                    // PATCH: inizializza subito la view
+                    // PATCH: aggiorna subito le pedine sulla board dopo initializeDrawCard
                     controller.initializeDrawCard();
+                    controller.updateBoardPawns();
 
                     transitionWithType(root, "Galaxy Trucker - Draw Cards", "gentle");
 
@@ -4339,30 +4369,45 @@ public class GUIController implements ViewController, PropertyChangeListener {
         }
     }
 
-    private void updateBoardPawns() {
-        if (currentSnapshot == null) return;
-        // Ottieni il ranking (lista ordinata di Player)
-        java.util.List<org.example.Player> ranking = new java.util.ArrayList<>();
-        try {
-            if (game != null && game.getRanking() != null) {
-                for (var pair : game.getRanking()) {
-                    ranking.add(pair.getKey());
-                }
-            } else if (currentSnapshot.getAllPlayersData() != null) {
-                // fallback: ordina per posizione
-                var allPlayers = new java.util.ArrayList<>(currentSnapshot.getAllPlayersData().values());
-                allPlayers.sort(java.util.Comparator.comparingInt(org.example.Network.DTO.PlayerShipData::getPosition));
-                for (var ship : allPlayers) {
-                    ranking.add(new org.example.Player(ship.getPlayerNickname(), mapColorStringToAwt(ship.getPlayerColor()), 1));
-                }
-            }
-        } catch (Exception e) {
-            System.err.println("[DEBUG] Error getting ranking for pawns: " + e.getMessage());
+    public void updateBoardPawns() {
+        // Chiama solo se i pawn sono inizializzati (cioè nella schermata DrawCard)
+        if (pawn1 == null || pawn2 == null || pawn3 == null || pawn4 == null) {
+            System.out.println("[DEBUG] updateBoardPawns: pawn ImageViews not initialized, skipping update.");
+            return;
         }
+        // Logga i dati dei giocatori
+        System.out.println("[DEBUG] AllPlayersData: " + currentSnapshot.getAllPlayersData());
+        System.out.println("[DEBUG] game: " + game);
+        if (game != null) System.out.println("[DEBUG] game.getRanking(): " + game.getRanking());
+
+        java.util.List<org.example.Player> ranking = new java.util.ArrayList<>();
+
+        // 1. Prova a usare il ranking dal game
+        if (game != null && game.getRanking() != null && !game.getRanking().isEmpty()) {
+            for (var pair : game.getRanking()) {
+                ranking.add(pair.getKey());
+            }
+        }
+        // 2. Fallback: usa i dati snapshot se il ranking non è disponibile
+        else if (currentSnapshot.getAllPlayersData() != null && !currentSnapshot.getAllPlayersData().isEmpty()) {
+            var allPlayers = new java.util.ArrayList<>(currentSnapshot.getAllPlayersData().values());
+            allPlayers.sort(java.util.Comparator.comparingInt(org.example.Network.DTO.PlayerShipData::getPosition));
+            for (var ship : allPlayers) {
+                ranking.add(new org.example.Player(ship.getPlayerNickname(), mapColorStringToAwt(ship.getPlayerColor()), 1));
+            }
+        }
+
         System.out.println("[DEBUG] Ranking size: " + ranking.size());
         for (int i = 0; i < ranking.size(); i++) {
             System.out.println("[DEBUG] Pos " + (i+1) + ": " + ranking.get(i).getNickname() + " color: " + mapAwtColorToString(ranking.get(i).getColor()));
         }
+
+        if (ranking.isEmpty()) {
+            System.out.println("[DEBUG] Nessun giocatore trovato per la board! Controlla la logica di popolamento ranking.");
+            // (opzionale) Mostra un messaggio a schermo
+            // setMessage("Attenzione: nessun giocatore trovato sulla board!");
+        }
+
         // Mappa posizione -> pawn ImageView
         ImageView[] pawns = {pawn1, pawn2, pawn3, pawn4};
         for (int i = 0; i < pawns.length; i++) {
