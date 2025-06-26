@@ -29,4 +29,12 @@ public class Shield extends Component{
 
     public int getDir2() {return this.dir2;}
 
+    public void setDir1(int dir1) {
+        this.dir1 = dir1;
+    }
+
+    public void setDir2(int dir2) {
+        this.dir2 = dir2;
+    }
+
 }
