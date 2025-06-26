@@ -113,8 +113,8 @@ public class SetGame {
         //loadAbandonedStation();
         //loadPlanets();
         //loadOpenSpace();
-        //loadSmugglers();
-        loadPirates();
+        loadSmugglers();
+        //loadPirates();
     }
 
     private void loadPirates() {

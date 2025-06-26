@@ -4,15 +4,22 @@ import java.awt.Color;
 import java.awt.Point;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.example.AdventureCard.AdventureCard;
 import org.example.AdventureCard.CombatZone;
-import org.example.Components.*;
+import org.example.Components.BatteryComponent;
+import org.example.Components.Cabine;
+import org.example.Components.CargoHold;
+import org.example.Components.Component;
+import org.example.Components.DoubleCannon;
+import org.example.Components.DoubleEngine;
 import org.example.DataStructures.MutablePair;
 import org.example.Game;
 import org.example.Network.DTO.AdventureCardData;
 import org.example.Network.DTO.AdventureCardDataFactory;
 import org.example.Network.DTO.GameStateSnapshot;
+import org.example.Network.DTO.PlayerShipData;
 import org.example.Player;
 import org.example.States.CombatZone.CombatZoneState;
 
@@ -210,6 +217,7 @@ public class RemoveCargoState extends CombatZoneState {
 
     @Override
     public void populateStateSnapshot(GameStateSnapshot snapshot) {
+        snapshot.setStateName(stateToString());
         long startTime = System.currentTimeMillis();
         try {
             // Aggiorna il timestamp dello snapshot
@@ -220,6 +228,14 @@ public class RemoveCargoState extends CombatZoneState {
                 AdventureCardData cardData = AdventureCardDataFactory.createAdventureCardData(card);
                 snapshot.setCombatZoneCard(cardData);
             }
+            
+            // Aggiungi dati di tutti i giocatori
+            Map<String, PlayerShipData> allPlayersData = new HashMap<>();
+            for (Player player : game.getPlayers()) {
+                PlayerShipData playerData = convertPlayerToShipData(player);
+                allPlayersData.put(player.getNickname(), playerData);
+            }
+            snapshot.setAllPlayersData(allPlayersData);
 
             long endTime = System.currentTimeMillis();
             System.out.println("SERVER: RemoveCargoState snapshot populated in " + (endTime - startTime) + "ms");

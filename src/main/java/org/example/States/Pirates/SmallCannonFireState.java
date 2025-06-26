@@ -2,9 +2,9 @@ package org.example.States.Pirates;
 
 import java.awt.Color;
 import java.awt.Point;
-import java.beans.PropertyChangeListener;
-import java.beans.PropertyChangeSupport;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 
 import org.example.AdventureCard.AdventureCard;
@@ -18,11 +18,11 @@ import org.example.Components.DoubleCannon;
 import org.example.Components.DoubleEngine;
 import org.example.Components.Shield;
 import org.example.DataStructures.MutablePair;
-
 import org.example.Game;
 import org.example.Network.DTO.AdventureCardData;
 import org.example.Network.DTO.AdventureCardDataFactory;
 import org.example.Network.DTO.GameStateSnapshot;
+import org.example.Network.DTO.PlayerShipData;
 import org.example.Player;
 
 public class SmallCannonFireState extends PiratesState{
@@ -149,6 +149,7 @@ public class SmallCannonFireState extends PiratesState{
     public void populateStateSnapshot(GameStateSnapshot snapshot) {
         long startTime = System.currentTimeMillis();
         try {
+            snapshot.setStateName(stateToString());
             snapshot.setTimestamp(startTime);
 
             if (card != null) {
@@ -163,9 +164,19 @@ public class SmallCannonFireState extends PiratesState{
             snapshot.setChooseShipPart(chooseShipPart);
             snapshot.setCurrentCannonFireDimension(cannonFire.getDimension().getDim());
             snapshot.setCurrentCannonFireDimension(cannonFire.getDirection().getDirection());
+            
+            // Aggiungo i dati di tutti i giocatori per la vista TUI
+            Map<String, PlayerShipData> allPlayersData = new HashMap<>();
+            for (Player player : game.getPlayers()) {
+                PlayerShipData playerData = convertPlayerToShipData(player);
+                allPlayersData.put(player.getNickname(), playerData);
+            }
+            snapshot.setAllPlayersData(allPlayersData);
 
+            System.out.println("SERVER: SmallCannonFireState snapshot populated");
         } catch (Exception e) {
-            System.err.println("Error populating SmallCannonFireState snapshot: " + e.getMessage());
+            System.err.println("Errore nel popolare SmallCannonFireState snapshot: " + e.getMessage());
+            e.printStackTrace();
         }
     }
 

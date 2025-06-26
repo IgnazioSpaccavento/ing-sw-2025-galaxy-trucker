@@ -1,28 +1,25 @@
 package org.example.View.TUI.StateViews;
 
 import java.util.List;
-import java.util.stream.Collectors;
+import java.util.Map;
 
 import org.example.AdventureCard.StarDust;
-import org.example.Game;
 import org.example.Network.DTO.AdventureCardData;
 import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Network.DTO.PlayerShipData;
 import org.example.Player;
 import org.example.View.TUI.AdventureCardViews.StardustTUIView;
+import org.example.View.TUI.CircularGameBoardTUIView;
 import org.example.View.TUI.ShipTUIView;
 import org.example.View.TUI.TUIRenderer;
 import org.example.View.TUI.TUIScreenBuffer;
-import org.example.View.TUI.CircularGameBoardTUIView;
 
 public class StarDustStateTUIView implements StateTUIView {
-    private Game game;
     private GameStateSnapshot gameSnapshot;
     private StarDust card;
 
-    public StarDustStateTUIView(Game game) {
-        this.game = game;
-        this.gameSnapshot = null;
+    public StarDustStateTUIView() {
+        // Costruttore senza parametri
     }
 
     public void setGameSnapshot(GameStateSnapshot gameSnapshot) {
@@ -31,6 +28,11 @@ public class StarDustStateTUIView implements StateTUIView {
 
     @Override
     public void render(TUIScreenBuffer buffer, Player player, int startY, int maxHeight) {
+        if (gameSnapshot == null) {
+            System.out.println("ERRORE: GameSnapshot non disponibile per StarDustStateTUIView");
+            return;
+        }
+
         int currentY = startY + 1;
         int startX = 2;
         int maxY = startY + maxHeight - 5;
@@ -51,19 +53,21 @@ public class StarDustStateTUIView implements StateTUIView {
         y++;
 
         buffer.writeString(leftCol, y++, "--- Enemy Ships ---", TUIRenderer.COLOR_BRIGHT_RED);
-        List<Player> enemies = game.getPlayers().stream()
-                .filter(p -> !p.getNickname().equals(player.getNickname()))
-                .collect(Collectors.toList());
-        for (Player enemy : enemies) {
-            if (y >= maxY) break;
-            buffer.writeString(leftCol, y++, enemy.getNickname() + "'s Ship", TUIRenderer.COLOR_YELLOW);
-            ShipTUIView enemyShipView = new ShipTUIView(enemy.getShip());
-            String[] enemyShipArt = enemyShipView.renderCompactEnemyShip(enemy).split("\\r?\\n");
-            for (String line : enemyShipArt) {
+        if (gameSnapshot.getAllPlayersData() != null) {
+            for (Map.Entry<String, PlayerShipData> entry : gameSnapshot.getAllPlayersData().entrySet()) {
+                String nickname = entry.getKey();
+                PlayerShipData playerData = entry.getValue();
+                
+                // Non mostrare la nave del giocatore corrente
+                if (nickname.equals(player.getNickname())) {
+                    continue;
+                }
+                
                 if (y >= maxY) break;
-                buffer.writeString(leftCol, y++, line, TUIRenderer.COLOR_WHITE);
+                buffer.writeString(leftCol, y++, nickname + "'s Ship", TUIRenderer.COLOR_YELLOW);
+                renderCompactEnemyShipFromData(buffer, leftCol, y, maxY, nickname, playerData);
+                y += 4; // Spazio per la nave nemica
             }
-            y++;
         }
 
         buffer.writeString(leftCol, y++, "--- Ship Details ---", TUIRenderer.COLOR_BRIGHT_CYAN);
@@ -76,7 +80,7 @@ public class StarDustStateTUIView implements StateTUIView {
         int rightCol = screenWidth / 2 + 2;
         int ry = startY + 1;
 
-        if (gameSnapshot != null && gameSnapshot.getStarDustCard() != null) {
+        if (gameSnapshot.getStarDustCard() != null) {
             this.card = renderCardFromSnapshot(buffer, rightCol, ry, maxY);
             ry += 12;
         }
@@ -91,15 +95,22 @@ public class StarDustStateTUIView implements StateTUIView {
         }
         ry++;
 
-        if (gameSnapshot != null) {
-            ry = renderStarDustStatusMessage(buffer, rightCol, ry, maxY, player);
-            ry = renderReadyPlayersInfo(buffer, rightCol, ry, maxY);
-            ry = renderRecentActions(buffer, rightCol, ry, maxY);
-        }
+        ry = renderStarDustStatusMessage(buffer, rightCol, ry, maxY, player);
+        ry = renderReadyPlayersInfo(buffer, rightCol, ry, maxY);
+        ry = renderRecentActions(buffer, rightCol, ry, maxY);
 
         // Render game board and color legend using the dedicated class
         CircularGameBoardTUIView.renderGameBoard(buffer, gameSnapshot, screenWidth, maxY);
         CircularGameBoardTUIView.renderColorLegend(buffer, gameSnapshot, screenWidth, maxY);
+    }
+
+    private void renderCompactEnemyShipFromData(TUIScreenBuffer buffer, int x, int y, int maxY, String nickname, PlayerShipData playerData) {
+        if (y >= maxY) return;
+        
+        buffer.writeString(x, y++, "   🚀 " + nickname + " (" + playerData.getPlayerColor() + ")", TUIRenderer.COLOR_WHITE);
+        buffer.writeString(x, y++, "      💰 Credits: " + playerData.getCredit(), TUIRenderer.COLOR_WHITE);
+        buffer.writeString(x, y++, "      👨‍🚀 Astronauts: " + playerData.getNumAstronaut(), TUIRenderer.COLOR_WHITE);
+        buffer.writeString(x, y++, "      🔌 Exposed Connectors: " + playerData.getExposedConnectors(), TUIRenderer.COLOR_WHITE);
     }
 
     private StarDust renderCardFromSnapshot(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY) {
@@ -136,7 +147,7 @@ public class StarDustStateTUIView implements StateTUIView {
             buffer.writeString(startX, currentY++, "✅ You are ready!", TUIRenderer.COLOR_BRIGHT_GREEN);
             buffer.writeString(startX + 2, currentY++, "Waiting for other players...", TUIRenderer.COLOR_WHITE);
         } else {
-            buffer.writeString(startX, currentY++, "⏰ YOUR TURN: Get ready to continue!", TUIRenderer.COLOR_BRIGHT_GREEN);
+            buffer.writeString(startX, currentY++, "⏰ Type ready to continue!", TUIRenderer.COLOR_BRIGHT_GREEN);
             buffer.writeString(startX + 2, currentY++, "Use 'ready' command when prepared", TUIRenderer.COLOR_BRIGHT_CYAN);
         }
 
@@ -147,9 +158,7 @@ public class StarDustStateTUIView implements StateTUIView {
         if (currentY >= maxY - 10) return currentY;
 
         List<String> readyPlayers = gameSnapshot.getReadyPlayers();
-        int totalPlayers = gameSnapshot.getRanking() != null ? gameSnapshot.getRanking().size() : 0;
-
-        buffer.writeString(startX, currentY++, "👥 Player Readiness:", TUIRenderer.COLOR_BRIGHT_CYAN);
+        int totalPlayers = gameSnapshot.getRanking().size();
 
         if (readyPlayers != null && totalPlayers > 0) {
             buffer.writeString(startX + 2, currentY++, String.format("Ready: %d/%d players", readyPlayers.size(), totalPlayers), TUIRenderer.COLOR_WHITE);

@@ -4834,61 +4834,2042 @@
 1750693330503 - TCPClient: Components count from JSON: 153
 1750693330503 - TCPClient: Updated TUI from JSON snapshot with 2 players
 === TCP Client started ===
-1750892341023 - TCPClient: Added current player gre to localGame during setup
-1750892341027 - TCPClient: Created immediate snapshot with 1 players during setup
-1750892341143 - TCPClient: Added current player gre to localGame immediately after association
-1750892341143 - TCPClient: Created immediate snapshot with 1 players for view update
-1750892341143 - TCPClient: Received GAME_STATE: No Action
-1750892341144 - TCPClient: Context ready? localGame=true, associatedPlayer=true, gameContextSet=true
-1750892341144 - TCPClient: Context ready, applying state: No Action
-1750892341199 - TCPClient: Requesting snapshot after game state change
-1750892341199 - TCPClient: TUI updated, current state: No Action
-=== TCP Client started ===
-1750892363558 - TCPClient: Added current player a to localGame during setup
-1750892363561 - TCPClient: Created immediate snapshot with 1 players during setup
-1750892363593 - Processing playerJoined for: a
-1750892363593 - Current localGame connected players: 1
-1750892363593 - TCPClient: Requesting snapshot after player joined
-1750892363593 - Created manual snapshot with 1 players: [gre]
-1750892363593 - Updated TUI with manual snapshot
-1750892363675 - TCPClient: Added current player a to localGame immediately after association
-1750892363676 - TCPClient: Created immediate snapshot with 1 players for view update
-1750892363676 - TCPClient: Received GAME_STATE: No Action
-1750892363677 - TCPClient: Context ready? localGame=true, associatedPlayer=true, gameContextSet=true
-1750892363677 - TCPClient: Context ready, applying state: No Action
-1750892363732 - TCPClient: Requesting snapshot after game state change
-1750892363732 - TCPClient: TUI updated, current state: No Action
-1750892366724 - TCPClient: Received GAME_STATE: Ship Building
-1750892366725 - TCPClient: Context ready? localGame=true, associatedPlayer=true, gameContextSet=true
-1750892366725 - TCPClient: Context ready, applying state: Ship Building
-1750892366725 - TCPClient: Received GAME_STATE: Ship Building
-1750892366725 - TCPClient: Context ready? localGame=true, associatedPlayer=true, gameContextSet=true
-1750892366725 - TCPClient: Context ready, applying state: Ship Building
-1750892366778 - TCPClient: Requesting snapshot after game state change
-1750892366779 - TCPClient: TUI updated, current state: Ship Building
-1750892366780 - TCPClient: Requesting snapshot after game state change
-1750892366780 - TCPClient: TUI updated, current state: Ship Building
-1750892371326 - TCPClient: Requesting snapshot after critical action: takeComponent
-1750892371378 - TCPClient: Requesting snapshot after critical action: takeComponent
-1750892371380 - TCPClient: Requesting snapshot after ship update
-1750892371432 - TCPClient: Requesting snapshot after ship update
-1750892371487 - TCPClient: Requesting snapshot after components update
-1750892371541 - TCPClient: Requesting snapshot after components update
-1750892371593 - TCPClient: Requesting snapshot after ship update
-1750892371644 - TCPClient: Requesting snapshot after ship update
-1750892371644 - TCPClient: Requesting snapshot after components update
-1750892371695 - TCPClient: Requesting snapshot after components update
-1750892371699 - TCPClient: Requesting snapshot after components update
-1750892371754 - TCPClient: Requesting snapshot after components update
-1750892379238 - TCPClient: Requesting snapshot after critical action: takeComponent
-1750892379293 - TCPClient: Requesting snapshot after ship update
-1750892379293 - TCPClient: Requesting snapshot after critical action: takeComponent
-1750892379349 - TCPClient: Requesting snapshot after ship update
-1750892379404 - TCPClient: Requesting snapshot after components update
-1750892379459 - TCPClient: Requesting snapshot after components update
-1750892379514 - TCPClient: Requesting snapshot after ship update
-1750892379569 - TCPClient: Requesting snapshot after components update
-1750892379569 - TCPClient: Requesting snapshot after ship update
-1750892379624 - TCPClient: Requesting snapshot after components update
-1750892379624 - TCPClient: Requesting snapshot after components update
-1750892379677 - TCPClient: Requesting snapshot after components update
+1750891332474 - TCPClient: Added current player gre to localGame during setup
+1750891332509 - TCPClient: Created immediate snapshot with 1 players during setup
+1750891332634 - TCPClient: Added current player gre to localGame immediately after association
+1750891332635 - TCPClient: Created immediate snapshot with 1 players for view update
+1750891332635 - TCPClient: Received GAME_STATE: No Action
+1750891332644 - TCPClient: Context ready? localGame=true, associatedPlayer=true, gameContextSet=true
+1750891332644 - TCPClient: Context ready, applying state: No Action
+1750891332696 - TCPClient: Requesting snapshot after game state change
+1750891332697 - TCPClient: Requested snapshot for gre
+1750891332697 - TCPClient: TUI updated, current state: No Action
+1750891332800 - TCPClient: Received SNAPSHOT - Length: 452
+1750891332800 - TCPClient: Received game snapshot
+1750891332801 - TCPClient: parseAndApplySnapshot called with JSON length: 452
+1750891332802 - TCPClient: localGame=true, associatedPlayer=true
+1750891332803 - TCPClient: Set numPlayers to 2
+1750891332803 - TCPClient: Clearing players before adding new ones from JSON
+1750891332804 - TCPClient: Added current player gre to localGame
+1750891332804 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891332804 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891332805 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891332814 - TCPClient: Successfully added player ale to localGame. Total players: 2
+1750891332815 - TCPClient: After adding all players, connected players count: 2
+1750891332817 - TCPClient: Connected players list: [gre, ale]
+1750891332818 - TCPClient: Updating localGame from JSON
+1750891332819 - TCPClient: Before adding other players, connected players count: 2
+1750891332819 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891332819 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891332820 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891332821 - TCPClient: Player ale already exists, skipping
+1750891332821 - TCPClient: After adding other players, connected players count: 2
+1750891332823 - TCPClient: Connected players list: [gre, ale]
+1750891332824 - TCPClient: Created snapshot with 2 players in allPlayersData
+1750891332824 - TCPClient: Updated TUI from JSON snapshot with 2 players
+1750891336344 - TCPClient: Received GAME_STATE: Ship Building
+1750891336344 - TCPClient: Context ready? localGame=true, associatedPlayer=true, gameContextSet=true
+1750891336344 - TCPClient: Context ready, applying state: Ship Building
+1750891336396 - TCPClient: Requesting snapshot after game state change
+1750891336398 - TCPClient: Requested snapshot for gre
+1750891336398 - TCPClient: TUI updated, current state: Ship Building
+1750891336398 - TCPClient: Received SNAPSHOT - Length: 658
+1750891336398 - TCPClient: Received game snapshot
+1750891336399 - TCPClient: parseAndApplySnapshot called with JSON length: 658
+1750891336399 - TCPClient: localGame=true, associatedPlayer=true
+1750891336399 - TCPClient: Set numPlayers to 2
+1750891336399 - TCPClient: Clearing players before adding new ones from JSON
+1750891336399 - TCPClient: Added current player gre to localGame
+1750891336399 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891336399 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891336399 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891336400 - TCPClient: Successfully added player ale to localGame. Total players: 2
+1750891336400 - TCPClient: After adding all players, connected players count: 2
+1750891336400 - TCPClient: Connected players list: [gre, ale]
+1750891336401 - TCPClient: Updating localGame from JSON
+1750891336401 - TCPClient: Before adding other players, connected players count: 2
+1750891336401 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891336401 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891336401 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891336401 - TCPClient: Player ale already exists, skipping
+1750891336401 - TCPClient: After adding other players, connected players count: 2
+1750891336401 - TCPClient: Connected players list: [gre, ale]
+1750891336402 - TCPClient: Created snapshot with 2 players in allPlayersData
+1750891336406 - TCPClient: Added 5 uncovered components to snapshot
+1750891336406 - TCPClient: Components count from JSON: 152
+1750891336406 - TCPClient: Updated TUI from JSON snapshot with 2 players
+1750891336457 - TCPClient: Received SNAPSHOT - Length: 658
+1750891336457 - TCPClient: Received game snapshot
+1750891336457 - TCPClient: parseAndApplySnapshot called with JSON length: 658
+1750891336457 - TCPClient: localGame=true, associatedPlayer=true
+1750891336458 - TCPClient: Set numPlayers to 2
+1750891336459 - TCPClient: Clearing players before adding new ones from JSON
+1750891336459 - TCPClient: Added current player gre to localGame
+1750891336459 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891336459 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891336459 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891336460 - TCPClient: Successfully added player ale to localGame. Total players: 2
+1750891336460 - TCPClient: After adding all players, connected players count: 2
+1750891336460 - TCPClient: Connected players list: [gre, ale]
+1750891336460 - TCPClient: Updating localGame from JSON
+1750891336460 - TCPClient: Before adding other players, connected players count: 2
+1750891336460 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891336460 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891336460 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891336460 - TCPClient: Player ale already exists, skipping
+1750891336461 - TCPClient: After adding other players, connected players count: 2
+1750891336462 - TCPClient: Connected players list: [gre, ale]
+1750891336462 - TCPClient: Created snapshot with 2 players in allPlayersData
+1750891336462 - TCPClient: Added 5 uncovered components to snapshot
+1750891336463 - TCPClient: Components count from JSON: 152
+1750891336463 - TCPClient: Updated TUI from JSON snapshot with 2 players
+1750891340188 - TCPClient: Requesting snapshot after critical action: ready
+1750891340189 - TCPClient: Requested snapshot for gre
+1750891340190 - TCPClient: Received SNAPSHOT - Length: 658
+1750891340190 - TCPClient: Received game snapshot
+1750891340190 - TCPClient: parseAndApplySnapshot called with JSON length: 658
+1750891340190 - TCPClient: localGame=true, associatedPlayer=true
+1750891340191 - TCPClient: Set numPlayers to 2
+1750891340191 - TCPClient: Clearing players before adding new ones from JSON
+1750891340191 - TCPClient: Added current player gre to localGame
+1750891340191 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891340191 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891340191 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891340191 - TCPClient: Successfully added player ale to localGame. Total players: 2
+1750891340192 - TCPClient: After adding all players, connected players count: 2
+1750891340192 - TCPClient: Connected players list: [gre, ale]
+1750891340192 - TCPClient: Updating localGame from JSON
+1750891340192 - TCPClient: Before adding other players, connected players count: 2
+1750891340192 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891340192 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891340192 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891340193 - TCPClient: Player ale already exists, skipping
+1750891340193 - TCPClient: After adding other players, connected players count: 2
+1750891340193 - TCPClient: Connected players list: [gre, ale]
+1750891340193 - TCPClient: Created snapshot with 2 players in allPlayersData
+1750891340193 - TCPClient: Added 5 uncovered components to snapshot
+1750891340193 - TCPClient: Components count from JSON: 152
+1750891340193 - TCPClient: Updated TUI from JSON snapshot with 2 players
+1750891340244 - TCPClient: Requesting snapshot after ship update
+1750891340244 - TCPClient: Requested snapshot for gre
+1750891340244 - TCPClient: Received SNAPSHOT - Length: 658
+1750891340244 - TCPClient: Received game snapshot
+1750891340244 - TCPClient: parseAndApplySnapshot called with JSON length: 658
+1750891340244 - TCPClient: localGame=true, associatedPlayer=true
+1750891340244 - TCPClient: Set numPlayers to 2
+1750891340246 - TCPClient: Clearing players before adding new ones from JSON
+1750891340246 - TCPClient: Added current player gre to localGame
+1750891340246 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891340246 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891340246 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891340246 - TCPClient: Successfully added player ale to localGame. Total players: 2
+1750891340246 - TCPClient: After adding all players, connected players count: 2
+1750891340246 - TCPClient: Connected players list: [gre, ale]
+1750891340247 - TCPClient: Updating localGame from JSON
+1750891340247 - TCPClient: Before adding other players, connected players count: 2
+1750891340247 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891340247 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891340247 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891340247 - TCPClient: Player ale already exists, skipping
+1750891340247 - TCPClient: After adding other players, connected players count: 2
+1750891340247 - TCPClient: Connected players list: [gre, ale]
+1750891340247 - TCPClient: Created snapshot with 2 players in allPlayersData
+1750891340247 - TCPClient: Added 5 uncovered components to snapshot
+1750891340248 - TCPClient: Components count from JSON: 152
+1750891340248 - TCPClient: Updated TUI from JSON snapshot with 2 players
+1750891340299 - TCPClient: Received SNAPSHOT - Length: 658
+1750891340299 - TCPClient: Received game snapshot
+1750891340300 - TCPClient: parseAndApplySnapshot called with JSON length: 658
+1750891340300 - TCPClient: localGame=true, associatedPlayer=true
+1750891340300 - TCPClient: Set numPlayers to 2
+1750891340300 - TCPClient: Clearing players before adding new ones from JSON
+1750891340300 - TCPClient: Added current player gre to localGame
+1750891340300 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891340300 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891340300 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891340300 - TCPClient: Successfully added player ale to localGame. Total players: 2
+1750891340300 - TCPClient: After adding all players, connected players count: 2
+1750891340300 - TCPClient: Connected players list: [gre, ale]
+1750891340300 - TCPClient: Updating localGame from JSON
+1750891340300 - TCPClient: Before adding other players, connected players count: 2
+1750891340300 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891340300 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891340301 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891340301 - TCPClient: Player ale already exists, skipping
+1750891340301 - TCPClient: After adding other players, connected players count: 2
+1750891340301 - TCPClient: Connected players list: [gre, ale]
+1750891340301 - TCPClient: Created snapshot with 2 players in allPlayersData
+1750891340301 - TCPClient: Added 5 uncovered components to snapshot
+1750891340301 - TCPClient: Components count from JSON: 152
+1750891340301 - TCPClient: Updated TUI from JSON snapshot with 2 players
+1750891340301 - TCPClient: Received SNAPSHOT - Length: 658
+1750891340301 - TCPClient: Received game snapshot
+1750891340302 - TCPClient: parseAndApplySnapshot called with JSON length: 658
+1750891340302 - TCPClient: localGame=true, associatedPlayer=true
+1750891340302 - TCPClient: Set numPlayers to 2
+1750891340302 - TCPClient: Clearing players before adding new ones from JSON
+1750891340302 - TCPClient: Added current player gre to localGame
+1750891340302 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891340302 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891340302 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891340302 - TCPClient: Successfully added player ale to localGame. Total players: 2
+1750891340302 - TCPClient: After adding all players, connected players count: 2
+1750891340302 - TCPClient: Connected players list: [gre, ale]
+1750891340302 - TCPClient: Updating localGame from JSON
+1750891340302 - TCPClient: Before adding other players, connected players count: 2
+1750891340302 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891340302 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891340302 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891340302 - TCPClient: Player ale already exists, skipping
+1750891340303 - TCPClient: After adding other players, connected players count: 2
+1750891340303 - TCPClient: Connected players list: [gre, ale]
+1750891340303 - TCPClient: Created snapshot with 2 players in allPlayersData
+1750891340304 - TCPClient: Added 5 uncovered components to snapshot
+1750891340304 - TCPClient: Components count from JSON: 152
+1750891340304 - TCPClient: Updated TUI from JSON snapshot with 2 players
+1750891340355 - TCPClient: Requesting snapshot after components update
+1750891340356 - TCPClient: Requested snapshot for gre
+1750891340356 - TCPClient: Received SNAPSHOT - Length: 658
+1750891340356 - TCPClient: Received game snapshot
+1750891340356 - TCPClient: parseAndApplySnapshot called with JSON length: 658
+1750891340356 - TCPClient: localGame=true, associatedPlayer=true
+1750891340357 - TCPClient: Set numPlayers to 2
+1750891340358 - TCPClient: Clearing players before adding new ones from JSON
+1750891340358 - TCPClient: Added current player gre to localGame
+1750891340358 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891340358 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891340358 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891340359 - TCPClient: Successfully added player ale to localGame. Total players: 2
+1750891340359 - TCPClient: After adding all players, connected players count: 2
+1750891340359 - TCPClient: Connected players list: [gre, ale]
+1750891340359 - TCPClient: Updating localGame from JSON
+1750891340359 - TCPClient: Before adding other players, connected players count: 2
+1750891340359 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891340359 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891340360 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891340360 - TCPClient: Player ale already exists, skipping
+1750891340360 - TCPClient: After adding other players, connected players count: 2
+1750891340360 - TCPClient: Connected players list: [gre, ale]
+1750891340361 - TCPClient: Created snapshot with 2 players in allPlayersData
+1750891340363 - TCPClient: Added 5 uncovered components to snapshot
+1750891340363 - TCPClient: Components count from JSON: 152
+1750891340363 - TCPClient: Updated TUI from JSON snapshot with 2 players
+1750891340364 - TCPClient: Received SNAPSHOT - Length: 658
+1750891340364 - TCPClient: Received game snapshot
+1750891340364 - TCPClient: parseAndApplySnapshot called with JSON length: 658
+1750891340365 - TCPClient: localGame=true, associatedPlayer=true
+1750891340365 - TCPClient: Set numPlayers to 2
+1750891340365 - TCPClient: Clearing players before adding new ones from JSON
+1750891340365 - TCPClient: Added current player gre to localGame
+1750891340365 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891340365 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891340365 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891340366 - TCPClient: Successfully added player ale to localGame. Total players: 2
+1750891340366 - TCPClient: After adding all players, connected players count: 2
+1750891340366 - TCPClient: Connected players list: [gre, ale]
+1750891340366 - TCPClient: Updating localGame from JSON
+1750891340366 - TCPClient: Before adding other players, connected players count: 2
+1750891340366 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891340367 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891340367 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891340367 - TCPClient: Player ale already exists, skipping
+1750891340367 - TCPClient: After adding other players, connected players count: 2
+1750891340367 - TCPClient: Connected players list: [gre, ale]
+1750891340367 - TCPClient: Created snapshot with 2 players in allPlayersData
+1750891340371 - TCPClient: Added 5 uncovered components to snapshot
+1750891340371 - TCPClient: Components count from JSON: 152
+1750891340371 - TCPClient: Updated TUI from JSON snapshot with 2 players
+1750891340372 - TCPClient: Received SNAPSHOT - Length: 658
+1750891340372 - TCPClient: Received game snapshot
+1750891340372 - TCPClient: parseAndApplySnapshot called with JSON length: 658
+1750891340373 - TCPClient: localGame=true, associatedPlayer=true
+1750891340373 - TCPClient: Set numPlayers to 2
+1750891340373 - TCPClient: Clearing players before adding new ones from JSON
+1750891340373 - TCPClient: Added current player gre to localGame
+1750891340373 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891340373 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891340373 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891340374 - TCPClient: Successfully added player ale to localGame. Total players: 2
+1750891340374 - TCPClient: After adding all players, connected players count: 2
+1750891340374 - TCPClient: Connected players list: [gre, ale]
+1750891340374 - TCPClient: Updating localGame from JSON
+1750891340374 - TCPClient: Before adding other players, connected players count: 2
+1750891340374 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891340374 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891340375 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891340375 - TCPClient: Player ale already exists, skipping
+1750891340375 - TCPClient: After adding other players, connected players count: 2
+1750891340375 - TCPClient: Connected players list: [gre, ale]
+1750891340375 - TCPClient: Created snapshot with 2 players in allPlayersData
+1750891340376 - TCPClient: Added 5 uncovered components to snapshot
+1750891340376 - TCPClient: Components count from JSON: 152
+1750891340376 - TCPClient: Updated TUI from JSON snapshot with 2 players
+1750891356668 - TCPClient: Requesting snapshot after critical action: takeComponent
+1750891356669 - TCPClient: Requested snapshot for gre
+1750891356669 - TCPClient: Received SNAPSHOT - Length: 679
+1750891356669 - TCPClient: Received game snapshot
+1750891356669 - TCPClient: parseAndApplySnapshot called with JSON length: 679
+1750891356669 - TCPClient: localGame=true, associatedPlayer=true
+1750891356669 - TCPClient: Set numPlayers to 2
+1750891356669 - TCPClient: Clearing players before adding new ones from JSON
+1750891356669 - TCPClient: Added current player gre to localGame
+1750891356669 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891356669 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891356669 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891356669 - TCPClient: Successfully added player ale to localGame. Total players: 2
+1750891356669 - TCPClient: After adding all players, connected players count: 2
+1750891356669 - TCPClient: Connected players list: [gre, ale]
+1750891356669 - TCPClient: Updating localGame from JSON
+1750891356669 - TCPClient: Before adding other players, connected players count: 2
+1750891356669 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891356669 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891356669 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891356670 - TCPClient: Player ale already exists, skipping
+1750891356670 - TCPClient: After adding other players, connected players count: 2
+1750891356670 - TCPClient: Connected players list: [gre, ale]
+1750891356670 - TCPClient: Created snapshot with 2 players in allPlayersData
+1750891356670 - TCPClient: Added 5 uncovered components to snapshot
+1750891356670 - TCPClient: Components count from JSON: 151
+1750891356670 - TCPClient: Updated TUI from JSON snapshot with 2 players
+1750891356670 - TCPClient: Received SNAPSHOT - Length: 679
+1750891356670 - TCPClient: Received game snapshot
+1750891356670 - TCPClient: parseAndApplySnapshot called with JSON length: 679
+1750891356670 - TCPClient: localGame=true, associatedPlayer=true
+1750891356670 - TCPClient: Set numPlayers to 2
+1750891356670 - TCPClient: Clearing players before adding new ones from JSON
+1750891356670 - TCPClient: Added current player gre to localGame
+1750891356670 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891356670 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891356670 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891356671 - TCPClient: Successfully added player ale to localGame. Total players: 2
+1750891356671 - TCPClient: After adding all players, connected players count: 2
+1750891356671 - TCPClient: Connected players list: [gre, ale]
+1750891356671 - TCPClient: Updating localGame from JSON
+1750891356671 - TCPClient: Before adding other players, connected players count: 2
+1750891356671 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891356671 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891356671 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891356672 - TCPClient: Player ale already exists, skipping
+1750891356672 - TCPClient: After adding other players, connected players count: 2
+1750891356672 - TCPClient: Connected players list: [gre, ale]
+1750891356672 - TCPClient: Created snapshot with 2 players in allPlayersData
+1750891356672 - TCPClient: Added 5 uncovered components to snapshot
+1750891356672 - TCPClient: Components count from JSON: 151
+1750891356672 - TCPClient: Updated TUI from JSON snapshot with 2 players
+1750891356780 - TCPClient: Requesting snapshot after ship update
+1750891356784 - TCPClient: Requested snapshot for gre
+1750891356784 - TCPClient: Received SNAPSHOT - Length: 679
+1750891356784 - TCPClient: Received game snapshot
+1750891356784 - TCPClient: parseAndApplySnapshot called with JSON length: 679
+1750891356784 - TCPClient: localGame=true, associatedPlayer=true
+1750891356784 - TCPClient: Set numPlayers to 2
+1750891356784 - TCPClient: Clearing players before adding new ones from JSON
+1750891356784 - TCPClient: Added current player gre to localGame
+1750891356784 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891356784 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891356785 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891356785 - TCPClient: Successfully added player ale to localGame. Total players: 2
+1750891356785 - TCPClient: After adding all players, connected players count: 2
+1750891356785 - TCPClient: Connected players list: [gre, ale]
+1750891356786 - TCPClient: Updating localGame from JSON
+1750891356786 - TCPClient: Before adding other players, connected players count: 2
+1750891356786 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891356786 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891356786 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891356786 - TCPClient: Player ale already exists, skipping
+1750891356786 - TCPClient: After adding other players, connected players count: 2
+1750891356786 - TCPClient: Connected players list: [gre, ale]
+1750891356786 - TCPClient: Created snapshot with 2 players in allPlayersData
+1750891356786 - TCPClient: Added 5 uncovered components to snapshot
+1750891356787 - TCPClient: Components count from JSON: 151
+1750891356787 - TCPClient: Updated TUI from JSON snapshot with 2 players
+1750891356861 - TCPClient: Received SNAPSHOT - Length: 679
+1750891356861 - TCPClient: Received game snapshot
+1750891356861 - TCPClient: parseAndApplySnapshot called with JSON length: 679
+1750891356861 - TCPClient: localGame=true, associatedPlayer=true
+1750891356861 - TCPClient: Set numPlayers to 2
+1750891356861 - TCPClient: Clearing players before adding new ones from JSON
+1750891356861 - TCPClient: Added current player gre to localGame
+1750891356861 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891356861 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891356861 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891356861 - TCPClient: Successfully added player ale to localGame. Total players: 2
+1750891356861 - TCPClient: After adding all players, connected players count: 2
+1750891356861 - TCPClient: Connected players list: [gre, ale]
+1750891356861 - TCPClient: Updating localGame from JSON
+1750891356861 - TCPClient: Before adding other players, connected players count: 2
+1750891356863 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891356863 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891356863 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891356863 - TCPClient: Player ale already exists, skipping
+1750891356863 - TCPClient: After adding other players, connected players count: 2
+1750891356863 - TCPClient: Connected players list: [gre, ale]
+1750891356864 - TCPClient: Created snapshot with 2 players in allPlayersData
+1750891356865 - TCPClient: Added 5 uncovered components to snapshot
+1750891356865 - TCPClient: Components count from JSON: 151
+1750891356865 - TCPClient: Updated TUI from JSON snapshot with 2 players
+1750891356916 - TCPClient: Requesting snapshot after components update
+1750891356916 - TCPClient: Requested snapshot for gre
+1750891356916 - TCPClient: Received SNAPSHOT - Length: 679
+1750891356916 - TCPClient: Received game snapshot
+1750891356916 - TCPClient: parseAndApplySnapshot called with JSON length: 679
+1750891356916 - TCPClient: localGame=true, associatedPlayer=true
+1750891356916 - TCPClient: Set numPlayers to 2
+1750891356916 - TCPClient: Clearing players before adding new ones from JSON
+1750891356917 - TCPClient: Added current player gre to localGame
+1750891356922 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891356922 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891356922 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891356923 - TCPClient: Successfully added player ale to localGame. Total players: 2
+1750891356923 - TCPClient: After adding all players, connected players count: 2
+1750891356923 - TCPClient: Connected players list: [gre, ale]
+1750891356923 - TCPClient: Updating localGame from JSON
+1750891356930 - TCPClient: Before adding other players, connected players count: 2
+1750891356930 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891356930 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891356930 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891356931 - TCPClient: Player ale already exists, skipping
+1750891356931 - TCPClient: After adding other players, connected players count: 2
+1750891356931 - TCPClient: Connected players list: [gre, ale]
+1750891356931 - TCPClient: Created snapshot with 2 players in allPlayersData
+1750891356932 - TCPClient: Added 5 uncovered components to snapshot
+1750891356932 - TCPClient: Components count from JSON: 151
+1750891356936 - TCPClient: Updated TUI from JSON snapshot with 2 players
+1750891356988 - TCPClient: Received SNAPSHOT - Length: 679
+1750891356988 - TCPClient: Received game snapshot
+1750891356988 - TCPClient: parseAndApplySnapshot called with JSON length: 679
+1750891356988 - TCPClient: localGame=true, associatedPlayer=true
+1750891356988 - TCPClient: Set numPlayers to 2
+1750891356988 - TCPClient: Clearing players before adding new ones from JSON
+1750891356989 - TCPClient: Added current player gre to localGame
+1750891356989 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891356989 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891356989 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891356989 - TCPClient: Successfully added player ale to localGame. Total players: 2
+1750891356989 - TCPClient: After adding all players, connected players count: 2
+1750891356989 - TCPClient: Connected players list: [gre, ale]
+1750891356989 - TCPClient: Updating localGame from JSON
+1750891356989 - TCPClient: Before adding other players, connected players count: 2
+1750891356989 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891356989 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891356989 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891356989 - TCPClient: Player ale already exists, skipping
+1750891356989 - TCPClient: After adding other players, connected players count: 2
+1750891356989 - TCPClient: Connected players list: [gre, ale]
+1750891356991 - TCPClient: Created snapshot with 2 players in allPlayersData
+1750891356991 - TCPClient: Added 5 uncovered components to snapshot
+1750891356991 - TCPClient: Components count from JSON: 151
+1750891356992 - TCPClient: Updated TUI from JSON snapshot with 2 players
+1750891356992 - TCPClient: Received SNAPSHOT - Length: 679
+1750891356992 - TCPClient: Received game snapshot
+1750891356992 - TCPClient: parseAndApplySnapshot called with JSON length: 679
+1750891356992 - TCPClient: localGame=true, associatedPlayer=true
+1750891356992 - TCPClient: Set numPlayers to 2
+1750891356992 - TCPClient: Clearing players before adding new ones from JSON
+1750891356992 - TCPClient: Added current player gre to localGame
+1750891356992 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891356992 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891356992 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891356992 - TCPClient: Successfully added player ale to localGame. Total players: 2
+1750891356992 - TCPClient: After adding all players, connected players count: 2
+1750891356993 - TCPClient: Connected players list: [gre, ale]
+1750891356993 - TCPClient: Updating localGame from JSON
+1750891356993 - TCPClient: Before adding other players, connected players count: 2
+1750891356993 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891356993 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891356993 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891356993 - TCPClient: Player ale already exists, skipping
+1750891356993 - TCPClient: After adding other players, connected players count: 2
+1750891356993 - TCPClient: Connected players list: [gre, ale]
+1750891356993 - TCPClient: Created snapshot with 2 players in allPlayersData
+1750891356993 - TCPClient: Added 5 uncovered components to snapshot
+1750891356993 - TCPClient: Components count from JSON: 151
+1750891356994 - TCPClient: Updated TUI from JSON snapshot with 2 players
+1750891357045 - TCPClient: Requesting snapshot after components update
+1750891357045 - TCPClient: Requested snapshot for gre
+1750891357045 - TCPClient: Received SNAPSHOT - Length: 679
+1750891357045 - TCPClient: Received game snapshot
+1750891357045 - TCPClient: parseAndApplySnapshot called with JSON length: 679
+1750891357045 - TCPClient: localGame=true, associatedPlayer=true
+1750891357045 - TCPClient: Set numPlayers to 2
+1750891357045 - TCPClient: Clearing players before adding new ones from JSON
+1750891357045 - TCPClient: Added current player gre to localGame
+1750891357045 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891357045 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891357045 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891357045 - TCPClient: Successfully added player ale to localGame. Total players: 2
+1750891357045 - TCPClient: After adding all players, connected players count: 2
+1750891357045 - TCPClient: Connected players list: [gre, ale]
+1750891357045 - TCPClient: Updating localGame from JSON
+1750891357045 - TCPClient: Before adding other players, connected players count: 2
+1750891357045 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891357046 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891357046 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891357046 - TCPClient: Player ale already exists, skipping
+1750891357046 - TCPClient: After adding other players, connected players count: 2
+1750891357046 - TCPClient: Connected players list: [gre, ale]
+1750891357046 - TCPClient: Created snapshot with 2 players in allPlayersData
+1750891357046 - TCPClient: Added 5 uncovered components to snapshot
+1750891357046 - TCPClient: Components count from JSON: 151
+1750891357046 - TCPClient: Updated TUI from JSON snapshot with 2 players
+1750891357097 - TCPClient: Requesting snapshot after ship update
+1750891357097 - TCPClient: Requested snapshot for gre
+1750891357097 - TCPClient: Received SNAPSHOT - Length: 679
+1750891357097 - TCPClient: Received game snapshot
+1750891357097 - TCPClient: parseAndApplySnapshot called with JSON length: 679
+1750891357097 - TCPClient: localGame=true, associatedPlayer=true
+1750891357097 - TCPClient: Set numPlayers to 2
+1750891357097 - TCPClient: Clearing players before adding new ones from JSON
+1750891357097 - TCPClient: Added current player gre to localGame
+1750891357097 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891357097 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891357097 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891357097 - TCPClient: Successfully added player ale to localGame. Total players: 2
+1750891357097 - TCPClient: After adding all players, connected players count: 2
+1750891357098 - TCPClient: Connected players list: [gre, ale]
+1750891357098 - TCPClient: Updating localGame from JSON
+1750891357098 - TCPClient: Before adding other players, connected players count: 2
+1750891357098 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891357098 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891357098 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891357098 - TCPClient: Player ale already exists, skipping
+1750891357098 - TCPClient: After adding other players, connected players count: 2
+1750891357098 - TCPClient: Connected players list: [gre, ale]
+1750891357098 - TCPClient: Created snapshot with 2 players in allPlayersData
+1750891357099 - TCPClient: Added 5 uncovered components to snapshot
+1750891357099 - TCPClient: Components count from JSON: 151
+1750891357099 - TCPClient: Updated TUI from JSON snapshot with 2 players
+1750891357161 - TCPClient: Requesting snapshot after components update
+1750891357163 - TCPClient: Requested snapshot for gre
+1750891357163 - TCPClient: Received SNAPSHOT - Length: 679
+1750891357163 - TCPClient: Received game snapshot
+1750891357163 - TCPClient: parseAndApplySnapshot called with JSON length: 679
+1750891357163 - TCPClient: localGame=true, associatedPlayer=true
+1750891357163 - TCPClient: Set numPlayers to 2
+1750891357163 - TCPClient: Clearing players before adding new ones from JSON
+1750891357163 - TCPClient: Added current player gre to localGame
+1750891357163 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891357163 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891357163 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891357164 - TCPClient: Successfully added player ale to localGame. Total players: 2
+1750891357164 - TCPClient: After adding all players, connected players count: 2
+1750891357164 - TCPClient: Connected players list: [gre, ale]
+1750891357164 - TCPClient: Updating localGame from JSON
+1750891357164 - TCPClient: Before adding other players, connected players count: 2
+1750891357164 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891357164 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891357164 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891357164 - TCPClient: Player ale already exists, skipping
+1750891357164 - TCPClient: After adding other players, connected players count: 2
+1750891357164 - TCPClient: Connected players list: [gre, ale]
+1750891357164 - TCPClient: Created snapshot with 2 players in allPlayersData
+1750891357164 - TCPClient: Added 5 uncovered components to snapshot
+1750891357164 - TCPClient: Components count from JSON: 151
+1750891357164 - TCPClient: Updated TUI from JSON snapshot with 2 players
+1750891357164 - TCPClient: Received SNAPSHOT - Length: 679
+1750891357164 - TCPClient: Received game snapshot
+1750891357164 - TCPClient: parseAndApplySnapshot called with JSON length: 679
+1750891357164 - TCPClient: localGame=true, associatedPlayer=true
+1750891357164 - TCPClient: Set numPlayers to 2
+1750891357164 - TCPClient: Clearing players before adding new ones from JSON
+1750891357164 - TCPClient: Added current player gre to localGame
+1750891357164 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891357164 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891357164 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891357165 - TCPClient: Successfully added player ale to localGame. Total players: 2
+1750891357165 - TCPClient: After adding all players, connected players count: 2
+1750891357165 - TCPClient: Connected players list: [gre, ale]
+1750891357165 - TCPClient: Updating localGame from JSON
+1750891357165 - TCPClient: Before adding other players, connected players count: 2
+1750891357165 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891357165 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891357165 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891357165 - TCPClient: Player ale already exists, skipping
+1750891357165 - TCPClient: After adding other players, connected players count: 2
+1750891357165 - TCPClient: Connected players list: [gre, ale]
+1750891357165 - TCPClient: Created snapshot with 2 players in allPlayersData
+1750891357165 - TCPClient: Added 5 uncovered components to snapshot
+1750891357165 - TCPClient: Components count from JSON: 151
+1750891357165 - TCPClient: Updated TUI from JSON snapshot with 2 players
+1750891357165 - TCPClient: Received SNAPSHOT - Length: 679
+1750891357166 - TCPClient: Received game snapshot
+1750891357166 - TCPClient: parseAndApplySnapshot called with JSON length: 679
+1750891357166 - TCPClient: localGame=true, associatedPlayer=true
+1750891357166 - TCPClient: Set numPlayers to 2
+1750891357166 - TCPClient: Clearing players before adding new ones from JSON
+1750891357166 - TCPClient: Added current player gre to localGame
+1750891357166 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891357166 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891357166 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891357166 - TCPClient: Successfully added player ale to localGame. Total players: 2
+1750891357166 - TCPClient: After adding all players, connected players count: 2
+1750891357166 - TCPClient: Connected players list: [gre, ale]
+1750891357166 - TCPClient: Updating localGame from JSON
+1750891357166 - TCPClient: Before adding other players, connected players count: 2
+1750891357166 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891357166 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891357166 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891357166 - TCPClient: Player ale already exists, skipping
+1750891357166 - TCPClient: After adding other players, connected players count: 2
+1750891357166 - TCPClient: Connected players list: [gre, ale]
+1750891357166 - TCPClient: Created snapshot with 2 players in allPlayersData
+1750891357167 - TCPClient: Added 5 uncovered components to snapshot
+1750891357167 - TCPClient: Components count from JSON: 151
+1750891357167 - TCPClient: Updated TUI from JSON snapshot with 2 players
+1750891357167 - TCPClient: Received SNAPSHOT - Length: 679
+1750891357167 - TCPClient: Received game snapshot
+1750891357167 - TCPClient: parseAndApplySnapshot called with JSON length: 679
+1750891357167 - TCPClient: localGame=true, associatedPlayer=true
+1750891357167 - TCPClient: Set numPlayers to 2
+1750891357167 - TCPClient: Clearing players before adding new ones from JSON
+1750891357167 - TCPClient: Added current player gre to localGame
+1750891357167 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891357167 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891357167 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891357167 - TCPClient: Successfully added player ale to localGame. Total players: 2
+1750891357167 - TCPClient: After adding all players, connected players count: 2
+1750891357168 - TCPClient: Connected players list: [gre, ale]
+1750891357168 - TCPClient: Updating localGame from JSON
+1750891357168 - TCPClient: Before adding other players, connected players count: 2
+1750891357168 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891357168 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891357168 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891357168 - TCPClient: Player ale already exists, skipping
+1750891357168 - TCPClient: After adding other players, connected players count: 2
+1750891357168 - TCPClient: Connected players list: [gre, ale]
+1750891357168 - TCPClient: Created snapshot with 2 players in allPlayersData
+1750891357169 - TCPClient: Added 5 uncovered components to snapshot
+1750891357169 - TCPClient: Components count from JSON: 151
+1750891357169 - TCPClient: Updated TUI from JSON snapshot with 2 players
+1750891357169 - TCPClient: Received SNAPSHOT - Length: 679
+1750891357169 - TCPClient: Received game snapshot
+1750891357169 - TCPClient: parseAndApplySnapshot called with JSON length: 679
+1750891357169 - TCPClient: localGame=true, associatedPlayer=true
+1750891357169 - TCPClient: Set numPlayers to 2
+1750891357169 - TCPClient: Clearing players before adding new ones from JSON
+1750891357169 - TCPClient: Added current player gre to localGame
+1750891357169 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891357169 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891357169 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891357169 - TCPClient: Successfully added player ale to localGame. Total players: 2
+1750891357169 - TCPClient: After adding all players, connected players count: 2
+1750891357169 - TCPClient: Connected players list: [gre, ale]
+1750891357169 - TCPClient: Updating localGame from JSON
+1750891357169 - TCPClient: Before adding other players, connected players count: 2
+1750891357169 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891357169 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891357169 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891357169 - TCPClient: Player ale already exists, skipping
+1750891357169 - TCPClient: After adding other players, connected players count: 2
+1750891357170 - TCPClient: Connected players list: [gre, ale]
+1750891357170 - TCPClient: Created snapshot with 2 players in allPlayersData
+1750891357170 - TCPClient: Added 5 uncovered components to snapshot
+1750891357170 - TCPClient: Components count from JSON: 151
+1750891357170 - TCPClient: Updated TUI from JSON snapshot with 2 players
+1750891363362 - TCPClient: Requesting snapshot after critical action: takeComponent
+1750891363362 - TCPClient: Requested snapshot for gre
+1750891363362 - TCPClient: Received SNAPSHOT - Length: 679
+1750891363362 - TCPClient: Received game snapshot
+1750891363362 - TCPClient: parseAndApplySnapshot called with JSON length: 679
+1750891363363 - TCPClient: localGame=true, associatedPlayer=true
+1750891363363 - TCPClient: Set numPlayers to 2
+1750891363363 - TCPClient: Clearing players before adding new ones from JSON
+1750891363363 - TCPClient: Added current player gre to localGame
+1750891363363 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891363363 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891363363 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891363363 - TCPClient: Successfully added player ale to localGame. Total players: 2
+1750891363363 - TCPClient: After adding all players, connected players count: 2
+1750891363363 - TCPClient: Connected players list: [gre, ale]
+1750891363363 - TCPClient: Updating localGame from JSON
+1750891363363 - TCPClient: Before adding other players, connected players count: 2
+1750891363364 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891363364 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891363364 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891363364 - TCPClient: Player ale already exists, skipping
+1750891363364 - TCPClient: After adding other players, connected players count: 2
+1750891363364 - TCPClient: Connected players list: [gre, ale]
+1750891363364 - TCPClient: Created snapshot with 2 players in allPlayersData
+1750891363364 - TCPClient: Added 5 uncovered components to snapshot
+1750891363364 - TCPClient: Components count from JSON: 151
+1750891363364 - TCPClient: Updated TUI from JSON snapshot with 2 players
+1750891363364 - TCPClient: Received SNAPSHOT - Length: 679
+1750891363365 - TCPClient: Received game snapshot
+1750891363365 - TCPClient: parseAndApplySnapshot called with JSON length: 679
+1750891363365 - TCPClient: localGame=true, associatedPlayer=true
+1750891363365 - TCPClient: Set numPlayers to 2
+1750891363365 - TCPClient: Clearing players before adding new ones from JSON
+1750891363365 - TCPClient: Added current player gre to localGame
+1750891363365 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891363365 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891363365 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891363365 - TCPClient: Successfully added player ale to localGame. Total players: 2
+1750891363365 - TCPClient: After adding all players, connected players count: 2
+1750891363365 - TCPClient: Connected players list: [gre, ale]
+1750891363365 - TCPClient: Updating localGame from JSON
+1750891363365 - TCPClient: Before adding other players, connected players count: 2
+1750891363365 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891363365 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891363365 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891363365 - TCPClient: Player ale already exists, skipping
+1750891363365 - TCPClient: After adding other players, connected players count: 2
+1750891363365 - TCPClient: Connected players list: [gre, ale]
+1750891363365 - TCPClient: Created snapshot with 2 players in allPlayersData
+1750891363366 - TCPClient: Added 5 uncovered components to snapshot
+1750891363366 - TCPClient: Components count from JSON: 151
+1750891363366 - TCPClient: Updated TUI from JSON snapshot with 2 players
+1750891371997 - TCPClient: Requesting snapshot after critical action: takeComponent
+1750891371997 - TCPClient: Requested snapshot for gre
+1750891371997 - TCPClient: Received SNAPSHOT - Length: 679
+1750891371997 - TCPClient: Received game snapshot
+1750891371997 - TCPClient: parseAndApplySnapshot called with JSON length: 679
+1750891371997 - TCPClient: localGame=true, associatedPlayer=true
+1750891371997 - TCPClient: Set numPlayers to 2
+1750891371998 - TCPClient: Clearing players before adding new ones from JSON
+1750891371998 - TCPClient: Added current player gre to localGame
+1750891371998 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891371998 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891371998 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891371998 - TCPClient: Successfully added player ale to localGame. Total players: 2
+1750891371998 - TCPClient: After adding all players, connected players count: 2
+1750891371998 - TCPClient: Connected players list: [gre, ale]
+1750891371998 - TCPClient: Updating localGame from JSON
+1750891371998 - TCPClient: Before adding other players, connected players count: 2
+1750891371998 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891371998 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891371998 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891371998 - TCPClient: Player ale already exists, skipping
+1750891371998 - TCPClient: After adding other players, connected players count: 2
+1750891371998 - TCPClient: Connected players list: [gre, ale]
+1750891371998 - TCPClient: Created snapshot with 2 players in allPlayersData
+1750891371998 - TCPClient: Added 5 uncovered components to snapshot
+1750891371998 - TCPClient: Components count from JSON: 151
+1750891371998 - TCPClient: Updated TUI from JSON snapshot with 2 players
+1750891371998 - TCPClient: Received SNAPSHOT - Length: 679
+1750891371998 - TCPClient: Received game snapshot
+1750891371998 - TCPClient: parseAndApplySnapshot called with JSON length: 679
+1750891371998 - TCPClient: localGame=true, associatedPlayer=true
+1750891371999 - TCPClient: Set numPlayers to 2
+1750891371999 - TCPClient: Clearing players before adding new ones from JSON
+1750891371999 - TCPClient: Added current player gre to localGame
+1750891371999 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891371999 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891371999 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891371999 - TCPClient: Successfully added player ale to localGame. Total players: 2
+1750891371999 - TCPClient: After adding all players, connected players count: 2
+1750891371999 - TCPClient: Connected players list: [gre, ale]
+1750891371999 - TCPClient: Updating localGame from JSON
+1750891371999 - TCPClient: Before adding other players, connected players count: 2
+1750891371999 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891371999 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891371999 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891371999 - TCPClient: Player ale already exists, skipping
+1750891371999 - TCPClient: After adding other players, connected players count: 2
+1750891371999 - TCPClient: Connected players list: [gre, ale]
+1750891371999 - TCPClient: Created snapshot with 2 players in allPlayersData
+1750891371999 - TCPClient: Added 5 uncovered components to snapshot
+1750891371999 - TCPClient: Components count from JSON: 151
+1750891371999 - TCPClient: Updated TUI from JSON snapshot with 2 players
+1750891375878 - TCPClient: Requesting snapshot after critical action: ready
+1750891375878 - TCPClient: Requested snapshot for gre
+1750891375878 - TCPClient: Received SNAPSHOT - Length: 679
+1750891375878 - TCPClient: Received game snapshot
+1750891375878 - TCPClient: parseAndApplySnapshot called with JSON length: 679
+1750891375878 - TCPClient: localGame=true, associatedPlayer=true
+1750891375879 - TCPClient: Set numPlayers to 2
+1750891375879 - TCPClient: Clearing players before adding new ones from JSON
+1750891375879 - TCPClient: Added current player gre to localGame
+1750891375879 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891375879 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891375879 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891375879 - TCPClient: Successfully added player ale to localGame. Total players: 2
+1750891375879 - TCPClient: After adding all players, connected players count: 2
+1750891375879 - TCPClient: Connected players list: [gre, ale]
+1750891375879 - TCPClient: Updating localGame from JSON
+1750891375879 - TCPClient: Before adding other players, connected players count: 2
+1750891375879 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891375880 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891375880 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891375880 - TCPClient: Player ale already exists, skipping
+1750891375880 - TCPClient: After adding other players, connected players count: 2
+1750891375880 - TCPClient: Connected players list: [gre, ale]
+1750891375880 - TCPClient: Created snapshot with 2 players in allPlayersData
+1750891375880 - TCPClient: Added 5 uncovered components to snapshot
+1750891375880 - TCPClient: Components count from JSON: 151
+1750891375880 - TCPClient: Updated TUI from JSON snapshot with 2 players
+1750891375880 - TCPClient: Received SNAPSHOT - Length: 679
+1750891375880 - TCPClient: Received game snapshot
+1750891375880 - TCPClient: parseAndApplySnapshot called with JSON length: 679
+1750891375880 - TCPClient: localGame=true, associatedPlayer=true
+1750891375880 - TCPClient: Set numPlayers to 2
+1750891375880 - TCPClient: Clearing players before adding new ones from JSON
+1750891375880 - TCPClient: Added current player gre to localGame
+1750891375881 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891375881 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891375881 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891375881 - TCPClient: Successfully added player ale to localGame. Total players: 2
+1750891375881 - TCPClient: After adding all players, connected players count: 2
+1750891375881 - TCPClient: Connected players list: [gre, ale]
+1750891375881 - TCPClient: Updating localGame from JSON
+1750891375881 - TCPClient: Before adding other players, connected players count: 2
+1750891375881 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891375881 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891375881 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891375881 - TCPClient: Player ale already exists, skipping
+1750891375881 - TCPClient: After adding other players, connected players count: 2
+1750891375881 - TCPClient: Connected players list: [gre, ale]
+1750891375881 - TCPClient: Created snapshot with 2 players in allPlayersData
+1750891375882 - TCPClient: Added 5 uncovered components to snapshot
+1750891375882 - TCPClient: Components count from JSON: 151
+1750891375882 - TCPClient: Updated TUI from JSON snapshot with 2 players
+1750891375942 - TCPClient: Requesting snapshot after ship update
+1750891375942 - TCPClient: Requested snapshot for gre
+1750891375944 - TCPClient: Received SNAPSHOT - Length: 679
+1750891375944 - TCPClient: Received game snapshot
+1750891375944 - TCPClient: parseAndApplySnapshot called with JSON length: 679
+1750891375944 - TCPClient: localGame=true, associatedPlayer=true
+1750891375944 - TCPClient: Set numPlayers to 2
+1750891375944 - TCPClient: Clearing players before adding new ones from JSON
+1750891375945 - TCPClient: Added current player gre to localGame
+1750891375945 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891375946 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891375946 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891375946 - TCPClient: Successfully added player ale to localGame. Total players: 2
+1750891375946 - TCPClient: After adding all players, connected players count: 2
+1750891375946 - TCPClient: Connected players list: [gre, ale]
+1750891375946 - TCPClient: Updating localGame from JSON
+1750891375947 - TCPClient: Before adding other players, connected players count: 2
+1750891375947 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891375947 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891375947 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891375947 - TCPClient: Player ale already exists, skipping
+1750891375947 - TCPClient: After adding other players, connected players count: 2
+1750891375947 - TCPClient: Connected players list: [gre, ale]
+1750891375947 - TCPClient: Created snapshot with 2 players in allPlayersData
+1750891375947 - TCPClient: Added 5 uncovered components to snapshot
+1750891375947 - TCPClient: Components count from JSON: 151
+1750891375947 - TCPClient: Updated TUI from JSON snapshot with 2 players
+1750891376004 - TCPClient: Received SNAPSHOT - Length: 679
+1750891376004 - TCPClient: Received game snapshot
+1750891376004 - TCPClient: parseAndApplySnapshot called with JSON length: 679
+1750891376005 - TCPClient: localGame=true, associatedPlayer=true
+1750891376005 - TCPClient: Set numPlayers to 2
+1750891376005 - TCPClient: Clearing players before adding new ones from JSON
+1750891376005 - TCPClient: Added current player gre to localGame
+1750891376005 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891376005 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891376005 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891376006 - TCPClient: Successfully added player ale to localGame. Total players: 2
+1750891376006 - TCPClient: After adding all players, connected players count: 2
+1750891376006 - TCPClient: Connected players list: [gre, ale]
+1750891376006 - TCPClient: Updating localGame from JSON
+1750891376006 - TCPClient: Before adding other players, connected players count: 2
+1750891376006 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891376006 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891376006 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891376006 - TCPClient: Player ale already exists, skipping
+1750891376006 - TCPClient: After adding other players, connected players count: 2
+1750891376006 - TCPClient: Connected players list: [gre, ale]
+1750891376006 - TCPClient: Created snapshot with 2 players in allPlayersData
+1750891376006 - TCPClient: Added 5 uncovered components to snapshot
+1750891376006 - TCPClient: Components count from JSON: 151
+1750891376006 - TCPClient: Updated TUI from JSON snapshot with 2 players
+1750891376006 - TCPClient: Received SNAPSHOT - Length: 679
+1750891376006 - TCPClient: Received game snapshot
+1750891376006 - TCPClient: parseAndApplySnapshot called with JSON length: 679
+1750891376006 - TCPClient: localGame=true, associatedPlayer=true
+1750891376007 - TCPClient: Set numPlayers to 2
+1750891376007 - TCPClient: Clearing players before adding new ones from JSON
+1750891376007 - TCPClient: Added current player gre to localGame
+1750891376007 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891376007 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891376007 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891376007 - TCPClient: Successfully added player ale to localGame. Total players: 2
+1750891376007 - TCPClient: After adding all players, connected players count: 2
+1750891376008 - TCPClient: Connected players list: [gre, ale]
+1750891376008 - TCPClient: Updating localGame from JSON
+1750891376008 - TCPClient: Before adding other players, connected players count: 2
+1750891376008 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891376008 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891376008 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891376008 - TCPClient: Player ale already exists, skipping
+1750891376008 - TCPClient: After adding other players, connected players count: 2
+1750891376008 - TCPClient: Connected players list: [gre, ale]
+1750891376008 - TCPClient: Created snapshot with 2 players in allPlayersData
+1750891376008 - TCPClient: Added 5 uncovered components to snapshot
+1750891376008 - TCPClient: Components count from JSON: 151
+1750891376008 - TCPClient: Updated TUI from JSON snapshot with 2 players
+1750891376059 - TCPClient: Requesting snapshot after components update
+1750891376059 - TCPClient: Requested snapshot for gre
+1750891376059 - TCPClient: Received SNAPSHOT - Length: 679
+1750891376059 - TCPClient: Received game snapshot
+1750891376059 - TCPClient: parseAndApplySnapshot called with JSON length: 679
+1750891376059 - TCPClient: localGame=true, associatedPlayer=true
+1750891376059 - TCPClient: Set numPlayers to 2
+1750891376059 - TCPClient: Clearing players before adding new ones from JSON
+1750891376059 - TCPClient: Added current player gre to localGame
+1750891376059 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891376059 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891376059 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891376059 - TCPClient: Successfully added player ale to localGame. Total players: 2
+1750891376060 - TCPClient: After adding all players, connected players count: 2
+1750891376060 - TCPClient: Connected players list: [gre, ale]
+1750891376060 - TCPClient: Updating localGame from JSON
+1750891376060 - TCPClient: Before adding other players, connected players count: 2
+1750891376060 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891376060 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891376060 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891376060 - TCPClient: Player ale already exists, skipping
+1750891376060 - TCPClient: After adding other players, connected players count: 2
+1750891376060 - TCPClient: Connected players list: [gre, ale]
+1750891376060 - TCPClient: Created snapshot with 2 players in allPlayersData
+1750891376060 - TCPClient: Added 5 uncovered components to snapshot
+1750891376060 - TCPClient: Components count from JSON: 151
+1750891376060 - TCPClient: Updated TUI from JSON snapshot with 2 players
+1750891376111 - TCPClient: Received GAME_STATE: Draw Card
+1750891376111 - TCPClient: Context ready? localGame=true, associatedPlayer=true, gameContextSet=true
+1750891376111 - TCPClient: Context ready, applying state: Draw Card
+1750891376213 - TCPClient: Requesting snapshot after game state change
+1750891376213 - TCPClient: Requested snapshot for gre
+1750891376213 - TCPClient: TUI updated, current state: Draw Card
+1750891376264 - TCPClient: Forcing complete game update
+1750891376264 - TCPClient: Received SNAPSHOT - Length: 473
+1750891376264 - TCPClient: Received game snapshot
+1750891376264 - TCPClient: parseAndApplySnapshot called with JSON length: 473
+1750891376264 - TCPClient: localGame=true, associatedPlayer=true
+1750891376264 - TCPClient: Set numPlayers to 2
+1750891376315 - TCPClient: Clearing players before adding new ones from JSON
+1750891376315 - TCPClient: Added current player gre to localGame
+1750891376315 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891376315 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891376315 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891376315 - TCPClient: Successfully added player ale to localGame. Total players: 2
+1750891376315 - TCPClient: After adding all players, connected players count: 2
+1750891376316 - TCPClient: Connected players list: [gre, ale]
+1750891376316 - TCPClient: Updating localGame from JSON
+1750891376316 - TCPClient: Before adding other players, connected players count: 2
+1750891376316 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891376316 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891376316 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891376316 - TCPClient: Player ale already exists, skipping
+1750891376316 - TCPClient: After adding other players, connected players count: 2
+1750891376316 - TCPClient: Connected players list: [gre, ale]
+1750891376316 - TCPClient: Created snapshot with 2 players in allPlayersData
+1750891376316 - TCPClient: Updated TUI from JSON snapshot with 2 players
+1750891376316 - TCPClient: Received SNAPSHOT - Length: 473
+1750891376316 - TCPClient: Received game snapshot
+1750891376316 - TCPClient: parseAndApplySnapshot called with JSON length: 473
+1750891376316 - TCPClient: localGame=true, associatedPlayer=true
+1750891376316 - TCPClient: Set numPlayers to 2
+1750891376368 - TCPClient: Clearing players before adding new ones from JSON
+1750891376368 - TCPClient: Added current player gre to localGame
+1750891376368 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891376368 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891376368 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891376368 - TCPClient: Successfully added player ale to localGame. Total players: 2
+1750891376368 - TCPClient: After adding all players, connected players count: 2
+1750891376368 - TCPClient: Connected players list: [gre, ale]
+1750891376368 - TCPClient: Updating localGame from JSON
+1750891376368 - TCPClient: Before adding other players, connected players count: 2
+1750891376368 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891376368 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891376368 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891376368 - TCPClient: Player ale already exists, skipping
+1750891376368 - TCPClient: After adding other players, connected players count: 2
+1750891376368 - TCPClient: Connected players list: [gre, ale]
+1750891376368 - TCPClient: Created snapshot with 2 players in allPlayersData
+1750891376368 - TCPClient: Updated TUI from JSON snapshot with 2 players
+1750891376368 - TCPClient: Received SNAPSHOT - Length: 473
+1750891376368 - TCPClient: Received game snapshot
+1750891376368 - TCPClient: parseAndApplySnapshot called with JSON length: 473
+1750891376368 - TCPClient: localGame=true, associatedPlayer=true
+1750891376368 - TCPClient: Set numPlayers to 2
+1750891376420 - TCPClient: Clearing players before adding new ones from JSON
+1750891376420 - TCPClient: Added current player gre to localGame
+1750891376420 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891376420 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891376420 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891376420 - TCPClient: Successfully added player ale to localGame. Total players: 2
+1750891376420 - TCPClient: After adding all players, connected players count: 2
+1750891376421 - TCPClient: Connected players list: [gre, ale]
+1750891376421 - TCPClient: Updating localGame from JSON
+1750891376421 - TCPClient: Before adding other players, connected players count: 2
+1750891376421 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891376421 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891376421 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891376421 - TCPClient: Player ale already exists, skipping
+1750891376421 - TCPClient: After adding other players, connected players count: 2
+1750891376421 - TCPClient: Connected players list: [gre, ale]
+1750891376421 - TCPClient: Created snapshot with 2 players in allPlayersData
+1750891376421 - TCPClient: Updated TUI from JSON snapshot with 2 players
+1750891380133 - TCPClient: Received GAME_STATE: Declare Cannon Power Smugglers
+1750891380133 - TCPClient: Context ready? localGame=true, associatedPlayer=true, gameContextSet=true
+1750891380133 - TCPClient: Context ready, applying state: Declare Cannon Power Smugglers
+1750891380186 - TCPClient: Requesting snapshot after game state change
+1750891380186 - TCPClient: Requested snapshot for gre
+1750891380187 - TCPClient: TUI updated, current state: Declare Cannon Power Smugglers
+1750891380187 - TCPClient: Received SNAPSHOT - Length: 494
+1750891380187 - TCPClient: Received game snapshot
+1750891380187 - TCPClient: parseAndApplySnapshot called with JSON length: 494
+1750891380188 - TCPClient: localGame=true, associatedPlayer=true
+1750891380188 - TCPClient: Set numPlayers to 2
+1750891380188 - TCPClient: Clearing players before adding new ones from JSON
+1750891380188 - TCPClient: Added current player gre to localGame
+1750891380188 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891380188 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891380188 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891380188 - TCPClient: Successfully added player ale to localGame. Total players: 2
+1750891380188 - TCPClient: After adding all players, connected players count: 2
+1750891380188 - TCPClient: Connected players list: [gre, ale]
+1750891380188 - TCPClient: Updating localGame from JSON
+1750891380188 - TCPClient: Before adding other players, connected players count: 2
+1750891380188 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891380188 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891380188 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891380189 - TCPClient: Player ale already exists, skipping
+1750891380189 - TCPClient: After adding other players, connected players count: 2
+1750891380189 - TCPClient: Connected players list: [gre, ale]
+1750891380189 - TCPClient: Created snapshot with 2 players in allPlayersData
+1750891380189 - TCPClient: Updated TUI from JSON snapshot with 2 players
+1750891380241 - TCPClient: Received SNAPSHOT - Length: 494
+1750891380241 - TCPClient: Received game snapshot
+1750891380241 - TCPClient: parseAndApplySnapshot called with JSON length: 494
+1750891380241 - TCPClient: localGame=true, associatedPlayer=true
+1750891380241 - TCPClient: Set numPlayers to 2
+1750891380241 - TCPClient: Clearing players before adding new ones from JSON
+1750891380241 - TCPClient: Added current player gre to localGame
+1750891380241 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891380241 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891380241 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891380242 - TCPClient: Successfully added player ale to localGame. Total players: 2
+1750891380242 - TCPClient: After adding all players, connected players count: 2
+1750891380242 - TCPClient: Connected players list: [gre, ale]
+1750891380242 - TCPClient: Updating localGame from JSON
+1750891380242 - TCPClient: Before adding other players, connected players count: 2
+1750891380242 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891380242 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891380242 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891380242 - TCPClient: Player ale already exists, skipping
+1750891380242 - TCPClient: After adding other players, connected players count: 2
+1750891380242 - TCPClient: Connected players list: [gre, ale]
+1750891380242 - TCPClient: Created snapshot with 2 players in allPlayersData
+1750891380243 - TCPClient: Updated TUI from JSON snapshot with 2 players
+1750891475288 - TCPClient: Received GAME_STATE: Defeat Smugglers
+1750891475289 - TCPClient: Context ready? localGame=true, associatedPlayer=true, gameContextSet=true
+1750891475289 - TCPClient: Context ready, applying state: Defeat Smugglers
+1750891475340 - TCPClient: Requesting snapshot after game state change
+1750891475340 - TCPClient: Requested snapshot for gre
+1750891475340 - TCPClient: TUI updated, current state: Defeat Smugglers
+1750891475340 - TCPClient: Received SNAPSHOT - Length: 480
+1750891475340 - TCPClient: Received game snapshot
+1750891475340 - TCPClient: parseAndApplySnapshot called with JSON length: 480
+1750891475340 - TCPClient: localGame=true, associatedPlayer=true
+1750891475340 - TCPClient: Set numPlayers to 2
+1750891475340 - TCPClient: Clearing players before adding new ones from JSON
+1750891475340 - TCPClient: Added current player gre to localGame
+1750891475340 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891475341 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891475341 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891475341 - TCPClient: Successfully added player ale to localGame. Total players: 2
+1750891475341 - TCPClient: After adding all players, connected players count: 2
+1750891475341 - TCPClient: Connected players list: [gre, ale]
+1750891475341 - TCPClient: Updating localGame from JSON
+1750891475341 - TCPClient: Before adding other players, connected players count: 2
+1750891475341 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891475341 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891475341 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891475341 - TCPClient: Player ale already exists, skipping
+1750891475341 - TCPClient: After adding other players, connected players count: 2
+1750891475341 - TCPClient: Connected players list: [gre, ale]
+1750891475341 - TCPClient: Created snapshot with 2 players in allPlayersData
+1750891475341 - TCPClient: Updated TUI from JSON snapshot with 2 players
+1750891475495 - TCPClient: Received SNAPSHOT - Length: 480
+1750891475495 - TCPClient: Received game snapshot
+1750891475495 - TCPClient: parseAndApplySnapshot called with JSON length: 480
+1750891475495 - TCPClient: localGame=true, associatedPlayer=true
+1750891475495 - TCPClient: Set numPlayers to 2
+1750891475495 - TCPClient: Clearing players before adding new ones from JSON
+1750891475495 - TCPClient: Added current player gre to localGame
+1750891475495 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891475495 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891475495 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891475495 - TCPClient: Successfully added player ale to localGame. Total players: 2
+1750891475495 - TCPClient: After adding all players, connected players count: 2
+1750891475495 - TCPClient: Connected players list: [gre, ale]
+1750891475495 - TCPClient: Updating localGame from JSON
+1750891475495 - TCPClient: Before adding other players, connected players count: 2
+1750891475495 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891475495 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891475495 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891475495 - TCPClient: Player ale already exists, skipping
+1750891475495 - TCPClient: After adding other players, connected players count: 2
+1750891475495 - TCPClient: Connected players list: [gre, ale]
+1750891475495 - TCPClient: Created snapshot with 2 players in allPlayersData
+1750891475495 - TCPClient: Updated TUI from JSON snapshot with 2 players
+1750891475546 - TCPClient: Received SNAPSHOT - Length: 480
+1750891475546 - TCPClient: Received game snapshot
+1750891475546 - TCPClient: parseAndApplySnapshot called with JSON length: 480
+1750891475546 - TCPClient: localGame=true, associatedPlayer=true
+1750891475546 - TCPClient: Set numPlayers to 2
+1750891475546 - TCPClient: Clearing players before adding new ones from JSON
+1750891475546 - TCPClient: Added current player gre to localGame
+1750891475546 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891475546 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891475546 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891475546 - TCPClient: Successfully added player ale to localGame. Total players: 2
+1750891475546 - TCPClient: After adding all players, connected players count: 2
+1750891475546 - TCPClient: Connected players list: [gre, ale]
+1750891475546 - TCPClient: Updating localGame from JSON
+1750891475546 - TCPClient: Before adding other players, connected players count: 2
+1750891475546 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891475546 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891475546 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891475546 - TCPClient: Player ale already exists, skipping
+1750891475546 - TCPClient: After adding other players, connected players count: 2
+1750891475546 - TCPClient: Connected players list: [gre, ale]
+1750891475547 - TCPClient: Created snapshot with 2 players in allPlayersData
+1750891475547 - TCPClient: Updated TUI from JSON snapshot with 2 players
+1750891475598 - TCPClient: Requesting snapshot after components update
+1750891475598 - TCPClient: Requested snapshot for gre
+1750891475598 - TCPClient: Received SNAPSHOT - Length: 480
+1750891475598 - TCPClient: Received game snapshot
+1750891475598 - TCPClient: parseAndApplySnapshot called with JSON length: 480
+1750891475598 - TCPClient: localGame=true, associatedPlayer=true
+1750891475598 - TCPClient: Set numPlayers to 2
+1750891475598 - TCPClient: Clearing players before adding new ones from JSON
+1750891475599 - TCPClient: Added current player gre to localGame
+1750891475599 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891475599 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891475600 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891475600 - TCPClient: Successfully added player ale to localGame. Total players: 2
+1750891475600 - TCPClient: After adding all players, connected players count: 2
+1750891475600 - TCPClient: Connected players list: [gre, ale]
+1750891475600 - TCPClient: Updating localGame from JSON
+1750891475600 - TCPClient: Before adding other players, connected players count: 2
+1750891475600 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891475601 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891475601 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891475601 - TCPClient: Player ale already exists, skipping
+1750891475601 - TCPClient: After adding other players, connected players count: 2
+1750891475601 - TCPClient: Connected players list: [gre, ale]
+1750891475601 - TCPClient: Created snapshot with 2 players in allPlayersData
+1750891475601 - TCPClient: Updated TUI from JSON snapshot with 2 players
+1750891475653 - TCPClient: Requesting snapshot after components update
+1750891475653 - TCPClient: Requested snapshot for gre
+1750891475653 - TCPClient: Received SNAPSHOT - Length: 480
+1750891475653 - TCPClient: Received game snapshot
+1750891475653 - TCPClient: parseAndApplySnapshot called with JSON length: 480
+1750891475653 - TCPClient: localGame=true, associatedPlayer=true
+1750891475653 - TCPClient: Set numPlayers to 2
+1750891475653 - TCPClient: Clearing players before adding new ones from JSON
+1750891475653 - TCPClient: Added current player gre to localGame
+1750891475653 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891475653 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891475653 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891475653 - TCPClient: Successfully added player ale to localGame. Total players: 2
+1750891475653 - TCPClient: After adding all players, connected players count: 2
+1750891475653 - TCPClient: Connected players list: [gre, ale]
+1750891475653 - TCPClient: Updating localGame from JSON
+1750891475653 - TCPClient: Before adding other players, connected players count: 2
+1750891475653 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891475653 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891475653 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891475653 - TCPClient: Player ale already exists, skipping
+1750891475654 - TCPClient: After adding other players, connected players count: 2
+1750891475654 - TCPClient: Connected players list: [gre, ale]
+1750891475654 - TCPClient: Created snapshot with 2 players in allPlayersData
+1750891475654 - TCPClient: Updated TUI from JSON snapshot with 2 players
+1750891475654 - TCPClient: Received SNAPSHOT - Length: 480
+1750891475654 - TCPClient: Received game snapshot
+1750891475654 - TCPClient: parseAndApplySnapshot called with JSON length: 480
+1750891475654 - TCPClient: localGame=true, associatedPlayer=true
+1750891475654 - TCPClient: Set numPlayers to 2
+1750891475654 - TCPClient: Clearing players before adding new ones from JSON
+1750891475654 - TCPClient: Added current player gre to localGame
+1750891475654 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891475654 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891475654 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891475654 - TCPClient: Successfully added player ale to localGame. Total players: 2
+1750891475654 - TCPClient: After adding all players, connected players count: 2
+1750891475655 - TCPClient: Connected players list: [gre, ale]
+1750891475655 - TCPClient: Updating localGame from JSON
+1750891475655 - TCPClient: Before adding other players, connected players count: 2
+1750891475655 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891475655 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891475655 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891475655 - TCPClient: Player ale already exists, skipping
+1750891475655 - TCPClient: After adding other players, connected players count: 2
+1750891475655 - TCPClient: Connected players list: [gre, ale]
+1750891475655 - TCPClient: Created snapshot with 2 players in allPlayersData
+1750891475655 - TCPClient: Updated TUI from JSON snapshot with 2 players
+1750891475655 - TCPClient: Received SNAPSHOT - Length: 480
+1750891475655 - TCPClient: Received game snapshot
+1750891475655 - TCPClient: parseAndApplySnapshot called with JSON length: 480
+1750891475655 - TCPClient: localGame=true, associatedPlayer=true
+1750891475655 - TCPClient: Set numPlayers to 2
+1750891475655 - TCPClient: Clearing players before adding new ones from JSON
+1750891475655 - TCPClient: Added current player gre to localGame
+1750891475655 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891475655 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891475655 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891475655 - TCPClient: Successfully added player ale to localGame. Total players: 2
+1750891475656 - TCPClient: After adding all players, connected players count: 2
+1750891475656 - TCPClient: Connected players list: [gre, ale]
+1750891475656 - TCPClient: Updating localGame from JSON
+1750891475656 - TCPClient: Before adding other players, connected players count: 2
+1750891475656 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891475656 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891475656 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891475656 - TCPClient: Player ale already exists, skipping
+1750891475656 - TCPClient: After adding other players, connected players count: 2
+1750891475656 - TCPClient: Connected players list: [gre, ale]
+1750891475656 - TCPClient: Created snapshot with 2 players in allPlayersData
+1750891475656 - TCPClient: Updated TUI from JSON snapshot with 2 players
+1750891475656 - TCPClient: Received SNAPSHOT - Length: 480
+1750891475656 - TCPClient: Received game snapshot
+1750891475656 - TCPClient: parseAndApplySnapshot called with JSON length: 480
+1750891475656 - TCPClient: localGame=true, associatedPlayer=true
+1750891475657 - TCPClient: Set numPlayers to 2
+1750891475657 - TCPClient: Clearing players before adding new ones from JSON
+1750891475657 - TCPClient: Added current player gre to localGame
+1750891475657 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891475657 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891475657 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891475657 - TCPClient: Successfully added player ale to localGame. Total players: 2
+1750891475657 - TCPClient: After adding all players, connected players count: 2
+1750891475657 - TCPClient: Connected players list: [gre, ale]
+1750891475657 - TCPClient: Updating localGame from JSON
+1750891475657 - TCPClient: Before adding other players, connected players count: 2
+1750891475657 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891475657 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891475657 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891475658 - TCPClient: Player ale already exists, skipping
+1750891475658 - TCPClient: After adding other players, connected players count: 2
+1750891475658 - TCPClient: Connected players list: [gre, ale]
+1750891475658 - TCPClient: Created snapshot with 2 players in allPlayersData
+1750891475658 - TCPClient: Updated TUI from JSON snapshot with 2 players
+1750891513628 - TCPClient: Received GAME_STATE: Choose To Attack Smugglers
+1750891513628 - TCPClient: Context ready? localGame=true, associatedPlayer=true, gameContextSet=true
+1750891513628 - TCPClient: Context ready, applying state: Choose To Attack Smugglers
+1750891513680 - TCPClient: Requesting snapshot after game state change
+1750891513680 - TCPClient: Requested snapshot for gre
+1750891513680 - TCPClient: TUI updated, current state: Choose To Attack Smugglers
+1750891513680 - TCPClient: Received SNAPSHOT - Length: 490
+1750891513680 - TCPClient: Received game snapshot
+1750891513680 - TCPClient: parseAndApplySnapshot called with JSON length: 490
+1750891513680 - TCPClient: localGame=true, associatedPlayer=true
+1750891513680 - TCPClient: Set numPlayers to 2
+1750891513680 - TCPClient: Clearing players before adding new ones from JSON
+1750891513681 - TCPClient: Added current player gre to localGame
+1750891513681 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891513681 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891513681 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891513681 - TCPClient: Successfully added player ale to localGame. Total players: 2
+1750891513681 - TCPClient: After adding all players, connected players count: 2
+1750891513681 - TCPClient: Connected players list: [gre, ale]
+1750891513681 - TCPClient: Updating localGame from JSON
+1750891513681 - TCPClient: Before adding other players, connected players count: 2
+1750891513681 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891513681 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891513681 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891513681 - TCPClient: Player ale already exists, skipping
+1750891513681 - TCPClient: After adding other players, connected players count: 2
+1750891513681 - TCPClient: Connected players list: [gre, ale]
+1750891513681 - TCPClient: Created snapshot with 2 players in allPlayersData
+1750891513681 - TCPClient: Updated TUI from JSON snapshot with 2 players
+1750891513783 - TCPClient: Received SNAPSHOT - Length: 490
+1750891513783 - TCPClient: Received game snapshot
+1750891513783 - TCPClient: parseAndApplySnapshot called with JSON length: 490
+1750891513783 - TCPClient: localGame=true, associatedPlayer=true
+1750891513783 - TCPClient: Set numPlayers to 2
+1750891513783 - TCPClient: Clearing players before adding new ones from JSON
+1750891513783 - TCPClient: Added current player gre to localGame
+1750891513783 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891513783 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891513783 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891513783 - TCPClient: Successfully added player ale to localGame. Total players: 2
+1750891513783 - TCPClient: After adding all players, connected players count: 2
+1750891513783 - TCPClient: Connected players list: [gre, ale]
+1750891513784 - TCPClient: Updating localGame from JSON
+1750891513784 - TCPClient: Before adding other players, connected players count: 2
+1750891513784 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891513784 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891513784 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891513784 - TCPClient: Player ale already exists, skipping
+1750891513784 - TCPClient: After adding other players, connected players count: 2
+1750891513784 - TCPClient: Connected players list: [gre, ale]
+1750891513784 - TCPClient: Created snapshot with 2 players in allPlayersData
+1750891513784 - TCPClient: Updated TUI from JSON snapshot with 2 players
+1750891513835 - TCPClient: Received SNAPSHOT - Length: 490
+1750891513835 - TCPClient: Received game snapshot
+1750891513835 - TCPClient: parseAndApplySnapshot called with JSON length: 490
+1750891513835 - TCPClient: localGame=true, associatedPlayer=true
+1750891513835 - TCPClient: Set numPlayers to 2
+1750891513835 - TCPClient: Clearing players before adding new ones from JSON
+1750891513835 - TCPClient: Added current player gre to localGame
+1750891513835 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891513835 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891513835 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891513836 - TCPClient: Successfully added player ale to localGame. Total players: 2
+1750891513836 - TCPClient: After adding all players, connected players count: 2
+1750891513836 - TCPClient: Connected players list: [gre, ale]
+1750891513836 - TCPClient: Updating localGame from JSON
+1750891513836 - TCPClient: Before adding other players, connected players count: 2
+1750891513836 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891513836 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891513836 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891513836 - TCPClient: Player ale already exists, skipping
+1750891513836 - TCPClient: After adding other players, connected players count: 2
+1750891513836 - TCPClient: Connected players list: [gre, ale]
+1750891513837 - TCPClient: Created snapshot with 2 players in allPlayersData
+1750891513837 - TCPClient: Updated TUI from JSON snapshot with 2 players
+1750891513887 - TCPClient: Requesting snapshot after components update
+1750891513887 - TCPClient: Requested snapshot for gre
+1750891513887 - TCPClient: Received SNAPSHOT - Length: 490
+1750891513887 - TCPClient: Received game snapshot
+1750891513887 - TCPClient: parseAndApplySnapshot called with JSON length: 490
+1750891513887 - TCPClient: localGame=true, associatedPlayer=true
+1750891513887 - TCPClient: Set numPlayers to 2
+1750891513887 - TCPClient: Clearing players before adding new ones from JSON
+1750891513887 - TCPClient: Added current player gre to localGame
+1750891513887 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891513887 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891513887 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891513887 - TCPClient: Successfully added player ale to localGame. Total players: 2
+1750891513887 - TCPClient: After adding all players, connected players count: 2
+1750891513887 - TCPClient: Connected players list: [gre, ale]
+1750891513887 - TCPClient: Updating localGame from JSON
+1750891513887 - TCPClient: Before adding other players, connected players count: 2
+1750891513887 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891513887 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891513887 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891513887 - TCPClient: Player ale already exists, skipping
+1750891513887 - TCPClient: After adding other players, connected players count: 2
+1750891513887 - TCPClient: Connected players list: [gre, ale]
+1750891513888 - TCPClient: Created snapshot with 2 players in allPlayersData
+1750891513888 - TCPClient: Updated TUI from JSON snapshot with 2 players
+1750891513939 - TCPClient: Requesting snapshot after components update
+1750891513939 - TCPClient: Requested snapshot for gre
+1750891513939 - TCPClient: Received SNAPSHOT - Length: 490
+1750891513939 - TCPClient: Received game snapshot
+1750891513939 - TCPClient: parseAndApplySnapshot called with JSON length: 490
+1750891513939 - TCPClient: localGame=true, associatedPlayer=true
+1750891513939 - TCPClient: Set numPlayers to 2
+1750891513939 - TCPClient: Clearing players before adding new ones from JSON
+1750891513939 - TCPClient: Added current player gre to localGame
+1750891513940 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891513940 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891513940 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891513940 - TCPClient: Successfully added player ale to localGame. Total players: 2
+1750891513940 - TCPClient: After adding all players, connected players count: 2
+1750891513940 - TCPClient: Connected players list: [gre, ale]
+1750891513941 - TCPClient: Updating localGame from JSON
+1750891513941 - TCPClient: Before adding other players, connected players count: 2
+1750891513941 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891513941 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891513941 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891513941 - TCPClient: Player ale already exists, skipping
+1750891513941 - TCPClient: After adding other players, connected players count: 2
+1750891513941 - TCPClient: Connected players list: [gre, ale]
+1750891513941 - TCPClient: Created snapshot with 2 players in allPlayersData
+1750891513941 - TCPClient: Updated TUI from JSON snapshot with 2 players
+1750891513941 - TCPClient: Received SNAPSHOT - Length: 490
+1750891513942 - TCPClient: Received game snapshot
+1750891513942 - TCPClient: parseAndApplySnapshot called with JSON length: 490
+1750891513942 - TCPClient: localGame=true, associatedPlayer=true
+1750891513942 - TCPClient: Set numPlayers to 2
+1750891513942 - TCPClient: Clearing players before adding new ones from JSON
+1750891513942 - TCPClient: Added current player gre to localGame
+1750891513942 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891513942 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891513942 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891513943 - TCPClient: Successfully added player ale to localGame. Total players: 2
+1750891513943 - TCPClient: After adding all players, connected players count: 2
+1750891513943 - TCPClient: Connected players list: [gre, ale]
+1750891513943 - TCPClient: Updating localGame from JSON
+1750891513943 - TCPClient: Before adding other players, connected players count: 2
+1750891513944 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891513944 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891513944 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891513944 - TCPClient: Player ale already exists, skipping
+1750891513944 - TCPClient: After adding other players, connected players count: 2
+1750891513944 - TCPClient: Connected players list: [gre, ale]
+1750891513944 - TCPClient: Created snapshot with 2 players in allPlayersData
+1750891513944 - TCPClient: Updated TUI from JSON snapshot with 2 players
+1750891513944 - TCPClient: Received SNAPSHOT - Length: 490
+1750891513944 - TCPClient: Received game snapshot
+1750891513944 - TCPClient: parseAndApplySnapshot called with JSON length: 490
+1750891513944 - TCPClient: localGame=true, associatedPlayer=true
+1750891513944 - TCPClient: Set numPlayers to 2
+1750891513944 - TCPClient: Clearing players before adding new ones from JSON
+1750891513945 - TCPClient: Added current player gre to localGame
+1750891513945 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891513945 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891513945 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891513945 - TCPClient: Successfully added player ale to localGame. Total players: 2
+1750891513945 - TCPClient: After adding all players, connected players count: 2
+1750891513945 - TCPClient: Connected players list: [gre, ale]
+1750891513946 - TCPClient: Updating localGame from JSON
+1750891513946 - TCPClient: Before adding other players, connected players count: 2
+1750891513946 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891513946 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891513946 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891513946 - TCPClient: Player ale already exists, skipping
+1750891513946 - TCPClient: After adding other players, connected players count: 2
+1750891513946 - TCPClient: Connected players list: [gre, ale]
+1750891513946 - TCPClient: Created snapshot with 2 players in allPlayersData
+1750891513946 - TCPClient: Updated TUI from JSON snapshot with 2 players
+1750891513946 - TCPClient: Received SNAPSHOT - Length: 490
+1750891513946 - TCPClient: Received game snapshot
+1750891513946 - TCPClient: parseAndApplySnapshot called with JSON length: 490
+1750891513947 - TCPClient: localGame=true, associatedPlayer=true
+1750891513947 - TCPClient: Set numPlayers to 2
+1750891513947 - TCPClient: Clearing players before adding new ones from JSON
+1750891513947 - TCPClient: Added current player gre to localGame
+1750891513947 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891513947 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891513947 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891513947 - TCPClient: Successfully added player ale to localGame. Total players: 2
+1750891513947 - TCPClient: After adding all players, connected players count: 2
+1750891513947 - TCPClient: Connected players list: [gre, ale]
+1750891513947 - TCPClient: Updating localGame from JSON
+1750891513947 - TCPClient: Before adding other players, connected players count: 2
+1750891513948 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891513948 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891513948 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891513948 - TCPClient: Player ale already exists, skipping
+1750891513948 - TCPClient: After adding other players, connected players count: 2
+1750891513948 - TCPClient: Connected players list: [gre, ale]
+1750891513948 - TCPClient: Created snapshot with 2 players in allPlayersData
+1750891513948 - TCPClient: Updated TUI from JSON snapshot with 2 players
+1750891517780 - TCPClient: Received SNAPSHOT - Length: 490
+1750891517780 - TCPClient: Received game snapshot
+1750891517780 - TCPClient: parseAndApplySnapshot called with JSON length: 490
+1750891517780 - TCPClient: localGame=true, associatedPlayer=true
+1750891517780 - TCPClient: Set numPlayers to 2
+1750891517780 - TCPClient: Clearing players before adding new ones from JSON
+1750891517780 - TCPClient: Added current player gre to localGame
+1750891517780 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891517780 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891517780 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891517780 - TCPClient: Successfully added player ale to localGame. Total players: 2
+1750891517780 - TCPClient: After adding all players, connected players count: 2
+1750891517780 - TCPClient: Connected players list: [gre, ale]
+1750891517780 - TCPClient: Updating localGame from JSON
+1750891517780 - TCPClient: Before adding other players, connected players count: 2
+1750891517780 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891517780 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891517780 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891517780 - TCPClient: Player ale already exists, skipping
+1750891517780 - TCPClient: After adding other players, connected players count: 2
+1750891517780 - TCPClient: Connected players list: [gre, ale]
+1750891517780 - TCPClient: Created snapshot with 2 players in allPlayersData
+1750891517780 - TCPClient: Updated TUI from JSON snapshot with 2 players
+1750891517842 - TCPClient: Received SNAPSHOT - Length: 490
+1750891517842 - TCPClient: Received game snapshot
+1750891517842 - TCPClient: parseAndApplySnapshot called with JSON length: 490
+1750891517842 - TCPClient: localGame=true, associatedPlayer=true
+1750891517842 - TCPClient: Set numPlayers to 2
+1750891517842 - TCPClient: Clearing players before adding new ones from JSON
+1750891517842 - TCPClient: Added current player gre to localGame
+1750891517842 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891517842 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891517842 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891517842 - TCPClient: Successfully added player ale to localGame. Total players: 2
+1750891517842 - TCPClient: After adding all players, connected players count: 2
+1750891517843 - TCPClient: Connected players list: [gre, ale]
+1750891517843 - TCPClient: Updating localGame from JSON
+1750891517843 - TCPClient: Before adding other players, connected players count: 2
+1750891517843 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891517843 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891517843 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891517843 - TCPClient: Player ale already exists, skipping
+1750891517844 - TCPClient: After adding other players, connected players count: 2
+1750891517844 - TCPClient: Connected players list: [gre, ale]
+1750891517844 - TCPClient: Created snapshot with 2 players in allPlayersData
+1750891517844 - TCPClient: Updated TUI from JSON snapshot with 2 players
+1750891517844 - TCPClient: Received GAME_STATE: Victory Smugglers
+1750891517844 - TCPClient: Context ready? localGame=true, associatedPlayer=true, gameContextSet=true
+1750891517844 - TCPClient: Context ready, applying state: Victory Smugglers
+1750891517895 - TCPClient: Requesting snapshot after game state change
+1750891517895 - TCPClient: Requested snapshot for gre
+1750891517895 - TCPClient: TUI updated, current state: Victory Smugglers
+1750891517895 - TCPClient: Received SNAPSHOT - Length: 481
+1750891517895 - TCPClient: Received game snapshot
+1750891517895 - TCPClient: parseAndApplySnapshot called with JSON length: 481
+1750891517895 - TCPClient: localGame=true, associatedPlayer=true
+1750891517895 - TCPClient: Set numPlayers to 2
+1750891517895 - TCPClient: Clearing players before adding new ones from JSON
+1750891517895 - TCPClient: Added current player gre to localGame
+1750891517895 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891517895 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891517895 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891517895 - TCPClient: Successfully added player ale to localGame. Total players: 2
+1750891517895 - TCPClient: After adding all players, connected players count: 2
+1750891517895 - TCPClient: Connected players list: [gre, ale]
+1750891517895 - TCPClient: Updating localGame from JSON
+1750891517896 - TCPClient: Before adding other players, connected players count: 2
+1750891517896 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891517896 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891517896 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891517896 - TCPClient: Player ale already exists, skipping
+1750891517896 - TCPClient: After adding other players, connected players count: 2
+1750891517896 - TCPClient: Connected players list: [gre, ale]
+1750891517896 - TCPClient: Created snapshot with 2 players in allPlayersData
+1750891517896 - TCPClient: Updated TUI from JSON snapshot with 2 players
+1750891517947 - TCPClient: Requesting snapshot after components update
+1750891517951 - TCPClient: Requested snapshot for gre
+1750891517952 - TCPClient: Received SNAPSHOT - Length: 481
+1750891517952 - TCPClient: Received game snapshot
+1750891517952 - TCPClient: parseAndApplySnapshot called with JSON length: 481
+1750891517952 - TCPClient: localGame=true, associatedPlayer=true
+1750891517952 - TCPClient: Set numPlayers to 2
+1750891517952 - TCPClient: Clearing players before adding new ones from JSON
+1750891517952 - TCPClient: Added current player gre to localGame
+1750891517952 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891517952 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891517952 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891517953 - TCPClient: Successfully added player ale to localGame. Total players: 2
+1750891517953 - TCPClient: After adding all players, connected players count: 2
+1750891517953 - TCPClient: Connected players list: [gre, ale]
+1750891517953 - TCPClient: Updating localGame from JSON
+1750891517953 - TCPClient: Before adding other players, connected players count: 2
+1750891517953 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891517953 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891517953 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891517953 - TCPClient: Player ale already exists, skipping
+1750891517953 - TCPClient: After adding other players, connected players count: 2
+1750891517953 - TCPClient: Connected players list: [gre, ale]
+1750891517953 - TCPClient: Created snapshot with 2 players in allPlayersData
+1750891517953 - TCPClient: Updated TUI from JSON snapshot with 2 players
+1750891518017 - TCPClient: Requesting snapshot after components update
+1750891518017 - TCPClient: Requested snapshot for gre
+1750891518017 - TCPClient: Received SNAPSHOT - Length: 481
+1750891518017 - TCPClient: Received game snapshot
+1750891518017 - TCPClient: parseAndApplySnapshot called with JSON length: 481
+1750891518017 - TCPClient: localGame=true, associatedPlayer=true
+1750891518017 - TCPClient: Set numPlayers to 2
+1750891518017 - TCPClient: Clearing players before adding new ones from JSON
+1750891518017 - TCPClient: Added current player gre to localGame
+1750891518017 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891518017 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891518017 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891518017 - TCPClient: Successfully added player ale to localGame. Total players: 2
+1750891518018 - TCPClient: After adding all players, connected players count: 2
+1750891518018 - TCPClient: Connected players list: [gre, ale]
+1750891518018 - TCPClient: Updating localGame from JSON
+1750891518018 - TCPClient: Before adding other players, connected players count: 2
+1750891518018 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891518018 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891518018 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891518018 - TCPClient: Player ale already exists, skipping
+1750891518018 - TCPClient: After adding other players, connected players count: 2
+1750891518018 - TCPClient: Connected players list: [gre, ale]
+1750891518018 - TCPClient: Created snapshot with 2 players in allPlayersData
+1750891518018 - TCPClient: Updated TUI from JSON snapshot with 2 players
+1750891518018 - TCPClient: Received SNAPSHOT - Length: 481
+1750891518018 - TCPClient: Received game snapshot
+1750891518018 - TCPClient: parseAndApplySnapshot called with JSON length: 481
+1750891518018 - TCPClient: localGame=true, associatedPlayer=true
+1750891518018 - TCPClient: Set numPlayers to 2
+1750891518018 - TCPClient: Clearing players before adding new ones from JSON
+1750891518018 - TCPClient: Added current player gre to localGame
+1750891518018 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891518018 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891518018 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891518018 - TCPClient: Successfully added player ale to localGame. Total players: 2
+1750891518018 - TCPClient: After adding all players, connected players count: 2
+1750891518018 - TCPClient: Connected players list: [gre, ale]
+1750891518018 - TCPClient: Updating localGame from JSON
+1750891518018 - TCPClient: Before adding other players, connected players count: 2
+1750891518018 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891518018 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891518018 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891518018 - TCPClient: Player ale already exists, skipping
+1750891518018 - TCPClient: After adding other players, connected players count: 2
+1750891518018 - TCPClient: Connected players list: [gre, ale]
+1750891518018 - TCPClient: Created snapshot with 2 players in allPlayersData
+1750891518018 - TCPClient: Updated TUI from JSON snapshot with 2 players
+1750891518018 - TCPClient: Received SNAPSHOT - Length: 481
+1750891518018 - TCPClient: Received game snapshot
+1750891518018 - TCPClient: parseAndApplySnapshot called with JSON length: 481
+1750891518018 - TCPClient: localGame=true, associatedPlayer=true
+1750891518019 - TCPClient: Set numPlayers to 2
+1750891518019 - TCPClient: Clearing players before adding new ones from JSON
+1750891518019 - TCPClient: Added current player gre to localGame
+1750891518019 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891518019 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891518019 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891518019 - TCPClient: Successfully added player ale to localGame. Total players: 2
+1750891518019 - TCPClient: After adding all players, connected players count: 2
+1750891518019 - TCPClient: Connected players list: [gre, ale]
+1750891518019 - TCPClient: Updating localGame from JSON
+1750891518019 - TCPClient: Before adding other players, connected players count: 2
+1750891518019 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891518019 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891518019 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891518019 - TCPClient: Player ale already exists, skipping
+1750891518019 - TCPClient: After adding other players, connected players count: 2
+1750891518019 - TCPClient: Connected players list: [gre, ale]
+1750891518019 - TCPClient: Created snapshot with 2 players in allPlayersData
+1750891518019 - TCPClient: Updated TUI from JSON snapshot with 2 players
+1750891518019 - TCPClient: Received SNAPSHOT - Length: 481
+1750891518019 - TCPClient: Received game snapshot
+1750891518019 - TCPClient: parseAndApplySnapshot called with JSON length: 481
+1750891518019 - TCPClient: localGame=true, associatedPlayer=true
+1750891518019 - TCPClient: Set numPlayers to 2
+1750891518019 - TCPClient: Clearing players before adding new ones from JSON
+1750891518019 - TCPClient: Added current player gre to localGame
+1750891518019 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891518019 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891518019 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891518019 - TCPClient: Successfully added player ale to localGame. Total players: 2
+1750891518019 - TCPClient: After adding all players, connected players count: 2
+1750891518019 - TCPClient: Connected players list: [gre, ale]
+1750891518019 - TCPClient: Updating localGame from JSON
+1750891518020 - TCPClient: Before adding other players, connected players count: 2
+1750891518020 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891518020 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891518020 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891518020 - TCPClient: Player ale already exists, skipping
+1750891518020 - TCPClient: After adding other players, connected players count: 2
+1750891518020 - TCPClient: Connected players list: [gre, ale]
+1750891518020 - TCPClient: Created snapshot with 2 players in allPlayersData
+1750891518020 - TCPClient: Updated TUI from JSON snapshot with 2 players
+1750891522979 - TCPClient: Requesting snapshot after ship update
+1750891522979 - TCPClient: Requested snapshot for gre
+1750891522979 - TCPClient: Received SNAPSHOT - Length: 481
+1750891522979 - TCPClient: Received game snapshot
+1750891522979 - TCPClient: parseAndApplySnapshot called with JSON length: 481
+1750891522979 - TCPClient: localGame=true, associatedPlayer=true
+1750891522979 - TCPClient: Set numPlayers to 2
+1750891522979 - TCPClient: Clearing players before adding new ones from JSON
+1750891522979 - TCPClient: Added current player gre to localGame
+1750891522979 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891522979 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891522979 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891522979 - TCPClient: Successfully added player ale to localGame. Total players: 2
+1750891522979 - TCPClient: After adding all players, connected players count: 2
+1750891522979 - TCPClient: Connected players list: [gre, ale]
+1750891522979 - TCPClient: Updating localGame from JSON
+1750891522979 - TCPClient: Before adding other players, connected players count: 2
+1750891522979 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891522979 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891522979 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891522979 - TCPClient: Player ale already exists, skipping
+1750891522979 - TCPClient: After adding other players, connected players count: 2
+1750891522979 - TCPClient: Connected players list: [gre, ale]
+1750891522979 - TCPClient: Created snapshot with 2 players in allPlayersData
+1750891522979 - TCPClient: Updated TUI from JSON snapshot with 2 players
+1750891523030 - TCPClient: Received SNAPSHOT - Length: 481
+1750891523030 - TCPClient: Received game snapshot
+1750891523030 - TCPClient: parseAndApplySnapshot called with JSON length: 481
+1750891523030 - TCPClient: localGame=true, associatedPlayer=true
+1750891523030 - TCPClient: Set numPlayers to 2
+1750891523030 - TCPClient: Clearing players before adding new ones from JSON
+1750891523030 - TCPClient: Added current player gre to localGame
+1750891523030 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891523030 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891523030 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891523030 - TCPClient: Successfully added player ale to localGame. Total players: 2
+1750891523031 - TCPClient: After adding all players, connected players count: 2
+1750891523031 - TCPClient: Connected players list: [gre, ale]
+1750891523031 - TCPClient: Updating localGame from JSON
+1750891523031 - TCPClient: Before adding other players, connected players count: 2
+1750891523031 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891523031 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891523031 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891523031 - TCPClient: Player ale already exists, skipping
+1750891523031 - TCPClient: After adding other players, connected players count: 2
+1750891523031 - TCPClient: Connected players list: [gre, ale]
+1750891523031 - TCPClient: Created snapshot with 2 players in allPlayersData
+1750891523031 - TCPClient: Updated TUI from JSON snapshot with 2 players
+1750891523082 - TCPClient: Received GAME_STATE: Draw Card
+1750891523082 - TCPClient: Context ready? localGame=true, associatedPlayer=true, gameContextSet=true
+1750891523082 - TCPClient: Context ready, applying state: Draw Card
+1750891523194 - TCPClient: Requesting snapshot after game state change
+1750891523195 - TCPClient: Requested snapshot for gre
+1750891523195 - TCPClient: TUI updated, current state: Draw Card
+1750891523246 - TCPClient: Forcing complete game update
+1750891523247 - TCPClient: Received SNAPSHOT - Length: 473
+1750891523247 - TCPClient: Received game snapshot
+1750891523247 - TCPClient: parseAndApplySnapshot called with JSON length: 473
+1750891523247 - TCPClient: localGame=true, associatedPlayer=true
+1750891523247 - TCPClient: Set numPlayers to 2
+1750891523298 - TCPClient: Clearing players before adding new ones from JSON
+1750891523298 - TCPClient: Added current player gre to localGame
+1750891523298 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891523298 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891523298 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891523298 - TCPClient: Successfully added player ale to localGame. Total players: 2
+1750891523298 - TCPClient: After adding all players, connected players count: 2
+1750891523298 - TCPClient: Connected players list: [gre, ale]
+1750891523298 - TCPClient: Updating localGame from JSON
+1750891523298 - TCPClient: Before adding other players, connected players count: 2
+1750891523298 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891523298 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891523298 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891523298 - TCPClient: Player ale already exists, skipping
+1750891523298 - TCPClient: After adding other players, connected players count: 2
+1750891523298 - TCPClient: Connected players list: [gre, ale]
+1750891523298 - TCPClient: Created snapshot with 2 players in allPlayersData
+1750891523298 - TCPClient: Updated TUI from JSON snapshot with 2 players
+1750891523448 - TCPClient: Received SNAPSHOT - Length: 473
+1750891523448 - TCPClient: Received game snapshot
+1750891523448 - TCPClient: parseAndApplySnapshot called with JSON length: 473
+1750891523448 - TCPClient: localGame=true, associatedPlayer=true
+1750891523448 - TCPClient: Set numPlayers to 2
+1750891523511 - TCPClient: Clearing players before adding new ones from JSON
+1750891523511 - TCPClient: Added current player gre to localGame
+1750891523511 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891523511 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891523511 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891523511 - TCPClient: Successfully added player ale to localGame. Total players: 2
+1750891523511 - TCPClient: After adding all players, connected players count: 2
+1750891523511 - TCPClient: Connected players list: [gre, ale]
+1750891523511 - TCPClient: Updating localGame from JSON
+1750891523511 - TCPClient: Before adding other players, connected players count: 2
+1750891523511 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891523511 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891523511 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891523511 - TCPClient: Player ale already exists, skipping
+1750891523511 - TCPClient: After adding other players, connected players count: 2
+1750891523511 - TCPClient: Connected players list: [gre, ale]
+1750891523511 - TCPClient: Created snapshot with 2 players in allPlayersData
+1750891523511 - TCPClient: Updated TUI from JSON snapshot with 2 players
+1750891523574 - TCPClient: Received SNAPSHOT - Length: 473
+1750891523574 - TCPClient: Received game snapshot
+1750891523574 - TCPClient: parseAndApplySnapshot called with JSON length: 473
+1750891523574 - TCPClient: localGame=true, associatedPlayer=true
+1750891523574 - TCPClient: Set numPlayers to 2
+1750891523626 - TCPClient: Clearing players before adding new ones from JSON
+1750891523626 - TCPClient: Added current player gre to localGame
+1750891523626 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891523626 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891523626 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891523626 - TCPClient: Successfully added player ale to localGame. Total players: 2
+1750891523626 - TCPClient: After adding all players, connected players count: 2
+1750891523626 - TCPClient: Connected players list: [gre, ale]
+1750891523626 - TCPClient: Updating localGame from JSON
+1750891523626 - TCPClient: Before adding other players, connected players count: 2
+1750891523626 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891523626 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891523626 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891523626 - TCPClient: Player ale already exists, skipping
+1750891523626 - TCPClient: After adding other players, connected players count: 2
+1750891523626 - TCPClient: Connected players list: [gre, ale]
+1750891523626 - TCPClient: Created snapshot with 2 players in allPlayersData
+1750891523627 - TCPClient: Updated TUI from JSON snapshot with 2 players
+1750891523677 - TCPClient: Received SNAPSHOT - Length: 473
+1750891523677 - TCPClient: Received game snapshot
+1750891523677 - TCPClient: parseAndApplySnapshot called with JSON length: 473
+1750891523677 - TCPClient: localGame=true, associatedPlayer=true
+1750891523677 - TCPClient: Set numPlayers to 2
+1750891523728 - TCPClient: Clearing players before adding new ones from JSON
+1750891523728 - TCPClient: Added current player gre to localGame
+1750891523728 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891523728 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891523728 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891523728 - TCPClient: Successfully added player ale to localGame. Total players: 2
+1750891523728 - TCPClient: After adding all players, connected players count: 2
+1750891523728 - TCPClient: Connected players list: [gre, ale]
+1750891523728 - TCPClient: Updating localGame from JSON
+1750891523728 - TCPClient: Before adding other players, connected players count: 2
+1750891523728 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891523728 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891523729 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891523729 - TCPClient: Player ale already exists, skipping
+1750891523729 - TCPClient: After adding other players, connected players count: 2
+1750891523729 - TCPClient: Connected players list: [gre, ale]
+1750891523729 - TCPClient: Created snapshot with 2 players in allPlayersData
+1750891523729 - TCPClient: Updated TUI from JSON snapshot with 2 players
+1750891523779 - TCPClient: Requesting snapshot after components update
+1750891523779 - TCPClient: Requested snapshot for gre
+1750891523779 - TCPClient: Received SNAPSHOT - Length: 473
+1750891523779 - TCPClient: Received game snapshot
+1750891523779 - TCPClient: parseAndApplySnapshot called with JSON length: 473
+1750891523779 - TCPClient: localGame=true, associatedPlayer=true
+1750891523779 - TCPClient: Set numPlayers to 2
+1750891523830 - TCPClient: Clearing players before adding new ones from JSON
+1750891523830 - TCPClient: Added current player gre to localGame
+1750891523830 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891523830 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891523830 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891523830 - TCPClient: Successfully added player ale to localGame. Total players: 2
+1750891523830 - TCPClient: After adding all players, connected players count: 2
+1750891523830 - TCPClient: Connected players list: [gre, ale]
+1750891523830 - TCPClient: Updating localGame from JSON
+1750891523830 - TCPClient: Before adding other players, connected players count: 2
+1750891523830 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891523830 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891523831 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891523831 - TCPClient: Player ale already exists, skipping
+1750891523831 - TCPClient: After adding other players, connected players count: 2
+1750891523831 - TCPClient: Connected players list: [gre, ale]
+1750891523831 - TCPClient: Created snapshot with 2 players in allPlayersData
+1750891523831 - TCPClient: Updated TUI from JSON snapshot with 2 players
+1750891523882 - TCPClient: Requesting snapshot after components update
+1750891523882 - TCPClient: Requested snapshot for gre
+1750891523882 - TCPClient: Received SNAPSHOT - Length: 473
+1750891523882 - TCPClient: Received game snapshot
+1750891523882 - TCPClient: parseAndApplySnapshot called with JSON length: 473
+1750891523882 - TCPClient: localGame=true, associatedPlayer=true
+1750891523882 - TCPClient: Set numPlayers to 2
+1750891523933 - TCPClient: Clearing players before adding new ones from JSON
+1750891523933 - TCPClient: Added current player gre to localGame
+1750891523933 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891523933 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891523933 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891523933 - TCPClient: Successfully added player ale to localGame. Total players: 2
+1750891523933 - TCPClient: After adding all players, connected players count: 2
+1750891523933 - TCPClient: Connected players list: [gre, ale]
+1750891523933 - TCPClient: Updating localGame from JSON
+1750891523933 - TCPClient: Before adding other players, connected players count: 2
+1750891523933 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891523933 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891523933 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891523933 - TCPClient: Player ale already exists, skipping
+1750891523933 - TCPClient: After adding other players, connected players count: 2
+1750891523933 - TCPClient: Connected players list: [gre, ale]
+1750891523933 - TCPClient: Created snapshot with 2 players in allPlayersData
+1750891523933 - TCPClient: Updated TUI from JSON snapshot with 2 players
+1750891523984 - TCPClient: Requesting snapshot after components update
+1750891523984 - TCPClient: Requested snapshot for gre
+1750891523984 - TCPClient: Received SNAPSHOT - Length: 473
+1750891523984 - TCPClient: Received game snapshot
+1750891523984 - TCPClient: parseAndApplySnapshot called with JSON length: 473
+1750891523984 - TCPClient: localGame=true, associatedPlayer=true
+1750891523984 - TCPClient: Set numPlayers to 2
+1750891524035 - TCPClient: Clearing players before adding new ones from JSON
+1750891524035 - TCPClient: Added current player gre to localGame
+1750891524035 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891524035 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891524035 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891524035 - TCPClient: Successfully added player ale to localGame. Total players: 2
+1750891524035 - TCPClient: After adding all players, connected players count: 2
+1750891524035 - TCPClient: Connected players list: [gre, ale]
+1750891524035 - TCPClient: Updating localGame from JSON
+1750891524035 - TCPClient: Before adding other players, connected players count: 2
+1750891524035 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891524035 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891524035 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891524035 - TCPClient: Player ale already exists, skipping
+1750891524035 - TCPClient: After adding other players, connected players count: 2
+1750891524035 - TCPClient: Connected players list: [gre, ale]
+1750891524035 - TCPClient: Created snapshot with 2 players in allPlayersData
+1750891524035 - TCPClient: Updated TUI from JSON snapshot with 2 players
+1750891524086 - TCPClient: Requesting snapshot after components update
+1750891524086 - TCPClient: Requested snapshot for gre
+1750891524086 - TCPClient: Received SNAPSHOT - Length: 473
+1750891524086 - TCPClient: Received game snapshot
+1750891524086 - TCPClient: parseAndApplySnapshot called with JSON length: 473
+1750891524086 - TCPClient: localGame=true, associatedPlayer=true
+1750891524086 - TCPClient: Set numPlayers to 2
+1750891524137 - TCPClient: Clearing players before adding new ones from JSON
+1750891524137 - TCPClient: Added current player gre to localGame
+1750891524137 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891524137 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891524137 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891524137 - TCPClient: Successfully added player ale to localGame. Total players: 2
+1750891524137 - TCPClient: After adding all players, connected players count: 2
+1750891524137 - TCPClient: Connected players list: [gre, ale]
+1750891524137 - TCPClient: Updating localGame from JSON
+1750891524137 - TCPClient: Before adding other players, connected players count: 2
+1750891524137 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891524137 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891524137 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891524137 - TCPClient: Player ale already exists, skipping
+1750891524137 - TCPClient: After adding other players, connected players count: 2
+1750891524137 - TCPClient: Connected players list: [gre, ale]
+1750891524137 - TCPClient: Created snapshot with 2 players in allPlayersData
+1750891524137 - TCPClient: Updated TUI from JSON snapshot with 2 players
+1750891524137 - TCPClient: Received SNAPSHOT - Length: 473
+1750891524137 - TCPClient: Received game snapshot
+1750891524137 - TCPClient: parseAndApplySnapshot called with JSON length: 473
+1750891524137 - TCPClient: localGame=true, associatedPlayer=true
+1750891524137 - TCPClient: Set numPlayers to 2
+1750891524188 - TCPClient: Clearing players before adding new ones from JSON
+1750891524188 - TCPClient: Added current player gre to localGame
+1750891524188 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891524188 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891524188 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891524188 - TCPClient: Successfully added player ale to localGame. Total players: 2
+1750891524188 - TCPClient: After adding all players, connected players count: 2
+1750891524188 - TCPClient: Connected players list: [gre, ale]
+1750891524188 - TCPClient: Updating localGame from JSON
+1750891524188 - TCPClient: Before adding other players, connected players count: 2
+1750891524189 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891524189 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891524189 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891524189 - TCPClient: Player ale already exists, skipping
+1750891524189 - TCPClient: After adding other players, connected players count: 2
+1750891524189 - TCPClient: Connected players list: [gre, ale]
+1750891524189 - TCPClient: Created snapshot with 2 players in allPlayersData
+1750891524189 - TCPClient: Updated TUI from JSON snapshot with 2 players
+1750891524189 - TCPClient: Received SNAPSHOT - Length: 473
+1750891524189 - TCPClient: Received game snapshot
+1750891524189 - TCPClient: parseAndApplySnapshot called with JSON length: 473
+1750891524189 - TCPClient: localGame=true, associatedPlayer=true
+1750891524189 - TCPClient: Set numPlayers to 2
+1750891524248 - TCPClient: Clearing players before adding new ones from JSON
+1750891524248 - TCPClient: Added current player gre to localGame
+1750891524248 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891524248 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891524248 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891524248 - TCPClient: Successfully added player ale to localGame. Total players: 2
+1750891524248 - TCPClient: After adding all players, connected players count: 2
+1750891524248 - TCPClient: Connected players list: [gre, ale]
+1750891524248 - TCPClient: Updating localGame from JSON
+1750891524248 - TCPClient: Before adding other players, connected players count: 2
+1750891524248 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891524248 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891524248 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891524248 - TCPClient: Player ale already exists, skipping
+1750891524248 - TCPClient: After adding other players, connected players count: 2
+1750891524248 - TCPClient: Connected players list: [gre, ale]
+1750891524248 - TCPClient: Created snapshot with 2 players in allPlayersData
+1750891524248 - TCPClient: Updated TUI from JSON snapshot with 2 players
+1750891524248 - TCPClient: Received SNAPSHOT - Length: 473
+1750891524248 - TCPClient: Received game snapshot
+1750891524248 - TCPClient: parseAndApplySnapshot called with JSON length: 473
+1750891524248 - TCPClient: localGame=true, associatedPlayer=true
+1750891524248 - TCPClient: Set numPlayers to 2
+1750891524300 - TCPClient: Clearing players before adding new ones from JSON
+1750891524300 - TCPClient: Added current player gre to localGame
+1750891524300 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891524300 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891524300 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891524300 - TCPClient: Successfully added player ale to localGame. Total players: 2
+1750891524300 - TCPClient: After adding all players, connected players count: 2
+1750891524300 - TCPClient: Connected players list: [gre, ale]
+1750891524300 - TCPClient: Updating localGame from JSON
+1750891524300 - TCPClient: Before adding other players, connected players count: 2
+1750891524300 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891524300 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891524300 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891524300 - TCPClient: Player ale already exists, skipping
+1750891524300 - TCPClient: After adding other players, connected players count: 2
+1750891524301 - TCPClient: Connected players list: [gre, ale]
+1750891524301 - TCPClient: Created snapshot with 2 players in allPlayersData
+1750891524301 - TCPClient: Updated TUI from JSON snapshot with 2 players
+1750891524301 - TCPClient: Received SNAPSHOT - Length: 473
+1750891524301 - TCPClient: Received game snapshot
+1750891524301 - TCPClient: parseAndApplySnapshot called with JSON length: 473
+1750891524301 - TCPClient: localGame=true, associatedPlayer=true
+1750891524301 - TCPClient: Set numPlayers to 2
+1750891524351 - TCPClient: Clearing players before adding new ones from JSON
+1750891524351 - TCPClient: Added current player gre to localGame
+1750891524351 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891524351 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891524351 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891524351 - TCPClient: Successfully added player ale to localGame. Total players: 2
+1750891524351 - TCPClient: After adding all players, connected players count: 2
+1750891524351 - TCPClient: Connected players list: [gre, ale]
+1750891524351 - TCPClient: Updating localGame from JSON
+1750891524351 - TCPClient: Before adding other players, connected players count: 2
+1750891524351 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891524351 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891524351 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891524351 - TCPClient: Player ale already exists, skipping
+1750891524351 - TCPClient: After adding other players, connected players count: 2
+1750891524352 - TCPClient: Connected players list: [gre, ale]
+1750891524352 - TCPClient: Created snapshot with 2 players in allPlayersData
+1750891524352 - TCPClient: Updated TUI from JSON snapshot with 2 players
+1750891524352 - TCPClient: Received SNAPSHOT - Length: 473
+1750891524352 - TCPClient: Received game snapshot
+1750891524352 - TCPClient: parseAndApplySnapshot called with JSON length: 473
+1750891524352 - TCPClient: localGame=true, associatedPlayer=true
+1750891524352 - TCPClient: Set numPlayers to 2
+1750891524404 - TCPClient: Clearing players before adding new ones from JSON
+1750891524404 - TCPClient: Added current player gre to localGame
+1750891524404 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891524404 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891524404 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891524404 - TCPClient: Successfully added player ale to localGame. Total players: 2
+1750891524404 - TCPClient: After adding all players, connected players count: 2
+1750891524404 - TCPClient: Connected players list: [gre, ale]
+1750891524404 - TCPClient: Updating localGame from JSON
+1750891524404 - TCPClient: Before adding other players, connected players count: 2
+1750891524404 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891524404 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891524404 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891524405 - TCPClient: Player ale already exists, skipping
+1750891524405 - TCPClient: After adding other players, connected players count: 2
+1750891524405 - TCPClient: Connected players list: [gre, ale]
+1750891524405 - TCPClient: Created snapshot with 2 players in allPlayersData
+1750891524405 - TCPClient: Updated TUI from JSON snapshot with 2 players
+1750891524405 - TCPClient: Received SNAPSHOT - Length: 473
+1750891524405 - TCPClient: Received game snapshot
+1750891524405 - TCPClient: parseAndApplySnapshot called with JSON length: 473
+1750891524405 - TCPClient: localGame=true, associatedPlayer=true
+1750891524405 - TCPClient: Set numPlayers to 2
+1750891524456 - TCPClient: Clearing players before adding new ones from JSON
+1750891524456 - TCPClient: Added current player gre to localGame
+1750891524456 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891524456 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891524456 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891524456 - TCPClient: Successfully added player ale to localGame. Total players: 2
+1750891524456 - TCPClient: After adding all players, connected players count: 2
+1750891524456 - TCPClient: Connected players list: [gre, ale]
+1750891524456 - TCPClient: Updating localGame from JSON
+1750891524456 - TCPClient: Before adding other players, connected players count: 2
+1750891524456 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891524456 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891524456 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891524457 - TCPClient: Player ale already exists, skipping
+1750891524457 - TCPClient: After adding other players, connected players count: 2
+1750891524457 - TCPClient: Connected players list: [gre, ale]
+1750891524457 - TCPClient: Created snapshot with 2 players in allPlayersData
+1750891524457 - TCPClient: Updated TUI from JSON snapshot with 2 players
+1750891530461 - TCPClient: Received GAME_STATE: Declare Cannon Power Slavers
+1750891530461 - TCPClient: Context ready? localGame=true, associatedPlayer=true, gameContextSet=true
+1750891530461 - TCPClient: Context ready, applying state: Declare Cannon Power Slavers
+1750891530513 - TCPClient: Requesting snapshot after game state change
+1750891530514 - TCPClient: Requested snapshot for gre
+1750891530514 - TCPClient: TUI updated, current state: Declare Cannon Power Slavers
+1750891530515 - TCPClient: Received SNAPSHOT - Length: 492
+1750891530515 - TCPClient: Received game snapshot
+1750891530515 - TCPClient: parseAndApplySnapshot called with JSON length: 492
+1750891530515 - TCPClient: localGame=true, associatedPlayer=true
+1750891530515 - TCPClient: Set numPlayers to 2
+1750891530515 - TCPClient: Clearing players before adding new ones from JSON
+1750891530515 - TCPClient: Added current player gre to localGame
+1750891530515 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891530515 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891530515 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891530515 - TCPClient: Successfully added player ale to localGame. Total players: 2
+1750891530515 - TCPClient: After adding all players, connected players count: 2
+1750891530515 - TCPClient: Connected players list: [gre, ale]
+1750891530516 - TCPClient: Updating localGame from JSON
+1750891530516 - TCPClient: Before adding other players, connected players count: 2
+1750891530516 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891530516 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891530516 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891530516 - TCPClient: Player ale already exists, skipping
+1750891530516 - TCPClient: After adding other players, connected players count: 2
+1750891530516 - TCPClient: Connected players list: [gre, ale]
+1750891530516 - TCPClient: Created snapshot with 2 players in allPlayersData
+1750891530516 - TCPClient: Updated TUI from JSON snapshot with 2 players
+1750891530566 - TCPClient: Received SNAPSHOT - Length: 492
+1750891530566 - TCPClient: Received game snapshot
+1750891530566 - TCPClient: parseAndApplySnapshot called with JSON length: 492
+1750891530566 - TCPClient: localGame=true, associatedPlayer=true
+1750891530566 - TCPClient: Set numPlayers to 2
+1750891530566 - TCPClient: Clearing players before adding new ones from JSON
+1750891530566 - TCPClient: Added current player gre to localGame
+1750891530566 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891530566 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891530567 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891530567 - TCPClient: Successfully added player ale to localGame. Total players: 2
+1750891530567 - TCPClient: After adding all players, connected players count: 2
+1750891530567 - TCPClient: Connected players list: [gre, ale]
+1750891530567 - TCPClient: Updating localGame from JSON
+1750891530567 - TCPClient: Before adding other players, connected players count: 2
+1750891530567 - TCPClient: otherPlayersStr from JSON: [{"nickname":"ale","color":"red"}]
+1750891530567 - TCPClient: playersContent: {"nickname":"ale","color":"red"}
+1750891530567 - TCPClient: Adding player from JSON: {"nickname":"ale","color":"red"}
+1750891530567 - TCPClient: Player ale already exists, skipping
+1750891530567 - TCPClient: After adding other players, connected players count: 2
+1750891530567 - TCPClient: Connected players list: [gre, ale]
+1750891530567 - TCPClient: Created snapshot with 2 players in allPlayersData
+1750891530567 - TCPClient: Updated TUI from JSON snapshot with 2 players

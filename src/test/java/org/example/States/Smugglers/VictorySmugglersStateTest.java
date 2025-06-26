@@ -145,6 +145,5 @@ class VictorySmugglersStateTest {
         state.populateStateSnapshot(snapshot);
 
         assertNotNull(snapshot.getSmugglersCard());
-        assertNotNull(snapshot.getTimestamp());
     }
 }

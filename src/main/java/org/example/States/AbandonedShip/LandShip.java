@@ -2,7 +2,9 @@ package org.example.States.AbandonedShip;
 
 import java.awt.Color;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.example.AdventureCard.AbandonedShip;
 import org.example.AdventureCard.AdventureCard;
@@ -14,6 +16,9 @@ import org.example.Components.DoubleEngine;
 import org.example.Game;
 import org.example.Network.DTO.AdventureCardData;
 import org.example.Network.DTO.AdventureCardDataFactory;
+import org.example.Network.DTO.GameStateSnapshot;
+import org.example.Network.DTO.PlayerShipData;
+import org.example.Player;
 import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Player;
 
@@ -39,7 +44,11 @@ public class LandShip extends AbandonedShipState {
 
     @Override
     public void populateStateSnapshot(GameStateSnapshot snapshot) {
+        long startTime = System.currentTimeMillis();
         try {
+            snapshot.setStateName(stateToString());
+            snapshot.setTimestamp(startTime);
+
             if (card != null) {
                 AdventureCardData cardData = AdventureCardDataFactory.createAdventureCardData(card);
                 snapshot.setAbandonedShipCard(cardData);
@@ -56,15 +65,28 @@ public class LandShip extends AbandonedShipState {
             } else {
                 snapshot.setCurrentPlayer(null);
             }
+            snapshot.setRanking(game.getRanking());
+
+            // Aggiungo i dati di tutti i giocatori per la vista TUI
+            Map<String, PlayerShipData> allPlayersData = new HashMap<>();
+            for (Player player : game.getPlayers()) {
+                PlayerShipData playerData = convertPlayerToShipData(player);
+                allPlayersData.put(player.getNickname(), playerData);
+            }
+            snapshot.setAllPlayersData(allPlayersData);
+
+            System.out.println("SERVER: LandShip snapshot populated");
         } catch (Exception e) {
-            System.err.println("Error populating LandShip snapshot: " + e.getMessage());
+            System.err.println("Errore nel popolare LandShip snapshot: " + e.getMessage());
+            e.printStackTrace();
         }
     }
+
 
     @Override
     public void ready(Player player) {
         System.out.println("[SERVER] LandShip.ready() called by " + player.getNickname());
-        
+
         if(passPlayer.contains(player)) {
             throw new IllegalArgumentException(player.getNickname() + ", you have already passed.");
         }
@@ -85,7 +107,7 @@ public class LandShip extends AbandonedShipState {
 
         // Notify listeners about the state change
         if (propertyChangeSupport != null) {
-            propertyChangeSupport.firePropertyChange("playerAction", null, 
+            propertyChangeSupport.firePropertyChange("playerAction", null,
                 new Object[]{player.getNickname(), "landShip", player.getNickname() + " landed on the abandoned ship"});
         }
 
@@ -95,7 +117,7 @@ public class LandShip extends AbandonedShipState {
     @Override
     public void pass(Player player) {
         System.out.println("[SERVER] LandShip.pass() called by " + player.getNickname());
-        
+
         int playerIndex = game.getPlayerIndex(player);
         if (game.getPlayerIndex(player) == playerWhoChoose) {
             throw new IllegalArgumentException(player.getNickname() + ", you have already chosen.");
@@ -123,7 +145,7 @@ public class LandShip extends AbandonedShipState {
 
         // Notify listeners about the state change
         if (propertyChangeSupport != null) {
-            propertyChangeSupport.firePropertyChange("playerAction", null, 
+            propertyChangeSupport.firePropertyChange("playerAction", null,
                 new Object[]{player.getNickname(), "passLanding", player.getNickname() + " passed on landing"});
         }
 

@@ -3,7 +3,9 @@ package org.example.States.Smugglers;
 import java.awt.Color;
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.example.AdventureCard.AdventureCard;
 import org.example.AdventureCard.Smugglers;
@@ -16,6 +18,7 @@ import org.example.Game;
 import org.example.Network.DTO.AdventureCardData;
 import org.example.Network.DTO.AdventureCardDataFactory;
 import org.example.Network.DTO.GameStateSnapshot;
+import org.example.Network.DTO.PlayerShipData;
 import org.example.Player;
 
 public class ChooseToAttackState extends SmugglersState {
@@ -85,7 +88,23 @@ public class ChooseToAttackState extends SmugglersState {
             if (card != null) {
                 AdventureCardData cardData = AdventureCardDataFactory.createAdventureCardData(card);
                 snapshot.setSmugglersCard(cardData);
+                snapshot.setCurrentPlayer(game.getRanking().get(currentPlayer).getKey());
             }
+            
+            Player currentPlayerObj = getCurrentPlayerObject();
+            if (currentPlayerObj != null) {
+                snapshot.setCurrentPlayer(currentPlayerObj);
+            }
+            snapshot.setCurrentPlayerIndex(currentPlayer);
+            snapshot.setRanking(game.getRanking());
+
+            Map<String, PlayerShipData> allPlayersData = new HashMap<>();
+            for (Player player : game.getPlayers()) {
+                PlayerShipData playerData = convertPlayerToShipData(player);
+                allPlayersData.put(player.getNickname(), playerData);
+            }
+            snapshot.setAllPlayersData(allPlayersData);
+            
             System.out.println("SERVER: ChooseToAttackState snapshot populated");
         } catch (Exception e) {
             System.err.println("Errore nel popolare ChooseToAttackState snapshot: " + e.getMessage());

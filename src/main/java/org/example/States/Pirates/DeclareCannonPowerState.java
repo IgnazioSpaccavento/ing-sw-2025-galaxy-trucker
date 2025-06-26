@@ -21,6 +21,7 @@ import org.example.Game;
 import org.example.Network.DTO.AdventureCardData;
 import org.example.Network.DTO.AdventureCardDataFactory;
 import org.example.Network.DTO.GameStateSnapshot;
+import org.example.Network.DTO.PlayerShipData;
 import org.example.Player;
 
 public class DeclareCannonPowerState extends PiratesState{
@@ -199,6 +200,13 @@ public class DeclareCannonPowerState extends PiratesState{
             snapshot.setRanking(game.getRanking());
             snapshot.setCurrentPlayerIndex(currentPlayer);
             snapshot.setEnemyPower(cannonPowerEnemy);
+
+            Map<String, PlayerShipData> allPlayersData = new HashMap<>();
+            for (Player player : game.getPlayers()) {
+                PlayerShipData playerData = convertPlayerToShipData(player);
+                allPlayersData.put(player.getNickname(), playerData);
+            }
+            snapshot.setAllPlayersData(allPlayersData);
 
         } catch (Exception e) {
             System.err.println("Errore nel popolare DeclareCannonPowerState snapshot: " + e.getMessage());

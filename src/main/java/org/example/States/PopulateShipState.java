@@ -21,6 +21,7 @@ import org.example.GameState;
 import org.example.Network.DTO.Component.CabineData;
 import org.example.Network.DTO.Component.VitalSupportData;
 import org.example.Network.DTO.GameStateSnapshot;
+import org.example.Network.DTO.PlayerShipData;
 import org.example.Network.DTO.PopulateShipStateSnapshot;
 import org.example.Player;
 
@@ -317,6 +318,7 @@ public class PopulateShipState extends GameState {
     public void populateStateSnapshot(GameStateSnapshot snapshot) {
         long startTime = System.currentTimeMillis();
         try {
+            snapshot.setStateName(stateToString());
             snapshot.setTimestamp(startTime);
 
             PopulateShipStateSnapshot populateSnapshot = new PopulateShipStateSnapshot();
@@ -391,9 +393,16 @@ public class PopulateShipState extends GameState {
             populateSnapshot.setPendingCabinChanges(pendingChanges);
 
             snapshot.setPopulateShipStateSnapshot(populateSnapshot);
+            
+            // Aggiungo i dati di tutti i giocatori per la vista TUI
+            Map<String, PlayerShipData> allPlayersData = new HashMap<>();
+            for (Player player : game.getPlayers()) {
+                PlayerShipData playerData = convertPlayerToShipData(player);
+                allPlayersData.put(player.getNickname(), playerData);
+            }
+            snapshot.setAllPlayersData(allPlayersData);
 
-            long endTime = System.currentTimeMillis();
-
+            System.out.println("SERVER: PopulateShipState snapshot populated");
         } catch (Exception e) {
             System.err.println("Errore nel popolare PopulateShipStateSnapshot: " + e.getMessage());
             e.printStackTrace();

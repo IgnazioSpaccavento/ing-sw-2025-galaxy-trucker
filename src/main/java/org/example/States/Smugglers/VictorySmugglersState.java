@@ -3,7 +3,9 @@ package org.example.States.Smugglers;
 import java.awt.Color;
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.example.AdventureCard.AdventureCard;
 import org.example.AdventureCard.Smugglers;
@@ -16,6 +18,7 @@ import org.example.Game;
 import org.example.Network.DTO.AdventureCardData;
 import org.example.Network.DTO.AdventureCardDataFactory;
 import org.example.Network.DTO.GameStateSnapshot;
+import org.example.Network.DTO.PlayerShipData;
 import org.example.Player;
 
 public class VictorySmugglersState extends SmugglersState {
@@ -124,6 +127,9 @@ public class VictorySmugglersState extends SmugglersState {
                 System.out.println("[SERVER] Calling card.endCard() in VictorySmugglersState (fasi completate)");
                 card.endCard();
                 System.out.println("[SERVER] card.endCard() called, new state: " + game.getCurrState().stateToString());
+                System.out.println("[SERVER] Calling card.nextState() in VictorySmugglersState");
+                card.endCard();
+                System.out.println("[SERVER] card.nextState() called, new state: " + game.getCurrState().stateToString());
             });
 
             game.forceSnapshotUpdate(player.getNickname(), "finishVictory");
@@ -157,6 +163,15 @@ public class VictorySmugglersState extends SmugglersState {
             snapshot.setCurrentPlayerIndex(currentPlayer);
             snapshot.setLostDays(lostDays);
             snapshot.setCargoToAdd(cargoToAdd);
+
+            // Aggiungi dati di tutti i giocatori
+            Map<String, PlayerShipData> allPlayersData = new HashMap<>();
+            for (Player player : game.getPlayers()) {
+                PlayerShipData playerData = convertPlayerToShipData(player);
+                allPlayersData.put(player.getNickname(), playerData);
+            }
+            snapshot.setAllPlayersData(allPlayersData);
+
         } catch (Exception e) {
             System.err.println("Error populating VictorySmugglersState snapshot: " + e.getMessage());
         }

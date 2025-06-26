@@ -5,6 +5,7 @@ import java.beans.PropertyChangeSupport;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.example.AdventureCard.AdventureCard;
 import org.example.AdventureCard.OpenSpace;
@@ -173,6 +174,22 @@ public class ActivateEngineState extends OpenSpaceState{
             }
 
             snapshot.setEnginePowerMap(power);
+            
+            // Prepara la lista dei giocatori ready
+            List<String> readyPlayerNames = new ArrayList<>();
+            for (Player player : ready) {
+                readyPlayerNames.add(player.getNickname());
+            }
+            snapshot.setReadyPlayers(readyPlayerNames);
+            
+            // Converte la mappa delle potenze dei motori usando i nomi dei giocatori
+            HashMap<String, Integer> enginePowerByName = new HashMap<>();
+            for (Map.Entry<Player, Integer> entry : power.entrySet()) {
+                enginePowerByName.put(entry.getKey().getNickname(), entry.getValue());
+            }
+            snapshot.setEnginePowerByName(enginePowerByName);
+            
+            // Lista dei giocatori eliminati
             List<String> eliminated = new ArrayList<>();
             assert card != null;
             for(Player p : card.getEliminatedPlayers()){

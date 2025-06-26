@@ -3,7 +3,9 @@ package org.example.States.AbandonedStation;
 import java.awt.Color;
 import java.util.ArrayList;
 import java.util.Deque;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.example.AdventureCard.AbandonedStation;
 import org.example.AdventureCard.AdventureCard;
@@ -15,6 +17,7 @@ import org.example.Components.DoubleEngine;
 import org.example.Game;
 import org.example.Network.DTO.AdventureCardData;
 import org.example.Network.DTO.AdventureCardDataFactory;
+import org.example.Network.DTO.PlayerShipData;
 import org.example.Player;
 
 public class LandStation extends AbandonedStationState {
@@ -45,6 +48,7 @@ public class LandStation extends AbandonedStationState {
     public void populateStateSnapshot(org.example.Network.DTO.GameStateSnapshot snapshot) {
         long startTime = System.currentTimeMillis();
         try {
+            snapshot.setStateName(stateToString());
             snapshot.setTimestamp(startTime);
 
             if (card != null) {
@@ -60,8 +64,19 @@ public class LandStation extends AbandonedStationState {
             snapshot.setRanking(game.getRanking());
             snapshot.setLandingPlayer(getLandingPlayer());
             snapshot.setEnoughAstroPlayers(enoughAstroNicknames.stream().toList());
+            
+            // Aggiungo i dati di tutti i giocatori per la vista TUI
+            Map<String, PlayerShipData> allPlayersData = new HashMap<>();
+            for (Player player : game.getPlayers()) {
+                PlayerShipData playerData = convertPlayerToShipData(player);
+                allPlayersData.put(player.getNickname(), playerData);
+            }
+            snapshot.setAllPlayersData(allPlayersData);
+
+            System.out.println("SERVER: LandStation snapshot populated");
         } catch (Exception e) {
-            System.err.println("Error populating LandStation state: " + e.getMessage());
+            System.err.println("Errore nel popolare LandStation snapshot: " + e.getMessage());
+            e.printStackTrace();
         }
     }
 

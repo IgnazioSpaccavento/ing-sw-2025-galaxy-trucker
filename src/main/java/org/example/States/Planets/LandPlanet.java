@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.Deque;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.example.AdventureCard.AdventureCard;
 import org.example.AdventureCard.Planets;
@@ -16,6 +17,7 @@ import org.example.Components.DoubleEngine;
 import org.example.Game;
 import org.example.Network.DTO.AdventureCardData;
 import org.example.Network.DTO.AdventureCardDataFactory;
+import org.example.Network.DTO.PlayerShipData;
 import org.example.Player;
 
 public class LandPlanet extends PlanetsState {
@@ -33,7 +35,7 @@ public class LandPlanet extends PlanetsState {
     @Override
     public void choosePlanet(Player player, int indexOfPlanet) {
         System.out.println("[SERVER] LandPlanet.choosePlanet called for player: " + player.getNickname() + ", planet: " + indexOfPlanet);
-        
+
         if(!allowedToChoose(player, currentPlayer)){
             throw new IllegalArgumentException(player.getNickname() + " is not your turn.");
         }
@@ -51,7 +53,7 @@ public class LandPlanet extends PlanetsState {
 
             game.fireTuiMessage(player.getNickname() + " selected Planet " + indexOfPlanet + " for landing");
             game.notifyAllViews("playerAction", player.getNickname(), "choosePlanet", "Planet " + indexOfPlanet + " selected");
-            
+
             System.out.println("[SERVER] LandPlanet: Player " + player.getNickname() + " chose planet " + indexOfPlanet);
             propertyChangeSupport.firePropertyChange("planetChoice", null, player.getNickname() + ":" + indexOfPlanet);
         });
@@ -62,7 +64,7 @@ public class LandPlanet extends PlanetsState {
     @Override
     public void ready(Player player) {
         System.out.println("[SERVER] LandPlanet.ready called for player: " + player.getNickname());
-        
+
         if(passPlayer.contains(player)) {
             throw new IllegalArgumentException(player.getNickname() + " has already passed.");
         }
@@ -99,7 +101,7 @@ public class LandPlanet extends PlanetsState {
     @Override
     public void pass(Player player) {
         System.out.println("[SERVER] LandPlanet.pass called for player: " + player.getNickname());
-        
+
         int playerIndex = game.getPlayerIndex(player);
 
         if(playerIndex < currentPlayer) {
@@ -161,6 +163,7 @@ public class LandPlanet extends PlanetsState {
     public void populateStateSnapshot(org.example.Network.DTO.GameStateSnapshot snapshot) {
         long startTime = System.currentTimeMillis();
         try {
+            snapshot.setStateName(stateToString());
             snapshot.setTimestamp(startTime);
 
             if (card != null) {
@@ -169,10 +172,20 @@ public class LandPlanet extends PlanetsState {
             }
 
             snapshot.setCurrentPlayer(game.getRanking().get(currentPlayer).getKey());
+            snapshot.setRanking(game.getRanking());
+            snapshot.setChoices(choices);
 
+            Map<String, PlayerShipData> allPlayersData = new HashMap<>();
+            for (Player player : game.getPlayers()) {
+                PlayerShipData playerData = convertPlayerToShipData(player);
+                allPlayersData.put(player.getNickname(), playerData);
+            }
+            snapshot.setAllPlayersData(allPlayersData);
 
+            System.out.println("SERVER: LandPlanet snapshot populated");
         } catch (Exception e) {
-            System.err.println("Error populating LandStation state: " + e.getMessage());
+            System.err.println("Errore nel popolare LandPlanet snapshot: " + e.getMessage());
+            e.printStackTrace();
         }
     }
 

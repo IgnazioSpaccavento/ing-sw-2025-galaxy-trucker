@@ -5,7 +5,9 @@ import java.awt.Point;
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.example.AdventureCard.AdventureCard;
 import org.example.AdventureCard.Smugglers;
@@ -21,6 +23,7 @@ import org.example.Game;
 import org.example.Network.DTO.AdventureCardData;
 import org.example.Network.DTO.AdventureCardDataFactory;
 import org.example.Network.DTO.GameStateSnapshot;
+import org.example.Network.DTO.PlayerShipData;
 import org.example.Player;
 
 public class DeclareCannonPowerState extends SmugglersState {
@@ -232,6 +235,18 @@ public class DeclareCannonPowerState extends SmugglersState {
             snapshot.setCurrentPlayer(game.getRanking().get(currentPlayer).getKey());
             snapshot.setRanking(game.getRanking());
             snapshot.setCurrentPlayerIndex(currentPlayer);
+            snapshot.setEnemyPower(cannonPowerEnemy);
+            snapshot.setNeededBatteries(cannons.size());
+            snapshot.setBatteryMap(batteries);
+
+            // Aggiungo i dati di tutti i giocatori per la vista TUI
+            Map<String, PlayerShipData> allPlayersData = new HashMap<>();
+            for (Player player : game.getPlayers()) {
+                PlayerShipData playerData = convertPlayerToShipData(player);
+                allPlayersData.put(player.getNickname(), playerData);
+            }
+            snapshot.setAllPlayersData(allPlayersData);
+
             System.out.println("SERVER: DeclareCannonPowerState snapshot populated");
         } catch (Exception e) {
             System.err.println("Errore nel popolare DeclareCannonPowerState snapshot: " + e.getMessage());

@@ -3,7 +3,9 @@ package org.example.States.MeteorSwarm;
 import java.awt.Color;
 import java.awt.Point;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.example.AdventureCard.AdventureCard;
 import org.example.AdventureCard.MeteorSwarm;
@@ -21,6 +23,7 @@ import org.example.Game;
 import org.example.Network.DTO.AdventureCardData;
 import org.example.Network.DTO.AdventureCardDataFactory;
 import org.example.Network.DTO.GameStateSnapshot;
+import org.example.Network.DTO.PlayerShipData;
 import org.example.Player;
 import org.example.Ship.Ship;
 
@@ -386,6 +389,7 @@ public class DefendSmallMeteor extends MeteorSwarmState {
 
     @Override
     public void populateStateSnapshot(GameStateSnapshot snapshot) {
+        snapshot.setStateName(stateToString());
         try {
             if (card != null) {
                 AdventureCardData cardData = AdventureCardDataFactory.createAdventureCardData(card);
@@ -405,6 +409,15 @@ public class DefendSmallMeteor extends MeteorSwarmState {
                 readyPlayerNames.add(game.getRanking().get(i).getKey().getNickname());
             }
             snapshot.setReadyPlayers(readyPlayerNames);
+            
+            // Aggiungi dati di tutti i giocatori
+            Map<String, PlayerShipData> allPlayersData = new HashMap<>();
+            for (Player player : game.getPlayers()) {
+                PlayerShipData playerData = convertPlayerToShipData(player);
+                allPlayersData.put(player.getNickname(), playerData);
+            }
+            snapshot.setAllPlayersData(allPlayersData);
+            
         } catch (Exception e) {
             System.err.println("Error populating DefendSmallMeteor snapshot: " + e.getMessage());
             e.printStackTrace();
