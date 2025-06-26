@@ -1,24 +1,33 @@
 package org.example.States.MeteorSwarm;
-import org.example.*;
-import org.example.Components.BatteryComponent;
-import org.example.Components.Component;
-import org.example.DataStructures.MutablePair;
-import org.example.Ship.Ship;
-
-import java.awt.*;
+import java.awt.Point;
+import java.beans.PropertyChangeSupport;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
-
+import org.example.Components.BatteryComponent;
+import org.example.Components.Component;
+import org.example.DataStructures.MutablePair;
+import org.example.Game;
+import org.example.GameState;
+import org.example.Player;
+import org.example.Ship.Ship;
 
 public abstract class MeteorSwarmState extends GameState {
     private List<Integer> defended = new ArrayList<>();
     private List<Integer> ready = new ArrayList<>();
     private List<MutablePair<Player, BatteryComponent>> usedComponent;
     private Point diceResult;
+    protected PropertyChangeSupport propertyChangeSupport;
 
-    public MeteorSwarmState(Game game){super(game);}
+    public MeteorSwarmState(Game game){
+        super(game);
+        this.propertyChangeSupport = new PropertyChangeSupport(this);
+    }
+
+    public PropertyChangeSupport getPropertyChangeSupport() {
+        return propertyChangeSupport;
+    }
 
     public boolean allReady(){
         for(int i = 0; i < getReadySize(); i++)

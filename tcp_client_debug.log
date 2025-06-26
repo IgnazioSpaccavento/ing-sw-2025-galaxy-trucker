@@ -4833,3 +4833,62 @@
 1750693330503 - TCPClient: Added 5 uncovered components to snapshot
 1750693330503 - TCPClient: Components count from JSON: 153
 1750693330503 - TCPClient: Updated TUI from JSON snapshot with 2 players
+=== TCP Client started ===
+1750892341023 - TCPClient: Added current player gre to localGame during setup
+1750892341027 - TCPClient: Created immediate snapshot with 1 players during setup
+1750892341143 - TCPClient: Added current player gre to localGame immediately after association
+1750892341143 - TCPClient: Created immediate snapshot with 1 players for view update
+1750892341143 - TCPClient: Received GAME_STATE: No Action
+1750892341144 - TCPClient: Context ready? localGame=true, associatedPlayer=true, gameContextSet=true
+1750892341144 - TCPClient: Context ready, applying state: No Action
+1750892341199 - TCPClient: Requesting snapshot after game state change
+1750892341199 - TCPClient: TUI updated, current state: No Action
+=== TCP Client started ===
+1750892363558 - TCPClient: Added current player a to localGame during setup
+1750892363561 - TCPClient: Created immediate snapshot with 1 players during setup
+1750892363593 - Processing playerJoined for: a
+1750892363593 - Current localGame connected players: 1
+1750892363593 - TCPClient: Requesting snapshot after player joined
+1750892363593 - Created manual snapshot with 1 players: [gre]
+1750892363593 - Updated TUI with manual snapshot
+1750892363675 - TCPClient: Added current player a to localGame immediately after association
+1750892363676 - TCPClient: Created immediate snapshot with 1 players for view update
+1750892363676 - TCPClient: Received GAME_STATE: No Action
+1750892363677 - TCPClient: Context ready? localGame=true, associatedPlayer=true, gameContextSet=true
+1750892363677 - TCPClient: Context ready, applying state: No Action
+1750892363732 - TCPClient: Requesting snapshot after game state change
+1750892363732 - TCPClient: TUI updated, current state: No Action
+1750892366724 - TCPClient: Received GAME_STATE: Ship Building
+1750892366725 - TCPClient: Context ready? localGame=true, associatedPlayer=true, gameContextSet=true
+1750892366725 - TCPClient: Context ready, applying state: Ship Building
+1750892366725 - TCPClient: Received GAME_STATE: Ship Building
+1750892366725 - TCPClient: Context ready? localGame=true, associatedPlayer=true, gameContextSet=true
+1750892366725 - TCPClient: Context ready, applying state: Ship Building
+1750892366778 - TCPClient: Requesting snapshot after game state change
+1750892366779 - TCPClient: TUI updated, current state: Ship Building
+1750892366780 - TCPClient: Requesting snapshot after game state change
+1750892366780 - TCPClient: TUI updated, current state: Ship Building
+1750892371326 - TCPClient: Requesting snapshot after critical action: takeComponent
+1750892371378 - TCPClient: Requesting snapshot after critical action: takeComponent
+1750892371380 - TCPClient: Requesting snapshot after ship update
+1750892371432 - TCPClient: Requesting snapshot after ship update
+1750892371487 - TCPClient: Requesting snapshot after components update
+1750892371541 - TCPClient: Requesting snapshot after components update
+1750892371593 - TCPClient: Requesting snapshot after ship update
+1750892371644 - TCPClient: Requesting snapshot after ship update
+1750892371644 - TCPClient: Requesting snapshot after components update
+1750892371695 - TCPClient: Requesting snapshot after components update
+1750892371699 - TCPClient: Requesting snapshot after components update
+1750892371754 - TCPClient: Requesting snapshot after components update
+1750892379238 - TCPClient: Requesting snapshot after critical action: takeComponent
+1750892379293 - TCPClient: Requesting snapshot after ship update
+1750892379293 - TCPClient: Requesting snapshot after critical action: takeComponent
+1750892379349 - TCPClient: Requesting snapshot after ship update
+1750892379404 - TCPClient: Requesting snapshot after components update
+1750892379459 - TCPClient: Requesting snapshot after components update
+1750892379514 - TCPClient: Requesting snapshot after ship update
+1750892379569 - TCPClient: Requesting snapshot after components update
+1750892379569 - TCPClient: Requesting snapshot after ship update
+1750892379624 - TCPClient: Requesting snapshot after components update
+1750892379624 - TCPClient: Requesting snapshot after components update
+1750892379677 - TCPClient: Requesting snapshot after components update

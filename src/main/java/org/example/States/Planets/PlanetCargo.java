@@ -18,8 +18,8 @@ import org.example.Components.DoubleEngine;
 import org.example.DataStructures.MutablePair;
 import org.example.Game;
 import org.example.Network.DTO.AdventureCardData;
-import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Network.DTO.AdventureCardDataFactory;
+import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Player;
 import org.example.States.DrawCardState;
 
@@ -34,6 +34,8 @@ public class PlanetCargo extends PlanetsState{
 
     @Override
     public void addCargo(Player player, Color color, CargoHold cargoHold) {
+        System.out.println("[SERVER] PlanetCargo.addCargo called for player: " + player.getNickname() + ", color: " + color + ", cargoHold: " + cargoHold);
+        
         List<MutablePair<Component, Point>> cargoInShip = player.getShip().getComponentType(CargoHold.class);
 
         boolean cargoHoldPresent = cargoInShip.stream()
@@ -69,6 +71,9 @@ public class PlanetCargo extends PlanetsState{
             game.fireTuiMessage(player.getNickname() + " added " + getColorName(color) + " cargo to cargo hold");
             game.notifyAllViews("playerAction", player.getNickname(), "addCargo",
                     "Added " + getColorName(color) + " cargo");
+            
+            System.out.println("[SERVER] PlanetCargo: Player " + player.getNickname() + " added " + getColorName(color) + " cargo");
+            propertyChangeSupport.firePropertyChange("cargoAdded", null, player.getNickname() + ":" + getColorName(color));
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "addCargo");
@@ -77,6 +82,8 @@ public class PlanetCargo extends PlanetsState{
 
     @Override
     public void removeCargo(Player player, Color color, CargoHold cargoHold) {
+        System.out.println("[SERVER] PlanetCargo.removeCargo called for player: " + player.getNickname() + ", color: " + color + ", cargoHold: " + cargoHold);
+        
         if(!cargoHold.getCargo().contains(color)){
             throw new IllegalArgumentException(player.getNickname() + ", you don't have " + color + " cargo in that cargo hold.");
         }
@@ -91,6 +98,9 @@ public class PlanetCargo extends PlanetsState{
             game.fireTuiMessage(player.getNickname() + " removed " + getColorName(color) + " cargo from cargo hold");
             game.notifyAllViews("playerAction", player.getNickname(), "removeCargo",
                     "Removed " + getColorName(color) + " cargo");
+            
+            System.out.println("[SERVER] PlanetCargo: Player " + player.getNickname() + " removed " + getColorName(color) + " cargo");
+            propertyChangeSupport.firePropertyChange("cargoRemoved", null, player.getNickname() + ":" + getColorName(color));
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "removeCargo");
@@ -102,6 +112,8 @@ public class PlanetCargo extends PlanetsState{
 
     @Override
     public void ready(Player player) {
+        System.out.println("[SERVER] PlanetCargo.ready called for player: " + player.getNickname());
+        
         if(readyPlayer.contains(player)){
             throw new IllegalArgumentException(player.getNickname() + " you have already press ready.");
         }
@@ -112,7 +124,13 @@ public class PlanetCargo extends PlanetsState{
             game.notifyAllViews("playerAction", player.getNickname(), "readyPlanetCargo",
                     player.getNickname() + " is ready");
 
+            System.out.println("[SERVER] PlanetCargo: Player " + player.getNickname() + " is ready to leave planet");
+            propertyChangeSupport.firePropertyChange("playerReady", null, player.getNickname());
+
             if (readyPlayer.size() == choices.size()) {
+                System.out.println("[SERVER] PlanetCargo: All players ready! Moving to next phase with " + card.getLostDays() + " days lost");
+                propertyChangeSupport.firePropertyChange("stateTransition", "PlanetCargo", "DrawCardState");
+                
                 for (int i = readyPlayer.size() - 1; i >= 0; i--) {
                     game.stepBack(readyPlayer.get(i), card.getLostDays());
                 }

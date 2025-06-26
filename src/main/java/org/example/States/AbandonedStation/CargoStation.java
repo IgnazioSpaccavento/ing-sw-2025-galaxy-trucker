@@ -32,8 +32,12 @@ public class CargoStation extends AbandonedStationState {
 
     @Override
     public void ready(Player player) {
+        System.out.println("[SERVER] CargoStation.ready() called by " + player.getNickname());
+        
         if(!allowedToChoose(player, card.getCurrentLandingPlayer()))
             throw new IllegalStateException("Not your turn!");
+
+        System.out.println("[SERVER] CargoStation.ready() - player " + player.getNickname() + " is finishing cargo management");
 
         game.processPlayerAction(player.getNickname(), "finishCargoManagement", () -> {
             setLandingPlayer(-1);
@@ -43,6 +47,9 @@ public class CargoStation extends AbandonedStationState {
             game.notifyAllViews("playerAction", player.getNickname(), "finishCargoManagement",
                     player.getNickname() + " finished cargo management, lost " + card.getLostDays() + " days");
 
+            // Notify GUI listeners
+            propertyChangeSupport.firePropertyChange("stateChanged", null, "finishCargoManagement");
+
             card.nextState();
         });
 
@@ -51,6 +58,8 @@ public class CargoStation extends AbandonedStationState {
 
     @Override
     public void addCargo(Player player, Color color, CargoHold cargoHold) {
+        System.out.println("[SERVER] CargoStation.addCargo() called by " + player.getNickname() + " for color " + getColorName(color));
+        
         if(!allowedToChoose(player, getLandingPlayer()))
             throw new IllegalStateException("Not your turn!");
 
@@ -64,6 +73,8 @@ public class CargoStation extends AbandonedStationState {
             throw new IllegalArgumentException(player.getNickname() + ", you didn't select a correct color");
         }
 
+        System.out.println("[SERVER] CargoStation.addCargo() - player " + player.getNickname() + " is adding " + getColorName(color) + " cargo");
+
         game.processPlayerAction(player.getNickname(), "addCargo", () -> {
             cargoHold.addCargo(color);
             availableCargos.remove(color);
@@ -72,6 +83,9 @@ public class CargoStation extends AbandonedStationState {
             game.fireTuiMessage(player.getNickname() + " added " + colorName + " cargo to cargo hold!");
             game.notifyAllViews("playerAction", player.getNickname(), "addCargo",
                     player.getNickname() + " added " + colorName + " cargo");
+
+            // Notify GUI listeners
+            propertyChangeSupport.firePropertyChange("cargoAdded", null, color);
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "addCargo");
@@ -79,12 +93,16 @@ public class CargoStation extends AbandonedStationState {
 
     @Override
     public void removeCargo(Player player, Color color, CargoHold cargoHold) {
+        System.out.println("[SERVER] CargoStation.removeCargo() called by " + player.getNickname() + " for color " + getColorName(color));
+        
         if(!allowedToChoose(player, getLandingPlayer())) {
             throw new IllegalStateException("Not your turn!");
         }
         if (!cargoHold.getCargo().contains(color)) {
             throw new IllegalArgumentException(player.getNickname() + "The CargoHold that you selected don't contains that cargo");
         }
+
+        System.out.println("[SERVER] CargoStation.removeCargo() - player " + player.getNickname() + " is removing " + getColorName(color) + " cargo");
 
         game.processPlayerAction(player.getNickname(), "removeCargo", () -> {
             cargoHold.removeCargo(color);
@@ -94,6 +112,9 @@ public class CargoStation extends AbandonedStationState {
             game.fireTuiMessage(player.getNickname() + " removed " + colorName + " cargo from cargo hold!");
             game.notifyAllViews("playerAction", player.getNickname(), "removeCargo",
                     player.getNickname() + " removed " + colorName + " cargo");
+
+            // Notify GUI listeners
+            propertyChangeSupport.firePropertyChange("cargoRemoved", null, color);
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "removeCargo");

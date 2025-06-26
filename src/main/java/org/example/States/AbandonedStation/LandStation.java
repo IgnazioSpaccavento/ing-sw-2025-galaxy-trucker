@@ -67,8 +67,12 @@ public class LandStation extends AbandonedStationState {
 
     @Override
     public void ready(Player player){
+        System.out.println("[SERVER] LandStation.ready() called by " + player.getNickname());
+        
         if(enoughAstroPlayers.peek() != null && !allowedToChoose(player, enoughAstroPlayers.peek()))
             throw new IllegalStateException(player.getNickname() + " isn't your turn now");
+
+        System.out.println("[SERVER] LandStation.ready() - player " + player.getNickname() + " is landing at the abandoned station");
 
         game.processPlayerAction(player.getNickname(), "landAtStation", () -> {
             setLandingPlayer(game.getPlayerIndex(player));
@@ -77,6 +81,9 @@ public class LandStation extends AbandonedStationState {
             game.fireTuiMessage(player.getNickname() + " has landed at the abandoned station!");
             game.notifyAllViews("playerAction", player.getNickname(), "landAtStation",
                     player.getNickname() + " landed at the abandoned station");
+
+            // Notify GUI listeners
+            propertyChangeSupport.firePropertyChange("stateChanged", null, "landAtStation");
 
             card.nextState();
         });
@@ -87,8 +94,12 @@ public class LandStation extends AbandonedStationState {
 
     @Override
     public void pass(Player player){
+        System.out.println("[SERVER] LandStation.pass() called by " + player.getNickname());
+        
         if(enoughAstroPlayers.peek() != null && !allowedToChoose(player, enoughAstroPlayers.peek()))
             throw new IllegalStateException(player.getNickname() + " isn't your turn now");
+
+        System.out.println("[SERVER] LandStation.pass() - player " + player.getNickname() + " is passing on the abandoned station");
 
         game.processPlayerAction(player.getNickname(), "skipStation", () -> {
             enoughAstroPlayers.pop();
@@ -96,6 +107,9 @@ public class LandStation extends AbandonedStationState {
             game.fireTuiMessage(player.getNickname() + " has passed on landing at the station.");
             game.notifyAllViews("playerAction", player.getNickname(), "skipStation",
                     player.getNickname() + " skipped the abandoned station");
+
+            // Notify GUI listeners
+            propertyChangeSupport.firePropertyChange("stateChanged", null, "skipStation");
 
             if(enoughAstroPlayers.isEmpty()){
                 game.fireTuiMessage("All players have made their choice. Moving to next phase.");

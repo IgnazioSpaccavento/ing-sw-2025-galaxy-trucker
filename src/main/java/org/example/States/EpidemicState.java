@@ -1,25 +1,32 @@
 package org.example.States;
 
-import org.example.AdventureCard.AdventureCard;
-import org.example.AdventureCard.Epidemic;
-import org.example.Components.*;
-import org.example.Game;
-import org.example.GameState;
-import org.example.Network.DTO.GameStateSnapshot;
-import org.example.Network.DTO.AdventureCardDataFactory;
-import org.example.Player;
-
-import java.awt.*;
+import java.awt.Color;
+import java.beans.PropertyChangeSupport;
 import java.util.ArrayList;
 import java.util.List;
+
+import org.example.AdventureCard.AdventureCard;
+import org.example.AdventureCard.Epidemic;
+import org.example.Components.BatteryComponent;
+import org.example.Components.Cabine;
+import org.example.Components.CargoHold;
+import org.example.Components.DoubleCannon;
+import org.example.Components.DoubleEngine;
+import org.example.Game;
+import org.example.GameState;
+import org.example.Network.DTO.AdventureCardDataFactory;
+import org.example.Network.DTO.GameStateSnapshot;
+import org.example.Player;
 
 public class EpidemicState extends GameState {
     List<Player> readyPlayers = new ArrayList<>();
     private final Epidemic card;
+    protected PropertyChangeSupport propertyChangeSupport;
 
     public EpidemicState(Game game, Epidemic card) {
         super(game);
         this.card = card;
+        this.propertyChangeSupport = new PropertyChangeSupport(this);
     }
 
     @Override
@@ -29,9 +36,13 @@ public class EpidemicState extends GameState {
 
     @Override
     public void ready(Player player) {
+        System.out.println("[SERVER] EpidemicState.ready() called by " + player.getNickname());
+        
         if (readyPlayers.contains(player)) {
             throw new IllegalStateException("You're already ready!");
         }
+
+        System.out.println("[SERVER] EpidemicState.ready() - player " + player.getNickname() + " finished assessing epidemic damage");
 
         game.processPlayerAction(player.getNickname(), "ready", () -> {
             readyPlayers.add(player);
@@ -160,5 +171,9 @@ public class EpidemicState extends GameState {
 
     public Epidemic getCard() {
         return card;
+    }
+
+    public PropertyChangeSupport getPropertyChangeSupport() {
+        return propertyChangeSupport;
     }
 }

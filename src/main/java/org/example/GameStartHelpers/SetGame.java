@@ -13,6 +13,7 @@ import org.example.AdventureCard.AbandonedStation;
 import org.example.AdventureCard.AdventureCard;
 import org.example.AdventureCard.CombatZone;
 import org.example.AdventureCard.Epidemic;
+import org.example.AdventureCard.ExternalAttack.CannonFire;
 import org.example.AdventureCard.MeteorSwarm;
 import org.example.AdventureCard.OpenSpace;
 import org.example.AdventureCard.Pirates;
@@ -31,6 +32,8 @@ import org.example.Components.SingleCannon;
 import org.example.Components.SingleEngine;
 import org.example.Components.StructuralModules;
 import org.example.Components.VitalSupport;
+import org.example.EnumerationType.Dimension;
+import org.example.EnumerationType.Direction;
 import org.example.Game;
 import org.json.simple.parser.ParseException;
 
@@ -110,7 +113,26 @@ public class SetGame {
         //loadAbandonedStation();
         //loadPlanets();
         //loadOpenSpace();
-        loadSmugglers();
+        //loadSmugglers();
+        loadPirates();
+    }
+
+    private void loadPirates() {
+        piratesCards = new ArrayList<>();
+        List<CannonFire> cannonFires = new ArrayList<>();
+        cannonFires.add(new CannonFire(Direction.FRONT, Dimension.BIG));
+        cannonFires.add(new CannonFire(Direction.FRONT, Dimension.SMALL));
+        cannonFires.add(new CannonFire(Direction.FRONT, Dimension.BIG));
+        Pirates card = new Pirates(5, 4, cannonFires, 1, 24, 1);
+        piratesCards.add(card);
+        allCards.add(card);
+        allCards.add(card);
+        allCards.add(card);
+        allCards.add(card);
+        allCards.add(card);
+        allCards.add(card);
+        allCards.add(card);
+        allCards.add(card);
     }
 
     private void loadSmugglers() {
