@@ -15,11 +15,6 @@ public abstract class AbandonedStationState extends GameState {
         this.propertyChangeSupport = new PropertyChangeSupport(this);
     }
 
-    public void setLandingPlayer(int landingPlayer){
-        this.landingPlayer = landingPlayer;
-    }
-    public int getLandingPlayer(){return landingPlayer;}
-
     public PropertyChangeSupport getPropertyChangeSupport() {
         return propertyChangeSupport;
     }

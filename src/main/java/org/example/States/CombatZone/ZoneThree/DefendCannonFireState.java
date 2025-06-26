@@ -2,9 +2,7 @@ package org.example.States.CombatZone.ZoneThree;
 
 import java.awt.Color;
 import java.awt.Point;
-import java.util.List;
-import java.util.Random;
-import java.util.ArrayList;
+import java.util.*;
 
 import org.example.AdventureCard.AdventureCard;
 import org.example.AdventureCard.CombatZone;
@@ -23,6 +21,7 @@ import org.example.Game;
 import org.example.Network.DTO.AdventureCardData;
 import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Network.DTO.AdventureCardDataFactory;
+import org.example.Network.DTO.PlayerShipData;
 import org.example.Player;
 import org.example.States.CombatZone.CombatZoneState;
 
@@ -50,6 +49,7 @@ public class DefendCannonFireState extends CombatZoneState {
 
     @Override
     public void populateStateSnapshot(GameStateSnapshot snapshot) {
+        snapshot.setRanking(game.getRanking());
         long startTime = System.currentTimeMillis();
         try {
             snapshot.setTimestamp(startTime);
@@ -75,6 +75,14 @@ public class DefendCannonFireState extends CombatZoneState {
 //            snapshot.setNeedsDiceThrow(needsDiceThrow());
 
             snapshot.setIsPlayerTurn(false);
+
+            Map<String, PlayerShipData> allPlayersData = new HashMap<>();
+            for (Player player : game.getPlayers()) {
+                PlayerShipData playerData = convertPlayerToShipData(player);
+                allPlayersData.put(player.getNickname(), playerData);
+            }
+            snapshot.setAllPlayersData(allPlayersData);
+
         } catch (Exception e) {
             System.err.println("Error popolating DefendCannonFireState snapshot: " + e.getMessage());
         }

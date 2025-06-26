@@ -3,10 +3,6 @@ package org.example.States;
 import java.awt.Color;
 import java.beans.PropertyChangeSupport;
 import java.util.ArrayList;
-import java.util.List;
-
-import java.awt.Color;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -85,6 +81,7 @@ public class EpidemicState extends GameState {
             }
             snapshot.setReadyPlayers(readyPlayerNames);
             snapshot.setRanking(game.getRanking());
+
 
             Map<String, PlayerShipData> allPlayersData = new HashMap<>();
             for (Player player : game.getPlayers()) {

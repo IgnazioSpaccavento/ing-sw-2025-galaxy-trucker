@@ -23,10 +23,9 @@ import org.example.View.TUI.TUIScreenBuffer;
 
 public class VictorySmugglersStateTUIView implements StateTUIView {
     private GameStateSnapshot gameSnapshot;
-    private Smugglers card;
 
     public VictorySmugglersStateTUIView() {
-        // Costruttore senza parametri
+        gameSnapshot = null;
     }
 
     public void setGameSnapshot(GameStateSnapshot gameSnapshot) {
@@ -45,54 +44,53 @@ public class VictorySmugglersStateTUIView implements StateTUIView {
         int maxY = startY + maxHeight - 5;
         int screenWidth = buffer.getWidth();
 
-        int leftCol = startX;
         int y = currentY;
-        buffer.writeString(leftCol, y++, getStateTitle(), TUIRenderer.COLOR_BRIGHT_YELLOW);
+        buffer.writeString(startX, y++, getStateTitle(), TUIRenderer.COLOR_BRIGHT_YELLOW);
         y++;
 
-        buffer.writeString(leftCol, y++, player.getNickname() + "'s Ship (You)", TUIRenderer.COLOR_BRIGHT_GREEN);
+        buffer.writeString(startX, y++, player.getNickname() + "'s Ship (You)", TUIRenderer.COLOR_BRIGHT_GREEN);
         ShipTUIView playerShipView = new ShipTUIView(player.getShip());
         String[] playerShipArt = playerShipView.renderShip().split("\\r?\\n");
         for (String line : playerShipArt) {
             if (y >= maxY) break;
-            buffer.writeString(leftCol, y++, line, TUIRenderer.COLOR_WHITE);
+            buffer.writeString(startX, y++, line, TUIRenderer.COLOR_WHITE);
         }
         y++;
 
-        buffer.writeString(leftCol, y++, "--- Enemy Ships ---", TUIRenderer.COLOR_BRIGHT_RED);
+        buffer.writeString(startX, y++, "--- Enemy Ships ---", TUIRenderer.COLOR_BRIGHT_RED);
         if (gameSnapshot.getAllPlayersData() != null) {
             for (Map.Entry<String, PlayerShipData> entry : gameSnapshot.getAllPlayersData().entrySet()) {
                 String nickname = entry.getKey();
                 PlayerShipData playerData = entry.getValue();
                 
-                // Non mostrare la nave del giocatore corrente
                 if (nickname.equals(player.getNickname())) {
                     continue;
                 }
                 
                 if (y >= maxY) break;
-                buffer.writeString(leftCol, y++, nickname + "'s Ship", TUIRenderer.COLOR_YELLOW);
-                renderCompactEnemyShipFromData(buffer, leftCol, y, maxY, nickname, playerData);
-                y += 4; // Spazio per la nave nemica
+                buffer.writeString(startX, y++, nickname + "'s Ship", TUIRenderer.COLOR_YELLOW);
+                renderCompactEnemyShipFromData(buffer, startX, y, maxY, nickname, playerData);
+                y += 4;
             }
         }
 
-        buffer.writeString(leftCol, y++, "--- Ship Details ---", TUIRenderer.COLOR_BRIGHT_CYAN);
+        buffer.writeString(startX, y++, "--- Ship Details ---", TUIRenderer.COLOR_BRIGHT_CYAN);
         String[] details = playerShipView.renderCompactShipDetails().split("\\r?\\n");
         for (String line : details) {
             if (y >= maxY) break;
-            buffer.writeString(leftCol, y++, line, TUIRenderer.COLOR_BRIGHT_WHITE);
+            buffer.writeString(startX, y++, line, TUIRenderer.COLOR_BRIGHT_WHITE);
         }
 
         int rightCol = screenWidth / 2 + 2;
         int ry = startY + 1;
 
+        int cardHeight;
         if (gameSnapshot.getSmugglersCard() != null) {
-            this.card = renderCardFromSnapshot(buffer, rightCol, ry, maxY);
-            ry += 12;
+            cardHeight = renderCardFromSnapshot(buffer, rightCol, ry, maxY);
+            ry += cardHeight;
         }
+        ry += 3;
 
-        ry += 5;
         buffer.writeString(rightCol, ry++, "💡 Available Commands:", TUIRenderer.COLOR_BRIGHT_CYAN);
         String[] commands = renderAvailableCommands().split("\\r?\\n");
         for (String command : commands) {
@@ -119,29 +117,28 @@ public class VictorySmugglersStateTUIView implements StateTUIView {
         buffer.writeString(x, y++, "      🔌 Exposed Connectors: " + playerData.getExposedConnectors(), TUIRenderer.COLOR_WHITE);
     }
 
-    private Smugglers renderCardFromSnapshot(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY) {
+    public int renderCardFromSnapshot(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY){
         AdventureCardData cardData = gameSnapshot.getSmugglersCard();
-        Smugglers tempCard = null;
-
         if (cardData != null && "Smugglers".equals(cardData.getCardType())) {
-            tempCard = new Smugglers(
-                    cardData.getLostCargo() != null ? cardData.getLostCargo() : 0,
-                    cardData.getLostDays() != null ? cardData.getLostDays() : 0,
-                    cardData.getCargos() != null ? cardData.getCargos() : new ArrayList<>(),
-                    cardData.getCannonStrength() != null ? cardData.getCannonStrength() : 0,
+            Smugglers tempCard = new Smugglers(
+                    cardData.getLostCargo(),
+                    cardData.getLostDays(),
+                    new ArrayList<>(cardData.getCargo()),
+                    cardData.getCannonStrength(),
                     cardData.getId(),
                     cardData.getLevel()
             );
-
             SmugglersTUIView cardView = new SmugglersTUIView();
             String cardArt = cardView.renderCard(tempCard);
             String[] cardLines = cardArt.split("\\r?\\n");
+            int linesRendered = 0;
             for (int i = 0; i < cardLines.length && cardStartY + i < maxY; i++) {
                 buffer.writeString(cardStartX, cardStartY + i, cardLines[i], TUIRenderer.COLOR_BRIGHT_CYAN);
+                linesRendered++;
             }
+            return linesRendered;
         }
-
-        return tempCard;
+        return 0;
     }
 
     private int renderVictoryStatusMessage(TUIScreenBuffer buffer, int startX, int currentY, int maxY, Player player) {

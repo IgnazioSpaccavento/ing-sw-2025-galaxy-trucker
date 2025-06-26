@@ -198,6 +198,7 @@ public class DeclareCannonPowerState extends SlaversState {
 
     @Override
     public void populateStateSnapshot(GameStateSnapshot snapshot) {
+        snapshot.setRanking(game.getRanking());
         long startTime = System.currentTimeMillis();
         try {
             snapshot.setTimestamp(startTime);

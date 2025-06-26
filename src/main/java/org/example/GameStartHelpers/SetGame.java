@@ -2,11 +2,7 @@ package org.example.GameStartHelpers;
 
 import java.awt.Color;
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.List;
-import java.util.Stack;
+import java.util.*;
 
 import org.example.AdventureCard.AbandonedShip;
 import org.example.AdventureCard.AbandonedStation;
@@ -108,9 +104,14 @@ public class SetGame {
         allComponents = new ArrayList<>();
         allCards = new ArrayList<>();
         loadAllComponents();
+        loadAllCards();
+        if (level == 1) {
+            allCards.removeIf(card -> card.getId() != 1 && card.getId() != 4 && card.getId() != 8 && card.getId() != 11 && card.getId() != 17 && card.getId() != 27 && card.getId() != 36 && card.getId() != 38);
+        }
+
         //loadMyCards();
         //loadAbandonedShip();
-        loadAbandonedStation();
+        //loadAbandonedStation();
         //loadPlanets();
         //loadOpenSpace();
         //loadSmugglers();
@@ -134,6 +135,36 @@ public class SetGame {
         allCards.add(card);
         allCards.add(card);
         allCards.add(card);
+    }
+
+    private void loadSlavers() {
+        Slavers card = new Slavers(2, 1, 5, 4, 36, 1);
+        allCards.add(card);
+        allCards.add(card);
+        allCards.add(card);
+        allCards.add(card);
+        allCards.add(card);
+        allCards.add(card);
+        allCards.add(card);
+        allCards.add(card);
+    }
+
+    private void loadCombat() throws IOException, ParseException {
+        CombatZone cardLVL1 = CardLoader.loadCombatZoneCardsFromJson("cards/combatZone.json").getFirst();
+        CombatZone cardLVL2 = CardLoader.loadCombatZoneCardsFromJson("cards/combatZone.json").get(1);
+
+        allCards.add(cardLVL1);
+        allCards.add(cardLVL1);
+        allCards.add(cardLVL1);
+        allCards.add(cardLVL1);
+        allCards.add(cardLVL2);
+        allCards.add(cardLVL2);
+        allCards.add(cardLVL2);
+        allCards.add(cardLVL2);
+        allCards.add(cardLVL2);
+        allCards.add(cardLVL2);
+        allCards.add(cardLVL2);
+        allCards.add(cardLVL2);
     }
 
     private void loadSmugglers() {
@@ -171,8 +202,37 @@ public class SetGame {
         allCards.add(card7);
     }
 
-    private void loadPlanets(){
+    private void loadPlanets() {
+        List<HashMap<Color, Integer>> cargoForPlanet = new ArrayList<>();
+        HashMap<Color, Integer> planetCargo1 = new HashMap<>();
+        planetCargo1.put(Color.RED, 2);
+        planetCargo1.put(Color.BLUE, 1);
+        cargoForPlanet.add(planetCargo1);
 
+        HashMap<Color, Integer> planetCargo2 = new HashMap<>();
+        planetCargo2.put(Color.GREEN, 3);
+        cargoForPlanet.add(planetCargo2);
+
+        HashMap<Color, Integer> planetCargo3 = new HashMap<>();
+        planetCargo3.put(Color.YELLOW, 1);
+        cargoForPlanet.add(planetCargo3);
+
+        Planets card = new Planets(3, 1, cargoForPlanet, 1, 1);
+        Planets card1 = new Planets(3, 1, cargoForPlanet, 2, 1);
+        Planets card2 = new Planets(3, 1, cargoForPlanet, 3, 1);
+        Planets card3 = new Planets(3, 1, cargoForPlanet, 4, 1);
+        Planets card4 = new Planets(3, 1, cargoForPlanet, 5, 1);
+        Planets card5 = new Planets(3, 1, cargoForPlanet, 6, 1);
+        Planets card6 = new Planets(3, 1, cargoForPlanet, 7, 1);
+        Planets card7 = new Planets(3, 1, cargoForPlanet, 8, 1);
+        allCards.add(card);
+        allCards.add(card1);
+        allCards.add(card2);
+        allCards.add(card3);
+        allCards.add(card4);
+        allCards.add(card5);
+        allCards.add(card6);
+        allCards.add(card7);
     }
 
     private void loadAbandonedStation(){
@@ -291,7 +351,6 @@ public class SetGame {
         // Load cabin components
         cabineComponents = new ArrayList<>();
         cabineComponents.addAll(ComponentLoader.loadCabineComponentsFromJson("tiles/cabin_tiles.json"));
-        cabineComponents.addAll(ComponentLoader.loadCabineComponentsFromJson("tiles/core_tiles.json"));
         allComponents.addAll(cabineComponents);
 
         // Load cannon components

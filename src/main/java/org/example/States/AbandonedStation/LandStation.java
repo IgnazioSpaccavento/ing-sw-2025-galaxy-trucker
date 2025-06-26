@@ -46,6 +46,7 @@ public class LandStation extends AbandonedStationState {
 
     @Override
     public void populateStateSnapshot(org.example.Network.DTO.GameStateSnapshot snapshot) {
+        snapshot.setRanking(game.getRanking());
         long startTime = System.currentTimeMillis();
         try {
             snapshot.setStateName(stateToString());
@@ -54,6 +55,7 @@ public class LandStation extends AbandonedStationState {
             if (card != null) {
                 AdventureCardData cardData = AdventureCardDataFactory.createAdventureCardData(card);
                 snapshot.setAbandonedStationCard(cardData);
+                snapshot.setLandingPlayer(card.getCurrentLandingPlayer());
             }
 
             snapshot.setPassedPlayers(playersWhoPassed);
@@ -62,10 +64,9 @@ public class LandStation extends AbandonedStationState {
                 snapshot.setCurrentPlayer(game.getRanking().get(currentPlayer).getKey());
             }
             snapshot.setRanking(game.getRanking());
-            snapshot.setLandingPlayer(getLandingPlayer());
+
             snapshot.setEnoughAstroPlayers(enoughAstroNicknames.stream().toList());
             
-            // Aggiungo i dati di tutti i giocatori per la vista TUI
             Map<String, PlayerShipData> allPlayersData = new HashMap<>();
             for (Player player : game.getPlayers()) {
                 PlayerShipData playerData = convertPlayerToShipData(player);
@@ -76,7 +77,6 @@ public class LandStation extends AbandonedStationState {
             System.out.println("SERVER: LandStation snapshot populated");
         } catch (Exception e) {
             System.err.println("Errore nel popolare LandStation snapshot: " + e.getMessage());
-            e.printStackTrace();
         }
     }
 
@@ -90,7 +90,6 @@ public class LandStation extends AbandonedStationState {
         System.out.println("[SERVER] LandStation.ready() - player " + player.getNickname() + " is landing at the abandoned station");
 
         game.processPlayerAction(player.getNickname(), "landAtStation", () -> {
-            setLandingPlayer(game.getPlayerIndex(player));
             card.setCurrentLandingPlayer(game.getPlayerIndex(player));
 
             game.fireTuiMessage(player.getNickname() + " has landed at the abandoned station!");

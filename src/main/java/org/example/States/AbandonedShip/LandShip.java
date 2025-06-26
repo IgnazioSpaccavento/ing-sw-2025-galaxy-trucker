@@ -19,6 +19,7 @@ import org.example.Network.DTO.AdventureCardDataFactory;
 import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Network.DTO.PlayerShipData;
 import org.example.Player;
+import static org.example.Network.Server.RMIServer.convertPlayerToShipData;
 import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Player;
 
@@ -44,6 +45,7 @@ public class LandShip extends AbandonedShipState {
 
     @Override
     public void populateStateSnapshot(GameStateSnapshot snapshot) {
+        snapshot.setRanking(game.getRanking());
         long startTime = System.currentTimeMillis();
         try {
             snapshot.setStateName(stateToString());
@@ -67,7 +69,6 @@ public class LandShip extends AbandonedShipState {
             }
             snapshot.setRanking(game.getRanking());
 
-            // Aggiungo i dati di tutti i giocatori per la vista TUI
             Map<String, PlayerShipData> allPlayersData = new HashMap<>();
             for (Player player : game.getPlayers()) {
                 PlayerShipData playerData = convertPlayerToShipData(player);
@@ -78,7 +79,6 @@ public class LandShip extends AbandonedShipState {
             System.out.println("SERVER: LandShip snapshot populated");
         } catch (Exception e) {
             System.err.println("Errore nel popolare LandShip snapshot: " + e.getMessage());
-            e.printStackTrace();
         }
     }
 
@@ -105,7 +105,6 @@ public class LandShip extends AbandonedShipState {
 
         game.forceSnapshotUpdate(player.getNickname(), "landShip");
 
-        // Notify listeners about the state change
         if (propertyChangeSupport != null) {
             propertyChangeSupport.firePropertyChange("playerAction", null,
                 new Object[]{player.getNickname(), "landShip", player.getNickname() + " landed on the abandoned ship"});
@@ -143,7 +142,6 @@ public class LandShip extends AbandonedShipState {
 
         game.forceSnapshotUpdate(player.getNickname(), "passLanding");
 
-        // Notify listeners about the state change
         if (propertyChangeSupport != null) {
             propertyChangeSupport.firePropertyChange("playerAction", null,
                 new Object[]{player.getNickname(), "passLanding", player.getNickname() + " passed on landing"});

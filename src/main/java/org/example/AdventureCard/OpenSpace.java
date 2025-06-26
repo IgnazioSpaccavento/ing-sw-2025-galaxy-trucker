@@ -43,6 +43,7 @@ public class OpenSpace extends AdventureCard {
                 game.setRanking(newRanking);
                 if (game.getRanking().isEmpty()) {
                     game.setNewGameState(new EndGameState(game));
+                    return;
                 }
             }
             game.setNewGameState(new DrawCardState(game));

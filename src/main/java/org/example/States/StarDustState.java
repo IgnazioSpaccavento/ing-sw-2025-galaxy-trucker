@@ -53,6 +53,7 @@ public class StarDustState extends GameState {
         System.out.println("DEBUG: StarDustState.ready() called by " + player.getNickname());
         support.firePropertyChange("gameState", null, this);
 
+
         game.processPlayerAction(player.getNickname(), "ready", () -> {
             readyPlayers.add(player);
 
@@ -71,6 +72,7 @@ public class StarDustState extends GameState {
 
     @Override
     public void populateStateSnapshot(GameStateSnapshot snapshot) {
+        snapshot.setRanking(game.getRanking());
         long startTime = System.currentTimeMillis();
         try {
             snapshot.setStateName(stateToString());
@@ -86,6 +88,7 @@ public class StarDustState extends GameState {
             }
             snapshot.setReadyPlayers(readyPlayerNames);
             snapshot.setRanking(game.getRanking());
+
 
             Map<String, PlayerShipData> allPlayersData = new HashMap<>();
             for (Player player : game.getPlayers()) {

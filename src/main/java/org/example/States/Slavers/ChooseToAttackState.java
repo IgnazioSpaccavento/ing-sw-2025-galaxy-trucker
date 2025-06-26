@@ -85,6 +85,7 @@ public class ChooseToAttackState extends SlaversState {
 
     @Override
     public void populateStateSnapshot(GameStateSnapshot snapshot) {
+        snapshot.setRanking(game.getRanking());
         snapshot.setStateName(stateToString());
         long startTime = System.currentTimeMillis();
         try {

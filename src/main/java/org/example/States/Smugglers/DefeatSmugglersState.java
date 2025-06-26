@@ -171,7 +171,7 @@ public class DefeatSmugglersState extends SmugglersState {
             game.processPlayerAction(player.getNickname(), "confirmSpoils", () -> {
                 game.fireTuiMessage(player.getNickname() + " confirmed victory spoils distribution");
                 System.out.println("[SERVER] Calling card.nextState() in DefeatSmugglersState");
-                card.nextState();
+                card.nextPlayer();
                 System.out.println("[SERVER] card.nextState() called, new state: " + game.getCurrState().stateToString());
             });
 
@@ -190,6 +190,7 @@ public class DefeatSmugglersState extends SmugglersState {
 
     @Override
     public void populateStateSnapshot(GameStateSnapshot snapshot) {
+        snapshot.setRanking(game.getRanking());
         snapshot.setStateName(stateToString());
         long startTime = System.currentTimeMillis();
         try {

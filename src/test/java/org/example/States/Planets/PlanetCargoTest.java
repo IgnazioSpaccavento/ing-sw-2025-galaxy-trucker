@@ -40,7 +40,6 @@ class PlanetCargoTest {
         player2 = new Player("Player2", Color.BLUE, 1);
         player3 = new Player("Player3", Color.GREEN, 2);
 
-        // Inizializzazione delle navi con CargoHold
         cargo1 = new CargoHold(ConnectionType.UNIVERSAL, ConnectionType.UNIVERSAL, ConnectionType.UNIVERSAL, ConnectionType.UNIVERSAL, 1, true, 3);
         cargo2 = new CargoHold(ConnectionType.UNIVERSAL, ConnectionType.UNIVERSAL, ConnectionType.UNIVERSAL, ConnectionType.UNIVERSAL, 2, false, 2);
         cargo3 = new CargoHold(ConnectionType.UNIVERSAL, ConnectionType.UNIVERSAL, ConnectionType.UNIVERSAL, ConnectionType.UNIVERSAL, 3, false, 1);
@@ -57,13 +56,11 @@ class PlanetCargoTest {
 
         List<HashMap<Color, Integer>> cargoForPlanet = new ArrayList<>();
 
-        // Cargo per il primo pianeta
         HashMap<Color, Integer> planetCargo1 = new HashMap<>();
         planetCargo1.put(Color.RED, 2);
         planetCargo1.put(Color.BLUE, 1);
         cargoForPlanet.add(planetCargo1);
 
-        // Cargo per il secondo pianeta
         HashMap<Color, Integer> planetCargo2 = new HashMap<>();
         planetCargo2.put(Color.BLUE, 1);
         planetCargo2.put(Color.RED, 1);
@@ -80,16 +77,13 @@ class PlanetCargoTest {
         planetsCard.playCard(game);
         LandPlanet landPlanet = (LandPlanet) game.getCurrState();
 
-        // Simulo le scelte dei giocatori in LandPlanet
         landPlanet.choosePlanet(player1, 0);
         landPlanet.ready(player1);
-        landPlanet.pass(player2);
+        landPlanet.ready(player2);
         landPlanet.choosePlanet(player3, 1);
         landPlanet.ready(player3);
 
-        // Ora siamo in PlanetCargo
         state = (PlanetCargo) game.getCurrState();
-
     }
 
     @Test
@@ -119,50 +113,40 @@ class PlanetCargoTest {
 
         setUp();
 
-        // Verifica che il giocatore abbia scelto un pianeta
         assertTrue(state.getChoices().containsKey(player1));
         int chosenPlanet = state.getChoices().get(player1);
 
-        // Verifica che il pianeta scelto abbia il carico richiesto
         Map<Color, Integer> planetCargo = planetsCard.getCargoPlanet().get(chosenPlanet);
         assertTrue(planetCargo.containsKey(Color.RED) && planetCargo.get(Color.RED) > 0);
 
-        // Aggiunge il carico
         assertDoesNotThrow(() -> this.state.addCargo(player1, Color.BLUE, cargo1));
 
-        // Verifica che il carico sia stato aggiunto al CargoHold
         assertEquals(1, cargo1.getNumOfCargoByColor(Color.BLUE));
         assertEquals(2, cargo1.getAvailableSpace());
     }
 
     @Test
     void testRemoveCargo() {
-        // Aggiunge un carico
         state.addCargo(player1, Color.BLUE, cargo1);
 
-        // Rimuove il carico
         assertDoesNotThrow(() -> state.removeCargo(player1, Color.BLUE, cargo1));
 
-        // Verifica che il carico sia stato rimosso dal CargoHold
         assertEquals(0, cargo1.getNumOfCargoByColor(Color.BLUE));
         assertEquals(3, cargo1.getAvailableSpace());
 
-        // Tenta di rimuovere un carico non presente
         assertThrows(IllegalArgumentException.class, () -> state.removeCargo(player1, Color.BLUE, cargo1));
     }
 
     @Test
     void testReady() {
-        // Primo giocatore preme ready
         assertDoesNotThrow(() -> state.ready(player1));
 
-        // Lo stesso giocatore tenta di premere ready di nuovo
         assertThrows(IllegalArgumentException.class, () -> state.ready(player1));
 
-        // Secondo giocatore preme ready (dovrebbe passare allo stato DrawCardState)
         assertDoesNotThrow(() -> state.ready(player2));
 
-        // Verifica che siamo passati allo stato DrawCardState
+        state.ready(player3);
+
         assertEquals(DrawCardState.class, game.getCurrState().getClass());
     }
 

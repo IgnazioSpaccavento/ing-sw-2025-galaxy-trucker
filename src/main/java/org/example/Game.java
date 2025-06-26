@@ -20,8 +20,8 @@ import org.example.Components.Component;
 import org.example.DataStructures.MutablePair;
 import org.example.GameStartHelpers.SetGame;
 import org.example.Network.Client.VirtualView;
-import org.example.States.EndGameState;
 import org.example.Network.DTO.GameStateSnapshot;
+import org.example.States.EndGameState;
 import org.example.States.NoActionState;
 import org.example.States.ShipBuildingState;
 import org.json.simple.parser.ParseException;
@@ -34,7 +34,8 @@ public class Game {
     private Stack<Component> availableComponent;
     private final Stack<Color> colors;
     private final List<Player> connectedPlayers;
-    private final List<MutablePair<Player, Integer>> disconnectedPlayers;
+    private List<Player> disconnectedPlayers;
+    private final List<MutablePair<Player, Integer>> disconnectedPlayersWithPosition;
     private int level;
     private GameState currState;
     private int numPlayers;
@@ -82,6 +83,7 @@ public class Game {
         colors.push(red);
         connectedPlayers = new ArrayList<>();
         disconnectedPlayers = new ArrayList<>();
+        disconnectedPlayersWithPosition = new ArrayList<>();
         numPlayers = 4;
         currState = new NoActionState(this);
     }
@@ -114,14 +116,12 @@ public class Game {
                         view.onComponentsUpdated();
                         break;
                     case "snapshotUpdated":
-                        // Forza un refresh immediato della view per snapshot updates
                         view.refreshView();
                         break;
                     case "refresh":
                         view.refreshView();
                         break;
                     default:
-                        // Unknown event type - no action needed
                         break;
                 }
             } catch (RemoteException e) {
@@ -154,6 +154,7 @@ public class Game {
             throw new IllegalStateException("You are alone!");
 
         if (!gameInitialized) {
+            disconnectedPlayers = new ArrayList<>();
             setUpGame();
             gameInitialized = true;
             notifyPlayerAction("SYSTEM", "gameInitialized", "Game components and decks initialized");
@@ -483,20 +484,28 @@ public class Game {
     }
 
     public void disconnectPlayer(Player player){
+        System.out.println("DISCONNECT: " + player.getNickname() + " player hash: " + System.identityHashCode(player) + " ship hash: " + System.identityHashCode(player.getShip()));
+        List<MutablePair<Player, Integer>> toRemove = new ArrayList<>();
         for(MutablePair<Player, Integer> p : ranking){
             if(p.getKey().equals(player)){
-                ranking.remove(p);
-                disconnectedPlayers.add(p);
+                toRemove.add(p);
+                disconnectedPlayersWithPosition.add(p);
             }
+        }
+        ranking.removeAll(toRemove);
+        if (toRemove.isEmpty()) {
+            disconnectedPlayers.add(player);
         }
         connectedPlayers.remove(player);
         notifyPlayerAction(player.getNickname(), "disconnected", "Player disconnected");
     }
 
     public void reconnectPlayer(Player player){
+        System.out.println("RECONNECT: " + player.getNickname() + " player hash: " + System.identityHashCode(player) + " ship hash: " + System.identityHashCode(player.getShip()));
         MutablePair<Player, Integer> toReconnect = null;
         boolean end = false;
-        for(MutablePair<Player, Integer> p : disconnectedPlayers){
+        boolean found = false;
+        for(MutablePair<Player, Integer> p : disconnectedPlayersWithPosition){
             if(p.getKey().equals(player)) {
                 toReconnect = p;
                 int oldPosition = p.getValue();
@@ -507,12 +516,17 @@ public class Game {
                         else end = true;
                     }
                 }while(!end);
+                found = true;
                 toReconnect.setValue(oldPosition);
                 ranking.add(toReconnect);
                 ranking.sort(Comparator.comparing(MutablePair<Player, Integer>::getValue).reversed());
             }
         }
-        disconnectedPlayers.remove(toReconnect);
+        if(found) {
+            disconnectedPlayersWithPosition.remove(toReconnect);
+        } else {
+            disconnectedPlayers.remove(player);
+        }
         connectedPlayers.add(player);
         notifyPlayerAction(player.getNickname(), "reconnected", "Player reconnected");
     }
@@ -644,7 +658,16 @@ public class Game {
 
     public GameStateSnapshot createGameStateSnapshot() {
         GameStateSnapshot snapshot = new GameStateSnapshot();
-        // ... populate snapshot fields from current game state ...
         return snapshot;
+    }
+
+    public Player getDisconnectedPlayerByNickname(String nickname) {
+        for (Player p : disconnectedPlayers)
+            if (p.getNickname().equals(nickname))
+                return p;
+        for (var mp : disconnectedPlayersWithPosition)
+            if (mp.getKey().getNickname().equals(nickname))
+                return mp.getKey();
+        return null;
     }
 }

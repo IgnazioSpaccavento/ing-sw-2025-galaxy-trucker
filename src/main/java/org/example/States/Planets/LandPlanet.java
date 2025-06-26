@@ -15,6 +15,7 @@ import org.example.Components.CargoHold;
 import org.example.Components.DoubleCannon;
 import org.example.Components.DoubleEngine;
 import org.example.Game;
+import org.example.GameState;
 import org.example.Network.DTO.AdventureCardData;
 import org.example.Network.DTO.AdventureCardDataFactory;
 import org.example.Network.DTO.PlayerShipData;
@@ -23,7 +24,6 @@ import org.example.Player;
 public class LandPlanet extends PlanetsState {
     private final List<Player> passPlayer;
     private int currentPlayer;
-
 
     public LandPlanet(Game game, Planets card) {
         super(game, card);
@@ -34,8 +34,6 @@ public class LandPlanet extends PlanetsState {
 
     @Override
     public void choosePlanet(Player player, int indexOfPlanet) {
-        System.out.println("[SERVER] LandPlanet.choosePlanet called for player: " + player.getNickname() + ", planet: " + indexOfPlanet);
-
         if(!allowedToChoose(player, currentPlayer)){
             throw new IllegalArgumentException(player.getNickname() + " is not your turn.");
         }
@@ -53,18 +51,12 @@ public class LandPlanet extends PlanetsState {
 
             game.fireTuiMessage(player.getNickname() + " selected Planet " + indexOfPlanet + " for landing");
             game.notifyAllViews("playerAction", player.getNickname(), "choosePlanet", "Planet " + indexOfPlanet + " selected");
-
-            System.out.println("[SERVER] LandPlanet: Player " + player.getNickname() + " chose planet " + indexOfPlanet);
-            propertyChangeSupport.firePropertyChange("planetChoice", null, player.getNickname() + ":" + indexOfPlanet);
         });
-
         game.forceSnapshotUpdate(player.getNickname(), "choosePlanet");
     }
 
     @Override
     public void ready(Player player) {
-        System.out.println("[SERVER] LandPlanet.ready called for player: " + player.getNickname());
-
         if(passPlayer.contains(player)) {
             throw new IllegalArgumentException(player.getNickname() + " has already passed.");
         }
@@ -73,24 +65,20 @@ public class LandPlanet extends PlanetsState {
             throw new IllegalArgumentException(player.getNickname() + " is not your turn.");
         }
 
-        if(!choices.containsKey(player)) {
-            throw new IllegalArgumentException(player.getNickname() + " must choose a planet first.");
-        }
-
         game.processPlayerAction(player.getNickname(), "confirmPlanetChoice", () -> {
-            int chosenPlanet = choices.get(player);
-            game.fireTuiMessage(player.getNickname() + " confirmed landing on Planet " + chosenPlanet);
-            game.notifyAllViews("playerAction", player.getNickname(), "confirmPlanetChoice",
-                    "Confirmed Planet " + chosenPlanet);
 
-            moveToNextPlayer();
+            if(!choices.containsKey(player)) {
+                passPlayer.add(player);
+            } else {
+                int chosenPlanet = choices.get(player);
 
-            System.out.println("[SERVER] LandPlanet: Player " + player.getNickname() + " confirmed planet " + chosenPlanet);
-            propertyChangeSupport.firePropertyChange("planetConfirmed", null, player.getNickname() + ":" + chosenPlanet);
+                game.fireTuiMessage(player.getNickname() + " confirmed landing on Planet " + chosenPlanet);
+                game.notifyAllViews("playerAction", player.getNickname(), "confirmPlanetChoice",
+                        "Confirmed Planet " + chosenPlanet);
+            }
+            currentPlayer++;
 
             if(currentPlayer == game.getRanking().size()) {
-                System.out.println("[SERVER] LandPlanet: All players have chosen, transitioning to PlanetCargo");
-                propertyChangeSupport.firePropertyChange("stateTransition", "LandPlanet", "PlanetCargo");
                 setPlanetCargoState();
             }
         });
@@ -98,60 +86,15 @@ public class LandPlanet extends PlanetsState {
         game.forceSnapshotUpdate(player.getNickname(), "confirmPlanetChoice");
     }
 
-    @Override
-    public void pass(Player player) {
-        System.out.println("[SERVER] LandPlanet.pass called for player: " + player.getNickname());
-
-        int playerIndex = game.getPlayerIndex(player);
-
-        if(playerIndex < currentPlayer) {
-            throw new IllegalArgumentException(player.getNickname() + ", you have already choose.");
-        }
-
-        if(passPlayer.contains(player)) {
-            throw new IllegalArgumentException(player.getNickname() + ", you have already passed.");
-        }
-
-        game.processPlayerAction(player.getNickname(), "passPlanetSelection", () -> {
-            choices.remove(player);
-            passPlayer.add(player);
-
-            game.fireTuiMessage(player.getNickname() + " passed on planet selection");
-            game.notifyAllViews("playerAction", player.getNickname(), "passPlanetSelection", "Passed planet selection");
-
-            System.out.println("[SERVER] LandPlanet: Player " + player.getNickname() + " passed planet selection");
-            propertyChangeSupport.firePropertyChange("planetPassed", null, player.getNickname());
-
-            if(allowedToChoose(player, currentPlayer)) {
-                moveToNextPlayer();
-            }
-
-            if (currentPlayer == game.getRanking().size()) {
-                System.out.println("[SERVER] LandPlanet: All players have acted, transitioning to PlanetCargo");
-                propertyChangeSupport.firePropertyChange("stateTransition", "LandPlanet", "PlanetCargo");
-                setPlanetCargoState();
-            }
-        });
-
-        game.forceSnapshotUpdate(player.getNickname(), "passPlanetSelection");
-    }
-
     private void setPlanetCargoState(){
-        PlanetCargo planetCargo = new PlanetCargo(game, card);
-        planetCargo.setChoices(choices);
-        Deque<PlanetsState> phases = card.getPhases();
-        phases.addFirst(planetCargo);
-        card.setPhases(phases);
+        if (!choices.isEmpty()) {
+            PlanetCargo planetCargo = new PlanetCargo(game, card);
+            planetCargo.choices = choices;
+            Deque<GameState> phases = card.getPhases();
+            phases.addFirst(planetCargo);
+            card.setPhases(phases);
+        }
         card.nextState();
-    }
-
-    private void moveToNextPlayer() {
-        do {
-            currentPlayer++;
-            if(currentPlayer == game.getRanking().size()) {
-                break;
-            }
-        } while (passPlayer.contains(game.getRanking().get(currentPlayer).getKey()));
     }
 
     @Override
@@ -161,6 +104,7 @@ public class LandPlanet extends PlanetsState {
 
     @Override
     public void populateStateSnapshot(org.example.Network.DTO.GameStateSnapshot snapshot) {
+        snapshot.setRanking(game.getRanking());
         long startTime = System.currentTimeMillis();
         try {
             snapshot.setStateName(stateToString());
@@ -174,7 +118,7 @@ public class LandPlanet extends PlanetsState {
             snapshot.setCurrentPlayer(game.getRanking().get(currentPlayer).getKey());
             snapshot.setRanking(game.getRanking());
             snapshot.setChoices(choices);
-
+            
             Map<String, PlayerShipData> allPlayersData = new HashMap<>();
             for (Player player : game.getPlayers()) {
                 PlayerShipData playerData = convertPlayerToShipData(player);
@@ -222,6 +166,11 @@ public class LandPlanet extends PlanetsState {
 
     public boolean isPlanetOccupied(int planetIndex) {
         return choices.containsValue(planetIndex);
+    }
+
+    @Override
+    public void pass(Player player) {
+        throw new IllegalStateException("Wrong State");
     }
 
     @Override

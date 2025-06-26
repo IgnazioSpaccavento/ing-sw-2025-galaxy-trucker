@@ -11,6 +11,8 @@ import org.example.Components.Component;
 import org.example.Components.Shield;
 import org.example.Game;
 import org.example.Network.DTO.AdventureCardData;
+import org.example.Network.DTO.Component.BatteryComponentData;
+import org.example.Network.DTO.Component.CargoHoldData;
 import org.example.Network.DTO.Component.ComponentData;
 import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Network.DTO.ShipBuildingStateSnapshot;
@@ -21,7 +23,6 @@ import org.example.View.TUI.ComponentViews.ComponentTUIView;
 import org.example.View.TUI.ShipTUIView;
 import org.example.View.TUI.TUIRenderer;
 import org.example.View.TUI.TUIScreenBuffer;
-import org.example.View.TUI.CircularGameBoardTUIView;
 
 public class ShipBuildingStateTUIView implements StateTUIView {
     private final Ship ship;
@@ -398,18 +399,10 @@ public class ShipBuildingStateTUIView implements StateTUIView {
         
         StringBuilder details = new StringBuilder();
         
-        // Shield details - ShieldData non ha campi specifici, le direzioni sono nelle connessioni
-        if (componentData instanceof org.example.Network.DTO.Component.ShieldData) {
-            // Per gli shield, non abbiamo le direzioni specifiche nei DTO, quindi saltiamo
-            details.append("Shield");
-        }
         // CargoHold details  
-        else if (componentData instanceof org.example.Network.DTO.Component.CargoHoldData) {
-            org.example.Network.DTO.Component.CargoHoldData cargoData = 
-                (org.example.Network.DTO.Component.CargoHoldData) componentData;
+        if (componentData instanceof CargoHoldData cargoData) {
             
             int size = cargoData.getCargoSize();
-            int occupied = cargoData.getCargoColors().size();
             if (cargoData.isSpecialCargo()) {
                 details.append("Sp ");
             }
@@ -417,9 +410,7 @@ public class ShipBuildingStateTUIView implements StateTUIView {
 
         }
         // Battery details
-        else if (componentData instanceof org.example.Network.DTO.Component.BatteryComponentData) {
-            org.example.Network.DTO.Component.BatteryComponentData batteryData = 
-                (org.example.Network.DTO.Component.BatteryComponentData) componentData;
+        else if (componentData instanceof BatteryComponentData batteryData) {
             
             details.append("En: ").append(batteryData.getBatteryAvailable());
         }
@@ -450,6 +441,9 @@ public class ShipBuildingStateTUIView implements StateTUIView {
         
         int totalWidthPerComponent = componentWidth + spaceBetweenComponents;
         int componentsPerRow = Math.max(1, availableWidth / totalWidthPerComponent);
+        
+        // Limita il numero di componenti per riga a un massimo di 10
+        componentsPerRow = Math.min(componentsPerRow, 10);
         
         int totalComponents = uncoveredComponents.size();
 
@@ -767,25 +761,62 @@ public class ShipBuildingStateTUIView implements StateTUIView {
 
         StringBuilder result = new StringBuilder();
 
-        // Renderizza ogni componente verticalmente, aggiungendo l'indice
+        // Renderizza ogni componente e dividilo in righe
+        String[] componentRenderings = new String[bookedComponents.size()];
+        String[][] componentLines = new String[bookedComponents.size()][];
+        int maxLines = 0;
+        
+        // Renderizza ogni componente e trova il numero massimo di righe
         for (int i = 0; i < bookedComponents.size(); i++) {
             Component component = bookedComponents.get(i);
             if (component != null) {
                 String componentDisplay = renderComponentWithConnections(component);
                 String details = getComponentDetails(component);
-                // Aggiungi l'indice prima del componente
-                result.append(i).append(":\n");
-                result.append(componentDisplay);
                 
+                // NON aggiungere l'indice qui, lo aggiungeremo separatamente
+                String fullDisplay = componentDisplay;
                 if (!details.isEmpty()) {
-                    result.append("\n").append(details);
+                    fullDisplay += "\n" + details;
                 }
                 
-                // Aggiungi una riga vuota tra i componenti (eccetto l'ultimo)
-                if (i < bookedComponents.size() - 1) {
-                    result.append("\n\n");
+                componentRenderings[i] = fullDisplay;
+                componentLines[i] = fullDisplay.split("\n");
+                maxLines = Math.max(maxLines, componentLines[i].length);
+            }
+        }
+
+        // Prima riga: numeri dei componenti centrati sopra ogni componente
+        int componentWidth = 10; // deve essere uguale a quello usato sotto
+        for (int i = 0; i < bookedComponents.size(); i++) {
+            String label = String.format("%d:", i);
+            int leftPadding = ((componentWidth - label.length()) / 2) - 2;
+            int rightPadding = componentWidth - label.length() - leftPadding;
+            String centeredLabel = " ".repeat(leftPadding) + label + " ".repeat(rightPadding);
+            result.append(centeredLabel);
+
+            if (i < bookedComponents.size() - 1) {
+                result.append(" "); // Spazio tra i componenti
+            }
+        }
+        result.append("\n");
+
+        // Renderizza linea per linea per tutti i componenti
+        for (int lineIndex = 0; lineIndex < maxLines; lineIndex++) {
+            for (int compIndex = 0; compIndex < bookedComponents.size(); compIndex++) {
+                String line = "";
+                if (componentLines[compIndex] != null && lineIndex < componentLines[compIndex].length) {
+                    line = componentLines[compIndex][lineIndex];
+                }
+                
+                // Assicurati che ogni linea abbia una larghezza fissa (15 caratteri per componente, ridotto)
+                String paddedLine = String.format("%-10s", line);
+                result.append(paddedLine);
+
+                if (compIndex < bookedComponents.size() - 1) {
+                    result.append(" "); // Ridotto lo spazio tra i componenti
                 }
             }
+            result.append("\n");
         }
         
         return result.toString();

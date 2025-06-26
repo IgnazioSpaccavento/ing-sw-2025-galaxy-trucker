@@ -33,7 +33,6 @@ public class DefendBigMeteor extends MeteorSwarmState{
     private int diceResult;
     private int variable;
 
-
     public DefendBigMeteor(Game game, Direction direction, MeteorSwarm card){
         super(game);
         this.direction = direction;
@@ -91,7 +90,6 @@ public class DefendBigMeteor extends MeteorSwarmState{
                     player.getNickname() + " ready for meteor defense");
             propertyChangeSupport.firePropertyChange("gameState", null, this);
         });
-
         game.forceSnapshotUpdate(player.getNickname(), "readyBigMeteorDefense");
     }
 
@@ -115,6 +113,34 @@ public class DefendBigMeteor extends MeteorSwarmState{
 
             setDefended(playerIndex, 2);
 
+            setReady(playerIndex);
+            if (allReady()) {
+                boolean flag = true;
+                for (int i = 0; i < getReadySize(); i++) {
+                    Player currentPlayer = game.getRanking().get(i).getKey();
+                    if (getDefended(i) == 0 || getDefended(i) == 2) {
+                        if (direction.getDirection() % 2 == 0) {
+                            List<List<Point>> broken = currentPlayer.getShip().loseComponent(variable, diceResult);
+                            shipPart.set(i, broken);
+                            if (broken != null) {
+                                chooseShipPart.set(i, true);
+                                flag = false;
+                                game.fireTuiMessage(currentPlayer.getNickname() + " you have to choose a part of the ship!");
+                            }
+                        } else {
+                            List<List<Point>> broken = currentPlayer.getShip().loseComponent(variable, diceResult);
+                            shipPart.set(i, broken);
+                            if (broken != null) {
+                                chooseShipPart.set(i, true);
+                                flag = false;
+                                game.fireTuiMessage(currentPlayer.getNickname() + " you have to choose a part of the ship!");
+                            }
+                        }
+                    }
+                }
+                if(flag)
+                    card.nextState();
+            }
             game.fireTuiMessage(player.getNickname() + " decided not to use the battery for meteor defense");
             game.notifyAllViews("playerAction", player.getNickname(), "passBatteryUse", "Battery use declined");
             propertyChangeSupport.firePropertyChange("gameState", null, this);
@@ -392,6 +418,7 @@ public class DefendBigMeteor extends MeteorSwarmState{
 
     @Override
     public void populateStateSnapshot(GameStateSnapshot snapshot) {
+        snapshot.setRanking(game.getRanking());
         long startTime = System.currentTimeMillis();
         try {
             snapshot.setStateName(stateToString());

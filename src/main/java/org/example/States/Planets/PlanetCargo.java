@@ -23,6 +23,7 @@ import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Network.DTO.PlayerShipData;
 import org.example.Player;
 import org.example.States.DrawCardState;
+import static org.example.Network.Server.RMIServer.convertPlayerToShipData;
 
 public class PlanetCargo extends PlanetsState{
     private final List<Player> readyPlayer;
@@ -35,8 +36,6 @@ public class PlanetCargo extends PlanetsState{
 
     @Override
     public void addCargo(Player player, Color color, CargoHold cargoHold) {
-        System.out.println("[SERVER] PlanetCargo.addCargo called for player: " + player.getNickname() + ", color: " + color + ", cargoHold: " + cargoHold);
-
         List<MutablePair<Component, Point>> cargoInShip = player.getShip().getComponentType(CargoHold.class);
 
         boolean cargoHoldPresent = cargoInShip.stream()
@@ -48,7 +47,7 @@ public class PlanetCargo extends PlanetsState{
         }
 
         if (!choices.containsKey(player)) {
-            throw new IllegalArgumentException(player.getNickname() + ", you must choose a planet first.");
+            throw new IllegalArgumentException(player.getNickname() + ", you didn't choose a planet.");
         }
 
         Map<Color, Integer> cargo = card.getCargoPlanet().get(choices.get(player));
@@ -72,9 +71,6 @@ public class PlanetCargo extends PlanetsState{
             game.fireTuiMessage(player.getNickname() + " added " + getColorName(color) + " cargo to cargo hold");
             game.notifyAllViews("playerAction", player.getNickname(), "addCargo",
                     "Added " + getColorName(color) + " cargo");
-
-            System.out.println("[SERVER] PlanetCargo: Player " + player.getNickname() + " added " + getColorName(color) + " cargo");
-            propertyChangeSupport.firePropertyChange("cargoAdded", null, player.getNickname() + ":" + getColorName(color));
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "addCargo");
@@ -83,13 +79,11 @@ public class PlanetCargo extends PlanetsState{
 
     @Override
     public void removeCargo(Player player, Color color, CargoHold cargoHold) {
-        System.out.println("[SERVER] PlanetCargo.removeCargo called for player: " + player.getNickname() + ", color: " + color + ", cargoHold: " + cargoHold);
-
         if(!cargoHold.getCargo().contains(color)){
             throw new IllegalArgumentException(player.getNickname() + ", you don't have " + color + " cargo in that cargo hold.");
         }
         if (!choices.containsKey(player)) {
-            throw new IllegalArgumentException(player.getNickname() + ", you must choose a planet first.");
+            throw new IllegalArgumentException(player.getNickname() + ", you didn't choose a planet.");
         }
         game.processPlayerAction(player.getNickname(), "removeCargo", () -> {
             cargoHold.removeCargo(color);
@@ -99,9 +93,6 @@ public class PlanetCargo extends PlanetsState{
             game.fireTuiMessage(player.getNickname() + " removed " + getColorName(color) + " cargo from cargo hold");
             game.notifyAllViews("playerAction", player.getNickname(), "removeCargo",
                     "Removed " + getColorName(color) + " cargo");
-
-            System.out.println("[SERVER] PlanetCargo: Player " + player.getNickname() + " removed " + getColorName(color) + " cargo");
-            propertyChangeSupport.firePropertyChange("cargoRemoved", null, player.getNickname() + ":" + getColorName(color));
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "removeCargo");
@@ -113,8 +104,6 @@ public class PlanetCargo extends PlanetsState{
 
     @Override
     public void ready(Player player) {
-        System.out.println("[SERVER] PlanetCargo.ready called for player: " + player.getNickname());
-
         if(readyPlayer.contains(player)){
             throw new IllegalArgumentException(player.getNickname() + " you have already press ready.");
         }
@@ -125,18 +114,12 @@ public class PlanetCargo extends PlanetsState{
             game.notifyAllViews("playerAction", player.getNickname(), "readyPlanetCargo",
                     player.getNickname() + " is ready");
 
-            System.out.println("[SERVER] PlanetCargo: Player " + player.getNickname() + " is ready to leave planet");
-            propertyChangeSupport.firePropertyChange("playerReady", null, player.getNickname());
-
-            if (readyPlayer.size() == choices.size()) {
-                System.out.println("[SERVER] PlanetCargo: All players ready! Moving to next phase with " + card.getLostDays() + " days lost");
-                propertyChangeSupport.firePropertyChange("stateTransition", "PlanetCargo", "DrawCardState");
-
+            if (readyPlayer.size() == game.getRanking().size()) {
                 for (int i = readyPlayer.size() - 1; i >= 0; i--) {
                     game.stepBack(readyPlayer.get(i), card.getLostDays());
                 }
                 game.fireTuiMessage("All players ready! Moving to next phase with " + card.getLostDays() + " days lost");
-                game.setNewGameState(new DrawCardState(game));
+                card.nextState();
             }
         });
 
@@ -150,11 +133,11 @@ public class PlanetCargo extends PlanetsState{
 
     @Override
     public void populateStateSnapshot(GameStateSnapshot snapshot) {
+        snapshot.setRanking(game.getRanking());
         long startTime = System.currentTimeMillis();
         try {
             snapshot.setStateName(stateToString());
             snapshot.setTimestamp(startTime);
-
             if (card != null) {
                 AdventureCardData cardData = AdventureCardDataFactory.createAdventureCardData(card);
                 snapshot.setPlanetsCard(cardData);
@@ -162,22 +145,22 @@ public class PlanetCargo extends PlanetsState{
             List<String> readyPlayers = new ArrayList<>();
             for(Player p : readyPlayer)
                 readyPlayers.add(p.getNickname());
-
             snapshot.setReadyPlayers(readyPlayers);
-            snapshot.setChoices(choices);
+            List<Integer> listChoices = new ArrayList<>();
+            for (int i = 0; i < game.getRanking().size(); i++) {
+                listChoices.add(choices.get(game.getRanking().get(i).getKey()));
+            }
+            snapshot.setRanking(game.getRanking());
+            snapshot.setListChoices(listChoices);
             snapshot.setPlanetCargo(card.getCargoPlanet());
-
             Map<String, PlayerShipData> allPlayersData = new HashMap<>();
             for (Player player : game.getPlayers()) {
                 PlayerShipData playerData = convertPlayerToShipData(player);
                 allPlayersData.put(player.getNickname(), playerData);
             }
             snapshot.setAllPlayersData(allPlayersData);
-
-            System.out.println("SERVER: PlanetCargo snapshot populated");
         } catch (Exception e) {
-            System.err.println("Errore nel popolare PlanetCargo snapshot: " + e.getMessage());
-            e.printStackTrace();
+            // rimuovi stampa di debug
         }
     }
 

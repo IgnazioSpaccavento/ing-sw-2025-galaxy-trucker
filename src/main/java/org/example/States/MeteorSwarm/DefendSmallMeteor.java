@@ -32,18 +32,13 @@ public class DefendSmallMeteor extends MeteorSwarmState {
     private int diceResult;
     private int variable;
     private final MeteorSwarm card;
-    private List<List<List<Point>>> shipPart = new ArrayList<>();
-    private final List<Boolean> chooseShipPart = new ArrayList<>();
-    private boolean dicesThrown = false;
 
     public DefendSmallMeteor(Game game, Direction direction, MeteorSwarm card){
         super(game);
         this.direction = direction;
         this.card = card;
-        for(int i = 0; i < game.getNumPlayers(); i++)
-            chooseShipPart.add(false);
-        for(int i = 0; i < game.getNumPlayers(); i++)
-            shipPart.add(i, null);
+        initChooseShipPart();
+        initShipPart();
     }
 
     @Override
@@ -54,7 +49,7 @@ public class DefendSmallMeteor extends MeteorSwarmState {
             throw new IllegalStateException("Throw the dices first!");
         if(getReady().get(playerIndex) == 1)
             throw new IllegalStateException("Already ready!");
-        if (chooseShipPart.get(game.getPlayerIndex(player)))
+        if (chooseShipPart.get(playerIndex))
             throw new IllegalStateException("You have to choose a part of the ship now!");
 
 
@@ -118,6 +113,34 @@ public class DefendSmallMeteor extends MeteorSwarmState {
 
             setDefended(playerIndex, 2);
 
+            setReady(playerIndex);
+            if (allReady()) {
+                boolean flag = true;
+                for (int i = 0; i < getReadySize(); i++) {
+                    Player currentPlayer = game.getRanking().get(i).getKey();
+                    if (getDefended(i) == 0 || getDefended(i) == 2) {
+                        if (direction.getDirection() % 2 == 0) {
+                            List<List<Point>> broken = currentPlayer.getShip().loseComponent(variable, diceResult);
+                            shipPart.set(i, broken);
+                            if (broken != null) {
+                                chooseShipPart.set(i, true);
+                                flag = false;
+                                game.fireTuiMessage(currentPlayer.getNickname() + " you have to choose a part of the ship!");
+                            }
+                        } else {
+                            List<List<Point>> broken = currentPlayer.getShip().loseComponent(variable, diceResult);
+                            shipPart.set(i, broken);
+                            if (broken != null) {
+                                chooseShipPart.set(i, true);
+                                flag = false;
+                                game.fireTuiMessage(currentPlayer.getNickname() + " you have to choose a part of the ship!");
+                            }
+                        }
+                    }
+                }
+                if(flag)
+                    card.nextState();
+            }
             game.fireTuiMessage(player.getNickname() + " chose to take meteor damage instead of using shield.");
             game.notifyAllViews("playerAction", player.getNickname(), "takeMeteorDamage",
                     player.getNickname() + " took meteor damage");
@@ -180,18 +203,21 @@ public class DefendSmallMeteor extends MeteorSwarmState {
         initReady();
         initUsedComponent();
 
-        // - Chi non può difendersi (defended.add(0))
-        // - Chi riesce a difendersi automaticamente (defended.add(1))
-        // - Chi può potenzialmente difendersi con lo scudo (defended.add(2))
+        Point diceResultPoint = getDiceResult();
+        diceResult = diceResultPoint.x + diceResultPoint.y;
+
         for(int i = 0; i < game.getRanking().size(); i++){
+            String currentPlayer = game.getRanking().get(i).getKey().getNickname();
             Ship ship = game.getRanking().get(i).getKey().getShip();
             List<MutablePair<Component, Point>> listShields = ship.getComponentType(Shield.class);
             int numBatteries = getNumBatteries(ship);
             boolean defended = false;
+            boolean hasComponent = false;
             switch(direction.getDirection()){
                 case 0:
                     for(int j = 4; j < 11; j++) {
                         if (ship.getComponent(j, diceResult).getId() != -1 && ship.getComponent(j, diceResult).getId() != -2) {
+                            hasComponent = true;
                             variable = j;
                             Component component = ship.getComponent(j, diceResult);
                             if (component.getFront().equals(SMOOTH)) {
@@ -201,32 +227,27 @@ public class DefendSmallMeteor extends MeteorSwarmState {
                             }
                         }
                     }
-                    if(!defended){
-                        if(numBatteries > 0){
-                            for (MutablePair<Component, Point> listShield : listShields) {
-                                Shield shield = (Shield) listShield.getKey();
-                                if (shield.getDir1() == direction.getDirection() || shield.getDir2() == direction.getDirection()) {
-                                    setDefended(i, 2);
-                                    defended = true;
-                                    break;
-                                }
-                            }
-                            if(!defended){
-                                setDefended(i, 0);
-                                shipPart.set(i, ship.loseComponent(variable, diceResult));
-                                if (shipPart != null) {
-                                    chooseShipPart.set(i, true);
-                                    game.fireTuiMessage("You have to choose a part of the ship!");
-                                }
+                    if(!defended && !hasComponent){
+                        setDefended(i, 1);
+                        defended = true;
+                    }
+                    if(!defended && numBatteries > 0){
+                        for (MutablePair<Component, Point> listShield : listShields) {
+                            Shield shield = (Shield) listShield.getKey();
+                            if (shield.getDir1() == direction.getDirection() || shield.getDir2() == direction.getDirection()) {
+                                setDefended(i, 2);
+                                defended = true;
+                                break;
                             }
                         }
-                        else{
-                            setDefended(i, 0);
-                            shipPart.set(i, ship.loseComponent(variable, diceResult));
-                            if (shipPart != null) {
-                                chooseShipPart.set(i, true);
-                                game.fireTuiMessage("You have to choose a part of the ship!");
-                            }
+                    }
+                    if(!defended){
+                        setDefended(i, 0);
+                        List<List<Point>> broken = ship.loseComponent(variable, diceResult);
+                        shipPart.set(i, broken);
+                        if (broken != null) {
+                            chooseShipPart.set(i, true);
+                            game.fireTuiMessage("You have to choose a part of the ship!");
                         }
                     }
                     break;
@@ -234,6 +255,7 @@ public class DefendSmallMeteor extends MeteorSwarmState {
                 case 1:
                     for(int j = 10; j > 3; j--) {
                         if (ship.getComponent(diceResult, j).getId() != -1 && ship.getComponent(diceResult, j).getId() != -2) {
+                            hasComponent = true;
                             variable = j;
                             Component component = ship.getComponent(diceResult, j);
                             if (component.getRight().equals(SMOOTH)){
@@ -243,32 +265,27 @@ public class DefendSmallMeteor extends MeteorSwarmState {
                             }
                         }
                     }
-                    if(!defended){
-                        if(numBatteries > 0){
-                            for (MutablePair<Component, Point> listShield : listShields) {
-                                Shield shield = (Shield) listShield.getKey();
-                                if (shield.getDir1() == direction.getDirection() || shield.getDir2() == direction.getDirection()) {
-                                    setDefended(i, 2);
-                                    defended = true;
-                                    break;
-                                }
-                            }
-                            if(!defended){
-                                setDefended(i, 0);
-                                shipPart.set(i, ship.loseComponent(diceResult, variable));
-                                if (shipPart != null) {
-                                    chooseShipPart.set(i, true);
-                                    game.fireTuiMessage("You have to choose a part of the ship!");
-                                }
+                    if(!defended && !hasComponent){
+                        setDefended(i, 1);
+                        defended = true;
+                    }
+                    if(!defended && numBatteries > 0){
+                        for (MutablePair<Component, Point> listShield : listShields) {
+                            Shield shield = (Shield) listShield.getKey();
+                            if (shield.getDir1() == direction.getDirection() || shield.getDir2() == direction.getDirection()) {
+                                setDefended(i, 2);
+                                defended = true;
+                                break;
                             }
                         }
-                        else{
-                            setDefended(i, 0);
-                            shipPart.set(i, ship.loseComponent(diceResult, variable));
-                            if (shipPart != null) {
-                                chooseShipPart.set(i, true);
-                                game.fireTuiMessage("You have to choose a part of the ship!");
-                            }
+                    }
+                    if(!defended){
+                        setDefended(i, 0);
+                        List<List<Point>> broken = ship.loseComponent(diceResult, variable);
+                        shipPart.set(i, broken);
+                        if (broken != null) {
+                            chooseShipPart.set(i, true);
+                            game.fireTuiMessage("You have to choose a part of the ship!");
                         }
                     }
                     break;
@@ -276,6 +293,7 @@ public class DefendSmallMeteor extends MeteorSwarmState {
                 case 2:
                     for(int j = 10; j > 4; j--) {
                         if (ship.getComponent(j, diceResult).getId() != -1 && ship.getComponent(j, diceResult).getId() != -2) {
+                            hasComponent = true;
                             variable = j;
                             Component component = ship.getComponent(j, diceResult);
                             if (component.getBack().equals(SMOOTH)){
@@ -285,72 +303,65 @@ public class DefendSmallMeteor extends MeteorSwarmState {
                             }
                         }
                     }
-                    if(!defended){
-                        if(numBatteries > 0){
-                            for (MutablePair<Component, Point> listShield : listShields) {
-                                Shield shield = (Shield) listShield.getKey();
-                                if (shield.getDir1() == direction.getDirection() || shield.getDir2() == direction.getDirection()) {
-                                    setDefended(i, 2);
-                                    defended = true;
-                                    break;
-                                }
-                            }
-                            if(!defended){
-                                setDefended(i, 0);
-                                shipPart.set(i, ship.loseComponent(variable, diceResult));
-                                if (shipPart != null) {
-                                    chooseShipPart.set(i, true);
-                                    game.fireTuiMessage("You have to choose a part of the ship!");
-                                }
-                            }
-                        }else{
-                            setDefended(i, 0);
-                            shipPart.set(i, ship.loseComponent(variable, diceResult));
-                            if (shipPart != null) {
-                                chooseShipPart.set(i, true);
-                                game.fireTuiMessage("You have to choose a part of the ship!");
-                            }
-                        }
+                    if(!defended && !hasComponent){
+                        setDefended(i, 1);
+                        defended = true;
                     }
-                    break;
-
-                case 3:
-                    for(int j = 4; j < 11; j++) {
-                        if (ship.getComponent(diceResult, j).getId() != -1 && ship.getComponent(diceResult, j).getId() != -2) {
-                            this.variable = j;
-                            Component component = ship.getComponent(diceResult, j);
-                            if (component.getLeft() == SMOOTH){
-                                setDefended(i, 1);
+                    if(!defended && numBatteries > 0){
+                        for (MutablePair<Component, Point> listShield : listShields) {
+                            Shield shield = (Shield) listShield.getKey();
+                            if (shield.getDir1() == 2 || shield.getDir2() == 2) {
+                                setDefended(i, 2);
                                 defended = true;
                                 break;
                             }
                         }
                     }
                     if(!defended){
-                        if(numBatteries > 0){
-                            for (MutablePair<Component, Point> listShield : listShields) {
-                                Shield shield = (Shield) listShield.getKey();
-                                if (shield.getDir1() == direction.getDirection() || shield.getDir2() == direction.getDirection()) {
-                                    setDefended(i, 2);
-                                    defended = true;
-                                    break;
-                                }
+                        setDefended(i, 0);
+                        List<List<Point>> broken = ship.loseComponent(variable, diceResult);
+                        shipPart.set(i, broken);
+                        if (broken != null) {
+                            chooseShipPart.set(i, true);
+                            game.fireTuiMessage("You have to choose a part of the ship!");
+                        }
+                    }
+                    break;
+
+                case 3:
+                    for(int j = 4; j < 10; j++) {
+                        if (ship.getComponent(diceResult, j).getId() != -1 && ship.getComponent(diceResult, j).getId() != -2) {
+                            hasComponent = true;
+                            variable = j;
+                            Component component = ship.getComponent(diceResult, j);
+                            if (component.getLeft().equals(SMOOTH)){
+                                setDefended(i, 1);
+                                defended = true;
+                                break;
                             }
-                            if(!defended){
-                                setDefended(i, 0);
-                                shipPart.set(i, ship.loseComponent(diceResult, variable));
-                                if (shipPart != null) {
-                                    chooseShipPart.set(i, true);
-                                    game.fireTuiMessage("You have to choose a part of the ship!");
-                                }
+                        }
+                    }
+                    if(!defended && !hasComponent){
+                        setDefended(i, 1);
+                        defended = true;
+                    }
+                    if(!defended && numBatteries > 0){
+                        for (MutablePair<Component, Point> listShield : listShields) {
+                            Shield shield = (Shield) listShield.getKey();
+                            if (shield.getDir1() == direction.getDirection() || shield.getDir2() == direction.getDirection()) {
+                                setDefended(i, 2);
+                                defended = true;
+                                break;
                             }
-                        }else {
-                            setDefended(i, 0);
-                            shipPart.set(i, ship.loseComponent(diceResult, variable));
-                            if (shipPart != null) {
-                                chooseShipPart.set(i, true);
-                                game.fireTuiMessage("You have to choose a part of the ship!");
-                            }
+                        }
+                    }
+                    if(!defended){
+                        setDefended(i, 0);
+                        List<List<Point>> broken = ship.loseComponent(diceResult, variable);
+                        shipPart.set(i, broken);
+                        if (broken != null) {
+                            chooseShipPart.set(i, true);
+                            game.fireTuiMessage("You have to choose a part of the ship!");
                         }
                     }
                     break;
@@ -370,8 +381,7 @@ public class DefendSmallMeteor extends MeteorSwarmState {
 
         game.processPlayerAction(player.getNickname(), "dicesThrown", () -> {
             setDiceResult();
-            Point diceResultPoint = getDiceResult();
-            diceResult = diceResultPoint.x + diceResultPoint.y;
+
             dicesThrown = true;
             start();
             game.fireTuiMessage(player.getNickname() + " threw the dices");
@@ -389,7 +399,7 @@ public class DefendSmallMeteor extends MeteorSwarmState {
 
     @Override
     public void populateStateSnapshot(GameStateSnapshot snapshot) {
-        snapshot.setStateName(stateToString());
+        snapshot.setRanking(game.getRanking());
         try {
             if (card != null) {
                 AdventureCardData cardData = AdventureCardDataFactory.createAdventureCardData(card);
@@ -409,15 +419,14 @@ public class DefendSmallMeteor extends MeteorSwarmState {
                 readyPlayerNames.add(game.getRanking().get(i).getKey().getNickname());
             }
             snapshot.setReadyPlayers(readyPlayerNames);
-            
-            // Aggiungi dati di tutti i giocatori
+
             Map<String, PlayerShipData> allPlayersData = new HashMap<>();
             for (Player player : game.getPlayers()) {
                 PlayerShipData playerData = convertPlayerToShipData(player);
                 allPlayersData.put(player.getNickname(), playerData);
             }
             snapshot.setAllPlayersData(allPlayersData);
-            
+
         } catch (Exception e) {
             System.err.println("Error populating DefendSmallMeteor snapshot: " + e.getMessage());
             e.printStackTrace();

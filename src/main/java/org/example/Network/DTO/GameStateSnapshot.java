@@ -113,6 +113,7 @@ public class GameStateSnapshot implements Serializable {
     private String zoneType;
 
     private List<String> playerNames;
+    private List<Integer> listChoices;
 
     public Double getCannonPower(){
         return cannonPower;
@@ -691,5 +692,13 @@ public class GameStateSnapshot implements Serializable {
 
     public void setPlayerNames(List<String> playerNames) {
         this.playerNames = playerNames;
+    }
+
+    public void setListChoices(List<Integer> listChoices) {
+        this.listChoices = listChoices;
+    }
+
+    public List<Integer> getListChoices() {
+        return this.listChoices;
     }
 }

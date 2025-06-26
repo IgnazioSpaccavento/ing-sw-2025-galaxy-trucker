@@ -20,6 +20,10 @@ public abstract class AdventureCard {
     public int getLevel() {
         return level;
     }
+
+    public void setLevel(int level){
+        this.level = level;
+    }
     
     public abstract void playCard(Game game);
     public abstract void nextState();

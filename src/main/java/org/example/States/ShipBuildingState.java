@@ -30,13 +30,15 @@ import org.example.Network.DTO.AdventureCardDataFactory;
 import org.example.Network.DTO.Component.ComponentData;
 import org.example.Network.DTO.Component.ComponentDataFactory;
 import org.example.Network.DTO.GameStateSnapshot;
+import org.example.Network.DTO.PlayerShipData;
 import org.example.Network.DTO.ShipBuildingStateSnapshot;
 import org.example.Player;
 import org.example.Ship.Ship;
 import org.json.simple.parser.ParseException;
+import static org.example.Network.Server.RMIServer.convertPlayerToShipData;
+import org.example.Network.DTO.PlayerShipData;
 
 public class ShipBuildingState extends GameState {
-    private static int instanceCounter = 0;
     private final Stack<Component> allTheComponents;
     private final List<List<AdventureCard>> smallDecks;
     private final List<Component> uncoveredComponents;
@@ -47,8 +49,8 @@ public class ShipBuildingState extends GameState {
     private boolean readyCalled = false;
     private boolean timeOut = false;
     private boolean book = false;
-    private List<List<Point>> shipPart;
     private final List<Boolean> removeMoment;
+    private int readyPlayer;
 
     private final Map<Integer, String> deckOwners = new HashMap<>();
     private final Map<String, Integer> playerViewingDeck = new HashMap<>();
@@ -71,7 +73,10 @@ public class ShipBuildingState extends GameState {
         this.smallDecks = game.getSmallDecks();
 
         uncoveredComponents = new ArrayList<>();
-        initialRanking = new ArrayList<>(Collections.nCopies(game.getNumPlayers(), null));
+        initialRanking = new ArrayList<>(game.getNumPlayers());
+        for (int i = 0; i < game.getNumPlayers(); i++) {
+            initialRanking.add(null);
+        }
 
         removeMoment = new ArrayList<>(Collections.nCopies(game.getNumPlayers(), false));
 
@@ -79,7 +84,7 @@ public class ShipBuildingState extends GameState {
             startTimers();
         }
 
-        instanceCounter++;
+        readyPlayer = 0;
     }
 
     private void startTimers() {
@@ -292,6 +297,7 @@ public class ShipBuildingState extends GameState {
 
     @Override
     public void populateStateSnapshot(GameStateSnapshot snapshot) {
+        snapshot.setRanking(game.getRanking());
         long startTime = System.currentTimeMillis();
         try {
             snapshot.setTimestamp(startTime);
@@ -423,6 +429,26 @@ public class ShipBuildingState extends GameState {
             }
             shipBuildingSnapshot.setPlayerShipParts(playerShipPartsSnapshot);
 
+            Map<String, PlayerShipData> playerShipsData = new HashMap<>();
+            for (Player player : game.getConnectedPlayersList()) {
+                try {
+                    PlayerShipData playerData = convertPlayerToShipData(player);
+                    if (playerData != null) {
+                        playerShipsData.put(player.getNickname(), playerData);
+                    }
+                } catch (Exception e) {
+                    System.err.println("Errore nella conversione dei dati del giocatore " + player.getNickname() + ": " + e.getMessage());
+                }
+            }
+            shipBuildingSnapshot.setPlayerShips(playerShipsData);
+
+            Map<String, PlayerShipData> allPlayersData = new HashMap<>();
+            for (Player player : game.getPlayers()) {
+                PlayerShipData playerData = convertPlayerToShipData(player);
+                allPlayersData.put(player.getNickname(), playerData);
+            }
+            shipBuildingSnapshot.setPlayerShips(allPlayersData);
+
             snapshot.setShipBuildingStateSnapshot(shipBuildingSnapshot);
 
             System.currentTimeMillis();
@@ -458,11 +484,15 @@ public class ShipBuildingState extends GameState {
             throw new IllegalArgumentException("Position already taken");
         }
 
-        switch (position) {
-            case 1 -> initialRanking.set(0, new MutablePair<>(player, 7));
-            case 2 -> initialRanking.set(1, new MutablePair<>(player, 4));
-            default -> initialRanking.set(position - 1, new MutablePair<>(player, 5 - position));
+        if(position == 1){
+            initialRanking.set(readyPlayer, new MutablePair<>(player, 7));
+        }else if(position == 2){
+            initialRanking.set(readyPlayer, new MutablePair<>(player, 4));
+        }else{
+            initialRanking.set(readyPlayer, new MutablePair<>(player, 5 - position));
         }
+
+        readyPlayer ++;
 
         readyCalled = true;
         tryStartThirdTimer();
@@ -519,16 +549,13 @@ public class ShipBuildingState extends GameState {
             }
         }
 
-        for (int i = 0; i < initialRanking.size(); i++) {
-            if (initialRanking.get(i) == null) {
-                if (i == 0) {
-                    initialRanking.set(i, new MutablePair<>(player, 5));
-                } else {
-                    initialRanking.set(i, new MutablePair<>(player, 4 - i));
-                }
-                break;
-            }
+        if(readyPlayer == 0){
+            initialRanking.set(0, new MutablePair<>(player, 5));
+        }else{
+            initialRanking.set(readyPlayer, new MutablePair<>(player, 4 - readyPlayer));
         }
+        readyPlayer++;
+
 
         setPlayerRemoveMoment(player, false);
 
@@ -652,14 +679,17 @@ public class ShipBuildingState extends GameState {
         game.processPlayerAction(player.getNickname(), "putComponent", () -> {
             Ship ship = player.getShip();
             Component tookComponent = ship.getTookComponent();
-            if (tookComponent == null)
+
+            if (tookComponent == null) {
                 throw new NullPointerException("You haven't taken any component!");
+            }
 
             if (!checkPutable(player, x, y)) {
                 throw new IllegalArgumentException("Cannot place component at this position!");
             }
 
-            ship.putComponent(x, y, ship.leaveComponent());
+            Component componentToPlace = ship.leaveComponent();
+            ship.putComponent(x, y, componentToPlace);
             book = false;
             game.fireTuiMessage("Component placed successfully at (" + x + "," + y + ")");
         });
@@ -696,8 +726,9 @@ public class ShipBuildingState extends GameState {
                 throw new NullPointerException("You haven't taken any component!");
             }
 
-            ship.bookComponent(ship.leaveComponent());
-            game.fireTuiMessage("Component booked successfully (ID: " + component.getId() + ")");
+            Component componentToBook = ship.leaveComponent();
+            ship.bookComponent(componentToBook);
+            game.fireTuiMessage("Component booked successfully (ID: " + componentToBook.getId() + ")");
             book = false;
         });
 
@@ -734,8 +765,9 @@ public class ShipBuildingState extends GameState {
                 throw new NullPointerException("You haven't taken any component!");
             }
 
-            uncoveredComponents.add(ship.leaveComponent());
-            game.fireTuiMessage("Component left successfully (ID: " + tookComponent.getId() + ")");
+            Component componentToLeave = ship.leaveComponent();
+            uncoveredComponents.add(componentToLeave);
+            game.fireTuiMessage("Component left successfully (ID: " + componentToLeave.getId() + ")");
         });
 
         game.notifyComponentsUpdated();
@@ -772,8 +804,9 @@ public class ShipBuildingState extends GameState {
                 throw new IllegalStateException("You cant throw a component that is not booked!");
             }
 
-            ship.addLostComponent(ship.leaveComponent());
-            game.fireTuiMessage("Component throw successfully (ID: " + tookComponent.getId() + ")");
+            Component componentToThrow = ship.leaveComponent();
+            ship.addLostComponent(componentToThrow);
+            game.fireTuiMessage("Component throw successfully (ID: " + componentToThrow.getId() + ")");
         });
 
         game.notifyComponentsUpdated();
@@ -1396,5 +1429,139 @@ public class ShipBuildingState extends GameState {
      */
     public Map<String, Boolean> getPlayerChooseShipPart() {
         return new HashMap<>(playerChooseShipPart);
+    }
+
+    /**
+     * Converte un Player in PlayerShipData includendo tutti i dati necessari per la TUI
+     */
+    @Override
+    protected PlayerShipData convertPlayerToShipData(Player player) {
+        PlayerShipData shipData = new PlayerShipData();
+
+        try {
+            shipData.setPlayerNickname(player.getNickname());
+            shipData.setPlayerColor(getColorString(player.getColor()));
+            shipData.setCredit(player.getCredit());
+
+            if (player.getShip() != null) {
+                shipData.setNumAstronaut(player.getShip().getNumAstronaut());
+                shipData.setExposedConnectors(player.getShip().getExposedConnectors());
+
+                try {
+                    List<String> cargoStrings = new ArrayList<>();
+                    List<Color> cargoColors = new ArrayList<>();
+                    for (Color color : player.getShip().getCargo()) {
+                        cargoStrings.add(getColorString(color));
+                        cargoColors.add(color);
+                    }
+                    shipData.setCargoList(cargoStrings);
+                    shipData.setCargo(cargoColors);
+                } catch (Exception e) {
+                    System.err.println("Error converting cargo: " + e.getMessage());
+                }
+
+                try {
+                    ComponentData[][] grid = convertShipGrid(player.getShip().getShipMatrix());
+                    shipData.setShipGrid(grid);
+                } catch (Exception e) {
+                    System.err.println("Error converting ship grid: " + e.getMessage());
+                }
+
+                try {
+                    List<ComponentData> lostComponents = new ArrayList<>();
+                    for (Component comp : player.getShip().getLostComponents()) {
+                        ComponentData convertedComp = ComponentDataFactory.createComponentData(comp);
+                        if (convertedComp != null) {
+                            lostComponents.add(convertedComp);
+                        }
+                    }
+                    shipData.setLostComponents(lostComponents);
+                } catch (Exception e) {
+                    System.err.println("Error converting lost components: " + e.getMessage());
+                }
+
+                try {
+                    Component tookComponent = player.getShip().getTookComponent();
+                    if (tookComponent != null) {
+                        ComponentData tookComponentData = ComponentDataFactory.createComponentData(tookComponent);
+                        shipData.setTookComponent(tookComponentData);
+                    } else {
+                        shipData.setTookComponent(null);
+                    }
+                } catch (Exception e) {
+                    System.err.println("Error setting took component: " + e.getMessage());
+                }
+
+                try {
+                    List<Component> bookedComponents = player.getShip().getBookedComponents();
+                    List<ComponentData> bookedComponentsData = new ArrayList<>();
+
+                    if (bookedComponents != null) {
+                        for (Component component : bookedComponents) {
+                            if (component != null) {
+                                ComponentData componentData = ComponentDataFactory.createComponentData(component);
+                                if (componentData != null) {
+                                    bookedComponentsData.add(componentData);
+                                }
+                            }
+                        }
+                    }
+
+                    shipData.setBookedComponents(bookedComponentsData);
+                    shipData.setBookableComponentsLeft(player.getShip().getBookableComponent());
+                } catch (Exception e) {
+                    System.err.println("Error setting booked components: " + e.getMessage());
+                }
+
+                try {
+                    List<Point> incorrectPositions = new ArrayList<>();
+                    for (Component comp : player.getShip().getLostComponents()) {
+                        Point pos = player.getShip().getComponentPosition(comp);
+                        if (pos != null) {
+                            incorrectPositions.add(pos);
+                        }
+                    }
+                    shipData.setIncorrectComponentPositions(incorrectPositions);
+                } catch (Exception e) {
+                    System.err.println("Error setting incorrect component positions: " + e.getMessage());
+                }
+            }
+
+        } catch (Exception e) {
+            System.err.println("Error converting player to ship data: " + e.getMessage());
+        }
+
+        return shipData;
+    }
+
+    /**
+     * Converte la griglia della nave in ComponentData
+     */
+    private ComponentData[][] convertShipGrid(Component[][] shipMatrix) {
+        if (shipMatrix == null) return new ComponentData[12][12];
+
+        ComponentData[][] grid = new ComponentData[12][12];
+
+        int maxRows = Math.min(12, shipMatrix.length);
+
+        for (int i = 0; i < maxRows; i++) {
+            if (shipMatrix[i] != null) {
+                int maxCols = Math.min(12, shipMatrix[i].length);
+                for (int j = 0; j < maxCols; j++) {
+                    try {
+                        if (shipMatrix[i][j] != null) {
+                            ComponentData convertedComponent = ComponentDataFactory.createComponentData(shipMatrix[i][j]);
+                            if (convertedComponent != null) {
+                                grid[i][j] = convertedComponent;
+                            }
+                        }
+                    } catch (Exception e) {
+                        System.err.println("Error converting component at [" + i + "," + j + "]: " + e.getMessage());
+                    }
+                }
+            }
+        }
+
+        return grid;
     }
 }

@@ -212,7 +212,7 @@ public class RemoveCargoState extends CombatZoneState {
 
     @Override
     public String stateToString(){
-        return "Remove Cargo State";
+        return "Remove Cargo";
     }
 
     @Override
@@ -236,6 +236,14 @@ public class RemoveCargoState extends CombatZoneState {
                 allPlayersData.put(player.getNickname(), playerData);
             }
             snapshot.setAllPlayersData(allPlayersData);
+
+            // Setta il nome del player penalizzato
+            if (playerWeak != null) {
+                snapshot.setWeakPlayer(playerWeak.getNickname());
+            }
+
+            // Setta il numero di batterie da rimuovere
+            snapshot.setBatteriesToRemove(batteryToRemove);
 
             long endTime = System.currentTimeMillis();
             System.out.println("SERVER: RemoveCargoState snapshot populated in " + (endTime - startTime) + "ms");

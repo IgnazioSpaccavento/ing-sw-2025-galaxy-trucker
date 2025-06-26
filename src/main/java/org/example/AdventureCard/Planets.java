@@ -9,13 +9,15 @@ import java.util.List;
 import java.util.Map;
 
 import org.example.Game;
+import org.example.GameState;
+import org.example.States.DrawCardState;
 import org.example.States.Planets.LandPlanet;
 import org.example.States.Planets.PlanetsState;
 
 public class Planets extends AdventureCard {
     private final List<Map<Color, Integer>> cargoPlanet;
     private final int lostDays;
-    private Deque<PlanetsState> phases;
+    private Deque<GameState> phases;
 
     public Planets(int numPlanet, int lostDays, List<HashMap<Color, Integer>> cargoForPlanet, int id, int level){
         super(id, level);
@@ -38,6 +40,7 @@ public class Planets extends AdventureCard {
     public void playCard(Game game) {
         this.game = game;
         phases.addFirst(new LandPlanet(game, this));
+        phases.add(new DrawCardState(game));
         nextState();
     }
 
@@ -47,11 +50,11 @@ public class Planets extends AdventureCard {
             this.game.setNewGameState(this.phases.pop());
     }
 
-    public void setPhases(Deque<PlanetsState> phases) {
+    public void setPhases(Deque<GameState> phases) {
         this.phases = phases;
     }
 
-    public Deque<PlanetsState> getPhases() {
+    public Deque<GameState> getPhases() {
         return phases;
     }
 

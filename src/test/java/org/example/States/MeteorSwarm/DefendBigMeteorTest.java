@@ -54,6 +54,239 @@ public class DefendBigMeteorTest {
     }
 
     @Test
+    void start_right() {
+        Deque<Meteor> meteors = new LinkedList<>();
+        meteors.add(new Meteor(RIGHT, BIG));
+        Player player3 = new Player("Ale", RED, 1);
+        MutablePair<Player, Integer> p3 = new MutablePair<>(player3, 0);
+        List<MutablePair<Player, Integer>> newRanking = new ArrayList<>();
+        newRanking.addAll(game.getRanking());
+        newRanking.add(p3);
+
+        game.setRanking(newRanking);
+
+        card = new MeteorSwarm(meteors, -1, 1);
+        state = new DefendBigMeteor(game, RIGHT, card);
+
+        state.initDefended();
+        state.setDiceResultTesting(new Point(3, 4));
+
+        Ship ship1 = new ShipOne();
+        ship1.putComponent(7, 7, new SingleCannon(UNIVERSAL, UNIVERSAL, FUNCTION, UNIVERSAL, -1));
+        Ship ship2 = new ShipOne();
+        Ship ship3 = new ShipOne();
+        ship3.putComponent(7, 7, new DoubleCannon(UNIVERSAL, UNIVERSAL, FUNCTION, UNIVERSAL, -1));
+        player1.setShip(ship1);
+        player2.setShip(ship2);
+        player3.setShip(ship3);
+        state.start();
+
+        assertEquals(1, state.getDefended().getFirst());
+        assertEquals(0, state.getDefended().get(1));
+        assertEquals(2, state.getDefended().get(2));
+    }
+
+    @Test
+    void start_right2() {
+        Deque<Meteor> meteors = new LinkedList<>();
+        meteors.add(new Meteor(RIGHT, BIG));
+        Player player3 = new Player("Ale", RED, 1);
+        MutablePair<Player, Integer> p3 = new MutablePair<>(player3, 0);
+        List<MutablePair<Player, Integer>> newRanking = new ArrayList<>();
+        newRanking.addAll(game.getRanking());
+        newRanking.add(p3);
+
+        game.setLevel(2);
+        game.setRanking(newRanking);
+
+        card = new MeteorSwarm(meteors, -1, 1);
+        state = new DefendBigMeteor(game, RIGHT, card);
+
+        state.initDefended();
+        state.setDiceResultTesting(new Point(3, 4));
+
+        Ship ship1 = new ShipOne();
+        ship1.putComponent(8, 7, new SingleCannon(UNIVERSAL, UNIVERSAL, FUNCTION, UNIVERSAL, -1));
+        Ship ship2 = new ShipOne();
+        Ship ship3 = new ShipOne();
+        ship3.putComponent(8, 7, new DoubleCannon(UNIVERSAL, UNIVERSAL, FUNCTION, UNIVERSAL, -1));
+        player1.setShip(ship1);
+        player2.setShip(ship2);
+        player3.setShip(ship3);
+        state.start();
+
+        assertEquals(1, state.getDefended().getFirst());
+        assertEquals(0, state.getDefended().get(1));
+        assertEquals(2, state.getDefended().get(2));
+    }
+    @Test
+    void start_right3() {
+        Deque<Meteor> meteors = new LinkedList<>();
+        meteors.add(new Meteor(RIGHT, BIG));
+        Player player3 = new Player("Ale", RED, 1);
+        MutablePair<Player, Integer> p3 = new MutablePair<>(player3, 0);
+        List<MutablePair<Player, Integer>> newRanking = new ArrayList<>();
+        newRanking.addAll(game.getRanking());
+        newRanking.add(p3);
+
+        game.setLevel(2);
+        game.setRanking(newRanking);
+
+        card = new MeteorSwarm(meteors, -1, 1);
+        state = new DefendBigMeteor(game, RIGHT, card);
+
+        state.initDefended();
+        state.setDiceResultTesting(new Point(3, 4));
+
+        Ship ship1 = new ShipOne();
+        ship1.putComponent(6, 7, new SingleCannon(UNIVERSAL, UNIVERSAL, FUNCTION, UNIVERSAL, -1));
+        Ship ship2 = new ShipOne();
+        Ship ship3 = new ShipOne();
+        ship3.putComponent(6, 7, new DoubleCannon(UNIVERSAL, UNIVERSAL, FUNCTION, UNIVERSAL, -1));
+        player1.setShip(ship1);
+        player2.setShip(ship2);
+        player3.setShip(ship3);
+        state.start();
+
+        assertEquals(1, state.getDefended().getFirst());
+        assertEquals(0, state.getDefended().get(1));
+        assertEquals(2, state.getDefended().get(2));
+    }
+
+    @Test
+    void start_back() {
+        Deque<Meteor> meteors = new LinkedList<>();
+        meteors.add(new Meteor(BACK, BIG));
+        Player player3 = new Player("Ale", RED, 1);
+        MutablePair<Player, Integer> p3 = new MutablePair<>(player3, 0);
+        List<MutablePair<Player, Integer>> newRanking = new ArrayList<>();
+        newRanking.addAll(game.getRanking());
+        newRanking.add(p3);
+
+        game.setRanking(newRanking);
+
+        card = new MeteorSwarm(meteors, -1, 1);
+        state = new DefendBigMeteor(game, BACK, card);
+
+        state.initDefended();
+        state.setDiceResultTesting(new Point(3, 4));
+
+        Ship ship1 = new ShipOne();
+        ship1.putComponent(7, 7, new SingleCannon(UNIVERSAL, UNIVERSAL, UNIVERSAL, FUNCTION, -1));
+        Ship ship2 = new ShipOne();
+        Ship ship3 = new ShipOne();
+        ship3.putComponent(7, 7, new DoubleCannon(UNIVERSAL, UNIVERSAL, UNIVERSAL, FUNCTION, -1));
+        player1.setShip(ship1);
+        player2.setShip(ship2);
+        player3.setShip(ship3);
+        state.start();
+
+        assertEquals(1, state.getDefended().getFirst());
+        assertEquals(0, state.getDefended().get(1));
+        assertEquals(2, state.getDefended().get(2));
+    }
+
+    @Test
+    void start_left(){
+        Deque<Meteor> meteors = new LinkedList<>();
+        meteors.add(new Meteor(LEFT, BIG));
+        Player player3 = new Player("Ale", RED, 1);
+        MutablePair<Player, Integer> p3 = new MutablePair<>(player3, 0);
+        List<MutablePair<Player, Integer>> newRanking = new ArrayList<>();
+        newRanking.addAll(game.getRanking());
+        newRanking.add(p3);
+
+        game.setRanking(newRanking);
+
+        card = new MeteorSwarm(meteors, -1, 1);
+        state = new DefendBigMeteor(game, LEFT, card);
+
+        state.initDefended();
+        state.setDiceResultTesting(new Point(3, 4));
+
+        Ship ship1 = new ShipOne();
+        ship1.putComponent(7, 7, new SingleCannon(UNIVERSAL, FUNCTION, UNIVERSAL, UNIVERSAL, -1));
+        Ship ship2 = new ShipOne();
+        Ship ship3 = new ShipOne();
+        ship3.putComponent(7, 7, new DoubleCannon(UNIVERSAL, FUNCTION, UNIVERSAL, UNIVERSAL, -1));
+        player1.setShip(ship1);
+        player2.setShip(ship2);
+        player3.setShip(ship3);
+        state.start();
+
+        assertEquals(1, state.getDefended().getFirst());
+        assertEquals(0, state.getDefended().get(1));
+        assertEquals(2, state.getDefended().get(2));
+    }
+    @Test
+    void start_left2(){
+        Deque<Meteor> meteors = new LinkedList<>();
+        meteors.add(new Meteor(LEFT, BIG));
+        Player player3 = new Player("Ale", RED, 1);
+        MutablePair<Player, Integer> p3 = new MutablePair<>(player3, 0);
+        List<MutablePair<Player, Integer>> newRanking = new ArrayList<>();
+        newRanking.addAll(game.getRanking());
+        newRanking.add(p3);
+
+        game.setLevel(2);
+        game.setRanking(newRanking);
+
+        card = new MeteorSwarm(meteors, -1, 1);
+        state = new DefendBigMeteor(game, LEFT, card);
+
+        state.initDefended();
+        state.setDiceResultTesting(new Point(3, 4));
+
+        Ship ship1 = new ShipOne();
+        ship1.putComponent(6, 7, new SingleCannon(UNIVERSAL, FUNCTION, UNIVERSAL, UNIVERSAL, -1));
+        Ship ship2 = new ShipOne();
+        Ship ship3 = new ShipOne();
+        ship3.putComponent(6, 7, new DoubleCannon(UNIVERSAL, FUNCTION, UNIVERSAL, UNIVERSAL, -1));
+        player1.setShip(ship1);
+        player2.setShip(ship2);
+        player3.setShip(ship3);
+        state.start();
+
+        assertEquals(1, state.getDefended().getFirst());
+        assertEquals(0, state.getDefended().get(1));
+        assertEquals(2, state.getDefended().get(2));
+    }
+
+    @Test
+    void start_left3(){
+        Deque<Meteor> meteors = new LinkedList<>();
+        meteors.add(new Meteor(LEFT, BIG));
+        Player player3 = new Player("Ale", RED, 1);
+        MutablePair<Player, Integer> p3 = new MutablePair<>(player3, 0);
+        List<MutablePair<Player, Integer>> newRanking = new ArrayList<>();
+        newRanking.addAll(game.getRanking());
+        newRanking.add(p3);
+
+        game.setLevel(2);
+        game.setRanking(newRanking);
+
+        card = new MeteorSwarm(meteors, -1, 1);
+        state = new DefendBigMeteor(game, LEFT, card);
+
+        state.initDefended();
+        state.setDiceResultTesting(new Point(3, 4));
+
+        Ship ship1 = new ShipOne();
+        ship1.putComponent(8, 7, new SingleCannon(UNIVERSAL, FUNCTION, UNIVERSAL, UNIVERSAL, -1));
+        Ship ship2 = new ShipOne();
+        Ship ship3 = new ShipOne();
+        ship3.putComponent(8, 7, new DoubleCannon(UNIVERSAL, FUNCTION, UNIVERSAL, UNIVERSAL, -1));
+        player1.setShip(ship1);
+        player2.setShip(ship2);
+        player3.setShip(ship3);
+        state.start();
+
+        assertEquals(1, state.getDefended().getFirst());
+        assertEquals(0, state.getDefended().get(1));
+        assertEquals(2, state.getDefended().get(2));
+    }
+
+    @Test
     void testStartDefendsAutomaticallyWithSingleCannon() {
         Deque<Meteor> meteors = new ArrayDeque<>();
         meteors.add(new Meteor(FRONT, BIG));
@@ -86,7 +319,6 @@ public class DefendBigMeteorTest {
         state.activate(player1, battery);
         ship.putComponent(4, 4, battery);
         player1.setShip(ship);
-        state.pass(player1);
         assertEquals(2, state.getDefended().getFirst());
     }
 
@@ -195,7 +427,7 @@ public class DefendBigMeteorTest {
     }
 
     @Test
-    void testAllMethodsThrowIllegalStateException() {
+    void testIllegalState() {
         state = new DefendBigMeteor(game, BACK, card);
         assertThrows(IllegalStateException.class, () -> state.addAstronaut(player1, null));
         assertThrows(IllegalStateException.class, () -> state.addCargo(player1, RED, null));
@@ -231,10 +463,8 @@ public class DefendBigMeteorTest {
         newCard.playCard(game);
         DefendBigMeteor newState = new DefendBigMeteor(game, FRONT, newCard);
 
-        // Solo il primo player può lanciare i dadi
         newState.throwDices(player1);
 
-        // Verifica che i dadi siano stati lanciati
         assertTrue(newState.getDiceResult().x + newState.getDiceResult().y >= 2);
         assertTrue(newState.getDiceResult().x + newState.getDiceResult().y <= 12);
     }
@@ -247,7 +477,6 @@ public class DefendBigMeteorTest {
         newCard.playCard(game);
         DefendBigMeteor newState = new DefendBigMeteor(game, FRONT, newCard);
 
-        // Player2 non può lanciare i dadi
         assertThrows(IllegalStateException.class, () -> newState.throwDices(player2));
     }
 
@@ -784,237 +1013,6 @@ public class DefendBigMeteorTest {
         assertEquals(0, state.getDefended().get(1));
         assertEquals(2, state.getDefended().get(2));
     }
-
-    @Test
-    void start_right() {
-        Deque<Meteor> meteors = new LinkedList<>();
-        meteors.add(new Meteor(RIGHT, BIG));
-        Player player3 = new Player("Ale", RED, 1);
-        MutablePair<Player, Integer> p3 = new MutablePair<>(player3, 0);
-        List<MutablePair<Player, Integer>> newRanking = new ArrayList<>();
-        newRanking.addAll(game.getRanking());
-        newRanking.add(p3);
-
-        game.setRanking(newRanking);
-
-        card = new MeteorSwarm(meteors, -1, 1);
-        state = new DefendBigMeteor(game, RIGHT, card);
-
-        state.initDefended();
-        state.setDiceResultTesting(new Point(3, 4));
-
-        Ship ship1 = new ShipOne();
-        ship1.putComponent(7, 7, new SingleCannon(UNIVERSAL, UNIVERSAL, FUNCTION, UNIVERSAL, -1));
-        Ship ship2 = new ShipOne();
-        Ship ship3 = new ShipOne();
-        ship3.putComponent(7, 7, new DoubleCannon(UNIVERSAL, UNIVERSAL, FUNCTION, UNIVERSAL, -1));
-        player1.setShip(ship1);
-        player2.setShip(ship2);
-        player3.setShip(ship3);
-        state.start();
-
-        assertEquals(1, state.getDefended().getFirst());
-        assertEquals(0, state.getDefended().get(1));
-        assertEquals(2, state.getDefended().get(2));
-    }
-
-    @Test
-    void start_right2() {
-        Deque<Meteor> meteors = new LinkedList<>();
-        meteors.add(new Meteor(RIGHT, BIG));
-        Player player3 = new Player("Ale", RED, 1);
-        MutablePair<Player, Integer> p3 = new MutablePair<>(player3, 0);
-        List<MutablePair<Player, Integer>> newRanking = new ArrayList<>();
-        newRanking.addAll(game.getRanking());
-        newRanking.add(p3);
-
-        game.setLevel(2);
-        game.setRanking(newRanking);
-
-        card = new MeteorSwarm(meteors, -1, 1);
-        state = new DefendBigMeteor(game, RIGHT, card);
-
-        state.initDefended();
-        state.setDiceResultTesting(new Point(3, 4));
-
-        Ship ship1 = new ShipOne();
-        ship1.putComponent(8, 7, new SingleCannon(UNIVERSAL, UNIVERSAL, FUNCTION, UNIVERSAL, -1));
-        Ship ship2 = new ShipOne();
-        Ship ship3 = new ShipOne();
-        ship3.putComponent(8, 7, new DoubleCannon(UNIVERSAL, UNIVERSAL, FUNCTION, UNIVERSAL, -1));
-        player1.setShip(ship1);
-        player2.setShip(ship2);
-        player3.setShip(ship3);
-        state.start();
-
-        assertEquals(1, state.getDefended().getFirst());
-        assertEquals(0, state.getDefended().get(1));
-        assertEquals(2, state.getDefended().get(2));
-    }
-    @Test
-    void start_right3() {
-        Deque<Meteor> meteors = new LinkedList<>();
-        meteors.add(new Meteor(RIGHT, BIG));
-        Player player3 = new Player("Ale", RED, 1);
-        MutablePair<Player, Integer> p3 = new MutablePair<>(player3, 0);
-        List<MutablePair<Player, Integer>> newRanking = new ArrayList<>();
-        newRanking.addAll(game.getRanking());
-        newRanking.add(p3);
-
-        game.setLevel(2);
-        game.setRanking(newRanking);
-
-        card = new MeteorSwarm(meteors, -1, 1);
-        state = new DefendBigMeteor(game, RIGHT, card);
-
-        state.initDefended();
-        state.setDiceResultTesting(new Point(3, 4));
-
-        Ship ship1 = new ShipOne();
-        ship1.putComponent(6, 7, new SingleCannon(UNIVERSAL, UNIVERSAL, FUNCTION, UNIVERSAL, -1));
-        Ship ship2 = new ShipOne();
-        Ship ship3 = new ShipOne();
-        ship3.putComponent(6, 7, new DoubleCannon(UNIVERSAL, UNIVERSAL, FUNCTION, UNIVERSAL, -1));
-        player1.setShip(ship1);
-        player2.setShip(ship2);
-        player3.setShip(ship3);
-        state.start();
-
-        assertEquals(1, state.getDefended().getFirst());
-        assertEquals(0, state.getDefended().get(1));
-        assertEquals(2, state.getDefended().get(2));
-    }
-
-    @Test
-    void start_back() {
-        Deque<Meteor> meteors = new LinkedList<>();
-        meteors.add(new Meteor(BACK, BIG));
-        Player player3 = new Player("Ale", RED, 1);
-        MutablePair<Player, Integer> p3 = new MutablePair<>(player3, 0);
-        List<MutablePair<Player, Integer>> newRanking = new ArrayList<>();
-        newRanking.addAll(game.getRanking());
-        newRanking.add(p3);
-
-        game.setRanking(newRanking);
-
-        card = new MeteorSwarm(meteors, -1, 1);
-        state = new DefendBigMeteor(game, BACK, card);
-
-        state.initDefended();
-        state.setDiceResultTesting(new Point(3, 4));
-
-        Ship ship1 = new ShipOne();
-        ship1.putComponent(7, 7, new SingleCannon(UNIVERSAL, UNIVERSAL, UNIVERSAL, FUNCTION, -1));
-        Ship ship2 = new ShipOne();
-        Ship ship3 = new ShipOne();
-        ship3.putComponent(7, 7, new DoubleCannon(UNIVERSAL, UNIVERSAL, UNIVERSAL, FUNCTION, -1));
-        player1.setShip(ship1);
-        player2.setShip(ship2);
-        player3.setShip(ship3);
-        state.start();
-
-        assertEquals(1, state.getDefended().getFirst());
-        assertEquals(0, state.getDefended().get(1));
-        assertEquals(2, state.getDefended().get(2));
-    }
-
-    @Test
-    void start_left(){
-        Deque<Meteor> meteors = new LinkedList<>();
-        meteors.add(new Meteor(LEFT, BIG));
-        Player player3 = new Player("Ale", RED, 1);
-        MutablePair<Player, Integer> p3 = new MutablePair<>(player3, 0);
-        List<MutablePair<Player, Integer>> newRanking = new ArrayList<>();
-        newRanking.addAll(game.getRanking());
-        newRanking.add(p3);
-
-        game.setRanking(newRanking);
-
-        card = new MeteorSwarm(meteors, -1, 1);
-        state = new DefendBigMeteor(game, LEFT, card);
-
-        state.initDefended();
-        state.setDiceResultTesting(new Point(3, 4));
-
-        Ship ship1 = new ShipOne();
-        ship1.putComponent(7, 7, new SingleCannon(UNIVERSAL, FUNCTION, UNIVERSAL, UNIVERSAL, -1));
-        Ship ship2 = new ShipOne();
-        Ship ship3 = new ShipOne();
-        ship3.putComponent(7, 7, new DoubleCannon(UNIVERSAL, FUNCTION, UNIVERSAL, UNIVERSAL, -1));
-        player1.setShip(ship1);
-        player2.setShip(ship2);
-        player3.setShip(ship3);
-        state.start();
-
-        assertEquals(1, state.getDefended().getFirst());
-        assertEquals(0, state.getDefended().get(1));
-        assertEquals(2, state.getDefended().get(2));
-    }
-    @Test
-    void start_left2(){
-        Deque<Meteor> meteors = new LinkedList<>();
-        meteors.add(new Meteor(LEFT, BIG));
-        Player player3 = new Player("Ale", RED, 1);
-        MutablePair<Player, Integer> p3 = new MutablePair<>(player3, 0);
-        List<MutablePair<Player, Integer>> newRanking = new ArrayList<>();
-        newRanking.addAll(game.getRanking());
-        newRanking.add(p3);
-
-        game.setLevel(2);
-        game.setRanking(newRanking);
-
-        card = new MeteorSwarm(meteors, -1, 1);
-        state = new DefendBigMeteor(game, LEFT, card);
-
-        state.initDefended();
-        state.setDiceResultTesting(new Point(3, 4));
-
-        Ship ship1 = new ShipOne();
-        ship1.putComponent(6, 7, new SingleCannon(UNIVERSAL, FUNCTION, UNIVERSAL, UNIVERSAL, -1));
-        Ship ship2 = new ShipOne();
-        Ship ship3 = new ShipOne();
-        ship3.putComponent(6, 7, new DoubleCannon(UNIVERSAL, FUNCTION, UNIVERSAL, UNIVERSAL, -1));
-        player1.setShip(ship1);
-        player2.setShip(ship2);
-        player3.setShip(ship3);
-        state.start();
-
-        assertEquals(1, state.getDefended().getFirst());
-        assertEquals(0, state.getDefended().get(1));
-        assertEquals(2, state.getDefended().get(2));
-    }
-
-    @Test
-    void start_left3(){
-        Deque<Meteor> meteors = new LinkedList<>();
-        meteors.add(new Meteor(LEFT, BIG));
-        Player player3 = new Player("Ale", RED, 1);
-        MutablePair<Player, Integer> p3 = new MutablePair<>(player3, 0);
-        List<MutablePair<Player, Integer>> newRanking = new ArrayList<>();
-        newRanking.addAll(game.getRanking());
-        newRanking.add(p3);
-
-        game.setLevel(2);
-        game.setRanking(newRanking);
-
-        card = new MeteorSwarm(meteors, -1, 1);
-        state = new DefendBigMeteor(game, LEFT, card);
-
-        state.initDefended();
-        state.setDiceResultTesting(new Point(3, 4));
-
-        Ship ship1 = new ShipOne();
-        ship1.putComponent(8, 7, new SingleCannon(UNIVERSAL, FUNCTION, UNIVERSAL, UNIVERSAL, -1));
-        Ship ship2 = new ShipOne();
-        Ship ship3 = new ShipOne();
-        ship3.putComponent(8, 7, new DoubleCannon(UNIVERSAL, FUNCTION, UNIVERSAL, UNIVERSAL, -1));
-        player1.setShip(ship1);
-        player2.setShip(ship2);
-        player3.setShip(ship3);
-        state.start();
-
-        assertEquals(1, state.getDefended().getFirst());
-        assertEquals(0, state.getDefended().get(1));
-        assertEquals(2, state.getDefended().get(2));
-    }
 }
+
+

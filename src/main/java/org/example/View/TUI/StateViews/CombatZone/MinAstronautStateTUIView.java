@@ -83,17 +83,13 @@ public class MinAstronautStateTUIView implements StateTUIView {
     private void renderCentralContent(TUIScreenBuffer buffer, int startX, int startY, int width) {
         int currentY = startY;
         
-        // Header
         buffer.writeString(startX, currentY++, getStateTitle(), TUIRenderer.COLOR_BRIGHT_YELLOW);
         currentY++;
         
-        // Selection information
         String selectedPlayer = gameSnapshot.getMinAstronautPlayer();
         String zoneType = gameSnapshot.getZoneType();
         
         buffer.writeString(startX, currentY++, "🚀 COMBAT ZONE CARD ACTIVATED", TUIRenderer.COLOR_BRIGHT_CYAN);
-        buffer.writeString(startX, currentY++, "📍 Zone: " + (zoneType != null ? zoneType : "N/A"), TUIRenderer.COLOR_CYAN);
-        currentY++;
         
         buffer.writeString(startX, currentY++, "🧑‍🚀 SELECTED PLAYER (minimum astronauts):", TUIRenderer.COLOR_BRIGHT_GREEN);
         buffer.writeString(startX + 2, currentY++, (selectedPlayer != null ? selectedPlayer : "N/A"), TUIRenderer.COLOR_BRIGHT_WHITE);

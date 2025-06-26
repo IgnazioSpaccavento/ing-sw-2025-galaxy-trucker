@@ -18,11 +18,9 @@ import org.example.View.TUI.TUIScreenBuffer;
 
 public class BigCannonFireStateTUIView implements StateTUIView {
     private GameStateSnapshot gameSnapshot;
-    private Pirates card;
 
     public BigCannonFireStateTUIView() {
         this.gameSnapshot = null;
-        this.card = null;
     }
 
     public void setGameSnapshot(GameStateSnapshot gameSnapshot) {
@@ -81,7 +79,7 @@ public class BigCannonFireStateTUIView implements StateTUIView {
         int rightCol = screenWidth / 2 + 2;
         int ry = startY + 1;
 
-        int cardHeight = 0;
+        int cardHeight;
         if (gameSnapshot != null && gameSnapshot.getPiratesCard() != null) {
             cardHeight = renderCardFromSnapshot(buffer, rightCol, ry, maxY);
             ry += cardHeight;
@@ -101,18 +99,15 @@ public class BigCannonFireStateTUIView implements StateTUIView {
 
         ry = renderCannonFireInfo(buffer, rightCol, ry++, maxY, player);
 
-        // Render game board and color legend using the dedicated class
         CircularGameBoardTUIView.renderGameBoard(buffer, gameSnapshot, screenWidth, maxY);
         CircularGameBoardTUIView.renderColorLegend(buffer, gameSnapshot, screenWidth, maxY);
     }
 
     private String renderCompactEnemyShipFromData(PlayerShipData playerData) {
-        StringBuilder sb = new StringBuilder();
-        sb.append("  Color: ").append(playerData.getPlayerColor()).append("\n");
-        sb.append("  Credit: ").append(playerData.getCredit()).append("\n");
-        sb.append("  Astronauts: ").append(playerData.getNumAstronaut()).append("\n");
-        sb.append("  Connectors: ").append(playerData.getExposedConnectors());
-        return sb.toString();
+        return "  Color: " + playerData.getPlayerColor() + "\n" +
+                "  Credit: " + playerData.getCredit() + "\n" +
+                "  Astronauts: " + playerData.getNumAstronaut() + "\n" +
+                "  Connectors: " + playerData.getExposedConnectors();
     }
 
     private String getStatusMessage(Player player, String currentPlayer) {

@@ -2,7 +2,6 @@ package org.example.Ship;
 
 import java.awt.Color;
 import java.awt.Point;
-import java.beans.ConstructorProperties;
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
 import java.util.ArrayDeque;
@@ -24,13 +23,9 @@ import org.example.Components.SingleCannon;
 import org.example.Components.SingleEngine;
 import org.example.Components.VitalSupport;
 import org.example.DataStructures.MutablePair;
-import static org.example.EnumerationType.ConnectionType.DOUBLE;
-import static org.example.EnumerationType.ConnectionType.FUNCTION;
-import static org.example.EnumerationType.ConnectionType.SINGLE;
-import static org.example.EnumerationType.ConnectionType.SMOOTH;
-import static org.example.EnumerationType.ConnectionType.UNIVERSAL;
-
 import org.example.EnumerationType.ConnectionType;
+import static org.example.EnumerationType.ConnectionType.FUNCTION;
+import static org.example.EnumerationType.ConnectionType.SMOOTH;
 import org.example.EnumerationType.Direction;
 
 public abstract class Ship{
@@ -63,22 +58,26 @@ public abstract class Ship{
         for (int i = startX; i <= endX; i++)
             for (int j = startY; j <= endY; j++)
                 shipMatrix[i][j] = new NotPlaceble(SMOOTH,SMOOTH,SMOOTH,SMOOTH,-1);
+        support.firePropertyChange("shipChanged", null, this);
     }
 
     public void setNotPlaceableInRow(int row, int[] columns) {
         for (int col : columns)
             shipMatrix[row][col] = new NotPlaceble(SMOOTH,SMOOTH,SMOOTH,SMOOTH,-1);
+        support.firePropertyChange("shipChanged", null, this);
     }
 
     public void setEmptyInRange(int startX, int endX, int startY, int endY){
         for(int i = startX; i <= endX; i++)
             for(int j = startY; j <= endY; j++)
                 shipMatrix[i][j] = new Empty(SMOOTH,SMOOTH,SMOOTH,SMOOTH,-2);
+        support.firePropertyChange("shipChanged", null, this);
     }
 
     public void setEmptyInRow(int row, int[] columns) {
         for (int col : columns)
             shipMatrix[row][col] = new Empty(SMOOTH,SMOOTH,SMOOTH,SMOOTH,-2);
+        support.firePropertyChange("shipChanged", null, this);
     }
 
     // Ship making:
@@ -91,6 +90,7 @@ public abstract class Ship{
             bookedComponents.set(1, component);
         }
         bookableComponent--;
+        support.firePropertyChange("shipChanged", null, this);
     }
 
     public List<Component> getBookedComponents(){return bookedComponents;}
@@ -106,15 +106,18 @@ public abstract class Ship{
         } else {
             bookedComponents.set(1, null);
         }
+        support.firePropertyChange("shipChanged", null, this);
     }
 
     public void takeComponent(Component component){
         tookComponent = component;
+        support.firePropertyChange("shipChanged", null, this);
     }
 
     public Component leaveComponent(){
         Component temp = tookComponent;
         tookComponent = null;
+        support.firePropertyChange("shipChanged", null, this);
         return temp;
     }
     public Component getTookComponent(){
@@ -209,7 +212,9 @@ public abstract class Ship{
 
         List<List<Point>> separatedGroups = findSeparatedGroups();
 
-        return filterLostParts(separatedGroups);
+        List<List<Point>> result = filterLostParts(separatedGroups);
+        support.firePropertyChange("shipChanged", null, this);
+        return result;
     }
 
     /**
@@ -356,6 +361,7 @@ public abstract class Ship{
         MutablePair<Component, Point> addedComponent = new MutablePair<>(component, new Point(x, y));
         componentTypeLists.computeIfAbsent(component.getClass(), _ -> new ArrayList<>()).add(addedComponent);
         addAdjacency(new Point(x, y));
+        support.firePropertyChange("shipChanged", null, this);
     }
 
     public void addAdjacency(Point p){
@@ -595,6 +601,7 @@ public abstract class Ship{
     public void forceSetComponent(int row, int col, Component component) {
         if (row >= 0 && row < shipMatrix.length && col >= 0 && col < shipMatrix[0].length) {
             this.shipMatrix[row][col] = component;
+            support.firePropertyChange("shipChanged", null, this);
         }
     }
 
@@ -611,6 +618,7 @@ public abstract class Ship{
         }
 
         lostComponents.addAll(components);
+        support.firePropertyChange("shipChanged", null, this);
     }
 
     public void removeComponent(int x, int y) {
@@ -646,6 +654,7 @@ public abstract class Ship{
         if (component != null) {
             lostComponents.add(component);
         }
+        support.firePropertyChange("shipChanged", null, this);
     }
 
     /**

@@ -155,6 +155,7 @@ public class BigCannonFireState extends PiratesState {
 
     @Override
     public void populateStateSnapshot(GameStateSnapshot snapshot) {
+        snapshot.setRanking(game.getRanking());
         try {
             snapshot.setTimestamp(System.currentTimeMillis());
             
@@ -178,7 +179,6 @@ public class BigCannonFireState extends PiratesState {
             }
         } catch (Exception e) {
             System.err.println("Errore durante il popolamento dello snapshot: " + e.getMessage());
-            e.printStackTrace();
         }
     }
     

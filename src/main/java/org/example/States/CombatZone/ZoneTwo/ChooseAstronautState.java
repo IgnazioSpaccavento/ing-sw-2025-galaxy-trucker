@@ -48,10 +48,6 @@ public class ChooseAstronautState extends CombatZoneState {
         try {
             snapshot.setTimestamp(System.currentTimeMillis());
             
-            System.out.println("[DEBUG] populateStateSnapshot called");
-            System.out.println("[DEBUG] astronautRemoved: " + astronautRemoved);
-            System.out.println("[DEBUG] tempAstronauts size: " + tempAstronauts.size());
-            
             // Popola i dati della carta Combat Zone se presente
             if (card != null) {
                 AdventureCardData cardData = AdventureCardDataFactory.createAdventureCardData(card);
@@ -96,12 +92,10 @@ public class ChooseAstronautState extends CombatZoneState {
                     
                     if (coordinates != null) {
                         playerSelections.put(coordinates, selections);
-                        System.out.println("[DEBUG] Added cabin at " + coordinates + " with " + selections + " selections");
                     } else {
                         // Fallback usando la rappresentazione della cabina
                         String cabinKey = cabin.getClass().getSimpleName() + "@" + System.identityHashCode(cabin);
                         playerSelections.put(cabinKey, selections);
-                        System.out.println("[DEBUG] Fallback: Added cabin " + cabinKey + " with " + selections + " selections");
                     }
                 }
             }
@@ -113,10 +107,7 @@ public class ChooseAstronautState extends CombatZoneState {
             boolean canFinish = astronautRemoved != null && card != null && 
                                astronautRemoved.equals(card.getNumZoneTwo());
             snapshot.setCanFinishAstronautRemoval(canFinish);
-            
-            System.out.println("[DEBUG] Snapshot populated - canFinish: " + canFinish);
-            System.out.println("[DEBUG] tempSelectionsForClient: " + tempSelectionsForClient);
-            
+
         } catch (Exception e) {
             System.err.println("Error populating ChooseAstronautState snapshot: " + e.getMessage());
             e.printStackTrace();

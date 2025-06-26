@@ -164,7 +164,7 @@ public class TUIRenderer {
             try {
                 String state = game != null && game.getCurrState() != null ? game.getCurrState().stateToString() : "";
                 if (!"No Action".equals(state) && !"BME Screen".equals(state)) {
-                    heightReduction = 8;
+                    heightReduction = 2;
                 }
             } catch (Exception e) { /* fallback a 1 */ }
 
@@ -867,5 +867,18 @@ public class TUIRenderer {
      */
     public boolean isRendering() {
         return isRendering;
+    }
+
+    /**
+     * Invalida tutte le cache delle ShipTUIView forzando un aggiornamento
+     * Questo metodo viene chiamato quando una nave viene modificata
+     */
+    public void invalidateShipViews() {
+        // Forza l'invalidazione di tutte le ShipTUIView attraverso un timestamp globale
+        // Ogni ShipTUIView controllerà questo timestamp e si aggiornerà se necessario
+        ShipTUIView.invalidateAllCaches();
+        
+        // Forza un re-rendering immediato per vedere i cambiamenti
+        forceRender();
     }
 }

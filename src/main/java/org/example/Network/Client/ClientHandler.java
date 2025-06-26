@@ -651,21 +651,7 @@ public class ClientHandler implements Runnable, VirtualView {
                             json.append("\"componentsCount\":").append(allComponents.size()).append(",");
                             json.append("\"forceUpdate\":true,");
 
-                            json.append("\"uncoveredComponents\":[");
-                            boolean first = true;
-                            int count = 0;
-                            for (Component comp : allComponents) {
-                                if (comp != null && count < 5) {
-                                    if (!first) json.append(",");
-                                    json.append("{");
-                                    json.append("\"type\":\"").append(comp.getClass().getSimpleName()).append("\",");
-                                    json.append("\"id\":").append(comp.getId());
-                                    json.append("}");
-                                    first = false;
-                                    count++;
-                                }
-                            }
-                            json.append("]");
+                            json.append("\"uncoveredComponents\":[]");
                         } else {
                             json.append("\"componentsCount\":0,");
                             json.append("\"forceUpdate\":true,");

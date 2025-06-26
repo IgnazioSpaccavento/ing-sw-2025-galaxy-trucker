@@ -96,11 +96,26 @@ public class PopulateShipStateSnapshot implements Serializable {
         if (this.recentCabinChanges == null) {
             this.recentCabinChanges = new ArrayList<>();
         }
-        this.recentCabinChanges.add(change);
-        // Mantieni solo gli ultimi 5 cambiamenti
-        if (this.recentCabinChanges.size() > 5) {
+        
+        // Aggiungi timestamp e formattazione migliorata
+        String timestamp = new java.text.SimpleDateFormat("HH:mm:ss").format(new java.util.Date());
+        String formattedChange = String.format("[%s] %s", timestamp, change);
+        
+        this.recentCabinChanges.add(formattedChange);
+        
+        // Mantieni solo gli ultimi 10 cambiamenti per avere più cronologia
+        if (this.recentCabinChanges.size() > 10) {
             this.recentCabinChanges.remove(0);
         }
+    }
+    
+    /**
+     * Aggiunge un cambiamento formattato con informazioni dettagliate
+     */
+    public void addDetailedCabinChange(String playerName, int x, int y, String changeType, String oldValue, String newValue) {
+        String detailedChange = String.format("%s changed cabin (%d,%d): %s %s → %s", 
+            playerName, x, y, changeType, oldValue, newValue);
+        addCabinChange(detailedChange);
     }
 
     public Map<String, List<CabineData>> getPendingCabinChanges() {
