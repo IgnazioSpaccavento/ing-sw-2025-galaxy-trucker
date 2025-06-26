@@ -139,11 +139,18 @@ public class RMIServer implements VirtualServer {
                 throw new RemoteException("Game object is null for: " + gameName);
             }
 
-            Player player;
+            Player player = null;
             try {
-                player = game.findPlayerByNickname(playerNickname);
-            } catch (IllegalStateException e) {
-                throw new RemoteException("Player not found: " + playerNickname);
+                player = game.getPlayerFromNickname(playerNickname);
+            } catch (Exception e1) {
+                try {
+                    player = game.getPlayerFromNickname2(playerNickname);
+                } catch (Exception e2) {
+                    player = game.getDisconnectedPlayerByNickname(playerNickname);
+                    if (player == null) {
+                        throw new RemoteException("Player not found: " + playerNickname);
+                    }
+                }
             }
 
             return createGameSnapshot(game, player);
@@ -275,18 +282,15 @@ public class RMIServer implements VirtualServer {
         }
     }
 
-    private PlayerShipData convertPlayerToShipData(Player player) {
+    public static PlayerShipData convertPlayerToShipData(Player player) {
         PlayerShipData shipData = new PlayerShipData();
-
         try {
             shipData.setPlayerNickname(player.getNickname());
             shipData.setPlayerColor(getColorString(player.getColor()));
             shipData.setCredit(player.getCredit());
-
             if (player.getShip() != null) {
                 shipData.setNumAstronaut(player.getShip().getNumAstronaut());
                 shipData.setExposedConnectors(player.getShip().getExposedConnectors());
-
                 try {
                     List<String> cargoStrings = new ArrayList<>();
                     List<Color> cargoColors = new ArrayList<>();
@@ -297,17 +301,14 @@ public class RMIServer implements VirtualServer {
                     shipData.setCargoList(cargoStrings);
                     shipData.setCargo(cargoColors);
                 } catch (Exception e) {
-                    System.err.println("Error converting cargo: " + e.getMessage());
+                    // rimuovi stampa debug
                 }
-
                 try {
                     ComponentData[][] grid = convertShipGrid(player.getShip().getShipMatrix());
                     shipData.setShipGrid(grid);
                 } catch (Exception e) {
-                    System.err.println("Error converting ship grid: " + e.getMessage());
-                    e.printStackTrace();
+                    // rimuovi stampa debug
                 }
-
                 try {
                     List<ComponentData> lostComponents = new ArrayList<>();
                     for (var comp : player.getShip().getLostComponents()) {
@@ -318,9 +319,8 @@ public class RMIServer implements VirtualServer {
                     }
                     shipData.setLostComponents(lostComponents);
                 } catch (Exception e) {
-                    System.err.println("Error converting lost components: " + e.getMessage());
+                    // rimuovi stampa debug
                 }
-
                 try {
                     Component tookComponent = player.getShip().getTookComponent();
                     if (tookComponent != null) {
@@ -330,14 +330,11 @@ public class RMIServer implements VirtualServer {
                         shipData.setTookComponent(null);
                     }
                 } catch (Exception e) {
-                    System.err.println("Error setting took component: " + e.getMessage());
-                    e.printStackTrace();
+                    // rimuovi stampa debug
                 }
-
                 try {
                     List<Component> bookedComponents = player.getShip().getBookedComponents();
                     List<ComponentData> bookedComponentsData = new ArrayList<>();
-
                     if (bookedComponents != null) {
                         for (Component component : bookedComponents) {
                             if (component != null) {
@@ -348,14 +345,11 @@ public class RMIServer implements VirtualServer {
                             }
                         }
                     }
-
                     shipData.setBookedComponents(bookedComponentsData);
                     shipData.setBookableComponentsLeft(player.getShip().getBookableComponent());
                 } catch (Exception e) {
-                    System.err.println("Error setting booked components: " + e.getMessage());
-                    e.printStackTrace();
+                    // rimuovi stampa debug
                 }
-
                 try {
                     List<Point> incorrectPositions = new ArrayList<>();
                     for (Component comp : player.getShip().getLostComponents()) {
@@ -366,25 +360,19 @@ public class RMIServer implements VirtualServer {
                     }
                     shipData.setIncorrectComponentPositions(incorrectPositions);
                 } catch (Exception e) {
-                    System.err.println("Error setting incorrect component positions: " + e.getMessage());
+                    // rimuovi stampa debug
                 }
             }
-
         } catch (Exception e) {
-            System.err.println("Error converting player to ship data: " + e.getMessage());
-            e.printStackTrace();
+            // rimuovi stampa debug
         }
-
         return shipData;
     }
 
-    private ComponentData[][] convertShipGrid(org.example.Components.Component[][] shipMatrix) {
+    public static ComponentData[][] convertShipGrid(org.example.Components.Component[][] shipMatrix) {
         if (shipMatrix == null) return new ComponentData[12][12];
-
         ComponentData[][] grid = new ComponentData[12][12];
-
         int maxRows = Math.min(12, shipMatrix.length);
-
         for (int i = 0; i < maxRows; i++) {
             if (shipMatrix[i] != null) {
                 int maxCols = Math.min(12, shipMatrix[i].length);
@@ -397,40 +385,34 @@ public class RMIServer implements VirtualServer {
                             }
                         }
                     } catch (Exception e) {
-                        System.err.println("Error converting component at [" + i + "," + j + "]: " + e.getMessage());
+                        // rimuovi stampa debug
                     }
                 }
             }
         }
-
         return grid;
     }
 
-    private ComponentData convertComponentToData(org.example.Components.Component component) {
+    public static ComponentData convertComponentToData(org.example.Components.Component component) {
         if (component == null) {
             return null;
         }
-
         try {
             return ComponentDataFactory.createComponentData(component);
         } catch (Exception e) {
-            System.err.println("Error converting component to data (ID: " +
-                    (component != null ? component.getId() : "null") + "): " + e.getMessage());
-            e.printStackTrace();
+            // rimuovi stampa debug
             return null;
         }
     }
 
-    private String getColorString(Color color) {
+    public static String getColorString(Color color) {
         if (color == null) return "unknown";
-
         if (color.equals(Color.RED)) return "red";
         if (color.equals(Color.BLUE)) return "blue";
         if (color.equals(Color.GREEN)) return "green";
         if (color.equals(Color.YELLOW)) return "yellow";
         if (color.equals(Color.BLACK)) return "black";
         if (color.equals(Color.WHITE)) return "white";
-
         return "unknown";
     }
 

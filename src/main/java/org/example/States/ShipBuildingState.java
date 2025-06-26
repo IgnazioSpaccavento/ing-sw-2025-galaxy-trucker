@@ -34,6 +34,8 @@ import org.example.Network.DTO.ShipBuildingStateSnapshot;
 import org.example.Player;
 import org.example.Ship.Ship;
 import org.json.simple.parser.ParseException;
+import static org.example.Network.Server.RMIServer.convertPlayerToShipData;
+import org.example.Network.DTO.PlayerShipData;
 
 public class ShipBuildingState extends GameState {
     private final Stack<Component> allTheComponents;
@@ -425,6 +427,13 @@ public class ShipBuildingState extends GameState {
             }
             shipBuildingSnapshot.setPlayerShipParts(playerShipPartsSnapshot);
 
+            Map<String, PlayerShipData> allPlayersData = new HashMap<>();
+            for (Player player : game.getPlayers()) {
+                PlayerShipData playerData = convertPlayerToShipData(player);
+                allPlayersData.put(player.getNickname(), playerData);
+            }
+            shipBuildingSnapshot.setPlayerShips(allPlayersData);
+
             snapshot.setShipBuildingStateSnapshot(shipBuildingSnapshot);
 
             System.currentTimeMillis();
@@ -467,7 +476,7 @@ public class ShipBuildingState extends GameState {
         }else{
             initialRanking.set(readyPlayer, new MutablePair<>(player, 5 - position));
         }
-        
+
         readyPlayer ++;
 
         readyCalled = true;

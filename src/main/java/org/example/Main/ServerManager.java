@@ -194,27 +194,20 @@ public class ServerManager {
         if (player != null && game != null) {
             try {
                 if (client.getClass().getSimpleName().equals("RMIClient")) {
-                    // Per client RMI
                     Field uiField = client.getClass().getDeclaredField("ui");
                     uiField.setAccessible(true);
                     ViewController controller = (ViewController) uiField.get(client);
                     controller.setGameContext(game, player);
                 } else if (client instanceof ClientHandler) {
-                    // Per client TCP - invia il contesto tramite messaggi TCP
                     ClientHandler tcpClient = (ClientHandler) client;
 
-                    // Invia il nome del gioco (usando il gameName del ClientHandler)
                     tcpClient.out.println("GAME_NAME:" + tcpClient.getGameName());
 
-                    // Invia l'associazione del player
                     String colorStr = colorToString(player.getColor());
                     tcpClient.out.println("PLAYER_ASSOCIATED:" + player.getNickname() + "," + colorStr + "," + game.getLevel());
 
-                    // Invia lo stato corrente del gioco
                     String currentState = game.getCurrState() != null ? game.getCurrState().stateToString() : "No Action";
                     tcpClient.out.println("GAME_STATE:" + currentState);
-
-                    // Game context sent to TCP client
                 }
             } catch (Exception e) {
                 System.err.println("Could not set game context for ViewController: " + e.getMessage());
@@ -246,30 +239,36 @@ public class ServerManager {
             }
 
             synchronized (nicknames) {
-                if (disconnectedClientsNickname.contains(nickname)) {
-                    Player player = disconnectedPlayers.get(nickname);
-
+                if (game != null && game.isGameInitialized()) {
+                    if (!disconnectedClientsNickname.contains(nickname)) {
+                        try {
+                            client.receiveError("> Room full or game already started. You can only reconnect with a previously disconnected nickname.");
+                        } catch (RemoteException e) {
+                            manageDisconnection(client);
+                        }
+                        return;
+                    }
+                } else if (disconnectedClientsNickname.contains(nickname)) {
+                    Player player = game.getDisconnectedPlayerByNickname(nickname);
+                    if (player == null) player = disconnectedPlayers.get(nickname); // fallback
+                    System.out.println("SERVERMANAGER RECONNECT: " + player.getNickname() + " player hash: " + System.identityHashCode(player) + " ship hash: " + System.identityHashCode(player.getShip()));
                     if (game != null) {
                         game.addConnectedView(client);
                     }
                     String sColor = disconnectedPlayerColor.get(nickname);
-
                     try {
                         client.associatePlayer(nickname, sColor, game.getLevel());
                     } catch (RemoteException e) {
                         manageDisconnection(client);
                     }
                     game.reconnectPlayer(player);
-
                     clientMap.put(nickname, client);
                     playerMap.put(nickname, player);
                     nicknames.add(nickname);
                     clients.add(client);
-
                     disconnectedClientsNickname.remove(nickname);
                     disconnectedPlayers.remove(nickname);
                     disconnectedPlayerColor.remove(nickname);
-
                     synchronized (clients) {
                         for (VirtualView c : clients) {
                             try {
@@ -279,12 +278,8 @@ public class ServerManager {
                             }
                         }
                     }
-
                     setViewControllerContext(client, nickname);
-
-                    // NUOVO: Invia anche uno snapshot a tutti i client esistenti per aggiornare il conteggio
                     synchronized (clients) {
-                        // Sending snapshots to existing clients after player joined
                         for (VirtualView c : clients) {
                             try {
                                 if (c instanceof ClientHandler) {
@@ -292,7 +287,6 @@ public class ServerManager {
                                     String clientNickname = tcpClient.getNickname();
                                     String clientGameName = tcpClient.getGameName();
                                     if (clientNickname != null && clientGameName != null && !clientNickname.equals(nickname)) {
-                                        // Sending snapshot to existing client
                                         tcpClient.sendGameSnapshot(clientGameName, clientNickname);
                                     }
                                 }
@@ -301,7 +295,6 @@ public class ServerManager {
                             }
                         }
                     }
-
                     return;
                 } else if (nicknames.contains(nickname)) {
                     try {
@@ -387,9 +380,7 @@ public class ServerManager {
 
             setViewControllerContext(client, nickname);
 
-            // NUOVO: Invia anche uno snapshot a tutti i client esistenti per aggiornare il conteggio
             synchronized (clients) {
-                // Sending snapshots to existing clients after player joined
                 for (VirtualView c : clients) {
                     try {
                         if (c instanceof ClientHandler) {
@@ -397,7 +388,6 @@ public class ServerManager {
                             String clientNickname = tcpClient.getNickname();
                             String clientGameName = tcpClient.getGameName();
                             if (clientNickname != null && clientGameName != null && !clientNickname.equals(nickname)) {
-                                // Sending snapshot to existing client
                                 tcpClient.sendGameSnapshot(clientGameName, clientNickname);
                             }
                         }

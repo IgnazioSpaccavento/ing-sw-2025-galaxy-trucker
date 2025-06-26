@@ -1,6 +1,7 @@
 package org.example.States.CombatZone.ZoneTwo;
 
 import java.awt.Color;
+import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -102,7 +103,7 @@ class DeclareEnginePowerStateTest {
                 null);
 
         try {
-            java.lang.reflect.Field gameField = combatZone.getClass().getSuperclass().getDeclaredField("game");
+            Field gameField = combatZone.getClass().getSuperclass().getDeclaredField("game");
             gameField.setAccessible(true);
             gameField.set(combatZone, mockGame);
         } catch (Exception _) {}

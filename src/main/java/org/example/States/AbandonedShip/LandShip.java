@@ -19,6 +19,7 @@ import org.example.Network.DTO.AdventureCardDataFactory;
 import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Network.DTO.PlayerShipData;
 import org.example.Player;
+import static org.example.Network.Server.RMIServer.convertPlayerToShipData;
 
 public class LandShip extends AbandonedShipState {
     private int currentPlayer;
@@ -46,7 +47,7 @@ public class LandShip extends AbandonedShipState {
         try {
             snapshot.setStateName(stateToString());
             snapshot.setTimestamp(startTime);
-            
+
             if (card != null) {
                 AdventureCardData cardData = AdventureCardDataFactory.createAdventureCardData(card);
                 snapshot.setAbandonedShipCard(cardData);
@@ -64,19 +65,16 @@ public class LandShip extends AbandonedShipState {
                 snapshot.setCurrentPlayer(null);
             }
             snapshot.setRanking(game.getRanking());
-            
-            // Aggiungo i dati di tutti i giocatori per la vista TUI
+
+            // Usa la versione completa di convertPlayerToShipData
             Map<String, PlayerShipData> allPlayersData = new HashMap<>();
             for (Player player : game.getPlayers()) {
                 PlayerShipData playerData = convertPlayerToShipData(player);
                 allPlayersData.put(player.getNickname(), playerData);
             }
             snapshot.setAllPlayersData(allPlayersData);
-
-            System.out.println("SERVER: LandShip snapshot populated");
         } catch (Exception e) {
-            System.err.println("Errore nel popolare LandShip snapshot: " + e.getMessage());
-            e.printStackTrace();
+            // Rimuovi stampa di debug
         }
     }
 

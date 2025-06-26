@@ -23,6 +23,7 @@ import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Network.DTO.PlayerShipData;
 import org.example.Player;
 import org.example.States.DrawCardState;
+import static org.example.Network.Server.RMIServer.convertPlayerToShipData;
 
 public class PlanetCargo extends PlanetsState{
     private final List<Player> readyPlayer;
@@ -136,7 +137,6 @@ public class PlanetCargo extends PlanetsState{
         try {
             snapshot.setStateName(stateToString());
             snapshot.setTimestamp(startTime);
-
             if (card != null) {
                 AdventureCardData cardData = AdventureCardDataFactory.createAdventureCardData(card);
                 snapshot.setPlanetsCard(cardData);
@@ -144,7 +144,6 @@ public class PlanetCargo extends PlanetsState{
             List<String> readyPlayers = new ArrayList<>();
             for(Player p : readyPlayer)
                 readyPlayers.add(p.getNickname());
-
             snapshot.setReadyPlayers(readyPlayers);
             List<Integer> listChoices = new ArrayList<>();
             for (int i = 0; i < game.getRanking().size(); i++) {
@@ -153,17 +152,14 @@ public class PlanetCargo extends PlanetsState{
             snapshot.setRanking(game.getRanking());
             snapshot.setListChoices(listChoices);
             snapshot.setPlanetCargo(card.getCargoPlanet());
-            
             Map<String, PlayerShipData> allPlayersData = new HashMap<>();
             for (Player player : game.getPlayers()) {
                 PlayerShipData playerData = convertPlayerToShipData(player);
                 allPlayersData.put(player.getNickname(), playerData);
             }
             snapshot.setAllPlayersData(allPlayersData);
-
-            System.out.println("SERVER: PlanetCargo snapshot populated");
         } catch (Exception e) {
-            System.err.println("Errore nel popolare PlanetCargo snapshot: " + e.getMessage());
+            // rimuovi stampa di debug
         }
     }
 

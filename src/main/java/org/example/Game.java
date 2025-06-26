@@ -34,7 +34,7 @@ public class Game {
     private Stack<Component> availableComponent;
     private final Stack<Color> colors;
     private final List<Player> connectedPlayers;
-    private final List<Player> disconnectedPlayers;
+    private List<Player> disconnectedPlayers;
     private final List<MutablePair<Player, Integer>> disconnectedPlayersWithPosition;
     private int level;
     private GameState currState;
@@ -154,6 +154,7 @@ public class Game {
             throw new IllegalStateException("You are alone!");
 
         if (!gameInitialized) {
+            disconnectedPlayers = new ArrayList<>();
             setUpGame();
             gameInitialized = true;
             notifyPlayerAction("SYSTEM", "gameInitialized", "Game components and decks initialized");
@@ -483,6 +484,7 @@ public class Game {
     }
 
     public void disconnectPlayer(Player player){
+        System.out.println("DISCONNECT: " + player.getNickname() + " player hash: " + System.identityHashCode(player) + " ship hash: " + System.identityHashCode(player.getShip()));
         List<MutablePair<Player, Integer>> toRemove = new ArrayList<>();
         for(MutablePair<Player, Integer> p : ranking){
             if(p.getKey().equals(player)){
@@ -491,7 +493,6 @@ public class Game {
             }
         }
         ranking.removeAll(toRemove);
-
         if (toRemove.isEmpty()) {
             disconnectedPlayers.add(player);
         }
@@ -500,6 +501,7 @@ public class Game {
     }
 
     public void reconnectPlayer(Player player){
+        System.out.println("RECONNECT: " + player.getNickname() + " player hash: " + System.identityHashCode(player) + " ship hash: " + System.identityHashCode(player.getShip()));
         MutablePair<Player, Integer> toReconnect = null;
         boolean end = false;
         boolean found = false;
@@ -659,19 +661,13 @@ public class Game {
         return snapshot;
     }
 
-    public Player findPlayerByNickname(String nickname) {
-        for (var mp : ranking)
-            if (mp.getKey().getNickname().equals(nickname))
-                return mp.getKey();
-        for (Player player : connectedPlayers)
-            if (player.getNickname().equals(nickname))
-                return player;
-        for (Player player : disconnectedPlayers)
-            if (player.getNickname().equals(nickname))
-                return player;
+    public Player getDisconnectedPlayerByNickname(String nickname) {
+        for (Player p : disconnectedPlayers)
+            if (p.getNickname().equals(nickname))
+                return p;
         for (var mp : disconnectedPlayersWithPosition)
             if (mp.getKey().getNickname().equals(nickname))
                 return mp.getKey();
-        throw new IllegalStateException("There's no player with that nickname");
+        return null;
     }
 }
