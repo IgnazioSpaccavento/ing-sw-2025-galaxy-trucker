@@ -36,7 +36,6 @@ import org.example.Ship.Ship;
 import org.json.simple.parser.ParseException;
 
 public class ShipBuildingState extends GameState {
-    private static int instanceCounter = 0;
     private final Stack<Component> allTheComponents;
     private final List<List<AdventureCard>> smallDecks;
     private final List<Component> uncoveredComponents;
@@ -47,8 +46,8 @@ public class ShipBuildingState extends GameState {
     private boolean readyCalled = false;
     private boolean timeOut = false;
     private boolean book = false;
-    private List<List<Point>> shipPart;
     private final List<Boolean> removeMoment;
+    private int readyPlayer;
 
     private final Map<Integer, String> deckOwners = new HashMap<>();
     private final Map<String, Integer> playerViewingDeck = new HashMap<>();
@@ -71,7 +70,10 @@ public class ShipBuildingState extends GameState {
         this.smallDecks = game.getSmallDecks();
 
         uncoveredComponents = new ArrayList<>();
-        initialRanking = new ArrayList<>(Collections.nCopies(game.getNumPlayers(), null));
+        initialRanking = new ArrayList<>(game.getNumPlayers());
+        for (int i = 0; i < game.getNumPlayers(); i++) {
+            initialRanking.add(null);
+        }
 
         removeMoment = new ArrayList<>(Collections.nCopies(game.getNumPlayers(), false));
 
@@ -79,7 +81,7 @@ public class ShipBuildingState extends GameState {
             startTimers();
         }
 
-        instanceCounter++;
+        readyPlayer = 0;
     }
 
     private void startTimers() {
@@ -458,11 +460,20 @@ public class ShipBuildingState extends GameState {
             throw new IllegalArgumentException("Position already taken");
         }
 
-        switch (position) {
-            case 1 -> initialRanking.set(0, new MutablePair<>(player, 7));
-            case 2 -> initialRanking.set(1, new MutablePair<>(player, 4));
-            default -> initialRanking.set(position - 1, new MutablePair<>(player, 5 - position));
+        if(position == 1){
+            initialRanking.set(readyPlayer, new MutablePair<>(player, 7));
+            System.out.println(7);
+        }else if(position == 2){
+            initialRanking.set(readyPlayer, new MutablePair<>(player, 4));
+            System.out.println(4);
+        }else{
+            initialRanking.set(readyPlayer, new MutablePair<>(player, 4 - position));
+            System.out.println(4 - position);
         }
+        
+        readyPlayer ++;
+
+        System.out.println("player " + player.getNickname() + " is ready at position " + position);
 
         readyCalled = true;
         tryStartThirdTimer();
@@ -519,16 +530,13 @@ public class ShipBuildingState extends GameState {
             }
         }
 
-        for (int i = 0; i < initialRanking.size(); i++) {
-            if (initialRanking.get(i) == null) {
-                if (i == 0) {
-                    initialRanking.set(i, new MutablePair<>(player, 5));
-                } else {
-                    initialRanking.set(i, new MutablePair<>(player, 4 - i));
-                }
-                break;
-            }
+        if(readyPlayer == 0){
+            initialRanking.set(0, new MutablePair<>(player, 5));
+        }else{
+            initialRanking.set(readyPlayer, new MutablePair<>(player, 4 - readyPlayer));
         }
+        readyPlayer++;
+
 
         setPlayerRemoveMoment(player, false);
 

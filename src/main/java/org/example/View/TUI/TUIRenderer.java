@@ -868,4 +868,17 @@ public class TUIRenderer {
     public boolean isRendering() {
         return isRendering;
     }
+
+    /**
+     * Invalida tutte le cache delle ShipTUIView forzando un aggiornamento
+     * Questo metodo viene chiamato quando una nave viene modificata
+     */
+    public void invalidateShipViews() {
+        // Forza l'invalidazione di tutte le ShipTUIView attraverso un timestamp globale
+        // Ogni ShipTUIView controllerà questo timestamp e si aggiornerà se necessario
+        ShipTUIView.invalidateAllCaches();
+        
+        // Forza un re-rendering immediato per vedere i cambiamenti
+        forceRender();
+    }
 }

@@ -287,12 +287,21 @@ public class TUIController implements ViewController {
         Object[] shipArgs = (Object[]) evt.getNewValue();
         if (shipArgs != null && shipArgs.length >= 1) {
             String playerNick = (String) shipArgs[0];
+            
+            // Forza l'invalidazione di tutte le cache delle ShipTUIView
+            if (renderer != null) {
+                renderer.invalidateShipViews();
+            }
+            
             if (player != null && playerNick.equals(player.getNickname())) {
                 displayMessage("Your ship has been updated!");
             } else {
                 displayMessage(playerNick + "'s ship has been updated");
             }
         }
+        
+        // Forza sempre un aggiornamento immediato quando una nave viene modificata
+        forceUpdate();
     }
 
     public void onPlayerAction(String playerNick, String action, String details) {
