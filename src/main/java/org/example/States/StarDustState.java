@@ -1,6 +1,7 @@
 package org.example.States;
 
 import java.awt.Color;
+import java.beans.PropertyChangeSupport;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -23,11 +24,19 @@ import org.example.Player;
 public class StarDustState extends GameState {
     List<Player> readyPlayers = new ArrayList<>();
     private final StarDust card;
+    protected PropertyChangeSupport support = new PropertyChangeSupport(this);
 
     public StarDustState(Game game, StarDust card) {
         super(game);
         this.card = card;
         readyPlayers = new ArrayList<>();
+
+        System.out.println("DEBUG: StarDustState constructor called");
+        support.firePropertyChange("gameState", null, this);
+    }
+
+    public PropertyChangeSupport getSupport() {
+        return support;
     }
 
     @Override
@@ -40,6 +49,9 @@ public class StarDustState extends GameState {
         if (readyPlayers.contains(player)) {
             throw new IllegalStateException("You're already ready!");
         }
+
+        System.out.println("DEBUG: StarDustState.ready() called by " + player.getNickname());
+        support.firePropertyChange("gameState", null, this);
 
         game.processPlayerAction(player.getNickname(), "ready", () -> {
             readyPlayers.add(player);
@@ -74,7 +86,9 @@ public class StarDustState extends GameState {
                 readyPlayerNames.add(player.getNickname());
             }
             snapshot.setReadyPlayers(readyPlayerNames);
-            
+            snapshot.setRanking(game.getRanking());
+
+
             Map<String, PlayerShipData> allPlayersData = new HashMap<>();
             for (Player player : game.getPlayers()) {
                 PlayerShipData playerData = convertPlayerToShipData(player);

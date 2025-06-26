@@ -50,7 +50,7 @@ public class RemoveAstronautState extends AbandonedShipState {
             }
             snapshot.setPlayerWhoChose(game.getRanking().get(playerWhoChoose).getKey());
             snapshot.setAStroCabine(tempAstronauts);
-            
+
             // Aggiungo i dati di tutti i giocatori per la vista TUI
             Map<String, PlayerShipData> allPlayersData = new HashMap<>();
             for (Player player : game.getPlayers()) {
@@ -68,6 +68,8 @@ public class RemoveAstronautState extends AbandonedShipState {
 
     @Override
     public void ready(Player player) {
+        System.out.println("[SERVER] RemoveAstronautState.ready() called by " + player.getNickname());
+
         if(!allowedToChoose(player, playerWhoChoose)){
             throw new IllegalArgumentException(player.getNickname() + " hasn't landed.");
         }
@@ -75,6 +77,8 @@ public class RemoveAstronautState extends AbandonedShipState {
         if(astronautRemoved != card.getNumNeededAstronaut()) {
             throw new IllegalStateException(player.getNickname() + " hasn't removed enough astronauts.");
         }
+
+        System.out.println("[SERVER] RemoveAstronautState.ready() - player " + player.getNickname() + " is confirming astronaut removal");
 
         game.processPlayerAction(player.getNickname(), "confirmAstronautRemoval", () -> {
             for(Cabine c : tempAstronauts.keySet()) {
@@ -90,14 +94,25 @@ public class RemoveAstronautState extends AbandonedShipState {
 
         game.forceSnapshotUpdate(player.getNickname(), "confirmAstronautRemoval");
 
+        // Notify listeners about the state change
+        if (propertyChangeSupport != null) {
+            propertyChangeSupport.firePropertyChange("playerAction", null,
+                new Object[]{player.getNickname(), "confirmAstronautRemoval", player.getNickname() + " completed the abandoned ship mission"});
+        }
+
         card.nextState();
     }
 
     @Override
     public void chooseCabine(Player player, Cabine cabine){
+        System.out.println("[SERVER] RemoveAstronautState.chooseCabine() called by " + player.getNickname() + " for cabin at position");
+
         if(!allowedToChoose(player, playerWhoChoose)){
             throw new IllegalArgumentException(player.getNickname() + " hasn't landed.");
         }
+
+        System.out.println("[SERVER] RemoveAstronautState.chooseCabine() - player " + player.getNickname() + " is selecting astronaut from cabin");
+
         game.processPlayerAction(player.getNickname(), "chooseCabine", () -> {
             if (!tempAstronauts.containsKey(cabine)) {
                 tempAstronauts.put(cabine, 0);
@@ -115,6 +130,12 @@ public class RemoveAstronautState extends AbandonedShipState {
             game.notifyAllViews("playerAction", player.getNickname(), "chooseCabine", "Astronaut selection updated");
         });
         game.forceSnapshotUpdate(player.getNickname(), "chooseCabine");
+
+        // Notify listeners about the state change
+        if (propertyChangeSupport != null) {
+            propertyChangeSupport.firePropertyChange("playerAction", null,
+                new Object[]{player.getNickname(), "chooseCabine", "Astronaut selection updated"});
+        }
     }
 
     @Override

@@ -45,6 +45,7 @@ public class DefendBigMeteor extends MeteorSwarmState{
 
     @Override
     public void ready(Player player) {
+        System.out.println("[SERVER] DefendBigMeteor.ready() called by " + player.getNickname());
         int playerIndex = game.getPlayerIndex(player);
         if(!dicesThrown)
             throw new IllegalStateException("Throw the dices first");
@@ -87,12 +88,14 @@ public class DefendBigMeteor extends MeteorSwarmState{
             game.fireTuiMessage(player.getNickname() + " is ready for big meteor defense!");
             game.notifyAllViews("playerAction", player.getNickname(), "readyBigMeteorDefense",
                     player.getNickname() + " ready for meteor defense");
+            propertyChangeSupport.firePropertyChange("gameState", null, this);
         });
         game.forceSnapshotUpdate(player.getNickname(), "readyBigMeteorDefense");
     }
 
     @Override
     public void pass(Player player){
+        System.out.println("[SERVER] DefendBigMeteor.pass() called by " + player.getNickname());
         int playerIndex = game.getPlayerIndex(player);
         if(!dicesThrown)
             throw new IllegalStateException("Throw the dices first");
@@ -140,6 +143,7 @@ public class DefendBigMeteor extends MeteorSwarmState{
             }
             game.fireTuiMessage(player.getNickname() + " decided not to use the battery for meteor defense");
             game.notifyAllViews("playerAction", player.getNickname(), "passBatteryUse", "Battery use declined");
+            propertyChangeSupport.firePropertyChange("gameState", null, this);
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "passBatteryUse");
@@ -147,6 +151,7 @@ public class DefendBigMeteor extends MeteorSwarmState{
 
     @Override
     public void activate(Player player, BatteryComponent batteryComponent) {
+        System.out.println("[SERVER] DefendBigMeteor.activate() called by " + player.getNickname());
         int playerIndex = game.getPlayerIndex(player);
         if(!dicesThrown)
             throw new IllegalStateException("Throw the dices first");
@@ -164,6 +169,7 @@ public class DefendBigMeteor extends MeteorSwarmState{
 
             game.fireTuiMessage(player.getNickname() + " activated battery for meteor defense!");
             game.notifyAllViews("playerAction", player.getNickname(), "activateBatteryDefense", "Battery activated for defense");
+            propertyChangeSupport.firePropertyChange("gameState", null, this);
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "activateBatteryDefense");
@@ -358,6 +364,7 @@ public class DefendBigMeteor extends MeteorSwarmState{
     }
     @Override
     public void choosePartShip(Player player, int choice) {
+        System.out.println("[SERVER] DefendBigMeteor.choosePartShip() called by " + player.getNickname());
         int playerIndex = game.getPlayerIndex(player);
         if (!chooseShipPart.get(playerIndex))
             throw new IllegalStateException("You don't have to choose a part of the ship now!");
@@ -378,6 +385,7 @@ public class DefendBigMeteor extends MeteorSwarmState{
 
             game.notifyAllViews("playerAction", player.getNickname(), "choosePartShip",
                     "Ship part " + choice + " chosen");
+            propertyChangeSupport.firePropertyChange("gameState", null, this);
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "choosePartShip");
@@ -385,6 +393,7 @@ public class DefendBigMeteor extends MeteorSwarmState{
 
     @Override
     public void throwDices(Player player) {
+        System.out.println("[SERVER] DefendBigMeteor.throwDices() called by " + player.getNickname());
         String firstPlayer = game.getRanking().getFirst().getKey().getNickname();
         if(!allowedToChoose(player, 0))
             throw new IllegalStateException("Only " + firstPlayer + " can throw the dices");
@@ -398,6 +407,7 @@ public class DefendBigMeteor extends MeteorSwarmState{
             game.fireTuiMessage(player.getNickname() + " threw the dices");
             game.notifyAllViews("playerAction", player.getNickname(), "dicesThrown",
                     player.getNickname() + " threw the dices");
+            propertyChangeSupport.firePropertyChange("gameState", null, this);
         });
     }
 

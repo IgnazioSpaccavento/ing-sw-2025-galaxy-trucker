@@ -40,6 +40,7 @@ public class DefendSmallMeteor extends MeteorSwarmState {
 
     @Override
     public void ready(Player player) {
+        System.out.println("[SERVER] DefendSmallMeteor.ready() called by " + player.getNickname());
         int playerIndex = game.getPlayerIndex(player);
         if(!dicesThrown)
             throw new IllegalStateException("Throw the dices first!");
@@ -81,6 +82,7 @@ public class DefendSmallMeteor extends MeteorSwarmState {
                 game.fireTuiMessage("All players ready - meteor impact resolved!");
                 card.nextState();
             }
+            propertyChangeSupport.firePropertyChange("gameState", null, this);
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "readyDefense");
@@ -88,6 +90,7 @@ public class DefendSmallMeteor extends MeteorSwarmState {
 
     @Override
     public void pass(Player player) {
+        System.out.println("[SERVER] DefendSmallMeteor.pass() called by " + player.getNickname());
         int playerIndex = game.getPlayerIndex(player);
         if(!dicesThrown)
             throw new IllegalStateException("Throw the dices first");
@@ -138,6 +141,7 @@ public class DefendSmallMeteor extends MeteorSwarmState {
             game.fireTuiMessage(player.getNickname() + " chose to take meteor damage instead of using shield.");
             game.notifyAllViews("playerAction", player.getNickname(), "takeMeteorDamage",
                     player.getNickname() + " took meteor damage");
+            propertyChangeSupport.firePropertyChange("gameState", null, this);
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "takeMeteorDamage");
@@ -145,6 +149,7 @@ public class DefendSmallMeteor extends MeteorSwarmState {
 
     @Override
     public void choosePartShip(Player player, int choice) {
+        System.out.println("[SERVER] DefendSmallMeteor.choosePartShip() called by " + player.getNickname());
         int playerIndex = game.getPlayerIndex(player);
         if(!dicesThrown)
             throw new IllegalStateException("Throw the dices first");
@@ -158,6 +163,7 @@ public class DefendSmallMeteor extends MeteorSwarmState {
             game.fireTuiMessage(player.getNickname() + " chose which part of the ship to sacrifice to the meteor.");
             game.notifyAllViews("playerAction", player.getNickname(), "chooseShipPart",
                     player.getNickname() + " chose ship part for meteor damage");
+            propertyChangeSupport.firePropertyChange("gameState", null, this);
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "chooseShipPart");
@@ -165,6 +171,7 @@ public class DefendSmallMeteor extends MeteorSwarmState {
 
     @Override
     public void activate(Player player, BatteryComponent batteryComponent) {
+        System.out.println("[SERVER] DefendSmallMeteor.activate() called by " + player.getNickname());
         int playerIndex = game.getPlayerIndex(player);
         if(getReady().get(playerIndex) == 1)
             throw new IllegalStateException("Not your time to choose!");
@@ -182,6 +189,7 @@ public class DefendSmallMeteor extends MeteorSwarmState {
             game.fireTuiMessage(player.getNickname() + " activated shield defense against the meteor!");
             game.notifyAllViews("playerAction", player.getNickname(), "activateShield",
                     player.getNickname() + " activated shield defense");
+            propertyChangeSupport.firePropertyChange("gameState", null, this);
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "activateShield");
@@ -361,6 +369,7 @@ public class DefendSmallMeteor extends MeteorSwarmState {
 
     @Override
     public void throwDices(Player player){
+        System.out.println("[SERVER] DefendSmallMeteor.throwDices() called by " + player.getNickname());
         String firstPlayer = game.getRanking().getFirst().getKey().getNickname();
         if(!allowedToChoose(player, 0))
             throw new IllegalStateException("Only " + firstPlayer + " can throw the dices");
@@ -375,6 +384,7 @@ public class DefendSmallMeteor extends MeteorSwarmState {
             game.fireTuiMessage(player.getNickname() + " threw the dices");
             game.notifyAllViews("playerAction", player.getNickname(), "dicesThrown",
                     player.getNickname() + " threw the dices");
+            propertyChangeSupport.firePropertyChange("gameState", null, this);
         });
 
     }

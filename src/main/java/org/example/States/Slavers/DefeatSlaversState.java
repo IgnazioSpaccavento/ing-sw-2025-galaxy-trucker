@@ -35,6 +35,9 @@ public class DefeatSlaversState extends SlaversState{
         } else {
             this.lostAstronauts = numAstronautPlayer;
         }
+        
+        System.out.println("DEBUG: DefeatSlaversState constructor called");
+        support.firePropertyChange("gameState", null, this);
     }
 
     @Override
@@ -45,6 +48,9 @@ public class DefeatSlaversState extends SlaversState{
         if(cabin.getNumAstronauts() == 0) {
             throw new IllegalArgumentException(player.getNickname() + ", you didn't select a correct Cabin");
         }
+
+        System.out.println("DEBUG: DefeatSlaversState.removeAstronaut() called by " + player.getNickname());
+        support.firePropertyChange("gameState", null, this);
 
         game.processPlayerAction(player.getNickname(), "removeAstronaut", () -> {
             cabin.removeAstronaut(1);
@@ -67,6 +73,10 @@ public class DefeatSlaversState extends SlaversState{
         if (removedAstronauts == 0) {
             throw new IllegalArgumentException(player.getNickname() + ", you can't retake astronauts that you didn't removed");
         }
+        
+        System.out.println("DEBUG: DefeatSlaversState.addAstronaut() called by " + player.getNickname());
+        support.firePropertyChange("gameState", null, this);
+        
         game.processPlayerAction(player.getNickname(), "addAstronaut", () -> {
             cabin.setNumAstronauts(cabin.getNumAstronauts() + 1);
             removedAstronauts--;
@@ -89,6 +99,9 @@ public class DefeatSlaversState extends SlaversState{
         if ((removedAstronauts != lostAstronauts)) {
             throw new IllegalStateException(player.getNickname() + ", you must remove exactly " + lostAstronauts + " astronauts (currently removed: " + removedAstronauts + ")");
         }
+
+        System.out.println("DEBUG: DefeatSlaversState.ready() called by " + player.getNickname());
+        support.firePropertyChange("gameState", null, this);
 
         game.processPlayerAction(player.getNickname(), "confirmAstronautLosses", () -> {
             game.fireTuiMessage(player.getNickname() + " confirmed astronaut losses to slavers: " + lostAstronauts + " astronauts captured");

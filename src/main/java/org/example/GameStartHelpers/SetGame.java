@@ -9,6 +9,7 @@ import org.example.AdventureCard.AbandonedStation;
 import org.example.AdventureCard.AdventureCard;
 import org.example.AdventureCard.CombatZone;
 import org.example.AdventureCard.Epidemic;
+import org.example.AdventureCard.ExternalAttack.CannonFire;
 import org.example.AdventureCard.MeteorSwarm;
 import org.example.AdventureCard.OpenSpace;
 import org.example.AdventureCard.Pirates;
@@ -27,6 +28,8 @@ import org.example.Components.SingleCannon;
 import org.example.Components.SingleEngine;
 import org.example.Components.StructuralModules;
 import org.example.Components.VitalSupport;
+import org.example.EnumerationType.Dimension;
+import org.example.EnumerationType.Direction;
 import org.example.Game;
 import org.json.simple.parser.ParseException;
 
@@ -112,8 +115,26 @@ public class SetGame {
         //loadPlanets();
         //loadOpenSpace();
         //loadSmugglers();
-        //loadSlavers();
-        //loadCombat();
+        //loadPirates();
+        //loadAllCards();
+    }
+
+    private void loadPirates() {
+        piratesCards = new ArrayList<>();
+        List<CannonFire> cannonFires = new ArrayList<>();
+        cannonFires.add(new CannonFire(Direction.FRONT, Dimension.BIG));
+        cannonFires.add(new CannonFire(Direction.FRONT, Dimension.SMALL));
+        cannonFires.add(new CannonFire(Direction.FRONT, Dimension.BIG));
+        Pirates card = new Pirates(5, 4, cannonFires, 1, 24, 1);
+        piratesCards.add(card);
+        allCards.add(card);
+        allCards.add(card);
+        allCards.add(card);
+        allCards.add(card);
+        allCards.add(card);
+        allCards.add(card);
+        allCards.add(card);
+        allCards.add(card);
     }
 
     private void loadSlavers() {
@@ -220,14 +241,14 @@ public class SetGame {
         cargos.add(Color.GREEN);
         cargos.add(Color.RED);
         cargos.add(Color.BLUE);
-        AbandonedStation card = new AbandonedStation(2, 10, cargos, -1, 1);
-        AbandonedStation card1 = new AbandonedStation(2, 10, cargos, -1, 1);
-        AbandonedStation card2 = new AbandonedStation(2, 10, cargos, -1, 1);
-        AbandonedStation card3 = new AbandonedStation(2, 10, cargos, -1, 1);
-        AbandonedStation card4 = new AbandonedStation(2, 10, cargos, -1, 1);
-        AbandonedStation card5 = new AbandonedStation(2, 10, cargos, -1, 1);
-        AbandonedStation card6 = new AbandonedStation(2, 10, cargos, -1, 1);
-        AbandonedStation card7 = new AbandonedStation(2, 10, cargos, -1, 1);
+        AbandonedStation card = new AbandonedStation(2, 10, cargos, 4, 1);
+        AbandonedStation card1 = new AbandonedStation(2, 10, cargos, 5, 1);
+        AbandonedStation card2 = new AbandonedStation(2, 10, cargos, 6, 1);
+        AbandonedStation card3 = new AbandonedStation(2, 10, cargos, 7, 1);
+        AbandonedStation card4 = new AbandonedStation(2, 10, cargos, 4, 1);
+        AbandonedStation card5 = new AbandonedStation(2, 10, cargos, 5, 1);
+        AbandonedStation card6 = new AbandonedStation(2, 10, cargos, 6, 1);
+        AbandonedStation card7 = new AbandonedStation(2, 10, cargos, 7, 1);
         allCards.add(card);
         allCards.add(card1);
         allCards.add(card2);
@@ -241,14 +262,14 @@ public class SetGame {
 
     private void loadAbandonedShip(){
         abandonedShipCards = new ArrayList<>();
-        AbandonedShip card = new AbandonedShip(2, 1, 10, -1, 1);
-        AbandonedShip card1 = new AbandonedShip(2, 1, 10, -1, 1);
-        AbandonedShip card2 = new AbandonedShip(2, 1, 10, -1, 1);
-        AbandonedShip card3 = new AbandonedShip(2, 1, 10, -1, 1);
-        AbandonedShip card4 = new AbandonedShip(2, 1, 10, -1, 1);
-        AbandonedShip card5 = new AbandonedShip(2, 1, 10, -1, 1);
-        AbandonedShip card6 = new AbandonedShip(2, 1, 10, -1, 1);
-        AbandonedShip card7 = new AbandonedShip(2, 1, 10, -1, 1);
+        AbandonedShip card = new AbandonedShip(2, 1, 10, 0, 1);
+        AbandonedShip card1 = new AbandonedShip(2, 1, 10, 1, 1);
+        AbandonedShip card2 = new AbandonedShip(2, 1, 10, 2, 1);
+        AbandonedShip card3 = new AbandonedShip(2, 1, 10, 2, 1);
+        AbandonedShip card4 = new AbandonedShip(2, 1, 10, 3, 1);
+        AbandonedShip card5 = new AbandonedShip(2, 1, 10, 3, 1);
+        AbandonedShip card6 = new AbandonedShip(2, 1, 10, 2, 1);
+        AbandonedShip card7 = new AbandonedShip(2, 1, 10, 1, 1);
         allCards.add(card);
         allCards.add(card1);
         allCards.add(card2);
@@ -910,116 +931,5 @@ public class SetGame {
         System.out.println("- Slavers cards: " + slaversCards.size());
         System.out.println("- Smugglers cards: " + smugglersCards.size());
         System.out.println("- Star Dust cards: " + starDustCards.size());
-    }
-
-    /**
-     * Creates a specialized deck containing only CombatZone cards for a specific game level.
-     *
-     * <p>This method creates a CombatZone deck tailored to the specified game level:
-     * <ul>
-     *   <li>Level 1: 6 CombatZone level 1 cards
-     *   <li>Level 2: 12 CombatZone cards (8 level 2 cards and 4 level 1 cards)
-     * </ul>
-     *
-     * @param gameLevel the level for which to create the deck (1 or 2)
-     * @return a Stack containing shuffled CombatZone cards appropriate for the level
-     */
-    public Stack<AdventureCard> createCombatZoneDeckForLevel(int gameLevel) {
-        Stack<AdventureCard> combatZoneDeck = new Stack<>();
-
-        // Split CombatZone cards by level
-        List<CombatZone> level1CombatZones = new ArrayList<>();
-        List<CombatZone> level2CombatZones = new ArrayList<>();
-
-        for (CombatZone card : combatZoneCards) {
-            if (card.getLevel() == 1) {
-                level1CombatZones.add(card);
-            } else if (card.getLevel() == 2) {
-                level2CombatZones.add(card);
-            }
-        }
-
-        if (gameLevel == 1) {
-            // For level 1, add 6 level 1 CombatZone cards
-            for (int i = 0; i < 6; i++) {
-                if (i < level1CombatZones.size()) {
-                    combatZoneDeck.push(level1CombatZones.get(i));
-                } else {
-                    // Duplica le carte esistenti se necessario
-                    int cardIndex = i % level1CombatZones.size();
-                    CombatZone originalCard = level1CombatZones.get(cardIndex);
-                    CombatZone newCard = new CombatZone(
-                        originalCard.getId(),
-                        originalCard.getLevel(),
-                        originalCard.getZoneOne().getCause(),
-                        originalCard.getZoneOne().getEffect(),
-                        originalCard.getZoneOne().getEffetctParameter(),
-                        originalCard.getZoneTwo().getCause(),
-                        originalCard.getZoneTwo().getEffect(),
-                        originalCard.getZoneTwo().getEffetctParameter(),
-                        originalCard.getZoneThree().getCause(),
-                        originalCard.getZoneThree().getEffect(),
-                        originalCard.getZoneThree().getCannonFires()
-                    );
-                    combatZoneDeck.push(newCard);
-                }
-            }
-        } else if (gameLevel == 2) {
-            // For level 2, add 8 level 2 cards and 4 level 1 cards
-            for (int i = 0; i < 8; i++) {
-                if (i < level2CombatZones.size()) {
-                    combatZoneDeck.push(level2CombatZones.get(i));
-                } else {
-                    // Duplica le carte esistenti se necessario
-                    int cardIndex = i % level2CombatZones.size();
-                    CombatZone originalCard = level2CombatZones.get(cardIndex);
-                    CombatZone newCard = new CombatZone(
-                        originalCard.getId(),
-                        originalCard.getLevel(),
-                        originalCard.getZoneOne().getCause(),
-                        originalCard.getZoneOne().getEffect(),
-                        originalCard.getZoneOne().getEffetctParameter(),
-                        originalCard.getZoneTwo().getCause(),
-                        originalCard.getZoneTwo().getEffect(),
-                        originalCard.getZoneTwo().getEffetctParameter(),
-                        originalCard.getZoneThree().getCause(),
-                        originalCard.getZoneThree().getEffect(),
-                        originalCard.getZoneThree().getCannonFires()
-                    );
-                    combatZoneDeck.push(newCard);
-                }
-            }
-
-            // Add 4 level 1 cards for level 2
-            for (int i = 0; i < 4; i++) {
-                if (i < level1CombatZones.size()) {
-                    combatZoneDeck.push(level1CombatZones.get(i));
-                } else {
-                    // Duplica le carte esistenti se necessario
-                    int cardIndex = i % level1CombatZones.size();
-                    CombatZone originalCard = level1CombatZones.get(cardIndex);
-                    CombatZone newCard = new CombatZone(
-                        originalCard.getId(),
-                        originalCard.getLevel(),
-                        originalCard.getZoneOne().getCause(),
-                        originalCard.getZoneOne().getEffect(),
-                        originalCard.getZoneOne().getEffetctParameter(),
-                        originalCard.getZoneTwo().getCause(),
-                        originalCard.getZoneTwo().getEffect(),
-                        originalCard.getZoneTwo().getEffetctParameter(),
-                        originalCard.getZoneThree().getCause(),
-                        originalCard.getZoneThree().getEffect(),
-                        originalCard.getZoneThree().getCannonFires()
-                    );
-                    combatZoneDeck.push(newCard);
-                }
-            }
-        }
-
-        System.out.println("CombatZone deck created for level " + gameLevel + " with " + combatZoneDeck.size() + " cards!");
-        System.out.println("- Available Level 1 CombatZone cards: " + level1CombatZones.size() + " unique cards");
-        System.out.println("- Available Level 2 CombatZone cards: " + level2CombatZones.size() + " unique cards");
-
-        return combatZoneDeck;
     }
 }

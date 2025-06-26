@@ -58,10 +58,7 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
     private Game localGame;
     private boolean tuiSetupDone = false;
     private boolean isConnected = false;
-    private final Object syncLock = new Object();
 
-    private long lastSyncTime = 0;
-    private static final long MIN_SYNC_INTERVAL = 1000;
     private static final long STANDARD_SYNC_DELAY = 100;
     private final Timer syncTimer;
     private String initialGameName;

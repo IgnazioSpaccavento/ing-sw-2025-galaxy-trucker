@@ -1,17 +1,22 @@
 package org.example.States.AbandonedStation;
 
+import java.beans.PropertyChangeSupport;
+
 import org.example.Game;
 import org.example.GameState;
 import org.example.Network.DTO.GameStateSnapshot;
-import org.example.Player;
-
-import java.util.ArrayList;
-import java.util.List;
 
 public abstract class AbandonedStationState extends GameState {
+    private int landingPlayer = -1;
+    protected PropertyChangeSupport propertyChangeSupport;
 
     public AbandonedStationState(Game game) {
         super(game);
+        this.propertyChangeSupport = new PropertyChangeSupport(this);
+    }
+
+    public PropertyChangeSupport getPropertyChangeSupport() {
+        return propertyChangeSupport;
     }
 
     @Override

@@ -124,6 +124,9 @@ public class VictorySmugglersState extends SmugglersState {
                 game.notifyAllViews("playerAction", player.getNickname(), "finishVictory",
                         player.getNickname() + " completed smugglers victory");
 
+                System.out.println("[SERVER] Calling card.endCard() in VictorySmugglersState (fasi completate)");
+                card.endCard();
+                System.out.println("[SERVER] card.endCard() called, new state: " + game.getCurrState().stateToString());
                 System.out.println("[SERVER] Calling card.nextState() in VictorySmugglersState");
                 card.endCard();
                 System.out.println("[SERVER] card.nextState() called, new state: " + game.getCurrState().stateToString());
@@ -137,7 +140,6 @@ public class VictorySmugglersState extends SmugglersState {
             e.printStackTrace();
             throw e;
         }
-        game.forceSnapshotUpdate(player.getNickname(), "finishVictory");
     }
 
     @Override
@@ -162,7 +164,7 @@ public class VictorySmugglersState extends SmugglersState {
             snapshot.setCurrentPlayerIndex(currentPlayer);
             snapshot.setLostDays(lostDays);
             snapshot.setCargoToAdd(cargoToAdd);
-            
+
             // Aggiungi dati di tutti i giocatori
             Map<String, PlayerShipData> allPlayersData = new HashMap<>();
             for (Player player : game.getPlayers()) {
@@ -170,7 +172,7 @@ public class VictorySmugglersState extends SmugglersState {
                 allPlayersData.put(player.getNickname(), playerData);
             }
             snapshot.setAllPlayersData(allPlayersData);
-            
+
         } catch (Exception e) {
             System.err.println("Error populating VictorySmugglersState snapshot: " + e.getMessage());
         }
