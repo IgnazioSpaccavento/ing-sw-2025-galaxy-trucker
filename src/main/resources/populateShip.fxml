@@ -1,165 +1,86 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import java.net.URL?>
 <?import javafx.geometry.Insets?>
-<?import javafx.scene.control.*?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.image.Image?>
 <?import javafx.scene.image.ImageView?>
-<?import javafx.scene.layout.*?>
-<?import javafx.scene.text.Font?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.RowConstraints?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
 
-<AnchorPane prefHeight="800.0" prefWidth="1200.0" style="-fx-background-color: #1a1a1a;" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.View.GUI.GUIController">
-   <children>
-      <!-- Titolo -->
-      <Label fx:id="titleLabel" layoutX="400.0" layoutY="20.0" text="🏠 SHIP POPULATION - Configure Your Cabins! 🚀" textFill="WHITE" font="System Bold 24">
-         <font>
-            <Font name="System Bold" size="24.0" />
-         </font>
-      </Label>
-      
-      <!-- Container principale -->
-      <HBox layoutX="50.0" layoutY="80.0" spacing="50.0">
-         <children>
-            <!-- Colonna sinistra: Nave del giocatore -->
-            <VBox spacing="10.0" prefWidth="600.0">
-               <children>
-                  <Label fx:id="playerShipLabel" text="Your Ship (You) - LIVE PREVIEW" textFill="#00FF00" font="System Bold 16">
-                     <font>
-                        <Font name="System Bold" size="16.0" />
-                     </font>
-                  </Label>
-                  
-                  <!-- Griglia della nave -->
-                  <GridPane fx:id="populateShipGridPane" hgap="1.0" vgap="1.0" alignment="CENTER">
-                     <padding>
-                        <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
-                     </padding>
-                  </GridPane>
-                  
-                  <!-- Sezione cambiamenti ship -->
-                  <VBox fx:id="shipChangesContainer" spacing="5.0" style="-fx-background-color: rgba(0,0,0,0.3); -fx-padding: 10; -fx-border-color: #00FFFF; -fx-border-width: 1;">
-                     <children>
-                        <Label text="🔄 === SHIP CHANGES STATUS ===" textFill="#00FFFF" font="System Bold 14">
-                           <font>
-                              <Font name="System Bold" size="14.0" />
-                           </font>
-                        </Label>
-                        <Label fx:id="pendingChangesLabel" text="✅ No Pending Changes" textFill="#00FF00" />
-                        <Label fx:id="recentChangesLabel" text="📜 Recent Changes History:" textFill="#800080" />
-                        <VBox fx:id="recentChangesContainer" spacing="2.0" />
-                     </children>
-                  </VBox>
-               </children>
-            </VBox>
-            
-            <!-- Colonna destra: Comandi e informazioni -->
-            <VBox spacing="15.0" prefWidth="400.0">
-               <children>
-                  <!-- Comandi disponibili -->
-                  <VBox spacing="5.0" style="-fx-background-color: rgba(0,0,0,0.3); -fx-padding: 15; -fx-border-color: #00FFFF; -fx-border-width: 1;">
-                     <children>
-                        <Label text="💡 Available Commands:" textFill="#00FFFF" font="System Bold 16">
-                           <font>
-                              <Font name="System Bold" size="16.0" />
-                           </font>
-                        </Label>
-                        <Label text="• Click on a cabin adjacent to a Vital Support to add aliens/astronauts" textFill="#00FF00" />
-                        <Label text="• Brown Alien: Adds a brown alien to the cabin" textFill="#FFD700" />
-                        <Label text="• Purple Alien: Adds a purple alien to the cabin" textFill="#800080" />
-                        <Label text="• Astronaut: Adds an astronaut to the cabin" textFill="#00BFFF" />
-                        <Label text="• Ready: Confirm your changes and proceed" textFill="#00FF00" />
-                        <Label text="• Quit: Exit the game" textFill="#FF4444" />
-                     </children>
-                  </VBox>
-                  
-                  <!-- Informazioni di stato -->
-                  <VBox spacing="5.0" style="-fx-background-color: rgba(0,0,0,0.3); -fx-padding: 15; -fx-border-color: #FFFF00; -fx-border-width: 1;">
-                     <children>
-                        <Label text="🚀 Ship Population Phase" textFill="#FFFF00" font="System Bold 16">
-                           <font>
-                              <Font name="System Bold" size="16.0" />
-                           </font>
-                        </Label>
-                        <Label fx:id="phaseInfoLabel" text="Configure your cabins by adding aliens or astronauts" textFill="WHITE" />
-                        <Label fx:id="vitalSupportsLabel" text="Vital Supports found: 0" textFill="#00FF00" />
-                        <Label fx:id="adjacentCabinsLabel" text="Adjacent cabins: 0" textFill="#00BFFF" />
-                     </children>
-                  </VBox>
-                  
-                  <!-- Dettagli live della nave -->
-                  <VBox fx:id="liveShipDetailsContainer" spacing="5.0" style="-fx-background-color: rgba(0,0,0,0.3); -fx-padding: 15; -fx-border-color: #00FFFF; -fx-border-width: 1;">
-                     <children>
-                        <Label text="📊 === LIVE SHIP DETAILS ===" textFill="#00FFFF" font="System Bold 14">
-                           <font>
-                              <Font name="System Bold" size="14.0" />
-                           </font>
-                        </Label>
-                        <VBox fx:id="shipDetailsContainer" spacing="2.0" />
-                     </children>
-                  </VBox>
-                  
-                  <!-- Bottoni di azione -->
-                  <HBox spacing="10.0" alignment="CENTER">
-                     <children>
-                        <Button fx:id="readyButton" onAction="#handlePopulateReady" text="Ready" style="-fx-font-size: 16px; -fx-padding: 10 20;">
-                           <font>
-                              <Font name="System Bold" size="16.0" />
-                           </font>
-                        </Button>
-                        <Button fx:id="quitButton" onAction="#handlePopulateQuit" text="Quit" style="-fx-font-size: 16px; -fx-padding: 10 20;">
-                           <font>
-                              <Font name="System Bold" size="16.0" />
-                           </font>
-                        </Button>
-                     </children>
-                  </HBox>
-               </children>
-            </VBox>
-         </children>
-      </HBox>
-      
-      <!-- Messaggi di stato -->
-      <Label fx:id="messageLabel" layoutX="50.0" layoutY="750.0" text="Welcome to Ship Population phase!" textFill="WHITE" font="System 14">
-         <font>
-            <Font name="System" size="14.0" />
-         </font>
-      </Label>
-      
-      <!-- Modal per selezione alieno/astronauta -->
-      <StackPane fx:id="selectionModal" visible="false" style="-fx-background-color: rgba(0,0,0,0.8);">
-         <children>
-            <VBox spacing="15.0" style="-fx-background-color: #333; -fx-padding: 30; -fx-border-color: #00FFFF; -fx-border-width: 2; -fx-background-radius: 10;">
-               <children>
-                  <Label fx:id="modalTitleLabel" text="Select what to add to the cabin:" textFill="WHITE" font="System Bold 18" alignment="CENTER">
-                     <font>
-                        <Font name="System Bold" size="18.0" />
-                     </font>
-                  </Label>
-                  <HBox spacing="15.0" alignment="CENTER">
-                     <children>
-                        <Button fx:id="brownAlienButton" onAction="#handleAddBrownAlien" text="🟤 Brown Alien" style="-fx-font-size: 14px; -fx-padding: 10 15; -fx-background-color: #8B4513;">
-                           <font>
-                              <Font name="System Bold" size="14.0" />
-                           </font>
-                        </Button>
-                        <Button fx:id="purpleAlienButton" onAction="#handleAddPurpleAlien" text="🟣 Purple Alien" style="-fx-font-size: 14px; -fx-padding: 10 15; -fx-background-color: #800080;">
-                           <font>
-                              <Font name="System Bold" size="14.0" />
-                           </font>
-                        </Button>
-                        <Button fx:id="astronautButton" onAction="#handleAddAstronaut" text="👨‍🚀 Astronaut" style="-fx-font-size: 14px; -fx-padding: 10 15; -fx-background-color: #00BFFF;">
-                           <font>
-                              <Font name="System Bold" size="14.0" />
-                           </font>
-                        </Button>
-                     </children>
-                  </HBox>
-                  <Button fx:id="cancelSelectionButton" onAction="#handleCancelSelection" text="Cancel" style="-fx-font-size: 14px; -fx-padding: 8 20;">
-                     <font>
-                        <Font name="System Bold" size="14.0" />
-                     </font>
-                  </Button>
-               </children>
-            </VBox>
-         </children>
-      </StackPane>
-   </children>
-</AnchorPane> 
+<AnchorPane prefHeight="800.0" prefWidth="1200.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.View.GUI.GUIController">
+    <stylesheets>
+        <URL value="@styles.css" />
+    </stylesheets>
+    <children>
+        <BorderPane AnchorPane.bottomAnchor="25.0" AnchorPane.leftAnchor="25.0" AnchorPane.rightAnchor="25.0" AnchorPane.topAnchor="25.0">
+            <left>
+                <VBox alignment="TOP_CENTER" spacing="10" BorderPane.alignment="CENTER">
+                    <children>
+                        <!-- Ship Grid -->
+                        <ScrollPane prefHeight="450.0" prefWidth="650.0">
+                            <content>
+                                <GridPane fx:id="populateShipGridPane" hgap="5" prefHeight="500.0" prefWidth="500.0" vgap="5" />
+                            </content>
+                        </ScrollPane>
+
+                        <!-- Instructions -->
+                        <Label fx:id="populateInstructionsLabel" style="-fx-font-size: 16px; -fx-text-fill: white; -fx-font-weight: bold;" text="Place astronauts and aliens in your ship cabins" />
+
+                        <!-- Action Buttons -->
+                        <HBox alignment="CENTER" spacing="10">
+                            <Button fx:id="addAstronautButton" onAction="#handleAddAstronaut" text="Add Astronaut" />
+                            <Button fx:id="removeAstronautButton" onAction="#handleRemoveAstronaut" text="Remove Astronaut" />
+                        </HBox>
+
+                        <HBox alignment="CENTER" spacing="10">
+                            <Button fx:id="readyButton" onAction="#handleReady" text="Ready" />
+                            <Button fx:id="quitButton" onAction="#handleQuit" text="Quit" />
+                        </HBox>
+                    </children>
+                </VBox>
+            </left>
+            <right>
+                <VBox alignment="TOP_CENTER" spacing="10" BorderPane.alignment="CENTER">
+                    <children>
+                        <!-- Recent Changes -->
+                        <Label style="-fx-font-size: 18px; -fx-text-fill: white; -fx-font-weight: bold;" text="Recent Changes" />
+                        <ScrollPane prefHeight="200.0" prefWidth="400.0">
+                            <content>
+                                <TextArea fx:id="recentChangesArea" editable="false" prefHeight="200.0" prefWidth="400.0" style="-fx-control-inner-background: #00000088; -fx-text-fill: white;" />
+                            </content>
+                        </ScrollPane>
+
+                        <!-- Player Status -->
+                        <Label style="-fx-font-size: 16px; -fx-text-fill: white; -fx-font-weight: bold;" text="Player Status" />
+                        <ScrollPane prefHeight="150.0" prefWidth="400.0">
+                            <content>
+                                <VBox fx:id="playerStatusContainer" spacing="5" />
+                            </content>
+                        </ScrollPane>
+                    </children>
+                </VBox>
+            </right>
+            <top>
+                <VBox alignment="CENTER" spacing="5.0" BorderPane.alignment="CENTER">
+                    <children>
+                        <Label style="-fx-font-size: 24px; -fx-text-fill: white; -fx-font-weight: bold;" text="Galaxy Trucker - Populate Ship" />
+                        <Label fx:id="populateMessageLabel" style="-fx-font-size: 16px; -fx-text-fill: white; -fx-padding: 5;" text="Place your crew in the ship cabins" />
+                    </children>
+                    <padding>
+                        <Insets left="10.0" right="10.0" top="5.0" />
+                    </padding>
+                </VBox>
+            </top>
+        </BorderPane>
+    </children>
+</AnchorPane>

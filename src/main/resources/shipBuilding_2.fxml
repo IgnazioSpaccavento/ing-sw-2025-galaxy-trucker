@@ -43,7 +43,7 @@
                             <Button fx:id="bookComponentButton" onAction="#handleBookComponent" text="Book Component" />
                         </HBox>
                         <HBox alignment="CENTER" spacing="10">
-                            <Button fx:id="readyButton" onAction="#handleFinishShip" text="Finish Ship" />
+                            <Button fx:id="finishShipButton" onAction="#handleFinishShip" text="Finish Ship" />
                             <Button fx:id="removeButton" disable="true" onAction="#handleRemove" text="Remove" />
                         </HBox>
                     </children>

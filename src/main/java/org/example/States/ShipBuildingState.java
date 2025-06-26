@@ -295,9 +295,23 @@ public class ShipBuildingState extends GameState {
 
     @Override
     public void populateStateSnapshot(GameStateSnapshot snapshot) {
+        System.out.println("[SERVER] Populating ShipBuildingState snapshot, game level: " + game.getLevel());
+        System.out.println("[SERVER] DEBUG: initialRanking size = " + initialRanking.size() + ", readyPlayer = " + readyPlayer);
+        System.out.println("[SERVER] DEBUG: initialRanking contains null = " + initialRanking.contains(null));
+        System.out.println("[SERVER] DEBUG: initialRanking content:");
+        for (int i = 0; i < initialRanking.size(); i++) {
+            MutablePair<Player, Integer> pair = initialRanking.get(i);
+            if (pair != null) {
+                System.out.println("[SERVER] DEBUG:   Position " + (i+1) + ": " + pair.getKey().getNickname() + " (score: " + pair.getValue() + ")");
+            } else {
+                System.out.println("[SERVER] DEBUG:   Position " + (i+1) + ": null");
+            }
+        }
+        
         snapshot.setRanking(game.getRanking());
         long startTime = System.currentTimeMillis();
         try {
+            snapshot.setStateName(stateToString());
             snapshot.setTimestamp(startTime);
             snapshot.setLevel(game.getLevel());
             System.out.println("[SERVER] Populating ShipBuildingState snapshot, game level: " + game.getLevel());
@@ -460,6 +474,9 @@ public class ShipBuildingState extends GameState {
 
     @Override
     public void finishShip(Player player, int position) {
+        System.out.println("[SERVER] finishShip(" + player.getNickname() + ", " + position + ") called");
+        System.out.println("[SERVER] Current readyPlayer = " + readyPlayer + ", initialRanking size = " + initialRanking.size());
+        
         if (game.getLevel() == 1) {
             throw new IllegalStateException("Wrong State: finishShip not available in Ship Building in level 1");
         }
@@ -499,12 +516,17 @@ public class ShipBuildingState extends GameState {
 
         game.forceSnapshotUpdate(player.getNickname(), "finishShip");
 
+        System.out.println("[SERVER] finishShip() - checking if all positions are filled. readyPlayer=" + readyPlayer + ", numPlayers=" + game.getNumPlayers());
         if (!initialRanking.contains(null)) {
+            System.out.println("[SERVER] finishShip() - all positions filled, calling finishState()");
             finishState();
+        } else {
+            System.out.println("[SERVER] finishShip() - not all positions filled yet, waiting for more players");
         }
     }
 
     public void finishState() {
+        System.out.println("[SERVER] ShipBuildingState.finishState() called");
         for (MutablePair<Player, Integer> pair : initialRanking) {
             if (pair != null) {
                 manageShipError(pair.getKey());
@@ -520,6 +542,7 @@ public class ShipBuildingState extends GameState {
         }
 
         if (hasPlayersChoosingShipParts) {
+            System.out.println("[SERVER] finishState() - players are still choosing ship parts, returning");
             return;
         }
 
@@ -530,10 +553,14 @@ public class ShipBuildingState extends GameState {
             }
         }
 
+        System.out.println("[SERVER] finishState() - setting ranking and transitioning to PopulateShipState");
         game.setRanking(filteredRanking);
         try {
+            System.out.println("[SERVER] finishState() - calling game.setNewGameState(new PopulateShipState(game))");
             game.setNewGameState(new PopulateShipState(game));
+            System.out.println("[SERVER] finishState() - successfully transitioned to PopulateShipState");
         } catch (Exception e) {
+            System.err.println("[SERVER] finishState() - Error transitioning to PopulateShipState: " + e.getMessage());
             game.fireTuiMessage("Error transitioning to next state: " + e.getMessage());
         }
     }
