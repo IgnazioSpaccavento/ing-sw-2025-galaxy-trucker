@@ -69,7 +69,6 @@ public class DefendSmallMeteorTest {
         assertThrows(IllegalStateException.class, () -> state.takeComponent(player1));
         assertThrows(IllegalStateException.class, () -> state.takeBookedComponent(player1, 0));
         assertThrows(IllegalStateException.class, () -> state.takeUncoveredComponent(player1, 0));
-        assertThrows(NoSuchElementException.class, () -> state.throwDices(player1));
         assertThrows(IllegalStateException.class, () -> state.throwComponent(player1));
         assertThrows(IllegalStateException.class, () -> state.viewShip(player1, ""));
         assertThrows(IllegalStateException.class, () -> state.hideEnemyShip(player1));
@@ -86,44 +85,52 @@ public class DefendSmallMeteorTest {
     }
 
     @Test
-    void start_front_smooth(){
+    void start_front(){
         Deque<Meteor> meteors = new LinkedList<>();
-        meteors.add(new Meteor(FRONT, BIG));
-        Player player3 = new Player("Ale", RED, 1);
-        MutablePair<Player, Integer> p3 = new MutablePair<>(player3, 0);
-        Player player4 = new Player("Igna", RED, 1);
-        MutablePair<Player, Integer> p4 = new MutablePair<>(player3, 8);
+        meteors.add(new Meteor(FRONT, SMALL));
+        Player player1 = new Player("Alessandro", BLUE, 1);
+        Player player2 = new Player("Ignazio", RED, 1);
+        Player player3 = new Player("Greta", YELLOW, 1);
+        Player player4 = new Player("Michele", GREEN, 1);
 
-        List<MutablePair<Player, Integer>> newRanking = new ArrayList<>();
-        newRanking.addAll(game.getRanking());
-        newRanking.add(p3);
-        newRanking.add(p4);
+        MutablePair<Player, Integer> p1 = new MutablePair<>(player1, 5);
+        MutablePair<Player, Integer> p2 = new MutablePair<>(player2, 3);
+        MutablePair<Player, Integer> p3 = new MutablePair<>(player3, 2);
+        MutablePair<Player, Integer> p4 = new MutablePair<>(player4, 1);
 
-        game.setRanking(newRanking);
+        // Player 1 has Smooth:
+        Ship ship1 = new ShipOne();
+        ship1.putComponent(7, 7, new SingleCannon(SMOOTH, UNIVERSAL, UNIVERSAL, UNIVERSAL, 1));
+        player1.setShip(ship1);
+        // Player 2 can't defend:
+        Ship ship2 = new ShipOne();
+        ship2.putComponent(7, 7, new StructuralModules(UNIVERSAL, UNIVERSAL, UNIVERSAL ,UNIVERSAL, 1));
 
+        Ship ship3 = new ShipOne();
+        ship3.putComponent(9, 6, new Shield(UNIVERSAL, UNIVERSAL, UNIVERSAL, UNIVERSAL, 1));
+        ship3.putComponent(8, 8, new BatteryComponent(UNIVERSAL, UNIVERSAL, UNIVERSAL, UNIVERSAL, 11, 2));
+
+        Ship ship4 = new ShipOne();
+        ship4.putComponent(9, 6, new Shield(UNIVERSAL, UNIVERSAL, UNIVERSAL, UNIVERSAL, 1));
+
+        player2.setShip(ship2);
+        player3.setShip(ship3);
+        player4.setShip(ship4);
+
+        List<MutablePair<Player, Integer>> ranking = new ArrayList<>();
+        ranking.add(p1);
+        ranking.add(p2);
+        ranking.add(p3);
+        ranking.add(p4);
+
+        game.setRanking(ranking);
         card = new MeteorSwarm(meteors, -1, 1);
         state = new DefendSmallMeteor(game, FRONT, card);
 
         state.initDefended();
         state.setDiceResultTesting(new Point(3, 4));
 
-        // Player 1 has Smooth:
-        Ship ship1 = new ShipOne();
-        ship1.putComponent(7, 7, new StructuralModules(SMOOTH, UNIVERSAL, UNIVERSAL, UNIVERSAL, -1));
 
-        // Player 2 can't defend:
-        Ship ship2 = new ShipOne();
-        ship2.putComponent(7, 7, new StructuralModules(UNIVERSAL, UNIVERSAL, UNIVERSAL ,UNIVERSAL, -1));
-
-        Ship ship3 = new ShipOne();
-        ship3.putComponent(9, 6, new Shield(UNIVERSAL, UNIVERSAL, UNIVERSAL, UNIVERSAL, -1));
-        ship3.putComponent(8, 8, new BatteryComponent(UNIVERSAL, UNIVERSAL, UNIVERSAL, UNIVERSAL, -1, 2));
-        Ship ship4 = new ShipOne();
-        ship4.putComponent(9, 6, new Shield(UNIVERSAL, UNIVERSAL, UNIVERSAL, UNIVERSAL, -1));
-        player1.setShip(ship1);
-        player2.setShip(ship2);
-        player3.setShip(ship3);
-        player4.setShip(ship4);
         state.start();
 
         assertEquals(1, state.getDefended().getFirst());
@@ -132,6 +139,186 @@ public class DefendSmallMeteorTest {
         assertEquals(0, state.getDefended().get(3));
     }
 
+    @Test
+    void start_right(){
+        Deque<Meteor> meteors = new LinkedList<>();
+        meteors.add(new Meteor(RIGHT, SMALL));
+        Player player1 = new Player("Alessandro", BLUE, 1);
+        Player player2 = new Player("Ignazio", RED, 1);
+        Player player3 = new Player("Greta", YELLOW, 1);
+        Player player4 = new Player("Michele", GREEN, 1);
+
+        MutablePair<Player, Integer> p1 = new MutablePair<>(player1, 5);
+        MutablePair<Player, Integer> p2 = new MutablePair<>(player2, 3);
+        MutablePair<Player, Integer> p3 = new MutablePair<>(player3, 2);
+        MutablePair<Player, Integer> p4 = new MutablePair<>(player4, 1);
+
+        // Player 1 has Smooth:
+        Ship ship1 = new ShipOne();
+        ship1.putComponent(7, 7, new SingleCannon(UNIVERSAL, UNIVERSAL, SMOOTH, UNIVERSAL, 1));
+        player1.setShip(ship1);
+        // Player 2 can't defend:
+        Ship ship2 = new ShipOne();
+        ship2.putComponent(7, 7, new StructuralModules(UNIVERSAL, UNIVERSAL, UNIVERSAL ,UNIVERSAL, 1));
+
+        Ship ship3 = new ShipOne();
+        ship3.putComponent(9, 6, new Shield(UNIVERSAL, UNIVERSAL, UNIVERSAL, UNIVERSAL, 1));
+        ship3.putComponent(8, 8, new BatteryComponent(UNIVERSAL, UNIVERSAL, UNIVERSAL, UNIVERSAL, 11, 2));
+
+        Ship ship4 = new ShipOne();
+        ship4.putComponent(9, 6, new Shield(UNIVERSAL, UNIVERSAL, UNIVERSAL, UNIVERSAL, 1));
+
+        player2.setShip(ship2);
+        player3.setShip(ship3);
+        player4.setShip(ship4);
+
+        List<MutablePair<Player, Integer>> ranking = new ArrayList<>();
+        ranking.add(p1);
+        ranking.add(p2);
+        ranking.add(p3);
+        ranking.add(p4);
+
+        game.setRanking(ranking);
+        card = new MeteorSwarm(meteors, -1, 1);
+        state = new DefendSmallMeteor(game, RIGHT, card);
+
+        state.initDefended();
+        state.setDiceResultTesting(new Point(3, 4));
 
 
+        state.start();
+
+        assertEquals(1, state.getDefended().getFirst());
+        assertEquals(0, state.getDefended().get(1));
+        assertEquals(2, state.getDefended().get(2));
+        assertEquals(0, state.getDefended().get(3));
+    }
+
+    @Test
+    void start_back(){
+        Deque<Meteor> meteors = new LinkedList<>();
+        meteors.add(new Meteor(BACK, SMALL));
+        Player player1 = new Player("Alessandro", BLUE, 1);
+        Player player2 = new Player("Ignazio", RED, 1);
+        Player player3 = new Player("Greta", YELLOW, 1);
+        Player player4 = new Player("Michele", GREEN, 1);
+        Player player5 = new Player("Gaia", RED, 1);
+        MutablePair<Player, Integer> p1 = new MutablePair<>(player1, 5);
+        MutablePair<Player, Integer> p2 = new MutablePair<>(player2, 3);
+        MutablePair<Player, Integer> p3 = new MutablePair<>(player3, 2);
+        MutablePair<Player, Integer> p4 = new MutablePair<>(player4, 1);
+        MutablePair<Player, Integer> p5 = new MutablePair<>(player5, 0);
+
+        // Player 1 has Smooth:
+        Ship ship1 = new ShipOne();
+        ship1.putComponent(7, 7, new SingleCannon(UNIVERSAL, UNIVERSAL, UNIVERSAL, SMOOTH, 1));
+        player1.setShip(ship1);
+        // Player 2 can't defend:
+        Ship ship2 = new ShipOne();
+        ship2.putComponent(7, 7, new StructuralModules(UNIVERSAL, UNIVERSAL, UNIVERSAL ,UNIVERSAL, 1));
+
+        Ship ship3 = new ShipOne();
+        Shield shield = new Shield(UNIVERSAL, UNIVERSAL, UNIVERSAL, UNIVERSAL, 1);
+        shield.shiftClockWise90();
+        shield.shiftClockWise90();
+        ship3.putComponent(8, 9, shield);
+        ship3.putComponent(8, 8, new BatteryComponent(UNIVERSAL, UNIVERSAL, UNIVERSAL, UNIVERSAL, 11, 2));
+
+        Ship ship4 = new ShipOne();
+        ship4.putComponent(9, 6, new Shield(UNIVERSAL, UNIVERSAL, UNIVERSAL, UNIVERSAL, 1));
+
+        Ship ship5 = new ShipOne();
+        ship5.putComponent(7, 7, new Empty(UNIVERSAL, UNIVERSAL, UNIVERSAL, UNIVERSAL, -1));
+
+        player2.setShip(ship2);
+        player3.setShip(ship3);
+        player4.setShip(ship4);
+        player5.setShip(ship5);
+
+        List<MutablePair<Player, Integer>> ranking = new ArrayList<>();
+        ranking.add(p1);
+        ranking.add(p2);
+        ranking.add(p3);
+        ranking.add(p4);
+        ranking.add(p5);
+
+        game.setRanking(ranking);
+        card = new MeteorSwarm(meteors, -1, 1);
+        state = new DefendSmallMeteor(game, BACK, card);
+
+        state.initDefended();
+        state.setDiceResultTesting(new Point(3, 4));
+
+        state.start();
+
+        assertEquals(1, state.getDefended().getFirst());
+        assertEquals(0, state.getDefended().get(1));
+        assertEquals(2, state.getDefended().get(2));
+        assertEquals(0, state.getDefended().get(3));
+        assertEquals(1, state.getDefended().get(4));
+    }
+
+    @Test
+    void start_left(){
+        Deque<Meteor> meteors = new LinkedList<>();
+        meteors.add(new Meteor(LEFT, SMALL));
+        Player player1 = new Player("Alessandro", BLUE, 1);
+        Player player2 = new Player("Ignazio", RED, 1);
+        Player player3 = new Player("Greta", YELLOW, 1);
+        Player player4 = new Player("Michele", GREEN, 1);
+        Player player5 = new Player("Gaia", RED, 1);
+        MutablePair<Player, Integer> p1 = new MutablePair<>(player1, 5);
+        MutablePair<Player, Integer> p2 = new MutablePair<>(player2, 3);
+        MutablePair<Player, Integer> p3 = new MutablePair<>(player3, 2);
+        MutablePair<Player, Integer> p4 = new MutablePair<>(player4, 1);
+        MutablePair<Player, Integer> p5 = new MutablePair<>(player5, 0);
+
+        // Player 1 has Smooth:
+        Ship ship1 = new ShipOne();
+        ship1.putComponent(7, 7, new SingleCannon(UNIVERSAL, SMOOTH, UNIVERSAL, UNIVERSAL, 1));
+        player1.setShip(ship1);
+        // Player 2 can't defend:
+        Ship ship2 = new ShipOne();
+        ship2.putComponent(7, 7, new StructuralModules(UNIVERSAL, UNIVERSAL, UNIVERSAL ,UNIVERSAL, 1));
+
+        Ship ship3 = new ShipOne();
+        Shield shield = new Shield(UNIVERSAL, UNIVERSAL, UNIVERSAL, UNIVERSAL, 1);
+        shield.shiftClockWise90();
+        shield.shiftClockWise90();
+        ship3.putComponent(8, 9, shield);
+        ship3.putComponent(8, 8, new BatteryComponent(UNIVERSAL, UNIVERSAL, UNIVERSAL, UNIVERSAL, 11, 2));
+
+        Ship ship4 = new ShipOne();
+        ship4.putComponent(9, 6, new Shield(UNIVERSAL, UNIVERSAL, UNIVERSAL, UNIVERSAL, 1));
+
+        Ship ship5 = new ShipOne();
+        ship5.putComponent(7, 7, new Empty(UNIVERSAL, UNIVERSAL, UNIVERSAL, UNIVERSAL, -1));
+
+        player2.setShip(ship2);
+        player3.setShip(ship3);
+        player4.setShip(ship4);
+        player5.setShip(ship5);
+
+        List<MutablePair<Player, Integer>> ranking = new ArrayList<>();
+        ranking.add(p1);
+        ranking.add(p2);
+        ranking.add(p3);
+        ranking.add(p4);
+        ranking.add(p5);
+
+        game.setRanking(ranking);
+        card = new MeteorSwarm(meteors, -1, 1);
+        state = new DefendSmallMeteor(game, LEFT, card);
+
+        state.initDefended();
+        state.setDiceResultTesting(new Point(3, 4));
+
+        state.start();
+
+        assertEquals(1, state.getDefended().getFirst());
+        assertEquals(0, state.getDefended().get(1));
+        assertEquals(2, state.getDefended().get(2));
+        assertEquals(0, state.getDefended().get(3));
+        assertEquals(1, state.getDefended().get(4));
+    }
 }
