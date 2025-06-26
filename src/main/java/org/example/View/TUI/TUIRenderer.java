@@ -164,7 +164,7 @@ public class TUIRenderer {
             try {
                 String state = game != null && game.getCurrState() != null ? game.getCurrState().stateToString() : "";
                 if (!"No Action".equals(state) && !"BME Screen".equals(state)) {
-                    heightReduction = 8;
+                    heightReduction = 2;
                 }
             } catch (Exception e) { /* fallback a 1 */ }
 

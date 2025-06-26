@@ -112,12 +112,12 @@ public abstract class MeteorSwarmState extends GameState {
     public void initChooseShipPart(){
         chooseShipPart = new ArrayList<>();
         for(int i = 0; i < game.getNumPlayers(); i++)
-            chooseShipPart.set(i, false);
+            chooseShipPart.add(i, false);
     }
     public void initShipPart(){
         shipPart = new ArrayList<>();
         for(int i = 0; i < game.getNumPlayers(); i++)
-            shipPart.set(i, null);
+            shipPart.add(i, null);
     }
     public void setShipPart(int index, List<List<Point>> brokernPart){
         shipPart.set(index, brokernPart);

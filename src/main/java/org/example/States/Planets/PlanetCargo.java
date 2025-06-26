@@ -46,7 +46,7 @@ public class PlanetCargo extends PlanetsState{
         }
 
         if (!choices.containsKey(player)) {
-            throw new IllegalArgumentException(player.getNickname() + ", you must choose a planet first.");
+            throw new IllegalArgumentException(player.getNickname() + ", you didn't choose a planet.");
         }
 
         Map<Color, Integer> cargo = card.getCargoPlanet().get(choices.get(player));
@@ -82,7 +82,7 @@ public class PlanetCargo extends PlanetsState{
             throw new IllegalArgumentException(player.getNickname() + ", you don't have " + color + " cargo in that cargo hold.");
         }
         if (!choices.containsKey(player)) {
-            throw new IllegalArgumentException(player.getNickname() + ", you must choose a planet first.");
+            throw new IllegalArgumentException(player.getNickname() + ", you didn't choose a planet.");
         }
         game.processPlayerAction(player.getNickname(), "removeCargo", () -> {
             cargoHold.removeCargo(color);
@@ -118,7 +118,7 @@ public class PlanetCargo extends PlanetsState{
                     game.stepBack(readyPlayer.get(i), card.getLostDays());
                 }
                 game.fireTuiMessage("All players ready! Moving to next phase with " + card.getLostDays() + " days lost");
-                game.setNewGameState(new DrawCardState(game));
+                card.nextState();
             }
         });
 
@@ -146,7 +146,12 @@ public class PlanetCargo extends PlanetsState{
                 readyPlayers.add(p.getNickname());
 
             snapshot.setReadyPlayers(readyPlayers);
-            snapshot.setChoices(choices);
+            List<Integer> listChoices = new ArrayList<>();
+            for (int i = 0; i < game.getRanking().size(); i++) {
+                listChoices.add(choices.get(game.getRanking().get(i).getKey()));
+            }
+            snapshot.setRanking(game.getRanking());
+            snapshot.setListChoices(listChoices);
             snapshot.setPlanetCargo(card.getCargoPlanet());
             
             Map<String, PlayerShipData> allPlayersData = new HashMap<>();
@@ -159,7 +164,6 @@ public class PlanetCargo extends PlanetsState{
             System.out.println("SERVER: PlanetCargo snapshot populated");
         } catch (Exception e) {
             System.err.println("Errore nel popolare PlanetCargo snapshot: " + e.getMessage());
-            e.printStackTrace();
         }
     }
 

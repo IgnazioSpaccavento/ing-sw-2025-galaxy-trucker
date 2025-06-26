@@ -15,6 +15,7 @@ import org.example.Components.CargoHold;
 import org.example.Components.DoubleCannon;
 import org.example.Components.DoubleEngine;
 import org.example.Game;
+import org.example.GameState;
 import org.example.Network.DTO.AdventureCardData;
 import org.example.Network.DTO.AdventureCardDataFactory;
 import org.example.Network.DTO.PlayerShipData;
@@ -23,7 +24,6 @@ import org.example.Player;
 public class LandPlanet extends PlanetsState {
     private final List<Player> passPlayer;
     private int currentPlayer;
-
 
     public LandPlanet(Game game, Planets card) {
         super(game, card);
@@ -52,7 +52,6 @@ public class LandPlanet extends PlanetsState {
             game.fireTuiMessage(player.getNickname() + " selected Planet " + indexOfPlanet + " for landing");
             game.notifyAllViews("playerAction", player.getNickname(), "choosePlanet", "Planet " + indexOfPlanet + " selected");
         });
-
         game.forceSnapshotUpdate(player.getNickname(), "choosePlanet");
     }
 
@@ -66,17 +65,18 @@ public class LandPlanet extends PlanetsState {
             throw new IllegalArgumentException(player.getNickname() + " is not your turn.");
         }
 
-        if(!choices.containsKey(player)) {
-            throw new IllegalArgumentException(player.getNickname() + " must choose a planet first.");
-        }
-
         game.processPlayerAction(player.getNickname(), "confirmPlanetChoice", () -> {
-            int chosenPlanet = choices.get(player);
-            game.fireTuiMessage(player.getNickname() + " confirmed landing on Planet " + chosenPlanet);
-            game.notifyAllViews("playerAction", player.getNickname(), "confirmPlanetChoice",
-                    "Confirmed Planet " + chosenPlanet);
 
-            moveToNextPlayer();
+            if(!choices.containsKey(player)) {
+                passPlayer.add(player);
+            } else {
+                int chosenPlanet = choices.get(player);
+
+                game.fireTuiMessage(player.getNickname() + " confirmed landing on Planet " + chosenPlanet);
+                game.notifyAllViews("playerAction", player.getNickname(), "confirmPlanetChoice",
+                        "Confirmed Planet " + chosenPlanet);
+            }
+            currentPlayer++;
 
             if(currentPlayer == game.getRanking().size()) {
                 setPlanetCargoState();
@@ -86,53 +86,15 @@ public class LandPlanet extends PlanetsState {
         game.forceSnapshotUpdate(player.getNickname(), "confirmPlanetChoice");
     }
 
-    @Override
-    public void pass(Player player) {
-        int playerIndex = game.getPlayerIndex(player);
-
-        if(playerIndex < currentPlayer) {
-            throw new IllegalArgumentException(player.getNickname() + ", you have already choose.");
-        }
-
-        if(passPlayer.contains(player)) {
-            throw new IllegalArgumentException(player.getNickname() + ", you have already passed.");
-        }
-
-        game.processPlayerAction(player.getNickname(), "passPlanetSelection", () -> {
-            choices.remove(player);
-            passPlayer.add(player);
-
-            game.fireTuiMessage(player.getNickname() + " passed on planet selection");
-            game.notifyAllViews("playerAction", player.getNickname(), "passPlanetSelection", "Passed planet selection");
-
-            if(allowedToChoose(player, currentPlayer)) {
-                moveToNextPlayer();
-            }
-
-            if (currentPlayer == game.getRanking().size()) {
-                setPlanetCargoState();
-            }
-        });
-
-        game.forceSnapshotUpdate(player.getNickname(), "passPlanetSelection");
-    }
-
     private void setPlanetCargoState(){
-        PlanetCargo planetCargo = new PlanetCargo(game, card);
-        planetCargo.setChoices(choices);
-        Deque<PlanetsState> phases = card.getPhases();
-        phases.addFirst(planetCargo);
-        card.setPhases(phases);
+        if (!choices.isEmpty()) {
+            PlanetCargo planetCargo = new PlanetCargo(game, card);
+            planetCargo.setChoices(choices);
+            Deque<GameState> phases = card.getPhases();
+            phases.addFirst(planetCargo);
+            card.setPhases(phases);
+        }
         card.nextState();
-    }
-
-    private void moveToNextPlayer() {
-        do {
-            currentPlayer++;
-            if(currentPlayer == game.getRanking().size()) {
-                break;
-            }
-        } while (passPlayer.contains(game.getRanking().get(currentPlayer).getKey()));
     }
 
     @Override
@@ -203,6 +165,11 @@ public class LandPlanet extends PlanetsState {
 
     public boolean isPlanetOccupied(int planetIndex) {
         return choices.containsValue(planetIndex);
+    }
+
+    @Override
+    public void pass(Player player) {
+        throw new IllegalStateException("Wrong State");
     }
 
     @Override

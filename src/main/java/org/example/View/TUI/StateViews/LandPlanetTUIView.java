@@ -125,7 +125,7 @@ public class LandPlanetTUIView implements StateTUIView {
                 int chosenPlanet = choices.get(player);
                 return String.format("🌍 Chosen planet %d - Type 'ready' to confirm", chosenPlanet);
             } else {
-                return "🌍 YOUR TURN: Choose a planet to land on, or type 'pass' ";
+                return "🌍 YOUR TURN: Choose a planet to land on and 'ready', or type just 'ready' ";
             }
         }
         return "⏳ Waiting for " + currentPlayer + " to choose a planet...";
@@ -136,8 +136,8 @@ public class LandPlanetTUIView implements StateTUIView {
         AdventureCardData cardData = gameSnapshot.getPlanetsCard();
         if (cardData != null && "Planets".equals(cardData.getCardType())) {
             List<HashMap<Color, Integer>> cargoList = new ArrayList<>();
-            if (cardData.getCargoForPlanet() != null) {
-                for (Map<Color, Integer> map : cardData.getCargoForPlanet()) {
+            if (cardData.getCargoPlanet() != null) {
+                for (Map<Color, Integer> map : cardData.getCargoPlanet()) {
                     cargoList.add(new HashMap<>(map));
                 }
             }
@@ -164,7 +164,6 @@ public class LandPlanetTUIView implements StateTUIView {
     public String renderAvailableCommands() {
         return """
                 choose planet <index>           - Select a planet to land on
-                pass                            - Skip
                 ready                           - Finish
                 quit                            - Exit the game
                """;

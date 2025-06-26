@@ -1,6 +1,7 @@
 package org.example.AdventureCard;
 
 import org.example.Game;
+import org.example.GameState;
 import org.example.States.Planets.PlanetsState;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -59,7 +60,7 @@ class PlanetsTest {
 
     @Test
     void testSetAndGetPhases() {
-        Deque<PlanetsState> newPhases = new ArrayDeque<>();
+        Deque<GameState> newPhases = new ArrayDeque<>();
         planet.setPhases(newPhases);
         assertEquals(newPhases, planet.getPhases());
     }

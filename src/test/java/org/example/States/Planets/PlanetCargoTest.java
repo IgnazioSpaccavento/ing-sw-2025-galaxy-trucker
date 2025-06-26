@@ -40,7 +40,6 @@ class PlanetCargoTest {
         player2 = new Player("Player2", Color.BLUE, 1);
         player3 = new Player("Player3", Color.GREEN, 2);
 
-        // Inizializzazione delle navi con CargoHold
         cargo1 = new CargoHold(ConnectionType.UNIVERSAL, ConnectionType.UNIVERSAL, ConnectionType.UNIVERSAL, ConnectionType.UNIVERSAL, 1, true, 3);
         cargo2 = new CargoHold(ConnectionType.UNIVERSAL, ConnectionType.UNIVERSAL, ConnectionType.UNIVERSAL, ConnectionType.UNIVERSAL, 2, false, 2);
         cargo3 = new CargoHold(ConnectionType.UNIVERSAL, ConnectionType.UNIVERSAL, ConnectionType.UNIVERSAL, ConnectionType.UNIVERSAL, 3, false, 1);
@@ -57,13 +56,11 @@ class PlanetCargoTest {
 
         List<HashMap<Color, Integer>> cargoForPlanet = new ArrayList<>();
 
-        // Cargo per il primo pianeta
         HashMap<Color, Integer> planetCargo1 = new HashMap<>();
         planetCargo1.put(Color.RED, 2);
         planetCargo1.put(Color.BLUE, 1);
         cargoForPlanet.add(planetCargo1);
 
-        // Cargo per il secondo pianeta
         HashMap<Color, Integer> planetCargo2 = new HashMap<>();
         planetCargo2.put(Color.BLUE, 1);
         planetCargo2.put(Color.RED, 1);
@@ -80,16 +77,13 @@ class PlanetCargoTest {
         planetsCard.playCard(game);
         LandPlanet landPlanet = (LandPlanet) game.getCurrState();
 
-        // Simulo le scelte dei giocatori in LandPlanet
         landPlanet.choosePlanet(player1, 0);
         landPlanet.ready(player1);
-        landPlanet.pass(player2);
+        landPlanet.ready(player2);
         landPlanet.choosePlanet(player3, 1);
         landPlanet.ready(player3);
 
-        // Ora siamo in PlanetCargo
         state = (PlanetCargo) game.getCurrState();
-
     }
 
     @Test

@@ -113,39 +113,34 @@ class LandPlanetTest {
     }
 
     @Test
-    void testReadyWithoutChoosingPlanet() {
-        assertThrows(IllegalArgumentException.class, () -> state.ready(player1));
-    }
-
-    @Test
     void testReadyNotYourTurn() {
         assertThrows(IllegalArgumentException.class, () -> state.ready(player2));
     }
 
     @Test
     void testReadyAfterPassing() {
-        state.pass(player1);
+        state.ready(player1);
         assertThrows(IllegalArgumentException.class, () -> state.ready(player1));
     }
 
     @Test
     void testPassValid() {
-        assertDoesNotThrow(() -> state.pass(player1));
+        assertDoesNotThrow(() -> state.ready(player1));
         assertTrue(state.getPassedPlayers().contains(player1));
         assertFalse(state.hasPlayerChosen(player1));
     }
 
     @Test
     void testPassAlreadyPassed() {
-        state.pass(player1);
-        assertThrows(IllegalArgumentException.class, () -> state.pass(player1));
+        state.ready(player1);
+        assertThrows(IllegalArgumentException.class, () -> state.ready(player1));
     }
 
     @Test
     void testPassAfterAlreadyChoosing() {
         state.choosePlanet(player1, 0);
         state.ready(player1);
-        assertThrows(IllegalArgumentException.class, () -> state.pass(player1));
+        assertThrows(IllegalArgumentException.class, () -> state.ready(player1));
     }
 
     @Test
@@ -164,7 +159,7 @@ class LandPlanetTest {
     void testMixedPlayersReadyAndPass() {
         state.choosePlanet(player1, 0);
         state.ready(player1);
-        state.pass(player2);
+        state.ready(player2);
         state.choosePlanet(player3, 1);
         state.ready(player3);
 
@@ -173,11 +168,11 @@ class LandPlanetTest {
 
     @Test
     void testAllPlayersPass() {
-        state.pass(player1);
-        state.pass(player2);
-        state.pass(player3);
+        state.ready(player1);
+        state.ready(player2);
+        state.ready(player3);
 
-        assertEquals("PlanetCargo", game.getCurrState().getClass().getSimpleName());
+        assertEquals("DrawCardState", game.getCurrState().getClass().getSimpleName());
     }
 
     @Test
@@ -187,12 +182,12 @@ class LandPlanetTest {
         assertTrue(state.isPlayerTurn(player1));
         assertFalse(state.isPlayerTurn(player2));
 
-        state.pass(player1);
+        state.ready(player1);
         assertEquals(1, state.getCurrentPlayer());
         assertEquals(player2, state.getCurrentPlayerObject());
         assertTrue(state.isPlayerTurn(player2));
 
-        state.pass(player2);
+        state.ready(player2);
         assertEquals(2, state.getCurrentPlayer());
         assertEquals(player3, state.getCurrentPlayerObject());
         assertTrue(state.isPlayerTurn(player3));
@@ -200,17 +195,17 @@ class LandPlanetTest {
 
     @Test
     void testMoveToNextPlayerSkipsPassedPlayers() {
-        state.pass(player1);
-        state.pass(player2);
+        state.ready(player1);
+        state.ready(player2);
         assertEquals(2, state.getCurrentPlayer());
         assertEquals(player3, state.getCurrentPlayerObject());
     }
 
     @Test
     void testGetCurrentPlayerObjectOutOfBounds() {
-        state.pass(player1);
-        state.pass(player2);
-        state.pass(player3);
+        state.ready(player1);
+        state.ready(player2);
+        state.ready(player3);
 
         assertNull(state.getCurrentPlayerObject());
     }
@@ -244,13 +239,13 @@ class LandPlanetTest {
         state.ready(player2);
         assertEquals(2, state.getCurrentPlayer());
 
-        state.pass(player3);
+        state.ready(player3);
         assertEquals("PlanetCargo", game.getCurrState().getClass().getSimpleName());
     }
 
     @Test
-    void testPassCurrentPlayerAdvancement() {
-        state.pass(player1);
+    void testreadyCurrentPlayerAdvancement() {
+        state.ready(player1);
         assertEquals(1, state.getCurrentPlayer());
 
         state.choosePlanet(player2, 0);
@@ -259,7 +254,7 @@ class LandPlanetTest {
     }
 
     @Test
-    void testPassPlayerIndex() {
+    void testreadyPlayerIndex() {
         int player2Index = game.getPlayerIndex(player2);
         assertTrue(player2Index < state.getCurrentPlayer() || player2Index >= state.getCurrentPlayer());
     }
@@ -293,7 +288,7 @@ class LandPlanetTest {
         assertNotNull(state.getPassedPlayers());
         assertTrue(state.getPassedPlayers().isEmpty());
 
-        state.pass(player1);
+        state.ready(player1);
         assertEquals(1, state.getPassedPlayers().size());
         assertTrue(state.getPassedPlayers().contains(player1));
     }
@@ -327,7 +322,7 @@ class LandPlanetTest {
         assertFalse(state.isPlayerTurn(player2));
         assertFalse(state.isPlayerTurn(player3));
 
-        state.pass(player1);
+        state.ready(player1);
 
         assertFalse(state.isPlayerTurn(player1));
         assertTrue(state.isPlayerTurn(player2));
@@ -339,9 +334,9 @@ class LandPlanetTest {
         state.choosePlanet(player1, 0);
         assertTrue(state.hasPlayerChosen(player1));
 
-        state.pass(player1);
-        assertFalse(state.hasPlayerChosen(player1));
-        assertFalse(state.isPlanetOccupied(0));
+        state.ready(player1);
+        assertEquals(0, state.choices.get(player1));
+        assertTrue(state.isPlanetOccupied(0));
     }
 
     @Test
@@ -356,6 +351,7 @@ class LandPlanetTest {
         assertThrows(IllegalStateException.class, () -> state.drawCard(player1));
         assertThrows(IllegalStateException.class, () -> state.finishShip(player1, 0));
         assertThrows(IllegalStateException.class, () -> state.leaveComponent(player1));
+        assertThrows(IllegalStateException.class, () -> state.pass(player1));
         assertThrows(IllegalStateException.class, () -> state.pickDeck(player1, 0));
         assertThrows(IllegalStateException.class, () -> state.putComponent(player1, 0, 0));
         assertThrows(IllegalStateException.class, () -> state.removeAstronaut(player1, null));

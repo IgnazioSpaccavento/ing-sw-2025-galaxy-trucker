@@ -6,6 +6,7 @@ import static java.awt.Color.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 import org.example.Network.DTO.GameStateSnapshot;
+import org.example.States.DrawCardState;
 import org.junit.jupiter.api.*;
 
 import java.awt.*;
@@ -82,6 +83,96 @@ public class DefendSmallMeteorTest {
         state.populateStateSnapshot(snapshot);
 
         assertNull(snapshot.getMeteorSwarmCard());
+    }
+
+    @Test
+    void readyDicesNotThrown(){
+        state = new DefendSmallMeteor(game, FRONT, card);
+        Player player = new Player("Test", BLUE, 1);
+
+        assertThrows(IllegalStateException.class, () -> {
+            state.ready(player);
+        }, "Throw the dices first!");
+    }
+
+    @Test
+    void readyAlreadyReady(){
+        state = new DefendSmallMeteor(game, FRONT, card);
+        Player player = new Player("Test", BLUE, 1);
+        game.setRanking(List.of(new MutablePair<>(player, 1)));
+
+        state.setDicesThrowsTrue();
+        state.initReady();
+        state.setReady(0);
+
+        assertThrows(IllegalStateException.class, () -> {
+            state.ready(player);
+        }, "Already ready!");
+    }
+
+    @Test
+    void readyChooseShipPart(){
+        state = new DefendSmallMeteor(game, FRONT, card);
+        Player player = new Player("Test", BLUE, 1);
+        game.setRanking(List.of(new MutablePair<>(player, 1)));
+
+        state.setDicesThrowsTrue();
+        state.initReady();
+        state.initChooseShipPart();
+        state.setChosenShipPartTrue(0);
+        assertThrows(IllegalStateException.class, () -> {
+            state.ready(player);
+        }, "You have to choose a part of the ship now!");
+    }
+
+    @Test
+    void throwDices_firstPlayer_success(){
+        Player firstPlayer = new Player("First", BLUE, 1);
+        Player secondPlayer = new Player("Second", RED, 1);
+
+        game.setRanking(List.of(
+                new MutablePair<>(firstPlayer, 1),
+                new MutablePair<>(secondPlayer, 2)
+        ));
+
+        state = new DefendSmallMeteor(game, FRONT, card);
+        state.initDefended();
+
+        state.throwDices(firstPlayer);
+
+        assertTrue(state.dicesThrown);
+        assertNotNull(state.getDiceResult());
+    }
+
+    @Test
+    void throwDices_wrongPlayer_throwsException(){
+        Player firstPlayer = new Player("First", BLUE, 1);
+        Player secondPlayer = new Player("Second", RED, 1);
+
+        game.setRanking(List.of(
+                new MutablePair<>(firstPlayer, 1),
+                new MutablePair<>(secondPlayer, 2)
+        ));
+
+        state = new DefendSmallMeteor(game, FRONT, card);
+
+        assertThrows(IllegalStateException.class, () -> {
+            state.throwDices(secondPlayer);
+        });
+    }
+
+    @Test
+    void throwDices_alreadyThrown_throwsException(){
+        Player firstPlayer = new Player("First", BLUE, 1);
+        game.setRanking(List.of(new MutablePair<>(firstPlayer, 1)));
+
+        state = new DefendSmallMeteor(game, FRONT, card);
+        state.initDefended();
+        state.dicesThrown = true;
+
+        assertThrows(IllegalStateException.class, () -> {
+            state.throwDices(firstPlayer);
+        });
     }
 
     @Test

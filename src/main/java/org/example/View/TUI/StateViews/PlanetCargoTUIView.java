@@ -58,11 +58,11 @@ public class PlanetCargoTUIView implements StateTUIView {
             for (Map.Entry<String, PlayerShipData> entry : gameSnapshot.getAllPlayersData().entrySet()) {
                 String nickname = entry.getKey();
                 PlayerShipData playerData = entry.getValue();
-                
+
                 if (nickname.equals(player.getNickname())) {
                     continue;
                 }
-                
+
                 if (y >= maxY) break;
                 buffer.writeString(startX, y++, nickname + "'s Ship", TUIRenderer.COLOR_YELLOW);
                 renderCompactEnemyShipFromData(buffer, startX, y, maxY, nickname, playerData);
@@ -101,7 +101,13 @@ public class PlanetCargoTUIView implements StateTUIView {
             buffer.writeString(rightCol, ry++, statusMsg, TUIRenderer.COLOR_BRIGHT_CYAN);
             ry++;
         }
-        renderAvailableCargos(buffer, rightCol, ry);
+        int index = 0;
+        for(int i = 0; i < gameSnapshot.getRanking().size(); i++) {
+            if (gameSnapshot.getRanking().get(i).getKey().equals(player.getNickname())) {
+                index = i;
+            }
+        }
+        renderAvailableCargos(buffer, rightCol, ry, index);
 
         CircularGameBoardTUIView.renderGameBoard(buffer, gameSnapshot, screenWidth, maxY);
         CircularGameBoardTUIView.renderColorLegend(buffer, gameSnapshot, screenWidth, maxY);
@@ -109,7 +115,7 @@ public class PlanetCargoTUIView implements StateTUIView {
 
     private void renderCompactEnemyShipFromData(TUIScreenBuffer buffer, int x, int y, int maxY, String nickname, PlayerShipData playerData) {
         if (y >= maxY) return;
-        
+
         buffer.writeString(x, y++, "   🚀 " + nickname + " (" + playerData.getPlayerColor() + ")", TUIRenderer.COLOR_WHITE);
         buffer.writeString(x, y++, "      💰 Credits: " + playerData.getCredit(), TUIRenderer.COLOR_WHITE);
         buffer.writeString(x, y++, "      👨‍🚀 Astronauts: " + playerData.getNumAstronaut(), TUIRenderer.COLOR_WHITE);
@@ -118,9 +124,6 @@ public class PlanetCargoTUIView implements StateTUIView {
 
     private String getStatusMessage(Player player) {
         Map<Player, Integer> choices = gameSnapshot.getChoices();
-        if (choices == null || !choices.containsKey(player)) {
-            return "⚠️ You must choose a planet before managing cargo!";
-        }
 
         List<String> readyPlayers = gameSnapshot.getReadyPlayers();
         String terminalPlayer = player.getNickname();
@@ -137,8 +140,8 @@ public class PlanetCargoTUIView implements StateTUIView {
         AdventureCardData cardData = gameSnapshot.getPlanetsCard();
         if (cardData != null && "Planets".equals(cardData.getCardType())) {
             List<HashMap<Color, Integer>> cargoList = new ArrayList<>();
-            if (cardData.getCargoForPlanet() != null) {
-                for (Map<Color, Integer> map : cardData.getCargoForPlanet()) {
+            if (cardData.getCargoPlanet() != null) {
+                for (Map<Color, Integer> map : cardData.getCargoPlanet()) {
                     cargoList.add(new HashMap<>(map));
                 }
             }
@@ -162,36 +165,45 @@ public class PlanetCargoTUIView implements StateTUIView {
         return 0;
     }
 
-    private void renderAvailableCargos(TUIScreenBuffer buffer, int currX, int currY) {
-        List<Map<Color, Integer>> colorForPlanet = gameSnapshot.getCargoPlanet();
+    private void renderAvailableCargos(TUIScreenBuffer buffer, int currX, int currY, int indexPlayer) {
+        List<Integer> choices = gameSnapshot.getListChoices();
+        List<Map<Color, Integer>> planets = gameSnapshot.getCargoPlanet();
+        if (choices.get(indexPlayer) == null) {
+            buffer.writeString(currX, currY, "Nessun pianeta scelto!", TUIRenderer.COLOR_RED);
+            return;
+        }
+        Map<Color, Integer> cargoForPlanet = planets.get(choices.get(indexPlayer));
+        List<Color> availableCargos = new ArrayList<>();
+        for (Color c : cargoForPlanet.keySet()) {
+            for (int i = 0; i < cargoForPlanet.get(c); i++) {
+                availableCargos.add(c);
+            }
+        }
 
-        if (colorForPlanet == null || colorForPlanet.isEmpty()) return;
-
-        for (int planetIndex = 0; planetIndex < colorForPlanet.size(); planetIndex++) {
-            Map<Color, Integer> planetCargos = colorForPlanet.get(planetIndex);
-            int currentRowY = currY + planetIndex;
-            int currentX = currX;
-
-            buffer.writeString(currentX, currentRowY, String.format("Planet %d: ", planetIndex + 1),
-                    TUIRenderer.COLOR_BRIGHT_CYAN);
-            currentX += 12;
-
-            for (Map.Entry<Color, Integer> entry : planetCargos.entrySet()) {
-                Color color = entry.getKey();
-                Integer quantity = entry.getValue();
-
-                if (quantity <= 0) continue;
-
-                String colorName = getColorName(color);
-                String emoji = getColorEmoji(colorName);
-                String colorCode = getColorCode(colorName);
-
-                for (int i = 0; i < quantity; i++) {
-                    buffer.writeString(currentX, currentRowY, emoji, colorCode);
-                    currentX += 2;
+        for(Color c : availableCargos) {
+            int cargoY = currY;
+            String color = getColorName(c);
+            switch (color) {
+                case "red" -> {
+                    buffer.writeString(currX, cargoY++, " 🟥 ", TUIRenderer.COLOR_RED);
+                    buffer.writeString(currX, cargoY++, " +4 ", TUIRenderer.COLOR_RED);
+                    currX += 5;
                 }
-
-                currentX += 1;
+                case "yellow" -> {
+                    buffer.writeString(currX, cargoY++, " 🟨 ", TUIRenderer.COLOR_BRIGHT_YELLOW);
+                    buffer.writeString(currX, cargoY++, " +3 ", TUIRenderer.COLOR_BRIGHT_YELLOW);
+                    currX += 5;
+                }
+                case "green" -> {
+                    buffer.writeString(currX, cargoY++, " 🟩 ", TUIRenderer.COLOR_BRIGHT_GREEN);
+                    buffer.writeString(currX, cargoY++, " +2 ", TUIRenderer.COLOR_BRIGHT_GREEN);
+                    currX += 5;
+                }
+                case "blue" -> {
+                    buffer.writeString(currX, cargoY++, " 🟦 ", TUIRenderer.COLOR_BRIGHT_GREEN);
+                    buffer.writeString(currX, cargoY++, " +1 ", TUIRenderer.COLOR_BRIGHT_GREEN);
+                    currX += 5;
+                }
             }
         }
     }

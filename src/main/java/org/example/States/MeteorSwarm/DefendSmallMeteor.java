@@ -29,18 +29,13 @@ public class DefendSmallMeteor extends MeteorSwarmState {
     private int diceResult;
     private int variable;
     private final MeteorSwarm card;
-    private List<List<List<Point>>> shipPart = new ArrayList<>();
-    private List<Boolean> chooseShipPart = new ArrayList<>();
-    private boolean dicesThrown = false;
 
     public DefendSmallMeteor(Game game, Direction direction, MeteorSwarm card){
         super(game);
         this.direction = direction;
         this.card = card;
-        for(int i = 0; i < game.getNumPlayers(); i++)
-            chooseShipPart.add(false);
-        for(int i = 0; i < game.getNumPlayers(); i++)
-            shipPart.add(i, null);
+        initChooseShipPart();
+        initShipPart();
     }
 
     @Override
@@ -50,7 +45,7 @@ public class DefendSmallMeteor extends MeteorSwarmState {
             throw new IllegalStateException("Throw the dices first!");
         if(getReady().get(playerIndex) == 1)
             throw new IllegalStateException("Already ready!");
-        if (chooseShipPart.get(game.getPlayerIndex(player)))
+        if (chooseShipPart.get(playerIndex))
             throw new IllegalStateException("You have to choose a part of the ship now!");
 
 
