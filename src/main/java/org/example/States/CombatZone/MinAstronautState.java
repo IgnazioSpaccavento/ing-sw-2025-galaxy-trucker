@@ -35,6 +35,7 @@ public class MinAstronautState extends CombatZoneState {
 
     @Override
     public void populateStateSnapshot(GameStateSnapshot snapshot) {
+        snapshot.setRanking(game.getRanking());
         snapshot.setStateName("MinAstronautState");
         snapshot.setCurrentZone(card.getCurrentZone());
         snapshot.setMinAstronautPlayer(selectedPlayer.getNickname());

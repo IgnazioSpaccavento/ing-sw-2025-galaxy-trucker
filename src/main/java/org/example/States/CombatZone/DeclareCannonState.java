@@ -61,6 +61,7 @@ public class DeclareCannonState extends CombatZoneState {
 
     @Override
     public void populateStateSnapshot(GameStateSnapshot snapshot) {
+        snapshot.setRanking(game.getRanking());
         long startTime = System.currentTimeMillis();
         try {
             System.out.println("SERVER: Populating DeclareCannonState snapshot...");

@@ -57,10 +57,12 @@ public abstract class MeteorSwarmState extends GameState {
     public void initUsedComponent(){
         this.usedComponent = new ArrayList<>();
     }
+
     public void setUsedComponent(Player player, BatteryComponent usedComponent){
         MutablePair<Player, BatteryComponent> newPair = new MutablePair<>(player, usedComponent);
         this.usedComponent.add(newPair);
     }
+
     public BatteryComponent getUsedComponent(Player player){
         int i;
         for(i = 0; i < usedComponent.size(); i++)
@@ -69,7 +71,9 @@ public abstract class MeteorSwarmState extends GameState {
 
         return null;
     }
+
     public List<MutablePair<Player, BatteryComponent>> getListUsedComponent(){return this.usedComponent;}
+
     public void removeUsedComponent(Player player){
         int i;
         for(i = 0; i < usedComponent.size(); i++)
@@ -103,11 +107,8 @@ public abstract class MeteorSwarmState extends GameState {
         this.diceResult = diceResult;
     }
     public void setDicesThrowsTrue(){dicesThrown = true;}
-    public void setDicesThrownFalse(){dicesThrown = true;}
     public void setChosenShipPartTrue(int i){chooseShipPart.set(i, true);}
     public void setChosenShipPartFalse(int i){chooseShipPart.set(i, false);}
-    public void setShipPartNull(int i){shipPart.set(i, null);}
-    public void setShipPartNotNull(int i){shipPart.set(i, new ArrayList<>());}
 
     public void initChooseShipPart(){
         chooseShipPart = new ArrayList<>();
