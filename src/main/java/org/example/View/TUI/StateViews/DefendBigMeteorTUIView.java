@@ -127,19 +127,19 @@ public class DefendBigMeteorTUIView implements StateTUIView {
                         if(choosePart)
                             renderChooseShipPartsMessage(buffer, ry++, maxY, mp.getKey());
                         else if(gameSnapshot.getCanUseShield().get(i-1) == 2)
-                            buffer.writeString(rightCol, ry++, String.format("%d. 🛡️ You can activate a shield to defend!", i), TUIRenderer.COLOR_BRIGHT_YELLOW);
+                            buffer.writeString(rightCol, ry++, "🛡️ You can activate a shield to defend!", TUIRenderer.COLOR_BRIGHT_YELLOW);
                         else if(gameSnapshot.getCanUseShield().get(i-1) == 0)
-                            buffer.writeString(rightCol, ry++, String.format("%d. 💀️ You will take the damage!", i), TUIRenderer.COLOR_BRIGHT_RED);
+                            buffer.writeString(rightCol, ry++, "💀️ You will take the damage!", TUIRenderer.COLOR_BRIGHT_RED);
                         else if(gameSnapshot.getCanUseShield().get(i-1) == 1)
-                            buffer.writeString(rightCol, ry++, String.format("%d. ✅ You defended yourself!", i), TUIRenderer.COLOR_BRIGHT_GREEN);
+                            buffer.writeString(rightCol, ry++, "✅ You defended yourself!", TUIRenderer.COLOR_BRIGHT_GREEN);
                     }
                     else{
                         if(gameSnapshot.getCanUseShield().get(i-1) == 2)
-                            buffer.writeString(rightCol, ry++, String.format("%d. 🛡️ %s can activate a shield to defend!", i, currentPlayerNickname), TUIRenderer.COLOR_BRIGHT_YELLOW);
+                            buffer.writeString(rightCol, ry++, String.format("🛡️ %s can activate a shield to defend!", currentPlayerNickname), TUIRenderer.COLOR_BRIGHT_YELLOW);
                         else if(gameSnapshot.getCanUseShield().get(i-1) == 0)
-                            buffer.writeString(rightCol, ry++, String.format("%d. 💀️ %s will take the damage!", i, currentPlayerNickname), TUIRenderer.COLOR_BRIGHT_RED);
+                            buffer.writeString(rightCol, ry++, String.format("💀️ %s will take the damage!", currentPlayerNickname), TUIRenderer.COLOR_BRIGHT_RED);
                         else if(gameSnapshot.getCanUseShield().get(i-1) == 1)
-                            buffer.writeString(rightCol, ry++, String.format("%d. ✅ %s defended himself!", i, currentPlayerNickname), TUIRenderer.COLOR_BRIGHT_GREEN);
+                            buffer.writeString(rightCol, ry++, String.format("✅ %s defended himself!", currentPlayerNickname), TUIRenderer.COLOR_BRIGHT_GREEN);
                     }
                     i++;
                 }
@@ -278,7 +278,7 @@ public class DefendBigMeteorTUIView implements StateTUIView {
             if (isComponentRow) {
                 int matrixRow = 5 + ((lineIndex - 1) / 3);
                 if (matrixRow <= 9) {
-                    renderLineWithColorsCentered(buffer, naveStartX, y, line, matrixRow, positionToPartMap, partColors, naveMaxWidth);
+                    renderLineWithColorsCentered(buffer, naveStartX, y, line, matrixRow, positionToPartMap, partColors);
                 } else {
                     buffer.writeString(naveStartX, y, line, TUIRenderer.COLOR_WHITE);
                 }
@@ -340,7 +340,7 @@ public class DefendBigMeteorTUIView implements StateTUIView {
         return codePoint >= 0x1F300 && codePoint <= 0x1F9FF || codePoint >= 0x2600 && codePoint <= 0x26FF || codePoint >= 0x2700 && codePoint <= 0x27BF || codePoint >= 0xFE00 && codePoint <= 0xFE0F || codePoint >= 0x1F1E6 && codePoint <= 0x1F1FF;
     }
 
-    private void renderLineWithColorsCentered(TUIScreenBuffer buffer, int naveStartX, int y, String line, int matrixRow, Map<String, Integer> positionToPartMap, String[] partColors, int naveMaxWidth) {
+    private void renderLineWithColorsCentered(TUIScreenBuffer buffer, int naveStartX, int y, String line, int matrixRow, Map<String, Integer> positionToPartMap, String[] partColors) {
         for (int i = 0; i < line.length(); i++) {
             char c = line.charAt(i);
             String color = TUIRenderer.COLOR_WHITE;

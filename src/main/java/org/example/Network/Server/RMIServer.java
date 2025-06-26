@@ -139,24 +139,11 @@ public class RMIServer implements VirtualServer {
                 throw new RemoteException("Game object is null for: " + gameName);
             }
 
-            Player player = null;
-
+            Player player;
             try {
-                player = game.getPlayerFromNickname(playerNickname);
+                player = game.findPlayerByNickname(playerNickname);
             } catch (IllegalStateException e) {
-                try {
-                    player = game.getPlayerFromNickname2(playerNickname);
-                } catch (IllegalStateException e2) {
-                    for (Player connectedPlayer : game.getConnectedPlayersList()) {
-                        if (connectedPlayer.getNickname().equals(playerNickname)) {
-                            player = connectedPlayer;
-                            break;
-                        }
-                    }
-                    if (player == null) {
-                        throw new RemoteException("Player not found: " + playerNickname);
-                    }
-                }
+                throw new RemoteException("Player not found: " + playerNickname);
             }
 
             return createGameSnapshot(game, player);

@@ -78,7 +78,7 @@ public class ServerManager {
         new Thread(() -> {
             while (true) {
                 synchronized (clients) {
-                    for (VirtualView client : clients) {
+                    for (VirtualView client : new ArrayList<>(clients)) {
                         try {
                             client.ping();
                         } catch (RemoteException e) {

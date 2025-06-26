@@ -124,19 +124,19 @@ public class DefendSmallMeteorTUIView implements StateTUIView {
                     if(choosePart)
                         renderChooseShipPartsMessage(buffer, ry++, maxY, mp.getKey());
                     else if(gameSnapshot.getCanUseShield().get(i-1) == 2)
-                        buffer.writeString(rightCol, ry++, String.format("%d. 🛡️ You can activate a shield to defend!", i), TUIRenderer.COLOR_BRIGHT_YELLOW);
+                        buffer.writeString(rightCol, ry++, String.format("🛡️ You can activate a shield to defend!"), TUIRenderer.COLOR_BRIGHT_YELLOW);
                     else if(gameSnapshot.getCanUseShield().get(i-1) == 0)
-                        buffer.writeString(rightCol, ry++, String.format("%d. 💀️ You will take the damage!", i), TUIRenderer.COLOR_BRIGHT_RED);
+                        buffer.writeString(rightCol, ry++, String.format("💀️ You will take the damage!"), TUIRenderer.COLOR_BRIGHT_RED);
                     else if(gameSnapshot.getCanUseShield().get(i-1) == 1)
-                        buffer.writeString(rightCol, ry++, String.format("%d. ✅ You defended yourself!", i), TUIRenderer.COLOR_BRIGHT_GREEN);
+                        buffer.writeString(rightCol, ry++, String.format("✅ You defended yourself!"), TUIRenderer.COLOR_BRIGHT_GREEN);
                 }
                 else{
                     if(gameSnapshot.getCanUseShield().get(i-1) == 2)
-                        buffer.writeString(rightCol, ry++, String.format("%d. 🛡️ %s can activate a shield to defend!", i, currentPlayerNickname), TUIRenderer.COLOR_BRIGHT_YELLOW);
+                        buffer.writeString(rightCol, ry++, String.format("🛡️ %s can activate a shield to defend!", currentPlayerNickname), TUIRenderer.COLOR_BRIGHT_YELLOW);
                     else if(gameSnapshot.getCanUseShield().get(i-1) == 0)
-                        buffer.writeString(rightCol, ry++, String.format("%d. 💀️ %s will take the damage!", i, currentPlayerNickname), TUIRenderer.COLOR_BRIGHT_RED);
+                        buffer.writeString(rightCol, ry++, String.format("💀️ %s will take the damage!", currentPlayerNickname), TUIRenderer.COLOR_BRIGHT_RED);
                     else if(gameSnapshot.getCanUseShield().get(i-1) == 1)
-                        buffer.writeString(rightCol, ry++, String.format("%d. ✅ %s defended himself!", i, currentPlayerNickname), TUIRenderer.COLOR_BRIGHT_GREEN);
+                        buffer.writeString(rightCol, ry++, String.format("✅ %s defended himself!", currentPlayerNickname), TUIRenderer.COLOR_BRIGHT_GREEN);
                 }
                 i++;
             }

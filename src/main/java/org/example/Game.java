@@ -34,7 +34,8 @@ public class Game {
     private Stack<Component> availableComponent;
     private final Stack<Color> colors;
     private final List<Player> connectedPlayers;
-    private final List<MutablePair<Player, Integer>> disconnectedPlayers;
+    private final List<Player> disconnectedPlayers;
+    private final List<MutablePair<Player, Integer>> disconnectedPlayersWithPosition;
     private int level;
     private GameState currState;
     private int numPlayers;
@@ -82,6 +83,7 @@ public class Game {
         colors.push(red);
         connectedPlayers = new ArrayList<>();
         disconnectedPlayers = new ArrayList<>();
+        disconnectedPlayersWithPosition = new ArrayList<>();
         numPlayers = 4;
         currState = new NoActionState(this);
     }
@@ -114,14 +116,12 @@ public class Game {
                         view.onComponentsUpdated();
                         break;
                     case "snapshotUpdated":
-                        // Forza un refresh immediato della view per snapshot updates
                         view.refreshView();
                         break;
                     case "refresh":
                         view.refreshView();
                         break;
                     default:
-                        // Unknown event type - no action needed
                         break;
                 }
             } catch (RemoteException e) {
@@ -483,11 +483,17 @@ public class Game {
     }
 
     public void disconnectPlayer(Player player){
+        List<MutablePair<Player, Integer>> toRemove = new ArrayList<>();
         for(MutablePair<Player, Integer> p : ranking){
             if(p.getKey().equals(player)){
-                ranking.remove(p);
-                disconnectedPlayers.add(p);
+                toRemove.add(p);
+                disconnectedPlayersWithPosition.add(p);
             }
+        }
+        ranking.removeAll(toRemove);
+
+        if (toRemove.isEmpty()) {
+            disconnectedPlayers.add(player);
         }
         connectedPlayers.remove(player);
         notifyPlayerAction(player.getNickname(), "disconnected", "Player disconnected");
@@ -496,7 +502,8 @@ public class Game {
     public void reconnectPlayer(Player player){
         MutablePair<Player, Integer> toReconnect = null;
         boolean end = false;
-        for(MutablePair<Player, Integer> p : disconnectedPlayers){
+        boolean found = false;
+        for(MutablePair<Player, Integer> p : disconnectedPlayersWithPosition){
             if(p.getKey().equals(player)) {
                 toReconnect = p;
                 int oldPosition = p.getValue();
@@ -507,12 +514,17 @@ public class Game {
                         else end = true;
                     }
                 }while(!end);
+                found = true;
                 toReconnect.setValue(oldPosition);
                 ranking.add(toReconnect);
                 ranking.sort(Comparator.comparing(MutablePair<Player, Integer>::getValue).reversed());
             }
         }
-        disconnectedPlayers.remove(toReconnect);
+        if(found) {
+            disconnectedPlayersWithPosition.remove(toReconnect);
+        } else {
+            disconnectedPlayers.remove(player);
+        }
         connectedPlayers.add(player);
         notifyPlayerAction(player.getNickname(), "reconnected", "Player reconnected");
     }
@@ -644,7 +656,22 @@ public class Game {
 
     public GameStateSnapshot createGameStateSnapshot() {
         GameStateSnapshot snapshot = new GameStateSnapshot();
-        // ... populate snapshot fields from current game state ...
         return snapshot;
+    }
+
+    public Player findPlayerByNickname(String nickname) {
+        for (var mp : ranking)
+            if (mp.getKey().getNickname().equals(nickname))
+                return mp.getKey();
+        for (Player player : connectedPlayers)
+            if (player.getNickname().equals(nickname))
+                return player;
+        for (Player player : disconnectedPlayers)
+            if (player.getNickname().equals(nickname))
+                return player;
+        for (var mp : disconnectedPlayersWithPosition)
+            if (mp.getKey().getNickname().equals(nickname))
+                return mp.getKey();
+        throw new IllegalStateException("There's no player with that nickname");
     }
 }
