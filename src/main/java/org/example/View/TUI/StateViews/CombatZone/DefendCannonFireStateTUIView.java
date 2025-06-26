@@ -126,14 +126,6 @@ public class DefendCannonFireStateTUIView implements StateTUIView {
             }
         }
         
-        if (gameSnapshot.getPlayerCannonPowers() != null && !gameSnapshot.getPlayerCannonPowers().isEmpty()) {
-            buffer.writeString(infoCol, infoY++, "Cannon Power per Player:", TUIRenderer.COLOR_BRIGHT_YELLOW);
-            for (java.util.Map.Entry<String, Double> entry : gameSnapshot.getPlayerCannonPowers().entrySet()) {
-                buffer.writeString(infoCol + 2, infoY++, entry.getKey() + ": " + entry.getValue(), TUIRenderer.COLOR_YELLOW);
-            }
-        }
-        infoY++;
-        
         // Target player
         String weakPlayer = gameSnapshot.getWeakPlayer();
         if (weakPlayer != null) {

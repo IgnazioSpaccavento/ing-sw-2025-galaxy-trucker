@@ -2,6 +2,8 @@ package org.example.View.TUI;
 
 import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Network.DTO.PlayerShipData;
+import java.util.HashMap;
+import java.util.Map;
 
 /**
  * Classe dedicata alla visualizzazione del game board circolare nell'interfaccia TUI
@@ -89,8 +91,11 @@ public class CircularGameBoardTUIView {
                 if (playerData != null) {
                     String playerColor = getPlayerTUIColor(playerData.getPlayerColor());
                     
-                    // Mostra solo posizione nel ranking e nickname
-                    String rankInfo = String.format("%d. %s", position, nickname);
+                    // Usa sempre la posizione dal ranking come fonte primaria
+                    int pos = rankEntry.getValue() != null ? rankEntry.getValue() : playerData.getPosition();
+                    
+                    // Mostra posizione nel ranking, nickname e posizione sul board
+                    String rankInfo = String.format("%d. %s (pos %d)", position, nickname, pos);
                     
                     buffer.writeString(legendX, legendY, "●", playerColor);
                     buffer.writeString(legendX + 2, legendY, rankInfo, TUIRenderer.COLOR_WHITE);
@@ -105,8 +110,8 @@ public class CircularGameBoardTUIView {
             for (PlayerShipData playerData : allPlayersData.values()) {
                 String playerColor = getPlayerTUIColor(playerData.getPlayerColor());
                 String nickname = playerData.getPlayerNickname();
-                
-                String playerInfo = String.format("%s", nickname);
+                int pos = playerData.getPosition();
+                String playerInfo = String.format("%s (pos %d)", nickname, pos);
                 
                 buffer.writeString(legendX, legendY, "●", playerColor);
                 buffer.writeString(legendX + 2, legendY, playerInfo, TUIRenderer.COLOR_WHITE);
@@ -166,10 +171,24 @@ public class CircularGameBoardTUIView {
         var allPlayersData = gameSnapshot.getAllPlayersData();
         if (allPlayersData == null) return;
 
+        // Usa sempre il ranking come fonte primaria per le posizioni
+        var ranking = gameSnapshot.getRanking();
+        Map<String, Integer> rankingPositions = new HashMap<>();
+        if (ranking != null) {
+            for (var rankEntry : ranking) {
+                rankingPositions.put(rankEntry.getKey().getNickname(), rankEntry.getValue());
+            }
+        }
+
         for (PlayerShipData playerData : allPlayersData.values()) {
-            int position = playerData.getPosition();
-            if (position >= 1 && position <= boardCells) {
-                int cellIndex = position - 1;
+            // Usa sempre la posizione dal ranking come fonte primaria
+            int position = rankingPositions.getOrDefault(playerData.getPlayerNickname(), playerData.getPosition());
+            
+            if (position != 0 && position != -1) { // Mostra il punto solo se ha una posizione valida
+                // Calcola la posizione visualizzata come valore assoluto modulo numero celle
+                int visualPos = Math.abs(position);
+                int cellIndex = (visualPos - 1) % boardCells;
+                if (cellIndex < 0) cellIndex += boardCells; // assicura modulo positivo
                 double angle = (-2 * Math.PI * cellIndex) / boardCells - Math.PI / 2; // Senso antiorario, inizia dall'alto
                 int cellX = centerX + (int) (radius * Math.cos(angle));
                 int cellY = centerY + (int) (radius * Math.sin(angle) * 0.5);

@@ -161,7 +161,8 @@ public class RemoveCargoStateTUIView implements StateTUIView {
         currentY++;
 
         // Informazioni generali sulla penalità
-        buffer.writeString(startX + 2, currentY++, "Penalized Player: " + player.getNickname(), TUIRenderer.COLOR_RED);
+        String penalizedPlayer = (gameSnapshot != null && gameSnapshot.getWeakPlayer() != null) ? gameSnapshot.getWeakPlayer() : "?";
+        buffer.writeString(startX + 2, currentY++, "Penalized Player: " + penalizedPlayer, TUIRenderer.COLOR_RED);
         currentY++;
 
         // Fase attuale
@@ -186,10 +187,23 @@ public class RemoveCargoStateTUIView implements StateTUIView {
     private int renderCargoRequirements(TUIScreenBuffer buffer, int startX, int currentY, int maxY) {
         if (currentY >= maxY - 8) return currentY;
 
-        buffer.writeString(startX + 2, currentY++, "📦 Cargo Removal Requirements:", TUIRenderer.COLOR_CYAN);
+        buffer.writeString(startX + 2, currentY++, "📦 Cargo to remove:", TUIRenderer.COLOR_CYAN);
 
-        // Per ora mostra un messaggio generico
-        buffer.writeString(startX + 4, currentY++, "• Cargo removal in progress", TUIRenderer.COLOR_BRIGHT_BLACK);
+        // Recupera i cargo da rimuovere dallo snapshot
+        if (gameSnapshot != null && gameSnapshot.getCargoToRemove() != null && !gameSnapshot.getCargoToRemove().isEmpty()) {
+            // Conta i colori
+            java.util.HashMap<java.awt.Color, Integer> cargoCount = new java.util.HashMap<>();
+            for (java.awt.Color color : gameSnapshot.getCargoToRemove()) {
+                cargoCount.put(color, cargoCount.getOrDefault(color, 0) + 1);
+            }
+            for (java.awt.Color color : cargoCount.keySet()) {
+                String colorName = getColorName(color);
+                int count = cargoCount.get(color);
+                buffer.writeString(startX + 4, currentY++, String.format("• %d x %s", count, colorName), TUIRenderer.COLOR_BRIGHT_WHITE);
+            }
+        } else {
+            buffer.writeString(startX + 4, currentY++, "No cargo to remove", TUIRenderer.COLOR_BRIGHT_BLACK);
+        }
 
         return currentY + 1;
     }
@@ -197,11 +211,14 @@ public class RemoveCargoStateTUIView implements StateTUIView {
     private int renderBatteryRequirements(TUIScreenBuffer buffer, int startX, int currentY, int maxY) {
         if (currentY >= maxY - 6) return currentY;
 
-        buffer.writeString(startX + 2, currentY++, "🔋 Battery Removal Requirements:", TUIRenderer.COLOR_CYAN);
+        buffer.writeString(startX + 2, currentY++, "🔋 Batteries to remove:", TUIRenderer.COLOR_CYAN);
 
-        // Per ora mostra un messaggio generico
-        buffer.writeString(startX + 4, currentY++, "Batteries to remove: TBD", TUIRenderer.COLOR_WHITE);
-        buffer.writeString(startX + 4, currentY++, "Progress: TBD", TUIRenderer.COLOR_YELLOW);
+        // Mostra il numero di batterie da rimuovere dallo snapshot
+        int batteriesToRemove = (gameSnapshot != null) ? gameSnapshot.getBatteriesToRemove() : 0;
+        buffer.writeString(startX + 4, currentY++, String.format("• %d batteries to remove", batteriesToRemove), TUIRenderer.COLOR_BRIGHT_WHITE);
+
+        // (eventuale progresso o dettagli aggiuntivi)
+        // buffer.writeString(startX + 4, currentY++, "Progress: TBD", TUIRenderer.COLOR_YELLOW);
 
         return currentY + 1;
     }
@@ -277,17 +294,6 @@ public class RemoveCargoStateTUIView implements StateTUIView {
         if (color.equals(Color.PINK)) return "Pink";
         return "Unknown";
     }
-
-    private String getColorCode(Color color) {
-        if (color.equals(Color.RED)) return TUIRenderer.COLOR_RED;
-        if (color.equals(Color.BLUE)) return TUIRenderer.COLOR_BLUE;
-        if (color.equals(Color.GREEN)) return TUIRenderer.COLOR_GREEN;
-        if (color.equals(Color.YELLOW)) return TUIRenderer.COLOR_YELLOW;
-        if (color.equals(Color.MAGENTA)) return TUIRenderer.COLOR_PURPLE;
-        if (color.equals(Color.CYAN)) return TUIRenderer.COLOR_CYAN;
-        return TUIRenderer.COLOR_WHITE;
-    }
-
 
     public String renderAvailableCommands() {
         return """

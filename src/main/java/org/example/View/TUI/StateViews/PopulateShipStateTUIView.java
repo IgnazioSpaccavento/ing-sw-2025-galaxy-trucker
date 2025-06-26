@@ -3,7 +3,6 @@ package org.example.View.TUI.StateViews;
 import java.util.List;
 import java.util.Map;
 
-import org.example.Network.DTO.Component.CabineData;
 import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Network.DTO.PlayerShipData;
 import org.example.Network.DTO.PopulateShipStateSnapshot;
@@ -17,8 +16,7 @@ public class PopulateShipStateTUIView implements StateTUIView{
     private GameStateSnapshot gameSnapshot;
 
     public PopulateShipStateTUIView() {
-        this.gameSnapshot = null;
-        this.populateSnapshot = null;
+        // Costruttore senza parametri
     }
 
     public void setGameSnapshot(GameStateSnapshot gameSnapshot) {
@@ -26,6 +24,10 @@ public class PopulateShipStateTUIView implements StateTUIView{
         if (gameSnapshot != null && gameSnapshot.getPopulateShipStateSnapshot() != null) {
             this.populateSnapshot = gameSnapshot.getPopulateShipStateSnapshot();
         }
+    }
+
+    public String renderInstructions() {
+        return "Populate Ship State!";
     }
 
     @Override
@@ -40,56 +42,33 @@ public class PopulateShipStateTUIView implements StateTUIView{
         int maxY = startY + maxHeight - 5;
         int screenWidth = buffer.getWidth();
 
+        // Colonna sinistra
+        int leftCol = startX;
         int y = currentY;
-        buffer.writeString(startX, y++, getStateTitle(), TUIRenderer.COLOR_BRIGHT_YELLOW);
+        // Titolo
+        buffer.writeString(leftCol, y++, getStateTitle(), TUIRenderer.COLOR_BRIGHT_YELLOW);
         y++;
-        buffer.writeString(startX, y++, player.getNickname() + "'s Ship (You)", TUIRenderer.COLOR_BRIGHT_GREEN);
+        
+        // Nave del player con cambiamenti in tempo reale
+        buffer.writeString(leftCol, y++, player.getNickname() + "'s Ship (You) - LIVE PREVIEW", TUIRenderer.COLOR_BRIGHT_GREEN);
         ShipTUIView playerShipView = new ShipTUIView(player.getShip());
         String[] playerShipArt = playerShipView.renderShip().split("\\r?\\n");
         for (String line : playerShipArt) {
             if (y >= maxY) break;
-            buffer.writeString(startX, y++, line, TUIRenderer.COLOR_WHITE);
+            buffer.writeString(leftCol, y++, line, TUIRenderer.COLOR_WHITE);
         }
         y++;
-        buffer.writeString(startX, y++, "--- Enemy Ships ---", TUIRenderer.COLOR_BRIGHT_RED);
-        if (gameSnapshot.getAllPlayersData() != null) {
-            for (Map.Entry<String, PlayerShipData> entry : gameSnapshot.getAllPlayersData().entrySet()) {
-                String nickname = entry.getKey();
-                PlayerShipData playerData = entry.getValue();
-                
-                if (nickname.equals(player.getNickname())) {
-                    continue;
-                }
-                
-                if (y >= maxY) break;
-                buffer.writeString(startX, y++, nickname + "'s Ship", TUIRenderer.COLOR_YELLOW);
-                renderCompactEnemyShipFromData(buffer, startX, y, maxY, nickname, playerData);
-                y += 4;
-            }
-        }
-        buffer.writeString(startX, y++, "--- Ship Details ---", TUIRenderer.COLOR_BRIGHT_CYAN);
         
-        Map<java.awt.Point, CabineData> pendingChanges = null;
-        if (populateSnapshot != null && populateSnapshot.getPendingCabinChanges() != null) {
-            List<org.example.Network.DTO.Component.CabineData> playerPendingChanges = 
-                populateSnapshot.getPendingCabinChanges().get(player.getNickname());
-            if (playerPendingChanges != null) {
-                pendingChanges = new java.util.HashMap<>();
-                for (org.example.Network.DTO.Component.CabineData cabinData : playerPendingChanges) {
-                    pendingChanges.put(new java.awt.Point(cabinData.getX(), cabinData.getY()), cabinData);
-                }
-            }
-        }
-        
-        String[] details = playerShipView.renderCompactShipDetails(pendingChanges).split("\\r?\\n");
-        for (String line : details) {
-            if (y >= maxY) break;
-            buffer.writeString(startX, y++, line, TUIRenderer.COLOR_BRIGHT_WHITE);
-        }
+        // === SEZIONE CAMBIAMENTI SHIP (NUOVA) ===
+        renderShipChangesSection(buffer, leftCol, y, maxY, player);
+        y += calculateShipChangesSectionHeight();
 
+        // Colonna destra
         int rightCol = screenWidth / 2 + 2;
         int ry = startY + 1;
         ry++;
+        
+        // Available commands
         buffer.writeString(rightCol, ry++, "💡 Available Commands:", TUIRenderer.COLOR_BRIGHT_CYAN);
         String[] commands = renderAvailableCommands().split("\\r?\\n");
         for (String command : commands) {
@@ -99,68 +78,170 @@ public class PopulateShipStateTUIView implements StateTUIView{
         }
         ry++;
 
+        // State information
         buffer.writeString(rightCol, ry++, "🚀 Ship Population Phase", TUIRenderer.COLOR_BRIGHT_YELLOW);
         ry++;
         
-        if (populateSnapshot != null && populateSnapshot.getPendingCabinChanges() != null) {
-            List<org.example.Network.DTO.Component.CabineData> playerPendingChanges = 
-                populateSnapshot.getPendingCabinChanges().get(player.getNickname());
-            if (playerPendingChanges != null && !playerPendingChanges.isEmpty()) {
-                buffer.writeString(rightCol, ry++, "⚠️  Pending Changes:", TUIRenderer.COLOR_YELLOW);
-                for (org.example.Network.DTO.Component.CabineData cabinData : playerPendingChanges) {
-                    if (ry >= maxY - 2) break;
-                    String changeInfo = String.format("  • Cabin (%d,%d): ", 
-                        cabinData.getX(), cabinData.getY());
-                    
-                    if (cabinData.isHasBrownAlien()) {
-                        changeInfo += "🟤 Brown Alien";
-                    } else if (cabinData.isHasPurpleAlien()) {
-                        changeInfo += "🟣 Purple Alien";
-                    } else {
-                        changeInfo += String.format("%d astronauts", cabinData.getNumAstronauts());
-                    }
-                    
-                    buffer.writeString(rightCol + 2, ry++, changeInfo, TUIRenderer.COLOR_WHITE);
-                }
-                ry++;
-            }
-        }
-        renderRecentCabinChanges(buffer, rightCol, ry, maxY);
+        // === DETTAGLI SHIP AGGIORNATI IN TEMPO REALE ===
+        renderLiveShipDetails(buffer, rightCol, ry, maxY, player);
     }
 
-    private void renderCompactEnemyShipFromData(TUIScreenBuffer buffer, int x, int y, int maxY, String nickname, PlayerShipData playerData) {
-        if (y >= maxY) return;
-        
-        buffer.writeString(x, y++, "   🚀 " + nickname + " (" + playerData.getPlayerColor() + ")", TUIRenderer.COLOR_WHITE);
-        buffer.writeString(x, y++, "      💰 Credits: " + playerData.getCredit(), TUIRenderer.COLOR_WHITE);
-        buffer.writeString(x, y++, "      👨‍🚀 Astronauts: " + playerData.getNumAstronaut(), TUIRenderer.COLOR_WHITE);
-        buffer.writeString(x, y++, "      🔌 Exposed Connectors: " + playerData.getExposedConnectors(), TUIRenderer.COLOR_WHITE);
-    }
-    
-    private void renderRecentCabinChanges(TUIScreenBuffer buffer, int startX, int startY, int maxY) {
-        
-        if (populateSnapshot == null || populateSnapshot.getRecentCabinChanges() == null || populateSnapshot.getRecentCabinChanges().isEmpty()) {
-            return;
-        }
-        
-        int y = startY;
-        buffer.writeString(startX, y++, "🔄 Recent Cabin Changes:", TUIRenderer.COLOR_PURPLE);
+    /**
+     * Renderizza una sezione dedicata ai cambiamenti della ship
+     */
+    private void renderShipChangesSection(TUIScreenBuffer buffer, int x, int y, int maxY, Player player) {
+        buffer.writeString(x, y++, "🔄 === SHIP CHANGES STATUS ===", TUIRenderer.COLOR_BRIGHT_CYAN);
         y++;
         
-        List<String> changes = populateSnapshot.getRecentCabinChanges();
-        for (int i = changes.size() - 1; i >= 0 && y < maxY - 2; i--) {
-            String change = changes.get(i);
-            if (change.length() > 60) {
-                change = change.substring(0, 57) + "...";
+        // Stato generale dei cambiamenti
+        if (populateSnapshot != null && populateSnapshot.getPendingCabinChanges() != null) {
+            String currentPlayerNick = gameSnapshot.getCurrentPlayer() != null ? 
+                gameSnapshot.getCurrentPlayer().getNickname() : player.getNickname();
+            List<org.example.Network.DTO.Component.CabineData> playerPendingChanges = 
+                populateSnapshot.getPendingCabinChanges().get(currentPlayerNick);
+            
+            if (playerPendingChanges != null && !playerPendingChanges.isEmpty()) {
+                buffer.writeString(x, y++, String.format("⚠️  %d Pending Changes:", playerPendingChanges.size()), 
+                    TUIRenderer.COLOR_YELLOW);
+                
+                for (org.example.Network.DTO.Component.CabineData cabinData : playerPendingChanges) {
+                    if (y >= maxY - 2) break;
+                    
+                    String changeType = "";
+                    String changeColor = TUIRenderer.COLOR_WHITE;
+                    
+                    if (cabinData.isHasBrownAlien()) {
+                        changeType = "🟤 Brown Alien Added";
+                        changeColor = TUIRenderer.COLOR_BRIGHT_YELLOW;
+                    } else if (cabinData.isHasPurpleAlien()) {
+                        changeType = "🟣 Purple Alien Added";
+                        changeColor = TUIRenderer.COLOR_BRIGHT_PURPLE;
+                    } else {
+                        changeType = String.format("👨‍🚀 %d Astronauts", cabinData.getNumAstronauts());
+                        changeColor = TUIRenderer.COLOR_BRIGHT_BLUE;
+                    }
+                    
+                    String changeInfo = String.format("  • Cabin (%d,%d): %s", 
+                        cabinData.getX(), cabinData.getY(), changeType);
+                    
+                    buffer.writeString(x, y++, changeInfo, changeColor);
+                }
+                y++;
+            } else {
+                buffer.writeString(x, y++, "✅ No Pending Changes", TUIRenderer.COLOR_BRIGHT_GREEN);
+                y++;
             }
-            buffer.writeString(startX + 2, y++, "• " + change, TUIRenderer.COLOR_WHITE);
         }
+        
+        // Cambiamenti recenti (cronologia)
+        if (populateSnapshot != null && populateSnapshot.getRecentCabinChanges() != null && 
+            !populateSnapshot.getRecentCabinChanges().isEmpty()) {
+            
+            buffer.writeString(x, y++, "📜 Recent Changes History:", TUIRenderer.COLOR_PURPLE);
+            List<String> changes = populateSnapshot.getRecentCabinChanges();
+            
+            // Mostra gli ultimi 5 cambiamenti SENZA troncarli
+            int startIdx = Math.max(0, changes.size() - 5);
+            for (int i = startIdx; i < changes.size() && y < maxY - 2; i++) {
+                String change = changes.get(i);
+                // Rimuovo il troncamento artificiale - mostra il messaggio completo
+                buffer.writeString(x + 2, y++, "• " + change, TUIRenderer.COLOR_WHITE);
+            }
+        }
+    }
+
+    /**
+     * Renderizza i dettagli della ship aggiornati in tempo reale
+     */
+    private void renderLiveShipDetails(TUIScreenBuffer buffer, int x, int y, int maxY, Player player) {
+        buffer.writeString(x, y++, "📊 === LIVE SHIP DETAILS ===", TUIRenderer.COLOR_BRIGHT_CYAN);
+        y++;
+        
+        // Prepara i cambiamenti pendenti per questo player
+        java.util.Map<java.awt.Point, org.example.Network.DTO.Component.CabineData> pendingChanges = null;
+        if (populateSnapshot != null && populateSnapshot.getPendingCabinChanges() != null) {
+            String currentPlayerNick = gameSnapshot.getCurrentPlayer() != null ? 
+                gameSnapshot.getCurrentPlayer().getNickname() : player.getNickname();
+            List<org.example.Network.DTO.Component.CabineData> playerPendingChanges = 
+                populateSnapshot.getPendingCabinChanges().get(currentPlayerNick);
+            if (playerPendingChanges != null) {
+                pendingChanges = new java.util.HashMap<>();
+                for (org.example.Network.DTO.Component.CabineData cabinData : playerPendingChanges) {
+                    pendingChanges.put(new java.awt.Point(cabinData.getX(), cabinData.getY()), cabinData);
+                }
+            }
+        }
+        
+        // Mostra i dettagli con i cambiamenti applicati
+        ShipTUIView playerShipView = new ShipTUIView(player.getShip());
+        String[] details = playerShipView.renderCompactShipDetails(pendingChanges).split("\\r?\\n");
+        
+        for (String line : details) {
+            if (y >= maxY - 2) break;
+            
+            // Evidenzia le linee che contengono [PENDING]
+            if (line.contains("[PENDING]")) {
+                buffer.writeString(x, y++, line.replace("[PENDING]", "[🔄 PENDING]"), TUIRenderer.COLOR_BRIGHT_YELLOW);
+            } else {
+                buffer.writeString(x, y++, line, TUIRenderer.COLOR_BRIGHT_WHITE);
+            }
+        }
+        
+        // Statistiche sui cambiamenti
+        if (pendingChanges != null && !pendingChanges.isEmpty()) {
+            y++;
+            buffer.writeString(x, y++, "🔢 Change Summary:", TUIRenderer.COLOR_BRIGHT_CYAN);
+            
+            int brownAliens = 0, purpleAliens = 0, totalAstronauts = 0;
+            for (org.example.Network.DTO.Component.CabineData cabinData : pendingChanges.values()) {
+                if (cabinData.isHasBrownAlien()) brownAliens++;
+                if (cabinData.isHasPurpleAlien()) purpleAliens++;
+                totalAstronauts += cabinData.getNumAstronauts();
+            }
+            
+            if (brownAliens > 0) {
+                buffer.writeString(x + 2, y++, String.format("🟤 Brown Aliens: +%d", brownAliens), 
+                    TUIRenderer.COLOR_BRIGHT_YELLOW);
+            }
+            if (purpleAliens > 0) {
+                buffer.writeString(x + 2, y++, String.format("🟣 Purple Aliens: +%d", purpleAliens), 
+                    TUIRenderer.COLOR_BRIGHT_PURPLE);
+            }
+            if (totalAstronauts > 0) {
+                buffer.writeString(x + 2, y++, String.format("👨‍🚀 Total Astronauts: %d", totalAstronauts), 
+                    TUIRenderer.COLOR_BRIGHT_BLUE);
+            }
+        }
+    }
+
+    /**
+     * Calcola l'altezza necessaria per la sezione dei cambiamenti
+     */
+    private int calculateShipChangesSectionHeight() {
+        int height = 8; // Base aumentata: titolo + debug info + spazio
+        
+        if (populateSnapshot != null && populateSnapshot.getPendingCabinChanges() != null) {
+            String currentPlayerNick = gameSnapshot.getCurrentPlayer() != null ? 
+                gameSnapshot.getCurrentPlayer().getNickname() : "unknown";
+            List<org.example.Network.DTO.Component.CabineData> playerPendingChanges = 
+                populateSnapshot.getPendingCabinChanges().get(currentPlayerNick);
+            
+            if (playerPendingChanges != null && !playerPendingChanges.isEmpty()) {
+                height += playerPendingChanges.size() + 2; // +2 per header e spazio
+            }
+            
+            if (populateSnapshot.getRecentCabinChanges() != null && !populateSnapshot.getRecentCabinChanges().isEmpty()) {
+                height += Math.min(5, populateSnapshot.getRecentCabinChanges().size()) + 2; // Aumentato da 3 a 5 + header
+            }
+        }
+        
+        return Math.min(height, 25); // Aumentato il limite massimo da 15 a 25
     }
 
     public String renderAvailableCommands() {
         return """
                 quit                        - Exit the game
-                choose cabine <row> <col>   - Change from Astronaut to an alien
+                choose cabin <row> <col>   - Change from Astronaut to an alien
                 ready
                 """;
     }
@@ -170,4 +251,28 @@ public class PopulateShipStateTUIView implements StateTUIView{
         return "🏠 SHIP POPULATION - Configure Your Cabins! 🚀";
     }
 
+    private int getVisualWidth(String text) {
+        if (text == null) return 0;
+
+        int width = 0;
+        for (int i = 0; i < text.length(); ) {
+            int codePoint = text.codePointAt(i);
+            if (isWideCharacter(codePoint)) {
+                width += 2;
+            } else {
+                width += 1;
+            }
+            i += Character.charCount(codePoint);
+        }
+        return width;
+    }
+
+    private boolean isWideCharacter(int codePoint) {
+        return (codePoint >= 0x1F300 && codePoint <= 0x1F9FF) ||
+                (codePoint >= 0x1F600 && codePoint <= 0x1F64F) ||
+                (codePoint >= 0x2600 && codePoint <= 0x26FF) ||
+                (codePoint >= 0x2700 && codePoint <= 0x27BF) ||
+                (codePoint >= 0xFE00 && codePoint <= 0xFE0F) ||
+                (codePoint >= 0x1F1E6 && codePoint <= 0x1F1FF);
+    }
 }
