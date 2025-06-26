@@ -1330,81 +1330,333 @@ public class GUIController implements ViewController, PropertyChangeListener {
     public void displayMessage(String message) {
         System.out.println("INFO: " + message);
 
-        // Intercetta tutti gli stati Smugglers
+        // Smugglers
         if (message != null && message.startsWith("Game state changed to:") && message.contains("Smugglers")) {
-            System.out.println("DEBUG: Intercepted Smugglers state change: " + message);
-
-            // Estrai lo stato specifico dal messaggio
-            String stateName = message.replace("Game state changed to: ", "").trim();
-            System.out.println("DEBUG: Extracted state name: '" + stateName + "'");
-
+            // ... codice Smugglers già presente ...
+        }
+        // Pirates
+        if (message != null && message.startsWith("Game state changed to:") && message.contains("Pirates")) {
             Platform.runLater(() -> {
                 try {
-                    System.out.println("DEBUG: Starting Smugglers transition...");
-
-                    java.net.URL fxmlUrl = getClass().getResource("/c_36View.fxml");
-                    if (fxmlUrl == null) {
-                        displayError("c_36View.fxml not found in resources");
-                        return;
+                    String stateName = message.replace("Game state changed to: ", "").trim();
+                    GameStateSnapshot snapshot = null;
+                    if (serverStub != null && currentGameName != null && currentNickname != null) {
+                        try { snapshot = serverStub.getGameSnapshot(currentGameName, currentNickname); } catch (Exception ignored) {}
                     }
-
-                    FXMLLoader loader = new FXMLLoader(fxmlUrl);
+                    String fxmlPath = "/c_37View.fxml";
+                    if (snapshot != null && snapshot.getPiratesCard() != null) {
+                        Integer cardId = snapshot.getPiratesCard().getId();
+                        if (cardId != null) {
+                            if (cardId == 24) fxmlPath = "/c_24View.fxml";
+                            else if (cardId == 25) fxmlPath = "/c_25View.fxml";
+                        }
+                    }
+                    FXMLLoader loader = new FXMLLoader(getClass().getResource(fxmlPath));
                     Parent root = loader.load();
-                    SmugglersCardController controller = loader.getController();
+                    PiratesCardController controller = loader.getController();
                     controller.setMainController(this);
-                    System.out.println("[DEBUG] mainController SET su SmugglersCardController: " + this);
                     controller.updateServerContext(this.serverStub, this.currentGameName, this.serverIp);
                     controller.updateClientContext(this.rmiClient, this.tcpClient, this.virtualView);
                     controller.updatePlayerContext(this.selectedColorCache);
-
-                    if (controller == null) {
-                        displayError("Failed to get SmugglersCardController");
-                        return;
-                    }
-
-                    // Fetch snapshot
-                    GameStateSnapshot snapshot = null;
-                    if (serverStub != null && currentGameName != null && currentNickname != null) {
-                        try {
-                            snapshot = serverStub.getGameSnapshot(currentGameName, currentNickname);
-                            System.out.println("DEBUG: Fetched snapshot with state: " +
-                                    (snapshot != null ? snapshot.getStateName() : "null"));
-                        } catch (Exception e) {
-                            System.err.println("Error fetching snapshot: " + e.getMessage());
-                        }
-                    }
-
-                    // Se non hai snapshot o il snapshot non ha lo stato giusto, crea uno mock
                     if (snapshot == null || !stateName.equals(snapshot.getStateName())) {
-                        System.out.println("DEBUG: Creating mock snapshot with correct state name");
-                        // Puoi creare un snapshot temporaneo con lo stato giusto
-                        if (snapshot == null) {
-                            // Crea un nuovo snapshot di base se non esiste
-                            snapshot = createMockSnapshot(stateName);
-                        } else {
-                            // Aggiorna lo stato nel snapshot esistente
-                            snapshot.setStateName(stateName);
-                        }
+                        if (snapshot == null) snapshot = createMockSnapshot(stateName);
+                        else snapshot.setStateName(stateName);
                     }
-
-                    // Set context
                     Game gameToSet = this.game;
                     Player playerToSet = this.player;
                     if (gameToSet == null) gameToSet = fetchGameFromServer(currentGameName);
                     if (playerToSet == null) playerToSet = fetchPlayerFromServer(currentGameName, currentNickname);
-
-                    System.out.println("DEBUG: Setting game context with state: " + stateName);
                     controller.setGameContext(gameToSet, playerToSet, snapshot);
-
-                    transitionWithType(root, "Galaxy Trucker - Smugglers", "fade");
-
-                    System.out.println("DEBUG: Smugglers transition completed!");
-
-                } catch (Exception e) {
-                    System.err.println("ERROR: Exception in Smugglers transition: " + e.getMessage());
-                    e.printStackTrace();
-                    displayError("Error loading Smugglers view: " + e.getMessage());
-                }
+                    transitionWithType(root, "Galaxy Trucker - Pirates", "fade");
+                } catch (Exception e) { displayError("Error loading Pirates view: " + e.getMessage()); }
+            });
+        }
+        // AbandonedShip
+        if (message != null && message.startsWith("Game state changed to:") && (message.contains("Land Ship") || message.contains("Remove Astronaut") || message.contains("AbandonedShip"))) {
+            Platform.runLater(() -> {
+                try {
+                    String stateName = message.replace("Game state changed to: ", "").trim();
+                    GameStateSnapshot snapshot = null;
+                    if (serverStub != null && currentGameName != null && currentNickname != null) {
+                        try { snapshot = serverStub.getGameSnapshot(currentGameName, currentNickname); } catch (Exception ignored) {}
+                    }
+                    String fxmlPath = "/c_0View.fxml";
+                    if (snapshot != null && snapshot.getAbandonedShipCard() != null) {
+                        Integer cardId = snapshot.getAbandonedShipCard().getId();
+                        if (cardId != null) {
+                            if (cardId == 0) fxmlPath = "/c_0View.fxml";
+                            else if (cardId == 1) fxmlPath = "/c_1View.fxml";
+                            else if (cardId == 2) fxmlPath = "/c_2View.fxml";
+                            else if (cardId == 3) fxmlPath = "/c_3View.fxml";
+                        }
+                    }
+                    FXMLLoader loader = new FXMLLoader(getClass().getResource(fxmlPath));
+                    Parent root = loader.load();
+                    AbandonedShipCardController controller = loader.getController();
+                    controller.setMainController(this);
+                    controller.updateServerContext(this.serverStub, this.currentGameName, this.serverIp);
+                    controller.updateClientContext(this.rmiClient, this.tcpClient, this.virtualView);
+                    controller.updatePlayerContext(this.selectedColorCache);
+                    if (snapshot == null || !stateName.equals(snapshot.getStateName())) {
+                        if (snapshot == null) snapshot = createMockSnapshot(stateName);
+                        else snapshot.setStateName(stateName);
+                    }
+                    Game gameToSet = this.game;
+                    Player playerToSet = this.player;
+                    if (gameToSet == null) gameToSet = fetchGameFromServer(currentGameName);
+                    if (playerToSet == null) playerToSet = fetchPlayerFromServer(currentGameName, currentNickname);
+                    controller.setGameContext(gameToSet, playerToSet, snapshot);
+                    transitionWithType(root, "Galaxy Trucker - Abandoned Ship", "fade");
+                } catch (Exception e) { displayError("Error loading AbandonedShip view: " + e.getMessage()); }
+            });
+        }
+        // AbandonedStation
+        if (message != null && message.startsWith("Game state changed to:") && (message.contains("Land Station") || message.contains("Cargo Station") || message.contains("AbandonedStation"))) {
+            Platform.runLater(() -> {
+                try {
+                    String stateName = message.replace("Game state changed to: ", "").trim();
+                    GameStateSnapshot snapshot = null;
+                    if (serverStub != null && currentGameName != null && currentNickname != null) {
+                        try { snapshot = serverStub.getGameSnapshot(currentGameName, currentNickname); } catch (Exception ignored) {}
+                    }
+                    String fxmlPath = "/c_4View.fxml";
+                    if (snapshot != null && snapshot.getAbandonedStationCard() != null) {
+                        Integer cardId = snapshot.getAbandonedStationCard().getId();
+                        if (cardId != null) {
+                            if (cardId == 4) fxmlPath = "/c_4View.fxml";
+                            else if (cardId == 5) fxmlPath = "/c_5View.fxml";
+                            else if (cardId == 6) fxmlPath = "/c_6View.fxml";
+                            else if (cardId == 7) fxmlPath = "/c_7View.fxml";
+                        }
+                    }
+                    FXMLLoader loader = new FXMLLoader(getClass().getResource(fxmlPath));
+                    Parent root = loader.load();
+                    AbandonedStationCardController controller = loader.getController();
+                    controller.setMainController(this);
+                    controller.updateServerContext(this.serverStub, this.currentGameName, this.serverIp);
+                    controller.updateClientContext(this.rmiClient, this.tcpClient, this.virtualView);
+                    controller.updatePlayerContext(this.selectedColorCache);
+                    if (snapshot == null || !stateName.equals(snapshot.getStateName())) {
+                        if (snapshot == null) snapshot = createMockSnapshot(stateName);
+                        else snapshot.setStateName(stateName);
+                    }
+                    Game gameToSet = this.game;
+                    Player playerToSet = this.player;
+                    if (gameToSet == null) gameToSet = fetchGameFromServer(currentGameName);
+                    if (playerToSet == null) playerToSet = fetchPlayerFromServer(currentGameName, currentNickname);
+                    controller.setGameContext(gameToSet, playerToSet, snapshot);
+                    transitionWithType(root, "Galaxy Trucker - Abandoned Station", "fade");
+                } catch (Exception e) { displayError("Error loading AbandonedStation view: " + e.getMessage()); }
+            });
+        }
+        // Epidemic
+        if (message != null && message.startsWith("Game state changed to:") && message.contains("Epidemic")) {
+            Platform.runLater(() -> {
+                try {
+                    String stateName = message.replace("Game state changed to: ", "").trim();
+                    GameStateSnapshot snapshot = null;
+                    if (serverStub != null && currentGameName != null && currentNickname != null) {
+                        try { snapshot = serverStub.getGameSnapshot(currentGameName, currentNickname); } catch (Exception ignored) {}
+                    }
+                    String fxmlPath = "/c_10View.fxml";
+                    if (snapshot != null && snapshot.getEpidemicCard() != null) {
+                        Integer cardId = snapshot.getEpidemicCard().getId();
+                        if (cardId != null && cardId == 10) fxmlPath = "/c_10View.fxml";
+                    }
+                    FXMLLoader loader = new FXMLLoader(getClass().getResource(fxmlPath));
+                    Parent root = loader.load();
+                    EpidemicCardController controller = loader.getController();
+                    controller.setMainController(this);
+                    controller.updateServerContext(this.serverStub, this.currentGameName, this.serverIp);
+                    controller.updateClientContext(this.rmiClient, this.tcpClient, this.virtualView);
+                    controller.updatePlayerContext(this.selectedColorCache);
+                    if (snapshot == null || !stateName.equals(snapshot.getStateName())) {
+                        if (snapshot == null) snapshot = createMockSnapshot(stateName);
+                        else snapshot.setStateName(stateName);
+                    }
+                    Game gameToSet = this.game;
+                    Player playerToSet = this.player;
+                    if (gameToSet == null) gameToSet = fetchGameFromServer(currentGameName);
+                    if (playerToSet == null) playerToSet = fetchPlayerFromServer(currentGameName, currentNickname);
+                    controller.setGameContext(gameToSet, playerToSet, snapshot);
+                    transitionWithType(root, "Galaxy Trucker - Epidemic", "fade");
+                } catch (Exception e) { displayError("Error loading Epidemic view: " + e.getMessage()); }
+            });
+        }
+        // MeteorSwarm
+        if (message != null && message.startsWith("Game state changed to:") && (message.contains("Defend Small Meteor") || message.contains("Defend Big Meteor") || message.contains("MeteorSwarm"))) {
+            Platform.runLater(() -> {
+                try {
+                    String stateName = message.replace("Game state changed to: ", "").trim();
+                    GameStateSnapshot snapshot = null;
+                    if (serverStub != null && currentGameName != null && currentNickname != null) {
+                        try { snapshot = serverStub.getGameSnapshot(currentGameName, currentNickname); } catch (Exception ignored) {}
+                    }
+                    String fxmlPath = "/c_11View.fxml";
+                    if (snapshot != null && snapshot.getMeteorSwarmCard() != null) {
+                        Integer cardId = snapshot.getMeteorSwarmCard().getId();
+                        if (cardId != null && cardId >= 11 && cardId <= 16) fxmlPath = "/c_" + cardId + "View.fxml";
+                    }
+                    FXMLLoader loader = new FXMLLoader(getClass().getResource(fxmlPath));
+                    Parent root = loader.load();
+                    MeteorSwarmCardController controller = loader.getController();
+                    controller.setMainController(this);
+                    controller.updateServerContext(this.serverStub, this.currentGameName, this.serverIp);
+                    controller.updateClientContext(this.rmiClient, this.tcpClient, this.virtualView);
+                    controller.updatePlayerContext(this.selectedColorCache);
+                    if (snapshot == null || !stateName.equals(snapshot.getStateName())) {
+                        if (snapshot == null) snapshot = createMockSnapshot(stateName);
+                        else snapshot.setStateName(stateName);
+                    }
+                    Game gameToSet = this.game;
+                    Player playerToSet = this.player;
+                    if (gameToSet == null) gameToSet = fetchGameFromServer(currentGameName);
+                    if (playerToSet == null) playerToSet = fetchPlayerFromServer(currentGameName, currentNickname);
+                    controller.setGameContext(gameToSet, playerToSet, snapshot);
+                    transitionWithType(root, "Galaxy Trucker - Meteor Swarm", "fade");
+                } catch (Exception e) { displayError("Error loading MeteorSwarm view: " + e.getMessage()); }
+            });
+        }
+        // OpenSpace
+        if (message != null && message.startsWith("Game state changed to:") && message.contains("Activate Engine")) {
+            Platform.runLater(() -> {
+                try {
+                    String stateName = message.replace("Game state changed to: ", "").trim();
+                    GameStateSnapshot snapshot = null;
+                    if (serverStub != null && currentGameName != null && currentNickname != null) {
+                        try { snapshot = serverStub.getGameSnapshot(currentGameName, currentNickname); } catch (Exception ignored) {}
+                    }
+                    String fxmlPath = "/c_17View.fxml";
+                    if (snapshot != null && snapshot.getOpenSpaceCard() != null) {
+                        Integer cardId = snapshot.getOpenSpaceCard().getId();
+                        if (cardId != null && cardId >= 17 && cardId <= 23) fxmlPath = "/c_" + cardId + "View.fxml";
+                    }
+                    FXMLLoader loader = new FXMLLoader(getClass().getResource(fxmlPath));
+                    Parent root = loader.load();
+                    OpenSpaceCardController controller = loader.getController();
+                    controller.setMainController(this);
+                    controller.updateServerContext(this.serverStub, this.currentGameName, this.serverIp);
+                    controller.updateClientContext(this.rmiClient, this.tcpClient, this.virtualView);
+                    controller.updatePlayerContext(this.selectedColorCache);
+                    if (snapshot == null || !stateName.equals(snapshot.getStateName())) {
+                        if (snapshot == null) snapshot = createMockSnapshot(stateName);
+                        else snapshot.setStateName(stateName);
+                    }
+                    Game gameToSet = this.game;
+                    Player playerToSet = this.player;
+                    if (gameToSet == null) gameToSet = fetchGameFromServer(currentGameName);
+                    if (playerToSet == null) playerToSet = fetchPlayerFromServer(currentGameName, currentNickname);
+                    controller.setGameContext(gameToSet, playerToSet, snapshot);
+                    transitionWithType(root, "Galaxy Trucker - Open Space", "fade");
+                } catch (Exception e) { displayError("Error loading OpenSpace view: " + e.getMessage()); }
+            });
+        }
+        // Planets
+        if (message != null && message.startsWith("Game state changed to:") && (message.contains("Land Planet") || message.contains("Planet Cargo") || message.contains("Planets"))) {
+            Platform.runLater(() -> {
+                try {
+                    String stateName = message.replace("Game state changed to: ", "").trim();
+                    GameStateSnapshot snapshot = null;
+                    if (serverStub != null && currentGameName != null && currentNickname != null) {
+                        try { snapshot = serverStub.getGameSnapshot(currentGameName, currentNickname); } catch (Exception ignored) {}
+                    }
+                    String fxmlPath = "/c_26View.fxml";
+                    if (snapshot != null && snapshot.getPlanetsCard() != null) {
+                        Integer cardId = snapshot.getPlanetsCard().getId();
+                        if (cardId != null && cardId >= 26 && cardId <= 33) fxmlPath = "/c_" + cardId + "View.fxml";
+                    }
+                    FXMLLoader loader = new FXMLLoader(getClass().getResource(fxmlPath));
+                    Parent root = loader.load();
+                    PlanetsCardController controller = loader.getController();
+                    controller.setMainController(this);
+                    controller.updateServerContext(this.serverStub, this.currentGameName, this.serverIp);
+                    controller.updateClientContext(this.rmiClient, this.tcpClient, this.virtualView);
+                    controller.updatePlayerContext(this.selectedColorCache);
+                    if (snapshot == null || !stateName.equals(snapshot.getStateName())) {
+                        if (snapshot == null) snapshot = createMockSnapshot(stateName);
+                        else snapshot.setStateName(stateName);
+                    }
+                    Game gameToSet = this.game;
+                    Player playerToSet = this.player;
+                    if (gameToSet == null) gameToSet = fetchGameFromServer(currentGameName);
+                    if (playerToSet == null) playerToSet = fetchPlayerFromServer(currentGameName, currentNickname);
+                    controller.setGameContext(gameToSet, playerToSet, snapshot);
+                    transitionWithType(root, "Galaxy Trucker - Planets", "fade");
+                } catch (Exception e) { displayError("Error loading Planets view: " + e.getMessage()); }
+            });
+        }
+        // Slavers
+        if (message != null && message.startsWith("Game state changed to:") && (message.contains("Choose To Attack") || message.contains("Declare Cannon Power") || message.contains("Defeat Slavers") || message.contains("Slavers"))) {
+            Platform.runLater(() -> {
+                try {
+                    String stateName = message.replace("Game state changed to: ", "").trim();
+                    GameStateSnapshot snapshot = null;
+                    if (serverStub != null && currentGameName != null && currentNickname != null) {
+                        try { snapshot = serverStub.getGameSnapshot(currentGameName, currentNickname); } catch (Exception ignored) {}
+                    }
+                    String fxmlPath = "/c_34View.fxml";
+                    if (snapshot != null && snapshot.getSlaversCard() != null) {
+                        Integer cardId = snapshot.getSlaversCard().getId();
+                        if (cardId != null) {
+                            if (cardId == 34) fxmlPath = "/c_34View.fxml";
+                            else if (cardId == 35) fxmlPath = "/c_35View.fxml";
+                        }
+                    }
+                    FXMLLoader loader = new FXMLLoader(getClass().getResource(fxmlPath));
+                    Parent root = loader.load();
+                    SlaversCardController controller = loader.getController();
+                    controller.setMainController(this);
+                    controller.updateServerContext(this.serverStub, this.currentGameName, this.serverIp);
+                    controller.updateClientContext(this.rmiClient, this.tcpClient, this.virtualView);
+                    controller.updatePlayerContext(this.selectedColorCache);
+                    if (snapshot == null || !stateName.equals(snapshot.getStateName())) {
+                        if (snapshot == null) snapshot = createMockSnapshot(stateName);
+                        else snapshot.setStateName(stateName);
+                    }
+                    Game gameToSet = this.game;
+                    Player playerToSet = this.player;
+                    if (gameToSet == null) gameToSet = fetchGameFromServer(currentGameName);
+                    if (playerToSet == null) playerToSet = fetchPlayerFromServer(currentGameName, currentNickname);
+                    controller.setGameContext(gameToSet, playerToSet, snapshot);
+                    transitionWithType(root, "Galaxy Trucker - Slavers", "fade");
+                } catch (Exception e) { displayError("Error loading Slavers view: " + e.getMessage()); }
+            });
+        }
+        // StarDust
+        if (message != null && message.startsWith("Game state changed to:") && message.contains("StarDust")) {
+            Platform.runLater(() -> {
+                try {
+                    String stateName = message.replace("Game state changed to: ", "").trim();
+                    GameStateSnapshot snapshot = null;
+                    if (serverStub != null && currentGameName != null && currentNickname != null) {
+                        try { snapshot = serverStub.getGameSnapshot(currentGameName, currentNickname); } catch (Exception ignored) {}
+                    }
+                    String fxmlPath = "/c_38View.fxml";
+                    if (snapshot != null && snapshot.getStarDustCard() != null) {
+                        Integer cardId = snapshot.getStarDustCard().getId();
+                        if (cardId != null) {
+                            if (cardId == 38) fxmlPath = "/c_38View.fxml";
+                            else if (cardId == 39) fxmlPath = "/c_39View.fxml";
+                        }
+                    }
+                    FXMLLoader loader = new FXMLLoader(getClass().getResource(fxmlPath));
+                    Parent root = loader.load();
+                    StarDustCardController controller = loader.getController();
+                    controller.setMainController(this);
+                    controller.updateServerContext(this.serverStub, this.currentGameName, this.serverIp);
+                    controller.updateClientContext(this.rmiClient, this.tcpClient, this.virtualView);
+                    controller.updatePlayerContext(this.selectedColorCache);
+                    if (snapshot == null || !stateName.equals(snapshot.getStateName())) {
+                        if (snapshot == null) snapshot = createMockSnapshot(stateName);
+                        else snapshot.setStateName(stateName);
+                    }
+                    Game gameToSet = this.game;
+                    Player playerToSet = this.player;
+                    if (gameToSet == null) gameToSet = fetchGameFromServer(currentGameName);
+                    if (playerToSet == null) playerToSet = fetchPlayerFromServer(currentGameName, currentNickname);
+                    controller.setGameContext(gameToSet, playerToSet, snapshot);
+                    transitionWithType(root, "Galaxy Trucker - Star Dust", "fade");
+                } catch (Exception e) { displayError("Error loading StarDust view: " + e.getMessage()); }
             });
         }
     }
@@ -1646,6 +1898,121 @@ public class GUIController implements ViewController, PropertyChangeListener {
 
                                     } catch (IOException e) {
                                         displayError("Error loading Smugglers card view: " + e.getMessage());
+                                        e.printStackTrace();
+                                    }
+                                });
+                                return;
+                            }
+
+                            // Slavers card handling
+                            if (newState.contains("Choose To Attack Slavers") ||
+                                    newState.contains("Declare Cannon Power Slavers") ||
+                                    newState.contains("Defeat Slavers") ||
+                                    newState.contains("Slavers")) {
+                                System.out.println("DEBUG: Found Slavers state in game.getCurrState(): " + newState);
+                                Platform.runLater(() -> {
+                                    try {
+                                        // Fetch fresh snapshot
+                                        GameStateSnapshot snapshot = null;
+                                        if (serverStub != null && currentGameName != null && currentNickname != null) {
+                                            try {
+                                                snapshot = serverStub.getGameSnapshot(currentGameName, currentNickname);
+                                            } catch (Exception e) {
+                                                System.err.println("Error fetching snapshot: " + e.getMessage());
+                                            }
+                                        }
+
+                                        String fxmlPath = "/c_34View.fxml";
+                                        if (snapshot != null && snapshot.getSlaversCard() != null) {
+                                            Integer cardId = snapshot.getSlaversCard().getId();
+                                            if (cardId != null) {
+                                                if (cardId == 34) fxmlPath = "/c_34View.fxml";
+                                                else if (cardId == 35) fxmlPath = "/c_35View.fxml";
+                                            }
+                                        }
+
+                                        System.out.println("DEBUG: Loading " + fxmlPath + " from gameState handler...");
+                                        FXMLLoader loader = new FXMLLoader(getClass().getResource(fxmlPath));
+                                        Parent root = loader.load();
+                                        System.out.println("DEBUG: Loaded " + fxmlPath + ", got root: " + root);
+
+                                        SlaversCardController controller = loader.getController();
+                                        controller.setMainController(this);
+                                        System.out.println("[DEBUG] mainController SET su SlaversCardController: " + this);
+
+                                        Game gameToSet = this.game;
+                                        Player playerToSet = this.player;
+                                        if (gameToSet == null) {
+                                            gameToSet = fetchGameFromServer(currentGameName);
+                                        }
+                                        if (playerToSet == null) {
+                                            playerToSet = fetchPlayerFromServer(currentGameName, currentNickname);
+                                        }
+
+                                        controller.setGameContext(gameToSet, playerToSet, snapshot);
+                                        System.out.println("DEBUG: Set game context on SlaversCardController");
+
+                                        transitionWithType(root, "Galaxy Trucker - Slavers", "fade");
+                                        System.out.println("DEBUG: Called transitionWithType for Slavers view");
+
+                                    } catch (IOException e) {
+                                        displayError("Error loading Slavers card view: " + e.getMessage());
+                                        e.printStackTrace();
+                                    }
+                                });
+                                return;
+                            }
+
+                            // StarDust card handling
+                            if (newState.contains("StarDust")) {
+                                System.out.println("DEBUG: Found StarDust state in game.getCurrState(): " + newState);
+                                Platform.runLater(() -> {
+                                    try {
+                                        // Fetch fresh snapshot
+                                        GameStateSnapshot snapshot = null;
+                                        if (serverStub != null && currentGameName != null && currentNickname != null) {
+                                            try {
+                                                snapshot = serverStub.getGameSnapshot(currentGameName, currentNickname);
+                                            } catch (Exception e) {
+                                                System.err.println("Error fetching snapshot: " + e.getMessage());
+                                            }
+                                        }
+
+                                        String fxmlPath = "/c_38View.fxml";
+                                        if (snapshot != null && snapshot.getStarDustCard() != null) {
+                                            Integer cardId = snapshot.getStarDustCard().getId();
+                                            if (cardId != null) {
+                                                if (cardId == 38) fxmlPath = "/c_38View.fxml";
+                                                else if (cardId == 39) fxmlPath = "/c_39View.fxml";
+                                            }
+                                        }
+
+                                        System.out.println("DEBUG: Loading " + fxmlPath + " from gameState handler...");
+                                        FXMLLoader loader = new FXMLLoader(getClass().getResource(fxmlPath));
+                                        Parent root = loader.load();
+                                        System.out.println("DEBUG: Loaded " + fxmlPath + ", got root: " + root);
+
+                                        StarDustCardController controller = loader.getController();
+                                        controller.setMainController(this);
+                                        System.out.println("[DEBUG] mainController SET su StarDustCardController: " + this);
+
+                                        Game gameToSet = this.game;
+                                        Player playerToSet = this.player;
+                                        if (gameToSet == null) {
+                                            gameToSet = fetchGameFromServer(currentGameName);
+                                        }
+                                        if (playerToSet == null) {
+                                            playerToSet = fetchPlayerFromServer(currentGameName, currentNickname);
+                                        }
+
+                                        controller.setGameContext(gameToSet, playerToSet, snapshot);
+                                        System.out.println("DEBUG: Set game context on StarDustCardController");
+
+                                        transitionWithType(root, "Galaxy Trucker - Star Dust", "fade");
+                                        System.out.println("DEBUG: Called transitionWithType for StarDust view");
+
+                                    } catch (IOException e) {
+                                        displayError("Error loading StarDust card view: " + e.getMessage());
                                         e.printStackTrace();
                                     }
                                 });

@@ -1,26 +1,39 @@
 package org.example.States;
 
+import java.awt.Color;
+import java.beans.PropertyChangeSupport;
+import java.util.ArrayList;
+import java.util.List;
+
 import org.example.AdventureCard.AdventureCard;
 import org.example.AdventureCard.StarDust;
-import org.example.Components.*;
+import org.example.Components.BatteryComponent;
+import org.example.Components.Cabine;
+import org.example.Components.CargoHold;
+import org.example.Components.DoubleCannon;
+import org.example.Components.DoubleEngine;
 import org.example.Game;
 import org.example.GameState;
 import org.example.Network.DTO.AdventureCardDataFactory;
 import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Player;
 
-import java.awt.*;
-import java.util.ArrayList;
-import java.util.List;
-
 public class StarDustState extends GameState {
     List<Player> readyPlayers = new ArrayList<>();
     private final StarDust card;
+    protected PropertyChangeSupport support = new PropertyChangeSupport(this);
 
     public StarDustState(Game game, StarDust card) {
         super(game);
         this.card = card;
         readyPlayers = new ArrayList<>();
+        
+        System.out.println("DEBUG: StarDustState constructor called");
+        support.firePropertyChange("gameState", null, this);
+    }
+
+    public PropertyChangeSupport getSupport() {
+        return support;
     }
 
     public StarDust getCard() {
@@ -37,6 +50,9 @@ public class StarDustState extends GameState {
         if (readyPlayers.contains(player)) {
             throw new IllegalStateException("You're already ready!");
         }
+
+        System.out.println("DEBUG: StarDustState.ready() called by " + player.getNickname());
+        support.firePropertyChange("gameState", null, this);
 
         game.processPlayerAction(player.getNickname(), "ready", () -> {
             readyPlayers.add(player);
