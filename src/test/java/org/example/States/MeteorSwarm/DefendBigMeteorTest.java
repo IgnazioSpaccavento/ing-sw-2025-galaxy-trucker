@@ -319,7 +319,6 @@ public class DefendBigMeteorTest {
         state.activate(player1, battery);
         ship.putComponent(4, 4, battery);
         player1.setShip(ship);
-        state.pass(player1);
         assertEquals(2, state.getDefended().getFirst());
     }
 
