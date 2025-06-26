@@ -354,10 +354,10 @@ public class DefendSmallMeteorTUIView implements StateTUIView {
 
     public String renderAvailableCommands() {
         return """
-                throw dices                 - Throw the dices
+                throw dices                 - Throw the dices (only the leader)
                 choose part ship <index>    - Choose which ship part to lose
                 activate <row> <col>        - Use shield using battery component at: (row, col)
-                pass                        - Take meteor damage instead of using shield
+                pass                        - Decide to not use shield and get ready to continue
                 ready                       - Confirm you're ready to continue
                 quit                        - Exit the game
                 """;

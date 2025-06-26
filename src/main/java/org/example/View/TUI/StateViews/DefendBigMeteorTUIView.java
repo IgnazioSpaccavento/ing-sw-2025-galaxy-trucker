@@ -235,7 +235,6 @@ public class DefendBigMeteorTUIView implements StateTUIView {
         int partsX = Math.max(0, (bufferWidth - getVisualWidth(partsInfo)) / 2);
         buffer.writeString(partsX, currentY++, partsInfo, TUIRenderer.COLOR_BRIGHT_CYAN);
         currentY++;
-        // Colori per le parti
         String[] partColors = {
                 TUIRenderer.COLOR_BRIGHT_RED,
                 TUIRenderer.COLOR_BRIGHT_GREEN,
@@ -244,11 +243,9 @@ public class DefendBigMeteorTUIView implements StateTUIView {
                 TUIRenderer.COLOR_BRIGHT_YELLOW,
                 TUIRenderer.COLOR_BRIGHT_CYAN
         };
-        // Renderizza la nave estesa con le parti evidenziate, centrata
         String shipTitle = "🚀 Your Ship with highlighted parts:";
         int shipTitleX = Math.max(0, (bufferWidth - getVisualWidth(shipTitle)) / 2);
         buffer.writeString(shipTitleX, currentY++, shipTitle, TUIRenderer.COLOR_BRIGHT_BLUE);
-        // Ottieni la nave del giocatore
         Ship playerShip = player.getShip();
         if (playerShip == null) {
             buffer.writeString(4, currentY++, "❌ Ship not available", TUIRenderer.COLOR_RED);
@@ -259,7 +256,6 @@ public class DefendBigMeteorTUIView implements StateTUIView {
             buffer.writeString(4, currentY++, "❌ Ship matrix not available", TUIRenderer.COLOR_RED);
             return;
         }
-        // Mappa delle posizioni alle parti
         Map<String, Integer> positionToPartMap = new HashMap<>();
         for (int partIndex = 0; partIndex < parts.size(); partIndex++) {
             List<List<Integer>> part = parts.get(partIndex);
@@ -270,7 +266,6 @@ public class DefendBigMeteorTUIView implements StateTUIView {
                 }
             }
         }
-        // Renderizza la nave centrata
         ShipTUIView shipTUIView = new ShipTUIView(player.getShip());
         String[] fullShipLines = shipTUIView.renderShip().split("\n");
         int naveMaxWidth = 0;
@@ -369,11 +364,11 @@ public class DefendBigMeteorTUIView implements StateTUIView {
     @Override
     public String renderAvailableCommands() {
         return """
-                throw dices                  - Throw the dices
-                activate <row> <col>         - Use battery for double cannon defense
+                throw dices                  - Throw the dices (only the leader can)
+                activate <row> <col>         - Use battery in position <row> <col> for double cannon defense
                 choose part ship <index>     - Choose ship part to keep
-                pass                         - Skip
-                ready                        - Finish
+                pass                         - Decide to not use cannon and get ready to continue
+                ready                        - Confirm you're ready to continue
                 quit                         - Exit the game
                 """;
     }
