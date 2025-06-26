@@ -19,10 +19,9 @@ import org.example.View.TUI.TUIScreenBuffer;
 
 public class PlanetCargoTUIView implements StateTUIView {
     private GameStateSnapshot gameSnapshot;
-    private Planets card;
-    
+
     public PlanetCargoTUIView() {
-        // Costruttore senza parametri
+        this.gameSnapshot = null;
     }
 
     public void setGameSnapshot(GameStateSnapshot gameSnapshot) {
@@ -41,56 +40,53 @@ public class PlanetCargoTUIView implements StateTUIView {
         int maxY = startY + maxHeight - 5;
         int screenWidth = buffer.getWidth();
 
-        // Left
-        int leftCol = startX;
         int y = currentY;
-        buffer.writeString(leftCol, y++, getStateTitle(), TUIRenderer.COLOR_BRIGHT_YELLOW);
+        buffer.writeString(startX, y++, getStateTitle(), TUIRenderer.COLOR_BRIGHT_YELLOW);
         y++;
 
-        buffer.writeString(leftCol, y++, player.getNickname() + "'s Ship (You)", TUIRenderer.COLOR_BRIGHT_GREEN);
+        buffer.writeString(startX, y++, player.getNickname() + "'s Ship (You)", TUIRenderer.COLOR_BRIGHT_GREEN);
         ShipTUIView playerShipView = new ShipTUIView(player.getShip());
         String[] playerShipArt = playerShipView.renderShip().split("\\r?\\n");
         for (String line : playerShipArt) {
             if (y >= maxY) break;
-            buffer.writeString(leftCol, y++, line, TUIRenderer.COLOR_WHITE);
+            buffer.writeString(startX, y++, line, TUIRenderer.COLOR_WHITE);
         }
         y++;
 
-        buffer.writeString(leftCol, y++, "--- Enemy Ships ---", TUIRenderer.COLOR_BRIGHT_RED);
+        buffer.writeString(startX, y++, "--- Enemy Ships ---", TUIRenderer.COLOR_BRIGHT_RED);
         if (gameSnapshot.getAllPlayersData() != null) {
             for (Map.Entry<String, PlayerShipData> entry : gameSnapshot.getAllPlayersData().entrySet()) {
                 String nickname = entry.getKey();
                 PlayerShipData playerData = entry.getValue();
                 
-                // Non mostrare la nave del giocatore corrente
                 if (nickname.equals(player.getNickname())) {
                     continue;
                 }
                 
                 if (y >= maxY) break;
-                buffer.writeString(leftCol, y++, nickname + "'s Ship", TUIRenderer.COLOR_YELLOW);
-                renderCompactEnemyShipFromData(buffer, leftCol, y, maxY, nickname, playerData);
-                y += 4; // Spazio per la nave nemica
+                buffer.writeString(startX, y++, nickname + "'s Ship", TUIRenderer.COLOR_YELLOW);
+                renderCompactEnemyShipFromData(buffer, startX, y, maxY, nickname, playerData);
+                y += 4;
             }
         }
 
-        buffer.writeString(leftCol, y++, "--- Ship Details ---", TUIRenderer.COLOR_BRIGHT_CYAN);
+        buffer.writeString(startX, y++, "--- Ship Details ---", TUIRenderer.COLOR_BRIGHT_CYAN);
         String[] details = playerShipView.renderCompactShipDetails().split("\\r?\\n");
         for (String line : details) {
             if (y >= maxY) break;
-            buffer.writeString(leftCol, y++, line, TUIRenderer.COLOR_WHITE);
+            buffer.writeString(startX, y++, line, TUIRenderer.COLOR_WHITE);
         }
 
-        // Colonna destra
         int rightCol = screenWidth / 2 + 2;
         int ry = startY + 1;
 
+        int cardHeight;
         if (gameSnapshot.getPlanetsCard() != null) {
-            renderCardFromSnapshot(buffer, rightCol, ry, maxY);
-            ry += 12;
+            cardHeight = renderCardFromSnapshot(buffer, rightCol, ry, maxY);
+            ry += cardHeight;
         }
+        ry += 3;
 
-        // Available commands:
         buffer.writeString(rightCol, ry++, "💡 Available Commands:", TUIRenderer.COLOR_BRIGHT_CYAN);
         String[] commands = renderAvailableCommands().split("\\r?\\n");
         for (String command : commands) {
@@ -107,7 +103,6 @@ public class PlanetCargoTUIView implements StateTUIView {
         }
         renderAvailableCargos(buffer, rightCol, ry);
 
-        // Render game board and color legend using the dedicated class
         CircularGameBoardTUIView.renderGameBoard(buffer, gameSnapshot, screenWidth, maxY);
         CircularGameBoardTUIView.renderColorLegend(buffer, gameSnapshot, screenWidth, maxY);
     }
@@ -138,12 +133,12 @@ public class PlanetCargoTUIView implements StateTUIView {
         return "🌍 Manage your cargo! Ready players: " + readyCount + "/" + totalPlayers;
     }
 
-    private void renderCardFromSnapshot(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY) {
+    private int renderCardFromSnapshot(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY) {
         AdventureCardData cardData = gameSnapshot.getPlanetsCard();
         if (cardData != null && "Planets".equals(cardData.getCardType())) {
             List<HashMap<Color, Integer>> cargoList = new ArrayList<>();
             if (cardData.getCargoForPlanet() != null) {
-                for (java.util.Map<Color, Integer> map : cardData.getCargoForPlanet()) {
+                for (Map<Color, Integer> map : cardData.getCargoForPlanet()) {
                     cargoList.add(new HashMap<>(map));
                 }
             }
@@ -162,7 +157,9 @@ public class PlanetCargoTUIView implements StateTUIView {
                 buffer.writeString(cardStartX, cardStartY + i, cardLines[i], TUIRenderer.COLOR_WHITE);
                 linesRendered++;
             }
+            return linesRendered;
         }
+        return 0;
     }
 
     private void renderAvailableCargos(TUIScreenBuffer buffer, int currX, int currY) {

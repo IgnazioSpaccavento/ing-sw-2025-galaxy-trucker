@@ -178,7 +178,6 @@ public class BigCannonFireState extends PiratesState {
             }
         } catch (Exception e) {
             System.err.println("Errore durante il popolamento dello snapshot: " + e.getMessage());
-            e.printStackTrace();
         }
     }
     

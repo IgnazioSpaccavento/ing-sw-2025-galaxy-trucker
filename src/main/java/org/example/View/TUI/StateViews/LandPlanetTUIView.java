@@ -19,7 +19,6 @@ import org.example.View.TUI.TUIScreenBuffer;
 
 public class LandPlanetTUIView implements StateTUIView {
     private GameStateSnapshot gameSnapshot;
-    private Planets card;
 
     public LandPlanetTUIView() {
         this.gameSnapshot = null;
@@ -41,55 +40,54 @@ public class LandPlanetTUIView implements StateTUIView {
         int maxY = startY + maxHeight - 5;
         int screenWidth = buffer.getWidth();
 
-        int leftCol = startX;
         int y = currentY;
-        buffer.writeString(leftCol, y++, getStateTitle(), TUIRenderer.COLOR_BRIGHT_YELLOW);
+        buffer.writeString(startX, y++, getStateTitle(), TUIRenderer.COLOR_BRIGHT_YELLOW);
         y++;
 
-        buffer.writeString(leftCol, y++, player.getNickname() + "'s Ship (You)", TUIRenderer.COLOR_BRIGHT_GREEN);
+        buffer.writeString(startX, y++, player.getNickname() + "'s Ship (You)", TUIRenderer.COLOR_BRIGHT_GREEN);
         ShipTUIView playerShipView = new ShipTUIView(player.getShip());
         String[] playerShipArt = playerShipView.renderShip().split("\\r?\\n");
         for (String line : playerShipArt) {
             if (y >= maxY) break;
-            buffer.writeString(leftCol, y++, line, TUIRenderer.COLOR_WHITE);
+            buffer.writeString(startX, y++, line, TUIRenderer.COLOR_WHITE);
         }
         y++;
 
-        buffer.writeString(leftCol, y++, "--- Enemy Ships ---", TUIRenderer.COLOR_BRIGHT_RED);
+        buffer.writeString(startX, y++, "--- Enemy Ships ---", TUIRenderer.COLOR_BRIGHT_RED);
         if (gameSnapshot.getAllPlayersData() != null) {
             for (Map.Entry<String, PlayerShipData> entry : gameSnapshot.getAllPlayersData().entrySet()) {
                 String enemyNickname = entry.getKey();
                 if (!enemyNickname.equals(player.getNickname())) {
                     if (y >= maxY) break;
-                    buffer.writeString(leftCol, y++, enemyNickname + "'s Ship", TUIRenderer.COLOR_YELLOW);
+                    buffer.writeString(startX, y++, enemyNickname + "'s Ship", TUIRenderer.COLOR_YELLOW);
                     String compactInfo = renderCompactEnemyShipFromData(entry.getValue());
                     String[] compactLines = compactInfo.split("\\r?\\n");
                     for (String line : compactLines) {
                         if (y >= maxY) break;
-                        buffer.writeString(leftCol, y++, line, TUIRenderer.COLOR_WHITE);
+                        buffer.writeString(startX, y++, line, TUIRenderer.COLOR_WHITE);
                     }
                     y++;
                 }
             }
         }
 
-        buffer.writeString(leftCol, y++, "--- Ship Details ---", TUIRenderer.COLOR_BRIGHT_CYAN);
+        buffer.writeString(startX, y++, "--- Ship Details ---", TUIRenderer.COLOR_BRIGHT_CYAN);
         String[] details = playerShipView.renderCompactShipDetails().split("\\r?\\n");
         for (String line : details) {
             if (y >= maxY) break;
-            buffer.writeString(leftCol, y++, line, TUIRenderer.COLOR_WHITE);
+            buffer.writeString(startX, y++, line, TUIRenderer.COLOR_WHITE);
         }
 
-        // Right
         int rightCol = screenWidth / 2 + 2;
         int ry = startY + 1;
 
+        int cardHeight;
         if (gameSnapshot != null && gameSnapshot.getPlanetsCard() != null) {
-            renderCardFromSnapshot(buffer, rightCol, ry, maxY);
-            ry += 12;
+            cardHeight = renderCardFromSnapshot(buffer, rightCol, ry, maxY);
+            ry += cardHeight;
         }
+        ry += 3;
 
-        // Available commands:
         buffer.writeString(rightCol, ry++, "💡 Available Commands:", TUIRenderer.COLOR_BRIGHT_CYAN);
         String[] commands = renderAvailableCommands().split("\\r?\\n");
         for (String command : commands) {
@@ -103,22 +101,18 @@ public class LandPlanetTUIView implements StateTUIView {
             String statusMsg = getPlanetSelectionStatusMessage(player);
             if (!statusMsg.isEmpty()) {
                 buffer.writeString(rightCol, ry++, statusMsg, TUIRenderer.COLOR_BRIGHT_CYAN);
-                ry++;
             }
         }
 
-        // Render game board and color legend using the dedicated class
         CircularGameBoardTUIView.renderGameBoard(buffer, gameSnapshot, screenWidth, maxY);
         CircularGameBoardTUIView.renderColorLegend(buffer, gameSnapshot, screenWidth, maxY);
     }
 
     private String renderCompactEnemyShipFromData(PlayerShipData playerData) {
-        StringBuilder sb = new StringBuilder();
-        sb.append("  Color: ").append(playerData.getPlayerColor()).append("\n");
-        sb.append("  Credit: ").append(playerData.getCredit()).append("\n");
-        sb.append("  Astronauts: ").append(playerData.getNumAstronaut()).append("\n");
-        sb.append("  Connectors: ").append(playerData.getExposedConnectors());
-        return sb.toString();
+        return "  Color: " + playerData.getPlayerColor() + "\n" +
+                "  Credit: " + playerData.getCredit() + "\n" +
+                "  Astronauts: " + playerData.getNumAstronaut() + "\n" +
+                "  Connectors: " + playerData.getExposedConnectors();
     }
 
     private String getPlanetSelectionStatusMessage(Player player) {
@@ -138,7 +132,7 @@ public class LandPlanetTUIView implements StateTUIView {
     }
 
 
-    private void renderCardFromSnapshot(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY) {
+    private int renderCardFromSnapshot(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY) {
         AdventureCardData cardData = gameSnapshot.getPlanetsCard();
         if (cardData != null && "Planets".equals(cardData.getCardType())) {
             List<HashMap<Color, Integer>> cargoList = new ArrayList<>();
@@ -162,16 +156,18 @@ public class LandPlanetTUIView implements StateTUIView {
                 buffer.writeString(cardStartX, cardStartY + i, cardLines[i], TUIRenderer.COLOR_WHITE);
                 linesRendered++;
             }
+            return linesRendered;
         }
+        return 0;
     }
 
     public String renderAvailableCommands() {
         return """
                 choose planet <index>           - Select a planet to land on
-                pass                            - Skip 
+                pass                            - Skip
                 ready                           - Finish
                 quit                            - Exit the game
-                """;
+               """;
     }
 
     @Override

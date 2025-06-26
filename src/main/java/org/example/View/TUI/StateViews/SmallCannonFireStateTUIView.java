@@ -44,50 +44,46 @@ public class SmallCannonFireStateTUIView implements StateTUIView {
         int maxY = startY + maxHeight - 5;
         int screenWidth = buffer.getWidth();
 
-        // Colonna sinistra
-        int leftCol = startX;
         int y = currentY;
-        buffer.writeString(leftCol, y++, getStateTitle(), TUIRenderer.COLOR_BRIGHT_YELLOW);
+        buffer.writeString(startX, y++, getStateTitle(), TUIRenderer.COLOR_BRIGHT_YELLOW);
         y++;
-        buffer.writeString(leftCol, y++, player.getNickname() + "'s Ship (You)", TUIRenderer.COLOR_BRIGHT_GREEN);
+        buffer.writeString(startX, y++, player.getNickname() + "'s Ship (You)", TUIRenderer.COLOR_BRIGHT_GREEN);
         ShipTUIView playerShipView = new ShipTUIView(player.getShip());
         String[] playerShipArt = playerShipView.renderShip().split("\\r?\\n");
         for (String line : playerShipArt) {
             if (y >= maxY) break;
-            buffer.writeString(leftCol, y++, line, TUIRenderer.COLOR_WHITE);
+            buffer.writeString(startX, y++, line, TUIRenderer.COLOR_WHITE);
         }
         y++;
 
-        buffer.writeString(leftCol, y++, "--- Enemy Ships ---", TUIRenderer.COLOR_BRIGHT_RED);
+        buffer.writeString(startX, y++, "--- Enemy Ships ---", TUIRenderer.COLOR_BRIGHT_RED);
         if (gameSnapshot.getAllPlayersData() != null) {
             for (Map.Entry<String, PlayerShipData> entry : gameSnapshot.getAllPlayersData().entrySet()) {
                 String nickname = entry.getKey();
                 PlayerShipData playerData = entry.getValue();
                 
-                // Non mostrare la nave del giocatore corrente
                 if (nickname.equals(player.getNickname())) {
                     continue;
                 }
                 
                 if (y >= maxY) break;
-                buffer.writeString(leftCol, y++, nickname + "'s Ship", TUIRenderer.COLOR_YELLOW);
-                renderCompactEnemyShipFromData(buffer, leftCol, y, maxY, nickname, playerData);
-                y += 4; // Spazio per la nave nemica
+                buffer.writeString(startX, y++, nickname + "'s Ship", TUIRenderer.COLOR_YELLOW);
+                renderCompactEnemyShipFromData(buffer, startX, y, maxY, nickname, playerData);
+                y += 4;
             }
         }
 
-        buffer.writeString(leftCol, y++, "--- Ship Details ---", TUIRenderer.COLOR_BRIGHT_CYAN);
+        buffer.writeString(startX, y++, "--- Ship Details ---", TUIRenderer.COLOR_BRIGHT_CYAN);
         String[] details = playerShipView.renderCompactShipDetails().split("\\r?\\n");
         for (String line : details) {
             if (y >= maxY) break;
-            buffer.writeString(leftCol, y++, line, TUIRenderer.COLOR_BRIGHT_WHITE);
+            buffer.writeString(startX, y++, line, TUIRenderer.COLOR_BRIGHT_WHITE);
         }
 
-        // right column
         int rightCol = screenWidth / 2 + 2;
         int ry = startY + 1;
 
-        int cardHeight = 0;
+        int cardHeight;
         if (gameSnapshot.getPiratesCard() != null) {
             cardHeight = renderCardFromSnapshot(buffer, rightCol, ry, maxY);
             ry += cardHeight;
@@ -105,9 +101,7 @@ public class SmallCannonFireStateTUIView implements StateTUIView {
 
         ry = renderCannonFireInfo(buffer, rightCol, ry++, player);
         buffer.writeString(rightCol-5, ry++, getStatusMessage(player), TUIRenderer.COLOR_BRIGHT_GREEN);
-        ry++;
 
-        // Render game board and color legend using the dedicated class
         CircularGameBoardTUIView.renderGameBoard(buffer, gameSnapshot, screenWidth, maxY);
         CircularGameBoardTUIView.renderColorLegend(buffer, gameSnapshot, screenWidth, maxY);
     }
@@ -127,10 +121,10 @@ public class SmallCannonFireStateTUIView implements StateTUIView {
         }
 
         String currentPlayer = gameSnapshot.getCurrentPlayer() != null ? gameSnapshot.getCurrentPlayer().getNickname() : null;
-        String terminalPlayer = player.getNickname();
-        if (currentPlayer != null && currentPlayer.equals(terminalPlayer))
+        if (currentPlayer != null && currentPlayer.equals(player.getNickname()))
             return "🎯 Your turn! Defend against cannon fire or accept the hit!";
-        else return "⏳ Waiting for " + currentPlayer + " to handle cannon fire...";
+        else
+            return "⏳ Waiting for " + currentPlayer + " to handle cannon fire...";
     }
 
     private int renderCardFromSnapshot(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY) {

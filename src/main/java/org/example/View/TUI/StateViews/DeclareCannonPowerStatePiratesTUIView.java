@@ -23,7 +23,6 @@ import org.example.View.TUI.TUIScreenBuffer;
 
 public class DeclareCannonPowerStatePiratesTUIView implements StateTUIView {
     private GameStateSnapshot gameSnapshot;
-    private Pirates card;
 
     public DeclareCannonPowerStatePiratesTUIView() {
         this.gameSnapshot = null;
@@ -86,7 +85,7 @@ public class DeclareCannonPowerStatePiratesTUIView implements StateTUIView {
         int rightCol = screenWidth / 2 + 2;
         int ry = startY + 1;
 
-        int cardHeight = 0;
+        int cardHeight;
         if (gameSnapshot != null && gameSnapshot.getPiratesCard() != null) {
             cardHeight = renderCardFromSnapshot(buffer, rightCol, ry, maxY);
             ry += cardHeight;
@@ -123,7 +122,6 @@ public class DeclareCannonPowerStatePiratesTUIView implements StateTUIView {
             ry++;
         }
 
-        // Available cannons:
         if (currentPlayerNick != null && currentPlayerNick.equals(terminalPlayer)) {
             List<MutablePair<Component, Point>> cannons = player.getShip().getComponentType(DoubleCannon.class);
             if (!cannons.isEmpty()) {
@@ -146,10 +144,7 @@ public class DeclareCannonPowerStatePiratesTUIView implements StateTUIView {
             } else buffer.writeString(rightCol-5, ry++, "You don't have any double cannon...", TUIRenderer.COLOR_RED);
             ry++;
 
-            // Available batteries:
             List<MutablePair<Component, Point>> batteries = player.getShip().getComponentType(BatteryComponent.class);
-            List<Integer> usedBatteries;
-            boolean flag = false;
             if (!batteries.isEmpty()) {
                 buffer.writeString(rightCol-4, ry++, "Available batteris:", TUIRenderer.COLOR_CYAN);
                 for (int i = 0; i < batteries.size() && ry < maxY; i++) {
@@ -179,7 +174,6 @@ public class DeclareCannonPowerStatePiratesTUIView implements StateTUIView {
             }
         }
 
-        // Defeated players:
         if (gameSnapshot != null && gameSnapshot.getDefeatedPlayers() != null && !gameSnapshot.getDefeatedPlayers().isEmpty()) {
             buffer.writeString(rightCol, ry++, "💀 Defeated Players:", TUIRenderer.COLOR_BRIGHT_RED);
             for (String defeated : gameSnapshot.getDefeatedPlayers()) {

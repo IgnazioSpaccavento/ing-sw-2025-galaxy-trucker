@@ -16,7 +16,6 @@ import org.example.View.TUI.TUIScreenBuffer;
 
 public class EpidemicStateTUIView implements StateTUIView {
     private GameStateSnapshot gameSnapshot;
-    private Epidemic card;
 
     public EpidemicStateTUIView() {
         this.gameSnapshot = null;
@@ -38,54 +37,55 @@ public class EpidemicStateTUIView implements StateTUIView {
         int maxY = startY + maxHeight - 5;
         int screenWidth = buffer.getWidth();
 
-        int leftCol = startX;
         int y = currentY;
-        buffer.writeString(leftCol, y++, getStateTitle(), TUIRenderer.COLOR_BRIGHT_YELLOW);
+        buffer.writeString(startX, y++, getStateTitle(), TUIRenderer.COLOR_BRIGHT_YELLOW);
         y++;
 
-        buffer.writeString(leftCol, y++, player.getNickname() + "'s Ship (You)", TUIRenderer.COLOR_BRIGHT_GREEN);
+        buffer.writeString(startX, y++, player.getNickname() + "'s Ship (You)", TUIRenderer.COLOR_BRIGHT_GREEN);
         ShipTUIView playerShipView = new ShipTUIView(player.getShip());
         String[] playerShipArt = playerShipView.renderShip().split("\\r?\\n");
         for (String line : playerShipArt) {
             if (y >= maxY) break;
-            buffer.writeString(leftCol, y++, line, TUIRenderer.COLOR_WHITE);
+            buffer.writeString(startX, y++, line, TUIRenderer.COLOR_WHITE);
         }
         y++;
 
-        buffer.writeString(leftCol, y++, "--- Enemy Ships ---", TUIRenderer.COLOR_BRIGHT_RED);
+        buffer.writeString(startX, y++, "--- Enemy Ships ---", TUIRenderer.COLOR_BRIGHT_RED);
         if (gameSnapshot.getAllPlayersData() != null) {
             for (Map.Entry<String, PlayerShipData> entry : gameSnapshot.getAllPlayersData().entrySet()) {
                 String enemyNickname = entry.getKey();
                 if (!enemyNickname.equals(player.getNickname())) {
                     if (y >= maxY) break;
-                    buffer.writeString(leftCol, y++, enemyNickname + "'s Ship", TUIRenderer.COLOR_YELLOW);
+                    buffer.writeString(startX, y++, enemyNickname + "'s Ship", TUIRenderer.COLOR_YELLOW);
                     String compactInfo = renderCompactEnemyShipFromData(entry.getValue());
                     String[] compactLines = compactInfo.split("\\r?\\n");
                     for (String line : compactLines) {
                         if (y >= maxY) break;
-                        buffer.writeString(leftCol, y++, line, TUIRenderer.COLOR_WHITE);
+                        buffer.writeString(startX, y++, line, TUIRenderer.COLOR_WHITE);
                     }
                     y++;
                 }
             }
         }
 
-        buffer.writeString(leftCol, y++, "--- Ship Details ---", TUIRenderer.COLOR_BRIGHT_CYAN);
+        buffer.writeString(startX, y++, "--- Ship Details ---", TUIRenderer.COLOR_BRIGHT_CYAN);
         String[] details = playerShipView.renderCompactShipDetails().split("\\r?\\n");
         for (String line : details) {
             if (y >= maxY) break;
-            buffer.writeString(leftCol, y++, line, TUIRenderer.COLOR_BRIGHT_WHITE);
+            buffer.writeString(startX, y++, line, TUIRenderer.COLOR_BRIGHT_WHITE);
         }
 
         int rightCol = screenWidth / 2 + 2;
         int ry = startY + 1;
 
+
+        int cardHeight;
         if (gameSnapshot != null && gameSnapshot.getEpidemicCard() != null) {
-            this.card = renderCardFromSnapshot(buffer, rightCol, ry, maxY);
-            ry += 12;
+            cardHeight = renderCardFromSnapshot(buffer, rightCol, ry, maxY);
+            ry += cardHeight;
         }
 
-        ry += 5;
+        ry += 3;
         buffer.writeString(rightCol, ry++, "💡 Available Commands:", TUIRenderer.COLOR_BRIGHT_CYAN);
         String[] commands = renderAvailableCommands().split("\\r?\\n");
         for (String command : commands) {
@@ -102,23 +102,20 @@ public class EpidemicStateTUIView implements StateTUIView {
             ry = renderRecentActions(buffer, rightCol, ry, maxY);
         }
 
-        // Render game board and color legend using the dedicated class
         CircularGameBoardTUIView.renderGameBoard(buffer, gameSnapshot, screenWidth, maxY);
         CircularGameBoardTUIView.renderColorLegend(buffer, gameSnapshot, screenWidth, maxY);
     }
 
     private String renderCompactEnemyShipFromData(PlayerShipData playerData) {
-        StringBuilder sb = new StringBuilder();
-        sb.append("  Color: ").append(playerData.getPlayerColor()).append("\n");
-        sb.append("  Credit: ").append(playerData.getCredit()).append("\n");
-        sb.append("  Astronauts: ").append(playerData.getNumAstronaut()).append("\n");
-        sb.append("  Connectors: ").append(playerData.getExposedConnectors());
-        return sb.toString();
+        return "  Color: " + playerData.getPlayerColor() + "\n" +
+                "  Credit: " + playerData.getCredit() + "\n" +
+                "  Astronauts: " + playerData.getNumAstronaut() + "\n" +
+                "  Connectors: " + playerData.getExposedConnectors();
     }
 
-    private Epidemic renderCardFromSnapshot(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY) {
+    private int renderCardFromSnapshot(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY) {
         AdventureCardData cardData = gameSnapshot.getEpidemicCard();
-        Epidemic tempCard = null;
+        Epidemic tempCard;
 
         if (cardData != null && "Epidemic".equals(cardData.getCardType())) {
             tempCard = new Epidemic(
@@ -129,12 +126,15 @@ public class EpidemicStateTUIView implements StateTUIView {
             EpidemicTUIView cardView = new EpidemicTUIView();
             String cardArt = cardView.renderCard(tempCard);
             String[] cardLines = cardArt.split("\\r?\\n");
+            int linesRendered = 0;
             for (int i = 0; i < cardLines.length && cardStartY + i < maxY; i++) {
                 buffer.writeString(cardStartX, cardStartY + i, cardLines[i], TUIRenderer.COLOR_BRIGHT_RED);
+                linesRendered++;
             }
+            return linesRendered;
         }
 
-        return tempCard;
+        return 0;
     }
 
     private int renderEpidemicStatusMessage(TUIScreenBuffer buffer, int startX, int currentY, int maxY, Player player) {
@@ -224,15 +224,13 @@ public class EpidemicStateTUIView implements StateTUIView {
 
         if (lastAction != null && lastActionPlayer != null) {
             buffer.writeString(startX, currentY++, "📝 Recent Action:", TUIRenderer.COLOR_BRIGHT_CYAN);
-            String actionText = "";
-            switch (lastAction) {
-                case "ready":
-                    actionText = String.format("%s finished assessing epidemic damage", lastActionPlayer);
-                    buffer.writeString(startX + 2, currentY++, actionText, TUIRenderer.COLOR_BRIGHT_GREEN);
-                    break;
-                default:
-                    actionText = String.format("%s: %s", lastActionPlayer, lastAction);
-                    buffer.writeString(startX + 2, currentY++, actionText, TUIRenderer.COLOR_WHITE);
+            String actionText;
+            if (lastAction.equals("ready")) {
+                actionText = String.format("%s finished assessing epidemic damage", lastActionPlayer);
+                buffer.writeString(startX + 2, currentY++, actionText, TUIRenderer.COLOR_BRIGHT_GREEN);
+            } else {
+                actionText = String.format("%s: %s", lastActionPlayer, lastAction);
+                buffer.writeString(startX + 2, currentY++, actionText, TUIRenderer.COLOR_WHITE);
             }
         }
 

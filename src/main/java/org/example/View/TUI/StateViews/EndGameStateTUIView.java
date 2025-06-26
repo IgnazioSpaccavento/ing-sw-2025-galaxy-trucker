@@ -52,7 +52,6 @@ public class EndGameStateTUIView implements StateTUIView {
         y++;
         buffer.writeString(centerX - 10, y++, "Press 'quit' to exit", TUIRenderer.COLOR_WHITE);
 
-        // Render game board and color legend using the dedicated class
         CircularGameBoardTUIView.renderGameBoard(buffer, gameSnapshot, screenWidth, maxY);
         CircularGameBoardTUIView.renderColorLegend(buffer, gameSnapshot, screenWidth, maxY);
     }
@@ -144,21 +143,21 @@ public class EndGameStateTUIView implements StateTUIView {
     }
 
     private String getPositionText(int position) {
-        switch (position) {
-            case 1: return "🥇 1st";
-            case 2: return "🥈 2nd";
-            case 3: return "🥉 3rd";
-            default: return String.format("🏅 %dth", position);
-        }
+        return switch (position) {
+            case 1 -> "🥇 1st";
+            case 2 -> "🥈 2nd";
+            case 3 -> "🥉 3rd";
+            default -> String.format("🏅 %dth", position);
+        };
     }
 
     private String getRankingColor(int position) {
-        switch (position) {
-            case 0: return TUIRenderer.COLOR_BRIGHT_YELLOW;
-            case 1: return TUIRenderer.COLOR_WHITE;
-            case 2: return TUIRenderer.COLOR_YELLOW;
-            default: return TUIRenderer.COLOR_BRIGHT_WHITE;
-        }
+        return switch (position) {
+            case 0 -> TUIRenderer.COLOR_BRIGHT_YELLOW;
+            case 1 -> TUIRenderer.COLOR_WHITE;
+            case 2 -> TUIRenderer.COLOR_YELLOW;
+            default -> TUIRenderer.COLOR_BRIGHT_WHITE;
+        };
     }
 
     public String renderAvailableCommands() {

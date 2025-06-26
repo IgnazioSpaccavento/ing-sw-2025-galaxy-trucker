@@ -3,7 +3,6 @@ package org.example.View.TUI.StateViews;
 import java.util.Map;
 
 import org.example.AdventureCard.Slavers;
-import org.example.AdventureCard.Smugglers;
 import org.example.Network.DTO.AdventureCardData;
 import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Network.DTO.PlayerShipData;
@@ -37,7 +36,6 @@ public class DefeatSlaversStateTUIView implements StateTUIView {
         int maxY = startY + maxHeight - 5;
         int screenWidth = buffer.getWidth();
 
-        // Colonna sinistra
         int y = currentY;
         buffer.writeString(startX, y++, getStateTitle(), TUIRenderer.COLOR_BRIGHT_YELLOW);
         y++;
@@ -99,22 +97,18 @@ public class DefeatSlaversStateTUIView implements StateTUIView {
             String statusMsg = getDefeatStatusMessage(gameSnapshot, player);
             if (!statusMsg.isEmpty()) {
                 buffer.writeString(rightCol, ry++, statusMsg, TUIRenderer.COLOR_BRIGHT_CYAN);
-                ry++;
             }
         }
 
-        // Render game board and color legend using the dedicated class
         CircularGameBoardTUIView.renderGameBoard(buffer, gameSnapshot, screenWidth, maxY);
         CircularGameBoardTUIView.renderColorLegend(buffer, gameSnapshot, screenWidth, maxY);
     }
 
     private String renderCompactEnemyShipFromData(PlayerShipData playerData) {
-        StringBuilder sb = new StringBuilder();
-        sb.append("  Color: ").append(playerData.getPlayerColor()).append("\n");
-        sb.append("  Credit: ").append(playerData.getCredit()).append("\n");
-        sb.append("  Astronauts: ").append(playerData.getNumAstronaut()).append("\n");
-        sb.append("  Connectors: ").append(playerData.getExposedConnectors());
-        return sb.toString();
+        return "  Color: " + playerData.getPlayerColor() + "\n" +
+                "  Credit: " + playerData.getCredit() + "\n" +
+                "  Astronauts: " + playerData.getNumAstronaut() + "\n" +
+                "  Connectors: " + playerData.getExposedConnectors();
     }
 
     private String getDefeatStatusMessage(GameStateSnapshot gameSnapshot, Player player) {

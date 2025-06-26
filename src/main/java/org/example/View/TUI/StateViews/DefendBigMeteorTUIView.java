@@ -47,57 +47,54 @@ public class DefendBigMeteorTUIView implements StateTUIView {
         int maxY = startY + maxHeight - 5;
         int screenWidth = buffer.getWidth();
 
-        // Colonna sinistra
-        int leftCol = startX;
         int y = currentY;
-        buffer.writeString(leftCol, y++, getStateTitle(), TUIRenderer.COLOR_BRIGHT_YELLOW);
+        buffer.writeString(startX, y++, getStateTitle(), TUIRenderer.COLOR_BRIGHT_YELLOW);
         y++;
 
-        buffer.writeString(leftCol, y++, player.getNickname() + "'s Ship (You)", TUIRenderer.COLOR_BRIGHT_GREEN);
+        buffer.writeString(startX, y++, player.getNickname() + "'s Ship (You)", TUIRenderer.COLOR_BRIGHT_GREEN);
         ShipTUIView playerShipView = new ShipTUIView(player.getShip());
         String[] playerShipArt = playerShipView.renderShip().split("\\r?\\n");
         for (String line : playerShipArt) {
             if (y >= maxY) break;
-            buffer.writeString(leftCol, y++, line, TUIRenderer.COLOR_WHITE);
+            buffer.writeString(startX, y++, line, TUIRenderer.COLOR_WHITE);
         }
         y++;
 
-        buffer.writeString(leftCol, y++, "--- Enemy Ships ---", TUIRenderer.COLOR_BRIGHT_RED);
+        buffer.writeString(startX, y++, "--- Enemy Ships ---", TUIRenderer.COLOR_BRIGHT_RED);
         if (gameSnapshot.getAllPlayersData() != null) {
             for (Map.Entry<String, PlayerShipData> entry : gameSnapshot.getAllPlayersData().entrySet()) {
                 String enemyNickname = entry.getKey();
                 if (!enemyNickname.equals(player.getNickname())) {
                     if (y >= maxY) break;
-                    buffer.writeString(leftCol, y++, enemyNickname + "'s Ship", TUIRenderer.COLOR_YELLOW);
+                    buffer.writeString(startX, y++, enemyNickname + "'s Ship", TUIRenderer.COLOR_YELLOW);
                     String compactInfo = renderCompactEnemyShipFromData(entry.getValue());
                     String[] compactLines = compactInfo.split("\\r?\\n");
                     for (String line : compactLines) {
                         if (y >= maxY) break;
-                        buffer.writeString(leftCol, y++, line, TUIRenderer.COLOR_WHITE);
+                        buffer.writeString(startX, y++, line, TUIRenderer.COLOR_WHITE);
                     }
                     y++;
                 }
             }
         }
 
-        buffer.writeString(leftCol, y++, "--- Ship Details ---", TUIRenderer.COLOR_BRIGHT_CYAN);
+        buffer.writeString(startX, y++, "--- Ship Details ---", TUIRenderer.COLOR_BRIGHT_CYAN);
         String[] details = playerShipView.renderCompactShipDetails().split("\\r?\\n");
         for (String line : details) {
             if (y >= maxY) break;
-            buffer.writeString(leftCol, y++, line, TUIRenderer.COLOR_BRIGHT_WHITE);
+            buffer.writeString(startX, y++, line, TUIRenderer.COLOR_BRIGHT_WHITE);
         }
 
-        // Colonna destra
         int rightCol = screenWidth / 2 + 2;
         int ry = startY + 1;
 
-        // Card
+        int cardHeight;
         if (gameSnapshot != null && gameSnapshot.getMeteorSwarmCard() != null) {
-            renderCardFromSnapshot(buffer, rightCol, ry, maxY);
-            ry += 12;
+            cardHeight = renderCardFromSnapshot(buffer, rightCol, ry, maxY);
+            ry += cardHeight;
         }
 
-        ry += 5;
+        ry += 3;
         buffer.writeString(rightCol, ry++, "💡 Available Commands:", TUIRenderer.COLOR_BRIGHT_CYAN);
         String[] commands = renderAvailableCommands().split("\\r?\\n");
         for (String command : commands) {
@@ -149,26 +146,22 @@ public class DefendBigMeteorTUIView implements StateTUIView {
             }
         }
 
-        // Render game board and color legend using the dedicated class
         CircularGameBoardTUIView.renderGameBoard(buffer, gameSnapshot, screenWidth, maxY);
         CircularGameBoardTUIView.renderColorLegend(buffer, gameSnapshot, screenWidth, maxY);
     }
 
     private String renderCompactEnemyShipFromData(PlayerShipData playerData) {
-        StringBuilder sb = new StringBuilder();
-        sb.append("  Color: ").append(playerData.getPlayerColor()).append("\n");
-        sb.append("  Credit: ").append(playerData.getCredit()).append("\n");
-        sb.append("  Astronauts: ").append(playerData.getNumAstronaut()).append("\n");
-        sb.append("  Connectors: ").append(playerData.getExposedConnectors());
-        return sb.toString();
+        return "  Color: " + playerData.getPlayerColor() + "\n" +
+                "  Credit: " + playerData.getCredit() + "\n" +
+                "  Astronauts: " + playerData.getNumAstronaut() + "\n" +
+                "  Connectors: " + playerData.getExposedConnectors();
     }
 
-    private void renderCardFromSnapshot(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY) {
+    private int renderCardFromSnapshot(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY) {
         AdventureCardData cardData = gameSnapshot.getMeteorSwarmCard();
         if (cardData != null && "MeteorSwarm".equals(cardData.getCardType())) {
             Deque<Meteor> meteors = new LinkedList<>();
             if (cardData.getCardSpecificData() != null && cardData.getCardSpecificData().get("meteors") instanceof List) {
-                @SuppressWarnings("unchecked")
                 List<Map<String, Object>> meteorList = (List<Map<String, Object>>) cardData.getCardSpecificData().get("meteors");
                 for (Map<String, Object> meteorMap : meteorList) {
                     try {
@@ -182,10 +175,14 @@ public class DefendBigMeteorTUIView implements StateTUIView {
             MeteorSwarmTUIView cardView = new MeteorSwarmTUIView();
             String cardArt = cardView.renderCard(tempCard);
             String[] cardLines = cardArt.split("\\r?\\n");
+            int linesRendered = 0;
             for (int i = 0; i < Math.min(cardLines.length, 10) && cardStartY + i < maxY; i++) {
                 buffer.writeString(cardStartX, cardStartY + i, cardLines[i], TUIRenderer.COLOR_WHITE);
+                linesRendered++;
             }
+            return linesRendered;
         }
+        return 0;
     }
 
 
@@ -282,11 +279,10 @@ public class DefendBigMeteorTUIView implements StateTUIView {
         for (int lineIndex = 0; lineIndex < fullShipLines.length && (currentY + lineIndex) < maxY; lineIndex++) {
             String line = fullShipLines[lineIndex];
             int y = currentY + lineIndex;
-            // Colorazione delle parti
             boolean isComponentRow = lineIndex > 0;
-            if (isComponentRow && matrix != null) {
+            if (isComponentRow) {
                 int matrixRow = 5 + ((lineIndex - 1) / 3);
-                if (matrixRow >= 5 && matrixRow <= 9) {
+                if (matrixRow <= 9) {
                     renderLineWithColorsCentered(buffer, naveStartX, y, line, matrixRow, positionToPartMap, partColors, naveMaxWidth);
                 } else {
                     buffer.writeString(naveStartX, y, line, TUIRenderer.COLOR_WHITE);
@@ -346,12 +342,7 @@ public class DefendBigMeteorTUIView implements StateTUIView {
     }
 
     private boolean isWideCharacter(int codePoint) {
-        return (codePoint >= 0x1F300 && codePoint <= 0x1F9FF) ||
-                (codePoint >= 0x1F600 && codePoint <= 0x1F64F) ||
-                (codePoint >= 0x2600 && codePoint <= 0x26FF) ||
-                (codePoint >= 0x2700 && codePoint <= 0x27BF) ||
-                (codePoint >= 0xFE00 && codePoint <= 0xFE0F) ||
-                (codePoint >= 0x1F1E6 && codePoint <= 0x1F1FF);
+        return codePoint >= 0x1F300 && codePoint <= 0x1F9FF || codePoint >= 0x2600 && codePoint <= 0x26FF || codePoint >= 0x2700 && codePoint <= 0x27BF || codePoint >= 0xFE00 && codePoint <= 0xFE0F || codePoint >= 0x1F1E6 && codePoint <= 0x1F1FF;
     }
 
     private void renderLineWithColorsCentered(TUIScreenBuffer buffer, int naveStartX, int y, String line, int matrixRow, Map<String, Integer> positionToPartMap, String[] partColors, int naveMaxWidth) {
@@ -361,7 +352,7 @@ public class DefendBigMeteorTUIView implements StateTUIView {
             if (i >= 4) {
                 int adjustedIndex = i - 4;
                 int matrixCol = 4 + (adjustedIndex / 5);
-                if (matrixCol >= 4 && matrixCol <= 10) {
+                if (matrixCol <= 10) {
                     String posKey = matrixRow + "," + matrixCol;
                     if (positionToPartMap.containsKey(posKey)) {
                         int partIndex = positionToPartMap.get(posKey);

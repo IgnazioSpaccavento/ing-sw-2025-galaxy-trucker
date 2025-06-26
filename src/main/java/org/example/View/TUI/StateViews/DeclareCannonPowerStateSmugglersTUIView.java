@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 
 import org.example.AdventureCard.Smugglers;
+import org.example.Components.BatteryComponent;
 import org.example.Components.Component;
 import org.example.Components.DoubleCannon;
 import org.example.DataStructures.MutablePair;
@@ -18,6 +19,8 @@ import org.example.View.TUI.CircularGameBoardTUIView;
 import org.example.View.TUI.ShipTUIView;
 import org.example.View.TUI.TUIRenderer;
 import org.example.View.TUI.TUIScreenBuffer;
+
+import static org.example.EnumerationType.ConnectionType.FUNCTION;
 
 public class DeclareCannonPowerStateSmugglersTUIView implements StateTUIView {
     private GameStateSnapshot gameSnapshot;
@@ -82,13 +85,12 @@ public class DeclareCannonPowerStateSmugglersTUIView implements StateTUIView {
         int rightCol = screenWidth / 2 + 2;
         int ry = startY + 1;
 
-        int cardHeight = 0;
+        int cardHeight;
         if (gameSnapshot != null && gameSnapshot.getSmugglersCard() != null) {
             cardHeight = renderCardFromSnapshot(buffer, rightCol, ry, maxY);
             ry += cardHeight;
         }
 
-        // Available commands
         buffer.writeString(rightCol, ry++, "💡 Available Commands:", TUIRenderer.COLOR_BRIGHT_CYAN);
         String[] commands = renderAvailableCommands().split("\\r?\\n");
         for (String command : commands) {
@@ -117,14 +119,14 @@ public class DeclareCannonPowerStateSmugglersTUIView implements StateTUIView {
             if (!cannons.isEmpty()) {
                 buffer.writeString(rightCol + 2, ry++, "Your double cannons:", TUIRenderer.COLOR_CYAN);
                 for (int i = 0; i < cannons.size(); i++) {
-                    org.example.Components.DoubleCannon cannon = (org.example.Components.DoubleCannon) cannons.get(i).getKey();
+                    DoubleCannon cannon = (DoubleCannon) cannons.get(i).getKey();
                     java.awt.Point pos = cannons.get(i).getValue();
                     String direction;
-                    if(cannon.getFront() == org.example.EnumerationType.ConnectionType.FUNCTION)
+                    if(cannon.getFront() == FUNCTION)
                         direction = "↑";
-                    else if(cannon.getRight() == org.example.EnumerationType.ConnectionType.FUNCTION)
+                    else if(cannon.getRight() == FUNCTION)
                         direction = "→";
-                    else if(cannon.getBack() == org.example.EnumerationType.ConnectionType.FUNCTION)
+                    else if(cannon.getBack() == FUNCTION)
                         direction = "↓";
                     else direction = "←";
                     String cannonInfo = String.format("  %d. Cannon at (%d,%d) - Power: %s", i, pos.x, pos.y, direction);
@@ -133,11 +135,11 @@ public class DeclareCannonPowerStateSmugglersTUIView implements StateTUIView {
             } else buffer.writeString(rightCol-5, ry++, "You don't have any double cannon...", TUIRenderer.COLOR_RED);
             ry++;
 
-            java.util.List<org.example.DataStructures.MutablePair<org.example.Components.Component, java.awt.Point>> batteries = player.getShip().getComponentType(org.example.Components.BatteryComponent.class);
+            List<MutablePair<Component, Point>> batteries = player.getShip().getComponentType(BatteryComponent.class);
             if (!batteries.isEmpty()) {
                 buffer.writeString(rightCol-4, ry++, "Available batteries:", TUIRenderer.COLOR_CYAN);
                 for (int i = 0; i < batteries.size(); i++) {
-                    org.example.Components.BatteryComponent battery = (org.example.Components.BatteryComponent) batteries.get(i).getKey();
+                    BatteryComponent battery = (BatteryComponent) batteries.get(i).getKey();
                     java.awt.Point pos = batteries.get(i).getValue();
                     String batteryInfo = String.format("  %d. Battery at (%d,%d) - Available: %d", i, pos.x, pos.y, battery.getAvailability());
                     buffer.writeString(rightCol + 4, ry++, batteryInfo, TUIRenderer.COLOR_WHITE);

@@ -18,7 +18,7 @@ public class ChooseToAttackStateSmugglersTUIView implements StateTUIView {
     private GameStateSnapshot gameSnapshot;
 
     public ChooseToAttackStateSmugglersTUIView() {
-        // Costruttore senza parametri
+        gameSnapshot = null;
     }
 
     public void setGameSnapshot(GameStateSnapshot gameSnapshot) {
@@ -37,7 +37,6 @@ public class ChooseToAttackStateSmugglersTUIView implements StateTUIView {
         int maxY = startY + maxHeight - 5;
         int screenWidth = buffer.getWidth();
 
-        // Left:
         int y = currentY;
         buffer.writeString(startX, y++, getStateTitle(), TUIRenderer.COLOR_BRIGHT_YELLOW);
         y++;
@@ -56,7 +55,6 @@ public class ChooseToAttackStateSmugglersTUIView implements StateTUIView {
                 String nickname = entry.getKey();
                 PlayerShipData playerData = entry.getValue();
                 
-                // Non mostrare la nave del giocatore corrente
                 if (nickname.equals(player.getNickname())) {
                     continue;
                 }
@@ -64,7 +62,7 @@ public class ChooseToAttackStateSmugglersTUIView implements StateTUIView {
                 if (y >= maxY) break;
                 buffer.writeString(startX, y++, nickname + "'s Ship", TUIRenderer.COLOR_YELLOW);
                 renderCompactEnemyShipFromData(buffer, startX, y, maxY, nickname, playerData);
-                y += 4; // Spazio per la nave nemica
+                y += 4;
             }
         }
 
@@ -78,7 +76,7 @@ public class ChooseToAttackStateSmugglersTUIView implements StateTUIView {
         int rightCol = screenWidth / 2 + 2;
         int ry = startY + 1;
 
-        int cardHeight = 0;
+        int cardHeight;
         if (gameSnapshot.getSmugglersCard() != null) {
             cardHeight = renderCardFromSnapshot(buffer, rightCol, ry, maxY);
             ry += cardHeight;
@@ -138,13 +136,11 @@ public class ChooseToAttackStateSmugglersTUIView implements StateTUIView {
 
     private String getBattleStatusMessage(GameStateSnapshot gameSnapshot, Player player) {
         String currentPlayerNick = gameSnapshot.getCurrentPlayer().getNickname();
-        String terminalPlayer = player.getNickname();
         if (currentPlayerNick != null && !player.getNickname().equals(currentPlayerNick)) {
             return "⏳ Waiting for " + currentPlayerNick + " to decide whether to attack...";
-        } else if (currentPlayerNick.equals(terminalPlayer)) {
+        } else {
             return "🎯 YOUR TURN: Choose to attack the smugglers or flee!";
         }
-        return "";
     }
 
     public String renderAvailableCommands() {
