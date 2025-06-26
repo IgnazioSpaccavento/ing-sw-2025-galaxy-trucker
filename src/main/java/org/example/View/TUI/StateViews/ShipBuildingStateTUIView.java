@@ -442,6 +442,9 @@ public class ShipBuildingStateTUIView implements StateTUIView {
         int totalWidthPerComponent = componentWidth + spaceBetweenComponents;
         int componentsPerRow = Math.max(1, availableWidth / totalWidthPerComponent);
         
+        // Limita il numero di componenti per riga a un massimo di 10
+        componentsPerRow = Math.min(componentsPerRow, 10);
+        
         int totalComponents = uncoveredComponents.size();
 
         // Calcola quante righe servono
