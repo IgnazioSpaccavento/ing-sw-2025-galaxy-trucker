@@ -470,8 +470,6 @@ public class ShipBuildingState extends GameState {
         
         readyPlayer ++;
 
-        System.out.println("player " + player.getNickname() + " is ready at position " + position);
-
         readyCalled = true;
         tryStartThirdTimer();
 
@@ -657,14 +655,17 @@ public class ShipBuildingState extends GameState {
         game.processPlayerAction(player.getNickname(), "putComponent", () -> {
             Ship ship = player.getShip();
             Component tookComponent = ship.getTookComponent();
-            if (tookComponent == null)
+
+            if (tookComponent == null) {
                 throw new NullPointerException("You haven't taken any component!");
+            }
 
             if (!checkPutable(player, x, y)) {
                 throw new IllegalArgumentException("Cannot place component at this position!");
             }
 
-            ship.putComponent(x, y, ship.leaveComponent());
+            Component componentToPlace = ship.leaveComponent();
+            ship.putComponent(x, y, componentToPlace);
             book = false;
             game.fireTuiMessage("Component placed successfully at (" + x + "," + y + ")");
         });
@@ -701,8 +702,9 @@ public class ShipBuildingState extends GameState {
                 throw new NullPointerException("You haven't taken any component!");
             }
 
-            ship.bookComponent(ship.leaveComponent());
-            game.fireTuiMessage("Component booked successfully (ID: " + component.getId() + ")");
+            Component componentToBook = ship.leaveComponent();
+            ship.bookComponent(componentToBook);
+            game.fireTuiMessage("Component booked successfully (ID: " + componentToBook.getId() + ")");
             book = false;
         });
 
@@ -739,8 +741,9 @@ public class ShipBuildingState extends GameState {
                 throw new NullPointerException("You haven't taken any component!");
             }
 
-            uncoveredComponents.add(ship.leaveComponent());
-            game.fireTuiMessage("Component left successfully (ID: " + tookComponent.getId() + ")");
+            Component componentToLeave = ship.leaveComponent();
+            uncoveredComponents.add(componentToLeave);
+            game.fireTuiMessage("Component left successfully (ID: " + componentToLeave.getId() + ")");
         });
 
         game.notifyComponentsUpdated();
@@ -777,8 +780,9 @@ public class ShipBuildingState extends GameState {
                 throw new IllegalStateException("You cant throw a component that is not booked!");
             }
 
-            ship.addLostComponent(ship.leaveComponent());
-            game.fireTuiMessage("Component throw successfully (ID: " + tookComponent.getId() + ")");
+            Component componentToThrow = ship.leaveComponent();
+            ship.addLostComponent(componentToThrow);
+            game.fireTuiMessage("Component throw successfully (ID: " + componentToThrow.getId() + ")");
         });
 
         game.notifyComponentsUpdated();
