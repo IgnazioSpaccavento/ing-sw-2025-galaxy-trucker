@@ -3010,12 +3010,12 @@ public class GUIController implements ViewController, PropertyChangeListener {
                 }
 
                 String currentState = snapshot.getStateName();
+                System.out.println("DEBUG: snapshot.getStateName() = " + currentState);
                 boolean isShipBuilding = false;
                 if (currentState != null) {
                     String lowerState = currentState.toLowerCase();
-                    isShipBuilding = lowerState.contains("ship building");
+                    isShipBuilding = lowerState.contains("ship");
                 }
-                // PATCH: chiama sempre showShipBuilding quando lo snapshot è ship building
                 if (isShipBuilding) {
                     showShipBuilding();
                 }
