@@ -891,6 +891,17 @@ public class GUIController implements ViewController, PropertyChangeListener {
 
             serverStub.startGame(currentGameName, currentNickname);
 
+            Platform.runLater(() -> {
+                new Thread(() -> {
+                    try {
+                        Thread.sleep(500);
+                        Platform.runLater(() -> showShipBuilding());
+                    } catch (InterruptedException e) {
+                        Thread.currentThread().interrupt();
+                    }
+                }).start();
+            });
+
         } catch (Exception e) {
             displayError("Error starting game: " + e.getMessage());
             e.printStackTrace();
@@ -3001,7 +3012,6 @@ public class GUIController implements ViewController, PropertyChangeListener {
         }
         try {
             final GameStateSnapshot snapshot = serverStub.getGameSnapshot(currentGameName, currentNickname);
-            System.out.println("REFRESH: snapshot.getLevel() = " + (snapshot != null ? snapshot.getLevel() : "null"));
             final List<ComponentData> mainStack = serverStub.getUncoveredComponents(currentGameName);
 
             Platform.runLater(() -> {
@@ -3010,15 +3020,6 @@ public class GUIController implements ViewController, PropertyChangeListener {
                 }
 
                 String currentState = snapshot.getStateName();
-                System.out.println("DEBUG: snapshot.getStateName() = " + currentState);
-                boolean isShipBuilding = false;
-                if (currentState != null) {
-                    String lowerState = currentState.toLowerCase();
-                    isShipBuilding = lowerState.contains("ship");
-                }
-                if (isShipBuilding) {
-                    showShipBuilding();
-                }
 
                 boolean isDrawCardState = false;
                 if (currentState != null) {
