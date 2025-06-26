@@ -20,6 +20,8 @@ import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Network.DTO.PlayerShipData;
 import org.example.Player;
 import static org.example.Network.Server.RMIServer.convertPlayerToShipData;
+import org.example.Network.DTO.GameStateSnapshot;
+import org.example.Player;
 
 public class LandShip extends AbandonedShipState {
     private int currentPlayer;
@@ -67,21 +69,24 @@ public class LandShip extends AbandonedShipState {
             }
             snapshot.setRanking(game.getRanking());
 
-            // Usa la versione completa di convertPlayerToShipData
             Map<String, PlayerShipData> allPlayersData = new HashMap<>();
             for (Player player : game.getPlayers()) {
                 PlayerShipData playerData = convertPlayerToShipData(player);
                 allPlayersData.put(player.getNickname(), playerData);
             }
             snapshot.setAllPlayersData(allPlayersData);
+
+            System.out.println("SERVER: LandShip snapshot populated");
         } catch (Exception e) {
-            // Rimuovi stampa di debug
+            System.err.println("Errore nel popolare LandShip snapshot: " + e.getMessage());
         }
     }
 
 
     @Override
     public void ready(Player player) {
+        System.out.println("[SERVER] LandShip.ready() called by " + player.getNickname());
+
         if(passPlayer.contains(player)) {
             throw new IllegalArgumentException(player.getNickname() + ", you have already passed.");
         }
@@ -90,6 +95,7 @@ public class LandShip extends AbandonedShipState {
             throw new IllegalArgumentException(player.getNickname() + " is not your turn.");
         }
 
+        System.out.println("[SERVER] LandShip.ready() - player " + player.getNickname() + " is landing on abandoned ship");
 
         game.processPlayerAction(player.getNickname(), "landShip", () -> {
             playerWhoChoose = game.getPlayerIndex(player);
@@ -99,11 +105,18 @@ public class LandShip extends AbandonedShipState {
 
         game.forceSnapshotUpdate(player.getNickname(), "landShip");
 
+        if (propertyChangeSupport != null) {
+            propertyChangeSupport.firePropertyChange("playerAction", null,
+                new Object[]{player.getNickname(), "landShip", player.getNickname() + " landed on the abandoned ship"});
+        }
+
         setNextState();
     }
 
     @Override
     public void pass(Player player) {
+        System.out.println("[SERVER] LandShip.pass() called by " + player.getNickname());
+
         int playerIndex = game.getPlayerIndex(player);
         if (game.getPlayerIndex(player) == playerWhoChoose) {
             throw new IllegalArgumentException(player.getNickname() + ", you have already chosen.");
@@ -117,6 +130,8 @@ public class LandShip extends AbandonedShipState {
             throw new IllegalArgumentException(player.getNickname() + ", you have already passed.");
         }
 
+        System.out.println("[SERVER] LandShip.pass() - player " + player.getNickname() + " is passing on landing");
+
         game.processPlayerAction(player.getNickname(), "passLanding", () -> {
             passPlayer.add(player);
 
@@ -127,6 +142,11 @@ public class LandShip extends AbandonedShipState {
 
         game.forceSnapshotUpdate(player.getNickname(), "passLanding");
 
+        if (propertyChangeSupport != null) {
+            propertyChangeSupport.firePropertyChange("playerAction", null,
+                new Object[]{player.getNickname(), "passLanding", player.getNickname() + " passed on landing"});
+        }
+
         if(allowedToChoose(player, currentPlayer)) {
             currentPlayer++;
         }
@@ -134,7 +154,6 @@ public class LandShip extends AbandonedShipState {
         if (currentPlayer >= game.getRanking().size()) {
             card.nextState();
         }
-
     }
 
     private void setNextState(){

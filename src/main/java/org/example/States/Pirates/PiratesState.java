@@ -13,4 +13,3 @@ public abstract class PiratesState extends GameState {
     }
 
 }
-

@@ -37,12 +37,18 @@ public class DeclareCannonPowerState extends SlaversState {
         this.card = card;
         this.cannonPowerEnemy = cannonPowerEnemy;
         this.currentPlayer = currentPlayer;
+
+        System.out.println("DEBUG: DeclareCannonPowerState constructor called");
+        support.firePropertyChange("gameState", null, this);
     }
 
     @Override
     public void chooseBattery(Player player, BatteryComponent battery) {
         if(!allowedToChoose(player, currentPlayer))
             throw new IllegalStateException("Not your turn!");
+
+        System.out.println("DEBUG: DeclareCannonPowerState.chooseBattery() called by " + player.getNickname());
+        support.firePropertyChange("gameState", null, this);
 
         if(battery.getAvailability() == 0) {
             throw new IllegalArgumentException(player.getNickname() + ", you didn't select a correct batteryComponent");
@@ -92,6 +98,9 @@ public class DeclareCannonPowerState extends SlaversState {
         if(!allowedToChoose(player, currentPlayer))
             throw new IllegalStateException("Not your turn!");
 
+        System.out.println("DEBUG: DeclareCannonPowerState.declareDoubleCannon() called by " + player.getNickname());
+        support.firePropertyChange("gameState", null, this);
+
         boolean flag = false;
         List<MutablePair<Component, Point>> playerCannon = player.getShip().getComponentType(DoubleCannon.class);
         for(MutablePair<Component, Point> p : playerCannon){
@@ -140,6 +149,9 @@ public class DeclareCannonPowerState extends SlaversState {
         if(!allowedToChoose(player, currentPlayer)) {
             throw new IllegalStateException("Not your turn!");
         }
+
+        System.out.println("DEBUG: DeclareCannonPowerState.ready() called by " + player.getNickname());
+        support.firePropertyChange("gameState", null, this);
 
         int numBatteries = 0;
         for(MutablePair<BatteryComponent, Integer> b: batteries){

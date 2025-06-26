@@ -1,6 +1,7 @@
 package org.example.States;
 
 import java.awt.Color;
+import java.beans.PropertyChangeSupport;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -17,16 +18,19 @@ import org.example.Game;
 import org.example.GameState;
 import org.example.Network.DTO.AdventureCardDataFactory;
 import org.example.Network.DTO.GameStateSnapshot;
+import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Network.DTO.PlayerShipData;
 import org.example.Player;
 
 public class EpidemicState extends GameState {
     List<Player> readyPlayers = new ArrayList<>();
     private final Epidemic card;
+    protected PropertyChangeSupport propertyChangeSupport;
 
     public EpidemicState(Game game, Epidemic card) {
         super(game);
         this.card = card;
+        this.propertyChangeSupport = new PropertyChangeSupport(this);
     }
 
     @Override
@@ -36,9 +40,13 @@ public class EpidemicState extends GameState {
 
     @Override
     public void ready(Player player) {
+        System.out.println("[SERVER] EpidemicState.ready() called by " + player.getNickname());
+
         if (readyPlayers.contains(player)) {
             throw new IllegalStateException("You're already ready!");
         }
+
+        System.out.println("[SERVER] EpidemicState.ready() - player " + player.getNickname() + " finished assessing epidemic damage");
 
         game.processPlayerAction(player.getNickname(), "ready", () -> {
             readyPlayers.add(player);
@@ -58,7 +66,6 @@ public class EpidemicState extends GameState {
 
     @Override
     public void populateStateSnapshot(GameStateSnapshot snapshot) {
-        snapshot.setRanking(game.getRanking());
         long startTime = System.currentTimeMillis();
         try {
             snapshot.setStateName(stateToString());
@@ -73,7 +80,9 @@ public class EpidemicState extends GameState {
                 readyPlayerNames.add(player.getNickname());
             }
             snapshot.setReadyPlayers(readyPlayerNames);
-            
+            snapshot.setRanking(game.getRanking());
+
+
             Map<String, PlayerShipData> allPlayersData = new HashMap<>();
             for (Player player : game.getPlayers()) {
                 PlayerShipData playerData = convertPlayerToShipData(player);
@@ -176,5 +185,9 @@ public class EpidemicState extends GameState {
 
     public Epidemic getCard() {
         return card;
+    }
+
+    public PropertyChangeSupport getPropertyChangeSupport() {
+        return propertyChangeSupport;
     }
 }

@@ -19,7 +19,7 @@
 
             <!-- Card image at the top center -->
             <VBox alignment="CENTER" spacing="10">
-                <Label text="Card Drawn" styleClass="title-text" style="-fx-font-size: 36px;"/>
+                <Label text="Pirates Card" styleClass="title-text" style="-fx-font-size: 36px;"/>
                 <ImageView fx:id="cardImageView" fitHeight="300" fitWidth="200" preserveRatio="true">
                     <image>
                         <Image url="@images/c_25.jpg" />
@@ -53,6 +53,9 @@
                 </VBox>
 
             </HBox>
+
+            <!-- Message label -->
+            <Label fx:id="messageLabel" text="Pirates encounter in progress..." style="-fx-font-size: 16px; -fx-text-fill: #ffe81f;" alignment="CENTER"/>
 
             <!-- HBox dei bottoni di comando -->
             <HBox alignment="CENTER" spacing="20">
