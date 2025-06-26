@@ -370,7 +370,7 @@ public class ShipBuildingState extends GameState {
 
             if (smallDecks != null) {
                 List<Integer> decksCount = new ArrayList<>();
-                for (List<org.example.AdventureCard.AdventureCard> deck : smallDecks) {
+                for (List<AdventureCard> deck : smallDecks) {
                     decksCount.add(deck != null ? deck.size() : 0);
                 }
                 shipBuildingSnapshot.setSmallDecksCount(decksCount);
@@ -532,6 +532,12 @@ public class ShipBuildingState extends GameState {
 
         game.setRanking(filteredRanking);
         try {
+            for(MutablePair<Player, Integer> pair : game.getRanking()) {
+                List<Component> bookedComponent = pair.getKey().getShip().getBookedComponents();
+                for (Component c : bookedComponent) {
+                    pair.getKey().getShip().addLostComponent(c);
+                }
+            }
             game.setNewGameState(new PopulateShipState(game));
         } catch (Exception e) {
             game.fireTuiMessage("Error transitioning to next state: " + e.getMessage());
@@ -891,6 +897,9 @@ public class ShipBuildingState extends GameState {
             throw new IllegalStateException("Time out!");
         if (playerChooseShipPart.getOrDefault(player.getNickname(), false)) {
             throw new IllegalStateException("You have to choose a part of the ship now!");
+        }
+        if (player.getShip().getTookComponent() != null) {
+            throw new IllegalStateException("You can't pick a deck while you have a component taken!");
         }
         if (isPlayerInRemoveMoment(player)) {
             throw new IllegalStateException("You have to remove components now!");

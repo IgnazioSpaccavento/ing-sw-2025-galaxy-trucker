@@ -441,7 +441,6 @@ public class DefendBigMeteor extends MeteorSwarmState{
             }
             snapshot.setReadyPlayers(readyPlayerNames);
             
-            // Aggiungo i dati di tutti i giocatori per la vista TUI
             Map<String, PlayerShipData> allPlayersData = new HashMap<>();
             for (Player player : game.getPlayers()) {
                 PlayerShipData playerData = convertPlayerToShipData(player);

@@ -32,7 +32,7 @@ public class PlanetsCardController implements PropertyChangeListener {
     @FXML private ImageView cardImageView;
     @FXML private GridPane playerShipGrid;
     @FXML private HBox opponentShipsContainer;
-    
+
     @FXML private Button choosePlanetButton;
     @FXML private Button addCargoButton;
     @FXML private Button removeCargoButton;
@@ -82,7 +82,7 @@ public class PlanetsCardController implements PropertyChangeListener {
         this.game = game;
         this.player = player;
         this.currentSnapshot = snapshot;
-        
+
         if (snapshot != null) {
             updatePhaseFromSnapshot(snapshot);
             updateUI();
@@ -147,7 +147,7 @@ public class PlanetsCardController implements PropertyChangeListener {
 
     private void displayShipGrid(GridPane grid, ComponentData[][] shipGrid, String playerColor) {
         grid.getChildren().clear();
-        
+
         for (int row = 0; row < shipGrid.length; row++) {
             for (int col = 0; col < shipGrid[row].length; col++) {
                 ComponentData comp = shipGrid[row][col];
@@ -163,24 +163,24 @@ public class PlanetsCardController implements PropertyChangeListener {
 
     private void displayOpponentShips(Map<String, PlayerShipData> opponentShips) {
         if (opponentShipsContainer == null) return;
-        
+
         opponentShipsContainer.getChildren().clear();
-        
+
         for (Map.Entry<String, PlayerShipData> entry : opponentShips.entrySet()) {
             String playerName = entry.getKey();
             PlayerShipData shipData = entry.getValue();
-            
+
             VBox shipContainer = new VBox(5);
             shipContainer.setAlignment(javafx.geometry.Pos.CENTER);
-            
+
             Label nameLabel = new Label(playerName);
             nameLabel.setStyle("-fx-font-size: 12px; -fx-text-fill: white; -fx-font-weight: bold;");
-            
+
             GridPane grid = new GridPane();
             if (shipData != null && shipData.getShipGrid() != null) {
                 displayShipGrid(grid, shipData.getShipGrid(), shipData.getPlayerColor());
             }
-            
+
             shipContainer.getChildren().addAll(nameLabel, grid);
             opponentShipsContainer.getChildren().add(shipContainer);
         }
@@ -217,7 +217,7 @@ public class PlanetsCardController implements PropertyChangeListener {
         if (currentSnapshot == null) return;
 
         StringBuilder message = new StringBuilder();
-        
+
         switch (currentPhase) {
             case LAND_PLANET:
                 message.append("🌍 LAND ON A PLANET 🌍\n");
@@ -250,7 +250,7 @@ public class PlanetsCardController implements PropertyChangeListener {
                 message.append("Waiting for game state...");
                 break;
         }
-        
+
         if (messageLabel != null) {
             messageLabel.setText(message.toString());
         }

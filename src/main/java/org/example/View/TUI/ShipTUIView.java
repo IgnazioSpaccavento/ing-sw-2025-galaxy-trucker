@@ -280,13 +280,13 @@ public class ShipTUIView implements PropertyChangeListener {
     }
 
     private String getDirectionSymbol(int direction) {
-        switch (direction) {
-            case 0: return "N";
-            case 1: return "E";
-            case 2: return "S";
-            case 3: return "W"; // Ovest
-            default: return "?";
-        }
+        return switch (direction) {
+            case 0 -> "N";
+            case 1 -> "E";
+            case 2 -> "S";
+            case 3 -> "W";
+            default -> "?";
+        };
     }
 
     private String getColorEmoji(java.awt.Color color) {

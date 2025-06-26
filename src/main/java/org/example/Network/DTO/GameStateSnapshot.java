@@ -493,6 +493,10 @@ public class GameStateSnapshot implements Serializable {
         return playersWhoPassed;
     }
 
+    public List<Player> getPassedPlayers(){
+        return playersWhoPassed;
+    }
+
     public void setRemovedAstros(int removedAstros){
         this.removedAstros = removedAstros;
     }

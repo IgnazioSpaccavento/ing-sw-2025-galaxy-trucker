@@ -95,7 +95,7 @@ public class StarDustStateTUIView implements StateTUIView {
 
         ry = renderStarDustStatusMessage(buffer, rightCol, ry, maxY, player);
         ry = renderReadyPlayersInfo(buffer, rightCol, ry, maxY);
-        ry = renderRecentActions(buffer, rightCol, ry, maxY);
+        renderRecentActions(buffer, rightCol, ry, maxY);
 
         CircularGameBoardTUIView.renderGameBoard(buffer, gameSnapshot, screenWidth, maxY);
         CircularGameBoardTUIView.renderColorLegend(buffer, gameSnapshot, screenWidth, maxY);
@@ -107,7 +107,7 @@ public class StarDustStateTUIView implements StateTUIView {
         buffer.writeString(x, y++, "   🚀 " + nickname + " (" + playerData.getPlayerColor() + ")", TUIRenderer.COLOR_WHITE);
         buffer.writeString(x, y++, "      💰 Credits: " + playerData.getCredit(), TUIRenderer.COLOR_WHITE);
         buffer.writeString(x, y++, "      👨‍🚀 Astronauts: " + playerData.getNumAstronaut(), TUIRenderer.COLOR_WHITE);
-        buffer.writeString(x, y++, "      🔌 Exposed Connectors: " + playerData.getExposedConnectors(), TUIRenderer.COLOR_WHITE);
+        buffer.writeString(x, y, "      🔌 Exposed Connectors: " + playerData.getExposedConnectors(), TUIRenderer.COLOR_WHITE);
     }
 
     private int renderCardFromSnapshot(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY) {
@@ -223,20 +223,5 @@ public class StarDustStateTUIView implements StateTUIView {
     @Override
     public String getStateTitle() {
         return "✨ STAR DUST ✨";
-    }
-
-    /**
-     * Converte il colore del giocatore nel codice colore TUI corrispondente
-     */
-    private String getPlayerTUIColor(String playerColor) {
-        if (playerColor == null) return TUIRenderer.COLOR_WHITE;
-        
-        return switch (playerColor.toLowerCase()) {
-            case "red", "r" -> TUIRenderer.COLOR_BRIGHT_RED;
-            case "green", "g" -> TUIRenderer.COLOR_BRIGHT_GREEN;
-            case "blue", "b" -> TUIRenderer.COLOR_BRIGHT_BLUE;
-            case "yellow", "y" -> TUIRenderer.COLOR_BRIGHT_YELLOW;
-            default -> TUIRenderer.COLOR_WHITE;
-        };
     }
 }

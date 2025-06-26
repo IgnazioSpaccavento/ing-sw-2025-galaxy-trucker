@@ -15,6 +15,8 @@ import org.example.DataStructures.MutablePair;
 import org.example.Network.DTO.AdventureCardData;
 import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Network.DTO.PlayerShipData;
+import org.example.Network.DTO.Component.ComponentData;
+import org.example.Network.DTO.Component.CargoHoldData;
 import org.example.Player;
 import org.example.View.TUI.AdventureCardViews.SmugglersTUIView;
 import org.example.View.TUI.CircularGameBoardTUIView;
@@ -228,28 +230,77 @@ public class DefeatSmugglersStateTUIView implements StateTUIView {
     private int renderCargoHoldsInfo(TUIScreenBuffer buffer, int startX, int currentY, int maxY, Player player) {
         if (currentY >= maxY - 8) return currentY;
 
-        List<MutablePair<Component, Point>> cargoHolds = player.getShip().getComponentType(CargoHold.class);
+        Map<String, PlayerShipData> allPlayersData = gameSnapshot.getAllPlayersData();
+        PlayerShipData playerData = allPlayersData.get(player.getNickname());
+
+        if (playerData == null || playerData.getShipGrid() == null) {
+            buffer.writeString(startX + 2, currentY++, "📦 Available Cargo Holds:", TUIRenderer.COLOR_CYAN);
+            buffer.writeString(startX + 4, currentY++, "• No cargo holds available", TUIRenderer.COLOR_BRIGHT_BLACK);
+            return currentY + 1;
+        }
 
         buffer.writeString(startX + 2, currentY++, "📦 Available Cargo Holds:", TUIRenderer.COLOR_CYAN);
 
-        if (cargoHolds.isEmpty()) {
-            buffer.writeString(startX + 4, currentY++, "• No cargo holds available", TUIRenderer.COLOR_BRIGHT_BLACK);
-        } else {
-            for (int i = 0; i < cargoHolds.size() && currentY < maxY - 3; i++) {
-                CargoHold cargoHold = (CargoHold) cargoHolds.get(i).getKey();
-                Point pos = cargoHolds.get(i).getValue();
+        ComponentData[][] shipGrid = playerData.getShipGrid();
+        int cargoHoldIndex = 0;
 
-                String cargoInfo = String.format("• Hold %d at (%d,%d):", i, pos.x, pos.y);
-                buffer.writeString(startX + 4, currentY++, cargoInfo, TUIRenderer.COLOR_WHITE);
+        for (int i = 0; i < shipGrid.length && currentY < maxY - 3; i++) {
+            for (int j = 0; j < shipGrid[i].length && currentY < maxY - 3; j++) {
+                ComponentData component = shipGrid[i][j];
+                if (component != null && "CargoHold".equals(component.getType())) {
+                    String cargoInfo = String.format("• Hold %d at (%d,%d):", cargoHoldIndex, i, j);
+                    buffer.writeString(startX + 4, currentY++, cargoInfo, TUIRenderer.COLOR_WHITE);
 
-                String contents = formatCargoHoldContents(cargoHold);
-                buffer.writeString(startX + 6, currentY++, "Contents: " + contents, TUIRenderer.COLOR_BRIGHT_WHITE);
+                    String contents = formatCargoHoldContentsFromData(component);
+                    buffer.writeString(startX + 6, currentY++, "Contents: " + contents, TUIRenderer.COLOR_BRIGHT_WHITE);
 
-                if (i < cargoHolds.size() - 1) currentY++;
+                    cargoHoldIndex++;
+                    if (cargoHoldIndex > 0) currentY++;
+                }
             }
         }
 
+        if (cargoHoldIndex == 0) {
+            buffer.writeString(startX + 4, currentY++, "• No cargo holds available", TUIRenderer.COLOR_BRIGHT_BLACK);
+        }
+
         return currentY + 1;
+    }
+
+    private String formatCargoHoldContentsFromData(ComponentData component) {
+        if (!(component instanceof CargoHoldData)) {
+            return "Empty";
+        }
+
+        CargoHoldData cargoHoldData = (CargoHoldData) component;
+        List<String> cargoColors = cargoHoldData.getCargoColors();
+
+        if (cargoColors == null || cargoColors.isEmpty()) {
+            return "Empty";
+        }
+
+        Map<String, Long> cargoCount = cargoColors.stream()
+                .collect(Collectors.groupingBy(color -> color, Collectors.counting()));
+
+        return cargoCount.entrySet().stream()
+                .map(entry -> getColorNameFromString(entry.getKey()) + " x" + entry.getValue())
+                .collect(Collectors.joining(", "));
+    }
+
+    private String getColorNameFromString(String colorString) {
+        return switch (colorString.toLowerCase()) {
+            case "red" -> "Red";
+            case "green" -> "Green";
+            case "blue" -> "Blue";
+            case "yellow" -> "Yellow";
+            case "white" -> "White";
+            case "black" -> "Black";
+            case "magenta" -> "Purple";
+            case "cyan" -> "Cyan";
+            case "orange" -> "Orange";
+            case "pink" -> "Pink";
+            default -> "Unknown";
+        };
     }
 
     private int renderBatteriesInfo(TUIScreenBuffer buffer, int startX, int currentY, int maxY, Player player) {
@@ -313,19 +364,6 @@ public class DefeatSmugglersStateTUIView implements StateTUIView {
         }
 
         return currentY + 1;
-    }
-
-    private String formatCargoHoldContents(CargoHold cargoHold) {
-        if (cargoHold.getCargo().isEmpty()) {
-            return "Empty";
-        }
-
-        Map<Color, Long> cargoCount = cargoHold.getCargo().stream()
-                .collect(Collectors.groupingBy(color -> color, Collectors.counting()));
-
-        return cargoCount.entrySet().stream()
-                .map(entry -> getColorName(entry.getKey()) + " x" + entry.getValue())
-                .collect(Collectors.joining(", "));
     }
 
     private String getColorName(Color color) {

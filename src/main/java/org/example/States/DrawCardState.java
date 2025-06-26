@@ -32,7 +32,7 @@ public class DrawCardState extends GameState {
         game.checkPlayers();
         if(!game.getDeck().isEmpty()){
             AdventureCard card = game.getDeck().pop();
-            if (game.getRanking().size() == 1 && card.getClass() == CombatZone.class) {
+            if (game.getRanking().size() == 1 && card.getClass().equals(CombatZone.class)) {
                 return drawCard(player);
             }
             card.playCard(game);
