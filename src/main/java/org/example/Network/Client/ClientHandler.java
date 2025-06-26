@@ -88,6 +88,12 @@ public class ClientHandler implements Runnable, VirtualView {
                 String actionToBePerformed = phrase[0];
 
                 switch(actionToBePerformed){
+                    case "REQUEST_SNAPSHOT":{
+                        if (manager != null && manager.getGame() != null && nickname != null) {
+                            sendGameSnapshot(this.gameName, nickname);
+                        }
+                        break;
+                    }
                     case "activate":{
                         if(phrase.length == 3 && isInteger(phrase[1]) && isInteger(phrase[2]))
                             manager.createNewRequest(new ActivateRequest(nickname, Integer.parseInt(phrase[1]), Integer.parseInt(phrase[2])));
@@ -220,20 +226,6 @@ public class ClientHandler implements Runnable, VirtualView {
                         if(phrase.length == 3 && phrase[1].equals("enemy") && phrase[2].equals("ship"))
                             manager.createNewRequest(new HideEnemyShipRequest(nickname));
                         else out.println("ERROR:Correct input: 'hide enemy ship'");
-                        break;
-                    }
-                    case "REQUEST_SNAPSHOT": {
-                        if (phrase.length >= 3) {
-                            String requestedGameName = phrase[1];
-                            String requestedPlayerNick = phrase[2];
-
-                            if (nickname != null && nickname.equals(requestedPlayerNick)) {
-                                sendGameSnapshot(requestedGameName, requestedPlayerNick);
-                            }
-                        } else {
-                            out.println("ERROR:Invalid REQUEST_SNAPSHOT format");
-                            out.flush();
-                        }
                         break;
                     }
                     default: {
@@ -457,7 +449,10 @@ public class ClientHandler implements Runnable, VirtualView {
         System.out.println("ClientHandler: Sending GAME_STATE:" + newStateName + " to client " + nickname);
         out.println("GAME_STATE:" + newStateName);
         out.flush();
-        if (manager != null && manager.getGame() != null && nickname != null) {
+
+        // Notifica automatica a tutti i client TCP
+        if (manager != null && manager.getGame() != null) {
+            manager.notifyAllTCPClients("GAME_STATE:" + newStateName);
             sendGameSnapshot(this.gameName, nickname);
         }
     }
@@ -467,7 +462,11 @@ public class ClientHandler implements Runnable, VirtualView {
         System.out.println("ClientHandler: onPlayerAction called - Player: " + playerNick + ", Action: " + action + ", Details: " + details);
         out.println("PLAYER_ACTION:" + playerNick + "|" + action + "|" + (details != null ? details : ""));
         out.flush();
-        if (manager != null && manager.getGame() != null && nickname != null) {
+
+        // Notifica automatica a tutti i client TCP
+        if (manager != null && manager.getGame() != null) {
+            manager.notifyAllTCPClients("PLAYER_ACTION:" + playerNick + "|" + action + "|" + (details != null ? details : ""));
+
             if (action.contains("Component") || action.equals("takeComponent") ||
                 action.equals("putComponent") || action.equals("bookComponent") ||
                 action.equals("leaveComponent") || action.equals("shiftComponent") ||
@@ -481,7 +480,10 @@ public class ClientHandler implements Runnable, VirtualView {
     public void onShipUpdated(String playerNick) throws RemoteException {
         out.println("SHIP_UPDATE:" + playerNick);
         out.flush();
-        if (manager != null && manager.getGame() != null && nickname != null) {
+
+        // Notifica automatica a tutti i client TCP
+        if (manager != null && manager.getGame() != null) {
+            manager.notifyAllTCPClients("SHIP_UPDATE:" + playerNick);
             sendGameSnapshot(this.gameName, nickname);
         }
     }
@@ -490,7 +492,10 @@ public class ClientHandler implements Runnable, VirtualView {
     public void onComponentsUpdated() throws RemoteException {
         out.println("COMPONENTS_UPDATE");
         out.flush();
-        if (manager != null && manager.getGame() != null && nickname != null) {
+
+        // Notifica automatica a tutti i client TCP
+        if (manager != null && manager.getGame() != null) {
+            manager.notifyAllTCPClients("COMPONENTS_UPDATE");
             sendGameSnapshot(this.gameName, nickname);
         }
     }
@@ -499,7 +504,10 @@ public class ClientHandler implements Runnable, VirtualView {
     public void refreshView() throws RemoteException {
         out.println("REFRESH_VIEW");
         out.flush();
-        if (manager != null && manager.getGame() != null && nickname != null) {
+
+        // Notifica automatica a tutti i client TCP
+        if (manager != null && manager.getGame() != null) {
+            manager.notifyAllTCPClients("REFRESH_VIEW");
             sendGameSnapshot(this.gameName, nickname);
         }
     }

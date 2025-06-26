@@ -48,13 +48,27 @@ public class MeteorSwarm extends AdventureCard{
     public Map<String, Object> createSpecificData() {
         Map<String, Object> specificData = new HashMap<>();
         List<Map<String, Object>> meteorData = new ArrayList<>();
+
+        int bigMeteorCount = 0;
+        int smallMeteorCount = 0;
+
         for (Meteor meteor : this.meteors) {
             Map<String, Object> meteorMap = new HashMap<>();
             meteorMap.put("dimension", meteor.getDimension().toString());
             meteorMap.put("direction", meteor.getDirection().toString());
             meteorData.add(meteorMap);
+
+            // Conta le meteore per dimensione
+            if (meteor.getDimension().equals(BIG)) {
+                bigMeteorCount++;
+            } else {
+                smallMeteorCount++;
+            }
         }
+
         specificData.put("meteors", meteorData);
+        specificData.put("numBigMeteor", bigMeteorCount);
+        specificData.put("numSmallMeteor", smallMeteorCount);
 
         return specificData;
     }
