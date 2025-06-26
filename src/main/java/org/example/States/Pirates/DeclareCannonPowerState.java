@@ -183,6 +183,7 @@ public class DeclareCannonPowerState extends PiratesState{
 
     @Override
     public void populateStateSnapshot(GameStateSnapshot snapshot) {
+        snapshot.setRanking(game.getRanking());
         long startTime = System.currentTimeMillis();
         try {
             snapshot.setTimestamp(startTime);

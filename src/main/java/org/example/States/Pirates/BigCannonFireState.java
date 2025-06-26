@@ -155,6 +155,7 @@ public class BigCannonFireState extends PiratesState {
 
     @Override
     public void populateStateSnapshot(GameStateSnapshot snapshot) {
+        snapshot.setRanking(game.getRanking());
         try {
             snapshot.setTimestamp(System.currentTimeMillis());
             

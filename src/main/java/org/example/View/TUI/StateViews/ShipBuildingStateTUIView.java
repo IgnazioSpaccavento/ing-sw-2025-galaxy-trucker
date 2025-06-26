@@ -761,25 +761,62 @@ public class ShipBuildingStateTUIView implements StateTUIView {
 
         StringBuilder result = new StringBuilder();
 
-        // Renderizza ogni componente verticalmente, aggiungendo l'indice
+        // Renderizza ogni componente e dividilo in righe
+        String[] componentRenderings = new String[bookedComponents.size()];
+        String[][] componentLines = new String[bookedComponents.size()][];
+        int maxLines = 0;
+        
+        // Renderizza ogni componente e trova il numero massimo di righe
         for (int i = 0; i < bookedComponents.size(); i++) {
             Component component = bookedComponents.get(i);
             if (component != null) {
                 String componentDisplay = renderComponentWithConnections(component);
                 String details = getComponentDetails(component);
-                // Aggiungi l'indice prima del componente
-                result.append(i).append(":\n");
-                result.append(componentDisplay);
                 
+                // NON aggiungere l'indice qui, lo aggiungeremo separatamente
+                String fullDisplay = componentDisplay;
                 if (!details.isEmpty()) {
-                    result.append("\n").append(details);
+                    fullDisplay += "\n" + details;
                 }
                 
-                // Aggiungi una riga vuota tra i componenti (eccetto l'ultimo)
-                if (i < bookedComponents.size() - 1) {
-                    result.append("\n\n");
+                componentRenderings[i] = fullDisplay;
+                componentLines[i] = fullDisplay.split("\n");
+                maxLines = Math.max(maxLines, componentLines[i].length);
+            }
+        }
+
+        // Prima riga: numeri dei componenti centrati sopra ogni componente
+        int componentWidth = 10; // deve essere uguale a quello usato sotto
+        for (int i = 0; i < bookedComponents.size(); i++) {
+            String label = String.format("%d:", i);
+            int leftPadding = ((componentWidth - label.length()) / 2) - 2;
+            int rightPadding = componentWidth - label.length() - leftPadding;
+            String centeredLabel = " ".repeat(leftPadding) + label + " ".repeat(rightPadding);
+            result.append(centeredLabel);
+
+            if (i < bookedComponents.size() - 1) {
+                result.append(" "); // Spazio tra i componenti
+            }
+        }
+        result.append("\n");
+
+        // Renderizza linea per linea per tutti i componenti
+        for (int lineIndex = 0; lineIndex < maxLines; lineIndex++) {
+            for (int compIndex = 0; compIndex < bookedComponents.size(); compIndex++) {
+                String line = "";
+                if (componentLines[compIndex] != null && lineIndex < componentLines[compIndex].length) {
+                    line = componentLines[compIndex][lineIndex];
+                }
+                
+                // Assicurati che ogni linea abbia una larghezza fissa (15 caratteri per componente, ridotto)
+                String paddedLine = String.format("%-10s", line);
+                result.append(paddedLine);
+
+                if (compIndex < bookedComponents.size() - 1) {
+                    result.append(" "); // Ridotto lo spazio tra i componenti
                 }
             }
+            result.append("\n");
         }
         
         return result.toString();

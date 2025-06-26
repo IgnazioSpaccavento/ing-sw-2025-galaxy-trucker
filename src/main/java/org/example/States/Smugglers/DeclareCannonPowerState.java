@@ -218,6 +218,7 @@ public class DeclareCannonPowerState extends SmugglersState {
 
     @Override
     public void populateStateSnapshot(GameStateSnapshot snapshot) {
+        snapshot.setRanking(game.getRanking());
         snapshot.setStateName(stateToString());
         long startTime = System.currentTimeMillis();
         try {

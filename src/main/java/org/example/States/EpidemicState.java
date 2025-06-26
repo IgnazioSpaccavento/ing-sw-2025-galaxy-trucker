@@ -58,6 +58,7 @@ public class EpidemicState extends GameState {
 
     @Override
     public void populateStateSnapshot(GameStateSnapshot snapshot) {
+        snapshot.setRanking(game.getRanking());
         long startTime = System.currentTimeMillis();
         try {
             snapshot.setStateName(stateToString());
@@ -72,7 +73,6 @@ public class EpidemicState extends GameState {
                 readyPlayerNames.add(player.getNickname());
             }
             snapshot.setReadyPlayers(readyPlayerNames);
-            snapshot.setRanking(game.getRanking());
             
             Map<String, PlayerShipData> allPlayersData = new HashMap<>();
             for (Player player : game.getPlayers()) {

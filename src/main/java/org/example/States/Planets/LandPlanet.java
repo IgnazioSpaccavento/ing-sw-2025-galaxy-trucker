@@ -104,6 +104,7 @@ public class LandPlanet extends PlanetsState {
 
     @Override
     public void populateStateSnapshot(org.example.Network.DTO.GameStateSnapshot snapshot) {
+        snapshot.setRanking(game.getRanking());
         long startTime = System.currentTimeMillis();
         try {
             snapshot.setStateName(stateToString());
