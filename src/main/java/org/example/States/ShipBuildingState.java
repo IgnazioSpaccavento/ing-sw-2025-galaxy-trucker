@@ -35,8 +35,6 @@ import org.example.Network.DTO.ShipBuildingStateSnapshot;
 import org.example.Player;
 import org.example.Ship.Ship;
 import org.json.simple.parser.ParseException;
-import static org.example.Network.Server.RMIServer.convertPlayerToShipData;
-import org.example.Network.DTO.PlayerShipData;
 
 public class ShipBuildingState extends GameState {
     private final Stack<Component> allTheComponents;
@@ -301,6 +299,8 @@ public class ShipBuildingState extends GameState {
         long startTime = System.currentTimeMillis();
         try {
             snapshot.setTimestamp(startTime);
+            snapshot.setLevel(game.getLevel());
+            System.out.println("[SERVER] Populating ShipBuildingState snapshot, game level: " + game.getLevel());
 
             ShipBuildingStateSnapshot shipBuildingSnapshot = new ShipBuildingStateSnapshot();
 
