@@ -18,6 +18,7 @@ import org.example.Game;
 import org.example.Network.DTO.AdventureCardData;
 import org.example.Network.DTO.AdventureCardDataFactory;
 import org.example.Network.DTO.GameStateSnapshot;
+import org.example.Network.DTO.PlayerShipData;
 import org.example.Player;
 
 public class ActivateEngineState extends OpenSpaceState{
@@ -179,6 +180,13 @@ public class ActivateEngineState extends OpenSpaceState{
                 eliminated.add(p.getNickname());
             }
             snapshot.setEliminatedPlayers(eliminated);
+
+            Map<String, PlayerShipData> allPlayersData = new HashMap<>();
+            for (Player player : game.getPlayers()) {
+                PlayerShipData playerData = convertPlayerToShipData(player);
+                allPlayersData.put(player.getNickname(), playerData);
+            }
+            snapshot.setAllPlayersData(allPlayersData);
 
         } catch (Exception e) {
             System.err.println("Error populating ActivateEngineState snapshot: " + e.getMessage());

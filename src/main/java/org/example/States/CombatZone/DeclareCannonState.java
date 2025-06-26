@@ -10,6 +10,7 @@ import org.example.Game;
 import org.example.Network.DTO.AdventureCardData;
 import org.example.Network.DTO.AdventureCardDataFactory;
 import org.example.Network.DTO.GameStateSnapshot;
+import org.example.Network.DTO.PlayerShipData;
 import org.example.Player;
 
 import java.awt.*;
@@ -124,6 +125,13 @@ public class DeclareCannonState extends CombatZoneState {
                     " - Ready: " + ready.contains(p) +
                     " - Zone: " + getCurrentZone());
             }
+
+            Map<String, PlayerShipData> allPlayersData = new HashMap<>();
+            for (Player player : game.getPlayers()) {
+                PlayerShipData playerData = convertPlayerToShipData(player);
+                allPlayersData.put(player.getNickname(), playerData);
+            }
+            snapshot.setAllPlayersData(allPlayersData);
             
             long endTime = System.currentTimeMillis();
             System.out.println("SERVER: DeclareCannonState snapshot populated in " + (endTime - startTime) + "ms");

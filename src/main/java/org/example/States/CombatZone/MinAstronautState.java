@@ -2,7 +2,9 @@ package org.example.States.CombatZone;
 
 import java.awt.Color;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.example.AdventureCard.AdventureCard;
 import org.example.AdventureCard.CombatZone;
@@ -13,6 +15,7 @@ import org.example.Components.DoubleCannon;
 import org.example.Components.DoubleEngine;
 import org.example.Game;
 import org.example.Network.DTO.GameStateSnapshot;
+import org.example.Network.DTO.PlayerShipData;
 import org.example.Player;
 
 public class MinAstronautState extends CombatZoneState {
@@ -54,6 +57,14 @@ public class MinAstronautState extends CombatZoneState {
             readyPlayerNames.add(player.getNickname());
         }
         snapshot.setReadyPlayers(readyPlayerNames);
+
+        Map<String, PlayerShipData> allPlayersData = new HashMap<>();
+        for (Player player : game.getPlayers()) {
+            PlayerShipData playerData = convertPlayerToShipData(player);
+            allPlayersData.put(player.getNickname(), playerData);
+        }
+        snapshot.setAllPlayersData(allPlayersData);
+
     }
 
     @Override
