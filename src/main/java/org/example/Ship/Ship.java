@@ -2,7 +2,6 @@ package org.example.Ship;
 
 import java.awt.Color;
 import java.awt.Point;
-import java.beans.ConstructorProperties;
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
 import java.util.ArrayDeque;
@@ -24,13 +23,9 @@ import org.example.Components.SingleCannon;
 import org.example.Components.SingleEngine;
 import org.example.Components.VitalSupport;
 import org.example.DataStructures.MutablePair;
-import static org.example.EnumerationType.ConnectionType.DOUBLE;
-import static org.example.EnumerationType.ConnectionType.FUNCTION;
-import static org.example.EnumerationType.ConnectionType.SINGLE;
-import static org.example.EnumerationType.ConnectionType.SMOOTH;
-import static org.example.EnumerationType.ConnectionType.UNIVERSAL;
-
 import org.example.EnumerationType.ConnectionType;
+import static org.example.EnumerationType.ConnectionType.FUNCTION;
+import static org.example.EnumerationType.ConnectionType.SMOOTH;
 import org.example.EnumerationType.Direction;
 
 public abstract class Ship{

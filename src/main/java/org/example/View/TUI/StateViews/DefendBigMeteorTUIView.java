@@ -190,16 +190,16 @@ public class DefendBigMeteorTUIView implements StateTUIView {
         int direction = gameSnapshot.getCurrentCannonFireDirection();
         switch (direction){
             case 0 -> {
-                return "☄️ ↓";
+                return "☄️☄️ ↓";
             }
             case 1 -> {
-                return "☄️ ←";
+                return "☄️☄️ ←";
             }
             case 2 -> {
-                return "☄️ ↑";
+                return "☄️☄️ ↑";
             }
             case 3 -> {
-                return "☄️ →";
+                return "☄️☄️ →";
             }
             default -> {
                 return "error rendering direction";
