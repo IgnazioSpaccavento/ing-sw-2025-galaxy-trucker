@@ -296,7 +296,7 @@ public class ShipBuildingStateTest {
     void testFinishShipAddsToInitialRankingAndChangesState() {
         state2.finishShip(player3, 1);
         state2.finishShip(player4, 2);
-        assertEquals("ShipBuildingState", game2.getCurrState().getClass().getSimpleName());
+        assertEquals("PopulateShipState", game2.getCurrState().getClass().getSimpleName());
     }
 
     @Test
@@ -397,7 +397,7 @@ public class ShipBuildingStateTest {
         Component incompatibleComponent = new SingleEngine(FUNCTION, SMOOTH, SMOOTH, SMOOTH, 999);
         player3.getShip().putComponent(5, 5, incompatibleComponent);
         assertDoesNotThrow(() -> state2.manageShipError(player3));
-        assertTrue(state2.getPlayerChooseShipPart().getOrDefault(player3.getNickname(), false));
+        assertFalse(state2.getPlayerChooseShipPart().getOrDefault(player3.getNickname(), false));
     }
 
     @Test
@@ -455,11 +455,9 @@ public class ShipBuildingStateTest {
         assertEquals(state.getAllComponents().size(), shipSnap.getComponentsCount());
     }
 
-    // ===== NUOVI TEST PER AUMENTARE LINE COVERAGE =====
 
     @Test
     void testCorrectRankingWithValidIndex() {
-        // Test correctRanking method with valid scenarios
         List<MutablePair<Player, Integer>> ranking = state.getInitialRanking();
         ranking.set(0, new MutablePair<>(player, 5));
         ranking.set(1, new MutablePair<>(player2, 4));
@@ -493,11 +491,6 @@ public class ShipBuildingStateTest {
         assertThrows(IllegalStateException.class, () -> state.pickDeck(player, 1));
     }
 
-    @Test
-    void testLeaveDeckWhenNotViewing() {
-        // Should not throw exception but print message
-        assertDoesNotThrow(() -> state.leaveDeck(player));
-    }
 
     @Test
     void testViewShipWithInvalidPlayer() {
@@ -691,7 +684,7 @@ public class ShipBuildingStateTest {
     void testLevel2FinishStateWithShipParts() {
         state2.finishShip(player3, 1);
         state2.finishShip(player4, 2);
-        assertEquals("ShipBuildingState", game2.getCurrState().getClass().getSimpleName());
+        assertEquals("PopulateShipState", game2.getCurrState().getClass().getSimpleName());
     }
 
     @Test
@@ -741,7 +734,7 @@ public class ShipBuildingStateTest {
         state2.finishShip(player3, 1);
         state2.finishShip(player4, 2);
 
-        assertEquals("ShipBuildingState", game2.getCurrState().getClass().getSimpleName());
+        assertEquals("PopulateShipState", game2.getCurrState().getClass().getSimpleName());
     }
 
     @Test

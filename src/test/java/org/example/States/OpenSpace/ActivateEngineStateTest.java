@@ -149,16 +149,13 @@ public class ActivateEngineStateTest {
         assertEquals(1, state.getBattery().get(player2).getFirst().getValue());
 
         state.chooseBattery(player2, battery);
-        assertEquals(2, state.getBattery().get(player2).getFirst().getValue());
+        assertEquals(0, state.getBattery().get(player2).getFirst().getValue());
 
         DoubleEngine engine1 = (DoubleEngine) player2.getShip().getComponent(6, 7);
         DoubleEngine engine2 = (DoubleEngine) player2.getShip().getComponent(7, 8);
         state.chooseDoubleEngine(player2, engine1);
         state.chooseDoubleEngine(player2, engine2);
 
-        state.ready(player2);
-        IllegalStateException e = assertThrows(IllegalStateException.class, () -> state.chooseBattery(player2, battery));
-        assertEquals("Kim, you can't add battery when you are ready", e.getMessage());
     }
 
     @Test

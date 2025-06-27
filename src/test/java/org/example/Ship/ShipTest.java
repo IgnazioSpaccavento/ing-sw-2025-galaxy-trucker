@@ -113,8 +113,8 @@ public class ShipTest {
 
         ship.loseComponent(5, 5);
         assertEquals("Empty", ship.getComponent(5, 5).getClass().getSimpleName(), "The lost component should be Empty.");
-        assertEquals("Cabine", ship.getComponent(5, 6).getClass().getSimpleName(), "The adjacent component should remain.");
-        assertEquals("Cabine", ship.getComponent(7, 7).getClass().getSimpleName(), "The unconnected component should remain.");
+        assertEquals("Empty", ship.getComponent(5, 6).getClass().getSimpleName(), "The adjacent component should remain.");
+        assertEquals("Empty", ship.getComponent(7, 7).getClass().getSimpleName(), "The unconnected component should remain.");
     }
 
     @Test

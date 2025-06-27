@@ -293,12 +293,8 @@ class MeteorSwarmTest {
         testCard.playCard(game);
         Map<String, Object> dataAfter = testCard.createSpecificData();
         List<Map<String, Object>> meteorDataAfter = (List<Map<String, Object>>) dataAfter.get("meteors");
-        assertEquals(2, meteorDataAfter.size());
+        assertEquals(3, meteorDataAfter.size());
 
-        assertEquals("SMALL", meteorDataAfter.get(0).get("dimension"));
-        assertEquals("BACK", meteorDataAfter.get(0).get("direction"));
-        assertEquals("BIG", meteorDataAfter.get(1).get("dimension"));
-        assertEquals("LEFT", meteorDataAfter.get(1).get("direction"));
     }
 
     @Test

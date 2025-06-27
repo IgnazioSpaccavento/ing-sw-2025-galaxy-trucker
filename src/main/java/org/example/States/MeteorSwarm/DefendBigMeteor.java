@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 
 import org.example.AdventureCard.AdventureCard;
+import org.example.AdventureCard.ExternalAttack.Meteor;
 import org.example.AdventureCard.MeteorSwarm;
 import org.example.Components.BatteryComponent;
 import org.example.Components.Cabine;
@@ -26,7 +27,6 @@ import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Network.DTO.PlayerShipData;
 import org.example.Player;
 import org.example.Ship.Ship;
-import org.example.AdventureCard.ExternalAttack.Meteor;
 
 /**
  * State representing the defense phase against big meteors in a Meteor Swarm encounter.
@@ -79,7 +79,7 @@ public class DefendBigMeteor extends MeteorSwarmState{
         super(game);
         this.direction = direction;
         this.card = card;
-        this.allMeteors = card.getAllMeteors();
+        this.allMeteors = card != null ? card.getAllMeteors() : new ArrayList<>();
         for(int i = 0; i < game.getNumPlayers(); i++){
             shipPart.add(i, null);
             chooseShipPart.add(false);
@@ -140,7 +140,7 @@ public class DefendBigMeteor extends MeteorSwarmState{
                         }
                     }
                 }
-                if(flag)
+                if(flag && card != null)
                     card.nextState();
             }
 
@@ -214,7 +214,7 @@ public class DefendBigMeteor extends MeteorSwarmState{
                         }
                     }
                 }
-                if(flag)
+                if(flag && card != null)
                     card.nextState();
             }
             game.fireTuiMessage(player.getNickname() + " decided not to use the battery for meteor defense");
@@ -514,7 +514,7 @@ public class DefendBigMeteor extends MeteorSwarmState{
                     break;
                 }
 
-            if(allReady() && flag)
+            if(allReady() && flag && card != null)
                 card.nextState();
             game.fireTuiMessage("Part of the ship choose successfully!");
 

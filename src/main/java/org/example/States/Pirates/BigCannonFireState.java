@@ -80,6 +80,7 @@ public class BigCannonFireState extends PiratesState {
         this.card = card;
         this.cannonFire = cannonFire;
         this.allCannonFires = card.getAllCannonFires();
+        this.shipPart = new ArrayList<>();
         for(int i = 0; i < game.getNumPlayers(); i++){
             shipPart.add(i, null);
         }
