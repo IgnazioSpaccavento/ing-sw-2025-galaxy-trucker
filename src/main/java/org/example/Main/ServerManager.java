@@ -358,7 +358,6 @@ public class ServerManager {
                 } else if (disconnectedClientsNickname.contains(nickname)) {
                     Player player = game.getDisconnectedPlayerByNickname(nickname);
                     if (player == null) player = disconnectedPlayers.get(nickname);
-                    System.out.println("SERVERMANAGER RECONNECT: " + player.getNickname() + " player hash: " + System.identityHashCode(player) + " ship hash: " + System.identityHashCode(player.getShip()));
                     if (game != null) {
                         game.addConnectedView(client);
                     }

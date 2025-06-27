@@ -480,7 +480,6 @@ public class Game {
     }
 
     public void disconnectPlayer(Player player){
-        System.out.println("DISCONNECT: " + player.getNickname() + " player hash: " + System.identityHashCode(player) + " ship hash: " + System.identityHashCode(player.getShip()));
         List<MutablePair<Player, Integer>> toRemove = new ArrayList<>();
         for(MutablePair<Player, Integer> p : ranking){
             if(p.getKey().equals(player)){
@@ -497,7 +496,6 @@ public class Game {
     }
 
     public void reconnectPlayer(Player player){
-        System.out.println("RECONNECT: " + player.getNickname() + " player hash: " + System.identityHashCode(player) + " ship hash: " + System.identityHashCode(player.getShip()));
         MutablePair<Player, Integer> toReconnect = null;
         boolean end = false;
         boolean found = false;
