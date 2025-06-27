@@ -27,6 +27,12 @@
                 </ImageView>
             </VBox>
 
+            <!-- Lista pianeti con bottoni di selezione -->
+            <VBox fx:id="planetsListVBox" alignment="CENTER" spacing="8" />
+
+            <!-- Message label -->
+            <Label fx:id="messageLabel" text="🌍 PLANETS CARD 🌍" style="-fx-font-size: 16px; -fx-text-fill: #ffe81f; -fx-text-alignment: center;" wrapText="true" maxWidth="800"/>
+
             <!-- Bottom section with ships -->
             <HBox alignment="CENTER" spacing="50" prefHeight="400">
 
@@ -57,8 +63,6 @@
             <!-- HBox dei bottoni di comando -->
             <HBox alignment="CENTER" spacing="20">
                 <Button fx:id="choosePlanetButton" text="Choose planet" onAction="#onChoosePlanet" />
-                <Button fx:id="addCargoButton" text="Add cargo" onAction="#onAddCargo" />
-                <Button fx:id="removeCargoButton" text="Remove cargo" onAction="#onRemoveCargo" />
                 <Button fx:id="readyButton" text="Ready" onAction="#onReady" />
                 <Button fx:id="passButton" text="Pass" onAction="#onPass" />
                 <Button fx:id="quitButton" text="Quit" onAction="#onQuit" />

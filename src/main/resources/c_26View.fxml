@@ -27,6 +27,9 @@
                 </ImageView>
             </VBox>
 
+            <!-- Message label -->
+            <Label fx:id="messageLabel" text="🌍 PLANETS CARD 🌍" style="-fx-font-size: 16px; -fx-text-fill: #ffe81f; -fx-text-alignment: center;" wrapText="true" maxWidth="800"/>
+
             <!-- Bottom section with ships -->
             <HBox alignment="CENTER" spacing="50" prefHeight="400">
 

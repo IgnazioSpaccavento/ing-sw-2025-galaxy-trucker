@@ -104,19 +104,21 @@ public class SetGame {
         allComponents = new ArrayList<>();
         allCards = new ArrayList<>();
         loadAllComponents();
-        loadAllCards();
-        if (level == 1) {
-            allCards.removeIf(card -> card.getId() != 1 && card.getId() != 4 && card.getId() != 8 && card.getId() != 11 && card.getId() != 17 && card.getId() != 27 && card.getId() != 36 && card.getId() != 38);
-        }
+        //loadAllCards();
+        //if (level == 1) {
+        //    allCards.removeIf(card -> card.getId() != 1 && card.getId() != 4 && card.getId() != 8 && card.getId() != 11 && card.getId() != 17 && card.getId() != 27 && card.getId() != 36 && card.getId() != 38);
+        //}
 
         //loadMyCards();
         //loadAbandonedShip();
         //loadAbandonedStation();
         //loadPlanets();
         //loadOpenSpace();
-        //loadSmugglers();
+        loadSmugglers();
         //loadPirates();
+        //loadEpidemic();
         //loadAllCards();
+        //loadStardust();
     }
 
     private void loadPirates() {
@@ -139,6 +141,30 @@ public class SetGame {
 
     private void loadSlavers() {
         Slavers card = new Slavers(2, 1, 5, 4, 36, 1);
+        allCards.add(card);
+        allCards.add(card);
+        allCards.add(card);
+        allCards.add(card);
+        allCards.add(card);
+        allCards.add(card);
+        allCards.add(card);
+        allCards.add(card);
+    }
+
+    private void loadStardust() {
+        StarDust card = new StarDust(38, 1);
+        allCards.add(card);
+        allCards.add(card);
+        allCards.add(card);
+        allCards.add(card);
+        allCards.add(card);
+        allCards.add(card);
+        allCards.add(card);
+        allCards.add(card);
+    }
+
+    private void loadEpidemic() {
+        Epidemic card = new Epidemic(10, 1);
         allCards.add(card);
         allCards.add(card);
         allCards.add(card);
@@ -217,14 +243,14 @@ public class SetGame {
         planetCargo3.put(Color.YELLOW, 1);
         cargoForPlanet.add(planetCargo3);
 
-        Planets card = new Planets(3, 1, cargoForPlanet, 1, 1);
-        Planets card1 = new Planets(3, 1, cargoForPlanet, 2, 1);
-        Planets card2 = new Planets(3, 1, cargoForPlanet, 3, 1);
-        Planets card3 = new Planets(3, 1, cargoForPlanet, 4, 1);
-        Planets card4 = new Planets(3, 1, cargoForPlanet, 5, 1);
-        Planets card5 = new Planets(3, 1, cargoForPlanet, 6, 1);
-        Planets card6 = new Planets(3, 1, cargoForPlanet, 7, 1);
-        Planets card7 = new Planets(3, 1, cargoForPlanet, 8, 1);
+        Planets card = new Planets(3, 1, cargoForPlanet, 27, 1);
+        Planets card1 = new Planets(3, 1, cargoForPlanet, 28, 1);
+        Planets card2 = new Planets(3, 1, cargoForPlanet, 28, 1);
+        Planets card3 = new Planets(3, 1, cargoForPlanet, 28, 1);
+        Planets card4 = new Planets(3, 1, cargoForPlanet, 28, 1);
+        Planets card5 = new Planets(3, 1, cargoForPlanet, 28, 1);
+        Planets card6 = new Planets(3, 1, cargoForPlanet, 28, 1);
+        Planets card7 = new Planets(3, 1, cargoForPlanet, 28, 1);
         allCards.add(card);
         allCards.add(card1);
         allCards.add(card2);
