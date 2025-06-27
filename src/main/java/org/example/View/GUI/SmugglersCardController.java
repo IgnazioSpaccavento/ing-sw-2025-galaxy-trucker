@@ -652,6 +652,10 @@ public class SmugglersCardController {
         }
     }
 
+    /**
+     * Sends a player action to the server based on the specified action string and current phase.
+     * @param action the action to send (e.g., "ready", "pass", "declareCannon", "addCargo", "removeCargo", "addBattery", "removeBattery")
+     */
     private void sendPlayerActionToServer(String action) {
         try {
             if (serverStub != null && currentGameName != null && currentNickname != null) {
@@ -705,6 +709,9 @@ public class SmugglersCardController {
         }
     }
 
+    /**
+     * Sends the selected cannons and batteries to the server for cannon declaration.
+     */
     private void sendCannonSelectionToServer() {
 
         try {
@@ -764,6 +771,11 @@ public class SmugglersCardController {
         }
     }
 
+    /**
+     * Sends a request to the server to remove cargo from the specified position.
+     * @param x the row of the cargo hold
+     * @param y the column of the cargo hold
+     */
     private void sendRemoveCargoToServer(int x, int y) {
         try {
             if (serverStub != null && currentGameName != null && currentNickname != null) {
@@ -788,6 +800,11 @@ public class SmugglersCardController {
         }
     }
 
+    /**
+     * Sends a request to the server to remove a battery from the specified position.
+     * @param x the row of the battery
+     * @param y the column of the battery
+     */
     private void sendRemoveBatteryToServer(int x, int y) {
         try {
             if (serverStub != null && currentGameName != null && currentNickname != null) {
@@ -813,6 +830,11 @@ public class SmugglersCardController {
         }
     }
 
+    /**
+     * Maps a color string to the server code for cargo color.
+     * @param color the color string (e.g., "yellow", "red", "green", "blue")
+     * @return the server code for the color ("y", "r", "g", "b")
+     */
     private String mapColorToServerCode(String color) {
         if (color == null) return "y";
         return switch (color.toLowerCase()) {
@@ -824,6 +846,12 @@ public class SmugglersCardController {
         };
     }
 
+    /**
+     * Sends a request to the server to add cargo to the specified position.
+     * @param x the row of the cargo hold
+     * @param y the column of the cargo hold
+     * @param color the color of the cargo to add
+     */
     private void sendAddCargoToServer(int x, int y, String color) {
         try {
             if (serverStub != null && currentGameName != null && currentNickname != null) {
@@ -850,6 +878,11 @@ public class SmugglersCardController {
         }
     }
 
+    /**
+     * Sends a request to the server to add a battery to the specified position.
+     * @param x the row of the battery
+     * @param y the column of the battery
+     */
     private void sendAddBatteryToServer(int x, int y) {
         try {
             if (serverStub != null && currentGameName != null && currentNickname != null) {
@@ -875,6 +908,9 @@ public class SmugglersCardController {
         }
     }
 
+    /**
+     * Starts the auto-refresh timer to periodically update the game state from the server.
+     */
     private void startAutoRefresh() {
         if (autoRefreshTimer != null) {
             autoRefreshTimer.cancel();
@@ -891,12 +927,19 @@ public class SmugglersCardController {
         }, 5000, 5000);
     }
 
+    /**
+     * Checks if the user is currently interacting with the UI (e.g., selecting cannons or batteries).
+     * @return true if the user is interacting, false otherwise
+     */
     private boolean isUserInteracting() {
         return (smugglersPhase == SmugglersPhase.DECLARE_CANNON &&
                 (cannonSelectionMode || batterySelectionMode ||
                         !selectedCannons.isEmpty() || !doubleCannonToBattery.isEmpty()));
     }
 
+    /**
+     * Stops the auto-refresh timer if it is running.
+     */
     private void stopAutoRefresh() {
         if (autoRefreshTimer != null) {
             autoRefreshTimer.cancel();
@@ -904,6 +947,9 @@ public class SmugglersCardController {
         }
     }
 
+    /**
+     * Requests the latest game state snapshot from the server and updates the UI.
+     */
     private void refreshStateFromServer() {
         if (serverStub == null || currentGameName == null || currentNickname == null) {
             return;
@@ -960,22 +1006,42 @@ public class SmugglersCardController {
         }
     }
 
+    /**
+     * Updates the server context for this controller.
+     * @param serverStub the VirtualServer stub
+     * @param currentGameName the name of the current game
+     * @param serverIp the server IP address
+     */
     public void updateServerContext(VirtualServer serverStub, String currentGameName, String serverIp) {
         this.serverStub = serverStub;
         this.currentGameName = currentGameName;
         this.serverIp = serverIp;
     }
 
+    /**
+     * Updates the client context for this controller.
+     * @param rmiClient the RMI client instance
+     * @param tcpClient the TCP client instance
+     * @param virtualView the VirtualView instance
+     */
     public void updateClientContext(Object rmiClient, Object tcpClient, Object virtualView) {
         this.rmiClient = rmiClient;
         this.tcpClient = tcpClient;
         this.virtualView = virtualView;
     }
 
+    /**
+     * Updates the player context for this controller.
+     * @param selectedColorCache the selected color cache for the player
+     */
     public void updatePlayerContext(String selectedColorCache) {
         this.selectedColorCache = selectedColorCache;
     }
 
+    /**
+     * Navigates to the draw card scene using the main controller.
+     * Displays an error message if the main controller is not available.
+     */
     private void goToDrawCardScene() {
         if (mainController != null) {
             mainController.showDrawCard();

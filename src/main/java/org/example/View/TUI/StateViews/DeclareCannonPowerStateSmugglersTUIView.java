@@ -21,17 +21,40 @@ import org.example.View.TUI.ShipTUIView;
 import org.example.View.TUI.TUIRenderer;
 import org.example.View.TUI.TUIScreenBuffer;
 
+/**
+ * TUI view for the "Declare Cannon Power (Smugglers)" state.
+ * <p>
+ * This class is responsible for rendering the state where a player must declare their cannon power and select batteries/cannons for the smugglers battle.
+ * It displays the player's ship, enemy ships, ship details, cannon/battery info, the smugglers card, and available commands.
+ * </p>
+ */
 public class DeclareCannonPowerStateSmugglersTUIView implements StateTUIView {
     private GameStateSnapshot gameSnapshot;
 
+    /**
+     * Constructs a new DeclareCannonPowerStateSmugglersTUIView with no initial game snapshot.
+     */
     public DeclareCannonPowerStateSmugglersTUIView() {
         this.gameSnapshot = null;
     }
 
+    /**
+     * Sets the current game state snapshot to be rendered.
+     *
+     * @param gameSnapshot the current {@link GameStateSnapshot} containing all relevant game data
+     */
     public void setGameSnapshot(GameStateSnapshot gameSnapshot) {
         this.gameSnapshot = gameSnapshot;
     }
 
+    /**
+     * Renders the Declare Cannon Power (Smugglers) state to the provided TUI screen buffer.
+     *
+     * @param buffer   the {@link TUIScreenBuffer} to render to
+     * @param player   the current {@link Player} viewing the state
+     * @param startY   the starting Y coordinate for rendering
+     * @param maxHeight the maximum height available for rendering
+     */
     @Override
     public void render(TUIScreenBuffer buffer, Player player, int startY, int maxHeight) {
         if (gameSnapshot == null) {
@@ -169,6 +192,12 @@ public class DeclareCannonPowerStateSmugglersTUIView implements StateTUIView {
         CircularGameBoardTUIView.renderColorLegend(buffer, gameSnapshot, screenWidth, maxY);
     }
 
+    /**
+     * Renders a compact summary of an enemy ship from its data.
+     *
+     * @param playerData the data of the enemy ship
+     * @return a string representing the compact summary of the enemy ship
+     */
     private String renderCompactEnemyShipFromData(PlayerShipData playerData) {
         return "  Color: " + playerData.getPlayerColor() + "\n" +
                 "  Credit: " + playerData.getCredit() + "\n" +
@@ -176,6 +205,15 @@ public class DeclareCannonPowerStateSmugglersTUIView implements StateTUIView {
                 "  Connectors: " + playerData.getExposedConnectors();
     }
 
+    /**
+     * Renders the smugglers card from the game snapshot.
+     *
+     * @param buffer the TUI screen buffer to render to
+     * @param cardStartX the starting X coordinate for the card
+     * @param cardStartY the starting Y coordinate for the card
+     * @param maxY the maximum Y coordinate
+     * @return the number of lines rendered for the card
+     */
     public int renderCardFromSnapshot(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY){
         AdventureCardData cardData = gameSnapshot.getSmugglersCard();
         if (cardData != null && "Smugglers".equals(cardData.getCardType())) {
@@ -200,6 +238,11 @@ public class DeclareCannonPowerStateSmugglersTUIView implements StateTUIView {
         return 0;
     }
 
+    /**
+     * Returns a string describing the available commands for this state.
+     *
+     * @return a string listing available commands
+     */
     public String renderAvailableCommands() {
         return  """
                 choose battery <row> <col>             - Select/deselect battery for cannon power
@@ -209,6 +252,11 @@ public class DeclareCannonPowerStateSmugglersTUIView implements StateTUIView {
                 """;
     }
 
+    /**
+     * Returns the title string for this state, to be displayed at the top of the TUI.
+     *
+     * @return the state title string
+     */
     @Override
     public String getStateTitle() {
         return "🔫 SMUGGLERS CANNON POWER 🔫";

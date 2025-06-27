@@ -20,17 +20,40 @@ import org.example.View.TUI.StateViews.StateTUIView;
 import org.example.View.TUI.TUIRenderer;
 import org.example.View.TUI.TUIScreenBuffer;
 
+/**
+ * TUI view for the "Declare Engine Power" state in the Combat Zone.
+ * <p>
+ * This class is responsible for rendering the state where players declare their engine power and select batteries/engines for combat.
+ * It displays the player's ship, enemy ships, ship details, available commands, engine power status, and relevant instructions.
+ * </p>
+ */
 public class DeclareEnginePowerStateTUIView implements StateTUIView {
     private GameStateSnapshot gameSnapshot;
 
+    /**
+     * Constructs a new DeclareEnginePowerStateTUIView with no initial game snapshot.
+     */
     public DeclareEnginePowerStateTUIView() {
         this.gameSnapshot = null;
     }
 
+    /**
+     * Sets the current game state snapshot to be rendered.
+     *
+     * @param gameSnapshot the current {@link GameStateSnapshot} containing all relevant game data
+     */
     public void setGameSnapshot(GameStateSnapshot gameSnapshot) {
         this.gameSnapshot = gameSnapshot;
     }
 
+    /**
+     * Renders the Declare Engine Power state to the provided TUI screen buffer.
+     *
+     * @param buffer   the {@link TUIScreenBuffer} to render to
+     * @param player   the current {@link Player} viewing the state
+     * @param startY   the starting Y coordinate for rendering
+     * @param maxHeight the maximum height available for rendering
+     */
     @Override
     public void render(TUIScreenBuffer buffer, Player player, int startY, int maxHeight) {
         if (gameSnapshot == null) {
@@ -140,6 +163,12 @@ public class DeclareEnginePowerStateTUIView implements StateTUIView {
         CircularGameBoardTUIView.renderColorLegend(buffer, gameSnapshot, buffer.getWidth(), maxY);
     }
 
+    /**
+     * Returns a status message about the engine declaration process for the given player.
+     *
+     * @param player the player for whom the status message is generated
+     * @return a string describing the current engine declaration status
+     */
     private String getEngineDeclarationStatusMessage(Player player) {
         if (isPlayerReady(player.getNickname())) {
             return "✅ YOU ARE READY! Waiting for other players...";
@@ -148,6 +177,15 @@ public class DeclareEnginePowerStateTUIView implements StateTUIView {
         }
     }
 
+    /**
+     * Renders information about the engine declaration phase, including player and other players' status.
+     *
+     * @param buffer  the TUI screen buffer to render to
+     * @param startX  the starting X coordinate
+     * @param currentY the current Y coordinate
+     * @param maxY    the maximum Y coordinate
+     * @param player  the current player
+     */
     private void renderEngineDeclarationInfo(TUIScreenBuffer buffer, int startX, int currentY, int maxY, Player player) {
         if (currentY >= maxY - 15) return;
 
@@ -175,6 +213,16 @@ public class DeclareEnginePowerStateTUIView implements StateTUIView {
         }
     }
 
+    /**
+     * Renders the current player's engine configuration and selected components.
+     *
+     * @param buffer  the TUI screen buffer to render to
+     * @param startX  the starting X coordinate
+     * @param currentY the current Y coordinate
+     * @param maxY    the maximum Y coordinate
+     * @param player  the current player
+     * @return the updated Y coordinate after rendering
+     */
     private int renderPlayerEngineStatus(TUIScreenBuffer buffer, int startX, int currentY, int maxY, Player player) {
         if (currentY >= maxY - 8) return currentY;
 
@@ -211,6 +259,16 @@ public class DeclareEnginePowerStateTUIView implements StateTUIView {
         return currentY + 1;
     }
 
+    /**
+     * Renders the available double engines and battery components for the player to select.
+     *
+     * @param buffer  the TUI screen buffer to render to
+     * @param startX  the starting X coordinate
+     * @param currentY the current Y coordinate
+     * @param maxY    the maximum Y coordinate
+     * @param player  the current player
+     * @return the updated Y coordinate after rendering
+     */
     private int renderAvailableEngineComponents(TUIScreenBuffer buffer, int startX, int currentY, int maxY, Player player) {
         if (currentY >= maxY - 8) return currentY;
 
@@ -243,6 +301,16 @@ public class DeclareEnginePowerStateTUIView implements StateTUIView {
         return currentY + 1;
     }
 
+    /**
+     * Renders the engine status of other players in the game.
+     *
+     * @param buffer  the TUI screen buffer to render to
+     * @param startX  the starting X coordinate
+     * @param currentY the current Y coordinate
+     * @param maxY    the maximum Y coordinate
+     * @param currentPlayer the current player (to exclude from the list)
+     * @return the updated Y coordinate after rendering
+     */
     private int renderOtherPlayersEngineStatus(TUIScreenBuffer buffer, int startX, int currentY, int maxY, Player currentPlayer) {
         if (currentY >= maxY - 5) return currentY;
 
@@ -269,10 +337,22 @@ public class DeclareEnginePowerStateTUIView implements StateTUIView {
     
     
     
+    /**
+     * Checks if the specified player is ready (has locked in their engine configuration).
+     *
+     * @param nickname the nickname of the player
+     * @return true if the player is ready, false otherwise
+     */
     private boolean isPlayerReady(String nickname) {
         return gameSnapshot != null && gameSnapshot.getReadyPlayers() != null && gameSnapshot.getReadyPlayers().contains(nickname);
     }
     
+    /**
+     * Gets the declared engine power for the specified player.
+     *
+     * @param nickname the nickname of the player
+     * @return the declared engine power for the player
+     */
     private double getPlayerPower(String nickname) {
         if (gameSnapshot != null && gameSnapshot.getPlayerEnginePowers() != null) {
             return gameSnapshot.getPlayerEnginePowers().getOrDefault(nickname, 0.0);
@@ -280,6 +360,12 @@ public class DeclareEnginePowerStateTUIView implements StateTUIView {
         return 0.0;
     }
 
+    /**
+     * Gets the list of selected double engines for the specified player.
+     *
+     * @param nickname the nickname of the player
+     * @return a list of strings describing the selected double engines
+     */
     private List<String> getPlayerEngines(String nickname) {
         if (gameSnapshot != null && gameSnapshot.getPlayerSelectedEngines() != null) {
             return gameSnapshot.getPlayerSelectedEngines().getOrDefault(nickname, Collections.emptyList());
@@ -287,6 +373,12 @@ public class DeclareEnginePowerStateTUIView implements StateTUIView {
         return Collections.emptyList();
     }
     
+    /**
+     * Gets the selected batteries for the specified player.
+     *
+     * @param nickname the nickname of the player
+     * @return a map of battery positions (as strings) to the number of batteries selected
+     */
     private Map<String, Integer> getPlayerBatteries(String nickname) {
         if (gameSnapshot != null && gameSnapshot.getPlayerSelectedBatteries() != null) {
             return gameSnapshot.getPlayerSelectedBatteries().getOrDefault(nickname, Collections.emptyMap());
@@ -294,6 +386,12 @@ public class DeclareEnginePowerStateTUIView implements StateTUIView {
         return Collections.emptyMap();
     }
 
+    /**
+     * Renders a compact summary of an enemy ship from its data.
+     *
+     * @param shipData the data of the enemy ship
+     * @return a string representing the compact summary of the enemy ship
+     */
     private String renderCompactEnemyShipFromData(PlayerShipData shipData) {
         StringBuilder sb = new StringBuilder();
         sb.append(String.format("  Credits: %d, Astronauts: %d\n", shipData.getCredit(), shipData.getNumAstronaut()));
@@ -301,6 +399,11 @@ public class DeclareEnginePowerStateTUIView implements StateTUIView {
         return sb.toString();
     }
     
+    /**
+     * Returns a string describing the available commands for this state.
+     *
+     * @return a string listing available commands
+     */
     public String renderAvailableCommands() {
         return """
                 quit - Exit the game
@@ -310,6 +413,11 @@ public class DeclareEnginePowerStateTUIView implements StateTUIView {
                 """;
     }
 
+    /**
+     * Returns the title string for this state, to be displayed at the top of the TUI.
+     *
+     * @return the state title string
+     */
     @Override
     public String getStateTitle() {
         return "⚡ DECLARE ENGINE POWER - Set your power for combat zones! ⚡";

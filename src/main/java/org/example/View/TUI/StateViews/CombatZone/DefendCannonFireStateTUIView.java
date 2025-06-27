@@ -13,17 +13,40 @@ import org.example.View.TUI.StateViews.StateTUIView;
 import org.example.View.TUI.TUIRenderer;
 import org.example.View.TUI.TUIScreenBuffer;
 
+/**
+ * TUI view for the "Defend Cannon Fire" state in the Combat Zone.
+ * <p>
+ * This class is responsible for rendering the state where players must defend against cannon fire, including dice rolls, shield usage, and ship part selection.
+ * It displays the player's ship, enemy ships, ship details, available commands, cannon fire status, and relevant instructions.
+ * </p>
+ */
 public class DefendCannonFireStateTUIView implements StateTUIView {
     private GameStateSnapshot gameSnapshot;
 
+    /**
+     * Constructs a new DefendCannonFireStateTUIView with no initial game snapshot.
+     */
     public DefendCannonFireStateTUIView() {
         this.gameSnapshot = null;
     }
 
+    /**
+     * Sets the current game state snapshot to be rendered.
+     *
+     * @param gameSnapshot the current {@link GameStateSnapshot} containing all relevant game data
+     */
     public void setGameSnapshot(GameStateSnapshot gameSnapshot) {
         this.gameSnapshot = gameSnapshot;
     }
 
+    /**
+     * Renders the Defend Cannon Fire state to the provided TUI screen buffer.
+     *
+     * @param buffer   the {@link TUIScreenBuffer} to render to
+     * @param player   the current {@link Player} viewing the state
+     * @param startY   the starting Y coordinate for rendering
+     * @param maxHeight the maximum height available for rendering
+     */
     @Override
     public void render(TUIScreenBuffer buffer, Player player, int startY, int maxHeight) {
         if (gameSnapshot == null) {
@@ -189,6 +212,12 @@ public class DefendCannonFireStateTUIView implements StateTUIView {
         CircularGameBoardTUIView.renderColorLegend(buffer, gameSnapshot, buffer.getWidth(), maxY);
     }
 
+    /**
+     * Returns the name of the direction based on its integer value.
+     *
+     * @param direction the integer value representing the direction (0=North, 1=East, 2=South, 3=West)
+     * @return the name of the direction as a string
+     */
     private String getDirectionName(int direction) {
         switch (direction) {
             case 0: return "North";
@@ -199,6 +228,12 @@ public class DefendCannonFireStateTUIView implements StateTUIView {
         }
     }
 
+    /**
+     * Renders a compact summary of an enemy ship from its data.
+     *
+     * @param shipData the data of the enemy ship
+     * @return a string representing the compact summary of the enemy ship
+     */
     private String renderCompactEnemyShipFromData(PlayerShipData shipData) {
         StringBuilder sb = new StringBuilder();
         
@@ -220,6 +255,11 @@ public class DefendCannonFireStateTUIView implements StateTUIView {
         return sb.toString();
     }
 
+    /**
+     * Returns a string describing the available commands for this state.
+     *
+     * @return a string listing available commands
+     */
     public String renderAvailableCommands() {
         return """
                 quit - Exit the game
@@ -229,6 +269,11 @@ public class DefendCannonFireStateTUIView implements StateTUIView {
                 """;
     }
 
+    /**
+     * Returns the title string for this state, to be displayed at the top of the TUI.
+     *
+     * @return the state title string
+     */
     @Override
     public String getStateTitle() {
         return "🛡️ DEFEND CANNON FIRE - Zone 3 combat penalty! 🛡️";

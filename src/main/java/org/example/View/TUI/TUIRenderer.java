@@ -42,9 +42,19 @@ import org.example.View.TUI.StateViews.StateTUIView;
 import org.example.View.TUI.StateViews.VictorySmugglersStateTUIView;
 import org.jline.terminal.Terminal;
 
+/**
+ * Renderer for the Text User Interface (TUI), responsible for drawing the game state, handling input bars,
+ * persistent messages, and integrating with the terminal. Supports advanced features with JLine.
+ */
 public class TUIRenderer {
     
+    /**
+     * Default width of the TUI screen.
+     */
     public static final int DEFAULT_WIDTH = 150;  
+    /**
+     * Default height of the TUI screen.
+     */
     public static final int DEFAULT_HEIGHT = 49;  
 
     
@@ -66,42 +76,117 @@ public class TUIRenderer {
     public static final String COLOR_BRIGHT_BLACK = "\u001B[90m";
 
     
+    /**
+     * Whether the operating system is Windows.
+     */
     private static final boolean IS_WINDOWS = System.getProperty("os.name").toLowerCase().contains("windows");
+    /**
+     * Whether to use optimized clearing for the terminal.
+     */
     private static final boolean USE_OPTIMIZED_CLEARING = true;
 
+    /**
+     * The screen buffer for rendering.
+     */
     private TUIScreenBuffer screenBuffer;
+    /**
+     * The main TUI view instance.
+     */
     private final TUIView tuiView;
+    /**
+     * The current game instance.
+     */
     private final Game game;
+    /**
+     * The current player instance.
+     */
     private final Player player;
+    /**
+     * The terminal instance (may be null).
+     */
     private final Terminal terminal; 
 
     
+    /**
+     * The last rendered content string.
+     */
     private String lastRenderedContent = "";
+    /**
+     * Whether this is the first render.
+     */
     private boolean firstRender = true;
 
+    /**
+     * The current input prompt string.
+     */
     private String currentInputPrompt = "";
+    /**
+     * The current input text string.
+     */
     private String currentInputText = "";
+    /**
+     * Whether to show the input bar.
+     */
     private boolean showInputBar = true;
+    /**
+     * Whether the user is navigating command history.
+     */
     private boolean isNavigatingHistory = false;
 
     
+    /**
+     * The persistent message to display in the footer.
+     */
     private String persistentMessage = "";
+    /**
+     * The color of the persistent message.
+     */
     private String persistentMessageColor = COLOR_RESET;
+    /**
+     * Whether a persistent message is currently set.
+     */
     private boolean hasPersistentMessage = false;
+    /**
+     * The time the persistent message was set.
+     */
     private long persistentMessageTime = 0; 
+    /**
+     * Timeout for persistent messages in milliseconds.
+     */
     private static final long MESSAGE_TIMEOUT_MS = 10000; 
 
     
+    /**
+     * The latest game state snapshot from the server.
+     */
     private GameStateSnapshot serverSnapshot = null;
+    /**
+     * The time the last snapshot was received.
+     */
     private long lastSnapshotTime = 0;
 
     
+    /**
+     * Whether rendering is currently in progress.
+     */
     private volatile boolean isRendering = false;
+    /**
+     * The time the last user input was received.
+     */
     private long lastInputTime = 0;
+    /**
+     * Delay after input before rendering, in milliseconds.
+     */
     private static final long INPUT_RENDER_DELAY_MS = IS_WINDOWS ? 200 : 100; 
+    /**
+     * The time the last render occurred.
+     */
     private long lastRenderTime = 0;
+    /**
+     * Minimum interval between renders, in milliseconds.
+     */
     private static final long MIN_RENDER_INTERVAL_MS = IS_WINDOWS ? 50 : 33; 
-
+    
     public TUIRenderer(TUIView tuiView, Game game, Player player) {
         this(tuiView, game, player, DEFAULT_WIDTH, DEFAULT_HEIGHT);
     }
@@ -110,7 +195,16 @@ public class TUIRenderer {
         this(tuiView, game, player, width, height, null);
     }
 
-    
+    /**
+     * Constructs a TUIRenderer with the given view, game, player, width, height, and terminal.
+     *
+     * @param tuiView  the main TUI view
+     * @param game     the game instance
+     * @param player   the player instance
+     * @param width    the width of the screen
+     * @param height   the height of the screen
+     * @param terminal the terminal instance (may be null)
+     */
     public TUIRenderer(TUIView tuiView, Game game, Player player, int width, int height, Terminal terminal) {
         this.tuiView = tuiView;
         this.game = game;
@@ -130,6 +224,9 @@ public class TUIRenderer {
     }
 
     
+    /**
+     * Renders the entire TUI, including the game content, input bar, and persistent messages.
+     */
     public void render() {
         
         long currentTime = System.currentTimeMillis();
@@ -194,6 +291,11 @@ public class TUIRenderer {
     }
 
     
+    /**
+     * Outputs the rendered content to the terminal or standard output.
+     *
+     * @param content the content to output
+     */
     private void outputToTerminal(String content) {
         try {
             if (terminal != null) {
@@ -223,6 +325,11 @@ public class TUIRenderer {
     }
 
     
+    /**
+     * Optimized output for Windows terminals.
+     *
+     * @param content the content to output
+     */
     private void optimizedWindowsOutput(String content) {
         try {
             
@@ -267,6 +374,9 @@ public class TUIRenderer {
     }
 
     
+    /**
+     * Renders the main game content, including header, game screen, and footer.
+     */
     private void renderGameContent() {
         try {
             if (game == null || player == null) {
@@ -293,6 +403,9 @@ public class TUIRenderer {
     }
 
     
+    /**
+     * Renders the header section of the TUI.
+     */
     private void renderHeader() {
         int y = 0;
 
@@ -305,6 +418,9 @@ public class TUIRenderer {
     }
 
     
+    /**
+     * Renders the footer section of the TUI, including persistent messages and player info.
+     */
     private void renderFooter() {
         int footerY = screenBuffer.getHeight() - 3;
 
@@ -360,6 +476,9 @@ public class TUIRenderer {
 
 
     
+    /**
+     * Renders the waiting screen when not all players are connected.
+     */
     private void renderWaitingScreen() {
         int startY = 3; 
         int centerX = screenBuffer.getWidth() / 2;
@@ -380,6 +499,9 @@ public class TUIRenderer {
         screenBuffer.writeCenteredString(startY + 6, "Commands: quit", COLOR_GREEN); 
     }
 
+    /**
+     * Renders the main game screen, including the current state view or TUIView content.
+     */
     private void renderGameScreen() {
         int contentStartY = 3; 
         int contentHeight = screenBuffer.getHeight() - 6; 
@@ -402,6 +524,12 @@ public class TUIRenderer {
     }
 
     
+    /**
+     * Renders content specific to the current game state.
+     *
+     * @param contentStartY the starting Y position for content
+     * @param contentHeight the height available for content
+     */
     private void renderStateSpecificContent(int contentStartY, int contentHeight) {
         try {
             String currentStateName = game.getCurrState().stateToString();
@@ -424,6 +552,12 @@ public class TUIRenderer {
     }
 
     
+    /**
+     * Creates the appropriate StateTUIView for the given state name.
+     *
+     * @param stateName the name of the current state
+     * @return the StateTUIView instance for the state
+     */
     private StateTUIView createStateView(String stateName) {
 
         switch (stateName) {
@@ -629,6 +763,12 @@ public class TUIRenderer {
     }
 
     
+    /**
+     * Renders the content from the main TUIView (fallback if no state-specific view).
+     *
+     * @param startY    the starting Y position for content
+     * @param maxHeight the maximum height available for content
+     */
     private void renderTUIViewContent(int startY, int maxHeight) {
         try {
             
@@ -668,12 +808,20 @@ public class TUIRenderer {
     }
 
     
+    /**
+     * Renders an error message centered on the screen.
+     *
+     * @param message the error message to display
+     */
     private void renderErrorMessage(String message) {
         int centerY = screenBuffer.getHeight() / 2;
         screenBuffer.writeCenteredString(centerY, "ERROR: " + message, COLOR_BRIGHT_RED);
     }
 
     
+    /**
+     * Renders the input bar at the bottom of the screen.
+     */
     private void renderInputBar() {
         int inputY = screenBuffer.getHeight() - 1;
 
@@ -703,6 +851,9 @@ public class TUIRenderer {
     }
 
     
+    /**
+     * Clears the game area in the terminal.
+     */
     private void clearGameArea() {
         try {
             if (IS_WINDOWS && USE_OPTIMIZED_CLEARING && !firstRender) {
@@ -729,6 +880,12 @@ public class TUIRenderer {
     }
 
     
+    /**
+     * Updates the input text and prompt for the input bar.
+     *
+     * @param prompt the input prompt
+     * @param text   the input text
+     */
     public void updateInputText(String prompt, String text) {
         this.currentInputPrompt = prompt != null ? prompt : "> ";
         this.currentInputText = text != null ? text : "";
@@ -736,6 +893,13 @@ public class TUIRenderer {
     }
 
     
+    /**
+     * Updates the input text and prompt for the input bar, indicating history navigation.
+     *
+     * @param prompt           the input prompt
+     * @param text             the input text
+     * @param navigatingHistory whether the user is navigating history
+     */
     public void updateInputTextWithHistory(String prompt, String text, boolean navigatingHistory) {
         this.currentInputPrompt = prompt != null ? prompt : "> ";
         this.currentInputText = text != null ? text : "";
@@ -743,6 +907,12 @@ public class TUIRenderer {
     }
 
     
+    /**
+     * Updates the persistent message to display in the footer.
+     *
+     * @param message the message to display
+     * @param color   the color code for the message
+     */
     public void updatePersistentMessage(String message, String color) {
         this.persistentMessage = message;
         this.persistentMessageColor = color;
@@ -751,6 +921,9 @@ public class TUIRenderer {
     }
 
     
+    /**
+     * Clears the persistent message from the footer.
+     */
     public void clearPersistentMessage() {
         this.persistentMessage = "";
         this.persistentMessageColor = COLOR_RESET;
@@ -759,6 +932,11 @@ public class TUIRenderer {
     }
 
     
+    /**
+     * Checks if the persistent message has expired.
+     *
+     * @return true if expired, false otherwise
+     */
     private boolean isPersistentMessageExpired() {
         if (!hasPersistentMessage || persistentMessageTime == 0) {
             return false;
@@ -767,6 +945,11 @@ public class TUIRenderer {
     }
 
 
+    /**
+     * Updates the server snapshot with the latest game state.
+     *
+     * @param snapshot the new game state snapshot
+     */
     public void updateServerSnapshot(GameStateSnapshot snapshot) {
         if (snapshot != null) {
             this.serverSnapshot = snapshot;
@@ -775,17 +958,26 @@ public class TUIRenderer {
     }
 
     
+    /**
+     * Notifies the renderer that user input was received.
+     */
     public void notifyUserInput() {
         this.lastInputTime = System.currentTimeMillis();
     }
 
     
+    /**
+     * Notifies the renderer that critical user input was received (e.g., selection).
+     */
     public void notifyCriticalUserInput() {
         
         this.lastInputTime = System.currentTimeMillis() + INPUT_RENDER_DELAY_MS; 
     }
 
     
+    /**
+     * Forces the renderer to redraw immediately.
+     */
     public void forceRender() {
         boolean wasRendering = isRendering;
         isRendering = false;
@@ -798,11 +990,19 @@ public class TUIRenderer {
     }
 
     
+    /**
+     * Returns whether rendering is currently in progress.
+     *
+     * @return true if rendering, false otherwise
+     */
     public boolean isRendering() {
         return isRendering;
     }
 
     
+    /**
+     * Invalidates all ship views, forcing them to refresh and re-render.
+     */
     public void invalidateShipViews() {
         
         

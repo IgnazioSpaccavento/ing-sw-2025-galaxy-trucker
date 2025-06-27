@@ -11,10 +11,25 @@ import org.example.EnumerationType.Dimension;
 import org.example.EnumerationType.Direction;
 import org.example.Network.DTO.AdventureCardData;
 
+/**
+ * TUI view for rendering the Pirates adventure card.
+ * <p>
+ * This class provides methods to render the Pirates card in a text-based user interface, both from the model and from DTO data.
+ * It extends {@link AdventureCardTUIView} and customizes the display for the Pirates event, including cannon fire details and directions.
+ */
 public class PiratesTUIView extends AdventureCardTUIView {
 
+    /**
+     * Constructs a PiratesTUIView instance.
+     */
     public PiratesTUIView() {}
 
+    /**
+     * Renders the Pirates card using the AdventureCard model.
+     *
+     * @param card the AdventureCard instance (should be of type Pirates)
+     * @return a formatted string representing the Pirates card for TUI display
+     */
     public String renderCard(AdventureCard card) {
         StringBuilder sb = new StringBuilder();
 
@@ -67,6 +82,12 @@ public class PiratesTUIView extends AdventureCardTUIView {
         return sb.toString();
     }
 
+    /**
+     * Renders the Pirates card using AdventureCardData (DTO).
+     *
+     * @param cardData the AdventureCardData containing card information
+     * @return a formatted string representing the Pirates card for TUI display
+     */
     @Override
     public String renderCardData(AdventureCardData cardData) {
         StringBuilder sb = new StringBuilder();
@@ -141,12 +162,24 @@ public class PiratesTUIView extends AdventureCardTUIView {
         return sb.toString();
     }
 
+    /**
+     * Returns a string describing the cannon fire's size and direction.
+     *
+     * @param fire the CannonFire object
+     * @return a string describing the cannon fire (e.g., "Big from FRONT")
+     */
     private String getCannonFireInfo(CannonFire fire) {
         String size = fire.getDimension() == Dimension.BIG ? "Big" : "Small";
         String direction = getDirectionString(fire.getDirection());
         return size + " from " + direction;
     }
 
+    /**
+     * Returns a string representation of the cannon fire's direction.
+     *
+     * @param direction the Direction enum value
+     * @return a string representing the direction (e.g., "FRONT")
+     */
     private String getDirectionString(Direction direction) {
         switch (direction) {
             case FRONT: return "FRONT";
@@ -157,6 +190,12 @@ public class PiratesTUIView extends AdventureCardTUIView {
         }
     }
 
+    /**
+     * Returns a string representation of the cannon fire's direction from a string value (DTO version).
+     *
+     * @param direction the direction as a string
+     * @return a string representing the direction (e.g., "FRONT")
+     */
     private String getDirectionStringFromData(String direction) {
         return switch (direction) {
             case "FRONT" -> "FRONT";

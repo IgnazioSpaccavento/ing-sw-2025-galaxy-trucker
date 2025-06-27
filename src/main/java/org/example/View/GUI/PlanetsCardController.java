@@ -353,6 +353,10 @@ public class PlanetsCardController implements PropertyChangeListener {
         }
     }
 
+    /**
+     * Handles the action when the player chooses a planet to land on.
+     * Sends a choose planet request to the server.
+     */
     @FXML
     private void onChoosePlanet() {
         if (serverStub == null || currentGameName == null || player == null) {
@@ -368,6 +372,10 @@ public class PlanetsCardController implements PropertyChangeListener {
         }
     }
 
+    /**
+     * Handles the action when the player adds cargo to the ship.
+     * Sends an add cargo request to the server.
+     */
     @FXML
     private void onAddCargo() {
         if (serverStub == null || currentGameName == null || player == null) {
@@ -382,6 +390,10 @@ public class PlanetsCardController implements PropertyChangeListener {
         }
     }
 
+    /**
+     * Handles the action when the player removes cargo from the ship.
+     * Sends a remove cargo request to the server.
+     */
     @FXML
     private void onRemoveCargo() {
         if (serverStub == null || currentGameName == null || player == null) {
@@ -396,6 +408,10 @@ public class PlanetsCardController implements PropertyChangeListener {
         }
     }
 
+    /**
+     * Handles the action when the player clicks the Ready button.
+     * Sends a ready request to the server.
+     */
     @FXML
     private void onReady() {
         if (serverStub == null || currentGameName == null || player == null) {
@@ -411,6 +427,10 @@ public class PlanetsCardController implements PropertyChangeListener {
         }
     }
 
+    /**
+     * Handles the action when the player clicks the Pass button.
+     * Sends a pass request to the server.
+     */
     @FXML
     private void onPass() {
         if (serverStub == null || currentGameName == null || player == null) {
@@ -426,6 +446,10 @@ public class PlanetsCardController implements PropertyChangeListener {
         }
     }
 
+    /**
+     * Handles the action when the player clicks the Quit button.
+     * Returns to the main menu.
+     */
     @FXML
     private void onQuit() {
         if (mainController != null) {
@@ -433,12 +457,21 @@ public class PlanetsCardController implements PropertyChangeListener {
         }
     }
 
+    /**
+     * Refreshes the controller state from a new game state snapshot and updates the UI.
+     * @param snapshot the new GameStateSnapshot
+     */
     public void refreshFromSnapshot(GameStateSnapshot snapshot) {
         this.currentSnapshot = snapshot;
         updatePhaseFromSnapshot(snapshot);
         updateUI();
     }
 
+    /**
+     * Handles property change events for game state updates.
+     * If the property is "gameState" and the new value is a GameStateSnapshot, refreshes the view.
+     * @param evt the PropertyChangeEvent
+     */
     @Override
     public void propertyChange(PropertyChangeEvent evt) {
         if ("gameState".equals(evt.getPropertyName()) && evt.getNewValue() instanceof GameStateSnapshot) {

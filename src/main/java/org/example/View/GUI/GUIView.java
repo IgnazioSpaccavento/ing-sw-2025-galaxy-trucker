@@ -271,6 +271,13 @@ public class GUIView extends Application {
         }
     }
 
+    /**
+     * Performs a sophisticated transition between scenes with fade, scale, and rotation effects.
+     * This method provides a visually complex transition between different scenes by applying fade, scale, and rotation animations to the scene roots.
+     *
+     * @param newRoot the new FXML root to transition to
+     * @param title the new window title
+     */
     public static void sophisticatedTransitionToScene(Parent newRoot, String title) {
         try {
             if (controller == null || controller.getPrimaryStage() == null || newRoot == null) {
@@ -342,16 +349,31 @@ public class GUIView extends Application {
         }
     }
 
+    /**
+     * Displays an error message using the main GUI controller.
+     *
+     * @param error the error message to display
+     */
     public void displayError(String error) {
         if (controller != null) {
             controller.displayError(error);
         }
     }
 
+    /**
+     * Launches the GUI application with the specified arguments.
+     *
+     * @param args the command-line arguments
+     */
     public static void launchGUI(String[] args) {
         launch(args);
     }
 
+    /**
+     * The main entry point for the GUI application.
+     *
+     * @param args the command-line arguments
+     */
     public static void main(String[] args) {
         launch(args);
     }

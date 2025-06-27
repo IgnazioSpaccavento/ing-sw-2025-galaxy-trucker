@@ -244,10 +244,17 @@ public class GUIController implements ViewController, PropertyChangeListener {
 
     private Point selectedCabinPosition = null;
 
+    /**
+     * Sets the message label to the specified message.
+     * @param msg the message to display
+     */
     private void setMessage(String msg) {
         if (messageLabel != null) messageLabel.setText(msg);
     }
 
+    /**
+     * Displays all opponent ships in the opponentShipsContainer.
+     */
     private void displayOpponentShips() {
         if (opponentShipsContainer == null || currentSnapshot == null || currentSnapshot.getOtherPlayersShips() == null) return;
         opponentShipsContainer.getChildren().clear();
@@ -279,10 +286,16 @@ public class GUIController implements ViewController, PropertyChangeListener {
         });
     }
 
+    /**
+     * Enables cannon selection mode and updates the player ship display.
+     */
     private void enableCannonSelection() {
         displayPlayerShip();
     }
 
+    /**
+     * Disables all card action buttons.
+     */
     private void disableAllCardButtons() {
         if (declareCannonButton != null) declareCannonButton.setDisable(true);
         if (chooseBatteryButton != null) chooseBatteryButton.setDisable(true);
@@ -295,6 +308,11 @@ public class GUIController implements ViewController, PropertyChangeListener {
         if (quitButton != null) quitButton.setDisable(true);
     }
 
+    /**
+     * Handles the action when the player clicks the Declare Cannon button.
+     * Sends the appropriate action to the server based on the current phase.
+     * @param event the ActionEvent triggered by the button
+     */
     @FXML
     public void onDeclareCannon(ActionEvent event) {
         if (smugglersPhase == SmugglersPhase.CHOOSE_ATTACK) {
@@ -304,6 +322,11 @@ public class GUIController implements ViewController, PropertyChangeListener {
         }
     }
 
+    /**
+     * Handles the action when the player clicks the Choose Battery button.
+     * Enables battery selection mode.
+     * @param event the ActionEvent triggered by the button
+     */
     @FXML
     public void onChooseBattery(ActionEvent event) {
         if (smugglersPhase == SmugglersPhase.DECLARE_CANNON) {
@@ -312,6 +335,11 @@ public class GUIController implements ViewController, PropertyChangeListener {
         }
     }
 
+    /**
+     * Handles the action when the player clicks the Ready button.
+     * Sends the appropriate action to the server based on the current phase.
+     * @param event the ActionEvent triggered by the button
+     */
     @FXML
     public void onReady(ActionEvent event) {
         if (smugglersPhase == SmugglersPhase.DEFEAT || smugglersPhase == SmugglersPhase.VICTORY) {
@@ -319,6 +347,11 @@ public class GUIController implements ViewController, PropertyChangeListener {
         }
     }
 
+    /**
+     * Handles the action when the player clicks the Pass button.
+     * Sends the pass action to the server based on the current phase.
+     * @param event the ActionEvent triggered by the button
+     */
     @FXML
     public void onPass(ActionEvent event) {
         if (smugglersPhase == SmugglersPhase.CHOOSE_ATTACK) {
@@ -326,6 +359,11 @@ public class GUIController implements ViewController, PropertyChangeListener {
         }
     }
 
+    /**
+     * Handles the action when the player clicks the Add Cargo button.
+     * Sends the add cargo action to the server if in the correct phase.
+     * @param event the ActionEvent triggered by the button
+     */
     @FXML
     public void onAddCargo(ActionEvent event) {
         if (smugglersPhase == SmugglersPhase.VICTORY) {
@@ -333,6 +371,11 @@ public class GUIController implements ViewController, PropertyChangeListener {
         }
     }
 
+    /**
+     * Handles the action when the player clicks the Remove Cargo button.
+     * Sends the remove cargo action to the server if in the correct phase.
+     * @param event the ActionEvent triggered by the button
+     */
     @FXML
     public void onRemoveCargo(ActionEvent event) {
         if (smugglersPhase == SmugglersPhase.DEFEAT) {
@@ -340,6 +383,11 @@ public class GUIController implements ViewController, PropertyChangeListener {
         }
     }
 
+    /**
+     * Handles the action when the player clicks the Add Battery button.
+     * Sends the add battery action to the server if in the correct phase.
+     * @param event the ActionEvent triggered by the button
+     */
     @FXML
     public void onAddBattery(ActionEvent event) {
         if (smugglersPhase == SmugglersPhase.VICTORY) {
@@ -347,6 +395,11 @@ public class GUIController implements ViewController, PropertyChangeListener {
         }
     }
 
+    /**
+     * Handles the action when the player clicks the Remove Battery button.
+     * Sends the remove battery action to the server if in the correct phase.
+     * @param event the ActionEvent triggered by the button
+     */
     @FXML
     public void onRemoveBattery(ActionEvent event) {
         if (smugglersPhase == SmugglersPhase.DEFEAT) {
@@ -354,11 +407,20 @@ public class GUIController implements ViewController, PropertyChangeListener {
         }
     }
 
+    /**
+     * Handles the action when the player clicks the Quit button.
+     * Returns to the main menu.
+     * @param event the ActionEvent triggered by the button
+     */
     @FXML
     public void onQuit(ActionEvent event) {
         showMainMenu();
     }
 
+    /**
+     * Sends a player action to the server based on the specified action string and current phase.
+     * @param action the action to send (e.g., "ready", "pass", "declareCannon", "addCargo", "removeCargo", "addBattery", "removeBattery")
+     */
     private void sendPlayerActionToServer(String action) {
         try {
             if (serverStub != null && currentGameName != null && currentNickname != null) {
@@ -370,6 +432,9 @@ public class GUIController implements ViewController, PropertyChangeListener {
         }
     }
 
+    /**
+     * Sends the selected cannons and batteries to the server for cannon declaration.
+     */
     private void sendCannonSelectionToServer() {
         try {
             if (serverStub != null && currentGameName != null && currentNickname != null) {
@@ -640,6 +705,10 @@ public class GUIController implements ViewController, PropertyChangeListener {
         return this.primaryStage;
     }
 
+    /**
+     * Sets up the toggle button groups for level, player count, and color selection.
+     * Ensures only one button in each group can be selected at a time.
+     */
     private void setupToggleButtonGroups() {
         if (level1Button != null) {
             level1Button.setOnAction(e -> {
@@ -704,8 +773,8 @@ public class GUIController implements ViewController, PropertyChangeListener {
     }
 
     /**
-     * Mostra il menu principale dell'applicazione.
-     * Ferma i timer di refresh e carica la view principale.
+     * Shows the main menu of the application.
+     * Stops auto-refresh timers and loads the main menu view.
      */
     public void showMainMenu() {
         stopAutoRefresh();
@@ -727,8 +796,8 @@ public class GUIController implements ViewController, PropertyChangeListener {
     }
 
     /**
-     * Mostra la schermata per creare una nuova partita.
-     * Carica la view FXML e trasferisce il contesto di gioco.
+     * Shows the screen for creating a new game.
+     * Loads the FXML view and transfers the game context.
      */
     public void showCreateGame() {
         stopAutoRefresh();
@@ -757,8 +826,8 @@ public class GUIController implements ViewController, PropertyChangeListener {
     }
 
     /**
-     * Mostra la schermata per unirsi a una partita esistente.
-     * Carica la view FXML e aggiorna i giochi e i colori disponibili.
+     * Shows the screen for joining an existing game.
+     * Loads the FXML view and updates available games and colors.
      */
     public void showJoinGame() {
         if (primaryStage != null) {
@@ -799,6 +868,23 @@ public class GUIController implements ViewController, PropertyChangeListener {
         }
     }
 
+    /**
+     * Aggiorna la lista dei colori disponibili per il gioco selezionato.
+     * <p>
+     * Questo metodo interroga il server per ottenere i colori ancora disponibili per il gioco attualmente selezionato
+     * (tramite la combo box o il nome del gioco corrente) e aggiorna lo stato dei pulsanti di selezione colore di conseguenza.
+     * Se il server non è disponibile, abilita tutti i colori. In caso di errore nella comunicazione col server,
+     * mostra un messaggio di errore e abilita comunque tutti i colori.
+     * </p>
+     *
+     * <ul>
+     *   <li>Se il server è raggiungibile, solo i colori effettivamente disponibili saranno selezionabili.</li>
+     *   <li>Se il server non è raggiungibile o si verifica un errore, tutti i colori saranno abilitati.</li>
+     *   <li>Se alcuni colori sono già stati scelti da altri giocatori, viene mostrato un messaggio informativo.</li>
+     * </ul>
+     *
+     * Non accetta parametri e non restituisce valori.
+     */
     public void refreshAvailableColors() {
         if (serverStub == null) {
             updateAvailableColors(Set.of("r", "g", "b", "y"));
@@ -837,6 +923,10 @@ public class GUIController implements ViewController, PropertyChangeListener {
         }
     }
 
+    /**
+     * Sets up a listener for changes in the game combo box selection.
+     * Refreshes available colors when the selected game changes.
+     */
     private void setupGameComboBoxListener() {
         if (gameComboBox != null) {
             gameComboBox.valueProperty().addListener((observable, oldValue, newValue) -> {
@@ -847,6 +937,10 @@ public class GUIController implements ViewController, PropertyChangeListener {
         }
     }
 
+    /**
+     * Shows the waiting room screen for the game.
+     * Loads the FXML view and updates waiting room info.
+     */
     public void showWaitingRoom() {
         stopAutoRefresh();
 
@@ -887,18 +981,30 @@ public class GUIController implements ViewController, PropertyChangeListener {
         }
     }
 
+    /**
+     * Handles the action to return to the main menu from the current screen.
+     * Stops auto-refresh and shows the main menu.
+     */
     @FXML
     private void handleBackToMain() {
         stopAutoRefresh();
         showMainMenu();
     }
 
+    /**
+     * Handles the action to start creating a new game from the server connection screen.
+     * Sets the server stub and shows the create game screen.
+     */
     @FXML
     private void handleCreateGame() {
         this.serverStub = this.connectedServerStub;
         showCreateGame();
     }
 
+    /**
+     * Handles the action to join a game from the server connection screen.
+     * Checks server connection and shows the join game screen.
+     */
     @FXML
     private void handleJoinGame() {
         if (!isServerConnected || connectedServerStub == null) {
@@ -912,6 +1018,10 @@ public class GUIController implements ViewController, PropertyChangeListener {
         showJoinGame();
     }
 
+    /**
+     * Handles the action to refresh the list of available games from the server.
+     * Updates the game combo box with the latest games.
+     */
     @FXML
     private void handleRefreshGames() {
         try {
@@ -941,6 +1051,10 @@ public class GUIController implements ViewController, PropertyChangeListener {
         }
     }
 
+    /**
+     * Handles the action to start the game from the waiting room.
+     * Sends a start game request to the server and transitions to ship building.
+     */
     @FXML
     private void handleStartGame() {
         try {
@@ -978,6 +1092,10 @@ public class GUIController implements ViewController, PropertyChangeListener {
         }
     }
 
+    /**
+     * Validates the fields required to create a new game.
+     * @return true if all fields are valid, false otherwise
+     */
     private boolean validateCreateGameFields() {
         if (gameNameField.getText().trim().isEmpty()) {
             displayError("Please enter a game name");
@@ -1007,6 +1125,10 @@ public class GUIController implements ViewController, PropertyChangeListener {
         return true;
     }
 
+    /**
+     * Validates the fields required to join a game.
+     * @return true if all fields are valid, false otherwise
+     */
     private boolean validateJoinGameFields() {
         try {
             if (gameComboBox == null) {
@@ -1039,6 +1161,10 @@ public class GUIController implements ViewController, PropertyChangeListener {
         }
     }
 
+    /**
+     * Handles the action to confirm creation of a new game.
+     * Validates fields, configures the RMI client, and registers for updates.
+     */
     @FXML
     private void handleConfirmCreate() {
         if (!validateCreateGameFields()) {
@@ -1136,6 +1262,10 @@ public class GUIController implements ViewController, PropertyChangeListener {
         }
     }
 
+    /**
+     * Handles the action to confirm joining a game.
+     * Validates fields, configures the RMI client, and registers for updates.
+     */
     @FXML
     private void handleConfirmJoin() {
         if (!validateJoinGameFields()) {
@@ -1232,6 +1362,10 @@ public class GUIController implements ViewController, PropertyChangeListener {
     }
 
 
+    /**
+     * Returns the selected game from the combo box or current context, safely handling nulls.
+     * @return the selected game name, or the current game name if none selected
+     */
     public String getSelectedGameSafe() {
         if (gameComboBox == null) {
             return currentGameName;
@@ -1254,10 +1388,18 @@ public class GUIController implements ViewController, PropertyChangeListener {
         return selected;
     }
 
+    /**
+     * Returns the selected level (1 or 2).
+     * @return the selected level
+     */
     private int getSelectedLevel() {
         return selectedLevel;
     }
 
+    /**
+     * Returns the selected number of players (2, 3, or 4).
+     * @return the selected number of players
+     */
     private int getSelectedPlayers() {
         if (players2Button.isSelected())
             return 2;
@@ -1267,6 +1409,10 @@ public class GUIController implements ViewController, PropertyChangeListener {
     }
 
 
+    /**
+     * Returns the selected color as a string ("red", "blue", "green", "yellow").
+     * @return the selected color, or null if none selected
+     */
     public String getSelectedColor() {
         if (SELECTED_COLOR_CACHE != null) {
             return SELECTED_COLOR_CACHE;

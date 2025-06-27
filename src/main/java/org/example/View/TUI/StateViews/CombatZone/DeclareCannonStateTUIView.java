@@ -14,18 +14,41 @@ import org.example.View.TUI.StateViews.StateTUIView;
 import org.example.View.TUI.TUIRenderer;
 import org.example.View.TUI.TUIScreenBuffer;
 
+/**
+ * TUI view for the "Declare Cannon" state in the Combat Zone.
+ * <p>
+ * This class is responsible for rendering the state where players declare their cannon power and select batteries/cannons for combat.
+ * It displays the player's ship, enemy ships, ship details, available commands, cannon power status, and relevant instructions.
+ * </p>
+ */
 public class DeclareCannonStateTUIView implements StateTUIView {
     private GameStateSnapshot gameSnapshot;
 
+    /**
+     * Constructs a new DeclareCannonStateTUIView with no initial game snapshot.
+     */
     public DeclareCannonStateTUIView() {
         this.gameSnapshot = null;
     }
 
     
+    /**
+     * Sets the current game state snapshot to be rendered.
+     *
+     * @param gameSnapshot the current {@link GameStateSnapshot} containing all relevant game data
+     */
     public void setGameSnapshot(org.example.Network.DTO.GameStateSnapshot gameSnapshot) {
         this.gameSnapshot = gameSnapshot;
     }
 
+    /**
+     * Renders the Declare Cannon state to the provided TUI screen buffer.
+     *
+     * @param buffer   the {@link TUIScreenBuffer} to render to
+     * @param player   the current {@link Player} viewing the state
+     * @param startY   the starting Y coordinate for rendering
+     * @param maxHeight the maximum height available for rendering
+     */
     @Override
     public void render(TUIScreenBuffer buffer, Player player, int startY, int maxHeight) {
         if (gameSnapshot == null) {
@@ -183,6 +206,12 @@ public class DeclareCannonStateTUIView implements StateTUIView {
     }
 
     
+    /**
+     * Checks if the specified player is ready (has locked in their cannon configuration).
+     *
+     * @param playerNickname the nickname of the player
+     * @return true if the player is ready, false otherwise
+     */
     private boolean isPlayerReadyHelper(String playerNickname) {
         if (gameSnapshot == null || gameSnapshot.getReadyPlayers() == null) {
             return false;
@@ -190,6 +219,12 @@ public class DeclareCannonStateTUIView implements StateTUIView {
         return gameSnapshot.getReadyPlayers().contains(playerNickname);
     }
 
+    /**
+     * Gets the declared cannon power for the specified player.
+     *
+     * @param playerNickname the nickname of the player
+     * @return the declared cannon power for the player
+     */
     private double getPlayerPowerHelper(String playerNickname) {
         if (gameSnapshot == null || gameSnapshot.getPlayerCannonPowers() == null) {
             return 0.0;
@@ -197,6 +232,12 @@ public class DeclareCannonStateTUIView implements StateTUIView {
         return gameSnapshot.getPlayerCannonPowers().getOrDefault(playerNickname, 0.0);
     }
 
+    /**
+     * Gets the selected batteries for the specified player.
+     *
+     * @param playerNickname the nickname of the player
+     * @return a map of battery positions (as strings) to the number of batteries selected
+     */
     private Map<String, Integer> getPlayerBatteriesHelper(String playerNickname) {
         if (gameSnapshot == null || gameSnapshot.getPlayerSelectedCannonBatteries() == null) {
             return new HashMap<>();
@@ -204,6 +245,11 @@ public class DeclareCannonStateTUIView implements StateTUIView {
         return gameSnapshot.getPlayerSelectedCannonBatteries().getOrDefault(playerNickname, new HashMap<>());
     }
 
+    /**
+     * Gets the total number of players who are ready.
+     *
+     * @return the number of ready players
+     */
     private int getTotalPlayersReady() {
         if (gameSnapshot == null || gameSnapshot.getReadyPlayers() == null) {
             return 0;
@@ -211,6 +257,11 @@ public class DeclareCannonStateTUIView implements StateTUIView {
         return gameSnapshot.getReadyPlayers().size();
     }
 
+    /**
+     * Gets the total number of players in the game.
+     *
+     * @return the total number of players
+     */
     private int getTotalPlayers() {
         if (gameSnapshot == null || gameSnapshot.getOtherPlayersShips() == null) {
             return 1; 
@@ -218,6 +269,13 @@ public class DeclareCannonStateTUIView implements StateTUIView {
         return gameSnapshot.getOtherPlayersShips().size() + 1; 
     }
 
+    /**
+     * Returns a status message about the player's readiness and the number of ready players.
+     *
+     * @param gameSnapshot the current game state snapshot
+     * @param player the player for whom the status message is generated
+     * @return a string describing the current readiness status
+     */
     private String getStatusMessage(GameStateSnapshot gameSnapshot, Player player) {
         StringBuilder status = new StringBuilder();
         
@@ -233,6 +291,17 @@ public class DeclareCannonStateTUIView implements StateTUIView {
         return status.toString();
     }
 
+    /**
+     * Renders details about cannon power and selected batteries for all players.
+     *
+     * @param buffer the TUI screen buffer to render to
+     * @param infoCol the starting X coordinate for info column
+     * @param infoY the starting Y coordinate for info
+     * @param maxY the maximum Y coordinate
+     * @param gameSnapshot the current game state snapshot
+     * @param player the current player
+     * @return the updated Y coordinate after rendering
+     */
     private int renderCannonPowerDetails(TUIScreenBuffer buffer, int infoCol, int infoY, int maxY, 
                                        GameStateSnapshot gameSnapshot, Player player) {
         
@@ -274,6 +343,12 @@ public class DeclareCannonStateTUIView implements StateTUIView {
         return infoY;
     }
 
+    /**
+     * Renders a compact summary of an enemy ship from its data.
+     *
+     * @param shipData the data of the enemy ship
+     * @return a string representing the compact summary of the enemy ship
+     */
     private String renderCompactEnemyShipFromData(PlayerShipData shipData) {
         StringBuilder sb = new StringBuilder();
         
@@ -295,6 +370,11 @@ public class DeclareCannonStateTUIView implements StateTUIView {
         return sb.toString();
     }
     
+    /**
+     * Returns a string describing the available commands for this state.
+     *
+     * @return a string listing available commands
+     */
     public String renderAvailableCommands() {
         return """
                 quit - Exit the game
@@ -304,6 +384,11 @@ public class DeclareCannonStateTUIView implements StateTUIView {
                 """;
     }
 
+    /**
+     * Returns the title string for this state, to be displayed at the top of the TUI.
+     *
+     * @return the state title string
+     */
     @Override
     public String getStateTitle() {
         return "🔫 DECLARE CANNON - Choose your weapons for combat! 🔫";

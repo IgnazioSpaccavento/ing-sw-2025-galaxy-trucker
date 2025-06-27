@@ -19,17 +19,40 @@ import org.example.View.TUI.StateViews.StateTUIView;
 import org.example.View.TUI.TUIRenderer;
 import org.example.View.TUI.TUIScreenBuffer;
 
+/**
+ * TUI view for the "Choose Astronaut" state in the Combat Zone (Zone 2 penalty).
+ * <p>
+ * This class is responsible for rendering the state where a penalized player must select astronauts for removal from their ship's cabins.
+ * It displays the player's ship, enemy ships, ship details, available commands, astronaut selection progress, and relevant instructions.
+ * </p>
+ */
 public class ChooseAstronautStateTUIView implements StateTUIView {
     private GameStateSnapshot gameSnapshot;
 
+    /**
+     * Constructs a new ChooseAstronautStateTUIView with no initial game snapshot.
+     */
     public ChooseAstronautStateTUIView() {
         this.gameSnapshot = null;
     }
 
+    /**
+     * Sets the current game state snapshot to be rendered.
+     *
+     * @param gameSnapshot the current {@link GameStateSnapshot} containing all relevant game data
+     */
     public void setGameSnapshot(GameStateSnapshot gameSnapshot) {
         this.gameSnapshot = gameSnapshot;
     }
 
+    /**
+     * Renders the Choose Astronaut state to the provided TUI screen buffer.
+     *
+     * @param buffer   the {@link TUIScreenBuffer} to render to
+     * @param player   the current {@link Player} viewing the state
+     * @param startY   the starting Y coordinate for rendering
+     * @param maxHeight the maximum height available for rendering
+     */
     @Override
     public void render(TUIScreenBuffer buffer, Player player, int startY, int maxHeight) {
         if (gameSnapshot == null) {
@@ -123,6 +146,12 @@ public class ChooseAstronautStateTUIView implements StateTUIView {
         CircularGameBoardTUIView.renderColorLegend(buffer, gameSnapshot, buffer.getWidth(), maxY);
     }
 
+    /**
+     * Returns a status message about the astronaut selection process for the given player.
+     *
+     * @param player the player for whom the status message is generated
+     * @return a string describing the current astronaut selection status
+     */
     private String getAstronautSelectionStatusMessage(Player player) {
         if (gameSnapshot == null) {
             return "👨‍🚀 Astronaut selection in progress...";
@@ -149,6 +178,16 @@ public class ChooseAstronautStateTUIView implements StateTUIView {
         }
     }
 
+    /**
+     * Renders information about the astronaut removal penalty and selection progress.
+     *
+     * @param buffer  the TUI screen buffer to render to
+     * @param startX  the starting X coordinate
+     * @param currentY the current Y coordinate
+     * @param maxY    the maximum Y coordinate
+     * @param player  the current player
+     * @return the updated Y coordinate after rendering
+     */
     private int renderAstronautSelectionInfo(TUIScreenBuffer buffer, int startX, int currentY, int maxY, Player player) {
         if (currentY >= maxY - 15) return currentY;
 
@@ -183,6 +222,16 @@ public class ChooseAstronautStateTUIView implements StateTUIView {
         return currentY;
     }
 
+    /**
+     * Renders the player's cabins and astronaut selection status for each cabin.
+     *
+     * @param buffer  the TUI screen buffer to render to
+     * @param startX  the starting X coordinate
+     * @param currentY the current Y coordinate
+     * @param maxY    the maximum Y coordinate
+     * @param player  the current player
+     * @return the updated Y coordinate after rendering
+     */
     private int renderPlayerCabins(TUIScreenBuffer buffer, int startX, int currentY, int maxY, Player player) {
         if (currentY >= maxY - 10) return currentY;
 
@@ -237,6 +286,15 @@ public class ChooseAstronautStateTUIView implements StateTUIView {
         return currentY + 1;
     }
 
+    /**
+     * Renders instructions for selecting/deselecting astronauts and confirming removal.
+     *
+     * @param buffer  the TUI screen buffer to render to
+     * @param startX  the starting X coordinate
+     * @param currentY the current Y coordinate
+     * @param maxY    the maximum Y coordinate
+     * @return the updated Y coordinate after rendering
+     */
     private int renderAstronautInstructions(TUIScreenBuffer buffer, int startX, int currentY, int maxY) {
         if (currentY >= maxY - 5) return currentY;
 
@@ -256,27 +314,59 @@ public class ChooseAstronautStateTUIView implements StateTUIView {
 
     
 
+    /**
+     * Checks if it is currently the given player's turn to select astronauts for removal.
+     *
+     * @param player the player to check
+     * @return true if it is the player's turn, false otherwise
+     */
     private boolean isPlayerTurn(Player player) {
         String weakPlayer = gameSnapshot.getAstronautWeakPlayer();
         return weakPlayer != null && weakPlayer.equals(player.getNickname());
     }
 
+    /**
+     * Gets the number of astronauts that must be removed according to the penalty.
+     *
+     * @return the number of astronauts to remove
+     */
     private int getAstronautsToRemove() {
         return gameSnapshot.getAstronautsToRemove() != null ? gameSnapshot.getAstronautsToRemove() : 0;
     }
 
+    /**
+     * Gets the number of astronauts that have already been selected for removal.
+     *
+     * @return the number of astronauts already selected for removal
+     */
     private int getAstronautsRemoved() {
         return gameSnapshot.getAstronautsRemoved() != null ? gameSnapshot.getAstronautsRemoved() : 0;
     }
 
+    /**
+     * Gets the number of astronauts still to be selected for removal.
+     *
+     * @return the number of remaining astronauts to select
+     */
     private int getRemainingAstronautsToSelect() {
         return getAstronautsToRemove() - getAstronautsRemoved();
     }
 
+    /**
+     * Checks if the player can finish the astronaut removal process.
+     *
+     * @return true if the player can finish, false otherwise
+     */
     private boolean canFinish() {
         return gameSnapshot.getCanFinishAstronautRemoval() != null ? gameSnapshot.getCanFinishAstronautRemoval() : false;
     }
 
+    /**
+     * Gets the temporary astronaut removal selections for the given player.
+     *
+     * @param playerNickname the nickname of the player
+     * @return a map of cabin positions (as strings) to the number of astronauts selected for removal
+     */
     private Map<String, Integer> getPlayerTempSelections(String playerNickname) {
         if (gameSnapshot.getTempAstronautSelections() != null) {
             return gameSnapshot.getTempAstronautSelections().getOrDefault(playerNickname, Collections.emptyMap());
@@ -284,6 +374,12 @@ public class ChooseAstronautStateTUIView implements StateTUIView {
         return Collections.emptyMap();
     }
 
+    /**
+     * Renders a compact summary of an enemy ship from its data.
+     *
+     * @param shipData the data of the enemy ship
+     * @return a string representing the compact summary of the enemy ship
+     */
     private String renderCompactEnemyShipFromData(PlayerShipData shipData) {
         StringBuilder sb = new StringBuilder();
         sb.append(String.format("  Credits: %d, Astronauts: %d\n", shipData.getCredit(), shipData.getNumAstronaut()));
@@ -291,6 +387,11 @@ public class ChooseAstronautStateTUIView implements StateTUIView {
         return sb.toString();
     }
 
+    /**
+     * Returns a string describing the available commands for this state.
+     *
+     * @return a string listing available commands
+     */
     public String renderAvailableCommands() {
         return """
                 quit - Exit the game
@@ -299,6 +400,11 @@ public class ChooseAstronautStateTUIView implements StateTUIView {
                 """;
     }
 
+    /**
+     * Returns the title string for this state, to be displayed at the top of the TUI.
+     *
+     * @return the state title string
+     */
     @Override
     public String getStateTitle() {
         return "👨‍🚀 CHOOSE ASTRONAUT - Zone 2 astronaut removal penalty! 👨‍🚀";

@@ -6,9 +6,19 @@ import org.example.EnumerationType.Direction;
 import org.example.Network.DTO.Component.ComponentData;
 import org.example.Network.DTO.Component.ShieldData;
 
-
+/**
+ * TUI view for rendering the Shield Component.
+ * <p>
+ * This class provides methods to render the Shield Component in a text-based user interface, both from the model and from DTO data.
+ * It extends {@link ComponentTUIView} and customizes the display for the Shield Component, including shield direction and graphical representation.
+ */
 public class ShieldTUIView extends ComponentTUIView {
-    
+    /**
+     * Renders the Shield Component using the Component model, including shield direction.
+     *
+     * @param component the Component instance (should be of type Shield)
+     * @return a formatted string representing the Shield Component for TUI display
+     */
     @Override
     public String render(Component component) {
         if (component == null) {
@@ -40,7 +50,12 @@ public class ShieldTUIView extends ComponentTUIView {
 
         return topLine + "\n" + middleLine + "\n" + bottomLine;
     }
-    
+    /**
+     * Renders the Shield Component using ShieldData (DTO), including shield direction.
+     *
+     * @param componentData the ShieldData instance (should be of type ShieldData)
+     * @return a formatted string representing the Shield Component for TUI display
+     */
     @Override
     public String renderComponentData(ComponentData componentData) {
         if (componentData == null) {
@@ -71,12 +86,22 @@ public class ShieldTUIView extends ComponentTUIView {
 
         return topLine + "\n" + middleLine + "\n" + bottomLine;
     }
-    
+    /**
+     * Returns the symbol representing the Shield Component.
+     *
+     * @param component the Component instance
+     * @return a string containing the symbol for the Shield Component
+     */
     @Override
     protected String getComponentSymbol(Component component) {
         return "🪖 ";    
     }
-    
+    /**
+     * Returns the symbol representing the Shield Component from DTO data.
+     *
+     * @param componentData the ComponentData instance
+     * @return a string containing the symbol for the Shield Component
+     */
     @Override
     protected String getComponentSymbolFromData(ComponentData componentData) {
         return "🪖 ";

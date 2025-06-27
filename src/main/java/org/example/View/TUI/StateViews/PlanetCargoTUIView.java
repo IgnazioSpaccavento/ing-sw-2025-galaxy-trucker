@@ -17,17 +17,42 @@ import org.example.View.TUI.ShipTUIView;
 import org.example.View.TUI.TUIRenderer;
 import org.example.View.TUI.TUIScreenBuffer;
 
+/**
+ * TUI view for displaying the planet cargo state, including ship status, cargo management,
+ * planet assignments, and available commands. Renders the planet card, player ships,
+ * and relevant information for the cargo looting phase.
+ */
 public class PlanetCargoTUIView implements StateTUIView {
+    /**
+     * Snapshot of the game state during the planet cargo phase.
+     */
     private GameStateSnapshot gameSnapshot;
 
+    /**
+     * Constructs a PlanetCargoTUIView with no initial game snapshot.
+     */
     public PlanetCargoTUIView() {
         this.gameSnapshot = null;
     }
 
+    /**
+     * Sets the game state snapshot to be used for rendering the planet cargo view.
+     *
+     * @param gameSnapshot the snapshot of the game state during the planet cargo phase
+     */
     public void setGameSnapshot(GameStateSnapshot gameSnapshot) {
         this.gameSnapshot = gameSnapshot;
     }
 
+    /**
+     * Renders the planet cargo state view, including ship status, cargo management, planet assignments,
+     * and available commands.
+     *
+     * @param buffer   the TUI screen buffer to render to
+     * @param player   the player for whom the view is rendered
+     * @param startY   the starting Y position for rendering
+     * @param maxHeight the maximum height available for rendering
+     */
     @Override
     public void render(TUIScreenBuffer buffer, Player player, int startY, int maxHeight) {
         if (gameSnapshot == null) {
@@ -118,6 +143,16 @@ public class PlanetCargoTUIView implements StateTUIView {
         CircularGameBoardTUIView.renderColorLegend(buffer, gameSnapshot, screenWidth, maxY);
     }
 
+    /**
+     * Renders a compact summary of an enemy ship from its data.
+     *
+     * @param buffer     the TUI screen buffer to render to
+     * @param x          the X coordinate to start rendering
+     * @param y          the Y coordinate to start rendering
+     * @param maxY       the maximum Y position for rendering
+     * @param nickname   the nickname of the enemy player
+     * @param playerData the data of the enemy player's ship
+     */
     private void renderCompactEnemyShipFromData(TUIScreenBuffer buffer, int x, int y, int maxY, String nickname, PlayerShipData playerData) {
         if (y >= maxY) return;
 
@@ -127,6 +162,12 @@ public class PlanetCargoTUIView implements StateTUIView {
         buffer.writeString(x, y++, "      🔌 Exposed Connectors: " + playerData.getExposedConnectors(), TUIRenderer.COLOR_WHITE);
     }
 
+    /**
+     * Returns a status message for the player's cargo management or readiness.
+     *
+     * @param player the player for whom the status message is generated
+     * @return the status message as a string
+     */
     private String getStatusMessage(Player player) {
         Map<Player, Integer> choices = gameSnapshot.getChoices();
 
@@ -141,6 +182,15 @@ public class PlanetCargoTUIView implements StateTUIView {
         return "🌍 Manage your cargo! Ready players: " + readyCount + "/" + totalPlayers;
     }
 
+    /**
+     * Renders the planet card from the game snapshot.
+     *
+     * @param buffer      the TUI screen buffer to render to
+     * @param cardStartX  the X coordinate to start rendering the card
+     * @param cardStartY  the Y coordinate to start rendering the card
+     * @param maxY        the maximum Y position for rendering
+     * @return the number of lines rendered for the card
+     */
     private int renderCardFromSnapshot(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY) {
         AdventureCardData cardData = gameSnapshot.getPlanetsCard();
         if (cardData != null && "Planets".equals(cardData.getCardType())) {
@@ -170,6 +220,14 @@ public class PlanetCargoTUIView implements StateTUIView {
         return 0;
     }
 
+    /**
+     * Renders the available cargos for the player based on their planet assignment.
+     *
+     * @param buffer      the TUI screen buffer to render to
+     * @param currX       the X coordinate to start rendering
+     * @param currY       the Y coordinate to start rendering
+     * @param indexPlayer the index of the player in the ranking
+     */
     private void renderAvailableCargos(TUIScreenBuffer buffer, int currX, int currY, int indexPlayer) {
         List<Integer> choices = gameSnapshot.getListChoices();
         if (choices.get(indexPlayer) == null) {
@@ -179,6 +237,12 @@ public class PlanetCargoTUIView implements StateTUIView {
         }
     }
 
+    /**
+     * Returns the emoji representation for a given color name.
+     *
+     * @param colorName the name of the color
+     * @return the emoji string for the color
+     */
     private String getColorEmoji(String colorName) {
         return switch (colorName.toLowerCase()) {
             case "red" -> "🟥";
@@ -189,6 +253,12 @@ public class PlanetCargoTUIView implements StateTUIView {
         };
     }
 
+    /**
+     * Returns the color code for a given color name for display purposes.
+     *
+     * @param colorName the name of the color
+     * @return the color code string
+     */
     private String getColorCode(String colorName) {
         return switch (colorName.toLowerCase()) {
             case "red" -> TUIRenderer.COLOR_RED;
@@ -199,6 +269,12 @@ public class PlanetCargoTUIView implements StateTUIView {
         };
     }
 
+    /**
+     * Returns the color name for a given Color object.
+     *
+     * @param color the Color object
+     * @return the color name as a string
+     */
     private String getColorName(Color color) {
         if (color.equals(Color.RED)) return "red";
         if (color.equals(Color.YELLOW)) return "yellow";
@@ -207,6 +283,11 @@ public class PlanetCargoTUIView implements StateTUIView {
         return "unknown";
     }
 
+    /**
+     * Returns a string listing the available commands in the planet cargo state.
+     *
+     * @return the available commands as a string
+     */
     @Override
     public String renderAvailableCommands() {
         return """
@@ -217,11 +298,24 @@ public class PlanetCargoTUIView implements StateTUIView {
                 """;
     }
 
+    /**
+     * Returns the title of the planet cargo state for display in the TUI.
+     *
+     * @return the state title string
+     */
     @Override
     public String getStateTitle() {
         return "🌍 LOOT THE PLANET 🌍";
     }
 
+    /**
+     * Renders the planet choices and assignments for all players.
+     *
+     * @param buffer   the TUI screen buffer to render to
+     * @param startX   the X coordinate to start rendering
+     * @param startY   the Y coordinate to start rendering
+     * @param maxY     the maximum Y position for rendering
+     */
     private void renderPlanetChoices(TUIScreenBuffer buffer, int startX, int startY, int maxY) {
         if (gameSnapshot == null || gameSnapshot.getChoices() == null) return;
 

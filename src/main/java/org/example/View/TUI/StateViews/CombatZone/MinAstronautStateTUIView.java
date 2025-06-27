@@ -11,18 +11,41 @@ import org.example.View.TUI.StateViews.StateTUIView;
 import org.example.View.TUI.TUIRenderer;
 import org.example.View.TUI.TUIScreenBuffer;
 
+/**
+ * TUI view for the "Minimum Astronaut" state in the Combat Zone.
+ * <p>
+ * This class is responsible for rendering the state where the player with the fewest astronauts is automatically selected for a zone-specific action.
+ * It displays the player's ship, the selected player, readiness status, the combat zone card, and available commands.
+ * </p>
+ */
 public class MinAstronautStateTUIView implements StateTUIView {
     
     private GameStateSnapshot gameSnapshot;
     
+    /**
+     * Constructs a new MinAstronautStateTUIView with no initial game snapshot.
+     */
     public MinAstronautStateTUIView() {
         this.gameSnapshot = null;
     }
 
+    /**
+     * Sets the current game state snapshot to be rendered.
+     *
+     * @param gameSnapshot the current {@link GameStateSnapshot} containing all relevant game data
+     */
     public void setGameSnapshot(GameStateSnapshot gameSnapshot) {
         this.gameSnapshot = gameSnapshot;
     }
 
+    /**
+     * Renders the Minimum Astronaut state to the provided TUI screen buffer.
+     *
+     * @param buffer   the {@link TUIScreenBuffer} to render to
+     * @param player   the current {@link Player} viewing the state
+     * @param startY   the starting Y coordinate for rendering
+     * @param maxHeight the maximum height available for rendering
+     */
     @Override
     public void render(TUIScreenBuffer buffer, Player player, int startY, int maxHeight) {
         if (gameSnapshot == null) {
@@ -54,6 +77,15 @@ public class MinAstronautStateTUIView implements StateTUIView {
         CircularGameBoardTUIView.renderColorLegend(buffer, gameSnapshot, buffer.getWidth(), maxY);
     }
     
+    /**
+     * Renders the player's ship and its details in the left column.
+     *
+     * @param buffer the TUI screen buffer to render to
+     * @param player the current player
+     * @param startX the starting X coordinate
+     * @param startY the starting Y coordinate
+     * @param width  the maximum width for rendering
+     */
     private void renderShip(TUIScreenBuffer buffer, Player player, int startX, int startY, int width) {
         if (player != null && player.getShip() != null) {
             buffer.writeString(startX, startY, "🚀 YOUR SHIP:", TUIRenderer.COLOR_BRIGHT_CYAN);
@@ -87,6 +119,14 @@ public class MinAstronautStateTUIView implements StateTUIView {
 
     }
     
+    /**
+     * Renders the central content, including the selected player, readiness status, and instructions.
+     *
+     * @param buffer the TUI screen buffer to render to
+     * @param startX the starting X coordinate
+     * @param startY the starting Y coordinate
+     * @param width  the maximum width for rendering
+     */
     private void renderCentralContent(TUIScreenBuffer buffer, int startX, int startY, int width) {
         int currentY = startY;
         
@@ -130,6 +170,15 @@ public class MinAstronautStateTUIView implements StateTUIView {
         }
     }
     
+    /**
+     * Renders the combat zone card in the right column.
+     *
+     * @param buffer   the TUI screen buffer to render to
+     * @param startX   the starting X coordinate
+     * @param startY   the starting Y coordinate
+     * @param maxWidth the maximum width for rendering
+     * @param maxHeight the maximum height available for rendering
+     */
     private void renderCard(TUIScreenBuffer buffer, int startX, int startY, int maxWidth, int maxHeight) {
         if (gameSnapshot.getCombatZoneCard() != null) {
             buffer.writeString(startX, startY, "🎴 COMBAT ZONE CARD:", TUIRenderer.COLOR_BRIGHT_PURPLE);
@@ -158,6 +207,11 @@ public class MinAstronautStateTUIView implements StateTUIView {
         }
     }
 
+    /**
+     * Returns a string describing the available commands for this state.
+     *
+     * @return a string listing available commands
+     */
     @Override
     public String renderAvailableCommands() {
         return """
@@ -166,6 +220,11 @@ public class MinAstronautStateTUIView implements StateTUIView {
                 """;
     }
 
+    /**
+     * Returns the title string for this state, to be displayed at the top of the TUI.
+     *
+     * @return the state title string
+     */
     @Override
     public String getStateTitle() {
         return "🧑‍🚀 COMBAT ZONE - MINIMUM ASTRONAUT SELECTION 🧑‍🚀";

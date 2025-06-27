@@ -4,10 +4,25 @@ import org.example.AdventureCard.AbandonedShip;
 import org.example.AdventureCard.AdventureCard;
 import org.example.Network.DTO.AdventureCardData;
 
+/**
+ * TUI view for rendering the Abandoned Ship adventure card.
+ * <p>
+ * This class provides methods to render the Abandoned Ship card in a text-based user interface, both from the model and from DTO data.
+ * It extends {@link AdventureCardTUIView} and customizes the display for the Abandoned Ship event.
+ */
 public class AbandonedShipTUIView extends AdventureCardTUIView {
 
+    /**
+     * Constructs an AbandonedShipTUIView instance.
+     */
     public AbandonedShipTUIView() {}
 
+    /**
+     * Renders the Abandoned Ship card using the AdventureCard model.
+     *
+     * @param card the AdventureCard instance (should be of type AbandonedShip)
+     * @return a formatted string representing the Abandoned Ship card for TUI display
+     */
     public String renderCard(AdventureCard card) {
         AbandonedShip abandonedShip = (AbandonedShip) card;
         StringBuilder sb = new StringBuilder();
@@ -44,6 +59,12 @@ public class AbandonedShipTUIView extends AdventureCardTUIView {
         return sb.toString();
     }
 
+    /**
+     * Renders the Abandoned Ship card using AdventureCardData (DTO).
+     *
+     * @param cardData the AdventureCardData containing card information
+     * @return a formatted string representing the Abandoned Ship card for TUI display
+     */
     @Override
     public String renderCardData(AdventureCardData cardData) {
         StringBuilder sb = new StringBuilder();

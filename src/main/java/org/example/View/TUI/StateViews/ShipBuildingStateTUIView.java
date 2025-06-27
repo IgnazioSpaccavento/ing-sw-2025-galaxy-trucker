@@ -24,13 +24,40 @@ import org.example.View.TUI.ShipTUIView;
 import org.example.View.TUI.TUIRenderer;
 import org.example.View.TUI.TUIScreenBuffer;
 
+/**
+ * TUI view for displaying the ship building state, allowing players to construct their ship,
+ * manage components, view enemy ships, and interact with decks. Shows ship status, construction progress,
+ * available commands, and more.
+ */
 public class ShipBuildingStateTUIView implements StateTUIView {
+    /**
+     * The player's ship being constructed.
+     */
     private final Ship ship;
+    /**
+     * The current game level (e.g., 1 or 2).
+     */
     private final int level;
+    /**
+     * The game instance for accessing players and game data.
+     */
     private final Game game;
+    /**
+     * Snapshot of the ship building state, containing construction and player status.
+     */
     private ShipBuildingStateSnapshot shipBuildingSnapshot;
+    /**
+     * TUI view for rendering the player's ship.
+     */
     private final ShipTUIView shipTUIView;
 
+    /**
+     * Constructs a ShipBuildingStateTUIView for the given game, ship, and level.
+     *
+     * @param game  the game instance
+     * @param ship  the player's ship
+     * @param level the current game level
+     */
     public ShipBuildingStateTUIView(Game game, Ship ship, int level) {
         this.game = game;
         this.ship = ship;
@@ -39,13 +66,26 @@ public class ShipBuildingStateTUIView implements StateTUIView {
         this.shipTUIView = new ShipTUIView(ship);
     }
 
-    
+    /**
+     * Sets the game state snapshot to be used for rendering the ship building view.
+     *
+     * @param gameSnapshot the snapshot of the game state during the ship building phase
+     */
     public void setGameSnapshot(GameStateSnapshot gameSnapshot) {
         if (gameSnapshot != null && gameSnapshot.getShipBuildingStateSnapshot() != null) {
             this.shipBuildingSnapshot = gameSnapshot.getShipBuildingStateSnapshot();
         }
     }
 
+    /**
+     * Renders the ship building state view, including ship status, construction progress, enemy ships,
+     * and available commands.
+     *
+     * @param buffer   the TUI screen buffer to render to
+     * @param player   the player for whom the view is rendered
+     * @param startY   the starting Y position for rendering
+     * @param maxHeight the maximum height available for rendering
+     */
     @Override
     public void render(TUIScreenBuffer buffer, Player player, int startY, int maxHeight) {
         int currentY = startY;
@@ -146,7 +186,14 @@ public class ShipBuildingStateTUIView implements StateTUIView {
         }
     }
 
-    
+    /**
+     * Renders the normal ship building view for the player, including ship, components, decks, and commands.
+     *
+     * @param buffer         the TUI screen buffer to render to
+     * @param currentY       the current Y position for rendering
+     * @param maxY           the maximum Y position for rendering
+     * @param player         the player for whom the view is rendered
+     */
     private void renderNormalView(TUIScreenBuffer buffer, int currentY, int maxY, Player player) {
         boolean isViewingDeck = (shipBuildingSnapshot != null &&
             shipBuildingSnapshot.getPlayerViewingDeck() != null &&
@@ -223,7 +270,15 @@ public class ShipBuildingStateTUIView implements StateTUIView {
         }
     }
 
-    
+    /**
+     * Renders the detailed view of an enemy ship for the player.
+     *
+     * @param buffer           the TUI screen buffer to render to
+     * @param currentY         the current Y position for rendering
+     * @param maxY             the maximum Y position for rendering
+     * @param player           the player for whom the view is rendered
+     * @param targetPlayerName the nickname of the enemy player whose ship is being viewed
+     */
     private void renderEnemyShipView(TUIScreenBuffer buffer, int currentY, int maxY, Player player, String targetPlayerName) {
         
         Player targetPlayer = null;
@@ -251,7 +306,12 @@ public class ShipBuildingStateTUIView implements StateTUIView {
         }
     }
 
-    
+    /**
+     * Renders the ship for a given player as a string.
+     *
+     * @param player the player whose ship is rendered
+     * @return the rendered ship as a string
+     */
     private String renderShipForPlayer(Player player) {
         if (player == null || player.getShip() == null) {
             return "Ship not available";
@@ -262,7 +322,15 @@ public class ShipBuildingStateTUIView implements StateTUIView {
         return tempShipView.renderShip();
     }
 
-    
+    /**
+     * Renders the ship and game elements (components, decks, commands) for the player.
+     *
+     * @param buffer         the TUI screen buffer to render to
+     * @param startY         the starting Y position for rendering
+     * @param maxY           the maximum Y position for rendering
+     * @param player         the player for whom the view is rendered
+     * @param isPlayerReady  whether the player is ready
+     */
     private void renderShipAndGameElements(TUIScreenBuffer buffer, int startY, int maxY, Player player, boolean isPlayerReady) {
         int leftCol = getLeftColumnPosition();
 
@@ -383,7 +451,12 @@ public class ShipBuildingStateTUIView implements StateTUIView {
         }
     }
 
-    
+    /**
+     * Gets a string with details for a component from its data.
+     *
+     * @param componentData the component data
+     * @return the details string
+     */
     private String getComponentDetailsFromData(ComponentData componentData) {
         if (componentData == null) return "";
         
@@ -408,7 +481,13 @@ public class ShipBuildingStateTUIView implements StateTUIView {
         return details.toString();
     }
 
-    
+    /**
+     * Renders uncovered components from the DTO as a string for display.
+     *
+     * @param bufferWidth the width of the buffer
+     * @param centerCol   the center column for rendering
+     * @return the rendered uncovered components as a string
+     */
     private String renderUncoveredComponentsFromDTO(int bufferWidth, int centerCol) {
         if (shipBuildingSnapshot == null) {
             return "Waiting for game data..."; 
@@ -537,7 +616,12 @@ public class ShipBuildingStateTUIView implements StateTUIView {
         return sb.toString();
     }
 
-    
+    /**
+     * Renders a component with its connections from its data.
+     *
+     * @param componentData the component data
+     * @return the rendered component as a string
+     */
     private String renderComponentDataWithConnections(ComponentData componentData) {
         if (componentData == null) {
             return "No component";
@@ -554,7 +638,12 @@ public class ShipBuildingStateTUIView implements StateTUIView {
         }
     }
 
-    
+    /**
+     * Renders a component with its connections from the component instance.
+     *
+     * @param component the component instance
+     * @return the rendered component as a string
+     */
     private String renderComponentWithConnections(Component component) {
         if (component == null) {
             return "No component";
@@ -569,7 +658,11 @@ public class ShipBuildingStateTUIView implements StateTUIView {
         }
     }
 
-    
+    /**
+     * Renders the player's ship as a string.
+     *
+     * @return the rendered ship as a string
+     */
     private String renderShip() {
         return shipTUIView.renderShip();
     }
@@ -847,7 +940,14 @@ public class ShipBuildingStateTUIView implements StateTUIView {
         return tempShipView.renderCompactEnemyShip(enemyPlayer);
     }
 
-    
+    /**
+     * Renders the ship and deck cards for the player.
+     *
+     * @param buffer   the TUI screen buffer to render to
+     * @param startY   the starting Y position for rendering
+     * @param maxY     the maximum Y position for rendering
+     * @param player   the player for whom the view is rendered
+     */
     private void renderShipAndDeckCards(TUIScreenBuffer buffer, int startY, int maxY, Player player) {
         int leftCol = getLeftColumnPosition();
         int centerCol = getCenterColumnPosition();
@@ -894,7 +994,12 @@ public class ShipBuildingStateTUIView implements StateTUIView {
         }
     }
 
-    
+    /**
+     * Renders a list of deck cards vertically as a string.
+     *
+     * @param deckContent the list of deck card data
+     * @return the rendered deck cards as a string
+     */
     private String renderDeckCardsVertical(List<AdventureCardData> deckContent) {
         if (deckContent == null || deckContent.isEmpty()) {
             return "No cards available";
@@ -941,7 +1046,12 @@ public class ShipBuildingStateTUIView implements StateTUIView {
         return sb.toString();
     }
 
-    
+    /**
+     * Renders a card with graphics from its data.
+     *
+     * @param cardData the card data
+     * @return the rendered card as a string
+     */
     private String renderCardWithGraphics(AdventureCardData cardData) {
         if (cardData == null) {
             return "Card not available";
@@ -965,7 +1075,12 @@ public class ShipBuildingStateTUIView implements StateTUIView {
         }
     }
 
-    
+    /**
+     * Creates an AdventureCardTUIView for the given card data.
+     *
+     * @param cardData the card data
+     * @return the AdventureCardTUIView instance, or null if not found
+     */
     private AdventureCardTUIView createAdventureCardTUIView(AdventureCardData cardData) {
         
         try {
@@ -987,23 +1102,47 @@ public class ShipBuildingStateTUIView implements StateTUIView {
         }
     }
     
+    /**
+     * Gets the left column position for rendering.
+     *
+     * @return the left column position
+     */
     private int getLeftColumnPosition() {
         return 4; 
     }
     
     
+    /**
+     * Gets the center column position for rendering.
+     *
+     * @return the center column position
+     */
     private int getCenterColumnPosition() {
         
         return 50;
     }
     
     
+    /**
+     * Gets the enemy ship column position for rendering.
+     *
+     * @param bufferWidth the width of the buffer
+     * @return the enemy ship column position
+     */
     private int getEnemyShipColumnPosition(int bufferWidth) {
         
         return Math.max(60, bufferWidth / 2);
     }
 
     
+    /**
+     * Renders a list of enemy ships for the player.
+     *
+     * @param buffer   the TUI screen buffer to render to
+     * @param startY   the starting Y position for rendering
+     * @param maxY     the maximum Y position for rendering
+     * @param player   the player for whom the view is rendered
+     */
     private void renderEnemyShipsList(TUIScreenBuffer buffer, int startY, int maxY, Player player) {
         int currentY = startY;
         buffer.writeString(2, currentY, "🚢 Other Players' Ships:", TUIRenderer.COLOR_BRIGHT_PURPLE);
@@ -1082,7 +1221,12 @@ public class ShipBuildingStateTUIView implements StateTUIView {
         }
     }
 
-    
+    /**
+     * Renders a normalized compact enemy ship for a given player as a string.
+     *
+     * @param enemyPlayer the enemy player
+     * @return the rendered compact enemy ship as a string
+     */
     private String renderNormalizedCompactEnemyShip(Player enemyPlayer) {
         if (enemyPlayer == null || enemyPlayer.getShip() == null) {
             return "Ship not available";
@@ -1119,7 +1263,12 @@ public class ShipBuildingStateTUIView implements StateTUIView {
         return shipDisplay.toString();
     }
 
-    
+    /**
+     * Gets the normalized component symbol for a component.
+     *
+     * @param component the component
+     * @return the symbol as a string
+     */
     private String getNormalizedComponentSymbol(Component component) {
         if (component == null) {
             return "⬜";
@@ -1144,7 +1293,16 @@ public class ShipBuildingStateTUIView implements StateTUIView {
         };
     }
 
-    
+    /**
+     * Renders ship details for a player at a given position.
+     *
+     * @param buffer the TUI screen buffer to render to
+     * @param player the player whose ship details are rendered
+     * @param x      the X coordinate to start rendering
+     * @param y      the Y coordinate to start rendering
+     * @param title  the title for the details section
+     * @return the updated Y position after rendering
+     */
     private int renderShipDetailsForPlayer(TUIScreenBuffer buffer, Player player, int x, int y, String title) {
         int currentY = y;
         ShipTUIView view = new ShipTUIView(player.getShip());
@@ -1164,6 +1322,15 @@ public class ShipBuildingStateTUIView implements StateTUIView {
         return currentY;
     }
 
+    /**
+     * Renders two ships side by side with details for the player and a target player.
+     *
+     * @param buffer       the TUI screen buffer to render to
+     * @param startY       the starting Y position for rendering
+     * @param maxY         the maximum Y position for rendering
+     * @param player       the player for whom the view is rendered
+     * @param targetPlayer the target player whose ship is being compared
+     */
     private void renderTwoShipsSideBySideWithDetails(TUIScreenBuffer buffer, int startY, int maxY, Player player, Player targetPlayer) {
         int leftCol = getLeftColumnPosition();
         int enemyCol = getEnemyShipColumnPosition(buffer.getWidth());
@@ -1202,7 +1369,11 @@ public class ShipBuildingStateTUIView implements StateTUIView {
         renderShipDetailsForPlayer(buffer, targetPlayer, enemyCol, targetCurrentY, null);
     }
 
-    
+    /**
+     * Calculates the remaining time for the current timer in level 2 ship building.
+     *
+     * @return the remaining time in seconds
+     */
     private long calculateRemainingTime() {
         if (level != 2) return 0;
         
@@ -1227,6 +1398,11 @@ public class ShipBuildingStateTUIView implements StateTUIView {
     }
     
     
+    /**
+     * Gets the label for the currently active timer.
+     *
+     * @return the timer label as a string
+     */
     private String getActiveTimerLabel() {
         if (shipBuildingSnapshot.isThirdTimerStarted() && !shipBuildingSnapshot.isTimeOut()) {
             return "⏳ Third Timer:";
@@ -1238,6 +1414,14 @@ public class ShipBuildingStateTUIView implements StateTUIView {
     }
 
     
+    /**
+     * Renders the message for removing components due to ship construction errors.
+     *
+     * @param buffer   the TUI screen buffer to render to
+     * @param startY   the starting Y position for rendering
+     * @param maxY     the maximum Y position for rendering
+     * @param player   the player for whom the view is rendered
+     */
     private void renderRemoveComponentsMessage(TUIScreenBuffer buffer, int startY, int maxY, Player player) {
         int centerX = buffer.getWidth() / 2;
         int centerY = (maxY + startY) / 2;
@@ -1309,7 +1493,14 @@ public class ShipBuildingStateTUIView implements StateTUIView {
         }
     }
 
-    
+    /**
+     * Renders the message for choosing ship parts after division.
+     *
+     * @param buffer   the TUI screen buffer to render to
+     * @param startY   the starting Y position for rendering
+     * @param maxY     the maximum Y position for rendering
+     * @param player   the player for whom the view is rendered
+     */
     private void renderChooseShipPartsMessage(TUIScreenBuffer buffer, int startY, int maxY, Player player) {
         String playerNickname = player.getNickname();
         
@@ -1427,7 +1618,18 @@ public class ShipBuildingStateTUIView implements StateTUIView {
         }
     }
 
-    
+    /**
+     * Renders a line with colored components for ship part selection, centered in the buffer.
+     *
+     * @param buffer           the TUI screen buffer to render to
+     * @param naveStartX       the X coordinate to start rendering
+     * @param y                the Y coordinate to start rendering
+     * @param line             the line to render
+     * @param matrixRow        the matrix row corresponding to the line
+     * @param positionToPartMap the map of positions to part indices
+     * @param partColors       the array of color codes for parts
+     * @param naveMaxWidth     the maximum width of the ship
+     */
     private void renderLineWithColorsCentered(TUIScreenBuffer buffer, int naveStartX, int y, String line, int matrixRow, Map<String, Integer> positionToPartMap, String[] partColors, int naveMaxWidth) {
         for (int i = 0; i < line.length(); i++) {
             char c = line.charAt(i);
@@ -1449,7 +1651,14 @@ public class ShipBuildingStateTUIView implements StateTUIView {
         }
     }
 
-    
+    /**
+     * Renders the waiting for players message when some players are fixing ship errors.
+     *
+     * @param buffer   the TUI screen buffer to render to
+     * @param startY   the starting Y position for rendering
+     * @param maxY     the maximum Y position for rendering
+     * @param player   the player for whom the view is rendered
+     */
     private void renderWaitingForPlayersMessage(TUIScreenBuffer buffer, int startY, int maxY, Player player) {
         int centerX = buffer.getWidth() / 2;
         int centerY = (maxY + startY) / 2;

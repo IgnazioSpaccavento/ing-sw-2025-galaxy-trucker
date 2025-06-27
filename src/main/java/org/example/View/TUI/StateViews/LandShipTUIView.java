@@ -18,17 +18,42 @@ import org.example.View.TUI.ShipTUIView;
 import org.example.View.TUI.TUIRenderer;
 import org.example.View.TUI.TUIScreenBuffer;
 
+/**
+ * TUI view for displaying the land ship (abandoned ship) state, including ship status, player eligibility,
+ * enemy ships, and available commands. Renders the abandoned ship card, player ships,
+ * and relevant information for the abandoned ship exploration phase.
+ */
 public class LandShipTUIView implements StateTUIView {
+    /**
+     * Snapshot of the game state during the land ship (abandoned ship) phase.
+     */
     private GameStateSnapshot gameSnapshot;
 
+    /**
+     * Constructs a LandShipTUIView with no initial game snapshot.
+     */
     public LandShipTUIView() {
         this.gameSnapshot = null;
     }
 
+    /**
+     * Sets the game state snapshot to be used for rendering the land ship view.
+     *
+     * @param gameSnapshot the snapshot of the game state during the land ship phase
+     */
     public void setGameSnapshot(GameStateSnapshot gameSnapshot) {
         this.gameSnapshot = gameSnapshot;
     }
 
+    /**
+     * Renders the land ship state view, including ship status, player eligibility, enemy ships,
+     * and available commands.
+     *
+     * @param buffer   the TUI screen buffer to render to
+     * @param player   the player for whom the view is rendered
+     * @param startY   the starting Y position for rendering
+     * @param maxHeight the maximum height available for rendering
+     */
     @Override
     public void render(TUIScreenBuffer buffer, Player player, int startY, int maxHeight) {
         if (gameSnapshot == null) {
@@ -106,6 +131,16 @@ public class LandShipTUIView implements StateTUIView {
         CircularGameBoardTUIView.renderColorLegend(buffer, gameSnapshot, screenWidth, maxY);
     }
 
+    /**
+     * Renders a compact summary of an enemy ship from its data.
+     *
+     * @param buffer     the TUI screen buffer to render to
+     * @param x          the X coordinate to start rendering
+     * @param y          the Y coordinate to start rendering
+     * @param maxY       the maximum Y position for rendering
+     * @param nickname   the nickname of the enemy player
+     * @param playerData the data of the enemy player's ship
+     */
     private void renderCompactEnemyShipFromData(TUIScreenBuffer buffer, int x, int y, int maxY, String nickname, PlayerShipData playerData) {
         if (y >= maxY) return;
         
@@ -115,6 +150,15 @@ public class LandShipTUIView implements StateTUIView {
         buffer.writeString(x, y++, "      🔌 Exposed Connectors: " + playerData.getExposedConnectors(), TUIRenderer.COLOR_WHITE);
     }
 
+    /**
+     * Renders the abandoned ship card from the game snapshot.
+     *
+     * @param buffer      the TUI screen buffer to render to
+     * @param cardStartX  the X coordinate to start rendering the card
+     * @param cardStartY  the Y coordinate to start rendering the card
+     * @param maxY        the maximum Y position for rendering
+     * @return the number of lines rendered for the card
+     */
     private int renderCardFromSnapshot(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY) {
         AdventureCardData cardData = gameSnapshot.getAbandonedShipCard();
 
@@ -136,6 +180,16 @@ public class LandShipTUIView implements StateTUIView {
         return linesRendered;
     }
 
+    /**
+     * Renders the player's eligibility and status for landing on the abandoned ship.
+     *
+     * @param buffer     the TUI screen buffer to render to
+     * @param startX     the X coordinate to start rendering
+     * @param currentY   the current Y position for rendering
+     * @param maxY       the maximum Y position for rendering
+     * @param player     the player whose eligibility is being assessed
+     * @return the updated Y position after rendering
+     */
     private int renderPlayerEligibility(TUIScreenBuffer buffer, int startX, int currentY, int maxY, Player player) {
         if (currentY >= maxY - 8) return currentY;
 
@@ -185,6 +239,11 @@ public class LandShipTUIView implements StateTUIView {
         return currentY + 1;
     }
 
+    /**
+     * Returns a string listing the available commands in the land ship state.
+     *
+     * @return the available commands as a string
+     */
     public String renderAvailableCommands() {
         return """
                 pass    - Skip
@@ -193,6 +252,11 @@ public class LandShipTUIView implements StateTUIView {
                 """;
     }
 
+    /**
+     * Returns the title of the land ship state for display in the TUI.
+     *
+     * @return the state title string
+     */
     @Override
     public String getStateTitle() {
         return "🚀 EXPLORE ABANDONED SHIP 🚀";

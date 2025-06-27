@@ -20,33 +20,71 @@ import org.example.Player;
 import org.example.Ship.Ship;
 import org.example.View.TUI.ComponentViews.ComponentTUIView;
 
+/**
+ * TUI view for rendering a ship and its details, including components, cargo, batteries, shields, and vital support.
+ * Provides methods for rendering the ship, compact details, and enemy ships in the TUI.
+ */
 public class ShipTUIView implements PropertyChangeListener {
+    /**
+     * The ship instance to render.
+     */
     private final Ship ship;
+    /**
+     * Indicates if the cached details need to be refreshed.
+     */
     private volatile boolean needsRefresh = true; 
+    /**
+     * Cached string of ship details for performance.
+     */
     private String cachedShipDetails = null; 
-    
-    
+    /**
+     * Global timestamp for cache invalidation across all ShipTUIView instances.
+     */
     private static volatile long globalInvalidationTimestamp = System.currentTimeMillis();
+    /**
+     * Timestamp of the last refresh for this instance.
+     */
     private long lastRefreshTimestamp = 0;
 
+    /**
+     * Constructs a ShipTUIView for the given ship.
+     *
+     * @param ship the ship to render
+     */
     public ShipTUIView(Ship ship) {
         this.ship = ship;
     }
 
+    /**
+     * Invalidates the cache for all ShipTUIView instances.
+     */
     public static void invalidateAllCaches() {
         globalInvalidationTimestamp = System.currentTimeMillis();
     }
 
+    /**
+     * Determines if the cached details should be refreshed.
+     *
+     * @return true if a refresh is needed, false otherwise
+     */
     private boolean shouldRefresh() {
         return needsRefresh || lastRefreshTimestamp < globalInvalidationTimestamp;
     }
 
+    /**
+     * Marks this instance as needing a refresh and clears the cached details.
+     */
     public void markForRefresh() {
         this.needsRefresh = true;
         this.cachedShipDetails = null;
         this.lastRefreshTimestamp = System.currentTimeMillis();
     }
 
+    /**
+     * Renders the ship as a multi-line string, showing the grid and components.
+     *
+     * @return the rendered ship as a string
+     */
     public String renderShip() {
         if (ship == null) {
             return "Ship not available";
@@ -92,7 +130,11 @@ public class ShipTUIView implements PropertyChangeListener {
         return sb.toString();
     }
 
-    
+    /**
+     * Renders a compact summary of the ship's details (cabins, cargo, batteries, shields, vital support).
+     *
+     * @return the compact ship details as a string
+     */
     public String renderCompactShipDetails() {
         
         markForRefresh();
@@ -100,6 +142,12 @@ public class ShipTUIView implements PropertyChangeListener {
     }
     
     
+    /**
+     * Renders a compact summary of the ship's details, including pending cabin changes if provided.
+     *
+     * @param pendingChanges a map of pending cabin changes (may be null)
+     * @return the compact ship details as a string
+     */
     public String renderCompactShipDetails(Map<Point, CabineData> pendingChanges) {
         
         if (pendingChanges != null || shouldRefresh() || cachedShipDetails == null) {
@@ -111,6 +159,12 @@ public class ShipTUIView implements PropertyChangeListener {
     }
 
     
+    /**
+     * Generates the ship details string, optionally including pending cabin changes.
+     *
+     * @param pendingChanges a map of pending cabin changes (may be null)
+     * @return the generated ship details as a string
+     */
     private String generateShipDetails(Map<Point, CabineData> pendingChanges) {
         StringBuilder sb = new StringBuilder();
         sb.append("📊 Ship Details:\n");
@@ -264,6 +318,12 @@ public class ShipTUIView implements PropertyChangeListener {
         return sb.toString();
     }
 
+    /**
+     * Returns the direction symbol (N, E, S, W) for a given direction integer.
+     *
+     * @param direction the direction integer
+     * @return the direction symbol as a string
+     */
     private String getDirectionSymbol(int direction) {
         return switch (direction) {
             case 0 -> "N";
@@ -274,6 +334,12 @@ public class ShipTUIView implements PropertyChangeListener {
         };
     }
 
+    /**
+     * Returns the emoji for a given cargo color.
+     *
+     * @param color the cargo color
+     * @return the emoji string for the color
+     */
     private String getColorEmoji(Color color) {
         if (color.equals(Color.RED)) return "🟥";
         if (color.equals(Color.GREEN)) return "🟩";
@@ -283,6 +349,12 @@ public class ShipTUIView implements PropertyChangeListener {
     }
 
     
+    /**
+     * Renders a component as a multi-line string for display in the ship grid.
+     *
+     * @param component the component to render
+     * @return the rendered component as a string
+     */
     private String renderComponent(Component component) {
         if (component == null) {
             return "     \n     \n     ";
@@ -300,6 +372,12 @@ public class ShipTUIView implements PropertyChangeListener {
     }
     
     
+    /**
+     * Renders a compact representation of an enemy ship for display.
+     *
+     * @param enemyPlayer the enemy player whose ship is rendered
+     * @return the rendered compact enemy ship as a string
+     */
     public String renderCompactEnemyShip(Player enemyPlayer) {
         if (enemyPlayer == null || enemyPlayer.getShip() == null) {
         return "Ship not available";
@@ -333,6 +411,12 @@ public class ShipTUIView implements PropertyChangeListener {
     }
 
     
+    /**
+     * Converts a Color object to its string representation (e.g., Black, Pink).
+     *
+     * @param color the Color object
+     * @return the color name as a string
+     */
     private String colorToString(java.awt.Color color) {
         if (color.equals(java.awt.Color.BLACK)) return "Black";
         if (color.equals(java.awt.Color.PINK)) return "Pink";
@@ -341,12 +425,23 @@ public class ShipTUIView implements PropertyChangeListener {
     }
 
     
+    /**
+     * Returns the emoji for a given vital support color.
+     *
+     * @param color the color name
+     * @return the emoji string for the color
+     */
     private String getVitalSupportEmoji(String color) {
         if (color.equalsIgnoreCase("Black")) return "🟤";
         if (color.equalsIgnoreCase("Pink")) return "🟣";
         return "❓";
     }
 
+    /**
+     * Handles property change events to refresh the ship view when the ship changes.
+     *
+     * @param evt the property change event
+     */
     @Override
     public void propertyChange(java.beans.PropertyChangeEvent evt) {
         
