@@ -112,6 +112,16 @@ public class GameStateSnapshot implements Serializable {
     private List<String> playerNames;
     private List<Integer> listChoices;
 
+    /**
+     * List of player nicknames who have the most beautiful ships (for awards).
+     */
+    private List<String> beautifulShipPlayers;
+
+    /**
+     * The enemy power value for the current encounter.
+     */
+    private int enemyPower;
+
     public Double getCannonPower(){
         return cannonPower;
     }
@@ -439,6 +449,11 @@ public class GameStateSnapshot implements Serializable {
         this.starDustCard = starDustCard;
     }
 
+    /**
+     * Marks this snapshot for a forced update with the specified player and action.
+     * @param playerNick the nickname of the player who performed the action
+     * @param action the action that was performed
+     */
     public void markForUpdate(String playerNick, String action) {
         this.forceUpdate = true;
         this.lastAction = action;
@@ -446,10 +461,20 @@ public class GameStateSnapshot implements Serializable {
         this.timestamp = System.currentTimeMillis();
     }
 
+    /**
+     * Gets the ship data for a specific player by nickname.
+     * @param nickname the player's nickname
+     * @return the player's ship data, or null if not found
+     */
     public PlayerShipData getPlayerData(String nickname) {
         return allPlayersData.get(nickname);
     }
 
+    /**
+     * Adds or updates ship data for a specific player.
+     * @param nickname the player's nickname
+     * @param data the player's ship data
+     */
     public void addPlayerData(String nickname, PlayerShipData data) {
         if (allPlayersData == null) {
             allPlayersData = new HashMap<>();
@@ -457,11 +482,19 @@ public class GameStateSnapshot implements Serializable {
         allPlayersData.put(nickname, data);
     }
 
+    /**
+     * Checks if this snapshot contains valid basic game state information.
+     * @return true if the snapshot is valid, false otherwise
+     */
     public boolean isValid() {
         return stateName != null && !stateName.trim().isEmpty() &&
                 level > 0 && numPlayers > 0;
     }
 
+    /**
+     * Checks if this snapshot's data is internally consistent.
+     * @return true if the snapshot is consistent, false otherwise
+     */
     public boolean isConsistent() {
         if (playerShip == null) return false;
 
@@ -471,57 +504,114 @@ public class GameStateSnapshot implements Serializable {
         return true;
     }
 
+    /**
+     * Sets the player who made the most recent choice (e.g., in a decision phase).
+     * @param playerWhoChose the player who made the choice
+     */
     public void setPlayerWhoChose(Player playerWhoChose){
         this.playerWhoChose = playerWhoChose;
     }
 
+    /**
+     * Gets the player who made the most recent choice (e.g., in a decision phase).
+     * @return the player who made the choice
+     */
     public Player getPlayerWhoChose(){
         return playerWhoChose;
     }
 
+    /**
+     * Sets the list of players who have passed their turn or chosen to skip an action.
+     * @param playersWhoPassed the list of players who passed
+     */
     public void setPassedPlayers(List<Player> playersWhoPassed){
         this.playersWhoPassed = playersWhoPassed;
     }
 
+    /**
+     * Gets the list of players who have passed their turn or chosen to skip an action.
+     * @return the list of players who passed
+     */
     public List<Player> getPlayersWhoPassed(){
         return playersWhoPassed;
     }
 
+    /**
+     * Gets the list of players who have passed their turn or chosen to skip an action.
+     * @return the list of players who passed
+     */
     public List<Player> getPassedPlayers(){
         return playersWhoPassed;
     }
 
+    /**
+     * Sets the number of astronauts removed in the current phase.
+     * @param removedAstros the number of removed astronauts
+     */
     public void setRemovedAstros(int removedAstros){
         this.removedAstros = removedAstros;
     }
 
+    /**
+     * Gets the number of astronauts removed in the current phase.
+     * @return the number of removed astronauts
+     */
     public int getRemovedAstros(){
         return removedAstros;
     }
 
-
+    /**
+     * Gets the list of players who have enough astronauts for a given action.
+     * @return the list of players with enough astronauts
+     */
     public List<String> getEnoughAstroPlayers() {
         return enoughAstroPlayers;
     }
+
+    /**
+     * Sets the list of players who have enough astronauts for a given action.
+     * @param enoughAstroPlayers the list of players with enough astronauts
+     */
     public void setEnoughAstroPlayers(List<String> enoughAstroPlayers) {
         this.enoughAstroPlayers = enoughAstroPlayers;
     }
+
+    /**
+     * Gets the index of the player currently landing (for planet or station phases).
+     * @return the landing player index
+     */
     public int getLandingPlayer() {
         return landingPlayer;
     }
 
+    /**
+     * Sets the index of the player currently landing (for planet or station phases).
+     * @param landingPlayer the landing player index
+     */
     public void setLandingPlayer(int landingPlayer) {
         this.landingPlayer = landingPlayer;
     }
 
+    /**
+     * Gets the list of available cargo colors for selection or removal.
+     * @return the list of available cargo colors
+     */
     public List<Color> getAvailableCargos() {
         return availableCargos;
     }
 
+    /**
+     * Sets the list of available cargo colors for selection or removal.
+     * @param availableCargos the list of available cargo colors
+     */
     public void setAvailableCargos(List<Color> availableCargos) {
         this.availableCargos = availableCargos != null ? availableCargos : new ArrayList<>();
     }
 
+    /**
+     * Sets the map of engine power for each player and creates a corresponding name-based map.
+     * @param enginePowerMap the map of player to engine power
+     */
     public void setEnginePowerMap(Map<Player, Integer> enginePowerMap){
         this.enginePowerMap = enginePowerMap;
 
@@ -533,34 +623,64 @@ public class GameStateSnapshot implements Serializable {
         }
     }
 
+    /**
+     * Gets the map of engine power for each player.
+     * @return the map of player to engine power
+     */
     public Map<Player, Integer> getEnginePowerMap(){
         return enginePowerMap;
     }
 
+    /**
+     * Gets the map of engine power by player nickname.
+     * @return the map of player nickname to engine power
+     */
     public Map<String, Integer> getEnginePowerByName() {
         return enginePowerByName;
     }
 
+    /**
+     * Sets the map of engine power by player nickname.
+     * @param enginePowerByName the map of player nickname to engine power
+     */
     public void setEnginePowerByName(Map<String, Integer> enginePowerByName) {
         this.enginePowerByName = enginePowerByName;
     }
 
+    /**
+     * Gets the list of eliminated players' nicknames.
+     * @return the list of eliminated player nicknames
+     */
     public List<String> getEliminatedPlayers() {
         return eliminatedPlayers;
     }
 
+    /**
+     * Sets the list of eliminated players' nicknames.
+     * @param eliminatedPlayers the list of eliminated player nicknames
+     */
     public void setEliminatedPlayers(List<String> eliminatedPlayers) {
         this.eliminatedPlayers = eliminatedPlayers;
     }
 
-
-    private int enemyPower;
+    /**
+     * Sets the enemy power value for the current encounter.
+     * @param enemyPower the enemy power value
+     */
     public void setEnemyPower(int enemyPower){
         this.enemyPower = enemyPower;
     }
+
+    /**
+     * Gets the enemy power value for the current encounter.
+     * @return the enemy power value
+     */
     public int getEnemyPower(){return this.enemyPower;}
 
-
+    /**
+     * Returns a string representation of this GameStateSnapshot.
+     * @return a string containing key snapshot information
+     */
     @Override
     public String toString() {
         return "GameStateSnapshot{" +
