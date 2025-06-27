@@ -14,17 +14,40 @@ import org.example.View.TUI.ShipTUIView;
 import org.example.View.TUI.TUIRenderer;
 import org.example.View.TUI.TUIScreenBuffer;
 
+/**
+ * TUI view for the "Big Cannon Fire" state.
+ * <p>
+ * This class is responsible for rendering the state where a player (usually the first defeated) must resolve a big cannon fire attack.
+ * It displays the player's ship, enemy ships, ship details, cannon fire info, the pirates card, and available commands.
+ * </p>
+ */
 public class BigCannonFireStateTUIView implements StateTUIView {
     private GameStateSnapshot gameSnapshot;
 
+    /**
+     * Constructs a new BigCannonFireStateTUIView with no initial game snapshot.
+     */
     public BigCannonFireStateTUIView() {
         this.gameSnapshot = null;
     }
 
+    /**
+     * Sets the current game state snapshot to be rendered.
+     *
+     * @param gameSnapshot the current {@link GameStateSnapshot} containing all relevant game data
+     */
     public void setGameSnapshot(GameStateSnapshot gameSnapshot) {
         this.gameSnapshot = gameSnapshot;
     }
 
+    /**
+     * Renders the Big Cannon Fire state to the provided TUI screen buffer.
+     *
+     * @param buffer   the {@link TUIScreenBuffer} to render to
+     * @param player   the current {@link Player} viewing the state
+     * @param startY   the starting Y coordinate for rendering
+     * @param maxHeight the maximum height available for rendering
+     */
     @Override
     public void render(TUIScreenBuffer buffer, Player player, int startY, int maxHeight) {
         if (gameSnapshot == null) {
@@ -111,13 +134,25 @@ public class BigCannonFireStateTUIView implements StateTUIView {
         CircularGameBoardTUIView.renderColorLegend(buffer, gameSnapshot, screenWidth, maxY);
     }
 
+    /**
+     * Renders a compact summary of an enemy ship from its data.
+     *
+     * @param playerData the data of the enemy ship
+     * @return a string representing the compact summary of the enemy ship
+     */
     private String renderCompactEnemyShipFromData(PlayerShipData playerData) {
         return "  Color: " + playerData.getPlayerColor() + "\n" +
                 "  Credit: " + playerData.getCredit() + "\n" +
-                "  Astronauts: " + playerData.getNumAstronaut() + "\n" +
-                "  Connectors: " + playerData.getExposedConnectors();
+                "  Astronauts: " + playerData.getNumAstronaut() + "\n";
     }
 
+    /**
+     * Returns a status message about the current player's turn and cannon fire status.
+     *
+     * @param player the current player
+     * @param currentPlayer the nickname of the player whose turn it is
+     * @return a string describing the current status
+     */
     private String getStatusMessage(Player player, String currentPlayer) {
         String terminalPlayer = player.getNickname();
 
@@ -131,6 +166,15 @@ public class BigCannonFireStateTUIView implements StateTUIView {
         return "💥 Big cannon fire in progress!";
     }
 
+    /**
+     * Renders the pirates card from the game snapshot.
+     *
+     * @param buffer the TUI screen buffer to render to
+     * @param cardStartX the starting X coordinate for the card
+     * @param cardStartY the starting Y coordinate for the card
+     * @param maxY the maximum Y coordinate
+     * @return the number of lines rendered for the card
+     */
     private int renderCardFromSnapshot(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY) {
         AdventureCardData cardData = gameSnapshot.getPiratesCard();
 
@@ -146,6 +190,16 @@ public class BigCannonFireStateTUIView implements StateTUIView {
         return linesRendered;
     }
 
+    /**
+     * Renders information about the cannon fire attack, including direction, dice, and ship part selection.
+     *
+     * @param buffer the TUI screen buffer to render to
+     * @param startX the starting X coordinate
+     * @param currentY the current Y coordinate
+     * @param maxY the maximum Y coordinate
+     * @param player the current player
+     * @return the updated Y coordinate after rendering
+     */
     private int renderCannonFireInfo(TUIScreenBuffer buffer, int startX, int currentY, int maxY, Player player) {
         buffer.writeString(startX, currentY++, "💥 Cannon Fire Attack:", TUIRenderer.COLOR_BRIGHT_PURPLE);
         currentY++;
@@ -196,6 +250,11 @@ public class BigCannonFireStateTUIView implements StateTUIView {
         return currentY + 1;
     }
 
+    /**
+     * Returns a string describing the available commands for this state.
+     *
+     * @return a string listing available commands
+     */
     @Override
     public String renderAvailableCommands() {
         return """
@@ -205,6 +264,11 @@ public class BigCannonFireStateTUIView implements StateTUIView {
                 """;
     }
 
+    /**
+     * Returns the title string for this state, to be displayed at the top of the TUI.
+     *
+     * @return the state title string
+     */
     @Override
     public String getStateTitle() {
         return "💥 BIG CANNON FIRE 💥";

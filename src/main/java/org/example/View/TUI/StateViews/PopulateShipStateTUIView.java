@@ -10,14 +10,32 @@ import org.example.View.TUI.ShipTUIView;
 import org.example.View.TUI.TUIRenderer;
 import org.example.View.TUI.TUIScreenBuffer;
 
+/**
+ * TUI view for displaying the ship population state, allowing players to configure their ship's cabins
+ * with astronauts and aliens. Shows live preview, pending changes, recent changes, and available commands.
+ */
 public class PopulateShipStateTUIView implements StateTUIView{
+    /**
+     * Snapshot of the populate ship state, containing pending and recent cabin changes.
+     */
     private PopulateShipStateSnapshot populateSnapshot;
+    /**
+     * Snapshot of the overall game state during the ship population phase.
+     */
     private GameStateSnapshot gameSnapshot;
 
+    /**
+     * Constructs a PopulateShipStateTUIView with no initial game snapshot.
+     */
     public PopulateShipStateTUIView() {
         
     }
 
+    /**
+     * Sets the game state snapshot to be used for rendering the ship population view.
+     *
+     * @param gameSnapshot the snapshot of the game state during the ship population phase
+     */
     public void setGameSnapshot(GameStateSnapshot gameSnapshot) {
         this.gameSnapshot = gameSnapshot;
         if (gameSnapshot != null && gameSnapshot.getPopulateShipStateSnapshot() != null) {
@@ -25,10 +43,24 @@ public class PopulateShipStateTUIView implements StateTUIView{
         }
     }
 
+    /**
+     * Returns instructions for the ship population state.
+     *
+     * @return the instructions as a string
+     */
     public String renderInstructions() {
         return "Populate Ship State!";
     }
 
+    /**
+     * Renders the ship population state view, including live preview, pending changes, recent changes,
+     * and available commands.
+     *
+     * @param buffer   the TUI screen buffer to render to
+     * @param player   the player for whom the view is rendered
+     * @param startY   the starting Y position for rendering
+     * @param maxHeight the maximum height available for rendering
+     */
     @Override
     public void render(TUIScreenBuffer buffer, Player player, int startY, int maxHeight) {
         if (gameSnapshot == null) {
@@ -85,7 +117,15 @@ public class PopulateShipStateTUIView implements StateTUIView{
         renderLiveShipDetails(buffer, rightCol, ry, maxY, player);
     }
 
-    
+    /**
+     * Renders the section showing pending and recent ship changes for the player.
+     *
+     * @param buffer   the TUI screen buffer to render to
+     * @param x        the X coordinate to start rendering
+     * @param y        the Y coordinate to start rendering
+     * @param maxY     the maximum Y position for rendering
+     * @param player   the player whose changes are being shown
+     */
     private void renderShipChangesSection(TUIScreenBuffer buffer, int x, int y, int maxY, Player player) {
         buffer.writeString(x, y++, "🔄 === SHIP CHANGES STATUS ===", TUIRenderer.COLOR_BRIGHT_CYAN);
         y++;
@@ -147,7 +187,15 @@ public class PopulateShipStateTUIView implements StateTUIView{
         }
     }
 
-    
+    /**
+     * Renders the live ship details, including pending changes, for the player.
+     *
+     * @param buffer   the TUI screen buffer to render to
+     * @param x        the X coordinate to start rendering
+     * @param y        the Y coordinate to start rendering
+     * @param maxY     the maximum Y position for rendering
+     * @param player   the player whose ship details are being shown
+     */
     private void renderLiveShipDetails(TUIScreenBuffer buffer, int x, int y, int maxY, Player player) {
         buffer.writeString(x, y++, "📊 === LIVE SHIP DETAILS ===", TUIRenderer.COLOR_BRIGHT_CYAN);
         y++;
@@ -213,7 +261,11 @@ public class PopulateShipStateTUIView implements StateTUIView{
         }
     }
 
-    
+    /**
+     * Calculates the height of the ship changes section for layout purposes.
+     *
+     * @return the estimated height of the ship changes section
+     */
     private int calculateShipChangesSectionHeight() {
         int height = 8; 
         
@@ -235,19 +287,35 @@ public class PopulateShipStateTUIView implements StateTUIView{
         return Math.min(height, 25); 
     }
 
+    /**
+     * Returns a string listing the available commands in the ship population state.
+     *
+     * @return the available commands as a string
+     */
     public String renderAvailableCommands() {
         return """
                 quit                        - Exit the game
-                choose cabin <row> <col>   - Change from Astronaut to an alien
-                ready
+                choose cabin <row> <col>    - Change from Astronaut to an alien
+                ready                       - Mark yourself as ready to go
                 """;
     }
 
+    /**
+     * Returns the title of the ship population state for display in the TUI.
+     *
+     * @return the state title string
+     */
     @Override
     public String getStateTitle() {
         return "🏠 SHIP POPULATION - Configure Your Cabins! 🚀";
     }
 
+    /**
+     * Calculates the visual width of a string, accounting for wide characters (e.g., emojis).
+     *
+     * @param text the string to measure
+     * @return the visual width of the string
+     */
     private int getVisualWidth(String text) {
         if (text == null) return 0;
 
@@ -264,6 +332,12 @@ public class PopulateShipStateTUIView implements StateTUIView{
         return width;
     }
 
+    /**
+     * Determines if a Unicode code point is a wide character (e.g., emoji).
+     *
+     * @param codePoint the Unicode code point
+     * @return true if the character is wide, false otherwise
+     */
     private boolean isWideCharacter(int codePoint) {
         return (codePoint >= 0x1F300 && codePoint <= 0x1F9FF) ||
                 (codePoint >= 0x1F600 && codePoint <= 0x1F64F) ||

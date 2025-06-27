@@ -18,33 +18,83 @@ import org.jline.reader.UserInterruptException;
 import org.jline.terminal.Terminal;
 import org.jline.terminal.TerminalBuilder;
 
+/**
+ * Controller for the Text User Interface (TUI), handling user input, rendering, command history,
+ * and interaction with the game and player. Integrates with JLine for advanced terminal features.
+ */
 public class TUIController implements ViewController {
-    
+    /**
+     * Indicates if the operating system is Windows.
+     */
     private static final boolean IS_WINDOWS = System.getProperty("os.name").toLowerCase().contains("windows");
+    /**
+     * Whether to use the alternate screen buffer (mainly for Windows).
+     */
     private boolean useAlternateScreenBuffer = IS_WINDOWS;
-
+    /**
+     * Scanner for standard input fallback.
+     */
     private final Scanner scanner;
+    /**
+     * The main TUI view instance.
+     */
     private TUIView tuiView;
+    /**
+     * The current game instance.
+     */
     private Game game;
+    /**
+     * The current player instance.
+     */
     private Player player;
-
+    /**
+     * The TUI renderer instance.
+     */
     TUIRenderer renderer;
+    /**
+     * The rendering thread for the TUI.
+     */
     TUIRenderThread renderThread;
-
-    
+    /**
+     * Terminal instance for JLine.
+     */
     Terminal terminal;
+    /**
+     * JLine line reader for advanced input.
+     */
     private LineReader lineReader;
+    /**
+     * Whether to use JLine for input.
+     */
     private boolean useJLine = true;
-
+    /**
+     * Whether this is a remote client.
+     */
     private boolean isRemoteClient = false;
+    /**
+     * Whether the controller has been initialized.
+     */
     private boolean isInitialized = false;
-
-    
+    /**
+     * Command history list.
+     */
     private final List<String> commandHistory;
+    /**
+     * Current index in the command history.
+     */
     private int historyIndex;
+    /**
+     * Buffer for the current input line during history navigation.
+     */
     private String currentInputBuffer; 
+    /**
+     * Maximum number of commands to keep in history.
+     */
     private static final int MAX_HISTORY_SIZE = 100;
 
+    /**
+     * Constructs a TUIController and initializes input systems and command history.
+     */
     public TUIController() {
         this.scanner = new Scanner(System.in);
         
@@ -60,7 +110,9 @@ public class TUIController implements ViewController {
         }
     }
 
-    
+    /**
+     * Initializes Windows-specific terminal optimizations.
+     */
     private void initializeWindowsOptimizations() {
         try {
             if (terminal != null && useAlternateScreenBuffer) {
@@ -76,6 +128,9 @@ public class TUIController implements ViewController {
         }
     }
 
+    /**
+     * Initializes the JLine terminal and line reader for advanced input.
+     */
     private void initializeJLine() {
         try {
             terminal = TerminalBuilder.builder()
@@ -101,8 +156,11 @@ public class TUIController implements ViewController {
         }
     }
 
-
-    
+    /**
+     * Returns the current terminal size as an array [width, height].
+     *
+     * @return the terminal size
+     */
     public int[] getTerminalSize() {
         if (terminal != null) {
             return new int[]{terminal.getWidth(), terminal.getHeight()};
@@ -111,6 +169,12 @@ public class TUIController implements ViewController {
         return new int[]{150, 50};
     }
 
+    /**
+     * Sets the game and player context for the TUI, initializing the view and rendering system.
+     *
+     * @param game   the game instance
+     * @param player the player instance
+     */
     @Override
     public void setGameContext(Object game, Object player) {
         try {
@@ -140,6 +204,9 @@ public class TUIController implements ViewController {
         }
     }
 
+    /**
+     * Initializes the rendering system and starts the rendering thread.
+     */
     private void initializeRenderingSystem() {
         try {
             
@@ -180,10 +247,20 @@ public class TUIController implements ViewController {
         }
     }
 
+    /**
+     * Sets whether this controller is for a remote client.
+     *
+     * @param isRemote true if remote, false otherwise
+     */
     public void setRemoteClient(boolean isRemote) {
         this.isRemoteClient = isRemote;
     }
 
+    /**
+     * Handles property change events from the game and updates the view accordingly.
+     *
+     * @param evt the property change event
+     */
     @Override
     public void propertyChange(PropertyChangeEvent evt) {
         try {
@@ -228,6 +305,9 @@ public class TUIController implements ViewController {
         }
     }
 
+    /**
+     * Requests a snapshot update from the game or server.
+     */
     private void requestSnapshotUpdate() {
         try {
             if (isRemoteClient && isInitialized) {
@@ -246,6 +326,11 @@ public class TUIController implements ViewController {
         }
     }
 
+    /**
+     * Handles a player action event.
+     *
+     * @param evt the property change event containing the action
+     */
     private void handlePlayerAction(PropertyChangeEvent evt) {
         Object[] args = (Object[]) evt.getNewValue();
         if (args != null && args.length >= 3) {
@@ -272,6 +357,11 @@ public class TUIController implements ViewController {
         }
     }
 
+    /**
+     * Handles a ship updated event.
+     *
+     * @param evt the property change event containing the ship update
+     */
     private void handleShipUpdated(PropertyChangeEvent evt) {
         Object[] shipArgs = (Object[]) evt.getNewValue();
         if (shipArgs != null && shipArgs.length >= 1) {
@@ -293,6 +383,13 @@ public class TUIController implements ViewController {
         forceUpdate();
     }
 
+    /**
+     * Handles a player action event from the server (remote client).
+     *
+     * @param playerNick the nickname of the player
+     * @param action     the action performed
+     * @param details    additional details
+     */
     public void onPlayerAction(String playerNick, String action, String details) {
         if (!isRemoteClient) return;
 
@@ -308,6 +405,11 @@ public class TUIController implements ViewController {
         displayMessage(playerNick + " " + action);
     }
 
+    /**
+     * Handles a ship updated event from the server (remote client).
+     *
+     * @param playerNick the nickname of the player whose ship was updated
+     */
     public void onShipUpdated(String playerNick) {
         if (!isRemoteClient) return;
 
@@ -325,6 +427,9 @@ public class TUIController implements ViewController {
         displayMessage(playerNick + "'s ship has been updated");
     }
 
+    /**
+     * Handles a components updated event.
+     */
     public void onComponentsUpdated() {
         if (renderer != null) {
             renderer.invalidateShipViews();
@@ -335,23 +440,37 @@ public class TUIController implements ViewController {
         if (!isRemoteClient) return;
     }
 
+    /**
+     * Refreshes the TUI view.
+     */
     public void refreshView() {
         forceUpdate();
     }
 
     
+    /**
+     * Updates the snapshot in the renderer with the latest game state.
+     *
+     * @param snapshot the new game state snapshot
+     */
     public void updateSnapshot(GameStateSnapshot snapshot) {
         if (renderer != null && snapshot != null) {
             renderer.updateServerSnapshot(snapshot);
         }
     }
 
+    /**
+     * Updates the game view (no-op in TUIController).
+     */
     @Override
     public void updateGameView() {
         
         
     }
 
+    /**
+     * Forces the TUI to update/redraw immediately.
+     */
     public void forceUpdate() {
         try {
             if (isInitialized && game != null && player != null) {
@@ -371,6 +490,11 @@ public class TUIController implements ViewController {
         }
     }
 
+    /**
+     * Displays a message to the user in the TUI.
+     *
+     * @param message the message to display
+     */
     @Override
     public void displayMessage(String message) {
         if (message != null && !message.trim().isEmpty()) {
@@ -391,6 +515,11 @@ public class TUIController implements ViewController {
         }
     }
 
+    /**
+     * Displays an error message to the user in the TUI.
+     *
+     * @param error the error message to display
+     */
     @Override
     public void displayError(String error) {
         if (error != null && !error.trim().isEmpty()) {
@@ -404,6 +533,12 @@ public class TUIController implements ViewController {
         }
     }
 
+    /**
+     * Prompts the user for input with the given prompt string.
+     *
+     * @param prompt the prompt to display
+     * @return the user's input as a string
+     */
     @Override
     public String getUserInput(String prompt) {
         String finalPrompt = prompt != null ? prompt : "> ";
@@ -456,7 +591,13 @@ public class TUIController implements ViewController {
         }
     }
 
-    
+    /**
+     * Handles user input with JLine, including command history navigation.
+     *
+     * @param prompt      the prompt to display
+     * @param inputBuffer the input buffer to fill
+     * @return the user's input as a string
+     */
     private String getJLineInputWithHistory(String prompt, StringBuilder inputBuffer) {
         try {
             
@@ -524,7 +665,12 @@ public class TUIController implements ViewController {
         return result;
     }
 
-    
+    /**
+     * Handles arrow key navigation for command history.
+     *
+     * @param currentInput the current input buffer
+     * @return the updated input buffer after navigation
+     */
     private String handleArrowKeys(StringBuilder currentInput) {
         try {
             
@@ -551,7 +697,13 @@ public class TUIController implements ViewController {
         return null;
     }
 
-    
+    /**
+     * Handles standard input (non-JLine) for user input.
+     *
+     * @param prompt      the prompt to display
+     * @param inputBuffer the input buffer to fill
+     * @return the user's input as a string
+     */
     private String getStandardInput(String prompt, StringBuilder inputBuffer) {
         try {
             
@@ -592,7 +744,11 @@ public class TUIController implements ViewController {
         }
     }
 
-    
+    /**
+     * Adds a command to the command history.
+     *
+     * @param command the command to add
+     */
     private void addToHistory(String command) {
         if (command == null || command.trim().isEmpty()) {
             return;
@@ -618,7 +774,12 @@ public class TUIController implements ViewController {
         currentInputBuffer = "";
     }
 
-    
+    /**
+     * Navigates up in the command history.
+     *
+     * @param currentInput the current input buffer
+     * @return the previous command in history
+     */
     private String navigateHistoryUp(String currentInput) {
         if (commandHistory.isEmpty()) {
             return currentInput;
@@ -635,7 +796,12 @@ public class TUIController implements ViewController {
         return commandHistory.get(historyIndex);
     }
 
-    
+    /**
+     * Navigates down in the command history.
+     *
+     * @param currentInput the current input buffer
+     * @return the next command in history or the current input
+     */
     private String navigateHistoryDown(String currentInput) {
         if (commandHistory.isEmpty() || historyIndex == -1) {
             return currentInput;
@@ -653,13 +819,21 @@ public class TUIController implements ViewController {
         }
     }
 
-    
+    /**
+     * Resets the command history navigation state.
+     */
     private void resetHistoryNavigation() {
         historyIndex = -1;
         currentInputBuffer = "";
     }
 
-    
+    /**
+     * Prompts the user to select from a list of options.
+     *
+     * @param prompt  the prompt to display
+     * @param options the list of options
+     * @return the index of the selected option
+     */
     @Override
     public int selectFromOptions(String prompt, List<String> options) {
         if (options == null || options.isEmpty()) {

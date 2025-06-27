@@ -386,6 +386,12 @@ public class MeteorSwarmCardController {
         }
     }
 
+    /**
+     * Returns a human-readable string representing the meteor direction.
+     *
+     * @param direction the direction code (0=down, 1=left, 2=up, 3=right)
+     * @return a string with an arrow and meteor emoji
+     */
     private String getDirectionText(int direction) {
         return switch (direction) {
             case 0 -> "☄️ ↓";
@@ -396,6 +402,10 @@ public class MeteorSwarmCardController {
         };
     }
 
+    /**
+     * Handles the action when the player clicks the ready button.
+     * Sends a ready request to the server.
+     */
     @FXML
     private void onReady() {
         if (serverStub == null || currentGameName == null || player == null) {
@@ -411,6 +421,10 @@ public class MeteorSwarmCardController {
         }
     }
 
+    /**
+     * Handles the action when the player clicks the pass button.
+     * Sends a pass request to the server.
+     */
     @FXML
     private void onPass() {
         if (serverStub == null || currentGameName == null || player == null) {
@@ -426,6 +440,10 @@ public class MeteorSwarmCardController {
         }
     }
 
+    /**
+     * Handles the action when the player clicks the activate button.
+     * Sends an activate request to the server.
+     */
     @FXML
     private void onActivate() {
         if (serverStub == null || currentGameName == null || player == null) {
@@ -441,6 +459,10 @@ public class MeteorSwarmCardController {
         }
     }
 
+    /**
+     * Handles the action when the player clicks the quit button.
+     * Returns to the main menu.
+     */
     @FXML
     private void onQuit() {
         if (mainController != null) {
@@ -448,6 +470,10 @@ public class MeteorSwarmCardController {
         }
     }
 
+    /**
+     * Refreshes the controller state from a new game state snapshot and updates the UI.
+     * @param snapshot the new GameStateSnapshot
+     */
     public void refreshFromSnapshot(GameStateSnapshot snapshot) {
         this.currentSnapshot = snapshot;
         updateUI();

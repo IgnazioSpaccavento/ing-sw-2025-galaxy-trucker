@@ -17,17 +17,42 @@ import org.example.View.TUI.ShipTUIView;
 import org.example.View.TUI.TUIRenderer;
 import org.example.View.TUI.TUIScreenBuffer;
 
+/**
+ * TUI view for displaying the land planet state, including ship status, planet choices,
+ * player selections, and available commands. Renders the planet card, player ships,
+ * and relevant information for the planet landing phase.
+ */
 public class LandPlanetTUIView implements StateTUIView {
+    /**
+     * Snapshot of the game state during the land planet phase.
+     */
     private GameStateSnapshot gameSnapshot;
 
+    /**
+     * Constructs a LandPlanetTUIView with no initial game snapshot.
+     */
     public LandPlanetTUIView() {
         this.gameSnapshot = null;
     }
 
+    /**
+     * Sets the game state snapshot to be used for rendering the land planet view.
+     *
+     * @param gameSnapshot the snapshot of the game state during the land planet phase
+     */
     public void setGameSnapshot(GameStateSnapshot gameSnapshot) {
         this.gameSnapshot = gameSnapshot;
     }
 
+    /**
+     * Renders the land planet state view, including ship status, planet choices, player selections,
+     * and available commands.
+     *
+     * @param buffer   the TUI screen buffer to render to
+     * @param player   the player for whom the view is rendered
+     * @param startY   the starting Y position for rendering
+     * @param maxHeight the maximum height available for rendering
+     */
     @Override
     public void render(TUIScreenBuffer buffer, Player player, int startY, int maxHeight) {
         if (gameSnapshot == null) {
@@ -110,6 +135,12 @@ public class LandPlanetTUIView implements StateTUIView {
         CircularGameBoardTUIView.renderColorLegend(buffer, gameSnapshot, screenWidth, maxY);
     }
 
+    /**
+     * Renders a compact summary of an enemy ship from its data.
+     *
+     * @param playerData the data of the enemy player's ship
+     * @return a string representing the compact summary of the enemy ship
+     */
     private String renderCompactEnemyShipFromData(PlayerShipData playerData) {
         return "  Color: " + playerData.getPlayerColor() + "\n" +
                 "  Credit: " + playerData.getCredit() + "\n" +
@@ -117,6 +148,12 @@ public class LandPlanetTUIView implements StateTUIView {
                 "  Connectors: " + playerData.getExposedConnectors();
     }
 
+    /**
+     * Returns a status message for the player's planet selection.
+     *
+     * @param player the player for whom the status message is generated
+     * @return the status message as a string
+     */
     private String getPlanetSelectionStatusMessage(Player player) {
         String currentPlayer = gameSnapshot.getCurrentPlayer().getNickname();
 
@@ -132,13 +169,21 @@ public class LandPlanetTUIView implements StateTUIView {
         return "⏳ Waiting for " + currentPlayer + " to choose a planet...";
     }
 
+    /**
+     * Renders the choices of planets made by players, including passed players.
+     *
+     * @param buffer   the TUI screen buffer to render to
+     * @param startX   the X coordinate to start rendering
+     * @param startY   the Y coordinate to start rendering
+     * @param maxY     the maximum Y position for rendering
+     */
     private void renderPlanetChoices(TUIScreenBuffer buffer, int startX, int startY, int maxY) {
         if (gameSnapshot == null || gameSnapshot.getChoices() == null) return;
 
         Map<Player, Integer> choices = gameSnapshot.getChoices();
         if (choices.isEmpty()) return;
 
-        buffer.writeString(startX, startY++, "🌍 PLANET CHOICES:", TUIRenderer.COLOR_BRIGHT_PURPLE);
+        buffer.writeString(startX + 30, startY++, "🌍 PLANET CHOICES:", TUIRenderer.COLOR_BRIGHT_PURPLE);
 
         
         Map<Integer, String> planetAssignments = new HashMap<>();
@@ -174,6 +219,15 @@ public class LandPlanetTUIView implements StateTUIView {
         }
     }
 
+    /**
+     * Renders the planet card from the game snapshot.
+     *
+     * @param buffer      the TUI screen buffer to render to
+     * @param cardStartX  the X coordinate to start rendering the card
+     * @param cardStartY  the Y coordinate to start rendering the card
+     * @param maxY        the maximum Y position for rendering
+     * @return the number of lines rendered for the card
+     */
     private int renderCardFromSnapshot(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY) {
         AdventureCardData cardData = gameSnapshot.getPlanetsCard();
         if (cardData != null && "Planets".equals(cardData.getCardType())) {
@@ -203,6 +257,11 @@ public class LandPlanetTUIView implements StateTUIView {
         return 0;
     }
 
+    /**
+     * Returns a string listing the available commands in the land planet state.
+     *
+     * @return the available commands as a string
+     */
     public String renderAvailableCommands() {
         return """
                 choose planet <index>           - Select a planet to land on
@@ -211,6 +270,11 @@ public class LandPlanetTUIView implements StateTUIView {
                """;
     }
 
+    /**
+     * Returns the title of the land planet state for display in the TUI.
+     *
+     * @return the state title string
+     */
     @Override
     public String getStateTitle() {
         return "🌍 LAND ON A PLANET 🌍";

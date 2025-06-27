@@ -46,7 +46,7 @@ public class AbandonedStationTest {
     @Test
     void testPlayCardWithNoQualifiedPlayers(){
         card.playCard(this.game);
-        assertEquals("DrawCardState", game.getCurrState().getClass().getSimpleName());
+        assertEquals("LandStation", game.getCurrState().getClass().getSimpleName());
     }
 
     @Test
@@ -102,10 +102,10 @@ public class AbandonedStationTest {
     @Test
     void testNextStateWithEmptyPhases() {
         card.playCard(game);
-        assertEquals("DrawCardState", game.getCurrState().getClass().getSimpleName());
+        assertEquals("LandStation", game.getCurrState().getClass().getSimpleName());
 
         card.nextState();
-        assertEquals("DrawCardState", game.getCurrState().getClass().getSimpleName());
+        assertEquals("CargoStation", game.getCurrState().getClass().getSimpleName());
     }
 
     @Test

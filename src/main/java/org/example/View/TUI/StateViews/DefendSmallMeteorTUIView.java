@@ -22,17 +22,40 @@ import org.example.View.TUI.ShipTUIView;
 import org.example.View.TUI.TUIRenderer;
 import org.example.View.TUI.TUIScreenBuffer;
 
+/**
+ * TUI view for the "Defend Small Meteor" state.
+ * <p>
+ * This class is responsible for rendering the state where players must defend against a small meteor attack.
+ * It displays the player's ship, enemy ships, ship details, meteor direction, defense options, the meteor swarm card, and available commands.
+ * </p>
+ */
 public class DefendSmallMeteorTUIView implements StateTUIView {
     private GameStateSnapshot gameSnapshot;
 
+    /**
+     * Constructs a new DefendSmallMeteorTUIView with no initial game snapshot.
+     */
     public DefendSmallMeteorTUIView() {
         this.gameSnapshot = null;
     }
 
+    /**
+     * Sets the current game state snapshot to be rendered.
+     *
+     * @param gameSnapshot the current {@link GameStateSnapshot} containing all relevant game data
+     */
     public void setGameSnapshot(GameStateSnapshot gameSnapshot) {
         this.gameSnapshot = gameSnapshot;
     }
 
+    /**
+     * Renders the Defend Small Meteor state to the provided TUI screen buffer.
+     *
+     * @param buffer   the {@link TUIScreenBuffer} to render to
+     * @param player   the current {@link Player} viewing the state
+     * @param startY   the starting Y coordinate for rendering
+     * @param maxHeight the maximum height available for rendering
+     */
     @Override
     public void render(TUIScreenBuffer buffer, Player player, int startY, int maxHeight) {
         if (gameSnapshot == null) {
@@ -146,6 +169,16 @@ public class DefendSmallMeteorTUIView implements StateTUIView {
         CircularGameBoardTUIView.renderColorLegend(buffer, gameSnapshot, screenWidth, maxY);
     }
 
+    /**
+     * Renders a compact summary of an enemy ship from its data.
+     *
+     * @param buffer the TUI screen buffer to render to
+     * @param x the starting X coordinate
+     * @param y the starting Y coordinate
+     * @param maxY the maximum Y coordinate
+     * @param nickname the nickname of the enemy player
+     * @param playerData the data of the enemy ship
+     */
     private void renderCompactEnemyShipFromData(TUIScreenBuffer buffer, int x, int y, int maxY, String nickname, PlayerShipData playerData) {
         if (y >= maxY) return;
         
@@ -155,6 +188,15 @@ public class DefendSmallMeteorTUIView implements StateTUIView {
         buffer.writeString(x, y++, "      🔌 Exposed Connectors: " + playerData.getExposedConnectors(), TUIRenderer.COLOR_WHITE);
     }
 
+    /**
+     * Renders the meteor swarm card from the game snapshot.
+     *
+     * @param buffer the TUI screen buffer to render to
+     * @param cardStartX the starting X coordinate for the card
+     * @param cardStartY the starting Y coordinate for the card
+     * @param maxY the maximum Y coordinate
+     * @return the number of lines rendered for the card
+     */
     private int renderCardFromSnapshot(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY) {
         AdventureCardData cardData = gameSnapshot.getMeteorSwarmCard();
         MeteorSwarm tempCard;
@@ -177,6 +219,11 @@ public class DefendSmallMeteorTUIView implements StateTUIView {
         return 0;
     }
 
+    /**
+     * Returns a string representing the meteor's direction for display.
+     *
+     * @return a string describing the meteor's direction
+     */
     private String renderMeteorDirection(){
         int direction = gameSnapshot.getCurrentCannonFireDirection();
         switch (direction){
@@ -198,6 +245,14 @@ public class DefendSmallMeteorTUIView implements StateTUIView {
         }
     }
 
+    /**
+     * Renders the message and ship parts for the player to choose which part to lose after ship division.
+     *
+     * @param buffer the TUI screen buffer to render to
+     * @param startY the starting Y coordinate
+     * @param maxY the maximum Y coordinate
+     * @param player the current player
+     */
     private void renderChooseShipPartsMessage(TUIScreenBuffer buffer, int startY, int maxY, Player player) {
         String playerNickname = player.getNickname();
         Map<String, List<List<List<Integer>>>> playerShipParts = null;
@@ -222,7 +277,7 @@ public class DefendSmallMeteorTUIView implements StateTUIView {
         int headerX = Math.max(0, (bufferWidth - getVisualWidth(headerText)) / 2);
         buffer.writeString(headerX, currentY++, headerText, TUIRenderer.COLOR_BRIGHT_YELLOW);
 
-        String partsInfo = "Your ship has been divided into " + parts.size() + " parts. Use: choose part <index>";
+        String partsInfo = "Your ship has been divided into " + parts.size() + " parts. Use: choose part ship <index>";
         int partsX = Math.max(0, (bufferWidth - getVisualWidth(partsInfo)) / 2);
         buffer.writeString(partsX, currentY++, partsInfo, TUIRenderer.COLOR_BRIGHT_CYAN);
         currentY++;
@@ -311,6 +366,12 @@ public class DefendSmallMeteorTUIView implements StateTUIView {
         }
     }
 
+    /**
+     * Calculates the visual width of a string, accounting for wide Unicode characters.
+     *
+     * @param text the string to measure
+     * @return the visual width of the string
+     */
     private int getVisualWidth(String text) {
         if (text == null) return 0;
 
@@ -327,10 +388,28 @@ public class DefendSmallMeteorTUIView implements StateTUIView {
         return width;
     }
 
+    /**
+     * Determines if a Unicode code point is a wide character (e.g., emoji).
+     *
+     * @param codePoint the Unicode code point
+     * @return true if the character is wide, false otherwise
+     */
     private boolean isWideCharacter(int codePoint) {
         return codePoint >= 0x1F300 && codePoint <= 0x1F9FF || codePoint >= 0x2600 && codePoint <= 0x26FF || codePoint >= 0x2700 && codePoint <= 0x27BF || codePoint >= 0xFE00 && codePoint <= 0xFE0F || codePoint >= 0x1F1E6 && codePoint <= 0x1F1FF;
     }
 
+    /**
+     * Renders a line of the ship with color highlighting for different ship parts, centered.
+     *
+     * @param buffer the TUI screen buffer to render to
+     * @param naveStartX the starting X coordinate for the ship
+     * @param y the Y coordinate for the line
+     * @param line the line of ship art to render
+     * @param matrixRow the row in the ship matrix
+     * @param positionToPartMap a map from position to part index
+     * @param partColors the array of colors for parts
+     * @param naveMaxWidth the maximum width of the ship art
+     */
     private void renderLineWithColorsCentered(TUIScreenBuffer buffer, int naveStartX, int y, String line, int matrixRow, Map<String, Integer> positionToPartMap, String[] partColors, int naveMaxWidth) {
         for (int i = 0; i < line.length(); i++) {
             char c = line.charAt(i);

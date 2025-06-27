@@ -17,6 +17,11 @@ In particolar modo abbiamo scelto di utilizzare le seguenti:
 - Snapshot Pattern per la renderizzazione dell'interfaccia testuale (TUI)
 - Observer Pattern per la renderizzazione dell'interfaccia grafica (GUI)
 
+Il nostro progetto non gestisce soddisfacentemente la connessione TCP con la TUI, in quanto non garantisce l'aggiornamento in tempo reale della finestra di visualizzazione. 
+Inoltre, la GUI del nostro progetto non è completa. 
+
+**N.B.**: Le cartelle "Main", "View", "Network" hanno basso livello di copertura in quanto non da testare. 
+
 # Librerie utilizzate per la UI
 - Text-based User Interface --> JLine
 - Graphical User Interface --> JavaFX
@@ -27,11 +32,13 @@ In particolar modo abbiamo scelto di utilizzare le seguenti:
 - **Resilienza alle disconnessioni**
 
 # Avvio del gioco tramite terminale
-
+1. java -jar Server.jar
+2. java -jar Client.jar
+3. Una volta selezionata l'interfaccia e il protocollo di comunicazione, inserire l'IP del server, che si può visualizzare dal terminale su cui è stato avviato il ServerMain
 
 # Informazioni aggiuntive per l'esperienza di gioco
 - In caso di test del gioco tramite TUI, aprire il terminale a schermo intero per la corretta renderizzazione delle informazioni grafiche.
-- Una volta selezionata l'interfaccia e il protocolo di comunicazione, inserire l'IP del server che si può visualizzare dal terminale su cui è stato avviato il ServerMain
+- Si consiglia di utilizzare dimensioni del terminale 2600 x 1600 px per una migliore visualizzazione delle informazioni grafiche del gioco. 
 - Legenda delle corrispondenze emoticon/componente per la TUI:
   1. " 🔋 ": Batterie
   2. " 🛸 ": Cabina astronauti

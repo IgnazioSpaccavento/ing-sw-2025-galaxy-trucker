@@ -8,10 +8,25 @@ import org.example.AdventureCard.AdventureCard;
 import org.example.AdventureCard.Planets;
 import org.example.Network.DTO.AdventureCardData;
 
+/**
+ * TUI view for rendering the Planets adventure card.
+ * <p>
+ * This class provides methods to render the Planets card in a text-based user interface, both from the model and from DTO data.
+ * It extends {@link AdventureCardTUIView} and customizes the display for the Planets event, including planet cargo details.
+ */
 public class PlanetsTUIView extends AdventureCardTUIView {
 
+    /**
+     * Constructs a PlanetsTUIView instance.
+     */
     public PlanetsTUIView() {}
 
+    /**
+     * Renders the Planets card using the AdventureCard model.
+     *
+     * @param card the AdventureCard instance (should be of type Planets)
+     * @return a formatted string representing the Planets card for TUI display
+     */
     public String renderCard(AdventureCard card) {
         Planets planets = (Planets) card;
         StringBuilder sb = new StringBuilder();
@@ -35,7 +50,7 @@ public class PlanetsTUIView extends AdventureCardTUIView {
         for (int i = 0; i < planets.getCargoPlanet().size(); i++) {
             Map<Color, Integer> planetCargo = planets.getCargoPlanet().get(i);
 
-            sb.append(createContentLine("  Planet " + (i + 1) + " :"));
+            sb.append(createContentLine("  Planet " + i + " :"));
 
             
             StringBuilder cargoLine = new StringBuilder("    ");

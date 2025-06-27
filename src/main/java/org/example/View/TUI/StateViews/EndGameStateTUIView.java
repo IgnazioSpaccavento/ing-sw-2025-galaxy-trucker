@@ -9,17 +9,40 @@ import org.example.View.TUI.CircularGameBoardTUIView;
 import org.example.View.TUI.TUIRenderer;
 import org.example.View.TUI.TUIScreenBuffer;
 
+/**
+ * TUI view for displaying the end game state, including final rankings and score breakdowns.
+ * Renders the final results and available commands for the player.
+ */
 public class EndGameStateTUIView implements StateTUIView {
+    /**
+     * Snapshot of the game state at the end of the game.
+     */
     private GameStateSnapshot gameSnapshot;
 
+    /**
+     * Constructs an EndGameStateTUIView with no initial game snapshot.
+     */
     public EndGameStateTUIView() {
         this.gameSnapshot = null;
     }
 
+    /**
+     * Sets the game state snapshot to be used for rendering the end game view.
+     *
+     * @param gameSnapshot the snapshot of the game state at the end of the game
+     */
     public void setGameSnapshot(GameStateSnapshot gameSnapshot) {
         this.gameSnapshot = gameSnapshot;
     }
 
+    /**
+     * Renders the end game state view, including final rankings, score breakdown, and available commands.
+     *
+     * @param buffer   the TUI screen buffer to render to
+     * @param player   the player for whom the view is rendered
+     * @param startY   the starting Y position for rendering
+     * @param maxHeight the maximum height available for rendering
+     */
     @Override
     public void render(TUIScreenBuffer buffer, Player player, int startY, int maxHeight) {
         if (gameSnapshot == null) {
@@ -56,6 +79,15 @@ public class EndGameStateTUIView implements StateTUIView {
         CircularGameBoardTUIView.renderColorLegend(buffer, gameSnapshot, screenWidth, maxY);
     }
 
+    /**
+     * Renders the final rankings section in the end game view.
+     *
+     * @param buffer   the TUI screen buffer to render to
+     * @param centerX  the X coordinate for centering text
+     * @param currentY the current Y position for rendering
+     * @param maxY     the maximum Y position for rendering
+     * @return the updated Y position after rendering
+     */
     private int renderFinalRankings(TUIScreenBuffer buffer, int centerX, int currentY, int maxY) {
         if (currentY >= maxY - 10) return currentY;
 
@@ -78,6 +110,16 @@ public class EndGameStateTUIView implements StateTUIView {
         return currentY;
     }
 
+    /**
+     * Renders the score breakdown for the given player.
+     *
+     * @param buffer   the TUI screen buffer to render to
+     * @param centerX  the X coordinate for centering text
+     * @param currentY the current Y position for rendering
+     * @param maxY     the maximum Y position for rendering
+     * @param player   the player whose score breakdown is rendered
+     * @return the updated Y position after rendering
+     */
     private int renderScoreBreakdown(TUIScreenBuffer buffer, int centerX, int currentY, int maxY, Player player) {
         if (currentY >= maxY - 12) return currentY;
 
@@ -131,6 +173,12 @@ public class EndGameStateTUIView implements StateTUIView {
         return currentY;
     }
 
+    /**
+     * Calculates the cargo score for the given player based on the colors of cargo held.
+     *
+     * @param player the player whose cargo score is calculated
+     * @return the total cargo score
+     */
     private int calculateCargoScore(Player player) {
         int score = 0;
         for (Color color : player.getShip().getCargo()) {
@@ -142,6 +190,12 @@ public class EndGameStateTUIView implements StateTUIView {
         return score;
     }
 
+    /**
+     * Returns a string representing the position text (e.g., "1st", "2nd") for the given ranking position.
+     *
+     * @param position the ranking position (1-based)
+     * @return the position text with an appropriate emoji
+     */
     private String getPositionText(int position) {
         return switch (position) {
             case 1 -> "🥇 1st";
@@ -151,6 +205,12 @@ public class EndGameStateTUIView implements StateTUIView {
         };
     }
 
+    /**
+     * Returns the color code for the ranking position for display purposes.
+     *
+     * @param position the ranking position (0-based)
+     * @return the color code string
+     */
     private String getRankingColor(int position) {
         return switch (position) {
             case 0 -> TUIRenderer.COLOR_BRIGHT_YELLOW;
@@ -160,12 +220,22 @@ public class EndGameStateTUIView implements StateTUIView {
         };
     }
 
+    /**
+     * Returns a string listing the available commands in the end game state.
+     *
+     * @return the available commands as a string
+     */
     public String renderAvailableCommands() {
         return """
                 quit - Exit the game
                 """;
     }
 
+    /**
+     * Returns the title of the end game state for display in the TUI.
+     *
+     * @return the state title string
+     */
     @Override
     public String getStateTitle() {
         return "🎉 GAME OVER - Final Results! 🎉";

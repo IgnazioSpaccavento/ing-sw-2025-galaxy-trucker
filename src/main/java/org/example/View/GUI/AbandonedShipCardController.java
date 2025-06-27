@@ -28,6 +28,27 @@ import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 
+/**
+ * Controller class for the Abandoned Ship card GUI in the game.
+ * <p>
+ * This class manages the user interface and interactions for the Abandoned Ship card event, allowing players to land on the abandoned ship,
+ * remove astronauts, and view both their own and opponents' ships. It handles the display of the card image, player and opponent ship grids,
+ * and manages the state transitions and user actions (such as landing, readying, choosing cabins, and quitting the event).
+ * <p>
+ * The controller communicates with the server to send player actions and periodically refreshes the game state to keep the UI updated.
+ * It also updates the UI elements (buttons, messages, ship displays) based on the current phase of the Abandoned Ship event.
+ * <p>
+ * Usage:
+ * <ul>
+ *   <li>Set the main controller and server/client/player context using the provided setter methods.</li>
+ *   <li>Call {@link #setGameContext(Game, Player, GameStateSnapshot)} to initialize the view with the current game state.</li>
+ *   <li>User actions are handled via FXML-annotated methods, which communicate with the server and update the UI accordingly.</li>
+ * </ul>
+ * <p>
+ * This class is intended to be used as a JavaFX controller and is linked to the corresponding FXML layout for the Abandoned Ship card view.
+ *
+ * @author (auto-generated)
+ */
 public class AbandonedShipCardController {
     @FXML private ImageView cardImageView;
     @FXML private GridPane playerShipGrid;
@@ -62,26 +83,52 @@ public class AbandonedShipCardController {
 
     private Timer autoRefreshTimer;
 
+    /**
+     * Sets the main GUI controller reference for this card controller.
+     * @param mainController the main GUIController instance
+     */
     public void setMainController(GUIController mainController) {
         this.mainController = mainController;
     }
 
+    /**
+     * Updates the server context for this controller.
+     * @param serverStub the VirtualServer stub
+     * @param currentGameName the name of the current game
+     * @param serverIp the server IP address
+     */
     public void updateServerContext(VirtualServer serverStub, String currentGameName, String serverIp) {
         this.serverStub = serverStub;
         this.currentGameName = currentGameName;
         this.serverIp = serverIp;
     }
 
+    /**
+     * Updates the client context for this controller.
+     * @param rmiClient the RMI client instance
+     * @param tcpClient the TCP client instance
+     * @param virtualView the VirtualView instance
+     */
     public void updateClientContext(RMIClient rmiClient, TCPClient tcpClient, VirtualView virtualView) {
         this.rmiClient = rmiClient;
         this.tcpClient = tcpClient;
         this.virtualView = virtualView;
     }
 
+    /**
+     * Updates the player context for this controller.
+     * @param playerColor the color of the player
+     */
     public void updatePlayerContext(String playerColor) {
         this.playerColor = playerColor;
     }
 
+    /**
+     * Sets the game, player, and snapshot context for this controller and initializes the UI.
+     * @param game the Game instance
+     * @param player the Player instance
+     * @param snapshot the current GameStateSnapshot
+     */
     public void setGameContext(Game game, Player player, GameStateSnapshot snapshot) {
         this.game = game;
         this.player = player;
@@ -94,6 +141,10 @@ public class AbandonedShipCardController {
         startAutoRefresh();
     }
 
+    /**
+     * Updates the current phase of the abandoned ship event from the game state snapshot.
+     * @param snapshot the current GameStateSnapshot
+     */
     private void updatePhaseFromSnapshot(GameStateSnapshot snapshot) {
         String stateName = snapshot.getStateName();
         if (stateName != null) {
@@ -107,6 +158,9 @@ public class AbandonedShipCardController {
         }
     }
 
+    /**
+     * Updates the entire UI based on the current game state snapshot.
+     */
     private void updateUI() {
         if (currentSnapshot == null) return;
 
@@ -119,6 +173,9 @@ public class AbandonedShipCardController {
         });
     }
 
+    /**
+     * Updates the card image display based on the current abandoned ship card.
+     */
     private void updateCardDisplay() {
         if (currentSnapshot.getAbandonedShipCard() != null) {
             AdventureCardData cardData = currentSnapshot.getAbandonedShipCard();
@@ -135,6 +192,9 @@ public class AbandonedShipCardController {
         }
     }
 
+    /**
+     * Updates the player's ship grid display based on the current snapshot.
+     */
     private void updatePlayerShip() {
         if (currentSnapshot.getPlayerShip() != null) {
             ComponentData[][] shipGrid = currentSnapshot.getPlayerShip().getShipGrid();
@@ -144,12 +204,21 @@ public class AbandonedShipCardController {
         }
     }
 
+    /**
+     * Updates the display of opponent ships based on the current snapshot.
+     */
     private void updateOpponentShips() {
         if (currentSnapshot.getOtherPlayersShips() != null) {
             displayOpponentShips(currentSnapshot.getOtherPlayersShips());
         }
     }
 
+    /**
+     * Displays a ship grid in the specified GridPane.
+     * @param grid the GridPane to display the ship in
+     * @param shipGrid the 2D array of ComponentData representing the ship
+     * @param playerColor the color of the player owning the ship
+     */
     private void displayShipGrid(GridPane grid, ComponentData[][] shipGrid, String playerColor) {
         grid.getChildren().clear();
         
@@ -185,6 +254,10 @@ public class AbandonedShipCardController {
         }
     }
 
+    /**
+     * Displays all opponent ships in the opponentShipsContainer.
+     * @param opponentShips a map of player names to their PlayerShipData
+     */
     private void displayOpponentShips(Map<String, PlayerShipData> opponentShips) {
         if (opponentShipsContainer == null) return;
         
@@ -210,6 +283,9 @@ public class AbandonedShipCardController {
         }
     }
 
+    /**
+     * Updates the enabled/disabled state of all action buttons based on the current phase.
+     */
     private void updateButtonStates() {
         switch (currentPhase) {
             case LAND_SHIP:
@@ -230,6 +306,9 @@ public class AbandonedShipCardController {
         }
     }
 
+    /**
+     * Updates the message label based on the current phase and game state.
+     */
     private void updateMessage() {
         if (currentSnapshot == null) return;
 
@@ -270,6 +349,10 @@ public class AbandonedShipCardController {
         }
     }
 
+    /**
+     * Handles the action when the player chooses to land the ship.
+     * Sends a ready request to the server.
+     */
     @FXML
     private void onLandShip() {
         if (serverStub == null || currentGameName == null || player == null) {
@@ -285,6 +368,10 @@ public class AbandonedShipCardController {
         }
     }
 
+    /**
+     * Handles the action when the player clicks the ready button.
+     * Sends a ready request to the server.
+     */
     @FXML
     private void onReady() {
         if (serverStub == null || currentGameName == null || player == null) {
@@ -300,6 +387,10 @@ public class AbandonedShipCardController {
         }
     }
 
+    /**
+     * Handles the action when the player chooses a cabin.
+     * Sends a choose cabin request to the server.
+     */
     @FXML
     private void onChooseCabin() {
         if (serverStub == null || currentGameName == null || player == null) {
@@ -317,6 +408,10 @@ public class AbandonedShipCardController {
         }
     }
 
+    /**
+     * Handles the action when the player clicks the quit button.
+     * Stops auto-refresh and returns to the main menu.
+     */
     @FXML
     private void onQuit() {
         stopAutoRefresh();
@@ -325,6 +420,10 @@ public class AbandonedShipCardController {
         }
     }
 
+    /**
+     * Refreshes the controller state from a new game state snapshot.
+     * @param snapshot the new GameStateSnapshot
+     */
     public void refreshFromSnapshot(GameStateSnapshot snapshot) {
         this.currentSnapshot = snapshot;
         if (mainController != null) {
@@ -365,6 +464,12 @@ public class AbandonedShipCardController {
         updateUI();
     }
 
+    /**
+     * Handles the event when a cabin is clicked in the ship grid.
+     * Sends a choose cabin request to the server for the selected cabin.
+     * @param row the row of the selected cabin
+     * @param col the column of the selected cabin
+     */
     private void handleCabinClick(int row, int col) {
         selectedCabinRow = row;
         selectedCabinCol = col;
@@ -381,6 +486,9 @@ public class AbandonedShipCardController {
         }
     }
 
+    /**
+     * Starts the auto-refresh timer to periodically update the game state from the server.
+     */
     private void startAutoRefresh() {
         stopAutoRefresh();
         autoRefreshTimer = new Timer(true);
@@ -392,6 +500,9 @@ public class AbandonedShipCardController {
         }, 1000, 1000);
     }
 
+    /**
+     * Stops the auto-refresh timer if it is running.
+     */
     private void stopAutoRefresh() {
         if (autoRefreshTimer != null) {
             autoRefreshTimer.cancel();
@@ -399,6 +510,9 @@ public class AbandonedShipCardController {
         }
     }
 
+    /**
+     * Requests the latest game state snapshot from the server and updates the UI.
+     */
     private void refreshStateFromServer() {
         if (serverStub == null || currentGameName == null || player == null) return;
         try {
