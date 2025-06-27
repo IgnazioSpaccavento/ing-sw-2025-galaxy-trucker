@@ -30,9 +30,7 @@ import org.example.GameState;
  *   <li>Consequence phase - defeated players face cannon fire</li>
  * </ol>
  * 
- * @author Game Development Team
- * @version 1.0
- * @since 2025
+ * 
  */
 public abstract class PiratesState extends GameState {
 

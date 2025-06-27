@@ -43,9 +43,7 @@ import org.example.Player;
  * players must weigh the risks and rewards of engaging in combat versus avoiding
  * the encounter entirely.
  * 
- * @author Game Development Team
- * @version 1.0
- * @since 2025
+ * 
  */
 public class ChooseToAttackState extends PiratesState{
     /** Reference to the Pirates card that created this state */

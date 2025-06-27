@@ -24,7 +24,7 @@ import org.example.GameState;
  * on the current situation and player decisions.
  * 
  * <p>Slaver encounters typically follow this sequence:
- * <ol>
+ * <ol> 
  *   <li>Choice phase - players decide to attack or flee</li>
  *   <li>Combat phase - players declare cannon power and engage in battle</li>
  *   <li>Consequences phase - players manage losses after defeat</li>
@@ -33,9 +33,7 @@ import org.example.GameState;
  * <p>This state system provides a risk-reward mechanism where players must
  * balance potential rewards against the risk of losing resources and time.
  * 
- * @author Game Development Team
- * @version 1.0
- * @since 2025
+ * 
  */
 public abstract class SlaversState extends GameState {
     /** Property change support for notifying listeners of state changes */

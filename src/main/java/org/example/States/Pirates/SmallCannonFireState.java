@@ -53,9 +53,7 @@ import org.example.Player;
  * who failed to defeat the pirates must suffer damage, but have the option to use
  * shields for protection.
  * 
- * @author Game Development Team
- * @version 1.0
- * @since 2025
+ * 
  */
 public class SmallCannonFireState extends PiratesState{
     /** Reference to the Pirates card that created this state */

@@ -44,9 +44,7 @@ import org.example.Player;
  * choose which crew members to lose, balancing the impact on their ship's
  * capabilities against the requirement to complete the penalty.
  * 
- * @author Game Development Team
- * @version 1.0
- * @since 2025
+ * 
  */
 public class DefeatSlaversState extends SlaversState{
     /** Number of astronauts that must be lost due to defeat */

@@ -46,9 +46,7 @@ import org.example.Player;
  * <p>This state represents the final phase of a pirate encounter where players
  * who failed to defeat the pirates must suffer the consequences of their defeat.
  * 
- * @author Game Development Team
- * @version 1.0
- * @since 2025
+ * 
  */
 public class BigCannonFireState extends PiratesState {
     /** Reference to the Pirates card that created this state */

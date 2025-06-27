@@ -52,9 +52,7 @@ import org.example.Player;
  * Unlike other encounter types, smuggler combat can result in both victory
  * rewards and defeat penalties.
  * 
- * @author Game Development Team
- * @version 1.0
- * @since 2025
+ * 
  */
 public class DeclareCannonPowerState extends SmugglersState {
     /** Property change support for notifying listeners of state changes */

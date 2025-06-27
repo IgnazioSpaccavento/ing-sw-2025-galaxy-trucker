@@ -48,9 +48,7 @@ import org.example.Player;
  * <p>This state represents the tactical combat phase where players must
  * optimize their ship's offensive capabilities against a known enemy strength.
  * 
- * @author Game Development Team
- * @version 1.0
- * @since 2025
+ * 
  */
 public class DeclareCannonPowerState extends SlaversState {
     /** Reference to the Slavers card that created this state */

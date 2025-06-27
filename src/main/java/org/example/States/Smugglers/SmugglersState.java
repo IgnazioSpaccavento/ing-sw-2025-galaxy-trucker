@@ -34,9 +34,7 @@ import org.example.GameState;
  * Unlike other encounter types, smugglers offer both victory and defeat
  * consequences that affect cargo and ship components.
  * 
- * @author Game Development Team
- * @version 1.0
- * @since 2025
+ * 
  */
 public abstract class SmugglersState extends GameState {
     

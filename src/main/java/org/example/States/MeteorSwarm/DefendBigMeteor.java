@@ -52,9 +52,6 @@ import org.example.Ship.Ship;
  * the second phase of meteor defense, focusing on larger, more destructive threats
  * that require active weapon systems to defeat.
  * 
- * @author Game Development Team
- * @version 1.0
- * @since 2025
  */
 public class DefendBigMeteor extends MeteorSwarmState{
     /** The direction from which the meteor is approaching */

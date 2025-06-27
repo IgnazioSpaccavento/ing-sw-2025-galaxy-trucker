@@ -21,9 +21,6 @@ import org.example.GameState;
  * encounter, such as cannon power declaration, engine power declaration, astronaut selection,
  * or penalty execution.
  * 
- * @author Game Development Team
- * @version 1.0
- * @since 2025
  */
 public abstract class CombatZoneState extends GameState{
 
