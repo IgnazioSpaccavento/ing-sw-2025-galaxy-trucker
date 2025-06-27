@@ -35,7 +35,7 @@ public class PlanetsTUIView extends AdventureCardTUIView {
         for (int i = 0; i < planets.getCargoPlanet().size(); i++) {
             Map<Color, Integer> planetCargo = planets.getCargoPlanet().get(i);
 
-            sb.append(createContentLine("  Planet " + (i + 1) + " :"));
+            sb.append(createContentLine("  Planet " + i + " :"));
 
             
             StringBuilder cargoLine = new StringBuilder("    ");
