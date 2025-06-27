@@ -62,7 +62,7 @@ public class GUIVirtualView implements VirtualView, Serializable {
 
             String savedColor = null;
             try {
-                savedColor = org.example.View.GUI.GUIController.SELECTED_COLOR_CACHE;
+                savedColor = GUIController.SELECTED_COLOR_CACHE;
             } catch (Exception e) {
                 System.err.println("Could not access SELECTED_COLOR_CACHE: " + e.getMessage());
             }

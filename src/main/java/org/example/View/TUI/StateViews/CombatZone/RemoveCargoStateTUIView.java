@@ -192,11 +192,11 @@ public class RemoveCargoStateTUIView implements StateTUIView {
         
         if (gameSnapshot != null && gameSnapshot.getCargoToRemove() != null && !gameSnapshot.getCargoToRemove().isEmpty()) {
             
-            java.util.HashMap<java.awt.Color, Integer> cargoCount = new java.util.HashMap<>();
-            for (java.awt.Color color : gameSnapshot.getCargoToRemove()) {
+            HashMap<Color, Integer> cargoCount = new HashMap<>();
+            for (Color color : gameSnapshot.getCargoToRemove()) {
                 cargoCount.put(color, cargoCount.getOrDefault(color, 0) + 1);
             }
-            for (java.awt.Color color : cargoCount.keySet()) {
+            for (Color color : cargoCount.keySet()) {
                 String colorName = getColorName(color);
                 int count = cargoCount.get(color);
                 buffer.writeString(startX + 4, currentY++, String.format("• %d x %s", count, colorName), TUIRenderer.COLOR_BRIGHT_WHITE);

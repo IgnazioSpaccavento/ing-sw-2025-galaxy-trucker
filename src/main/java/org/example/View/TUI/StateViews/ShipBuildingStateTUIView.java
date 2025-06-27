@@ -1010,7 +1010,7 @@ public class ShipBuildingStateTUIView implements StateTUIView {
         currentY++;
 
         try {
-            List<Player> otherPlayers = new java.util.ArrayList<>();
+            List<Player> otherPlayers = new ArrayList<>();
             for (Player p : game.getConnectedPlayersList()) {
                 if (!p.getNickname().equals(player.getNickname())) {
                     otherPlayers.add(p);
@@ -1021,9 +1021,9 @@ public class ShipBuildingStateTUIView implements StateTUIView {
                 buffer.writeString(4, currentY, "No other players to display", TUIRenderer.COLOR_WHITE);
             } else {
                 
-                List<String[]> shipsLines = new java.util.ArrayList<>();
+                List<String[]> shipsLines = new ArrayList<>();
                 int maxShipHeight = 0;
-                List<String> nicknames = new java.util.ArrayList<>();
+                List<String> nicknames = new ArrayList<>();
                 
                 for (Player otherPlayer : otherPlayers) {
                     String compactShip = renderNormalizedCompactEnemyShip(otherPlayer);

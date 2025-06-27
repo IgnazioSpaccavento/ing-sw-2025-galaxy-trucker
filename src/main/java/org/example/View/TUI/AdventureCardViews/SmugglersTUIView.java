@@ -1,6 +1,7 @@
 package org.example.View.TUI.AdventureCardViews;
 
 import java.awt.Color;
+import java.util.List;
 
 import org.example.AdventureCard.AdventureCard;
 import org.example.AdventureCard.Smugglers;
@@ -70,7 +71,7 @@ public class SmugglersTUIView extends AdventureCardTUIView {
         Integer cannonStrength = cardData.getIntProperty("cannonStrength");
         Integer lostCargo = cardData.getLostCargo();
         Integer lostDays = cardData.getLostDays();
-        java.util.List<Color> cargo = cardData.getCargo();
+        List<Color> cargo = cardData.getCargo();
         
         sb.append(createContentLine("  🔫 Power needed : " + (cannonStrength != null ? cannonStrength : "N/A")));
         sb.append(createEmptyLine());
@@ -94,7 +95,7 @@ public class SmugglersTUIView extends AdventureCardTUIView {
         return sb.toString();
     }
     
-    private String getCargoString(java.util.List<Color> cargoList) {
+    private String getCargoString(List<Color> cargoList) {
         if (cargoList == null || cargoList.isEmpty()) {
             return "None";
         }
@@ -107,7 +108,7 @@ public class SmugglersTUIView extends AdventureCardTUIView {
         return sb.toString();
     }
 
-    private String getCargoStringFromList(java.util.List<Color> cargoList) {
+    private String getCargoStringFromList(List<Color> cargoList) {
         if (cargoList == null || cargoList.isEmpty()) {
             return "None";
         }

@@ -10,6 +10,7 @@ import java.util.Timer;
 import org.example.Game;
 import org.example.Network.DTO.Component.ComponentData;
 import org.example.Network.DTO.GameStateSnapshot;
+import org.example.Network.RequestHandlers.*;
 import org.example.Network.Server.VirtualServer;
 import org.example.Player;
 
@@ -461,27 +462,27 @@ public class PiratesCardController {
                             sendCannonSelectionToServer();
                         } else if (piratesPhase == PiratesPhase.CHOOSE_ATTACK) {
                             serverStub.createNewRequest(currentGameName, 
-                                new org.example.Network.RequestHandlers.ReadyRequest(currentNickname));
+                                new ReadyRequest(currentNickname));
                         } else if (piratesPhase == PiratesPhase.BIG_CANNON_FIRE || piratesPhase == PiratesPhase.SMALL_CANNON_FIRE) {
                             serverStub.createNewRequest(currentGameName, 
-                                new org.example.Network.RequestHandlers.ReadyRequest(currentNickname));
+                                new ReadyRequest(currentNickname));
                         }
                         break;
                         
                     case "pass":
                         if (piratesPhase == PiratesPhase.CHOOSE_ATTACK) {
                             serverStub.createNewRequest(currentGameName, 
-                                new org.example.Network.RequestHandlers.PassRequest(currentNickname));
+                                new PassRequest(currentNickname));
                         } else if (piratesPhase == PiratesPhase.SMALL_CANNON_FIRE) {
                             serverStub.createNewRequest(currentGameName, 
-                                new org.example.Network.RequestHandlers.PassRequest(currentNickname));
+                                new PassRequest(currentNickname));
                         }
                         break;
                         
                     case "throwDices":
                         if (piratesPhase == PiratesPhase.BIG_CANNON_FIRE || piratesPhase == PiratesPhase.SMALL_CANNON_FIRE) {
                             serverStub.createNewRequest(currentGameName, 
-                                new org.example.Network.RequestHandlers.ThrowDicesRequest(currentNickname));
+                                new ThrowDicesRequest(currentNickname));
                         }
                         break;
                 }
@@ -500,7 +501,7 @@ public class PiratesCardController {
 
                 for (Point cannonPoint : selectedCannons) {
                     serverStub.createNewRequest(currentGameName, 
-                        new org.example.Network.RequestHandlers.DeclareDoubleCannonRequest(
+                        new DeclareDoubleCannonRequest(
                             currentNickname, cannonPoint.x, cannonPoint.y));
                 }
 
@@ -508,12 +509,12 @@ public class PiratesCardController {
                     Point cannonPoint = entry.getKey();
                     Point batteryPoint = entry.getValue();
                     serverStub.createNewRequest(currentGameName, 
-                        new org.example.Network.RequestHandlers.ChooseBatteryRequest(
+                        new ChooseBatteryRequest(
                             currentNickname, batteryPoint.x, batteryPoint.y));
                 }
 
                 serverStub.createNewRequest(currentGameName, 
-                    new org.example.Network.RequestHandlers.ReadyRequest(currentNickname));
+                    new ReadyRequest(currentNickname));
                 
                 refreshStateFromServer();
             }
@@ -586,27 +587,4 @@ public class PiratesCardController {
         this.selectedColorCache = selectedColorCache;
     }
 
-    public PiratesPhase getCurrentPhase() {
-        return piratesPhase;
-    }
-
-    public boolean isCannonSelectionActive() {
-        return cannonSelectionMode;
-    }
-
-    public boolean isBatterySelectionActive() {
-        return batterySelectionMode;
-    }
-
-    public List<Point> getSelectedCannons() {
-        return new ArrayList<>(selectedCannons);
-    }
-
-    public Map<Point, Point> getDoubleCannonToBattery() {
-        return new HashMap<>(doubleCannonToBattery);
-    }
-
-    public String getCurrentStateName() {
-        return (game != null && game.getCurrState() != null) ? game.getCurrState().stateToString() : "Unknown";
-    }
 }
