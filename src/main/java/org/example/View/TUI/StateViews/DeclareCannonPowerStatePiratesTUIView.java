@@ -195,17 +195,8 @@ public class DeclareCannonPowerStatePiratesTUIView implements StateTUIView {
     private int renderCardFromSnapshot(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY) {
         AdventureCardData cardData = gameSnapshot.getPiratesCard();
 
-        Pirates tempCard = new Pirates(
-                cardData.getCannonStrength() != null ? cardData.getCannonStrength() : 0,
-                cardData.getCredit() != null ? cardData.getCredit() : 0,
-                new ArrayList<>(),
-                cardData.getLostDays() != null ? cardData.getLostDays() : 0,
-                cardData.getId(),
-                cardData.getLevel()
-        );
-
         PiratesTUIView cardView = new PiratesTUIView();
-        String cardArt = cardView.renderCard(tempCard);
+        String cardArt = cardView.renderCardData(cardData);
         String[] cardLines = cardArt.split("\\r?\\n");
         int linesRendered = 0;
         for (int i = 0; i < cardLines.length && cardStartY + i < maxY; i++) {

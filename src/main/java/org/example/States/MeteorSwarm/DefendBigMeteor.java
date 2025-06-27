@@ -377,7 +377,10 @@ public class DefendBigMeteor extends MeteorSwarmState{
 
             boolean flag = true;
             for(Boolean b : chooseShipPart)
-                if(b) flag = false;
+                if (b) {
+                    flag = false;
+                    break;
+                }
 
             if(allReady() && flag)
                 card.nextState();
@@ -451,7 +454,6 @@ public class DefendBigMeteor extends MeteorSwarmState{
             System.out.println("SERVER: DefendBigMeteor snapshot populated");
         } catch (Exception e) {
             System.err.println("Errore nel popolare DefendBigMeteor snapshot: " + e.getMessage());
-            e.printStackTrace();
         }
     }
 
