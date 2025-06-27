@@ -18,6 +18,7 @@ import org.example.Game;
 import org.example.GameState;
 import org.example.Network.DTO.AdventureCardData;
 import org.example.Network.DTO.AdventureCardDataFactory;
+import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Network.DTO.PlayerShipData;
 import org.example.Player;
 
@@ -213,7 +214,7 @@ public class LandPlanet extends PlanetsState {
      * @param snapshot the GameStateSnapshot to populate
      */
     @Override
-    public void populateStateSnapshot(org.example.Network.DTO.GameStateSnapshot snapshot) {
+    public void populateStateSnapshot(GameStateSnapshot snapshot) {
         snapshot.setRanking(game.getRanking());
         long startTime = System.currentTimeMillis();
         try {

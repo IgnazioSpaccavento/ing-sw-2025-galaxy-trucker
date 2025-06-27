@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Scanner;
 
 import org.example.Game;
+import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Player;
 import org.example.View.ViewController;
 import org.jline.reader.EndOfFileException;
@@ -339,7 +340,7 @@ public class TUIController implements ViewController {
     }
 
     
-    public void updateSnapshot(org.example.Network.DTO.GameStateSnapshot snapshot) {
+    public void updateSnapshot(GameStateSnapshot snapshot) {
         if (renderer != null && snapshot != null) {
             renderer.updateServerSnapshot(snapshot);
         }

@@ -27,6 +27,7 @@ import org.example.Game;
 import org.example.GameState;
 import org.example.Network.DTO.AdventureCardData;
 import org.example.Network.DTO.AdventureCardDataFactory;
+import org.example.Network.DTO.Component.CabineData;
 import org.example.Network.DTO.Component.ComponentData;
 import org.example.Network.DTO.Component.ComponentDataFactory;
 import org.example.Network.DTO.GameStateSnapshot;
@@ -449,7 +450,7 @@ public class ShipBuildingState extends GameState {
 
             if (uncoveredComponents != null) {
                 List<ComponentData> uncoveredData = new ArrayList<>();
-                for (org.example.Components.Component component : uncoveredComponents) {
+                for (Component component : uncoveredComponents) {
                     if (component != null) {
                         ComponentData componentData =
                             ComponentDataFactory.createComponentData(component);
@@ -1698,7 +1699,7 @@ public class ShipBuildingState extends GameState {
                         if (shipMatrix[i][j] != null) {
                             ComponentData convertedComponent = ComponentDataFactory.createComponentData(shipMatrix[i][j]);
                             if (convertedComponent != null) {
-                                if (convertedComponent instanceof org.example.Network.DTO.Component.CabineData cabineData) {
+                                if (convertedComponent instanceof CabineData cabineData) {
                                     cabineData.setX(i);
                                     cabineData.setY(j);
                                 }

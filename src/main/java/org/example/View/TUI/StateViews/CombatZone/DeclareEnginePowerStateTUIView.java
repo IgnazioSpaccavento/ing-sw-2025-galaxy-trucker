@@ -96,7 +96,7 @@ public class DeclareEnginePowerStateTUIView implements StateTUIView {
         }
         if (gameSnapshot.getPlayerEnginePowers() != null && !gameSnapshot.getPlayerEnginePowers().isEmpty()) {
             buffer.writeString(infoCol, infoY++, "Engine Power per Player:", TUIRenderer.COLOR_BRIGHT_YELLOW);
-            for (java.util.Map.Entry<String, Double> entry : gameSnapshot.getPlayerEnginePowers().entrySet()) {
+            for (Map.Entry<String, Double> entry : gameSnapshot.getPlayerEnginePowers().entrySet()) {
                 buffer.writeString(infoCol + 2, infoY++, entry.getKey() + ": " + entry.getValue(), TUIRenderer.COLOR_YELLOW);
             }
         }
