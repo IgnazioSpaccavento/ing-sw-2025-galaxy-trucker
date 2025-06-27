@@ -2,6 +2,7 @@ package org.example.View.TUI.StateViews;
 
 import java.util.List;
 
+import org.example.Network.DTO.Component.CabineData;
 import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Network.DTO.PopulateShipStateSnapshot;
 import org.example.Player;
@@ -93,14 +94,14 @@ public class PopulateShipStateTUIView implements StateTUIView{
         if (populateSnapshot != null && populateSnapshot.getPendingCabinChanges() != null) {
             String currentPlayerNick = gameSnapshot.getCurrentPlayer() != null ? 
                 gameSnapshot.getCurrentPlayer().getNickname() : player.getNickname();
-            List<org.example.Network.DTO.Component.CabineData> playerPendingChanges = 
+            List<CabineData> playerPendingChanges =
                 populateSnapshot.getPendingCabinChanges().get(currentPlayerNick);
             
             if (playerPendingChanges != null && !playerPendingChanges.isEmpty()) {
                 buffer.writeString(x, y++, String.format("⚠️  %d Pending Changes:", playerPendingChanges.size()), 
                     TUIRenderer.COLOR_YELLOW);
                 
-                for (org.example.Network.DTO.Component.CabineData cabinData : playerPendingChanges) {
+                for (CabineData cabinData : playerPendingChanges) {
                     if (y >= maxY - 2) break;
                     
                     String changeType = "";
@@ -152,14 +153,14 @@ public class PopulateShipStateTUIView implements StateTUIView{
         y++;
         
         
-        java.util.Map<java.awt.Point, org.example.Network.DTO.Component.CabineData> pendingChanges = null;
+        java.util.Map<java.awt.Point, CabineData> pendingChanges = null;
         String currentPlayerNick = player.getNickname();
         if (populateSnapshot != null && populateSnapshot.getPendingCabinChanges() != null) {
-            List<org.example.Network.DTO.Component.CabineData> playerPendingChanges = 
+            List<CabineData> playerPendingChanges = 
                 populateSnapshot.getPendingCabinChanges().get(currentPlayerNick);
             if (playerPendingChanges != null && !playerPendingChanges.isEmpty()) {
                 pendingChanges = new java.util.HashMap<>();
-                for (org.example.Network.DTO.Component.CabineData cabinData : playerPendingChanges) {
+                for (CabineData cabinData : playerPendingChanges) {
                     pendingChanges.put(new java.awt.Point(cabinData.getX(), cabinData.getY()), cabinData);
                 }
             }
@@ -191,7 +192,7 @@ public class PopulateShipStateTUIView implements StateTUIView{
             buffer.writeString(x, y++, "🔢 Change Summary:", TUIRenderer.COLOR_BRIGHT_CYAN);
             
             int brownAliens = 0, purpleAliens = 0, totalAstronauts = 0;
-            for (org.example.Network.DTO.Component.CabineData cabinData : pendingChanges.values()) {
+            for (CabineData cabinData : pendingChanges.values()) {
                 if (cabinData.isHasBrownAlien()) brownAliens++;
                 if (cabinData.isHasPurpleAlien()) purpleAliens++;
                 totalAstronauts += cabinData.getNumAstronauts();
@@ -219,7 +220,7 @@ public class PopulateShipStateTUIView implements StateTUIView{
         if (populateSnapshot != null && populateSnapshot.getPendingCabinChanges() != null) {
             String currentPlayerNick = gameSnapshot.getCurrentPlayer() != null ? 
                 gameSnapshot.getCurrentPlayer().getNickname() : "unknown";
-            List<org.example.Network.DTO.Component.CabineData> playerPendingChanges = 
+            List<CabineData> playerPendingChanges = 
                 populateSnapshot.getPendingCabinChanges().get(currentPlayerNick);
             
             if (playerPendingChanges != null && !playerPendingChanges.isEmpty()) {

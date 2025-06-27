@@ -66,7 +66,7 @@ public class ChooseAstronautState extends CombatZoneState {
             
             if (playerWeak != null && playerWeak.getShip() != null) {
                 List<MutablePair<Component, Point>> cabins =
-                    playerWeak.getShip().getComponentType(org.example.Components.Cabine.class);
+                    playerWeak.getShip().getComponentType(Cabine.class);
                 
                 for (Map.Entry<Cabine, Integer> entry : tempAstronauts.entrySet()) {
                     Cabine cabin = entry.getKey();

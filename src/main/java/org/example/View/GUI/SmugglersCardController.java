@@ -232,7 +232,7 @@ public class SmugglersCardController {
                 addBatteryButton.setDisable(false);
                 readyButton.setDisable(false);
                 if (snapshot != null && snapshot.getSmugglersCard() != null) {
-                    java.util.List<?> cargoToAddList = snapshot.getSmugglersCard().getCargo();
+                    List<?> cargoToAddList = snapshot.getSmugglersCard().getCargo();
                     if (cargoToAddList == null || cargoToAddList.isEmpty()) {
                         addCargoButton.setDisable(true);
                     }
