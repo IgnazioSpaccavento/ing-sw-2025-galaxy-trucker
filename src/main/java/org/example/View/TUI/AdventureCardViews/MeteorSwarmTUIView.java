@@ -67,7 +67,6 @@ public class MeteorSwarmTUIView extends AdventureCardTUIView {
             
             sb.append(createContentLine("  Big from FRONT"));
             sb.append(createContentLine("  Small from RIGHT"));
-            sb.append(createContentLine("  (Preview Mode)"));
             meteorCount = 3;
         }
 
@@ -112,7 +111,6 @@ public class MeteorSwarmTUIView extends AdventureCardTUIView {
         int meteorCount = 0;
 
         if (specificData != null && specificData.containsKey("meteors")) {
-            @SuppressWarnings("unchecked")
             List<Map<String, Object>> meteorData = (List<Map<String, Object>>) specificData.get("meteors");
 
             if (meteorData != null && !meteorData.isEmpty()) {
@@ -184,13 +182,13 @@ public class MeteorSwarmTUIView extends AdventureCardTUIView {
      * @return a string representing the direction (e.g., "FRONT")
      */
     private String getDirectionString(Direction direction) {
-        switch (direction) {
-            case FRONT: return "FRONT";
-            case RIGHT: return "RIGHT";
-            case BACK: return "BACK";
-            case LEFT: return "LEFT";
-            default: return "UNKNOWN";
-        }
+        return switch (direction) {
+            case FRONT -> "FRONT";
+            case RIGHT -> "RIGHT";
+            case BACK -> "BACK";
+            case LEFT -> "LEFT";
+            default -> "UNKNOWN";
+        };
     }
 
     /**

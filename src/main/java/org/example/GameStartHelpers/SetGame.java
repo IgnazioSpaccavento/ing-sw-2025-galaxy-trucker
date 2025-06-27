@@ -110,17 +110,6 @@ public class SetGame {
         }
     }
 
-    private void loadAbandonedStation() throws IOException, ParseException {
-        AbandonedStation card = CardLoader.loadAbandonedStationCardsFromJson("cards/abandonedStation.json").getFirst();
-        allCards.add(card);
-        allCards.add(card);
-        allCards.add(card);
-        allCards.add(card);
-        allCards.add(card);
-        allCards.add(card);
-        allCards.add(card);
-        allCards.add(card);
-    }
 
     /**
      * Loads all game components from their respective JSON files.
