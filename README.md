@@ -17,6 +17,9 @@ In particolar modo abbiamo scelto di utilizzare le seguenti:
 - Snapshot Pattern per la renderizzazione dell'interfaccia testuale (TUI)
 - Observer Pattern per la renderizzazione dell'interfaccia grafica (GUI)
 
+Il nostro progetto non gestisce soddisfacentemente la connessione TCP con la TUI, in quanto non garantisce l'aggiornamento in tempo reale della finestra di visualizzazione. 
+Inoltre, la GUI del nostro progetto non è completa. 
+
 # Librerie utilizzate per la UI
 - Text-based User Interface --> JLine
 - Graphical User Interface --> JavaFX
