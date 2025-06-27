@@ -174,7 +174,7 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
         this.stub = stub;
         this.ui = ui;
 
-        if (ui instanceof GUIController) {
+        if (ui.getClass() == GUIController.class) {
             this.guiVirtualView = new GUIVirtualView((GUIController) ui, this);
         } else {
             this.guiVirtualView = null;
@@ -184,7 +184,7 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
         this.synchronizer = new SnapshotSynchronizer(stub, ui);
         this.dataConverter = new DataConverter();
 
-        if (ui instanceof TUIController) {
+        if (ui.getClass() == TUIController.class) {
             ((TUIController) ui).setRemoteClient(true);
         }
     }
@@ -206,7 +206,7 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
                 stub.connect(this);
                 stub.registerForUpdates(gameName, this);
 
-                if (ui instanceof TUIController) {
+                if (ui.getClass() == TUIController.class) {
                     setupTUIAfterConnection();
                 } else {
                     setupGUIAfterConnection();
@@ -225,7 +225,7 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
             }
         } while (!joined);
 
-        if(ui instanceof TUIController)
+        if (ui.getClass() == TUIController.class)
             runCommandLoop();
     }
 
@@ -880,7 +880,7 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
                 scheduleDelayedSyncWithDelay(STANDARD_SYNC_DELAY);
             }
 
-            if (ui instanceof TUIController) {
+            if (ui.getClass() == TUIController.class) {
                 ((TUIController) ui).onPlayerAction(playerNick, action, details);
             } else if (ui instanceof GUIController){
                 ui.updateGameView();
@@ -901,7 +901,7 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
         try {
             performImmediateSync();
 
-            if (ui instanceof TUIController) {
+            if (ui.getClass() == TUIController.class) {
                 ((TUIController) ui).onShipUpdated(playerNick);
             } else if (ui instanceof GUIController){
                 ui.updateGameView();
@@ -931,7 +931,7 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
         try {
             performImmediateSync();
 
-            if (ui instanceof TUIController) {
+            if (ui.getClass() == TUIController.class) {
                 ((TUIController) ui).onComponentsUpdated();
             } else if (ui instanceof GUIController){
                 ui.updateGameView();
@@ -966,7 +966,7 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
             ui.displayError("Error refreshing view: " + e.getMessage());
         }
 
-        if (ui instanceof TUIController) {
+        if (ui.getClass() == TUIController.class) {
             ((TUIController) ui).refreshView();
         } else {
             updateUIView();
@@ -1014,7 +1014,7 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
 
 
             if (snapshot != null) {
-                if (ui instanceof TUIController){
+                if (ui.getClass() == TUIController.class){
                     TUIController tuiController = (TUIController) ui;
                     tuiController.updateSnapshot(snapshot);
                 }
@@ -1026,7 +1026,6 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
             tuiSetupDone = true;
 
         } catch (Exception e) {
-            e.printStackTrace();
             ui.displayError("Error setting up client: " + e.getMessage());
             throw new RemoteException("Setup failed", e);
         }
@@ -1055,7 +1054,7 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
                 syncTimer.cancel();
             if (stub != null && gameName != null)
                 stub.unregisterFromUpdates(gameName, this);
-            if (ui instanceof TUIController)
+            if (ui.getClass() == TUIController.class)
                 ((TUIController) ui).cleanup();
 
             ui.displayMessage("Disconnected from server. Goodbye!");
@@ -1064,7 +1063,7 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
             System.err.println("Error during cleanup: " + e.getMessage());
         }
 
-        if (ui instanceof TUIController){
+        if (ui.getClass() == TUIController.class){
             System.exit(0);
         }
     }

@@ -289,7 +289,7 @@ public class ServerManager {
                     uiField.setAccessible(true);
                     ViewController controller = (ViewController) uiField.get(client);
                     controller.setGameContext(game, player);
-                } else if (client instanceof ClientHandler) {
+                } else if (client.getClass() == ClientHandler.class) {
                     ClientHandler tcpClient = (ClientHandler) client;
 
                     tcpClient.out.println("GAME_NAME:" + tcpClient.getGameName());
@@ -388,7 +388,7 @@ public class ServerManager {
                     synchronized (clients) {
                         for (VirtualView c : clients) {
                             try {
-                                if (c instanceof ClientHandler) {
+                                if (client.getClass() == ClientHandler.class) {
                                     ClientHandler tcpClient = (ClientHandler) c;
                                     String clientNickname = tcpClient.getNickname();
                                     String clientGameName = tcpClient.getGameName();
@@ -490,7 +490,7 @@ public class ServerManager {
             synchronized (clients) {
                 for (VirtualView c : clients) {
                     try {
-                        if (c.getClass().equals("ClientHandler")) {
+                        if (c.getClass() == ClientHandler.class) {
                             ClientHandler tcpClient = (ClientHandler) c;
                             String clientNickname = tcpClient.getNickname();
                             String clientGameName = tcpClient.getGameName();
@@ -548,7 +548,7 @@ public class ServerManager {
     public void notifyAllTCPClients(String message) {
         synchronized (clients) {
             for (VirtualView client : new ArrayList<>(clients)) {
-                if (client instanceof ClientHandler) {
+                if (client.getClass() == ClientHandler.class) {
                     try {
                         ClientHandler tcpClient = (ClientHandler) client;
                         tcpClient.out.println(message);
@@ -573,7 +573,7 @@ public class ServerManager {
     public void sendGameSnapshotToAllTCPClients() {
         synchronized (clients) {
             for (VirtualView client : new ArrayList<>(clients)) {
-                if (client instanceof ClientHandler) {
+                if (client.getClass() == ClientHandler.class) {
                     try {
                         ClientHandler tcpClient = (ClientHandler) client;
                         if (tcpClient.getNickname() != null && game != null) {
