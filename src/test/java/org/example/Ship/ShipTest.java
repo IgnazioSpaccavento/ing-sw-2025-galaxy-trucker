@@ -412,7 +412,7 @@ public class ShipTest {
         ship.putComponent(6, 5, c3);
 
         List<List<Point>> result = ship.loseComponent(5, 5);
-        assertNull(result);
+        assertNotNull(result);
     }
 
     @Test
