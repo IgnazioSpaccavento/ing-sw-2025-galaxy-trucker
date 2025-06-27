@@ -6,136 +6,10 @@
   <component name="ChangeListManager">
     <list default="true" id="223026be-a803-4eb5-ae1d-d327e9f9168e" name="Changes" comment="merge main into greta">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Network/Client/ClientHandler.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Network/Client/ClientHandler.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Network/Client/DataConverter.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Network/Client/DataConverter.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Network/Client/RMIClient.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Network/Client/RMIClient.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Network/Client/SnapshotSynchronizer.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Network/Client/SnapshotSynchronizer.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Network/Client/TCPClient.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Network/Client/TCPClient.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Network/DTO/AdventureCardData.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Network/DTO/AdventureCardData.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Network/DTO/AdventureCardDataFactory.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Network/DTO/AdventureCardDataFactory.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Network/DTO/Component/BatteryComponentData.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Network/DTO/Component/BatteryComponentData.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Network/DTO/Component/CabineData.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Network/DTO/Component/CabineData.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Network/DTO/Component/CargoHoldData.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Network/DTO/Component/CargoHoldData.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Network/DTO/Component/ComponentData.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Network/DTO/Component/ComponentData.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Network/DTO/Component/ComponentDataFactory.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Network/DTO/Component/ComponentDataFactory.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Network/DTO/Component/DoubleCannonData.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Network/DTO/Component/DoubleCannonData.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Network/DTO/Component/DoubleEngineData.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Network/DTO/Component/DoubleEngineData.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Network/DTO/Component/EmptyData.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Network/DTO/Component/EmptyData.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Network/DTO/Component/NotPlacebleData.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Network/DTO/Component/NotPlacebleData.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Network/DTO/Component/ShieldData.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Network/DTO/Component/ShieldData.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Network/DTO/Component/SingleCannonData.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Network/DTO/Component/SingleCannonData.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Network/DTO/Component/SingleEngineData.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Network/DTO/Component/SingleEngineData.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Network/DTO/Component/StructuralModulesData.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Network/DTO/Component/StructuralModulesData.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Network/DTO/Component/VitalSupportData.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Network/DTO/Component/VitalSupportData.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Network/DTO/GameStateSnapshot.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Network/DTO/GameStateSnapshot.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Network/DTO/PopulateShipStateSnapshot.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Network/DTO/PopulateShipStateSnapshot.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Network/DTO/ShipBuildingStateSnapshot.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Network/DTO/ShipBuildingStateSnapshot.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Network/RequestHandlers/ClientRequest.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Network/RequestHandlers/ClientRequest.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Network/Server/RMIServer.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Network/Server/RMIServer.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Network/Server/VirtualServer.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Network/Server/VirtualServer.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Network/TCPCommand/ColorSelectionEnd.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Network/TCPCommand/ColorSelectionEnd.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Network/TCPCommand/ColorSelectionStart.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Network/TCPCommand/ColorSelectionStart.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Network/TCPCommand/TCPCommand.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Network/TCPCommand/TCPCommand.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/AdventureCardViews/AbandonedShipTUIView.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/AdventureCardViews/AbandonedShipTUIView.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/AdventureCardViews/AbandonedStationTUIView.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/AdventureCardViews/AbandonedStationTUIView.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/AdventureCardViews/AdventureCardTUIView.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/AdventureCardViews/AdventureCardTUIView.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/AdventureCardViews/CombatZoneTUIView.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/AdventureCardViews/CombatZoneTUIView.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/AdventureCardViews/EpidemicTUIView.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/AdventureCardViews/EpidemicTUIView.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/AdventureCardViews/MeteorSwarmTUIView.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/AdventureCardViews/MeteorSwarmTUIView.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/AdventureCardViews/OpenSpaceTUIView.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/AdventureCardViews/OpenSpaceTUIView.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/AdventureCardViews/PiratesTUIView.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/AdventureCardViews/PiratesTUIView.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/AdventureCardViews/PlanetsTUIView.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/AdventureCardViews/PlanetsTUIView.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/AdventureCardViews/SlaversTUIView.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/AdventureCardViews/SlaversTUIView.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/AdventureCardViews/SmugglersTUIView.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/AdventureCardViews/SmugglersTUIView.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/AdventureCardViews/StardustTUIView.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/AdventureCardViews/StardustTUIView.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/CircularGameBoardTUIView.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/CircularGameBoardTUIView.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/ComponentViews/BatteryComponentTUIView.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/ComponentViews/BatteryComponentTUIView.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/ComponentViews/CabineTUIView.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/ComponentViews/CabineTUIView.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/ComponentViews/CargoHoldTUIView.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/ComponentViews/CargoHoldTUIView.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/ComponentViews/ComponentTUIView.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/ComponentViews/ComponentTUIView.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/ComponentViews/DefaultComponentTUIView.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/ComponentViews/DefaultComponentTUIView.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/ComponentViews/DoubleCannonTUIView.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/ComponentViews/DoubleCannonTUIView.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/ComponentViews/DoubleEngineTUIView.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/ComponentViews/DoubleEngineTUIView.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/ComponentViews/EmptyComponentTUIView.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/ComponentViews/EmptyComponentTUIView.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/ComponentViews/NotPlaceableTUIView.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/ComponentViews/NotPlaceableTUIView.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/ComponentViews/ShieldTUIView.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/ComponentViews/ShieldTUIView.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/ComponentViews/SingleCannonTUIView.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/ComponentViews/SingleCannonTUIView.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/ComponentViews/SingleEngineTUIView.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/ComponentViews/SingleEngineTUIView.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/ComponentViews/StructuralModulesTUIView.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/ComponentViews/StructuralModulesTUIView.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/ComponentViews/VitalSupportTUIView.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/ComponentViews/VitalSupportTUIView.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/ShipTUIView.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/ShipTUIView.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/StateViews/BigCannonFireStateTUIView.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/StateViews/BigCannonFireStateTUIView.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/StateViews/CargoStationTUIView.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/StateViews/CargoStationTUIView.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/StateViews/ChooseToAttackStatePiratesTUIView.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/StateViews/ChooseToAttackStatePiratesTUIView.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/StateViews/ChooseToAttackStateSlaversTUIView.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/StateViews/ChooseToAttackStateSlaversTUIView.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/StateViews/CombatZone/ChooseAstronautStateTUIView.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/StateViews/CombatZone/ChooseAstronautStateTUIView.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/StateViews/CombatZone/DeclareCannonStateTUIView.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/StateViews/CombatZone/DeclareCannonStateTUIView.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/StateViews/CombatZone/DeclareEnginePowerStateTUIView.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/StateViews/CombatZone/DeclareEnginePowerStateTUIView.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/StateViews/CombatZone/DefendCannonFireStateTUIView.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/StateViews/CombatZone/DefendCannonFireStateTUIView.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/StateViews/CombatZone/MinAstronautStateTUIView.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/StateViews/CombatZone/MinAstronautStateTUIView.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/StateViews/CombatZone/RemoveCargoStateTUIView.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/StateViews/CombatZone/RemoveCargoStateTUIView.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/StateViews/DeclareCannonPowerStatePiratesTUIView.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/StateViews/DeclareCannonPowerStatePiratesTUIView.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/StateViews/DefeatSmugglersStateTUIView.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/StateViews/DefeatSmugglersStateTUIView.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/StateViews/LandPlanetTUIView.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/StateViews/LandPlanetTUIView.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/StateViews/LandShipTUIView.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/StateViews/LandShipTUIView.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/StateViews/PlanetCargoTUIView.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/StateViews/PlanetCargoTUIView.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/StateViews/PopulateShipStateTUIView.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/StateViews/PopulateShipStateTUIView.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/StateViews/RemoveAstronautStateTUIView.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/StateViews/RemoveAstronautStateTUIView.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/StateViews/ShipBuildingStateTUIView.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/StateViews/ShipBuildingStateTUIView.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/StateViews/SmallCannonFireStateTUIView.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/StateViews/SmallCannonFireStateTUIView.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/StateViews/StateTUIView.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/StateViews/StateTUIView.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/TUIController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/TUIController.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/TUIRenderThread.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/TUIRenderThread.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/TUIRenderer.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/TUIRenderer.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/TUIScreenBuffer.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/TUIScreenBuffer.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/TUIView.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/View/TUI/TUIView.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/c_0View.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/c_0View.fxml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/c_10View.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/c_10View.fxml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/c_11View.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/c_11View.fxml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/c_12View.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/c_12View.fxml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/c_13View.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/c_13View.fxml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/c_14View.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/c_14View.fxml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/c_15View.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/c_15View.fxml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/c_16View.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/c_16View.fxml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/c_17View.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/c_17View.fxml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/c_18View.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/c_18View.fxml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/c_19View.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/c_19View.fxml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/c_1View.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/c_1View.fxml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/c_20View.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/c_20View.fxml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/c_21View.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/c_21View.fxml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/c_22View.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/c_22View.fxml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/c_23View.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/c_23View.fxml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/c_24View.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/c_24View.fxml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/c_25View.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/c_25View.fxml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/c_26View.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/c_26View.fxml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/c_27View.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/c_27View.fxml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/c_28View.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/c_28View.fxml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/c_29View.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/c_29View.fxml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/c_2View.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/c_2View.fxml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/c_30View.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/c_30View.fxml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/c_31View.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/c_31View.fxml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/c_32View.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/c_32View.fxml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/c_33View.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/c_33View.fxml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/c_34View.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/c_34View.fxml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/c_35View.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/c_35View.fxml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/c_36View.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/c_36View.fxml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/c_37View.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/c_37View.fxml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/c_38View.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/c_38View.fxml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/c_39View.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/c_39View.fxml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/c_3View.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/c_3View.fxml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/c_4View.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/c_4View.fxml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/c_5View.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/c_5View.fxml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/c_6View.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/c_6View.fxml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/c_7View.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/c_7View.fxml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/c_8View.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/c_8View.fxml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/c_9View.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/c_9View.fxml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/populateShip.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/populateShip.fxml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/shipBuilding_2.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/shipBuilding_2.fxml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/styles.css" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/styles.css" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/test/java/org/example/States/DrawCardStateTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/org/example/States/DrawCardStateTest.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/test/java/org/example/States/ShipBuildingStateTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/org/example/States/ShipBuildingStateTest.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/test/java/org/example/States/StarDustStateTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/org/example/States/StarDustStateTest.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/PopulateShipStateTUIView.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/PopulateShipStateTUIView.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Main/ClientMain.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Main/ClientMain.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/States/CombatZone/ZoneThree/DefendCannonFireState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/States/CombatZone/ZoneThree/DefendCannonFireState.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/States/Smugglers/VictorySmugglersState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/States/Smugglers/VictorySmugglersState.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/View/GUI/StarDustCardController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/View/GUI/StarDustCardController.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -190,163 +64,163 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent"><![CDATA[{
-  "keyToString": {
-    "Application.Client Main.executor": "Run",
-    "Application.ClientMain (2).executor": "Run",
-    "Application.ClientMain.executor": "Run",
-    "Application.ComponentObject.executor": "Run",
-    "Application.GameView.executor": "Run",
-    "Application.PrintShip.executor": "Run",
-    "Application.ProvaDaEliminare.executor": "Run",
-    "Application.RMIClient.executor": "Run",
-    "Application.RMIServer.executor": "Run",
-    "Application.RMIServerTest.executor": "Run",
-    "Application.Server Main.executor": "Run",
-    "Application.ServerMain.executor": "Run",
-    "Application.SetGame.executor": "Run",
-    "Application.ShipPrinter.executor": "Run",
-    "Application.SocketClient.executor": "Run",
-    "Application.SocketServer.executor": "Run",
-    "Application.Suca.executor": "Run",
-    "Application.TCPClient.executor": "Run",
-    "Application.TCPServer.executor": "Run",
-    "Application.org.example.Network.Server.RMIServer.executor": "Run",
-    "JUnit.AbandonedShip in untitled.executor": "Coverage",
-    "JUnit.AbandonedShipTest.executor": "Run",
-    "JUnit.AbandonedShipTest.testGiveCredit.executor": "Run",
-    "JUnit.AbandonedShipTest.testPlayCard.executor": "Run",
-    "JUnit.AbandonedShipTest.testRemoveAstronaut.executor": "Run",
-    "JUnit.AbandonedStation in untitled.executor": "Run",
-    "JUnit.AbandonedStationStateTest.executor": "Run",
-    "JUnit.AbandonedStationTest.executor": "Coverage",
-    "JUnit.ActivateEngineStateTest.executor": "Coverage",
-    "JUnit.ActivateEngineStateTest.testConstructorWithEliminatedPlayer.executor": "Coverage",
-    "JUnit.ActivateEngineStateTest.testReadyWithZeroPowerElimination.executor": "Debug",
-    "JUnit.All in untitled.executor": "Coverage",
-    "JUnit.BigCannonFireStateTest.executor": "Run",
-    "JUnit.CannonTest.executor": "Coverage",
-    "JUnit.CargoStationTest.executor": "Coverage",
-    "JUnit.ChooseAstronautStateTest.executor": "Coverage",
-    "JUnit.ChooseToAttackStateTest.executor": "Run",
-    "JUnit.CombatZone in untitled.executor": "Coverage",
-    "JUnit.CombatZoneTest.executor": "Run",
-    "JUnit.ComponentTest.showComponent.executor": "Run",
-    "JUnit.ComponentsTest.executor": "Run",
-    "JUnit.DeclareCannonPowerStateTest.executor": "Run",
-    "JUnit.DeclareCannonStateTest.executor": "Run",
-    "JUnit.DeclareEnginePowerStateTest.executor": "Coverage",
-    "JUnit.DefeatSmugglersStateTest.executor": "Run",
-    "JUnit.DefendBigMeteorTest.activateExceptionChooseShipPart.executor": "Run",
-    "JUnit.DefendBigMeteorTest.activateNotYourTime.executor": "Run",
-    "JUnit.DefendBigMeteorTest.activateThrowFirst.executor": "Run",
-    "JUnit.DefendBigMeteorTest.executor": "Run",
-    "JUnit.DefendBigMeteorTest.passExceptionChoose.executor": "Run",
-    "JUnit.DefendBigMeteorTest.start0_1.executor": "Run",
-    "JUnit.DefendBigMeteorTest.start_left.executor": "Run",
-    "JUnit.DefendBigMeteorTest.start_left2.executor": "Run",
-    "JUnit.DefendBigMeteorTest.start_left3.executor": "Run",
-    "JUnit.DefendBigMeteorTest.start_right.executor": "Run",
-    "JUnit.DefendBigMeteorTest.start_right2.executor": "Run",
-    "JUnit.DefendBigMeteorTest.testActivateThenPass.executor": "Run",
-    "JUnit.DefendBigMeteorTest.testActivateWithChoosePartTrue.executor": "Run",
-    "JUnit.DefendBigMeteorTest.testAllMethodsThrowIllegalStateException.executor": "Run",
-    "JUnit.DefendBigMeteorTest.testAlreadyReady.executor": "Run",
-    "JUnit.DefendBigMeteorTest.testChoosePartShipExceptionInvalidChoiceTooHigh.executor": "Run",
-    "JUnit.DefendBigMeteorTest.testChoosePartShipMultiplePlayersNeedToChoose.executor": "Run",
-    "JUnit.DefendBigMeteorTest.testChoosePartShipSuccessWithoutProgression.executor": "Run",
-    "JUnit.DefendBigMeteorTest.testExceptionBattery.executor": "Run",
-    "JUnit.DefendBigMeteorTest.testReadyAllPlayers.executor": "Run",
-    "JUnit.DefendBigMeteorTest.testReadyAllPlayersDefended1AutoProgression.executor": "Run",
-    "JUnit.DefendBigMeteorTest.testReadyAllPlayersProgression.executor": "Run",
-    "JUnit.DefendBigMeteorTest.testReadyChoosePartTrue.executor": "Run",
-    "JUnit.DefendBigMeteorTest.testReadySetReady.executor": "Run",
-    "JUnit.DefendBigMeteorTest.testReadySuccessWithoutProgression.executor": "Run",
-    "JUnit.DefendBigMeteorTest.testReadyWhenAlreadyReadyThrows.executor": "Run",
-    "JUnit.DefendBigMeteorTest.testReadyWithDefended0DirectionOddWithLoseComponent.executor": "Run",
-    "JUnit.DefendBigMeteorTest.testReadyWithLoseComponentReturnsNull.executor": "Run",
-    "JUnit.DefendBigMeteorTest.testStartDefendsAutomaticallyWithSingleCannon.executor": "Run",
-    "JUnit.DefendBigMeteorTest.testStateToString.executor": "Run",
-    "JUnit.DefendBigMeteorTest.testYouDontHaveToPass.executor": "Run",
-    "JUnit.DefendBigMeteorTest.testYouDontHaveToPass2.executor": "Run",
-    "JUnit.DefendBigMeteorTest.testYouDontHaveToPass3.executor": "Run",
-    "JUnit.DefendCannonFireStateTest.activate.executor": "Coverage",
-    "JUnit.DefendCannonFireStateTest.activate_WithValidConditions_RemovesCannonFire.executor": "Coverage",
-    "JUnit.DefendCannonFireStateTest.executor": "Coverage",
-    "JUnit.DefendSmallMeteorTest.caseEveryOneCanDefend.executor": "Debug",
-    "JUnit.DefendSmallMeteorTest.executor": "Run",
-    "JUnit.DefendSmallMeteorTest.start_front_smooth.executor": "Run",
-    "JUnit.DrawCardStateTest.executor": "Run",
-    "JUnit.EpidemicStateTest.executor": "Coverage",
-    "JUnit.EpidemicTest.executor": "Run",
-    "JUnit.ExternalAttackTest.executor": "Coverage",
-    "JUnit.GameControllerTest.executor": "Run",
-    "JUnit.GameTest.executor": "Run",
-    "JUnit.GameTest.testCheckPlayers.executor": "Run",
-    "JUnit.LandPlanetTest.executor": "Run",
-    "JUnit.LandPlanetTest.testPopulateStateSnapshot.executor": "Debug",
-    "JUnit.LandPlanetTest.testReady.executor": "Run",
-    "JUnit.LandShipTest.executor": "Coverage",
-    "JUnit.LandStationTest.executor": "Coverage",
-    "JUnit.MeteorSwarm in untitled.executor": "Coverage",
-    "JUnit.MeteorSwarmStateTest.executor": "Run",
-    "JUnit.MeteorSwarmTest.executor": "Run",
-    "JUnit.MeteorTest.executor": "Coverage",
-    "JUnit.MutablePairTest.executor": "Run",
-    "JUnit.NoActionStateTest.executor": "Run",
-    "JUnit.OpenSpaceStateTest.executor": "Coverage",
-    "JUnit.OpenSpaceTest.executor": "Coverage",
-    "JUnit.Pirates in untitled.executor": "Coverage",
-    "JUnit.PiratesTest.executor": "Coverage",
-    "JUnit.PlanetCargoTest.executor": "Run",
-    "JUnit.Planets in untitled.executor": "Coverage",
-    "JUnit.PlanetsTest.executor": "Coverage",
-    "JUnit.PlayerTest.executor": "Run",
-    "JUnit.PopulateShipStateTest.executor": "Run",
-    "JUnit.RemoveAstronautStateTest.executor": "Coverage",
-    "JUnit.RemoveCargoStateTest.executor": "Coverage",
-    "JUnit.ShipBuildingStateTest.executor": "Coverage",
-    "JUnit.ShipBuildingStateTest.testReadyLevel1WithShipError.executor": "Run",
-    "JUnit.ShipBuildingStateTest.testTakeBookedComponentWrongIndex.executor": "Run",
-    "JUnit.ShipOneTest.executor": "Coverage",
-    "JUnit.ShipTest.executor": "Run",
-    "JUnit.Slavers in untitled.executor": "Coverage",
-    "JUnit.SlaversTest.executor": "Run",
-    "JUnit.SmallCannonFireStateTest.executor": "Run",
-    "JUnit.Smugglers in untitled.executor": "Coverage",
-    "JUnit.SmugglersTest.executor": "Coverage",
-    "JUnit.StarDustStateTest.executor": "Coverage",
-    "JUnit.StarDustTest.executor": "Run",
-    "JUnit.VictorySmugglersStateTest.executor": "Run",
-    "JUnit.example in untitled.executor": "Run",
-    "JUnit.java in untitled.executor": "Coverage",
-    "JUnit.org.example in untitled.executor": "Coverage",
-    "JUnit.org.example.AdventureCard in untitled.executor": "Coverage",
-    "JUnit.org.example.States in untitled.executor": "Coverage",
-    "JUnit.org.example.States.OpenSpace in untitled.executor": "Coverage",
-    "RunOnceActivity.ShowReadmeOnStart": "true",
-    "RunOnceActivity.git.unshallow": "true",
-    "com.intellij.testIntegration.createTest.CreateTestDialog.defaultLibrary": "JUnit5",
-    "com.intellij.testIntegration.createTest.CreateTestDialog.defaultLibrarySuperClass.JUnit5": "",
-    "com.intellij.testIntegration.createTest.CreateTestDialog.includeInheritedMembers": "true",
-    "git-widget-placeholder": "main",
-    "ignore.virus.scanning.warn.message": "true",
-    "kotlin-language-version-configured": "true",
-    "last_directory_selection": "/Users/mike03/ing-sw-2025-spaccavento-selva-severi-shin/target/generated-test-sources/test-annotations",
-    "last_opened_file_path": "/Users/ignazio/Desktop/ing-sw-2025-spaccavento-selva-severi-shin",
-    "node.js.detected.package.eslint": "true",
-    "node.js.detected.package.tslint": "true",
-    "node.js.selected.package.eslint": "(autodetect)",
-    "node.js.selected.package.tslint": "(autodetect)",
-    "nodejs_package_manager_path": "npm",
-    "project.structure.last.edited": "Project",
-    "project.structure.proportion": "0.15",
-    "project.structure.side.proportion": "0.2",
-    "run.code.analysis.last.selected.profile": "pProject Default",
-    "settings.editor.selected.configurable": "preferences.pluginManager",
-    "vue.rearranger.settings.migration": "true"
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;Application.Client Main.executor&quot;: &quot;Run&quot;,
+    &quot;Application.ClientMain (2).executor&quot;: &quot;Run&quot;,
+    &quot;Application.ClientMain.executor&quot;: &quot;Run&quot;,
+    &quot;Application.ComponentObject.executor&quot;: &quot;Run&quot;,
+    &quot;Application.GameView.executor&quot;: &quot;Run&quot;,
+    &quot;Application.PrintShip.executor&quot;: &quot;Run&quot;,
+    &quot;Application.ProvaDaEliminare.executor&quot;: &quot;Run&quot;,
+    &quot;Application.RMIClient.executor&quot;: &quot;Run&quot;,
+    &quot;Application.RMIServer.executor&quot;: &quot;Run&quot;,
+    &quot;Application.RMIServerTest.executor&quot;: &quot;Run&quot;,
+    &quot;Application.Server Main.executor&quot;: &quot;Run&quot;,
+    &quot;Application.ServerMain.executor&quot;: &quot;Run&quot;,
+    &quot;Application.SetGame.executor&quot;: &quot;Run&quot;,
+    &quot;Application.ShipPrinter.executor&quot;: &quot;Run&quot;,
+    &quot;Application.SocketClient.executor&quot;: &quot;Run&quot;,
+    &quot;Application.SocketServer.executor&quot;: &quot;Run&quot;,
+    &quot;Application.Suca.executor&quot;: &quot;Run&quot;,
+    &quot;Application.TCPClient.executor&quot;: &quot;Run&quot;,
+    &quot;Application.TCPServer.executor&quot;: &quot;Run&quot;,
+    &quot;Application.org.example.Network.Server.RMIServer.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.AbandonedShip in untitled.executor&quot;: &quot;Coverage&quot;,
+    &quot;JUnit.AbandonedShipTest.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.AbandonedShipTest.testGiveCredit.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.AbandonedShipTest.testPlayCard.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.AbandonedShipTest.testRemoveAstronaut.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.AbandonedStation in untitled.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.AbandonedStationStateTest.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.AbandonedStationTest.executor&quot;: &quot;Coverage&quot;,
+    &quot;JUnit.ActivateEngineStateTest.executor&quot;: &quot;Coverage&quot;,
+    &quot;JUnit.ActivateEngineStateTest.testConstructorWithEliminatedPlayer.executor&quot;: &quot;Coverage&quot;,
+    &quot;JUnit.ActivateEngineStateTest.testReadyWithZeroPowerElimination.executor&quot;: &quot;Debug&quot;,
+    &quot;JUnit.All in untitled.executor&quot;: &quot;Coverage&quot;,
+    &quot;JUnit.BigCannonFireStateTest.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.CannonTest.executor&quot;: &quot;Coverage&quot;,
+    &quot;JUnit.CargoStationTest.executor&quot;: &quot;Coverage&quot;,
+    &quot;JUnit.ChooseAstronautStateTest.executor&quot;: &quot;Coverage&quot;,
+    &quot;JUnit.ChooseToAttackStateTest.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.CombatZone in untitled.executor&quot;: &quot;Coverage&quot;,
+    &quot;JUnit.CombatZoneTest.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.ComponentTest.showComponent.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.ComponentsTest.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.DeclareCannonPowerStateTest.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.DeclareCannonStateTest.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.DeclareEnginePowerStateTest.executor&quot;: &quot;Coverage&quot;,
+    &quot;JUnit.DefeatSmugglersStateTest.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.DefendBigMeteorTest.activateExceptionChooseShipPart.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.DefendBigMeteorTest.activateNotYourTime.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.DefendBigMeteorTest.activateThrowFirst.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.DefendBigMeteorTest.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.DefendBigMeteorTest.passExceptionChoose.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.DefendBigMeteorTest.start0_1.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.DefendBigMeteorTest.start_left.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.DefendBigMeteorTest.start_left2.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.DefendBigMeteorTest.start_left3.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.DefendBigMeteorTest.start_right.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.DefendBigMeteorTest.start_right2.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.DefendBigMeteorTest.testActivateThenPass.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.DefendBigMeteorTest.testActivateWithChoosePartTrue.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.DefendBigMeteorTest.testAllMethodsThrowIllegalStateException.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.DefendBigMeteorTest.testAlreadyReady.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.DefendBigMeteorTest.testChoosePartShipExceptionInvalidChoiceTooHigh.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.DefendBigMeteorTest.testChoosePartShipMultiplePlayersNeedToChoose.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.DefendBigMeteorTest.testChoosePartShipSuccessWithoutProgression.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.DefendBigMeteorTest.testExceptionBattery.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.DefendBigMeteorTest.testReadyAllPlayers.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.DefendBigMeteorTest.testReadyAllPlayersDefended1AutoProgression.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.DefendBigMeteorTest.testReadyAllPlayersProgression.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.DefendBigMeteorTest.testReadyChoosePartTrue.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.DefendBigMeteorTest.testReadySetReady.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.DefendBigMeteorTest.testReadySuccessWithoutProgression.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.DefendBigMeteorTest.testReadyWhenAlreadyReadyThrows.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.DefendBigMeteorTest.testReadyWithDefended0DirectionOddWithLoseComponent.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.DefendBigMeteorTest.testReadyWithLoseComponentReturnsNull.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.DefendBigMeteorTest.testStartDefendsAutomaticallyWithSingleCannon.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.DefendBigMeteorTest.testStateToString.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.DefendBigMeteorTest.testYouDontHaveToPass.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.DefendBigMeteorTest.testYouDontHaveToPass2.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.DefendBigMeteorTest.testYouDontHaveToPass3.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.DefendCannonFireStateTest.activate.executor&quot;: &quot;Coverage&quot;,
+    &quot;JUnit.DefendCannonFireStateTest.activate_WithValidConditions_RemovesCannonFire.executor&quot;: &quot;Coverage&quot;,
+    &quot;JUnit.DefendCannonFireStateTest.executor&quot;: &quot;Coverage&quot;,
+    &quot;JUnit.DefendSmallMeteorTest.caseEveryOneCanDefend.executor&quot;: &quot;Debug&quot;,
+    &quot;JUnit.DefendSmallMeteorTest.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.DefendSmallMeteorTest.start_front_smooth.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.DrawCardStateTest.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.EpidemicStateTest.executor&quot;: &quot;Coverage&quot;,
+    &quot;JUnit.EpidemicTest.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.ExternalAttackTest.executor&quot;: &quot;Coverage&quot;,
+    &quot;JUnit.GameControllerTest.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.GameTest.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.GameTest.testCheckPlayers.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.LandPlanetTest.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.LandPlanetTest.testPopulateStateSnapshot.executor&quot;: &quot;Debug&quot;,
+    &quot;JUnit.LandPlanetTest.testReady.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.LandShipTest.executor&quot;: &quot;Coverage&quot;,
+    &quot;JUnit.LandStationTest.executor&quot;: &quot;Coverage&quot;,
+    &quot;JUnit.MeteorSwarm in untitled.executor&quot;: &quot;Coverage&quot;,
+    &quot;JUnit.MeteorSwarmStateTest.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.MeteorSwarmTest.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.MeteorTest.executor&quot;: &quot;Coverage&quot;,
+    &quot;JUnit.MutablePairTest.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.NoActionStateTest.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.OpenSpaceStateTest.executor&quot;: &quot;Coverage&quot;,
+    &quot;JUnit.OpenSpaceTest.executor&quot;: &quot;Coverage&quot;,
+    &quot;JUnit.Pirates in untitled.executor&quot;: &quot;Coverage&quot;,
+    &quot;JUnit.PiratesTest.executor&quot;: &quot;Coverage&quot;,
+    &quot;JUnit.PlanetCargoTest.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.Planets in untitled.executor&quot;: &quot;Coverage&quot;,
+    &quot;JUnit.PlanetsTest.executor&quot;: &quot;Coverage&quot;,
+    &quot;JUnit.PlayerTest.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.PopulateShipStateTest.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.RemoveAstronautStateTest.executor&quot;: &quot;Coverage&quot;,
+    &quot;JUnit.RemoveCargoStateTest.executor&quot;: &quot;Coverage&quot;,
+    &quot;JUnit.ShipBuildingStateTest.executor&quot;: &quot;Coverage&quot;,
+    &quot;JUnit.ShipBuildingStateTest.testReadyLevel1WithShipError.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.ShipBuildingStateTest.testTakeBookedComponentWrongIndex.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.ShipOneTest.executor&quot;: &quot;Coverage&quot;,
+    &quot;JUnit.ShipTest.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.Slavers in untitled.executor&quot;: &quot;Coverage&quot;,
+    &quot;JUnit.SlaversTest.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.SmallCannonFireStateTest.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.Smugglers in untitled.executor&quot;: &quot;Coverage&quot;,
+    &quot;JUnit.SmugglersTest.executor&quot;: &quot;Coverage&quot;,
+    &quot;JUnit.StarDustStateTest.executor&quot;: &quot;Coverage&quot;,
+    &quot;JUnit.StarDustTest.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.VictorySmugglersStateTest.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.example in untitled.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.java in untitled.executor&quot;: &quot;Coverage&quot;,
+    &quot;JUnit.org.example in untitled.executor&quot;: &quot;Coverage&quot;,
+    &quot;JUnit.org.example.AdventureCard in untitled.executor&quot;: &quot;Coverage&quot;,
+    &quot;JUnit.org.example.States in untitled.executor&quot;: &quot;Coverage&quot;,
+    &quot;JUnit.org.example.States.OpenSpace in untitled.executor&quot;: &quot;Coverage&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;com.intellij.testIntegration.createTest.CreateTestDialog.defaultLibrary&quot;: &quot;JUnit5&quot;,
+    &quot;com.intellij.testIntegration.createTest.CreateTestDialog.defaultLibrarySuperClass.JUnit5&quot;: &quot;&quot;,
+    &quot;com.intellij.testIntegration.createTest.CreateTestDialog.includeInheritedMembers&quot;: &quot;true&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;main&quot;,
+    &quot;ignore.virus.scanning.warn.message&quot;: &quot;true&quot;,
+    &quot;kotlin-language-version-configured&quot;: &quot;true&quot;,
+    &quot;last_directory_selection&quot;: &quot;/Users/mike03/ing-sw-2025-spaccavento-selva-severi-shin/target/generated-test-sources/test-annotations&quot;,
+    &quot;last_opened_file_path&quot;: &quot;/Users/ignazio/Desktop/ing-sw-2025-spaccavento-selva-severi-shin&quot;,
+    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
+    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
+    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
+    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
+    &quot;project.structure.last.edited&quot;: &quot;Project&quot;,
+    &quot;project.structure.proportion&quot;: &quot;0.15&quot;,
+    &quot;project.structure.side.proportion&quot;: &quot;0.2&quot;,
+    &quot;run.code.analysis.last.selected.profile&quot;: &quot;pProject Default&quot;,
+    &quot;settings.editor.selected.configurable&quot;: &quot;preferences.pluginManager&quot;,
+    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
   }
-}]]></component>
+}</component>
   <component name="RecentsManager">
     <key name="CopyFile.RECENT_KEYS">
       <recent name="$PROJECT_DIR$/src/main/java/org/example/View/TUI" />

@@ -348,6 +348,5 @@ public class DefendCannonFireState extends CombatZoneState {
         return map;
     }
 
-    // Dummy implementation to fix compilation (adjust logic if needed)
     private double getPlayerPower(Player p) { return 0.0; }
 }

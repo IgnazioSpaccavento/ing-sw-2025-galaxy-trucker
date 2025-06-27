@@ -141,7 +141,6 @@ public class VictorySmugglersState extends SmugglersState {
             snapshot.setLostDays(lostDays);
             snapshot.setCargoToAdd(cargoToAdd);
 
-            // Aggiungi dati di tutti i giocatori
             Map<String, PlayerShipData> allPlayersData = new HashMap<>();
             for (Player player : game.getPlayers()) {
                 PlayerShipData playerData = convertPlayerToShipData(player);

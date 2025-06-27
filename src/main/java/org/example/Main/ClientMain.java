@@ -28,7 +28,6 @@ public class ClientMain {
         boolean useGUI = (view == 2);
 
 
-        // Communication protocol choice:
         int choice = 0;
         valid = false;
         do {

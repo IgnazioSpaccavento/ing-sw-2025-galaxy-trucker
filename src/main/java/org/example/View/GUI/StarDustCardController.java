@@ -33,7 +33,6 @@ public class StarDustCardController {
     
     @FXML private Label messageLabel;
 
-    // Context variables
     private GUIController mainController;
     private VirtualServer serverStub;
     private String currentGameName;
@@ -45,9 +44,6 @@ public class StarDustCardController {
     private Game game;
     private Player player;
     private GameStateSnapshot currentSnapshot;
-
-    // Component rotation tracking
-    private final java.util.Map<Integer, Integer> componentRotations = new java.util.HashMap<>();
 
     public void setMainController(GUIController controller) {
         this.mainController = controller;
@@ -106,8 +102,6 @@ public class StarDustCardController {
         try {
             if (serverStub != null && currentGameName != null && player != null) {
                 System.out.println("Would send action to server: " + action);
-                // Here you would implement the actual server communication
-                // For now, just refresh the state
                 refreshStarDustState();
             }
         } catch (Exception e) {
@@ -116,7 +110,6 @@ public class StarDustCardController {
     }
 
     private void refreshStarDustState() {
-        // This would typically fetch the latest state from the server
         if (currentSnapshot != null) {
             updateStarDustCardView();
         }
@@ -128,7 +121,6 @@ public class StarDustCardController {
         String state = currentSnapshot.getStateName();
         disableAllCardButtons();
 
-        // Check if player is already ready
         List<String> readyPlayers = currentSnapshot.getReadyPlayers();
         boolean isPlayerReady = readyPlayers != null && readyPlayers.contains(player.getNickname());
 
@@ -170,9 +162,8 @@ public class StarDustCardController {
                             cell.getChildren().add(componentNode);
                         }
 
-                        // Highlight exposed connectors (if any)
                         if (hasExposedConnectors(comp)) {
-                            cell.setStyle("-fx-border-color: #ff4444; -fx-border-width: 2; -fx-background-color: rgba(255,68,68,0.2);");
+                            cell.setStyle("-fx-border-color: #fd1818; -fx-border-width: 2; -fx-background-color: rgba(255,68,68,0.2);");
                         } else {
                             cell.setStyle("-fx-border-color: rgba(255,255,255,0.2); -fx-border-width: 1;");
                         }
@@ -187,13 +178,11 @@ public class StarDustCardController {
     private boolean hasExposedConnectors(ComponentData comp) {
         if (comp == null) return false;
         
-        // Check if any connection is exposed (not connected to another component)
         String front = comp.getFrontConnection();
         String back = comp.getBackConnection();
         String left = comp.getLeftConnection();
         String right = comp.getRightConnection();
         
-        // A connection is exposed if it's not "NONE" and not "UNIVERSAL"
         return ("NONE".equals(front) || "NONE".equals(back) || "NONE".equals(left) || "NONE".equals(right)) &&
                !("UNIVERSAL".equals(front) || "UNIVERSAL".equals(back) || "UNIVERSAL".equals(left) || "UNIVERSAL".equals(right));
     }
