@@ -76,10 +76,9 @@ public class AbandonedStation extends AdventureCard {
                 this.enoughAstroPlayers.add(i);
         }
 
-        if(!enoughAstroPlayers.isEmpty()){
-            phases.add(new LandStation(game, this, enoughAstroPlayers));
-            phases.add(new CargoStation(game, this, cargos));
-        }
+        phases.add(new LandStation(game, this, enoughAstroPlayers));
+        phases.add(new CargoStation(game, this, cargos));
+
         nextState();
     }
 

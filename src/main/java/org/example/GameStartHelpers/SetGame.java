@@ -104,10 +104,25 @@ public class SetGame {
         allComponents = new ArrayList<>();
         allCards = new ArrayList<>();
         loadAllComponents();
-        loadAllCards();
-        if (level == 1) {
-            allCards.removeIf(card -> card.getId() != 1 && card.getId() != 4 && card.getId() != 8 && card.getId() != 11 && card.getId() != 17 && card.getId() != 27 && card.getId() != 36 && card.getId() != 38);
-        }
+//        loadAllCards();
+
+//        if (level == 1) {
+//            allCards.removeIf(card -> card.getId() != 1 && card.getId() != 4 && card.getId() != 8 && card.getId() != 11 && card.getId() != 17 && card.getId() != 27 && card.getId() != 36 && card.getId() != 38);
+
+//        }
+        loadAbandonedStation();
+    }
+
+    private void loadAbandonedStation() throws IOException, ParseException {
+        AbandonedStation card = CardLoader.loadAbandonedStationCardsFromJson("cards/abandonedStation.json").getFirst();
+        allCards.add(card);
+        allCards.add(card);
+        allCards.add(card);
+        allCards.add(card);
+        allCards.add(card);
+        allCards.add(card);
+        allCards.add(card);
+        allCards.add(card);
     }
 
     /**
