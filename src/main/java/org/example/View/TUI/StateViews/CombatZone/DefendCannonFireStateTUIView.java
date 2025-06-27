@@ -225,7 +225,7 @@ public class DefendCannonFireStateTUIView implements StateTUIView {
                 quit - Exit the game
                 throw dice - Roll dice for cannon fire defense
                 activate <battery_name> - Use shield to block cannon fire
-                choose part <index> - Select ship part to lose (when hit)
+                choose part ship <index> - Select ship part to lose (when hit)
                 """;
     }
 

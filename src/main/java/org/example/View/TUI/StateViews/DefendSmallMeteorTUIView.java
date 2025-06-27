@@ -222,7 +222,7 @@ public class DefendSmallMeteorTUIView implements StateTUIView {
         int headerX = Math.max(0, (bufferWidth - getVisualWidth(headerText)) / 2);
         buffer.writeString(headerX, currentY++, headerText, TUIRenderer.COLOR_BRIGHT_YELLOW);
 
-        String partsInfo = "Your ship has been divided into " + parts.size() + " parts. Use: choose part <index>";
+        String partsInfo = "Your ship has been divided into " + parts.size() + " parts. Use: choose part ship <index>";
         int partsX = Math.max(0, (bufferWidth - getVisualWidth(partsInfo)) / 2);
         buffer.writeString(partsX, currentY++, partsInfo, TUIRenderer.COLOR_BRIGHT_CYAN);
         currentY++;
