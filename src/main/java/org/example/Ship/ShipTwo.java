@@ -3,11 +3,27 @@ package org.example.Ship;
 
 import java.io.Serializable;
 
-import org.example.Components.*;
+import org.example.Components.Cabine;
+import org.example.Components.Empty;
+import org.example.Components.NotPlaceble;
+import static org.example.EnumerationType.ConnectionType.SMOOTH;
+import static org.example.EnumerationType.ConnectionType.UNIVERSAL;
 
-import static org.example.EnumerationType.ConnectionType.*;
-
+/**
+ * Represents the second ship type in the Galaxy Trucker game.
+ *
+ * This ship has a different layout from ShipOne with specific not placeable areas
+ * and a central cabin. It extends the abstract Ship class and implements
+ * Serializable for network transmission.
+ *
+ * @author Galaxy Trucker Development Team
+ * @version 1.0
+ */
 public class ShipTwo extends Ship implements Serializable {
+    /**
+     * Constructs a new ShipTwo with its predefined layout.
+     * Sets up not placeable areas around the edges and places a central cabin.
+     */
     public ShipTwo(){
         super();
         // Outside:

@@ -1,5 +1,6 @@
 package org.example.View.GUI;
 
+import java.awt.Color;
 import java.awt.Point;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
@@ -13,7 +14,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.Timer;
 import java.util.stream.Collectors;
-import org.example.Player;
 
 import org.example.Game;
 import org.example.Network.Client.RMIClient;
@@ -34,7 +34,6 @@ import org.example.Network.RequestHandlers.TakeBookedComponentRequest;
 import org.example.Network.Server.VirtualServer;
 import org.example.Player;
 import org.example.View.ViewController;
-import java.awt.Color;
 
 import javafx.application.Platform;
 import javafx.event.ActionEvent;
@@ -66,7 +65,31 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
+/**
+ * Main controller for the JavaFX GUI of Galaxy Trucker.
+ *
+ * Gestisce la logica di tutte le schermate, la connessione al server, la gestione degli eventi,
+ * la sincronizzazione dello stato di gioco, la transizione tra le varie fasi e la comunicazione
+ * con il server tramite RMI/TCP. Coordina i controller delle carte, la costruzione della nave,
+ * la waiting room, la gestione degli errori e le interazioni utente.
+ *
+ * <p>Questa classe è molto estesa e funge da entry point per tutte le operazioni lato client GUI.</p>
+ *
+ * @author Galaxy Trucker Development Team
+ * @version 1.0
+ */
 public class GUIController implements ViewController, PropertyChangeListener {
+
+    /**
+     * Campo statico per la cache del colore selezionato dall'utente.
+     */
+    public static String SELECTED_COLOR_CACHE = null;
+
+    /**
+     * Costruttore di default. L'inizializzazione avviene tramite FXML.
+     */
+    public GUIController() {}
+
     @FXML private TextField serverIpField;
 
     @FXML public TextField gameNameField;
@@ -148,7 +171,6 @@ public class GUIController implements ViewController, PropertyChangeListener {
     private boolean isShipBuildingInitialized = false;
     private Timer shipBuildingRefreshTimer;
     private Timer populateShipRefreshTimer;
-    public static String SELECTED_COLOR_CACHE = null;
     private String selectedColorCache = null;
 
     Timer autoRefreshTimer;
@@ -600,10 +622,20 @@ public class GUIController implements ViewController, PropertyChangeListener {
         }
     }
 
+    /**
+     * Imposta lo stage principale dell'applicazione.
+     *
+     * @param stage lo stage principale JavaFX
+     */
     public void setPrimaryStage(Stage stage) {
         this.primaryStage = stage;
     }
 
+    /**
+     * Restituisce lo stage principale dell'applicazione.
+     *
+     * @return lo stage principale JavaFX
+     */
     public Stage getPrimaryStage() {
         return this.primaryStage;
     }
@@ -671,6 +703,10 @@ public class GUIController implements ViewController, PropertyChangeListener {
         }
     }
 
+    /**
+     * Mostra il menu principale dell'applicazione.
+     * Ferma i timer di refresh e carica la view principale.
+     */
     public void showMainMenu() {
         stopAutoRefresh();
 
@@ -690,6 +726,10 @@ public class GUIController implements ViewController, PropertyChangeListener {
         }
     }
 
+    /**
+     * Mostra la schermata per creare una nuova partita.
+     * Carica la view FXML e trasferisce il contesto di gioco.
+     */
     public void showCreateGame() {
         stopAutoRefresh();
         if (primaryStage != null) {
@@ -716,6 +756,10 @@ public class GUIController implements ViewController, PropertyChangeListener {
         }
     }
 
+    /**
+     * Mostra la schermata per unirsi a una partita esistente.
+     * Carica la view FXML e aggiorna i giochi e i colori disponibili.
+     */
     public void showJoinGame() {
         if (primaryStage != null) {
             Platform.runLater(() -> {
