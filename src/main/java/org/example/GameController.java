@@ -1,7 +1,6 @@
 package org.example;
 
 import java.awt.Color;
-import java.awt.Point;
 import java.util.List;
 
 import org.example.AdventureCard.AdventureCard;
@@ -10,7 +9,6 @@ import org.example.Components.Cabine;
 import org.example.Components.CargoHold;
 import org.example.Components.DoubleCannon;
 import org.example.Components.DoubleEngine;
-import org.example.DataStructures.MutablePair;
 
 public class GameController {
     public Game game;

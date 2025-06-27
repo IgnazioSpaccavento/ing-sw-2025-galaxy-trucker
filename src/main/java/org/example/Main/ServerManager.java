@@ -738,19 +738,24 @@ public class ServerManager {
     }
 
     public void finishShip(String nickname, int position) {
+        System.out.println("[SERVER] ServerManager.finishShip(" + nickname + ", " + position + ") called");
         try {
             Player player = playerMap.get(nickname);
             VirtualView client = clientMap.get(nickname);
 
             if (player == null) {
+                System.out.println("[SERVER] Player not found: " + nickname);
                 throw new IllegalStateException("Player not found: " + nickname);
             }
 
             if (client == null) {
+                System.out.println("[SERVER] Client not found: " + nickname);
                 throw new IllegalStateException("Client not found: " + nickname);
             }
 
+            System.out.println("[SERVER] About to call controller.finishShip(" + player.getNickname() + ", " + position + ")");
             controller.finishShip(player, position);
+            System.out.println("[SERVER] controller.finishShip() call completed");
 
             try {
                 client.receiveMessage("You're ready, you're at " + position + " position");
@@ -758,6 +763,8 @@ public class ServerManager {
                 manageDisconnection(client);
             }
         } catch (Exception e) {
+            System.out.println("[SERVER] Error in ServerManager.finishShip: " + e.getMessage());
+            e.printStackTrace();
             VirtualView client = clientMap.get(nickname);
             try {
                 client.receiveError(e.getMessage());

@@ -37,10 +37,12 @@ public class PopulateShipState extends GameState {
 
     public PopulateShipState(Game game){
         super(game);
+        System.out.println("[SERVER] PopulateShipState constructor called - creating new PopulateShipState");
         // Inizializza lo stato degli alieni per tutti i giocatori
         for (Player player : game.getConnectedPlayersList()) {
             initializePlayerAlienState(player);
         }
+        System.out.println("[SERVER] PopulateShipState initialization completed");
     }
     
     /**
@@ -335,7 +337,9 @@ public class PopulateShipState extends GameState {
 
     @Override
     public String stateToString() {
-        return "Populate Ship";
+        String stateName = "Populate Ship";
+        System.out.println("[SERVER] PopulateShipState.stateToString() called - returning: \"" + stateName + "\"");
+        return stateName;
     }
 
     @Override

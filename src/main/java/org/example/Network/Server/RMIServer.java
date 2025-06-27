@@ -148,6 +148,7 @@ public class RMIServer implements VirtualServer {
                 } catch (Exception e2) {
                     player = game.getDisconnectedPlayerByNickname(playerNickname);
                     if (player == null) {
+                        System.err.println("Player not found: " + playerNickname + ". Current players: " + game.getPlayers().stream().map(p -> p.getNickname()).collect(java.util.stream.Collectors.toList()));
                         throw new RemoteException("Player not found: " + playerNickname);
                     }
                 }

@@ -23,6 +23,7 @@ import org.example.Network.DTO.Component.CabineData;
 import org.example.Network.DTO.Component.ComponentData;
 import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Network.DTO.PlayerShipData;
+import org.example.Network.DTO.PopulateShipStateSnapshot;
 import org.example.Network.DTO.ShipBuildingStateSnapshot;
 import org.example.Network.RequestHandlers.BookComponentRequest;
 import org.example.Network.RequestHandlers.DrawCardRequest;
@@ -98,6 +99,18 @@ public class GUIController implements ViewController, PropertyChangeListener {
 
     @FXML private Button readyButton;
     @FXML private Button removeButton;
+
+
+    @FXML private Button finishShipButton;
+
+
+
+    @FXML private Label populateInstructionsLabel;
+    @FXML private Label populateMessageLabel;
+    @FXML private GridPane populateShipGridPane;
+    @FXML private TextArea recentChangesArea;
+    @FXML private VBox playerStatusContainer;
+
     private boolean inErrorCorrection = false;
     private boolean removeModeActive = false;
 
@@ -132,6 +145,7 @@ public class GUIController implements ViewController, PropertyChangeListener {
     private GameStateSnapshot currentSnapshot;
     private boolean isShipBuildingInitialized = false;
     private Timer shipBuildingRefreshTimer;
+    private Timer populateShipRefreshTimer;
     public static String SELECTED_COLOR_CACHE = null;
     private String selectedColorCache = null;
 
@@ -193,6 +207,20 @@ public class GUIController implements ViewController, PropertyChangeListener {
     @FXML private ImageView pawn2;
     @FXML private ImageView pawn3;
     @FXML private ImageView pawn4;
+
+    // Timer e ranking per livello 2
+    @FXML private Label timerLabel;
+    @FXML private Button position1Button;
+    @FXML private Button position2Button;
+    @FXML private Button position3Button;
+    @FXML private Button position4Button;
+    private HBox rankingButtonsContainer;
+    private boolean rankingButtonsVisible = false;
+    private Timer timerUpdateTimer;
+    private boolean hasSelectedPosition = false; // Flag per tracciare se il giocatore ha già selezionato una posizione
+
+    // Add field to track selected cabin position
+    private Point selectedCabinPosition = null;
 
     private void setMessage(String msg) {
         if (messageLabel != null) messageLabel.setText(msg);
@@ -890,6 +918,17 @@ public class GUIController implements ViewController, PropertyChangeListener {
             }
 
             serverStub.startGame(currentGameName, currentNickname);
+
+            Platform.runLater(() -> {
+                new Thread(() -> {
+                    try {
+                        Thread.sleep(500);
+                        Platform.runLater(() -> showShipBuilding());
+                    } catch (InterruptedException e) {
+                        Thread.currentThread().interrupt();
+                    }
+                }).start();
+            });
 
         } catch (Exception e) {
             displayError("Error starting game: " + e.getMessage());
@@ -1880,6 +1919,15 @@ public class GUIController implements ViewController, PropertyChangeListener {
                     System.out.println("DEBUG: About to transition to DrawCard view!");
                     Platform.runLater(this::showDrawCard);
                     return;
+                } else if (currentState != null && (
+                        currentState.toLowerCase().contains("populateship") ||
+                                currentState.toLowerCase().contains("populate ship") ||
+                                currentState.toLowerCase().contains("populate_ship") ||
+                                currentState.equals("PopulateShipState") ||
+                                currentState.contains("PopulateShip"))) {
+                    System.out.println("DEBUG: About to transition to PopulateShip view!");
+                    Platform.runLater(this::showPopulateShip);
+                    return;
                 }
             }
         }
@@ -2158,12 +2206,15 @@ public class GUIController implements ViewController, PropertyChangeListener {
         inErrorCorrection = errorCorrection;
         System.out.println("DEBUG GUI: inErrorCorrection = " + inErrorCorrection);
 
-        if (inErrorCorrection) {
-            readyButton.setDisable(true);
-            displayMessage("STILL IN ERROR CORRECTION - ship still has connection errors after your last change");
-            displayMessage("You may need to remove more components or check different connections.");
-        } else {
-            readyButton.setDisable(false);
+        // FIX: Only try to use readyButton if it is not null
+        if (readyButton != null) {
+            if (inErrorCorrection) {
+                readyButton.setDisable(true);
+                displayMessage("STILL IN ERROR CORRECTION - ship still has connection errors after your last change");
+                displayMessage("You may need to remove more components or check different connections.");
+            } else {
+                readyButton.setDisable(false);
+            }
         }
     }
 
@@ -2317,6 +2368,8 @@ public class GUIController implements ViewController, PropertyChangeListener {
         stopAutoRefresh();
         stopShipBuildingAutoRefresh();
         stopDrawCardAutoRefresh();
+        stopTimerUpdates();
+        hideRankingButtons();
     }
 
     private void stopDrawCardAutoRefresh() {
@@ -2393,8 +2446,19 @@ public class GUIController implements ViewController, PropertyChangeListener {
     public void showShipBuilding() {
         stopAutoRefresh();
 
-        // PATCH: priorità assoluta allo snapshot per il livello
-        int gameLevel = (currentSnapshot != null && currentSnapshot.getLevel() != 0) ? currentSnapshot.getLevel() : (game != null ? game.getLevel() : getSelectedLevel());
+        if (serverStub != null && currentGameName != null && currentNickname != null) {
+            try {
+                currentSnapshot = serverStub.getGameSnapshot(currentGameName, currentNickname);
+                System.out.println("DEBUG: Forced snapshot fetch - level: " +
+                        (currentSnapshot != null ? currentSnapshot.getLevel() : "null"));
+            } catch (Exception e) {
+                displayError("Error fetching latest snapshot: " + e.getMessage());
+            }
+        }
+
+        int gameLevel = (currentSnapshot != null && currentSnapshot.getLevel() != 0) ?
+                currentSnapshot.getLevel() : 2;
+
         System.out.println("DEBUG: showShipBuilding(), gameLevel = " + gameLevel);
 
         if (primaryStage != null) {
@@ -2424,6 +2488,7 @@ public class GUIController implements ViewController, PropertyChangeListener {
                             controller.virtualView = guiVirtualView;
                         }
                         transitionWithType(root, "Galaxy Trucker - Ship Building (Level 2)", "sophisticated");
+                        System.out.println("DEBUG: CHIAMO initializeShipBuildingGrid2");
                         controller.initializeShipBuildingGrid2();
                         controller.startShipBuildingAutoRefresh();
                         displayMessage("Entering ship building phase (level 2)...");
@@ -2444,6 +2509,7 @@ public class GUIController implements ViewController, PropertyChangeListener {
                             controller.virtualView = guiVirtualView;
                         }
                         transitionWithType(root, "Galaxy Trucker - Ship Building", "sophisticated");
+                        System.out.println("DEBUG: CHIAMO initializeShipBuildingGrid");
                         controller.initializeShipBuildingGrid();
                         controller.startShipBuildingAutoRefresh();
                         displayMessage("Entering ship building phase...");
@@ -2462,6 +2528,9 @@ public class GUIController implements ViewController, PropertyChangeListener {
                 displayMessage("Initializing ship building grid (level 2)...");
                 initializeShipGrid2();
                 startShipBuildingAutoRefresh();
+                startTimerUpdates(); // Avvia gli aggiornamenti del timer
+                hideRankingButtons(); // Nascondi i bottoni di ranking all'inizio
+                hasSelectedPosition = false; // Reset del flag per la selezione della posizione
                 isShipBuildingInitialized = true;
                 displayMessage("Ship building grid (level 2) initialized successfully!");
             } catch (Exception e) {
@@ -2480,17 +2549,13 @@ public class GUIController implements ViewController, PropertyChangeListener {
         }
         try {
             shipGridPane.getChildren().clear();
-            addShipCell2(5, 6);
-            addShipCell2(5, 8);
-            for (int col = 5; col <= 9; col++) addShipCell2(6, col);
-            for (int col = 4; col <= 10; col++) addShipCell2(7, col);
-            for (int col = 4; col <= 10; col++) addShipCell2(8, col);
-            addShipCell2(9, 4);
-            addShipCell2(9, 5);
-            addShipCell2(9, 6);
-            addShipCell2(9, 8);
-            addShipCell2(9, 9);
-            addShipCell2(9, 10);
+            for (int row = 5; row <= 9; row++) {
+                for (int col = 4; col <= 10; col++) {
+                    if (isValidShipPosition2(row, col)) {
+                        addShipCell2(row, col);
+                    }
+                }
+            }
             displayMessage("Ship grid (level 2) initialized with real ship shape");
         } catch (Exception e) {
             displayError("Error initializing ship grid (level 2): " + e.getMessage());
@@ -2964,6 +3029,7 @@ public class GUIController implements ViewController, PropertyChangeListener {
             String currentState = game.getCurrState().stateToString();
 
             boolean isDrawCard = false;
+            boolean isPopulateShip = false;
             if (currentState != null) {
                 String lowerState = currentState.toLowerCase();
                 isDrawCard = lowerState.contains("drawcard") ||
@@ -2971,10 +3037,18 @@ public class GUIController implements ViewController, PropertyChangeListener {
                         lowerState.contains("draw_card") ||
                         currentState.equals("DrawCardState") ||
                         currentState.contains("DrawCard");
+
+                isPopulateShip = lowerState.contains("populateship") ||
+                        lowerState.contains("populate ship") ||
+                        lowerState.contains("populate_ship") ||
+                        currentState.equals("PopulateShipState") ||
+                        currentState.contains("PopulateShip");
             }
 
             if (isDrawCard) {
                 Platform.runLater(() -> showDrawCard());
+            } else if (isPopulateShip) {
+                Platform.runLater(() -> showPopulateShip());
             }
         }
     }
@@ -3001,7 +3075,6 @@ public class GUIController implements ViewController, PropertyChangeListener {
         }
         try {
             final GameStateSnapshot snapshot = serverStub.getGameSnapshot(currentGameName, currentNickname);
-            System.out.println("REFRESH: snapshot.getLevel() = " + (snapshot != null ? snapshot.getLevel() : "null"));
             final List<ComponentData> mainStack = serverStub.getUncoveredComponents(currentGameName);
 
             Platform.runLater(() -> {
@@ -3010,17 +3083,10 @@ public class GUIController implements ViewController, PropertyChangeListener {
                 }
 
                 String currentState = snapshot.getStateName();
-                boolean isShipBuilding = false;
-                if (currentState != null) {
-                    String lowerState = currentState.toLowerCase();
-                    isShipBuilding = lowerState.contains("ship building");
-                }
-                // PATCH: chiama sempre showShipBuilding quando lo snapshot è ship building
-                if (isShipBuilding) {
-                    showShipBuilding();
-                }
+                System.out.println("DEBUG: Current state from server: " + currentState);
 
                 boolean isDrawCardState = false;
+                boolean isPopulateShipState = false;
                 if (currentState != null) {
                     String lowerState = currentState.toLowerCase();
                     isDrawCardState = lowerState.contains("drawcard") ||
@@ -3028,10 +3094,26 @@ public class GUIController implements ViewController, PropertyChangeListener {
                             lowerState.contains("draw_card") ||
                             currentState.equals("DrawCardState") ||
                             currentState.contains("DrawCard");
+
+                    isPopulateShipState = lowerState.contains("populateship") ||
+                            lowerState.contains("populate ship") ||
+                            lowerState.contains("populate_ship") ||
+                            currentState.equals("PopulateShipState") ||
+                            currentState.contains("PopulateShip");
                 }
 
+                System.out.println("DEBUG: isDrawCardState = " + isDrawCardState);
+                System.out.println("DEBUG: isPopulateShipState = " + isPopulateShipState);
+
                 if (isDrawCardState) {
+                    System.out.println("DEBUG: Transitioning to DrawCard state");
                     showDrawCard();
+                    return;
+                }
+
+                if (isPopulateShipState) {
+                    System.out.println("DEBUG: Transitioning to PopulateShip state");
+                    showPopulateShip();
                     return;
                 }
 
@@ -3072,6 +3154,34 @@ public class GUIController implements ViewController, PropertyChangeListener {
                         displayBookedComponents(snapshot.getPlayerShip().getBookedComponents());
                     }
                     handleRemoveMoment(shipBuildingSnapshot);
+
+                    // Aggiorna i bottoni di ranking per il livello 2
+                    if (currentSnapshot != null && currentSnapshot.getLevel() == 2) {
+                        updateRankingButtonsAvailability();
+
+                        // Controlla se il giocatore è già pronto
+                        List<String> readyPlayers = currentSnapshot.getReadyPlayers();
+                        if (readyPlayers != null && readyPlayers.contains(currentNickname)) {
+                            // Il giocatore è già pronto, disabilita il bottone ready
+                            if (readyButton != null) {
+                                readyButton.setDisable(true);
+                            }
+                        }
+
+                        // Controlla se il giocatore ha già selezionato una posizione
+                        Map<String, Integer> readyPlayersPositions = shipBuildingSnapshot.getReadyPlayersPositions();
+                        if (readyPlayersPositions != null && readyPlayersPositions.containsKey(currentNickname)) {
+                            // Il giocatore ha già selezionato una posizione, nascondi i bottoni
+                            hasSelectedPosition = true;
+                            hideRankingButtons();
+                        } else {
+                            // Il giocatore non ha ancora selezionato una posizione
+                            hasSelectedPosition = false;
+                        }
+
+                        // Controlla se tutti i giocatori hanno selezionato una posizione
+                        checkIfAllPlayersSelectedPosition();
+                    }
                 } else {
                     if (cardDecksContainer != null) {
                         cardDecksContainer.getChildren().clear();
@@ -3183,6 +3293,11 @@ public class GUIController implements ViewController, PropertyChangeListener {
         }
         shipGridPane.getChildren().clear();
 
+        int gameLevel = 1;
+        if (currentSnapshot != null && currentSnapshot.getLevel() != 0) {
+            gameLevel = currentSnapshot.getLevel();
+        }
+
         Image astronautImg = null;
         Image batteryImg = null;
         try {
@@ -3206,7 +3321,8 @@ public class GUIController implements ViewController, PropertyChangeListener {
 
         for (int gameRow = 5; gameRow <= 9; gameRow++) {
             for (int gameCol = 4; gameCol <= 10; gameCol++) {
-                if (isValidShipPosition(gameRow, gameCol)) {
+                boolean valid = (gameLevel == 2) ? isValidShipPosition2(gameRow, gameCol) : isValidShipPosition(gameRow, gameCol);
+                if (valid) {
                     StackPane cell = createShipCell(gameRow, gameCol);
                     int gridCol = gameCol - 4;
                     int gridRow = gameRow - 5;
@@ -3356,31 +3472,33 @@ public class GUIController implements ViewController, PropertyChangeListener {
                 opponentShipsContainer.getChildren().add(noPlayersLabel);
                 return;
             }
-
+            int gameLevel = 1;
+            if (currentSnapshot != null && currentSnapshot.getLevel() != 0) {
+                gameLevel = currentSnapshot.getLevel();
+            }
             for (Map.Entry<String, PlayerShipData> entry : opponentShips.entrySet()) {
                 String playerName = entry.getKey();
                 PlayerShipData shipData = entry.getValue();
-
                 VBox shipContainer = new VBox(5);
                 shipContainer.setAlignment(Pos.CENTER);
-
                 Label nameLabel = new Label(playerName);
                 nameLabel.setStyle("-fx-font-size: 12px; -fx-text-fill: white; -fx-font-weight: bold;");
-
                 if (shipData != null) {
                     StackPane shipPane = new StackPane();
                     double size = 120;
                     shipPane.setPrefSize(size, size);
                     shipPane.setMinSize(size, size);
                     shipPane.setMaxSize(size, size);
-                    ImageView bg = new ImageView(new Image(getClass().getResourceAsStream("/images/cardboard-1.jpg")));
+                    String bgPath = (gameLevel == 2) ? "/images/cardboard-1b.jpg" : "/images/cardboard-1.jpg";
+                    ImageView bg = new ImageView(new Image(getClass().getResourceAsStream(bgPath)));
                     bg.setFitWidth(size);
                     bg.setFitHeight(size);
                     bg.setPreserveRatio(false);
                     GridPane grid = new GridPane();
                     for (int gameRow = 5; gameRow <= 9; gameRow++) {
                         for (int gameCol = 4; gameCol <= 10; gameCol++) {
-                            if (isValidShipPosition(gameRow, gameCol)) {
+                            boolean valid = (gameLevel == 2) ? isValidShipPosition2(gameRow, gameCol) : isValidShipPosition(gameRow, gameCol);
+                            if (valid) {
                                 StackPane cell = createShipCell(gameRow, gameCol);
                                 cell.setPrefSize(20, 20);
                                 cell.setMinSize(20, 20);
@@ -3842,7 +3960,13 @@ public class GUIController implements ViewController, PropertyChangeListener {
     }
 
     @FXML
-    private void handleReady() {
+    private void handleReady(ActionEvent event) {
+        // Check if we're in PopulateShip state
+        if (currentScreen != null && currentScreen.equals("populateship")) {
+            handlePopulateShipReady();
+            return;
+        }
+
         if (serverStub == null || currentGameName == null || currentNickname == null) {
             displayError("Not connected to server or missing game/player info");
             return;
@@ -3860,17 +3984,72 @@ public class GUIController implements ViewController, PropertyChangeListener {
         }
 
         try {
-            serverStub.ready(currentGameName, currentNickname);
+            // Controlla se siamo nel livello 2 e se il giocatore ha già selezionato una posizione
+            int gameLevel = (currentSnapshot != null && currentSnapshot.getLevel() != 0) ? currentSnapshot.getLevel() : 1;
+
+            if (gameLevel == 2) {
+                // Nel livello 2, dopo il ready mostriamo i bottoni di ranking
+                serverStub.ready(currentGameName, currentNickname);
+                readyButton.setDisable(true);
+                displayMessage("Ready status sent to server. Choose your position in the ranking.");
+
+                // Mostra i bottoni di ranking
+                showRankingButtons();
+
+                // Aggiorna la disponibilità dei bottoni
+                new Thread(() -> {
+                    try {
+                        Thread.sleep(500);
+                        Platform.runLater(() -> {
+                            updateRankingButtonsAvailability();
+                            refreshFullStateFromServer();
+                        });
+                    } catch (InterruptedException e) {
+                        Thread.currentThread().interrupt();
+                    }
+                }).start();
+            } else {
+                // Livello 1: comportamento normale
+                serverStub.ready(currentGameName, currentNickname);
+                readyButton.setDisable(true);
+                displayMessage("Ready status sent to server. Waiting for other players...");
+                new Thread(() -> {
+                    try {
+                        Thread.sleep(200);
+                        Platform.runLater(this::refreshFullStateFromServer);
+                    } catch (InterruptedException e) {
+                        Thread.currentThread().interrupt();
+                    }
+                }).start();
+            }
+        } catch (Exception e) {
+            displayError("Failed to send ready status: " + e.getMessage());
+            readyButton.setDisable(false);
+        }
+    }
+
+    private void handlePopulateShipReady() {
+        if (serverStub == null || currentGameName == null || currentNickname == null) {
+            displayError("Not connected to server or missing game/player info");
+            return;
+        }
+
+        try {
+            serverStub.createNewRequest(currentGameName,
+                    new org.example.Network.RequestHandlers.ReadyRequest(currentNickname));
             readyButton.setDisable(true);
             displayMessage("Ready status sent to server. Waiting for other players...");
+
+            // Refresh the state after a short delay
             new Thread(() -> {
                 try {
-                    Thread.sleep(200);
-                    Platform.runLater(this::refreshFullStateFromServer);
+                    Thread.sleep(500);
+                    Platform.runLater(() -> refreshPopulateShipState());
                 } catch (InterruptedException e) {
                     Thread.currentThread().interrupt();
                 }
             }).start();
+
         } catch (Exception e) {
             displayError("Failed to send ready status: " + e.getMessage());
             readyButton.setDisable(false);
@@ -4022,10 +4201,15 @@ public class GUIController implements ViewController, PropertyChangeListener {
         bg.setFitHeight(size);
         bg.setPreserveRatio(false);
         GridPane grid = new GridPane();
+        int gameLevel = 1;
+        if (currentSnapshot != null && currentSnapshot.getLevel() != 0) {
+            gameLevel = currentSnapshot.getLevel();
+        }
         if (currentShipGrid != null) {
             for (int gameRow = 5; gameRow <= 9; gameRow++) {
                 for (int gameCol = 4; gameCol <= 10; gameCol++) {
-                    if (isValidShipPosition(gameRow, gameCol)) {
+                    boolean valid = (gameLevel == 2) ? isValidShipPosition2(gameRow, gameCol) : isValidShipPosition(gameRow, gameCol);
+                    if (valid) {
                         StackPane cell = createShipCell(gameRow, gameCol);
                         cell.setPrefSize(40, 40);
                         cell.setMinSize(40, 40);
@@ -4079,6 +4263,10 @@ public class GUIController implements ViewController, PropertyChangeListener {
         }
         Platform.runLater(() -> {
             container.getChildren().clear();
+            int gameLevel = 1;
+            if (currentSnapshot != null && currentSnapshot.getLevel() != 0) {
+                gameLevel = currentSnapshot.getLevel();
+            }
             for (Map.Entry<String, PlayerShipData> entry : opponentShips.entrySet()) {
                 String playerName = entry.getKey();
                 PlayerShipData shipData = entry.getValue();
@@ -4099,7 +4287,8 @@ public class GUIController implements ViewController, PropertyChangeListener {
                     GridPane grid = new GridPane();
                     for (int gameRow = 5; gameRow <= 9; gameRow++) {
                         for (int gameCol = 4; gameCol <= 10; gameCol++) {
-                            if (isValidShipPosition(gameRow, gameCol)) {
+                            boolean valid = (gameLevel == 2) ? isValidShipPosition2(gameRow, gameCol) : isValidShipPosition(gameRow, gameCol);
+                            if (valid) {
                                 StackPane cell = createShipCell(gameRow, gameCol);
                                 cell.setPrefSize(40, 40);
                                 cell.setMinSize(40, 40);
@@ -4454,6 +4643,746 @@ public class GUIController implements ViewController, PropertyChangeListener {
             case "green": return java.awt.Color.GREEN;
             case "blue": return java.awt.Color.BLUE;
             default: return java.awt.Color.RED;
+        }
+    }
+
+    // Ship2: riga 5 colonne 6 e 8; riga 6 colonne 5-9; riga 7 e 8 colonne 4-10; riga 9 colonne 4,5,6,8,9,10
+    private boolean isValidShipPosition2(int row, int col) {
+        switch (row) {
+            case 5:
+                return col == 6 || col == 8;
+            case 6:
+                return col >= 5 && col <= 9;
+            case 7:
+            case 8:
+                return col >= 4 && col <= 10;
+            case 9:
+                return col == 4 || col == 5 || col == 6 || col == 8 || col == 9 || col == 10;
+            default:
+                return false;
+        }
+    }
+
+    // Metodi per gestione timer e ranking (livello 2)
+    private void startTimerUpdates() {
+        if (timerUpdateTimer != null) {
+            timerUpdateTimer.cancel();
+        }
+        timerUpdateTimer = new Timer(true);
+        timerUpdateTimer.scheduleAtFixedRate(new java.util.TimerTask() {
+            @Override
+            public void run() {
+                Platform.runLater(() -> updateTimerDisplay());
+            }
+        }, 0, 1000); // Aggiorna ogni secondo
+    }
+
+    private void stopTimerUpdates() {
+        if (timerUpdateTimer != null) {
+            timerUpdateTimer.cancel();
+            timerUpdateTimer = null;
+        }
+    }
+
+    private void updateTimerDisplay() {
+        if (timerLabel == null || currentSnapshot == null || currentSnapshot.getShipBuildingStateSnapshot() == null) {
+            return;
+        }
+
+        ShipBuildingStateSnapshot shipBuildingSnapshot = currentSnapshot.getShipBuildingStateSnapshot();
+        long remainingSeconds = calculateRemainingTime(shipBuildingSnapshot);
+        String timerLabelText = getActiveTimerLabel(shipBuildingSnapshot);
+
+        System.out.println("DEBUG updateTimerDisplay - remainingSeconds: " + remainingSeconds);
+
+        if (remainingSeconds > 0) {
+            this.timerLabel.setText(timerLabelText + " " + remainingSeconds + "s");
+            this.timerLabel.setStyle("-fx-font-size: 20px; -fx-text-fill: white; -fx-font-weight: bold;");
+        } else {
+            this.timerLabel.setText(timerLabelText + " TIME'S UP!");
+            this.timerLabel.setStyle("-fx-font-size: 20px; -fx-text-fill: red; -fx-font-weight: bold;");
+
+            // Se il timer è scaduto, forza un refresh per verificare se è passato al timer successivo
+            new Thread(() -> {
+                try {
+                    Thread.sleep(2000);
+                    Platform.runLater(() -> refreshFullStateFromServer());
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+            }).start();
+        }
+    }
+
+    private long calculateRemainingTime(ShipBuildingStateSnapshot shipBuildingSnapshot) {
+        if (currentSnapshot == null || currentSnapshot.getLevel() != 2) {
+            return 0;
+        }
+
+        long remainingSeconds = 0;
+        String debugInfo = "";
+
+        // Logica corretta per determinare quale timer è attualmente attivo
+        if (shipBuildingSnapshot.isThirdTimerStarted() && !shipBuildingSnapshot.isTimeOut()) {
+            // Terzo timer attivo
+            remainingSeconds = shipBuildingSnapshot.getThirdTimerRemainingSeconds();
+            debugInfo = "Third timer active: " + remainingSeconds + "s";
+        } else if (shipBuildingSnapshot.getSecondTimerRemainingSeconds() > 0) {
+            // Secondo timer attivo (ha un valore > 0)
+            remainingSeconds = shipBuildingSnapshot.getSecondTimerRemainingSeconds();
+            debugInfo = "Second timer active: " + remainingSeconds + "s";
+        } else {
+            // Primo timer attivo (default)
+            remainingSeconds = shipBuildingSnapshot.getFirstTimerRemainingSeconds();
+            debugInfo = "First timer active: " + remainingSeconds + "s";
+        }
+
+        // Debug: stampa informazioni sui timer
+        System.out.println("DEBUG Timer: " + debugInfo);
+        System.out.println("DEBUG - First timer: " + shipBuildingSnapshot.getFirstTimerRemainingSeconds());
+        System.out.println("DEBUG - Second timer: " + shipBuildingSnapshot.getSecondTimerRemainingSeconds());
+        System.out.println("DEBUG - Third timer: " + shipBuildingSnapshot.getThirdTimerRemainingSeconds());
+        System.out.println("DEBUG - Third timer started: " + shipBuildingSnapshot.isThirdTimerStarted());
+        System.out.println("DEBUG - Time out: " + shipBuildingSnapshot.isTimeOut());
+
+        // Non applicare correzione per il tempo trascorso, lascia che sia il server a gestirlo
+        remainingSeconds = Math.max(0, remainingSeconds);
+
+        return remainingSeconds;
+    }
+
+    private String getActiveTimerLabel(ShipBuildingStateSnapshot shipBuildingSnapshot) {
+        if (currentSnapshot == null || currentSnapshot.getLevel() != 2) {
+            return "⏳ Timer:";
+        }
+
+        if (shipBuildingSnapshot.isThirdTimerStarted() && !shipBuildingSnapshot.isTimeOut()) {
+            return "⏳ Third Timer:";
+        } else if (shipBuildingSnapshot.getSecondTimerRemainingSeconds() > 0) {
+            return "⏳ Second Timer:";
+        } else {
+            return "⏳ First Timer:";
+        }
+    }
+
+    private void showRankingButtons() {
+        System.out.println("[CLIENT] showRankingButtons() called");
+        if (rankingButtonsVisible) {
+            System.out.println("[CLIENT] Ranking buttons already visible, returning");
+            return; // Già visibili
+        }
+
+        Platform.runLater(() -> {
+            System.out.println("[CLIENT] Creating ranking buttons container");
+            // Crea il container per i bottoni se non esiste
+            if (rankingButtonsContainer == null) {
+                rankingButtonsContainer = new HBox(10);
+                rankingButtonsContainer.setAlignment(Pos.CENTER);
+                rankingButtonsContainer.setStyle("-fx-padding: 10; -fx-background-color: rgba(0,0,0,0.7); -fx-background-radius: 5;");
+
+                // Crea i bottoni se non esistono
+                if (position1Button == null) {
+                    position1Button = new Button("Position 1");
+                    position1Button.setOnAction(e -> handlePositionSelection(1));
+                    position1Button.setStyle("-fx-font-size: 16px; -fx-padding: 10 20;");
+                    System.out.println("[CLIENT] Created position1Button");
+                }
+                if (position2Button == null) {
+                    position2Button = new Button("Position 2");
+                    position2Button.setOnAction(e -> handlePositionSelection(2));
+                    position2Button.setStyle("-fx-font-size: 16px; -fx-padding: 10 20;");
+                    System.out.println("[CLIENT] Created position2Button");
+                }
+                if (position3Button == null) {
+                    position3Button = new Button("Position 3");
+                    position3Button.setOnAction(e -> handlePositionSelection(3));
+                    position3Button.setStyle("-fx-font-size: 16px; -fx-padding: 10 20;");
+                    System.out.println("[CLIENT] Created position3Button");
+                }
+                if (position4Button == null) {
+                    position4Button = new Button("Position 4");
+                    position4Button.setOnAction(e -> handlePositionSelection(4));
+                    position4Button.setStyle("-fx-font-size: 16px; -fx-padding: 10 20;");
+                    System.out.println("[CLIENT] Created position4Button");
+                }
+
+                rankingButtonsContainer.getChildren().addAll(position1Button, position2Button, position3Button, position4Button);
+                System.out.println("[CLIENT] Added all position buttons to container");
+            }
+
+            // Aggiungi il container alla scena se non è già presente
+            if (primaryStage != null && primaryStage.getScene() != null) {
+                AnchorPane root = (AnchorPane) primaryStage.getScene().getRoot();
+                if (!root.getChildren().contains(rankingButtonsContainer)) {
+                    // Posiziona al centro dello schermo
+                    AnchorPane.setTopAnchor(rankingButtonsContainer, 200.0);
+                    AnchorPane.setLeftAnchor(rankingButtonsContainer, 400.0);
+                    AnchorPane.setRightAnchor(rankingButtonsContainer, 400.0);
+                    root.getChildren().add(rankingButtonsContainer);
+                    System.out.println("[CLIENT] Added ranking buttons container to scene");
+                } else {
+                    System.out.println("[CLIENT] Ranking buttons container already in scene");
+                }
+            } else {
+                System.out.println("[CLIENT] ERROR: primaryStage or scene is null");
+            }
+
+            rankingButtonsVisible = true;
+            displayMessage("Choose your position in the ranking (1-4)");
+            System.out.println("[CLIENT] Ranking buttons should now be visible");
+        });
+    }
+
+    private void hideRankingButtons() {
+        if (!rankingButtonsVisible) {
+            return;
+        }
+
+        Platform.runLater(() -> {
+            if (rankingButtonsContainer != null && primaryStage != null && primaryStage.getScene() != null) {
+                AnchorPane root = (AnchorPane) primaryStage.getScene().getRoot();
+                root.getChildren().remove(rankingButtonsContainer);
+            }
+            rankingButtonsVisible = false;
+        });
+    }
+
+    private void handlePositionSelection(int position) {
+        System.out.println("[CLIENT] handlePositionSelection(" + position + ") called");
+        if (serverStub == null || currentGameName == null || currentNickname == null) {
+            displayError("Cannot select position: missing server connection or player info");
+            return;
+        }
+
+        // Previeni la selezione multipla
+        if (hasSelectedPosition) {
+            displayMessage("You have already selected a position. Please wait for other players.");
+            return;
+        }
+
+        try {
+            displayMessage("Selected position " + position + " in ranking");
+            System.out.println("[CLIENT] About to call serverStub.finishShip(" + currentGameName + ", " + currentNickname + ", " + position + ")");
+            serverStub.finishShip(currentGameName, currentNickname, position);
+            System.out.println("[CLIENT] serverStub.finishShip() call completed");
+            hasSelectedPosition = true; // Marca che il giocatore ha selezionato una posizione
+
+            hideRankingButtons();
+
+            // Disabilita tutti i bottoni di posizione
+            if (position1Button != null) position1Button.setDisable(true);
+            if (position2Button != null) position2Button.setDisable(true);
+            if (position3Button != null) position3Button.setDisable(true);
+            if (position4Button != null) position4Button.setDisable(true);
+
+            // Aggiorna lo stato per verificare se tutti i giocatori hanno selezionato una posizione
+            new Thread(() -> {
+                try {
+                    Thread.sleep(500);
+                    Platform.runLater(() -> {
+                        refreshFullStateFromServer();
+                        checkIfAllPlayersSelectedPosition();
+                    });
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+            }).start();
+
+        } catch (Exception e) {
+            System.out.println("[CLIENT] Error in handlePositionSelection: " + e.getMessage());
+            displayError("Error selecting position: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+
+    private void updateRankingButtonsAvailability() {
+        if (currentSnapshot == null || currentSnapshot.getShipBuildingStateSnapshot() == null) {
+            return;
+        }
+
+        ShipBuildingStateSnapshot shipBuildingSnapshot = currentSnapshot.getShipBuildingStateSnapshot();
+        Map<String, Integer> readyPlayersPositions = shipBuildingSnapshot.getReadyPlayersPositions();
+
+        if (readyPlayersPositions == null) {
+            return;
+        }
+
+        Platform.runLater(() -> {
+            // Disabilita le posizioni già occupate
+            if (position1Button != null) {
+                position1Button.setDisable(readyPlayersPositions.containsValue(1));
+            }
+            if (position2Button != null) {
+                position2Button.setDisable(readyPlayersPositions.containsValue(2));
+            }
+            if (position3Button != null) {
+                position3Button.setDisable(readyPlayersPositions.containsValue(3));
+            }
+            if (position4Button != null) {
+                position4Button.setDisable(readyPlayersPositions.containsValue(4));
+            }
+        });
+    }
+
+    private void checkIfAllPlayersSelectedPosition() {
+        if (currentSnapshot == null || currentSnapshot.getShipBuildingStateSnapshot() == null) {
+            return;
+        }
+
+        ShipBuildingStateSnapshot shipBuildingSnapshot = currentSnapshot.getShipBuildingStateSnapshot();
+        Map<String, Integer> readyPlayersPositions = shipBuildingSnapshot.getReadyPlayersPositions();
+        List<String> readyPlayers = currentSnapshot.getReadyPlayers();
+
+        if (readyPlayersPositions == null || readyPlayers == null) {
+            return;
+        }
+
+        // Controlla se tutti i giocatori pronti hanno selezionato una posizione
+        boolean allPlayersSelected = readyPlayers.stream()
+                .allMatch(player -> readyPlayersPositions.containsKey(player));
+
+        if (allPlayersSelected && readyPlayers.size() > 0) {
+            displayMessage("All players have selected their positions! Third timer starting...");
+
+            // Forza un refresh per aggiornare il timer
+            new Thread(() -> {
+                try {
+                    Thread.sleep(1000);
+                    Platform.runLater(() -> {
+                        refreshFullStateFromServer();
+                        updateTimerDisplay();
+                    });
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+            }).start();
+        }
+    }
+
+    @FXML
+    private void handleFinishShip() {
+        System.out.println("[CLIENT] handleFinishShip() called");
+        System.out.println("[CLIENT] finishShipButton is null: " + (finishShipButton == null));
+        System.out.println("[CLIENT] finishShipButton is disabled: " + (finishShipButton != null ? finishShipButton.isDisabled() : "N/A"));
+        System.out.println("[CLIENT] finishShipButton is visible: " + (finishShipButton != null ? finishShipButton.isVisible() : "N/A"));
+
+        if (serverStub == null || currentGameName == null || currentNickname == null) {
+            displayError("Not connected to server or missing game/player info");
+            return;
+        }
+
+        if (inErrorCorrection) {
+            displayError("You must fix your ship before you can finish. Remove or reposition incorrect components as indicated, then try again.");
+            finishShipButton.setDisable(true);
+            return;
+        }
+
+        if (componentInHand != null) {
+            componentInHand = null;
+            updateComponentInHandDisplay();
+        }
+
+        try {
+            // For Level 2, show ranking selection buttons
+            displayMessage("Choose your position in the ranking (1-4)");
+            System.out.println("[CLIENT] About to show ranking buttons");
+            showRankingButtons();
+
+            // Disable the finish ship button to prevent multiple clicks
+            finishShipButton.setDisable(true);
+
+            // Update the availability of ranking buttons
+            new Thread(() -> {
+                try {
+                    Thread.sleep(500);
+                    Platform.runLater(() -> {
+                        updateRankingButtonsAvailability();
+                        refreshFullStateFromServer();
+                    });
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+            }).start();
+
+        } catch (Exception e) {
+            displayError("Failed to show ranking selection: " + e.getMessage());
+            finishShipButton.setDisable(false);
+        }
+    }
+
+    public void showPopulateShip() {
+        System.out.println("DEBUG: showPopulateShip() called");
+        if (primaryStage != null) {
+            Platform.runLater(() -> {
+                try {
+                    System.out.println("DEBUG: About to transition to PopulateShip view!");
+                    currentScreen = "populateship";
+
+                    stopShipBuildingAutoRefresh();
+                    startPopulateShipAutoRefresh();
+
+                    // Recupera sempre lo snapshot più recente dal server
+                    if (serverStub != null && currentGameName != null && currentNickname != null) {
+                        try {
+                            currentSnapshot = serverStub.getGameSnapshot(currentGameName, currentNickname);
+                        } catch (Exception e) {
+                            displayError("Error fetching latest snapshot for PopulateShip: " + e.getMessage());
+                        }
+                    }
+
+                    FXMLLoader loader = new FXMLLoader(getClass().getResource("/PopulateShip.fxml"));
+                    Parent root = loader.load();
+                    GUIController controller = loader.getController();
+
+                    controller.setPrimaryStage(primaryStage);
+                    controller.currentScreen = "populateship";
+
+                    // Ripristino: passa tutto il contesto aggiornato
+                    controller.currentSnapshot = this.currentSnapshot;
+                    controller.currentShipGrid = this.currentShipGrid;
+                    controller.currentGameName = this.currentGameName;
+                    controller.currentNickname = this.currentNickname;
+                    controller.serverStub = this.serverStub;
+                    controller.serverIp = this.serverIp;
+                    controller.rmiClient = this.rmiClient;
+                    controller.tcpClient = this.tcpClient;
+                    controller.selectedColorCache = this.selectedColorCache;
+                    controller.game = this.game;
+                    controller.player = this.player;
+
+                    if (game != null && player != null) {
+                        controller.setGameContext(game, player);
+                        displayMessage("Game context transferred successfully to PopulateShip controller");
+                    } else {
+                        displayError("Cannot transfer game context: game or player is null in current controller");
+                        displayMessage("Game: " + (game != null ? "OK" : "NULL"));
+                        displayMessage("Player: " + (player != null ? "OK" : "NULL"));
+                    }
+
+                    if (this.virtualView instanceof GUIVirtualView) {
+                        GUIVirtualView guiVirtualView = (GUIVirtualView) this.virtualView;
+                        guiVirtualView.updateController(controller);
+                        controller.virtualView = guiVirtualView;
+                    }
+
+                    if (game != null) {
+                        game.removePropertyChangeListener(this);
+                        controller.game.addPropertyChangeListener(controller);
+                    }
+
+                    // Initialize the PopulateShip view
+                    controller.initializePopulateShip();
+
+                    transitionWithType(root, "Galaxy Trucker - Populate Ship", "gentle");
+
+                } catch (IOException e) {
+                    displayError("Error loading Populate Ship screen: " + e.getMessage());
+                    e.printStackTrace();
+                }
+            });
+        }
+    }
+
+    public void initializePopulateShip() {
+        try {
+            displayMessage("Initializing PopulateShip view...");
+
+            if (currentSnapshot == null) {
+                displayError("Cannot initialize PopulateShip: snapshot is null");
+                return;
+            }
+
+            // Display the ship grid
+            if (currentSnapshot.getPlayerShip() != null) {
+                currentShipGrid = currentSnapshot.getPlayerShip().getShipGrid();
+                displayPopulateShipGrid();
+            } else {
+                displayError("No player ship data in snapshot");
+            }
+
+            // Display recent changes
+            if (currentSnapshot.getPopulateShipStateSnapshot() != null) {
+                displayRecentChanges();
+                displayPlayerStatus();
+            }
+
+            displayMessage("PopulateShip initialization completed successfully");
+        } catch (Exception e) {
+            displayError("Error initializing PopulateShip: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+
+    private void displayPopulateShipGrid() {
+        if (populateShipGridPane == null || currentShipGrid == null) {
+            return;
+        }
+
+        populateShipGridPane.getChildren().clear();
+
+        // Get game level for proper ship shape
+        int gameLevel = 1;
+        if (currentSnapshot != null && currentSnapshot.getLevel() != 0) {
+            gameLevel = currentSnapshot.getLevel();
+        }
+
+        // Display ship grid similar to ship building but for populate ship state
+        for (int gameRow = 5; gameRow <= 9; gameRow++) {
+            for (int gameCol = 4; gameCol <= 10; gameCol++) {
+                boolean valid = (gameLevel == 2) ? isValidShipPosition2(gameRow, gameCol) : isValidShipPosition(gameRow, gameCol);
+                if (valid) {
+                    ComponentData component = null;
+                    if (gameRow < currentShipGrid.length && gameCol < currentShipGrid[gameRow].length) {
+                        component = currentShipGrid[gameRow][gameCol];
+                    }
+
+                    StackPane cell = createPopulateShipCell(gameRow, gameCol, component);
+                    int gridCol = gameCol - 4;
+                    int gridRow = gameRow - 5;
+                    populateShipGridPane.add(cell, gridCol, gridRow);
+                }
+            }
+        }
+
+        // Update visual selection if there's a selected cabin
+        if (selectedCabinPosition != null) {
+            updateCabinSelectionVisual();
+        }
+    }
+
+    private StackPane createPopulateShipCell(int row, int col, ComponentData component) {
+        StackPane cell = new StackPane();
+        cell.setPrefSize(50, 50);
+        cell.setStyle("-fx-border-color: white; -fx-border-width: 1; -fx-background-color: #00000033;");
+
+        if (component != null) {
+            // Display component image
+            javafx.scene.Node componentNode = ComponentImageManager.getImageForComponent(component, 40, 40);
+            if (componentNode != null) {
+                cell.getChildren().add(componentNode);
+            }
+
+            // Add click handler for cabin selection
+            cell.setOnMouseClicked(e -> handleCabinClick(row, col, component));
+
+            // Add tooltip for cabins
+            if (component.getType().equals("Cabine")) {
+                Tooltip.install(cell, new Tooltip("Cabin - Click to select for astronaut operations"));
+            }
+        } else {
+            // Empty cell - no click handler needed
+            cell.setStyle("-fx-border-color: gray; -fx-border-width: 1; -fx-background-color: #00000011;");
+        }
+
+        return cell;
+    }
+
+    private void handleCabinClick(int row, int col, ComponentData component) {
+        // Handle cabin selection for adding/removing astronauts
+        if (component != null && component.getType().equals("Cabine")) {
+            selectedCabinPosition = new Point(row, col);
+            displayMessage("Cabin selected at (" + row + "," + col + "). Use Add/Remove Astronaut buttons.");
+
+            // Update the visual feedback for the selected cabin
+            updateCabinSelectionVisual();
+        } else {
+            displayMessage("This is not a cabin. Please click on a cabin to select it.");
+        }
+    }
+
+    private void updateCabinSelectionVisual() {
+        if (populateShipGridPane == null || selectedCabinPosition == null) {
+            return;
+        }
+
+        // Clear previous selection highlighting
+        for (javafx.scene.Node node : populateShipGridPane.getChildren()) {
+            if (node instanceof StackPane) {
+                StackPane cell = (StackPane) node;
+                Integer gridRow = GridPane.getRowIndex(node);
+                Integer gridCol = GridPane.getColumnIndex(node);
+
+                if (gridRow != null && gridCol != null) {
+                    // Reset to default style
+                    cell.setStyle("-fx-border-color: white; -fx-border-width: 1; -fx-background-color: #00000033;");
+                }
+            }
+        }
+
+        // Highlight the selected cabin
+        for (javafx.scene.Node node : populateShipGridPane.getChildren()) {
+            if (node instanceof StackPane) {
+                StackPane cell = (StackPane) node;
+                Integer gridRow = GridPane.getRowIndex(node);
+                Integer gridCol = GridPane.getColumnIndex(node);
+
+                if (gridRow != null && gridCol != null &&
+                        gridRow == selectedCabinPosition.x && gridCol == selectedCabinPosition.y) {
+                    // Highlight selected cabin
+                    cell.setStyle("-fx-border-color: yellow; -fx-border-width: 3; -fx-background-color: #ffff0033;");
+                    break;
+                }
+            }
+        }
+    }
+
+    private void displayRecentChanges() {
+        if (recentChangesArea == null || currentSnapshot.getPopulateShipStateSnapshot() == null) {
+            return;
+        }
+
+        PopulateShipStateSnapshot populateSnapshot = currentSnapshot.getPopulateShipStateSnapshot();
+        List<String> recentChanges = populateSnapshot.getRecentCabinChanges();
+
+        if (recentChanges != null && !recentChanges.isEmpty()) {
+            StringBuilder sb = new StringBuilder();
+            for (String change : recentChanges) {
+                sb.append(change).append("\n");
+            }
+            recentChangesArea.setText(sb.toString());
+        } else {
+            recentChangesArea.setText("No recent changes");
+        }
+    }
+
+    private void displayPlayerStatus() {
+        if (playerStatusContainer == null || currentSnapshot.getPopulateShipStateSnapshot() == null) {
+            return;
+        }
+
+        playerStatusContainer.getChildren().clear();
+        PopulateShipStateSnapshot populateSnapshot = currentSnapshot.getPopulateShipStateSnapshot();
+        List<String> readyPlayers = populateSnapshot.getPlayersReady();
+
+        if (readyPlayers != null) {
+            for (String playerName : readyPlayers) {
+                Label statusLabel = new Label(playerName + " - Ready");
+                statusLabel.setStyle("-fx-text-fill: green; -fx-font-weight: bold;");
+                playerStatusContainer.getChildren().add(statusLabel);
+            }
+        }
+    }
+
+    @FXML
+    private void handleAddAstronaut(ActionEvent event) {
+        if (serverStub == null || currentGameName == null || currentNickname == null) {
+            displayError("Cannot add astronaut: missing server connection or player info");
+            return;
+        }
+
+        if (selectedCabinPosition == null) {
+            displayError("Please select a cabin first by clicking on it");
+            return;
+        }
+
+        try {
+            serverStub.createNewRequest(currentGameName,
+                    new org.example.Network.RequestHandlers.AddAstronautRequest(
+                            currentNickname, selectedCabinPosition.x, selectedCabinPosition.y));
+            displayMessage("Add astronaut request sent for cabin at (" +
+                    selectedCabinPosition.x + "," + selectedCabinPosition.y + ")");
+
+            // Refresh the state after a short delay
+            new Thread(() -> {
+                try {
+                    Thread.sleep(500);
+                    Platform.runLater(() -> refreshPopulateShipState());
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+            }).start();
+
+        } catch (Exception e) {
+            displayError("Error adding astronaut: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+
+    @FXML
+    private void handleRemoveAstronaut(ActionEvent event) {
+        if (serverStub == null || currentGameName == null || currentNickname == null) {
+            displayError("Cannot remove astronaut: missing server connection or player info");
+            return;
+        }
+
+        if (selectedCabinPosition == null) {
+            displayError("Please select a cabin first by clicking on it");
+            return;
+        }
+
+        try {
+            serverStub.createNewRequest(currentGameName,
+                    new org.example.Network.RequestHandlers.RemoveAstronautRequest(
+                            currentNickname, selectedCabinPosition.x, selectedCabinPosition.y));
+            displayMessage("Remove astronaut request sent for cabin at (" +
+                    selectedCabinPosition.x + "," + selectedCabinPosition.y + ")");
+
+            // Refresh the state after a short delay
+            new Thread(() -> {
+                try {
+                    Thread.sleep(500);
+                    Platform.runLater(() -> refreshPopulateShipState());
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+            }).start();
+
+        } catch (Exception e) {
+            displayError("Error removing astronaut: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+
+    @FXML
+    private void handleQuit(ActionEvent event) {
+        showMainMenu();
+    }
+
+    private void refreshPopulateShipState() {
+        if (serverStub == null || currentGameName == null || currentNickname == null) {
+            return;
+        }
+
+        try {
+            GameStateSnapshot snapshot = serverStub.getGameSnapshot(currentGameName, currentNickname);
+            if (snapshot != null) {
+                Platform.runLater(() -> {
+                    currentSnapshot = snapshot;
+                    if (currentSnapshot.getPlayerShip() != null) {
+                        currentShipGrid = currentSnapshot.getPlayerShip().getShipGrid();
+                        displayPopulateShipGrid();
+                    }
+                    if (currentSnapshot.getPopulateShipStateSnapshot() != null) {
+                        displayRecentChanges();
+                        displayPlayerStatus();
+                    }
+                });
+            }
+        } catch (Exception e) {
+            displayError("Error refreshing PopulateShip state: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+
+    private void startPopulateShipAutoRefresh() {
+        if (populateShipRefreshTimer != null) {
+            populateShipRefreshTimer.cancel();
+        }
+        populateShipRefreshTimer = new Timer(true);
+        populateShipRefreshTimer.scheduleAtFixedRate(new java.util.TimerTask() {
+            @Override
+            public void run() {
+                if (!userIsInteracting) {
+                    refreshPopulateShipState();
+                }
+            }
+        }, 2000, 3500);
+    }
+
+    private void stopPopulateShipAutoRefresh() {
+        if (populateShipRefreshTimer != null) {
+            populateShipRefreshTimer.cancel();
+            populateShipRefreshTimer = null;
         }
     }
 }
