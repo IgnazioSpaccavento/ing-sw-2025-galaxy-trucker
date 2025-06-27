@@ -6,10 +6,29 @@
   <component name="ChangeListManager">
     <list default="true" id="223026be-a803-4eb5-ae1d-d327e9f9168e" name="Changes" comment="merge main into greta">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Main/ClientMain.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Main/ClientMain.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/States/CombatZone/ZoneThree/DefendCannonFireState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/States/CombatZone/ZoneThree/DefendCannonFireState.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/States/Smugglers/VictorySmugglersState.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/States/Smugglers/VictorySmugglersState.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/View/GUI/StarDustCardController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/View/GUI/StarDustCardController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Network/Client/ClientFactory.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Network/Client/ClientFactory.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Network/Client/ClientHandler.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Network/Client/ClientHandler.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Network/Client/DataConverter.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Network/Client/DataConverter.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Network/Client/RMIClient.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Network/Client/RMIClient.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Network/Client/SnapshotSynchronizer.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Network/Client/SnapshotSynchronizer.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Network/Client/TCPClient.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Network/Client/TCPClient.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Network/Client/VirtualView.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Network/Client/VirtualView.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Network/DTO/AdventureCardData.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Network/DTO/AdventureCardData.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Network/DTO/Component/BatteryComponentData.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Network/DTO/Component/BatteryComponentData.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Network/DTO/Component/CabineData.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Network/DTO/Component/CabineData.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Network/DTO/Component/CargoHoldData.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Network/DTO/Component/CargoHoldData.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Network/DTO/Component/ComponentData.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Network/DTO/Component/ComponentData.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Network/DTO/Component/ComponentDataFactory.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Network/DTO/Component/ComponentDataFactory.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Network/DTO/Component/DoubleCannonData.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Network/DTO/Component/DoubleCannonData.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Network/DTO/Component/DoubleEngineData.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Network/DTO/Component/DoubleEngineData.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Network/DTO/Component/EmptyData.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Network/DTO/Component/EmptyData.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Network/DTO/Component/NotPlacebleData.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Network/DTO/Component/NotPlacebleData.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Network/DTO/Component/ShieldData.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Network/DTO/Component/ShieldData.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Network/DTO/Component/SingleCannonData.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Network/DTO/Component/SingleCannonData.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Network/DTO/Component/SingleEngineData.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Network/DTO/Component/SingleEngineData.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Network/DTO/Component/StructuralModulesData.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Network/DTO/Component/StructuralModulesData.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/example/Network/DTO/Component/VitalSupportData.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/example/Network/DTO/Component/VitalSupportData.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/PopulateShipStateTUIView.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/org/example/View/TUI/stateviews/PopulateShipStateTUIView.class" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -41,12 +60,12 @@
     &quot;assignee&quot;: &quot;Alesselva&quot;
   }
 }</component>
-  <component name="GithubPullRequestsUISettings">{
-  &quot;selectedUrlAndAccountId&quot;: {
-    &quot;url&quot;: &quot;https://github.com/IgnazioSpaccavento/ing-sw-2025-spaccavento-selva-severi-shin.git&quot;,
-    &quot;accountId&quot;: &quot;4e78b8fa-e31f-4598-953d-46405ce881ee&quot;
+  <component name="GithubPullRequestsUISettings"><![CDATA[{
+  "selectedUrlAndAccountId": {
+    "url": "https://github.com/IgnazioSpaccavento/ing-sw-2025-spaccavento-selva-severi-shin.git",
+    "accountId": "3cc4afec-8ebc-4bf2-980f-36108477634e"
   }
-}</component>
+}]]></component>
   <component name="HighlightingSettingsPerFile">
     <setting file="file://$PROJECT_DIR$/src/main/java/org/example/View/GUI/GUIController.java" root0="SKIP_HIGHLIGHTING" />
   </component>
@@ -250,7 +269,7 @@
       <recent name="org.example.EnumerationType" />
     </key>
   </component>
-  <component name="RunManager" selected="Application.Client Main">
+  <component name="RunManager" selected="Application.Server Main">
     <configuration name="Client Main" type="Application" factoryName="Application" singleton="false">
       <option name="MAIN_CLASS_NAME" value="org.example.Main.ClientMain" />
       <module name="untitled" />
@@ -362,8 +381,8 @@
   <component name="SharedIndexes">
     <attachedChunks>
       <set>
-        <option value="bundled-jdk-9823dce3aa75-a94e463ab2e7-intellij.indexing.shared.core-IU-243.25659.39" />
-        <option value="bundled-js-predefined-d6986cc7102b-1632447f56bf-JavaScript-IU-243.25659.39" />
+        <option value="bundled-jdk-9823dce3aa75-125ca727e0f0-intellij.indexing.shared.core-IU-243.24978.46" />
+        <option value="bundled-js-predefined-d6986cc7102b-76f8388c3a79-JavaScript-IU-243.24978.46" />
       </set>
     </attachedChunks>
   </component>
@@ -467,6 +486,7 @@
       <workItem from="1750805703766" duration="6496000" />
       <workItem from="1750847121492" duration="1059000" />
       <workItem from="1750863677228" duration="2248000" />
+      <workItem from="1750994201656" duration="799000" />
     </task>
     <task id="LOCAL-00001" summary="merge main into greta">
       <option name="closed" value="true" />

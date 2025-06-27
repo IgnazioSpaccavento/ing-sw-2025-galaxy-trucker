@@ -63,6 +63,11 @@ public class TCPClient {
         }
     }
 
+    /**
+     * Logs a message with a timestamp to the log writer if it is available.
+     *
+     * @param message The message to be logged.
+     */
     private void log(String message) {
         if (logWriter != null) {
             logWriter.println(System.currentTimeMillis() + " - " + message);
@@ -70,6 +75,20 @@ public class TCPClient {
         }
     }
 
+    /**
+     * Starts communication with the server and handles user interactions in a loop.
+     *
+     * The method performs the following actions:
+     * - Establishes a connection to the server and maintains an active communication thread for receiving server messages.
+     * - Processes incoming server messages by delegating handling to specific methods.
+     * - Listens for user input via the UI in a loop and sends the input to the server.
+     * - Handles user-initiated disconnection commands and cleans up resources upon termination.
+     *
+     * Throws an IOException if an I/O error occurs during communication with the server.
+     *
+     * Thread-safety is managed with a message lock to ensure that messages are not processed
+     * concurrently while being transmitted or received.
+     */
     public void run() throws IOException {
         isConnected = true;
 
@@ -115,6 +134,13 @@ public class TCPClient {
         cleanup();
     }
 
+    /**
+     * Handles various messages received from the server and processes them based on their type.
+     * The method parses the incoming message and performs the appropriate action, including updates
+     * to the game state, user interface, or responding to server commands.
+     *
+     * @param message the string message received from the server to be processed
+     */
     private void handleServerMessage(String message) {
         try {
             log("TCPClient: Received message: " + message.substring(0, Math.min(message.length(), 100)) + "...");
@@ -204,6 +230,15 @@ public class TCPClient {
         }
     }
 
+    /**
+     * Processes the provided player data to associate a player with the game and update
+     * the user interface and internal game state accordingly. The method parses the player data,
+     * creates a new player entity, updates the local game context, and enforces UI updates.
+     * It also handles delayed snapshot requests and applies any pending game states.
+     *
+     * @param playerData The data string containing a player's information in a comma-separated
+     *                   format (nickname, color, level).
+     */
     private void handlePlayerAssociation(String playerData) {
         try {
             String[] parts = playerData.split(",");
@@ -282,6 +317,13 @@ public class TCPClient {
         }
     }
 
+    /**
+     * Sets up the game context for a new game session, including initializing the game state,
+     * associating the player with the game, and preparing the user interface for interaction.
+     * If a pending game state is available, it will be applied after the setup process completes.
+     *
+     * @param gameNameFromMessage The name of the game to be configured, typically received as a message.
+     */
     private void setupGameContext(String gameNameFromMessage) {
         try {
             this.gameName = gameNameFromMessage;
@@ -350,6 +392,17 @@ public class TCPClient {
         }
     }
 
+    /**
+     * Forces an update of the TUI (Text-based User Interface) using the current local snapshot of the game state.
+     * This method checks the compatibility of the current UI with a TUIController and ensures that the necessary game data
+     * and player information are available before proceeding.
+     *
+     * If the conditions are met, a new instance of GameStateSnapshot is created, populated with the current state of the
+     * game and the player's information, and then passed to the TUIController for updating. Afterward, the TUIController
+     * is instructed to perform a forced update, and the game view is refreshed to reflect the latest changes.
+     *
+     * In case of any errors during the process, an error message is displayed via the UI.
+     */
     private void forceTUIUpdateWithLocalSnapshot() {
         try {
             if (ui instanceof TUIController && localGame != null && associatedPlayer != null) {
@@ -370,6 +423,12 @@ public class TCPClient {
         }
     }
 
+    /**
+     * Handles the game snapshot by parsing the received snapshot data
+     * and applying it to update the game state and user interface.
+     *
+     * @param snapshotData the JSON-formatted string containing the game state snapshot
+     */
     private void handleGameSnapshot(String snapshotData) {
         try {
             log("TCPClient: Received game snapshot");
@@ -379,6 +438,18 @@ public class TCPClient {
         }
     }
 
+    /**
+     * Parses a JSON string representing a game state snapshot and applies it to the local game context.
+     * This method updates various properties of the local game including its level, number of players,
+     * state, and associated player, as well as processes player-related information found in the snapshot.
+     *
+     * Additionally, if the user interface is of type TUIController, it updates the snapshot details
+     * and refreshes the view with the newly obtained game context.
+     *
+     * @param json the JSON string representing the game state snapshot to parse and apply.
+     *        It must be a valid JSON format containing keys such as "level", "numPlayers",
+     *        "stateName", and other player-related details.
+     */
     private void parseAndApplySnapshot(String json) {
         try {
             log("TCPClient: parseAndApplySnapshot called with JSON length: " + json.length());
@@ -441,6 +512,18 @@ public class TCPClient {
         }
     }
 
+    /**
+     * Extracts the value associated with the specified key from a JSON-like string.
+     *
+     * The method searches for the specified key in the JSON string, identifies
+     * the starting and ending positions of the value, and extracts the substring
+     * corresponding to the value. It supports extraction of nested objects, arrays,
+     * or plain values associated with the given key.
+     *
+     * @param json the JSON string from which the value is to be extracted
+     * @param key the key whose associated value needs to be extracted
+     * @return the extracted value as a string, or null if the key is not found
+     */
     private String extractJsonValue(String json, String key) {
         String searchKey = "\"" + key + "\":";
         int startIndex = json.indexOf(searchKey);
@@ -475,6 +558,13 @@ public class TCPClient {
         return json.substring(startIndex, endIndex).trim();
     }
 
+    /**
+     * Parses a JSON string to extract and add information about other players to the local game state.
+     * This method extracts the "otherPlayers" JSON array, iterates through each player object within it,
+     * and processes each player by invoking the addPlayerFromJson method.
+     *
+     * @param json the JSON string containing the "otherPlayers" array and other game-related data
+     */
     private void addOtherPlayersFromJson(String json) {
         try {
             String otherPlayersStr = extractJsonValue(json, "otherPlayers");
@@ -518,6 +608,13 @@ public class TCPClient {
         }
     }
 
+    /**
+     * Extracts player information from a JSON string and adds the player to the local game
+     * if they do not already exist.
+     *
+     * @param playerJson the JSON string containing player information, including the fields "nickname" and "color".
+     *                   If the required fields are missing or invalid, the method logs the issue and does not add the player.
+     */
     private void addPlayerFromJson(String playerJson) {
         try {
             String nickname = extractJsonValue(playerJson, "nickname");
@@ -551,6 +648,15 @@ public class TCPClient {
         }
     }
 
+    /**
+     * Sends a request to the game server to obtain the current game snapshot.
+     *
+     * The method checks if a connection to the server exists and if the output stream
+     * is initialized. If these conditions are met, it sends a predefined request
+     * ("REQUEST_SNAPSHOT") to the server to retrieve the game state.
+     *
+     * In case any error occurs during this process, it logs an error message.
+     */
     private void requestGameSnapshot() {
         try {
             if (isConnected && out != null) {
@@ -563,6 +669,15 @@ public class TCPClient {
         }
     }
 
+    /**
+     * Determines the {@link Color} object corresponding to a given string representation of a color.
+     * If the input string is null, empty, or does not match known color strings, it defaults to {@link Color#BLACK}.
+     *
+     * @param colorStr the string representation of the color, which can be null, empty,
+     *                 or match known color strings such as "red", "green", "blue", etc.
+     * @return the {@link Color} object that corresponds to the given string, or
+     *         {@link Color#BLACK} if the input is invalid or not recognized.
+     */
     private Color getColorFromString(String colorStr) {
         if (colorStr == null || colorStr.trim().isEmpty()) {
             return Color.BLACK;
@@ -579,6 +694,17 @@ public class TCPClient {
         };
     }
 
+    /**
+     * Updates the local game state based on the provided state name. Configures the game level,
+     * number of players, and updates the game state in the local game instance, displaying
+     * appropriate messages to the user interface. The method handles different states such as
+     * "Waiting for Players" or "Draw Card" by creating mock game state objects.
+     *
+     * @param stateName the name of the state to transition the local game into. This determines
+     *                  the behavior and messages displayed for the given state. If the state name
+     *                  is not recognized, the system defaults to using a generic state with the
+     *                  given state name.
+     */
     private void updateLocalGameState(String stateName) {
         try {
             if (localGame != null) {
@@ -625,6 +751,19 @@ public class TCPClient {
             ui.displayError("Error in updateLocalGameState: " + e.getMessage());
         }
     }
+    /**
+     * Performs cleanup operations for the TCPClient instance, releasing resources
+     * and ensuring that the connection is properly closed.
+     *
+     * This method executes the following tasks:
+     * - Sets the connection status to disconnected.
+     * - Closes the socket if it is open.
+     * - Closes input and output streams associated with the socket.
+     * - Closes the log writer if it is initialized.
+     * - If the associated UI controller is an instance of TUIController, invokes its cleanup method.
+     * - Handles any exceptions that occur during cleanup and logs an error message.
+     * - Displays a disconnection message to the user via the UI component.
+     */
     private void cleanup() {
         try {
             isConnected = false;
@@ -650,6 +789,15 @@ public class TCPClient {
         ui.displayMessage("Disconnected from server. Goodbye!");
     }
 
+    /**
+     * Creates a GameStateSnapshot object from a JSON string representing the game state.
+     *
+     * @param json the JSON string containing the game state data. It should include relevant keys
+     *             such as "level", "numPlayers", "stateName", "playerNickname", "playerShip",
+     *             and other game-specific attributes.
+     * @return a GameStateSnapshot object containing the parsed and structured game state data.
+     *         Returns null if an error occurs while parsing the JSON or creating the snapshot.
+     */
     private GameStateSnapshot createGameStateSnapshotFromJson(String json) {
         try {
             GameStateSnapshot snapshot = new GameStateSnapshot();
@@ -778,6 +926,18 @@ public class TCPClient {
         }
     }
 
+    /**
+     * Parses a string representation of uncovered components and converts it into a list of
+     * ComponentData objects. The input string is expected to contain a JSON-like array format
+     * where each object contains the identifier and type of the component.
+     *
+     * @param uncoveredComponentsStr the string representation of uncovered components to parse.
+     *                                It should be a JSON-like array string, with each object
+     *                                representing a component's type and ID.
+     *
+     * @return a list of {@code ComponentData} objects parsed from the input string. If the input
+     *         is empty, malformed, or contains invalid data, an empty list will be returned.
+     */
     private List<ComponentData> parseUncoveredComponents(String uncoveredComponentsStr) {
         List<ComponentData> uncoveredComponents = new ArrayList<>();
 
@@ -835,6 +995,11 @@ public class TCPClient {
         return uncoveredComponents;
     }
 
+    /**
+     * Handles the game state change by updating the local game state, requesting necessary updates, and notifying the user interface.
+     *
+     * @param newStateName The name of the new game state to handle.
+     */
     private void handleGameStateChange(String newStateName) {
         try {
             log("TCPClient: Received GAME_STATE: " + newStateName);
@@ -875,6 +1040,13 @@ public class TCPClient {
         }
     }
 
+    /**
+     * Handles a player action message received from the server. Parses the provided action data to
+     * determine the type of player action and performs the appropriate updates to the game state or UI.
+     *
+     * @param actionData The data string representing the player action. This typically includes the
+     *                   player's nickname, the action type, and optional action details, separated by '|'.
+     */
     private void handlePlayerActionMessage(String actionData) {
         try {
             log("TCPClient: handlePlayerActionMessage called with: " + actionData);
@@ -970,6 +1142,14 @@ public class TCPClient {
         }
     }
 
+    /**
+     * Handles a ship update event for the specified player and updates the user interface accordingly.
+     * If the update is related to the associated player, a personalized message is displayed.
+     * If the user interface is an instance of TUIController, it performs an immediate update.
+     * A game snapshot request is also made after processing the ship update.
+     *
+     * @param playerNick the nickname of the player whose ship has been updated
+     */
     private void handleShipUpdate(String playerNick) {
         try {
             log("TCPClient: handleShipUpdate called for player: " + playerNick);
@@ -996,6 +1176,17 @@ public class TCPClient {
         }
     }
 
+    /**
+     * Handles the update process for game components, ensuring the UI is refreshed and a game snapshot
+     * is requested. This method is specifically designed to accommodate the Text User Interface (TUI)
+     * when applicable.
+     *
+     * The method logs the update process at various stages and attempts to provide user feedback using
+     * the associated UI controller. If the UI controller is an instance of TUIController, additional
+     * update and refresh operations are performed to ensure the appropriate state is displayed.
+     *
+     * In the event of an error during the update process, an error message is displayed to the user.
+     */
     private void handleComponentsUpdate() {
         try {
             log("TCPClient: handleComponentsUpdate called");
@@ -1018,6 +1209,13 @@ public class TCPClient {
     }
 
    
+    /**
+     * Determines whether a specific action requires a forced synchronization
+     * based on predefined conditions.
+     *
+     * @param action the action string to check
+     * @return true if the action matches specific predefined conditions for synchronization, false otherwise
+     */
     private boolean shouldForceSyncForAction(String action) {
         return action != null && (
                 action.contains("takeComponent") ||
@@ -1031,6 +1229,17 @@ public class TCPClient {
         );
     }
 
+    /**
+     * Handles the process of refreshing the user interface view.
+     *
+     * This method attempts to refresh the view by invoking specific behaviors on the
+     * `ui` object to update the display. If the `ui` instance is of type `TUIController`,
+     * it triggers a forced update and refresh of the view. Any exceptions encountered
+     * during this process are caught and reported to the user through an error message.
+     *
+     * The method ensures proper messaging is displayed to indicate the refresh progress
+     * and alerts the user in case of errors.
+     */
     private void handleRefreshView() {
         try {
             ui.displayMessage("Refreshing view...");
@@ -1045,6 +1254,14 @@ public class TCPClient {
         }
     }
 
+    /**
+     * Forces a complete update of the game state, ensuring all components are refreshed
+     * and synchronized. This method logs the process, requests a game snapshot for updating
+     * the game state, and handles UI updates depending on the type of UI controller in use.
+     * If the UI controller is an instance of {@code TUIController}, it performs specific
+     * updates and refreshes the game view. Any exceptions encountered during the update
+     * process are caught and logged.
+     */
     private void forceCompleteGameUpdate() {
         try {
             log("TCPClient: Forcing complete game update");
@@ -1066,12 +1283,28 @@ public class TCPClient {
         }
     }
 
+    /**
+     * Immediately performs a synchronization of the game's current state with the user interface.
+     *
+     * This method ensures that the necessary conditions for synchronization are met
+     * and then triggers an update of the user interface. It checks if the current game name,
+     * the associated player, and the local game instance are all valid before proceeding.
+     *
+     * @throws Exception if an error occurs during synchronization
+     */
     private void performImmediateSync() throws Exception {
         if (gameName != null && associatedPlayer != null && localGame != null) {
             updateUIView();
         }
     }
 
+    /**
+     * Updates the user interface view. This method checks if the
+     * current UI instance is of type {@code TUIController} and,
+     * if so, forces an update specifically for that type.
+     * It then performs a general update of the game view for
+     * the current UI.
+     */
     private void updateUIView() {
         if (ui instanceof TUIController) {
             TUIController tuiController = (TUIController) ui;
@@ -1080,6 +1313,14 @@ public class TCPClient {
         ui.updateGameView();
     }
 
+    /**
+     * Updates the local game instance using the provided JSON data. This method ensures
+     * that the associated player is included in the local game and incorporates other players
+     * from the JSON data into the local game.
+     *
+     * @param json A string containing JSON data representing other players and necessary
+     *             details to update the local game instance.
+     */
     private void updateLocalGameFromJson(String json) {
         try {
             log("TCPClient: Updating localGame from JSON");
