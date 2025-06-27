@@ -76,6 +76,11 @@ public class OpenSpaceCardController {
     /** Current game state snapshot */
     private GameStateSnapshot currentSnapshot;
 
+    private int selectedDoubleEngineRow = -1;
+    private int selectedDoubleEngineCol = -1;
+    private int selectedBatteryRow = -1;
+    private int selectedBatteryCol = -1;
+
     /**
      * Sets the main GUI controller reference.
      *
@@ -166,12 +171,55 @@ public class OpenSpaceCardController {
      */
     private void updatePlayerShip() {
         if (playerShipGrid == null || player == null) return;
-        
         playerShipGrid.getChildren().clear();
-        
         ComponentData[][] shipGrid = currentSnapshot.getPlayerShipData().getShipGrid();
         if (shipGrid != null) {
-            displayShipGrid(playerShipGrid, shipGrid, playerColor);
+            for (int row = 0; row < shipGrid.length; row++) {
+                for (int col = 0; col < shipGrid[row].length; col++) {
+                    ComponentData comp = shipGrid[row][col];
+                    if (comp != null && comp.getId() >= 0) {
+                        javafx.scene.Node node = ComponentImageManager.getImageForComponent(comp, 30, 30);
+                        if (node != null) {
+                            if ("DoubleEngine".equals(comp.getType())) {
+                                node.setStyle("-fx-border-color: #00ff00; -fx-border-width: 2;");
+                                final int r = row, c = col;
+                                node.setOnMouseClicked(e -> {
+                                    selectedDoubleEngineRow = r;
+                                    selectedDoubleEngineCol = c;
+                                    sendChooseDoubleEngineToServer(r, c);
+                                });
+                            } else if ("BatteryComponent".equals(comp.getType())) {
+                                node.setStyle("-fx-border-color: #00bfff; -fx-border-width: 2;");
+                                final int r = row, c = col;
+                                node.setOnMouseClicked(e -> {
+                                    selectedBatteryRow = r;
+                                    selectedBatteryCol = c;
+                                    sendChooseBatteryToServer(r, c);
+                                });
+                            }
+                            playerShipGrid.add(node, col, row);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private void sendChooseDoubleEngineToServer(int row, int col) {
+        if (serverStub == null || currentGameName == null || player == null) return;
+        try {
+            serverStub.chooseDoubleEngine(currentGameName, player.getNickname(), row, col);
+        } catch (Exception e) {
+            System.err.println("Error choosing double engine: " + e.getMessage());
+        }
+    }
+
+    private void sendChooseBatteryToServer(int row, int col) {
+        if (serverStub == null || currentGameName == null || player == null) return;
+        try {
+            serverStub.chooseBattery(currentGameName, player.getNickname(), row, col);
+        } catch (Exception e) {
+            System.err.println("Error choosing battery: " + e.getMessage());
         }
     }
 
