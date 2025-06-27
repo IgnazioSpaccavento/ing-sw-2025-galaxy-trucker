@@ -10,7 +10,6 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 import org.example.Components.BatteryComponent;
-import org.example.Components.Cabine;
 import org.example.Components.CargoHold;
 import org.example.Components.Component;
 import org.example.Components.Shield;
@@ -171,44 +170,13 @@ public class ShipTUIView implements PropertyChangeListener {
 
         Component[][] matrix = ship.getShipMatrix();
 
-        
+        // Cabins: mostra solo il numero totale di astronauti e alieni
         sb.append("  🛸 Cabins:\n");
-        boolean hasCabins = false;
-        for (int i = 0; i < matrix.length; i++) {
-            for (int j = 0; j < matrix[i].length; j++) {
-                if (matrix[i][j] instanceof Cabine) {
-                    hasCabins = true;
-                    Cabine cabin = (Cabine) matrix[i][j];
-                    
-                    
-                    Point pos = new Point(i, j);
-                    CabineData pendingCabin = null;
-                    if (pendingChanges != null) {
-                        pendingCabin = pendingChanges.get(pos);
-                    }
-                    
-                    if (pendingCabin != null) {
-                        
-                        sb.append(String.format("    - Pos(%d,%d): ", i, j));
-                        if (pendingCabin.isHasBrownAlien()) {
-                            sb.append("🟤x1");
-                        } else if (pendingCabin.isHasPurpleAlien()) {
-                            sb.append("🟣x1");
-                        } else {
-                            sb.append(String.format("🧑x%d", pendingCabin.getNumAstronauts()));
-                        }
-                        sb.append(" [🔄 PENDING]");
-                    } else {
-                        
-                        sb.append(String.format("    - Pos(%d,%d): 🧑x%d", i, j, cabin.getNumAstronauts()));
-                        if (cabin.hasBrownAlien()) sb.append(", 🟤x1");
-                        if (cabin.hasPurpleAlien()) sb.append(", 🟣x1");
-                    }
-                    sb.append("\n");
-                }
-            }
-        }
-        if (!hasCabins) {
+        int totalAstronauts = ship.getNumAstronaut();
+
+        if (totalAstronauts > 0) {
+            sb.append(String.format("    - 👨‍🚀 Astronauts: %d\n", totalAstronauts));
+        } else {
             sb.append("    - None\n");
         }
 

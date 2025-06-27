@@ -183,7 +183,7 @@ public class LandPlanetTUIView implements StateTUIView {
         Map<Player, Integer> choices = gameSnapshot.getChoices();
         if (choices.isEmpty()) return;
 
-        buffer.writeString(startX, startY++, "🌍 PLANET CHOICES:", TUIRenderer.COLOR_BRIGHT_PURPLE);
+        buffer.writeString(startX + 30, startY++, "🌍 PLANET CHOICES:", TUIRenderer.COLOR_BRIGHT_PURPLE);
 
         
         Map<Integer, String> planetAssignments = new HashMap<>();
