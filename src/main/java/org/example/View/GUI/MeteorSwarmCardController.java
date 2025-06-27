@@ -167,15 +167,12 @@ public class MeteorSwarmCardController {
     private void updateButtonStates() {
         if (currentSnapshot == null) return;
 
-        // Determine current phase based on game state
         String stateName = currentSnapshot.getStateName();
         boolean isSmallMeteor = stateName != null && stateName.contains("Small");
         boolean isBigMeteor = stateName != null && stateName.contains("Big");
-        
-        // Check if dice needs to be thrown
+
         boolean needsDiceThrow = currentSnapshot.getNeedsDiceThrow();
-        
-        // Check if player can use shield
+
         List<Integer> canUseShield = currentSnapshot.getCanUseShield();
         boolean playerCanUseShield = false;
         if (canUseShield != null && currentSnapshot.getRanking() != null) {
@@ -187,7 +184,6 @@ public class MeteorSwarmCardController {
             }
         }
 
-        // Check if player needs to choose ship part
         List<Boolean> chooseShipPart = currentSnapshot.getListChooseShipPart();
         boolean playerNeedsToChoosePart = false;
         if (chooseShipPart != null && currentSnapshot.getRanking() != null) {
@@ -199,9 +195,7 @@ public class MeteorSwarmCardController {
             }
         }
 
-        // Update button states
         if (needsDiceThrow) {
-            // First player needs to throw dice
             boolean isFirstPlayer = currentSnapshot.getRanking() != null && 
                                   !currentSnapshot.getRanking().isEmpty() && 
                                   currentSnapshot.getRanking().get(0).getKey().getNickname().equals(player.getNickname());
@@ -209,17 +203,14 @@ public class MeteorSwarmCardController {
             passButton.setDisable(true);
             activateButton.setDisable(true);
         } else if (playerNeedsToChoosePart) {
-            // Player needs to choose ship part
             readyButton.setDisable(true);
             passButton.setDisable(true);
             activateButton.setDisable(true);
         } else if (playerCanUseShield) {
-            // Player can use shield
             readyButton.setDisable(true);
             passButton.setDisable(false);
             activateButton.setDisable(false);
         } else {
-            // Player is done or waiting
             readyButton.setDisable(false);
             passButton.setDisable(true);
             activateButton.setDisable(true);
@@ -244,21 +235,18 @@ public class MeteorSwarmCardController {
         } else {
             message.append("☄️ METEOR SWARM ☄️\n");
         }
-        
-        // Show meteor direction
+
         int direction = currentSnapshot.getCurrentCannonFireDirection();
         String directionText = getDirectionText(direction);
         message.append("Approaching: ").append(directionText).append("\n");
-        
-        // Check if dice needs to be thrown
+
         if (currentSnapshot.getNeedsDiceThrow()) {
             String firstPlayerNickname = currentSnapshot.getRanking().get(0).getKey().getNickname();
             message.append("🎲 ").append(firstPlayerNickname).append(" needs to throw the dice...");
         } else {
             int diceResult = currentSnapshot.getDices();
             message.append("Dice result: ").append(diceResult).append("\n\n");
-            
-            // Show player status
+
             List<Integer> canUseShield = currentSnapshot.getCanUseShield();
             List<Boolean> chooseShipPart = currentSnapshot.getListChooseShipPart();
             
@@ -358,8 +346,6 @@ public class MeteorSwarmCardController {
         }
 
         try {
-            // For now, we'll activate at position (7,7) - the central cabin
-            // In a full implementation, you'd want to let the user select the position
             System.out.println("[SERVER] Sending activate request for player: " + player.getNickname());
             serverStub.createNewRequest(currentGameName, new ActivateRequest(player.getNickname(), 7, 7));
         } catch (Exception e) {

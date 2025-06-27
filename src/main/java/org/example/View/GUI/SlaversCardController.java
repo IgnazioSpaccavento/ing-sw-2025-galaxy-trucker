@@ -40,7 +40,6 @@ public class SlaversCardController {
     
     @FXML private Label messageLabel;
 
-    // Context variables
     private GUIController mainController;
     private VirtualServer serverStub;
     private String currentGameName;
@@ -53,7 +52,6 @@ public class SlaversCardController {
     private Player player;
     private GameStateSnapshot currentSnapshot;
 
-    // State management
     private enum SlaversPhase {
         NONE, CHOOSE_ATTACK, DECLARE_CANNON, DEFEAT, VICTORY
     }
@@ -64,7 +62,6 @@ public class SlaversCardController {
     private boolean batterySelectionMode = false;
     private Point pendingDoubleCannon = null;
 
-    // Component rotation tracking
     private final java.util.Map<Integer, Integer> componentRotations = new java.util.HashMap<>();
 
     public void setMainController(GUIController controller) {
@@ -169,8 +166,6 @@ public class SlaversCardController {
         try {
             if (serverStub != null && currentGameName != null && player != null) {
                 System.out.println("Would send action to server: " + action);
-                // Here you would implement the actual server communication
-                // For now, just refresh the state
                 refreshSlaversState();
             }
         } catch (Exception e) {
@@ -190,7 +185,6 @@ public class SlaversCardController {
     }
 
     private void refreshSlaversState() {
-        // This would typically fetch the latest state from the server
         if (currentSnapshot != null) {
             updateSlaversCardView();
         }
@@ -264,7 +258,6 @@ public class SlaversCardController {
                             cell.getChildren().add(componentNode);
                         }
 
-                        // Handle cannon selection highlighting
                         if ("SingleCannon".equals(comp.getType()) || "DoubleCannon".equals(comp.getType())) {
                             Point p = new Point(rowFinal, colFinal);
                             if (selectedCannons.contains(p)) {
@@ -275,7 +268,6 @@ public class SlaversCardController {
                             }
                         }
 
-                        // Handle battery selection highlighting
                         if ("BatteryComponent".equals(comp.getType()) && batterySelectionMode) {
                             cell.setOnMouseClicked(e -> handleBatterySelection(rowFinal, colFinal));
                             cell.setStyle("-fx-border-color: #00ffff; -fx-border-width: 2;");

@@ -161,7 +161,6 @@ public class EpidemicCardController {
     }
 
     private void updateButtonStates() {
-        // For Epidemic, only the ready button is available
         readyButton.setDisable(false);
         quitButton.setDisable(false);
     }
@@ -181,8 +180,7 @@ public class EpidemicCardController {
         } else {
             message.append("⚠️ EPIDEMIC ACTIVE: Assess damage!\n");
             message.append("Use 'ready' when finished reviewing");
-            
-            // Show player status
+
             if (readyPlayers != null && currentSnapshot.getRanking() != null) {
                 int totalPlayers = currentSnapshot.getRanking().size();
                 message.append(String.format("\n\n👥 Ready: %d/%d players", readyPlayers.size(), totalPlayers));
