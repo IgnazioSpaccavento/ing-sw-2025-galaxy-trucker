@@ -8,8 +8,21 @@ import org.example.Components.NotPlaceble;
 import static org.example.EnumerationType.ConnectionType.SMOOTH;
 import static org.example.EnumerationType.ConnectionType.UNIVERSAL;
 
-
+/**
+ * Represents the first ship type in the Galaxy Trucker game.
+ *
+ * This ship has a specific layout with not placeable areas around the edges
+ * and a central cabin. It extends the abstract Ship class and implements
+ * Serializable for network transmission.
+ *
+ * @author Galaxy Trucker Development Team
+ * @version 1.0
+ */
 public class ShipOne extends Ship implements Serializable {
+    /**
+     * Constructs a new ShipOne with its predefined layout.
+     * Sets up not placeable areas around the edges and places a central cabin.
+     */
     public ShipOne(){
         super();
         // Outside:

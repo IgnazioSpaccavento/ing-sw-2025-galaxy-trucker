@@ -1,6 +1,7 @@
 package org.example.View.TUI.AdventureCardViews;
 
 import java.awt.Color;
+import java.util.List;
 import java.util.Map;
 
 import org.example.AdventureCard.AdventureCard;
@@ -90,14 +91,14 @@ public class PlanetsTUIView extends AdventureCardTUIView {
         
         Integer lostDays = cardData.getLostDays();
         Integer numPlanets = cardData.getIntProperty("numPlanets");
-        java.util.List<java.util.Map<Color, Integer>> cargoPlanet = cardData.getCargoPlanet();
+        List<Map<Color, Integer>> cargoPlanet = cardData.getCargoPlanet();
 
         
         if (cargoPlanet != null && !cargoPlanet.isEmpty()) {
             for (int i = 0; i < cargoPlanet.size(); i++) {
-                java.util.Map<Color, Integer> planetCargo = cargoPlanet.get(i);
+                Map<Color, Integer> planetCargo = cargoPlanet.get(i);
 
-                sb.append(createContentLine("  Planet " + (i + 1) + " :"));
+                sb.append(createContentLine("  Planet " + (i) + " :"));
 
                 
                 StringBuilder cargoLine = new StringBuilder("    ");

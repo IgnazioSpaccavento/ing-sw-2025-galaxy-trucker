@@ -1,9 +1,10 @@
 package org.example.View.TUI;
 
-import org.example.Network.DTO.GameStateSnapshot;
-import org.example.Network.DTO.PlayerShipData;
 import java.util.HashMap;
 import java.util.Map;
+
+import org.example.Network.DTO.GameStateSnapshot;
+import org.example.Network.DTO.PlayerShipData;
 
 /**
  * Classe dedicata alla visualizzazione del game board circolare nell'interfaccia TUI
@@ -165,23 +166,18 @@ public class CircularGameBoardTUIView {
         }
 
         for (PlayerShipData playerData : allPlayersData.values()) {
-            
             int position = rankingPositions.getOrDefault(playerData.getPlayerNickname(), playerData.getPosition());
             
-            if (position != 0 && position != -1) { 
-                
-                int visualPos = Math.abs(position);
-                int cellIndex = (visualPos - 1) % boardCells;
-                if (cellIndex < 0) cellIndex += boardCells; 
-                double angle = (-2 * Math.PI * cellIndex) / boardCells - Math.PI / 2; 
-                int cellX = centerX + (int) (radius * Math.cos(angle));
-                int cellY = centerY + (int) (radius * Math.sin(angle) * 0.5);
-                
-                
-                if (isWithinBounds(cellX, cellY, boardStartX, boardStartY, boardSize)) {
-                    String playerColor = getPlayerTUIColor(playerData.getPlayerColor());
-                    buffer.writeString(cellX, cellY, "●", playerColor);
-                }
+            int visualPos = Math.abs(position);
+            int cellIndex = (visualPos) % boardCells;
+            if (cellIndex < 0) cellIndex += boardCells; 
+            double angle = (-2 * Math.PI * cellIndex) / boardCells - Math.PI / 2; 
+            int cellX = centerX + (int) (radius * Math.cos(angle));
+            int cellY = centerY + (int) (radius * Math.sin(angle) * 0.5);
+            
+            if (isWithinBounds(cellX, cellY, boardStartX, boardStartY, boardSize)) {
+                String playerColor = getPlayerTUIColor(playerData.getPlayerColor());
+                buffer.writeString(cellX, cellY, "●", playerColor);
             }
         }
     }

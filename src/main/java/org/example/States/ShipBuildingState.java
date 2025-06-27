@@ -27,6 +27,7 @@ import org.example.Game;
 import org.example.GameState;
 import org.example.Network.DTO.AdventureCardData;
 import org.example.Network.DTO.AdventureCardDataFactory;
+import org.example.Network.DTO.Component.CabineData;
 import org.example.Network.DTO.Component.ComponentData;
 import org.example.Network.DTO.Component.ComponentDataFactory;
 import org.example.Network.DTO.GameStateSnapshot;
@@ -41,7 +42,7 @@ import org.json.simple.parser.ParseException;
  * by placing components on a grid. This is a complex state that manages component
  * placement, ship validation, timing (for level 2), deck viewing, and ship part
  * selection when ships become disconnected.
- * 
+ *
  * <p>In this state, players can:</p>
  * <ul>
  *   <li>Take components from the shared component stack</li>
@@ -57,7 +58,7 @@ import org.json.simple.parser.ParseException;
  *   <li>Finish ship construction and claim positions (level 2)</li>
  *   <li>Confirm readiness to proceed (level 1)</li>
  * </ul>
- * 
+ *
  * <p>The state manages:</p>
  * <ul>
  *   <li>Component placement validation and connection checking</li>
@@ -70,49 +71,49 @@ import org.json.simple.parser.ParseException;
  * </ul>
  */
 public class ShipBuildingState extends GameState {
-    
+
     /** Stack containing all available components for ship building */
     private final Stack<Component> allTheComponents;
-    
+
     /** Small adventure card decks for players to view */
     private final List<List<AdventureCard>> smallDecks;
-    
+
     /** Components that have been left uncovered by players */
     private final List<Component> uncoveredComponents;
-    
+
     /** Initial ranking based on ship completion order (level 2) */
     private final List<MutablePair<Player, Integer>> initialRanking;
-    
+
     /** Scheduler for managing timers in level 2 */
     private final ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(1);
-    
+
     /** Flag indicating if the second timer has finished */
     private boolean secondTimerFinished = false;
-    
+
     /** Flag indicating if the third timer has started */
     private boolean thirdTimerStarted = false;
-    
+
     /** Flag indicating if ready has been called (for timer management) */
     private boolean readyCalled = false;
-    
+
     /** Flag indicating if the game has timed out */
     private boolean timeOut = false;
-    
+
     /** Flag indicating if a component is booked */
     private boolean book = false;
-    
+
     /** List tracking which players are in removal mode (level 1) */
     private final List<Boolean> removeMoment;
-    
+
     /** Counter for ready players */
     private int readyPlayer;
 
     /** Maps deck indices to the players currently viewing them */
     private final Map<Integer, String> deckOwners = new HashMap<>();
-    
+
     /** Maps player names to the deck index they are currently viewing */
     private final Map<String, Integer> playerViewingDeck = new HashMap<>();
-    
+
     /** Maps player names to their current deck view */
     private final Map<String, List<AdventureCard>> playerDeckView = new HashMap<>();
 
@@ -121,26 +122,26 @@ public class ShipBuildingState extends GameState {
 
     /** Start time of the first timer */
     private long firstTimerStartTime = 0;
-    
+
     /** Start time of the second timer */
     private long secondTimerStartTime = 0;
-    
+
     /** Start time of the third timer */
     private long thirdTimerStartTime = 0;
-    
+
     /** Duration of each timer in seconds */
     private static final long TIMER_DURATION_SECONDS = 90;
 
     /** Maps player names to their ship parts when ships become disconnected */
     private final Map<String, List<List<Point>>> playerShipParts = new HashMap<>();
-    
+
     /** Maps player names to whether they need to choose a ship part */
     private final Map<String, Boolean> playerChooseShipPart = new HashMap<>();
 
     /**
      * Constructs a new ShipBuildingState for the specified game.
      * Initializes all component stacks, rankings, and timers (for level 2).
-     * 
+     *
      * @param game the game instance this state belongs to
      * @throws IOException if there's an error loading game data
      * @throws ParseException if there's an error parsing game data
@@ -212,7 +213,7 @@ public class ShipBuildingState extends GameState {
 
     /**
      * Sets the second timer finished flag.
-     * 
+     *
      * @param bool the value to set for secondTimerFinished
      */
     public void setSecondTimerFinished(boolean bool) {
@@ -221,7 +222,7 @@ public class ShipBuildingState extends GameState {
 
     /**
      * Gets whether the third timer has finished.
-     * 
+     *
      * @return true if the third timer has started, false otherwise
      */
     public boolean getThirdTimerFinished() {
@@ -230,7 +231,7 @@ public class ShipBuildingState extends GameState {
 
     /**
      * Calculates the remaining time for the first timer (level 2 only).
-     * 
+     *
      * @return the remaining seconds for the first timer, or 0 if not applicable
      */
     public long getFirstTimerRemainingSeconds() {
@@ -246,7 +247,7 @@ public class ShipBuildingState extends GameState {
 
     /**
      * Calculates the remaining time for the second timer (level 2 only).
-     * 
+     *
      * @return the remaining seconds for the second timer, or 0 if not applicable
      */
     public long getSecondTimerRemainingSeconds() {
@@ -262,7 +263,7 @@ public class ShipBuildingState extends GameState {
 
     /**
      * Calculates the remaining time for the third timer (level 2 only).
-     * 
+     *
      * @return the remaining seconds for the third timer, or 0 if not applicable
      */
     public long getThirdTimerRemainingSeconds() {
@@ -278,7 +279,7 @@ public class ShipBuildingState extends GameState {
 
     /**
      * Gets the currently active timer (1, 2, or 3) or 0 if none are active.
-     * 
+     *
      * @return the active timer number, or 0 if no timer is active
      */
     public int getCurrentActiveTimer() {
@@ -304,7 +305,7 @@ public class ShipBuildingState extends GameState {
      * ship disconnection scenarios. In level 1, throws an exception requiring
      * immediate correction. In level 2, allows players to choose which ship
      * part to keep when ships become disconnected.
-     * 
+     *
      * @param player the player whose ship to check for errors
      */
     public void manageShipError(Player player) {
@@ -341,7 +342,7 @@ public class ShipBuildingState extends GameState {
                 playerChooseShipPart.put(player.getNickname(), true);
 
                 String message = String.format("Your ship has been divided into %d parts. Choose which one to keep!",
-                    problematicShipParts.size());
+                        problematicShipParts.size());
                 game.fireTuiMessage(player.getNickname() + ": " + message);
 
                 game.forceSnapshotUpdate(player.getNickname(), "shipDivision");
@@ -354,7 +355,7 @@ public class ShipBuildingState extends GameState {
     /**
      * Checks if a component is properly connected to its adjacent components.
      * Validates that all connection types are compatible between neighboring components.
-     * 
+     *
      * @param ship the ship containing the component
      * @param x the x coordinate of the component
      * @param y the y coordinate of the component
@@ -395,7 +396,7 @@ public class ShipBuildingState extends GameState {
     /**
      * Corrects the ranking by shifting players up when positions become available.
      * Ensures proper ranking order is maintained when players are removed or repositioned.
-     * 
+     *
      * @param i the index to start correction from
      */
     public void correctRanking(int i) {
@@ -417,7 +418,7 @@ public class ShipBuildingState extends GameState {
 
     /**
      * Returns a string representation of this game state.
-     * 
+     *
      * @return "Ship Building" representing the current state
      */
     @Override
@@ -430,7 +431,7 @@ public class ShipBuildingState extends GameState {
      * Includes component counts, uncovered components, rankings, timer information,
      * deck viewing data, ship data, and all players' ship information for network
      * synchronization and UI updates.
-     * 
+     *
      * @param snapshot the GameStateSnapshot to populate with current state data
      */
     @Override
@@ -449,10 +450,10 @@ public class ShipBuildingState extends GameState {
 
             if (uncoveredComponents != null) {
                 List<ComponentData> uncoveredData = new ArrayList<>();
-                for (org.example.Components.Component component : uncoveredComponents) {
+                for (Component component : uncoveredComponents) {
                     if (component != null) {
                         ComponentData componentData =
-                            ComponentDataFactory.createComponentData(component);
+                                ComponentDataFactory.createComponentData(component);
                         if (componentData != null) {
                             uncoveredData.add(componentData);
                         }
@@ -677,6 +678,7 @@ public class ShipBuildingState extends GameState {
                 }
             }
             game.setNewGameState(new PopulateShipState(game));
+            game.forceSnapshotUpdate("SYSTEM", "stateTransitionToPopulateShip");
         } catch (Exception e) {
             game.fireTuiMessage("Error transitioning to next state: " + e.getMessage());
         }
@@ -696,6 +698,9 @@ public class ShipBuildingState extends GameState {
         if(readyPlayer == 0){
             initialRanking.set(0, new MutablePair<>(player, 5));
         }else{
+            if (readyPlayer >= initialRanking.size()) {
+                readyPlayer = initialRanking.size() - 1;
+            }
             initialRanking.set(readyPlayer, new MutablePair<>(player, 4 - readyPlayer));
         }
         readyPlayer++;
@@ -740,6 +745,8 @@ public class ShipBuildingState extends GameState {
                     int position = positionsToRemove.get(i);
                     initialRanking.set(position, null);
                 }
+
+                readyPlayer -= playersWithErrors.size();
 
                 for (int i = 0; i < initialRanking.size(); i++) {
                     correctRanking(i);
@@ -1135,6 +1142,7 @@ public class ShipBuildingState extends GameState {
         }
         if (!hasErrorsAfterRemoval) {
             setPlayerRemoveMoment(player, false);
+            ready(player);
             game.forceSnapshotUpdate(player.getNickname(), "removeComponentFixed");
         }
     }
@@ -1698,7 +1706,7 @@ public class ShipBuildingState extends GameState {
                         if (shipMatrix[i][j] != null) {
                             ComponentData convertedComponent = ComponentDataFactory.createComponentData(shipMatrix[i][j]);
                             if (convertedComponent != null) {
-                                if (convertedComponent instanceof org.example.Network.DTO.Component.CabineData cabineData) {
+                                if (convertedComponent instanceof CabineData cabineData) {
                                     cabineData.setX(i);
                                     cabineData.setY(j);
                                 }

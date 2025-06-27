@@ -8,6 +8,7 @@ import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Network.DTO.PlayerShipData;
 import org.example.Player;
 import org.example.View.TUI.AdventureCardViews.CombatZoneTUIView;
+import org.example.View.TUI.CircularGameBoardTUIView;
 import org.example.View.TUI.ShipTUIView;
 import org.example.View.TUI.StateViews.StateTUIView;
 import org.example.View.TUI.TUIRenderer;
@@ -160,7 +161,7 @@ public class DeclareCannonStateTUIView implements StateTUIView {
             }
             if (gameSnapshot.getPlayerCannonPowers() != null && !gameSnapshot.getPlayerCannonPowers().isEmpty()) {
                 buffer.writeString(infoCol, infoY++, "Cannon Power per Player:", TUIRenderer.COLOR_BRIGHT_YELLOW);
-                for (java.util.Map.Entry<String, Double> entry : gameSnapshot.getPlayerCannonPowers().entrySet()) {
+                for (Map.Entry<String, Double> entry : gameSnapshot.getPlayerCannonPowers().entrySet()) {
                     buffer.writeString(infoCol + 2, infoY++, entry.getKey() + ": " + entry.getValue(), TUIRenderer.COLOR_YELLOW);
                 }
             }
@@ -176,6 +177,9 @@ public class DeclareCannonStateTUIView implements StateTUIView {
             }
         }
         infoY++;
+
+        CircularGameBoardTUIView.renderGameBoard(buffer, gameSnapshot, buffer.getWidth(), maxY);
+        CircularGameBoardTUIView.renderColorLegend(buffer, gameSnapshot, buffer.getWidth(), maxY);
     }
 
     

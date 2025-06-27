@@ -1,5 +1,6 @@
 package org.example.View.GUI;
 
+import java.awt.Color;
 import java.awt.Point;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
@@ -13,7 +14,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.Timer;
 import java.util.stream.Collectors;
-import org.example.Player;
 
 import org.example.Game;
 import org.example.Network.Client.RMIClient;
@@ -34,7 +34,6 @@ import org.example.Network.RequestHandlers.TakeBookedComponentRequest;
 import org.example.Network.Server.VirtualServer;
 import org.example.Player;
 import org.example.View.ViewController;
-import java.awt.Color;
 
 import javafx.application.Platform;
 import javafx.event.ActionEvent;
@@ -66,7 +65,31 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
+/**
+ * Main controller for the JavaFX GUI of Galaxy Trucker.
+ *
+ * Gestisce la logica di tutte le schermate, la connessione al server, la gestione degli eventi,
+ * la sincronizzazione dello stato di gioco, la transizione tra le varie fasi e la comunicazione
+ * con il server tramite RMI/TCP. Coordina i controller delle carte, la costruzione della nave,
+ * la waiting room, la gestione degli errori e le interazioni utente.
+ *
+ * <p>Questa classe è molto estesa e funge da entry point per tutte le operazioni lato client GUI.</p>
+ *
+ * @author Galaxy Trucker Development Team
+ * @version 1.0
+ */
 public class GUIController implements ViewController, PropertyChangeListener {
+
+    /**
+     * Campo statico per la cache del colore selezionato dall'utente.
+     */
+    public static String SELECTED_COLOR_CACHE = null;
+
+    /**
+     * Costruttore di default. L'inizializzazione avviene tramite FXML.
+     */
+    public GUIController() {}
+
     @FXML private TextField serverIpField;
 
     @FXML public TextField gameNameField;
@@ -148,7 +171,6 @@ public class GUIController implements ViewController, PropertyChangeListener {
     private boolean isShipBuildingInitialized = false;
     private Timer shipBuildingRefreshTimer;
     private Timer populateShipRefreshTimer;
-    public static String SELECTED_COLOR_CACHE = null;
     private String selectedColorCache = null;
 
     Timer autoRefreshTimer;
@@ -490,13 +512,13 @@ public class GUIController implements ViewController, PropertyChangeListener {
         displayMessage("Error: " + e.getClass().getSimpleName());
         displayMessage("Details: " + e.getMessage());
 
-        if (e instanceof java.net.ConnectException) {
-            displayMessage("Suggestion: Check if the server is running and accessible");
-        } else if (e instanceof java.rmi.NotBoundException) {
-            displayMessage("Suggestion: Server may not have the GameServer service running");
-        } else if (e instanceof java.net.UnknownHostException) {
-            displayMessage("Suggestion: Check the IP address format");
-        }
+//        if (e.getClass() instanceof ConnectException) {
+//            displayMessage("Suggestion: Check if the server is running and accessible");
+//        } else if (e.getClass() instanceof NotBoundException) {
+//            displayMessage("Suggestion: Server may not have the GameServer service running");
+//        } else if (e.getClass() instanceof UnknownHostException) {
+//            displayMessage("Suggestion: Check the IP address format");
+//        }
     }
 
     private void disconnectFromServer() {
@@ -600,10 +622,20 @@ public class GUIController implements ViewController, PropertyChangeListener {
         }
     }
 
+    /**
+     * Imposta lo stage principale dell'applicazione.
+     *
+     * @param stage lo stage principale JavaFX
+     */
     public void setPrimaryStage(Stage stage) {
         this.primaryStage = stage;
     }
 
+    /**
+     * Restituisce lo stage principale dell'applicazione.
+     *
+     * @return lo stage principale JavaFX
+     */
     public Stage getPrimaryStage() {
         return this.primaryStage;
     }
@@ -671,6 +703,10 @@ public class GUIController implements ViewController, PropertyChangeListener {
         }
     }
 
+    /**
+     * Mostra il menu principale dell'applicazione.
+     * Ferma i timer di refresh e carica la view principale.
+     */
     public void showMainMenu() {
         stopAutoRefresh();
 
@@ -690,6 +726,10 @@ public class GUIController implements ViewController, PropertyChangeListener {
         }
     }
 
+    /**
+     * Mostra la schermata per creare una nuova partita.
+     * Carica la view FXML e trasferisce il contesto di gioco.
+     */
     public void showCreateGame() {
         stopAutoRefresh();
         if (primaryStage != null) {
@@ -716,6 +756,10 @@ public class GUIController implements ViewController, PropertyChangeListener {
         }
     }
 
+    /**
+     * Mostra la schermata per unirsi a una partita esistente.
+     * Carica la view FXML e aggiorna i giochi e i colori disponibili.
+     */
     public void showJoinGame() {
         if (primaryStage != null) {
             Platform.runLater(() -> {
@@ -823,7 +867,7 @@ public class GUIController implements ViewController, PropertyChangeListener {
                     controller.tcpClient = this.tcpClient;
                     controller.serverIp = this.serverIp;
 
-                    if (this.virtualView instanceof GUIVirtualView) {
+                    if (this.virtualView.getClass() == GUIVirtualView.class) {
                         GUIVirtualView guiVirtualView = (GUIVirtualView) this.virtualView;
                         guiVirtualView.updateController(controller);
                         controller.virtualView = guiVirtualView;
@@ -1844,7 +1888,7 @@ public class GUIController implements ViewController, PropertyChangeListener {
         if ("gameState".equals(evt.getPropertyName())) {
             Object newValue = evt.getNewValue();
 
-            if (newValue instanceof GameStateSnapshot) {
+            if (newValue.getClass() == GameStateSnapshot.class) {
                 GameStateSnapshot snapshot = (GameStateSnapshot) newValue;
                 String currentState = snapshot.getStateName();
 
@@ -2410,7 +2454,7 @@ public class GUIController implements ViewController, PropertyChangeListener {
                         controller.serverIp = this.serverIp;
                         controller.game = this.game;
                         controller.player = this.player;
-                        if (this.virtualView instanceof GUIVirtualView) {
+                        if (this.virtualView.getClass() == GUIVirtualView.class) {
                             GUIVirtualView guiVirtualView = (GUIVirtualView) this.virtualView;
                             guiVirtualView.updateController(controller);
                             controller.virtualView = guiVirtualView;
@@ -2974,6 +3018,7 @@ public class GUIController implements ViewController, PropertyChangeListener {
             if (isDrawCard) {
                 Platform.runLater(() -> showDrawCard());
             } else if (isPopulateShip) {
+                userIsInteracting = false;
                 Platform.runLater(() -> showPopulateShip());
             }
         }
@@ -4573,22 +4618,24 @@ public class GUIController implements ViewController, PropertyChangeListener {
     }
 
     private long calculateRemainingTime(ShipBuildingStateSnapshot shipBuildingSnapshot) {
-        if (currentSnapshot == null || currentSnapshot.getLevel() != 2) {
+        if (currentSnapshot == null || currentSnapshot.getLevel() != 2 || shipBuildingSnapshot == null) {
             return 0;
         }
-
-        long remainingSeconds = 0;
-        remainingSeconds = Math.max(0, remainingSeconds);
-
-        return remainingSeconds;
+        if (shipBuildingSnapshot.isThirdTimerStarted() && shipBuildingSnapshot.getThirdTimerRemainingSeconds() > 0) {
+            return shipBuildingSnapshot.getThirdTimerRemainingSeconds();
+        } else if (shipBuildingSnapshot.getSecondTimerRemainingSeconds() > 0) {
+            return shipBuildingSnapshot.getSecondTimerRemainingSeconds();
+        } else if (shipBuildingSnapshot.getFirstTimerRemainingSeconds() > 0) {
+            return shipBuildingSnapshot.getFirstTimerRemainingSeconds();
+        }
+        return 0;
     }
 
     private String getActiveTimerLabel(ShipBuildingStateSnapshot shipBuildingSnapshot) {
-        if (currentSnapshot == null || currentSnapshot.getLevel() != 2) {
+        if (currentSnapshot == null || currentSnapshot.getLevel() != 2 || shipBuildingSnapshot == null) {
             return "⏳ Timer:";
         }
-
-        if (shipBuildingSnapshot.isThirdTimerStarted() && !shipBuildingSnapshot.isTimeOut()) {
+        if (shipBuildingSnapshot.isThirdTimerStarted() && shipBuildingSnapshot.getThirdTimerRemainingSeconds() > 0) {
             return "⏳ Third Timer:";
         } else if (shipBuildingSnapshot.getSecondTimerRemainingSeconds() > 0) {
             return "⏳ Second Timer:";
@@ -4691,12 +4738,26 @@ public class GUIController implements ViewController, PropertyChangeListener {
             System.out.println("[CLIENT] serverStub.finishShip() call completed");
             hasSelectedPosition = true;
 
+            if (serverStub != null && currentGameName != null && currentNickname != null) {
+                serverStub.createNewRequest(currentGameName,
+                    new org.example.Network.RequestHandlers.ReadyRequest(currentNickname));
+            }
+
             hideRankingButtons();
 
+            if (finishShipButton != null) finishShipButton.setDisable(true);
+            if (bookComponentButton != null) bookComponentButton.setDisable(true);
+            if (leaveComponentButton != null) leaveComponentButton.setDisable(true);
+            if (removeButton != null) removeButton.setDisable(true);
+            if (addAstronautButton != null) addAstronautButton.setDisable(true);
+            if (removeAstronautButton != null) removeAstronautButton.setDisable(true);
             if (position1Button != null) position1Button.setDisable(true);
             if (position2Button != null) position2Button.setDisable(true);
             if (position3Button != null) position3Button.setDisable(true);
             if (position4Button != null) position4Button.setDisable(true);
+            userIsInteracting = true;
+
+            Platform.runLater(this::showPopulateShip);
 
             new Thread(() -> {
                 try {

@@ -1,5 +1,6 @@
 package org.example.View.TUI.AdventureCardViews;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -32,11 +33,11 @@ public class MeteorSwarmTUIView extends AdventureCardTUIView {
         sb.append(createEmptyLine());
 
         
-        java.util.List<Meteor> meteorList = new java.util.ArrayList<>();
+        List<Meteor> meteorList = new ArrayList<>();
 
         
         MeteorSwarm meteorSwarm = (MeteorSwarm) card;
-        meteorList = new java.util.ArrayList<>(meteorSwarm.getMeteorList());
+        meteorList = new ArrayList<>(meteorSwarm.getMeteorList());
 
         int meteorCount = 0;
         if (!meteorList.isEmpty()) {

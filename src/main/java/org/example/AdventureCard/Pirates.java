@@ -103,9 +103,6 @@ public class Pirates extends AdventureCard {
         } else if (defeatedPlayers.isEmpty()) {
             endCard();
         } else {
-            for (Player player : this.defeatedPlayers) {
-                System.out.println("Player persi: " + player.getNickname());
-            }
             for(CannonFire cannon :  fire) {
                 if(cannon.getDimension().equals(BIG)) {
                     phases.add(new BigCannonFireState(game, this, currentPlayerCannon, cannon));

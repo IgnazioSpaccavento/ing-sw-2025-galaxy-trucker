@@ -289,7 +289,19 @@ public class Game {
 
         ranking.sort(Comparator.comparing(MutablePair<Player, Integer>::getValue).reversed());
 
-        //devo fare il controllo anche qua se un bro è superato
+        int num = 18;
+        if(level == 2) {num = 24;}
+
+        int removed = 0;
+        for(int i = 0; i < ranking.size() - removed; i++){
+            if(ranking.get(i).getValue() > ranking.getLast().getValue() + num){
+                lostPlayer(ranking.getLast().getKey());
+                ranking.remove(ranking.size() - 1);
+                removed++;
+            }else{
+                break;
+            }
+        }
 
         notifyAllViews("refresh");
     }
@@ -480,7 +492,6 @@ public class Game {
     }
 
     public void disconnectPlayer(Player player){
-        System.out.println("DISCONNECT: " + player.getNickname() + " player hash: " + System.identityHashCode(player) + " ship hash: " + System.identityHashCode(player.getShip()));
         List<MutablePair<Player, Integer>> toRemove = new ArrayList<>();
         for(MutablePair<Player, Integer> p : ranking){
             if(p.getKey().equals(player)){
@@ -497,7 +508,6 @@ public class Game {
     }
 
     public void reconnectPlayer(Player player){
-        System.out.println("RECONNECT: " + player.getNickname() + " player hash: " + System.identityHashCode(player) + " ship hash: " + System.identityHashCode(player.getShip()));
         MutablePair<Player, Integer> toReconnect = null;
         boolean end = false;
         boolean found = false;

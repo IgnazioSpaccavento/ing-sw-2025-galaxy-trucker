@@ -14,12 +14,34 @@ import javafx.scene.text.Font;
 import javafx.stage.Stage;
 import javafx.util.Duration;
 
+/**
+ * Main GUI view class for the Galaxy Trucker application.
+ *
+ * This class extends JavaFX Application and manages the primary window, scene transitions,
+ * and the main GUI controller. It provides various transition effects between different
+ * scenes and handles the application lifecycle.
+ *
+ * @author Galaxy Trucker Development Team
+ * @version 1.0
+ */
 public class GUIView extends Application {
     
+    /** The main GUI controller instance */
     private static GUIController controller;
+    /** The primary stage of the application */
     private Stage primaryStage;
+    /** The current scene being displayed */
     private Scene currentScene;
 
+    /**
+     * Initializes and starts the GUI application.
+     *
+     * This method sets up the primary stage, loads the main menu FXML, initializes
+     * the controller, and configures the window properties including full-screen mode.
+     *
+     * @param primaryStage the primary stage provided by JavaFX
+     * @throws Exception if there's an error during initialization
+     */
     @Override
     public void start(Stage primaryStage) throws Exception {
         this.primaryStage = primaryStage;
@@ -70,6 +92,14 @@ public class GUIView extends Application {
         }
     }
 
+    /**
+     * Performs cleanup when the application is stopped.
+     *
+     * This method is called when the application is shutting down and ensures
+     * proper cleanup of resources.
+     *
+     * @throws Exception if there's an error during cleanup
+     */
     @Override
     public void stop() throws Exception {
         super.stop();
@@ -81,6 +111,15 @@ public class GUIView extends Application {
         System.out.println("GUI application stopped");
     }
 
+    /**
+     * Gets the main GUI controller instance.
+     *
+     * If the controller hasn't been created yet, this method will create it
+     * by loading the main menu FXML.
+     *
+     * @return the GUI controller instance
+     * @throws RuntimeException if the controller cannot be created
+     */
     public static GUIController getController() {
         if (controller == null) {
             try {
@@ -95,9 +134,13 @@ public class GUIView extends Application {
     }
 
     /**
-     * Creates a smooth transition between scenes by changing the root of the existing scene
-     * @param newRoot The new FXML root to transition to
-     * @param title The new window title
+     * Creates a smooth transition between scenes with fade and scale effects.
+     *
+     * This method provides a visually appealing transition between different scenes
+     * by applying fade and scale animations to the scene roots.
+     *
+     * @param newRoot the new FXML root to transition to
+     * @param title the new window title
      */
     public static void transitionToScene(Parent newRoot, String title) {
         try {
@@ -157,6 +200,16 @@ public class GUIView extends Application {
         }
     }
 
+    /**
+     * Creates a slide transition between scenes.
+     *
+     * This method provides a sliding animation effect when transitioning between scenes.
+     * The direction of the slide can be specified as "left", "right", "up", or "down".
+     *
+     * @param newRoot the new FXML root to transition to
+     * @param title the new window title
+     * @param slideDirection the direction of the slide ("left", "right", "up", "down")
+     */
     public static void slideTransitionToScene(Parent newRoot, String title, String slideDirection) {
         try {
             if (controller == null || controller.getPrimaryStage() == null || newRoot == null) {

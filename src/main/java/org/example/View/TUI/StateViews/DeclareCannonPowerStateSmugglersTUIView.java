@@ -1,6 +1,6 @@
 package org.example.View.TUI.StateViews;
 
-import java.awt.*;
+import java.awt.Point;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -10,6 +10,7 @@ import org.example.Components.BatteryComponent;
 import org.example.Components.Component;
 import org.example.Components.DoubleCannon;
 import org.example.DataStructures.MutablePair;
+import static org.example.EnumerationType.ConnectionType.FUNCTION;
 import org.example.Network.DTO.AdventureCardData;
 import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Network.DTO.PlayerShipData;
@@ -19,8 +20,6 @@ import org.example.View.TUI.CircularGameBoardTUIView;
 import org.example.View.TUI.ShipTUIView;
 import org.example.View.TUI.TUIRenderer;
 import org.example.View.TUI.TUIScreenBuffer;
-
-import static org.example.EnumerationType.ConnectionType.FUNCTION;
 
 public class DeclareCannonPowerStateSmugglersTUIView implements StateTUIView {
     private GameStateSnapshot gameSnapshot;
@@ -120,7 +119,7 @@ public class DeclareCannonPowerStateSmugglersTUIView implements StateTUIView {
                 buffer.writeString(rightCol + 2, ry++, "Your double cannons:", TUIRenderer.COLOR_CYAN);
                 for (int i = 0; i < cannons.size(); i++) {
                     DoubleCannon cannon = (DoubleCannon) cannons.get(i).getKey();
-                    java.awt.Point pos = cannons.get(i).getValue();
+                    Point pos = cannons.get(i).getValue();
                     String direction;
                     if(cannon.getFront() == FUNCTION)
                         direction = "↑";
@@ -140,7 +139,7 @@ public class DeclareCannonPowerStateSmugglersTUIView implements StateTUIView {
                 buffer.writeString(rightCol-4, ry++, "Available batteries:", TUIRenderer.COLOR_CYAN);
                 for (int i = 0; i < batteries.size(); i++) {
                     BatteryComponent battery = (BatteryComponent) batteries.get(i).getKey();
-                    java.awt.Point pos = batteries.get(i).getValue();
+                    Point pos = batteries.get(i).getValue();
                     String batteryInfo = String.format("  %d. Battery at (%d,%d) - Available: %d", i, pos.x, pos.y, battery.getAvailability());
                     buffer.writeString(rightCol + 4, ry++, batteryInfo, TUIRenderer.COLOR_WHITE);
                 }

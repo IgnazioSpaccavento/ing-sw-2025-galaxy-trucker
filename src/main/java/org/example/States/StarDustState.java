@@ -119,7 +119,6 @@ public class StarDustState extends GameState {
             throw new IllegalStateException("You're already ready!");
         }
 
-        System.out.println("DEBUG: StarDustState.ready() called by " + player.getNickname());
         support.firePropertyChange("gameState", null, this);
 
 
@@ -173,14 +172,10 @@ public class StarDustState extends GameState {
             }
             snapshot.setAllPlayersData(allPlayersData);
 
-            System.out.println("SERVER: StarDustState snapshot populated");
         } catch (Exception e) {
-            System.err.println("Errore nel popolare StarDustState snapshot: " + e.getMessage());
+            System.err.println("Error populating StarDustState snapshot: " + e.getMessage());
         }
     }
-
-    // ========== DISALLOWED ACTIONS ==========
-    // All other actions are not allowed in StarDustState
 
     /**
      * Disallowed action in StarDustState.
