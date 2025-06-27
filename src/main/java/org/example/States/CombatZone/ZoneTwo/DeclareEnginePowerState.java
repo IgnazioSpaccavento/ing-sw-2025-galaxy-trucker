@@ -70,12 +70,7 @@ public class DeclareEnginePowerState extends CombatZoneState {
                 if (power.get(player) > 0) {
                     power.put(player, power.get(player) + player.getShip().getBrownAlien());
                 }
-                ready.add(player);
             }
-        }
-        if (ready.size() == game.getRanking().size()) {
-            card.setPlayerTwo(getLessEnginePower());
-            card.nextState();
         }
     }
 
