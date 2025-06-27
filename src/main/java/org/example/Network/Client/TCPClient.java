@@ -58,7 +58,7 @@ public class TCPClient {
             System.err.println("Could not create log file: " + e.getMessage());
         }
 
-        if (ui instanceof TUIController) {
+        if (ui.getClass() == TUIController.class) {
             ((TUIController) ui).setRemoteClient(true);
         }
     }
@@ -256,7 +256,7 @@ public class TCPClient {
                     localGame.setNewPlayer(associatedPlayer);
                     log("TCPClient: Added current player " + associatedPlayer.getNickname() + " to localGame immediately after association");
 
-                    if (ui instanceof TUIController) {
+                    if (ui.getClass() == TUIController.class) {
                         TUIController tuiController = (TUIController) ui;
 
                         GameStateSnapshot snapshot = new GameStateSnapshot();
@@ -345,7 +345,7 @@ public class TCPClient {
                 localGame.setNewPlayer(associatedPlayer);
                 log("TCPClient: Added current player " + associatedPlayer.getNickname() + " to localGame during setup");
 
-                if (ui instanceof TUIController) {
+                if (ui.getClass() == TUIController.class) {
                     TUIController tuiController = (TUIController) ui;
 
                     GameStateSnapshot snapshot = new GameStateSnapshot();
@@ -493,7 +493,7 @@ public class TCPClient {
                     dataConverter.updatePlayerFromSnapshot(snapshot.getPlayerShip(), associatedPlayer);
                     log("TCPClient: Aggiornato associatedPlayer dalla snapshot dopo riconnessione");
                 }
-                if (ui instanceof TUIController) {
+                if (ui.getClass() == TUIController.class) {
                     if (snapshot != null) {
                         TUIController tuiController = (TUIController) ui;
                         if (!tuiController.isInitialized() && localGame != null && associatedPlayer != null) {
@@ -711,7 +711,7 @@ public class TCPClient {
                 localGame.setLevel(1);
                 localGame.setNumPlayers(2);
 
-                if (ui instanceof TUIController) {
+                if (ui.getClass() == TUIController.class) {
                     try {
                         GameState mockState;
 
@@ -779,7 +779,7 @@ public class TCPClient {
             if (logWriter != null) {
                 logWriter.close();
             }
-            if (ui instanceof TUIController) {
+            if (ui.getClass() == TUIController.class) {
                 ((TUIController) ui).cleanup();
             }
         } catch (Exception e) {
@@ -1021,7 +1021,7 @@ public class TCPClient {
             log("TCPClient: Requesting snapshot after game state change");
             requestGameSnapshot();
 
-            if (ui instanceof TUIController) {
+            if (ui.getClass() == TUIController.class) {
                 TUIController tuiController = (TUIController) ui;
                 tuiController.forceUpdate();
 
@@ -1125,7 +1125,7 @@ public class TCPClient {
                     log("TCPClient: Forcing immediate update for critical action: " + action);
 
                     
-                    if (ui instanceof TUIController) {
+                    if (ui.getClass() == TUIController.class) {
                         TUIController tuiController = (TUIController) ui;
                         tuiController.forceUpdate();
                         tuiController.refreshView();
@@ -1161,7 +1161,7 @@ public class TCPClient {
             }
 
             
-            if (ui instanceof TUIController) {
+            if (ui.getClass() == TUIController.class) {
                 TUIController tuiController = (TUIController) ui;
                 tuiController.forceUpdate();
                 tuiController.refreshView();
@@ -1193,7 +1193,7 @@ public class TCPClient {
             ui.displayMessage("Components have been updated!");
 
             
-            if (ui instanceof TUIController) {
+            if (ui.getClass() == TUIController.class) {
                 TUIController tuiController = (TUIController) ui;
                 tuiController.forceUpdate();
                 tuiController.refreshView();
@@ -1244,7 +1244,7 @@ public class TCPClient {
         try {
             ui.displayMessage("Refreshing view...");
 
-            if (ui instanceof TUIController) {
+            if (ui.getClass() == TUIController.class) {
                 TUIController tuiController = (TUIController) ui;
                 tuiController.forceUpdate();
                 tuiController.refreshView();
@@ -1270,7 +1270,7 @@ public class TCPClient {
             requestGameSnapshot();
 
             
-            if (ui instanceof TUIController) {
+            if (ui.getClass() == TUIController.class) {
                 TUIController tuiController = (TUIController) ui;
                 tuiController.forceUpdate();
                 tuiController.refreshView();
@@ -1306,7 +1306,7 @@ public class TCPClient {
      * the current UI.
      */
     private void updateUIView() {
-        if (ui instanceof TUIController) {
+        if (ui.getClass() == TUIController.class) {
             TUIController tuiController = (TUIController) ui;
             tuiController.forceUpdate();
         }

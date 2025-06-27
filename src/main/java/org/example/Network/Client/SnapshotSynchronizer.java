@@ -146,7 +146,7 @@ public class SnapshotSynchronizer {
                 localGame.forceUpdateGameState(mockState);
                 
                 
-                if (ui instanceof TUIController) {
+                if (ui.getClass() == TUIController.class) {
                     TUIController tuiController = (TUIController) ui;
                     tuiController.updateSnapshot(snapshot);
                 }
@@ -204,7 +204,7 @@ public class SnapshotSynchronizer {
      * @param snapshot The {@code GameStateSnapshot} containing the game state information to update the renderer.
      */
     private void updateRenderer(GameStateSnapshot snapshot) {
-        if (ui instanceof TUIController) {
+        if (ui.getClass() == TUIController.class) {
             TUIController tuiController = (TUIController) ui;
             TUIRenderer renderer = tuiController.getRenderer();
             if (renderer != null) {
@@ -222,7 +222,7 @@ public class SnapshotSynchronizer {
      *
      * If an exception occurs during the UI update process*/
     private void forceUIUpdate() {
-        if (ui instanceof TUIController) {
+        if (ui.getClass() == TUIController.class) {
             TUIController tuiController = (TUIController) ui;
             tuiController.forceUpdate();
         }

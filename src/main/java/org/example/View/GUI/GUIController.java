@@ -512,13 +512,13 @@ public class GUIController implements ViewController, PropertyChangeListener {
         displayMessage("Error: " + e.getClass().getSimpleName());
         displayMessage("Details: " + e.getMessage());
 
-        if (e instanceof java.net.ConnectException) {
-            displayMessage("Suggestion: Check if the server is running and accessible");
-        } else if (e instanceof java.rmi.NotBoundException) {
-            displayMessage("Suggestion: Server may not have the GameServer service running");
-        } else if (e instanceof java.net.UnknownHostException) {
-            displayMessage("Suggestion: Check the IP address format");
-        }
+//        if (e.getClass() instanceof ConnectException) {
+//            displayMessage("Suggestion: Check if the server is running and accessible");
+//        } else if (e.getClass() instanceof NotBoundException) {
+//            displayMessage("Suggestion: Server may not have the GameServer service running");
+//        } else if (e.getClass() instanceof UnknownHostException) {
+//            displayMessage("Suggestion: Check the IP address format");
+//        }
     }
 
     private void disconnectFromServer() {
@@ -867,7 +867,7 @@ public class GUIController implements ViewController, PropertyChangeListener {
                     controller.tcpClient = this.tcpClient;
                     controller.serverIp = this.serverIp;
 
-                    if (this.virtualView instanceof GUIVirtualView) {
+                    if (this.virtualView.getClass() == GUIVirtualView.class) {
                         GUIVirtualView guiVirtualView = (GUIVirtualView) this.virtualView;
                         guiVirtualView.updateController(controller);
                         controller.virtualView = guiVirtualView;
@@ -1888,7 +1888,7 @@ public class GUIController implements ViewController, PropertyChangeListener {
         if ("gameState".equals(evt.getPropertyName())) {
             Object newValue = evt.getNewValue();
 
-            if (newValue instanceof GameStateSnapshot) {
+            if (newValue.getClass() == GameStateSnapshot.class) {
                 GameStateSnapshot snapshot = (GameStateSnapshot) newValue;
                 String currentState = snapshot.getStateName();
 
@@ -2454,7 +2454,7 @@ public class GUIController implements ViewController, PropertyChangeListener {
                         controller.serverIp = this.serverIp;
                         controller.game = this.game;
                         controller.player = this.player;
-                        if (this.virtualView instanceof GUIVirtualView) {
+                        if (this.virtualView.getClass() == GUIVirtualView.class) {
                             GUIVirtualView guiVirtualView = (GUIVirtualView) this.virtualView;
                             guiVirtualView.updateController(controller);
                             controller.virtualView = guiVirtualView;

@@ -122,7 +122,7 @@ public class ShipTUIView implements PropertyChangeListener {
         boolean hasCabins = false;
         for (int i = 0; i < matrix.length; i++) {
             for (int j = 0; j < matrix[i].length; j++) {
-                if (matrix[i][j] instanceof Cabine) {
+                if (matrix[i][j].getClass() == Cabine.class) {
                     hasCabins = true;
                     Cabine cabin = (Cabine) matrix[i][j];
                     
