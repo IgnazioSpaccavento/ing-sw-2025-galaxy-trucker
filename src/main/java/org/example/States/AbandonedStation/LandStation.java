@@ -31,6 +31,7 @@ public class LandStation extends AbandonedStationState {
     private final Deque<Integer> enoughAstroPlayers;
     private final List<Player> playersWhoPassed;
     private final List<String> enoughAstroNicknames;
+    private int currentPlayer;
 
     /**
      * Constructs a new LandStation state with the specified game, abandoned station card, and eligible players.
@@ -43,6 +44,7 @@ public class LandStation extends AbandonedStationState {
         super(game);
         this.card = card;
         this.enoughAstroPlayers = enoughAstroPlayers;
+        this.currentPlayer = 0;
         playersWhoPassed = new ArrayList<>();
 
         enoughAstroNicknames = new ArrayList<>();
@@ -112,7 +114,7 @@ public class LandStation extends AbandonedStationState {
         System.out.println("[SERVER] LandStation.ready() called by " + player.getNickname());
         if(playersWhoPassed.contains(player))
             throw new IllegalStateException("You decided to pass!");
-        if(enoughAstroPlayers.peek() != null && !allowedToChoose(player, enoughAstroPlayers.peek()))
+        if(!allowedToChoose(player, currentPlayer))
             throw new IllegalStateException(player.getNickname() + " isn't your turn now");
         if(!enoughAstroPlayers.contains(game.getPlayerIndex(player)))
             throw new IllegalStateException(player.getNickname() + " you don't have enough astronauts!");
@@ -144,19 +146,20 @@ public class LandStation extends AbandonedStationState {
         System.out.println("[SERVER] LandStation.pass() called by " + player.getNickname());
         if(playersWhoPassed.contains(player))
             throw new IllegalStateException("You've already passed!");
-        if(enoughAstroPlayers.peek() != null && !allowedToChoose(player, enoughAstroPlayers.peek()))
+        if(!allowedToChoose(player, currentPlayer))
             throw new IllegalStateException(player.getNickname() + " isn't your turn now");
         System.out.println("[SERVER] LandStation.pass() - player " + player.getNickname() + " is passing on the abandoned station");
         game.processPlayerAction(player.getNickname(), "skipStation", () -> {
-            enoughAstroPlayers.pop();
             playersWhoPassed.add(player);
+
             game.fireTuiMessage(player.getNickname() + " has passed on landing at the station.");
             game.notifyAllViews("playerAction", player.getNickname(), "skipStation",
                     player.getNickname() + " skipped the abandoned station");
 
             propertyChangeSupport.firePropertyChange("stateChanged", null, "skipStation");
+            currentPlayer++;
 
-            if(enoughAstroPlayers.isEmpty()){
+            if(playersWhoPassed.size() == game.getNumPlayers()){
                 game.fireTuiMessage("All players have made their choice. Moving to next phase.");
                 card.nextState();
                 card.nextState();
