@@ -17,6 +17,7 @@ import org.example.Components.DoubleEngine;
 import org.example.Game;
 import org.example.Network.DTO.AdventureCardData;
 import org.example.Network.DTO.AdventureCardDataFactory;
+import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Network.DTO.PlayerShipData;
 import org.example.Player;
 
@@ -26,7 +27,6 @@ public class LandStation extends AbandonedStationState {
     private final List<Player> playersWhoPassed;
     private final List<String> enoughAstroNicknames;
 
-    /// CONSTRUCTOR: ////////////////////////////////////////////////
     public LandStation(Game game, AbandonedStation card, Deque<Integer> enoughAstroPlayers){
         super(game);
         this.card = card;
@@ -45,7 +45,7 @@ public class LandStation extends AbandonedStationState {
     }
 
     @Override
-    public void populateStateSnapshot(org.example.Network.DTO.GameStateSnapshot snapshot) {
+    public void populateStateSnapshot(GameStateSnapshot snapshot) {
         snapshot.setRanking(game.getRanking());
         long startTime = System.currentTimeMillis();
         try {
@@ -72,21 +72,15 @@ public class LandStation extends AbandonedStationState {
                 allPlayersData.put(player.getNickname(), playerData);
             }
             snapshot.setAllPlayersData(allPlayersData);
-
-            System.out.println("SERVER: LandStation snapshot populated");
         } catch (Exception e) {
-            System.err.println("Errore nel popolare LandStation snapshot: " + e.getMessage());
+            System.err.println("Error populating LandStation snapshot: " + e.getMessage());
         }
     }
 
     @Override
     public void ready(Player player){
-        System.out.println("[SERVER] LandStation.ready() called by " + player.getNickname());
-        
         if(enoughAstroPlayers.peek() != null && !allowedToChoose(player, enoughAstroPlayers.peek()))
             throw new IllegalStateException(player.getNickname() + " isn't your turn now");
-
-        System.out.println("[SERVER] LandStation.ready() - player " + player.getNickname() + " is landing at the abandoned station");
 
         game.processPlayerAction(player.getNickname(), "landAtStation", () -> {
             card.setCurrentLandingPlayer(game.getPlayerIndex(player));
@@ -95,9 +89,7 @@ public class LandStation extends AbandonedStationState {
             game.notifyAllViews("playerAction", player.getNickname(), "landAtStation",
                     player.getNickname() + " landed at the abandoned station");
 
-            // Notify GUI listeners
             propertyChangeSupport.firePropertyChange("stateChanged", null, "landAtStation");
-
             card.nextState();
         });
 
@@ -107,12 +99,8 @@ public class LandStation extends AbandonedStationState {
 
     @Override
     public void pass(Player player){
-        System.out.println("[SERVER] LandStation.pass() called by " + player.getNickname());
-        
         if(enoughAstroPlayers.peek() != null && !allowedToChoose(player, enoughAstroPlayers.peek()))
             throw new IllegalStateException(player.getNickname() + " isn't your turn now");
-
-        System.out.println("[SERVER] LandStation.pass() - player " + player.getNickname() + " is passing on the abandoned station");
 
         game.processPlayerAction(player.getNickname(), "skipStation", () -> {
             enoughAstroPlayers.pop();
@@ -121,7 +109,6 @@ public class LandStation extends AbandonedStationState {
             game.notifyAllViews("playerAction", player.getNickname(), "skipStation",
                     player.getNickname() + " skipped the abandoned station");
 
-            // Notify GUI listeners
             propertyChangeSupport.firePropertyChange("stateChanged", null, "skipStation");
 
             if(enoughAstroPlayers.isEmpty()){
@@ -130,7 +117,6 @@ public class LandStation extends AbandonedStationState {
                 card.nextState();
             }
         });
-
         game.forceSnapshotUpdate(player.getNickname(), "skipStation");
     }
 

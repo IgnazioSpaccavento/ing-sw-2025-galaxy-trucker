@@ -18,7 +18,6 @@ import org.example.Network.DTO.PlayerShipData;
 import org.example.Player;
 
 public class NoActionState extends GameState {
-
     public NoActionState(Game game) {
         super(game);
     }

@@ -72,9 +72,8 @@ public class DrawCardState extends GameState {
             }
             snapshot.setAllPlayersData(allPlayersData);
 
-            System.out.println("SERVER: DrawCardState snapshot populated");
         } catch (Exception e) {
-            System.err.println("Errore nel popolare DrawCardState snapshot: " + e.getMessage());
+            System.err.println("Error populating DrawCardState snapshot: " + e.getMessage());
         }
     }
 

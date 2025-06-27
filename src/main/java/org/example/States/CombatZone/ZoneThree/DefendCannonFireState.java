@@ -71,9 +71,6 @@ public class DefendCannonFireState extends CombatZoneState {
                 snapshot.setCurrentCannonFireDirection(current.getDirection().getDirection());
                 snapshot.setCurrentCannonFireDimension(current.getDimension().getDim());
             }
-//            snapshot.setCanUseShield(canUseShield());
-//            snapshot.setNeedsDiceThrow(needsDiceThrow());
-
             snapshot.setIsPlayerTurn(false);
 
             Map<String, PlayerShipData> allPlayersData = new HashMap<>();
@@ -84,7 +81,7 @@ public class DefendCannonFireState extends CombatZoneState {
             snapshot.setAllPlayersData(allPlayersData);
 
         } catch (Exception e) {
-            System.err.println("Error popolating DefendCannonFireState snapshot: " + e.getMessage());
+            System.err.println("Error populating DefendCannonFireState snapshot: " + e.getMessage());
         }
     }
 
@@ -153,14 +150,13 @@ public class DefendCannonFireState extends CombatZoneState {
     private void nextCannonFire() {
         while(current.getDimension() == Dimension.BIG || !hasShield()){
             Point p = playerWeak.getShip().getVulnerableComponent(dices, current.getDirection());
-            System.out.println("Da colpire: " + p.x + " " + p.y);
             if(p != null){
                 if(playerWeak.getShip().getComponent(p.x, p.y).getConnectionType(current.getDirection()) != ConnectionType.SMOOTH || current.getDimension() == Dimension.BIG){
                     shipPart = playerWeak.getShip().loseComponent(p.x, p.y);
                     if (shipPart != null) {
                         chooseShipPart = true;
                         game.fireTuiMessage("Cannon fire hit! You must choose which part of the ship to lose!");
-                        return; // Esce qui per far scegliere al giocatore
+                        return;
                     }
                 }
             }
@@ -207,14 +203,13 @@ public class DefendCannonFireState extends CombatZoneState {
             game.notifyAllViews("playerAction", player.getNickname(), "chooseShipPart",
                     player.getNickname() + " lost ship component to cannon fire");
 
-            // Continua con il prossimo cannon fire
             cannonFireList.removeFirst();
             if(cannonFireList.isEmpty()){
                 game.fireTuiMessage("All cannon fires defended! Zone 3 penalty complete.");
                 card.nextState();
             } else {
                 current = cannonFireList.getFirst();
-                dices = -1; // Reset per il prossimo round
+                dices = -1;
                 game.fireTuiMessage("Next cannon fire incoming...");
             }
         });

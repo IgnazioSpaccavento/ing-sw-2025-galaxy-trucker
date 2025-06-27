@@ -143,8 +143,6 @@ public class DeclareCannonPowerState extends SmugglersState {
 
     @Override
     public void ready(Player player) {
-        System.out.println("[SERVER] DeclareCannonPowerState.ready called for " + player.getNickname());
-        System.out.println("[SERVER] cannons.size() = " + cannons.size() + ", batteries.size() = " + batteries.size());
         if(!allowedToChoose(player, currentPlayer)) {
             throw new IllegalStateException("Not your turn!");
         }
@@ -168,27 +166,21 @@ public class DeclareCannonPowerState extends SmugglersState {
                 if (cannonPower > cannonPowerEnemy) {
                     card.setDefeat(1);
                     game.fireTuiMessage(player.getNickname() + " defeated the smugglers with cannon power " + cannonPower + "!");
-                    System.out.println("[SERVER] Calling card.nextState() with defeat=1");
                     card.nextState();
-                    System.out.println("[SERVER] card.nextState() called, new state: " + game.getCurrState().stateToString());
                 } else if (cannonPower < cannonPowerEnemy) {
                     card.setDefeat(0);
                     game.fireTuiMessage(player.getNickname() + " was defeated by the smugglers (power " + cannonPower + " vs " + cannonPowerEnemy + ")");
-                    System.out.println("[SERVER] Calling card.nextState() with defeat=0");
                     card.nextState();
-                    System.out.println("[SERVER] card.nextState() called, new state: " + game.getCurrState().stateToString());
                 } else {
                     game.fireTuiMessage("Tie! Next player will decide the battle outcome.");
-                    System.out.println("[SERVER] Calling card.nextPlayer() for tie");
                     card.nextPlayer();
-                    System.out.println("[SERVER] card.nextPlayer() called, new state: " + game.getCurrState().stateToString());
                 }
 
                 game.notifyAllViews("playerAction", player.getNickname(), "confirmCannonPower",
                         player.getNickname() + " declared final cannon power: " + cannonPower);
             });
         } catch (Exception e) {
-            System.out.println("[SERVER] Exception during processPlayerAction in ready: " + e.getMessage());
+            System.out.println("Error populating DeclareCannonPowerState snapshot: " + e.getMessage());
             throw e;
         }
         game.forceSnapshotUpdate(player.getNickname(), "confirmCannonPower");
@@ -197,18 +189,6 @@ public class DeclareCannonPowerState extends SmugglersState {
 
     public double getCannonPower() {
         return cannonPower;
-    }
-
-    public int getCannonPowerEnemy() {
-        return cannonPowerEnemy;
-    }
-
-    public List<MutablePair<BatteryComponent, Integer>> getBatteries() {
-        return new ArrayList<>(batteries);
-    }
-
-    public List<DoubleCannon> getCannons() {
-        return new ArrayList<>(cannons);
     }
 
     @Override
@@ -239,24 +219,15 @@ public class DeclareCannonPowerState extends SmugglersState {
             snapshot.setNeededBatteries(cannons.size());
             snapshot.setBatteryMap(batteries);
 
-            // Aggiungo i dati di tutti i giocatori per la vista TUI
             Map<String, PlayerShipData> allPlayersData = new HashMap<>();
             for (Player player : game.getPlayers()) {
                 PlayerShipData playerData = convertPlayerToShipData(player);
                 allPlayersData.put(player.getNickname(), playerData);
             }
             snapshot.setAllPlayersData(allPlayersData);
-
-            System.out.println("SERVER: DeclareCannonPowerState snapshot populated");
         } catch (Exception e) {
-            System.err.println("Errore nel popolare DeclareCannonPowerState snapshot: " + e.getMessage());
-            e.printStackTrace();
+            System.err.println("Error populating DeclareCannonPowerState snapshot: " + e.getMessage());
         }
-    }
-
-    // Metodi pubblici per permettere alla View di ottenere informazioni sullo stato
-    public int getCurrentPlayer() {
-        return currentPlayer;
     }
 
     public Player getCurrentPlayerObject() {
@@ -264,14 +235,6 @@ public class DeclareCannonPowerState extends SmugglersState {
             return game.getRanking().get(currentPlayer).getKey();
         }
         return null;
-    }
-
-    public boolean isPlayerTurn(Player player) {
-        return allowedToChoose(player, currentPlayer);
-    }
-
-    public Smugglers getCard() {
-        return card;
     }
 
     @Override

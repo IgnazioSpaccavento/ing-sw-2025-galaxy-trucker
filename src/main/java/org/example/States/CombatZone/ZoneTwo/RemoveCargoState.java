@@ -195,7 +195,6 @@ public class RemoveCargoState extends CombatZoneState {
         }
 
         game.processPlayerAction(player.getNickname(), "finishCargoRemoval", () -> {
-            // Applica effettivamente la rimozione delle batterie
             for(BatteryComponent b : batteryRemoved.keySet()){
                 b.setAvailable(b.getAvailability() - batteryRemoved.get(b));
             }
@@ -218,18 +217,12 @@ public class RemoveCargoState extends CombatZoneState {
     @Override
     public void populateStateSnapshot(GameStateSnapshot snapshot) {
         snapshot.setStateName(stateToString());
-        long startTime = System.currentTimeMillis();
         try {
-            // Aggiorna il timestamp dello snapshot
-            snapshot.setTimestamp(startTime);
-
-            // Popola i dati della carta direttamente nel GameStateSnapshot
             if (card != null) {
                 AdventureCardData cardData = AdventureCardDataFactory.createAdventureCardData(card);
                 snapshot.setCombatZoneCard(cardData);
             }
-            
-            // Aggiungi dati di tutti i giocatori
+
             Map<String, PlayerShipData> allPlayersData = new HashMap<>();
             for (Player player : game.getPlayers()) {
                 PlayerShipData playerData = convertPlayerToShipData(player);
@@ -237,20 +230,12 @@ public class RemoveCargoState extends CombatZoneState {
             }
             snapshot.setAllPlayersData(allPlayersData);
 
-            // Setta il nome del player penalizzato
             if (playerWeak != null) {
                 snapshot.setWeakPlayer(playerWeak.getNickname());
             }
-
-            // Setta il numero di batterie da rimuovere
             snapshot.setBatteriesToRemove(batteryToRemove);
-
-            long endTime = System.currentTimeMillis();
-            System.out.println("SERVER: RemoveCargoState snapshot populated in " + (endTime - startTime) + "ms");
-
         } catch (Exception e) {
-            System.err.println("Errore nel popolare RemoveCargoState snapshot: " + e.getMessage());
-            e.printStackTrace();
+            System.err.println("Error populating RemoveCargoState snapshot: " + e.getMessage());
         }
     }
 

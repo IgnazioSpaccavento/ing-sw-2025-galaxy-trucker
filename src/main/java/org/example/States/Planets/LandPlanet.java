@@ -66,7 +66,6 @@ public class LandPlanet extends PlanetsState {
         }
 
         game.processPlayerAction(player.getNickname(), "confirmPlanetChoice", () -> {
-
             if(!choices.containsKey(player)) {
                 passPlayer.add(player);
             } else {
@@ -126,11 +125,8 @@ public class LandPlanet extends PlanetsState {
                 allPlayersData.put(player.getNickname(), playerData);
             }
             snapshot.setAllPlayersData(allPlayersData);
-
-            System.out.println("SERVER: LandPlanet snapshot populated");
         } catch (Exception e) {
-            System.err.println("Errore nel popolare LandPlanet snapshot: " + e.getMessage());
-            e.printStackTrace();
+            System.err.println("Error populating LandPlanet snapshot: " + e.getMessage());
         }
     }
 

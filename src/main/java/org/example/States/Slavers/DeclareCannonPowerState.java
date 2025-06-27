@@ -38,7 +38,6 @@ public class DeclareCannonPowerState extends SlaversState {
         this.cannonPowerEnemy = cannonPowerEnemy;
         this.currentPlayer = currentPlayer;
 
-        System.out.println("DEBUG: DeclareCannonPowerState constructor called");
         support.firePropertyChange("gameState", null, this);
     }
 
@@ -47,7 +46,6 @@ public class DeclareCannonPowerState extends SlaversState {
         if(!allowedToChoose(player, currentPlayer))
             throw new IllegalStateException("Not your turn!");
 
-        System.out.println("DEBUG: DeclareCannonPowerState.chooseBattery() called by " + player.getNickname());
         support.firePropertyChange("gameState", null, this);
 
         if(battery.getAvailability() == 0) {
@@ -98,7 +96,6 @@ public class DeclareCannonPowerState extends SlaversState {
         if(!allowedToChoose(player, currentPlayer))
             throw new IllegalStateException("Not your turn!");
 
-        System.out.println("DEBUG: DeclareCannonPowerState.declareDoubleCannon() called by " + player.getNickname());
         support.firePropertyChange("gameState", null, this);
 
         boolean flag = false;
@@ -149,8 +146,6 @@ public class DeclareCannonPowerState extends SlaversState {
         if(!allowedToChoose(player, currentPlayer)) {
             throw new IllegalStateException("Not your turn!");
         }
-
-        System.out.println("DEBUG: DeclareCannonPowerState.ready() called by " + player.getNickname());
         support.firePropertyChange("gameState", null, this);
 
         int numBatteries = 0;
@@ -180,8 +175,7 @@ public class DeclareCannonPowerState extends SlaversState {
                 card.nextPlayer();
             }
 
-            game.notifyAllViews("playerAction", player.getNickname(), "confirmCannonPower",
-                    player.getNickname() + " declared final cannon power: " + cannonPower);
+            game.notifyAllViews("playerAction", player.getNickname(), "confirmCannonPower", player.getNickname() + " declared final cannon power: " + cannonPower);
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "confirmCannonPower");

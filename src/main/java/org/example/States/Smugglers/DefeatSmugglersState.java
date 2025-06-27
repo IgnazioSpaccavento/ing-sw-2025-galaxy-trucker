@@ -70,8 +70,7 @@ public class DefeatSmugglersState extends SmugglersState {
             cargoToRemove.remove(color);
 
             game.fireTuiMessage(player.getNickname() + " removed " + getColorName(color) + " cargo as victory spoils");
-            game.notifyAllViews("playerAction", player.getNickname(), "removeCargo",
-                    "Cargo " + getColorName(color) + " removed from hold");
+            game.notifyAllViews("playerAction", player.getNickname(), "removeCargo", "Cargo " + getColorName(color) + " removed from hold");
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "removeCargo");
@@ -99,8 +98,7 @@ public class DefeatSmugglersState extends SmugglersState {
             cargoToRemove.add(color);
 
             game.fireTuiMessage(player.getNickname() + " added back " + getColorName(color) + " cargo");
-            game.notifyAllViews("playerAction", player.getNickname(), "addCargo",
-                    "Cargo " + getColorName(color) + " added back to hold");
+            game.notifyAllViews("playerAction", player.getNickname(), "addCargo", "Cargo " + getColorName(color) + " added back to hold");
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "addCargo");
@@ -160,7 +158,6 @@ public class DefeatSmugglersState extends SmugglersState {
 
     @Override
     public void ready(Player player) {
-        System.out.println("[SERVER] DefeatSmugglersState.ready called for " + player.getNickname());
         try {
             if(!allowedToChoose(player, currentPlayer))
                 throw new IllegalStateException("Not your turn!");
@@ -170,15 +167,12 @@ public class DefeatSmugglersState extends SmugglersState {
 
             game.processPlayerAction(player.getNickname(), "confirmSpoils", () -> {
                 game.fireTuiMessage(player.getNickname() + " confirmed victory spoils distribution");
-                System.out.println("[SERVER] Calling card.nextState() in DefeatSmugglersState");
                 card.nextPlayer();
-                System.out.println("[SERVER] card.nextState() called, new state: " + game.getCurrState().stateToString());
             });
 
             game.forceSnapshotUpdate(player.getNickname(), "confirmSpoils");
             support.firePropertyChange("spoilsConfirmed", null, player);
         } catch (Exception e) {
-            System.out.println("[SERVER] Exception in DefeatSmugglersState.ready: " + e.getMessage());
             throw e;
         }
     }
@@ -201,21 +195,18 @@ public class DefeatSmugglersState extends SmugglersState {
             }
             snapshot.setLostDays(getLostDays());
             snapshot.setCredit(getCredit());
-            
-            // Aggiungo i dati del giocatore corrente e ranking
+
             Player currentPlayerObj = getCurrentPlayerObject();
             if (currentPlayerObj != null) {
                 snapshot.setCurrentPlayer(currentPlayerObj);
             }
             snapshot.setCurrentPlayerIndex(currentPlayer);
 
-            // Aggiungo i dati specifici per la gestione dei bottini
             snapshot.setCargoToRemove(cargoToRemove);
             snapshot.setRemovedCargos(removedCargos);
             snapshot.setBatteriesToRemove(batteriesToRemove);
             snapshot.setRemovedBatteries(removedBatteries);
 
-            // Aggiungo i dati di tutti i giocatori per la vista TUI
             Map<String, PlayerShipData> allPlayersData = new HashMap<>();
             for (Player player : game.getPlayers()) {
                 PlayerShipData playerData = convertPlayerToShipData(player);
@@ -223,15 +214,9 @@ public class DefeatSmugglersState extends SmugglersState {
             }
             snapshot.setAllPlayersData(allPlayersData);
 
-            System.out.println("SERVER: DefeatSmugglersState snapshot populated");
         } catch (Exception e) {
-            System.err.println("Errore nel popolare DefeatSmugglersState snapshot: " + e.getMessage());
-            e.printStackTrace();
+            System.err.println("Error populating DefeatSmugglersState snapshot: " + e.getMessage());
         }
-    }
-
-    public int getCurrentPlayer() {
-        return currentPlayer;
     }
 
     public Player getCurrentPlayerObject() {
@@ -241,31 +226,6 @@ public class DefeatSmugglersState extends SmugglersState {
         return null;
     }
 
-    public boolean isPlayerTurn(Player player) {
-        return allowedToChoose(player, currentPlayer);
-    }
-
-    public Smugglers getCard() {
-        return card;
-    }
-
-    public int getRemovedBatteries() {
-        return removedBatteries;
-    }
-
-    public int getBatteriesToRemove() {
-        return batteriesToRemove;
-    }
-
-    public List<Color> getRemovedCargos() {
-        return new ArrayList<>(removedCargos);
-    }
-
-    public List<Color> getCargoToRemove() {
-        return new ArrayList<>(cargoToRemove);
-    }
-
-    // Helper per ottenere il nome del colore
     private String getColorName(Color color) {
         if (color.equals(Color.RED)) return "Red";
         if (color.equals(Color.GREEN)) return "Green";

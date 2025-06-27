@@ -1,6 +1,6 @@
 package org.example.States.CombatZone.ZoneTwo;
 
-import java.awt.Color;
+import java.awt.*;
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
 import java.util.HashMap;
@@ -9,11 +9,9 @@ import java.util.Map;
 
 import org.example.AdventureCard.AdventureCard;
 import org.example.AdventureCard.CombatZone;
-import org.example.Components.BatteryComponent;
-import org.example.Components.Cabine;
-import org.example.Components.CargoHold;
-import org.example.Components.DoubleCannon;
-import org.example.Components.DoubleEngine;
+import org.example.Components.*;
+import org.example.Components.Component;
+import org.example.DataStructures.MutablePair;
 import org.example.Game;
 import org.example.Network.DTO.AdventureCardData;
 import org.example.Network.DTO.AdventureCardDataFactory;
@@ -47,44 +45,37 @@ public class ChooseAstronautState extends CombatZoneState {
     public void populateStateSnapshot(GameStateSnapshot snapshot) {
         try {
             snapshot.setTimestamp(System.currentTimeMillis());
-            
-            // Popola i dati della carta Combat Zone se presente
+
             if (card != null) {
                 AdventureCardData cardData = AdventureCardDataFactory.createAdventureCardData(card);
                 snapshot.setCombatZoneCard(cardData);
             }
 
-            // Imposta il giocatore debole
             if (playerWeak != null) {
                 snapshot.setAstronautWeakPlayer(playerWeak.getNickname());
             }
 
-            // Imposta il numero di astronauti da rimuovere
             if (card != null) {
                 snapshot.setAstronautsToRemove(card.getNumZoneTwo());
             }
 
-            // Imposta il numero di astronauti già rimossi
             snapshot.setAstronautsRemoved(astronautRemoved);
 
-            // Converte le selezioni temporanee per il client
             Map<String, Map<String, Integer>> tempSelectionsForClient = new HashMap<>();
             Map<String, Integer> playerSelections = new HashMap<>();
             
             if (playerWeak != null && playerWeak.getShip() != null) {
-                // Ottieni tutte le cabine dalla nave del giocatore
-                List<org.example.DataStructures.MutablePair<org.example.Components.Component, java.awt.Point>> cabins = 
+                List<MutablePair<Component, Point>> cabins =
                     playerWeak.getShip().getComponentType(org.example.Components.Cabine.class);
                 
                 for (Map.Entry<Cabine, Integer> entry : tempAstronauts.entrySet()) {
                     Cabine cabin = entry.getKey();
                     Integer selections = entry.getValue();
-                    
-                    // Trova le coordinate di questa cabina nella nave
+
                     String coordinates = null;
-                    for (org.example.DataStructures.MutablePair<org.example.Components.Component, java.awt.Point> pair : cabins) {
+                    for (MutablePair<Component, Point> pair : cabins) {
                         if (pair.getKey() == cabin) {
-                            java.awt.Point position = pair.getValue();
+                            Point position = pair.getValue();
                             coordinates = position.x + "," + position.y;
                             break;
                         }
@@ -93,7 +84,6 @@ public class ChooseAstronautState extends CombatZoneState {
                     if (coordinates != null) {
                         playerSelections.put(coordinates, selections);
                     } else {
-                        // Fallback usando la rappresentazione della cabina
                         String cabinKey = cabin.getClass().getSimpleName() + "@" + System.identityHashCode(cabin);
                         playerSelections.put(cabinKey, selections);
                     }
@@ -102,15 +92,13 @@ public class ChooseAstronautState extends CombatZoneState {
             
             tempSelectionsForClient.put(playerWeak != null ? playerWeak.getNickname() : "unknown", playerSelections);
             snapshot.setTempAstronautSelections(tempSelectionsForClient);
-            
-            // Determina se si può finire la rimozione degli astronauti
+
             boolean canFinish = astronautRemoved != null && card != null && 
                                astronautRemoved.equals(card.getNumZoneTwo());
             snapshot.setCanFinishAstronautRemoval(canFinish);
 
         } catch (Exception e) {
             System.err.println("Error populating ChooseAstronautState snapshot: " + e.getMessage());
-            e.printStackTrace();
         }
     }
 
@@ -152,12 +140,10 @@ public class ChooseAstronautState extends CombatZoneState {
             }
 
             if(cabine.getNumAstronauts() == tempAstronauts.get(cabine)) {
-                // Reset della cabina - rimuovi tutte le selezioni
                 astronautRemoved -= tempAstronauts.get(cabine);
                 tempAstronauts.put(cabine, 0);
                 game.fireTuiMessage(player.getNickname() + " deselected all astronauts from this cabin");
             } else {
-                // Aggiungi un astronauta alla selezione
                 astronautRemoved++;
                 tempAstronauts.put(cabine, tempAstronauts.get(cabine) + 1);
                 game.fireTuiMessage(player.getNickname() + " selected astronaut for removal from cabin");
