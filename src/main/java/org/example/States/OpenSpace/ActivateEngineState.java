@@ -22,14 +22,55 @@ import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Network.DTO.PlayerShipData;
 import org.example.Player;
 
+/**
+ * State representing the engine activation phase in an Open Space encounter.
+ * 
+ * <p>In this state, players must coordinate to activate their ship engines for group movement.
+ * The engine activation process involves:
+ * <ul>
+ *   <li>Selecting Double Engine components to increase movement power</li>
+ *   <li>Choosing Battery components to power the selected engines</li>
+ *   <li>Balancing the number of batteries with the number of double engines</li>
+ *   <li>Calculating final movement power including single engine strength and brown alien bonuses</li>
+ *   <li>Coordinating readiness among all players for synchronized movement</li>
+ * </ul>
+ * 
+ * <p>The engine activation mechanism works as follows:
+ * <ol>
+ *   <li>Players start with their ship's base single engine strength</li>
+ *   <li>Players can add/remove Double Engine components (+2 power each)</li>
+ *   <li>For each Double Engine, players must select exactly one Battery component</li>
+ *   <li>Players with brown aliens get additional power if their total power > 0</li>
+ *   <li>Players with zero or negative power are eliminated from the encounter</li>
+ *   <li>All players must signal readiness before group movement occurs</li>
+ * </ol>
+ * 
+ * <p>This state is part of the Open Space adventure card sequence and represents
+ * the coordination phase where players must work together to ensure successful
+ * space navigation while managing their resources efficiently.
+ */
 public class ActivateEngineState extends OpenSpaceState{
+    /** Reference to the OpenSpace card that created this state */
     private final OpenSpace card;
+    /** Map tracking each player's selected batteries and their usage count */
     private final HashMap<Player, List<MutablePair<BatteryComponent, Integer>>> battery;
+    /** Map tracking each player's selected double engine components */
     private final HashMap<Player, List<DoubleEngine>> engine;
+    /** Map tracking each player's calculated movement power */
     private final HashMap<Player, Integer> power;
+    /** List of players who have signaled readiness */
     private final List<Player> ready;
+    /** Property change support for notifying listeners of state changes */
     private final PropertyChangeSupport propertyChangeSupport;
 
+    /**
+     * Constructs a new ActivateEngineState for the given game and card.
+     * Initializes the state with player tracking maps and sets up initial power values.
+     * 
+     * @param game the game instance this state belongs to
+     * @param card the OpenSpace card that created this state
+     * @throws IllegalArgumentException if any parameter is null
+     */
     public ActivateEngineState(Game game, OpenSpace card){
         super(game);
         this.card = card;
@@ -46,6 +87,19 @@ public class ActivateEngineState extends OpenSpaceState{
         }
     }
 
+    /**
+     * Allows a player to select or deselect a Double Engine component.
+     * 
+     * <p>This action is only available when the player is not ready. Double Engines
+     * provide +2 movement power each and require a corresponding battery selection.
+     * 
+     * <p>If the engine is already selected, it will be removed (toggle behavior).
+     * If the engine is not selected, it will be added to the player's selection.
+     * 
+     * @param player the player selecting the double engine
+     * @param engineComponent the double engine component to select/deselect
+     * @throws IllegalStateException if the player is already ready
+     */
     @Override
     public void chooseDoubleEngine(Player player, DoubleEngine engineComponent){
         if(ready.contains(player)){
@@ -74,6 +128,19 @@ public class ActivateEngineState extends OpenSpaceState{
         game.forceSnapshotUpdate(player.getNickname(), "chooseDoubleEngine");
     }
 
+    /**
+     * Allows a player to select a Battery component to power their engines.
+     * 
+     * <p>This action is only available when the player is not ready. Each battery
+     * can be selected multiple times to power multiple engines.
+     * 
+     * <p>The battery selection tracks usage count, allowing players to use the same
+     * battery component multiple times if needed.
+     * 
+     * @param player the player selecting the battery
+     * @param batteryComponent the battery component to select
+     * @throws IllegalStateException if the player is already ready
+     */
     @Override
     public void chooseBattery(Player player, BatteryComponent batteryComponent) {
         if(ready.contains(player)){
@@ -102,6 +169,22 @@ public class ActivateEngineState extends OpenSpaceState{
         game.forceSnapshotUpdate(player.getNickname(), "chooseBattery");
     }
 
+    /**
+     * Marks a player as ready for engine activation and calculates final movement power.
+     * 
+     * <p>When a player calls ready:
+     * <ul>
+     *   <li>Player cannot already be ready</li>
+     *   <li>The number of selected batteries must equal the number of selected double engines</li>
+     *   <li>Final power is calculated including brown alien bonuses</li>
+     *   <li>Players with zero or negative power are eliminated</li>
+     * </ul>
+     * 
+     * <p>If all players become ready, the group movement is executed and the state advances.
+     * 
+     * @param player the player marking themselves as ready
+     * @throws IllegalStateException if player is already ready or battery/engine count mismatch
+     */
     @Override
     public void ready(Player player) {
         if(ready.contains(player))
@@ -135,6 +218,19 @@ public class ActivateEngineState extends OpenSpaceState{
         game.forceSnapshotUpdate(player.getNickname(), "readyEngineActivation");
     }
 
+    /**
+     * Completes the engine activation phase by executing group movement.
+     * 
+     * <p>This method is called when all players are ready. It:
+     * <ol>
+     *   <li>Collects the movement power from all players</li>
+     *   <li>Executes group movement using the calculated power values</li>
+     *   <li>Advances to the next state in the Open Space encounter</li>
+     * </ol>
+     * 
+     * <p>Players who were eliminated (zero or negative power) do not contribute
+     * to the group movement but the encounter continues.
+     */
     private void finishEngineActivation() {
         List<Integer> steps = new ArrayList<>();
         for (int i = 0; i < game.getRanking().size(); i++) {
@@ -146,11 +242,30 @@ public class ActivateEngineState extends OpenSpaceState{
         card.nextState();
     }
 
+    /**
+     * Returns a string representation of this state.
+     * 
+     * @return the state name as a string
+     */
     @Override
     public String stateToString() {
         return "Activate Engine";
     }
 
+    /**
+     * Populates the game state snapshot with current state information.
+     * 
+     * <p>This method captures all relevant state data including:
+     * <ul>
+     *   <li>Player rankings and ship data</li>
+     *   <li>Open Space card information</li>
+     *   <li>Engine power calculations for each player</li>
+     *   <li>Ready player status</li>
+     *   <li>Eliminated players list</li>
+     * </ul>
+     * 
+     * @param snapshot the GameStateSnapshot to populate
+     */
     @Override
     public void populateStateSnapshot(GameStateSnapshot snapshot) {
         snapshot.setRanking(game.getRanking());
@@ -196,41 +311,91 @@ public class ActivateEngineState extends OpenSpaceState{
         }
     }
 
+    /**
+     * Gets a copy of the list of ready players.
+     * 
+     * @return a new ArrayList containing all ready players
+     */
     public List<Player> getReady() {
         return new ArrayList<>(ready);
     }
 
+    /**
+     * Gets a copy of the power map for all players.
+     * 
+     * @return a new HashMap containing player power values
+     */
     public HashMap<Player, Integer> getPower() {
         return new HashMap<>(power);
     }
 
+    /**
+     * Gets a copy of the engine selection map for all players.
+     * 
+     * @return a new HashMap containing player engine selections
+     */
     public HashMap<Player, List<DoubleEngine>> getEngine() {
         return new HashMap<>(engine);
     }
 
+    /**
+     * Gets a copy of the battery selection map for all players.
+     * 
+     * @return a new HashMap containing player battery selections
+     */
     public HashMap<Player, List<MutablePair<BatteryComponent, Integer>>> getBattery() {
         return new HashMap<>(battery);
     }
 
+    /**
+     * Gets the OpenSpace card associated with this state.
+     * 
+     * @return the OpenSpace card
+     */
     public OpenSpace getCard() {
         return card;
     }
 
+    /**
+     * Checks if a specific player is ready.
+     * 
+     * @param player the player to check
+     * @return true if the player is ready, false otherwise
+     */
     public boolean isPlayerReady(Player player) {
         return ready.contains(player);
     }
 
+    /**
+     * Gets the current power value for a specific player.
+     * 
+     * @param player the player to get power for
+     * @return the player's power value, or 0 if not found
+     */
     public int getPlayerPower(Player player) {
         return power.getOrDefault(player, 0);
     }
 
+    /**
+     * Gets a copy of the double engine selections for a specific player.
+     * 
+     * @param player the player to get engines for
+     * @return a new ArrayList containing the player's selected engines
+     */
     public List<DoubleEngine> getPlayerEngines(Player player) {
         return new ArrayList<>(engine.getOrDefault(player, new ArrayList<>()));
     }
 
+    /**
+     * Gets a copy of the battery selections for a specific player.
+     * 
+     * @param player the player to get batteries for
+     * @return a new ArrayList containing the player's selected batteries
+     */
     public List<MutablePair<BatteryComponent, Integer>> getPlayerBatteries(Player player) {
         return new ArrayList<>(battery.getOrDefault(player, new ArrayList<>()));
     }
+
     @Override
     public void viewShip(Player player, String playerName) {
         throw new IllegalStateException("Wrong State");

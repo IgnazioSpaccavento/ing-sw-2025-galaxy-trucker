@@ -24,14 +24,58 @@ import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Network.DTO.PlayerShipData;
 import org.example.Player;
 
+/**
+ * State representing the cannon power declaration phase in a Slavers encounter.
+ * 
+ * <p>In this state, players must strategically allocate their ship's resources
+ * to maximize cannon power for combat against the slavers. The cannon power phase involves:
+ * <ul>
+ *   <li>Battery component selection and allocation</li>
+ *   <li>Double cannon declaration and power calculation</li>
+ *   <li>Combat power comparison with enemy strength</li>
+ *   <li>Victory/defeat determination and state progression</li>
+ * </ul>
+ * 
+ * <p>The cannon power mechanism works as follows:
+ * <ol>
+ *   <li>Players select batteries to power their cannons</li>
+ *   <li>Players declare which double cannons to use in combat</li>
+ *   <li>Total cannon power is calculated including ship bonuses</li>
+ *   <li>Power is compared against enemy strength to determine outcome</li>
+ *   <li>Victory advances to next phase, defeat applies penalties</li>
+ * </ol>
+ * 
+ * <p>This state represents the tactical combat phase where players must
+ * optimize their ship's offensive capabilities against a known enemy strength.
+ * 
+ * @author Game Development Team
+ * @version 1.0
+ * @since 2025
+ */
 public class DeclareCannonPowerState extends SlaversState {
+    /** Reference to the Slavers card that created this state */
     private final Slavers card;
+    /** Current total cannon power calculated from all sources */
     private double cannonPower;
+    /** Enemy cannon power that must be exceeded for victory */
     private final int cannonPowerEnemy;
+    /** Index of the current player making their declaration */
     private final int currentPlayer;
+    /** List of selected batteries with their allocated power */
     private final List<MutablePair<BatteryComponent, Integer>> batteries = new ArrayList<>();
+    /** List of declared double cannons for combat */
     private final List<DoubleCannon> cannons = new ArrayList<>();
 
+    /**
+     * Constructs a new DeclareCannonPowerState for the given game and parameters.
+     * Initializes the state with combat parameters and notifies listeners.
+     * 
+     * @param game the game instance this state belongs to
+     * @param card the Slavers card that created this state
+     * @param currentPlayer the index of the current player making the declaration
+     * @param cannonPowerEnemy the enemy cannon power that must be exceeded
+     * @throws IllegalArgumentException if any parameter is null or invalid
+     */
     public DeclareCannonPowerState(Game game,  Slavers card, int currentPlayer, int cannonPowerEnemy) {
         super(game);
         this.card = card;
@@ -41,6 +85,29 @@ public class DeclareCannonPowerState extends SlaversState {
         support.firePropertyChange("gameState", null, this);
     }
 
+    /**
+     * Allows the current player to select a battery component for cannon power.
+     * 
+     * <p>This action is only available to the current player when:
+     * <ul>
+     *   <li>It is the player's turn</li>
+     *   <li>The battery has available power</li>
+     *   <li>The battery belongs to the player's ship</li>
+     * </ul>
+     * 
+     * <p>Battery selection works as follows:
+     * <ul>
+     *   <li>Each battery can be selected multiple times up to its availability</li>
+     *   <li>Selecting a battery toggles its allocation (add/remove)</li>
+     *   <li>Battery power must match the number of declared cannons</li>
+     *   <li>Only batteries from the player's ship can be selected</li>
+     * </ul>
+     * 
+     * @param player the player selecting the battery
+     * @param battery the battery component to select
+     * @throws IllegalStateException if it's not the player's turn
+     * @throws IllegalArgumentException if battery has no availability or doesn't belong to player's ship
+     */
     @Override
     public void chooseBattery(Player player, BatteryComponent battery) {
         if(!allowedToChoose(player, currentPlayer))
@@ -91,6 +158,28 @@ public class DeclareCannonPowerState extends SlaversState {
         game.forceSnapshotUpdate(player.getNickname(), "chooseBattery");
     }
 
+    /**
+     * Allows the current player to declare a double cannon for combat.
+     * 
+     * <p>This action is only available to the current player when:
+     * <ul>
+     *   <li>It is the player's turn</li>
+     *   <li>The cannon belongs to the player's ship</li>
+     * </ul>
+     * 
+     * <p>Cannon declaration works as follows:
+     * <ul>
+     *   <li>Each cannon can be toggled on/off for combat</li>
+     *   <li>Function-connected cannons provide 2 power, others provide 1</li>
+     *   <li>The number of cannons must match the number of battery allocations</li>
+     *   <li>Only cannons from the player's ship can be declared</li>
+     * </ul>
+     * 
+     * @param player the player declaring the cannon
+     * @param cannonComponent the double cannon to declare
+     * @throws IllegalStateException if it's not the player's turn
+     * @throws IllegalArgumentException if cannon doesn't belong to player's ship
+     */
     @Override
     public void declareDoubleCannon(Player player, DoubleCannon cannonComponent) {
         if(!allowedToChoose(player, currentPlayer))
@@ -141,6 +230,26 @@ public class DeclareCannonPowerState extends SlaversState {
         game.forceSnapshotUpdate(player.getNickname(), "declareDoubleCannon");
     }
 
+    /**
+     * Confirms the current player's cannon power declaration and resolves combat.
+     * 
+     * <p>This action is only available to the current player when:
+     * <ul>
+     *   <li>It is the player's turn</li>
+     *   <li>The number of battery allocations matches the number of declared cannons</li>
+     * </ul>
+     * 
+     * <p>Combat resolution works as follows:
+     * <ul>
+     *   <li>Final cannon power includes ship bonuses (single cannons, purple alien)</li>
+     *   <li>Power is compared against enemy strength</li>
+     *   <li>Victory advances to next phase, defeat applies penalties</li>
+     *   <li>Ties allow the next player to decide the outcome</li>
+     * </ul>
+     * 
+     * @param player the player confirming their cannon power
+     * @throws IllegalStateException if it's not the player's turn or battery/cannon counts don't match
+     */
     @Override
     public void ready(Player player) {
         if(!allowedToChoose(player, currentPlayer)) {
@@ -181,15 +290,38 @@ public class DeclareCannonPowerState extends SlaversState {
         game.forceSnapshotUpdate(player.getNickname(), "confirmCannonPower");
     }
 
+    /**
+     * Gets the current total cannon power.
+     * 
+     * @return the current cannon power value
+     */
     public double getCannonPower() {
         return cannonPower;
     }
 
+    /**
+     * Returns a string representation of this state.
+     * 
+     * @return the state name as a string
+     */
     @Override
     public String stateToString(){
         return "Declare Cannon Power Slavers";
     }
 
+    /**
+     * Populates the game state snapshot with current state information.
+     * 
+     * <p>This method captures all relevant state data including:
+     * <ul>
+     *   <li>Player rankings and ship data</li>
+     *   <li>Slavers card information with current cannon power</li>
+     *   <li>Current player making their declaration</li>
+     *   <li>Battery allocations and enemy power</li>
+     * </ul>
+     * 
+     * @param snapshot the GameStateSnapshot to populate
+     */
     @Override
     public void populateStateSnapshot(GameStateSnapshot snapshot) {
         snapshot.setRanking(game.getRanking());

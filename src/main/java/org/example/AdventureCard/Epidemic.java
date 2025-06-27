@@ -14,12 +14,30 @@ import org.example.Player;
 import org.example.States.DrawCardState;
 import org.example.States.EpidemicState;
 
+/**
+ * Represents an Epidemic adventure card in the game.
+ * This card simulates a disease outbreak that spreads through connected cabins,
+ * causing astronauts to be removed from infected cabins.
+ */
 public class Epidemic extends AdventureCard {
 
+    /**
+     * Constructs a new Epidemic adventure card with the specified parameters.
+     * 
+     * @param id the unique identifier for this adventure card
+     * @param level the level/difficulty of this adventure card
+     */
     public Epidemic(int id, int level) {
         super(id, level);
     }
 
+    /**
+     * Initiates the Epidemic adventure by setting up the initial game state.
+     * Creates an EpidemicState and processes the infection spread through all players' ships.
+     * The epidemic spreads through connected cabins that contain astronauts.
+     * 
+     * @param game the current game instance
+     */
     @Override
     public void playCard(Game game) {
         this.game = game;
@@ -45,6 +63,18 @@ public class Epidemic extends AdventureCard {
         }
     }
 
+    /**
+     * Attempts to infect a neighboring cabin if it meets the infection criteria.
+     * The infection spreads between connected cabins that both contain astronauts.
+     * 
+     * @param player the player whose ship is being checked
+     * @param cab1 the first cabin being checked
+     * @param r1 the row coordinate of the first cabin
+     * @param c1 the column coordinate of the first cabin
+     * @param r2 the row coordinate of the neighboring cabin
+     * @param c2 the column coordinate of the neighboring cabin
+     * @param hit a 2D boolean array tracking which cabins have already been infected
+     */
     public void infectNeighbour(Player player, Cabine cab1, int r1, int c1, int r2, int c2, boolean[][] hit) {
         boolean validPosition = true;
         boolean isConnected = false;
@@ -97,6 +127,17 @@ public class Epidemic extends AdventureCard {
         }
     }
 
+    /**
+     * Checks if two cabins are connected based on their positions and connection types.
+     * 
+     * @param cab1 the first cabin
+     * @param cab2 the second cabin
+     * @param r1 the row coordinate of the first cabin
+     * @param c1 the column coordinate of the first cabin
+     * @param r2 the row coordinate of the second cabin
+     * @param c2 the column coordinate of the second cabin
+     * @return true if the cabins are connected, false otherwise
+     */
     public boolean areConnected(Cabine cab1, Cabine cab2, int r1, int c1, int r2, int c2) {
         if (r1 == r2 && c1 + 1 == c2) {
             return connectionMatch(cab1.getRight(), cab2.getLeft());
@@ -110,6 +151,13 @@ public class Epidemic extends AdventureCard {
         return false;
     }
 
+    /**
+     * Checks if two connection types are compatible for cabin connection.
+     * 
+     * @param conn1 the first connection type
+     * @param conn2 the second connection type
+     * @return true if the connections are compatible, false otherwise
+     */
     public boolean connectionMatch(ConnectionType conn1, ConnectionType conn2) {
         if (conn1 == ConnectionType.UNIVERSAL && conn2 == ConnectionType.SINGLE)
             return true;
@@ -123,11 +171,20 @@ public class Epidemic extends AdventureCard {
         return conn1 == ConnectionType.DOUBLE && conn2 == ConnectionType.DOUBLE;
     }
 
+    /**
+     * Transitions to the next game state after the epidemic has been processed.
+     * Moves to a DrawCardState to end the adventure.
+     */
     @Override
     public void nextState() {
         game.setNewGameState(new DrawCardState(this.game));
     }
 
+    /**
+     * Creates a map containing the specific data for this Epidemic adventure.
+     * 
+     * @return a map containing the adventure-specific data
+     */
     @Override
     public Map<String, Object> createSpecificData() {
         Map<String, Object> specificData = new HashMap<>();

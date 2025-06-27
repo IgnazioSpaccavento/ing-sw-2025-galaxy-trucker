@@ -22,17 +22,65 @@ import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Network.DTO.PlayerShipData;
 import org.example.Player;
 
+/**
+ * State representing the defeat consequences phase after losing to Smugglers.
+ * 
+ * <p>In this state, players who were defeated by smugglers must manage the consequences
+ * of their defeat by losing cargo and potentially battery components. The defeat consequences phase involves:
+ * <ul>
+ *   <li>Mandatory cargo removal from ship cargo holds</li>
+ *   <li>Optional battery component removal if cargo is insufficient</li>
+ *   <li>Strategic selection of which resources to lose</li>
+ *   <li>Optional resource restoration if players change their mind</li>
+ *   <li>Confirmation of final losses</li>
+ * </ul>
+ * 
+ * <p>The defeat consequences mechanism works as follows:
+ * <ol>
+ *   <li>Players must remove a specified number of cargo items</li>
+ *   <li>If insufficient cargo, players must also remove battery components</li>
+ *   <li>Cargo can be removed from any cargo hold containing the required colors</li>
+ *   <li>Batteries can be removed from any battery component with availability</li>
+ *   <li>Players can restore resources if they change their selection</li>
+ *   <li>Final confirmation locks in the losses</li>
+ * </ol>
+ * 
+ * <p>This state represents the penalty phase where players must strategically
+ * choose which resources to lose, balancing the impact on their ship's
+ * capabilities against the requirement to complete the penalty.
+ * 
+ * 
+ */
 public class DefeatSmugglersState extends SmugglersState {
+    /** Property change support for notifying listeners of state changes */
     private final PropertyChangeSupport support = new PropertyChangeSupport(this);
+    /** Reference to the Smugglers card that created this state */
     private final Smugglers card;
+    /** Number of battery components currently removed */
     private int removedBatteries;
+    /** Number of battery components that must be removed */
     private int batteriesToRemove;
+    /** List of cargo colors that have been removed */
     private final List<Color> removedCargos;
+    /** List of cargo colors that must still be removed */
     private final List<Color> cargoToRemove;
+    /** Index of the current player managing their losses */
     private final int currentPlayer;
+    /** Number of days lost due to defeat */
     private int lostDays;
+    /** Number of credits lost due to defeat */
     private int credit;
 
+    /**
+     * Constructs a new DefeatSmugglersState for the given game and parameters.
+     * Initializes the state with defeat consequences and calculates required losses.
+     * 
+     * @param game the game instance this state belongs to
+     * @param card the Smugglers card that created this state
+     * @param currentPlayer the index of the current player managing losses
+     * @param lostCargo the total number of cargo items that must be lost
+     * @throws IllegalArgumentException if any parameter is null or invalid
+     */
     public DefeatSmugglersState(Game game, Smugglers card, int currentPlayer, int lostCargo) {
         super(game);
         this.card = card;
@@ -48,10 +96,39 @@ public class DefeatSmugglersState extends SmugglersState {
         }
     }
 
+    /**
+     * Adds a property change listener to this state.
+     * 
+     * @param listener the PropertyChangeListener to add
+     */
     public void addPropertyChangeListener(PropertyChangeListener listener) {
         support.addPropertyChangeListener(listener);
     }
 
+    /**
+     * Allows the current player to remove cargo from a cargo hold.
+     * 
+     * <p>This action is only available to the current player when:
+     * <ul>
+     *   <li>It is the player's turn</li>
+     *   <li>The cargo color is in the required removal list</li>
+     *   <li>The cargo hold contains the specified cargo</li>
+     * </ul>
+     * 
+     * <p>Cargo removal works as follows:
+     * <ul>
+     *   <li>One cargo item is removed from the specified cargo hold</li>
+     *   <li>The cargo is added to the removed cargo list</li>
+     *   <li>The cargo is removed from the required removal list</li>
+     *   <li>Property change notification is sent</li>
+     * </ul>
+     * 
+     * @param player the player removing the cargo
+     * @param color the color of cargo to remove
+     * @param cargoHold the cargo hold to remove cargo from
+     * @throws IllegalStateException if it's not the player's turn
+     * @throws IllegalArgumentException if cargo color is not required or cargo hold doesn't contain it
+     */
     @Override
     public void removeCargo(Player player, Color color, CargoHold cargoHold) {
         if(!allowedToChoose(player, currentPlayer)) {
@@ -77,9 +154,30 @@ public class DefeatSmugglersState extends SmugglersState {
         support.firePropertyChange("cargoRemoved", null, color);
     }
 
-    @Override
-    public void removeComponent(Player player, int x, int y) {throw new IllegalStateException("Wrong State");}
-
+    /**
+     * Allows the current player to add cargo back to a cargo hold.
+     * 
+     * <p>This action is only available to the current player when:
+     * <ul>
+     *   <li>It is the player's turn</li>
+     *   <li>The cargo color has been previously removed</li>
+     *   <li>The cargo hold has available space</li>
+     * </ul>
+     * 
+     * <p>Cargo restoration works as follows:
+     * <ul>
+     *   <li>One cargo item is added back to the specified cargo hold</li>
+     *   <li>The cargo is removed from the removed cargo list</li>
+     *   <li>The cargo is added back to the required removal list</li>
+     *   <li>Property change notification is sent</li>
+     * </ul>
+     * 
+     * @param player the player adding the cargo
+     * @param color the color of cargo to add
+     * @param cargoHold the cargo hold to add cargo to
+     * @throws IllegalStateException if it's not the player's turn
+     * @throws IllegalArgumentException if cargo hasn't been removed or cargo hold is full
+     */
     @Override
     public void addCargo(Player player, Color color, CargoHold cargoHold) {
         if(!allowedToChoose(player, currentPlayer)) {
@@ -105,7 +203,29 @@ public class DefeatSmugglersState extends SmugglersState {
         support.firePropertyChange("cargoAdded", null, color);
     }
 
-
+    /**
+     * Allows the current player to remove a battery component.
+     * 
+     * <p>This action is only available to the current player when:
+     * <ul>
+     *   <li>It is the player's turn</li>
+     *   <li>Battery removal is still required</li>
+     *   <li>The battery has available power</li>
+     * </ul>
+     * 
+     * <p>Battery removal works as follows:
+     * <ul>
+     *   <li>One battery unit is removed from the specified battery component</li>
+     *   <li>The removed battery count is incremented</li>
+     *   <li>The required battery count is decremented</li>
+     *   <li>Property change notification is sent</li>
+     * </ul>
+     * 
+     * @param player the player removing the battery
+     * @param battery the battery component to remove from
+     * @throws IllegalStateException if it's not the player's turn
+     * @throws IllegalArgumentException if no battery removal required or battery has no availability
+     */
     @Override
     public void removeBattery(Player player, BatteryComponent battery) {
         if(!allowedToChoose(player, currentPlayer)) {
@@ -131,6 +251,29 @@ public class DefeatSmugglersState extends SmugglersState {
         support.firePropertyChange("batteryRemoved", null, battery);
     }
 
+    /**
+     * Allows the current player to restore a battery component.
+     * 
+     * <p>This action is only available to the current player when:
+     * <ul>
+     *   <li>It is the player's turn</li>
+     *   <li>At least one battery has been removed</li>
+     *   <li>The battery component has capacity for additional power</li>
+     * </ul>
+     * 
+     * <p>Battery restoration works as follows:
+     * <ul>
+     *   <li>One battery unit is added back to the specified battery component</li>
+     *   <li>The removed battery count is decremented</li>
+     *   <li>The required battery count is incremented</li>
+     *   <li>Property change notification is sent</li>
+     * </ul>
+     * 
+     * @param player the player restoring the battery
+     * @param battery the battery component to restore to
+     * @throws IllegalStateException if it's not the player's turn
+     * @throws IllegalArgumentException if no batteries removed or battery is at full capacity
+     */
     @Override
     public void chooseBattery(Player player, BatteryComponent battery) {
         if(!allowedToChoose(player, currentPlayer)) {
@@ -156,6 +299,27 @@ public class DefeatSmugglersState extends SmugglersState {
         support.firePropertyChange("batteryAdded", null, battery);
     }
 
+    /**
+     * Confirms the current player's losses and advances the encounter.
+     * 
+     * <p>This action is only available to the current player when:
+     * <ul>
+     *   <li>It is the player's turn</li>
+     *   <li>All required cargo and battery losses have been completed</li>
+     * </ul>
+     * 
+     * <p>Confirmation works as follows:
+     * <ul>
+     *   <li>Validates that all required losses have been completed</li>
+     *   <li>Locks in the losses permanently</li>
+     *   <li>Advances the encounter to the next phase</li>
+     *   <li>Moves to the next player if applicable</li>
+     *   <li>Property change notification is sent</li>
+     * </ul>
+     * 
+     * @param player the player confirming their losses
+     * @throws IllegalStateException if it's not the player's turn or losses are incomplete
+     */
     @Override
     public void ready(Player player) {
         try {
@@ -177,11 +341,30 @@ public class DefeatSmugglersState extends SmugglersState {
         }
     }
 
+    /**
+     * Returns a string representation of this state.
+     * 
+     * @return the state name as a string
+     */
     @Override
     public String stateToString(){
         return "Defeat Smugglers";
     }
 
+    /**
+     * Populates the game state snapshot with current state information.
+     * 
+     * <p>This method captures all relevant state data including:
+     * <ul>
+     *   <li>Player rankings and ship data</li>
+     *   <li>Smugglers card information</li>
+     *   <li>Current player managing their losses</li>
+     *   <li>Cargo and battery loss tracking</li>
+     *   <li>Lost days and credits</li>
+     * </ul>
+     * 
+     * @param snapshot the GameStateSnapshot to populate
+     */
     @Override
     public void populateStateSnapshot(GameStateSnapshot snapshot) {
         snapshot.setRanking(game.getRanking());
@@ -219,6 +402,11 @@ public class DefeatSmugglersState extends SmugglersState {
         }
     }
 
+    /**
+     * Gets the Player object for the current player managing their losses.
+     * 
+     * @return the current player object, or null if index is invalid
+     */
     public Player getCurrentPlayerObject() {
         if (currentPlayer >= 0 && currentPlayer < game.getRanking().size()) {
             return game.getRanking().get(currentPlayer).getKey();
@@ -226,6 +414,12 @@ public class DefeatSmugglersState extends SmugglersState {
         return null;
     }
 
+    /**
+     * Converts a Color object to its string representation.
+     * 
+     * @param color the color to convert
+     * @return the string name of the color
+     */
     private String getColorName(Color color) {
         if (color.equals(Color.RED)) return "Red";
         if (color.equals(Color.GREEN)) return "Green";
@@ -235,6 +429,23 @@ public class DefeatSmugglersState extends SmugglersState {
         if (color.equals(Color.BLACK)) return "Black";
         return "Unknown";
     }
+
+    /**
+     * Gets the number of days lost due to defeat.
+     * 
+     * @return the number of lost days
+     */
+    public int getLostDays() { return lostDays; }
+    
+    /**
+     * Gets the number of credits lost due to defeat.
+     * 
+     * @return the number of lost credits
+     */
+    public int getCredit() { return credit; }
+
+    @Override
+    public void removeComponent(Player player, int x, int y) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void viewShip(Player player, String playerName) {
@@ -319,7 +530,4 @@ public class DefeatSmugglersState extends SmugglersState {
     public String takeUncoveredComponent(Player player, int index) {
         throw new IllegalStateException("Wrong State");
     }
-
-    public int getLostDays() { return lostDays; }
-    public int getCredit() { return credit; }
 }

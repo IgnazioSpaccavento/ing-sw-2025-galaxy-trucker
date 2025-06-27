@@ -27,12 +27,48 @@ import org.example.Network.DTO.PlayerShipData;
 import org.example.Player;
 import org.example.Ship.Ship;
 
+/**
+ * State representing the defense phase against small meteors in a Meteor Swarm encounter.
+ * 
+ * <p>In this state, players must defend against smaller meteors that can be blocked by:
+ * <ul>
+ *   <li>Ship components with smooth connections facing the meteor direction</li>
+ *   <li>Shield components that can be activated with battery power</li>
+ *   <li>Taking damage and choosing which ship parts to sacrifice</li>
+ * </ul>
+ * 
+ * <p>The defense mechanism works as follows:
+ * <ol>
+ *   <li>Dice are thrown to determine meteor impact location</li>
+ *   <li>Each player's ship is checked for automatic defense (smooth connections)</li>
+ *   <li>Players with shields and batteries can choose to activate shield defense</li>
+ *   <li>Undefended players must take damage and choose ship parts to lose</li>
+ *   <li>All players must signal readiness before proceeding</li>
+ * </ol>
+ * 
+ * <p>This state is part of the Meteor Swarm adventure card sequence and represents
+ * the first phase of meteor defense, focusing on smaller, more manageable threats.
+ * 
+ */
 public class DefendSmallMeteor extends MeteorSwarmState {
+    /** The direction from which the meteor is approaching */
     private final Direction direction;
+    /** The dice result used for meteor impact calculation */
     private int diceResult;
+    /** Variable coordinate for meteor impact location */
     private int variable;
+    /** Reference to the MeteorSwarm card that created this state */
     private final MeteorSwarm card;
 
+    /**
+     * Constructs a new DefendSmallMeteor state for the given game, direction, and card.
+     * Initializes the state with the meteor direction and sets up ship part tracking.
+     * 
+     * @param game the game instance this state belongs to
+     * @param direction the direction from which the meteor is approaching
+     * @param card the MeteorSwarm card that created this state
+     * @throws IllegalArgumentException if any parameter is null
+     */
     public DefendSmallMeteor(Game game, Direction direction, MeteorSwarm card){
         super(game);
         this.direction = direction;
@@ -41,6 +77,23 @@ public class DefendSmallMeteor extends MeteorSwarmState {
         initShipPart();
     }
 
+    /**
+     * Marks a player as ready for the small meteor defense phase.
+     * 
+     * <p>When a player calls ready:
+     * <ul>
+     *   <li>Dice must have been thrown first</li>
+     *   <li>Player cannot already be ready</li>
+     *   <li>Player cannot be in the middle of choosing a ship part</li>
+     * </ul>
+     * 
+     * <p>If all players become ready, the meteor impact is resolved and damage is applied
+     * to undefended players, potentially requiring them to choose ship parts to lose.
+     * 
+     * @param player the player marking themselves as ready
+     * @throws IllegalStateException if dice haven't been thrown, player is already ready,
+     *         or player needs to choose a ship part
+     */
     @Override
     public void ready(Player player) {
         int playerIndex = game.getPlayerIndex(player);
@@ -89,6 +142,24 @@ public class DefendSmallMeteor extends MeteorSwarmState {
         game.forceSnapshotUpdate(player.getNickname(), "readyDefense");
     }
 
+    /**
+     * Allows a player to decline using their shield and take meteor damage instead.
+     * 
+     * <p>This action is only available to players who:
+     * <ul>
+     *   <li>Have dice thrown</li>
+     *   <li>Are not already ready</li>
+     *   <li>Are not choosing a ship part</li>
+     *   <li>Have a defense status of 2 (can defend with shield)</li>
+     * </ul>
+     * 
+     * <p>When a player passes, their used battery component is restored and they
+     * take meteor damage, potentially requiring them to choose ship parts to lose.
+     * 
+     * @param player the player choosing to take damage instead of using shield
+     * @throws IllegalStateException if dice haven't been thrown, player is already ready,
+     *         player needs to choose a ship part, or player cannot pass
+     */
     @Override
     public void pass(Player player) {
         int playerIndex = game.getPlayerIndex(player);
@@ -147,6 +218,21 @@ public class DefendSmallMeteor extends MeteorSwarmState {
         game.forceSnapshotUpdate(player.getNickname(), "takeMeteorDamage");
     }
 
+    /**
+     * Allows a player to choose which ship part to sacrifice when taking meteor damage.
+     * 
+     * <p>This action is only available when:
+     * <ul>
+     *   <li>Dice have been thrown</li>
+     *   <li>The player needs to choose a ship part</li>
+     * </ul>
+     * 
+     * <p>The chosen ship part is permanently removed from the player's ship.
+     * 
+     * @param player the player choosing the ship part
+     * @param choice the index of the ship part to sacrifice
+     * @throws IllegalStateException if dice haven't been thrown or player doesn't need to choose
+     */
     @Override
     public void choosePartShip(Player player, int choice) {
         int playerIndex = game.getPlayerIndex(player);
@@ -168,6 +254,23 @@ public class DefendSmallMeteor extends MeteorSwarmState {
         game.forceSnapshotUpdate(player.getNickname(), "chooseShipPart");
     }
 
+    /**
+     * Activates a shield component using battery power to defend against the meteor.
+     * 
+     * <p>This action is only available when:
+     * <ul>
+     *   <li>Player is not already ready</li>
+     *   <li>Dice have been thrown</li>
+     *   <li>Player is not choosing a ship part</li>
+     * </ul>
+     * 
+     * <p>When activated, the battery is consumed and the player is marked as defended.
+     * 
+     * @param player the player activating the shield
+     * @param batteryComponent the battery component to use for shield activation
+     * @throws IllegalStateException if player is already ready, dice haven't been thrown,
+     *         or player needs to choose a ship part
+     */
     @Override
     public void activate(Player player, BatteryComponent batteryComponent) {
         int playerIndex = game.getPlayerIndex(player);
@@ -193,6 +296,27 @@ public class DefendSmallMeteor extends MeteorSwarmState {
         game.forceSnapshotUpdate(player.getNickname(), "activateShield");
     }
 
+    /**
+     * Initializes the meteor defense phase by calculating dice results and determining
+     * each player's defense status.
+     * 
+     * <p>This method:
+     * <ol>
+     *   <li>Initializes defense tracking lists</li>
+     *   <li>Calculates dice results for meteor impact</li>
+     *   <li>Checks each player's ship for automatic defense (smooth connections)</li>
+     *   <li>Determines if players can use shield defense</li>
+     *   <li>Marks undefended players for damage</li>
+     * </ol>
+     * 
+     * <p>The defense calculation varies based on the meteor direction:
+     * <ul>
+     *   <li>Direction 0 (North): Checks front connections on the dice result row</li>
+     *   <li>Direction 1 (East): Checks right connections on the dice result column</li>
+     *   <li>Direction 2 (South): Checks back connections on the dice result row</li>
+     *   <li>Direction 3 (West): Checks left connections on the dice result column</li>
+     * </ul>
+     */
     public void start(){
         initDefended();
         initReady();
@@ -363,7 +487,15 @@ public class DefendSmallMeteor extends MeteorSwarmState {
         }
     }
 
-
+    /**
+     * Allows the first player to throw dice to determine meteor impact location.
+     * 
+     * <p>This action is only available to the first player in the ranking and can only
+     * be performed once per meteor encounter.
+     * 
+     * @param player the player throwing the dice
+     * @throws IllegalStateException if player is not the first player or dice have already been thrown
+     */
     @Override
     public void throwDices(Player player){
         String firstPlayer = game.getRanking().getFirst().getKey().getNickname();
@@ -385,11 +517,29 @@ public class DefendSmallMeteor extends MeteorSwarmState {
 
     }
 
+    /**
+     * Returns a string representation of this state.
+     * 
+     * @return the state name as a string
+     */
     @Override
     public String stateToString(){
         return "Defend Small Meteor";
     }
 
+    /**
+     * Populates the game state snapshot with current state information.
+     * 
+     * <p>This method captures all relevant state data including:
+     * <ul>
+     *   <li>Player rankings and ship data</li>
+     *   <li>Meteor swarm card information</li>
+     *   <li>Dice results and defense status</li>
+     *   <li>Ship part choices and ready status</li>
+     * </ul>
+     * 
+     * @param snapshot the GameStateSnapshot to populate
+     */
     @Override
     public void populateStateSnapshot(GameStateSnapshot snapshot) {
         snapshot.setRanking(game.getRanking());
@@ -433,7 +583,6 @@ public class DefendSmallMeteor extends MeteorSwarmState {
     public void hideEnemyShip(Player player) {
         throw new IllegalStateException("Wrong State");
     }
-
 
     @Override
     public void leaveDeck(Player player) {throw new IllegalStateException("Wrong State");}

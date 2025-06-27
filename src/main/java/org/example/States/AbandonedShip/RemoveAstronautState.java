@@ -19,10 +19,22 @@ import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Network.DTO.PlayerShipData;
 import org.example.Player;
 
+/**
+ * Represents the state where a player must remove astronauts from their ship
+ * as part of the abandoned ship adventure. The player must remove a specific
+ * number of astronauts before they can complete the mission.
+ */
 public class RemoveAstronautState extends AbandonedShipState {
     private int astronautRemoved;
     private final HashMap<Cabine, Integer> tempAstronauts;
 
+    /**
+     * Constructs a new RemoveAstronautState with the specified game and abandoned ship card.
+     * Initializes the state for astronaut removal from the player's ship.
+     * 
+     * @param game the current game instance
+     * @param card the abandoned ship adventure card
+     */
     public RemoveAstronautState(Game game, AbandonedShip card) {
         super(game);
         this.card = card;
@@ -30,11 +42,22 @@ public class RemoveAstronautState extends AbandonedShipState {
         tempAstronauts = new HashMap<>();
     }
 
+    /**
+     * Returns a string representation of this state.
+     * 
+     * @return the state name as a string
+     */
     @Override
     public String stateToString(){
         return "Remove Astronaut";
     }
 
+    /**
+     * Populates the game state snapshot with current state information.
+     * Includes ranking, state name, timestamp, card data, player choices, and all players' ship data.
+     * 
+     * @param snapshot the game state snapshot to populate
+     */
     @Override
     public void populateStateSnapshot(GameStateSnapshot snapshot) {
         snapshot.setRanking(game.getRanking());
@@ -61,6 +84,14 @@ public class RemoveAstronautState extends AbandonedShipState {
         }
     }
 
+    /**
+     * Handles a player's confirmation that they have removed enough astronauts.
+     * Applies the astronaut removal, gives credit reward, and applies time penalty.
+     * 
+     * @param player the player confirming astronaut removal
+     * @throws IllegalArgumentException if the player hasn't landed on the ship
+     * @throws IllegalStateException if the player hasn't removed enough astronauts
+     */
     @Override
     public void ready(Player player) {
         if(!allowedToChoose(player, playerWhoChoose)){
@@ -91,6 +122,14 @@ public class RemoveAstronautState extends AbandonedShipState {
         card.nextState();
     }
 
+    /**
+     * Handles a player's choice of cabin for astronaut removal.
+     * Toggles astronaut selection for the specified cabin and updates the removal count.
+     * 
+     * @param player the player making the choice
+     * @param cabine the cabin to select/deselect for astronaut removal
+     * @throws IllegalArgumentException if the player hasn't landed on the ship
+     */
     @Override
     public void chooseCabine(Player player, Cabine cabine){
         if(!allowedToChoose(player, playerWhoChoose)){
@@ -121,118 +160,310 @@ public class RemoveAstronautState extends AbandonedShipState {
         }
     }
 
+    /**
+     * Throws an IllegalStateException as this action is not allowed in the current state.
+     * 
+     * @param player the player attempting the action
+     * @param playerName the name of the player to view
+     * @throws IllegalStateException always thrown in this state
+     */
     @Override
     public void viewShip(Player player, String playerName) {
         throw new IllegalStateException("Wrong State");
     }
 
+    /**
+     * Throws an IllegalStateException as this action is not allowed in the current state.
+     * 
+     * @param player the player attempting the action
+     * @throws IllegalStateException always thrown in this state
+     */
     @Override
     public void hideEnemyShip(Player player) {
         throw new IllegalStateException("Wrong State");
     }
 
+    /**
+     * Throws an IllegalStateException as this action is not allowed in the current state.
+     * 
+     * @param player the player attempting the action
+     * @throws IllegalStateException always thrown in this state
+     */
     @Override
     public void leaveDeck(Player player) {throw new IllegalStateException("Wrong State");}
 
+    /**
+     * Throws an IllegalStateException as this action is not allowed in the current state.
+     * 
+     * @param player the player attempting the action
+     * @throws IllegalStateException always thrown in this state
+     */
     @Override
     public void throwComponent(Player player) {throw new IllegalStateException("Wrong State");}
 
+    /**
+     * Throws an IllegalStateException as this action is not allowed in the current state.
+     * 
+     * @param player the player attempting the action
+     * @param choice the choice made
+     * @throws IllegalStateException always thrown in this state
+     */
     @Override
     public void choosePartShip(Player player, int choice) {throw new IllegalStateException("Wrong State");}
 
+    /**
+     * Throws an IllegalStateException as this action is not allowed in the current state.
+     * 
+     * @param player the player attempting the action
+     * @param cabine the cabin to remove an astronaut from
+     * @throws IllegalStateException always thrown in this state
+     */
     @Override
     public void removeAstronaut(Player player, Cabine cabine) {
         throw new IllegalStateException("Wrong State");
     }
 
+    /**
+     * Throws an IllegalStateException as this action is not allowed in the current state.
+     * 
+     * @param player the player attempting the action
+     * @param batteryComponent the battery component to activate
+     * @throws IllegalStateException always thrown in this state
+     */
     @Override
     public void activate(Player player, BatteryComponent batteryComponent) {throw new IllegalStateException("Wrong State");}
 
+    /**
+     * Throws an IllegalStateException as this action is not allowed in the current state.
+     * 
+     * @param player the player attempting the action
+     * @param cabin the cabin to add an astronaut to
+     * @throws IllegalStateException always thrown in this state
+     */
     @Override
     public void addAstronaut(Player player, Cabine cabin) {
         throw new IllegalStateException("Wrong State");
     }
 
+    /**
+     * Throws an IllegalStateException as this action is not allowed in the current state.
+     * 
+     * @param player the player attempting the action
+     * @param batteryComponent the battery component to choose
+     * @throws IllegalStateException always thrown in this state
+     */
     @Override
     public void chooseBattery(Player player, BatteryComponent batteryComponent)  {throw new IllegalStateException("Wrong State");}
 
+    /**
+     * Throws an IllegalStateException as this action is not allowed in the current state.
+     * 
+     * @param player the player attempting the action
+     * @param color the color of cargo to add
+     * @param cargoHold the cargo hold to add cargo to
+     * @throws IllegalStateException always thrown in this state
+     */
     @Override
     public void addCargo(Player player, Color color, CargoHold cargoHold) {throw new IllegalStateException("Wrong State");}
 
+    /**
+     * Throws an IllegalStateException as this action is not allowed in the current state.
+     * 
+     * @param player the player attempting the action
+     * @throws IllegalStateException always thrown in this state
+     */
     @Override
     public void bookComponent(Player player) {
         throw new IllegalStateException("Wrong State");
     }
 
+    /**
+     * Throws an IllegalStateException as this action is not allowed in the current state.
+     * 
+     * @param player the player attempting the action
+     * @param doubleEngine the double engine to choose
+     * @throws IllegalStateException always thrown in this state
+     */
     @Override
     public void chooseDoubleEngine(Player player, DoubleEngine doubleEngine) {
         throw new IllegalStateException("Wrong State");
     }
 
+    /**
+     * Throws an IllegalStateException as this action is not allowed in the current state.
+     * 
+     * @param player the player attempting the action
+     * @param indexOfPlanet the index of the planet to choose
+     * @throws IllegalStateException always thrown in this state
+     */
     @Override
     public void choosePlanet(Player player, int indexOfPlanet) {
         throw new IllegalStateException("Wrong State");
     }
 
-
+    /**
+     * Throws an IllegalStateException as this action is not allowed in the current state.
+     * 
+     * @param player the player attempting the action
+     * @param cannon the double cannon to declare
+     * @throws IllegalStateException always thrown in this state
+     */
     @Override
     public void declareDoubleCannon(Player player, DoubleCannon cannon) {throw new IllegalStateException("Wrong State");}
 
+    /**
+     * Throws an IllegalStateException as this action is not allowed in the current state.
+     * 
+     * @param player the player attempting the action
+     * @return never returns due to exception
+     * @throws IllegalStateException always thrown in this state
+     */
     @Override
     public AdventureCard drawCard(Player player) {
         throw new IllegalStateException("Wrong State");
     }
 
+    /**
+     * Throws an IllegalStateException as this action is not allowed in the current state.
+     * 
+     * @param player the player attempting the action
+     * @param position the position to finish the ship at
+     * @throws IllegalStateException always thrown in this state
+     */
     @Override
     public void finishShip(Player player, int position) {throw new IllegalStateException("Wrong State");}
 
+    /**
+     * Throws an IllegalStateException as this action is not allowed in the current state.
+     * 
+     * @param player the player attempting the action
+     * @throws IllegalStateException always thrown in this state
+     */
     @Override
     public void leaveComponent(Player player) {
         throw new IllegalStateException("Wrong State");
     }
 
+    /**
+     * Throws an IllegalStateException as this action is not allowed in the current state.
+     * 
+     * @param player the player attempting the action
+     * @throws IllegalStateException always thrown in this state
+     */
     @Override
     public void pass(Player player) {
         throw new IllegalStateException("Wrong State");
     }
 
+    /**
+     * Throws an IllegalStateException as this action is not allowed in the current state.
+     * 
+     * @param player the player attempting the action
+     * @param deckIndex the index of the deck to pick from
+     * @return never returns due to exception
+     * @throws IllegalStateException always thrown in this state
+     */
     @Override
     public List<AdventureCard> pickDeck(Player player, int deckIndex) {throw new IllegalStateException("Wrong State");}
 
+    /**
+     * Throws an IllegalStateException as this action is not allowed in the current state.
+     * 
+     * @param player the player attempting the action
+     * @param x the x coordinate
+     * @param y the y coordinate
+     * @throws IllegalStateException always thrown in this state
+     */
     @Override
     public void putComponent(Player player, int x, int y) {
         throw new IllegalStateException("Wrong State");
     }
 
+    /**
+     * Throws an IllegalStateException as this action is not allowed in the current state.
+     * 
+     * @param player the player attempting the action
+     * @param battery the battery component to remove
+     * @throws IllegalStateException always thrown in this state
+     */
     @Override
     public void removeBattery(Player player, BatteryComponent battery) {throw new IllegalStateException("Wrong State");}
 
+    /**
+     * Throws an IllegalStateException as this action is not allowed in the current state.
+     * 
+     * @param player the player attempting the action
+     * @param color the color of cargo to remove
+     * @param cargoHold the cargo hold to remove cargo from
+     * @throws IllegalStateException always thrown in this state
+     */
     @Override
     public void removeCargo(Player player, Color color, CargoHold cargoHold) {throw new IllegalStateException("Wrong State");}
 
+    /**
+     * Throws an IllegalStateException as this action is not allowed in the current state.
+     * 
+     * @param player the player attempting the action
+     * @param x the x coordinate
+     * @param y the y coordinate
+     * @throws IllegalStateException always thrown in this state
+     */
     @Override
     public void removeComponent(Player player, int x, int y) {throw new IllegalStateException("Wrong State");}
 
+    /**
+     * Throws an IllegalStateException as this action is not allowed in the current state.
+     * 
+     * @param player the player attempting the action
+     * @throws IllegalStateException always thrown in this state
+     */
     @Override
     public void shiftClockWise90(Player player) {
         throw new IllegalStateException("Wrong State");
     }
 
+    /**
+     * Throws an IllegalStateException as this action is not allowed in the current state.
+     * 
+     * @param player the player attempting the action
+     * @throws IllegalStateException always thrown in this state
+     */
     @Override
     public void takeComponent(Player player) {
         throw new IllegalStateException("Wrong State");
     }
 
+    /**
+     * Throws an IllegalStateException as this action is not allowed in the current state.
+     * 
+     * @param player the player attempting the action
+     * @param index the index of the booked component to take
+     * @throws IllegalStateException always thrown in this state
+     */
     @Override
     public void takeBookedComponent(Player player, int index) {
         throw new IllegalStateException("Wrong State");
     }
 
+    /**
+     * Throws an IllegalStateException as this action is not allowed in the current state.
+     * 
+     * @param player the player attempting the action
+     * @throws IllegalStateException always thrown in this state
+     */
     @Override
     public void throwDices(Player player) {
         throw new IllegalStateException("Wrong State");
     }
 
+    /**
+     * Throws an IllegalStateException as this action is not allowed in the current state.
+     * 
+     * @param player the player attempting the action
+     * @param index the index of the uncovered component to take
+     * @return never returns due to exception
+     * @throws IllegalStateException always thrown in this state
+     */
     @Override
     public String takeUncoveredComponent(Player player, int index) {
         throw new IllegalStateException("Wrong State");

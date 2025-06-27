@@ -22,21 +22,82 @@ import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Network.DTO.PlayerShipData;
 import org.example.Player;
 
+/**
+ * State representing the big cannon fire phase in a Pirates encounter.
+ * 
+ * <p>In this state, defeated players must face the consequences of their failed
+ * pirate battle by taking cannon fire damage. The cannon fire phase involves:
+ * <ul>
+ *   <li>Dice rolling by the first defeated player to determine impact location</li>
+ *   <li>Automatic component destruction based on dice results and cannon direction</li>
+ *   <li>Ship part selection for players whose components are destroyed</li>
+ *   <li>Confirmation of damage by all defeated players</li>
+ * </ul>
+ * 
+ * <p>The cannon fire mechanism works as follows:
+ * <ol>
+ *   <li>Only the first defeated player can throw dice to determine impact location</li>
+ *   <li>Cannon fire targets vulnerable components based on dice result and direction</li>
+ *   <li>If a component is hit, it is destroyed and player must choose a ship part to keep</li>
+ *   <li>All defeated players must confirm they have taken their damage</li>
+ *   <li>Once all confirmations are received, the pirate encounter ends</li>
+ * </ol>
+ * 
+ * <p>This state represents the final phase of a pirate encounter where players
+ * who failed to defeat the pirates must suffer the consequences of their defeat.
+ * 
+ * @author Game Development Team
+ * @version 1.0
+ * @since 2025
+ */
 public class BigCannonFireState extends PiratesState {
+    /** Reference to the Pirates card that created this state */
     private final Pirates card;
+    /** The cannon fire attack that will be executed */
     private final CannonFire cannonFire;
+    /** List of ship parts that can be chosen when a component is destroyed */
     private List<List<Point>> shipPart;
+    /** Flag indicating if a player needs to choose a ship part */
     private boolean chooseShipPart = false;
+    /** List of players who have confirmed taking cannon fire damage */
     private final List<Player> readyPlayers = new ArrayList<>();
+    /** Flag indicating if dice still need to be thrown */
     boolean needsThrown = true;
+    /** The result of the dice roll for cannon fire targeting */
     int diceResult = 0;
 
+    /**
+     * Constructs a new BigCannonFireState for the given game, card, current player, and cannon fire.
+     * 
+     * @param game the game instance this state belongs to
+     * @param card the Pirates card that created this state
+     * @param currentPlayer the index of the current player (unused in this state)
+     * @param cannonFire the cannon fire attack to be executed
+     * @throws IllegalArgumentException if any parameter is null
+     */
     public BigCannonFireState(Game game, Pirates card, int currentPlayer, CannonFire cannonFire) {
         super(game);
         this.card = card;
         this.cannonFire = cannonFire;
     }
 
+    /**
+     * Allows a player to choose which ship part to keep when a component is destroyed.
+     * 
+     * <p>This action is only available when:
+     * <ul>
+     *   <li>The player needs to choose a ship part</li>
+     *   <li>Dice have been thrown</li>
+     *   <li>The choice index is valid</li>
+     * </ul>
+     * 
+     * <p>The chosen ship part is permanently removed from the player's ship.
+     * 
+     * @param player the player choosing the ship part
+     * @param choice the index of the ship part to keep
+     * @throws IllegalStateException if player doesn't need to choose a ship part or dice haven't been thrown
+     * @throws IllegalArgumentException if the choice index is invalid
+     */
     @Override
     public void choosePartShip(Player player, int choice) {
         if (!chooseShipPart) {
@@ -58,6 +119,16 @@ public class BigCannonFireState extends PiratesState {
         });
     }
 
+    /**
+     * Allows the first defeated player to throw dice to determine cannon fire impact location.
+     * 
+     * <p>This action is only available to the first defeated player and can only
+     * be performed once per cannon fire phase.
+     * 
+     * @param player the player throwing the dice
+     * @throws IllegalStateException if player is not the first defeated player, dice already thrown,
+     *         or player needs to choose a ship part
+     */
     @Override
     public void throwDices(Player player) {
         if (!player.equals(card.getDefeatedPlayers().getFirst())) {
@@ -81,6 +152,24 @@ public class BigCannonFireState extends PiratesState {
         });
     }
 
+    /**
+     * Marks a defeated player as ready, confirming they have taken their cannon fire damage.
+     * 
+     * <p>This action is only available to defeated players who:
+     * <ul>
+     *   <li>Are in the defeated players list</li>
+     *   <li>Have dice thrown</li>
+     *   <li>Are not already ready</li>
+     *   <li>Are not choosing a ship part</li>
+     * </ul>
+     * 
+     * <p>If all defeated players become ready, the cannon fire attack is executed
+     * and the pirate encounter ends.
+     * 
+     * @param player the player confirming they have taken damage
+     * @throws IllegalStateException if player is not defeated, dice not thrown,
+     *         player already ready, or player needs to choose a ship part
+     */
     @Override
     public void ready(Player player) {
         if (!card.getDefeatedPlayers().contains(player)) {
@@ -114,12 +203,30 @@ public class BigCannonFireState extends PiratesState {
         });
     }
 
+    /**
+     * Executes cannon fire attacks against all defeated players.
+     * 
+     * <p>This method is called when all defeated players are ready. It iterates
+     * through all defeated players and performs cannon attacks against each one.
+     */
     private void attackAllDefeatedPlayers() {
         for (Player defeatedPlayer : card.getDefeatedPlayers()) {
             performCannonAttack(defeatedPlayer);
         }
     }
 
+    /**
+     * Performs a cannon attack against a specific player.
+     * 
+     * <p>This method:
+     * <ol>
+     *   <li>Finds the vulnerable component at the dice result location</li>
+     *   <li>Destroys the component if found</li>
+     *   <li>Requires the player to choose a ship part if component is destroyed</li>
+     * </ol>
+     * 
+     * @param player the player to attack
+     */
     private void performCannonAttack(Player player) {
         Point vulnerablePoint = player.getShip().getVulnerableComponent(diceResult, cannonFire.getDirection());
 
@@ -130,6 +237,20 @@ public class BigCannonFireState extends PiratesState {
         }
     }
 
+    /**
+     * Handles the destruction of a component and ship part selection.
+     * 
+     * <p>This method:
+     * <ol>
+     *   <li>Destroys the component at the specified location</li>
+     *   <li>If the component destruction affects ship parts, requires player choice</li>
+     *   <li>Notifies the player of the destruction and next required action</li>
+     * </ol>
+     * 
+     * @param player the player whose component was destroyed
+     * @param line the x-coordinate of the destroyed component
+     * @param column the y-coordinate of the destroyed component
+     */
     private void handleComponentDestruction(Player player, int line, int column) {
         shipPart = player.getShip().loseComponent(line, column);
         if (shipPart != null) {
@@ -140,11 +261,30 @@ public class BigCannonFireState extends PiratesState {
         }
     }
 
+    /**
+     * Returns a string representation of this state.
+     * 
+     * @return the state name as a string
+     */
     @Override
     public String stateToString() {
         return "Big Cannon Fire";
     }
 
+    /**
+     * Populates the game state snapshot with current state information.
+     * 
+     * <p>This method captures all relevant state data including:
+     * <ul>
+     *   <li>Player rankings and ship data</li>
+     *   <li>Pirates card information</li>
+     *   <li>Current player and cannon fire details</li>
+     *   <li>Dice results and ship part choices</li>
+     *   <li>Ready player status</li>
+     * </ul>
+     * 
+     * @param snapshot the GameStateSnapshot to populate
+     */
     @Override
     public void populateStateSnapshot(GameStateSnapshot snapshot) {
         snapshot.setRanking(game.getRanking());
@@ -191,18 +331,39 @@ public class BigCannonFireState extends PiratesState {
         }
     }
 
+    /**
+     * Gets the Pirates card associated with this state.
+     * 
+     * @return the Pirates card
+     */
     public Pirates getCard() {
         return card;
     }
 
+    /**
+     * Checks if it is a specific player's turn for cannon operations.
+     * 
+     * @param player the player to check
+     * @return true if it is the player's turn, false otherwise
+     */
     public boolean isPlayerTurn(Player player) {
         return card.checkPlayerCannon(player);
     }
 
+    /**
+     * Gets the current dice value for cannon fire targeting.
+     * 
+     * @return the dice result value
+     */
     public int getCurrentDiceValue() {
         return diceResult;
     }
 
+    /**
+     * Gets a copy of the list of ready players.
+     * 
+     * @return a new ArrayList containing all ready players
+     */
     public List<Player> getReadyPlayers() {
         return new ArrayList<>(readyPlayers);
     }

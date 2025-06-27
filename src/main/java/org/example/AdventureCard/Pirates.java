@@ -1,9 +1,14 @@
 package org.example.AdventureCard;
 
-import java.util.*;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.example.AdventureCard.ExternalAttack.CannonFire;
+import static org.example.EnumerationType.Dimension.BIG;
 import org.example.Game;
 import org.example.GameState;
 import org.example.Player;
@@ -13,8 +18,11 @@ import org.example.States.Pirates.ChooseToAttackState;
 import org.example.States.Pirates.DeclareCannonPowerState;
 import org.example.States.Pirates.SmallCannonFireState;
 
-import static org.example.EnumerationType.Dimension.BIG;
-
+/**
+ * Represents a Pirates adventure card in the game.
+ * This card creates a pirate encounter where players must decide whether to attack or flee,
+ * with potential rewards for defeating pirates and consequences for being defeated.
+ */
 public class Pirates extends AdventureCard {
     private Game game;
     private Deque<GameState> phases;
@@ -27,6 +35,16 @@ public class Pirates extends AdventureCard {
     private int currentPlayerCannon;
     private int dices;
 
+    /**
+     * Constructs a new Pirates adventure card with the specified parameters.
+     * 
+     * @param cannonStrength the strength of the pirate cannon
+     * @param credit the credit reward for defeating the pirates
+     * @param fire the list of cannon fires that the pirates will use
+     * @param lostDays the number of days lost when completing this adventure
+     * @param id the unique identifier for this adventure card
+     * @param level the level/difficulty of this adventure card
+     */
     public Pirates(int cannonStrength, int credit, List<CannonFire> fire, int lostDays, int id, int level){
         super(id, level);
         this.cannonStrength = cannonStrength;
@@ -38,6 +56,12 @@ public class Pirates extends AdventureCard {
         this.phases = new ArrayDeque<>();
     }
 
+    /**
+     * Initiates the Pirates adventure by setting up the initial game state.
+     * Creates the initial phases for the first player and begins the encounter.
+     * 
+     * @param game the current game instance
+     */
     @Override
     public void playCard(Game game) {
         this.game = game;
@@ -46,10 +70,32 @@ public class Pirates extends AdventureCard {
         this.game.setNewGameState(this.phases.pop());
     }
 
+    /**
+     * Adds a player to the list of defeated players.
+     * 
+     * @param player the player who was defeated
+     */
     public void addDefeatPlayer(Player player) {this.defeatedPlayers.add(player);}
+    
+    /**
+     * Sets the number of dice rolled for the current cannon fire.
+     * 
+     * @param dices the number of dice
+     */
     public void setDices(int dices) {this.dices = dices;}
+    
+    /**
+     * Gets the number of dice rolled for the current cannon fire.
+     * 
+     * @return the number of dice
+     */
     public int getDices() {return this.dices;}
 
+    /**
+     * Transitions to the next game state in the pirates adventure.
+     * Handles progression through different phases including cannon fire attacks
+     * against defeated players and manages the overall encounter flow.
+     */
     @Override
     public void nextState() {
         if (!this.phases.isEmpty()) {
@@ -75,6 +121,10 @@ public class Pirates extends AdventureCard {
         }
     }
 
+    /**
+     * Advances to the next player in the encounter sequence.
+     * Creates new phases for the next player or ends the encounter if all players have been processed.
+     */
     public void nextPlayer() {
         currentPlayer++;
         phases = new ArrayDeque<>();
@@ -87,6 +137,10 @@ public class Pirates extends AdventureCard {
         }
     }
 
+    /**
+     * Advances to the next player for cannon fire attacks.
+     * Manages the progression through defeated players during the cannon fire phase.
+     */
     public void nextPlayerCannon() {
         if (currentPlayerCannon == defeatedPlayers.size()) {
             if (this.phases.isEmpty()) {
@@ -99,6 +153,12 @@ public class Pirates extends AdventureCard {
         }
     }
 
+    /**
+     * Checks if the specified player is the current player for cannon fire attacks.
+     * 
+     * @param player the player to check
+     * @return true if the player is the current cannon fire target, false otherwise
+     */
     public boolean checkPlayerCannon(Player player) {
         if (currentPlayerCannon >= defeatedPlayers.size()) {
             return false;
@@ -107,28 +167,71 @@ public class Pirates extends AdventureCard {
         return(player.equals(allowedPlayer));
     }
 
+    /**
+     * Ends the pirates encounter and transitions to the next card.
+     */
     public void endCard() {this.game.setNewGameState(new DrawCardState(game));}
 
+    /**
+     * Gets the current player index in the encounter sequence.
+     * 
+     * @return the current player index
+     */
     public int getCurrentPlayer() {return this.currentPlayer;}
 
+    /**
+     * Gets the current player index for cannon fire attacks.
+     * 
+     * @return the current cannon fire player index
+     */
     public int getCurrentPlayerCannon() {return this.currentPlayerCannon;}
 
+    /**
+     * Gets the list of players who were defeated by the pirates.
+     * 
+     * @return the list of defeated players
+     */
     public List<Player> getDefeatedPlayers() {return this.defeatedPlayers;}
 
+    /**
+     * Gets the list of cannon fires that the pirates will use.
+     * 
+     * @return the list of cannon fires
+     */
     public List<CannonFire> getFire() {return fire;}
 
+    /**
+     * Gets the strength of the pirate cannon.
+     * 
+     * @return the cannon strength
+     */
     public int getCannonStrength() {
         return cannonStrength;
     }
 
+    /**
+     * Gets the credit reward for defeating the pirates.
+     * 
+     * @return the credit reward
+     */
     public int getCredit() {
         return credit;
     }
 
+    /**
+     * Gets the number of days lost when completing this adventure.
+     * 
+     * @return the number of lost days
+     */
     public int getLostDays() {
         return lostDays;
     }
 
+    /**
+     * Gets the nicknames of all defeated players.
+     * 
+     * @return a list of defeated player nicknames
+     */
     public List<String> getDefeatPlayersNicknames() {
         List<String> nicks = new ArrayList<>();
         for (Player p : defeatedPlayers) {
@@ -137,6 +240,12 @@ public class Pirates extends AdventureCard {
         return nicks;
     }
 
+    /**
+     * Creates a map containing the specific data for this Pirates adventure.
+     * Includes cannon strength, credit reward, lost days, and detailed cannon fire information.
+     * 
+     * @return a map containing the adventure-specific data
+     */
     @Override
     public Map<String, Object> createSpecificData() {
         Map<String, Object> specificData = new HashMap<>();

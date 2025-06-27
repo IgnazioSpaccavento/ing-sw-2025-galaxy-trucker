@@ -19,12 +19,56 @@ import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Network.DTO.PlayerShipData;
 import org.example.Player;
 
+/**
+ * State representing the initial decision phase in a Slavers encounter.
+ * 
+ * <p>In this state, players must decide whether to attack the slavers or flee from them.
+ * The choice phase involves:
+ * <ul>
+ *   <li>Sequential decision-making by each player in turn order</li>
+ *   <li>Risk-reward evaluation for combat vs. flight</li>
+ *   <li>Immediate consequences based on player choice</li>
+ *   <li>State termination after all decisions are made</li>
+ * </ul>
+ * 
+ * <p>The decision mechanism works as follows:
+ * <ol>
+ *   <li>Players take turns in ranking order to make their choice</li>
+ *   <li>Each player can either attack (ready) or flee (pass)</li>
+ *   <li>Attacking provides credits but costs time (lost days)</li>
+ *   <li>Fleeing avoids all consequences but provides no rewards</li>
+ *   <li>The encounter ends immediately after each player's decision</li>
+ * </ol>
+ * 
+ * <p>This state represents the strategic decision point where players must
+ * evaluate whether the potential rewards of combat outweigh the risks
+ * of time loss and potential defeat.
+ * 
+ * @author Game Development Team
+ * @version 1.0
+ * @since 2025
+ */
 public class ChooseToAttackState extends SlaversState {
+    /** Reference to the Slavers card that created this state */
     private final Slavers card;
+    /** Index of the current player making their decision */
     private final int currentPlayer;
+    /** Number of days lost if player chooses to attack */
     private final int lostDays;
+    /** Number of credits gained if player chooses to attack */
     private final int credit;
 
+    /**
+     * Constructs a new ChooseToAttackState for the given game and parameters.
+     * Initializes the state with decision parameters and notifies listeners.
+     * 
+     * @param game the game instance this state belongs to
+     * @param card the Slavers card that created this state
+     * @param currentPlayer the index of the current player making the decision
+     * @param lostDays the number of days lost if attacking
+     * @param credit the number of credits gained if attacking
+     * @throws IllegalArgumentException if any parameter is null or invalid
+     */
     public ChooseToAttackState(Game game, Slavers card, int currentPlayer, int lostDays, int credit) {
         super(game);
         this.card = card;
@@ -35,6 +79,27 @@ public class ChooseToAttackState extends SlaversState {
         support.firePropertyChange("gameState", null, this);
     }
 
+    /**
+     * Allows the current player to flee from the slavers.
+     * 
+     * <p>This action is only available to the current player when:
+     * <ul>
+     *   <li>It is the player's turn</li>
+     * </ul>
+     * 
+     * <p>When a player flees:
+     * <ul>
+     *   <li>No rewards or penalties are applied</li>
+     *   <li>The encounter ends immediately</li>
+     *   <li>The card is marked as completed</li>
+     * </ul>
+     * 
+     * <p>Fleeing represents the safe option that avoids all risks
+     * but provides no rewards.
+     * 
+     * @param player the player choosing to flee
+     * @throws IllegalStateException if it's not the player's turn
+     */
     @Override
     public void pass(Player player) {
         if(!allowedToChoose(player, currentPlayer))
@@ -52,6 +117,28 @@ public class ChooseToAttackState extends SlaversState {
         game.forceSnapshotUpdate(player.getNickname(), "fleeSlavers");
     }
 
+    /**
+     * Allows the current player to attack the slavers.
+     * 
+     * <p>This action is only available to the current player when:
+     * <ul>
+     *   <li>It is the player's turn</li>
+     * </ul>
+     * 
+     * <p>When a player attacks:
+     * <ul>
+     *   <li>The player gains the specified number of credits</li>
+     *   <li>The player loses the specified number of days</li>
+     *   <li>The encounter ends immediately</li>
+     *   <li>The card is marked as completed</li>
+     * </ul>
+     * 
+     * <p>Attacking represents the risky option that provides immediate
+     * rewards but costs time and may lead to further consequences.
+     * 
+     * @param player the player choosing to attack
+     * @throws IllegalStateException if it's not the player's turn
+     */
     @Override
     public void ready(Player player) {
         if(!allowedToChoose(player, currentPlayer))
@@ -73,11 +160,28 @@ public class ChooseToAttackState extends SlaversState {
         game.forceSnapshotUpdate(player.getNickname(), "attackSlavers");
     }
 
+    /**
+     * Returns a string representation of this state.
+     * 
+     * @return the state name as a string
+     */
     @Override
     public String stateToString(){
         return "Choose To Attack Slavers";
     }
 
+    /**
+     * Populates the game state snapshot with current state information.
+     * 
+     * <p>This method captures all relevant state data including:
+     * <ul>
+     *   <li>Player rankings and ship data</li>
+     *   <li>Slavers card information</li>
+     *   <li>Current player making their decision</li>
+     * </ul>
+     * 
+     * @param snapshot the GameStateSnapshot to populate
+     */
     @Override
     public void populateStateSnapshot(GameStateSnapshot snapshot) {
         snapshot.setRanking(game.getRanking());

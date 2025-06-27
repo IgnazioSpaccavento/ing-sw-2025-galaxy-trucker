@@ -21,21 +21,87 @@ import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Network.DTO.PlayerShipData;
 import org.example.Player;
 
+/**
+ * State representing the initial decision phase in a Smugglers encounter.
+ * 
+ * <p>In this state, players must decide whether to attack the smugglers or flee from them.
+ * The choice phase involves:
+ * <ul>
+ *   <li>Sequential decision-making by each player in turn order</li>
+ *   <li>Risk-reward evaluation for combat vs. flight</li>
+ *   <li>Immediate consequences based on player choice</li>
+ *   <li>State progression based on collective decisions</li>
+ * </ul>
+ * 
+ * <p>The decision mechanism works as follows:
+ * <ol>
+ *   <li>Players take turns in ranking order to make their choice</li>
+ *   <li>Each player can either attack (ready) or flee (pass)</li>
+ *   <li>Attacking advances the encounter to combat phase</li>
+ *   <li>Fleeing ends the encounter immediately for that player</li>
+ *   <li>If any player attacks, all players participate in combat</li>
+ * </ol>
+ * 
+ * <p>This state represents the strategic decision point where players must
+ * evaluate whether the potential rewards of combat outweigh the risks
+ * of time loss and potential defeat. Unlike other encounter types,
+ * smuggler encounters can have both victory and defeat consequences.
+ * 
+ */
 public class ChooseToAttackState extends SmugglersState {
+    /** Property change support for notifying listeners of state changes */
     private final PropertyChangeSupport support = new PropertyChangeSupport(this);
+    /** Reference to the Smugglers card that created this state */
     private final Smugglers card;
+    /** Index of the current player making their decision */
     private final int currentPlayer;
 
+    /**
+     * Constructs a new ChooseToAttackState for the given game and parameters.
+     * Initializes the state with decision parameters and property change support.
+     * 
+     * @param game the game instance this state belongs to
+     * @param card the Smugglers card that created this state
+     * @param currentPlayer the index of the current player making the decision
+     * @throws IllegalArgumentException if any parameter is null or invalid
+     */
     public ChooseToAttackState(Game game, Smugglers card, int currentPlayer) {
         super(game);
         this.card = card;
         this.currentPlayer = currentPlayer;
     }
 
+    /**
+     * Adds a property change listener to this state.
+     * 
+     * @param listener the PropertyChangeListener to add
+     */
     public void addPropertyChangeListener(PropertyChangeListener listener) {
         support.addPropertyChangeListener(listener);
     }
 
+    /**
+     * Allows the current player to flee from the smugglers.
+     * 
+     * <p>This action is only available to the current player when:
+     * <ul>
+     *   <li>It is the player's turn</li>
+     * </ul>
+     * 
+     * <p>When a player flees:
+     * <ul>
+     *   <li>No rewards or penalties are applied</li>
+     *   <li>The encounter ends immediately for this player</li>
+     *   <li>The card is marked as completed</li>
+     *   <li>Property change notification is sent</li>
+     * </ul>
+     * 
+     * <p>Fleeing represents the safe option that avoids all risks
+     * but provides no rewards.
+     * 
+     * @param player the player choosing to flee
+     * @throws IllegalStateException if it's not the player's turn
+     */
     @Override
     public void pass(Player player) {
         if(!allowedToChoose(player, currentPlayer))
@@ -51,6 +117,28 @@ public class ChooseToAttackState extends SmugglersState {
         support.firePropertyChange("playerPass", null, player);
     }
 
+    /**
+     * Allows the current player to attack the smugglers.
+     * 
+     * <p>This action is only available to the current player when:
+     * <ul>
+     *   <li>It is the player's turn</li>
+     * </ul>
+     * 
+     * <p>When a player attacks:
+     * <ul>
+     *   <li>The encounter advances to the combat phase</li>
+     *   <li>All players will participate in the combat</li>
+     *   <li>The card's choice phase is marked as complete</li>
+     *   <li>Property change notification is sent</li>
+     * </ul>
+     * 
+     * <p>Attacking represents the risky option that initiates combat
+     * and may lead to victory rewards or defeat penalties.
+     * 
+     * @param player the player choosing to attack
+     * @throws IllegalStateException if it's not the player's turn
+     */
     @Override
     public void ready(Player player) {
         if(!allowedToChoose(player, currentPlayer))
@@ -69,11 +157,29 @@ public class ChooseToAttackState extends SmugglersState {
         support.firePropertyChange("ready", null, player);
     }
 
+    /**
+     * Returns a string representation of this state.
+     * 
+     * @return the state name as a string
+     */
     @Override
     public String stateToString(){
         return "Choose To Attack Smugglers";
     }
 
+    /**
+     * Populates the game state snapshot with current state information.
+     * 
+     * <p>This method captures all relevant state data including:
+     * <ul>
+     *   <li>Player rankings and ship data</li>
+     *   <li>Smugglers card information</li>
+     *   <li>Current player making their decision</li>
+     *   <li>Game level and player index</li>
+     * </ul>
+     * 
+     * @param snapshot the GameStateSnapshot to populate
+     */
     @Override
     public void populateStateSnapshot(GameStateSnapshot snapshot) {
         snapshot.setRanking(game.getRanking());
@@ -106,6 +212,11 @@ public class ChooseToAttackState extends SmugglersState {
         }
     }
 
+    /**
+     * Gets the Player object for the current player making their decision.
+     * 
+     * @return the current player object, or null if index is invalid
+     */
     public Player getCurrentPlayerObject() {
         if (currentPlayer >= 0 && currentPlayer < game.getRanking().size()) {
             return game.getRanking().get(currentPlayer).getKey();

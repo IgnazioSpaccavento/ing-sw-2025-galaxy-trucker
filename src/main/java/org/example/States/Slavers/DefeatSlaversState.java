@@ -19,12 +19,55 @@ import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Network.DTO.PlayerShipData;
 import org.example.Player;
 
+/**
+ * State representing the astronaut loss management phase after a Slavers defeat.
+ * 
+ * <p>In this state, players who were defeated by slavers must manage the consequences
+ * of their defeat by losing astronauts. The defeat consequences phase involves:
+ * <ul>
+ *   <li>Mandatory astronaut removal from ship cabins</li>
+ *   <li>Strategic selection of which astronauts to lose</li>
+ *   <li>Optional astronaut restoration if players change their mind</li>
+ *   <li>Confirmation of final astronaut losses</li>
+ * </ul>
+ * 
+ * <p>The astronaut loss mechanism works as follows:
+ * <ol>
+ *   <li>Players must remove exactly the specified number of astronauts</li>
+ *   <li>Astronauts can be removed from any cabin with available astronauts</li>
+ *   <li>Players can restore astronauts back to cabins if they change their selection</li>
+ *   <li>Final confirmation locks in the astronaut losses</li>
+ *   <li>The encounter advances to the next phase</li>
+ * </ol>
+ * 
+ * <p>This state represents the penalty phase where players must strategically
+ * choose which crew members to lose, balancing the impact on their ship's
+ * capabilities against the requirement to complete the penalty.
+ * 
+ * @author Game Development Team
+ * @version 1.0
+ * @since 2025
+ */
 public class DefeatSlaversState extends SlaversState{
+    /** Number of astronauts that must be lost due to defeat */
     private final int lostAstronauts;
+    /** Reference to the Slavers card that created this state */
     private final Slavers card;
+    /** Number of astronauts currently removed from cabins */
     private int removedAstronauts = 0;
+    /** Index of the current player managing their losses */
     private final int currentPlayer;
 
+    /**
+     * Constructs a new DefeatSlaversState for the given game and parameters.
+     * Initializes the state with defeat consequences and validates astronaut count.
+     * 
+     * @param game the game instance this state belongs to
+     * @param card the Slavers card that created this state
+     * @param currentPlayer the index of the current player managing losses
+     * @param lostAstronauts the number of astronauts that must be lost
+     * @throws IllegalArgumentException if any parameter is null or invalid
+     */
     public DefeatSlaversState(Game game, Slavers card, int currentPlayer, int lostAstronauts) {
         super(game);
         this.card = card;
@@ -39,6 +82,28 @@ public class DefeatSlaversState extends SlaversState{
         support.firePropertyChange("gameState", null, this);
     }
 
+    /**
+     * Allows the current player to remove an astronaut from a cabin.
+     * 
+     * <p>This action is only available to the current player when:
+     * <ul>
+     *   <li>It is the player's turn</li>
+     *   <li>The cabin contains at least one astronaut</li>
+     * </ul>
+     * 
+     * <p>Astronaut removal works as follows:
+     * <ul>
+     *   <li>One astronaut is removed from the specified cabin</li>
+     *   <li>The removed astronaut count is incremented</li>
+     *   <li>Players can remove from any cabin with available astronauts</li>
+     *   <li>Removed astronauts can be restored later if needed</li>
+     * </ul>
+     * 
+     * @param player the player removing the astronaut
+     * @param cabin the cabin to remove the astronaut from
+     * @throws IllegalStateException if it's not the player's turn
+     * @throws IllegalArgumentException if the cabin has no astronauts
+     */
     @Override
     public void removeAstronaut(Player player, Cabine cabin) {
         if(!allowedToChoose(player, currentPlayer)) {
@@ -60,6 +125,29 @@ public class DefeatSlaversState extends SlaversState{
         game.forceSnapshotUpdate(player.getNickname(), "removeAstronaut");
     }
 
+    /**
+     * Allows the current player to restore an astronaut to a cabin.
+     * 
+     * <p>This action is only available to the current player when:
+     * <ul>
+     *   <li>It is the player's turn</li>
+     *   <li>The cabin has space for an additional astronaut</li>
+     *   <li>At least one astronaut has been removed</li>
+     * </ul>
+     * 
+     * <p>Astronaut restoration works as follows:
+     * <ul>
+     *   <li>One astronaut is added back to the specified cabin</li>
+     *   <li>The removed astronaut count is decremented</li>
+     *   <li>Players can restore to any cabin with available space</li>
+     *   <li>This allows strategic repositioning of crew members</li>
+     * </ul>
+     * 
+     * @param player the player restoring the astronaut
+     * @param cabin the cabin to restore the astronaut to
+     * @throws IllegalStateException if it's not the player's turn
+     * @throws IllegalArgumentException if cabin is full or no astronauts have been removed
+     */
     @Override
     public void addAstronaut(Player player, Cabine cabin) {
         if(!allowedToChoose(player, currentPlayer)) {
@@ -87,6 +175,26 @@ public class DefeatSlaversState extends SlaversState{
     @Override
     public void chooseBattery(Player player, BatteryComponent batteryComponent) {throw new IllegalStateException("Wrong State");}
 
+    /**
+     * Confirms the current player's astronaut losses and advances the encounter.
+     * 
+     * <p>This action is only available to the current player when:
+     * <ul>
+     *   <li>It is the player's turn</li>
+     *   <li>Exactly the required number of astronauts have been removed</li>
+     * </ul>
+     * 
+     * <p>Confirmation works as follows:
+     * <ul>
+     *   <li>Validates that the correct number of astronauts have been removed</li>
+     *   <li>Locks in the astronaut losses permanently</li>
+     *   <li>Advances the encounter to the next phase</li>
+     *   <li>Moves to the next player if applicable</li>
+     * </ul>
+     * 
+     * @param player the player confirming their astronaut losses
+     * @throws IllegalStateException if it's not the player's turn or wrong number of astronauts removed
+     */
     @Override
     public void ready(Player player) {
         if(!allowedToChoose(player, currentPlayer)) {
@@ -107,11 +215,29 @@ public class DefeatSlaversState extends SlaversState{
         game.forceSnapshotUpdate(player.getNickname(), "confirmAstronautLosses");
     }
 
+    /**
+     * Returns a string representation of this state.
+     * 
+     * @return the state name as a string
+     */
     @Override
     public String stateToString(){
         return "Defeat Slavers";
     }
 
+    /**
+     * Populates the game state snapshot with current state information.
+     * 
+     * <p>This method captures all relevant state data including:
+     * <ul>
+     *   <li>Player rankings and ship data</li>
+     *   <li>Slavers card information</li>
+     *   <li>Current player managing their losses</li>
+     *   <li>Astronaut loss tracking and requirements</li>
+     * </ul>
+     * 
+     * @param snapshot the GameStateSnapshot to populate
+     */
     @Override
     public void populateStateSnapshot(GameStateSnapshot snapshot) {
         snapshot.setRanking(game.getRanking());

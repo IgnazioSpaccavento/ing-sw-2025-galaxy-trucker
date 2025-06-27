@@ -21,13 +21,57 @@ import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Network.DTO.PlayerShipData;
 import org.example.Player;
 
+/**
+ * State representing the victory spoils phase after defeating Smugglers.
+ * 
+ * <p>In this state, players who successfully defeated smugglers can collect
+ * victory spoils in the form of cargo from the smugglers' ship. The victory spoils phase involves:
+ * <ul>
+ *   <li>Strategic cargo selection from available smuggler loot</li>
+ *   <li>Cargo placement in ship cargo holds with capacity constraints</li>
+ *   <li>Optional cargo removal if players change their selection</li>
+ *   <li>Time penalty application for victory</li>
+ *   <li>Confirmation of final spoils collection</li>
+ * </ul>
+ * 
+ * <p>The victory spoils mechanism works as follows:
+ * <ol>
+ *   <li>Players can add cargo from the smugglers' loot to their cargo holds</li>
+ *   <li>Cargo holds have capacity limits and special requirements (e.g., red cargo)</li>
+ *   <li>Players can remove cargo back to the loot if they change their mind</li>
+ *   <li>Time penalties are applied when completing the victory</li>
+ *   <li>Unclaimed cargo is forfeited when the encounter ends</li>
+ * </ol>
+ * 
+ * <p>This state represents the reward phase where players must strategically
+ * manage their cargo space to maximize the benefits of their victory while
+ * considering the time cost of collecting spoils.
+ * 
+ * 
+ */
 public class VictorySmugglersState extends SmugglersState {
+    /** Property change support for notifying listeners of state changes */
     private final PropertyChangeSupport support = new PropertyChangeSupport(this);
+    /** Reference to the Smugglers card that created this state */
     private final Smugglers card;
+    /** List of cargo colors available from smugglers' loot */
     private final List<Color> cargoToAdd;
+    /** Index of the current player collecting spoils */
     private final int currentPlayer;
+    /** Number of days lost due to victory time penalty */
     private final int lostDays;
 
+    /**
+     * Constructs a new VictorySmugglersState for the given game and parameters.
+     * Initializes the state with victory rewards and time penalties.
+     * 
+     * @param game the game instance this state belongs to
+     * @param card the Smugglers card that created this state
+     * @param currentPlayer the index of the current player collecting spoils
+     * @param cargoToAdd the list of cargo colors available as spoils
+     * @param lostDays the number of days lost due to victory time penalty
+     * @throws IllegalArgumentException if any parameter is null or invalid
+     */
     public VictorySmugglersState(Game game, Smugglers card, int currentPlayer, List<Color> cargoToAdd, int lostDays) {
         super(game);
         this.card = card;
@@ -36,10 +80,39 @@ public class VictorySmugglersState extends SmugglersState {
         this.lostDays = lostDays;
     }
 
+    /**
+     * Adds a property change listener to this state.
+     * 
+     * @param listener the PropertyChangeListener to add
+     */
     public void addPropertyChangeListener(PropertyChangeListener listener) {
         support.addPropertyChangeListener(listener);
     }
 
+    /**
+     * Allows the current player to add cargo from smugglers' loot to a cargo hold.
+     * 
+     * <p>This action is only available to the current player when:
+     * <ul>
+     *   <li>It is the player's turn</li>
+     *   <li>The cargo color is available in the smugglers' loot</li>
+     *   <li>The cargo hold has available space</li>
+     *   <li>Special cargo requirements are met (e.g., red cargo needs special hold)</li>
+     * </ul>
+     * 
+     * <p>Cargo addition works as follows:
+     * <ul>
+     *   <li>One cargo item is added to the specified cargo hold</li>
+     *   <li>The cargo is removed from the available loot list</li>
+     *   <li>Property change notification is sent</li>
+     * </ul>
+     * 
+     * @param player the player adding the cargo
+     * @param color the color of cargo to add
+     * @param cargoHold the cargo hold to add cargo to
+     * @throws IllegalStateException if it's not the player's turn
+     * @throws IllegalArgumentException if cargo is not available, cargo hold is full, or special requirements not met
+     */
     @Override
     public void addCargo(Player player, Color color, CargoHold cargoHold) {
         if(!allowedToChoose(player, currentPlayer)) {
@@ -67,6 +140,28 @@ public class VictorySmugglersState extends SmugglersState {
         support.firePropertyChange("cargoAdded", null, color);
     }
 
+    /**
+     * Allows the current player to remove cargo from a cargo hold back to smugglers' loot.
+     * 
+     * <p>This action is only available to the current player when:
+     * <ul>
+     *   <li>It is the player's turn</li>
+     *   <li>The cargo hold contains the specified cargo</li>
+     * </ul>
+     * 
+     * <p>Cargo removal works as follows:
+     * <ul>
+     *   <li>One cargo item is removed from the specified cargo hold</li>
+     *   <li>The cargo is added back to the available loot list</li>
+     *   <li>Property change notification is sent</li>
+     * </ul>
+     * 
+     * @param player the player removing the cargo
+     * @param color the color of cargo to remove
+     * @param cargoHold the cargo hold to remove cargo from
+     * @throws IllegalStateException if it's not the player's turn
+     * @throws IllegalArgumentException if the cargo hold doesn't contain the specified cargo
+     */
     @Override
     public void removeCargo(Player player, Color color, CargoHold cargoHold) {
         if(!allowedToChoose(player, currentPlayer)) {
@@ -88,9 +183,26 @@ public class VictorySmugglersState extends SmugglersState {
         support.firePropertyChange("cargoRemoved", null, color);
     }
 
-    @Override
-    public void removeComponent(Player player, int x, int y) {throw new IllegalStateException("Wrong State");}
-
+    /**
+     * Confirms the current player's victory spoils and completes the encounter.
+     * 
+     * <p>This action is only available to the current player when:
+     * <ul>
+     *   <li>It is the player's turn</li>
+     * </ul>
+     * 
+     * <p>Victory completion works as follows:
+     * <ul>
+     *   <li>Time penalties are applied to the player</li>
+     *   <li>Unclaimed cargo is forfeited and reported</li>
+     *   <li>The encounter is marked as completed</li>
+     *   <li>The card is ended twice to ensure proper cleanup</li>
+     *   <li>Property change notification is sent</li>
+     * </ul>
+     * 
+     * @param player the player completing their victory
+     * @throws IllegalStateException if it's not the player's turn
+     */
     @Override
     public void ready(Player player) {
         if(!allowedToChoose(player, currentPlayer)) {
@@ -118,11 +230,30 @@ public class VictorySmugglersState extends SmugglersState {
         }
     }
 
+    /**
+     * Returns a string representation of this state.
+     * 
+     * @return the state name as a string
+     */
     @Override
     public String stateToString(){
         return "Victory Smugglers";
     }
 
+    /**
+     * Populates the game state snapshot with current state information.
+     * 
+     * <p>This method captures all relevant state data including:
+     * <ul>
+     *   <li>Player rankings and ship data</li>
+     *   <li>Smugglers card information</li>
+     *   <li>Current player collecting spoils</li>
+     *   <li>Available cargo from smugglers' loot</li>
+     *   <li>Time penalty information</li>
+     * </ul>
+     * 
+     * @param snapshot the GameStateSnapshot to populate
+     */
     @Override
     public void populateStateSnapshot(GameStateSnapshot snapshot) {
         snapshot.setRanking(game.getRanking());
@@ -153,6 +284,12 @@ public class VictorySmugglersState extends SmugglersState {
         }
     }
 
+    /**
+     * Converts a Color object to its string representation.
+     * 
+     * @param color the color to convert
+     * @return the string name of the color
+     */
     private String getColorName(Color color) {
         if (color.equals(Color.RED)) return "Red";
         if (color.equals(Color.GREEN)) return "Green";
@@ -161,9 +298,17 @@ public class VictorySmugglersState extends SmugglersState {
         return "Unknown";
     }
 
+    /**
+     * Gets the number of days lost due to victory time penalty.
+     * 
+     * @return the number of lost days
+     */
     public int getLostDays() {
         return lostDays;
     }
+
+    @Override
+    public void removeComponent(Player player, int x, int y) {throw new IllegalStateException("Wrong State");}
 
     @Override
     public void viewShip(Player player, String playerName) {

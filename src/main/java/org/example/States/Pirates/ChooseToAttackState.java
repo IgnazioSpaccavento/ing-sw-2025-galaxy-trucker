@@ -19,12 +19,55 @@ import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Network.DTO.PlayerShipData;
 import org.example.Player;
 
+/**
+ * State representing the choice phase in a Pirates encounter where players decide
+ * whether to attack or flee from the pirates.
+ * 
+ * <p>In this state, the current player must make a strategic decision:
+ * <ul>
+ *   <li><strong>Attack:</strong> Engage in combat with the pirates, gaining credits
+ *       but losing time (days)</li>
+ *   <li><strong>Flee:</strong> Avoid combat entirely, preserving time but missing
+ *       potential rewards</li>
+ * </ul>
+ * 
+ * <p>The choice mechanism works as follows:
+ * <ol>
+ *   <li>Only the current player can make the decision</li>
+ *   <li>If the player chooses to attack, they gain credits and lose days</li>
+ *   <li>If the player chooses to flee, they avoid all consequences</li>
+ *   <li>The decision immediately advances the pirate encounter to the next phase</li>
+ * </ol>
+ * 
+ * <p>This state represents the initial decision point in a pirate encounter where
+ * players must weigh the risks and rewards of engaging in combat versus avoiding
+ * the encounter entirely.
+ * 
+ * @author Game Development Team
+ * @version 1.0
+ * @since 2025
+ */
 public class ChooseToAttackState extends PiratesState{
+    /** Reference to the Pirates card that created this state */
     private final Pirates card;
+    /** The index of the current player making the decision */
     private final int currentPlayer;
+    /** The number of days lost if the player chooses to attack */
     private final int lostDays;
+    /** The number of credits gained if the player chooses to attack */
     private final int credit;
 
+    /**
+     * Constructs a new ChooseToAttackState for the given game, card, current player,
+     * lost days, and credit reward.
+     * 
+     * @param game the game instance this state belongs to
+     * @param card the Pirates card that created this state
+     * @param currentPlayer the index of the current player making the decision
+     * @param lostDays the number of days lost if attacking
+     * @param credit the number of credits gained if attacking
+     * @throws IllegalArgumentException if any parameter is null or invalid
+     */
     public ChooseToAttackState(Game game, Pirates card, int currentPlayer, int lostDays, int credit) {
         super(game);
         this.card = card;
@@ -33,6 +76,22 @@ public class ChooseToAttackState extends PiratesState{
         this.lostDays = lostDays;
     }
 
+    /**
+     * Allows the current player to choose to flee from the pirates.
+     * 
+     * <p>This action is only available to the current player. When a player flees:
+     * <ul>
+     *   <li>No credits are gained</li>
+     *   <li>No days are lost</li>
+     *   <li>The pirate encounter immediately advances to the next phase</li>
+     * </ul>
+     * 
+     * <p>Fleeing is a safe option that avoids all risks and consequences
+     * of the pirate encounter.
+     * 
+     * @param player the player choosing to flee
+     * @throws IllegalStateException if it is not the player's turn
+     */
     @Override
     public void pass(Player player) {
         if (!allowedToChoose(player, currentPlayer))
@@ -48,6 +107,22 @@ public class ChooseToAttackState extends PiratesState{
         game.forceSnapshotUpdate(player.getNickname(), "fleePirates");
     }
 
+    /**
+     * Allows the current player to choose to attack the pirates.
+     * 
+     * <p>This action is only available to the current player. When a player attacks:
+     * <ul>
+     *   <li>They gain the specified number of credits</li>
+     *   <li>They lose the specified number of days (move backward on the board)</li>
+     *   <li>The pirate encounter advances to the combat phase</li>
+     * </ul>
+     * 
+     * <p>Attacking provides immediate rewards but comes with the cost of lost time
+     * and the risk of potential defeat in the subsequent combat phase.
+     * 
+     * @param player the player choosing to attack
+     * @throws IllegalStateException if it is not the player's turn
+     */
     @Override
     public void ready(Player player) {
         if (!allowedToChoose(player, currentPlayer))
@@ -66,11 +141,29 @@ public class ChooseToAttackState extends PiratesState{
         game.forceSnapshotUpdate(player.getNickname(), "attackPirates");
     }
 
+    /**
+     * Returns a string representation of this state.
+     * 
+     * @return the state name as a string
+     */
     @Override
     public String stateToString(){
         return "Choose To Attack Pirates";
     }
 
+    /**
+     * Populates the game state snapshot with current state information.
+     * 
+     * <p>This method captures all relevant state data including:
+     * <ul>
+     *   <li>Player rankings and ship data</li>
+     *   <li>Pirates card information</li>
+     *   <li>Current player making the decision</li>
+     *   <li>Potential rewards and penalties</li>
+     * </ul>
+     * 
+     * @param snapshot the GameStateSnapshot to populate
+     */
     @Override
     public void populateStateSnapshot(GameStateSnapshot snapshot) {
         snapshot.setRanking(game.getRanking());
@@ -106,10 +199,20 @@ public class ChooseToAttackState extends PiratesState{
         }
     }
 
+    /**
+     * Gets the index of the current player making the decision.
+     * 
+     * @return the current player index
+     */
     public int getCurrentPlayer() {
         return currentPlayer;
     }
 
+    /**
+     * Gets the Player object for the current player making the decision.
+     * 
+     * @return the current player object, or null if index is invalid
+     */
     public Player getCurrentPlayerObject() {
         if (currentPlayer >= 0 && currentPlayer < game.getRanking().size()) {
             return game.getRanking().get(currentPlayer).getKey();
@@ -117,18 +220,39 @@ public class ChooseToAttackState extends PiratesState{
         return null;
     }
 
+    /**
+     * Checks if it is a specific player's turn to make the decision.
+     * 
+     * @param player the player to check
+     * @return true if it is the player's turn, false otherwise
+     */
     public boolean isPlayerTurn(Player player) {
         return allowedToChoose(player, currentPlayer);
     }
 
+    /**
+     * Gets the Pirates card associated with this state.
+     * 
+     * @return the Pirates card
+     */
     public Pirates getCard() {
         return card;
     }
 
+    /**
+     * Gets the number of days lost if the player chooses to attack.
+     * 
+     * @return the number of lost days
+     */
     public int getLostDays() {
         return lostDays;
     }
 
+    /**
+     * Gets the number of credits gained if the player chooses to attack.
+     * 
+     * @return the number of credits gained
+     */
     public int getCredit() {
         return credit;
     }
