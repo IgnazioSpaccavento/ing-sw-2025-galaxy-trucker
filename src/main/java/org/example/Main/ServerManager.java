@@ -8,12 +8,7 @@ import static java.awt.Color.yellow;
 import java.awt.Point;
 import java.lang.reflect.Field;
 import java.rmi.RemoteException;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.LinkedList;
-import java.util.List;
-import java.util.Map;
-import java.util.Queue;
+import java.util.*;
 
 import org.example.AdventureCard.AdventureCard;
 import org.example.Components.BatteryComponent;
@@ -64,6 +59,8 @@ public class ServerManager {
     private final List<VirtualView> clients = new ArrayList<>();
     /** List of nicknames of clients that have disconnected */
     private final List<String> disconnectedClientsNickname = new ArrayList<>();
+
+    private final Map<String, Ship> disconnectedClientsShip = new HashMap<>();
     /** Maps disconnected client nicknames to their Player objects */
     private final Map<String, Player> disconnectedPlayers = new HashMap<>();
     /** Maps disconnected client nicknames to their color strings */
@@ -165,6 +162,7 @@ public class ServerManager {
             }
         }
         if (crashedClient != null) {
+            disconnectedClientsShip.put(crashedClient, playerMap.get(crashedClient).getShip());
             disconnectedClientsNickname.add(crashedClient);
             disconnectedPlayers.put(crashedClient, playerMap.get(crashedClient));
             Color color = playerMap.get(crashedClient).getColor();
@@ -358,6 +356,7 @@ public class ServerManager {
                 } else if (disconnectedClientsNickname.contains(nickname)) {
                     Player player = game.getDisconnectedPlayerByNickname(nickname);
                     if (player == null) player = disconnectedPlayers.get(nickname);
+                    player.setShip(disconnectedClientsShip.get(player.getNickname()));
                     if (game != null) {
                         game.addConnectedView(client);
                     }
