@@ -35,7 +35,7 @@ Inoltre, la GUI del nostro progetto non è completa.
 # Informazioni aggiuntive per l'esperienza di gioco
 - In caso di test del gioco tramite TUI, aprire il terminale a schermo intero per la corretta renderizzazione delle informazioni grafiche.
 - Si consiglia di utilizzare dimensioni del terminale 2600 x 1600 px per una migliore visualizzazione delle informazioni grafiche del gioco. 
-- Una volta selezionata l'interfaccia e il protocolo di comunicazione, inserire l'IP del server che si può visualizzare dal terminale su cui è stato avviato il ServerMain
+- Una volta selezionata l'interfaccia e il protocollo di comunicazione, inserire l'IP del server, che si può visualizzare dal terminale su cui è stato avviato il ServerMain
 - Legenda delle corrispondenze emoticon/componente per la TUI:
   1. " 🔋 ": Batterie
   2. " 🛸 ": Cabina astronauti
