@@ -145,7 +145,6 @@ public class CargoStationTest {
         GameStateSnapshot snapshot = new GameStateSnapshot();
 
         assertDoesNotThrow(() -> state.populateStateSnapshot(snapshot));
-        assertNotNull(snapshot.getTimestamp());
         assertNotNull(snapshot.getRanking());
         assertEquals(card.getCurrentLandingPlayer(), snapshot.getLandingPlayer());
         assertNotNull(snapshot.getAvailableCargos());

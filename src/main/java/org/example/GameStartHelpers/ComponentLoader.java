@@ -61,21 +61,10 @@ public class ComponentLoader {
     /** Maps component IDs to their image paths for GUI rendering. */
     private static final Map<Integer, String> componentImagePaths = new HashMap<>();
 
-    /* Initialize the static abbreviation map with all ConnectionType values. */
     static {
         for (ConnectionType type : ConnectionType.values()) {
             abbreviationMap.put(type.getValue(), type);
         }
-    }
-
-    /**
-     * Gets the image path for a component by its ID.
-     *
-     * @param componentId the ID of the component
-     * @return the image path for the component, or null if not found
-     */
-    public static String getComponentImagePath(int componentId) {
-        return componentImagePaths.get(componentId);
     }
 
     /**
@@ -120,7 +109,6 @@ public class ComponentLoader {
                 BatteryComponent batteryComponent = new BatteryComponent(top, left, right, bottom, id, capacity);
                 batteryComponents.add(batteryComponent);
 
-                // Store the image path for GUI rendering
                 String imagePath = (String) tileObject.get("imagePath");
                 if (imagePath != null) {
                     componentImagePaths.put(id, imagePath);
@@ -173,7 +161,6 @@ public class ComponentLoader {
                 CargoHold cargoHold = new CargoHold(top, left, right, bottom, id, isSpecial, capacity);
                 cargoHoldComponents.add(cargoHold);
 
-                // Store the image path for GUI rendering
                 String imagePath = (String) tileObject.get("imagePath");
                 if (imagePath != null) {
                     componentImagePaths.put(id, imagePath);
@@ -212,7 +199,6 @@ public class ComponentLoader {
         for (Object obj : jsonArray) {
             JSONObject tileObject = (JSONObject) obj;
 
-            // Check for both "brownAlien" and "purpleAlien"
             if ("brownAlien".equals(tileObject.get("@type")) || "purpleAlien".equals(tileObject.get("@type"))) {
                 ConnectionType top = getConnectionTypeFromAbbreviation((String) tileObject.get("topConnector"));
                 ConnectionType right = getConnectionTypeFromAbbreviation((String) tileObject.get("rightConnector"));
@@ -224,7 +210,6 @@ public class ComponentLoader {
                 VitalSupport vitalSupport = new VitalSupport(top, left, right, bottom, id, alienColor);
                 vitalSupportComponents.add(vitalSupport);
 
-                // Store the image path for GUI rendering
                 String imagePath = (String) tileObject.get("imagePath");
                 if (imagePath != null) {
                     componentImagePaths.put(id, imagePath);
@@ -275,7 +260,6 @@ public class ComponentLoader {
                 Cabine cabine = new Cabine(top, left, right, bottom, id, isCentral);
                 cabineComponents.add(cabine);
 
-                // Store the image path for GUI rendering
                 String imagePath = (String) tileObject.get("imagePath");
                 if (imagePath != null) {
                     componentImagePaths.put(id, imagePath);
@@ -334,7 +318,6 @@ public class ComponentLoader {
                     singleCannonComponents.add(singleCannon);
                 }
 
-                // Store the image path for GUI rendering
                 String imagePath = (String) tileObject.get("imagePath");
                 if (imagePath != null) {
                     componentImagePaths.put(id, imagePath);
@@ -394,7 +377,6 @@ public class ComponentLoader {
                     singleEngineComponents.add(singleEngine);
                 }
 
-                // Store the image path for GUI rendering
                 String imagePath = (String) tileObject.get("imagePath");
                 if (imagePath != null) {
                     componentImagePaths.put(id, imagePath);
@@ -444,7 +426,6 @@ public class ComponentLoader {
                 StructuralModules structuralModules = new StructuralModules(top, left, right, bottom, id);
                 structuralModulesComponents.add(structuralModules);
 
-                // Store the image path for GUI rendering
                 String imagePath = (String) tileObject.get("imagePath");
                 if (imagePath != null) {
                     componentImagePaths.put(id, imagePath);
@@ -493,7 +474,6 @@ public class ComponentLoader {
                 Shield shield = new Shield(top, left, right, bottom, id);
                 shieldComponents.add(shield);
 
-                // Store the image path for GUI rendering
                 String imagePath = (String) tileObject.get("imagePath");
                 if (imagePath != null) {
                     componentImagePaths.put(id, imagePath);

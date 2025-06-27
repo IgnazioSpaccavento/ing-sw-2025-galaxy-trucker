@@ -58,7 +58,6 @@ public class MeteorSwarm extends AdventureCard{
             meteorMap.put("direction", meteor.getDirection().toString());
             meteorData.add(meteorMap);
 
-            // Conta le meteore per dimensione
             if (meteor.getDimension().equals(BIG)) {
                 bigMeteorCount++;
             } else {

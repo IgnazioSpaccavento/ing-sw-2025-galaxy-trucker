@@ -3,14 +3,12 @@ package org.example.AdventureCard;
 import org.example.DataStructures.MutablePair;
 import org.example.Game;
 import org.example.Player;
-import org.json.simple.parser.ParseException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.awt.*;
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -18,17 +16,15 @@ import java.util.Map;
 class SlaversTest {
     private Slavers slavers;
     private Game game;
-    private Player player1;
-    private Player player2;
 
     @BeforeEach
-    void setUp() throws IOException, ParseException {
+    void setUp() {
         game = new Game();
         game.setLevel(1);
         game.setNumPlayers(2);
 
-        player1 = new Player("Giovanni", Color.RED, 1);
-        player2 = new Player("Allegra", Color.GREEN, 1);
+        Player player1 = new Player("Giovanni", Color.RED, 1);
+        Player player2 = new Player("Allegra", Color.GREEN, 1);
 
         game.setNewPlayer(player1);
         game.setNewPlayer(player2);
@@ -166,7 +162,7 @@ class SlaversTest {
     }
 
     @Test
-    void testNextPlayerWithMultiplePlayers() throws IOException, ParseException {
+    void testNextPlayerWithMultiplePlayers() {
         Game multiPlayerGame = new Game();
         multiPlayerGame.setLevel(1);
         multiPlayerGame.setNumPlayers(3);

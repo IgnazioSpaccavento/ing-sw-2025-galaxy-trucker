@@ -4,6 +4,7 @@ import org.example.AdventureCard.Smugglers;
 import org.example.Components.*;
 import org.example.DataStructures.MutablePair;
 import org.example.Game;
+import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Player;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -141,7 +142,7 @@ class VictorySmugglersStateTest {
 
     @Test
     void testPopulateStateSnapshot() {
-        org.example.Network.DTO.GameStateSnapshot snapshot = new org.example.Network.DTO.GameStateSnapshot();
+        GameStateSnapshot snapshot = new GameStateSnapshot();
         state.populateStateSnapshot(snapshot);
 
         assertNotNull(snapshot.getSmugglersCard());

@@ -35,8 +35,6 @@ import org.example.Network.DTO.ShipBuildingStateSnapshot;
 import org.example.Player;
 import org.example.Ship.Ship;
 import org.json.simple.parser.ParseException;
-import static org.example.Network.Server.RMIServer.convertPlayerToShipData;
-import org.example.Network.DTO.PlayerShipData;
 
 public class ShipBuildingState extends GameState {
     private final Stack<Component> allTheComponents;
@@ -978,7 +976,6 @@ public class ShipBuildingState extends GameState {
         game.notifyAllViews("shipUpdated", player.getNickname());
         game.forceSnapshotUpdate(player.getNickname(), "removeComponent");
 
-        // Dopo la rimozione, controlla se la nave è ora valida
         Ship shipAfterRemoval = player.getShip();
         Component[][] matrixAfterRemoval = shipAfterRemoval.getShipMatrix();
         boolean hasErrorsAfterRemoval = false;
@@ -1561,7 +1558,6 @@ public class ShipBuildingState extends GameState {
                         if (shipMatrix[i][j] != null) {
                             ComponentData convertedComponent = ComponentDataFactory.createComponentData(shipMatrix[i][j]);
                             if (convertedComponent != null) {
-                                // Se è una Cabine, imposta le coordinate
                                 if (convertedComponent instanceof org.example.Network.DTO.Component.CabineData cabineData) {
                                     cabineData.setX(i);
                                     cabineData.setY(j);

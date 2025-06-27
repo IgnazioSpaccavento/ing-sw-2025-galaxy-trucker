@@ -35,8 +35,6 @@ public class CombatZoneTest {
 
         player1.setShip(new ShipOne());
         player2.setShip(new ShipOne());
-        //player1.getShip().setNumAstronaut(5);
-        //player2.getShip().setNumAstronaut(2);
 
         List<MutablePair<Player, Integer>> ranking = new ArrayList<>();
         ranking.add(new MutablePair<>(player1, 0));
@@ -68,19 +66,6 @@ public class CombatZoneTest {
         assertEquals(player1, combatZone.getPlayerOne());
     }
 
-//    @Test
-//    void testPlayCardAdvancesToZoneTwo() {
-//        combatZone = new CombatZone(1, 1,
-//                Cause.ASTRONAUT, Effect.DAY, 0,
-//                Cause.ENGINE, Effect.CARGO, 1,
-//                Cause.CANNON, Effect.CANNONFIRE, new ArrayList<>());
-//        combatZone.playCard(game);
-//        combatZone.setPlayerOne(player2);
-//        combatZone.setPlayerTwo(player1);
-//        combatZone.nextState();
-//        assertNotNull(combatZone.getCargoToRemove());
-//    }
-
     @Test
     void testNextStateEmptyPhasesZoneThree() {
         combatZone.playCard(game);
@@ -91,21 +76,6 @@ public class CombatZoneTest {
         combatZone.nextState();
         assertNotNull(combatZone);
     }
-
-//    @Test
-//    void testZoneTwoEffectAstronaut() {
-//        combatZone = new CombatZone(1, 1,
-//                Cause.CANNON, Effect.CARGO, 2,
-//                Cause.ASTRONAUT, Effect.ASTRONAUT, 1,
-//                Cause.CANNON, Effect.CANNONFIRE, new ArrayList<>());
-//
-//        combatZone.playCard(game);
-//        combatZone.setPlayerOne(player1);
-//        combatZone.setPlayerTwo(player2);
-//        combatZone.nextState();
-//        // zoneTwo should trigger ChooseAstronautState instead of RemoveCargoState
-//        assertNotNull(combatZone);
-//    }
 
     @Test
     void testZoneThreeCauseNotAstronaut() {
@@ -134,5 +104,4 @@ public class CombatZoneTest {
 
         assertDoesNotThrow(() -> combatZone.playCard(game));
     }
-
 }

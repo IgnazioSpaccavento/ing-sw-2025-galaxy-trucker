@@ -54,27 +54,6 @@ class EpidemicTest {
         assertEquals(2, cab3.getNumAstronauts(), "Cabina (7,7) dovrebbe essere stata infettata");
     }
 
-//    @Test
-//    void testEpidemicDoesNotInfectUnconnectedCabins() {
-//        Ship ship = player.getShip();
-//
-//        Cabine cab1 = new Cabine(ConnectionType.SINGLE, ConnectionType.SINGLE, ConnectionType.SMOOTH, ConnectionType.SINGLE, 1, false);
-//        cab1.setNumAstronauts(cab1.getNumAstronauts() + 1);
-//        ship.putComponent(5, 5, cab1);
-//
-//        Cabine cab2 = new Cabine(ConnectionType.SINGLE, ConnectionType.SMOOTH, ConnectionType.SINGLE, ConnectionType.SINGLE, 2, false);
-//        cab2.setNumAstronauts(cab2.getNumAstronauts() + 1);
-//        ship.putComponent(5, 6, cab2);
-//
-//        epidemic.playCard(game);
-//
-//        Cabine cab1After = (Cabine) ship.getComponent(5, 5);
-//        Cabine cab2After = (Cabine) ship.getComponent(5, 6);
-//
-//        assertEquals(1, cab1After.getNumAstronauts(), "Cabina (5,5) NON dovrebbe essere stata infettata");
-//        assertEquals(1, cab2After.getNumAstronauts(), "Cabina (5,6) NON dovrebbe essere stata infettata");
-//    }
-
     @Test
     void testAreConnectedAllDirections() {
         Epidemic e = new Epidemic(0, 1);
@@ -141,7 +120,4 @@ class EpidemicTest {
         assertEquals(0, cab1.getNumAstronauts(), "Cabina 1 non ha astronauti, non deve infettarsi");
         assertEquals(2, cab2.getNumAstronauts(), "Cabina 2 ha astronauti ma non può essere infettata se cab1 è vuota");
     }
-
-
-
 }

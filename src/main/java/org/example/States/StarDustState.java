@@ -22,7 +22,7 @@ import org.example.Network.DTO.PlayerShipData;
 import org.example.Player;
 
 public class StarDustState extends GameState {
-    List<Player> readyPlayers = new ArrayList<>();
+    List<Player> readyPlayers;
     private final StarDust card;
     protected PropertyChangeSupport support = new PropertyChangeSupport(this);
 
@@ -31,10 +31,8 @@ public class StarDustState extends GameState {
         this.card = card;
         readyPlayers = new ArrayList<>();
 
-        System.out.println("DEBUG: StarDustState constructor called");
         support.firePropertyChange("gameState", null, this);
 
-        // Forza l'aggiornamento del snapshot per tutti i giocatori dopo aver modificato il ranking
         for (Player player : game.getPlayers()) {
             game.forceSnapshotUpdate(player.getNickname(), "rankingUpdated");
         }
@@ -105,7 +103,6 @@ public class StarDustState extends GameState {
             System.out.println("SERVER: StarDustState snapshot populated");
         } catch (Exception e) {
             System.err.println("Errore nel popolare StarDustState snapshot: " + e.getMessage());
-            e.printStackTrace();
         }
     }
 

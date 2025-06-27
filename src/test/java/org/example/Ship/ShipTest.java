@@ -99,24 +99,18 @@ public class ShipTest {
 
     @Test
     void testChainLossDisconnects() {
-        // Create a connected chain of components
-        // Component 1: Cabine at (5,5) with compatible connections
         Cabine c1 = new Cabine(SMOOTH, FUNCTION, SMOOTH, FUNCTION, 1, false);
         ship.putComponent(5, 5, c1);
 
-        // Component 2: Cabine at (5,6) with compatible connections that connect to c1
         Cabine c2 = new Cabine(SMOOTH, FUNCTION, FUNCTION, SMOOTH, 2, false);
         ship.putComponent(5, 6, c2);
 
-        // Component 3: Isolated cabine at (7,7)
         ship.putComponent(7, 7, new Cabine(FUNCTION, FUNCTION, FUNCTION, FUNCTION, 3, false));
 
-        // Verify that components are connected through adjacency
         List<Point> chain = ship.chainLoss(new Point(5, 5));
         assertTrue(chain.contains(new Point(5, 5)), "Chain should contain the starting point");
         assertFalse(chain.contains(new Point(7, 7)), "Chain should not contain the isolated component");
 
-        // Test loseComponent - it should only remove the specified component
         ship.loseComponent(5, 5);
         assertEquals("Empty", ship.getComponent(5, 5).getClass().getSimpleName(), "The lost component should be Empty.");
         assertEquals("Cabine", ship.getComponent(5, 6).getClass().getSimpleName(), "The adjacent component should remain.");
@@ -129,14 +123,14 @@ public class ShipTest {
         cabin1.setNumAstronauts(3);
         Cabine cabin2 = new Cabine(FUNCTION, FUNCTION, FUNCTION, FUNCTION, 1, false);
         cabin2.setNumAstronauts(2);
-        ship.putComponent(5,5, cabin1);
-        ship.putComponent(5,6, cabin2);
+        ship.putComponent(5, 5, cabin1);
+        ship.putComponent(5, 6, cabin2);
         assertEquals(7, ship.getNumAstronaut());
 
         BatteryComponent b1 = new BatteryComponent(FUNCTION, FUNCTION, FUNCTION, FUNCTION, 5, 2);
         BatteryComponent b2 = new BatteryComponent(FUNCTION, FUNCTION, FUNCTION, FUNCTION, 3, 3);
-        ship.putComponent(4,4, b1);
-        ship.putComponent(4,5, b2);
+        ship.putComponent(4, 4, b1);
+        ship.putComponent(4, 5, b2);
         assertEquals(2, ship.getComponentType(BatteryComponent.class).size());
     }
 
@@ -228,12 +222,11 @@ public class ShipTest {
         Component component = new Cabine(FUNCTION, FUNCTION, FUNCTION, FUNCTION, 1, false);
         ship.addLostComponent(component);
         assertEquals(1, ship.getLostComponents().size());
-        assertEquals(component, ship.getLostComponents().get(0));
+        assertEquals(component, ship.getLostComponents().getFirst());
     }
 
     @Test
     void testAddPropertyChangeListener() {
-        // This should not throw any exception
         assertDoesNotThrow(() -> ship.addPropertyChangeListener(null));
     }
 
@@ -243,7 +236,7 @@ public class ShipTest {
         BatteryComponent battery2 = new BatteryComponent(FUNCTION, FUNCTION, FUNCTION, FUNCTION, 2, 3);
         ship.putComponent(4, 4, battery1);
         ship.putComponent(4, 5, battery2);
-        assertEquals(5, ship.getNumBatteries()); // 2 + 3 = 5
+        assertEquals(5, ship.getNumBatteries());
     }
 
     @Test
@@ -260,10 +253,8 @@ public class ShipTest {
 
     @Test
     void testGetExposedConnectors() {
-        // Test with no components - should be 0
         assertEquals(4, ship.getExposedConnectors());
 
-        // Test with a component - should have exposed connectors
         ship.putComponent(5, 5, new Cabine(FUNCTION, FUNCTION, FUNCTION, FUNCTION, 1, false));
         int exposed = ship.getExposedConnectors();
         assertTrue(exposed > 0, "Component should have exposed connectors");
@@ -282,7 +273,6 @@ public class ShipTest {
         points.add(new Point(5, 5));
         points.add(new Point(5, 6));
 
-        // This should not throw any exception
         assertDoesNotThrow(() -> ship.choosePart(points));
     }
 
@@ -321,7 +311,7 @@ public class ShipTest {
 
     @Test
     void testGetVulnerableComponentWithNoComponents() {
-        Point result = ship.getVulnerableComponent(15, Direction.FRONT); // Use invalid dice value
+        Point result = ship.getVulnerableComponent(15, Direction.FRONT);
         assertNull(result);
     }
 
@@ -349,12 +339,11 @@ public class ShipTest {
         parts.add(part1);
 
         List<List<Point>> result = ship.filterLostParts(parts);
-        assertNull(result); // Single part should return null
+        assertNull(result);
     }
 
     @Test
     void testFilterLostPartsWithCabinWithAstronauts() {
-        // Create a cabin with astronauts
         Cabine cabin = new Cabine(FUNCTION, FUNCTION, FUNCTION, FUNCTION, 1, false);
         cabin.setNumAstronauts(2);
         ship.putComponent(5, 5, cabin);
@@ -375,19 +364,16 @@ public class ShipTest {
 
     @Test
     void testGetVulnerableComponentAllDirections() {
-        // Test all directions with valid dice values
         Point result1 = ship.getVulnerableComponent(5, Direction.FRONT);
         Point result2 = ship.getVulnerableComponent(5, Direction.BACK);
         Point result3 = ship.getVulnerableComponent(5, Direction.LEFT);
         Point result4 = ship.getVulnerableComponent(5, Direction.RIGHT);
 
-        // At least one should return a valid point
         assertFalse(result1 != null || result2 != null || result3 != null || result4 != null);
     }
 
     @Test
     void testGetVulnerableComponentInvalidDice() {
-        // Test with invalid dice values
         Point result1 = ship.getVulnerableComponent(-1, Direction.FRONT);
         Point result2 = ship.getVulnerableComponent(20, Direction.BACK);
         Point result3 = ship.getVulnerableComponent(-5, Direction.LEFT);
@@ -401,25 +387,21 @@ public class ShipTest {
 
     @Test
     void testLoseComponentWithVitalSupport() {
-        // Create a vital support component
         VitalSupport vitalSupport = new VitalSupport(FUNCTION, FUNCTION, FUNCTION, FUNCTION, 1, Color.BLACK);
         ship.putComponent(5, 5, vitalSupport);
 
-        // Create a cabin adjacent to it
         Cabine cabin = new Cabine(FUNCTION, FUNCTION, FUNCTION, FUNCTION, 2, false);
         cabin.addAlien(Color.BLACK);
         ship.putComponent(6, 5, cabin);
 
-        // Lose the vital support component
-        List<List<Point>> result = ship.loseComponent(5, 5);
+        ship.loseComponent(5, 5);
 
         assertEquals("Empty", ship.getComponent(5, 5).getClass().getSimpleName());
-        assertEquals(0, cabin.getNumAstronauts()); // Alien should be removed
+        assertEquals(0, cabin.getNumAstronauts());
     }
 
     @Test
     void testLoseComponentWithChainLoss() {
-        // Create connected components
         Cabine c1 = new Cabine(SMOOTH, FUNCTION, SMOOTH, FUNCTION, 1, false);
         ship.putComponent(5, 5, c1);
 
@@ -429,14 +411,12 @@ public class ShipTest {
         Cabine c3 = new Cabine(FUNCTION, SMOOTH, SMOOTH, FUNCTION, 3, false);
         ship.putComponent(6, 5, c3);
 
-        // Lose component and test chain loss
         List<List<Point>> result = ship.loseComponent(5, 5);
         assertNotNull(result);
     }
 
     @Test
     void testGetCargoToRemoveWithCargo() {
-        // Create cargo hold with cargo
         CargoHold cargoHold = new CargoHold(FUNCTION, FUNCTION, FUNCTION, FUNCTION, 1, false, 5);
         cargoHold.addCargo(Color.BLUE);
         cargoHold.addCargo(Color.RED);
@@ -449,20 +429,18 @@ public class ShipTest {
 
     @Test
     void testGetCargoToRemoveMoreThanAvailable() {
-        // Create cargo hold with cargo
         CargoHold cargoHold = new CargoHold(FUNCTION, FUNCTION, FUNCTION, FUNCTION, 1, false, 5);
         cargoHold.addCargo(Color.BLUE);
         ship.putComponent(5, 5, cargoHold);
 
         List<Color> result = ship.getCargoToRemove(5);
-        assertEquals(1, result.size()); // Should return all available cargo
+        assertEquals(1, result.size());
     }
 
     @Test
     void testBookComponentWithFullSlots() {
         Component component1 = new Cabine(FUNCTION, FUNCTION, FUNCTION, FUNCTION, 1, false);
         Component component2 = new Cabine(FUNCTION, FUNCTION, FUNCTION, FUNCTION, 2, false);
-        Component component3 = new Cabine(FUNCTION, FUNCTION, FUNCTION, FUNCTION, 3, false);
 
         ship.bookComponent(component1);
         ship.bookComponent(component2);
@@ -496,7 +474,6 @@ public class ShipTest {
 
     @Test
     void testGetCargoHashMap() {
-        // This tests the private method indirectly through getCargoToRemove
         CargoHold cargoHold = new CargoHold(FUNCTION, FUNCTION, FUNCTION, FUNCTION, 1, false, 5);
         cargoHold.addCargo(Color.BLUE);
         cargoHold.addCargo(Color.BLUE);
@@ -509,15 +486,11 @@ public class ShipTest {
 
     @Test
     void testAddAdjacencyWithCompatibleComponents() {
-        // Create components with compatible connections
         Cabine c1 = new Cabine(SMOOTH, FUNCTION, SMOOTH, FUNCTION, 1, false);
         Cabine c2 = new Cabine(SMOOTH, FUNCTION, FUNCTION, SMOOTH, 2, false);
 
         ship.putComponent(5, 5, c1);
         ship.putComponent(5, 6, c2);
-
-        // Test that adjacency was created
-        List<Point> chain = ship.chainLoss(new Point(5, 5));
     }
 
     @Test
@@ -532,7 +505,6 @@ public class ShipTest {
 
     @Test
     void testIsContainedMethod() {
-        // Test the private isContained method indirectly through filterLostParts
         List<List<Point>> parts = new ArrayList<>();
         List<Point> part1 = new ArrayList<>();
         part1.add(new Point(5, 5));
@@ -547,5 +519,5 @@ public class ShipTest {
         List<List<Point>> result = ship.filterLostParts(parts);
         assertNotNull(result);
     }
-
 }
+

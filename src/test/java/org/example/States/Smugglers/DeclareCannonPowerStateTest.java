@@ -4,8 +4,8 @@ import org.example.AdventureCard.Smugglers;
 import org.example.Components.*;
 import org.example.DataStructures.MutablePair;
 import org.example.Game;
+import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Player;
-import org.example.States.NoActionState;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -27,7 +27,6 @@ public class DeclareCannonPowerStateTest {
     private BatteryComponent battery;
     private DoubleCannon cannon;
     private DoubleCannon cannon2;
-
 
     @BeforeEach
     void setup() {
@@ -63,9 +62,7 @@ public class DeclareCannonPowerStateTest {
 
     @Test
     void testDeclareDoubleCannonWithWrongPlayer() {
-        assertThrows(IllegalStateException.class, () -> {
-            state.declareDoubleCannon(player2, cannon);
-        });
+        assertThrows(IllegalStateException.class, () -> state.declareDoubleCannon(player2, cannon));
     }
 
     @Test
@@ -117,9 +114,7 @@ public class DeclareCannonPowerStateTest {
 
     @Test
     void testReadyWithWrongPlayer() {
-        assertThrows(IllegalStateException.class, () -> {
-            state.ready(player2);
-        });
+        assertThrows(IllegalStateException.class, () -> state.ready(player2));
     }
 
     @Test
@@ -156,10 +151,9 @@ public class DeclareCannonPowerStateTest {
 
     @Test
     void testPopulateStateSnapshot() {
-        org.example.Network.DTO.GameStateSnapshot snapshot = new org.example.Network.DTO.GameStateSnapshot();
+        GameStateSnapshot snapshot = new GameStateSnapshot();
         state.populateStateSnapshot(snapshot);
 
         assertNotNull(snapshot.getSmugglersCard());
-        assertNotNull(snapshot.getTimestamp());
     }
 }

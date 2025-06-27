@@ -36,5 +36,4 @@ public class Shield extends Component{
     public void setDir2(int dir2) {
         this.dir2 = dir2;
     }
-
 }

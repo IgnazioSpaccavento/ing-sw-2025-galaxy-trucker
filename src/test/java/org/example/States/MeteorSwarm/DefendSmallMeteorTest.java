@@ -23,8 +23,7 @@ import org.example.DataStructures.*;
 import org.example.Ship.*;
 
 public class DefendSmallMeteorTest {
-    private Player player1, player2, player3, player4;
-    private Ship ship1, ship2, ship3, ship4;
+    private Player player1;
     private DefendSmallMeteor state;
     private Game game;
     private MeteorSwarm card;
@@ -34,7 +33,7 @@ public class DefendSmallMeteorTest {
         game = new Game();
         game.setLevel(1);
         player1 = new Player("Giovanni", RED, 1);
-        player2 = new Player("Allegra", Color.GREEN, 1);
+        Player player2 = new Player("Allegra", Color.GREEN, 1);
         List<MutablePair<Player, Integer>> ranking = new ArrayList<>();
         ranking.add(new MutablePair<>(player1, 0));
         ranking.add(new MutablePair<>(player2, 1));

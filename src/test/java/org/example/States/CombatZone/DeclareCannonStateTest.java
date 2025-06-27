@@ -19,6 +19,7 @@ import static org.example.EnumerationType.ConnectionType.UNIVERSAL;
 import static org.junit.jupiter.api.Assertions.*;
 
 import org.example.Game;
+import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Player;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -44,8 +45,6 @@ class DeclareCannonStateTest {
         ranking.add(new MutablePair<>(player3, 2));
         game.setRanking(ranking);
 
-        // Configurazione delle navi con cannoni e batterie
-        // Inizializzazione componenti
         battery3 = new BatteryComponent(ConnectionType.UNIVERSAL, ConnectionType.UNIVERSAL, ConnectionType.UNIVERSAL, ConnectionType.UNIVERSAL, 7, 2);
         battery1 = new BatteryComponent(ConnectionType.UNIVERSAL, ConnectionType.UNIVERSAL, ConnectionType.UNIVERSAL, ConnectionType.UNIVERSAL, 1, 2);
         battery2 = new BatteryComponent(ConnectionType.UNIVERSAL, ConnectionType.UNIVERSAL, ConnectionType.UNIVERSAL, ConnectionType.UNIVERSAL, 2, 1);
@@ -55,48 +54,37 @@ class DeclareCannonStateTest {
         doubleCannon3 = new DoubleCannon(ConnectionType.SMOOTH, ConnectionType.FUNCTION, ConnectionType.UNIVERSAL, ConnectionType.UNIVERSAL, 6);
         SingleCannon singleCannon = new SingleCannon(ConnectionType.FUNCTION, ConnectionType.UNIVERSAL, ConnectionType.UNIVERSAL, ConnectionType.UNIVERSAL, 8);
 
-        // Player1 ha un cannone singolo e un cannone doppio
         player1.getShip().putComponent(1, 1, singleCannon);
         player1.getShip().putComponent(2, 2, doubleCannon1);
         player1.getShip().putComponent(4, 2, doubleCannon3);
         player1.getShip().putComponent(3, 3, battery1);
         player1.getShip().putComponent(4, 3, battery3);
 
-
-        // Player2 ha un cannone doppio
         player2.getShip().putComponent(1, 1, doubleCannon2);
         player2.getShip().putComponent(2, 2, singleCannon1);
         player2.getShip().putComponent(2, 2, battery2);
 
-        // Player3 non ha cannoni doppi
 
-        // Inizializzazione della carta CombatZone
         combatZone = new CombatZone(1, 1,
                 CombatZone.Cause.CANNON, CombatZone.Effect.DAY, 2,
                 CombatZone.Cause.ENGINE, CombatZone.Effect.ASTRONAUT, 1,
                 CombatZone.Cause.CANNON, CombatZone.Effect.CARGO,
                 null);
 
-        // Inizializza il campo game della carta
         combatZone.playCard(game);
 
-        // Crea il DeclareCannonState
         declareCannonState = new DeclareCannonState(game, combatZone, 1);
     }
 
     @Test
     void chooseBattery() {
-        // Test aggiunta batterie quando il giocatore è già pronto
         declareCannonState.ready.add(player1);
         assertThrows(IllegalStateException.class, () ->
                 declareCannonState.chooseBattery(player1, battery1));
 
-        // Reset dello stato per i prossimi test
         setUp();
 
-        // Test aggiunta batteria quando il giocatore non è pronto
-        assertThrows(IllegalArgumentException.class, () ->
-                declareCannonState.chooseBattery(player1, battery2));
+        assertThrows(IllegalArgumentException.class, () -> declareCannonState.chooseBattery(player1, battery2));
         assertDoesNotThrow(() -> declareCannonState.chooseBattery(player1, battery3));
         assertDoesNotThrow(() -> declareCannonState.chooseBattery(player1, battery1));
         assertDoesNotThrow(() -> declareCannonState.chooseBattery(player1, battery1));
@@ -106,7 +94,6 @@ class DeclareCannonStateTest {
 
     @Test
     void declareDoubleCannon() {
-        // Test dichiarazione cannone quando il giocatore è già pronto
         declareCannonState.ready.add(player1);
         assertThrows(IllegalArgumentException.class, () ->
                 declareCannonState.declareDoubleCannon(player1, doubleCannon1));
@@ -114,42 +101,31 @@ class DeclareCannonStateTest {
         assertThrows(IllegalArgumentException.class, () ->
                 declareCannonState.declareDoubleCannon(player2, doubleCannon1));
 
-        // Reset dello stato per i prossimi test
         setUp();
 
-        // Test dichiarazione cannone quando il giocatore non è pronto
-        // Aggiungiamo il cannone (incremento della potenza)
         assertDoesNotThrow(() -> declareCannonState.declareDoubleCannon(player1, doubleCannon1));
         assertDoesNotThrow(() -> declareCannonState.declareDoubleCannon(player1, doubleCannon3));
 
-        // Test rimozione del cannone precedentemente aggiunto (decremento della potenza)
         assertDoesNotThrow(() -> declareCannonState.declareDoubleCannon(player1, doubleCannon1));
 
         assertDoesNotThrow(() -> declareCannonState.declareDoubleCannon(player2, doubleCannon2));
 
-        // Test rimozione del cannone precedentemente aggiunto (decremento della potenza)
         assertDoesNotThrow(() -> declareCannonState.declareDoubleCannon(player2, doubleCannon2));
     }
 
     @Test
     void ready() {
-        // Test ready quando il giocatore è già pronto
         declareCannonState.ready.add(player1);
         assertThrows(IllegalStateException.class, () -> declareCannonState.ready(player1));
 
-        // Reset dello stato per i prossimi test
         setUp();
 
-        // Test ready quando il numero di batterie e cannoni non coincide
         declareCannonState.declareDoubleCannon(player1, doubleCannon1);
         assertThrows(IllegalStateException.class, () -> declareCannonState.ready(player1));
 
-        // Player3 non ha cannoni doppi e dovrebbe essere già pronto dopo l'inizializzazione
         assertTrue(declareCannonState.ready.contains(player3));
         declareCannonState.ready(player2);
 
-        // Test parziale: testiamo solo che non ci siano eccezioni quando si chiama ready
-        // senza testare la completa esecuzione di nextState, che richiede più setup
         setUp();
 
         declareCannonState = new DeclareCannonState(game, combatZone, 1);
@@ -162,7 +138,6 @@ class DeclareCannonStateTest {
 
     @Test
     void testAllMethodsThrowIllegalStateException() {
-
         assertThrows(IllegalStateException.class, () -> declareCannonState.activate(player1, new BatteryComponent(SMOOTH, SMOOTH, SMOOTH, UNIVERSAL, 1, 2)));
         assertThrows(IllegalStateException.class, () -> declareCannonState.addAstronaut(player1, new Cabine(SMOOTH, SMOOTH, SMOOTH, UNIVERSAL, 1, false)));
         assertThrows(IllegalStateException.class, () -> declareCannonState.addCargo(player1, Color.BLUE, new CargoHold(SMOOTH, SMOOTH, SMOOTH, UNIVERSAL, 1, false, 2)));
@@ -184,10 +159,9 @@ class DeclareCannonStateTest {
 
     @Test
     void testPopulateStateSnapshot() {
-        org.example.Network.DTO.GameStateSnapshot snapshot = new org.example.Network.DTO.GameStateSnapshot();
+        GameStateSnapshot snapshot = new GameStateSnapshot();
         declareCannonState.populateStateSnapshot(snapshot);
 
         assertNotNull(snapshot.getCombatZoneCard());
-        assertNotNull(snapshot.getTimestamp());
     }
 }

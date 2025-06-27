@@ -5,6 +5,7 @@ import org.example.AdventureCard.ExternalAttack.CannonFire;
 import org.example.Components.*;
 import org.example.DataStructures.MutablePair;
 import org.example.Game;
+import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Player;
 import org.example.Ship.ShipOne;
 import org.junit.jupiter.api.BeforeEach;
@@ -645,7 +646,7 @@ public class DefendCannonFireStateTest {
             }
         };
 
-        org.example.Network.DTO.GameStateSnapshot snapshot = new org.example.Network.DTO.GameStateSnapshot();
+        GameStateSnapshot snapshot = new GameStateSnapshot();
         assertDoesNotThrow(() -> state.populateStateSnapshot(snapshot));
     }
 

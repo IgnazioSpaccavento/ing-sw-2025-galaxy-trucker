@@ -156,7 +156,7 @@ public abstract class Ship{
         this.lostComponents.add(component);
     }
 
-    //Setters:
+    // Setters:
 
     public boolean isCorrectComponent(Class<? extends Component> type, Point point) {
         List<MutablePair<Component, Point>> componentPairs = getComponentType(type);
@@ -171,7 +171,6 @@ public abstract class Ship{
         List<MutablePair<Component, Point>> vitalSupports = getComponentType(VitalSupport.class);
         List<MutablePair<Component, Point>> cabins = getComponentType(Cabine.class);
 
-        // Gestione rimozione alieni dalle cabine adiacenti ai VitalSupport
         for (MutablePair<Component, Point> pair : vitalSupports) {
             if (pair.getKey().equals(shipMatrix[x][y])) {
                 for (MutablePair<Component, Point> pair2 : cabins) {
@@ -249,32 +248,26 @@ public abstract class Ship{
             for (int j = 0; j < shipMatrix[i].length; j++) {
                 Point currentPoint = new Point(i, j);
 
-                // Se è un componente valido ma non è raggiungibile da nessuna cabina
                 if (isComponent(i, j) && !reachablePoints.contains(currentPoint)) {
                     Component component = shipMatrix[i][j];
 
-                    // Rimuovi il componente dalla mappa dei tipi
                     if (component != null && component.getId() != -1 && component.getId() != -2) {
                         List<MutablePair<Component, Point>> componentList = componentTypeLists.get(component.getClass());
                         if (componentList != null) {
                             componentList.removeIf(pair ->
                                     pair.getKey().equals(component) && pair.getValue().equals(currentPoint));
 
-                            // Se la lista diventa vuota, rimuovila dalla mappa
                             if (componentList.isEmpty()) {
                                 componentTypeLists.remove(component.getClass());
                             }
                         }
                     }
 
-                    // Aggiungi ai componenti persi e sostituisci con Empty
                     lostComponents.add(component);
                     shipMatrix[i][j] = new Empty(SMOOTH, SMOOTH, SMOOTH, SMOOTH, -2);
 
-                    // Rimuovi dalla adjacency list
                     adjacencyList.remove(currentPoint);
 
-                    // Rimuovi questo punto dalle adjacency list di altri componenti
                     for (List<Point> adjacentPoints : adjacencyList.values()) {
                         adjacentPoints.remove(currentPoint);
                     }
@@ -549,7 +542,7 @@ public abstract class Ship{
             for (int j = 0; j < 11; j++) {
                 Component currentComponent = shipMatrix[i][j];
                 if (currentComponent == null || currentComponent.getId() == -1 || currentComponent.getId() == -2) {
-                    continue; // Salta se il componente corrente è null
+                    continue;
                 }
                 
                 if(currentComponent.getRight() != ConnectionType.SMOOTH && currentComponent.getRight() != FUNCTION && (shipMatrix[i][j + 1].getId() == -2 || shipMatrix[i][j + 1].getId() == -1)) {
@@ -632,7 +625,6 @@ public abstract class Ship{
     public void removeComponent(int x, int y) {
         Component component = shipMatrix[x][y];
 
-        // Rimuovi il componente dalla mappa dei tipi
         if (component != null && component.getId() != -1 && component.getId() != -2) {
             Point componentPosition = new Point(x, y);
             List<MutablePair<Component, Point>> componentList = componentTypeLists.get(component.getClass());
@@ -640,25 +632,20 @@ public abstract class Ship{
                 componentList.removeIf(pair ->
                         pair.getKey().equals(component) && pair.getValue().equals(componentPosition));
 
-                // Se la lista diventa vuota, rimuovila dalla mappa
                 if (componentList.isEmpty()) {
                     componentTypeLists.remove(component.getClass());
                 }
             }
 
-            // Rimuovi dalla adjacency list
             adjacencyList.remove(componentPosition);
 
-            // Rimuovi questo punto dalle adjacency list di altri componenti
             for (List<Point> adjacentPoints : adjacencyList.values()) {
                 adjacentPoints.remove(componentPosition);
             }
         }
 
-        // Sostituisci il componente nella matrice con Empty
         shipMatrix[x][y] = new Empty(SMOOTH, SMOOTH, SMOOTH, SMOOTH, -2);
 
-        // Aggiungi ai componenti persi
         if (component != null) {
             lostComponents.add(component);
         }
