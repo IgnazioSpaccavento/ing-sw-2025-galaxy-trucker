@@ -3018,6 +3018,7 @@ public class GUIController implements ViewController, PropertyChangeListener {
             if (isDrawCard) {
                 Platform.runLater(() -> showDrawCard());
             } else if (isPopulateShip) {
+                userIsInteracting = false;
                 Platform.runLater(() -> showPopulateShip());
             }
         }
@@ -4737,12 +4738,26 @@ public class GUIController implements ViewController, PropertyChangeListener {
             System.out.println("[CLIENT] serverStub.finishShip() call completed");
             hasSelectedPosition = true;
 
+            if (serverStub != null && currentGameName != null && currentNickname != null) {
+                serverStub.createNewRequest(currentGameName,
+                    new org.example.Network.RequestHandlers.ReadyRequest(currentNickname));
+            }
+
             hideRankingButtons();
 
+            if (finishShipButton != null) finishShipButton.setDisable(true);
+            if (bookComponentButton != null) bookComponentButton.setDisable(true);
+            if (leaveComponentButton != null) leaveComponentButton.setDisable(true);
+            if (removeButton != null) removeButton.setDisable(true);
+            if (addAstronautButton != null) addAstronautButton.setDisable(true);
+            if (removeAstronautButton != null) removeAstronautButton.setDisable(true);
             if (position1Button != null) position1Button.setDisable(true);
             if (position2Button != null) position2Button.setDisable(true);
             if (position3Button != null) position3Button.setDisable(true);
             if (position4Button != null) position4Button.setDisable(true);
+            userIsInteracting = true;
+
+            Platform.runLater(this::showPopulateShip);
 
             new Thread(() -> {
                 try {
