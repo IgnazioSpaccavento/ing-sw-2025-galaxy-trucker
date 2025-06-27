@@ -289,7 +289,19 @@ public class Game {
 
         ranking.sort(Comparator.comparing(MutablePair<Player, Integer>::getValue).reversed());
 
-        //devo fare il controllo anche qua se un bro è superato
+        int num = 18;
+        if(level == 2) {num = 24;}
+
+        int removed = 0;
+        for(int i = 0; i < ranking.size() - removed; i++){
+            if(ranking.get(i).getValue() > ranking.getLast().getValue() + num){
+                lostPlayer(ranking.getLast().getKey());
+                ranking.remove(ranking.size() - 1);
+                removed++;
+            }else{
+                break;
+            }
+        }
 
         notifyAllViews("refresh");
     }
