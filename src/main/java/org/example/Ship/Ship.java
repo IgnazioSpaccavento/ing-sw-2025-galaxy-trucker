@@ -885,6 +885,7 @@ public abstract class Ship{
                 if (shipMatrix[i][j] != null && shipMatrix[i][j].getId() != -1 &&!points.contains(new Point(i, j))) {
                     components.add(shipMatrix[i][j]);
                     shipMatrix[i][j] = new Empty(SMOOTH, SMOOTH, SMOOTH, SMOOTH, -2);
+                     componentTypeLists.remove(shipMatrix[i][j].getClass());
                 }
             }
         }
