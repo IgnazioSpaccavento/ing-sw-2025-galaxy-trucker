@@ -144,4 +144,16 @@ public class ComponentDataFactory {
         
         return "unknown";
     }
+
+    /**
+     * Metodo per creare CabineData con posizione specifica
+     */
+    public static CabineData createCabineDataWithPosition(Cabine cabine, int x, int y) {
+        CabineData cabineData = (CabineData) createComponentData(cabine);
+        if (cabineData != null) {
+            cabineData.setX(x);
+            cabineData.setY(y);
+        }
+        return cabineData;
+    }
 } 

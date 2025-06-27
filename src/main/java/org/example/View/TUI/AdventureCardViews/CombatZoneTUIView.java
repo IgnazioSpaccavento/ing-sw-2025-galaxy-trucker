@@ -72,14 +72,11 @@ public class CombatZoneTUIView extends AdventureCardTUIView {
         
         // Righe vuote
         sb.append(createEmptyLine());
-        sb.append(createEmptyLine());
         
         // Titolo centrato
         sb.append(createCenteredTitle("COMBAT ZONE"));
         
         // Righe vuote
-        sb.append(createEmptyLine());
-        sb.append(createEmptyLine());
         sb.append(createEmptyLine());
         
         // Accedi ai dati delle zone usando i metodi corretti
@@ -93,11 +90,17 @@ public class CombatZoneTUIView extends AdventureCardTUIView {
                 String cause1 = (String) zoneOne.get("cause");
                 String effect1 = (String) zoneOne.get("effect");
                 Integer param1 = (Integer) zoneOne.get("effectParameter");
-                sb.append(createContentLine("  Zone 1: " + (cause1 != null ? cause1 : "Unknown") + 
-                                          " -> " + (effect1 != null ? effect1 : "Unknown") +
-                                          (param1 != null && param1 > 0 ? " (" + param1 + ")" : "")));
+                
+                sb.append(createContentLine("  🥇 Zone 1:"));
+                sb.append(createContentLine("    " + getCauseEmojiFromString(cause1) + " " + 
+                                          (cause1 != null ? cause1 : "Unknown") + " → " +
+                                          getEffectEmojiFromString(effect1) + " " +
+                                          (effect1 != null ? effect1 : "Unknown")));
+                if (param1 != null && param1 > 0) {
+                    sb.append(createContentLine("    📅 Parameter: " + param1));
+                }
             } else {
-                sb.append(createContentLine("  Zone 1: Combat rules"));
+                sb.append(createContentLine("  🥇 Zone 1: Combat rules"));
             }
             sb.append(createEmptyLine());
             
@@ -106,11 +109,17 @@ public class CombatZoneTUIView extends AdventureCardTUIView {
                 String cause2 = (String) zoneTwo.get("cause");
                 String effect2 = (String) zoneTwo.get("effect");
                 Integer param2 = (Integer) zoneTwo.get("effectParameter");
-                sb.append(createContentLine("  Zone 2: " + (cause2 != null ? cause2 : "Unknown") + 
-                                          " -> " + (effect2 != null ? effect2 : "Unknown") +
-                                          (param2 != null && param2 > 0 ? " (" + param2 + ")" : "")));
+                
+                sb.append(createContentLine("  🥈 Zone 2:"));
+                sb.append(createContentLine("    " + getCauseEmojiFromString(cause2) + " " + 
+                                          (cause2 != null ? cause2 : "Unknown") + " → " +
+                                          getEffectEmojiFromString(effect2) + " " +
+                                          (effect2 != null ? effect2 : "Unknown")));
+                if (param2 != null && param2 > 0) {
+                    sb.append(createContentLine("    📅 Parameter: " + param2));
+                }
             } else {
-                sb.append(createContentLine("  Zone 2: Combat rules"));
+                sb.append(createContentLine("  🥈 Zone 2: Combat rules"));
             }
             sb.append(createEmptyLine());
             
@@ -119,27 +128,28 @@ public class CombatZoneTUIView extends AdventureCardTUIView {
                 String cause3 = (String) zoneThree.get("cause");
                 String effect3 = (String) zoneThree.get("effect");
                 Integer param3 = (Integer) zoneThree.get("effectParameter");
-                sb.append(createContentLine("  Zone 3: " + (cause3 != null ? cause3 : "Unknown") + 
-                                          " -> " + (effect3 != null ? effect3 : "Unknown") +
-                                          (param3 != null && param3 > 0 ? " (" + param3 + ")" : "")));
+                
+                sb.append(createContentLine("  🥉 Zone 3:"));
+                sb.append(createContentLine("    " + getCauseEmojiFromString(cause3) + " " + 
+                                          (cause3 != null ? cause3 : "Unknown") + " → " +
+                                          getEffectEmojiFromString(effect3) + " " +
+                                          (effect3 != null ? effect3 : "Unknown")));
+                if (param3 != null && param3 > 0) {
+                    sb.append(createContentLine("    📅 Parameter: " + param3));
+                }
             } else {
-                sb.append(createContentLine("  Zone 3: Combat rules"));
+                sb.append(createContentLine("  🥉 Zone 3: Combat rules"));
             }
             
             // Righe vuote per completare
             sb.append(createEmptyLine());
-            sb.append(createEmptyLine());
-            sb.append(createEmptyLine());
-            sb.append(createEmptyLine());
         } else {
             // Fallback se i dati non sono disponibili
-            sb.append(createContentLine("  Zone 1: Combat rules"));
+            sb.append(createContentLine("  🥇 Zone 1: Combat rules"));
             sb.append(createEmptyLine());
-            sb.append(createContentLine("  Zone 2: Combat rules"));
+            sb.append(createContentLine("  🥈 Zone 2: Combat rules"));
             sb.append(createEmptyLine());
-            sb.append(createContentLine("  Zone 3: Combat rules"));
-            sb.append(createEmptyLine());
-            sb.append(createEmptyLine());
+            sb.append(createContentLine("  🥉 Zone 3: Combat rules"));
             sb.append(createEmptyLine());
             sb.append(createEmptyLine());
         }
@@ -165,6 +175,28 @@ public class CombatZoneTUIView extends AdventureCardTUIView {
             case ASTRONAUT: return "👨‍🚀";
             case CARGO: return "📦";
             case CANNONFIRE: return "💥";
+            default: return "❓";
+        }
+    }
+    
+    // Metodi helper per gestire le stringhe dai dati DTO
+    private String getCauseEmojiFromString(String cause) {
+        if (cause == null) return "❓";
+        switch (cause.toUpperCase()) {
+            case "ASTRONAUT": return "👨‍🚀";
+            case "CANNON": return "🔫";
+            case "ENGINE": return "🚀";
+            default: return "❓";
+        }
+    }
+    
+    private String getEffectEmojiFromString(String effect) {
+        if (effect == null) return "❓";
+        switch (effect.toUpperCase()) {
+            case "DAY": return "📅";
+            case "ASTRONAUT": return "👨‍🚀";
+            case "CARGO": return "📦";
+            case "CANNONFIRE": return "💥";
             default: return "❓";
         }
     }

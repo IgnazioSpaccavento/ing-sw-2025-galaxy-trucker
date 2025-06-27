@@ -382,6 +382,11 @@ public class RMIServer implements VirtualServer {
                         if (shipMatrix[i][j] != null) {
                             ComponentData convertedComponent = convertComponentToData(shipMatrix[i][j]);
                             if (convertedComponent != null) {
+                                // Se è una Cabine, imposta le coordinate
+                                if (convertedComponent instanceof org.example.Network.DTO.Component.CabineData cabineData) {
+                                    cabineData.setX(i);
+                                    cabineData.setY(j);
+                                }
                                 grid[i][j] = convertedComponent;
                             }
                         }

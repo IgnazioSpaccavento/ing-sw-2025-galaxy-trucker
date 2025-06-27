@@ -125,6 +125,8 @@ public class TCPClient {
 
     private void handleServerMessage(String message) {
         try {
+            log("TCPClient: Received message: " + message.substring(0, Math.min(message.length(), 100)) + "...");
+
             if (message.startsWith("PLAYER_ASSOCIATED:")) {
                 String playerData = message.substring("PLAYER_ASSOCIATED:".length()).trim();
                 handlePlayerAssociation(playerData);
@@ -141,16 +143,28 @@ public class TCPClient {
             } else if (message.startsWith("GAME_STATE:")) {
                 String newStateName = message.substring("GAME_STATE:".length()).trim();
                 handleGameStateChange(newStateName);
+                // Forza aggiornamento immediato della vista
+                forceCompleteGameUpdate();
             } else if (message.startsWith("PLAYER_ACTION:")) {
                 String actionData = message.substring("PLAYER_ACTION:".length()).trim();
                 handlePlayerActionMessage(actionData);
+                // Forza aggiornamento per azioni importanti
+                if (shouldForceSyncForAction(actionData)) {
+                    forceCompleteGameUpdate();
+                }
             } else if (message.startsWith("SHIP_UPDATE:")) {
                 String playerNick = message.substring("SHIP_UPDATE:".length()).trim();
                 handleShipUpdate(playerNick);
+                // Forza aggiornamento per aggiornamenti della nave
+                forceCompleteGameUpdate();
             } else if (message.startsWith("COMPONENTS_UPDATE")) {
                 handleComponentsUpdate();
+                // Forza aggiornamento per aggiornamenti dei componenti
+                forceCompleteGameUpdate();
             } else if (message.startsWith("REFRESH_VIEW")) {
                 handleRefreshView();
+                // Forza aggiornamento completo
+                forceCompleteGameUpdate();
             } else if (message.startsWith("ERROR:")) {
                 String errorMessage = message.substring("ERROR:".length()).trim();
                 ui.displayError("Server error: " + errorMessage);
@@ -584,11 +598,14 @@ public class TCPClient {
     }
 
     private void requestGameSnapshot() {
-        if (associatedPlayer != null && gameName != null) {
-            String command = "REQUEST_SNAPSHOT " + gameName + " " + associatedPlayer.getNickname();
-            out.println(command);
-            out.flush();
-            log("TCPClient: Requested snapshot for " + associatedPlayer.getNickname());
+        try {
+            if (isConnected && out != null) {
+                log("TCPClient: Requesting game snapshot from server");
+                out.println("REQUEST_SNAPSHOT");
+                out.flush();
+            }
+        } catch (Exception e) {
+            log("Error requesting game snapshot: " + e.getMessage());
         }
     }
 
@@ -906,11 +923,14 @@ public class TCPClient {
 
     private void handlePlayerActionMessage(String actionData) {
         try {
+            log("TCPClient: handlePlayerActionMessage called with: " + actionData);
             String[] parts = actionData.split("\\|");
             if (parts.length >= 2) {
                 String playerNick = parts[0];
                 String action = parts[1];
                 String details = parts.length > 2 ? parts[2] : "";
+
+                log("TCPClient: Processing action - Player: " + playerNick + ", Action: " + action + ", Details: " + details);
 
                 if ("SYSTEM".equals(playerNick)) {
                     ui.displayMessage("System: " + details);
@@ -974,8 +994,20 @@ public class TCPClient {
                             (details != null && !details.isEmpty() ? " - " + details : ""));
                 }
 
+                // Aggiorna immediatamente la vista per azioni importanti (solo per TCP)
                 if (shouldForceSyncForAction(action)) {
-                    log("TCPClient: Requesting snapshot after critical action: " + action);
+                    log("TCPClient: Forcing immediate update for critical action: " + action);
+
+                    // Aggiorna immediatamente la vista TUI
+                    if (ui instanceof TUIController) {
+                        TUIController tuiController = (TUIController) ui;
+                        tuiController.forceUpdate();
+                        tuiController.refreshView();
+                        ui.updateGameView();
+                        log("TCPClient: Immediate TUI update completed for action: " + action);
+                    }
+
+                    // Richiedi anche una snapshot per sincronizzazione completa
                     requestGameSnapshot();
                 }
             }
@@ -986,19 +1018,25 @@ public class TCPClient {
 
     private void handleShipUpdate(String playerNick) {
         try {
+            log("TCPClient: handleShipUpdate called for player: " + playerNick);
+
             if (associatedPlayer != null && playerNick.equals(associatedPlayer.getNickname())) {
                 ui.displayMessage("Your ship has been updated!");
             } else {
                 ui.displayMessage(playerNick + "'s ship has been updated");
             }
 
-            log("TCPClient: Requesting snapshot after ship update");
-            requestGameSnapshot();
-
+            // Aggiorna immediatamente la vista TUI
             if (ui instanceof TUIController) {
                 TUIController tuiController = (TUIController) ui;
                 tuiController.forceUpdate();
+                tuiController.refreshView();
+                ui.updateGameView();
+                log("TCPClient: Immediate TUI update completed for ship update");
             }
+
+            log("TCPClient: Requesting snapshot after ship update");
+            requestGameSnapshot();
         } catch (Exception e) {
             ui.displayError("Error handling ship update: " + e.getMessage());
         }
@@ -1006,15 +1044,20 @@ public class TCPClient {
 
     private void handleComponentsUpdate() {
         try {
+            log("TCPClient: handleComponentsUpdate called");
             ui.displayMessage("Components have been updated!");
 
-            log("TCPClient: Requesting snapshot after components update");
-            requestGameSnapshot();
-
+            // Aggiorna immediatamente la vista TUI
             if (ui instanceof TUIController) {
                 TUIController tuiController = (TUIController) ui;
                 tuiController.forceUpdate();
+                tuiController.refreshView();
+                ui.updateGameView();
+                log("TCPClient: Immediate TUI update completed for components update");
             }
+
+            log("TCPClient: Requesting snapshot after components update");
+            requestGameSnapshot();
         } catch (Exception e) {
             ui.displayError("Error handling components update: " + e.getMessage());
         }
@@ -1053,10 +1096,19 @@ public class TCPClient {
     private void forceCompleteGameUpdate() {
         try {
             log("TCPClient: Forcing complete game update");
-            performImmediateSync();
+
+            // Richiedi una nuova snapshot dal server
+            requestGameSnapshot();
+
+            // Aggiorna la vista TUI
             if (ui instanceof TUIController) {
-                ((TUIController) ui).forceUpdate();
+                TUIController tuiController = (TUIController) ui;
+                tuiController.forceUpdate();
+                tuiController.refreshView();
+                ui.updateGameView();
             }
+
+            log("TCPClient: Complete game update completed");
         } catch (Exception e) {
             log("Error in forceCompleteGameUpdate: " + e.getMessage());
         }

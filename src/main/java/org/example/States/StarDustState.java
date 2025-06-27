@@ -33,6 +33,11 @@ public class StarDustState extends GameState {
 
         System.out.println("DEBUG: StarDustState constructor called");
         support.firePropertyChange("gameState", null, this);
+
+        // Forza l'aggiornamento del snapshot per tutti i giocatori dopo aver modificato il ranking
+        for (Player player : game.getPlayers()) {
+            game.forceSnapshotUpdate(player.getNickname(), "rankingUpdated");
+        }
     }
 
     public PropertyChangeSupport getSupport() {

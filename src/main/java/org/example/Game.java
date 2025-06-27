@@ -118,9 +118,6 @@ public class Game {
                     case "snapshotUpdated":
                         view.refreshView();
                         break;
-                    case "refresh":
-                        view.refreshView();
-                        break;
                     default:
                         break;
                 }
@@ -269,7 +266,7 @@ public class Game {
 
             int num = 18;
             if(level == 2) {num = 24;}
-            if (cP.get() + steps > ranking.get(ranking.size() - 1).getValue() + num){
+            if (cP.get() + steps > ranking.getLast().getValue() + num){
                 lostPlayer(player);
                 ranking.remove(getPlayerIndex(player));
             }
@@ -314,7 +311,7 @@ public class Game {
 
             int num = 18;
             if(level == 2) {num = 24;}
-            if (newPosition + num < ranking.get(0).getValue()){
+            if (newPosition + num < ranking.getFirst().getValue()){
                 lostPlayer(player);
                 ranking.remove(getPlayerIndex(player));
             }
@@ -614,7 +611,6 @@ public class Game {
                 notifyShipUpdated(playerNick);
             }
 
-            // Forza l'aggiornamento degli snapshot dopo ogni azione
             forceSnapshotUpdate(playerNick, action);
 
         } catch (Exception e) {
@@ -629,15 +625,12 @@ public class Game {
      */
     public void forceSnapshotUpdate(String playerNick, String action) {
         try {
-            // Notifica immediata di refresh per aggiornare gli snapshot
             notifySnapshotUpdated(playerNick, action);
 
-            // Aggiunge un piccolo delay per permettere ai client di processare le modifiche
             new Thread(() -> {
                 try {
-                    Thread.sleep(25); // 25ms delay ridotto per maggiore reattività
+                    Thread.sleep(25);
 
-                    // Seconda notifica per assicurare che i client ricevano l'aggiornamento
                     fireRemoteEvent(EventType.COMPONENTS_UPDATED);
 
                 } catch (InterruptedException e) {
@@ -657,8 +650,7 @@ public class Game {
     }
 
     public GameStateSnapshot createGameStateSnapshot() {
-        GameStateSnapshot snapshot = new GameStateSnapshot();
-        return snapshot;
+        return new GameStateSnapshot();
     }
 
     public Player getDisconnectedPlayerByNickname(String nickname) {

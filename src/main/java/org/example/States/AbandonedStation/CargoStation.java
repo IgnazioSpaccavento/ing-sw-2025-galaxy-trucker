@@ -135,7 +135,6 @@ public class CargoStation extends AbandonedStationState {
                 snapshot.setLandingPlayer(card.getCurrentLandingPlayer());
             }
             snapshot.setAvailableCargos(availableCargos);
-            snapshot.setRanking(game.getRanking());
             Player currentPlayerObj = getCurrentPlayerObject();
             if (currentPlayerObj != null) {
                 snapshot.setCurrentPlayer(currentPlayerObj);

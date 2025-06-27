@@ -294,7 +294,7 @@ public class DeclareCannonStateTUIView implements StateTUIView {
     public String renderAvailableCommands() {
         return """
                 quit - Exit the game
-                add battery <row> <col> - Select/deselect battery for cannon
+                choose battery <row> <col> - Select/deselect battery for cannon
                 declare double cannon <row> <col> - Select/deselect double cannon
                 ready - Lock in your cannon configuration
                 """;

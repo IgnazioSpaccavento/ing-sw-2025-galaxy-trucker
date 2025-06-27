@@ -116,9 +116,10 @@ public class LandPlanet extends PlanetsState {
             }
 
             snapshot.setCurrentPlayer(game.getRanking().get(currentPlayer).getKey());
-            snapshot.setRanking(game.getRanking());
             snapshot.setChoices(choices);
-            
+
+            snapshot.setPassedPlayers(passPlayer);
+
             Map<String, PlayerShipData> allPlayersData = new HashMap<>();
             for (Player player : game.getPlayers()) {
                 PlayerShipData playerData = convertPlayerToShipData(player);

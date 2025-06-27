@@ -99,6 +99,16 @@ public class BigCannonFireStateTUIView implements StateTUIView {
 
         ry = renderCannonFireInfo(buffer, rightCol, ry++, maxY, player);
 
+        // Aggiungo i comandi disponibili
+        ry++;
+        buffer.writeString(rightCol, ry++, "💡 Available Commands:", TUIRenderer.COLOR_BRIGHT_CYAN);
+        String[] commands = renderAvailableCommands().split("\\r?\\n");
+        for (String command : commands) {
+            if (!command.trim().isEmpty() && ry < maxY) {
+                buffer.writeString(rightCol + 2, ry++, command.trim(), TUIRenderer.COLOR_GREEN);
+            }
+        }
+
         CircularGameBoardTUIView.renderGameBoard(buffer, gameSnapshot, screenWidth, maxY);
         CircularGameBoardTUIView.renderColorLegend(buffer, gameSnapshot, screenWidth, maxY);
     }
@@ -112,10 +122,12 @@ public class BigCannonFireStateTUIView implements StateTUIView {
 
     private String getStatusMessage(Player player, String currentPlayer) {
         String terminalPlayer = player.getNickname();
+
         if (currentPlayer != null && currentPlayer.equals(terminalPlayer)) {
-            return "🎯 YOUR TURN: Throw dice for cannon fire attack!";
+            // Se è il turno del giocatore corrente, potrebbe essere il primo sconfitto
+            return "🎯 FIRST DEFEATED TURN: Throw dice for cannon fire attack!";
         } else if (currentPlayer != null) {
-            return "⏳ Waiting for " + currentPlayer + " to throw dice...";
+            return "⏳ Waiting for " + currentPlayer + " to act...";
         }
 
         return "💥 Big cannon fire in progress!";
@@ -124,17 +136,8 @@ public class BigCannonFireStateTUIView implements StateTUIView {
     private int renderCardFromSnapshot(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY) {
         AdventureCardData cardData = gameSnapshot.getPiratesCard();
 
-        Pirates tempCard = new Pirates(
-                cardData.getCannonStrength() != null ? cardData.getCannonStrength().intValue() : 0,
-                cardData.getCredit() != null ? cardData.getCredit().intValue() : 0,
-                new ArrayList<>(),
-                cardData.getLostDays() != null ? cardData.getLostDays().intValue() : 0,
-                cardData.getId(),
-                cardData.getLevel()
-        );
-
         PiratesTUIView cardView = new PiratesTUIView();
-        String cardArt = cardView.renderCard(tempCard);
+        String cardArt = cardView.renderCardData(cardData);
         String[] cardLines = cardArt.split("\\r?\\n");
         int linesRendered = 0;
         for (int i = 0; i < cardLines.length && cardStartY + i < maxY; i++) {
@@ -152,6 +155,10 @@ public class BigCannonFireStateTUIView implements StateTUIView {
         int dimension = gameSnapshot.getCurrentCannonFireDimension();
         int direction = gameSnapshot.getCurrentCannonFireDirection();
         buffer.writeString(startX + 2, currentY++, ("Attack Direction: " + direction), TUIRenderer.COLOR_CYAN);
+
+        // Mostra che è una cannonata BIG
+        buffer.writeString(startX + 2, currentY++, "💥 BIG CANNON - Shield cannot block!", TUIRenderer.COLOR_BRIGHT_RED);
+        currentY++;
 
         int diceValue = gameSnapshot.getDices();
         if (diceValue > 0) {
@@ -194,7 +201,7 @@ public class BigCannonFireStateTUIView implements StateTUIView {
     @Override
     public String renderAvailableCommands() {
         return """
-                throw dices                 - Roll dice for cannon attack
+                throw dices                 - Roll dice for cannon attack (FIRST DEFEATED ONLY)
                 choose part ship <index>    - Choose ship part to keep
                 quit                        - Exit the game
                 """;

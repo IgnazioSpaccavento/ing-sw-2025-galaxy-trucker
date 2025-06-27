@@ -344,6 +344,7 @@ public class ServerManager {
                     manageDisconnection(c);
                 }
             }
+            notifyAllTCPClients("PLAYER_ACTION:" + nickname + "|playerJoined|");
         }
 
         String colorChoice = null;
@@ -416,6 +417,49 @@ public class ServerManager {
         }
     }
 
+    /**
+     * Notifica tutti i client TCP connessi con un messaggio specifico
+     * @param message Il messaggio da inviare a tutti i client TCP
+     */
+    public void notifyAllTCPClients(String message) {
+        synchronized (clients) {
+            for (VirtualView client : new ArrayList<>(clients)) {
+                if (client instanceof ClientHandler) {
+                    try {
+                        ClientHandler tcpClient = (ClientHandler) client;
+                        tcpClient.out.println(message);
+                        tcpClient.out.flush();
+                        System.out.println("ServerManager: Sent notification to TCP client: " + message);
+                    } catch (Exception e) {
+                        System.out.println("ServerManager: Error sending notification to TCP client: " + e.getMessage());
+                        manageDisconnection(client);
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * Invia una snapshot del gioco a tutti i client TCP
+     */
+    public void sendGameSnapshotToAllTCPClients() {
+        synchronized (clients) {
+            for (VirtualView client : new ArrayList<>(clients)) {
+                if (client instanceof ClientHandler) {
+                    try {
+                        ClientHandler tcpClient = (ClientHandler) client;
+                        if (tcpClient.getNickname() != null && game != null) {
+                            tcpClient.sendGameSnapshot(tcpClient.getGameName(), tcpClient.getNickname());
+                        }
+                    } catch (Exception e) {
+                        System.out.println("ServerManager: Error sending snapshot to TCP client: " + e.getMessage());
+                        manageDisconnection(client);
+                    }
+                }
+            }
+        }
+    }
+
     public void activate(String nickname, int x, int y) {
         Player player = playerMap.get(nickname);
         VirtualView client = clientMap.get(nickname);
@@ -428,6 +472,7 @@ public class ServerManager {
                 } catch (RemoteException e) {
                     manageDisconnection(client);
                 }
+                notifyAllTCPClients("PLAYER_ACTION:" + nickname + "|activate|" + x + "," + y);
             } catch (Exception e) {
                 try {
                     client.receiveError(e.getMessage());
@@ -478,6 +523,8 @@ public class ServerManager {
                 } catch (RemoteException e) {
                     manageDisconnection(client);
                 }
+                // Notifica automatica a tutti i client TCP
+                notifyAllTCPClients("PLAYER_ACTION:" + nickname + "|addCargo|" + color + "," + x + "," + y);
             } catch (Exception e) {
                 try {
                     client.receiveError(e.getMessage());
@@ -532,6 +579,9 @@ public class ServerManager {
             } catch (RemoteException e) {
                 manageDisconnection(client);
             }
+            notifyAllTCPClients("PLAYER_ACTION:" + nickname + "|bookComponent|");
+            notifyAllTCPClients("SHIP_UPDATE:" + nickname);
+            notifyAllTCPClients("COMPONENTS_UPDATE");
         } catch (Exception e) {
             try {
                 client.receiveError(e.getMessage());
@@ -560,10 +610,12 @@ public class ServerManager {
                     manageDisconnection(client);
                 }
             }
-        } else try {
-            client.receiveError("You must select a cabin!");
-        } catch (RemoteException e) {
-            manageDisconnection(client);
+        } else{
+            try {
+                client.receiveError("You must select a cabin!");
+            } catch (RemoteException e) {
+                manageDisconnection(client);
+            }
         }
     }
 
@@ -878,12 +930,13 @@ public class ServerManager {
         VirtualView client = clientMap.get(nickname);
         try {
             controller.putComponent(player, row, col);
-            game.notifyShipUpdated(nickname);
             try {
                 client.receiveMessage("Component placed successfully!");
             } catch (RemoteException e) {
                 manageDisconnection(client);
             }
+            notifyAllTCPClients("PLAYER_ACTION:" + nickname + "|putComponent|" + row + "," + col);
+            notifyAllTCPClients("SHIP_UPDATE:" + nickname);
         } catch (Exception e) {
             try {
                 client.receiveError(e.getMessage());
@@ -894,13 +947,17 @@ public class ServerManager {
     }
 
     public void ready(String nickname) {
-        System.out.println("[SERVER] ready: " + nickname);
+        Player player = playerMap.get(nickname);
         VirtualView client = clientMap.get(nickname);
         try {
-            Player player = playerMap.get(nickname);
             controller.ready(player);
+            try {
+                client.receiveMessage("You are ready!");
+            } catch (RemoteException e) {
+                manageDisconnection(client);
+            }
+            notifyAllTCPClients("PLAYER_ACTION:" + nickname + "|ready|");
         } catch (Exception e) {
-            System.out.println("[SERVER] Exception in ready: " + e.getMessage());
             try {
                 client.receiveError(e.getMessage());
             } catch (RemoteException e1) {
@@ -998,6 +1055,8 @@ public class ServerManager {
             } catch (RemoteException e) {
                 manageDisconnection(client);
             }
+            notifyAllTCPClients("PLAYER_ACTION:" + nickname + "|removeComponent|" + x + "," + y);
+            notifyAllTCPClients("SHIP_UPDATE:" + nickname);
         } catch (Exception e) {
             try {
                 client.receiveError(e.getMessage());
@@ -1017,6 +1076,8 @@ public class ServerManager {
             } catch (RemoteException e) {
                 manageDisconnection(client);
             }
+            notifyAllTCPClients("PLAYER_ACTION:" + nickname + "|shiftComponent|");
+            notifyAllTCPClients("SHIP_UPDATE:" + nickname);
         } catch (Exception e) {
             try {
                 client.receiveError(e.getMessage());
@@ -1068,6 +1129,9 @@ public class ServerManager {
             game.start();
             for (VirtualView c : clients)
                 c.receiveMessage(nickname + " started the Game!");
+
+            notifyAllTCPClients("GAME_STATE:" + game.getCurrState().stateToString());
+            sendGameSnapshotToAllTCPClients();
         } catch (Exception e) {
             try {
                 client.receiveError(e.getMessage());
@@ -1093,6 +1157,9 @@ public class ServerManager {
 
             game.notifyShipUpdated(nickname);
 
+            notifyAllTCPClients("PLAYER_ACTION:" + nickname + "|takeComponent|");
+            notifyAllTCPClients("SHIP_UPDATE:" + nickname);
+
         } catch (Exception e) {
             VirtualView client = clientMap.get(nickname);
             if (client != null) {
@@ -1106,6 +1173,8 @@ public class ServerManager {
         VirtualView client = clientMap.get(nickname);
         try {
             controller.takeBookedComponent(player, index);
+            notifyAllTCPClients("PLAYER_ACTION:" + nickname + "|takeBookedComponent|" + index);
+            notifyAllTCPClients("SHIP_UPDATE:" + nickname);
         } catch (Exception e) {
             try {
                 client.receiveError(e.getMessage());
@@ -1120,7 +1189,8 @@ public class ServerManager {
         VirtualView client = clientMap.get(nickname);
         try {
             controller.throwComponent(player);
-
+            notifyAllTCPClients("PLAYER_ACTION:" + nickname + "|throwComponent|");
+            notifyAllTCPClients("SHIP_UPDATE:" + nickname);
         } catch (Exception e) {
             try {
                 client.receiveError(e.getMessage());

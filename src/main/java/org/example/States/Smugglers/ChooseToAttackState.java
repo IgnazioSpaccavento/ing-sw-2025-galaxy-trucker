@@ -99,7 +99,6 @@ public class ChooseToAttackState extends SmugglersState {
                 snapshot.setCurrentPlayer(currentPlayerObj);
             }
             snapshot.setCurrentPlayerIndex(currentPlayer);
-            snapshot.setRanking(game.getRanking());
 
             Map<String, PlayerShipData> allPlayersData = new HashMap<>();
             for (Player player : game.getPlayers()) {

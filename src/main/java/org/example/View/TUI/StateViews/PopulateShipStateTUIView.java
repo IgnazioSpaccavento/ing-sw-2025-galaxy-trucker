@@ -159,12 +159,11 @@ public class PopulateShipStateTUIView implements StateTUIView{
         
         // Prepara i cambiamenti pendenti per questo player
         java.util.Map<java.awt.Point, org.example.Network.DTO.Component.CabineData> pendingChanges = null;
+        String currentPlayerNick = player.getNickname();
         if (populateSnapshot != null && populateSnapshot.getPendingCabinChanges() != null) {
-            String currentPlayerNick = gameSnapshot.getCurrentPlayer() != null ? 
-                gameSnapshot.getCurrentPlayer().getNickname() : player.getNickname();
             List<org.example.Network.DTO.Component.CabineData> playerPendingChanges = 
                 populateSnapshot.getPendingCabinChanges().get(currentPlayerNick);
-            if (playerPendingChanges != null) {
+            if (playerPendingChanges != null && !playerPendingChanges.isEmpty()) {
                 pendingChanges = new java.util.HashMap<>();
                 for (org.example.Network.DTO.Component.CabineData cabinData : playerPendingChanges) {
                     pendingChanges.put(new java.awt.Point(cabinData.getX(), cabinData.getY()), cabinData);
@@ -172,9 +171,14 @@ public class PopulateShipStateTUIView implements StateTUIView{
             }
         }
         
-        // Mostra i dettagli con i cambiamenti applicati
+        // Mostra i dettagli con i cambiamenti applicati SOLO se ci sono pending, altrimenti mostra i dati reali
         ShipTUIView playerShipView = new ShipTUIView(player.getShip());
-        String[] details = playerShipView.renderCompactShipDetails(pendingChanges).split("\\r?\\n");
+        String[] details;
+        if (pendingChanges != null && !pendingChanges.isEmpty()) {
+            details = playerShipView.renderCompactShipDetails(pendingChanges).split("\\r?\\n");
+        } else {
+            details = playerShipView.renderCompactShipDetails().split("\\r?\\n");
+        }
         
         for (String line : details) {
             if (y >= maxY - 2) break;

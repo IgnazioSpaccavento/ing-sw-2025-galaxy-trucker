@@ -1,9 +1,13 @@
 package org.example.View.TUI;
 
+import java.awt.*;
 import java.beans.PropertyChangeListener;
+import java.util.Map;
 
+import org.example.Components.Cabine;
 import org.example.Components.Component;
 import org.example.Components.Shield;
+import org.example.Network.DTO.Component.CabineData;
 import org.example.Player;
 import org.example.Ship.Ship;
 import org.example.View.TUI.ComponentViews.ComponentTUIView;
@@ -109,7 +113,7 @@ public class ShipTUIView implements PropertyChangeListener {
      * Renders a compact table with detailed information about the ship's status,
      * including pending changes from the snapshot.
      */
-    public String renderCompactShipDetails(java.util.Map<java.awt.Point, org.example.Network.DTO.Component.CabineData> pendingChanges) {
+    public String renderCompactShipDetails(Map<Point, CabineData> pendingChanges) {
         // Se abbiamo cambiamenti pendenti o se serve un refresh, ricalcola sempre
         if (pendingChanges != null || shouldRefresh() || cachedShipDetails == null) {
             cachedShipDetails = generateShipDetails(pendingChanges);
@@ -122,7 +126,7 @@ public class ShipTUIView implements PropertyChangeListener {
     /**
      * Genera i dettagli della nave, considerando eventuali cambiamenti pendenti
      */
-    private String generateShipDetails(java.util.Map<java.awt.Point, org.example.Network.DTO.Component.CabineData> pendingChanges) {
+    private String generateShipDetails(Map<Point, CabineData> pendingChanges) {
         StringBuilder sb = new StringBuilder();
         sb.append("📊 Ship Details:\n");
 
@@ -133,13 +137,13 @@ public class ShipTUIView implements PropertyChangeListener {
         boolean hasCabins = false;
         for (int i = 0; i < matrix.length; i++) {
             for (int j = 0; j < matrix[i].length; j++) {
-                if (matrix[i][j] instanceof org.example.Components.Cabine) {
+                if (matrix[i][j] instanceof Cabine) {
                     hasCabins = true;
-                    org.example.Components.Cabine cabin = (org.example.Components.Cabine) matrix[i][j];
+                    Cabine cabin = (Cabine) matrix[i][j];
                     
                     // Controlla se ci sono cambiamenti pendenti per questa cabina
-                    java.awt.Point pos = new java.awt.Point(i, j);
-                    org.example.Network.DTO.Component.CabineData pendingCabin = null;
+                    Point pos = new Point(i, j);
+                    CabineData pendingCabin = null;
                     if (pendingChanges != null) {
                         pendingCabin = pendingChanges.get(pos);
                     }
@@ -156,7 +160,7 @@ public class ShipTUIView implements PropertyChangeListener {
                         }
                         sb.append(" [🔄 PENDING]");
                     } else {
-                        // Usa i dati attuali - forza sempre un refresh per essere sicuri
+                        // Usa i dati attuali della cabina reale
                         sb.append(String.format("    - Pos(%d,%d): 🧑x%d", i, j, cabin.getNumAstronauts()));
                         if (cabin.hasBrownAlien()) sb.append(", 🟤x1");
                         if (cabin.hasPurpleAlien()) sb.append(", 🟣x1");
@@ -276,13 +280,13 @@ public class ShipTUIView implements PropertyChangeListener {
     }
 
     private String getDirectionSymbol(int direction) {
-        switch (direction) {
-            case 0: return "N";
-            case 1: return "E";
-            case 2: return "S";
-            case 3: return "W"; // Ovest
-            default: return "?";
-        }
+        return switch (direction) {
+            case 0 -> "N";
+            case 1 -> "E";
+            case 2 -> "S";
+            case 3 -> "W";
+            default -> "?";
+        };
     }
 
     private String getColorEmoji(java.awt.Color color) {

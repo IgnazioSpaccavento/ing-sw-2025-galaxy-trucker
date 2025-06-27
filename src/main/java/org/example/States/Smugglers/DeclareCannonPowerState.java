@@ -234,7 +234,6 @@ public class DeclareCannonPowerState extends SmugglersState {
             }
             snapshot.setCannonPower(cannonPower);
             snapshot.setCurrentPlayer(game.getRanking().get(currentPlayer).getKey());
-            snapshot.setRanking(game.getRanking());
             snapshot.setCurrentPlayerIndex(currentPlayer);
             snapshot.setEnemyPower(cannonPowerEnemy);
             snapshot.setNeededBatteries(cannons.size());

@@ -104,6 +104,8 @@ public class LandPlanetTUIView implements StateTUIView {
             }
         }
 
+        renderPlanetChoices(buffer, startX, ry, maxY);
+
         CircularGameBoardTUIView.renderGameBoard(buffer, gameSnapshot, screenWidth, maxY);
         CircularGameBoardTUIView.renderColorLegend(buffer, gameSnapshot, screenWidth, maxY);
     }
@@ -130,6 +132,47 @@ public class LandPlanetTUIView implements StateTUIView {
         return "⏳ Waiting for " + currentPlayer + " to choose a planet...";
     }
 
+    private void renderPlanetChoices(TUIScreenBuffer buffer, int startX, int startY, int maxY) {
+        if (gameSnapshot == null || gameSnapshot.getChoices() == null) return;
+
+        Map<Player, Integer> choices = gameSnapshot.getChoices();
+        if (choices.isEmpty()) return;
+
+        buffer.writeString(startX, startY++, "🌍 PLANET CHOICES:", TUIRenderer.COLOR_BRIGHT_PURPLE);
+
+        // Create a map to show which players chose which planets
+        Map<Integer, String> planetAssignments = new HashMap<>();
+        for (Map.Entry<Player, Integer> entry : choices.entrySet()) {
+            Player player = entry.getKey();
+            Integer planetIndex = entry.getValue();
+            planetAssignments.put(planetIndex, player.getNickname());
+        }
+
+        // Display each planet and who chose it
+        for (int i = 0; i < 3; i++) { // Assuming max 3 planets
+            if (startY >= maxY) break;
+
+            String planetInfo;
+            if (planetAssignments.containsKey(i)) {
+                String playerName = planetAssignments.get(i);
+                planetInfo = String.format("  Planet %d: 🚀 %s", i, playerName);
+                buffer.writeString(startX, startY++, planetInfo, TUIRenderer.COLOR_BRIGHT_GREEN);
+            } else {
+                planetInfo = String.format("  Planet %d: ⭕ Available", i);
+                buffer.writeString(startX, startY++, planetInfo, TUIRenderer.COLOR_YELLOW);
+            }
+        }
+
+        // Show passed players
+        if (gameSnapshot.getPassedPlayers() != null && !gameSnapshot.getPassedPlayers().isEmpty()) {
+            startY++;
+            buffer.writeString(startX, startY++, "⏭️  PASSED PLAYERS:", TUIRenderer.COLOR_BRIGHT_RED);
+            for (Player passedPlayer : gameSnapshot.getPassedPlayers()) {
+                if (startY >= maxY) break;
+                buffer.writeString(startX, startY++, "  " + passedPlayer.getNickname(), TUIRenderer.COLOR_RED);
+            }
+        }
+    }
 
     private int renderCardFromSnapshot(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY) {
         AdventureCardData cardData = gameSnapshot.getPlanetsCard();

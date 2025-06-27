@@ -101,6 +101,11 @@ public class PlanetCargoTUIView implements StateTUIView {
             buffer.writeString(rightCol, ry++, statusMsg, TUIRenderer.COLOR_BRIGHT_CYAN);
             ry++;
         }
+
+        // Add planet choices display
+        renderPlanetChoices(buffer, rightCol, ry, maxY);
+        ry += 6; // Add some space for the planet choices
+
         int index = 0;
         for(int i = 0; i < gameSnapshot.getRanking().size(); i++) {
             if (gameSnapshot.getRanking().get(i).getKey().equals(player.getNickname())) {
@@ -215,5 +220,37 @@ public class PlanetCargoTUIView implements StateTUIView {
     @Override
     public String getStateTitle() {
         return "🌍 LOOT THE PLANET 🌍";
+    }
+
+    private void renderPlanetChoices(TUIScreenBuffer buffer, int startX, int startY, int maxY) {
+        if (gameSnapshot == null || gameSnapshot.getChoices() == null) return;
+
+        Map<Player, Integer> choices = gameSnapshot.getChoices();
+        if (choices.isEmpty()) return;
+
+        buffer.writeString(startX, startY++, "🌍 PLANET ASSIGNMENTS:", TUIRenderer.COLOR_BRIGHT_PURPLE);
+
+        // Create a map to show which players chose which planets
+        Map<Integer, String> planetAssignments = new HashMap<>();
+        for (Map.Entry<Player, Integer> entry : choices.entrySet()) {
+            Player player = entry.getKey();
+            Integer planetIndex = entry.getValue();
+            planetAssignments.put(planetIndex, player.getNickname());
+        }
+
+        // Display each planet and who chose it
+        for (int i = 0; i < 3; i++) { // Assuming max 3 planets
+            if (startY >= maxY) break;
+
+            String planetInfo;
+            if (planetAssignments.containsKey(i)) {
+                String playerName = planetAssignments.get(i);
+                planetInfo = String.format("  Planet %d: 🚀 %s", i, playerName);
+                buffer.writeString(startX, startY++, planetInfo, TUIRenderer.COLOR_BRIGHT_GREEN);
+            } else {
+                planetInfo = String.format("  Planet %d: ⭕ Unassigned", i);
+                buffer.writeString(startX, startY++, planetInfo, TUIRenderer.COLOR_YELLOW);
+            }
+        }
     }
 }

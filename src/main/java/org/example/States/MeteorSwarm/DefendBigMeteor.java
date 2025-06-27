@@ -377,7 +377,10 @@ public class DefendBigMeteor extends MeteorSwarmState{
 
             boolean flag = true;
             for(Boolean b : chooseShipPart)
-                if(b) flag = false;
+                if (b) {
+                    flag = false;
+                    break;
+                }
 
             if(allReady() && flag)
                 card.nextState();
@@ -433,7 +436,6 @@ public class DefendBigMeteor extends MeteorSwarmState{
             snapshot.setShipPartsList(shipPart);
             snapshot.setCanUseShield(getDefended());
             snapshot.setNeedsDiceThrow(!dicesThrown);
-            snapshot.setRanking(game.getRanking());
             snapshot.setCurrentCannonFireDirection(direction.getDirection());
 
             List<String> readyPlayerNames = new ArrayList<>();
@@ -442,7 +444,6 @@ public class DefendBigMeteor extends MeteorSwarmState{
             }
             snapshot.setReadyPlayers(readyPlayerNames);
             
-            // Aggiungo i dati di tutti i giocatori per la vista TUI
             Map<String, PlayerShipData> allPlayersData = new HashMap<>();
             for (Player player : game.getPlayers()) {
                 PlayerShipData playerData = convertPlayerToShipData(player);
@@ -453,7 +454,6 @@ public class DefendBigMeteor extends MeteorSwarmState{
             System.out.println("SERVER: DefendBigMeteor snapshot populated");
         } catch (Exception e) {
             System.err.println("Errore nel popolare DefendBigMeteor snapshot: " + e.getMessage());
-            e.printStackTrace();
         }
     }
 

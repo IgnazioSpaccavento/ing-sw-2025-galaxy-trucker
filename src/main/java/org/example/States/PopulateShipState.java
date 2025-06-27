@@ -24,6 +24,7 @@ import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Network.DTO.PlayerShipData;
 import org.example.Network.DTO.PopulateShipStateSnapshot;
 import org.example.Player;
+import org.example.Ship.Ship;
 
 public class PopulateShipState extends GameState {
     List<Player> playersReady = new ArrayList<>();
@@ -290,19 +291,19 @@ public class PopulateShipState extends GameState {
     }
 
     // Controlla la compatibilità delle connessioni tra due componenti adiacenti
-    private boolean areConnectionsCompatible(org.example.Ship.Ship ship, int x1, int y1, int x2, int y2) {
+    private boolean areConnectionsCompatible(Ship ship, int x1, int y1, int x2, int y2) {
         Component c1 = ship.getComponent(x1, y1);
         Component c2 = ship.getComponent(x2, y2);
         if (c1 == null || c2 == null) return false;
         // Determina la direzione relativa
         if (x1 == x2 - 1 && y1 == y2) { // c1 sopra c2
-            return c1.getBack().checkCompatibility(c2.getFront()) && c2.getFront().checkCompatibility(c1.getBack());
+            return c1.getBack().checkCompatibility(c2.getFront());
         } else if (x1 == x2 + 1 && y1 == y2) { // c1 sotto c2
-            return c1.getFront().checkCompatibility(c2.getBack()) && c2.getBack().checkCompatibility(c1.getFront());
+            return c1.getFront().checkCompatibility(c2.getBack());
         } else if (x1 == x2 && y1 == y2 - 1) { // c1 a sinistra di c2
-            return c1.getRight().checkCompatibility(c2.getLeft()) && c2.getLeft().checkCompatibility(c1.getRight());
+            return c1.getRight().checkCompatibility(c2.getLeft());
         } else if (x1 == x2 && y1 == y2 + 1) { // c1 a destra di c2
-            return c1.getLeft().checkCompatibility(c2.getRight()) && c2.getRight().checkCompatibility(c1.getLeft());
+            return c1.getLeft().checkCompatibility(c2.getRight());
         }
         return false;
     }

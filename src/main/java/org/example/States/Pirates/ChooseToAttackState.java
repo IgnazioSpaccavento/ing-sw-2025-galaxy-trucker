@@ -96,7 +96,6 @@ public class ChooseToAttackState extends PiratesState{
                 snapshot.setCurrentPlayer(currentPlayerObj);
             }
             snapshot.setCurrentPlayerIndex(currentPlayer);
-            snapshot.setRanking(game.getRanking());
 
             // Aggiungo i dati di tutti i giocatori per la vista TUI
             Map<String, PlayerShipData> allPlayersData = new HashMap<>();

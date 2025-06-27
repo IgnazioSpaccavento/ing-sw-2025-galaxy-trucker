@@ -35,6 +35,8 @@ import org.example.Network.DTO.ShipBuildingStateSnapshot;
 import org.example.Player;
 import org.example.Ship.Ship;
 import org.json.simple.parser.ParseException;
+import static org.example.Network.Server.RMIServer.convertPlayerToShipData;
+import org.example.Network.DTO.PlayerShipData;
 
 public class ShipBuildingState extends GameState {
     private final Stack<Component> allTheComponents;
@@ -295,26 +297,10 @@ public class ShipBuildingState extends GameState {
 
     @Override
     public void populateStateSnapshot(GameStateSnapshot snapshot) {
-        System.out.println("[SERVER] Populating ShipBuildingState snapshot, game level: " + game.getLevel());
-        System.out.println("[SERVER] DEBUG: initialRanking size = " + initialRanking.size() + ", readyPlayer = " + readyPlayer);
-        System.out.println("[SERVER] DEBUG: initialRanking contains null = " + initialRanking.contains(null));
-        System.out.println("[SERVER] DEBUG: initialRanking content:");
-        for (int i = 0; i < initialRanking.size(); i++) {
-            MutablePair<Player, Integer> pair = initialRanking.get(i);
-            if (pair != null) {
-                System.out.println("[SERVER] DEBUG:   Position " + (i+1) + ": " + pair.getKey().getNickname() + " (score: " + pair.getValue() + ")");
-            } else {
-                System.out.println("[SERVER] DEBUG:   Position " + (i+1) + ": null");
-            }
-        }
-        
         snapshot.setRanking(game.getRanking());
         long startTime = System.currentTimeMillis();
         try {
-            snapshot.setStateName(stateToString());
             snapshot.setTimestamp(startTime);
-            snapshot.setLevel(game.getLevel());
-            System.out.println("[SERVER] Populating ShipBuildingState snapshot, game level: " + game.getLevel());
 
             ShipBuildingStateSnapshot shipBuildingSnapshot = new ShipBuildingStateSnapshot();
 
@@ -384,7 +370,7 @@ public class ShipBuildingState extends GameState {
 
             if (smallDecks != null) {
                 List<Integer> decksCount = new ArrayList<>();
-                for (List<org.example.AdventureCard.AdventureCard> deck : smallDecks) {
+                for (List<AdventureCard> deck : smallDecks) {
                     decksCount.add(deck != null ? deck.size() : 0);
                 }
                 shipBuildingSnapshot.setSmallDecksCount(decksCount);
@@ -474,9 +460,6 @@ public class ShipBuildingState extends GameState {
 
     @Override
     public void finishShip(Player player, int position) {
-        System.out.println("[SERVER] finishShip(" + player.getNickname() + ", " + position + ") called");
-        System.out.println("[SERVER] Current readyPlayer = " + readyPlayer + ", initialRanking size = " + initialRanking.size());
-        
         if (game.getLevel() == 1) {
             throw new IllegalStateException("Wrong State: finishShip not available in Ship Building in level 1");
         }
@@ -516,17 +499,12 @@ public class ShipBuildingState extends GameState {
 
         game.forceSnapshotUpdate(player.getNickname(), "finishShip");
 
-        System.out.println("[SERVER] finishShip() - checking if all positions are filled. readyPlayer=" + readyPlayer + ", numPlayers=" + game.getNumPlayers());
         if (!initialRanking.contains(null)) {
-            System.out.println("[SERVER] finishShip() - all positions filled, calling finishState()");
             finishState();
-        } else {
-            System.out.println("[SERVER] finishShip() - not all positions filled yet, waiting for more players");
         }
     }
 
     public void finishState() {
-        System.out.println("[SERVER] ShipBuildingState.finishState() called");
         for (MutablePair<Player, Integer> pair : initialRanking) {
             if (pair != null) {
                 manageShipError(pair.getKey());
@@ -542,7 +520,6 @@ public class ShipBuildingState extends GameState {
         }
 
         if (hasPlayersChoosingShipParts) {
-            System.out.println("[SERVER] finishState() - players are still choosing ship parts, returning");
             return;
         }
 
@@ -553,14 +530,16 @@ public class ShipBuildingState extends GameState {
             }
         }
 
-        System.out.println("[SERVER] finishState() - setting ranking and transitioning to PopulateShipState");
         game.setRanking(filteredRanking);
         try {
-            System.out.println("[SERVER] finishState() - calling game.setNewGameState(new PopulateShipState(game))");
+            for(MutablePair<Player, Integer> pair : game.getRanking()) {
+                List<Component> bookedComponent = pair.getKey().getShip().getBookedComponents();
+                for (Component c : bookedComponent) {
+                    pair.getKey().getShip().addLostComponent(c);
+                }
+            }
             game.setNewGameState(new PopulateShipState(game));
-            System.out.println("[SERVER] finishState() - successfully transitioned to PopulateShipState");
         } catch (Exception e) {
-            System.err.println("[SERVER] finishState() - Error transitioning to PopulateShipState: " + e.getMessage());
             game.fireTuiMessage("Error transitioning to next state: " + e.getMessage());
         }
     }
@@ -918,6 +897,9 @@ public class ShipBuildingState extends GameState {
             throw new IllegalStateException("Time out!");
         if (playerChooseShipPart.getOrDefault(player.getNickname(), false)) {
             throw new IllegalStateException("You have to choose a part of the ship now!");
+        }
+        if (player.getShip().getTookComponent() != null) {
+            throw new IllegalStateException("You can't pick a deck while you have a component taken!");
         }
         if (isPlayerInRemoveMoment(player)) {
             throw new IllegalStateException("You have to remove components now!");
@@ -1579,6 +1561,11 @@ public class ShipBuildingState extends GameState {
                         if (shipMatrix[i][j] != null) {
                             ComponentData convertedComponent = ComponentDataFactory.createComponentData(shipMatrix[i][j]);
                             if (convertedComponent != null) {
+                                // Se è una Cabine, imposta le coordinate
+                                if (convertedComponent instanceof org.example.Network.DTO.Component.CabineData cabineData) {
+                                    cabineData.setX(i);
+                                    cabineData.setY(j);
+                                }
                                 grid[i][j] = convertedComponent;
                             }
                         }

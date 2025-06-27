@@ -35,7 +35,6 @@ public class Pirates extends AdventureCard {
         this.lostDays = lostDays;
         this.currentPlayer = 0;
         this.defeatedPlayers = new ArrayList<>();
-        this.currentPlayerCannon = 0;
         this.phases = new ArrayDeque<>();
     }
 
@@ -58,6 +57,9 @@ public class Pirates extends AdventureCard {
         } else if (defeatedPlayers.isEmpty()) {
             endCard();
         } else {
+            for (Player player : this.defeatedPlayers) {
+                System.out.println("Player persi: " + player.getNickname());
+            }
             for(CannonFire cannon :  fire) {
                 if(cannon.getDimension().equals(BIG)) {
                     phases.add(new BigCannonFireState(game, this, currentPlayerCannon, cannon));
@@ -66,6 +68,7 @@ public class Pirates extends AdventureCard {
                     phases.add(new SmallCannonFireState(game, this, currentPlayerCannon, cannon));
                 }
             }
+            phases.add(new DrawCardState(game));
             currentPlayerCannon = 0;
             dices = 0;
             this.game.setNewGameState(this.phases.pop());
@@ -85,7 +88,6 @@ public class Pirates extends AdventureCard {
     }
 
     public void nextPlayerCannon() {
-        currentPlayerCannon++;
         if (currentPlayerCannon == defeatedPlayers.size()) {
             if (this.phases.isEmpty()) {
                 endCard();
@@ -108,6 +110,10 @@ public class Pirates extends AdventureCard {
     public void endCard() {this.game.setNewGameState(new DrawCardState(game));}
 
     public int getCurrentPlayer() {return this.currentPlayer;}
+
+    public int getCurrentPlayerCannon() {return this.currentPlayerCannon;}
+
+    public List<Player> getDefeatedPlayers() {return this.defeatedPlayers;}
 
     public List<CannonFire> getFire() {return fire;}
 

@@ -29,12 +29,13 @@ public class MinAstronautStateTUIView implements StateTUIView {
             return;
         }
 
-        // Layout: Ship (left) | Central Text | Card (right)
+        // Layout migliorato: Ship (left) | Central Text | Card (right)
         int leftColumnStart = 2;
-        int leftColumnWidth = 40;
-        int centerColumnStart = leftColumnStart + leftColumnWidth + 10;
-        int centerColumnWidth = 60;
-        int rightColumnStart = centerColumnStart + centerColumnWidth + 2;
+        int leftColumnWidth = 35;
+        int centerColumnStart = leftColumnStart + leftColumnWidth + 4;
+        int centerColumnWidth = 50;
+        int rightColumnStart = centerColumnStart + centerColumnWidth + 20;
+        int rightColumnWidth = 45; // Aumentato lo spazio per la carta
         
         int currentY = startY + 1;
         
@@ -44,8 +45,8 @@ public class MinAstronautStateTUIView implements StateTUIView {
         // Render central content
         renderCentralContent(buffer, centerColumnStart, currentY, centerColumnWidth);
         
-        // Render card on the right
-        renderCard(buffer, rightColumnStart, currentY);
+        // Render card on the right with improved formatting
+        renderCard(buffer, rightColumnStart, currentY, rightColumnWidth, maxHeight - currentY - 5);
     }
     
     private void renderShip(TUIScreenBuffer buffer, Player player, int startX, int startY, int width) {
@@ -123,7 +124,7 @@ public class MinAstronautStateTUIView implements StateTUIView {
         }
     }
     
-    private void renderCard(TUIScreenBuffer buffer, int startX, int startY) {
+    private void renderCard(TUIScreenBuffer buffer, int startX, int startY, int maxWidth, int maxHeight) {
         if (gameSnapshot.getCombatZoneCard() != null) {
             buffer.writeString(startX, startY, "🎴 COMBAT ZONE CARD:", TUIRenderer.COLOR_BRIGHT_PURPLE);
             
@@ -132,14 +133,22 @@ public class MinAstronautStateTUIView implements StateTUIView {
             String[] cardLines = cardDisplay.split("\n");
             
             int currentY = startY + 2;
-            for (String line : cardLines) {
-                // Limit line length for right column
-                if (line.length() > 35) {
-                    line = line.substring(0, 32) + "...";
+            
+            // Visualizza la carta con formattazione migliorata
+            for (int i = 0; i < cardLines.length && (currentY - startY) < maxHeight; i++) {
+                String line = cardLines[i];
+                
+                // Non tagliare le linee se sono più corte della larghezza massima
+                if (line.length() <= maxWidth) {
+                    buffer.writeString(startX, currentY++, line, TUIRenderer.COLOR_WHITE);
+                } else {
+                    // Solo se necessario, taglia le linee molto lunghe
+                    buffer.writeString(startX, currentY++, line.substring(0, maxWidth - 3) + "...", TUIRenderer.COLOR_WHITE);
                 }
-                buffer.writeString(startX, currentY++, line, TUIRenderer.COLOR_WHITE);
-                if (currentY > startY + 25) break; // Limit display
             }
+
+        } else {
+            buffer.writeString(startX, startY, "❌ No Combat Zone card available", TUIRenderer.COLOR_RED);
         }
     }
 

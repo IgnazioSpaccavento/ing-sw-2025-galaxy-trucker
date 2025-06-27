@@ -208,8 +208,7 @@ public class DefeatSmugglersState extends SmugglersState {
                 snapshot.setCurrentPlayer(currentPlayerObj);
             }
             snapshot.setCurrentPlayerIndex(currentPlayer);
-            snapshot.setRanking(game.getRanking());
-            
+
             // Aggiungo i dati specifici per la gestione dei bottini
             snapshot.setCargoToRemove(cargoToRemove);
             snapshot.setRemovedCargos(removedCargos);

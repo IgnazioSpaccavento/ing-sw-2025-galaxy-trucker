@@ -67,7 +67,6 @@ public class LandShip extends AbandonedShipState {
             } else {
                 snapshot.setCurrentPlayer(null);
             }
-            snapshot.setRanking(game.getRanking());
 
             Map<String, PlayerShipData> allPlayersData = new HashMap<>();
             for (Player player : game.getPlayers()) {

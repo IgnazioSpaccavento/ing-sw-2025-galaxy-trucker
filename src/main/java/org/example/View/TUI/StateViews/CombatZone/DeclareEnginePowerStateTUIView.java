@@ -300,7 +300,7 @@ public class DeclareEnginePowerStateTUIView implements StateTUIView {
     public String renderAvailableCommands() {
         return """
                 quit - Exit the game
-                add battery <row> <col> - Select/deselect battery for engine
+                choose battery <row> <col> - Select/deselect battery for engine
                 choose double engine <row> <col> - Select/deselect double engine
                 ready - Lock in your engine configuration
                 """;
