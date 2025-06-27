@@ -34,7 +34,7 @@ public class AdventureCardData implements Serializable {
      * 
      * @param cardType the type of the adventure card
      * @param id the unique identifier of the card
-     * @param level the level of the card
+     * @param level the level of the card:
      */
     public AdventureCardData(String cardType, int id, int level) {
         this.cardType = cardType;
