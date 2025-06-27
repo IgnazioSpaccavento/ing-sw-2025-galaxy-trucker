@@ -678,6 +678,7 @@ public class ShipBuildingState extends GameState {
                 }
             }
             game.setNewGameState(new PopulateShipState(game));
+            game.forceSnapshotUpdate("SYSTEM", "stateTransitionToPopulateShip");
         } catch (Exception e) {
             game.fireTuiMessage("Error transitioning to next state: " + e.getMessage());
         }

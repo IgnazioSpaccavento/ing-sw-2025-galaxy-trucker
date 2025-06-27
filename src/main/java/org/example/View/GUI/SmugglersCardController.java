@@ -36,51 +36,109 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
+/**
+ * Controller for the Smugglers adventure card GUI.
+ *
+ * This controller manages the user interface for the Smugglers adventure card,
+ * which represents smuggler encounters in the Galaxy Trucker game. It handles
+ * combat mechanics, cannon and battery selection, cargo and battery management,
+ * and displays ship information during smuggler encounters.
+ *
+ * @author Galaxy Trucker Development Team
+ * @version 1.0
+ */
 public class SmugglersCardController {
+    /** The image view displaying the smugglers card */
     @FXML private ImageView cardImageView;
+    /** Grid pane displaying the player's ship */
     @FXML private GridPane playerShipGrid;
+    /** Container for displaying opponent ships */
     @FXML private HBox opponentShipsContainer;
+    /** Button for passing the turn */
     @FXML private Button passButton;
+    /** Button for marking the player as ready */
     @FXML private Button readyButton;
+    /** Button for choosing batteries */
     @FXML private Button chooseBatteryButton;
+    /** Button for declaring cannon power */
     @FXML private Button declareCannonButton;
+    /** Button for removing cargo */
     @FXML private Button removeCargoButton;
+    /** Button for adding cargo */
     @FXML private Button addCargoButton;
+    /** Button for removing batteries */
     @FXML private Button removeBatteryButton;
+    /** Button for adding batteries */
     @FXML private Button addBatteryButton;
+    /** Button for quitting the current game */
     @FXML private Button quitButton;
+    /** Label for displaying messages to the player */
     @FXML private Label messageLabel;
 
+    /** Current game instance */
     public Game game;
+    /** Current player instance */
     public Player player;
+    /** Current game state snapshot */
     public GameStateSnapshot snapshot;
+    /** Current ship grid */
     public ComponentData[][] currentShipGrid;
+    /** Current player's nickname */
     public String currentNickname;
+    /** Server stub for RMI communication */
     public VirtualServer serverStub;
+    /** Name of the current game session */
     public String currentGameName;
+    /** IP address of the server */
     public String serverIp;
+    /** RMI client for network communication */
     public Object rmiClient;
+    /** TCP client for network communication */
     public Object tcpClient;
+    /** Virtual view for client-server communication */
     public Object virtualView;
+    /** Cached selected player color */
     public String selectedColorCache;
 
+    /** Enumeration of different smugglers phases */
     private enum SmugglersPhase {
         NONE, CHOOSE_ATTACK, DECLARE_CANNON, DEFEAT, VICTORY
     }
+    /** Current phase of the smugglers card */
     private SmugglersPhase smugglersPhase = SmugglersPhase.NONE;
+    /** List of selected cannon positions */
     private final List<Point> selectedCannons = new ArrayList<>();
+    /** Map of double cannon positions to battery positions */
     private final Map<Point, Point> doubleCannonToBattery = new HashMap<>();
+    /** Flag indicating if cannon selection mode is active */
     private boolean cannonSelectionMode = false;
+    /** Flag indicating if battery selection mode is active */
     private boolean batterySelectionMode = false;
+    /** Pending double cannon position */
     private Point pendingDoubleCannon = null;
 
+    /** Timer for auto-refreshing the view */
     private Timer autoRefreshTimer;
 
+    /** Reference to the main GUI controller */
     private GUIController mainController;
+
+    /**
+     * Sets the main GUI controller reference.
+     *
+     * @param mainController the main GUI controller
+     */
     public void setMainController(GUIController mainController) {
         this.mainController = mainController;
     }
 
+    /**
+     * Sets the game context with current game state.
+     *
+     * @param game the current game instance
+     * @param player the current player instance
+     * @param snapshot the current game state snapshot
+     */
     public void setGameContext(Game game, Player player, GameStateSnapshot snapshot) {
         this.game = game;
         this.player = player;
@@ -103,11 +161,17 @@ public class SmugglersCardController {
         startAutoRefresh();
     }
 
+    /**
+     * Initializes the controller and updates the view.
+     */
     @FXML
     public void initialize() {
         Platform.runLater(this::updateSmugglersCardView);
     }
 
+    /**
+     * Updates the smugglers card view based on the current game state.
+     */
     private void updateSmugglersCardView() {
         String state = (snapshot != null) ? snapshot.getStateName() : "";
         disableAllCardButtons();

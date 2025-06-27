@@ -25,47 +25,106 @@ import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 
+/**
+ * Controller for the Epidemic adventure card GUI.
+ *
+ * This controller manages the user interface for the Epidemic adventure card,
+ * which represents a disease outbreak event in the Galaxy Trucker game. It handles
+ * player interactions, displays ship damage information, and manages the ready
+ * state of players during the epidemic phase.
+ *
+ * @author Galaxy Trucker Development Team
+ * @version 1.0
+ */
 public class EpidemicCardController {
+    /** The image view displaying the epidemic card */
     @FXML private ImageView cardImageView;
+    /** Grid pane displaying the player's ship */
     @FXML private GridPane playerShipGrid;
+    /** Container for displaying opponent ships */
     @FXML private HBox opponentShipsContainer;
     
+    /** Button for marking the player as ready */
     @FXML private Button readyButton;
+    /** Button for quitting the current game */
     @FXML private Button quitButton;
+    /** Label for displaying messages to the player */
     @FXML private Label messageLabel;
 
+    /** Reference to the main GUI controller */
     private GUIController mainController;
+    /** Server stub for RMI communication */
     private VirtualServer serverStub;
+    /** Name of the current game session */
     private String currentGameName;
+    /** IP address of the server */
     private String serverIp;
+    /** RMI client for network communication */
     private RMIClient rmiClient;
+    /** TCP client for network communication */
     private TCPClient tcpClient;
+    /** Virtual view for client-server communication */
     private VirtualView virtualView;
+    /** Player's color */
     private String playerColor;
+    /** Current game instance */
     private Game game;
+    /** Current player instance */
     private Player player;
+    /** Current game state snapshot */
     private GameStateSnapshot currentSnapshot;
 
+    /**
+     * Sets the main GUI controller reference.
+     *
+     * @param mainController the main GUI controller
+     */
     public void setMainController(GUIController mainController) {
         this.mainController = mainController;
     }
 
+    /**
+     * Updates the server context information.
+     *
+     * @param serverStub the server stub for RMI communication
+     * @param currentGameName the name of the current game
+     * @param serverIp the IP address of the server
+     */
     public void updateServerContext(VirtualServer serverStub, String currentGameName, String serverIp) {
         this.serverStub = serverStub;
         this.currentGameName = currentGameName;
         this.serverIp = serverIp;
     }
 
+    /**
+     * Updates the client context information.
+     *
+     * @param rmiClient the RMI client
+     * @param tcpClient the TCP client
+     * @param virtualView the virtual view for communication
+     */
     public void updateClientContext(RMIClient rmiClient, TCPClient tcpClient, VirtualView virtualView) {
         this.rmiClient = rmiClient;
         this.tcpClient = tcpClient;
         this.virtualView = virtualView;
     }
 
+    /**
+     * Updates the player context with the player's color.
+     *
+     * @param playerColor the player's color
+     */
     public void updatePlayerContext(String playerColor) {
         this.playerColor = playerColor;
     }
 
+    /**
+     * Sets the game context with current game state.
+     *
+     * @param game the current game instance
+     * @param player the current player instance
+     * @param snapshot the current game state snapshot
+     */
     public void setGameContext(Game game, Player player, GameStateSnapshot snapshot) {
         this.game = game;
         this.player = player;
@@ -76,6 +135,9 @@ public class EpidemicCardController {
         }
     }
 
+    /**
+     * Updates the user interface on the JavaFX application thread.
+     */
     private void updateUI() {
         if (currentSnapshot == null) return;
 
@@ -88,6 +150,9 @@ public class EpidemicCardController {
         });
     }
 
+    /**
+     * Updates the epidemic card display with the appropriate image.
+     */
     private void updateCardDisplay() {
         if (currentSnapshot.getEpidemicCard() != null) {
             AdventureCardData cardData = currentSnapshot.getEpidemicCard();
@@ -104,6 +169,9 @@ public class EpidemicCardController {
         }
     }
 
+    /**
+     * Updates the player's ship display.
+     */
     private void updatePlayerShip() {
         if (currentSnapshot.getPlayerShip() != null) {
             ComponentData[][] shipGrid = currentSnapshot.getPlayerShip().getShipGrid();
@@ -113,12 +181,22 @@ public class EpidemicCardController {
         }
     }
 
+    /**
+     * Updates the opponent ships display.
+     */
     private void updateOpponentShips() {
         if (currentSnapshot.getOtherPlayersShips() != null) {
             displayOpponentShips(currentSnapshot.getOtherPlayersShips());
         }
     }
 
+    /**
+     * Displays a ship grid in the specified GridPane.
+     *
+     * @param grid the GridPane to display the ship in
+     * @param shipGrid the ship's component grid
+     * @param playerColor the player's color for component styling
+     */
     private void displayShipGrid(GridPane grid, ComponentData[][] shipGrid, String playerColor) {
         grid.getChildren().clear();
         
@@ -135,6 +213,11 @@ public class EpidemicCardController {
         }
     }
 
+    /**
+     * Displays opponent ships in the container.
+     *
+     * @param opponentShips map of opponent player names to their ship data
+     */
     private void displayOpponentShips(Map<String, PlayerShipData> opponentShips) {
         if (opponentShipsContainer == null) return;
         
@@ -160,11 +243,17 @@ public class EpidemicCardController {
         }
     }
 
+    /**
+     * Updates the button states based on the current game state.
+     */
     private void updateButtonStates() {
         readyButton.setDisable(false);
         quitButton.setDisable(false);
     }
 
+    /**
+     * Updates the message display with epidemic-specific information.
+     */
     private void updateMessage() {
         if (currentSnapshot == null) return;
 

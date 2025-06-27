@@ -8,25 +8,59 @@ import org.example.Network.Client.RMIClient;
 import org.example.Network.Client.VirtualView;
 import org.example.View.ViewController;
 
+/**
+ * GUI implementation of the VirtualView interface for client-server communication.
+ *
+ * This class implements the VirtualView interface to handle client-server communication
+ * through RMI. It delegates user interface operations to the GUIController and manages
+ * player selections, game state updates, and error handling for the GUI client.
+ *
+ * @author Galaxy Trucker Development Team
+ * @version 1.0
+ */
 public class GUIVirtualView implements VirtualView, Serializable {
 
+    /** Serialization version ID */
     private static final long serialVersionUID = 1L;
 
+    /** Reference to the main GUI controller */
     private transient GUIController guiController;
+    /** Reference to the view controller */
     private transient ViewController viewController;
+    /** RMI client for network communication */
     private final RMIClient rmiClient;
 
+    /**
+     * Constructs a new GUIVirtualView with the specified controller and RMI client.
+     *
+     * @param guiController the main GUI controller
+     * @param rmiClient the RMI client for network communication
+     */
     public GUIVirtualView(GUIController guiController, RMIClient rmiClient) {
         this.guiController = guiController;
         this.viewController = guiController;
         this.rmiClient = rmiClient;
     }
 
+    /**
+     * Associates a player with the specified nickname, color, and level.
+     *
+     * @param nick the player's nickname
+     * @param color the player's color
+     * @param level the player's level
+     * @throws RemoteException if there's a network communication error
+     */
     @Override
     public void associatePlayer(String nick, String color, int level) throws RemoteException {
         guiController.displayMessage("Player associated: " + nick + " with color " + color + " and level " + level);
     }
 
+    /**
+     * Chooses the game mode (create new game or join existing game).
+     *
+     * @return the selected mode (1 for create, 2 for join)
+     * @throws RemoteException if there's a network communication error
+     */
     @Override
     public int chooseMode() throws RemoteException {
         guiController.displayMessage("Server requested mode selection");
@@ -36,24 +70,56 @@ public class GUIVirtualView implements VirtualView, Serializable {
         return mode;
     }
 
+    /**
+     * Handles ping requests from the server.
+     *
+     * @throws RemoteException if there's a network communication error
+     */
     @Override
     public void ping() throws RemoteException {
     }
 
+    /**
+     * Receives and displays error messages from the server.
+     *
+     * @param err the error message
+     * @throws RemoteException if there's a network communication error
+     */
     @Override
     public void receiveError(String err) throws RemoteException {
         guiController.displayError(err);
     }
 
+    /**
+     * Receives and displays messages from the server.
+     *
+     * @param message the message to display
+     * @throws RemoteException if there's a network communication error
+     */
     @Override
     public void receiveMessage(String message) throws RemoteException {
         guiController.displayMessage(message);
     }
 
+    /**
+     * Runs the virtual view (not used in GUI implementation).
+     *
+     * @throws RemoteException if there's a network communication error
+     */
     @Override
     public void run() throws RemoteException {
     }
 
+    /**
+     * Selects a color from the available colors.
+     *
+     * This method tries to use cached color preferences, controller selections,
+     * or falls back to a default color if none are available.
+     *
+     * @param availableColors list of available colors
+     * @return the selected color code
+     * @throws RemoteException if there's a network communication error
+     */
     @Override
     public String selectColor(List<String> availableColors) throws RemoteException {
         guiController.displayMessage("Server requested color selection");
@@ -103,6 +169,12 @@ public class GUIVirtualView implements VirtualView, Serializable {
         return "r";
     }
 
+    /**
+     * Maps a color name to its corresponding code.
+     *
+     * @param colorName the color name to map
+     * @return the color code, or null if not found
+     */
     private String mapColorNameToCode(String colorName) {
         if (colorName == null) return null;
         return switch (colorName) {
@@ -114,6 +186,12 @@ public class GUIVirtualView implements VirtualView, Serializable {
         };
     }
 
+    /**
+     * Maps a color code to its corresponding name.
+     *
+     * @param colorCode the color code to map
+     * @return the color name, or "unknown" if not found
+     */
     private String mapColorCodeToName(String colorCode) {
         if (colorCode == null) return "unknown";
         return switch (colorCode) {
@@ -125,6 +203,15 @@ public class GUIVirtualView implements VirtualView, Serializable {
         };
     }
 
+    /**
+     * Selects a game to join.
+     *
+     * This method tries to use the RMI client's initial game name or the controller's
+     * current game name, falling back to an error if none are available.
+     *
+     * @return the selected game name
+     * @throws RemoteException if there's a network communication error or no game name is available
+     */
     @Override
     public String selectGame() throws RemoteException {
         if (rmiClient != null && rmiClient.getInitialGameName() != null) {
@@ -143,11 +230,25 @@ public class GUIVirtualView implements VirtualView, Serializable {
         throw new RemoteException("No game name available");
     }
 
+    /**
+     * Updates the controller reference.
+     *
+     * @param newController the new GUI controller
+     */
     public void updateController(GUIController newController) {
         this.guiController = newController;
         this.viewController = newController;
     }
 
+    /**
+     * Selects a game name for creating a new game.
+     *
+     * This method tries to use the RMI client's initial game name or prompts the user
+     * for input, falling back to a generated name if none are provided.
+     *
+     * @return the selected game name
+     * @throws RemoteException if there's a network communication error
+     */
     public String selectGameName() throws RemoteException {
         guiController.displayMessage("Server requested game name");
         if (rmiClient != null && rmiClient.getInitialGameName() != null && !rmiClient.getInitialGameName().isEmpty()) {
@@ -163,6 +264,15 @@ public class GUIVirtualView implements VirtualView, Serializable {
         return "Game" + System.currentTimeMillis() % 1000;
     }
 
+    /**
+     * Selects the game level.
+     *
+     * This method checks the controller's level button selections or prompts the user
+     * for input, falling back to level 1 if an invalid level is provided.
+     *
+     * @return the selected level (1 or 2)
+     * @throws RemoteException if there's a network communication error
+     */
     @Override
     public int selectLevel() throws RemoteException {
         guiController.displayMessage("Server requested level selection");
@@ -185,6 +295,15 @@ public class GUIVirtualView implements VirtualView, Serializable {
         return 1;
     }
 
+    /**
+     * Selects a nickname for the player.
+     *
+     * This method tries to use the RMI client's initial nickname or prompts the user
+     * for input, ensuring a non-empty nickname is provided.
+     *
+     * @return the selected nickname
+     * @throws RemoteException if there's a network communication error
+     */
     public String selectNickname() throws RemoteException {
         guiController.displayMessage("Server requested nickname");
         if (rmiClient != null && rmiClient.getInitialNickname() != null && !rmiClient.getInitialNickname().isEmpty()) {
