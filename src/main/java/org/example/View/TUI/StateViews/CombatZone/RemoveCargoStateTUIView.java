@@ -16,6 +16,7 @@ import org.example.Network.DTO.PlayerShipData;
 import org.example.Player;
 import org.example.States.CombatZone.ZoneTwo.RemoveCargoState;
 import org.example.View.TUI.AdventureCardViews.CombatZoneTUIView;
+import org.example.View.TUI.CircularGameBoardTUIView;
 import org.example.View.TUI.ShipTUIView;
 import org.example.View.TUI.StateViews.StateTUIView;
 import org.example.View.TUI.TUIRenderer;
@@ -127,6 +128,9 @@ public class RemoveCargoStateTUIView implements StateTUIView {
             infoY++;
         }
         infoY = renderCargoRemovalInfo(buffer, infoCol, infoY, maxY, player);
+
+        CircularGameBoardTUIView.renderGameBoard(buffer, gameSnapshot, buffer.getWidth(), maxY);
+        CircularGameBoardTUIView.renderColorLegend(buffer, gameSnapshot, buffer.getWidth(), maxY);
     }
 
     private void renderCompactEnemyShipFromData(TUIScreenBuffer buffer, int x, int y, int maxY, String nickname, PlayerShipData playerData) {
