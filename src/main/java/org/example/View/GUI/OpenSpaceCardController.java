@@ -90,7 +90,6 @@ public class OpenSpaceCardController {
 
     private void updateCardDisplay() {
         if (currentSnapshot.getOpenSpaceCard() != null) {
-            // Card image is already set in FXML
             messageLabel.setText("Open Space Card - Activate your engines!");
         }
     }
@@ -208,8 +207,6 @@ public class OpenSpaceCardController {
 
         try {
             System.out.println("[SERVER] Sending choose double engine request for player: " + player.getNickname());
-            // For now, we'll use a default selection. In a full implementation,
-            // you'd want to show a dialog or UI for the player to select which double engine
             serverStub.chooseDoubleEngine(currentGameName, player.getNickname(), 0, 0);
         } catch (Exception e) {
             System.err.println("Error choosing double engine: " + e.getMessage());
@@ -225,8 +222,6 @@ public class OpenSpaceCardController {
 
         try {
             System.out.println("[SERVER] Sending deselect double engine request for player: " + player.getNickname());
-            // For now, we'll use a default selection. In a full implementation,
-            // you'd want to show a dialog or UI for the player to select which double engine
             serverStub.chooseDoubleEngine(currentGameName, player.getNickname(), 0, 0);
         } catch (Exception e) {
             System.err.println("Error deselecting double engine: " + e.getMessage());
@@ -256,6 +251,5 @@ public class OpenSpaceCardController {
     }
 
     public void cleanup() {
-        // Cleanup resources if needed
     }
 }

@@ -38,14 +38,12 @@ public class PiratesCardController {
     @FXML private Button addBatteryButton;
     @FXML private Button quitButton;
     @FXML private Label messageLabel;
-    
-    // Additional buttons for different Pirates states
+
     @FXML private Button throwDicesButton;
     @FXML private Button choosePartShipButton;
     @FXML private Button declareCannonPowerButton;
     @FXML private Button activateButton;
 
-    // Game context
     public Game game;
     public Player player;
     public GameStateSnapshot snapshot;
@@ -59,7 +57,6 @@ public class PiratesCardController {
     public Object virtualView;
     public String selectedColorCache;
 
-    // Pirates-specific state management
     private enum PiratesPhase {
         NONE, DECLARE_CANNON, CHOOSE_ATTACK, BIG_CANNON_FIRE, SMALL_CANNON_FIRE
     }
@@ -70,10 +67,8 @@ public class PiratesCardController {
     private boolean batterySelectionMode = false;
     private Point pendingDoubleCannon = null;
 
-    // Auto-refresh timer
     private Timer autoRefreshTimer;
 
-    // Main controller reference
     private GUIController mainController;
 
     public void setMainController(GUIController mainController) {
@@ -264,8 +259,7 @@ public class PiratesCardController {
                         if (node != null) {
                             cell.getChildren().add(node);
                         }
-                        
-                        // Handle cannon selection for DeclareCannonPower state
+
                         if (piratesPhase == PiratesPhase.DECLARE_CANNON && 
                             ("SingleCannon".equals(comp.getType()) || "DoubleCannon".equals(comp.getType()))) {
                             
@@ -276,8 +270,7 @@ public class PiratesCardController {
                             
                             cell.setOnMouseClicked(e -> handleCannonClick(rowFinal, colFinal, comp));
                         }
-                        
-                        // Handle battery selection for double cannons
+
                         if (piratesPhase == PiratesPhase.DECLARE_CANNON && 
                             "BatteryComponent".equals(comp.getType()) && batterySelectionMode) {
                             
@@ -412,7 +405,6 @@ public class PiratesCardController {
     @FXML
     public void onChoosePartShip(javafx.event.ActionEvent event) {
         if (piratesPhase == PiratesPhase.BIG_CANNON_FIRE || piratesPhase == PiratesPhase.SMALL_CANNON_FIRE) {
-            // This would need to open a dialog to choose ship part
             setMessage("Choose ship part functionality - implement dialog selection");
         }
     }
@@ -427,32 +419,27 @@ public class PiratesCardController {
     @FXML
     public void onActivate(javafx.event.ActionEvent event) {
         if (piratesPhase == PiratesPhase.SMALL_CANNON_FIRE) {
-            // This would need to open a dialog to choose which shield to activate
             setMessage("Activate shield functionality - implement shield selection");
         }
     }
 
     @FXML
     public void onAddCargo(javafx.event.ActionEvent event) {
-        // Not used in Pirates card
         setMessage("Add cargo not available in Pirates card.");
     }
 
     @FXML
     public void onRemoveCargo(javafx.event.ActionEvent event) {
-        // Not used in Pirates card
         setMessage("Remove cargo not available in Pirates card.");
     }
 
     @FXML
     public void onAddBattery(javafx.event.ActionEvent event) {
-        // Not used in Pirates card
         setMessage("Add battery not available in Pirates card.");
     }
 
     @FXML
     public void onRemoveBattery(javafx.event.ActionEvent event) {
-        // Not used in Pirates card
         setMessage("Remove battery not available in Pirates card.");
     }
 
@@ -471,7 +458,6 @@ public class PiratesCardController {
                 switch (action) {
                     case "ready":
                         if (piratesPhase == PiratesPhase.DECLARE_CANNON) {
-                            // This will be handled by sendCannonSelectionToServer
                             sendCannonSelectionToServer();
                         } else if (piratesPhase == PiratesPhase.CHOOSE_ATTACK) {
                             serverStub.createNewRequest(currentGameName, 
@@ -511,15 +497,13 @@ public class PiratesCardController {
         try {
             if (serverStub != null && currentGameName != null && currentNickname != null) {
                 System.out.println("Sending cannon selection to server: " + selectedCannons + ", batteries: " + doubleCannonToBattery);
-                
-                // Send cannon selections
+
                 for (Point cannonPoint : selectedCannons) {
                     serverStub.createNewRequest(currentGameName, 
                         new org.example.Network.RequestHandlers.DeclareDoubleCannonRequest(
                             currentNickname, cannonPoint.x, cannonPoint.y));
                 }
-                
-                // Send battery selections for double cannons
+
                 for (Map.Entry<Point, Point> entry : doubleCannonToBattery.entrySet()) {
                     Point cannonPoint = entry.getKey();
                     Point batteryPoint = entry.getValue();
@@ -527,8 +511,7 @@ public class PiratesCardController {
                         new org.example.Network.RequestHandlers.ChooseBatteryRequest(
                             currentNickname, batteryPoint.x, batteryPoint.y));
                 }
-                
-                // Send ready to confirm
+
                 serverStub.createNewRequest(currentGameName, 
                     new org.example.Network.RequestHandlers.ReadyRequest(currentNickname));
                 
@@ -556,7 +539,6 @@ public class PiratesCardController {
     }
 
     private boolean isUserInteracting() {
-        // Check if user is currently interacting with the interface
         return cannonSelectionMode || batterySelectionMode || pendingDoubleCannon != null;
     }
 
@@ -588,14 +570,6 @@ public class PiratesCardController {
         }
     }
 
-    public void cleanup() {
-        stopAutoRefresh();
-        if (mainController != null) {
-            mainController.cleanup();
-        }
-    }
-
-    // Context update methods
     public void updateServerContext(VirtualServer serverStub, String currentGameName, String serverIp) {
         this.serverStub = serverStub;
         this.currentGameName = currentGameName;
@@ -612,7 +586,6 @@ public class PiratesCardController {
         this.selectedColorCache = selectedColorCache;
     }
 
-    // Getter methods for state information
     public PiratesPhase getCurrentPhase() {
         return piratesPhase;
     }

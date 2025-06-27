@@ -9,6 +9,7 @@ import org.example.Network.Client.RMIClient;
 import org.example.Network.Client.TCPClient;
 import org.example.Network.Client.VirtualView;
 import org.example.Network.DTO.AdventureCardData;
+import org.example.Network.DTO.Component.CabineData;
 import org.example.Network.DTO.Component.ComponentData;
 import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Network.DTO.PlayerShipData;
@@ -55,7 +56,7 @@ public class AbandonedShipCardController {
     }
     private AbandonedShipPhase currentPhase = AbandonedShipPhase.NONE;
 
-    // Variabile per feedback visivo sulla cabina selezionata
+    
     private int selectedCabinRow = -1;
     private int selectedCabinCol = -1;
 
@@ -160,17 +161,17 @@ public class AbandonedShipCardController {
                 if (comp != null && comp.getId() >= 0) {
                     javafx.scene.Node node = ComponentImageManager.getImageForComponent(comp, 30, 30);
 
-                    // SOLO in fase REMOVE_ASTRONAUT, rendi cliccabili le cabine con astronauti
+                    
                     if (currentPhase == AbandonedShipPhase.REMOVE_ASTRONAUT
                         && "Cabine".equals(comp.getType())
-                        && comp instanceof org.example.Network.DTO.Component.CabineData cabine
+                        && comp instanceof CabineData cabine
                         && cabine.getNumAstronauts() > 0) {
 
                         node.setOnMouseClicked(e -> {
                             handleCabinClick(rowFinal, colFinal);
                         });
                         node.setStyle("-fx-cursor: hand;");
-                        // Feedback visivo: bordo evidenziato se selezionata
+                        
                         if (rowFinal == selectedCabinRow && colFinal == selectedCabinCol) {
                             node.setStyle(node.getStyle() + ";-fx-border-color: #ffe81f; -fx-border-width: 3px;");
                         }
@@ -236,26 +237,26 @@ public class AbandonedShipCardController {
         
         switch (currentPhase) {
             case LAND_SHIP:
-                message.append("🚀 Abandoned Ship - Choose to land or pass\n");
+                message.append("Abandoned Ship - Choose to land or pass\n");
                 if (currentSnapshot.getCurrentPlayer() != null) {
                     if (currentSnapshot.getCurrentPlayer().getNickname().equals(player.getNickname())) {
-                        message.append("🎯 YOUR TURN: Choose to land on the abandoned ship or pass");
+                        message.append("YOUR TURN: Choose to land on the abandoned ship or pass");
                     } else {
-                        message.append("⏳ Waiting for " + currentSnapshot.getCurrentPlayer().getNickname() + " to decide");
+                        message.append("Waiting for " + currentSnapshot.getCurrentPlayer().getNickname() + " to decide");
                     }
                 }
                 break;
             case REMOVE_ASTRONAUT:
-                message.append("👨‍🚀 Remove Astronauts Phase\n");
+                message.append("Remove Astronauts Phase\n");
                 if (currentSnapshot.getPlayerWhoChose() != null) {
                     if (currentSnapshot.getPlayerWhoChose().getNickname().equals(player.getNickname())) {
                         Integer removed = currentSnapshot.getRemovedAstros();
                         int removedCount = removed != null ? removed : 0;
                         int needed = currentSnapshot.getAbandonedShipCard() != null ? 
                                    currentSnapshot.getAbandonedShipCard().getNumNeededAstronaut() : 0;
-                        message.append("📊 Progress: " + removedCount + "/" + needed + " astronauts selected");
+                        message.append("Progress: " + removedCount + "/" + needed + " astronauts selected");
                     } else {
-                        message.append("⏳ " + currentSnapshot.getPlayerWhoChose().getNickname() + " is selecting astronauts");
+                        message.append(" " + currentSnapshot.getPlayerWhoChose().getNickname() + " is selecting astronauts");
                     }
                 }
                 break;
@@ -308,8 +309,8 @@ public class AbandonedShipCardController {
 
         try {
             System.out.println("[SERVER] Sending choose cabin request for player: " + player.getNickname());
-            // For now, we'll use a default cabin selection. In a full implementation,
-            // you'd want to show a dialog or UI for the player to select which cabin
+            
+            
             serverStub.createNewRequest(currentGameName, new ChooseCabineRequest(player.getNickname(), 0, 0));
         } catch (Exception e) {
             System.err.println("Error choosing cabin: " + e.getMessage());
@@ -330,18 +331,18 @@ public class AbandonedShipCardController {
             mainController.updateBoardPawns();
         }
         updatePhaseFromSnapshot(snapshot);
-        // Reset feedback visivo alla selezione ogni volta che arriva uno snapshot nuovo
+        
         selectedCabinRow = -1;
         selectedCabinCol = -1;
 
-        // Aggiorna sempre le ship con lo snapshot più recente
+        
         updatePlayerShip();
         updateOpponentShips();
 
         String state = snapshot.getStateName() != null ? snapshot.getStateName().toLowerCase() : "";
         boolean isAbandonedShipPhase = state.contains("abandonedship") || state.contains("land ship") || state.contains("remove astronaut");
         if (!isAbandonedShipPhase) {
-            // DISABILITA TUTTI I BOTTONI E L'INTERAZIONE
+            
             Platform.runLater(() -> {
                 if (landButton != null) landButton.setDisable(true);
                 if (readyButton != null) readyButton.setDisable(true);
@@ -356,7 +357,7 @@ public class AbandonedShipCardController {
             }
             return;
         }
-        // Se ancora in fase valida, riabilita la view
+        
         Platform.runLater(() -> {
             if (playerShipGrid != null) playerShipGrid.setDisable(false);
             if (opponentShipsContainer != null) opponentShipsContainer.setDisable(false);
@@ -367,7 +368,7 @@ public class AbandonedShipCardController {
     private void handleCabinClick(int row, int col) {
         selectedCabinRow = row;
         selectedCabinCol = col;
-        updatePlayerShip(); // forza refresh per feedback visivo
+        updatePlayerShip(); 
         if (serverStub == null || currentGameName == null || player == null) {
             System.err.println("Cannot choose cabin: missing server connection or player info");
             return;

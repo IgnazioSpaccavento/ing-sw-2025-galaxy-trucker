@@ -19,10 +19,8 @@ public class ComponentImageManager {
             return null;
         }
 
-        // Gestione componenti "vuoti" o non posizionabili
         String type = componentData.getType();
-        
-        // Allow central cabin (ID 0) to be processed
+
         if (componentData.getId() < 0 || ("Empty".equals(type) || "NotPlaceble".equals(type))) {
             return null;
         }
@@ -32,7 +30,6 @@ public class ComponentImageManager {
             if (imagePath != null) {
                 ImageView imageView = ImageLoader.createImageView(imagePath, width, height);
                 if (imageView != null) {
-                    // Apply rotation if specified
                     if (rotationDegrees != 0) {
                         imageView.setRotate(rotationDegrees);
                     }
@@ -50,16 +47,11 @@ public class ComponentImageManager {
         return null;
     }
 
-    public static String getImagePath(ComponentData componentData) {
-        return getImagePath(componentData, null);
-    }
-
     public static String getImagePath(ComponentData componentData, String playerColor) {
         if (componentData == null) {
             return null;
         }
 
-        // Special handling for the central cabin (ID 0)
         if (componentData.getId() == 0 && "Cabine".equals(componentData.getType())) {
             String color = (playerColor != null && !playerColor.isBlank()) ? playerColor.toLowerCase() : "blue";
             
@@ -68,18 +60,16 @@ public class ComponentImageManager {
                 case "green" -> "34.jpg";
                 case "red" -> "52.jpg";
                 case "yellow" -> "61.jpg";
-                default -> "c_0.jpg"; // Default to blue
+                default -> "c_0.jpg";
             };
             
             return "/images/" + cabinImageName;
         }
 
-        // Existing logic for other components
         int id = componentData.getId();
         if (id > 0 && id <= 156) {
             return "/images/" + id + ".jpg";
         } else {
-            // Don't log error for ID 0 since it's handled above
             if (id != 0) {
                 System.err.println("Component ID out of range: " + id + " (expected 1-156)");
             }

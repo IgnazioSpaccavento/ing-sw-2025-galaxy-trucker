@@ -265,8 +265,6 @@ public class PlanetsCardController implements PropertyChangeListener {
 
         try {
             System.out.println("[SERVER] Sending choose planet request for player: " + player.getNickname());
-            // For now, we'll use a default selection. In a full implementation,
-            // you'd want to show a dialog or UI for the player to select which planet
             serverStub.choosePlanet(currentGameName, player.getNickname(), 0);
         } catch (Exception e) {
             System.err.println("Error choosing planet: " + e.getMessage());
@@ -281,9 +279,6 @@ public class PlanetsCardController implements PropertyChangeListener {
         }
 
         try {
-            System.out.println("[SERVER] Sending add cargo request for player: " + player.getNickname());
-            // For now, we'll use a default selection. In a full implementation,
-            // you'd want to show a dialog or UI for the player to select which cargo and cargo hold
             serverStub.addCargo(currentGameName, player.getNickname(), "RED", 0, 0);
         } catch (Exception e) {
             System.err.println("Error adding cargo: " + e.getMessage());
@@ -298,9 +293,6 @@ public class PlanetsCardController implements PropertyChangeListener {
         }
 
         try {
-            System.out.println("[SERVER] Sending remove cargo request for player: " + player.getNickname());
-            // For now, we'll use a default selection. In a full implementation,
-            // you'd want to show a dialog or UI for the player to select which cargo and cargo hold
             serverStub.createNewRequest(currentGameName, new RemoveCargoRequest(player.getNickname(), "RED", 0, 0));
         } catch (Exception e) {
             System.err.println("Error removing cargo: " + e.getMessage());

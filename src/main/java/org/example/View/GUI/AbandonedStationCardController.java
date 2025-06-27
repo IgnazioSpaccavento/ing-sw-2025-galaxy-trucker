@@ -62,7 +62,6 @@ public class AbandonedStationCardController {
     }
     private AbandonedStationPhase currentPhase = AbandonedStationPhase.NONE;
 
-    // Variabili per feedback visivo sulla selezione
     private int selectedCargoRow = -1;
     private int selectedCargoCol = -1;
     private boolean isAddingCargo = false;
@@ -171,20 +170,17 @@ public class AbandonedStationCardController {
                     StackPane cell = new StackPane();
                     if (node != null) cell.getChildren().add(node);
 
-                    // SOLO in fase CARGO_STATION, rendi cliccabili i CargoHold
                     if (currentPhase == AbandonedStationPhase.CARGO_STATION
                         && "CargoHold".equals(comp.getType())) {
                         cell.setOnMouseClicked(e -> {
                             handleCargoHoldClick(rowFinal, colFinal);
                         });
                         cell.setStyle("-fx-cursor: hand;");
-                        // Feedback visivo: bordo evidenziato se selezionato
                         if (rowFinal == selectedCargoRow && colFinal == selectedCargoCol) {
                             cell.setStyle(cell.getStyle() + ";-fx-border-color: #ffe81f; -fx-border-width: 3px;");
                         }
                     }
 
-                    // Mostra i cargo visivamente sopra il CargoHold
                     if ("CargoHold".equals(comp.getType())) {
                         int numCargo = 0;
                         try {
@@ -328,8 +324,7 @@ public class AbandonedStationCardController {
     private void handleCargoHoldClick(int row, int col) {
         selectedCargoRow = row;
         selectedCargoCol = col;
-        updatePlayerShip(); // aggiorna feedback visivo
-        // Se è stato premuto "Aggiungi" o "Rimuovi" cargo, invia subito la richiesta SOLO se ancora in fase CARGO_STATION
+        updatePlayerShip();
         if (currentPhase == AbandonedStationPhase.CARGO_STATION) {
             if (isAddingCargo) {
                 sendAddCargoRequest(row, col);
@@ -343,7 +338,6 @@ public class AbandonedStationCardController {
 
     private void sendAddCargoRequest(int row, int col) {
         if (serverStub == null || currentGameName == null || player == null) return;
-        // Per ora aggiungi sempre RED, puoi estendere con selezione colore
         try {
             serverStub.createNewRequest(currentGameName, new AddCargoRequest(player.getNickname(), "RED", row, col));
         } catch (Exception e) {
@@ -353,7 +347,6 @@ public class AbandonedStationCardController {
 
     private void sendRemoveCargoRequest(int row, int col) {
         if (serverStub == null || currentGameName == null || player == null) return;
-        // Per ora rimuovi sempre RED, puoi estendere con selezione colore
         try {
             serverStub.createNewRequest(currentGameName, new RemoveCargoRequest(player.getNickname(), "RED", row, col));
         } catch (Exception e) {
@@ -434,18 +427,15 @@ public class AbandonedStationCardController {
             mainController.updateBoardPawns();
         }
         updatePhaseFromSnapshot(snapshot);
-        // Reset feedback visivo alla selezione ogni volta che arriva uno snapshot nuovo
         selectedCargoRow = -1;
         selectedCargoCol = -1;
 
-        // Aggiorna sempre le ship con lo snapshot più recente
         updatePlayerShip();
         updateOpponentShips();
 
         String state = snapshot.getStateName() != null ? snapshot.getStateName().toLowerCase() : "";
         boolean isAbandonedStationPhase = state.contains("abandonedstation") || state.contains("land station") || state.contains("cargo station");
         if (!isAbandonedStationPhase) {
-            // DISABILITA TUTTI I BOTTONI E L'INTERAZIONE
             Platform.runLater(() -> {
                 if (landStationButton != null) landStationButton.setDisable(true);
                 if (readyButton != null) readyButton.setDisable(true);
@@ -462,7 +452,6 @@ public class AbandonedStationCardController {
             }
             return;
         }
-        // Se ancora in fase valida, riabilita la view
         Platform.runLater(() -> {
             if (playerShipGrid != null) playerShipGrid.setDisable(false);
             if (opponentShipsContainer != null) opponentShipsContainer.setDisable(false);
