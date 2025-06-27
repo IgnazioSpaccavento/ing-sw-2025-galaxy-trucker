@@ -10,7 +10,11 @@ import java.util.Timer;
 import org.example.Game;
 import org.example.Network.DTO.Component.ComponentData;
 import org.example.Network.DTO.GameStateSnapshot;
-import org.example.Network.RequestHandlers.*;
+import org.example.Network.RequestHandlers.ChooseBatteryRequest;
+import org.example.Network.RequestHandlers.DeclareDoubleCannonRequest;
+import org.example.Network.RequestHandlers.PassRequest;
+import org.example.Network.RequestHandlers.ReadyRequest;
+import org.example.Network.RequestHandlers.ThrowDicesRequest;
 import org.example.Network.Server.VirtualServer;
 import org.example.Player;
 
@@ -72,10 +76,20 @@ public class PiratesCardController {
 
     private GUIController mainController;
 
+    /**
+     * Sets the main GUI controller reference for this card controller.
+     * @param mainController the main GUIController instance
+     */
     public void setMainController(GUIController mainController) {
         this.mainController = mainController;
     }
 
+    /**
+     * Sets the game, player, and snapshot context for this controller and initializes the UI.
+     * @param game the Game instance
+     * @param player the Player instance
+     * @param snapshot the current GameStateSnapshot
+     */
     public void setGameContext(Game game, Player player, GameStateSnapshot snapshot) {
         this.game = game;
         this.player = player;
@@ -92,12 +106,18 @@ public class PiratesCardController {
         });
     }
 
+    /**
+     * Initializes the Pirates card view and disables all buttons.
+     */
     @FXML
     public void initialize() {
         disableAllCardButtons();
         setMessage("Initializing Pirates card view...");
     }
 
+    /**
+     * Updates the Pirates card view based on the current game state and phase.
+     */
     private void updatePiratesCardView() {
         String state = (game != null && game.getCurrState() != null) ? game.getCurrState().stateToString() : "";
         disableAllCardButtons();
@@ -145,6 +165,9 @@ public class PiratesCardController {
         displayOpponentShips();
     }
 
+    /**
+     * Updates the enabled/disabled state of all action buttons based on the current phase.
+     */
     private void updateButtonStates() {
         Platform.runLater(() -> {
             switch (piratesPhase) {
@@ -219,6 +242,9 @@ public class PiratesCardController {
         });
     }
 
+    /**
+     * Disables all card action buttons.
+     */
     private void disableAllCardButtons() {
         if (declareCannonButton != null) declareCannonButton.setDisable(true);
         if (chooseBatteryButton != null) chooseBatteryButton.setDisable(true);
@@ -235,10 +261,17 @@ public class PiratesCardController {
         if (activateButton != null) activateButton.setDisable(true);
     }
 
+    /**
+     * Sets the message label to the specified message.
+     * @param msg the message to display
+     */
     private void setMessage(String msg) {
         if (messageLabel != null) messageLabel.setText(msg);
     }
 
+    /**
+     * Displays the player's ship grid in the UI.
+     */
     private void displayPlayerShip() {
         if (playerShipGrid == null || currentShipGrid == null) return;
         
@@ -290,6 +323,12 @@ public class PiratesCardController {
         });
     }
 
+    /**
+     * Handles the event when a cannon is clicked in the ship grid during cannon declaration.
+     * @param row the row of the selected cannon
+     * @param col the column of the selected cannon
+     * @param cannon the ComponentData of the selected cannon
+     */
     private void handleCannonClick(int row, int col, ComponentData cannon) {
         if (piratesPhase != PiratesPhase.DECLARE_CANNON) return;
         
@@ -309,6 +348,12 @@ public class PiratesCardController {
         displayPlayerShip();
     }
 
+    /**
+     * Handles the event when a battery is clicked in the ship grid during battery selection for double cannons.
+     * @param row the row of the selected battery
+     * @param col the column of the selected battery
+     * @param battery the ComponentData of the selected battery
+     */
     private void handleBatteryClick(int row, int col, ComponentData battery) {
         if (piratesPhase != PiratesPhase.DECLARE_CANNON || !batterySelectionMode || pendingDoubleCannon == null) return;
         
@@ -321,6 +366,9 @@ public class PiratesCardController {
         displayPlayerShip();
     }
 
+    /**
+     * Displays all opponent ships in the opponentShipsContainer.
+     */
     private void displayOpponentShips() {
         if (opponentShipsContainer == null || snapshot == null || snapshot.getOtherPlayersShips() == null) return;
         
@@ -361,6 +409,11 @@ public class PiratesCardController {
         });
     }
 
+    /**
+     * Handles the action when the player clicks the Declare Cannon button.
+     * Sends the cannon selection to the server.
+     * @param event the ActionEvent triggered by the button
+     */
     @FXML
     public void onDeclareCannon(javafx.event.ActionEvent event) {
         if (piratesPhase == PiratesPhase.DECLARE_CANNON) {
@@ -368,6 +421,11 @@ public class PiratesCardController {
         }
     }
 
+    /**
+     * Handles the action when the player clicks the Ready button.
+     * Sends the appropriate action to the server based on the current phase.
+     * @param event the ActionEvent triggered by the button
+     */
     @FXML
     public void onReady(javafx.event.ActionEvent event) {
         if (piratesPhase == PiratesPhase.DECLARE_CANNON) {
@@ -379,6 +437,11 @@ public class PiratesCardController {
         }
     }
 
+    /**
+     * Handles the action when the player clicks the Choose Battery button.
+     * Enables battery selection mode.
+     * @param event the ActionEvent triggered by the button
+     */
     @FXML
     public void onChooseBattery(javafx.event.ActionEvent event) {
         if (piratesPhase == PiratesPhase.DECLARE_CANNON) {
@@ -387,6 +450,11 @@ public class PiratesCardController {
         }
     }
 
+    /**
+     * Handles the action when the player clicks the Pass button.
+     * Sends the pass action to the server based on the current phase.
+     * @param event the ActionEvent triggered by the button
+     */
     @FXML
     public void onPass(javafx.event.ActionEvent event) {
         if (piratesPhase == PiratesPhase.CHOOSE_ATTACK) {
@@ -396,6 +464,11 @@ public class PiratesCardController {
         }
     }
 
+    /**
+     * Handles the action when the player clicks the Throw Dices button.
+     * Sends the throw dices action to the server based on the current phase.
+     * @param event the ActionEvent triggered by the button
+     */
     @FXML
     public void onThrowDices(javafx.event.ActionEvent event) {
         if (piratesPhase == PiratesPhase.BIG_CANNON_FIRE || piratesPhase == PiratesPhase.SMALL_CANNON_FIRE) {
@@ -403,6 +476,11 @@ public class PiratesCardController {
         }
     }
 
+    /**
+     * Handles the action when the player clicks the Choose Part Ship button.
+     * Displays a message for choosing a ship part (to be implemented).
+     * @param event the ActionEvent triggered by the button
+     */
     @FXML
     public void onChoosePartShip(javafx.event.ActionEvent event) {
         if (piratesPhase == PiratesPhase.BIG_CANNON_FIRE || piratesPhase == PiratesPhase.SMALL_CANNON_FIRE) {
@@ -410,6 +488,11 @@ public class PiratesCardController {
         }
     }
 
+    /**
+     * Handles the action when the player clicks the Declare Cannon Power button.
+     * Sends the cannon selection to the server.
+     * @param event the ActionEvent triggered by the button
+     */
     @FXML
     public void onDeclareCannonPower(javafx.event.ActionEvent event) {
         if (piratesPhase == PiratesPhase.DECLARE_CANNON) {
@@ -417,6 +500,11 @@ public class PiratesCardController {
         }
     }
 
+    /**
+     * Handles the action when the player clicks the Activate button.
+     * Displays a message for activating shield (to be implemented).
+     * @param event the ActionEvent triggered by the button
+     */
     @FXML
     public void onActivate(javafx.event.ActionEvent event) {
         if (piratesPhase == PiratesPhase.SMALL_CANNON_FIRE) {
@@ -424,26 +512,51 @@ public class PiratesCardController {
         }
     }
 
+    /**
+     * Handles the action when the player clicks the Add Cargo button.
+     * Displays a message that adding cargo is not available in Pirates card.
+     * @param event the ActionEvent triggered by the button
+     */
     @FXML
     public void onAddCargo(javafx.event.ActionEvent event) {
         setMessage("Add cargo not available in Pirates card.");
     }
 
+    /**
+     * Handles the action when the player clicks the Remove Cargo button.
+     * Displays a message that removing cargo is not available in Pirates card.
+     * @param event the ActionEvent triggered by the button
+     */
     @FXML
     public void onRemoveCargo(javafx.event.ActionEvent event) {
         setMessage("Remove cargo not available in Pirates card.");
     }
 
+    /**
+     * Handles the action when the player clicks the Add Battery button.
+     * Displays a message that adding battery is not available in Pirates card.
+     * @param event the ActionEvent triggered by the button
+     */
     @FXML
     public void onAddBattery(javafx.event.ActionEvent event) {
         setMessage("Add battery not available in Pirates card.");
     }
 
+    /**
+     * Handles the action when the player clicks the Remove Battery button.
+     * Displays a message that removing battery is not available in Pirates card.
+     * @param event the ActionEvent triggered by the button
+     */
     @FXML
     public void onRemoveBattery(javafx.event.ActionEvent event) {
         setMessage("Remove battery not available in Pirates card.");
     }
 
+    /**
+     * Handles the action when the player clicks the Quit button.
+     * Returns to the main menu.
+     * @param event the ActionEvent triggered by the button
+     */
     @FXML
     public void onQuit(javafx.event.ActionEvent event) {
         if (mainController != null) {
@@ -451,6 +564,10 @@ public class PiratesCardController {
         }
     }
 
+    /**
+     * Sends a player action to the server based on the specified action string and current phase.
+     * @param action the action to send ("ready", "pass", "throwDices")
+     */
     private void sendPlayerActionToServer(String action) {
         try {
             if (serverStub != null && currentGameName != null && currentNickname != null) {
@@ -494,6 +611,9 @@ public class PiratesCardController {
         }
     }
 
+    /**
+     * Sends the selected cannons and batteries to the server for cannon declaration.
+     */
     private void sendCannonSelectionToServer() {
         try {
             if (serverStub != null && currentGameName != null && currentNickname != null) {
@@ -523,6 +643,9 @@ public class PiratesCardController {
         }
     }
 
+    /**
+     * Starts the auto-refresh timer to periodically update the game state from the server.
+     */
     private void startAutoRefresh() {
         if (autoRefreshTimer != null) {
             autoRefreshTimer.cancel();
@@ -539,10 +662,17 @@ public class PiratesCardController {
         }, 3000, 5000);
     }
 
+    /**
+     * Checks if the user is currently interacting with the UI (e.g., selecting cannons or batteries).
+     * @return true if the user is interacting, false otherwise
+     */
     private boolean isUserInteracting() {
         return cannonSelectionMode || batterySelectionMode || pendingDoubleCannon != null;
     }
 
+    /**
+     * Stops the auto-refresh timer if it is running.
+     */
     private void stopAutoRefresh() {
         if (autoRefreshTimer != null) {
             autoRefreshTimer.cancel();
@@ -550,6 +680,9 @@ public class PiratesCardController {
         }
     }
 
+    /**
+     * Requests the latest game state snapshot from the server and updates the UI.
+     */
     private void refreshStateFromServer() {
         if (serverStub == null || currentGameName == null || currentNickname == null) {
             return;
@@ -571,18 +704,34 @@ public class PiratesCardController {
         }
     }
 
+    /**
+     * Updates the server context for this controller.
+     * @param serverStub the VirtualServer stub
+     * @param currentGameName the name of the current game
+     * @param serverIp the server IP address
+     */
     public void updateServerContext(VirtualServer serverStub, String currentGameName, String serverIp) {
         this.serverStub = serverStub;
         this.currentGameName = currentGameName;
         this.serverIp = serverIp;
     }
 
+    /**
+     * Updates the client context for this controller.
+     * @param rmiClient the RMI client instance
+     * @param tcpClient the TCP client instance
+     * @param virtualView the VirtualView instance
+     */
     public void updateClientContext(Object rmiClient, Object tcpClient, Object virtualView) {
         this.rmiClient = rmiClient;
         this.tcpClient = tcpClient;
         this.virtualView = virtualView;
     }
 
+    /**
+     * Updates the player context for this controller.
+     * @param selectedColorCache the selected color cache for the player
+     */
     public void updatePlayerContext(String selectedColorCache) {
         this.selectedColorCache = selectedColorCache;
     }

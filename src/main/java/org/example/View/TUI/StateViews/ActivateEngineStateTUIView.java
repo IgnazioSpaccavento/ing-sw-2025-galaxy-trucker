@@ -14,17 +14,40 @@ import org.example.View.TUI.ShipTUIView;
 import org.example.View.TUI.TUIRenderer;
 import org.example.View.TUI.TUIScreenBuffer;
 
+/**
+ * TUI view for the "Activate Engine" state in Open Space.
+ * <p>
+ * This class is responsible for rendering the state where players activate their engines to move through open space.
+ * It displays the player's ship, enemy ships, ship details, engine power status, the open space card, and available commands.
+ * </p>
+ */
 public class ActivateEngineStateTUIView implements StateTUIView {
     private GameStateSnapshot gameSnapshot;
 
+    /**
+     * Constructs a new ActivateEngineStateTUIView with no initial game snapshot.
+     */
     public ActivateEngineStateTUIView() {
         this.gameSnapshot = null;
     }
 
+    /**
+     * Sets the current game state snapshot to be rendered.
+     *
+     * @param gameSnapshot the current {@link GameStateSnapshot} containing all relevant game data
+     */
     public void setGameSnapshot(GameStateSnapshot gameSnapshot) {
         this.gameSnapshot = gameSnapshot;
     }
 
+    /**
+     * Renders the Activate Engine state to the provided TUI screen buffer.
+     *
+     * @param buffer   the {@link TUIScreenBuffer} to render to
+     * @param player   the current {@link Player} viewing the state
+     * @param startY   the starting Y coordinate for rendering
+     * @param maxHeight the maximum height available for rendering
+     */
     @Override
     public void render(TUIScreenBuffer buffer, Player player, int startY, int maxHeight) {
         int currentY = startY + 1;
@@ -98,11 +121,25 @@ public class ActivateEngineStateTUIView implements StateTUIView {
         CircularGameBoardTUIView.renderColorLegend(buffer, gameSnapshot, screenWidth, maxY);
     }
 
+    /**
+     * Renders a compact summary of an enemy ship from its data.
+     *
+     * @param shipData the data of the enemy ship
+     * @return a string representing the compact summary of the enemy ship
+     */
     private String renderCompactEnemyShipFromData(PlayerShipData shipData) {
         return String.format("  Credits: %d, Astronauts: %d\n", shipData.getCredit(), shipData.getNumAstronaut()) +
                 String.format("  Exposed Connectors: %d", shipData.getExposedConnectors());
     }
 
+    /**
+     * Renders the engine activation message and engine power status for all players.
+     *
+     * @param buffer the TUI screen buffer to render to
+     * @param player the current player
+     * @param currX  the starting X coordinate
+     * @param currY  the starting Y coordinate
+     */
     private void renderActivationMessage(TUIScreenBuffer buffer, Player player, int currX, int currY){
         Map<String, Integer> enginePowerByName = gameSnapshot.getEnginePowerByName();
         String terminalPlayer = player.getNickname();
@@ -159,6 +196,15 @@ public class ActivateEngineStateTUIView implements StateTUIView {
         }
     }
 
+    /**
+     * Renders the open space card from the game snapshot.
+     *
+     * @param buffer the TUI screen buffer to render to
+     * @param cardStartX the starting X coordinate for the card
+     * @param cardStartY the starting Y coordinate for the card
+     * @param maxY the maximum Y coordinate
+     * @return the number of lines rendered for the card
+     */
     private int renderCardFromSnapshot(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY) {
         AdventureCardData cardData = gameSnapshot.getOpenSpaceCard();
         OpenSpace tempCard = null;
@@ -179,6 +225,11 @@ public class ActivateEngineStateTUIView implements StateTUIView {
         return linesRendered;
     }
 
+    /**
+     * Returns a string describing the available commands for this state.
+     *
+     * @return a string listing available commands
+     */
     public String renderAvailableCommands() {
         return """
                 choose double engine <row> <col>  - Choose a double engine and the battery component
@@ -188,6 +239,11 @@ public class ActivateEngineStateTUIView implements StateTUIView {
                 """;
     }
 
+    /**
+     * Returns the title string for this state, to be displayed at the top of the TUI.
+     *
+     * @return the state title string
+     */
     @Override
     public String getStateTitle() {
         return "🚂 ACTIVATE YOUR ENGINES 🚂";

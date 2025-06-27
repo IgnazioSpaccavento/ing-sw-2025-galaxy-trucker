@@ -5,17 +5,40 @@ import org.example.Player;
 import org.example.View.TUI.TUIRenderer;
 import org.example.View.TUI.TUIScreenBuffer;
 
+/**
+ * TUI view for displaying the no action state, typically used when waiting for other players to connect or act.
+ * Shows connected players, waiting status, and available commands.
+ */
 public class NoActionStateTUIView implements StateTUIView {
+    /**
+     * Snapshot of the game state during the no action phase.
+     */
     private GameStateSnapshot gameSnapshot;
 
+    /**
+     * Constructs a NoActionStateTUIView with no initial game snapshot.
+     */
     public NoActionStateTUIView() {
         this.gameSnapshot = null;
     }
 
+    /**
+     * Sets the game state snapshot to be used for rendering the no action view.
+     *
+     * @param gameSnapshot the snapshot of the game state during the no action phase
+     */
     public void setGameSnapshot(GameStateSnapshot gameSnapshot) {
         this.gameSnapshot = gameSnapshot;
     }
 
+    /**
+     * Renders the no action state view, including connected players, waiting status, and available commands.
+     *
+     * @param buffer   the TUI screen buffer to render to
+     * @param player   the player for whom the view is rendered
+     * @param startY   the starting Y position for rendering
+     * @param maxHeight the maximum height available for rendering
+     */
     @Override
     public void render(TUIScreenBuffer buffer, Player player, int startY, int maxHeight) {
         int currentY = startY + 1;
@@ -79,15 +102,30 @@ public class NoActionStateTUIView implements StateTUIView {
         }
     }
 
+    /**
+     * Returns the title of the no action state for display in the TUI.
+     *
+     * @return the state title string
+     */
     @Override
     public String getStateTitle() {
         return "⏸️  NO ACTION - Waiting for other players ⏸️";
     }
 
+    /**
+     * Returns instructions for the no action state.
+     *
+     * @return the instructions as a string
+     */
     public String renderInstructions() {
         return "No Action State!";
     }
 
+    /**
+     * Returns a string listing the available commands in the no action state.
+     *
+     * @return the available commands as a string
+     */
     @Override
     public String renderAvailableCommands() {
         return """

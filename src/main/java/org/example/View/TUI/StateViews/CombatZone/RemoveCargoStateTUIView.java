@@ -22,17 +22,40 @@ import org.example.View.TUI.StateViews.StateTUIView;
 import org.example.View.TUI.TUIRenderer;
 import org.example.View.TUI.TUIScreenBuffer;
 
+/**
+ * TUI view for the "Remove Cargo" state in the Combat Zone.
+ * <p>
+ * This class is responsible for rendering the state where a penalized player must remove cargo and batteries from their ship as a penalty.
+ * It displays the player's ship, enemy ships, ship details, cargo/battery requirements, current resources, and available commands.
+ * </p>
+ */
 public class RemoveCargoStateTUIView implements StateTUIView {
     private GameStateSnapshot gameSnapshot;
 
+    /**
+     * Constructs a new RemoveCargoStateTUIView with no initial game snapshot.
+     */
     public RemoveCargoStateTUIView() {
         
     }
 
+    /**
+     * Sets the current game state snapshot to be rendered.
+     *
+     * @param gameSnapshot the current {@link GameStateSnapshot} containing all relevant game data
+     */
     public void setGameSnapshot(GameStateSnapshot gameSnapshot) {
         this.gameSnapshot = gameSnapshot;
     }
 
+    /**
+     * Renders the Remove Cargo state to the provided TUI screen buffer.
+     *
+     * @param buffer   the {@link TUIScreenBuffer} to render to
+     * @param player   the current {@link Player} viewing the state
+     * @param startY   the starting Y coordinate for rendering
+     * @param maxHeight the maximum height available for rendering
+     */
     @Override
     public void render(TUIScreenBuffer buffer, Player player, int startY, int maxHeight) {
         if (gameSnapshot == null) {
@@ -133,6 +156,16 @@ public class RemoveCargoStateTUIView implements StateTUIView {
         CircularGameBoardTUIView.renderColorLegend(buffer, gameSnapshot, buffer.getWidth(), maxY);
     }
 
+    /**
+     * Renders a compact summary of an enemy ship from its data.
+     *
+     * @param buffer the TUI screen buffer to render to
+     * @param x the starting X coordinate
+     * @param y the starting Y coordinate
+     * @param maxY the maximum Y coordinate
+     * @param nickname the nickname of the enemy player
+     * @param playerData the data of the enemy ship
+     */
     private void renderCompactEnemyShipFromData(TUIScreenBuffer buffer, int x, int y, int maxY, String nickname, PlayerShipData playerData) {
         if (y >= maxY) return;
         
@@ -142,12 +175,23 @@ public class RemoveCargoStateTUIView implements StateTUIView {
         buffer.writeString(x, y++, "      🔌 Exposed Connectors: " + playerData.getExposedConnectors(), TUIRenderer.COLOR_WHITE);
     }
 
+    /**
+     * Renders the combat zone card from the game snapshot.
+     *
+     * @return the {@link CombatZone} card, or null if not available
+     */
     private CombatZone renderCardFromSnapshot() {
         
         
         return null;
     }
 
+    /**
+     * Returns a status message about the cargo removal process for the given player.
+     *
+     * @param player the player for whom the status message is generated
+     * @return a string describing the current cargo removal status
+     */
     private String getCargoRemovalStatusMessage(Player player) {
         try {
             
@@ -158,6 +202,16 @@ public class RemoveCargoStateTUIView implements StateTUIView {
         }
     }
 
+    /**
+     * Renders information about the cargo and battery removal penalty and selection progress.
+     *
+     * @param buffer  the TUI screen buffer to render to
+     * @param startX  the starting X coordinate
+     * @param currentY the current Y coordinate
+     * @param maxY    the maximum Y coordinate
+     * @param player  the current player
+     * @return the updated Y coordinate after rendering
+     */
     private int renderCargoRemovalInfo(TUIScreenBuffer buffer, int startX, int currentY, int maxY, Player player) {
         if (currentY >= maxY - 15) return currentY;
 
@@ -188,6 +242,15 @@ public class RemoveCargoStateTUIView implements StateTUIView {
         return currentY;
     }
 
+    /**
+     * Renders the cargo requirements for removal.
+     *
+     * @param buffer  the TUI screen buffer to render to
+     * @param startX  the starting X coordinate
+     * @param currentY the current Y coordinate
+     * @param maxY    the maximum Y coordinate
+     * @return the updated Y coordinate after rendering
+     */
     private int renderCargoRequirements(TUIScreenBuffer buffer, int startX, int currentY, int maxY) {
         if (currentY >= maxY - 8) return currentY;
 
@@ -212,6 +275,15 @@ public class RemoveCargoStateTUIView implements StateTUIView {
         return currentY + 1;
     }
 
+    /**
+     * Renders the battery requirements for removal.
+     *
+     * @param buffer  the TUI screen buffer to render to
+     * @param startX  the starting X coordinate
+     * @param currentY the current Y coordinate
+     * @param maxY    the maximum Y coordinate
+     * @return the updated Y coordinate after rendering
+     */
     private int renderBatteryRequirements(TUIScreenBuffer buffer, int startX, int currentY, int maxY) {
         if (currentY >= maxY - 6) return currentY;
 
@@ -227,6 +299,16 @@ public class RemoveCargoStateTUIView implements StateTUIView {
         return currentY + 1;
     }
 
+    /**
+     * Renders the player's current cargo and battery resources.
+     *
+     * @param buffer  the TUI screen buffer to render to
+     * @param startX  the starting X coordinate
+     * @param currentY the current Y coordinate
+     * @param maxY    the maximum Y coordinate
+     * @param player  the current player
+     * @return the updated Y coordinate after rendering
+     */
     private int renderPlayerCargoAndBatteries(TUIScreenBuffer buffer, int startX, int currentY, int maxY, Player player) {
         if (currentY >= maxY - 8) return currentY;
 
@@ -264,6 +346,12 @@ public class RemoveCargoStateTUIView implements StateTUIView {
         return currentY + 1;
     }
 
+    /**
+     * Renders the content of a cargo hold as a string summary.
+     *
+     * @param cargoHold the {@link CargoHold} to summarize
+     * @return a string describing the cargo hold's contents
+     */
     private String renderCargoHoldContent(CargoHold cargoHold) {
         if (cargoHold.getCargo().isEmpty()) {
             return "Empty";
@@ -287,6 +375,12 @@ public class RemoveCargoStateTUIView implements StateTUIView {
         return content.toString();
     }
 
+    /**
+     * Returns the color name as a string for a given {@link Color} object.
+     *
+     * @param color the color object
+     * @return the color name as a string
+     */
     private String getColorName(Color color) {
         if (color.equals(Color.RED)) return "Red";
         if (color.equals(Color.BLUE)) return "Blue";
@@ -299,6 +393,11 @@ public class RemoveCargoStateTUIView implements StateTUIView {
         return "Unknown";
     }
 
+    /**
+     * Returns a string describing the available commands for this state.
+     *
+     * @return a string listing available commands
+     */
     public String renderAvailableCommands() {
         return """
                 quit                                - Exit the game
@@ -309,6 +408,11 @@ public class RemoveCargoStateTUIView implements StateTUIView {
                 """;
     }
 
+    /**
+     * Returns the title string for this state, to be displayed at the top of the TUI.
+     *
+     * @return the state title string
+     */
     @Override
     public String getStateTitle() {
         return "📦 REMOVE CARGO 📦";

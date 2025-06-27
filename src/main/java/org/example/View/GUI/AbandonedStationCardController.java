@@ -69,26 +69,52 @@ public class AbandonedStationCardController {
 
     private Timer autoRefreshTimer;
 
+    /**
+     * Sets the main GUI controller reference for this card controller.
+     * @param mainController the main GUIController instance
+     */
     public void setMainController(GUIController mainController) {
         this.mainController = mainController;
     }
 
+    /**
+     * Updates the server context for this controller.
+     * @param serverStub the VirtualServer stub
+     * @param currentGameName the name of the current game
+     * @param serverIp the server IP address
+     */
     public void updateServerContext(VirtualServer serverStub, String currentGameName, String serverIp) {
         this.serverStub = serverStub;
         this.currentGameName = currentGameName;
         this.serverIp = serverIp;
     }
 
+    /**
+     * Updates the client context for this controller.
+     * @param rmiClient the RMI client instance
+     * @param tcpClient the TCP client instance
+     * @param virtualView the VirtualView instance
+     */
     public void updateClientContext(RMIClient rmiClient, TCPClient tcpClient, VirtualView virtualView) {
         this.rmiClient = rmiClient;
         this.tcpClient = tcpClient;
         this.virtualView = virtualView;
     }
 
+    /**
+     * Updates the player context for this controller.
+     * @param playerColor the color of the player
+     */
     public void updatePlayerContext(String playerColor) {
         this.playerColor = playerColor;
     }
 
+    /**
+     * Sets the game, player, and snapshot context for this controller and initializes the UI.
+     * @param game the Game instance
+     * @param player the Player instance
+     * @param snapshot the current GameStateSnapshot
+     */
     public void setGameContext(Game game, Player player, GameStateSnapshot snapshot) {
         this.game = game;
         this.player = player;
@@ -101,6 +127,10 @@ public class AbandonedStationCardController {
         startAutoRefresh();
     }
 
+    /**
+     * Updates the current phase of the abandoned station event from the game state snapshot.
+     * @param snapshot the current GameStateSnapshot
+     */
     private void updatePhaseFromSnapshot(GameStateSnapshot snapshot) {
         String stateName = snapshot.getStateName();
         if (stateName != null) {
@@ -114,6 +144,9 @@ public class AbandonedStationCardController {
         }
     }
 
+    /**
+     * Updates the entire UI based on the current game state snapshot.
+     */
     private void updateUI() {
         if (currentSnapshot == null) return;
 
@@ -126,6 +159,9 @@ public class AbandonedStationCardController {
         });
     }
 
+    /**
+     * Updates the card image display based on the current abandoned station card.
+     */
     private void updateCardDisplay() {
         if (currentSnapshot.getAbandonedStationCard() != null) {
             AdventureCardData cardData = currentSnapshot.getAbandonedStationCard();
@@ -142,6 +178,9 @@ public class AbandonedStationCardController {
         }
     }
 
+    /**
+     * Updates the player's ship grid display based on the current snapshot.
+     */
     private void updatePlayerShip() {
         if (currentSnapshot.getPlayerShip() != null) {
             ComponentData[][] shipGrid = currentSnapshot.getPlayerShip().getShipGrid();
@@ -151,12 +190,21 @@ public class AbandonedStationCardController {
         }
     }
 
+    /**
+     * Updates the display of opponent ships based on the current snapshot.
+     */
     private void updateOpponentShips() {
         if (currentSnapshot.getOtherPlayersShips() != null) {
             displayOpponentShips(currentSnapshot.getOtherPlayersShips());
         }
     }
 
+    /**
+     * Displays a ship grid in the specified GridPane.
+     * @param grid the GridPane to display the ship in
+     * @param shipGrid the 2D array of ComponentData representing the ship
+     * @param playerColor the color of the player owning the ship
+     */
     private void displayShipGrid(GridPane grid, ComponentData[][] shipGrid, String playerColor) {
         grid.getChildren().clear();
         
@@ -208,6 +256,10 @@ public class AbandonedStationCardController {
         }
     }
 
+    /**
+     * Displays all opponent ships in the opponentShipsContainer.
+     * @param opponentShips a map of player names to their PlayerShipData
+     */
     private void displayOpponentShips(Map<String, PlayerShipData> opponentShips) {
         if (opponentShipsContainer == null) return;
         
@@ -233,6 +285,9 @@ public class AbandonedStationCardController {
         }
     }
 
+    /**
+     * Updates the enabled/disabled state of all action buttons based on the current phase.
+     */
     private void updateButtonStates() {
         switch (currentPhase) {
             case LAND_STATION:
@@ -259,6 +314,9 @@ public class AbandonedStationCardController {
         }
     }
 
+    /**
+     * Updates the message label based on the current phase and game state.
+     */
     private void updateMessage() {
         if (currentSnapshot == null) return;
 
@@ -305,6 +363,11 @@ public class AbandonedStationCardController {
         }
     }
 
+    /**
+     * Returns an emoji representation of the given color.
+     * @param color the Color object
+     * @return a String emoji representing the color
+     */
     private String getColorEmoji(Color color) {
         if (color.equals(Color.RED)) return "🟥";
         if (color.equals(Color.BLUE)) return "🟦";
@@ -313,6 +376,11 @@ public class AbandonedStationCardController {
         return "⬜";
     }
 
+    /**
+     * Returns a string representation of the given color.
+     * @param color the Color object
+     * @return a String representing the color name
+     */
     private String getColorString(Color color) {
         if (color.equals(Color.RED)) return "RED";
         if (color.equals(Color.BLUE)) return "BLUE";
@@ -321,6 +389,12 @@ public class AbandonedStationCardController {
         return "UNKNOWN";
     }
 
+    /**
+     * Handles the event when a CargoHold is clicked in the ship grid.
+     * Initiates add or remove cargo actions as appropriate.
+     * @param row the row of the selected CargoHold
+     * @param col the column of the selected CargoHold
+     */
     private void handleCargoHoldClick(int row, int col) {
         selectedCargoRow = row;
         selectedCargoCol = col;
@@ -336,6 +410,11 @@ public class AbandonedStationCardController {
         }
     }
 
+    /**
+     * Sends a request to the server to add cargo to the specified CargoHold.
+     * @param row the row of the CargoHold
+     * @param col the column of the CargoHold
+     */
     private void sendAddCargoRequest(int row, int col) {
         if (serverStub == null || currentGameName == null || player == null) return;
         try {
@@ -345,6 +424,11 @@ public class AbandonedStationCardController {
         }
     }
 
+    /**
+     * Sends a request to the server to remove cargo from the specified CargoHold.
+     * @param row the row of the CargoHold
+     * @param col the column of the CargoHold
+     */
     private void sendRemoveCargoRequest(int row, int col) {
         if (serverStub == null || currentGameName == null || player == null) return;
         try {
@@ -354,6 +438,10 @@ public class AbandonedStationCardController {
         }
     }
 
+    /**
+     * Handles the action when the player chooses to land on the station.
+     * Sends a ready request to the server.
+     */
     @FXML
     private void onLandStation() {
         if (serverStub == null || currentGameName == null || player == null) {
@@ -369,6 +457,10 @@ public class AbandonedStationCardController {
         }
     }
 
+    /**
+     * Handles the action when the player clicks the ready button.
+     * Sends a ready request to the server.
+     */
     @FXML
     private void onReady() {
         if (serverStub == null || currentGameName == null || player == null) {
@@ -384,6 +476,10 @@ public class AbandonedStationCardController {
         }
     }
 
+    /**
+     * Handles the action when the player chooses to pass their turn.
+     * Sends a pass request to the server.
+     */
     @FXML
     private void onPass() {
         if (serverStub == null || currentGameName == null || player == null) {
@@ -399,6 +495,10 @@ public class AbandonedStationCardController {
         }
     }
 
+    /**
+     * Handles the action when the player chooses to add cargo.
+     * Sets the controller to add cargo mode and updates the message.
+     */
     @FXML
     private void onAddCargo() {
         isAddingCargo = true;
@@ -406,6 +506,10 @@ public class AbandonedStationCardController {
         setMessage("Seleziona un CargoHold dove aggiungere il cargo");
     }
 
+    /**
+     * Handles the action when the player chooses to remove cargo.
+     * Sets the controller to remove cargo mode and updates the message.
+     */
     @FXML
     private void onRemoveCargo() {
         isAddingCargo = false;
@@ -413,6 +517,10 @@ public class AbandonedStationCardController {
         setMessage("Seleziona un CargoHold da cui rimuovere il cargo");
     }
 
+    /**
+     * Handles the action when the player clicks the quit button.
+     * Stops auto-refresh and returns to the main menu.
+     */
     @FXML
     private void onQuit() {
         stopAutoRefresh();
@@ -421,6 +529,10 @@ public class AbandonedStationCardController {
         }
     }
 
+    /**
+     * Refreshes the controller state from a new game state snapshot.
+     * @param snapshot the new GameStateSnapshot
+     */
     public void refreshFromSnapshot(GameStateSnapshot snapshot) {
         this.currentSnapshot = snapshot;
         if (mainController != null) {
@@ -459,10 +571,17 @@ public class AbandonedStationCardController {
         updateUI();
     }
 
+    /**
+     * Sets the message label to the specified message.
+     * @param msg the message to display
+     */
     private void setMessage(String msg) {
         if (messageLabel != null) messageLabel.setText(msg);
     }
 
+    /**
+     * Starts the auto-refresh timer to periodically update the game state from the server.
+     */
     private void startAutoRefresh() {
         stopAutoRefresh();
         autoRefreshTimer = new Timer(true);
@@ -474,6 +593,9 @@ public class AbandonedStationCardController {
         }, 1000, 1000);
     }
 
+    /**
+     * Stops the auto-refresh timer if it is running.
+     */
     private void stopAutoRefresh() {
         if (autoRefreshTimer != null) {
             autoRefreshTimer.cancel();
@@ -481,6 +603,9 @@ public class AbandonedStationCardController {
         }
     }
 
+    /**
+     * Requests the latest game state snapshot from the server and updates the UI.
+     */
     private void refreshStateFromServer() {
         if (serverStub == null || currentGameName == null || player == null) return;
         try {

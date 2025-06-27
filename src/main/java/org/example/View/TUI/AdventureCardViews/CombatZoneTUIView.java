@@ -4,10 +4,25 @@ import org.example.AdventureCard.AdventureCard;
 import org.example.AdventureCard.CombatZone;
 import org.example.Network.DTO.AdventureCardData;
 
+/**
+ * TUI view for rendering the Combat Zone adventure card.
+ * <p>
+ * This class provides methods to render the Combat Zone card in a text-based user interface, both from the model and from DTO data.
+ * It extends {@link AdventureCardTUIView} and customizes the display for the Combat Zone event, including zone effects and causes.
+ */
 public class CombatZoneTUIView extends AdventureCardTUIView {
 
+    /**
+     * Constructs a CombatZoneTUIView instance.
+     */
     public CombatZoneTUIView() {}
 
+    /**
+     * Renders the Combat Zone card using the AdventureCard model.
+     *
+     * @param card the AdventureCard instance (should be of type CombatZone)
+     * @return a formatted string representing the Combat Zone card for TUI display
+     */
     public String renderCard(AdventureCard card) {
         CombatZone combatZone = (CombatZone) card;
         StringBuilder sb = new StringBuilder();
@@ -63,6 +78,12 @@ public class CombatZoneTUIView extends AdventureCardTUIView {
         return sb.toString();
     }
 
+    /**
+     * Renders the Combat Zone card using AdventureCardData (DTO).
+     *
+     * @param cardData the AdventureCardData containing card information
+     * @return a formatted string representing the Combat Zone card for TUI display
+     */
     @Override
     public String renderCardData(AdventureCardData cardData) {
         StringBuilder sb = new StringBuilder();
@@ -160,6 +181,12 @@ public class CombatZoneTUIView extends AdventureCardTUIView {
         return sb.toString();
     }
     
+    /**
+     * Returns the emoji representation for a given CombatZone.Cause.
+     *
+     * @param cause the cause of the zone effect
+     * @return a string containing the emoji for the cause
+     */
     private String getCauseEmoji(CombatZone.Cause cause) {
         switch (cause) {
             case ASTRONAUT: return "👨‍🚀";
@@ -169,6 +196,12 @@ public class CombatZoneTUIView extends AdventureCardTUIView {
         }
     }
     
+    /**
+     * Returns the emoji representation for a given CombatZone.Effect.
+     *
+     * @param effect the effect of the zone
+     * @return a string containing the emoji for the effect
+     */
     private String getEffectEmoji(CombatZone.Effect effect) {
         switch (effect) {
             case DAY: return "📅";
@@ -180,6 +213,12 @@ public class CombatZoneTUIView extends AdventureCardTUIView {
     }
     
     
+    /**
+     * Returns the emoji representation for a cause string (DTO version).
+     *
+     * @param cause the cause string
+     * @return a string containing the emoji for the cause
+     */
     private String getCauseEmojiFromString(String cause) {
         if (cause == null) return "❓";
         switch (cause.toUpperCase()) {
@@ -190,6 +229,12 @@ public class CombatZoneTUIView extends AdventureCardTUIView {
         }
     }
     
+    /**
+     * Returns the emoji representation for an effect string (DTO version).
+     *
+     * @param effect the effect string
+     * @return a string containing the emoji for the effect
+     */
     private String getEffectEmojiFromString(String effect) {
         if (effect == null) return "❓";
         switch (effect.toUpperCase()) {

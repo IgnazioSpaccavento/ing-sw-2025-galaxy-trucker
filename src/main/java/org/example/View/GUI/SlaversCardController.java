@@ -409,6 +409,12 @@ public class SlaversCardController {
         }
     }
 
+    /**
+     * Handles the selection of a cannon in the ship grid during cannon declaration.
+     * @param row the row of the selected cannon
+     * @param col the column of the selected cannon
+     * @param cannon the ComponentData of the selected cannon
+     */
     private void handleCannonSelection(int row, int col, ComponentData cannon) {
         Point p = new Point(row, col);
         if (selectedCannons.contains(p)) {
@@ -424,6 +430,11 @@ public class SlaversCardController {
         displayPlayerShip();
     }
 
+    /**
+     * Handles the selection of a battery in the ship grid during battery assignment for double cannons.
+     * @param row the row of the selected battery
+     * @param col the column of the selected battery
+     */
     private void handleBatterySelection(int row, int col) {
         if (pendingDoubleCannon != null) {
             Point batteryPoint = new Point(row, col);

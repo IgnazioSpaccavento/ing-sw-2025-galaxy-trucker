@@ -23,17 +23,40 @@ import org.example.View.TUI.ShipTUIView;
 import org.example.View.TUI.TUIRenderer;
 import org.example.View.TUI.TUIScreenBuffer;
 
+/**
+ * TUI view for the "Defeat by Smugglers" state.
+ * <p>
+ * This class is responsible for rendering the state where a player must manage the consequences of being defeated by smugglers.
+ * It displays the player's ship, enemy ships, ship details, the smugglers card, spoils management info, recent actions, and available commands.
+ * </p>
+ */
 public class DefeatSmugglersStateTUIView implements StateTUIView {
     private GameStateSnapshot gameSnapshot;
 
+    /**
+     * Constructs a new DefeatSmugglersStateTUIView with no initial game snapshot.
+     */
     public DefeatSmugglersStateTUIView() {
         this.gameSnapshot = null;
     }
 
+    /**
+     * Sets the current game state snapshot to be rendered.
+     *
+     * @param gameSnapshot the current {@link GameStateSnapshot} containing all relevant game data
+     */
     public void setGameSnapshot(GameStateSnapshot gameSnapshot) {
         this.gameSnapshot = gameSnapshot;
     }
 
+    /**
+     * Renders the Defeat by Smugglers state to the provided TUI screen buffer.
+     *
+     * @param buffer   the {@link TUIScreenBuffer} to render to
+     * @param player   the current {@link Player} viewing the state
+     * @param startY   the starting Y coordinate for rendering
+     * @param maxHeight the maximum height available for rendering
+     */
     @Override
     public void render(TUIScreenBuffer buffer, Player player, int startY, int maxHeight) {
         if (gameSnapshot == null) {
@@ -113,6 +136,12 @@ public class DefeatSmugglersStateTUIView implements StateTUIView {
         CircularGameBoardTUIView.renderColorLegend(buffer, gameSnapshot, screenWidth, maxY);
     }
 
+    /**
+     * Renders a compact summary of an enemy ship from its data.
+     *
+     * @param playerData the data of the enemy ship
+     * @return a string representing the compact summary of the enemy ship
+     */
     private String renderCompactEnemyShipFromData(PlayerShipData playerData) {
         return "  Color: " + playerData.getPlayerColor() + "\n" +
                 "  Credit: " + playerData.getCredit() + "\n" +
@@ -120,6 +149,15 @@ public class DefeatSmugglersStateTUIView implements StateTUIView {
                 "  Connectors: " + playerData.getExposedConnectors();
     }
 
+    /**
+     * Renders the smugglers card from the game snapshot.
+     *
+     * @param buffer the TUI screen buffer to render to
+     * @param cardStartX the starting X coordinate for the card
+     * @param cardStartY the starting Y coordinate for the card
+     * @param maxY the maximum Y coordinate
+     * @return the number of lines rendered for the card
+     */
     public int renderCardFromSnapshot(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY){
         AdventureCardData cardData = gameSnapshot.getSmugglersCard();
         if (cardData != null && "Smugglers".equals(cardData.getCardType())) {
@@ -144,6 +182,16 @@ public class DefeatSmugglersStateTUIView implements StateTUIView {
         return 0;
     }
 
+    /**
+     * Renders the defeat status message for the current player.
+     *
+     * @param buffer the TUI screen buffer to render to
+     * @param startX the starting X coordinate
+     * @param currentY the current Y coordinate
+     * @param maxY the maximum Y coordinate
+     * @param player the current player
+     * @return the updated Y coordinate after rendering
+     */
     private int renderDefeatStatusMessage(TUIScreenBuffer buffer, int startX, int currentY, int maxY, Player player) {
         if (currentY >= maxY - 8) return currentY;
 
@@ -159,6 +207,16 @@ public class DefeatSmugglersStateTUIView implements StateTUIView {
         return currentY + 1;
     }
 
+    /**
+     * Renders information about the spoils the player must manage after defeat.
+     *
+     * @param buffer the TUI screen buffer to render to
+     * @param startX the starting X coordinate
+     * @param currentY the current Y coordinate
+     * @param maxY the maximum Y coordinate
+     * @param player the current player
+     * @return the updated Y coordinate after rendering
+     */
     private int renderVictorySpoilsInfo(TUIScreenBuffer buffer, int startX, int currentY, int maxY, Player player) {
         if (currentY >= maxY - 15) return currentY;
 
@@ -186,6 +244,15 @@ public class DefeatSmugglersStateTUIView implements StateTUIView {
         return currentY + 1;
     }
 
+    /**
+     * Renders the progress of spoils removal (cargo and batteries).
+     *
+     * @param buffer the TUI screen buffer to render to
+     * @param startX the starting X coordinate
+     * @param currentY the current Y coordinate
+     * @param maxY the maximum Y coordinate
+     * @return the updated Y coordinate after rendering
+     */
     private int renderSpoilsProgress(TUIScreenBuffer buffer, int startX, int currentY, int maxY) {
         if (currentY >= maxY - 8) return currentY;
 
@@ -226,6 +293,16 @@ public class DefeatSmugglersStateTUIView implements StateTUIView {
         return currentY + 1;
     }
 
+    /**
+     * Renders information about the player's cargo holds.
+     *
+     * @param buffer the TUI screen buffer to render to
+     * @param startX the starting X coordinate
+     * @param currentY the current Y coordinate
+     * @param maxY the maximum Y coordinate
+     * @param player the current player
+     * @return the updated Y coordinate after rendering
+     */
     private int renderCargoHoldsInfo(TUIScreenBuffer buffer, int startX, int currentY, int maxY, Player player) {
         if (currentY >= maxY - 8) return currentY;
 
@@ -266,6 +343,12 @@ public class DefeatSmugglersStateTUIView implements StateTUIView {
         return currentY + 1;
     }
 
+    /**
+     * Formats the contents of a cargo hold from its component data.
+     *
+     * @param component the {@link ComponentData} representing the cargo hold
+     * @return a string describing the cargo hold's contents
+     */
     private String formatCargoHoldContentsFromData(ComponentData component) {
         if (!(component instanceof CargoHoldData)) {
             return "Empty";
@@ -286,6 +369,12 @@ public class DefeatSmugglersStateTUIView implements StateTUIView {
                 .collect(Collectors.joining(", "));
     }
 
+    /**
+     * Converts a color string to a human-readable color name.
+     *
+     * @param colorString the color string
+     * @return the color name as a string
+     */
     private String getColorNameFromString(String colorString) {
         return switch (colorString.toLowerCase()) {
             case "red" -> "Red";
@@ -302,6 +391,16 @@ public class DefeatSmugglersStateTUIView implements StateTUIView {
         };
     }
 
+    /**
+     * Renders information about the player's batteries.
+     *
+     * @param buffer the TUI screen buffer to render to
+     * @param startX the starting X coordinate
+     * @param currentY the current Y coordinate
+     * @param maxY the maximum Y coordinate
+     * @param player the current player
+     * @return the updated Y coordinate after rendering
+     */
     private int renderBatteriesInfo(TUIScreenBuffer buffer, int startX, int currentY, int maxY, Player player) {
         if (currentY >= maxY - 6) return currentY;
 
@@ -326,6 +425,15 @@ public class DefeatSmugglersStateTUIView implements StateTUIView {
         return currentY + 1;
     }
 
+    /**
+     * Renders information about recent actions taken during defeat management.
+     *
+     * @param buffer the TUI screen buffer to render to
+     * @param startX the starting X coordinate
+     * @param currentY the current Y coordinate
+     * @param maxY the maximum Y coordinate
+     * @return the updated Y coordinate after rendering
+     */
     private int renderRecentActions(TUIScreenBuffer buffer, int startX, int currentY, int maxY) {
         if (currentY >= maxY - 4) return currentY;
 
@@ -365,6 +473,12 @@ public class DefeatSmugglersStateTUIView implements StateTUIView {
         return currentY + 1;
     }
 
+    /**
+     * Converts a {@link Color} object to a human-readable color name.
+     *
+     * @param color the color object
+     * @return the color name as a string
+     */
     private String getColorName(Color color) {
         if (color.equals(Color.RED)) return "Red";
         if (color.equals(Color.GREEN)) return "Green";
@@ -379,6 +493,11 @@ public class DefeatSmugglersStateTUIView implements StateTUIView {
         return "Unknown";
     }
 
+    /**
+     * Returns a string describing the available commands for this state.
+     *
+     * @return a string listing available commands
+     */
     public String renderAvailableCommands() {
         return """
                 remove cargo <color> <row> <col>    - Remove cargo from hold
@@ -390,6 +509,11 @@ public class DefeatSmugglersStateTUIView implements StateTUIView {
                 """;
     }
 
+    /**
+     * Returns the title string for this state, to be displayed at the top of the TUI.
+     *
+     * @return the state title string
+     */
     @Override
     public String getStateTitle() {
         return "🎯 DEFEAT SMUGGLERS 🎯";

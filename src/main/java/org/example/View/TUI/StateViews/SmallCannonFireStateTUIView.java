@@ -19,17 +19,44 @@ import org.example.View.TUI.ShipTUIView;
 import org.example.View.TUI.TUIRenderer;
 import org.example.View.TUI.TUIScreenBuffer;
 
+/**
+ * TUI view for displaying the small cannon fire state, allowing players to defend against cannon attacks,
+ * view ship status, attack direction, and available commands.
+ */
 public class SmallCannonFireStateTUIView implements StateTUIView {
+    /**
+     * Snapshot of the game state during the small cannon fire phase.
+     */
     private GameStateSnapshot gameSnapshot;
+    /**
+     * The pirates card associated with the current attack, if any.
+     */
     private Pirates card;
 
+    /**
+     * Constructs a SmallCannonFireStateTUIView with no initial game snapshot.
+     */
     public SmallCannonFireStateTUIView() {
     }
 
+    /**
+     * Sets the game state snapshot to be used for rendering the small cannon fire view.
+     *
+     * @param gameSnapshot the snapshot of the game state during the small cannon fire phase
+     */
     public void setGameSnapshot(GameStateSnapshot gameSnapshot) {
         this.gameSnapshot = gameSnapshot;
     }
 
+    /**
+     * Renders the small cannon fire state view, including ship status, attack direction, defense options,
+     * and available commands.
+     *
+     * @param buffer   the TUI screen buffer to render to
+     * @param player   the player for whom the view is rendered
+     * @param startY   the starting Y position for rendering
+     * @param maxHeight the maximum height available for rendering
+     */
     @Override
     public void render(TUIScreenBuffer buffer, Player player, int startY, int maxHeight) {
         if (gameSnapshot == null) {
@@ -104,6 +131,16 @@ public class SmallCannonFireStateTUIView implements StateTUIView {
         CircularGameBoardTUIView.renderColorLegend(buffer, gameSnapshot, screenWidth, maxY);
     }
 
+    /**
+     * Renders a compact summary of an enemy ship from its data.
+     *
+     * @param buffer     the TUI screen buffer to render to
+     * @param x          the X coordinate to start rendering
+     * @param y          the Y coordinate to start rendering
+     * @param maxY       the maximum Y position for rendering
+     * @param nickname   the nickname of the enemy player
+     * @param playerData the data of the enemy player's ship
+     */
     private void renderCompactEnemyShipFromData(TUIScreenBuffer buffer, int x, int y, int maxY, String nickname, PlayerShipData playerData) {
         if (y >= maxY) return;
 
@@ -113,6 +150,12 @@ public class SmallCannonFireStateTUIView implements StateTUIView {
         buffer.writeString(x, y++, "      🔌 Exposed Connectors: " + playerData.getExposedConnectors(), TUIRenderer.COLOR_WHITE);
     }
 
+    /**
+     * Returns the status message for the current player during the small cannon fire phase.
+     *
+     * @param player the player for whom the status message is generated
+     * @return the status message as a string
+     */
     private String getStatusMessage(Player player) {
         if (gameSnapshot.getChooseShipPart()) {
             return "🔧 Choose which ship part to keep after component destruction!";
@@ -136,6 +179,15 @@ public class SmallCannonFireStateTUIView implements StateTUIView {
         }
     }
 
+    /**
+     * Renders the pirates card from the game snapshot.
+     *
+     * @param buffer      the TUI screen buffer to render to
+     * @param cardStartX  the X coordinate to start rendering the card
+     * @param cardStartY  the Y coordinate to start rendering the card
+     * @param maxY        the maximum Y position for rendering
+     * @return the number of lines rendered for the card
+     */
     private int renderCardFromSnapshot(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY) {
         AdventureCardData cardData = gameSnapshot.getPiratesCard();
         if (cardData != null && "Pirates".equals(cardData.getCardType())) {
@@ -152,6 +204,15 @@ public class SmallCannonFireStateTUIView implements StateTUIView {
         return 0;
     }
 
+    /**
+     * Renders information about the cannon fire, including direction, defense options, and dice status.
+     *
+     * @param buffer   the TUI screen buffer to render to
+     * @param startX   the X coordinate to start rendering
+     * @param currentY the current Y position for rendering
+     * @param player   the player for whom the information is rendered
+     * @return the updated Y position after rendering
+     */
     private int renderCannonFireInfo(TUIScreenBuffer buffer, int startX, int currentY, Player player) {
         int direction = gameSnapshot.getCurrentCannonFireDirection();
         String dir;

@@ -322,6 +322,14 @@ public class GUIVirtualView implements VirtualView, Serializable {
         } while (true);
     }
 
+    /**
+     * Selects the number of players for the game.
+     * This method checks the controller's player number button selections or prompts the user
+     * for input, falling back to 2 if an invalid number is provided.
+     *
+     * @return the selected number of players (2, 3, or 4)
+     * @throws RemoteException if there's a network communication error
+     */
     @Override
     public int selectPlayersNumber() throws RemoteException {
         guiController.displayMessage("Server requested players number");
@@ -347,11 +355,23 @@ public class GUIVirtualView implements VirtualView, Serializable {
         return 2;
     }
 
+    /**
+     * Sets the game name in the GUI controller.
+     *
+     * @param gameName the name of the game to set
+     * @throws RemoteException if there's a network communication error
+     */
     @Override
     public void setGameName(String gameName) throws RemoteException {
         guiController.displayMessage("Game name set to: " + gameName);
     }
 
+    /**
+     * Handles changes in the game state and updates the GUI accordingly.
+     *
+     * @param newStateName the name of the new game state
+     * @throws RemoteException if there's a network communication error
+     */
     @Override
     public void onGameStateChanged(String newStateName) throws RemoteException {
         guiController.displayMessage("Game state changed to: " + newStateName);
@@ -363,6 +383,14 @@ public class GUIVirtualView implements VirtualView, Serializable {
         }
     }
 
+    /**
+     * Handles player actions and displays them in the GUI.
+     *
+     * @param playerNick the nickname of the player
+     * @param action the action performed by the player
+     * @param details additional details about the action
+     * @throws RemoteException if there's a network communication error
+     */
     @Override
     public void onPlayerAction(String playerNick, String action, String details) throws RemoteException {
         if (details != null && !details.isEmpty()) {
@@ -372,16 +400,32 @@ public class GUIVirtualView implements VirtualView, Serializable {
         }
     }
 
+    /**
+     * Handles updates to a player's ship and displays them in the GUI.
+     *
+     * @param playerNick the nickname of the player whose ship was updated
+     * @throws RemoteException if there's a network communication error
+     */
     @Override
     public void onShipUpdated(String playerNick) throws RemoteException {
         guiController.displayMessage(playerNick + "'s ship has been updated");
     }
 
+    /**
+     * Handles updates to available components and displays them in the GUI.
+     *
+     * @throws RemoteException if there's a network communication error
+     */
     @Override
     public void onComponentsUpdated() throws RemoteException {
         guiController.displayMessage("Available components updated");
     }
 
+    /**
+     * Refreshes the GUI view.
+     *
+     * @throws RemoteException if there's a network communication error
+     */
     @Override
     public void refreshView() throws RemoteException {
         guiController.displayMessage("View refreshed");

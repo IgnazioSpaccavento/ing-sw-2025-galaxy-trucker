@@ -5,14 +5,36 @@ import java.awt.Color;
 import org.example.AdventureCard.AdventureCard;
 import org.example.Network.DTO.AdventureCardData;
 
+/**
+ * Abstract base class for TUI views of adventure cards.
+ * <p>
+ * Provides utility methods for rendering adventure cards in a text-based user interface, including formatting headers, footers, content lines, and color emojis.
+ * Subclasses must implement methods to render cards from both model and DTO data.
+ */
 public abstract class AdventureCardTUIView {
 
+    /**
+     * Renders the adventure card using the AdventureCard model.
+     *
+     * @param card the AdventureCard instance to render
+     * @return a formatted string representing the adventure card for TUI display
+     */
     public abstract String renderCard(AdventureCard card);
     
-    
+    /**
+     * Renders the adventure card using AdventureCardData (DTO).
+     *
+     * @param cardData the AdventureCardData containing card information
+     * @return a formatted string representing the adventure card for TUI display
+     */
     public abstract String renderCardData(AdventureCardData cardData);
     
-    
+    /**
+     * Creates the header for the card using the AdventureCard model.
+     *
+     * @param card the AdventureCard instance
+     * @return a formatted string representing the card header
+     */
     protected String createCardHeader(AdventureCard card) {
         StringBuilder sb = new StringBuilder();
         
@@ -29,7 +51,12 @@ public abstract class AdventureCardTUIView {
         return sb.toString();
     }
     
-    
+    /**
+     * Creates the header for the card using AdventureCardData (DTO).
+     *
+     * @param cardData the AdventureCardData instance
+     * @return a formatted string representing the card header
+     */
     protected String createCardHeaderFromData(AdventureCardData cardData) {
         StringBuilder sb = new StringBuilder();
         
@@ -46,17 +73,30 @@ public abstract class AdventureCardTUIView {
         return sb.toString();
     }
     
-    
+    /**
+     * Creates the footer for the card.
+     *
+     * @return a formatted string representing the card footer
+     */
     protected String createCardFooter() {
         return "└────────────────────────────┘\n";
     }
     
-    
+    /**
+     * Creates an empty line for the card layout.
+     *
+     * @return a formatted string representing an empty line
+     */
     protected String createEmptyLine() {
         return "│                            │\n";
     }
     
-    
+    /**
+     * Creates a centered title line with green color for the card.
+     *
+     * @param titleText the title to center and color
+     * @return a formatted string representing the centered title line
+     */
     protected String createCenteredTitle(String titleText) {
         StringBuilder sb = new StringBuilder();
         
@@ -77,7 +117,12 @@ public abstract class AdventureCardTUIView {
         return sb.toString();
     }
     
-    
+    /**
+     * Creates a content line for the card, left-aligned.
+     *
+     * @param content the content string to display
+     * @return a formatted string representing the content line
+     */
     protected String createContentLine(String content) {
         StringBuilder sb = new StringBuilder();
         
@@ -91,7 +136,12 @@ public abstract class AdventureCardTUIView {
         return sb.toString();
     }
     
-    
+    /**
+     * Returns an emoji representing the specified color.
+     *
+     * @param color the Color to convert to an emoji
+     * @return a string containing the emoji for the color
+     */
     protected String getColorEmoji(Color color) {
         if (color.equals(Color.RED)) return "🟥";
         if (color.equals(Color.GREEN)) return "🟩";
@@ -100,7 +150,12 @@ public abstract class AdventureCardTUIView {
         return "⚪"; 
     }
     
-    
+    /**
+     * Calculates the visual length of a string, accounting for ANSI codes and emojis.
+     *
+     * @param text the string to measure
+     * @return the visual length of the string
+     */
     protected int getVisualLength(String text) {
         
         String withoutAnsi = text.replaceAll("\u001B\\[[0-9;]*m", "");

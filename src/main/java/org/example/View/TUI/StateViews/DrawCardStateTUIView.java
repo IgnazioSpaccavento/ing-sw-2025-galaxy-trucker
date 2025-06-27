@@ -10,18 +10,41 @@ import org.example.View.TUI.ShipTUIView;
 import org.example.View.TUI.TUIRenderer;
 import org.example.View.TUI.TUIScreenBuffer;
 
+/**
+ * TUI view for the "Draw Card" phase.
+ * <p>
+ * This class is responsible for rendering the state where the first player must draw a card.
+ * It displays the player's ship, enemy ships, ship details, turn message, and available commands.
+ * </p>
+ */
 public class DrawCardStateTUIView implements StateTUIView {
 
     private GameStateSnapshot gameSnapshot;
 
+    /**
+     * Constructs a new DrawCardStateTUIView with no initial game snapshot.
+     */
     public DrawCardStateTUIView() {
         this.gameSnapshot = null;
     }
 
+    /**
+     * Sets the current game state snapshot to be rendered.
+     *
+     * @param gameSnapshot the current {@link GameStateSnapshot} containing all relevant game data
+     */
     public void setGameSnapshot(GameStateSnapshot gameSnapshot) {
         this.gameSnapshot = gameSnapshot;
     }
 
+    /**
+     * Renders the Draw Card state to the provided TUI screen buffer.
+     *
+     * @param buffer   the {@link TUIScreenBuffer} to render to
+     * @param player   the current {@link Player} viewing the state
+     * @param startY   the starting Y coordinate for rendering
+     * @param maxHeight the maximum height available for rendering
+     */
     @Override
     public void render(TUIScreenBuffer buffer, Player player, int startY, int maxHeight) {
         if (gameSnapshot == null) {
@@ -88,6 +111,12 @@ public class DrawCardStateTUIView implements StateTUIView {
         CircularGameBoardTUIView.renderColorLegend(buffer, gameSnapshot, screenWidth, maxY);
     }
 
+    /**
+     * Renders a compact summary of an enemy ship from its data.
+     *
+     * @param playerData the data of the enemy ship
+     * @return a string representing the compact summary of the enemy ship
+     */
     private String renderCompactEnemyShipFromData(PlayerShipData playerData) {
         StringBuilder sb = new StringBuilder();
         sb.append("  Color: ").append(playerData.getPlayerColor()).append("\n");
@@ -97,6 +126,11 @@ public class DrawCardStateTUIView implements StateTUIView {
         return sb.toString();
     }
 
+    /**
+     * Returns a string describing the available commands for this state.
+     *
+     * @return a string listing available commands
+     */
     @Override
     public String renderAvailableCommands() {
         return """
@@ -105,11 +139,21 @@ public class DrawCardStateTUIView implements StateTUIView {
                """;
     }
 
+    /**
+     * Returns the title string for this state, to be displayed at the top of the TUI.
+     *
+     * @return the state title string
+     */
     @Override
     public String getStateTitle() {
         return "🃏DRAW CARD PHASE 🃏";
     }
 
+    /**
+     * Returns a string describing whose turn it is to draw a card.
+     *
+     * @return a string with the turn message
+     */
     private String renderTurnMessage() {
         if (gameSnapshot != null && gameSnapshot.getRanking().getFirst() != null) {
             return "Player that have to draw: " + gameSnapshot.getRanking().getFirst().getKey().getNickname();

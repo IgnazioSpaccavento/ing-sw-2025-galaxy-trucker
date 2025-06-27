@@ -18,18 +18,45 @@ import org.example.View.TUI.ShipTUIView;
 import org.example.View.TUI.TUIRenderer;
 import org.example.View.TUI.TUIScreenBuffer;
 
+/**
+ * TUI view for displaying the remove astronaut state, allowing players to select astronauts for a mission.
+ * Shows ship status, mission progress, turn status, and available commands.
+ */
 public class RemoveAstronautStateTUIView implements StateTUIView {
+    /**
+     * Snapshot of the game state during the remove astronaut phase.
+     */
     private GameStateSnapshot gameSnapshot;
+    /**
+     * The abandoned ship card associated with the current mission, if any.
+     */
     private AbandonedShip card;
 
+    /**
+     * Constructs a RemoveAstronautStateTUIView with no initial game snapshot.
+     */
     public RemoveAstronautStateTUIView() {
         this.gameSnapshot = null;
     }
 
+    /**
+     * Sets the game state snapshot to be used for rendering the remove astronaut view.
+     *
+     * @param gameSnapshot the snapshot of the game state during the remove astronaut phase
+     */
     public void setGameSnapshot(GameStateSnapshot gameSnapshot) {
         this.gameSnapshot = gameSnapshot;
     }
 
+    /**
+     * Renders the remove astronaut state view, including ship status, mission progress, turn status,
+     * and available commands.
+     *
+     * @param buffer   the TUI screen buffer to render to
+     * @param player   the player for whom the view is rendered
+     * @param startY   the starting Y position for rendering
+     * @param maxHeight the maximum height available for rendering
+     */
     @Override
     public void render(TUIScreenBuffer buffer, Player player, int startY, int maxHeight) {
         if (gameSnapshot == null) {
@@ -121,6 +148,16 @@ public class RemoveAstronautStateTUIView implements StateTUIView {
         CircularGameBoardTUIView.renderColorLegend(buffer, gameSnapshot, screenWidth, maxY);
     }
 
+    /**
+     * Renders a compact summary of an enemy ship from its data.
+     *
+     * @param buffer     the TUI screen buffer to render to
+     * @param x          the X coordinate to start rendering
+     * @param y          the Y coordinate to start rendering
+     * @param maxY       the maximum Y position for rendering
+     * @param nickname   the nickname of the enemy player
+     * @param playerData the data of the enemy player's ship
+     */
     private void renderCompactEnemyShipFromData(TUIScreenBuffer buffer, int x, int y, int maxY, String nickname, PlayerShipData playerData) {
         if (y >= maxY) return;
         
@@ -130,6 +167,12 @@ public class RemoveAstronautStateTUIView implements StateTUIView {
         buffer.writeString(x, y++, "      🔌 Exposed Connectors: " + playerData.getExposedConnectors(), TUIRenderer.COLOR_WHITE);
     }
 
+    /**
+     * Returns a message describing the mission status for the player.
+     *
+     * @param player the player for whom the status message is generated
+     * @return the mission status message as a string
+     */
     private String getMissionStatusMessage(Player player) {
         Player landingPlayer = gameSnapshot.getPlayerWhoChose();
         int removed = gameSnapshot.getRemovedAstros();
@@ -143,6 +186,12 @@ public class RemoveAstronautStateTUIView implements StateTUIView {
         return "";
     }
 
+    /**
+     * Returns a message describing the turn status for the player.
+     *
+     * @param player the player for whom the turn status message is generated
+     * @return the turn status message as a string
+     */
     private String getTurnStatusMessage(Player player) {
         Player currentPlayer = gameSnapshot.getCurrentPlayer();
         if (currentPlayer != null) {
@@ -155,6 +204,16 @@ public class RemoveAstronautStateTUIView implements StateTUIView {
         return "";
     }
 
+    /**
+     * Renders information about astronaut selection for the mission commander.
+     *
+     * @param buffer     the TUI screen buffer to render to
+     * @param startX     the X coordinate to start rendering
+     * @param currentY   the current Y position for rendering
+     * @param maxY       the maximum Y position for rendering
+     * @param player     the player for whom the information is rendered
+     * @return the updated Y position after rendering
+     */
     private int renderAstronautSelectionInfo(TUIScreenBuffer buffer, int startX, int currentY, int maxY, Player player) {
         if (currentY >= maxY - 10) return currentY;
 
@@ -197,6 +256,15 @@ public class RemoveAstronautStateTUIView implements StateTUIView {
         return currentY + 1;
     }
 
+    /**
+     * Renders recent actions taken by players during the remove astronaut phase.
+     *
+     * @param buffer     the TUI screen buffer to render to
+     * @param startX     the X coordinate to start rendering
+     * @param currentY   the current Y position for rendering
+     * @param maxY       the maximum Y position for rendering
+     * @return the updated Y position after rendering
+     */
     private int renderRecentActions(TUIScreenBuffer buffer, int startX, int currentY, int maxY) {
         if (currentY >= maxY - 4) return currentY;
 
@@ -224,6 +292,15 @@ public class RemoveAstronautStateTUIView implements StateTUIView {
         return currentY + 1;
     }
 
+    /**
+     * Renders the abandoned ship card from the game snapshot.
+     *
+     * @param buffer      the TUI screen buffer to render to
+     * @param cardStartX  the X coordinate to start rendering the card
+     * @param cardStartY  the Y coordinate to start rendering the card
+     * @param maxY        the maximum Y position for rendering
+     * @return the number of lines rendered for the card
+     */
     private int renderCardFromSnapshot(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY) {
         AdventureCardData cardData = gameSnapshot.getAbandonedShipCard();
         AbandonedShip tempCard;
@@ -248,6 +325,11 @@ public class RemoveAstronautStateTUIView implements StateTUIView {
         return 0;
     }
 
+    /**
+     * Returns a string listing the available commands in the remove astronaut state.
+     *
+     * @return the available commands as a string
+     */
     public String renderAvailableCommands() {
         return """
                 quit                            - Exit the game
@@ -256,6 +338,11 @@ public class RemoveAstronautStateTUIView implements StateTUIView {
                 """;
     }
 
+    /**
+     * Returns the title of the remove astronaut state for display in the TUI.
+     *
+     * @return the state title string
+     */
     @Override
     public String getStateTitle() {
         return "👨‍🚀 REMOVE ASTRONAUT 👨‍🚀";

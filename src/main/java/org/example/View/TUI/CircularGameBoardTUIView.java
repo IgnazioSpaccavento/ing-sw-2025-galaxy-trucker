@@ -7,17 +7,17 @@ import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Network.DTO.PlayerShipData;
 
 /**
- * Classe dedicata alla visualizzazione del game board circolare nell'interfaccia TUI
+ * Class dedicated to rendering the circular game board in the TUI interface.
  */
 public class CircularGameBoardTUIView {
 
     /**
-     * Disegna il game board circolare nell'angolo in basso a destra dello schermo
-     * 
-     * @param buffer Buffer dello schermo dove disegnare
-     * @param gameSnapshot Snapshot del gioco corrente
-     * @param maxX Larghezza massima dello schermo
-     * @param maxY Altezza massima dello schermo
+     * Draws the circular game board in the bottom right corner of the screen.
+     *
+     * @param buffer        the screen buffer to draw on
+     * @param gameSnapshot  the current game state snapshot
+     * @param maxX          the maximum screen width
+     * @param maxY          the maximum screen height
      */
     public static void renderGameBoard(TUIScreenBuffer buffer, GameStateSnapshot gameSnapshot, int maxX, int maxY) {
         if (gameSnapshot == null) return;
@@ -50,6 +50,14 @@ public class CircularGameBoardTUIView {
         drawPlayerPositions(buffer, gameSnapshot, centerX, centerY, radius, boardCells, boardStartX, boardStartY, boardSize);
     }
 
+    /**
+     * Draws the color legend for player rankings next to the game board.
+     *
+     * @param buffer        the screen buffer to draw on
+     * @param gameSnapshot  the current game state snapshot
+     * @param maxX          the maximum screen width
+     * @param maxY          the maximum screen height
+     */
     public static void renderColorLegend(TUIScreenBuffer buffer, GameStateSnapshot gameSnapshot, int maxX, int maxY) {
         if (gameSnapshot == null) return;
 
@@ -115,7 +123,14 @@ public class CircularGameBoardTUIView {
         }
     }
 
-
+    /**
+     * Draws the border of the circular game board.
+     *
+     * @param buffer        the screen buffer to draw on
+     * @param boardStartX   the X coordinate to start drawing the board
+     * @param boardStartY   the Y coordinate to start drawing the board
+     * @param boardSize     the size of the board
+     */
     private static void drawBoardBorder(TUIScreenBuffer buffer, int boardStartX, int boardStartY, int boardSize) {
         
         for (int x = 0; x < boardSize; x++) {
@@ -136,6 +151,18 @@ public class CircularGameBoardTUIView {
         buffer.writeString(boardStartX + boardSize - 1, boardStartY + boardSize - 1, "╝", TUIRenderer.COLOR_WHITE);
     }
 
+    /**
+     * Draws the circular path of the board.
+     *
+     * @param buffer        the screen buffer to draw on
+     * @param centerX       the X coordinate of the board center
+     * @param centerY       the Y coordinate of the board center
+     * @param radius        the radius of the board
+     * @param boardCells    the number of cells on the board
+     * @param boardStartX   the X coordinate to start drawing the board
+     * @param boardStartY   the Y coordinate to start drawing the board
+     * @param boardSize     the size of the board
+     */
     private static void drawCircularPath(TUIScreenBuffer buffer, int centerX, int centerY, int radius, 
                                        int boardCells, int boardStartX, int boardStartY, int boardSize) {
         for (int i = 0; i < boardCells; i++) {
@@ -150,6 +177,19 @@ public class CircularGameBoardTUIView {
         }
     }
 
+    /**
+     * Draws the player positions on the circular board.
+     *
+     * @param buffer        the screen buffer to draw on
+     * @param gameSnapshot  the current game state snapshot
+     * @param centerX       the X coordinate of the board center
+     * @param centerY       the Y coordinate of the board center
+     * @param radius        the radius of the board
+     * @param boardCells    the number of cells on the board
+     * @param boardStartX   the X coordinate to start drawing the board
+     * @param boardStartY   the Y coordinate to start drawing the board
+     * @param boardSize     the size of the board
+     */
     private static void drawPlayerPositions(TUIScreenBuffer buffer, GameStateSnapshot gameSnapshot,
                                           int centerX, int centerY, int radius, int boardCells,
                                           int boardStartX, int boardStartY, int boardSize) {
@@ -182,11 +222,27 @@ public class CircularGameBoardTUIView {
         }
     }
 
+    /**
+     * Checks if the given coordinates are within the bounds of the board.
+     *
+     * @param x            the X coordinate
+     * @param y            the Y coordinate
+     * @param boardStartX  the X coordinate to start drawing the board
+     * @param boardStartY  the Y coordinate to start drawing the board
+     * @param boardSize    the size of the board
+     * @return true if within bounds, false otherwise
+     */
     private static boolean isWithinBounds(int x, int y, int boardStartX, int boardStartY, int boardSize) {
         return x > boardStartX && x < boardStartX + boardSize - 1 && 
                y > boardStartY + 1 && y < boardStartY + boardSize - 1;
     }
 
+    /**
+     * Returns the TUI color code for a given player color string.
+     *
+     * @param playerColor the player's color as a string
+     * @return the TUI color code string
+     */
     private static String getPlayerTUIColor(String playerColor) {
         if (playerColor == null) return TUIRenderer.COLOR_WHITE;
         

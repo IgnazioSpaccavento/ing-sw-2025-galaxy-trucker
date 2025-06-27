@@ -21,17 +21,41 @@ import org.example.View.TUI.ShipTUIView;
 import org.example.View.TUI.TUIRenderer;
 import org.example.View.TUI.TUIScreenBuffer;
 
+/**
+ * TUI view for displaying the Victory Smugglers state, allowing players to collect cargo after defeating smugglers,
+ * view ship status, enemy ships, cargo holds, and available commands.
+ */
 public class VictorySmugglersStateTUIView implements StateTUIView {
+    /**
+     * Snapshot of the game state during the Victory Smugglers phase.
+     */
     private GameStateSnapshot gameSnapshot;
 
+    /**
+     * Constructs a VictorySmugglersStateTUIView with no initial game snapshot.
+     */
     public VictorySmugglersStateTUIView() {
         gameSnapshot = null;
     }
 
+    /**
+     * Sets the game state snapshot to be used for rendering the Victory Smugglers view.
+     *
+     * @param gameSnapshot the snapshot of the game state during the Victory Smugglers phase
+     */
     public void setGameSnapshot(GameStateSnapshot gameSnapshot) {
         this.gameSnapshot = gameSnapshot;
     }
 
+    /**
+     * Renders the Victory Smugglers state view, including ship status, enemy ships, cargo holds, cargo collection,
+     * and available commands.
+     *
+     * @param buffer   the TUI screen buffer to render to
+     * @param player   the player for whom the view is rendered
+     * @param startY   the starting Y position for rendering
+     * @param maxHeight the maximum height available for rendering
+     */
     @Override
     public void render(TUIScreenBuffer buffer, Player player, int startY, int maxHeight) {
         if (gameSnapshot == null) {
@@ -108,6 +132,16 @@ public class VictorySmugglersStateTUIView implements StateTUIView {
         CircularGameBoardTUIView.renderColorLegend(buffer, gameSnapshot, screenWidth, maxY);
     }
 
+    /**
+     * Renders a compact summary of an enemy ship from its data.
+     *
+     * @param buffer     the TUI screen buffer to render to
+     * @param x          the X coordinate to start rendering
+     * @param y          the Y coordinate to start rendering
+     * @param maxY       the maximum Y position for rendering
+     * @param nickname   the nickname of the enemy player
+     * @param playerData the data of the enemy player's ship
+     */
     private void renderCompactEnemyShipFromData(TUIScreenBuffer buffer, int x, int y, int maxY, String nickname, PlayerShipData playerData) {
         if (y >= maxY) return;
         
@@ -117,6 +151,15 @@ public class VictorySmugglersStateTUIView implements StateTUIView {
         buffer.writeString(x, y++, "      🔌 Exposed Connectors: " + playerData.getExposedConnectors(), TUIRenderer.COLOR_WHITE);
     }
 
+    /**
+     * Renders the smugglers card from the game snapshot.
+     *
+     * @param buffer      the TUI screen buffer to render to
+     * @param cardStartX  the X coordinate to start rendering the card
+     * @param cardStartY  the Y coordinate to start rendering the card
+     * @param maxY        the maximum Y position for rendering
+     * @return the number of lines rendered for the card
+     */
     public int renderCardFromSnapshot(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY){
         AdventureCardData cardData = gameSnapshot.getSmugglersCard();
         if (cardData != null && "Smugglers".equals(cardData.getCardType())) {
@@ -141,6 +184,16 @@ public class VictorySmugglersStateTUIView implements StateTUIView {
         return 0;
     }
 
+    /**
+     * Renders the victory status message for the player during the Victory Smugglers phase.
+     *
+     * @param buffer   the TUI screen buffer to render to
+     * @param startX   the X coordinate to start rendering
+     * @param currentY the current Y position for rendering
+     * @param maxY     the maximum Y position for rendering
+     * @param player   the player for whom the status is rendered
+     * @return the updated Y position after rendering
+     */
     private int renderVictoryStatusMessage(TUIScreenBuffer buffer, int startX, int currentY, int maxY, Player player) {
         if (currentY >= maxY - 8) return currentY;
 
@@ -158,6 +211,16 @@ public class VictorySmugglersStateTUIView implements StateTUIView {
         return currentY + 1;
     }
 
+    /**
+     * Renders information about cargo collection for the player during the Victory Smugglers phase.
+     *
+     * @param buffer   the TUI screen buffer to render to
+     * @param startX   the X coordinate to start rendering
+     * @param currentY the current Y position for rendering
+     * @param maxY     the maximum Y position for rendering
+     * @param player   the player for whom the information is rendered
+     * @return the updated Y position after rendering
+     */
     private int renderCargoCollectionInfo(TUIScreenBuffer buffer, int startX, int currentY, int maxY, Player player) {
         if (currentY >= maxY - 15) return currentY;
 
@@ -179,6 +242,15 @@ public class VictorySmugglersStateTUIView implements StateTUIView {
         return currentY + 1;
     }
 
+    /**
+     * Renders the progress of cargo collection for the player.
+     *
+     * @param buffer   the TUI screen buffer to render to
+     * @param startX   the X coordinate to start rendering
+     * @param currentY the current Y position for rendering
+     * @param maxY     the maximum Y position for rendering
+     * @return the updated Y position after rendering
+     */
     private int renderCargoProgress(TUIScreenBuffer buffer, int startX, int currentY, int maxY) {
         if (currentY >= maxY - 8) return currentY;
 
@@ -209,6 +281,16 @@ public class VictorySmugglersStateTUIView implements StateTUIView {
         return currentY + 1;
     }
 
+    /**
+     * Renders information about the player's cargo holds.
+     *
+     * @param buffer   the TUI screen buffer to render to
+     * @param startX   the X coordinate to start rendering
+     * @param currentY the current Y position for rendering
+     * @param maxY     the maximum Y position for rendering
+     * @param player   the player whose cargo holds are being shown
+     * @return the updated Y position after rendering
+     */
     private int renderCargoHoldsInfo(TUIScreenBuffer buffer, int startX, int currentY, int maxY, Player player) {
         if (currentY >= maxY - 8) return currentY;
 
@@ -238,6 +320,15 @@ public class VictorySmugglersStateTUIView implements StateTUIView {
         return currentY + 1;
     }
 
+    /**
+     * Renders the rules for cargo collection during the Victory Smugglers phase.
+     *
+     * @param buffer   the TUI screen buffer to render to
+     * @param startX   the X coordinate to start rendering
+     * @param currentY the current Y position for rendering
+     * @param maxY     the maximum Y position for rendering
+     * @return the updated Y position after rendering
+     */
     private int renderCargoRules(TUIScreenBuffer buffer, int startX, int currentY, int maxY) {
         if (currentY >= maxY - 5) return currentY;
 
@@ -249,6 +340,15 @@ public class VictorySmugglersStateTUIView implements StateTUIView {
         return currentY + 1;
     }
 
+    /**
+     * Renders recent actions taken by players during the Victory Smugglers phase.
+     *
+     * @param buffer   the TUI screen buffer to render to
+     * @param startX   the X coordinate to start rendering
+     * @param currentY the current Y position for rendering
+     * @param maxY     the maximum Y position for rendering
+     * @return the updated Y position after rendering
+     */
     private int renderRecentActions(TUIScreenBuffer buffer, int startX, int currentY, int maxY) {
         if (currentY >= maxY - 4) return currentY;
 
@@ -280,6 +380,12 @@ public class VictorySmugglersStateTUIView implements StateTUIView {
         return currentY + 1;
     }
 
+    /**
+     * Formats the contents of a cargo hold for display.
+     *
+     * @param cargoHold the cargo hold to format
+     * @return the formatted contents as a string
+     */
     private String formatCargoHoldContents(CargoHold cargoHold) {
         if (cargoHold.getCargo().isEmpty()) {
             return "Empty";
@@ -293,6 +399,12 @@ public class VictorySmugglersStateTUIView implements StateTUIView {
                 .collect(Collectors.joining(", "));
     }
 
+    /**
+     * Returns the color name for a given Color object.
+     *
+     * @param color the Color object
+     * @return the color name as a string
+     */
     private String getColorName(Color color) {
         if (color.equals(Color.RED)) return "Red";
         if (color.equals(Color.GREEN)) return "Green";
@@ -301,6 +413,11 @@ public class VictorySmugglersStateTUIView implements StateTUIView {
         return "Unknown";
     }
 
+    /**
+     * Returns a string listing the available commands in the Victory Smugglers state.
+     *
+     * @return the available commands as a string
+     */
     public String renderAvailableCommands() {
         return """
                 add cargo <color> <row>           - Add smugglers' cargo to hold
@@ -310,6 +427,11 @@ public class VictorySmugglersStateTUIView implements StateTUIView {
                 """;
     }
 
+    /**
+     * Returns the title of the Victory Smugglers state for display in the TUI.
+     *
+     * @return the state title string
+     */
     @Override
     public String getStateTitle() {
         return "🏆 VICTORY SMUGGLERS 🏆";
