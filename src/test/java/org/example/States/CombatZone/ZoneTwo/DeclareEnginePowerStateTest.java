@@ -16,6 +16,7 @@ import static org.example.EnumerationType.ConnectionType.UNIVERSAL;
 import static org.junit.jupiter.api.Assertions.*;
 
 import org.example.Game;
+import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Player;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -375,12 +376,11 @@ class DeclareEnginePowerStateTest {
                     throw new RuntimeException("Test exception");
                 } catch (Exception e) {
                     System.err.println("SERVER: Error populating DeclareEnginePowerState snapshot: " + e.getMessage());
-                    e.printStackTrace();
                 }
             }
         };
 
-        org.example.Network.DTO.GameStateSnapshot snapshot = new org.example.Network.DTO.GameStateSnapshot();
+        GameStateSnapshot snapshot = new GameStateSnapshot();
         assertDoesNotThrow(() -> exceptionState.populateStateSnapshot(snapshot));
     }
 

@@ -54,7 +54,7 @@ public abstract class Component implements Serializable {
             case LEFT -> left;
             case RIGHT -> right;
             case BACK -> back;
-            default -> front; // This default case should ideally cover 'FRONT' explicitly
+            default -> front;
         };
     }
 

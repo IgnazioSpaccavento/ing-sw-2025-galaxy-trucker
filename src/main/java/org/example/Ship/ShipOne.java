@@ -25,7 +25,7 @@ import static org.example.EnumerationType.ConnectionType.UNIVERSAL;
 public class ShipOne extends Ship implements Serializable {
     public ShipOne(){
         super();
-        //Outside:
+        // Outside:
         setNotPlaceableInRange(0, 10, 0, 4);
         setNotPlaceableInRange(0, 4, 5, 11);
         setNotPlaceableInRange(5, 10, 10, 11);
@@ -35,6 +35,7 @@ public class ShipOne extends Ship implements Serializable {
         shipMatrix[6][9] = new NotPlaceble(SMOOTH,SMOOTH,SMOOTH,SMOOTH,-1);
         shipMatrix[9][7] = new NotPlaceble(SMOOTH,SMOOTH,SMOOTH,SMOOTH,-1);
 
+        // Inside:
         setEmptyInRange(7, 8, 5, 9);
         setEmptyInRow(6, new int[]{6, 7, 8});
         setEmptyInRow(9, new int[]{5, 6, 8, 9});

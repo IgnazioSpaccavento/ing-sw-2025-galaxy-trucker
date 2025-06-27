@@ -132,46 +132,38 @@ public class SetGame {
      * @throws ParseException if there's an error parsing the JSON content
      */
     private void loadAllComponents() throws IOException, ParseException {
-        // Load battery components
         batteryComponents = ComponentLoader.loadBatteryComponentsFromJson("tiles/battery_tiles.json");
         allComponents.addAll(batteryComponents);
 
-        // Load cargo hold components
         cargoHoldComponents = new ArrayList<>();
         cargoHoldComponents.addAll(ComponentLoader.loadCargoHoldComponentsFromJson("tiles/blue_storage_tiles.json"));
         cargoHoldComponents.addAll(ComponentLoader.loadCargoHoldComponentsFromJson("tiles/red_storage_tiles.json"));
         allComponents.addAll(cargoHoldComponents);
 
-        // Load vital support components
         vitalSupportComponents = new ArrayList<>();
         vitalSupportComponents.addAll(ComponentLoader.loadVitalSupportComponentsFromJson("tiles/brown_crew_tiles.json", new Color(139, 69, 19)));
         vitalSupportComponents.addAll(ComponentLoader.loadVitalSupportComponentsFromJson("tiles/purple_crew_tiles.json", new Color(128, 0, 128)));
         allComponents.addAll(vitalSupportComponents);
 
-        // Load cabin components
         cabineComponents = new ArrayList<>();
         cabineComponents.addAll(ComponentLoader.loadCabineComponentsFromJson("tiles/cabin_tiles.json"));
         allComponents.addAll(cabineComponents);
 
-        // Load cannon components
         List<?>[] cannonComponents = ComponentLoader.loadCannonComponentsFromJson("tiles/cannon_tiles.json");
         singleCannonComponents = (List<SingleCannon>) cannonComponents[0];
         doubleCannonComponents = (List<DoubleCannon>) cannonComponents[1];
         allComponents.addAll(singleCannonComponents);
         allComponents.addAll(doubleCannonComponents);
 
-        // Load engine components
         List<?>[] engineComponents = ComponentLoader.loadEngineComponentsFromJson("tiles/engine_tiles.json");
         singleEngineComponents = (List<SingleEngine>) engineComponents[0];
         doubleEngineComponents = (List<DoubleEngine>) engineComponents[1];
         allComponents.addAll(singleEngineComponents);
         allComponents.addAll(doubleEngineComponents);
 
-        // Load structural modules
         structuralModulesComponents = ComponentLoader.loadStructuralModulesComponentsFromJson("tiles/structural_tiles.json");
         allComponents.addAll(structuralModulesComponents);
 
-        // Load shields
         shieldComponents = ComponentLoader.loadShieldComponentsFromJson("tiles/shield_tiles.json");
         allComponents.addAll(shieldComponents);
     }
@@ -199,47 +191,36 @@ public class SetGame {
      * @throws ParseException if there's an error parsing the JSON content
      */
     private void loadAllCards() throws IOException, ParseException {
-        // Load AbandonedShip cards
         abandonedShipCards = CardLoader.loadAbandonedShipCardsFromJson("cards/abandonedShip.json");
         allCards.addAll(abandonedShipCards);
 
-        // Load AbandonedStation cards
         abandonedStationCards = CardLoader.loadAbandonedStationCardsFromJson("cards/abandonedStation.json");
         allCards.addAll(abandonedStationCards);
 
-        // Load CombatZone cards
         combatZoneCards = CardLoader.loadCombatZoneCardsFromJson("cards/combatZone.json");
         allCards.addAll(combatZoneCards);
 
-        // Load Epidemic cards
         epidemicCards = CardLoader.loadEpidemicCardsFromJson("cards/epidemic.json");
         allCards.addAll(epidemicCards);
 
-        // Load MeteorSwarm cards
         meteorSwarmCards = CardLoader.loadMeteorSwarmCardsFromJson("cards/meteorSwarm.json");
         allCards.addAll(meteorSwarmCards);
 
-        // Load OpenSpace cards
         openSpaceCards = CardLoader.loadOpenSpaceCardsFromJson("cards/openSpace.json");
         allCards.addAll(openSpaceCards);
 
-        // Load Pirates cards
         piratesCards = CardLoader.loadPiratesCardsFromJson("cards/pirates.json");
         allCards.addAll(piratesCards);
 
-        // Load Planets cards
         planetsCards = CardLoader.loadPlanetsCardsFromJson("cards/planets.json");
         allCards.addAll(planetsCards);
 
-        // Load Slavers cards
         slaversCards = CardLoader.loadSlaversCardsFromJson("cards/slavers.json");
         allCards.addAll(slaversCards);
 
-        // Load Smugglers cards
         smugglersCards = CardLoader.loadSmugglersCardsFromJson("cards/smugglers.json");
         allCards.addAll(smugglersCards);
 
-        // Load StarDust cards
         starDustCards = CardLoader.loadStarDustCardsFromJson("cards/stardust.json");
         allCards.addAll(starDustCards);
     }
@@ -259,7 +240,6 @@ public class SetGame {
     public void prepareDeckForLevel(Game game) {
         Stack<AdventureCard> gameDeck = new Stack<>();
 
-        // Split cards by level
         List<AdventureCard> level1Cards = new ArrayList<>();
         List<AdventureCard> level2Cards = new ArrayList<>();
 
@@ -271,8 +251,7 @@ public class SetGame {
             }
         }
 
-        // Shuffle the cards
-        //Collections.shuffle(level1Cards);
+        Collections.shuffle(level1Cards);
         Collections.shuffle(level2Cards);
 
         if (game.getLevel() == 1) {
@@ -291,7 +270,6 @@ public class SetGame {
             }
         }
 
-        // Set the deck in the game
         Stack<AdventureCard> currentDeck = game.getDeck();
         currentDeck.clear();
         currentDeck.addAll(gameDeck);
@@ -315,7 +293,6 @@ public class SetGame {
     public void createSmallDecks(Game game) {
         Stack<AdventureCard> deck = game.getDeck();
 
-        // Split cards by level
         List<AdventureCard> level1Cards = new ArrayList<>();
         List<AdventureCard> level2Cards = new ArrayList<>();
 
@@ -327,13 +304,11 @@ public class SetGame {
             }
         }
 
-        // Create 4 small decks
         List<List<AdventureCard>> smallDecks = new ArrayList<>();
 
         if(game.getLevel() == 1){
             for(int i = 0; i < 4; i++){
                 List<AdventureCard> smallDeck = new ArrayList<>();
-                // Add only level 1 card:
                 smallDeck.add(level1Cards.get(i * 2));
                 smallDeck.add(level1Cards.get(i * 2 + 1));
 
@@ -343,27 +318,19 @@ public class SetGame {
         else if(game.getLevel() == 2){
             for (int i = 0; i < 4; i++) {
                 List<AdventureCard> smallDeck = new ArrayList<>();
-                // Add 2 level 2 cards
                 smallDeck.add(level2Cards.get(i * 2));
                 smallDeck.add(level2Cards.get(i * 2 + 1));
-                // Add 1 level 1 card
                 smallDeck.add(level1Cards.get(i));
 
                 smallDecks.add(smallDeck);
             }
         }
 
-
-        // Set the small decks in the game
         game.setSmallDecks(smallDecks);
 
-        // Non rimuoviamo le carte dal mazzo principale
-
-        // Mescoliamo il mazzo principale
         List<AdventureCard> deckList = new ArrayList<>(deck);
         Collections.shuffle(deckList);
 
-        // Aggiorniamo il mazzo principale con le carte mischiate
         deck.clear();
         deck.addAll(deckList);
     }
@@ -377,15 +344,12 @@ public class SetGame {
      * @param game the game for which to prepare the components
      */
     public void shuffleAndPrepareComponents(Game game) {
-        // Create a copy of the list and shuffle it
         List<Component> shuffledComponents = new ArrayList<>(allComponents);
         Collections.shuffle(shuffledComponents);
 
-        // Convert to stack and set in game
         Stack<Component> componentStack = new Stack<>();
         componentStack.addAll(shuffledComponents);
 
-        // Set available components in game
         game.setAvailableComponents(componentStack);
     }
 
@@ -403,13 +367,10 @@ public class SetGame {
      * @param game the game instance to initialize
      */
     public void initializeGame(Game game) {
-        // Prepare deck based on level
         prepareDeckForLevel(game);
 
-        // Shuffle and prepare components
         shuffleAndPrepareComponents(game);
 
-        // Create small decks:
         createSmallDecks(game);
 
 

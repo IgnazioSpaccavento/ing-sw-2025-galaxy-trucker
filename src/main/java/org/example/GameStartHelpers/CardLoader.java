@@ -104,7 +104,6 @@ public class CardLoader {
             loadStarDustCardsFromJson("cards/stardust.json");
         } catch (IOException | ParseException e) {
             System.err.println("Failed to load card data on client side.");
-            e.printStackTrace();
         }
     }
 
@@ -148,7 +147,6 @@ public class CardLoader {
             AbandonedShip abandonedShip = new AbandonedShip(numAstronaut, credit, days, id, level);
             abandonedShipCards.add(abandonedShip);
 
-            // Store the image path and name-to-ID mapping for GUI rendering
             String imagePath = (String) cardObject.get("imagePath");
             String cardName = (String) cardObject.get("name");
             if (imagePath != null) {
@@ -200,10 +198,8 @@ public class CardLoader {
             int level = ((Long) cardObject.get("level")).intValue();
 
             AbandonedShip abandonedShip = new AbandonedShip(numAstronaut, credit, days, id, level);
-            // Imposta il riferimento al gioco quando la carta viene giocata con playCard(game)
             abandonedShipCards.add(abandonedShip);
 
-            // Store the image path and name-to-ID mapping for GUI rendering
             String imagePath = (String) cardObject.get("imagePath");
             String cardName = (String) cardObject.get("name");
             if (imagePath != null) {
@@ -250,27 +246,18 @@ public class CardLoader {
             int numAstronaut = ((Long) cardObject.get("numAstronaut")).intValue();
             int days = ((Long) cardObject.get("days")).intValue();
 
-            // Caricamento dell'array di cargo colors
             JSONArray cargosArray = (JSONArray) cardObject.get("cargo");
             List<Color> cargos = new ArrayList<>();
 
             for (Object cargoObj : cargosArray) {
                 String colorName = (String) cargoObj;
 
-                // Converti la stringa del colore in un oggetto Color
-                Color color = null;
-                switch (colorName) {
-                    case "RED":
-                        color = Color.RED;
-                        break;
-                    case "GREEN":
-                        color = Color.GREEN;
-                        break;
-                    case "YELLOW":
-                        color = Color.YELLOW;
-                        break;
-                    // Aggiungi altri colori se necessario
-                }
+                Color color = switch (colorName) {
+                    case "RED" -> Color.RED;
+                    case "GREEN" -> Color.GREEN;
+                    case "YELLOW" -> Color.YELLOW;
+                    default -> null;
+                };
 
                 if (color != null) {
                     cargos.add(color);
@@ -283,7 +270,6 @@ public class CardLoader {
             AbandonedStation abandonedStation = new AbandonedStation(numAstronaut, days, cargos, id, level);
             abandonedStationCards.add(abandonedStation);
 
-            // Store the image path and name-to-ID mapping for GUI rendering
             String imagePath = (String) cardObject.get("imagePath");
             String cardName = (String) cardObject.get("name");
             if (imagePath != null) {
@@ -330,27 +316,19 @@ public class CardLoader {
             int numAstronaut = ((Long) cardObject.get("numAstronaut")).intValue();
             int days = ((Long) cardObject.get("days")).intValue();
 
-            // Caricamento dell'array di cargo colors
             JSONArray cargosArray = (JSONArray) cardObject.get("cargo");
             List<Color> cargos = new ArrayList<>();
 
             for (Object cargoObj : cargosArray) {
                 String colorName = (String) cargoObj;
 
-                // Converti la stringa del colore in un oggetto Color
-                Color color = null;
-                switch (colorName) {
-                    case "RED":
-                        color = Color.RED;
-                        break;
-                    case "GREEN":
-                        color = Color.GREEN;
-                        break;
-                    case "YELLOW":
-                        color = Color.YELLOW;
-                        break;
-                    // Aggiungi altri colori se necessario
-                }
+                Color color = switch (colorName) {
+                    case "RED" -> Color.RED;
+                    case "GREEN" -> Color.GREEN;
+                    case "YELLOW" -> Color.YELLOW;
+                    case "BLUE" -> Color.BLUE;
+                    default -> null;
+                };
 
                 if (color != null) {
                     cargos.add(color);
@@ -361,10 +339,8 @@ public class CardLoader {
             int level = ((Long) cardObject.get("level")).intValue();
 
             AbandonedStation abandonedStation = new AbandonedStation(numAstronaut, days, cargos, id, level);
-            // Imposta il riferimento al gioco quando la carta viene giocata con playCard(game)
             abandonedStationCards.add(abandonedStation);
 
-            // Store the image path and name-to-ID mapping for GUI rendering
             String imagePath = (String) cardObject.get("imagePath");
             String cardName = (String) cardObject.get("name");
             if (imagePath != null) {
@@ -410,7 +386,6 @@ public class CardLoader {
             Epidemic epidemic = new Epidemic(id, level);
             epidemicCards.add(epidemic);
 
-            // Store the image path and name-to-ID mapping for GUI rendering
             String imagePath = (String) cardObject.get("imagePath");
             String cardName = (String) cardObject.get("name");
             if (imagePath != null) {
@@ -456,7 +431,6 @@ public class CardLoader {
             OpenSpace openSpace = new OpenSpace(id, level);
             openSpaceCards.add(openSpace);
 
-            // Store the image path and name-to-ID mapping for GUI rendering
             String imagePath = (String) cardObject.get("imagePath");
             String cardName = (String) cardObject.get("name");
             if (imagePath != null) {
@@ -505,7 +479,6 @@ public class CardLoader {
             int id = ((Long) cardObject.get("id")).intValue();
             int level = ((Long) cardObject.get("level")).intValue();
 
-            // Caricamento dell'array di meteore
             JSONArray meteorsArray = (JSONArray) cardObject.get("meteor");
             Deque<Meteor> meteors = new ArrayDeque<>();
 
@@ -515,7 +488,6 @@ public class CardLoader {
                 int direction = ((Long) meteorObject.get("direction")).intValue();
                 int dimension = ((Long) meteorObject.get("dimension")).intValue();
 
-                // Converti i valori numerici in enum
                 Direction dir = Direction.values()[direction];
                 Dimension dim = dimension == 0 ? Dimension.SMALL : Dimension.BIG;
 
@@ -526,7 +498,6 @@ public class CardLoader {
             MeteorSwarm meteorSwarm = new MeteorSwarm(meteors, id, level);
             meteorSwarmCards.add(meteorSwarm);
 
-            // Store the image path and name-to-ID mapping for GUI rendering
             String imagePath = (String) cardObject.get("imagePath");
             String cardName = (String) cardObject.get("name");
             if (imagePath != null) {
@@ -575,7 +546,6 @@ public class CardLoader {
             int level = ((Long) cardObject.get("level")).intValue();
             int days = ((Long) cardObject.get("days")).intValue();
 
-            // Caricamento dell'array di pianeti con cargo
             JSONArray planetsArray = (JSONArray) cardObject.get("planets");
             List<HashMap<Color, Integer>> cargoForPlanet = new ArrayList<>();
 
@@ -586,22 +556,13 @@ public class CardLoader {
                 for (Object cargoObj : planetCargos) {
                     String colorName = (String) cargoObj;
 
-                    Color color = null;
-                    switch (colorName) {
-                        case "RED":
-                            color = Color.RED;
-                            break;
-                        case "GREEN":
-                            color = Color.GREEN;
-                            break;
-                        case "YELLOW":
-                            color = Color.YELLOW;
-                            break;
-                        case "BLUE":
-                            color = Color.BLUE;
-                            break;
-                        // Aggiungi altri colori se necessario
-                    }
+                    Color color = switch (colorName) {
+                        case "RED" -> Color.RED;
+                        case "GREEN" -> Color.GREEN;
+                        case "YELLOW" -> Color.YELLOW;
+                        case "BLUE" -> Color.BLUE;
+                        default -> null;
+                    };
 
                     if (color != null) {
                         cargoCounts.put(color, cargoCounts.getOrDefault(color, 0) + 1);
@@ -614,7 +575,6 @@ public class CardLoader {
             Planets planets = new Planets(cargoForPlanet.size(), days, cargoForPlanet, id, level);
             planetsCards.add(planets);
 
-            // Store the image path and name-to-ID mapping for GUI rendering
             String imagePath = (String) cardObject.get("imagePath");
             String cardName = (String) cardObject.get("name");
             if (imagePath != null) {
@@ -669,7 +629,6 @@ public class CardLoader {
             int credit = ((Long) cardObject.get("credit")).intValue();
             int days = ((Long) cardObject.get("days")).intValue();
 
-            // Caricamento dell'array di cannon fire
             JSONArray cannonFireArray = (JSONArray) cardObject.get("cannonFire");
             List<CannonFire> cannonFires = new ArrayList<>();
 
@@ -679,7 +638,6 @@ public class CardLoader {
                 int direction = ((Long) fireObject.get("direction")).intValue();
                 int dimension = ((Long) fireObject.get("dimension")).intValue();
 
-                // Converti i valori numerici in enum
                 Direction dir = Direction.values()[direction];
                 Dimension dim = dimension == 0 ? Dimension.SMALL : Dimension.BIG;
 
@@ -690,7 +648,6 @@ public class CardLoader {
             Pirates pirates = new Pirates(cannonPower, credit, cannonFires, days, id, level);
             piratesCards.add(pirates);
 
-            // Store the image path and name-to-ID mapping for GUI rendering
             String imagePath = (String) cardObject.get("imagePath");
             String cardName = (String) cardObject.get("name");
             if (imagePath != null) {
@@ -745,7 +702,6 @@ public class CardLoader {
             Slavers slavers = new Slavers(astronauts, days, credit, cannonPower, id, level);
             slaversCards.add(slavers);
 
-            // Store the image path and name-to-ID mapping for GUI rendering
             String imagePath = (String) cardObject.get("imagePath");
             String cardName = (String) cardObject.get("name");
             if (imagePath != null) {
@@ -796,30 +752,19 @@ public class CardLoader {
             int days = ((Long) cardObject.get("days")).intValue();
             int cannonPower = ((Long) cardObject.get("cannonPower")).intValue();
 
-            // Caricamento dell'array di cargo colors
             JSONArray cargoArray = (JSONArray) cardObject.get("cargo");
             List<Color> cargo = new ArrayList<>();
 
             for (Object cargoObj : cargoArray) {
                 String colorName = (String) cargoObj;
 
-                // Converti la stringa del colore in un oggetto Color
-                Color color = null;
-                switch (colorName) {
-                    case "RED":
-                        color = Color.RED;
-                        break;
-                    case "GREEN":
-                        color = Color.GREEN;
-                        break;
-                    case "YELLOW":
-                        color = Color.YELLOW;
-                        break;
-                    case "BLUE":
-                        color = Color.BLUE;
-                        break;
-                    // Aggiungi altri colori se necessario
-                }
+                Color color = switch (colorName) {
+                    case "RED" -> Color.RED;
+                    case "GREEN" -> Color.GREEN;
+                    case "YELLOW" -> Color.YELLOW;
+                    case "BLUE" -> Color.BLUE;
+                    default -> null;
+                };
 
                 if (color != null) {
                     cargo.add(color);
@@ -829,7 +774,6 @@ public class CardLoader {
             Smugglers smugglers = new Smugglers(cargoLost, days, cargo, cannonPower, id, level);
             smugglersCards.add(smugglers);
 
-            // Store the image path and name-to-ID mapping for GUI rendering
             String imagePath = (String) cardObject.get("imagePath");
             String cardName = (String) cardObject.get("name");
             if (imagePath != null) {
@@ -875,7 +819,6 @@ public class CardLoader {
             StarDust starDust = new StarDust(id, level);
             starDustCards.add(starDust);
 
-            // Store the image path and name-to-ID mapping for GUI rendering
             String imagePath = (String) cardObject.get("imagePath");
             String cardName = (String) cardObject.get("name");
             if (imagePath != null) {
@@ -928,7 +871,6 @@ public class CardLoader {
             int id = ((Long) cardObject.get("id")).intValue();
             int level = ((Long) cardObject.get("level")).intValue();
 
-            // Parse Zone One
             JSONObject zoneOneObj = (JSONObject) cardObject.get("zoneOne");
             String zoneOneCauseStr = (String) zoneOneObj.get("cause");
             String zoneOneEffectStr = (String) zoneOneObj.get("effect");
@@ -937,7 +879,6 @@ public class CardLoader {
                 days = ((Long) zoneOneObj.get("days")).intValue();
             }
 
-            // Parse Zone Two
             JSONObject zoneTwoObj = (JSONObject) cardObject.get("zoneTwo");
             String zoneTwoCauseStr = (String) zoneTwoObj.get("cause");
             String zoneTwoEffectStr = (String) zoneTwoObj.get("effect");
@@ -946,12 +887,10 @@ public class CardLoader {
                 numZoneTwo = ((Long) zoneTwoObj.get("numZoneTwo")).intValue();
             }
 
-            // Parse Zone Three
             JSONObject zoneThreeObj = (JSONObject) cardObject.get("zoneThree");
             String zoneThreeCauseStr = (String) zoneThreeObj.get("cause");
             String zoneThreeEffectStr = (String) zoneThreeObj.get("effect");
 
-            // Convert strings to enum values
             CombatZone.Cause zoneOneCause = getCauseFromString(zoneOneCauseStr);
             CombatZone.Effect zoneOneEffect = getEffectFromString(zoneOneEffectStr);
             CombatZone.Cause zoneTwoCause = getCauseFromString(zoneTwoCauseStr);
@@ -959,7 +898,6 @@ public class CardLoader {
             CombatZone.Cause zoneThreeCause = getCauseFromString(zoneThreeCauseStr);
             CombatZone.Effect zoneThreeEffect = getEffectFromString(zoneThreeEffectStr);
 
-            // Parse cannon fires if present
             List<CannonFire> cannonFires = null;
             if (zoneThreeEffect == CombatZone.Effect.CANNONFIRE) {
                 cannonFires = new ArrayList<>();
@@ -972,7 +910,6 @@ public class CardLoader {
                         int direction = ((Long) fireObject.get("direction")).intValue();
                         int dimension = ((Long) fireObject.get("dimension")).intValue();
 
-                        // Convert numeric values to enums
                         Direction dir = Direction.values()[direction];
                         Dimension dim = dimension == 0 ? Dimension.SMALL : Dimension.BIG;
 
@@ -982,7 +919,6 @@ public class CardLoader {
                 }
             }
 
-            // Create the CombatZone card with the new constructor that supports days and numZoneTwo
             CombatZone combatZone = new CombatZone(id, level,
                     zoneOneCause, zoneOneEffect, days,
                     zoneTwoCause, zoneTwoEffect, numZoneTwo,
@@ -990,7 +926,6 @@ public class CardLoader {
                     cannonFires);
             combatZoneCards.add(combatZone);
 
-            // Store the image path and name-to-ID mapping for GUI rendering
             String imagePath = (String) cardObject.get("imagePath");
             String cardName = (String) cardObject.get("name");
             if (imagePath != null) {
@@ -1015,16 +950,12 @@ public class CardLoader {
      * @throws IllegalArgumentException if the string doesn't match any known cause
      */
     private static CombatZone.Cause getCauseFromString(String causeStr) {
-        switch (causeStr.toUpperCase()) {
-            case "ASTRONAUT":
-                return CombatZone.Cause.ASTRONAUT;
-            case "CANNON":
-                return CombatZone.Cause.CANNON;
-            case "ENGINE":
-                return CombatZone.Cause.ENGINE;
-            default:
-                throw new IllegalArgumentException("Unknown cause: " + causeStr);
-        }
+        return switch (causeStr.toUpperCase()) {
+            case "ASTRONAUT" -> CombatZone.Cause.ASTRONAUT;
+            case "CANNON" -> CombatZone.Cause.CANNON;
+            case "ENGINE" -> CombatZone.Cause.ENGINE;
+            default -> throw new IllegalArgumentException("Unknown cause: " + causeStr);
+        };
     }
 
     /**
@@ -1038,17 +969,12 @@ public class CardLoader {
      * @throws IllegalArgumentException if the string doesn't match any known effect
      */
     private static CombatZone.Effect getEffectFromString(String effectStr) {
-        switch (effectStr.toUpperCase()) {
-            case "DAY":
-                return CombatZone.Effect.DAY;
-            case "ASTRONAUT":
-                return CombatZone.Effect.ASTRONAUT;
-            case "CARGO":
-                return CombatZone.Effect.CARGO;
-            case "CANNONFIRE":
-                return CombatZone.Effect.CANNONFIRE;
-            default:
-                throw new IllegalArgumentException("Unknown effect: " + effectStr);
-        }
+        return switch (effectStr.toUpperCase()) {
+            case "DAY" -> CombatZone.Effect.DAY;
+            case "ASTRONAUT" -> CombatZone.Effect.ASTRONAUT;
+            case "CARGO" -> CombatZone.Effect.CARGO;
+            case "CANNONFIRE" -> CombatZone.Effect.CANNONFIRE;
+            default -> throw new IllegalArgumentException("Unknown effect: " + effectStr);
+        };
     }
 } 

@@ -3,7 +3,7 @@ package org.example.EnumerationType;
 public enum ConnectionType {
     FUNCTION("F"), SMOOTH("SM"), SINGLE("S"), DOUBLE("D"), UNIVERSAL("U");
 
-    private String value;
+    private final String value;
 
     ConnectionType(String value) {
         this.value = value;

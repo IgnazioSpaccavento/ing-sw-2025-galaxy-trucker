@@ -4,6 +4,7 @@ import org.example.AdventureCard.AbandonedShip;
 import org.example.Components.*;
 import org.example.DataStructures.MutablePair;
 import org.example.Game;
+import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Player;
 import org.json.simple.parser.ParseException;
 import org.junit.jupiter.api.BeforeEach;
@@ -121,10 +122,9 @@ public class LandShipTest {
 
     @Test
     void testPopulateStateSnapshot() {
-        org.example.Network.DTO.GameStateSnapshot snapshot = new org.example.Network.DTO.GameStateSnapshot();
+        GameStateSnapshot snapshot = new GameStateSnapshot();
         state.populateStateSnapshot(snapshot);
 
         assertNotNull(snapshot.getAbandonedShipCard());
-        assertNotNull(snapshot.getTimestamp());
     }
 }

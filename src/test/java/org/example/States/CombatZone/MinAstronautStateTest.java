@@ -5,6 +5,7 @@ import org.example.AdventureCard.ExternalAttack.CannonFire;
 import org.example.Components.*;
 import org.example.DataStructures.MutablePair;
 import org.example.Game;
+import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Player;
 import org.example.Ship.ShipOne;
 import org.junit.jupiter.api.BeforeEach;
@@ -15,7 +16,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static org.example.EnumerationType.ConnectionType.UNIVERSAL;
-import static org.example.EnumerationType.Direction.FRONT;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class MinAstronautStateTest {
@@ -29,16 +29,13 @@ public class MinAstronautStateTest {
         game = new Game();
         game.setLevel(1);
 
-        // Crea players
         player1 = new Player("Alice", Color.RED, 1);
         player2 = new Player("Bob", Color.BLUE, 1);
         player3 = new Player("Charlie", Color.GREEN, 1);
         player4 = new Player("Diana", Color.YELLOW, 1);
 
-        // Setup ships semplice - solo creiamo le navi senza astronauti per ora
         setupPlayerShips();
 
-        // Crea ranking
         List<MutablePair<Player, Integer>> ranking = new ArrayList<>();
         ranking.add(new MutablePair<>(player1, 0));
         ranking.add(new MutablePair<>(player2, 1));
@@ -46,23 +43,17 @@ public class MinAstronautStateTest {
         ranking.add(new MutablePair<>(player4, 3));
         game.setRanking(ranking);
 
-        // Prova ad aggiungere i players al game se il metodo esiste
         tryAddPlayersToGame();
 
-        // Crea card CombatZone con parametri fittizi per ora (scopriremo i valori corretti)
         card = createCombatZone();
 
-        // Imposta il game se possibile
         setCardGame(card, game);
 
-        // Crea state
         state = new MinAstronautState(game, card, "Zona Uno");
     }
 
     private void tryAddPlayersToGame() {
-        // Prova ad aggiungere i players al game se c'è un metodo per farlo
         try {
-            // Prova con metodi comuni che potrebbero esistere
             if (hasMethod(game.getClass(), "addPlayer")) {
                 game.getClass().getMethod("addPlayer", Player.class).invoke(game, player1);
                 game.getClass().getMethod("addPlayer", Player.class).invoke(game, player2);
@@ -73,46 +64,36 @@ public class MinAstronautStateTest {
                 game.getClass().getMethod("setPlayers", List.class).invoke(game, players);
             }
         } catch (Exception e) {
-            // Se non riesce, procede senza aggiungere i players
-            // Il test si adatterà di conseguenza
         }
     }
 
     private CombatZone createCombatZone() {
-        // Proviamo diversi approcci per creare la CombatZone
         try {
-            // Tentativo 1: Con enum values che potrebbero esistere
             List<CannonFire> cannonFires = new ArrayList<>();
 
-            // Prova a usare il primo valore degli enum
             CombatZone.Cause[] causes = CombatZone.Cause.values();
             CombatZone.Effect[] effects = CombatZone.Effect.values();
 
             if (causes.length > 0 && effects.length > 0) {
                 return new CombatZone(
-                        1, 1, // id, level
-                        causes[0], effects[0], 1, // zona uno
+                        1, 1,
+                        causes[0], effects[0], 1,
                         causes.length > 1 ? causes[1] : causes[0],
-                        effects.length > 1 ? effects[1] : effects[0], 2, // zona due
+                        effects.length > 1 ? effects[1] : effects[0], 2,
                         causes.length > 2 ? causes[2] : causes[0],
                         effects.length > 2 ? effects[2] : effects[0], cannonFires
                 );
             }
         } catch (Exception e) {
-            // Se fallisce, proviamo un approccio diverso
         }
 
-        // Tentativo 2: Creiamo una CombatZone valida usando reflection o mock
         try {
-            // Cerchiamo di creare una CombatZone funzionante
             List<CannonFire> cannonFires = new ArrayList<>();
 
-            // Prova con costruttore più semplice se esiste
             java.lang.reflect.Constructor<?>[] constructors = CombatZone.class.getDeclaredConstructors();
             for (java.lang.reflect.Constructor<?> constructor : constructors) {
                 try {
                     Object[] params = new Object[constructor.getParameterCount()];
-                    // Riempi con valori di default
                     Class<?>[] paramTypes = constructor.getParameterTypes();
                     for (int i = 0; i < paramTypes.length; i++) {
                         if (paramTypes[i] == int.class) {
@@ -128,38 +109,29 @@ public class MinAstronautStateTest {
                     }
                     return (CombatZone) constructor.newInstance(params);
                 } catch (Exception ignored) {
-                    // Prova il prossimo costruttore
                 }
             }
         } catch (Exception e) {
-            // Se tutto fallisce, creiamo un semplice oggetto mock
         }
 
-        // Fallback: crea un oggetto CombatZone molto semplice
         return createMinimalCombatZone();
     }
 
     private CombatZone createMinimalCombatZone() {
-        // Crea la CombatZone più semplice possibile
         try {
-            // Prova prima con i valori enum
             CombatZone.Cause[] causes = CombatZone.Cause.values();
             CombatZone.Effect[] effects = CombatZone.Effect.values();
             List<CannonFire> cannonFires = new ArrayList<>();
 
             if (causes.length > 0 && effects.length > 0) {
-                // Usa sempre il primo valore per tutti
                 return new CombatZone(1, 1,
                         causes[0], effects[0], 1,
                         causes[0], effects[0], 2,
                         causes[0], effects[0], cannonFires);
             }
         } catch (Exception e) {
-            // Se fallisce, usa reflection
         }
 
-        // Ultima risorsa: non dovrebbe mai arrivare qui, ma se succede,
-        // restituiamo null e gestiamo nei test
         throw new RuntimeException("Cannot create CombatZone - check enum values");
     }
 
@@ -167,17 +139,14 @@ public class MinAstronautStateTest {
         if (card == null) return;
 
         try {
-            // Prova ad usare un metodo pubblico se esiste
             if (hasMethod(card.getClass(), "setGame")) {
                 card.getClass().getMethod("setGame", Game.class).invoke(card, game);
             } else {
-                // Usa reflection per accedere al campo protetto
                 java.lang.reflect.Field gameField = card.getClass().getSuperclass().getDeclaredField("game");
                 gameField.setAccessible(true);
                 gameField.set(card, game);
             }
         } catch (Exception e) {
-            // Se fallisce, procediamo senza settare il game
         }
     }
 
@@ -191,13 +160,11 @@ public class MinAstronautStateTest {
     }
 
     private void setupPlayerShips() {
-        // Setup semplice senza astronauti per evitare errori
         player1.setShip(new ShipOne());
         player2.setShip(new ShipOne());
         player3.setShip(new ShipOne());
         player4.setShip(new ShipOne());
 
-        // Aggiungiamo solo componenti base senza astronauti
         Cabine cabin1 = new Cabine(UNIVERSAL, UNIVERSAL, UNIVERSAL, UNIVERSAL, 1, true);
         player1.getShip().putComponent(6, 6, cabin1);
 
@@ -217,7 +184,6 @@ public class MinAstronautStateTest {
             selectedPlayerField.setAccessible(true);
             return (Player) selectedPlayerField.get(state);
         } catch (Exception e) {
-            // Se non riesce ad accedere, restituisce il primo player come fallback
             return player1;
         }
     }
@@ -258,7 +224,6 @@ public class MinAstronautStateTest {
 
     @Test
     void testSelectedPlayerIsMinAstronaut() {
-        // Verifica che uno dei player sia selezionato
         Player selectedPlayer = getSelectedPlayer(state);
         assertNotNull(selectedPlayer);
         assertTrue(game.getRanking().stream().anyMatch(pair -> pair.getKey().equals(selectedPlayer)));
@@ -266,7 +231,6 @@ public class MinAstronautStateTest {
 
     @Test
     void testReadySuccessful() {
-        // Test primo player che diventa ready
         assertEquals(0, state.getReadyPlayers().size());
 
         state.ready(player1);
@@ -277,10 +241,8 @@ public class MinAstronautStateTest {
 
     @Test
     void testReadyAlreadyReady() {
-        // Player diventa ready
         state.ready(player1);
 
-        // Tenta di diventare ready di nuovo
         IllegalStateException e = assertThrows(IllegalStateException.class, () -> state.ready(player1));
         assertTrue(e.getMessage().contains("already ready"));
         assertTrue(e.getMessage().contains(player1.getNickname()));
@@ -288,7 +250,6 @@ public class MinAstronautStateTest {
 
     @Test
     void testMultiplePlayersReady() {
-        // Più players diventano ready
         state.ready(player1);
         state.ready(player2);
         state.ready(player3);
@@ -302,10 +263,8 @@ public class MinAstronautStateTest {
 
     @Test
     void testAllPlayersReadyZonaUno() {
-        // Setup per zona uno
         state = new MinAstronautState(game, card, "Zona Uno");
 
-        // Tutti i players diventano ready
         state.ready(player1);
         state.ready(player2);
         state.ready(player3);
@@ -316,10 +275,8 @@ public class MinAstronautStateTest {
 
     @Test
     void testAllPlayersReadyZonaDue() {
-        // Setup per zona due
         state = new MinAstronautState(game, card, "Zona Due");
 
-        // Tutti i players diventano ready
         state.ready(player1);
         state.ready(player2);
         state.ready(player3);
@@ -330,10 +287,8 @@ public class MinAstronautStateTest {
 
     @Test
     void testAllPlayersReadyZonaTre() {
-        // Setup per zona tre
         state = new MinAstronautState(game, card, "Zona Tre");
 
-        // Tutti i players diventano ready
         state.ready(player1);
         state.ready(player2);
         state.ready(player3);
@@ -344,25 +299,21 @@ public class MinAstronautStateTest {
 
     @Test
     void testGetReadyPlayersReturnsDefensiveCopy() {
-        // Aggiungi alcuni players ready
         state.ready(player1);
         state.ready(player2);
 
         List<Player> readyPlayers1 = state.getReadyPlayers();
         List<Player> readyPlayers2 = state.getReadyPlayers();
 
-        // Dovrebbero essere liste diverse (copia difensiva)
         assertNotSame(readyPlayers1, readyPlayers2);
         assertEquals(readyPlayers1.size(), readyPlayers2.size());
 
-        // Modificare una copia non dovrebbe influenzare l'altra
         readyPlayers1.clear();
         assertEquals(2, state.getReadyPlayers().size());
     }
 
     @Test
     void testPopulateStateSnapshot() {
-        // Aggiungi alcuni players ready
         state.ready(player1);
         state.ready(player2);
 
@@ -375,8 +326,6 @@ public class MinAstronautStateTest {
         assertNotNull(snapshot.getPlayerNames());
         assertNotNull(snapshot.getReadyPlayers());
 
-        // Il numero di player names dipende da come game.getPlayers() è implementato
-        // Potrebbe essere diverso dal ranking, quindi testiamo che sia almeno >= 0
         assertTrue(snapshot.getPlayerNames().size() >= 0);
         assertEquals(2, snapshot.getReadyPlayers().size());
         assertTrue(snapshot.getReadyPlayers().contains(player1.getNickname()));
@@ -385,8 +334,7 @@ public class MinAstronautStateTest {
 
     @Test
     void testPopulateStateSnapshotNoReadyPlayers() {
-        // Test con nessun player ready
-        org.example.Network.DTO.GameStateSnapshot snapshot = new org.example.Network.DTO.GameStateSnapshot();
+        GameStateSnapshot snapshot = new GameStateSnapshot();
         state.populateStateSnapshot(snapshot);
 
         assertEquals("MinAstronautState", snapshot.getStateName());
@@ -395,14 +343,12 @@ public class MinAstronautStateTest {
         assertNotNull(snapshot.getPlayerNames());
         assertNotNull(snapshot.getReadyPlayers());
 
-        // Verifica che le liste siano almeno inizializzate, indipendentemente dalla dimensione
         assertTrue(snapshot.getPlayerNames().size() >= 0);
         assertEquals(0, snapshot.getReadyPlayers().size());
     }
 
     @Test
     void testPopulateStateSnapshotAllPlayersReady() {
-        // Test con tutti i players ready
         state.ready(player1);
         state.ready(player2);
         state.ready(player3);
@@ -411,18 +357,14 @@ public class MinAstronautStateTest {
         org.example.Network.DTO.GameStateSnapshot snapshot = new org.example.Network.DTO.GameStateSnapshot();
         state.populateStateSnapshot(snapshot);
 
-        // Verifica che le liste siano popolate correttamente
         assertTrue(snapshot.getPlayerNames().size() >= 0);
         assertEquals(4, snapshot.getReadyPlayers().size());
 
-        // Verifica che tutti i players ready siano presenti
         assertTrue(snapshot.getReadyPlayers().contains(player1.getNickname()));
         assertTrue(snapshot.getReadyPlayers().contains(player2.getNickname()));
         assertTrue(snapshot.getReadyPlayers().contains(player3.getNickname()));
         assertTrue(snapshot.getReadyPlayers().contains(player4.getNickname()));
     }
-
-    // Test per tutti i metodi che devono lanciare IllegalStateException
 
     @Test
     void testActivateThrowsIllegalStateException() {
@@ -608,11 +550,8 @@ public class MinAstronautStateTest {
         assertEquals("Wrong State", e.getMessage());
     }
 
-    // Test per scenari edge case
-
     @Test
     void testReadyWithSinglePlayer() {
-        // Crea game con un solo player
         Game singlePlayerGame = new Game();
         singlePlayerGame.setLevel(1);
 
@@ -628,7 +567,6 @@ public class MinAstronautStateTest {
 
         MinAstronautState singleState = new MinAstronautState(singlePlayerGame, singleCard, "Zona Uno");
 
-        // Il singolo player diventa ready
         singleState.ready(singlePlayer);
 
         assertEquals(1, singleState.getReadyPlayers().size());
@@ -637,7 +575,6 @@ public class MinAstronautStateTest {
 
     @Test
     void testZoneTypePersistence() {
-        // Test che il zoneType sia mantenuto correttamente attraverso reflection
         assertEquals("Zona Uno", getZoneType(state));
 
         MinAstronautState zonaDue = new MinAstronautState(game, card, "Zona Due");
@@ -649,27 +586,23 @@ public class MinAstronautStateTest {
 
     @Test
     void testSelectedPlayerConsistency() {
-        // Il selectedPlayer dovrebbe essere consistente
         MinAstronautState state1 = new MinAstronautState(game, card, "Zona Uno");
         MinAstronautState state2 = new MinAstronautState(game, card, "Zona Due");
 
         Player selected1 = getSelectedPlayer(state1);
         Player selected2 = getSelectedPlayer(state2);
 
-        // Entrambi dovrebbero restituire un player valido
         assertNotNull(selected1);
         assertNotNull(selected2);
     }
 
     @Test
     void testCardPlayerAssignment() {
-        // Test che il player selezionato venga assegnato alla card (se possibile)
         MinAstronautState testState = new MinAstronautState(game, card, "Zona Uno");
 
         Player selectedPlayer = getSelectedPlayer(testState);
         assertNotNull(selectedPlayer);
 
-        // Se la card ha metodi getter, verifica l'assegnazione
         if (card != null && hasMethod(card.getClass(), "getPlayerOne")) {
             try {
                 Object playerOne = card.getClass().getMethod("getPlayerOne").invoke(card);
@@ -677,14 +610,12 @@ public class MinAstronautStateTest {
                     assertEquals(selectedPlayer.getNickname(), ((Player) playerOne).getNickname());
                 }
             } catch (Exception e) {
-                // Se il metodo non esiste o fallisce, il test passa comunque
             }
         }
     }
 
     @Test
     void testStateInitialization() {
-        // Test che lo stato sia inizializzato correttamente
         assertNotNull(state);
         assertNotNull(state.getReadyPlayers());
         assertEquals(0, state.getReadyPlayers().size());
@@ -693,7 +624,6 @@ public class MinAstronautStateTest {
 
     @Test
     void testReadyPlayerOrder() {
-        // Test che i players vengano aggiunti nell'ordine corretto
         state.ready(player3);
         state.ready(player1);
         state.ready(player4);
@@ -707,7 +637,6 @@ public class MinAstronautStateTest {
 
     @Test
     void testMultipleStateInstances() {
-        // Test che multiple istanze non interferiscano tra loro
         MinAstronautState state1 = new MinAstronautState(game, card, "Zona Uno");
         MinAstronautState state2 = new MinAstronautState(game, card, "Zona Due");
 
@@ -724,11 +653,9 @@ public class MinAstronautStateTest {
 
     @Test
     void testCardCreationResilience() {
-        // Test che la creazione della card sia resiliente
         CombatZone testCard = createCombatZone();
         assertNotNull(testCard);
 
-        // Test che funzioni con la card creata
         MinAstronautState testState = new MinAstronautState(game, testCard, "Test Zone");
         assertNotNull(testState);
         assertEquals("Min Astronaut Selection", testState.stateToString());
@@ -736,18 +663,13 @@ public class MinAstronautStateTest {
 
     @Test
     void testErrorHandlingInConstruction() {
-        // Test gestione errori durante la costruzione
         try {
-            // Se la creazione della card fallisce, il test dovrebbe gestirlo gracefully
             CombatZone testCard = createCombatZone();
             MinAstronautState testState = new MinAstronautState(game, testCard, "Error Test");
 
-            // Se arriviamo qui, tutto è andato bene
             assertNotNull(testState);
             assertEquals(0, testState.getReadyPlayers().size());
         } catch (RuntimeException e) {
-            // Se non riusciamo a creare la CombatZone, skippiamo questo test
-            // Questo può succedere se gli enum non hanno i valori che ci aspettiamo
             assertTrue(e.getMessage().contains("Cannot create CombatZone"));
         }
     }

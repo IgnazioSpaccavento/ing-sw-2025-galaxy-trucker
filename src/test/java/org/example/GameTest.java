@@ -23,7 +23,6 @@ public class GameTest {
     private Player player1;
     private Player player2;
 
-
     @BeforeEach
     void setUp() {
         game = new Game();
@@ -204,5 +203,4 @@ public class GameTest {
                 3^ place : Giuseppe with 0 points
                 """, game.endGame());
     }
-
 }

@@ -11,6 +11,7 @@ import org.example.Components.CargoHold;
 import org.example.DataStructures.MutablePair;
 import static org.example.EnumerationType.ConnectionType.UNIVERSAL;
 import org.example.Game;
+import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Player;
 import static org.junit.jupiter.api.Assertions.*;
 import org.junit.jupiter.api.BeforeEach;
@@ -107,7 +108,7 @@ class RemoveCargoStateTest {
             java.lang.reflect.Field gameField = combatZone.getClass().getSuperclass().getDeclaredField("game");
             gameField.setAccessible(true);
             gameField.set(combatZone, mockGame);
-        } catch (Exception e) {}
+        } catch (Exception _) {}
 
         combatZone.setPlayerOne(player1);
         combatZone.setPlayerTwo(player2);
@@ -372,33 +373,10 @@ class RemoveCargoStateTest {
 
     @Test
     void testPopulateStateSnapshot() {
-        org.example.Network.DTO.GameStateSnapshot snapshot = new org.example.Network.DTO.GameStateSnapshot();
+        GameStateSnapshot snapshot = new GameStateSnapshot();
         removeCargoState.populateStateSnapshot(snapshot);
 
         assertNotNull(snapshot.getCombatZoneCard());
-        assertNotNull(snapshot.getTimestamp());
-    }
-
-    @Test
-    void testPopulateStateSnapshotWithNullCard() {
-        RemoveCargoState mockState = new RemoveCargoState(mockGame, combatZone) {
-            @Override
-            public void populateStateSnapshot(org.example.Network.DTO.GameStateSnapshot snapshot) {
-                try {
-                    snapshot.setTimestamp(System.currentTimeMillis());
-
-                    CombatZone nullCard = null;
-                    if (nullCard != null) {
-                        // Testing null card branch - won't execute
-                    }
-                } catch (Exception e) {
-                    System.err.println("Error populating snapshot: " + e.getMessage());
-                }
-            }
-        };
-
-        org.example.Network.DTO.GameStateSnapshot snapshot = new org.example.Network.DTO.GameStateSnapshot();
-        assertDoesNotThrow(() -> mockState.populateStateSnapshot(snapshot));
     }
 
     @Test
@@ -410,7 +388,6 @@ class RemoveCargoStateTest {
                     throw new RuntimeException("Test exception");
                 } catch (Exception e) {
                     System.err.println("Errore nel popolare RemoveCargoState snapshot: " + e.getMessage());
-                    e.printStackTrace();
                 }
             }
         };

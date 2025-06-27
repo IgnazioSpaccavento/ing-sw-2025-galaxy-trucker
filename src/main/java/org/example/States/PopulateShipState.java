@@ -32,13 +32,11 @@ public class PopulateShipState extends GameState {
     private final Map<String, Boolean> playerHasBrownAlien = new HashMap<>();
     private final Map<String, Boolean> playerHasPurpleAlien = new HashMap<>();
     
-    // Mappa per tracciare i cambiamenti pendenti delle cabine
     private final Map<String, Map<Point, CabineData>> pendingCabinChanges = new HashMap<>();
 
     public PopulateShipState(Game game){
         super(game);
         System.out.println("[SERVER] PopulateShipState constructor called - creating new PopulateShipState");
-        // Inizializza lo stato degli alieni per tutti i giocatori
         for (Player player : game.getConnectedPlayersList()) {
             initializePlayerAlienState(player);
         }
@@ -53,7 +51,6 @@ public class PopulateShipState extends GameState {
         boolean hasBrown = false;
         boolean hasPurple = false;
         
-        // Conta gli alieni esistenti nella nave del giocatore
         List<MutablePair<Component, Point>> cabins = player.getShip().getComponentType(Cabine.class);
         for (MutablePair<Component, Point> pair : cabins) {
             Cabine cabin = (Cabine) pair.getKey();
@@ -71,7 +68,6 @@ public class PopulateShipState extends GameState {
 
     @Override
     public void chooseCabine(Player player, Cabine cabin) {
-        // Trova la posizione della cabina
         List<MutablePair<Component, Point>> cabins = player.getShip().getComponentType(Cabine.class);
         Point cabinPosition = null;
         for(MutablePair<Component, Point> pair : cabins){
@@ -86,13 +82,10 @@ public class PopulateShipState extends GameState {
         int x = cabinPosition.x;
         int y = cabinPosition.y;
 
-        System.out.println("SERVER DEBUG: chooseCabine called for player " + player.getNickname() + " at (" + x + "," + y + ")");
-
         if ((!hasBrownVitalSupport(player, x, y) && !hasPurpleVitalSupport(player, x, y)) || cabin.getIsCentral()) {
             throw new IllegalArgumentException("You can't change the astronauts in this cabin");
         }
 
-        // Salva lo stato prima del cambiamento per il messaggio
         int astronautsBefore = cabin.getNumAstronauts();
         boolean hadBrownAlienBefore = cabin.hasBrownAlien();
         boolean hadPurpleAlienBefore = cabin.hasPurpleAlien();
@@ -101,26 +94,18 @@ public class PopulateShipState extends GameState {
         boolean currentHasBrown = playerHasBrownAlien.getOrDefault(playerName, false);
         boolean currentHasPurple = playerHasPurpleAlien.getOrDefault(playerName, false);
         
-        // Crea un preview del cambiamento e lo salva nei cambiamenti pendenti
         CabineData previewCabin = createCabinPreview(cabin, x, y, player, currentHasBrown, currentHasPurple);
         
-        // Salva il preview nei cambiamenti pendenti PRIMA di applicare l'azione
         if (!pendingCabinChanges.containsKey(playerName)) {
             pendingCabinChanges.put(playerName, new HashMap<>());
         }
         pendingCabinChanges.get(playerName).put(new Point(x, y), previewCabin);
         
-        // Forza un aggiornamento dello snapshot per mostrare i cambiamenti pendenti
         game.forceSnapshotUpdate(player.getNickname(), "chooseCabinePending");
-        
-        System.out.println("SERVER DEBUG: Pending changes for " + playerName + ": " + 
-            (pendingCabinChanges.get(playerName) != null ? pendingCabinChanges.get(playerName).size() : 0));
 
         game.processPlayerAction(player.getNickname(), "chooseCabine", () -> {
             try {
-                System.out.println("SERVER DEBUG: Action started for " + playerName);
                 if (cabin.getNumAstronauts() > 1){
-                    System.out.println("SERVER DEBUG: Cabin has more than 1 astronaut");
                     if(hasBrownVitalSupport(player, x, y) && !currentHasBrown) {
                         cabin.addAlien(Color.BLACK);
                         playerHasBrownAlien.put(playerName, true);
@@ -128,7 +113,6 @@ public class PopulateShipState extends GameState {
                         cabin.addAlien(Color.PINK);
                         playerHasPurpleAlien.put(playerName, true);
                     } else {
-                        // Se non può aggiungere alieni, mostra un messaggio di errore
                         if (hasBrownVitalSupport(player, x, y) && currentHasBrown) {
                             throw new IllegalArgumentException("You already have a Brown alien in your ship. Maximum one alien per color allowed.");
                         } else if (hasPurpleVitalSupport(player, x, y) && currentHasPurple) {
@@ -155,20 +139,16 @@ public class PopulateShipState extends GameState {
 
                 System.out.println("SERVER:  -a" + cabin.getNumAstronauts() + "    -b" + cabin.hasBrownAlien() + "    -p" + cabin.hasPurpleAlien());
 
-                // Crea un messaggio dettagliato del cambiamento
                 String changeMessage = createCabinChangeMessage(player.getNickname(), x, y, astronautsBefore, hadBrownAlienBefore, hadPurpleAlienBefore, cabin);
                 game.fireTuiMessage(changeMessage);
-                
-                // Aggiungi il cambiamento alla lista locale con timestamp
+
                 String timestampedMessage = new java.text.SimpleDateFormat("HH:mm:ss").format(new java.util.Date()) + " - " + changeMessage;
                 recentCabinChanges.add(timestampedMessage);
-                // Mantieni solo gli ultimi 10 cambiamenti
                 if (recentCabinChanges.size() > 10) {
-                    recentCabinChanges.remove(0);
+                    recentCabinChanges.removeFirst();
                 }
-                
+
             } catch (Exception e) {
-                // In caso di errore, NON rimuovere i pendingCabinChanges qui
                 throw e;
             }
 
@@ -184,21 +164,18 @@ public class PopulateShipState extends GameState {
         message.append(playerName).append(" modified cabin at (").append(x).append(",").append(y).append("): ");
         
         if (astronautsBefore > 1) {
-            // Cambio da astronauti a alieno
             if (cabin.hasBrownAlien()) {
                 message.append("👥").append(astronautsBefore).append(" astronauts → 👽 Brown alien");
             } else if (cabin.hasPurpleAlien()) {
                 message.append("👥").append(astronautsBefore).append(" astronauts → 👽 Purple alien");
             }
         }else if (cabin.getNumAstronauts() > 1) {
-            // Cambio da alieno a astronauti
             if (hadBrownAlienBefore) {
                 message.append("👽 Brown alien → 👥").append(cabin.getNumAstronauts()).append(" astronauts");
             } else if (hadPurpleAlienBefore) {
                 message.append("👽 Purple alien → 👥").append(cabin.getNumAstronauts()).append(" astronauts");
             }
         } else {
-            // Cambio tra tipi di alieni
             if (hadBrownAlienBefore && cabin.hasPurpleAlien()) {
                 message.append("👽 Brown alien → 👽 Purple alien");
             } else if (hadPurpleAlienBefore && cabin.hasBrownAlien()) {
@@ -213,34 +190,27 @@ public class PopulateShipState extends GameState {
      * Crea un preview del cambiamento della cabina senza applicarlo
      */
     private CabineData createCabinPreview(Cabine cabin, int x, int y, Player player, boolean currentHasBrown, boolean currentHasPurple) {
-        // Crea una copia dei dati attuali della cabina
         boolean isCentral = cabin.getIsCentral();
         int numAstronauts = cabin.getNumAstronauts();
         boolean hasBrownAlien = cabin.hasBrownAlien();
         boolean hasPurpleAlien = cabin.hasPurpleAlien();
         
-        // Applica la logica del cambiamento al preview
         if (numAstronauts > 1) {
             if (hasBrownVitalSupport(player, x, y) && !currentHasBrown) {
-                // Cambio da astronauti a Brown alien
                 numAstronauts = 1;
                 hasBrownAlien = true;
                 hasPurpleAlien = false;
             } else if (hasPurpleVitalSupport(player, x, y) && !currentHasPurple) {
-                // Cambio da astronauti a Purple alien
                 numAstronauts = 1;
                 hasBrownAlien = false;
                 hasPurpleAlien = true;
             }
-            // Se non può aggiungere alieni, rimane invariata
         } else {
             if (hasBrownAlien && hasPurpleVitalSupport(player, x, y) && !currentHasPurple) {
-                // Cambio da Brown a Purple alien
                 numAstronauts = 1;
                 hasBrownAlien = false;
                 hasPurpleAlien = true;
             } else {
-                // Cambio da alieno a astronauti
                 numAstronauts = 2;
                 hasBrownAlien = false;
                 hasPurpleAlien = false;
@@ -258,13 +228,9 @@ public class PopulateShipState extends GameState {
             VitalSupport vitalSupport = (VitalSupport) pair.getKey();
             if (vitalSupport.getAlienColor().equals(java.awt.Color.BLACK)) {
                 Point pos = pair.getValue();
-                // Sopra
                 if (pos.x == x - 1 && pos.y == y && areConnectionsCompatible(player.getShip(), pos.x, pos.y, x, y)) return true;
-                // Sotto
                 if (pos.x == x + 1 && pos.y == y && areConnectionsCompatible(player.getShip(), pos.x, pos.y, x, y)) return true;
-                // Sinistra
                 if (pos.x == x && pos.y == y - 1 && areConnectionsCompatible(player.getShip(), pos.x, pos.y, x, y)) return true;
-                // Destra
                 if (pos.x == x && pos.y == y + 1 && areConnectionsCompatible(player.getShip(), pos.x, pos.y, x, y)) return true;
             }
         }
@@ -277,32 +243,26 @@ public class PopulateShipState extends GameState {
             VitalSupport vitalSupport = (VitalSupport) pair.getKey();
             if (vitalSupport.getAlienColor().equals(java.awt.Color.PINK)) {
                 Point pos = pair.getValue();
-                // Sopra
                 if (pos.x == x - 1 && pos.y == y && areConnectionsCompatible(player.getShip(), pos.x, pos.y, x, y)) return true;
-                // Sotto
                 if (pos.x == x + 1 && pos.y == y && areConnectionsCompatible(player.getShip(), pos.x, pos.y, x, y)) return true;
-                // Sinistra
                 if (pos.x == x && pos.y == y - 1 && areConnectionsCompatible(player.getShip(), pos.x, pos.y, x, y)) return true;
-                // Destra
                 if (pos.x == x && pos.y == y + 1 && areConnectionsCompatible(player.getShip(), pos.x, pos.y, x, y)) return true;
             }
         }
         return false;
     }
 
-    // Controlla la compatibilità delle connessioni tra due componenti adiacenti
     private boolean areConnectionsCompatible(Ship ship, int x1, int y1, int x2, int y2) {
         Component c1 = ship.getComponent(x1, y1);
         Component c2 = ship.getComponent(x2, y2);
         if (c1 == null || c2 == null) return false;
-        // Determina la direzione relativa
-        if (x1 == x2 - 1 && y1 == y2) { // c1 sopra c2
+        if (x1 == x2 - 1 && y1 == y2) {
             return c1.getBack().checkCompatibility(c2.getFront());
-        } else if (x1 == x2 + 1 && y1 == y2) { // c1 sotto c2
+        } else if (x1 == x2 + 1 && y1 == y2) {
             return c1.getFront().checkCompatibility(c2.getBack());
-        } else if (x1 == x2 && y1 == y2 - 1) { // c1 a sinistra di c2
+        } else if (x1 == x2 && y1 == y2 - 1) {
             return c1.getRight().checkCompatibility(c2.getLeft());
-        } else if (x1 == x2 && y1 == y2 + 1) { // c1 a destra di c2
+        } else if (x1 == x2 && y1 == y2 + 1) {
             return c1.getLeft().checkCompatibility(c2.getRight());
         }
         return false;
@@ -315,7 +275,6 @@ public class PopulateShipState extends GameState {
         }
         game.processPlayerAction(player.getNickname(), "ready", () -> {
             playersReady.add(player);
-            // Rimuovi tutti i pendingCabinChanges di questo giocatore quando preme ready
             pendingCabinChanges.remove(player.getNickname());
             game.fireTuiMessage(player.getNickname() + " is ready! (" + playersReady.size() + "/" + game.getNumPlayers() + ")");
         });
@@ -324,7 +283,6 @@ public class PopulateShipState extends GameState {
 
         if (playersReady.size() == game.getNumPlayers()) {
             try{
-                // Pulisci i cambiamenti pendenti quando si passa al prossimo stato
                 pendingCabinChanges.clear();
                 game.fireTuiMessage("All players ready! Transitioning to Draw Card State...");
                 game.setNewGameState(new DrawCardState(game));
@@ -409,10 +367,8 @@ public class PopulateShipState extends GameState {
             populateSnapshot.setPlayerCabins(playerCabinsData);
             populateSnapshot.setPlayerVitalSupports(playerVitalSupportsData);
             
-            // Aggiungi i cambiamenti recenti delle cabine
             populateSnapshot.setRecentCabinChanges(new ArrayList<>(recentCabinChanges));
             
-            // Aggiungi i cambiamenti pendenti
             Map<String, List<CabineData>> pendingChanges = new HashMap<>();
             for (Map.Entry<String, Map<Point, CabineData>> entry : pendingCabinChanges.entrySet()) {
                 String playerName = entry.getKey();
@@ -423,7 +379,6 @@ public class PopulateShipState extends GameState {
 
             snapshot.setPopulateShipStateSnapshot(populateSnapshot);
             
-            // Aggiungo i dati di tutti i giocatori per la vista TUI
             Map<String, PlayerShipData> allPlayersData = new HashMap<>();
             for (Player player : game.getPlayers()) {
                 PlayerShipData playerData = convertPlayerToShipData(player);
@@ -434,7 +389,6 @@ public class PopulateShipState extends GameState {
             System.out.println("SERVER: PopulateShipState snapshot populated");
         } catch (Exception e) {
             System.err.println("Errore nel popolare PopulateShipStateSnapshot: " + e.getMessage());
-            e.printStackTrace();
         }
     }
 

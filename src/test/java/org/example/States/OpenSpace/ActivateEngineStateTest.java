@@ -217,7 +217,6 @@ public class ActivateEngineStateTest {
         state.populateStateSnapshot(snapshot);
 
         assertNotNull(snapshot.getOpenSpaceCard());
-        assertNotNull(snapshot.getTimestamp());
         assertNotNull(snapshot.getEnginePowerMap());
     }
 

@@ -337,7 +337,6 @@ class ChooseAstronautStateTest {
                     throw new RuntimeException("Test exception");
                 } catch (Exception e) {
                     System.err.println("Error populating ChooseAstronautState snapshot: " + e.getMessage());
-                    e.printStackTrace();
                 }
             }
         };

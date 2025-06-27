@@ -504,7 +504,6 @@ public class DefendBigMeteorTest {
         assertEquals("Throw the dices first", e1.getMessage());
     }
 
-    // READY:
     @Test
     void testReadyAllPlayers() {
         Deque<Meteor> meteors = new LinkedList<>();
@@ -530,7 +529,6 @@ public class DefendBigMeteorTest {
         state.ready(player1);
     }
 
-    // ACTIVATE
     @Test
     void activateExceptionThrowFirst(){
         state = new DefendBigMeteor(game, FRONT, card);
@@ -541,6 +539,7 @@ public class DefendBigMeteorTest {
         IllegalStateException e1 = assertThrows(IllegalStateException.class, ()->state.activate(player1, battery));
         assertEquals("Throw the dices first", e1.getMessage());
     }
+
     @Test
     void activateExceptionNotYourTime(){
         state = new DefendBigMeteor(game, FRONT, card);
@@ -552,6 +551,7 @@ public class DefendBigMeteorTest {
         IllegalStateException e1 = assertThrows(IllegalStateException.class, ()->state.activate(player1, battery));
         assertEquals("Not your time to choose", e1.getMessage());
     }
+
     @Test
     void activateExceptionBattery(){
         state = new DefendBigMeteor(game, FRONT, card);
@@ -577,7 +577,6 @@ public class DefendBigMeteorTest {
         assertEquals("You have to choose a part of the ship now!", e1.getMessage());
     }
 
-    // PopulateStateSnapshot
     @Test
     void testPopulateStateSnapshotError() {
         GameStateSnapshot snapshot = new GameStateSnapshot();

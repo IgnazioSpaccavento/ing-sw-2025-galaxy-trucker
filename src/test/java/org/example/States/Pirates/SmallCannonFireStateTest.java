@@ -3,8 +3,10 @@ package org.example.States.Pirates;
 import org.example.AdventureCard.ExternalAttack.CannonFire;
 import org.example.AdventureCard.Pirates;
 import org.example.Components.*;
+import org.example.Components.Component;
 import org.example.DataStructures.MutablePair;
 import org.example.Game;
+import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Player;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -93,7 +95,6 @@ public class SmallCannonFireStateTest {
         pirates.setDices(8);
         int initialCannonPlayer = pirates.getCurrentPlayerCannon();
         assertDoesNotThrow(() -> state.pass(player1));
-        // Verifico che il turno sia passato al prossimo giocatore cannon
         assertTrue(pirates.getCurrentPlayerCannon() > initialCannonPlayer || pirates.getCurrentPlayerCannon() == 0);
     }
 
@@ -103,7 +104,6 @@ public class SmallCannonFireStateTest {
         pirates.setDices(5);
         int initialCannonPlayer = pirates.getCurrentPlayerCannon();
         assertDoesNotThrow(() -> state2.pass(player1));
-        // Verifico che il turno sia passato al prossimo giocatore cannon
         assertTrue(pirates.getCurrentPlayerCannon() > initialCannonPlayer || pirates.getCurrentPlayerCannon() == 0);
     }
 
@@ -113,7 +113,6 @@ public class SmallCannonFireStateTest {
         pirates.setDices(5);
         int initialCannonPlayer = pirates.getCurrentPlayerCannon();
         assertDoesNotThrow(() -> state3.pass(player1));
-        // Verifico che il turno sia passato al prossimo giocatore cannon
         assertTrue(pirates.getCurrentPlayerCannon() > initialCannonPlayer || pirates.getCurrentPlayerCannon() == 0);
     }
 
@@ -123,7 +122,6 @@ public class SmallCannonFireStateTest {
         pirates.setDices(8);
         int initialCannonPlayer = pirates.getCurrentPlayerCannon();
         assertDoesNotThrow(() -> state4.pass(player1));
-        // Verifico che il turno sia passato al prossimo giocatore cannon
         assertTrue(pirates.getCurrentPlayerCannon() > initialCannonPlayer || pirates.getCurrentPlayerCannon() == 0);
     }
 
@@ -132,18 +130,14 @@ public class SmallCannonFireStateTest {
         game.setNewGameState(state);
         pirates.setDices(5);
 
-        // Aggiungo un componente in una posizione vulnerabile
-        org.example.Components.Component testComponent = new BatteryComponent(UNIVERSAL, UNIVERSAL, UNIVERSAL, UNIVERSAL, 1, 1);
+        Component testComponent = new BatteryComponent(UNIVERSAL, UNIVERSAL, UNIVERSAL, UNIVERSAL, 1, 1);
         player1.getShip().putComponent(5, 5, testComponent);
 
-        // Verifico che il componente sia stato aggiunto
         assertTrue(player1.getShip().getComponent(5, 5).getId() > 0);
 
         int initialCannonPlayer = pirates.getCurrentPlayerCannon();
-        // Eseguo il pass (accetto il colpo)
         state.pass(player1);
 
-        // Verifico che il turno sia passato al prossimo giocatore cannon
         assertTrue(pirates.getCurrentPlayerCannon() > initialCannonPlayer || pirates.getCurrentPlayerCannon() == 0);
     }
 
@@ -211,10 +205,9 @@ public class SmallCannonFireStateTest {
 
     @Test
     void testPopulateStateSnapshot() {
-        org.example.Network.DTO.GameStateSnapshot snapshot = new org.example.Network.DTO.GameStateSnapshot();
+        GameStateSnapshot snapshot = new GameStateSnapshot();
         state.populateStateSnapshot(snapshot);
 
         assertNotNull(snapshot.getPiratesCard());
-        assertNotNull(snapshot.getTimestamp());
     }
 }

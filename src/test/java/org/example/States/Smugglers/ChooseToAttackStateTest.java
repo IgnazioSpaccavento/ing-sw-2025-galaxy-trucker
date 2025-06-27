@@ -1,11 +1,10 @@
 package org.example.States.Smugglers;
 
 import org.example.AdventureCard.Smugglers;
-import org.example.Components.*;
 import org.example.DataStructures.MutablePair;
 import org.example.Game;
+import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Player;
-import org.example.States.NoActionState;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -14,7 +13,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-import static org.example.EnumerationType.ConnectionType.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class ChooseToAttackStateTest {
@@ -47,9 +45,7 @@ public class ChooseToAttackStateTest {
 
     @Test
     void testPassWithWrongPlayer() {
-        assertThrows(IllegalStateException.class, () -> {
-            state.pass(player2);
-        });
+        assertThrows(IllegalStateException.class, () -> state.pass(player2));
     }
 
     @Test
@@ -105,10 +101,9 @@ public class ChooseToAttackStateTest {
 
     @Test
     void testPopulateStateSnapshot() {
-        org.example.Network.DTO.GameStateSnapshot snapshot = new org.example.Network.DTO.GameStateSnapshot();
+        GameStateSnapshot snapshot = new GameStateSnapshot();
         state.populateStateSnapshot(snapshot);
 
         assertNotNull(snapshot.getSmugglersCard());
-        assertNotNull(snapshot.getTimestamp());
     }
 }

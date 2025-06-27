@@ -144,7 +144,6 @@ public class Pirates extends AdventureCard {
         specificData.put("credit", this.credit);
         specificData.put("lostDays", this.lostDays);
 
-        // Converte la lista di CannonFire in una rappresentazione serializzabile
         List<Map<String, Object>> fireData = new ArrayList<>();
         for (CannonFire fire : this.fire) {
             Map<String, Object> fireMap = new HashMap<>();

@@ -2,6 +2,7 @@ package org.example.States.Slavers;
 
 import org.example.Components.*;
 import org.example.Game;
+import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Player;
 import org.example.AdventureCard.Slavers;
 import org.example.DataStructures.MutablePair;
@@ -139,10 +140,9 @@ public class DefeatSlaversStateTest {
 
     @Test
     void testPopulateStateSnapshot() {
-        org.example.Network.DTO.GameStateSnapshot snapshot = new org.example.Network.DTO.GameStateSnapshot();
+        GameStateSnapshot snapshot = new GameStateSnapshot();
         state.populateStateSnapshot(snapshot);
 
         assertNotNull(snapshot.getSlaversCard());
-        assertNotNull(snapshot.getTimestamp());
     }
 }

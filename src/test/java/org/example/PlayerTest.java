@@ -2,13 +2,11 @@ package org.example;
 
 import org.example.Ship.Ship;
 import org.example.Ship.ShipOne;
-import org.example.Ship.ShipTwo;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 import java.awt.*;
-import java.beans.Transient;
 
 public class PlayerTest {
     Player p1, p2, p3;
@@ -89,14 +87,14 @@ public class PlayerTest {
     @Test
     void equalsReturnsTrueWhenSameReference() {
         Player player = new Player("Luca", Color.BLUE, 1);
-        assertTrue(player.equals(player));
+        assertEquals(player, player);
     }
 
     @Test
     void equalsReturnsFalseWhenDifferentReference() {
         Player player = new Player("Luca", Color.BLUE, 1);
         Player other = new Player("Battiato", Color.RED, 1);
-        assertFalse(player.equals(other));
+        assertNotEquals(player, other);
     }
 
     @Test

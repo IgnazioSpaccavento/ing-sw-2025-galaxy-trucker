@@ -31,7 +31,7 @@ class ShipTwoTest {
         ship.putComponent(8, 9, singleCannon);
         ship.putComponent(8, 8, doubleCannon);
 
-        java.util.List<MutablePair<Component, Point>> listSingleCannons = ship.getComponentType(SingleCannon.class);
+        List<MutablePair<Component, Point>> listSingleCannons = ship.getComponentType(SingleCannon.class);
         List<MutablePair<Component, Point>> listDoubleCannons = ship.getComponentType(DoubleCannon.class);
 
         MutablePair<Component, Point> expectedSingle = new MutablePair<>(singleCannon, new Point(8, 9));

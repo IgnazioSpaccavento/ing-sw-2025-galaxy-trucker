@@ -2,7 +2,6 @@ package org.example;
 
 import org.example.AdventureCard.AdventureCard;
 import org.example.Components.*;
-import org.example.DataStructures.MutablePair;
 import org.example.Network.DTO.GameStateSnapshot;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -15,7 +14,6 @@ import java.util.Map;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class GameControllerTest {
-
     private GameController controller;
     private MockGameState state;
     private Player player;

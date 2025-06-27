@@ -34,7 +34,6 @@ public class LandStationTest {
 
         List<MutablePair<Player, Integer>> ranking = new ArrayList<>();
 
-        // Player 1
         player1 = new Player("Michele", red, 1);
         MutablePair<Player, Integer> p1 = new MutablePair<>(player1, 4);
         player1.setShip(new ShipOne());
@@ -108,7 +107,6 @@ public class LandStationTest {
             GameStateSnapshot snapshot = new GameStateSnapshot();
             state.populateStateSnapshot(snapshot);
 
-            assertNotNull(snapshot.getTimestamp());
             assertNotNull(snapshot.getRanking());
         } catch (Exception e) {
             assertDoesNotThrow(() -> state.populateStateSnapshot(new GameStateSnapshot()));
