@@ -12,7 +12,21 @@ import org.example.View.GUI.GUIVirtualView;
 import org.example.View.TUI.TUIController;
 import org.example.View.ViewController;
 
+/**
+ * The ClientFactory class provides methods to create either RMI or TCP clients for connecting
+ * to a server. It supports two modes of operation: a GUI-based mode and a text-based mode.
+ * These methods manage client initialization and server connection.
+ */
 public class ClientFactory {
+    /**
+     * Creates and initializes a Remote Method Invocation (RMI) client for interacting with a server.
+     * The client can be launched with either a graphical user interface (GUI) or a text-based user interface (TUI).
+     *
+     * @param useGUI a boolean flag indicating whether to use a GUI. If true, the client is initialized with
+     *               a graphical user interface; otherwise, a text-based interface is used.
+     * @throws Exception if an error occurs during the initialization of the client or if the required server
+     *                   components are not accessible.
+     */
     public static void createRMIClient(boolean useGUI) throws Exception {
         if (useGUI) {
             Thread guiThread = new Thread(() -> {
@@ -72,6 +86,17 @@ public class ClientFactory {
         }
     }
 
+    /**
+     * Creates and initializes a TCP client for interacting with a server.
+     * The client can be launched with either a graphical user interface (GUI)
+     * or a text-based user interface (TUI).
+     *
+     * @param useGUI a boolean flag indicating whether to use a GUI.
+     *               If true, the client is initialized with a graphical user interface;
+     *               otherwise, a text-based interface is used.
+     * @throws Exception if an error occurs during the initialization of the client
+     *                   or if the required server components are not accessible.
+     */
     public static void createTCPClient(boolean useGUI) throws Exception {
         if (useGUI) {
             Thread guiThread = new Thread(() -> {

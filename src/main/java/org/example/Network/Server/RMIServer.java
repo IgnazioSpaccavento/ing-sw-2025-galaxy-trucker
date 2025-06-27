@@ -21,6 +21,7 @@ import org.example.Components.Component;
 import org.example.Game;
 import org.example.Main.ServerManager;
 import org.example.Network.Client.VirtualView;
+import org.example.Network.DTO.Component.CabineData;
 import org.example.Network.DTO.Component.ComponentData;
 import org.example.Network.DTO.Component.ComponentDataFactory;
 import org.example.Network.DTO.GameStateSnapshot;
@@ -370,7 +371,7 @@ public class RMIServer implements VirtualServer {
         return shipData;
     }
 
-    public static ComponentData[][] convertShipGrid(org.example.Components.Component[][] shipMatrix) {
+    public static ComponentData[][] convertShipGrid(Component[][] shipMatrix) {
         if (shipMatrix == null) return new ComponentData[12][12];
         ComponentData[][] grid = new ComponentData[12][12];
         int maxRows = Math.min(12, shipMatrix.length);
@@ -383,7 +384,7 @@ public class RMIServer implements VirtualServer {
                             ComponentData convertedComponent = convertComponentToData(shipMatrix[i][j]);
                             if (convertedComponent != null) {
                                 
-                                if (convertedComponent instanceof org.example.Network.DTO.Component.CabineData cabineData) {
+                                if (convertedComponent instanceof CabineData cabineData) {
                                     cabineData.setX(i);
                                     cabineData.setY(j);
                                 }
@@ -399,7 +400,7 @@ public class RMIServer implements VirtualServer {
         return grid;
     }
 
-    public static ComponentData convertComponentToData(org.example.Components.Component component) {
+    public static ComponentData convertComponentToData(Component component) {
         if (component == null) {
             return null;
         }
