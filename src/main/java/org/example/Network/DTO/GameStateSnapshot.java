@@ -758,7 +758,6 @@ public class GameStateSnapshot implements Serializable {
 
     private List<String> finalRankings;
     private List<Integer> finalScores;
-    private List<String> beautifulShipPlayers;
 
     public List<String> getFinalRankings() { return finalRankings; }
     public void setFinalRankings(List<String> finalRankings) { this.finalRankings = finalRankings != null ? finalRankings : new ArrayList<>(); }
