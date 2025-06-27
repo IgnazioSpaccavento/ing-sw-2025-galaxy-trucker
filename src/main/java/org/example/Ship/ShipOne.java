@@ -25,6 +25,7 @@ public class ShipOne extends Ship implements Serializable {
      */
     public ShipOne(){
         super();
+
         // Outside:
         setNotPlaceableInRange(0, 10, 0, 4);
         setNotPlaceableInRange(0, 4, 5, 11);
