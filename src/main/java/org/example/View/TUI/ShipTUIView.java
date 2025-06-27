@@ -1,6 +1,7 @@
 package org.example.View.TUI;
 
-import java.awt.*;
+import java.awt.Color;
+import java.awt.Point;
 import java.beans.PropertyChangeListener;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -8,8 +9,12 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-import org.example.Components.*;
+import org.example.Components.BatteryComponent;
+import org.example.Components.Cabine;
+import org.example.Components.CargoHold;
 import org.example.Components.Component;
+import org.example.Components.Shield;
+import org.example.Components.VitalSupport;
 import org.example.Network.DTO.Component.CabineData;
 import org.example.Player;
 import org.example.Ship.Ship;

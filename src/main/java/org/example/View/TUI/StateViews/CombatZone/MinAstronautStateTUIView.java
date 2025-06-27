@@ -5,6 +5,7 @@ import java.util.List;
 import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Player;
 import org.example.View.TUI.AdventureCardViews.CombatZoneTUIView;
+import org.example.View.TUI.CircularGameBoardTUIView;
 import org.example.View.TUI.ShipTUIView;
 import org.example.View.TUI.StateViews.StateTUIView;
 import org.example.View.TUI.TUIRenderer;
@@ -29,7 +30,8 @@ public class MinAstronautStateTUIView implements StateTUIView {
             return;
         }
 
-    
+        int maxY = startY + maxHeight - 5;
+
         int leftColumnStart = 2;
         int leftColumnWidth = 35;
         int centerColumnStart = leftColumnStart + leftColumnWidth + 4;
@@ -47,6 +49,9 @@ public class MinAstronautStateTUIView implements StateTUIView {
         
     
         renderCard(buffer, rightColumnStart, currentY, rightColumnWidth, maxHeight - currentY - 5);
+
+        CircularGameBoardTUIView.renderGameBoard(buffer, gameSnapshot, buffer.getWidth(), maxY);
+        CircularGameBoardTUIView.renderColorLegend(buffer, gameSnapshot, buffer.getWidth(), maxY);
     }
     
     private void renderShip(TUIScreenBuffer buffer, Player player, int startX, int startY, int width) {
@@ -79,6 +84,7 @@ public class MinAstronautStateTUIView implements StateTUIView {
                 if (currentY > startY + 30) break;
             }
         }
+
     }
     
     private void renderCentralContent(TUIScreenBuffer buffer, int startX, int startY, int width) {

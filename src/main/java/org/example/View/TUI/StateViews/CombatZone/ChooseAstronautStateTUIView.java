@@ -13,6 +13,7 @@ import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Network.DTO.PlayerShipData;
 import org.example.Player;
 import org.example.View.TUI.AdventureCardViews.CombatZoneTUIView;
+import org.example.View.TUI.CircularGameBoardTUIView;
 import org.example.View.TUI.ShipTUIView;
 import org.example.View.TUI.StateViews.StateTUIView;
 import org.example.View.TUI.TUIRenderer;
@@ -117,6 +118,9 @@ public class ChooseAstronautStateTUIView implements StateTUIView {
                 buffer.writeString(cardCol, cardY++, line, TUIRenderer.COLOR_WHITE);
             }
         }
+        
+        CircularGameBoardTUIView.renderGameBoard(buffer, gameSnapshot, buffer.getWidth(), maxY);
+        CircularGameBoardTUIView.renderColorLegend(buffer, gameSnapshot, buffer.getWidth(), maxY);
     }
 
     private String getAstronautSelectionStatusMessage(Player player) {
