@@ -10,6 +10,8 @@ import org.example.Network.DTO.PlayerShipData;
 import org.example.Network.Server.VirtualServer;
 import org.example.Player;
 import org.example.Ship.Ship;
+import org.example.States.NoActionState;
+import org.example.States.ShipBuildingState;
 import org.example.View.TUI.TUIController;
 import org.example.View.TUI.TUIRenderer;
 import org.example.View.ViewController;
@@ -180,9 +182,9 @@ public class SnapshotSynchronizer {
     private GameState createMockState(String stateName, Game localGame) {
         try {
             return switch (stateName) {
-                case "No Action" -> new org.example.States.NoActionState(localGame);
-                case "Ship Building" -> new org.example.States.ShipBuildingState(localGame);
-                default -> new org.example.States.NoActionState(localGame) {
+                case "No Action" -> new NoActionState(localGame);
+                case "Ship Building" -> new ShipBuildingState(localGame);
+                default -> new NoActionState(localGame) {
                     @Override
                     public String stateToString() {
                         return stateName;
@@ -190,7 +192,7 @@ public class SnapshotSynchronizer {
                 };
             };
         } catch (Exception e) {
-            return new org.example.States.NoActionState(localGame);
+            return new NoActionState(localGame);
         }
     }
 

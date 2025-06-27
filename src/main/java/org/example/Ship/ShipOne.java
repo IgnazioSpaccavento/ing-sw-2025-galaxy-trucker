@@ -1,23 +1,10 @@
 package org.example.Ship;
 
-import java.awt.Color;
 import java.io.Serializable;
 
-import org.example.Components.BatteryComponent;
 import org.example.Components.Cabine;
-import org.example.Components.CargoHold;
-import org.example.Components.Component;
-import org.example.Components.DoubleCannon;
-import org.example.Components.DoubleEngine;
 import org.example.Components.Empty;
 import org.example.Components.NotPlaceble;
-import org.example.Components.SingleCannon;
-import org.example.Components.SingleEngine;
-import org.example.Components.StructuralModules;
-import org.example.Components.VitalSupport;
-import static org.example.EnumerationType.ConnectionType.DOUBLE;
-import static org.example.EnumerationType.ConnectionType.FUNCTION;
-import static org.example.EnumerationType.ConnectionType.SINGLE;
 import static org.example.EnumerationType.ConnectionType.SMOOTH;
 import static org.example.EnumerationType.ConnectionType.UNIVERSAL;
 

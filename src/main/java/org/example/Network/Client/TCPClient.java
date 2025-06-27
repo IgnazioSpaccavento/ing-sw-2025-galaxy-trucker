@@ -472,7 +472,7 @@ public class TCPClient {
                 } else {
                     if (localGame.getCurrState() == null) {
                         try {
-                            org.example.GameState defaultState = new NoActionState(localGame);
+                            GameState defaultState = new NoActionState(localGame);
                             localGame.forceUpdateGameState(defaultState);
                         } catch (Exception e) {
                             log("Error setting default state: " + e.getMessage());

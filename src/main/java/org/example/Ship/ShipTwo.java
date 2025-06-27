@@ -1,10 +1,9 @@
 package org.example.Ship;
 
-import java.awt.*;
+
 import java.io.Serializable;
 
 import org.example.Components.*;
-import org.example.Components.Component;
 
 import static org.example.EnumerationType.ConnectionType.*;
 
