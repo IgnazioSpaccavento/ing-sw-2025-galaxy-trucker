@@ -40,7 +40,7 @@ public class ShipBuildingStateTest {
         player = new Player("Giacomo", Color.RED, 1);
         player2 = new Player("Paolo", Color.BLUE, 1);
 
-        // Aggiungi i giocatori alla lista dei giocatori connessi PRIMA di creare il ranking
+        
         game.setNewPlayer(player);
         game.setNewPlayer(player2);
 
@@ -59,7 +59,7 @@ public class ShipBuildingStateTest {
         player3 = new Player("Michele", Color.RED, 2);
         player4 = new Player("Piero", Color.BLUE, 2);
 
-        // Aggiungi i giocatori alla lista dei giocatori connessi PRIMA di creare il ranking
+        
         game2.setNewPlayer(player3);
         game2.setNewPlayer(player4);
 
@@ -71,7 +71,7 @@ public class ShipBuildingStateTest {
         game2.setNewGameState(state2);
     }
 
-    // ========== TEST BASE ==========
+    
 
     @Test
     void testStateToString() {
@@ -91,7 +91,7 @@ public class ShipBuildingStateTest {
         assertDoesNotThrow(() -> state2.cleanup());
     }
 
-    // ========== TEST TIMER ==========
+    
 
     @Test
     void testTimerMethods() {
@@ -116,7 +116,7 @@ public class ShipBuildingStateTest {
         assertFalse(state2.getThirdTimerFinished());
     }
 
-    // ========== TEST COMPONENTI ==========
+    
 
     @Test
     void testTakeComponentSuccess() {
@@ -144,10 +144,10 @@ public class ShipBuildingStateTest {
     @Test
     void testPutComponentInvalidPosition() {
         state.takeComponent(player);
-        assertThrows(NullPointerException.class, () -> state.putComponent(player, 3, 5)); // x <= 4
-        assertThrows(NullPointerException.class, () -> state.putComponent(player, 11, 5)); // x >= 10
-        assertThrows(NullPointerException.class, () -> state.putComponent(player, 5, 2)); // y <= 3
-        assertThrows(NullPointerException.class, () -> state.putComponent(player, 5, 12)); // y >= 11
+        assertThrows(NullPointerException.class, () -> state.putComponent(player, 3, 5)); 
+        assertThrows(NullPointerException.class, () -> state.putComponent(player, 11, 5)); 
+        assertThrows(NullPointerException.class, () -> state.putComponent(player, 5, 2)); 
+        assertThrows(NullPointerException.class, () -> state.putComponent(player, 5, 12)); 
     }
 
     @Test
@@ -240,7 +240,7 @@ public class ShipBuildingStateTest {
         assertThrows(IllegalStateException.class, () -> state.leaveComponent(player));
     }
 
-    // ========== TEST DECK ==========
+    
 
     @Test
     void testPickDeckIllegalArgument() {
@@ -264,7 +264,7 @@ public class ShipBuildingStateTest {
         assertDoesNotThrow(() -> state.leaveDeck(player));
     }
 
-    // ========== TEST READY/FINISH SHIP ==========
+    
 
     @Test
     void testReadyLevel1Success() {
@@ -354,7 +354,7 @@ public class ShipBuildingStateTest {
         assertEquals(1, ranking.get(3).getValue());
     }
 
-    // ========== TEST UNCOVERED COMPONENTS ==========
+    
 
     @Test
     void testTakeUncoveredComponentSuccess() {
@@ -384,7 +384,7 @@ public class ShipBuildingStateTest {
         assertThrows(IllegalStateException.class, () -> state.takeUncoveredComponent(player2, 0));
     }
 
-    // ========== TEST CHECK METHODS ==========
+    
 
     @Test
     void testCheckPutableFalse() {
@@ -414,7 +414,7 @@ public class ShipBuildingStateTest {
         assertFalse(state.inFrontOfCannonEngine(player, 5, 5));
     }
 
-    // ========== TEST SHIP ERROR MANAGEMENT ==========
+    
 
     @Test
     void testManageShipErrorLevel1ThrowsException() {
@@ -438,7 +438,7 @@ public class ShipBuildingStateTest {
         assertDoesNotThrow(() -> state2.manageShipError(player3));
     }
 
-    // ========== TEST SEMPLICI SENZA REFLECTION ==========
+    
 
     @Test
     void testViewShipAndHideEnemyShip() {
@@ -497,23 +497,23 @@ public class ShipBuildingStateTest {
         assertTrue(state2.getThirdTimerFinished());
     }
 
-    // ========== TEST AGGIUNTIVI SEMPLICI ==========
+    
 
     @Test
     void testChoosePartShipWithPlayerNotChoosing() {
-        // Il giocatore non è in modalità scelta
+        
         assertThrows(IllegalStateException.class, () -> state.choosePartShip(player, 0));
     }
 
     @Test
     void testRemoveComponentLevel2ThrowsException() {
-        // Nel livello 2, removeComponent non è disponibile
+        
         assertThrows(IllegalStateException.class, () -> state2.removeComponent(player3, 5, 5));
     }
 
     @Test
     void testRemoveComponentWithPlayerNotInRemoveMoment() {
-        // Il giocatore non è in modalità rimozione
+        
         assertThrows(IllegalStateException.class, () -> state.removeComponent(player, 5, 5));
     }
 
@@ -525,49 +525,49 @@ public class ShipBuildingStateTest {
 
     @Test
     void testRemoveComponentWithInvalidPosition() {
-        // Posizione invalida
+        
         assertThrows(IllegalStateException.class, () -> state.removeComponent(player, 3, 5));
     }
 
     @Test
     void testRemoveComponentWithEmptyPosition() {
-        // Posizione vuota
+        
         assertThrows(IllegalStateException.class, () -> state.removeComponent(player, 5, 5));
     }
 
     @Test
     void testChoosePartShipWithInvalidChoice() {
-        // Scelta invalida
+        
         assertThrows(IllegalStateException.class, () -> state.choosePartShip(player, 1));
     }
 
-    // ========== TEST PER MIGLIORARE LA COVERAGE ==========
+    
 
-//    @Test
-//    void testChoosePartShipWithPlayerChoosing() {
-//        Component incompatibleComponent = new SingleEngine(FUNCTION, SMOOTH, SMOOTH, SMOOTH, 999);
-//        player3.getShip().putComponent(5, 5, incompatibleComponent);
-//        state2.manageShipError(player3);
-//        assertFalse(state2.getPlayerChooseShipPart().getOrDefault(player3.getNickname(), false));
-//        assertDoesNotThrow(() -> state2.choosePartShip(player3, 0));
-//    }
+
+
+
+
+
+
+
+
 
     @Test
     void testReadyWithShipError() {
-        // Testa ready quando la nave ha errori
+        
         Component incompatibleComponent = new SingleEngine(FUNCTION, SMOOTH, SMOOTH, SMOOTH, 999);
         player.getShip().putComponent(5, 5, incompatibleComponent);
 
         state.ready(player);
         state.ready(player2);
 
-        // Dovrebbe passare al prossimo stato anche con errori
+        
         assertEquals("DrawCardState", game.getCurrState().getClass().getSimpleName());
     }
 
     @Test
     void testCheckCompatibilityWithValidComponent() {
-        // Testa checkCompatibility con un componente valido
+        
         Component component = new SingleEngine(SMOOTH, SMOOTH, SMOOTH, SMOOTH, 100);
         player.getShip().putComponent(5, 5, component);
 
@@ -576,19 +576,19 @@ public class ShipBuildingStateTest {
 
     @Test
     void testCheckCompatibilityWithNullComponent() {
-        // Testa checkCompatibility con componente null
+        
         assertTrue(state.checkCompatibility(player, 5, 5));
     }
 
     @Test
     void testIsTookComponentConnectedToAdjacentWithNoComponent() {
-        // Testa isTookComponentConnectedToAdjacent senza componente in mano
+        
         assertFalse(state.isTookComponentConnectedToAdjacent(player, 5, 5));
     }
 
     @Test
     void testIsTookComponentConnectedToAdjacentWithInvalidPosition() {
-        // Testa isTookComponentConnectedToAdjacent con posizione non vuota
+        
         Component component = new SingleEngine(SMOOTH, SMOOTH, SMOOTH, SMOOTH, 100);
         player.getShip().putComponent(5, 5, component);
         state.takeComponent(player);
@@ -598,7 +598,7 @@ public class ShipBuildingStateTest {
 
     @Test
     void testInFrontOfCannonEngineWithNoFunctionConnections() {
-        // Testa inFrontOfCannonEngine senza connessioni FUNCTION
+        
         Component smoothComponent = new SingleEngine(SMOOTH, SMOOTH, SMOOTH, SMOOTH, 100);
         player.getShip().putComponent(5, 4, smoothComponent);
 
@@ -607,7 +607,7 @@ public class ShipBuildingStateTest {
 
     @Test
     void testTakeUncoveredComponentWithValidIndex() {
-        // Testa takeUncoveredComponent con indice valido
+        
         state.takeComponent(player);
         state.leaveComponent(player);
 
@@ -617,17 +617,17 @@ public class ShipBuildingStateTest {
 
     @Test
     void testRemoveComponentWithValidComponent() {
-        // Testa removeComponent con componente valido
+        
         Component component = new SingleEngine(SMOOTH, SMOOTH, SMOOTH, SMOOTH, 100);
         player.getShip().putComponent(5, 5, component);
 
-        // Non possiamo testare direttamente perché richiede modalità rimozione
+        
         assertThrows(IllegalStateException.class, () -> state.removeComponent(player, 5, 5));
     }
 
     @Test
     void testPopulateStateSnapshotComplete() {
-        // Testa populateStateSnapshot completo
+        
         GameStateSnapshot snapshot = new GameStateSnapshot();
         state.populateStateSnapshot(snapshot);
 
@@ -641,14 +641,14 @@ public class ShipBuildingStateTest {
 
     @Test
     void testGetPlayerChooseShipPart() {
-        // Testa il getter per playerChooseShipPart
+        
         assertNotNull(state2.getPlayerChooseShipPart());
         assertTrue(state2.getPlayerChooseShipPart().isEmpty());
     }
 
     @Test
     void testCleanupWithShutdown() {
-        // Testa cleanup quando lo scheduler è già shutdown
+        
         state2.cleanup();
         assertDoesNotThrow(() -> state2.cleanup());
     }

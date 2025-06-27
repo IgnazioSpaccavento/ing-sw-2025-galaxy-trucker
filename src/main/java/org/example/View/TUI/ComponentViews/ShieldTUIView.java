@@ -6,9 +6,7 @@ import org.example.EnumerationType.Direction;
 import org.example.Network.DTO.Component.ComponentData;
 import org.example.Network.DTO.Component.ShieldData;
 
-/**
- * Vista TUI per il componente Shield
- */
+
 public class ShieldTUIView extends ComponentTUIView {
     
     @Override

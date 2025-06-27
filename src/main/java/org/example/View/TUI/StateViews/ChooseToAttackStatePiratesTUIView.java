@@ -1,9 +1,7 @@
 package org.example.View.TUI.StateViews;
 
-import java.util.ArrayList;
 import java.util.Map;
 
-import org.example.AdventureCard.Pirates;
 import org.example.Network.DTO.AdventureCardData;
 import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Network.DTO.PlayerShipData;

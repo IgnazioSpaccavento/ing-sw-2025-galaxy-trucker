@@ -17,7 +17,33 @@ import org.example.Components.Component;
 import org.example.Game;
 import org.example.Main.ServerManager;
 import org.example.Network.Lobby.Lobby;
-import org.example.Network.RequestHandlers.*;
+import org.example.Network.RequestHandlers.ActivateRequest;
+import org.example.Network.RequestHandlers.AddCargoRequest;
+import org.example.Network.RequestHandlers.BookComponentRequest;
+import org.example.Network.RequestHandlers.ChooseBatteryRequest;
+import org.example.Network.RequestHandlers.ChooseCabineRequest;
+import org.example.Network.RequestHandlers.ChooseDoubleEngineRequest;
+import org.example.Network.RequestHandlers.ChoosePlanetRequest;
+import org.example.Network.RequestHandlers.DeclareDoubleCannonRequest;
+import org.example.Network.RequestHandlers.DrawCardRequest;
+import org.example.Network.RequestHandlers.FinishShipRequest;
+import org.example.Network.RequestHandlers.HideEnemyShipRequest;
+import org.example.Network.RequestHandlers.LeaveComponentRequest;
+import org.example.Network.RequestHandlers.LeaveDeckRequest;
+import org.example.Network.RequestHandlers.PassRequest;
+import org.example.Network.RequestHandlers.PickSmallDeckRequest;
+import org.example.Network.RequestHandlers.PutComponentRequest;
+import org.example.Network.RequestHandlers.ReadyRequest;
+import org.example.Network.RequestHandlers.RemoveBatteryRequest;
+import org.example.Network.RequestHandlers.RemoveCargoRequest;
+import org.example.Network.RequestHandlers.RemoveComponentRequest;
+import org.example.Network.RequestHandlers.ShiftComponentRequest;
+import org.example.Network.RequestHandlers.StartGameRequest;
+import org.example.Network.RequestHandlers.TakeBookedComponentRequest;
+import org.example.Network.RequestHandlers.TakeComponentRequest;
+import org.example.Network.RequestHandlers.TakeUncoveredComponent;
+import org.example.Network.RequestHandlers.ThrowDicesRequest;
+import org.example.Network.RequestHandlers.ViewShipRequest;
 import org.example.Network.TCPCommand.ActiveGamesStart;
 import org.example.Network.TCPCommand.ColorOptionCommand;
 import org.example.Network.TCPCommand.ColorSelectionEnd;
@@ -450,7 +476,6 @@ public class ClientHandler implements Runnable, VirtualView {
         out.println("GAME_STATE:" + newStateName);
         out.flush();
 
-        // Notifica automatica a tutti i client TCP
         if (manager != null && manager.getGame() != null) {
             manager.notifyAllTCPClients("GAME_STATE:" + newStateName);
             sendGameSnapshot(this.gameName, nickname);
@@ -463,7 +488,6 @@ public class ClientHandler implements Runnable, VirtualView {
         out.println("PLAYER_ACTION:" + playerNick + "|" + action + "|" + (details != null ? details : ""));
         out.flush();
 
-        // Notifica automatica a tutti i client TCP
         if (manager != null && manager.getGame() != null) {
             manager.notifyAllTCPClients("PLAYER_ACTION:" + playerNick + "|" + action + "|" + (details != null ? details : ""));
 
@@ -481,7 +505,6 @@ public class ClientHandler implements Runnable, VirtualView {
         out.println("SHIP_UPDATE:" + playerNick);
         out.flush();
 
-        // Notifica automatica a tutti i client TCP
         if (manager != null && manager.getGame() != null) {
             manager.notifyAllTCPClients("SHIP_UPDATE:" + playerNick);
             sendGameSnapshot(this.gameName, nickname);
@@ -493,7 +516,6 @@ public class ClientHandler implements Runnable, VirtualView {
         out.println("COMPONENTS_UPDATE");
         out.flush();
 
-        // Notifica automatica a tutti i client TCP
         if (manager != null && manager.getGame() != null) {
             manager.notifyAllTCPClients("COMPONENTS_UPDATE");
             sendGameSnapshot(this.gameName, nickname);
@@ -505,7 +527,6 @@ public class ClientHandler implements Runnable, VirtualView {
         out.println("REFRESH_VIEW");
         out.flush();
 
-        // Notifica automatica a tutti i client TCP
         if (manager != null && manager.getGame() != null) {
             manager.notifyAllTCPClients("REFRESH_VIEW");
             sendGameSnapshot(this.gameName, nickname);
@@ -566,7 +587,7 @@ public class ClientHandler implements Runnable, VirtualView {
             }
 
             if (requestingPlayer != null) {
-                // PlayerShip data (come in RMI)
+    
                 json.append("\"playerShip\":{");
                 json.append("\"nickname\":\"").append(requestingPlayer.getNickname()).append("\",");
                 json.append("\"color\":\"").append(getColorString(requestingPlayer.getColor())).append("\",");
@@ -616,7 +637,7 @@ public class ClientHandler implements Runnable, VirtualView {
 
                 json.append("},");
 
-                // AllPlayersData (come in RMI)
+    
                 json.append("\"allPlayersData\":{");
                 boolean firstPlayer = true;
                 for (Player p : game.getConnectedPlayersList()) {
@@ -633,7 +654,7 @@ public class ClientHandler implements Runnable, VirtualView {
                 }
                 json.append("},");
 
-                // OtherPlayersShips (come in RMI)
+    
                 json.append("\"otherPlayersShips\":{");
                 boolean firstOther = true;
                 for (Player p : game.getConnectedPlayersList()) {
@@ -674,7 +695,7 @@ public class ClientHandler implements Runnable, VirtualView {
                     json.append("\"forceUpdate\":false,");
                 }
 
-                // DecksCount (come in RMI)
+    
                 try {
                     var smallDecks = game.getSmallDecks();
                     if (smallDecks != null) {
@@ -700,7 +721,7 @@ public class ClientHandler implements Runnable, VirtualView {
                         }
                     }
                 } catch (Exception e) {
-                    // Non critico
+        
                 }
                 json.append("]");
             } else {

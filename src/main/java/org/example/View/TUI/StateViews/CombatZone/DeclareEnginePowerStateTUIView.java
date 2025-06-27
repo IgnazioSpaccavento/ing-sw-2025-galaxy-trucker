@@ -41,13 +41,13 @@ public class DeclareEnginePowerStateTUIView implements StateTUIView {
         int startX = 2;
         int maxY = startY + maxHeight - 5;
         
-        // Colonna sinistra - Navi
+        
         int leftCol = startX;
         int y = currentY;
         buffer.writeString(leftCol, y++, getStateTitle(), TUIRenderer.COLOR_BRIGHT_YELLOW);
         y++;
 
-        // Nave del giocatore
+        
         buffer.writeString(leftCol, y++, player.getNickname() + "'s Ship (You)", TUIRenderer.COLOR_BRIGHT_GREEN);
         ShipTUIView playerShipView = new ShipTUIView(player.getShip());
         String[] playerShipArt = playerShipView.renderShip().split("\\r?\\n");
@@ -57,7 +57,7 @@ public class DeclareEnginePowerStateTUIView implements StateTUIView {
         }
         y++;
 
-        // Navi nemiche
+        
         buffer.writeString(leftCol, y++, "--- Enemy Ships ---", TUIRenderer.COLOR_BRIGHT_RED);
         if (gameSnapshot.getOtherPlayersShips() != null) {
             for (Map.Entry<String, PlayerShipData> entry : gameSnapshot.getOtherPlayersShips().entrySet()) {
@@ -74,7 +74,7 @@ public class DeclareEnginePowerStateTUIView implements StateTUIView {
             }
         }
         
-        // Dettagli nave
+        
         buffer.writeString(leftCol, y++, "--- Ship Details ---", TUIRenderer.COLOR_BRIGHT_CYAN);
         String[] details = playerShipView.renderCompactShipDetails().split("\\r?\\n");
         for (String line : details) {
@@ -82,11 +82,11 @@ public class DeclareEnginePowerStateTUIView implements StateTUIView {
             buffer.writeString(leftCol, y++, line, TUIRenderer.COLOR_BRIGHT_WHITE);
         }
 
-        // Dopo la carta, stampa aggiornamenti di stato e comandi disponibili
+        
         int infoCol = leftCol + 70;
         int infoY = startY + 1;
 
-        // Mostra dettagli zona e giocatori pronti
+        
         buffer.writeString(infoCol, infoY++, String.format("Current Zone: %d", gameSnapshot.getCurrentZone()), TUIRenderer.COLOR_BRIGHT_CYAN);
         if (gameSnapshot.getReadyPlayers() != null && !gameSnapshot.getReadyPlayers().isEmpty()) {
             buffer.writeString(infoCol, infoY++, "Ready Players:", TUIRenderer.COLOR_BRIGHT_GREEN);
@@ -102,7 +102,7 @@ public class DeclareEnginePowerStateTUIView implements StateTUIView {
         }
         infoY++;
 
-        // Comandi disponibili
+        
         infoY++;
         buffer.writeString(infoCol, infoY++, "💡 Available Commands:", TUIRenderer.COLOR_BRIGHT_CYAN);
         String[] commands = renderAvailableCommands().split("\\r?\\n");
@@ -113,7 +113,7 @@ public class DeclareEnginePowerStateTUIView implements StateTUIView {
         }
         infoY++;
 
-        // Stato attuale
+        
         String statusMsg = getEngineDeclarationStatusMessage(player);
         if (!statusMsg.isEmpty()) {
             buffer.writeString(infoCol, infoY++, statusMsg, TUIRenderer.COLOR_BRIGHT_CYAN);
@@ -121,7 +121,7 @@ public class DeclareEnginePowerStateTUIView implements StateTUIView {
         }
         renderEngineDeclarationInfo(buffer, infoCol, infoY, maxY, player);
         
-        // --- STAMPA CARTA COMBAT ZONE ---
+        
         AdventureCardData combatZoneCardData = gameSnapshot.getCombatZoneCard();
         int cardCol = infoCol + 100;
         int cardY = startY + 1;
@@ -157,15 +157,15 @@ public class DeclareEnginePowerStateTUIView implements StateTUIView {
         buffer.writeString(startX + 4, currentY++, String.format("Ready Players: %d/%d", readyPlayers, totalPlayers), TUIRenderer.COLOR_WHITE);
         currentY++;
 
-        // Stato del giocatore corrente
+        
         currentY = renderPlayerEngineStatus(buffer, startX, currentY, maxY, player);
 
-        // Lista componenti disponibili
+        
         if (!isPlayerReady(player.getNickname()) && currentY < maxY - 8) {
             currentY = renderAvailableEngineComponents(buffer, startX, currentY, maxY, player);
         }
 
-        // Stato degli altri giocatori
+        
         if (currentY < maxY - 5) {
             renderOtherPlayersEngineStatus(buffer, startX, currentY, maxY, player);
         }
@@ -263,7 +263,7 @@ public class DeclareEnginePowerStateTUIView implements StateTUIView {
         return currentY + 1;
     }
     
-    // --- Helper methods for snapshot data ---
+    
     
     private boolean isPlayerReady(String nickname) {
         return gameSnapshot != null && gameSnapshot.getReadyPlayers() != null && gameSnapshot.getReadyPlayers().contains(nickname);

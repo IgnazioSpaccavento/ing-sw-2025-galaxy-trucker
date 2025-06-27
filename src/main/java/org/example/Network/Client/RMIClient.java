@@ -162,17 +162,12 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
         }).start();
     }
 
-    /**
-     * Sincronizza lo stato locale con il server richiedendo snapshot aggiornati
-     */
+
     private void performSync() throws RemoteException {
         synchronizer.performSync(gameName, associatedPlayer, localGame);
         updateUIView();
     }
 
-    /**
-     * Sincronizzazione immediata (per eventi critici)
-     */
     private void performImmediateSync() throws RemoteException {
         synchronizer.performImmediateSync(gameName, associatedPlayer, localGame);
         updateUIView();
@@ -814,9 +809,7 @@ public class RMIClient extends UnicastRemoteObject implements VirtualView {
         return availableColors.get(choice);
     }
 
-    /**
-     * Determina se un'azione richiede sincronizzazione immediata
-     */
+    
     private boolean shouldForceSyncForAction(String action) {
         return action != null && (
                 action.contains("takeComponent") ||

@@ -12,14 +12,10 @@ import org.example.Network.DTO.PlayerShipData;
 import org.example.Player;
 import org.example.Ship.Ship;
 
-/**
- * Gestisce la conversione tra DTO e oggetti di dominio
- */
+
 public class DataConverter {
 
-    /**
-     * Aggiorna un player locale con i dati dello snapshot
-     */
+ 
     public void updatePlayerFromSnapshot(PlayerShipData shipData, Player associatedPlayer) {
         if (shipData == null || associatedPlayer == null || associatedPlayer.getShip() == null) {
             return;
@@ -41,7 +37,7 @@ public class DataConverter {
                 }
             }
             
-            // Sincronizza i componenti prenotati
+            
             if (shipData.getBookedComponents() != null) {
                 syncBookedComponents(shipData, ship);
             }
@@ -51,17 +47,15 @@ public class DataConverter {
         }
     }
 
-    /**
-     * Sincronizza i componenti prenotati
-     */
+
     private void syncBookedComponents(PlayerShipData shipData, Ship ship) {
         try {
-            // Cancella i componenti prenotati attuali impostando a null
+            
             List<Component> bookedList = ship.getBookedComponents();
             bookedList.set(0, null);
             bookedList.set(1, null);
             
-            // Aggiunge i componenti prenotati dallo snapshot
+            
             int index = 0;
             for (ComponentData bookedData : shipData.getBookedComponents()) {
                 if (bookedData != null && index < 2) {
@@ -77,9 +71,6 @@ public class DataConverter {
         }
     }
 
-    /**
-     * Sincronizza il componente preso
-     */
     public void syncTookComponent(GameStateSnapshot snapshot, Ship playerShip) {
         try {
             Component currentTookComponent = playerShip.getTookComponent();
@@ -112,9 +103,7 @@ public class DataConverter {
         }
     }
 
-    /**
-     * Aggiorna la griglia della nave
-     */
+
     private void updateShipGrid(ComponentData[][] serverGrid, Ship ship) {
         if (serverGrid == null || ship == null) return;
 
@@ -142,19 +131,16 @@ public class DataConverter {
         }
     }
 
-    /**
-     * Crea un componente dai dati DTO
-     */
     public Component createComponentFromData(ComponentData data) {
         if (data == null) return null;
 
         try {
-            // Usa il polimorfismo: ogni DTO sa come creare il proprio componente
+            
             return data.createComponent();
 
         } catch (Exception e) {
             System.err.println("Error creating component from data: " + e.getMessage());
-            // Fallback component in caso di errore
+            
             ConnectionType front = parseConnectionType(data.getFrontConnection());
             ConnectionType left = parseConnectionType(data.getLeftConnection());
             ConnectionType right = parseConnectionType(data.getRightConnection());
@@ -169,9 +155,7 @@ public class DataConverter {
         }
     }
 
-    /**
-     * Crea un player dai dati DTO
-     */
+
     public Player createPlayerFromShipData(PlayerShipData shipData, int gameLevel) {
         if (shipData == null || shipData.getPlayerNickname() == null) {
             return null;
@@ -201,9 +185,6 @@ public class DataConverter {
         }
     }
 
-    /**
-     * Aggiorna la griglia di un altro player
-     */
     private void updateOtherPlayerShipGrid(Ship ship, ComponentData[][] serverGrid) {
         if (serverGrid == null || ship == null) return;
 
@@ -231,9 +212,7 @@ public class DataConverter {
         }
     }
 
-    /**
-     * Converte una stringa in ConnectionType
-     */
+ 
     private ConnectionType parseConnectionType(String connectionStr) {
         if (connectionStr == null) return ConnectionType.SMOOTH;
         
@@ -244,9 +223,7 @@ public class DataConverter {
         }
     }
 
-    /**
-     * Converte una stringa in Color
-     */
+
     public Color getColorFromString(String colorStr) {
         if (colorStr == null) return Color.BLACK;
 

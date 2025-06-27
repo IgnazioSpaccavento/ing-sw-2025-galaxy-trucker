@@ -33,7 +33,7 @@
     -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.8), 10, 0, 0, 5);
 }
 
-/* Button Styling */
+
 .button {
     -fx-background-color: linear-gradient(from 0% 0% to 100% 0%, #444, #222);
     -fx-text-fill: #ffe81f;

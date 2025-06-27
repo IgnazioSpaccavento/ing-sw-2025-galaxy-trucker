@@ -9,16 +9,16 @@ public abstract class AdventureCardTUIView {
 
     public abstract String renderCard(AdventureCard card);
     
-    // Nuovo metodo astratto che usa AdventureCardData
+    
     public abstract String renderCardData(AdventureCardData cardData);
     
-    // Metodo per creare l'header della carta con il livello nell'angolo destro
+    
     protected String createCardHeader(AdventureCard card) {
         StringBuilder sb = new StringBuilder();
         
-        // Prima riga del rettangolo con livello nell'angolo destro (30 caratteri totali)
+        
         String levelText = "Lv." + card.getLevel();
-        int levelPadding = 28 - levelText.length(); // Spazio rimanente per allineare a destra
+        int levelPadding = 28 - levelText.length(); 
         
         sb.append("┌");
         for (int i = 0; i < levelPadding; i++) {
@@ -29,13 +29,13 @@ public abstract class AdventureCardTUIView {
         return sb.toString();
     }
     
-    // Metodo per creare l'header della carta con il livello dall'AdventureCardData
+    
     protected String createCardHeaderFromData(AdventureCardData cardData) {
         StringBuilder sb = new StringBuilder();
         
-        // Prima riga del rettangolo con livello nell'angolo destro (30 caratteri totali)
+        
         String levelText = "Lv." + cardData.getLevel();
-        int levelPadding = 28 - levelText.length(); // Spazio rimanente per allineare a destra
+        int levelPadding = 28 - levelText.length(); 
         
         sb.append("┌");
         for (int i = 0; i < levelPadding; i++) {
@@ -46,17 +46,17 @@ public abstract class AdventureCardTUIView {
         return sb.toString();
     }
     
-    // Metodo per creare il footer della carta
+    
     protected String createCardFooter() {
         return "└────────────────────────────┘\n";
     }
     
-    // Metodo per creare una riga vuota
+    
     protected String createEmptyLine() {
         return "│                            │\n";
     }
     
-    // Metodo per creare il titolo centrato e colorato
+    
     protected String createCenteredTitle(String titleText) {
         StringBuilder sb = new StringBuilder();
         
@@ -77,7 +77,7 @@ public abstract class AdventureCardTUIView {
         return sb.toString();
     }
     
-    // Metodo per creare una riga con contenuto allineato a sinistra
+    
     protected String createContentLine(String content) {
         StringBuilder sb = new StringBuilder();
         
@@ -91,33 +91,33 @@ public abstract class AdventureCardTUIView {
         return sb.toString();
     }
     
-    // Metodo helper per ottenere l'emoji del colore
+    
     protected String getColorEmoji(Color color) {
         if (color.equals(Color.RED)) return "🟥";
         if (color.equals(Color.GREEN)) return "🟩";
         if (color.equals(Color.BLUE)) return "🟦";
         if (color.equals(Color.YELLOW)) return "🟨";
-        return "⚪"; // Default per colori non riconosciuti
+        return "⚪"; 
     }
     
-    // Metodo helper per calcolare la lunghezza visiva approssimativa
+    
     protected int getVisualLength(String text) {
-        // Rimuovo i codici ANSI per il calcolo
+        
         String withoutAnsi = text.replaceAll("\u001B\\[[0-9;]*m", "");
         
-        // Conto le emoji come 2 caratteri visivi ciascuna
+        
         int emojiCount = 0;
         for (int i = 0; i < withoutAnsi.length(); i++) {
             int codePoint = withoutAnsi.codePointAt(i);
-            if (codePoint > 0x1F000) { // Range approssimativo delle emoji
+            if (codePoint > 0x1F000) { 
                 emojiCount++;
                 if (Character.charCount(codePoint) == 2) {
-                    i++; // Salta il surrogate pair
+                    i++; 
                 }
             }
         }
         
-        // Lunghezza base + emoji extra (ogni emoji conta come 2 ma è già contata come 1 o 2)
+        
         return withoutAnsi.length() + emojiCount;
     }
 }

@@ -1,13 +1,11 @@
 package org.example.Network.DTO.Component;
 
-import org.example.Components.VitalSupport;
+import java.awt.Color;
+
 import org.example.Components.Component;
+import org.example.Components.VitalSupport;
 
-import java.awt.*;
 
-/**
- * DTO specifico per VitalSupport
- */
 public class VitalSupportData extends ComponentData {
     private static final long serialVersionUID = 1L;
     private String alienColor;

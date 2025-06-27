@@ -1,11 +1,9 @@
 package org.example.View.TUI.StateViews;
 
 import java.awt.Point;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-import org.example.AdventureCard.Pirates;
 import org.example.Components.BatteryComponent;
 import org.example.Components.Component;
 import org.example.Components.DoubleCannon;

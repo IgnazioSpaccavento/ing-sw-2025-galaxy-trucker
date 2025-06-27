@@ -1,10 +1,8 @@
 package org.example.View.TUI.StateViews;
 
 import java.util.List;
-import java.util.Map;
 
 import org.example.Network.DTO.GameStateSnapshot;
-import org.example.Network.DTO.PlayerShipData;
 import org.example.Network.DTO.PopulateShipStateSnapshot;
 import org.example.Player;
 import org.example.View.TUI.ShipTUIView;
@@ -16,7 +14,7 @@ public class PopulateShipStateTUIView implements StateTUIView{
     private GameStateSnapshot gameSnapshot;
 
     public PopulateShipStateTUIView() {
-        // Costruttore senza parametri
+        
     }
 
     public void setGameSnapshot(GameStateSnapshot gameSnapshot) {
@@ -42,14 +40,14 @@ public class PopulateShipStateTUIView implements StateTUIView{
         int maxY = startY + maxHeight - 5;
         int screenWidth = buffer.getWidth();
 
-        // Colonna sinistra
+        
         int leftCol = startX;
         int y = currentY;
-        // Titolo
+        
         buffer.writeString(leftCol, y++, getStateTitle(), TUIRenderer.COLOR_BRIGHT_YELLOW);
         y++;
         
-        // Nave del player con cambiamenti in tempo reale
+        
         buffer.writeString(leftCol, y++, player.getNickname() + "'s Ship (You) - LIVE PREVIEW", TUIRenderer.COLOR_BRIGHT_GREEN);
         ShipTUIView playerShipView = new ShipTUIView(player.getShip());
         String[] playerShipArt = playerShipView.renderShip().split("\\r?\\n");
@@ -59,16 +57,16 @@ public class PopulateShipStateTUIView implements StateTUIView{
         }
         y++;
         
-        // === SEZIONE CAMBIAMENTI SHIP (NUOVA) ===
+        
         renderShipChangesSection(buffer, leftCol, y, maxY, player);
         y += calculateShipChangesSectionHeight();
 
-        // Colonna destra
+        
         int rightCol = screenWidth / 2 + 2;
         int ry = startY + 1;
         ry++;
         
-        // Available commands
+        
         buffer.writeString(rightCol, ry++, "💡 Available Commands:", TUIRenderer.COLOR_BRIGHT_CYAN);
         String[] commands = renderAvailableCommands().split("\\r?\\n");
         for (String command : commands) {
@@ -78,22 +76,20 @@ public class PopulateShipStateTUIView implements StateTUIView{
         }
         ry++;
 
-        // State information
+        
         buffer.writeString(rightCol, ry++, "🚀 Ship Population Phase", TUIRenderer.COLOR_BRIGHT_YELLOW);
         ry++;
         
-        // === DETTAGLI SHIP AGGIORNATI IN TEMPO REALE ===
+        
         renderLiveShipDetails(buffer, rightCol, ry, maxY, player);
     }
 
-    /**
-     * Renderizza una sezione dedicata ai cambiamenti della ship
-     */
+    
     private void renderShipChangesSection(TUIScreenBuffer buffer, int x, int y, int maxY, Player player) {
         buffer.writeString(x, y++, "🔄 === SHIP CHANGES STATUS ===", TUIRenderer.COLOR_BRIGHT_CYAN);
         y++;
         
-        // Stato generale dei cambiamenti
+        
         if (populateSnapshot != null && populateSnapshot.getPendingCabinChanges() != null) {
             String currentPlayerNick = gameSnapshot.getCurrentPlayer() != null ? 
                 gameSnapshot.getCurrentPlayer().getNickname() : player.getNickname();
@@ -133,31 +129,29 @@ public class PopulateShipStateTUIView implements StateTUIView{
             }
         }
         
-        // Cambiamenti recenti (cronologia)
+        
         if (populateSnapshot != null && populateSnapshot.getRecentCabinChanges() != null && 
             !populateSnapshot.getRecentCabinChanges().isEmpty()) {
             
             buffer.writeString(x, y++, "📜 Recent Changes History:", TUIRenderer.COLOR_PURPLE);
             List<String> changes = populateSnapshot.getRecentCabinChanges();
             
-            // Mostra gli ultimi 5 cambiamenti SENZA troncarli
+            
             int startIdx = Math.max(0, changes.size() - 5);
             for (int i = startIdx; i < changes.size() && y < maxY - 2; i++) {
                 String change = changes.get(i);
-                // Rimuovo il troncamento artificiale - mostra il messaggio completo
+                
                 buffer.writeString(x + 2, y++, "• " + change, TUIRenderer.COLOR_WHITE);
             }
         }
     }
 
-    /**
-     * Renderizza i dettagli della ship aggiornati in tempo reale
-     */
+    
     private void renderLiveShipDetails(TUIScreenBuffer buffer, int x, int y, int maxY, Player player) {
         buffer.writeString(x, y++, "📊 === LIVE SHIP DETAILS ===", TUIRenderer.COLOR_BRIGHT_CYAN);
         y++;
         
-        // Prepara i cambiamenti pendenti per questo player
+        
         java.util.Map<java.awt.Point, org.example.Network.DTO.Component.CabineData> pendingChanges = null;
         String currentPlayerNick = player.getNickname();
         if (populateSnapshot != null && populateSnapshot.getPendingCabinChanges() != null) {
@@ -171,7 +165,7 @@ public class PopulateShipStateTUIView implements StateTUIView{
             }
         }
         
-        // Mostra i dettagli con i cambiamenti applicati SOLO se ci sono pending, altrimenti mostra i dati reali
+        
         ShipTUIView playerShipView = new ShipTUIView(player.getShip());
         String[] details;
         if (pendingChanges != null && !pendingChanges.isEmpty()) {
@@ -183,7 +177,7 @@ public class PopulateShipStateTUIView implements StateTUIView{
         for (String line : details) {
             if (y >= maxY - 2) break;
             
-            // Evidenzia le linee che contengono [PENDING]
+            
             if (line.contains("[PENDING]")) {
                 buffer.writeString(x, y++, line.replace("[PENDING]", "[🔄 PENDING]"), TUIRenderer.COLOR_BRIGHT_YELLOW);
             } else {
@@ -191,7 +185,7 @@ public class PopulateShipStateTUIView implements StateTUIView{
             }
         }
         
-        // Statistiche sui cambiamenti
+        
         if (pendingChanges != null && !pendingChanges.isEmpty()) {
             y++;
             buffer.writeString(x, y++, "🔢 Change Summary:", TUIRenderer.COLOR_BRIGHT_CYAN);
@@ -218,11 +212,9 @@ public class PopulateShipStateTUIView implements StateTUIView{
         }
     }
 
-    /**
-     * Calcola l'altezza necessaria per la sezione dei cambiamenti
-     */
+    
     private int calculateShipChangesSectionHeight() {
-        int height = 8; // Base aumentata: titolo + debug info + spazio
+        int height = 8; 
         
         if (populateSnapshot != null && populateSnapshot.getPendingCabinChanges() != null) {
             String currentPlayerNick = gameSnapshot.getCurrentPlayer() != null ? 
@@ -231,15 +223,15 @@ public class PopulateShipStateTUIView implements StateTUIView{
                 populateSnapshot.getPendingCabinChanges().get(currentPlayerNick);
             
             if (playerPendingChanges != null && !playerPendingChanges.isEmpty()) {
-                height += playerPendingChanges.size() + 2; // +2 per header e spazio
+                height += playerPendingChanges.size() + 2; 
             }
             
             if (populateSnapshot.getRecentCabinChanges() != null && !populateSnapshot.getRecentCabinChanges().isEmpty()) {
-                height += Math.min(5, populateSnapshot.getRecentCabinChanges().size()) + 2; // Aumentato da 3 a 5 + header
+                height += Math.min(5, populateSnapshot.getRecentCabinChanges().size()) + 2; 
             }
         }
         
-        return Math.min(height, 25); // Aumentato il limite massimo da 15 a 25
+        return Math.min(height, 25); 
     }
 
     public String renderAvailableCommands() {

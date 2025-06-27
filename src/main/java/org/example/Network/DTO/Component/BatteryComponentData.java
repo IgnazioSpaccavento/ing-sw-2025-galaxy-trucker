@@ -3,9 +3,7 @@ package org.example.Network.DTO.Component;
 import org.example.Components.BatteryComponent;
 import org.example.Components.Component;
 
-/**
- * DTO specifico per BatteryComponent
- */
+
 public class    BatteryComponentData extends ComponentData {
     private static final long serialVersionUID = 1L;
     

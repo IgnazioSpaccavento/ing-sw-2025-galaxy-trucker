@@ -3,9 +3,7 @@ package org.example.Network.DTO.Component;
 import org.example.Components.Component;
 import org.example.Components.Empty;
 
-/**
- * DTO specifico per Empty
- */
+
 public class EmptyData extends ComponentData {
     private static final long serialVersionUID = 1L;
 

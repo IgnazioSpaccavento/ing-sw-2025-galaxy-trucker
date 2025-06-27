@@ -3,9 +3,7 @@ package org.example.Network.DTO.Component;
 import org.example.Components.Component;
 import org.example.Components.DoubleCannon;
 
-/**
- * DTO specifico per DoubleCannon
- */
+
 public class DoubleCannonData extends ComponentData {
     private static final long serialVersionUID = 1L;
 

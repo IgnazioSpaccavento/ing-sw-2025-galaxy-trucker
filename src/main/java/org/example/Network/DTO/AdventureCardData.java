@@ -1,7 +1,5 @@
 package org.example.Network.DTO;
 
-import org.example.AdventureCard.ExternalAttack.CannonFire;
-
 import java.awt.Color;
 import java.io.Serializable;
 import java.util.ArrayList;
@@ -16,7 +14,7 @@ public class AdventureCardData implements Serializable {
     private int id;
     private int level;
     
-    // Dati comuni a tutte le carte
+    
     private Map<String, Object> cardSpecificData;
     
     public AdventureCardData() {}
@@ -34,7 +32,7 @@ public class AdventureCardData implements Serializable {
         this.cardSpecificData = cardSpecificData;
     }
     
-    // Getters and Setters
+    
     public String getCardType() {
         return cardType;
     }
@@ -67,7 +65,7 @@ public class AdventureCardData implements Serializable {
         this.cardSpecificData = cardSpecificData;
     }
     
-    // Metodi helper per accedere ai dati specifici delle carte
+    
     public Object getCardProperty(String propertyName) {
         return cardSpecificData != null ? cardSpecificData.get(propertyName) : null;
     }
@@ -88,9 +86,9 @@ public class AdventureCardData implements Serializable {
         return value instanceof List ? (List<Object>) value : null;
     }
     
-    // Metodi specifici per ogni tipo di carta
     
-    // Pirates
+    
+    
     public Integer getCannonStrength() {
         return getIntProperty("cannonStrength");
     }
@@ -108,12 +106,12 @@ public class AdventureCardData implements Serializable {
         return getListProperty("fire");
     }
     
-    // Slavers
+    
     public Integer getNumLostAstronauts() {
         return getIntProperty("numLostAstronauts");
     }
     
-    // Smugglers
+    
     public Integer getLostCargo() {
         return getIntProperty("lostCargo");
     }
@@ -139,7 +137,7 @@ public class AdventureCardData implements Serializable {
         return null;
     }
     
-    // AbandonedShip
+    
     public Integer getNumNeededAstronaut() {
         return getIntProperty("numNeededAstronaut");
     }
@@ -148,7 +146,7 @@ public class AdventureCardData implements Serializable {
         return getIntProperty("reward");
     }
     
-    // AbandonedStation
+    
     public Integer getNeededAstros() {
         return getIntProperty("neededAstros");
     }
@@ -174,15 +172,12 @@ public class AdventureCardData implements Serializable {
         return null;
     }
 
-    /**
-     * Helper method to convert string representation of colors to Color objects
-     */
     private Color convertStringToColor(String colorString) {
         if (colorString == null) return null;
 
-        // Handle both "java.awt.Color[r=255,g=0,b=0]" format and simple "RED" format
+        
         if (colorString.startsWith("java.awt.Color")) {
-            // Parse the RGB values from toString() format
+            
             try {
                 int rStart = colorString.indexOf("r=") + 2;
                 int rEnd = colorString.indexOf(",", rStart);
@@ -202,7 +197,7 @@ public class AdventureCardData implements Serializable {
                 return null;
             }
         } else {
-            // Handle simple color names
+            
             return switch (colorString.toUpperCase()) {
                 case "RED" -> Color.RED;
                 case "GREEN" -> Color.GREEN;
@@ -222,7 +217,7 @@ public class AdventureCardData implements Serializable {
         }
     }
     
-    // Planets
+    
     public Integer getNumPlanets() {
         return getIntProperty("numPlanets");
     }
@@ -263,7 +258,7 @@ public class AdventureCardData implements Serializable {
         return null;
     }
     
-    // CombatZone
+    
     @SuppressWarnings("unchecked")
     public List<Object> getEffects() {
         return getListProperty("effects");
@@ -292,7 +287,7 @@ public class AdventureCardData implements Serializable {
         return getIntProperty("currentZone");
     }
 
-    // MeteorSwarm
+    
     public Integer getNumBigMeteor() {
         return getIntProperty("numBigMeteor");
     }
@@ -301,12 +296,12 @@ public class AdventureCardData implements Serializable {
         return getIntProperty("numSmallMeteor");
     }
 
-    // Epidemic
+    
     public Integer getNumAstronautLost() {
         return getIntProperty("numAstronautLost");
     }
 
-    // OpenSpace
+    
     public Integer getEngineStrength() {
         return getIntProperty("engineStrength");
     }
@@ -315,7 +310,7 @@ public class AdventureCardData implements Serializable {
         return getIntProperty("daysGained");
     }
 
-    // StarDust
+    
     public Integer getCrewLost() {
         return getIntProperty("crewLost");
     }

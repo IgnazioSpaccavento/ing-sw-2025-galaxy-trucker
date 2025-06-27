@@ -2,24 +2,17 @@ package org.example.Network.DTO;
 
 import java.awt.Color;
 import java.awt.Point;
-import java.awt.Color;
-import java.awt.Point;
-import org.example.Components.BatteryComponent;
-import org.example.Components.Cabine;
-import org.example.DataStructures.MutablePair;
-import org.example.Network.DTO.Component.ComponentData;
-import org.example.Player;
-
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.example.Components.BatteryComponent;
+import org.example.Components.Cabine;
 import org.example.DataStructures.MutablePair;
 import org.example.Network.DTO.Component.ComponentData;
 import org.example.Player;
-import java.util.Map;
 
 public class GameStateSnapshot implements Serializable {
     private static final long serialVersionUID = 1L;
@@ -62,7 +55,7 @@ public class GameStateSnapshot implements Serializable {
     private List<Player> playersWhoPassed = new ArrayList<>();
     private int removedAstros;
 
-    // Abandoned Station:
+    
     private List<String> enoughAstroPlayers;
     private int currentPlayerTurn;
     private int landingPlayer;
@@ -93,20 +86,20 @@ public class GameStateSnapshot implements Serializable {
 
     private int neededBatteries;
     private List<MutablePair<BatteryComponent, Integer>> batteryMap;
-    // DeclareEnginePowerState specific data
+    
     private Map<String, Double> playerEnginePowers;
     private Map<String, List<String>> playerSelectedEngines;
     private Map<String, Map<String, Integer>> playerSelectedBatteries;
 
-    // DeclareCannonState specific data
+    
     private Map<String, List<String>> playerSelectedCannons;
     private Map<String, Map<String, Integer>> playerSelectedCannonBatteries;
 
-    // ChooseAstronautState specific data
+    
     private String astronautWeakPlayer;
     private Integer astronautsToRemove;
     private Integer astronautsRemoved;
-    private Map<String, Map<String, Integer>> tempAstronautSelections; // player -> cabin position -> astronauts selected
+    private Map<String, Map<String, Integer>> tempAstronautSelections; 
     private Boolean canFinishAstronautRemoval;
 
     private String minAstronautPlayer;
@@ -166,14 +159,14 @@ public class GameStateSnapshot implements Serializable {
     public Map<String, Map<String, Integer>> getPlayerSelectedBatteries() { return playerSelectedBatteries; }
     public void setPlayerSelectedBatteries(Map<String, Map<String, Integer>> playerSelectedBatteries) { this.playerSelectedBatteries = playerSelectedBatteries; }
 
-    // DeclareCannonState getters and setters
+    
     public Map<String, List<String>> getPlayerSelectedCannons() { return playerSelectedCannons; }
     public void setPlayerSelectedCannons(Map<String, List<String>> playerSelectedCannons) { this.playerSelectedCannons = playerSelectedCannons; }
 
     public Map<String, Map<String, Integer>> getPlayerSelectedCannonBatteries() { return playerSelectedCannonBatteries; }
     public void setPlayerSelectedCannonBatteries(Map<String, Map<String, Integer>> playerSelectedCannonBatteries) { this.playerSelectedCannonBatteries = playerSelectedCannonBatteries; }
 
-    // ChooseAstronautState getters and setters
+    
     public String getAstronautWeakPlayer() { return astronautWeakPlayer; }
     public void setAstronautWeakPlayer(String astronautWeakPlayer) { this.astronautWeakPlayer = astronautWeakPlayer; }
 
@@ -441,10 +434,7 @@ public class GameStateSnapshot implements Serializable {
     public void setStarDustCard(AdventureCardData starDustCard) {
         this.starDustCard = starDustCard;
     }
-
-    /**
-     * Marca lo snapshot per un aggiornamento forzato a causa di un'azione specifica
-     */
+    
     public void markForUpdate(String playerNick, String action) {
         this.forceUpdate = true;
         this.lastAction = action;
@@ -505,7 +495,7 @@ public class GameStateSnapshot implements Serializable {
         return removedAstros;
     }
 
-    // ABANDONED STATION
+    
     public List<String> getEnoughAstroPlayers() {
         return enoughAstroPlayers;
     }
@@ -528,14 +518,14 @@ public class GameStateSnapshot implements Serializable {
         this.availableCargos = availableCargos != null ? availableCargos : new ArrayList<>();
     }
 
-    // OPEN SPACE:
+    
     private Map<Player, Integer> enginePowerMap;
-    private List<String> eliminatedPlayers;  // <- NUOVO CAMPO
-    private Map<String, Integer> enginePowerByName; // <- CAMPO ALTERNATIVO per evitare problemi di serializzazione
+    private List<String> eliminatedPlayers;  
+    private Map<String, Integer> enginePowerByName; 
 
     public void setEnginePowerMap(Map<Player, Integer> enginePowerMap){
         this.enginePowerMap = enginePowerMap;
-        // Converti anche in una mappa per nome per evitare problemi di serializzazione
+        
         if (enginePowerMap != null) {
             this.enginePowerByName = new HashMap<>();
             for (Map.Entry<Player, Integer> entry : enginePowerMap.entrySet()) {
@@ -564,7 +554,7 @@ public class GameStateSnapshot implements Serializable {
         this.eliminatedPlayers = eliminatedPlayers;
     }
 
-    // PIRATES:
+    
     private int enemyPower;
     public void setEnemyPower(int enemyPower){
         this.enemyPower = enemyPower;
@@ -624,13 +614,13 @@ public class GameStateSnapshot implements Serializable {
     }
     public PlayerShipData getPlayerShipData(){return this.playerShipData;}
 
-    // Campi
+    
     private int removedBatteries;
     private int batteriesToRemove;
     private List<Color> removedCargos;
     private List<Color> cargoToRemove;
 
-    // Getter e Setter
+    
     public int getRemovedBatteries() { return removedBatteries; }
     public void setRemovedBatteries(int removedBatteries) { this.removedBatteries = removedBatteries; }
 

@@ -6,17 +6,13 @@ import org.example.Components.BatteryComponent;
 import org.example.Components.Cabine;
 import org.example.Components.CargoHold;
 import org.example.Components.Component;
-import org.example.Components.VitalSupport;
 import org.example.Components.Shield;
+import org.example.Components.VitalSupport;
 
-/**
- * Factory per convertire Component in ComponentData appropriati
- */
+
 public class ComponentDataFactory {
 
-    /**
-     * Converte un Component nel suo DTO specifico
-     */
+
     public static ComponentData createComponentData(Component component) {
         if (component == null) {
             return null;
@@ -36,20 +32,20 @@ public class ComponentDataFactory {
                 case "SingleCannon" -> new SingleCannonData();
                 case "SingleEngine" -> new SingleEngineData();
                 case "StructuralModules" -> new StructuralModulesData();
-                default -> new EmptyData(); // Fallback per componenti sconosciuti
+                default -> new EmptyData(); 
             };
 
-            // Imposta gli attributi comuni
+            
             setCommonAttributes(data, component);
 
-            // Imposta gli attributi specifici del tipo
+            
             setSpecificAttributes(data, component);
 
             return data;
 
         } catch (Exception e) {
             System.err.println("Error creating component data for " + component.getClass().getSimpleName() + ": " + e.getMessage());
-            // Fallback: crea un EmptyData di base
+            
             try {
                 EmptyData fallbackData = new EmptyData();
                 setCommonAttributes(fallbackData, component);
@@ -61,9 +57,7 @@ public class ComponentDataFactory {
         }
     }
 
-    /**
-     * Imposta gli attributi comuni a tutti i ComponentData
-     */
+
     private static void setCommonAttributes(ComponentData data, Component component) {
         data.setId(component.getId());
         data.setDiscovered(!component.getCovered());
@@ -72,9 +66,7 @@ public class ComponentDataFactory {
         setConnections(data, component);
     }
 
-    /**
-     * Imposta gli attributi specifici in base al tipo di componente
-     */
+
     private static void setSpecificAttributes(ComponentData data, Component component) {
         switch (component) {
             case BatteryComponent battery -> {
@@ -114,14 +106,12 @@ public class ComponentDataFactory {
                 }
             }
             default -> {
-                // Altri componenti non hanno attributi specifici
+                
             }
         }
     }
 
-    /**
-     * Imposta le connessioni del componente
-     */
+
     private static void setConnections(ComponentData data, Component component) {
         data.setFrontConnection(component.getFront() != null ? component.getFront().toString() : "SMOOTH");
         data.setRightConnection(component.getRight() != null ? component.getRight().toString() : "SMOOTH");
@@ -129,9 +119,7 @@ public class ComponentDataFactory {
         data.setLeftConnection(component.getLeft() != null ? component.getLeft().toString() : "SMOOTH");
     }
 
-    /**
-     * Converte un Color in stringa
-     */
+
     private static String getColorString(Color color) {
         if (color == null) return "unknown";
         
@@ -145,9 +133,7 @@ public class ComponentDataFactory {
         return "unknown";
     }
 
-    /**
-     * Metodo per creare CabineData con posizione specifica
-     */
+
     public static CabineData createCabineDataWithPosition(Cabine cabine, int x, int y) {
         CabineData cabineData = (CabineData) createComponentData(cabine);
         if (cabineData != null) {

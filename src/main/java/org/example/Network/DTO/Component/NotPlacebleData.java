@@ -3,9 +3,7 @@ package org.example.Network.DTO.Component;
 import org.example.Components.Component;
 import org.example.Components.NotPlaceble;
 
-/**
- * DTO specifico per NotPlaceble
- */
+
 public class NotPlacebleData extends ComponentData {
     private static final long serialVersionUID = 1L;
 

@@ -14,40 +14,25 @@ import org.example.View.TUI.ComponentViews.ComponentTUIView;
 
 public class ShipTUIView implements PropertyChangeListener {
     private final Ship ship;
-    private volatile boolean needsRefresh = true; // Flag per indicare se la vista deve essere aggiornata
-    private String cachedShipDetails = null; // Cache per i dettagli della nave
+    private volatile boolean needsRefresh = true; 
+    private String cachedShipDetails = null; 
     
-    // Sistema di invalidazione globale per tutte le istanze
+    
     private static volatile long globalInvalidationTimestamp = System.currentTimeMillis();
     private long lastRefreshTimestamp = 0;
 
     public ShipTUIView(Ship ship) {
         this.ship = ship;
-        // Se la nave supporta PropertyChangeSupport, registriamoci come listener
-        if (ship instanceof java.beans.PropertyChangeListener) {
-            // Questo permetterebbe di essere notificati quando la nave cambia
-            // ma per ora implementiamo un meccanismo più semplice
-        }
     }
 
-    /**
-     * Invalida tutte le cache delle ShipTUIView esistenti
-     * Metodo statico chiamato dal TUIRenderer
-     */
     public static void invalidateAllCaches() {
         globalInvalidationTimestamp = System.currentTimeMillis();
     }
 
-    /**
-     * Controlla se questa istanza ha bisogno di aggiornamento
-     */
     private boolean shouldRefresh() {
         return needsRefresh || lastRefreshTimestamp < globalInvalidationTimestamp;
     }
 
-    /**
-     * Marca la vista come bisognosa di aggiornamento
-     */
     public void markForRefresh() {
         this.needsRefresh = true;
         this.cachedShipDetails = null;
@@ -61,14 +46,14 @@ public class ShipTUIView implements PropertyChangeListener {
 
         StringBuilder sb = new StringBuilder();
 
-        // Header with column numbers
+        
         sb.append("    ");
         for (int col = 4; col <= 10; col++) {
             sb.append("  ").append(col).append("  ");
         }
         sb.append("\n");
 
-        // Renderizza ogni riga della nave
+        
         for (int row = 5; row <= 9; row++) {
             String[] rowLines = new String[]{"", "", ""};
 
@@ -84,7 +69,7 @@ public class ShipTUIView implements PropertyChangeListener {
                         rowLines[i] += compLines[i];
                     }
                 } else {
-                    // Empty space
+                    
                     rowLines[0] += "     ";
                     rowLines[1] += "     ";
                     rowLines[2] += "     ";
@@ -99,22 +84,16 @@ public class ShipTUIView implements PropertyChangeListener {
         return sb.toString();
     }
 
-    /**
-     * Renders a compact table with detailed information about the ship's status.
-     * Questa versione senza parametri forza sempre un refresh per garantire dati aggiornati.
-     */
+    
     public String renderCompactShipDetails() {
-        // Forza sempre un refresh quando chiamato senza parametri per garantire dati aggiornati
+        
         markForRefresh();
         return renderCompactShipDetails(null);
     }
     
-    /**
-     * Renders a compact table with detailed information about the ship's status,
-     * including pending changes from the snapshot.
-     */
+    
     public String renderCompactShipDetails(Map<Point, CabineData> pendingChanges) {
-        // Se abbiamo cambiamenti pendenti o se serve un refresh, ricalcola sempre
+        
         if (pendingChanges != null || shouldRefresh() || cachedShipDetails == null) {
             cachedShipDetails = generateShipDetails(pendingChanges);
             needsRefresh = false;
@@ -123,16 +102,14 @@ public class ShipTUIView implements PropertyChangeListener {
         return cachedShipDetails;
     }
 
-    /**
-     * Genera i dettagli della nave, considerando eventuali cambiamenti pendenti
-     */
+    
     private String generateShipDetails(Map<Point, CabineData> pendingChanges) {
         StringBuilder sb = new StringBuilder();
         sb.append("📊 Ship Details:\n");
 
         Component[][] matrix = ship.getShipMatrix();
 
-        // --- Cabins ---
+        
         sb.append("  🛸 Cabins:\n");
         boolean hasCabins = false;
         for (int i = 0; i < matrix.length; i++) {
@@ -141,7 +118,7 @@ public class ShipTUIView implements PropertyChangeListener {
                     hasCabins = true;
                     Cabine cabin = (Cabine) matrix[i][j];
                     
-                    // Controlla se ci sono cambiamenti pendenti per questa cabina
+                    
                     Point pos = new Point(i, j);
                     CabineData pendingCabin = null;
                     if (pendingChanges != null) {
@@ -149,7 +126,7 @@ public class ShipTUIView implements PropertyChangeListener {
                     }
                     
                     if (pendingCabin != null) {
-                        // Usa i dati del preview
+                        
                         sb.append(String.format("    - Pos(%d,%d): ", i, j));
                         if (pendingCabin.isHasBrownAlien()) {
                             sb.append("🟤x1");
@@ -160,7 +137,7 @@ public class ShipTUIView implements PropertyChangeListener {
                         }
                         sb.append(" [🔄 PENDING]");
                     } else {
-                        // Usa i dati attuali della cabina reale
+                        
                         sb.append(String.format("    - Pos(%d,%d): 🧑x%d", i, j, cabin.getNumAstronauts()));
                         if (cabin.hasBrownAlien()) sb.append(", 🟤x1");
                         if (cabin.hasPurpleAlien()) sb.append(", 🟣x1");
@@ -173,7 +150,7 @@ public class ShipTUIView implements PropertyChangeListener {
             sb.append("    - None\n");
         }
 
-        // --- Cargo Holds ---
+        
         sb.append("  📦 Cargo Holds:\n");
         boolean hasCargo = false;
         for (int i = 0; i < matrix.length; i++) {
@@ -183,7 +160,7 @@ public class ShipTUIView implements PropertyChangeListener {
                     org.example.Components.CargoHold cargo = (org.example.Components.CargoHold) matrix[i][j];
                     sb.append(String.format("    - Pos(%d,%d): ", i, j));
                     
-                    // Aggiungi informazioni su specialità e capacità
+                    
                     if (cargo.getSpecial()) {
                         sb.append("Special ");
                     }
@@ -206,7 +183,7 @@ public class ShipTUIView implements PropertyChangeListener {
             sb.append("    - None\n");
         }
 
-        // --- Batteries ---
+        
         sb.append("  🔋 Batteries:\n");
         boolean hasBatteries = false;
         int totalBattery = 0;
@@ -228,7 +205,7 @@ public class ShipTUIView implements PropertyChangeListener {
             sb.append(String.format("    - Total Units: %d\n", totalBattery));
         }
 
-        // --- Shields ---
+        
         sb.append(" 🪖  Shields:\n");
         java.util.Set<Integer> allDirections = new java.util.HashSet<>();
         for (int i = 0; i < matrix.length; i++) {
@@ -251,7 +228,7 @@ public class ShipTUIView implements PropertyChangeListener {
             sb.append("    - Covered Directions: ").append(directions).append("\n");
         }
 
-        // --- Vital Support ---
+        
         sb.append("  🧬 Vital Support:\n");
         java.util.Map<String, Integer> vitalSupportColors = new java.util.HashMap<>();
         for (int i = 0; i < matrix.length; i++) {
@@ -297,16 +274,14 @@ public class ShipTUIView implements PropertyChangeListener {
         return "⬜";
     }
 
-    /**
-     * Renders a single component with its connections using polymorphism
-     */
+    
     private String renderComponent(Component component) {
         if (component == null) {
             return "     \n     \n     ";
         }
 
         try {
-            // Usa il polimorfismo per ottenere la vista appropriata e renderizzare il componente
+            
             ComponentTUIView view = ComponentTUIView.createViewForComponent(component);
             return view.render(component);
             
@@ -316,9 +291,7 @@ public class ShipTUIView implements PropertyChangeListener {
         }
     }
     
-    /**
-     * Renders enemy ships in a more compact format for better space utilization
-     */
+    
     public String renderCompactEnemyShip(Player enemyPlayer) {
         if (enemyPlayer == null || enemyPlayer.getShip() == null) {
         return "Ship not available";
@@ -334,9 +307,9 @@ public class ShipTUIView implements PropertyChangeListener {
                 if (matrix != null && i < matrix.length && j < matrix[i].length) {
                     Component comp = matrix[i][j];
                     if (comp != null) {
-                        // Usa il polimorfismo per ottenere il simbolo del componente
+                        
                         ComponentTUIView view = ComponentTUIView.createViewForComponent(comp);
-                        // Per la vista compatta, usiamo solo il simbolo del componente
+                        
                         String symbol = view.getSymbol(comp);
                         shipDisplay.append(symbol);
                     } else {
@@ -351,15 +324,15 @@ public class ShipTUIView implements PropertyChangeListener {
         return shipDisplay.toString();
     }
 
-    // Converte il Color in stringa (Black, Pink, ecc)
+    
     private String colorToString(java.awt.Color color) {
         if (color.equals(java.awt.Color.BLACK)) return "Black";
         if (color.equals(java.awt.Color.PINK)) return "Pink";
-        // Altri colori se servono
+        
         return color.toString();
     }
 
-    // Restituisce l'emoji giusta per la legenda
+    
     private String getVitalSupportEmoji(String color) {
         if (color.equalsIgnoreCase("Black")) return "🟤";
         if (color.equalsIgnoreCase("Pink")) return "🟣";
@@ -368,7 +341,7 @@ public class ShipTUIView implements PropertyChangeListener {
 
     @Override
     public void propertyChange(java.beans.PropertyChangeEvent evt) {
-        // Quando riceviamo una notifica di cambiamento, marca per il refresh
+        
         if ("shipChanged".equals(evt.getPropertyName())) {
             markForRefresh();
         } else {

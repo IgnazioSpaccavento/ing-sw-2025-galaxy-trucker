@@ -17,15 +17,12 @@ public class TUIView {
         ship.addPropertyChangeListener(shipView);
     }
 
-    /**
-     * Restituisce la stringa da renderizzare per la TUI (senza stampare su System.out)
-     */
+    
     public String renderGame() {
         StringBuilder sb = new StringBuilder();
         try {
             if (shipView != null) {
                 sb.append(shipView.renderShip()).append("\n");
-                sb.append(renderEnemyShips());
             }
         } catch (Exception e) {
             sb.append("Error rendering game: ").append(e.getMessage()).append("\n");
@@ -34,11 +31,4 @@ public class TUIView {
         return sb.toString();
     }
 
-    /**
-     * Restituisce la stringa delle navi nemiche (placeholder, da implementare se serve)
-     */
-    private String renderEnemyShips() {
-        // TODO: implementare se serve la visualizzazione delle navi nemiche
-        return "";
-    }
 }

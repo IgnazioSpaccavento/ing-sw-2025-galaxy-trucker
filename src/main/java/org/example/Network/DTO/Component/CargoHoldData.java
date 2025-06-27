@@ -1,14 +1,12 @@
 package org.example.Network.DTO.Component;
 
-import org.example.Components.CargoHold;
-import org.example.Components.Component;
-
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * DTO specifico per CargoHold
- */
+import org.example.Components.CargoHold;
+import org.example.Components.Component;
+
+
 public class CargoHoldData extends ComponentData {
     private static final long serialVersionUID = 1L;
     

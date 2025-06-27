@@ -2,6 +2,7 @@ package org.example.Network.Client;
 
 import java.awt.Color;
 import java.io.BufferedReader;
+import java.io.FileWriter;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.PrintWriter;
@@ -9,28 +10,19 @@ import java.net.Socket;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
-import java.io.FileWriter;
 import java.util.Map;
 
-import org.example.Components.BatteryComponent;
-import org.example.Components.CargoHold;
-import org.example.Components.Component;
-import org.example.Components.DoubleEngine;
-import org.example.Components.SingleEngine;
 import org.example.Game;
 import org.example.GameState;
 import org.example.Network.DTO.Component.ComponentData;
-import org.example.Network.DTO.Component.ComponentDataFactory;
+import org.example.Network.DTO.Component.EmptyData;
 import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Network.DTO.PlayerShipData;
 import org.example.Network.DTO.ShipBuildingStateSnapshot;
-import org.example.Network.DTO.Component.EmptyData;
 import org.example.Player;
 import org.example.States.NoActionState;
 import org.example.View.TUI.TUIController;
 import org.example.View.ViewController;
-
-import static org.example.EnumerationType.ConnectionType.SMOOTH;
 
 public class TCPClient {
     private final Socket socket;
@@ -143,27 +135,27 @@ public class TCPClient {
             } else if (message.startsWith("GAME_STATE:")) {
                 String newStateName = message.substring("GAME_STATE:".length()).trim();
                 handleGameStateChange(newStateName);
-                // Forza aggiornamento immediato della vista
+                
                 forceCompleteGameUpdate();
             } else if (message.startsWith("PLAYER_ACTION:")) {
                 String actionData = message.substring("PLAYER_ACTION:".length()).trim();
                 handlePlayerActionMessage(actionData);
-                // Forza aggiornamento per azioni importanti
+                
                 if (shouldForceSyncForAction(actionData)) {
                     forceCompleteGameUpdate();
                 }
             } else if (message.startsWith("SHIP_UPDATE:")) {
                 String playerNick = message.substring("SHIP_UPDATE:".length()).trim();
                 handleShipUpdate(playerNick);
-                // Forza aggiornamento per aggiornamenti della nave
+                
                 forceCompleteGameUpdate();
             } else if (message.startsWith("COMPONENTS_UPDATE")) {
                 handleComponentsUpdate();
-                // Forza aggiornamento per aggiornamenti dei componenti
+                
                 forceCompleteGameUpdate();
             } else if (message.startsWith("REFRESH_VIEW")) {
                 handleRefreshView();
-                // Forza aggiornamento completo
+                
                 forceCompleteGameUpdate();
             } else if (message.startsWith("ERROR:")) {
                 String errorMessage = message.substring("ERROR:".length()).trim();
@@ -267,7 +259,7 @@ public class TCPClient {
 
                     new Thread(() -> {
                         try {
-                            Thread.sleep(1000); // 1 secondo di delay
+                            Thread.sleep(1000); 
                             log("TCPClient: Actually requesting snapshot after delay for " + nickname);
                             requestGameSnapshot();
                         } catch (InterruptedException e) {
@@ -280,7 +272,7 @@ public class TCPClient {
                     if (pendingStateName != null) {
                         log("TCPClient: Applying pending state after player association: " + pendingStateName);
                         String stateToApply = pendingStateName;
-                        pendingStateName = null; // Reset per evitare loop
+                        pendingStateName = null; 
                         handleGameStateChange(stateToApply);
                     }
                 }
@@ -349,7 +341,7 @@ public class TCPClient {
                 if (pendingStateName != null) {
                     log("TCPClient: Applying pending state after game context setup: " + pendingStateName);
                     String stateToApply = pendingStateName;
-                    pendingStateName = null; // Reset per evitare loop
+                    pendingStateName = null; 
                     handleGameStateChange(stateToApply);
                 }
             }
@@ -481,44 +473,6 @@ public class TCPClient {
         }
 
         return json.substring(startIndex, endIndex).trim();
-    }
-
-    private Component createMockComponent(String componentType) {
-        try {
-            return switch (componentType) {
-                case "BatteryComponent" -> new BatteryComponent(
-                        SMOOTH,
-                        SMOOTH,
-                        SMOOTH,
-                        SMOOTH,
-                        999, 3
-                );
-                case "CargoHold" -> new CargoHold(
-                        SMOOTH,
-                        SMOOTH,
-                        SMOOTH,
-                        SMOOTH,
-                        999, false, 2
-                );
-                case "SingleEngine" -> new SingleEngine(
-                        SMOOTH,
-                        SMOOTH,
-                        SMOOTH,
-                        SMOOTH,
-                        999
-                );
-                case "DoubleEngine" -> new DoubleEngine(
-                        SMOOTH,
-                        SMOOTH,
-                        SMOOTH,
-                        SMOOTH,
-                        999
-                );
-                default -> null;
-            };
-        } catch (Exception e) {
-            return null;
-        }
     }
 
     private void addOtherPlayersFromJson(String json) {
@@ -994,11 +948,11 @@ public class TCPClient {
                             (details != null && !details.isEmpty() ? " - " + details : ""));
                 }
 
-                // Aggiorna immediatamente la vista per azioni importanti (solo per TCP)
+                
                 if (shouldForceSyncForAction(action)) {
                     log("TCPClient: Forcing immediate update for critical action: " + action);
 
-                    // Aggiorna immediatamente la vista TUI
+                    
                     if (ui instanceof TUIController) {
                         TUIController tuiController = (TUIController) ui;
                         tuiController.forceUpdate();
@@ -1007,7 +961,7 @@ public class TCPClient {
                         log("TCPClient: Immediate TUI update completed for action: " + action);
                     }
 
-                    // Richiedi anche una snapshot per sincronizzazione completa
+                    
                     requestGameSnapshot();
                 }
             }
@@ -1026,7 +980,7 @@ public class TCPClient {
                 ui.displayMessage(playerNick + "'s ship has been updated");
             }
 
-            // Aggiorna immediatamente la vista TUI
+            
             if (ui instanceof TUIController) {
                 TUIController tuiController = (TUIController) ui;
                 tuiController.forceUpdate();
@@ -1047,7 +1001,7 @@ public class TCPClient {
             log("TCPClient: handleComponentsUpdate called");
             ui.displayMessage("Components have been updated!");
 
-            // Aggiorna immediatamente la vista TUI
+            
             if (ui instanceof TUIController) {
                 TUIController tuiController = (TUIController) ui;
                 tuiController.forceUpdate();
@@ -1063,9 +1017,7 @@ public class TCPClient {
         }
     }
 
-    /**
-     * Determina se un'azione richiede sincronizzazione immediata (come in RMIClient)
-     */
+   
     private boolean shouldForceSyncForAction(String action) {
         return action != null && (
                 action.contains("takeComponent") ||
@@ -1097,10 +1049,10 @@ public class TCPClient {
         try {
             log("TCPClient: Forcing complete game update");
 
-            // Richiedi una nuova snapshot dal server
+            
             requestGameSnapshot();
 
-            // Aggiorna la vista TUI
+            
             if (ui instanceof TUIController) {
                 TUIController tuiController = (TUIController) ui;
                 tuiController.forceUpdate();
@@ -1114,18 +1066,6 @@ public class TCPClient {
         }
     }
 
-    /**
-     * Sincronizza lo stato locale con il server (come in RMIClient)
-     */
-    private void performSync() throws Exception {
-        if (gameName != null && associatedPlayer != null && localGame != null) {
-            performImmediateSync();
-        }
-    }
-
-    /**
-     * Sincronizzazione immediata (per eventi critici)
-     */
     private void performImmediateSync() throws Exception {
         if (gameName != null && associatedPlayer != null && localGame != null) {
             updateUIView();

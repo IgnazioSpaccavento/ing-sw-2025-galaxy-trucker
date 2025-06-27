@@ -12,33 +12,33 @@ public class AbandonedShipTUIView extends AdventureCardTUIView {
         AbandonedShip abandonedShip = (AbandonedShip) card;
         StringBuilder sb = new StringBuilder();
         
-        // Header con livello
+        
         sb.append(createCardHeader(abandonedShip));
         
-        // Righe vuote
+        
         sb.append(createEmptyLine());
         sb.append(createEmptyLine());
         
-        // Titolo centrato
+        
         sb.append(createCenteredTitle("ABANDONED SHIP"));
         
-        // Righe vuote e separatrice
+        
         sb.append(createEmptyLine());
         sb.append(createEmptyLine());
         sb.append(createEmptyLine());
         
-        // Contenuto della carta
+        
         sb.append(createContentLine("  Astronauts needed : " + abandonedShip.getNumNeededAstronaut()));
         sb.append(createEmptyLine());
         sb.append(createContentLine("  Reward : " + abandonedShip.getReward()));
         sb.append(createEmptyLine());
         sb.append(createContentLine("  Lost days : " + abandonedShip.getLostDays() + " days"));
         
-        // Righe vuote finali
+        
         sb.append(createEmptyLine());
         sb.append(createEmptyLine());
         
-        // Footer
+        
         sb.append(createCardFooter());
         
         return sb.toString();
@@ -48,22 +48,22 @@ public class AbandonedShipTUIView extends AdventureCardTUIView {
     public String renderCardData(AdventureCardData cardData) {
         StringBuilder sb = new StringBuilder();
         
-        // Header con livello
+        
         sb.append(createCardHeaderFromData(cardData));
         
-        // Righe vuote
+        
         sb.append(createEmptyLine());
         sb.append(createEmptyLine());
         
-        // Titolo centrato
+        
         sb.append(createCenteredTitle("ABANDONED SHIP"));
         
-        // Righe vuote e separatrice
+        
         sb.append(createEmptyLine());
         sb.append(createEmptyLine());
         sb.append(createEmptyLine());
         
-        // Contenuto della carta usando i dati dal DTO
+        
         Integer numNeededAstronaut = cardData.getNumNeededAstronaut();
         Integer reward = cardData.getReward();
         Integer lostDays = cardData.getLostDays();
@@ -74,11 +74,11 @@ public class AbandonedShipTUIView extends AdventureCardTUIView {
         sb.append(createEmptyLine());
         sb.append(createContentLine("  Lost days : " + (lostDays != null ? lostDays + " days" : "N/A")));
         
-        // Righe vuote finali
+        
         sb.append(createEmptyLine());
         sb.append(createEmptyLine());
         
-        // Footer
+        
         sb.append(createCardFooter());
         
         return sb.toString();

@@ -1,39 +1,29 @@
 package org.example.View.TUI;
 
-/**
- * Buffer dello schermo per la TUI che rappresenta il terminale come una matrice di caratteri.
- * Ottimizzato per il rendering a 60 FPS.
- */
 public class TUIScreenBuffer {
     private final int width;
     private final int height;
     private final char[][] buffer;
     private final String[][] colorBuffer;
     
-    // Codici colore ANSI
+    
     public static final String COLOR_RESET = "\u001B[0m";
     
-    // StringBuilder riutilizzabile per il rendering per ottimizzare le performance
+    
     private StringBuilder renderBuilder;
     
-    /**
-     * Crea un buffer dello schermo per la TUI.
-     * L'altezza effettiva può essere ridotta rispetto all'altezza del terminale per evitare problemi di visualizzazione su schermi grandi o a schermo intero.
-     */
+    
     public TUIScreenBuffer(int width, int height) {
         this.width = width;
         this.height = height;
         this.buffer = new char[height][width];
         this.colorBuffer = new String[height][width];
-        this.renderBuilder = new StringBuilder(width * height * 2); // Pre-allocazione per performance
+        this.renderBuilder = new StringBuilder(width * height * 2); 
         
-        // Inizializza il buffer con spazi vuoti
+        
         clear();
     }
 
-    /**
-     * Pulisce completamente il buffer
-     */
     public void clear() {
         for (int y = 0; y < height; y++) {
             for (int x = 0; x < width; x++) {
@@ -43,12 +33,9 @@ public class TUIScreenBuffer {
         }
     }
 
-    /**
-     * Pulisce il buffer tranne l'ultima riga (per preservare l'input)
-     * Ottimizzato per ridurre lo spazio sprecato
-     */
+    
     public void clearExceptLastLine() {
-        // Pulisce tutto tranne l'ultima riga (input bar)
+        
         for (int y = 0; y < height - 1; y++) {
             for (int x = 0; x < width; x++) {
                 buffer[y][x] = ' ';
@@ -57,9 +44,7 @@ public class TUIScreenBuffer {
         }
     }
 
-    /**
-     * Scrive una stringa colorata nel buffer alla posizione specificata
-     */
+    
     public void writeString(int x, int y, String text, String color) {
         if (text == null || y < 0 || y >= height) return;
         
@@ -74,9 +59,7 @@ public class TUIScreenBuffer {
         }
     }
 
-    /**
-     * Scrive una stringa centrata orizzontalmente
-     */
+    
     public void writeCenteredString(int y, String text, String color) {
         if (text == null || y < 0 || y >= height) return;
         
@@ -84,13 +67,11 @@ public class TUIScreenBuffer {
         writeString(x, y, text, color);
     }
 
-    /**
-     * Disegna un bordo rettangolare usando caratteri Unicode
-     */
+    
     public void drawUnicodeBox(int x, int y, int boxWidth, int boxHeight, String color) {
         if (boxWidth <= 0 || boxHeight <= 0) return;
         
-        // Caratteri Unicode per il bordo
+        
         String topLeft = "╔";
         String topRight = "╗";
         String bottomLeft = "╚";
@@ -98,20 +79,20 @@ public class TUIScreenBuffer {
         String horizontal = "═";
         String vertical = "║";
         
-        // Disegna il bordo superiore
+        
         writeString(x, y, topLeft, color);
         for (int i = 1; i < boxWidth - 1; i++) {
             writeString(x + i, y, horizontal, color);
         }
         writeString(x + boxWidth - 1, y, topRight, color);
         
-        // Disegna i lati
+        
         for (int i = 1; i < boxHeight - 1; i++) {
             writeString(x, y + i, vertical, color);
             writeString(x + boxWidth - 1, y + i, vertical, color);
         }
         
-        // Disegna il bordo inferiore
+        
         if (boxHeight > 1) {
             writeString(x, y + boxHeight - 1, bottomLeft, color);
             for (int i = 1; i < boxWidth - 1; i++) {
@@ -121,12 +102,9 @@ public class TUIScreenBuffer {
         }
     }
 
-    /**
-     * Renderizza il buffer in una stringa pronta per la stampa
-     * Ottimizzato per prestazioni massime
-     */
+    
     public String renderToString() {
-        // Riutilizza il StringBuilder per evitare allocazioni
+        
         renderBuilder.setLength(0);
         
         String currentColor = COLOR_RESET;
@@ -135,7 +113,7 @@ public class TUIScreenBuffer {
             for (int x = 0; x < width; x++) {
                 String newColor = colorBuffer[y][x];
                 
-                // Cambia colore solo se necessario
+                
                 if (!newColor.equals(currentColor)) {
                     renderBuilder.append(newColor);
                     currentColor = newColor;
@@ -144,13 +122,13 @@ public class TUIScreenBuffer {
                 renderBuilder.append(buffer[y][x]);
             }
             
-            // Vai alla riga successiva (tranne per l'ultima riga)
+            
             if (y < height - 1) {
                 renderBuilder.append('\n');
             }
         }
         
-        // Reset del colore alla fine
+        
         if (!currentColor.equals(COLOR_RESET)) {
             renderBuilder.append(COLOR_RESET);
         }
@@ -159,9 +137,7 @@ public class TUIScreenBuffer {
         return result;
     }
 
-    /**
-     * Scrive un carattere con codice colore alla posizione specificata
-     */
+    
     public void setChar(int x, int y, char c, String colorCode) {
         if (x >= 0 && x < width && y >= 0 && y < height) {
             if (buffer[y][x] != c || !java.util.Objects.equals(colorBuffer[y][x], colorCode)) {

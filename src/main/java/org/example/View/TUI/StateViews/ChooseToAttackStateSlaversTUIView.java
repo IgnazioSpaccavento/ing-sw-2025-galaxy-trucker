@@ -70,9 +70,6 @@ public class ChooseToAttackStateSlaversTUIView implements StateTUIView {
             buffer.writeString(startX, y++, line, TUIRenderer.COLOR_WHITE);
         }
 
-        String currentPlayerNick = gameSnapshot.getCurrentPlayer().getNickname();
-        String terminalPlayer = player.getNickname();
-
         int rightCol = screenWidth / 2 + 2;
         int ry = startY + 1;
 

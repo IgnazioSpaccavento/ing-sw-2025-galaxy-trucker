@@ -1,6 +1,5 @@
 package org.example.Network.TCPCommand;
 
-import org.example.Network.Client.TCPClient;
 
 public abstract class TCPCommand {
     protected final String command;

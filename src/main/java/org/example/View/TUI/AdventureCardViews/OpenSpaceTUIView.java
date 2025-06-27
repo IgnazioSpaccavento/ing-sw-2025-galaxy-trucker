@@ -12,32 +12,32 @@ public class OpenSpaceTUIView extends AdventureCardTUIView {
         OpenSpace openSpace = (OpenSpace) card;
         StringBuilder sb = new StringBuilder();
         
-        // Header con livello
+        
         sb.append(createCardHeader(openSpace));
         
-        // Righe vuote
+        
         sb.append(createEmptyLine());
         sb.append(createEmptyLine());
         sb.append(createEmptyLine());
         
-        // Titolo centrato
+        
         sb.append(createCenteredTitle("OPEN SPACE"));
         
-        // Righe vuote e separatrice
+        
         sb.append(createEmptyLine());
         sb.append(createEmptyLine());
         sb.append(createEmptyLine());
         
-        // Testo informativo centrato
+        
         sb.append(createCenteredInfoText("Based on firepower"));
         sb.append(createCenteredInfoText("you advance forward!"));
         
-        // Righe vuote finali
+        
         sb.append(createEmptyLine());
         sb.append(createEmptyLine());
         sb.append(createEmptyLine());
         
-        // Footer
+        
         sb.append(createCardFooter());
         
         return sb.toString();
@@ -47,38 +47,38 @@ public class OpenSpaceTUIView extends AdventureCardTUIView {
     public String renderCardData(AdventureCardData cardData) {
         StringBuilder sb = new StringBuilder();
         
-        // Header con livello
+        
         sb.append(createCardHeaderFromData(cardData));
         
-        // Righe vuote
+        
         sb.append(createEmptyLine());
         sb.append(createEmptyLine());
         sb.append(createEmptyLine());
         
-        // Titolo centrato
+        
         sb.append(createCenteredTitle("OPEN SPACE"));
         
-        // Righe vuote e separatrice
+        
         sb.append(createEmptyLine());
         sb.append(createEmptyLine());
         sb.append(createEmptyLine());
         
-        // Testo informativo centrato
+        
         sb.append(createCenteredInfoText("Based on firepower"));
         sb.append(createCenteredInfoText("you advance forward!"));
         
-        // Righe vuote finali
+        
         sb.append(createEmptyLine());
         sb.append(createEmptyLine());
         sb.append(createEmptyLine());
         
-        // Footer
+        
         sb.append(createCardFooter());
         
         return sb.toString();
     }
     
-    // Metodo helper per creare testo informativo centrato
+    
     private String createCenteredInfoText(String text) {
         StringBuilder sb = new StringBuilder();
         

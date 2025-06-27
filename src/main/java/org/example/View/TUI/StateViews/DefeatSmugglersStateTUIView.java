@@ -9,14 +9,13 @@ import java.util.stream.Collectors;
 
 import org.example.AdventureCard.Smugglers;
 import org.example.Components.BatteryComponent;
-import org.example.Components.CargoHold;
 import org.example.Components.Component;
 import org.example.DataStructures.MutablePair;
 import org.example.Network.DTO.AdventureCardData;
+import org.example.Network.DTO.Component.CargoHoldData;
+import org.example.Network.DTO.Component.ComponentData;
 import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Network.DTO.PlayerShipData;
-import org.example.Network.DTO.Component.ComponentData;
-import org.example.Network.DTO.Component.CargoHoldData;
 import org.example.Player;
 import org.example.View.TUI.AdventureCardViews.SmugglersTUIView;
 import org.example.View.TUI.CircularGameBoardTUIView;

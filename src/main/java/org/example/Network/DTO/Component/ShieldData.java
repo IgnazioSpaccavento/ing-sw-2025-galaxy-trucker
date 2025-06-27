@@ -3,9 +3,7 @@ package org.example.Network.DTO.Component;
 import org.example.Components.Component;
 import org.example.Components.Shield;
 
-/**
- * DTO specifico per Shield
- */
+
 public class ShieldData extends ComponentData {
     private static final long serialVersionUID = 1L;
     

@@ -1,11 +1,9 @@
 package org.example.View.TUI.StateViews;
 
 import java.awt.Point;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-import org.example.AdventureCard.Pirates;
 import org.example.Network.DTO.AdventureCardData;
 import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Network.DTO.PlayerShipData;
@@ -99,7 +97,7 @@ public class BigCannonFireStateTUIView implements StateTUIView {
 
         ry = renderCannonFireInfo(buffer, rightCol, ry++, maxY, player);
 
-        // Aggiungo i comandi disponibili
+        
         ry++;
         buffer.writeString(rightCol, ry++, "💡 Available Commands:", TUIRenderer.COLOR_BRIGHT_CYAN);
         String[] commands = renderAvailableCommands().split("\\r?\\n");
@@ -124,7 +122,7 @@ public class BigCannonFireStateTUIView implements StateTUIView {
         String terminalPlayer = player.getNickname();
 
         if (currentPlayer != null && currentPlayer.equals(terminalPlayer)) {
-            // Se è il turno del giocatore corrente, potrebbe essere il primo sconfitto
+            
             return "🎯 FIRST DEFEATED TURN: Throw dice for cannon fire attack!";
         } else if (currentPlayer != null) {
             return "⏳ Waiting for " + currentPlayer + " to act...";
@@ -156,7 +154,7 @@ public class BigCannonFireStateTUIView implements StateTUIView {
         int direction = gameSnapshot.getCurrentCannonFireDirection();
         buffer.writeString(startX + 2, currentY++, ("Attack Direction: " + direction), TUIRenderer.COLOR_CYAN);
 
-        // Mostra che è una cannonata BIG
+        
         buffer.writeString(startX + 2, currentY++, "💥 BIG CANNON - Shield cannot block!", TUIRenderer.COLOR_BRIGHT_RED);
         currentY++;
 

@@ -14,9 +14,7 @@ import org.example.View.TUI.TUIController;
 import org.example.View.TUI.TUIRenderer;
 import org.example.View.ViewController;
 
-/**
- * Gestisce la sincronizzazione degli snapshot tra client e server
- */
+
 public class SnapshotSynchronizer {
     private final VirtualServer stub;
     private final ViewController ui;
@@ -31,9 +29,7 @@ public class SnapshotSynchronizer {
         this.dataConverter = new DataConverter();
     }
 
-    /**
-     * Sincronizzazione standard con controllo di intervallo minimo
-     */
+    
     public void performSync(String gameName, Player associatedPlayer, Game localGame) throws RemoteException {
         synchronized (syncLock) {
             try {
@@ -43,14 +39,14 @@ public class SnapshotSynchronizer {
 
                 long currentTime = System.currentTimeMillis();
                 
-                // Richiedi sempre uno snapshot fresco per garantire sincronizzazione
+                
                 GameStateSnapshot snapshot = stub.getGameSnapshot(gameName, associatedPlayer.getNickname());
 
                 if (snapshot != null) {
-                    // Aggiorna lo stato locale
+                    
                     syncLocalGameWithSnapshot(snapshot, associatedPlayer, localGame);
 
-                    // Aggiorna il renderer con il nuovo snapshot
+                    
                     updateRenderer(snapshot);
 
                     lastSyncTime = currentTime;
@@ -73,14 +69,14 @@ public class SnapshotSynchronizer {
                     return;
                 }
 
-                // Richiedi uno snapshot immediato
+                
                 GameStateSnapshot snapshot = stub.getGameSnapshot(gameName, associatedPlayer.getNickname());
 
                 if (snapshot != null) {
-                    // Aggiorna immediatamente lo stato locale
+                    
                     syncLocalGameWithSnapshot(snapshot, associatedPlayer, localGame);
 
-                    // Forza l'aggiornamento immediato della UI
+                    
                     updateRenderer(snapshot);
                     forceUIUpdate();
 
@@ -126,7 +122,7 @@ public class SnapshotSynchronizer {
                 GameState mockState = createMockState(snapshot.getStateName(), localGame);
                 localGame.forceUpdateGameState(mockState);
                 
-                // Passa lo snapshot al TUIController per aggiornare il renderer
+                
                 if (ui instanceof TUIController) {
                     TUIController tuiController = (TUIController) ui;
                     tuiController.updateSnapshot(snapshot);

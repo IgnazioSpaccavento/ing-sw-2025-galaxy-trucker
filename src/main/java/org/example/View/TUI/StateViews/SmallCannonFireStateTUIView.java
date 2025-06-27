@@ -1,7 +1,6 @@
 package org.example.View.TUI.StateViews;
 
 import java.awt.Point;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -25,7 +24,6 @@ public class SmallCannonFireStateTUIView implements StateTUIView {
     private Pirates card;
 
     public SmallCannonFireStateTUIView() {
-        // Costruttore senza parametri
     }
 
     public void setGameSnapshot(GameStateSnapshot gameSnapshot) {
@@ -166,7 +164,6 @@ public class SmallCannonFireStateTUIView implements StateTUIView {
         }
         buffer.writeString(startX + 2, currentY++, "⚠️ Attack Direction:️" + dir, TUIRenderer.COLOR_RED);
 
-        // Mostra che è una cannonata SMALL
         buffer.writeString(startX + 2, currentY++, "🛡️ SMALL CANNON - Shield can block!", TUIRenderer.COLOR_BRIGHT_GREEN);
         currentY++;
 

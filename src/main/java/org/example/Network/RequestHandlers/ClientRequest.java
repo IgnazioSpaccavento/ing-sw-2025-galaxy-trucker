@@ -1,10 +1,9 @@
 package org.example.Network.RequestHandlers;
 
-import org.example.Main.ServerManager;
-import org.example.Network.Server.RMIServer;
-
 import java.io.Serializable;
 import java.rmi.RemoteException;
+
+import org.example.Main.ServerManager;
 
 public abstract class ClientRequest implements Serializable {
     protected final String nickname;

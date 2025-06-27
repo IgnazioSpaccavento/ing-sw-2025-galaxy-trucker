@@ -14,10 +14,10 @@
     </stylesheets>
 
     <children>
-        <!-- Main layout container -->
+        
         <VBox alignment="CENTER" spacing="30" AnchorPane.topAnchor="0" AnchorPane.bottomAnchor="0" AnchorPane.leftAnchor="0" AnchorPane.rightAnchor="0">
 
-            <!-- Card image at the top center -->
+            
             <VBox alignment="CENTER" spacing="10">
                 <Label text="Card Drawn" styleClass="title-text" style="-fx-font-size: 36px;"/>
                 <ImageView fx:id="cardImageView" fitHeight="300" fitWidth="200" preserveRatio="true">
@@ -27,10 +27,10 @@
                 </ImageView>
             </VBox>
 
-            <!-- Bottom section with ships -->
+            
             <HBox alignment="CENTER" spacing="50" prefHeight="400">
 
-                <!-- Player's ship on the left -->
+                
                 <VBox alignment="CENTER" spacing="15" prefWidth="400">
                     <Label text="Your Ship" style="-fx-font-size: 24px; -fx-text-fill: #ffe81f;"/>
                     <ScrollPane fitToWidth="true" prefHeight="300" style="-fx-background: transparent; -fx-background-color: transparent;">
@@ -40,13 +40,13 @@
                     </ScrollPane>
                 </VBox>
 
-                <!-- Opponent ships on the right -->
+                
                 <VBox alignment="CENTER" spacing="15" prefWidth="400">
                     <Label text="Opponent Ships" style="-fx-font-size: 24px; -fx-text-fill: #ffe81f;"/>
                     <ScrollPane fitToWidth="true" prefHeight="300" style="-fx-background: transparent; -fx-background-color: transparent;">
                         <content>
                             <HBox fx:id="opponentShipsContainer" spacing="10" alignment="CENTER_LEFT">
-                                <!-- Opponent ships will be added here dynamically -->
+                                
                             </HBox>
                         </content>
                     </ScrollPane>
@@ -54,18 +54,18 @@
 
             </HBox>
 
-            <!-- HBox dei bottoni di comando -->
+            
             <HBox alignment="CENTER" spacing="20">
                 <Button fx:id="passButton" text="Pass" onAction="#onPass" />
                 <Button fx:id="readyButton" text="Ready" onAction="#onReady" />
                 <Button fx:id="chooseBatteryButton" text="Choose battery" onAction="#onChooseBattery" />
-                <Button fx:id="declareCannonButton" text="Declare cannon" onAction="#onDeclareCannon" />
+                <Button fx:id="declareCannonButton" text=" cannon" onAction="#onCannon" />
                 <Button fx:id="removeAstronautButton" text="Remove astronaut" onAction="#onRemoveAstronaut" />
                 <Button fx:id="addAstronautButton" text="Add astronaut" onAction="#onAddAstronaut" />
                 <Button fx:id="quitButton" text="Quit" onAction="#onQuit" />
             </HBox>
 
-            <!-- Message label -->
+            
             <Label fx:id="messageLabel" text="" style="-fx-font-size: 16px; -fx-text-fill: #ffe81f; -fx-font-weight: bold;" alignment="CENTER" />
 
         </VBox>

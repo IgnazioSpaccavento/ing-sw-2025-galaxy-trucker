@@ -18,7 +18,6 @@ public interface VirtualServer extends Remote {
     java.util.Set<String> getActiveGames() throws RemoteException;
     java.util.Set<String> getAvailableColors(String gameName) throws RemoteException;
 
-    // Card Actions:
     void activate(String gameName, String nickname, int x, int y) throws RemoteException;
     void chooseBattery(String gameName, String nickname, int x, int y) throws RemoteException;
     void addCargo(String gameName, String nickname, String color, int x, int y) throws RemoteException;

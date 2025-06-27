@@ -13,25 +13,25 @@ public class AbandonedStationTUIView extends AdventureCardTUIView {
     public String renderCard(AdventureCard card) {
         StringBuilder sb = new StringBuilder();
         
-        // Header con livello
+    
         sb.append(createCardHeader(card));
         
-        // Righe vuote
+    
         sb.append(createEmptyLine());
         sb.append(createEmptyLine());
         
-        // Titolo centrato
+    
         sb.append(createCenteredTitle("ABANDONED STATION"));
         
-        // Righe vuote e separatrice
+    
         sb.append(createEmptyLine());
         sb.append(createEmptyLine());
         sb.append(createEmptyLine());
         
-        // Contenuto della carta - usa valori di default per il preview
-        int neededAstros = 2; // default per preview
-        int lostDays = 1; // default per preview
-        java.util.List<Color> cargoList = new java.util.ArrayList<>(); // default per preview
+    
+        int neededAstros = 2;
+        int lostDays = 1;
+        java.util.List<Color> cargoList = new java.util.ArrayList<>();
         
         AbandonedStation abandonedStation = (AbandonedStation) card;
         neededAstros = abandonedStation.getNeededAstros();
@@ -43,16 +43,16 @@ public class AbandonedStationTUIView extends AdventureCardTUIView {
         sb.append(createContentLine("  Lost Days : " + lostDays + " days"));
         sb.append(createEmptyLine());
         
-        // Reward (cargo disponibili con conteggio)
+    
         sb.append(createContentLine("  Reward :"));
         
-        // Conto le occorrenze di ogni colore
+    
         java.util.Map<Color, Integer> colorCounts = new java.util.HashMap<>();
         for (Color color : cargoList) {
             colorCounts.put(color, colorCounts.getOrDefault(color, 0) + 1);
         }
         
-        // Mostro i cargo con le loro quantità
+    
         if (colorCounts.isEmpty()) {
             sb.append(createContentLine("    No cargo"));
         } else {
@@ -64,11 +64,11 @@ public class AbandonedStationTUIView extends AdventureCardTUIView {
             sb.append(createContentLine(cargoLine.toString()));
         }
         
-        // Righe vuote finali
+    
         sb.append(createEmptyLine());
         sb.append(createEmptyLine());
         
-        // Footer
+    
         sb.append(createCardFooter());
         
         return sb.toString();
@@ -78,22 +78,22 @@ public class AbandonedStationTUIView extends AdventureCardTUIView {
     public String renderCardData(AdventureCardData cardData) {
         StringBuilder sb = new StringBuilder();
         
-        // Header con livello
+    
         sb.append(createCardHeaderFromData(cardData));
         
-        // Righe vuote
+    
         sb.append(createEmptyLine());
         sb.append(createEmptyLine());
         
-        // Titolo centrato
+    
         sb.append(createCenteredTitle("ABANDONED STATION"));
         
-        // Righe vuote e separatrice
+    
         sb.append(createEmptyLine());
         sb.append(createEmptyLine());
         sb.append(createEmptyLine());
         
-        // Contenuto della carta usando i dati dal DTO
+    
         Integer neededAstros = cardData.getNeededAstros();
         Integer lostDays = cardData.getLostDays();
         java.util.List<Color> cargoList = cardData.getCargos();
@@ -103,17 +103,17 @@ public class AbandonedStationTUIView extends AdventureCardTUIView {
         sb.append(createContentLine("  Lost Days : " + (lostDays != null ? lostDays + " days" : "N/A")));
         sb.append(createEmptyLine());
         
-        // Reward (cargo disponibili con conteggio)
+    
         sb.append(createContentLine("  Reward :"));
         
         if (cargoList != null && !cargoList.isEmpty()) {
-            // Conto le occorrenze di ogni colore
+        
             java.util.Map<Color, Integer> colorCounts = new java.util.HashMap<>();
             for (Color color : cargoList) {
                 colorCounts.put(color, colorCounts.getOrDefault(color, 0) + 1);
             }
             
-            // Mostro i cargo con le loro quantità
+        
             StringBuilder cargoLine = new StringBuilder("    ");
             for (java.util.Map.Entry<Color, Integer> entry : colorCounts.entrySet()) {
                 cargoLine.append(getColorEmoji(entry.getKey()))
@@ -124,11 +124,11 @@ public class AbandonedStationTUIView extends AdventureCardTUIView {
             sb.append(createContentLine("    No cargo"));
         }
         
-        // Righe vuote finali
+    
         sb.append(createEmptyLine());
         sb.append(createEmptyLine());
         
-        // Footer
+    
         sb.append(createCardFooter());
         
         return sb.toString();

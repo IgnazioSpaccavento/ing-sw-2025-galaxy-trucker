@@ -3,9 +3,7 @@ package org.example.Network.DTO.Component;
 import org.example.Components.Component;
 import org.example.Components.StructuralModules;
 
-/**
- * DTO specifico per StructuralModules
- */
+
 public class StructuralModulesData extends ComponentData {
     private static final long serialVersionUID = 1L;
 

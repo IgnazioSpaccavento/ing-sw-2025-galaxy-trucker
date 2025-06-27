@@ -5,13 +5,11 @@ import java.io.Serializable;
 import org.example.Components.Component;
 import org.example.EnumerationType.ConnectionType;
 
-/**
- * DTO base per tutti i componenti - contiene solo gli attributi comuni
- */
+
 public abstract class ComponentData implements Serializable {
     private static final long serialVersionUID = 1L;
     
-    // Attributi comuni a tutti i componenti
+    
     private int id;
     private String type;
     private String name;
@@ -32,15 +30,8 @@ public abstract class ComponentData implements Serializable {
         this.discovered = discovered;
     }
 
-    /**
-     * Metodo astratto per creare il componente specifico
-     * Ogni sottoclasse implementa la propria logica di creazione
-     */
     public abstract Component createComponent();
 
-    /**
-     * Metodo di utilità per parsare le connessioni
-     */
     protected ConnectionType parseConnectionType(String connectionStr) {
         if (connectionStr == null) return ConnectionType.SMOOTH;
         
@@ -51,9 +42,6 @@ public abstract class ComponentData implements Serializable {
         }
     }
 
-    /**
-     * Metodo di utilità per convertire colori
-     */
     protected java.awt.Color getColorFromString(String colorStr) {
         if (colorStr == null) return java.awt.Color.BLACK;
 
@@ -72,7 +60,7 @@ public abstract class ComponentData implements Serializable {
         };
     }
 
-    // Getters e Setters per attributi comuni
+    
     public int getId() {
         return id;
     }

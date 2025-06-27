@@ -29,23 +29,23 @@ public class MinAstronautStateTUIView implements StateTUIView {
             return;
         }
 
-        // Layout migliorato: Ship (left) | Central Text | Card (right)
+    
         int leftColumnStart = 2;
         int leftColumnWidth = 35;
         int centerColumnStart = leftColumnStart + leftColumnWidth + 4;
         int centerColumnWidth = 50;
         int rightColumnStart = centerColumnStart + centerColumnWidth + 20;
-        int rightColumnWidth = 45; // Aumentato lo spazio per la carta
+        int rightColumnWidth = 45;
         
         int currentY = startY + 1;
         
-        // Render ship on the left
+    
         renderShip(buffer, player, leftColumnStart, currentY, leftColumnWidth);
         
-        // Render central content
+    
         renderCentralContent(buffer, centerColumnStart, currentY, centerColumnWidth);
         
-        // Render card on the right with improved formatting
+    
         renderCard(buffer, rightColumnStart, currentY, rightColumnWidth, maxHeight - currentY - 5);
     }
     
@@ -65,7 +65,7 @@ public class MinAstronautStateTUIView implements StateTUIView {
                 buffer.writeString(startX, currentY++, line, TUIRenderer.COLOR_WHITE);
             }
             
-            // Ship details
+        
             currentY += 2;
             buffer.writeString(startX, currentY++, "📊 SHIP DETAILS:", TUIRenderer.COLOR_BRIGHT_YELLOW);
             String shipDetails = shipView.renderCompactShipDetails();
@@ -76,7 +76,7 @@ public class MinAstronautStateTUIView implements StateTUIView {
                     line = line.substring(0, width - 3) + "...";
                 }
                 buffer.writeString(startX, currentY++, line, TUIRenderer.COLOR_WHITE);
-                if (currentY > startY + 30) break; // Limit display
+                if (currentY > startY + 30) break;
             }
         }
     }
@@ -101,7 +101,7 @@ public class MinAstronautStateTUIView implements StateTUIView {
         buffer.writeString(startX, currentY++, "The game will continue with zone-specific actions.", TUIRenderer.COLOR_WHITE);
         currentY++;
         
-        // Ready players status
+    
         List<String> readyPlayers = gameSnapshot.getReadyPlayers();
         List<String> playerNames = gameSnapshot.getPlayerNames();
         
@@ -134,15 +134,15 @@ public class MinAstronautStateTUIView implements StateTUIView {
             
             int currentY = startY + 2;
             
-            // Visualizza la carta con formattazione migliorata
+        
             for (int i = 0; i < cardLines.length && (currentY - startY) < maxHeight; i++) {
                 String line = cardLines[i];
                 
-                // Non tagliare le linee se sono più corte della larghezza massima
+            
                 if (line.length() <= maxWidth) {
                     buffer.writeString(startX, currentY++, line, TUIRenderer.COLOR_WHITE);
                 } else {
-                    // Solo se necessario, taglia le linee molto lunghe
+                
                     buffer.writeString(startX, currentY++, line.substring(0, maxWidth - 3) + "...", TUIRenderer.COLOR_WHITE);
                 }
             }

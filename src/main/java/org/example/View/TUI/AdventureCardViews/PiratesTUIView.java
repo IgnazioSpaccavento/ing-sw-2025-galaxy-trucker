@@ -1,15 +1,15 @@
 package org.example.View.TUI.AdventureCardViews;
 
-import org.example.AdventureCard.AdventureCard;
-import org.example.AdventureCard.Pirates;
-import org.example.AdventureCard.ExternalAttack.CannonFire;
-import org.example.EnumerationType.Dimension;
-import org.example.EnumerationType.Direction;
-import org.example.Network.DTO.AdventureCardData;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+
+import org.example.AdventureCard.AdventureCard;
+import org.example.AdventureCard.ExternalAttack.CannonFire;
+import org.example.AdventureCard.Pirates;
+import org.example.EnumerationType.Dimension;
+import org.example.EnumerationType.Direction;
+import org.example.Network.DTO.AdventureCardData;
 
 public class PiratesTUIView extends AdventureCardTUIView {
 
@@ -18,19 +18,19 @@ public class PiratesTUIView extends AdventureCardTUIView {
     public String renderCard(AdventureCard card) {
         StringBuilder sb = new StringBuilder();
 
-        // Header con livello
+        
         sb.append(createCardHeader(card));
 
-        // Righe vuote
+        
         sb.append(createEmptyLine());
 
-        // Titolo centrato
+        
         sb.append(createCenteredTitle("PIRATES"));
 
-        // Righe vuote
+        
         sb.append(createEmptyLine());
 
-        // Parametri della carta - usa valori di default per il preview
+        
         int cannonStrength = 2;
         int credit = 5;
         List<CannonFire> fireList = new ArrayList<>();
@@ -45,7 +45,7 @@ public class PiratesTUIView extends AdventureCardTUIView {
         sb.append(createContentLine("  Reward : " + credit));
         sb.append(createEmptyLine());
 
-        // Cannonate
+        
         sb.append(createContentLine("  Cannon fires:"));
         int fireCount = 0;
         for (CannonFire fire : fireList) {
@@ -55,13 +55,13 @@ public class PiratesTUIView extends AdventureCardTUIView {
             fireCount++;
         }
 
-        // Aggiungi righe vuote per raggiungere 15 righe totali
-        int remainingLines = 15 - 1 - 1 - 1 - 1 - 1 - 1 - 1 - fireCount - 1; // header + vuote + titolo + vuote + contenuto + footer
+        
+        int remainingLines = 15 - 1 - 1 - 1 - 1 - 1 - 1 - 1 - fireCount - 1; 
         for (int i = 0; i < remainingLines; i++) {
             sb.append(createEmptyLine());
         }
 
-        // Footer
+        
         sb.append(createCardFooter());
 
         return sb.toString();
@@ -71,21 +71,21 @@ public class PiratesTUIView extends AdventureCardTUIView {
     public String renderCardData(AdventureCardData cardData) {
         StringBuilder sb = new StringBuilder();
 
-        // Header con livello
+        
         sb.append(createCardHeaderFromData(cardData));
 
-        // Righe vuote
+        
         sb.append(createEmptyLine());
         sb.append(createEmptyLine());
 
-        // Titolo centrato
+        
         sb.append(createCenteredTitle("PIRATES"));
 
-        // Righe vuote
+        
         sb.append(createEmptyLine());
         sb.append(createEmptyLine());
 
-        // Parametri della carta usando i dati dal DTO
+        
         Integer cannonStrength = cardData.getCannonStrength();
         Integer credit = cardData.getCredit();
         Integer lostDays = cardData.getLostDays();
@@ -97,7 +97,7 @@ public class PiratesTUIView extends AdventureCardTUIView {
         sb.append(createContentLine("  Lost days : " + (lostDays != null ? lostDays : "N/A")));
         sb.append(createEmptyLine());
 
-        // Cannonate - usa i dati specifici della carta
+        
         Map<String, Object> specificData = cardData.getCardSpecificData();
         int fireCount = 0;
 
@@ -108,7 +108,7 @@ public class PiratesTUIView extends AdventureCardTUIView {
             if (fireData != null && !fireData.isEmpty()) {
                 sb.append(createContentLine("  Cannon fires:"));
                 for (Map<String, Object> fire : fireData) {
-                    if (fireCount >= 6) break; // Massimo 6 cannonate per non superare le 15 righe
+                    if (fireCount >= 6) break; 
 
                     String dimension = (String) fire.get("dimension");
                     String direction = (String) fire.get("direction");
@@ -123,19 +123,19 @@ public class PiratesTUIView extends AdventureCardTUIView {
             }
         }
 
-        // Fallback se non ci sono dati specifici
+        
         if (fireCount == 0) {
             sb.append(createContentLine("  Cannon fires: N/A"));
             fireCount = 1;
         }
 
-        // Aggiungi righe vuote per raggiungere 15 righe totali
-        int remainingLines = 15 - 1 - 2 - 1 - 2 - 1 - 1 - 1 - 1 - fireCount - 1; // header + vuote + titolo + vuote + contenuto + footer
+        
+        int remainingLines = 15 - 1 - 2 - 1 - 2 - 1 - 1 - 1 - 1 - fireCount - 1; 
         for (int i = 0; i < remainingLines; i++) {
             sb.append(createEmptyLine());
         }
 
-        // Footer
+        
         sb.append(createCardFooter());
 
         return sb.toString();

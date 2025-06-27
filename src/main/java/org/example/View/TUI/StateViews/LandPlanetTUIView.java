@@ -140,7 +140,7 @@ public class LandPlanetTUIView implements StateTUIView {
 
         buffer.writeString(startX, startY++, "🌍 PLANET CHOICES:", TUIRenderer.COLOR_BRIGHT_PURPLE);
 
-        // Create a map to show which players chose which planets
+        
         Map<Integer, String> planetAssignments = new HashMap<>();
         for (Map.Entry<Player, Integer> entry : choices.entrySet()) {
             Player player = entry.getKey();
@@ -148,8 +148,8 @@ public class LandPlanetTUIView implements StateTUIView {
             planetAssignments.put(planetIndex, player.getNickname());
         }
 
-        // Display each planet and who chose it
-        for (int i = 0; i < 3; i++) { // Assuming max 3 planets
+        
+        for (int i = 0; i < 3; i++) { 
             if (startY >= maxY) break;
 
             String planetInfo;
@@ -163,7 +163,7 @@ public class LandPlanetTUIView implements StateTUIView {
             }
         }
 
-        // Show passed players
+        
         if (gameSnapshot.getPassedPlayers() != null && !gameSnapshot.getPassedPlayers().isEmpty()) {
             startY++;
             buffer.writeString(startX, startY++, "⏭️  PASSED PLAYERS:", TUIRenderer.COLOR_BRIGHT_RED);

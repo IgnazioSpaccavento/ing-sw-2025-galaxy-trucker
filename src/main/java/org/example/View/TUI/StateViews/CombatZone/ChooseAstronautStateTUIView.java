@@ -40,13 +40,13 @@ public class ChooseAstronautStateTUIView implements StateTUIView {
         int startX = 2;
         int maxY = startY + maxHeight - 5;
 
-        // Colonna sinistra - Navi
+        
         int leftCol = startX;
         int y = currentY;
         buffer.writeString(leftCol, y++, getStateTitle(), TUIRenderer.COLOR_BRIGHT_YELLOW);
         y++;
 
-        // Nave del giocatore
+        
         buffer.writeString(leftCol, y++, player.getNickname() + "'s Ship (You)", TUIRenderer.COLOR_BRIGHT_GREEN);
         ShipTUIView playerShipView = new ShipTUIView(player.getShip());
         String[] playerShipArt = playerShipView.renderShip().split("\\r?\\n");
@@ -56,7 +56,7 @@ public class ChooseAstronautStateTUIView implements StateTUIView {
         }
         y++;
 
-        // Navi nemiche
+        
         buffer.writeString(leftCol, y++, "--- Enemy Ships ---", TUIRenderer.COLOR_BRIGHT_RED);
         if (gameSnapshot.getOtherPlayersShips() != null) {
             for (Map.Entry<String, PlayerShipData> entry : gameSnapshot.getOtherPlayersShips().entrySet()) {
@@ -73,7 +73,7 @@ public class ChooseAstronautStateTUIView implements StateTUIView {
             }
         }
 
-        // Dettagli nave
+        
         buffer.writeString(leftCol, y++, "--- Ship Details ---", TUIRenderer.COLOR_BRIGHT_CYAN);
         String[] details = playerShipView.renderCompactShipDetails().split("\\r?\\n");
         for (String line : details) {
@@ -81,11 +81,11 @@ public class ChooseAstronautStateTUIView implements StateTUIView {
             buffer.writeString(leftCol, y++, line, TUIRenderer.COLOR_BRIGHT_WHITE);
         }
 
-        // Colonna centrale - Informazioni
+        
         int infoCol = leftCol + 60;
         int infoY = startY + 1;
 
-        // Comandi disponibili
+        
         infoY++;
         buffer.writeString(infoCol, infoY++, "💡 Available Commands:", TUIRenderer.COLOR_BRIGHT_CYAN);
         String[] commands = renderAvailableCommands().split("\\r?\\n");
@@ -96,7 +96,7 @@ public class ChooseAstronautStateTUIView implements StateTUIView {
         }
         infoY++;
 
-        // Stato attuale
+        
         String statusMsg = getAstronautSelectionStatusMessage(player);
         if (!statusMsg.isEmpty()) {
             buffer.writeString(infoCol, infoY++, statusMsg, TUIRenderer.COLOR_BRIGHT_CYAN);
@@ -104,7 +104,7 @@ public class ChooseAstronautStateTUIView implements StateTUIView {
         }
         infoY = renderAstronautSelectionInfo(buffer, infoCol, infoY, maxY, player);
 
-        // --- STAMPA CARTA COMBAT ZONE ---
+        
         AdventureCardData combatZoneCardData = gameSnapshot.getCombatZoneCard();
         int cardCol = infoCol + 90;
         int cardY = startY + 1;
@@ -151,13 +151,13 @@ public class ChooseAstronautStateTUIView implements StateTUIView {
         buffer.writeString(startX, currentY++, "👨‍🚀 Astronaut Removal Penalty:", TUIRenderer.COLOR_BRIGHT_RED);
         currentY++;
 
-        // Informazioni generali sulla penalità
+        
         String weakPlayerName = gameSnapshot.getAstronautWeakPlayer();
         if (weakPlayerName != null) {
             buffer.writeString(startX + 2, currentY++, String.format("Penalized Player: %s", weakPlayerName), TUIRenderer.COLOR_RED);
         }
 
-        // Progresso rimozione astronauti
+        
         int required = getAstronautsToRemove();
         int selected = getAstronautsRemoved();
         String progressColor = selected >= required ? TUIRenderer.COLOR_BRIGHT_GREEN : TUIRenderer.COLOR_YELLOW;
@@ -166,12 +166,12 @@ public class ChooseAstronautStateTUIView implements StateTUIView {
         buffer.writeString(startX + 2, currentY++, String.format("Progress: %d/%d selected", selected, required), progressColor);
         currentY++;
 
-        // Stato delle cabine e astronauti
+        
         if (isPlayerTurn(player)) {
             currentY = renderPlayerCabins(buffer, startX, currentY, maxY, player);
         }
 
-        // Istruzioni
+        
         if (isPlayerTurn(player) && currentY < maxY - 3) {
             currentY = renderAstronautInstructions(buffer, startX, currentY, maxY);
         }
@@ -215,7 +215,7 @@ public class ChooseAstronautStateTUIView implements StateTUIView {
 
                 buffer.writeString(startX + 4, currentY++, astronautInfo, statusColor);
 
-                // Indicazione se la cabina può essere selezionata
+                
                 if (totalAstronauts > 0) {
                     if (selectedForRemoval < totalAstronauts) {
                         buffer.writeString(startX + 6, currentY++, "→ Click to select astronaut for removal", TUIRenderer.COLOR_GREEN);
@@ -226,7 +226,7 @@ public class ChooseAstronautStateTUIView implements StateTUIView {
                     buffer.writeString(startX + 6, currentY++, "→ No astronauts to remove", TUIRenderer.COLOR_BRIGHT_BLACK);
                 }
 
-                if (i < cabins.size() - 1) currentY++; // Spazio tra cabine
+                if (i < cabins.size() - 1) currentY++; 
             }
         }
 
@@ -250,7 +250,7 @@ public class ChooseAstronautStateTUIView implements StateTUIView {
         return currentY + 1;
     }
 
-    // --- Helper methods for snapshot data ---
+    
 
     private boolean isPlayerTurn(Player player) {
         String weakPlayer = gameSnapshot.getAstronautWeakPlayer();

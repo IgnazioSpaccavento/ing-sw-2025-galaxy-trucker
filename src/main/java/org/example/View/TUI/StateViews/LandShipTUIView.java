@@ -185,34 +185,6 @@ public class LandShipTUIView implements StateTUIView {
         return currentY + 1;
     }
 
-    private int renderRecentActions(TUIScreenBuffer buffer, int startX, int currentY, int maxY) {
-        if (currentY >= maxY - 4) return currentY;
-
-        // Show last action persistently
-        String lastAction = gameSnapshot.getLastAction();
-        String lastActionPlayer = gameSnapshot.getLastActionPlayer();
-
-        if (lastAction != null && lastActionPlayer != null) {
-            buffer.writeString(startX, currentY++, "📝 Recent Action:", TUIRenderer.COLOR_BRIGHT_CYAN);
-            String actionText = "";
-            switch (lastAction) {
-                case "landShip":
-                    actionText = String.format("%s decided to land!", lastActionPlayer);
-                    buffer.writeString(startX + 2, currentY++, actionText, TUIRenderer.COLOR_BRIGHT_GREEN);
-                    break;
-                case "passLanding":
-                    actionText = String.format("%s passed on landing", lastActionPlayer);
-                    buffer.writeString(startX + 2, currentY++, actionText, TUIRenderer.COLOR_YELLOW);
-                    break;
-                default:
-                    actionText = String.format("%s: %s", lastActionPlayer, lastAction);
-                    buffer.writeString(startX + 2, currentY++, actionText, TUIRenderer.COLOR_WHITE);
-            }
-        }
-
-        return currentY + 1;
-    }
-
     public String renderAvailableCommands() {
         return """
                 pass    - Skip

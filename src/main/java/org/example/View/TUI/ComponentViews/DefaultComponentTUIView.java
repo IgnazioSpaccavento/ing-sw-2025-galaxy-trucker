@@ -3,9 +3,6 @@ package org.example.View.TUI.ComponentViews;
 import org.example.Components.Component;
 import org.example.Network.DTO.Component.ComponentData;
 
-/**
- * Vista TUI di default per componenti non riconosciuti
- */
 public class DefaultComponentTUIView extends ComponentTUIView {
     
     @Override

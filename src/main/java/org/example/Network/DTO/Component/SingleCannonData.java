@@ -3,9 +3,7 @@ package org.example.Network.DTO.Component;
 import org.example.Components.Component;
 import org.example.Components.SingleCannon;
 
-/**
- * DTO specifico per SingleCannon
- */
+
 public class SingleCannonData extends ComponentData {
     private static final long serialVersionUID = 1L;
 

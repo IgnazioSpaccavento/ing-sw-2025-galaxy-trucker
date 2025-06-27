@@ -1,6 +1,5 @@
 package org.example.States;
 
-import org.example.AdventureCard.Epidemic;
 import org.example.AdventureCard.StarDust;
 import org.example.DataStructures.MutablePair;
 import org.example.Game;
@@ -10,7 +9,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.awt.*;
-import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.List;
 

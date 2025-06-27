@@ -12,33 +12,33 @@ public class EpidemicTUIView extends AdventureCardTUIView {
         Epidemic epidemic = (Epidemic) card;
         StringBuilder sb = new StringBuilder();
         
-        // Header con livello
+        
         sb.append(createCardHeader(epidemic));
         
-        // Righe vuote
+        
         sb.append(createEmptyLine());
         sb.append(createEmptyLine());
 
-        // Titolo centrato
+        
         sb.append(createCenteredTitle("EPIDEMIC"));
         
-        // Righe vuote e separatrice
+        
         sb.append(createEmptyLine());
         sb.append(createEmptyLine());
         sb.append(createEmptyLine());
         sb.append(createEmptyLine());
         
-        // Testo informativo centrato
+        
         sb.append(createCenteredInfoText("The adjacent cabines"));
         sb.append(createCenteredInfoText("will be infected!"));
         
-        // Righe vuote finali
+        
         sb.append(createEmptyLine());
         sb.append(createEmptyLine());
         sb.append(createEmptyLine());
         sb.append(createEmptyLine());
         
-        // Footer
+        
         sb.append(createCardFooter());
         
         return sb.toString();
@@ -48,39 +48,39 @@ public class EpidemicTUIView extends AdventureCardTUIView {
     public String renderCardData(AdventureCardData cardData) {
         StringBuilder sb = new StringBuilder();
         
-        // Header con livello
+        
         sb.append(createCardHeaderFromData(cardData));
         
-        // Righe vuote
+        
         sb.append(createEmptyLine());
         sb.append(createEmptyLine());
 
-        // Titolo centrato
+        
         sb.append(createCenteredTitle("EPIDEMIC"));
         
-        // Righe vuote e separatrice
+        
         sb.append(createEmptyLine());
         sb.append(createEmptyLine());
         sb.append(createEmptyLine());
         sb.append(createEmptyLine());
         
-        // Testo informativo centrato
+        
         sb.append(createCenteredInfoText("The adjacent cabines"));
         sb.append(createCenteredInfoText("will be infected!"));
         
-        // Righe vuote finali
+        
         sb.append(createEmptyLine());
         sb.append(createEmptyLine());
         sb.append(createEmptyLine());
         sb.append(createEmptyLine());
         
-        // Footer
+        
         sb.append(createCardFooter());
         
         return sb.toString();
     }
     
-    // Metodo helper per creare testo informativo centrato
+    
     private String createCenteredInfoText(String text) {
         StringBuilder sb = new StringBuilder();
         

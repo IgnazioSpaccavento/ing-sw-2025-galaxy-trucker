@@ -86,7 +86,7 @@ public class RMIServer implements VirtualServer {
 
         Set<String> activeGames = Lobby.getActiveGames();
 
-        if (choice == 1) { // Join existing game
+        if (choice == 1) { 
             if (activeGames.isEmpty()) {
                 client.receiveError("No active games available, create a new one.");
                 do {
@@ -111,7 +111,7 @@ public class RMIServer implements VirtualServer {
             }
 
             client.setGameName(gameName);
-        } else { // Create new game
+        } else { 
             do {
                 gameName = client.selectGameName();
                 if (activeGames.contains(gameName)) {
@@ -302,13 +302,13 @@ public class RMIServer implements VirtualServer {
                     shipData.setCargoList(cargoStrings);
                     shipData.setCargo(cargoColors);
                 } catch (Exception e) {
-                    // rimuovi stampa debug
+                    
                 }
                 try {
                     ComponentData[][] grid = convertShipGrid(player.getShip().getShipMatrix());
                     shipData.setShipGrid(grid);
                 } catch (Exception e) {
-                    // rimuovi stampa debug
+                    
                 }
                 try {
                     List<ComponentData> lostComponents = new ArrayList<>();
@@ -320,7 +320,7 @@ public class RMIServer implements VirtualServer {
                     }
                     shipData.setLostComponents(lostComponents);
                 } catch (Exception e) {
-                    // rimuovi stampa debug
+                    
                 }
                 try {
                     Component tookComponent = player.getShip().getTookComponent();
@@ -331,7 +331,7 @@ public class RMIServer implements VirtualServer {
                         shipData.setTookComponent(null);
                     }
                 } catch (Exception e) {
-                    // rimuovi stampa debug
+                    
                 }
                 try {
                     List<Component> bookedComponents = player.getShip().getBookedComponents();
@@ -349,7 +349,7 @@ public class RMIServer implements VirtualServer {
                     shipData.setBookedComponents(bookedComponentsData);
                     shipData.setBookableComponentsLeft(player.getShip().getBookableComponent());
                 } catch (Exception e) {
-                    // rimuovi stampa debug
+                    
                 }
                 try {
                     List<Point> incorrectPositions = new ArrayList<>();
@@ -361,11 +361,11 @@ public class RMIServer implements VirtualServer {
                     }
                     shipData.setIncorrectComponentPositions(incorrectPositions);
                 } catch (Exception e) {
-                    // rimuovi stampa debug
+                    
                 }
             }
         } catch (Exception e) {
-            // rimuovi stampa debug
+            
         }
         return shipData;
     }
@@ -382,7 +382,7 @@ public class RMIServer implements VirtualServer {
                         if (shipMatrix[i][j] != null) {
                             ComponentData convertedComponent = convertComponentToData(shipMatrix[i][j]);
                             if (convertedComponent != null) {
-                                // Se è una Cabine, imposta le coordinate
+                                
                                 if (convertedComponent instanceof org.example.Network.DTO.Component.CabineData cabineData) {
                                     cabineData.setX(i);
                                     cabineData.setY(j);
@@ -391,7 +391,7 @@ public class RMIServer implements VirtualServer {
                             }
                         }
                     } catch (Exception e) {
-                        // rimuovi stampa debug
+                        
                     }
                 }
             }
@@ -406,7 +406,7 @@ public class RMIServer implements VirtualServer {
         try {
             return ComponentDataFactory.createComponentData(component);
         } catch (Exception e) {
-            // rimuovi stampa debug
+            
             return null;
         }
     }

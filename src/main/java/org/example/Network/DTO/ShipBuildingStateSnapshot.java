@@ -8,43 +8,40 @@ import java.util.Map;
 
 import org.example.Network.DTO.Component.ComponentData;
 
-/**
- * DTO specifico per ShipBuildingState contenente tutti gli attributi necessari per la TUI
- */
 public class ShipBuildingStateSnapshot implements Serializable {
     private static final long serialVersionUID = 1L;
     
     private int componentsCount;
     private List<ComponentData> uncoveredComponents;
-    private List<Integer> initialRanking; // Posizioni dei giocatori pronti
-    private int readyPlayersCount; // Numero di giocatori che sono pronti
-    private Map<String, Integer> readyPlayersPositions; // Mappa nickname -> posizione nel ranking
+    private List<Integer> initialRanking; 
+    private int readyPlayersCount; 
+    private Map<String, Integer> readyPlayersPositions; 
     private boolean secondTimerFinished;
     private boolean thirdTimerStarted;
     private boolean timeOut;
     private int level;
-    private List<Integer> smallDecksCount; // Numero di carte in ogni small deck
+    private List<Integer> smallDecksCount; 
     
-    // Campi per i timer rimanenti (solo per livello 2)
+    
     private int currentActiveTimer;
     private long firstTimerRemainingSeconds;
     private long secondTimerRemainingSeconds;
     private long thirdTimerRemainingSeconds;
     
-    // Nuovi campi per gestire i deck visualizzati
-    private Map<Integer, String> deckOwners; // Mappa deck index -> nickname giocatore
-    private Map<String, Integer> playerViewingDeck; // Mappa nickname -> deck index
-    private Map<String, List<AdventureCardData>> playerDeckView; // Mappa nickname -> contenuto deck (DTO)
     
-    // Campo per gestire la visualizzazione delle navi nemiche
-    private Map<String, String> playerViewingShip; // Mappa nickname -> nickname nave visualizzata
+    private Map<Integer, String> deckOwners; 
+    private Map<String, Integer> playerViewingDeck; 
+    private Map<String, List<AdventureCardData>> playerDeckView; 
     
-    // Campo per gestire la modalità rimozione componenti 
-    private Map<String, Boolean> playerRemoveMoment; // Mappa nickname -> se è in modalità rimozione
     
-    // Campi per la gestione delle parti della nave divise (livello 2)
-    private Map<String, Boolean> playerChooseShipPart; // Mappa nickname -> se deve scegliere una parte
-    private Map<String, List<List<List<Integer>>>> playerShipParts; // Mappa nickname -> parti della nave (coordinate)
+    private Map<String, String> playerViewingShip; 
+    
+    
+    private Map<String, Boolean> playerRemoveMoment; 
+    
+    
+    private Map<String, Boolean> playerChooseShipPart; 
+    private Map<String, List<List<List<Integer>>>> playerShipParts; 
     
     private Map<String, PlayerShipData> playerShips;
     
@@ -62,14 +59,14 @@ public class ShipBuildingStateSnapshot implements Serializable {
         this.playerShipParts = new HashMap<>();
         this.playerShips = new HashMap<>();
         
-        // Valori default per i timer
+        
         this.currentActiveTimer = 1;
         this.firstTimerRemainingSeconds = 0;
         this.secondTimerRemainingSeconds = 0;
         this.thirdTimerRemainingSeconds = 0;
     }
     
-    // Getters and Setters
+    
     public int getComponentsCount() {
         return componentsCount;
     }
@@ -150,7 +147,7 @@ public class ShipBuildingStateSnapshot implements Serializable {
         this.smallDecksCount = smallDecksCount != null ? smallDecksCount : new ArrayList<>();
     }
     
-    // Getters e Setters per i nuovi campi
+    
     public Map<Integer, String> getDeckOwners() {
         return deckOwners;
     }
@@ -204,7 +201,7 @@ public class ShipBuildingStateSnapshot implements Serializable {
         return playerShips.get(nickname);
     }
     
-    // Getters e Setters per i timer rimanenti
+    
     public int getCurrentActiveTimer() {
         return currentActiveTimer;
     }

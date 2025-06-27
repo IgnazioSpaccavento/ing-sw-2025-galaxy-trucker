@@ -102,9 +102,9 @@ public class PlanetCargoTUIView implements StateTUIView {
             ry++;
         }
 
-        // Add planet choices display
+        
         renderPlanetChoices(buffer, rightCol, ry, maxY);
-        ry += 6; // Add some space for the planet choices
+        ry += 6; 
 
         int index = 0;
         for(int i = 0; i < gameSnapshot.getRanking().size(); i++) {
@@ -230,7 +230,7 @@ public class PlanetCargoTUIView implements StateTUIView {
 
         buffer.writeString(startX, startY++, "🌍 PLANET ASSIGNMENTS:", TUIRenderer.COLOR_BRIGHT_PURPLE);
 
-        // Create a map to show which players chose which planets
+        
         Map<Integer, String> planetAssignments = new HashMap<>();
         for (Map.Entry<Player, Integer> entry : choices.entrySet()) {
             Player player = entry.getKey();
@@ -238,8 +238,8 @@ public class PlanetCargoTUIView implements StateTUIView {
             planetAssignments.put(planetIndex, player.getNickname());
         }
 
-        // Display each planet and who chose it
-        for (int i = 0; i < 3; i++) { // Assuming max 3 planets
+        
+        for (int i = 0; i < 3; i++) { 
             if (startY >= maxY) break;
 
             String planetInfo;

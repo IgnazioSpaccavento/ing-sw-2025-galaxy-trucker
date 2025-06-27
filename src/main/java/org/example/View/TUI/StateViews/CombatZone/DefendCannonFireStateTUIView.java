@@ -2,7 +2,6 @@ package org.example.View.TUI.StateViews.CombatZone;
 
 import java.util.Map;
 
-import org.example.Game;
 import org.example.Network.DTO.AdventureCardData;
 import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Network.DTO.PlayerShipData;
@@ -35,7 +34,7 @@ public class DefendCannonFireStateTUIView implements StateTUIView {
         int startX = 2;
         int maxY = startY + maxHeight - 5;
 
-        // Calcola myIndex per il confronto con il currentPlayerIndex
+        
         int myIndex = -1;
         if (gameSnapshot.getRanking() != null) {
             for (int i = 0; i < gameSnapshot.getRanking().size(); i++) {
@@ -46,13 +45,13 @@ public class DefendCannonFireStateTUIView implements StateTUIView {
             }
         }
 
-        // Colonna sinistra - Navi
+        
         int leftCol = startX;
         int y = currentY;
         buffer.writeString(leftCol, y++, getStateTitle(), TUIRenderer.COLOR_BRIGHT_YELLOW);
         y++;
 
-        // Nave del giocatore
+        
         buffer.writeString(leftCol, y++, player.getNickname() + "'s Ship (You)", TUIRenderer.COLOR_BRIGHT_GREEN);
         ShipTUIView playerShipView = new ShipTUIView(player.getShip());
         String[] playerShipArt = playerShipView.renderShip().split("\\r?\\n");
@@ -62,7 +61,7 @@ public class DefendCannonFireStateTUIView implements StateTUIView {
         }
         y++;
 
-        // Navi nemiche dal GameStateSnapshot
+        
         buffer.writeString(leftCol, y++, "--- Enemy Ships ---", TUIRenderer.COLOR_BRIGHT_RED);
         if (gameSnapshot.getOtherPlayersShips() != null) {
             for (Map.Entry<String, PlayerShipData> entry : gameSnapshot.getOtherPlayersShips().entrySet()) {
@@ -79,7 +78,7 @@ public class DefendCannonFireStateTUIView implements StateTUIView {
             }
         }
 
-        // Dettagli nave
+        
         buffer.writeString(leftCol, y++, "--- Ship Details ---", TUIRenderer.COLOR_BRIGHT_CYAN);
         String[] details = playerShipView.renderCompactShipDetails().split("\\r?\\n");
         for (String line : details) {
@@ -87,9 +86,9 @@ public class DefendCannonFireStateTUIView implements StateTUIView {
             buffer.writeString(leftCol, y++, line, TUIRenderer.COLOR_BRIGHT_WHITE);
         }
 
-        // --- STAMPA CARTA COMBAT ZONE ---
+        
         AdventureCardData combatZoneCard = gameSnapshot.getCombatZoneCard();
-        int cardCol = leftCol + 60; // posizione a destra della nave
+        int cardCol = leftCol + 60; 
         int cardY = startY + 1;
         if (combatZoneCard != null) {
             CombatZoneTUIView cardView = new CombatZoneTUIView();
@@ -100,11 +99,11 @@ public class DefendCannonFireStateTUIView implements StateTUIView {
             }
         }
         
-        // Dopo la carta, stampa aggiornamenti di stato e comandi disponibili
+        
         int infoCol = cardCol + 100;
         int infoY = startY + 1;
         
-        // Stato attuale (snapshot-driven)
+        
         String currentPlayerNick = gameSnapshot.getRanking() != null && gameSnapshot.getCurrentPlayerIndex() >= 0 && gameSnapshot.getCurrentPlayerIndex() < gameSnapshot.getRanking().size() ? gameSnapshot.getRanking().get(gameSnapshot.getCurrentPlayerIndex()).getKey().getNickname() : null;
         if (currentPlayerNick != null) {
             buffer.writeString(infoCol, infoY++, "🎯 " + currentPlayerNick + "'s turn", TUIRenderer.COLOR_BRIGHT_YELLOW);
@@ -126,18 +125,18 @@ public class DefendCannonFireStateTUIView implements StateTUIView {
             }
         }
         
-        // Target player
+        
         String weakPlayer = gameSnapshot.getWeakPlayer();
         if (weakPlayer != null) {
             buffer.writeString(infoCol, infoY++, String.format("Target Player: %s", weakPlayer), TUIRenderer.COLOR_RED);
         }
         
-        // Remaining cannon fires
+        
         if (gameSnapshot.getShipParts() != null) {
             buffer.writeString(infoCol, infoY++, String.format("Remaining Cannon Fires: %d", gameSnapshot.getShipParts().size()), TUIRenderer.COLOR_WHITE);
         }
         
-        // Cannon fire attuale
+        
         Integer dir = gameSnapshot.getCurrentCannonFireDirection();
         Integer dim = gameSnapshot.getCurrentCannonFireDimension();
         if (dir != null && dim != null) {
@@ -174,7 +173,7 @@ public class DefendCannonFireStateTUIView implements StateTUIView {
             buffer.writeString(infoCol, infoY++, "🛡️ OPTION: Use shield or take damage!", TUIRenderer.COLOR_BRIGHT_CYAN);
         }
         
-        // Comandi disponibili
+        
         infoY++;
         buffer.writeString(infoCol, infoY++, "💡 Available Commands:", TUIRenderer.COLOR_BRIGHT_CYAN);
         String[] commands = renderAvailableCommands().split("\\r?\\n");
