@@ -6,7 +6,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Random;
 
 import org.example.AdventureCard.AdventureCard;
 import org.example.AdventureCard.ExternalAttack.CannonFire;
@@ -16,10 +15,6 @@ import org.example.Components.Cabine;
 import org.example.Components.CargoHold;
 import org.example.Components.DoubleCannon;
 import org.example.Components.DoubleEngine;
-import static org.example.EnumerationType.Direction.BACK;
-import static org.example.EnumerationType.Direction.FRONT;
-import static org.example.EnumerationType.Direction.LEFT;
-import static org.example.EnumerationType.Direction.RIGHT;
 import org.example.Game;
 import org.example.Network.DTO.AdventureCardData;
 import org.example.Network.DTO.AdventureCardDataFactory;
@@ -33,7 +28,6 @@ public class BigCannonFireState extends PiratesState {
     private List<List<Point>> shipPart;
     private boolean chooseShipPart = false;
     private final List<Player> readyPlayers = new ArrayList<>();
-    private boolean allPlayersReady = false;
     boolean needsThrown = true;
     int diceResult = 0;
 
@@ -62,9 +56,6 @@ public class BigCannonFireState extends PiratesState {
             game.notifyAllViews("playerAction", player.getNickname(), "choosePartShip",
                     "Ship part " + choice + " chosen");
         });
-
-        game.forceSnapshotUpdate(player.getNickname(), "choosePartShip");
-
     }
 
     @Override
@@ -82,15 +73,13 @@ public class BigCannonFireState extends PiratesState {
         game.processPlayerAction(player.getNickname(), "throwDices", () -> {
             needsThrown = false;
             diceResult = player.throwDices();
+            card.setDices(diceResult);
+            System.out.println("SERVER: BigCannonFireState diceResult: " + diceResult);
             game.fireTuiMessage(player.getNickname() + " (first defeated) rolled: " + diceResult);
-
-            attackAllDefeatedPlayers();
 
             game.notifyAllViews("playerAction", player.getNickname(), "throwDices",
                     "Dice thrown: " + diceResult);
         });
-
-        game.forceSnapshotUpdate(player.getNickname(), "throwDices");
     }
 
     @Override
@@ -119,13 +108,11 @@ public class BigCannonFireState extends PiratesState {
                     player.getNickname() + " confirmed damage");
 
             if (readyPlayers.size() == card.getDefeatedPlayers().size()) {
-                allPlayersReady = true;
+                attackAllDefeatedPlayers();
                 game.fireTuiMessage("🎯 All players have confirmed the cannon fire damage. Pirates attack completed!");
                 card.nextState();
             }
         });
-
-        game.forceSnapshotUpdate(player.getNickname(), "ready");
     }
 
     private void attackAllDefeatedPlayers() {
@@ -191,7 +178,14 @@ public class BigCannonFireState extends PiratesState {
 
                 Map<String, PlayerShipData> allPlayersData = new HashMap<>();
                 for (Player player : game.getPlayers()) {
-                    PlayerShipData playerData = convertPlayerToShipData(player);
+                    PlayerShipData playerData = new PlayerShipData();
+                    playerData.setPlayerNickname(player.getNickname());
+                    playerData.setPlayerColor(getColorString(player.getColor()));
+                    playerData.setCredit(player.getCredit());
+                    if (player.getShip() != null) {
+                        playerData.setNumAstronaut(player.getShip().getNumAstronaut());
+                        playerData.setExposedConnectors(player.getShip().getExposedConnectors());
+                    }
                     allPlayersData.put(player.getNickname(), playerData);
                 }
                 snapshot.setAllPlayersData(allPlayersData);
@@ -211,10 +205,6 @@ public class BigCannonFireState extends PiratesState {
 
     public int getCurrentDiceValue() {
         return diceResult;
-    }
-
-    public boolean isAllPlayersReady() {
-        return allPlayersReady;
     }
 
     public List<Player> getReadyPlayers() {

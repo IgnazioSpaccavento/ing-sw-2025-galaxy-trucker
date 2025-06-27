@@ -1,12 +1,25 @@
 package org.example.Ship;
 
-import java.awt.*;
+import java.awt.Color;
 import java.io.Serializable;
 
-import org.example.Components.*;
+import org.example.Components.BatteryComponent;
+import org.example.Components.Cabine;
+import org.example.Components.CargoHold;
 import org.example.Components.Component;
-
-import static org.example.EnumerationType.ConnectionType.*;
+import org.example.Components.DoubleCannon;
+import org.example.Components.DoubleEngine;
+import org.example.Components.Empty;
+import org.example.Components.NotPlaceble;
+import org.example.Components.SingleCannon;
+import org.example.Components.SingleEngine;
+import org.example.Components.StructuralModules;
+import org.example.Components.VitalSupport;
+import static org.example.EnumerationType.ConnectionType.DOUBLE;
+import static org.example.EnumerationType.ConnectionType.FUNCTION;
+import static org.example.EnumerationType.ConnectionType.SINGLE;
+import static org.example.EnumerationType.ConnectionType.SMOOTH;
+import static org.example.EnumerationType.ConnectionType.UNIVERSAL;
 
 public class ShipTwo extends Ship implements Serializable {
     public ShipTwo(){
@@ -34,13 +47,13 @@ public class ShipTwo extends Ship implements Serializable {
         shipMatrix[7][7] = new Cabine(UNIVERSAL, UNIVERSAL, UNIVERSAL, UNIVERSAL, 0, true);
         putComponent(7, 7, shipMatrix[7][7]);
 
-        //setShip();
+        setShip();
     }
 
     public void setShip(){
         shipMatrix[5][8] = new DoubleCannon(FUNCTION, DOUBLE, SMOOTH, SINGLE, 1);
         shipMatrix[6][6] = new StructuralModules(SMOOTH, SMOOTH, DOUBLE, SINGLE, 3);
-        shipMatrix[6][7] = new StructuralModules(UNIVERSAL, DOUBLE, DOUBLE, UNIVERSAL, 3);
+        shipMatrix[6][7] = new StructuralModules(UNIVERSAL, DOUBLE, SINGLE, UNIVERSAL, 3);
         shipMatrix[6][8] = new Cabine(UNIVERSAL, DOUBLE, SMOOTH, UNIVERSAL, 5, false);
         shipMatrix[7][4] = new DoubleCannon(FUNCTION, SMOOTH, UNIVERSAL, SINGLE, 2);
         shipMatrix[7][5] = new Cabine(SINGLE, SINGLE, UNIVERSAL, SINGLE, 6, false);

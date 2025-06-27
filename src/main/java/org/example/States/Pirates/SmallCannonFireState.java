@@ -6,7 +6,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Random;
 
 import org.example.AdventureCard.AdventureCard;
 import org.example.AdventureCard.ExternalAttack.CannonFire;
@@ -33,7 +32,7 @@ public class SmallCannonFireState extends PiratesState{
     private List<List<Point>> shipPart;
     private boolean chooseShipPart = false;
     private final List<Player> readyPlayers = new ArrayList<>();
-    private boolean allPlayersReady = false;
+    private HashMap<Player, Boolean> hasShield;
 
     int diceResult;
     boolean needsThrown = true;
@@ -44,6 +43,7 @@ public class SmallCannonFireState extends PiratesState{
         this.card = card;
         this.currentPlayer = currentPlayer;
         this.cannonFire = cannonFire;
+        hasShield = new HashMap<>();
     }
 
     @Override
@@ -60,16 +60,14 @@ public class SmallCannonFireState extends PiratesState{
 
         game.processPlayerAction(player.getNickname(), "throwDices", () -> {
             diceResult = player.throwDices();
+            card.setDices(diceResult);
+            System.out.println("SERVER: SmallCannonFireState diceResult: " + diceResult);
             needsThrown = false;
 
             game.fireTuiMessage(player.getNickname() + " rolled: " + diceResult);
             game.notifyAllViews("playerAction", player.getNickname(), "throwDices",
                     "Dice thrown: " + diceResult);
-
-            performCannonAttack(player);
         });
-
-        game.forceSnapshotUpdate(player.getNickname(), "throwDices");
     }
 
     @Override
@@ -90,8 +88,6 @@ public class SmallCannonFireState extends PiratesState{
             game.notifyAllViews("playerAction", player.getNickname(), "pass",
                     "Accepted cannon fire damage");
         });
-
-        game.forceSnapshotUpdate(player.getNickname(), "pass");
     }
 
     @Override
@@ -110,16 +106,15 @@ public class SmallCannonFireState extends PiratesState{
             throw new IllegalArgumentException("Battery is empty!");
         }
 
-        boolean hasShield = false;
         List<MutablePair<Component, Point>> listShield = player.getShip().getComponentType(Shield.class);
         for(MutablePair<Component, Point> pair : listShield){
             Shield shield = (Shield) pair.getKey();
             if (shield.getDir1() == cannonFire.getDirection().getDirection() || shield.getDir2() == cannonFire.getDirection().getDirection()) {
-                hasShield = true;
+                hasShield.put(player, true);
                 break;
             }
         }
-        if (!hasShield) {
+        if (!hasShield.get(player)) {
             throw new IllegalArgumentException(player.getNickname() + "You don't have a shield in the right direction");
         }
 
@@ -129,8 +124,6 @@ public class SmallCannonFireState extends PiratesState{
             game.notifyAllViews("playerAction", player.getNickname(), "activateShield",
                     "Shield activated - cannon fire deflected");
         });
-
-        game.forceSnapshotUpdate(player.getNickname(), "activateShield");
     }
 
     @Override
@@ -148,8 +141,6 @@ public class SmallCannonFireState extends PiratesState{
             game.fireTuiMessage(player.getNickname() + " chose ship part " + choice + " successfully!");
             game.notifyAllViews("playerAction", player.getNickname(), "choosePartShip", "Ship part " + choice + " chosen");
         });
-
-        game.forceSnapshotUpdate(player.getNickname(), "choosePartShip");
     }
 
     @Override
@@ -174,13 +165,15 @@ public class SmallCannonFireState extends PiratesState{
                     player.getNickname() + " confirmed damage");
 
             if (readyPlayers.size() == card.getDefeatedPlayers().size()) {
-                allPlayersReady = true;
+                for (Player defeatedPlayer : card.getDefeatedPlayers()) {
+                    if (!hasShield.containsKey(defeatedPlayer)) {
+                        performCannonAttack(defeatedPlayer);
+                    }
+                }
                 game.fireTuiMessage("🎯 All players have confirmed the cannon fire damage. Pirates attack completed!");
                 card.nextState();
             }
         });
-
-        game.forceSnapshotUpdate(player.getNickname(), "ready");
     }
 
     @Override
@@ -204,7 +197,6 @@ public class SmallCannonFireState extends PiratesState{
             snapshot.setCurrentPlayer(game.getRanking().get(currentPlayer).getKey());
             snapshot.setNeedsDiceThrow(needsThrown);
             snapshot.setDices(diceResult);
-            diceResult = 0;
             snapshot.setChooseShipPart(chooseShipPart);
             snapshot.setCurrentCannonFireDimension(cannonFire.getDimension().getDim());
             snapshot.setCurrentCannonFireDirection(cannonFire.getDirection().getDirection());
@@ -217,7 +209,14 @@ public class SmallCannonFireState extends PiratesState{
 
             Map<String, PlayerShipData> allPlayersData = new HashMap<>();
             for (Player player : game.getPlayers()) {
-                PlayerShipData playerData = convertPlayerToShipData(player);
+                PlayerShipData playerData = new PlayerShipData();
+                playerData.setPlayerNickname(player.getNickname());
+                playerData.setPlayerColor(getColorString(player.getColor()));
+                playerData.setCredit(player.getCredit());
+                if (player.getShip() != null) {
+                    playerData.setNumAstronaut(player.getShip().getNumAstronaut());
+                    playerData.setExposedConnectors(player.getShip().getExposedConnectors());
+                }
                 allPlayersData.put(player.getNickname(), playerData);
             }
             snapshot.setAllPlayersData(allPlayersData);

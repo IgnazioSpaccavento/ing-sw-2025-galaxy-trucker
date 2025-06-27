@@ -293,8 +293,7 @@ public abstract class Ship{
         for (int i = 0; i < shipMatrix.length; i++) {
             for (int j = 0; j < shipMatrix[i].length; j++) {
                 Point currentPoint = new Point(i, j);
-
-                if (isComponent(i, j) && !processed.contains(currentPoint)) {
+                if ((isComponent(i, j) && !processed.contains(currentPoint)) && (groups.isEmpty() || isInGroup(groups, currentPoint)) ) {
                     List<Point> group = chainLoss(currentPoint);
                     groups.add(group);
                     processed.addAll(group);
@@ -303,6 +302,15 @@ public abstract class Ship{
         }
 
         return groups;
+    }
+
+    private boolean isInGroup(List<List<Point>> groups, Point point) {
+        for(List<Point> g : groups){
+            if(g.contains(point)){
+                return true;
+            }
+        }
+        return false;
     }
 
     private boolean isComponent(int x, int y) {

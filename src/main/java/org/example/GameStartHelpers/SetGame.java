@@ -119,22 +119,22 @@ public class SetGame {
         //loadAllCards();
     }
 
-    private void loadPirates() {
-        piratesCards = new ArrayList<>();
-        List<CannonFire> cannonFires = new ArrayList<>();
-        cannonFires.add(new CannonFire(Direction.FRONT, Dimension.BIG));
-        cannonFires.add(new CannonFire(Direction.FRONT, Dimension.SMALL));
-        cannonFires.add(new CannonFire(Direction.FRONT, Dimension.BIG));
-        Pirates card = new Pirates(5, 4, cannonFires, 1, 24, 1);
-        piratesCards.add(card);
-        allCards.add(card);
-        allCards.add(card);
-        allCards.add(card);
-        allCards.add(card);
-        allCards.add(card);
-        allCards.add(card);
-        allCards.add(card);
-        allCards.add(card);
+    private void loadPirates() throws IOException, ParseException {
+        Pirates cardOne = CardLoader.loadPiratesCardsFromJson("cards/pirates.json").get(0);
+        Pirates cardTwo = CardLoader.loadPiratesCardsFromJson("cards/pirates.json").get(1);
+        allCards.add(cardOne);
+        allCards.add(cardOne);
+        allCards.add(cardOne);
+        allCards.add(cardOne);
+        allCards.add(cardTwo);
+        allCards.add(cardTwo);
+        allCards.add(cardTwo);
+        allCards.add(cardTwo);
+        allCards.add(cardTwo);
+        allCards.add(cardTwo);
+        allCards.add(cardTwo);
+        allCards.add(cardTwo);
+        
     }
 
     private void loadSlavers() {
