@@ -490,11 +490,11 @@ public class GUIController implements ViewController, PropertyChangeListener {
         displayMessage("Error: " + e.getClass().getSimpleName());
         displayMessage("Details: " + e.getMessage());
 
-        if (e instanceof ConnectException) {
+        if (e instanceof java.net.ConnectException) {
             displayMessage("Suggestion: Check if the server is running and accessible");
-        } else if (e instanceof NotBoundException) {
+        } else if (e instanceof java.rmi.NotBoundException) {
             displayMessage("Suggestion: Server may not have the GameServer service running");
-        } else if (e instanceof UnknownHostException) {
+        } else if (e instanceof java.net.UnknownHostException) {
             displayMessage("Suggestion: Check the IP address format");
         }
     }
@@ -1849,7 +1849,7 @@ public class GUIController implements ViewController, PropertyChangeListener {
                 String currentState = snapshot.getStateName();
 
                 if (currentState != null && currentState.contains("Declare Cannon Power Smugglers")) {
-                    URL fxmlUrl = getClass().getResource("/c_36View.fxml");
+                    java.net.URL fxmlUrl = getClass().getResource("/c_36View.fxml");
                     Platform.runLater(() -> {
                         try {
                             FXMLLoader loader = new FXMLLoader(getClass().getResource("/c_36View.fxml"));
@@ -2648,7 +2648,7 @@ public class GUIController implements ViewController, PropertyChangeListener {
             displayMessage("Removing " + componentAtPosition.getType() + " at [" + gameRow + ", " + gameCol + "]");
 
             serverStub.createNewRequest(currentGameName,
-                    new RemoveComponentRequest(currentNickname, gameRow, gameCol));
+                    new org.example.Network.RequestHandlers.RemoveComponentRequest(currentNickname, gameRow, gameCol));
 
             removeModeActive = false;
             removeButton.setText("Remove");
@@ -2844,7 +2844,7 @@ public class GUIController implements ViewController, PropertyChangeListener {
 
         List<ComponentData> filteredComponents = allComponents.stream()
                 .filter(component -> component != null && component.getId() != 0)
-                .collect(Collectors.toList());
+                .collect(java.util.stream.Collectors.toList());
 
         int maxComponentsPerRow = 13;
         for (int i = 0; i < filteredComponents.size(); i++) {
@@ -2984,7 +2984,7 @@ public class GUIController implements ViewController, PropertyChangeListener {
             shipBuildingRefreshTimer.cancel();
         }
         shipBuildingRefreshTimer = new Timer(true);
-        shipBuildingRefreshTimer.scheduleAtFixedRate(new TimerTask() {
+        shipBuildingRefreshTimer.scheduleAtFixedRate(new java.util.TimerTask() {
             @Override
             public void run() {
                 if (!userIsInteracting && pendingComponent == null) {
@@ -3311,7 +3311,7 @@ public class GUIController implements ViewController, PropertyChangeListener {
                         HBox overlayBox = new HBox(2);
                         overlayBox.setAlignment(Pos.CENTER);
                         boolean hasOverlay = false;
-                        if (comp instanceof CabineData cabine) {
+                        if (comp instanceof org.example.Network.DTO.Component.CabineData cabine) {
                             int numAstronauts = cabine.getNumAstronauts();
                             System.out.println("Cabina trovata con astronauti: " + numAstronauts);
                             if (astronautImg != null && numAstronauts > 0) {
@@ -3324,7 +3324,7 @@ public class GUIController implements ViewController, PropertyChangeListener {
                                 hasOverlay = true;
                             }
                         }
-                        if (comp instanceof BatteryComponentData battery) {
+                        if (comp instanceof org.example.Network.DTO.Component.BatteryComponentData battery) {
                             int numBatteries = battery.getBatteryAvailable();
                             System.out.println("Batteria trovata con carica: " + numBatteries);
                             if (batteryImg != null && numBatteries > 0) {
@@ -3936,7 +3936,7 @@ public class GUIController implements ViewController, PropertyChangeListener {
 
         try {
             serverStub.createNewRequest(currentGameName,
-                    new ReadyRequest(currentNickname));
+                    new org.example.Network.RequestHandlers.ReadyRequest(currentNickname));
             readyButton.setDisable(true);
             displayMessage("Ready status sent to server. Waiting for other players...");
 
@@ -4236,7 +4236,7 @@ public class GUIController implements ViewController, PropertyChangeListener {
         }
 
         drawCardRefreshTimer = new Timer(true);
-        drawCardRefreshTimer.scheduleAtFixedRate(new TimerTask() {
+        drawCardRefreshTimer.scheduleAtFixedRate(new java.util.TimerTask() {
             @Override
             public void run() {
                 refreshDrawCardState();
@@ -4320,13 +4320,13 @@ public class GUIController implements ViewController, PropertyChangeListener {
                         ? snapshot.getPlayerNickname()
                         : nickname;
                 if (playerNick != null) {
-                    return new Player(playerNick, Color.YELLOW, 1);
+                    return new Player(playerNick, java.awt.Color.YELLOW, 1);
                 }
             } catch (Exception e) {
                 System.err.println("fetchPlayerFromServer exception: " + e.getMessage());
             }
         }
-        return new Player(nickname, Color.YELLOW, 1);
+        return new Player(nickname, java.awt.Color.YELLOW, 1);
     }
 
     private enum SmugglersPhase {
@@ -4449,7 +4449,7 @@ public class GUIController implements ViewController, PropertyChangeListener {
             return;
         }
 
-        List<Player> ranking = new ArrayList<>();
+        java.util.List<org.example.Player> ranking = new java.util.ArrayList<>();
 
         if (game != null && game.getRanking() != null && !game.getRanking().isEmpty()) {
             for (var pair : game.getRanking()) {
@@ -4457,10 +4457,10 @@ public class GUIController implements ViewController, PropertyChangeListener {
             }
         }
         else if (currentSnapshot.getAllPlayersData() != null && !currentSnapshot.getAllPlayersData().isEmpty()) {
-            var allPlayers = new ArrayList<>(currentSnapshot.getAllPlayersData().values());
-            allPlayers.sort(Comparator.comparingInt(Network.DTO.PlayerShipData::getPosition));
+            var allPlayers = new java.util.ArrayList<>(currentSnapshot.getAllPlayersData().values());
+            allPlayers.sort(java.util.Comparator.comparingInt(org.example.Network.DTO.PlayerShipData::getPosition));
             for (var ship : allPlayers) {
-                ranking.add(new Player(ship.getPlayerNickname(), mapColorStringToAwt(ship.getPlayerColor()), 1));
+                ranking.add(new org.example.Player(ship.getPlayerNickname(), mapColorStringToAwt(ship.getPlayerColor()), 1));
             }
         }
 
@@ -4471,11 +4471,11 @@ public class GUIController implements ViewController, PropertyChangeListener {
             }
         }
         for (int i = 0; i < ranking.size() && i < pawns.length; i++) {
-            Player p = ranking.get(i);
+            org.example.Player p = ranking.get(i);
             String color = mapAwtColorToString(p.getColor());
             String imgPath = "/images/" + color + ".png";
             try {
-                InputStream is = getClass().getResourceAsStream(imgPath);
+                java.io.InputStream is = getClass().getResourceAsStream(imgPath);
                 if (is == null) {
                     pawns[i].setVisible(false);
                     continue;
@@ -4489,23 +4489,23 @@ public class GUIController implements ViewController, PropertyChangeListener {
         }
     }
 
-    private String mapAwtColorToString(Color color) {
+    private String mapAwtColorToString(java.awt.Color color) {
         if (color == null) return "red";
-        if (color.equals(Color.RED)) return "red";
-        if (color.equals(Color.YELLOW)) return "yellow";
-        if (color.equals(Color.GREEN)) return "green";
-        if (color.equals(Color.BLUE)) return "blue";
+        if (color.equals(java.awt.Color.RED)) return "red";
+        if (color.equals(java.awt.Color.YELLOW)) return "yellow";
+        if (color.equals(java.awt.Color.GREEN)) return "green";
+        if (color.equals(java.awt.Color.BLUE)) return "blue";
         return "red";
     }
 
     private Color mapColorStringToAwt(String color) {
-        if (color == null) return Color.RED;
+        if (color == null) return java.awt.Color.RED;
         switch (color.toLowerCase()) {
-            case "red": return Color.RED;
-            case "yellow": return Color.YELLOW;
-            case "green": return Color.GREEN;
-            case "blue": return Color.BLUE;
-            default: return Color.RED;
+            case "red": return java.awt.Color.RED;
+            case "yellow": return java.awt.Color.YELLOW;
+            case "green": return java.awt.Color.GREEN;
+            case "blue": return java.awt.Color.BLUE;
+            default: return java.awt.Color.RED;
         }
     }
 
@@ -4530,7 +4530,7 @@ public class GUIController implements ViewController, PropertyChangeListener {
             timerUpdateTimer.cancel();
         }
         timerUpdateTimer = new Timer(true);
-        timerUpdateTimer.scheduleAtFixedRate(new TimerTask() {
+        timerUpdateTimer.scheduleAtFixedRate(new java.util.TimerTask() {
             @Override
             public void run() {
                 Platform.runLater(() -> updateTimerDisplay());
@@ -5073,7 +5073,7 @@ public class GUIController implements ViewController, PropertyChangeListener {
 
         try {
             serverStub.createNewRequest(currentGameName,
-                    new AddAstronautRequest(
+                    new org.example.Network.RequestHandlers.AddAstronautRequest(
                             currentNickname, selectedCabinPosition.x, selectedCabinPosition.y));
             displayMessage("Add astronaut request sent for cabin at (" +
                     selectedCabinPosition.x + "," + selectedCabinPosition.y + ")");
@@ -5107,7 +5107,7 @@ public class GUIController implements ViewController, PropertyChangeListener {
 
         try {
             serverStub.createNewRequest(currentGameName,
-                    new RemoveAstronautRequest(
+                    new org.example.Network.RequestHandlers.RemoveAstronautRequest(
                             currentNickname, selectedCabinPosition.x, selectedCabinPosition.y));
             displayMessage("Remove astronaut request sent for cabin at (" +
                     selectedCabinPosition.x + "," + selectedCabinPosition.y + ")");
@@ -5163,7 +5163,7 @@ public class GUIController implements ViewController, PropertyChangeListener {
             populateShipRefreshTimer.cancel();
         }
         populateShipRefreshTimer = new Timer(true);
-        populateShipRefreshTimer.scheduleAtFixedRate(new TimerTask() {
+        populateShipRefreshTimer.scheduleAtFixedRate(new java.util.TimerTask() {
             @Override
             public void run() {
                 if (!userIsInteracting) {
