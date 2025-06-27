@@ -94,12 +94,14 @@ public class RemoveAstronautState extends AbandonedShipState {
      */
     @Override
     public void ready(Player player) {
+        System.out.println("[SERVER] RemoveAstronautState.ready() called by " + player.getNickname());
         if(!allowedToChoose(player, playerWhoChoose)){
             throw new IllegalArgumentException(player.getNickname() + " hasn't landed.");
         }
         if(astronautRemoved != card.getNumNeededAstronaut()) {
             throw new IllegalStateException(player.getNickname() + " hasn't removed enough astronauts.");
         }
+        System.out.println("[SERVER] RemoveAstronautState.ready() - player " + player.getNickname() + " is confirming astronaut removal");
         game.processPlayerAction(player.getNickname(), "confirmAstronautRemoval", () -> {
             for(Cabine c : tempAstronauts.keySet()) {
                 c.removeAstronaut(tempAstronauts.get(c));
@@ -132,9 +134,13 @@ public class RemoveAstronautState extends AbandonedShipState {
      */
     @Override
     public void chooseCabine(Player player, Cabine cabine){
+        System.out.println("[SERVER] RemoveAstronautState.chooseCabine() called by " + player.getNickname() + " for cabin at position");
         if(!allowedToChoose(player, playerWhoChoose)){
             throw new IllegalArgumentException(player.getNickname() + " hasn't landed.");
         }
+
+        System.out.println("[SERVER] RemoveAstronautState.chooseCabine() - player " + player.getNickname() + " is selecting astronaut from cabin");
+
 
         game.processPlayerAction(player.getNickname(), "chooseCabine", () -> {
             if (!tempAstronauts.containsKey(cabine)) {

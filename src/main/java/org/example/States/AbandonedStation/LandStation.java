@@ -109,9 +109,11 @@ public class LandStation extends AbandonedStationState {
      */
     @Override
     public void ready(Player player){
+        System.out.println("[SERVER] LandStation.ready() called by " + player.getNickname());
         if(enoughAstroPlayers.peek() != null && !allowedToChoose(player, enoughAstroPlayers.peek()))
             throw new IllegalStateException(player.getNickname() + " isn't your turn now");
 
+        System.out.println("[SERVER] LandStation.ready() - player " + player.getNickname() + " is landing at the abandoned station");
         game.processPlayerAction(player.getNickname(), "landAtStation", () -> {
             card.setCurrentLandingPlayer(game.getPlayerIndex(player));
 
@@ -135,9 +137,10 @@ public class LandStation extends AbandonedStationState {
      */
     @Override
     public void pass(Player player){
+        System.out.println("[SERVER] LandStation.pass() called by " + player.getNickname());
         if(enoughAstroPlayers.peek() != null && !allowedToChoose(player, enoughAstroPlayers.peek()))
             throw new IllegalStateException(player.getNickname() + " isn't your turn now");
-
+        System.out.println("[SERVER] LandStation.pass() - player " + player.getNickname() + " is passing on the abandoned station");
         game.processPlayerAction(player.getNickname(), "skipStation", () -> {
             enoughAstroPlayers.pop();
             playersWhoPassed.add(player);
