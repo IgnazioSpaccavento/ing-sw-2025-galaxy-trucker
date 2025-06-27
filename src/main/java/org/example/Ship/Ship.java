@@ -340,8 +340,9 @@ public abstract class Ship{
         }
 
         lostComponents.add(shipMatrix[x][y]);
-        
+        componentTypeLists.remove(shipMatrix[x][y].getClass());
         shipMatrix[x][y] = new Empty(SMOOTH, SMOOTH, SMOOTH, SMOOTH, -2);
+
 
         Point removedPoint = new Point(x, y);
         adjacencyList.remove(removedPoint);

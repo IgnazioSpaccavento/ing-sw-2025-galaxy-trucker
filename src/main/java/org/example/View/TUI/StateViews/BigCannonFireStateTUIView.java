@@ -143,8 +143,7 @@ public class BigCannonFireStateTUIView implements StateTUIView {
     private String renderCompactEnemyShipFromData(PlayerShipData playerData) {
         return "  Color: " + playerData.getPlayerColor() + "\n" +
                 "  Credit: " + playerData.getCredit() + "\n" +
-                "  Astronauts: " + playerData.getNumAstronaut() + "\n" +
-                "  Connectors: " + playerData.getExposedConnectors();
+                "  Astronauts: " + playerData.getNumAstronaut() + "\n";
     }
 
     /**

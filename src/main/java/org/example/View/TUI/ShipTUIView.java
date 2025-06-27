@@ -52,6 +52,10 @@ public class ShipTUIView implements PropertyChangeListener {
      */
     public ShipTUIView(Ship ship) {
         this.ship = ship;
+        // Registra automaticamente questa vista come listener per i cambiamenti della nave
+        if (ship != null) {
+            ship.addPropertyChangeListener(this);
+        }
     }
 
     /**
