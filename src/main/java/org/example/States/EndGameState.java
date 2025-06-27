@@ -19,7 +19,6 @@ import org.example.Network.DTO.PlayerShipData;
 import org.example.Player;
 
 public class EndGameState extends GameState {
-
     public EndGameState(Game game) {
         super(game);
         String finalMessage = game.endGame();
@@ -62,19 +61,15 @@ public class EndGameState extends GameState {
                 beautifulShipNames.add(player.getNickname());
             }
             snapshot.setBeautifulShipPlayers(beautifulShipNames);
-            
-            // Aggiungo i dati di tutti i giocatori per la vista TUI
+
             Map<String, PlayerShipData> allPlayersData = new HashMap<>();
             for (Player player : game.getPlayers()) {
                 PlayerShipData playerData = convertPlayerToShipData(player);
                 allPlayersData.put(player.getNickname(), playerData);
             }
             snapshot.setAllPlayersData(allPlayersData);
-
-            System.out.println("SERVER: EndGameState snapshot populated");
         } catch (Exception e) {
-            System.err.println("Errore nel popolare EndGameState snapshot: " + e.getMessage());
-            e.printStackTrace();
+            System.err.println("Error populating EndGameState snapshot: " + e.getMessage());
         }
     }
 

@@ -45,7 +45,6 @@ public class DefendBigMeteor extends MeteorSwarmState{
 
     @Override
     public void ready(Player player) {
-        System.out.println("[SERVER] DefendBigMeteor.ready() called by " + player.getNickname());
         int playerIndex = game.getPlayerIndex(player);
         if(!dicesThrown)
             throw new IllegalStateException("Throw the dices first");
@@ -95,7 +94,6 @@ public class DefendBigMeteor extends MeteorSwarmState{
 
     @Override
     public void pass(Player player){
-        System.out.println("[SERVER] DefendBigMeteor.pass() called by " + player.getNickname());
         int playerIndex = game.getPlayerIndex(player);
         if(!dicesThrown)
             throw new IllegalStateException("Throw the dices first");
@@ -103,7 +101,6 @@ public class DefendBigMeteor extends MeteorSwarmState{
             throw new IllegalStateException("You don't have to pass!");
         if (chooseShipPart.get(playerIndex))
             throw new IllegalStateException("You have to choose a part of the ship now!");
-
 
         game.processPlayerAction(player.getNickname(), "passBatteryUse", () -> {
             BatteryComponent usedComponent = getUsedComponent(player);
@@ -151,7 +148,6 @@ public class DefendBigMeteor extends MeteorSwarmState{
 
     @Override
     public void activate(Player player, BatteryComponent batteryComponent) {
-        System.out.println("[SERVER] DefendBigMeteor.activate() called by " + player.getNickname());
         int playerIndex = game.getPlayerIndex(player);
         if(!dicesThrown)
             throw new IllegalStateException("Throw the dices first");
@@ -364,7 +360,6 @@ public class DefendBigMeteor extends MeteorSwarmState{
     }
     @Override
     public void choosePartShip(Player player, int choice) {
-        System.out.println("[SERVER] DefendBigMeteor.choosePartShip() called by " + player.getNickname());
         int playerIndex = game.getPlayerIndex(player);
         if (!chooseShipPart.get(playerIndex))
             throw new IllegalStateException("You don't have to choose a part of the ship now!");
@@ -396,7 +391,6 @@ public class DefendBigMeteor extends MeteorSwarmState{
 
     @Override
     public void throwDices(Player player) {
-        System.out.println("[SERVER] DefendBigMeteor.throwDices() called by " + player.getNickname());
         String firstPlayer = game.getRanking().getFirst().getKey().getNickname();
         if(!allowedToChoose(player, 0))
             throw new IllegalStateException("Only " + firstPlayer + " can throw the dices");
@@ -451,9 +445,8 @@ public class DefendBigMeteor extends MeteorSwarmState{
             }
             snapshot.setAllPlayersData(allPlayersData);
 
-            System.out.println("SERVER: DefendBigMeteor snapshot populated");
         } catch (Exception e) {
-            System.err.println("Errore nel popolare DefendBigMeteor snapshot: " + e.getMessage());
+            System.err.println("Error populating DefendBigMeteor snapshot: " + e.getMessage());
         }
     }
 

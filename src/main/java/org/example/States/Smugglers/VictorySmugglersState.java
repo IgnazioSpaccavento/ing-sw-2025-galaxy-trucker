@@ -38,12 +38,10 @@ public class VictorySmugglersState extends SmugglersState {
 
     public void addPropertyChangeListener(PropertyChangeListener listener) {
         support.addPropertyChangeListener(listener);
-        System.out.println("[SERVER] VictorySmugglersState: Listener aggiunto: " + listener);
     }
 
     @Override
     public void addCargo(Player player, Color color, CargoHold cargoHold) {
-        System.out.println("[SERVER] VictorySmugglersState.addCargo called for " + player.getNickname());
         if(!allowedToChoose(player, currentPlayer)) {
             throw new IllegalStateException("Not your turn!");
         }
@@ -61,20 +59,16 @@ public class VictorySmugglersState extends SmugglersState {
             cargoHold.addCargo(color);
             cargoToAdd.remove(color);
 
-            System.out.println("[SERVER] VictorySmugglersState: Cargo aggiunto: " + color + ", cargoToAdd rimasti: " + cargoToAdd.size());
             game.fireTuiMessage(player.getNickname() + " added " + getColorName(color) + " cargo from smugglers");
-            game.notifyAllViews("playerAction", player.getNickname(), "addCargo",
-                    "Smugglers' cargo " + getColorName(color) + " added to hold");
+            game.notifyAllViews("playerAction", player.getNickname(), "addCargo", "Smugglers' cargo " + getColorName(color) + " added to hold");
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "addCargo");
-        System.out.println("[SERVER] VictorySmugglersState: firePropertyChange: cargoAdded");
         support.firePropertyChange("cargoAdded", null, color);
     }
 
     @Override
     public void removeCargo(Player player, Color color, CargoHold cargoHold) {
-        System.out.println("[SERVER] VictorySmugglersState.removeCargo called for " + player.getNickname());
         if(!allowedToChoose(player, currentPlayer)) {
             throw new IllegalStateException("Not your turn!");
         }
@@ -86,14 +80,11 @@ public class VictorySmugglersState extends SmugglersState {
             cargoHold.removeCargo(color);
             cargoToAdd.add(color);
 
-            System.out.println("[SERVER] VictorySmugglersState: Cargo rimosso: " + color + ", cargoToAdd ora: " + cargoToAdd.size());
             game.fireTuiMessage(player.getNickname() + " removed " + getColorName(color) + " cargo back to smugglers' loot");
-            game.notifyAllViews("playerAction", player.getNickname(), "removeCargo",
-                    "Cargo " + getColorName(color) + " returned to smugglers' loot");
+            game.notifyAllViews("playerAction", player.getNickname(), "removeCargo", "Cargo " + getColorName(color) + " returned to smugglers' loot");
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "removeCargo");
-        System.out.println("[SERVER] VictorySmugglersState: firePropertyChange: cargoRemoved");
         support.firePropertyChange("cargoRemoved", null, color);
     }
 
@@ -102,43 +93,28 @@ public class VictorySmugglersState extends SmugglersState {
 
     @Override
     public void ready(Player player) {
-        System.out.println("[SERVER] VictorySmugglersState.ready called for " + player.getNickname());
         if(!allowedToChoose(player, currentPlayer)) {
             throw new IllegalStateException("Not your turn!");
         }
         try {
             game.processPlayerAction(player.getNickname(), "finishVictory", () -> {
-                // Applica la penalità di giorni persi
                 game.stepBack(player, lostDays);
-
                 if (!cargoToAdd.isEmpty()) {
-                    String remainingCargo = cargoToAdd.stream()
-                            .map(this::getColorName)
-                            .reduce((a, b) -> a + ", " + b)
-                            .orElse("");
-                    System.out.println("[SERVER] VictorySmugglersState: Cargo NON aggiunti: " + remainingCargo);
+                    String remainingCargo = cargoToAdd.stream().map(this::getColorName).reduce((a, b) -> a + ", " + b).orElse("");
                     game.fireTuiMessage(player.getNickname() + " forfeited remaining cargo: " + remainingCargo);
                 }
 
                 game.fireTuiMessage(player.getNickname() + " completed victory against smugglers! Days lost: " + lostDays);
-                game.notifyAllViews("playerAction", player.getNickname(), "finishVictory",
-                        player.getNickname() + " completed smugglers victory");
+                game.notifyAllViews("playerAction", player.getNickname(), "finishVictory", player.getNickname() + " completed smugglers victory");
 
-                System.out.println("[SERVER] Calling card.endCard() in VictorySmugglersState (fasi completate)");
                 card.endCard();
-                System.out.println("[SERVER] card.endCard() called, new state: " + game.getCurrState().stateToString());
-                System.out.println("[SERVER] Calling card.nextState() in VictorySmugglersState");
                 card.endCard();
-                System.out.println("[SERVER] card.nextState() called, new state: " + game.getCurrState().stateToString());
             });
 
             game.forceSnapshotUpdate(player.getNickname(), "finishVictory");
-            System.out.println("[SERVER] VictorySmugglersState: firePropertyChange: victoryCompleted");
             support.firePropertyChange("victoryCompleted", null, player);
         } catch (Exception e) {
-            System.out.println("[SERVER] Exception in ready: " + e.getMessage());
-            e.printStackTrace();
-            throw e;
+            System.out.println("Error populating VictorySmugglersState" + e.getMessage());
         }
     }
 

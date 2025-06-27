@@ -14,7 +14,6 @@ public class Player implements Serializable {
     private int credit;
     private Ship ship;
 
-    // Constructor:
     public Player(String nickname, Color color, int level) {
         this.nickname = nickname;
         this.color = color;
@@ -26,7 +25,6 @@ public class Player implements Serializable {
         }
     }
 
-    // Getters
     public int getCredit(){
         return credit;
     }
@@ -40,9 +38,8 @@ public class Player implements Serializable {
         return ship;
     }
 
-    // Setters:
     public void setCredit(int credit){this.credit = credit;}
-    public void setShip(Ship ship){this.ship = ship;} //per i test
+    public void setShip(Ship ship){this.ship = ship;}
 
     public int throwDices(){
         Random rand = new Random();

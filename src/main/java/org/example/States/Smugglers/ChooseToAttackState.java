@@ -43,8 +43,7 @@ public class ChooseToAttackState extends SmugglersState {
 
         game.processPlayerAction(player.getNickname(), "fleeFromSmugglers", () -> {
             game.fireTuiMessage(player.getNickname() + " has decided to flee from the smugglers!");
-            game.notifyAllViews("playerAction", player.getNickname(), "fleeFromSmugglers",
-                    player.getNickname() + " fled from the smugglers");
+            game.notifyAllViews("playerAction", player.getNickname(), "fleeFromSmugglers", player.getNickname() + " fled from the smugglers");
         });
         game.forceSnapshotUpdate(player.getNickname(), "fleeFromSmugglers");
 
@@ -54,7 +53,6 @@ public class ChooseToAttackState extends SmugglersState {
 
     @Override
     public void ready(Player player) {
-        System.out.println("[SERVER] ChooseToAttackState.ready called for " + player.getNickname());
         if(!allowedToChoose(player, currentPlayer))
             throw new IllegalStateException("Not your turn!");
 
@@ -66,10 +64,7 @@ public class ChooseToAttackState extends SmugglersState {
                     player.getNickname() + " chose to attack the smugglers");
         });
         game.forceSnapshotUpdate(player.getNickname(), "attackSmugglers");
-
-        System.out.println("[SERVER] Calling card.nextState() in ChooseToAttackState");
         card.nextState();
-        System.out.println("[SERVER] card.nextState() called, new state: " + game.getCurrState().stateToString());
 
         support.firePropertyChange("ready", null, player);
     }
@@ -87,7 +82,7 @@ public class ChooseToAttackState extends SmugglersState {
         try {
             snapshot.setTimestamp(startTime);
             snapshot.setLevel(game.getLevel());
-            System.out.println("[SERVER] Populating ChooseToAttackState snapshot, game level: " + game.getLevel());
+
             if (card != null) {
                 AdventureCardData cardData = AdventureCardDataFactory.createAdventureCardData(card);
                 snapshot.setSmugglersCard(cardData);
@@ -106,16 +101,9 @@ public class ChooseToAttackState extends SmugglersState {
                 allPlayersData.put(player.getNickname(), playerData);
             }
             snapshot.setAllPlayersData(allPlayersData);
-            
-            System.out.println("SERVER: ChooseToAttackState snapshot populated");
         } catch (Exception e) {
             System.err.println("Errore nel popolare ChooseToAttackState snapshot: " + e.getMessage());
-            e.printStackTrace();
         }
-    }
-
-    public int getCurrentPlayer() {
-        return currentPlayer;
     }
 
     public Player getCurrentPlayerObject() {
@@ -123,14 +111,6 @@ public class ChooseToAttackState extends SmugglersState {
             return game.getRanking().get(currentPlayer).getKey();
         }
         return null;
-    }
-
-    public boolean isPlayerTurn(Player player) {
-        return allowedToChoose(player, currentPlayer);
-    }
-
-    public Smugglers getCard() {
-        return card;
     }
 
     @Override

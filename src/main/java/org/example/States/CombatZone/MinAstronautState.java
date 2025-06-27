@@ -23,7 +23,7 @@ import org.example.Player;
 public class MinAstronautState extends CombatZoneState {
     private final List<Player> readyPlayers;
     private final Player selectedPlayer;
-    private final String zoneType; // "zoneOne", "zoneTwo", or "zoneThree"
+    private final String zoneType;
 
     public MinAstronautState(Game game, CombatZone card, String zoneType) {
         super(game, card);
@@ -45,21 +45,18 @@ public class MinAstronautState extends CombatZoneState {
         snapshot.setCurrentZone(card.getCurrentZone());
         snapshot.setMinAstronautPlayer(selectedPlayer.getNickname());
         snapshot.setZoneType(zoneType);
-        
-        // Imposta la carta CombatZone nello snapshot
+
         if (card != null) {
             AdventureCardData cardData = AdventureCardDataFactory.createAdventureCardData(card);
             snapshot.setCombatZoneCard(cardData);
         }
-        
-        // Popola l'elenco dei nomi dei giocatori
+
         List<String> playerNames = new ArrayList<>();
         for (Player player : game.getPlayers()) {
             playerNames.add(player.getNickname());
         }
         snapshot.setPlayerNames(playerNames);
-        
-        // Popola l'elenco dei giocatori pronti
+
         List<String> readyPlayerNames = new ArrayList<>();
         for (Player player : readyPlayers) {
             readyPlayerNames.add(player.getNickname());
@@ -72,12 +69,10 @@ public class MinAstronautState extends CombatZoneState {
             allPlayersData.put(player.getNickname(), playerData);
         }
         snapshot.setAllPlayersData(allPlayersData);
-
     }
 
     @Override
     public void ready(Player player) {
-        System.out.println(player);
         if (readyPlayers.contains(player)) {
             throw new IllegalStateException(player.getNickname() + ", you are already ready!");
         }
@@ -89,12 +84,10 @@ public class MinAstronautState extends CombatZoneState {
             game.notifyAllViews("playerAction", player.getNickname(), "readyForMinAstronaut",
                     player.getNickname() + " ready for min astronaut phase");
 
-            // Quando tutti sono pronti, continua alla prossima fase
             if (readyPlayers.size() == game.getRanking().size()) {
                 game.fireTuiMessage("All players confirmed! " + selectedPlayer.getNickname() + 
                     " has the fewest astronauts and will face the penalty.");
-                
-                // Imposta il giocatore nella zona appropriata PRIMA di chiamare nextState()
+
                 switch (zoneType) {
                     case "Zona Uno":
                         card.setPlayerOne(selectedPlayer);
@@ -110,7 +103,6 @@ public class MinAstronautState extends CombatZoneState {
                 card.nextState();
             }
         });
-
         game.forceSnapshotUpdate(player.getNickname(), "readyForMinAstronaut");
     }
 
@@ -118,7 +110,6 @@ public class MinAstronautState extends CombatZoneState {
         return new ArrayList<>(readyPlayers);
     }
 
-    // Override dei metodi non permessi in questo stato
     @Override
     public void activate(Player player, BatteryComponent batteryComponent) {
         throw new IllegalStateException("Wrong State");

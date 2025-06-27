@@ -83,7 +83,6 @@ public class DeclareCannonPowerState extends PiratesState{
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "chooseBattery");
-
     }
 
     @Override
@@ -209,7 +208,7 @@ public class DeclareCannonPowerState extends PiratesState{
             snapshot.setAllPlayersData(allPlayersData);
 
         } catch (Exception e) {
-            System.err.println("Errore nel popolare DeclareCannonPowerState snapshot: " + e.getMessage());
+            System.err.println("Error populating DeclareCannonPowerState snapshot: " + e.getMessage());
         }
     }
 

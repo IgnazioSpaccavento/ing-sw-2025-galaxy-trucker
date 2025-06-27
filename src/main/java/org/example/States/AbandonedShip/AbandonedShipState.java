@@ -1,7 +1,6 @@
 package org.example.States.AbandonedShip;
 
 import java.beans.PropertyChangeSupport;
-
 import org.example.AdventureCard.AbandonedShip;
 import org.example.Game;
 import org.example.GameState;

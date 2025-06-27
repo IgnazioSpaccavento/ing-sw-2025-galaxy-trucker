@@ -17,7 +17,6 @@ import org.example.Network.DTO.AdventureCardData;
 import org.example.Network.DTO.AdventureCardDataFactory;
 import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Network.DTO.PlayerShipData;
-import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Player;
 
 public class ChooseToAttackState extends SlaversState {
@@ -33,7 +32,6 @@ public class ChooseToAttackState extends SlaversState {
         this.lostDays = lostDays;
         this.credit = credit;
 
-        System.out.println("DEBUG: ChooseToAttackState constructor called");
         support.firePropertyChange("gameState", null, this);
     }
 
@@ -42,13 +40,11 @@ public class ChooseToAttackState extends SlaversState {
         if(!allowedToChoose(player, currentPlayer))
             throw new IllegalStateException("Not your turn!");
 
-        System.out.println("DEBUG: ChooseToAttackState.pass() called by " + player.getNickname());
         support.firePropertyChange("gameState", null, this);
 
         game.processPlayerAction(player.getNickname(), "fleeSlavers", () -> {
             game.fireTuiMessage(player.getNickname() + " chose to flee from the slavers - avoiding the fight!");
-            game.notifyAllViews("playerAction", player.getNickname(), "fleeSlavers",
-                    player.getNickname() + " fled from the slavers");
+            game.notifyAllViews("playerAction", player.getNickname(), "fleeSlavers", player.getNickname() + " fled from the slavers");
 
             card.endCard();
         });
@@ -61,7 +57,6 @@ public class ChooseToAttackState extends SlaversState {
         if(!allowedToChoose(player, currentPlayer))
             throw new IllegalStateException("Not your turn!");
 
-        System.out.println("DEBUG: ChooseToAttackState.ready() called by " + player.getNickname());
         support.firePropertyChange("gameState", null, this);
 
         game.processPlayerAction(player.getNickname(), "attackSlavers", () -> {
@@ -97,10 +92,8 @@ public class ChooseToAttackState extends SlaversState {
                 snapshot.setCurrentPlayer(game.getRanking().get(currentPlayer).getKey());
 
             }
-
             snapshot.setCurrentPlayer(game.getRanking().get(currentPlayer).getKey());
 
-            // Aggiungi dati di tutti i giocatori
             Map<String, PlayerShipData> allPlayersData = new HashMap<>();
             for (Player player : game.getPlayers()) {
                 PlayerShipData playerData = convertPlayerToShipData(player);

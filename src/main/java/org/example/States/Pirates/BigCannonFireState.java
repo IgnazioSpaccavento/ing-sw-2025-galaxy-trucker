@@ -74,7 +74,6 @@ public class BigCannonFireState extends PiratesState {
             needsThrown = false;
             diceResult = player.throwDices();
             card.setDices(diceResult);
-            System.out.println("SERVER: BigCannonFireState diceResult: " + diceResult);
             game.fireTuiMessage(player.getNickname() + " (first defeated) rolled: " + diceResult);
 
             game.notifyAllViews("playerAction", player.getNickname(), "throwDices",
@@ -127,8 +126,7 @@ public class BigCannonFireState extends PiratesState {
         if (vulnerablePoint != null) {
             handleComponentDestruction(player, vulnerablePoint.x, vulnerablePoint.y);
         } else {
-            game.fireTuiMessage("Cannon fire missed! No component hit at position " + diceResult +
-                    " from " + cannonFire.getDirection());
+            game.fireTuiMessage("Cannon fire missed! No component hit at position " + diceResult + " from " + cannonFire.getDirection());
         }
     }
 
@@ -136,11 +134,9 @@ public class BigCannonFireState extends PiratesState {
         shipPart = player.getShip().loseComponent(line, column);
         if (shipPart != null) {
             chooseShipPart = true;
-            game.fireTuiMessage(player.getNickname() + " - Component destroyed at (" + line + "," + column +
-                    ")! Choose a ship part to keep!");
+            game.fireTuiMessage(player.getNickname() + " - Component destroyed at (" + line + "," + column + ")! Choose a ship part to keep!");
         } else {
-            game.fireTuiMessage(player.getNickname() + " - Component at (" + line + "," + column +
-                    ") was destroyed!");
+            game.fireTuiMessage(player.getNickname() + " - Component at (" + line + "," + column + ") was destroyed!");
         }
     }
 
@@ -191,7 +187,7 @@ public class BigCannonFireState extends PiratesState {
                 snapshot.setAllPlayersData(allPlayersData);
             }
         } catch (Exception e) {
-            System.err.println("Errore durante il popolamento dello snapshot: " + e.getMessage());
+            System.err.println("Error populating BigCannonFire snapshot: " + e.getMessage());
         }
     }
 

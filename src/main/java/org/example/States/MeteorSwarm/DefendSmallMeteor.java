@@ -43,7 +43,6 @@ public class DefendSmallMeteor extends MeteorSwarmState {
 
     @Override
     public void ready(Player player) {
-        System.out.println("[SERVER] DefendSmallMeteor.ready() called by " + player.getNickname());
         int playerIndex = game.getPlayerIndex(player);
         if(!dicesThrown)
             throw new IllegalStateException("Throw the dices first!");
@@ -51,7 +50,6 @@ public class DefendSmallMeteor extends MeteorSwarmState {
             throw new IllegalStateException("Already ready!");
         if (chooseShipPart.get(playerIndex))
             throw new IllegalStateException("You have to choose a part of the ship now!");
-
 
         game.processPlayerAction(player.getNickname(), "readyDefense", () -> {
             setReady(playerIndex);
@@ -93,7 +91,6 @@ public class DefendSmallMeteor extends MeteorSwarmState {
 
     @Override
     public void pass(Player player) {
-        System.out.println("[SERVER] DefendSmallMeteor.pass() called by " + player.getNickname());
         int playerIndex = game.getPlayerIndex(player);
         if(!dicesThrown)
             throw new IllegalStateException("Throw the dices first");
@@ -152,7 +149,6 @@ public class DefendSmallMeteor extends MeteorSwarmState {
 
     @Override
     public void choosePartShip(Player player, int choice) {
-        System.out.println("[SERVER] DefendSmallMeteor.choosePartShip() called by " + player.getNickname());
         int playerIndex = game.getPlayerIndex(player);
         if(!dicesThrown)
             throw new IllegalStateException("Throw the dices first");
@@ -174,7 +170,6 @@ public class DefendSmallMeteor extends MeteorSwarmState {
 
     @Override
     public void activate(Player player, BatteryComponent batteryComponent) {
-        System.out.println("[SERVER] DefendSmallMeteor.activate() called by " + player.getNickname());
         int playerIndex = game.getPlayerIndex(player);
         if(getReady().get(playerIndex) == 1)
             throw new IllegalStateException("Not your time to choose!");
@@ -207,7 +202,6 @@ public class DefendSmallMeteor extends MeteorSwarmState {
         diceResult = diceResultPoint.x + diceResultPoint.y;
 
         for(int i = 0; i < game.getRanking().size(); i++){
-            String currentPlayer = game.getRanking().get(i).getKey().getNickname();
             Ship ship = game.getRanking().get(i).getKey().getShip();
             List<MutablePair<Component, Point>> listShields = ship.getComponentType(Shield.class);
             int numBatteries = getNumBatteries(ship);
@@ -372,7 +366,6 @@ public class DefendSmallMeteor extends MeteorSwarmState {
 
     @Override
     public void throwDices(Player player){
-        System.out.println("[SERVER] DefendSmallMeteor.throwDices() called by " + player.getNickname());
         String firstPlayer = game.getRanking().getFirst().getKey().getNickname();
         if(!allowedToChoose(player, 0))
             throw new IllegalStateException("Only " + firstPlayer + " can throw the dices");
@@ -428,7 +421,6 @@ public class DefendSmallMeteor extends MeteorSwarmState {
 
         } catch (Exception e) {
             System.err.println("Error populating DefendSmallMeteor snapshot: " + e.getMessage());
-            e.printStackTrace();
         }
     }
 

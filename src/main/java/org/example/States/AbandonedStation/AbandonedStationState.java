@@ -7,7 +7,6 @@ import org.example.GameState;
 import org.example.Network.DTO.GameStateSnapshot;
 
 public abstract class AbandonedStationState extends GameState {
-    private int landingPlayer = -1;
     protected PropertyChangeSupport propertyChangeSupport;
 
     public AbandonedStationState(Game game) {

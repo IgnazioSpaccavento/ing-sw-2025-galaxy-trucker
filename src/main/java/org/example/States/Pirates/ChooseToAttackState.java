@@ -40,8 +40,7 @@ public class ChooseToAttackState extends PiratesState{
 
         game.processPlayerAction(player.getNickname(), "fleePirates", () -> {
             game.fireTuiMessage(player.getNickname() + " chose to flee from the pirates - avoiding the fight!");
-            game.notifyAllViews("playerAction", player.getNickname(), "fleePirates",
-                    player.getNickname() + " fled from the pirates");
+            game.notifyAllViews("playerAction", player.getNickname(), "fleePirates", player.getNickname() + " fled from the pirates");
 
             card.nextState();
         });
@@ -58,10 +57,8 @@ public class ChooseToAttackState extends PiratesState{
             player.setCredit(player.getCredit() + credit);
             game.stepBack(player, lostDays);
 
-            game.fireTuiMessage(player.getNickname() + " chose to attack the pirates! Gained " + credit +
-                    " credit(s), lost " + lostDays + " day(s)");
-            game.notifyAllViews("playerAction", player.getNickname(), "attackPirates",
-                    player.getNickname() + " attacked pirates: +" + credit + " credits, -" + lostDays + " days");
+            game.fireTuiMessage(player.getNickname() + " chose to attack the pirates! Gained " + credit + " credit(s), lost " + lostDays + " day(s)");
+            game.notifyAllViews("playerAction", player.getNickname(), "attackPirates", player.getNickname() + " attacked pirates: +" + credit + " credits, -" + lostDays + " days");
 
             card.nextState();
         });
@@ -89,15 +86,13 @@ public class ChooseToAttackState extends PiratesState{
 
             snapshot.setLostDays(getLostDays());
             snapshot.setCredit(getCredit());
-            
-            // Aggiungo i dati del giocatore corrente e ranking
+
             Player currentPlayerObj = getCurrentPlayerObject();
             if (currentPlayerObj != null) {
                 snapshot.setCurrentPlayer(currentPlayerObj);
             }
             snapshot.setCurrentPlayerIndex(currentPlayer);
 
-            // Aggiungo i dati di tutti i giocatori per la vista TUI
             Map<String, PlayerShipData> allPlayersData = new HashMap<>();
             for (Player player : game.getPlayers()) {
                 PlayerShipData playerData = convertPlayerToShipData(player);

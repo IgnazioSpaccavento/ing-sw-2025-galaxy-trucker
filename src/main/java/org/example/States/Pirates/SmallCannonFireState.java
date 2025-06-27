@@ -61,7 +61,6 @@ public class SmallCannonFireState extends PiratesState{
         game.processPlayerAction(player.getNickname(), "throwDices", () -> {
             diceResult = player.throwDices();
             card.setDices(diceResult);
-            System.out.println("SERVER: SmallCannonFireState diceResult: " + diceResult);
             needsThrown = false;
 
             game.fireTuiMessage(player.getNickname() + " rolled: " + diceResult);
@@ -85,8 +84,7 @@ public class SmallCannonFireState extends PiratesState{
         game.processPlayerAction(player.getNickname(), "pass", () -> {
             readyPlayers.add(player);
             game.fireTuiMessage(player.getNickname() + " accepted the cannon fire damage!");
-            game.notifyAllViews("playerAction", player.getNickname(), "pass",
-                    "Accepted cannon fire damage");
+            game.notifyAllViews("playerAction", player.getNickname(), "pass", "Accepted cannon fire damage");
         });
     }
 
@@ -121,8 +119,7 @@ public class SmallCannonFireState extends PiratesState{
         game.processPlayerAction(player.getNickname(), "activateShield", () -> {
             battery.removeBattery();
             game.fireTuiMessage(player.getNickname() + " activated shield to deflect the cannon fire!");
-            game.notifyAllViews("playerAction", player.getNickname(), "activateShield",
-                    "Shield activated - cannon fire deflected");
+            game.notifyAllViews("playerAction", player.getNickname(), "activateShield", "Shield activated - cannon fire deflected");
         });
     }
 
@@ -221,9 +218,8 @@ public class SmallCannonFireState extends PiratesState{
             }
             snapshot.setAllPlayersData(allPlayersData);
 
-            System.out.println("SERVER: SmallCannonFireState snapshot populated");
         } catch (Exception e) {
-            System.err.println("Errore nel popolare SmallCannonFireState snapshot: " + e.getMessage());
+            System.err.println("Error populating SmallCannonFireState snapshot: " + e.getMessage());
         }
     }
 

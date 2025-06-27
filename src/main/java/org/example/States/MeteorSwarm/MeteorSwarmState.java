@@ -39,7 +39,6 @@ public abstract class MeteorSwarmState extends GameState {
         return true;
     }
 
-    // defend:
     public void initDefended(){
         defended = new ArrayList<>();
         for(int i = 0; i < game.getRanking().size(); i++)
@@ -49,7 +48,6 @@ public abstract class MeteorSwarmState extends GameState {
     public List<Integer> getDefended(){return defended;}
     public int getDefended(int i){return defended.get(i);}
 
-    // ready:
     public void initReady(){
         this.ready = new ArrayList<>();
         for(int i = 0; i < game.getRanking().size(); i++)
@@ -61,7 +59,6 @@ public abstract class MeteorSwarmState extends GameState {
     public List<Integer> getReady(){return ready;}
     public int getReadySize(){return ready.size();}
 
-    // usedComponent:
     public void initUsedComponent(){
         this.usedComponent = new ArrayList<>();
     }
@@ -89,7 +86,6 @@ public abstract class MeteorSwarmState extends GameState {
                 usedComponent.remove(i);
     }
 
-    // diceResult
     public void setDiceResult(){
         Random rand = new Random();
         int x = rand.nextInt(5) + 1;
@@ -110,7 +106,7 @@ public abstract class MeteorSwarmState extends GameState {
     }
 
 
-    // HELPERS for testing:
+
     public void setDiceResultTesting(Point diceResult){
         this.diceResult = diceResult;
     }
@@ -128,8 +124,8 @@ public abstract class MeteorSwarmState extends GameState {
         for(int i = 0; i < game.getNumPlayers(); i++)
             shipPart.add(i, null);
     }
-    public void setShipPart(int index, List<List<Point>> brokernPart){
-        shipPart.set(index, brokernPart);
+    public void setShipPart(int index, List<List<Point>> brokenPart){
+        shipPart.set(index, brokenPart);
     }
 
     public List<Boolean> getChooseShipPart(){

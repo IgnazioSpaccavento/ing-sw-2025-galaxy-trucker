@@ -19,9 +19,6 @@ import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Network.DTO.PlayerShipData;
 import org.example.Player;
 
-/**
- * In this State, the player can perform actions on the Cargo Holds (removing, redistributing, adding cargos)
- */
 public class CargoStation extends AbandonedStationState {
     private final AbandonedStation card;
     private final List<Color> availableCargos;
@@ -34,12 +31,8 @@ public class CargoStation extends AbandonedStationState {
 
     @Override
     public void ready(Player player) {
-        System.out.println("[SERVER] CargoStation.ready() called by " + player.getNickname());
-
         if(!allowedToChoose(player, card.getCurrentLandingPlayer()))
             throw new IllegalStateException("Not your turn!");
-
-        System.out.println("[SERVER] CargoStation.ready() - player " + player.getNickname() + " is finishing cargo management");
 
         game.processPlayerAction(player.getNickname(), "finishCargoManagement", () -> {
             game.stepBack(player, card.getLostDays());
@@ -60,9 +53,6 @@ public class CargoStation extends AbandonedStationState {
     @Override
     public void addCargo(Player player, Color color, CargoHold cargoHold) {
         if(!allowedToChoose(player, card.getCurrentLandingPlayer()))
-        System.out.println("[SERVER] CargoStation.addCargo() called by " + player.getNickname() + " for color " + getColorName(color));
-
-        if(!allowedToChoose(player, card.getCurrentLandingPlayer()))
             throw new IllegalStateException("Not your turn!");
 
         if (color.equals(Color.RED) && !cargoHold.getSpecial()) {
@@ -74,8 +64,6 @@ public class CargoStation extends AbandonedStationState {
         if (!availableCargos.contains(color)) {
             throw new IllegalArgumentException(player.getNickname() + ", you didn't select a correct color");
         }
-
-        System.out.println("[SERVER] CargoStation.addCargo() - player " + player.getNickname() + " is adding " + getColorName(color) + " cargo");
 
         game.processPlayerAction(player.getNickname(), "addCargo", () -> {
             cargoHold.addCargo(color);
@@ -95,16 +83,12 @@ public class CargoStation extends AbandonedStationState {
 
     @Override
     public void removeCargo(Player player, Color color, CargoHold cargoHold) {
-        System.out.println("[SERVER] CargoStation.removeCargo() called by " + player.getNickname() + " for color " + getColorName(color));
-
         if(!allowedToChoose(player, card.getCurrentLandingPlayer())) {
             throw new IllegalStateException("Not your turn!");
         }
         if (!cargoHold.getCargo().contains(color)) {
             throw new IllegalArgumentException(player.getNickname() + "The CargoHold that you selected don't contains that cargo");
         }
-
-        System.out.println("[SERVER] CargoStation.removeCargo() - player " + player.getNickname() + " is removing " + getColorName(color) + " cargo");
 
         game.processPlayerAction(player.getNickname(), "removeCargo", () -> {
             cargoHold.removeCargo(color);
@@ -115,7 +99,6 @@ public class CargoStation extends AbandonedStationState {
             game.notifyAllViews("playerAction", player.getNickname(), "removeCargo",
                     player.getNickname() + " removed " + colorName + " cargo");
 
-            // Notify GUI listeners
             propertyChangeSupport.firePropertyChange("cargoRemoved", null, color);
         });
 
@@ -151,11 +134,8 @@ public class CargoStation extends AbandonedStationState {
             }
             snapshot.setAllPlayersData(allPlayersData);
 
-            // PATCH: stampa SERVER per debug sincronizzazione GUI
-            System.out.println("SERVER: CargoStation snapshot populated");
         } catch (Exception e) {
-            System.err.println("Errore nel popolare CargoStation snapshot: " + e.getMessage());
-            e.printStackTrace();
+            System.err.println("Error populating CargoStation snapshot: " + e.getMessage());
         }
     }
 
