@@ -4617,22 +4617,24 @@ public class GUIController implements ViewController, PropertyChangeListener {
     }
 
     private long calculateRemainingTime(ShipBuildingStateSnapshot shipBuildingSnapshot) {
-        if (currentSnapshot == null || currentSnapshot.getLevel() != 2) {
+        if (currentSnapshot == null || currentSnapshot.getLevel() != 2 || shipBuildingSnapshot == null) {
             return 0;
         }
-
-        long remainingSeconds = 0;
-        remainingSeconds = Math.max(0, remainingSeconds);
-
-        return remainingSeconds;
+        if (shipBuildingSnapshot.isThirdTimerStarted() && shipBuildingSnapshot.getThirdTimerRemainingSeconds() > 0) {
+            return shipBuildingSnapshot.getThirdTimerRemainingSeconds();
+        } else if (shipBuildingSnapshot.getSecondTimerRemainingSeconds() > 0) {
+            return shipBuildingSnapshot.getSecondTimerRemainingSeconds();
+        } else if (shipBuildingSnapshot.getFirstTimerRemainingSeconds() > 0) {
+            return shipBuildingSnapshot.getFirstTimerRemainingSeconds();
+        }
+        return 0;
     }
 
     private String getActiveTimerLabel(ShipBuildingStateSnapshot shipBuildingSnapshot) {
-        if (currentSnapshot == null || currentSnapshot.getLevel() != 2) {
+        if (currentSnapshot == null || currentSnapshot.getLevel() != 2 || shipBuildingSnapshot == null) {
             return "⏳ Timer:";
         }
-
-        if (shipBuildingSnapshot.isThirdTimerStarted() && !shipBuildingSnapshot.isTimeOut()) {
+        if (shipBuildingSnapshot.isThirdTimerStarted() && shipBuildingSnapshot.getThirdTimerRemainingSeconds() > 0) {
             return "⏳ Third Timer:";
         } else if (shipBuildingSnapshot.getSecondTimerRemainingSeconds() > 0) {
             return "⏳ Second Timer:";
