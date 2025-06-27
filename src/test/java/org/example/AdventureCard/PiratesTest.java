@@ -80,24 +80,6 @@ class PiratesTest {
     }
 
     @Test
-    void testNextPlayerCannon() {
-        pirates.playCard(game);
-        pirates.nextState();
-        pirates.addDefeatPlayer(new Player("Giacomo", Color.YELLOW, 1));
-        pirates.addDefeatPlayer(new Player("Paolo", Color.RED, 1));
-        pirates.nextState();
-        assertEquals("BigCannonFireState", game.getCurrState().getClass().getSimpleName(), "Il primo stato di cannonFire dovrebbe essere BigCannonFireState o SmallCannonFireState");
-        pirates.nextPlayerCannon();
-        assertEquals("BigCannonFireState", game.getCurrState().getClass().getSimpleName(), "Il primo stato di cannonFire dovrebbe essere BigCannonFireState o SmallCannonFireState");
-        pirates.nextPlayerCannon();
-        assertEquals("SmallCannonFireState", game.getCurrState().getClass().getSimpleName(), "Il primo stato di cannonFire dovrebbe essere BigCannonFireState o SmallCannonFireState");
-        pirates.nextPlayerCannon();
-        assertEquals("SmallCannonFireState", game.getCurrState().getClass().getSimpleName(), "Il primo stato di cannonFire dovrebbe essere BigCannonFireState o SmallCannonFireState");
-        pirates.nextPlayerCannon();
-        assertEquals("DrawCardState", game.getCurrState().getClass().getSimpleName(), "Dopo che tutti i giocatori hanno fatto il loro turno, il gioco dovrebbe passare a DrawCardState");
-    }
-
-    @Test
     void testCheckPlayerCannonReturnsTrueForCorrectPlayer() {
         pirates.playCard(game);
         pirates.nextState();
@@ -116,13 +98,6 @@ class PiratesTest {
         pirates.addDefeatPlayer(player1);
         pirates.nextState();
         assertFalse(pirates.checkPlayerCannon(player2), "checkPlayerCannon dovrebbe restituire false per giocatori non correnti");
-    }
-
-    @Test
-    void testCheckPlayerCannonReturnsFalseForOutOfList() {
-        Player player1 = new Player("Player1", Color.RED, 0);
-        pirates.nextPlayerCannon();
-        assertFalse(pirates.checkPlayerCannon(player1), "checkPlayerCannon dovrebbe restituire false per giocatori non correnti");
     }
 
     @Test

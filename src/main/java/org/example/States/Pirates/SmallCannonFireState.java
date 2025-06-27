@@ -278,6 +278,10 @@ public class SmallCannonFireState extends PiratesState{
             throw new IllegalStateException("You're already ready!");
         }
 
+        if (needsThrown) {
+            throw new IllegalStateException("Dice must be thrown first!");
+        }
+
         if (chooseShipPart) {
             throw new IllegalStateException("You have to choose a part of the ship first!");
         }

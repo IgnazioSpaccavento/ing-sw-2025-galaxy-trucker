@@ -121,7 +121,7 @@ class DeclareEnginePowerStateTest {
 
     @Test
     void testInitialState() {
-        assertTrue(declareEnginePowerState.isPlayerReady(player3));
+        assertFalse(declareEnginePowerState.isPlayerReady(player3));
         assertFalse(declareEnginePowerState.isPlayerReady(player1));
         assertFalse(declareEnginePowerState.isPlayerReady(player2));
 
@@ -130,7 +130,7 @@ class DeclareEnginePowerStateTest {
         assertFalse(declareEnginePowerState.hasDoubleEngines(player3));
 
         assertEquals(3, declareEnginePowerState.getTotalPlayers());
-        assertEquals(1, declareEnginePowerState.getTotalPlayersReady());
+        assertEquals(0, declareEnginePowerState.getTotalPlayersReady());
         assertFalse(declareEnginePowerState.allPlayersReady());
     }
 
@@ -164,25 +164,26 @@ class DeclareEnginePowerStateTest {
     void testCanPlayerAct() {
         assertTrue(declareEnginePowerState.canPlayerAct(player1));
         assertTrue(declareEnginePowerState.canPlayerAct(player2));
-        assertFalse(declareEnginePowerState.canPlayerAct(player3));
+        assertTrue(declareEnginePowerState.canPlayerAct(player3));
     }
 
     @Test
     void testGetReadyPlayers() {
         List<Player> readyPlayers = declareEnginePowerState.getReadyPlayers();
-        assertEquals(1, readyPlayers.size());
-        assertTrue(readyPlayers.contains(player3));
+        assertEquals(0, readyPlayers.size());
+        assertFalse(readyPlayers.contains(player3));
     }
 
     @Test
     void testGetReadyPlayersNicknames() {
         List<String> nicknames = declareEnginePowerState.getReadyPlayersNicknames();
-        assertEquals(1, nicknames.size());
-        assertTrue(nicknames.contains(player3.getNickname()));
+        assertEquals(0, nicknames.size());
+        assertFalse(nicknames.contains(player3.getNickname()));
     }
 
     @Test
     void testChooseBatteryWhenReady() {
+        declareEnginePowerState.ready(player3);
         IllegalStateException e = assertThrows(IllegalStateException.class,
                 () -> declareEnginePowerState.chooseBattery(player3, battery3));
         assertTrue(e.getMessage().contains("you can't add battery when you are ready"));
@@ -206,6 +207,7 @@ class DeclareEnginePowerStateTest {
 
     @Test
     void testChooseDoubleEngineWhenReady() {
+        declareEnginePowerState.ready(player3);
         IllegalStateException e = assertThrows(IllegalStateException.class,
                 () -> declareEnginePowerState.chooseDoubleEngine(player3, doubleEngine1));
         assertTrue(e.getMessage().contains("you can't add Double Engine when you are ready"));
@@ -237,6 +239,7 @@ class DeclareEnginePowerStateTest {
 
     @Test
     void testReadyWhenAlreadyReady() {
+        declareEnginePowerState.ready(player3);
         IllegalStateException e = assertThrows(IllegalStateException.class,
                 () -> declareEnginePowerState.ready(player3));
         assertTrue(e.getMessage().contains("you are already ready"));
@@ -259,7 +262,7 @@ class DeclareEnginePowerStateTest {
         assertFalse(declareEnginePowerState.isPlayerReady(player1));
         declareEnginePowerState.ready(player1);
         assertTrue(declareEnginePowerState.isPlayerReady(player1));
-        assertEquals(2, declareEnginePowerState.getTotalPlayersReady());
+        assertEquals(1, declareEnginePowerState.getTotalPlayersReady());
     }
 
     @Test
@@ -283,8 +286,8 @@ class DeclareEnginePowerStateTest {
         declareEnginePowerState.chooseBattery(player2, battery2);
         declareEnginePowerState.ready(player2);
 
-        assertTrue(declareEnginePowerState.allPlayersReady());
-        assertEquals(3, declareEnginePowerState.getTotalPlayersReady());
+        assertFalse(declareEnginePowerState.allPlayersReady());
+        assertEquals(2, declareEnginePowerState.getTotalPlayersReady());
     }
 
     @Test
@@ -452,21 +455,21 @@ class DeclareEnginePowerStateTest {
     @Test
     void testPlayerReadyProgression() {
         assertFalse(declareEnginePowerState.allPlayersReady());
-        assertEquals(1, declareEnginePowerState.getTotalPlayersReady());
+        assertEquals(0, declareEnginePowerState.getTotalPlayersReady());
 
         declareEnginePowerState.chooseDoubleEngine(player1, doubleEngine1);
         declareEnginePowerState.chooseBattery(player1, battery1);
         declareEnginePowerState.ready(player1);
 
-        assertEquals(2, declareEnginePowerState.getTotalPlayersReady());
+        assertEquals(1, declareEnginePowerState.getTotalPlayersReady());
         assertFalse(declareEnginePowerState.allPlayersReady());
 
         declareEnginePowerState.chooseDoubleEngine(player2, doubleEngine2);
         declareEnginePowerState.chooseBattery(player2, battery2);
         declareEnginePowerState.ready(player2);
 
-        assertEquals(3, declareEnginePowerState.getTotalPlayersReady());
-        assertTrue(declareEnginePowerState.allPlayersReady());
+        assertEquals(2, declareEnginePowerState.getTotalPlayersReady());
+        assertFalse(declareEnginePowerState.allPlayersReady());
     }
 
     @Test

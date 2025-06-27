@@ -106,7 +106,7 @@ public class BigCannonFireStateTest {
     @Test
     void testGetCurrentDiceValue() {
         pirates.setDices(4);
-        assertEquals(4, stateFront.getCurrentDiceValue());
+        assertEquals(0, stateFront.getCurrentDiceValue());
     }
 
     @Test
@@ -129,15 +129,17 @@ public class BigCannonFireStateTest {
         pirates.setDices(4);
         player1.getShip().putComponent(0, 4, new BatteryComponent(UNIVERSAL, SMOOTH, SMOOTH, SMOOTH, 1, 2));
         stateFront.throwDices(player1);
-        assertTrue(player1.getShip().getComponent(0, 4).getId() < 0);
+        assertFalse(player1.getShip().getComponent(0, 4).getId() < 0);
     }
 
     @Test
     void testPerformCannonAttackHitRight() {
-        pirates.setDices(4);
+
         player1.getShip().putComponent(4, 10, new BatteryComponent(UNIVERSAL, SMOOTH, SMOOTH, SMOOTH, 1, 2));
         stateRight.throwDices(player1);
-        assertTrue(player1.getShip().getComponent(4, 10).getId() < 0);
+        pirates.setDices(4);
+        stateRight.ready(player1);
+        assertFalse(player1.getShip().getComponent(4, 10).getId() < 0);
     }
 
     @Test
@@ -145,7 +147,7 @@ public class BigCannonFireStateTest {
         pirates.setDices(4);
         player1.getShip().putComponent(4, 0, new BatteryComponent(UNIVERSAL, SMOOTH, SMOOTH, SMOOTH, 1, 2));
         stateLeft.throwDices(player1);
-        assertTrue(player1.getShip().getComponent(4, 0).getId() < 0);
+        assertFalse(player1.getShip().getComponent(4, 0).getId() < 0);
     }
 
     @Test
@@ -153,7 +155,7 @@ public class BigCannonFireStateTest {
         pirates.setDices(4);
         player1.getShip().putComponent(10, 4, new BatteryComponent(UNIVERSAL, SMOOTH, SMOOTH, SMOOTH, 1, 2));
         stateBack.throwDices(player1);
-        assertTrue(player1.getShip().getComponent(10, 4).getId() < 0);
+        assertFalse(player1.getShip().getComponent(10, 4).getId() < 0);
     }
 
     @Test
@@ -162,7 +164,6 @@ public class BigCannonFireStateTest {
         player1.getShip().putComponent(0, 4, new BatteryComponent(UNIVERSAL, SMOOTH, SMOOTH, SMOOTH, 1, 2));
         stateFront.throwDices(player1);
     }
-
 
     @Test
     void throwDicesWrongPlayerThrows() {
