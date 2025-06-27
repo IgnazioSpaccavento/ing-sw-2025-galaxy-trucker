@@ -148,22 +148,27 @@ public class ActivateEngineState extends OpenSpaceState{
         }
 
         game.processPlayerAction(player.getNickname(), "chooseBattery", () -> {
-            boolean found = false;
-            List<MutablePair<BatteryComponent, Integer>> batteries = battery.get(player);
-            for (MutablePair<BatteryComponent, Integer> b : batteries) {
-                if (b.getKey().equals(batteryComponent)) {
-                    b.setValue(b.getValue() + 1);
-                    found = true;
+            boolean flag = false;
+            List<MutablePair<BatteryComponent, Integer>> batterys = battery.get(player);
+            for(MutablePair<BatteryComponent, Integer> b: batterys){
+                if(b.getKey().equals(batteryComponent)){
+                    if(b.getValue() == b.getKey().getAvailability()){
+                        b.setValue(0);
+                        game.fireTuiMessage(player.getNickname() + " removed all batteries from " + batteryComponent.getClass().getSimpleName());
+                    }else{
+                        b.setValue(b.getValue() + 1);
+                        game.fireTuiMessage(player.getNickname() + " added battery to " + batteryComponent.getClass().getSimpleName());
+                    }
+                    flag = true;
                     break;
                 }
             }
-            if (!found) {
-                batteries.add(new MutablePair<>(batteryComponent, 1));
+            if(!flag){
+                batterys.add(new MutablePair<>(batteryComponent, 1));
+                game.fireTuiMessage(player.getNickname() + " selected " + batteryComponent.getClass().getSimpleName() + " for engine power");
             }
-
-            game.fireTuiMessage(player.getNickname() + " selected battery for engine activation");
-            game.notifyAllViews("playerAction", player.getNickname(), "chooseBattery", "Battery selection updated");
-            propertyChangeSupport.firePropertyChange("batterySelection", null, player.getNickname());
+            game.notifyAllViews("playerAction", player.getNickname(), "chooseBattery",
+                    player.getNickname() + " selected battery for engine");
         });
 
         game.forceSnapshotUpdate(player.getNickname(), "chooseBattery");
@@ -195,6 +200,11 @@ public class ActivateEngineState extends OpenSpaceState{
         }
         if(numBatteries != engine.get(player).size()){
             throw new IllegalStateException(player.getNickname() + ", you don't have selected the same number of batteries and Double cannons");
+        }
+        for(MutablePair<BatteryComponent, Integer> b: battery.get(player)){
+            for(int i = 0; i < b.getValue(); i++) {
+                b.getKey().removeBattery();
+            }
         }
 
         game.processPlayerAction(player.getNickname(), "readyEngineActivation", () -> {
