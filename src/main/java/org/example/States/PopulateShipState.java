@@ -74,11 +74,9 @@ public class PopulateShipState extends GameState {
      */
     public PopulateShipState(Game game){
         super(game);
-        System.out.println("[SERVER] PopulateShipState constructor called - creating new PopulateShipState");
         for (Player player : game.getConnectedPlayersList()) {
             initializePlayerAlienState(player);
         }
-        System.out.println("[SERVER] PopulateShipState initialization completed");
     }
     
     /**
@@ -197,8 +195,6 @@ public class PopulateShipState extends GameState {
                         cabin.setNumAstronauts(2);
                     }
                 }
-
-                System.out.println("SERVER:  -a" + cabin.getNumAstronauts() + "    -b" + cabin.hasBrownAlien() + "    -p" + cabin.hasPurpleAlien());
 
                 String changeMessage = createCabinChangeMessage(player.getNickname(), x, y, astronautsBefore, hadBrownAlienBefore, hadPurpleAlienBefore, cabin);
                 game.fireTuiMessage(changeMessage);
@@ -433,7 +429,6 @@ public class PopulateShipState extends GameState {
     @Override
     public String stateToString() {
         String stateName = "Populate Ship";
-        System.out.println("[SERVER] PopulateShipState.stateToString() called - returning: \"" + stateName + "\"");
         return stateName;
     }
 
@@ -530,7 +525,6 @@ public class PopulateShipState extends GameState {
             }
             snapshot.setAllPlayersData(allPlayersData);
 
-            System.out.println("SERVER: PopulateShipState snapshot populated");
         } catch (Exception e) {
             System.err.println("Errore nel popolare PopulateShipStateSnapshot: " + e.getMessage());
         }

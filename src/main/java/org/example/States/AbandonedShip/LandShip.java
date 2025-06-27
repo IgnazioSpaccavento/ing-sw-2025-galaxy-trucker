@@ -108,12 +108,17 @@ public class LandShip extends AbandonedShipState {
      */
     @Override
     public void ready(Player player) {
+        System.out.println("[SERVER] LandShip.ready() called by " + player.getNickname());
+
         if(passPlayer.contains(player)) {
             throw new IllegalArgumentException(player.getNickname() + ", you have already passed.");
         }
         if(!allowedToChoose(player, currentPlayer)){
             throw new IllegalArgumentException(player.getNickname() + " is not your turn.");
         }
+
+        System.out.println("[SERVER] LandShip.ready() - player " + player.getNickname() + " is landing on abandoned ship");
+
         game.processPlayerAction(player.getNickname(), "landShip", () -> {
             playerWhoChoose = game.getPlayerIndex(player);
             game.fireTuiMessage(player.getNickname() + " decided to land on the abandoned ship!");
@@ -139,6 +144,7 @@ public class LandShip extends AbandonedShipState {
      */
     @Override
     public void pass(Player player) {
+        System.out.println("[SERVER] LandShip.pass() called by " + player.getNickname());
         int playerIndex = game.getPlayerIndex(player);
         if (game.getPlayerIndex(player) == playerWhoChoose) {
             throw new IllegalArgumentException(player.getNickname() + ", you have already chosen.");
@@ -149,6 +155,8 @@ public class LandShip extends AbandonedShipState {
         if(passPlayer.contains(player)) {
             throw new IllegalArgumentException(player.getNickname() + ", you have already passed.");
         }
+
+        System.out.println("[SERVER] LandShip.pass() - player " + player.getNickname() + " is passing on landing");
 
         game.processPlayerAction(player.getNickname(), "passLanding", () -> {
             passPlayer.add(player);

@@ -322,6 +322,7 @@ public class DefeatSmugglersState extends SmugglersState {
      */
     @Override
     public void ready(Player player) {
+        System.out.println("[SERVER] DefeatSmugglersState.ready called for " + player.getNickname());
         try {
             if(!allowedToChoose(player, currentPlayer))
                 throw new IllegalStateException("Not your turn!");
@@ -331,12 +332,15 @@ public class DefeatSmugglersState extends SmugglersState {
 
             game.processPlayerAction(player.getNickname(), "confirmSpoils", () -> {
                 game.fireTuiMessage(player.getNickname() + " confirmed victory spoils distribution");
+                System.out.println("[SERVER] Calling card.nextState() in DefeatSmugglersState");
                 card.nextPlayer();
+                System.out.println("[SERVER] card.nextState() called, new state: " + game.getCurrState().stateToString());
             });
 
             game.forceSnapshotUpdate(player.getNickname(), "confirmSpoils");
             support.firePropertyChange("spoilsConfirmed", null, player);
         } catch (Exception e) {
+            System.out.println("[SERVER] Exception in DefeatSmugglersState.ready: " + e.getMessage());
             throw e;
         }
     }
