@@ -87,11 +87,11 @@ public class DefendSmallMeteorTUIView implements StateTUIView {
             for (Map.Entry<String, PlayerShipData> entry : gameSnapshot.getAllPlayersData().entrySet()) {
                 String nickname = entry.getKey();
                 PlayerShipData playerData = entry.getValue();
-                
+
                 if (nickname.equals(player.getNickname())) {
                     continue;
                 }
-                
+
                 if (y >= maxY) break;
                 buffer.writeString(startX, y++, nickname + "'s Ship", TUIRenderer.COLOR_YELLOW);
                 renderCompactEnemyShipFromData(buffer, startX, y, maxY, nickname, playerData);
@@ -181,7 +181,7 @@ public class DefendSmallMeteorTUIView implements StateTUIView {
      */
     private void renderCompactEnemyShipFromData(TUIScreenBuffer buffer, int x, int y, int maxY, String nickname, PlayerShipData playerData) {
         if (y >= maxY) return;
-        
+
         buffer.writeString(x, y++, "   🚀 " + nickname + " (" + playerData.getPlayerColor() + ")", TUIRenderer.COLOR_WHITE);
         buffer.writeString(x, y++, "      💰 Credits: " + playerData.getCredit(), TUIRenderer.COLOR_WHITE);
         buffer.writeString(x, y++, "      👨‍🚀 Astronauts: " + playerData.getNumAstronaut(), TUIRenderer.COLOR_WHITE);
@@ -202,12 +202,9 @@ public class DefendSmallMeteorTUIView implements StateTUIView {
         MeteorSwarm tempCard;
 
         if (cardData != null && "MeteorSwarm".equals(cardData.getCardType())) {
-            Deque<Meteor> meteors = new ArrayDeque<>();
-            tempCard = new MeteorSwarm(meteors, cardData.getId(), cardData.getLevel());
-
             MeteorSwarmTUIView cardView = new MeteorSwarmTUIView();
-            String cardArt = cardView.renderCard(tempCard);
-            String[] cardLines = cardArt.split("\\r?\\n");
+            String cardArt = cardView.renderCardData(cardData);
+            String[] cardLines = cardArt.split("\r?\n");
             int linesRendered = 0;
             for (int i = 0; i < cardLines.length && cardStartY + i < maxY; i++) {
                 buffer.writeString(cardStartX, cardStartY + i, cardLines[i], TUIRenderer.COLOR_BRIGHT_CYAN);

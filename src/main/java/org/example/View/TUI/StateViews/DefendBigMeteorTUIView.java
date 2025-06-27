@@ -198,23 +198,11 @@ public class DefendBigMeteorTUIView implements StateTUIView {
     private int renderCardFromSnapshot(TUIScreenBuffer buffer, int cardStartX, int cardStartY, int maxY) {
         AdventureCardData cardData = gameSnapshot.getMeteorSwarmCard();
         if (cardData != null && "MeteorSwarm".equals(cardData.getCardType())) {
-            Deque<Meteor> meteors = new LinkedList<>();
-            if (cardData.getCardSpecificData() != null && cardData.getCardSpecificData().get("meteors") instanceof List) {
-                List<Map<String, Object>> meteorList = (List<Map<String, Object>>) cardData.getCardSpecificData().get("meteors");
-                for (Map<String, Object> meteorMap : meteorList) {
-                    try {
-                        Dimension dim = Dimension.valueOf((String) meteorMap.get("dimension"));
-                        Direction dir = Direction.valueOf((String) meteorMap.get("direction"));
-                        meteors.add(new Meteor(dir, dim));
-                    } catch (Exception ignored) {}
-                }
-            }
-            MeteorSwarm tempCard = new MeteorSwarm(meteors, cardData.getId(), cardData.getLevel());
             MeteorSwarmTUIView cardView = new MeteorSwarmTUIView();
-            String cardArt = cardView.renderCard(tempCard);
-            String[] cardLines = cardArt.split("\\r?\\n");
+            String cardArt = cardView.renderCardData(cardData);
+            String[] cardLines = cardArt.split("\r?\n");
             int linesRendered = 0;
-            for (int i = 0; i < Math.min(cardLines.length, 10) && cardStartY + i < maxY; i++) {
+            for (int i = 0; i < cardLines.length && cardStartY + i < maxY; i++) {
                 buffer.writeString(cardStartX, cardStartY + i, cardLines[i], TUIRenderer.COLOR_WHITE);
                 linesRendered++;
             }

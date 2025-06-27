@@ -26,10 +26,11 @@ import org.example.Network.DTO.GameStateSnapshot;
 import org.example.Network.DTO.PlayerShipData;
 import org.example.Player;
 import org.example.Ship.Ship;
+import org.example.AdventureCard.ExternalAttack.Meteor;
 
 /**
  * State representing the defense phase against big meteors in a Meteor Swarm encounter.
- * 
+ *
  * <p>In this state, players must defend against larger, more dangerous meteors that can only be
  * blocked by active cannon fire. Unlike small meteors, big meteors cannot be blocked by:
  * <ul>
@@ -37,7 +38,7 @@ import org.example.Ship.Ship;
  *   <li>Shield components</li>
  *   <li>Empty spaces</li>
  * </ul>
- * 
+ *
  * <p>The defense mechanism works as follows:
  * <ol>
  *   <li>Dice are thrown to determine meteor impact location</li>
@@ -47,11 +48,11 @@ import org.example.Ship.Ship;
  *   <li>Undefended players must take damage and choose ship parts to lose</li>
  *   <li>All players must signal readiness before proceeding</li>
  * </ol>
- * 
+ *
  * <p>This state is part of the Meteor Swarm adventure card sequence and represents
  * the second phase of meteor defense, focusing on larger, more destructive threats
  * that require active weapon systems to defeat.
- * 
+ *
  */
 public class DefendBigMeteor extends MeteorSwarmState{
     /** The direction from which the meteor is approaching */
@@ -62,11 +63,13 @@ public class DefendBigMeteor extends MeteorSwarmState{
     private int diceResult;
     /** Variable coordinate for meteor impact location */
     private int variable;
+    /** The list of all meteors in the encounter */
+    private final List<Meteor> allMeteors;
 
     /**
      * Constructs a new DefendBigMeteor state for the given game, direction, and card.
      * Initializes the state with the meteor direction and sets up ship part tracking.
-     * 
+     *
      * @param game the game instance this state belongs to
      * @param direction the direction from which the meteor is approaching
      * @param card the MeteorSwarm card that created this state
@@ -76,6 +79,7 @@ public class DefendBigMeteor extends MeteorSwarmState{
         super(game);
         this.direction = direction;
         this.card = card;
+        this.allMeteors = card.getAllMeteors();
         for(int i = 0; i < game.getNumPlayers(); i++){
             shipPart.add(i, null);
             chooseShipPart.add(false);
@@ -84,17 +88,17 @@ public class DefendBigMeteor extends MeteorSwarmState{
 
     /**
      * Marks a player as ready for the big meteor defense phase.
-     * 
+     *
      * <p>When a player calls ready:
      * <ul>
      *   <li>Dice must have been thrown first</li>
      *   <li>Player cannot already be ready</li>
      *   <li>Player cannot be in the middle of choosing a ship part</li>
      * </ul>
-     * 
+     *
      * <p>If all players become ready, the meteor impact is resolved and damage is applied
      * to undefended players, potentially requiring them to choose ship parts to lose.
-     * 
+     *
      * @param player the player marking themselves as ready
      * @throws IllegalStateException if dice haven't been thrown, player is already ready,
      *         or player needs to choose a ship part
@@ -150,7 +154,7 @@ public class DefendBigMeteor extends MeteorSwarmState{
 
     /**
      * Allows a player to decline using their battery and take meteor damage instead.
-     * 
+     *
      * <p>This action is only available to players who:
      * <ul>
      *   <li>Have dice thrown</li>
@@ -159,10 +163,10 @@ public class DefendBigMeteor extends MeteorSwarmState{
      *   <li>Have a defense status of 2 (can defend with battery)</li>
      *   <li>Have used a battery component</li>
      * </ul>
-     * 
+     *
      * <p>When a player passes, their used battery component is restored and they
      * take meteor damage, potentially requiring them to choose ship parts to lose.
-     * 
+     *
      * @param player the player choosing to take damage instead of using battery
      * @throws IllegalStateException if dice haven't been thrown, player is already ready,
      *         player needs to choose a ship part, or player cannot pass
@@ -223,7 +227,7 @@ public class DefendBigMeteor extends MeteorSwarmState{
 
     /**
      * Activates a battery component for additional meteor defense.
-     * 
+     *
      * <p>This action is only available when:
      * <ul>
      *   <li>Dice have been thrown</li>
@@ -231,10 +235,10 @@ public class DefendBigMeteor extends MeteorSwarmState{
      *   <li>Battery component has availability > 0</li>
      *   <li>Player is not choosing a ship part</li>
      * </ul>
-     * 
+     *
      * <p>When activated, the battery is consumed and recorded for potential restoration
      * if the player later chooses to pass.
-     * 
+     *
      * @param player the player activating the battery
      * @param batteryComponent the battery component to use for defense
      * @throws IllegalStateException if dice haven't been thrown, player cannot defend,
@@ -268,7 +272,7 @@ public class DefendBigMeteor extends MeteorSwarmState{
     /**
      * Initializes the big meteor defense phase by calculating dice results and determining
      * each player's defense status.
-     * 
+     *
      * <p>This method:
      * <ol>
      *   <li>Initializes defense tracking lists</li>
@@ -277,7 +281,7 @@ public class DefendBigMeteor extends MeteorSwarmState{
      *   <li>Determines if players can use battery defense</li>
      *   <li>Marks undefended players for damage</li>
      * </ol>
-     * 
+     *
      * <p>The defense calculation varies based on the meteor direction and checks for:
      * <ul>
      *   <li>Single cannons with function connections facing the meteor</li>
@@ -473,19 +477,19 @@ public class DefendBigMeteor extends MeteorSwarmState{
             }
         }
     }
-    
+
     /**
      * Allows a player to choose which ship part to sacrifice when taking meteor damage.
-     * 
+     *
      * <p>This action is only available when:
      * <ul>
      *   <li>The player needs to choose a ship part</li>
      *   <li>The choice index is valid</li>
      * </ul>
-     * 
+     *
      * <p>The chosen ship part is permanently removed from the player's ship.
      * If all players have finished choosing parts and are ready, the state advances.
-     * 
+     *
      * @param player the player choosing the ship part
      * @param choice the index of the ship part to sacrifice
      * @throws IllegalStateException if player doesn't need to choose a ship part
@@ -524,10 +528,10 @@ public class DefendBigMeteor extends MeteorSwarmState{
 
     /**
      * Allows the first player to throw dice to determine meteor impact location.
-     * 
+     *
      * <p>This action is only available to the first player in the ranking and can only
      * be performed once per meteor encounter.
-     * 
+     *
      * @param player the player throwing the dice
      * @throws IllegalStateException if player is not the first player or dice have already been thrown
      */
@@ -552,7 +556,7 @@ public class DefendBigMeteor extends MeteorSwarmState{
 
     /**
      * Returns a string representation of this state.
-     * 
+     *
      * @return the state name as a string
      */
     @Override
@@ -562,7 +566,7 @@ public class DefendBigMeteor extends MeteorSwarmState{
 
     /**
      * Populates the game state snapshot with current state information.
-     * 
+     *
      * <p>This method captures all relevant state data including:
      * <ul>
      *   <li>Player rankings and ship data</li>
@@ -571,7 +575,7 @@ public class DefendBigMeteor extends MeteorSwarmState{
      *   <li>Ship part choices and ready status</li>
      *   <li>Current cannon fire direction</li>
      * </ul>
-     * 
+     *
      * @param snapshot the GameStateSnapshot to populate
      */
     @Override
@@ -582,7 +586,8 @@ public class DefendBigMeteor extends MeteorSwarmState{
             snapshot.setStateName(stateToString());
             snapshot.setTimestamp(startTime);
             if (card != null) {
-                AdventureCardData cardData = AdventureCardDataFactory.createAdventureCardData(card);
+                MeteorSwarm fullCard = new MeteorSwarm(new java.util.ArrayDeque<>(allMeteors), card.getId(), card.getLevel());
+                AdventureCardData cardData = AdventureCardDataFactory.createAdventureCardData(fullCard);
                 snapshot.setMeteorSwarmCard(cardData);
             }
 
@@ -598,7 +603,7 @@ public class DefendBigMeteor extends MeteorSwarmState{
                 readyPlayerNames.add(game.getRanking().get(i).getKey().getNickname());
             }
             snapshot.setReadyPlayers(readyPlayerNames);
-            
+
             Map<String, PlayerShipData> allPlayersData = new HashMap<>();
             for (Player player : game.getPlayers()) {
                 PlayerShipData playerData = convertPlayerToShipData(player);

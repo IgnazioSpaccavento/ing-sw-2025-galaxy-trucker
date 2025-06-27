@@ -1163,8 +1163,7 @@ public class ShipBuildingState extends GameState {
         String playerNickname = player.getNickname();
 
         if (!playerViewingDeck.containsKey(playerNickname)) {
-            System.out.println("You are not currently viewing any deck.");
-            return;
+            throw new IllegalStateException("You are not currently viewing any deck.");
         }
 
         int deckIndex = playerViewingDeck.get(playerNickname);
@@ -1174,7 +1173,7 @@ public class ShipBuildingState extends GameState {
 
         deckOwners.remove(deckIndex);
 
-        System.out.println("You have left the deck view.");
+        game.fireTuiMessage("You have left the deck view.");
     }
 
     @Override
@@ -1316,9 +1315,6 @@ public class ShipBuildingState extends GameState {
         ConnectionType rightComponentConnection = rightComponent.getLeft();
         ConnectionType backComponentConnection = backComponent.getFront();
         ConnectionType leftComponentConnection = leftComponent.getRight();
-
-        System.out.println(left);
-        System.out.println(leftComponentConnection);
 
         boolean frontCheck = (frontId == -1 || frontId == -2) || front.checkCompatibility(frontComponentConnection);
         boolean rightCheck = (rightId == -1 || rightId == -2) || right.checkCompatibility(rightComponentConnection);
