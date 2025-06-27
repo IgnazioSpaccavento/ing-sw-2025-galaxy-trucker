@@ -108,7 +108,24 @@ public class SetGame {
         if (level == 1) {
             allCards.removeIf(card -> card.getId() != 1 && card.getId() != 4 && card.getId() != 8 && card.getId() != 11 && card.getId() != 17 && card.getId() != 27 && card.getId() != 36 && card.getId() != 38);
         }
+
+        //loadCombat();
     }
+    /*
+    private void loadCombat() throws IOException, ParseException {
+        combatZoneCards = CardLoader.loadCombatZoneCardsFromJson("cards/combatZone.json");
+        allCards.add(combatZoneCards.get(0));
+        allCards.add(combatZoneCards.get(0));
+        allCards.add(combatZoneCards.get(0));
+        allCards.add(combatZoneCards.get(0));
+        allCards.add(combatZoneCards.get(0));
+        allCards.add(combatZoneCards.get(0));
+        allCards.add(combatZoneCards.get(0));
+        allCards.add(combatZoneCards.get(0));
+
+
+    }
+    */
 
     /**
      * Loads all game components from their respective JSON files.

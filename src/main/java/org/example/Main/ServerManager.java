@@ -31,25 +31,70 @@ import org.example.Ship.Ship;
 import org.example.States.EndGameState;
 import org.example.View.ViewController;
 
+/**
+ * Central server manager that handles all client connections, game state management,
+ * and communication between clients and the game logic.
+ * 
+ * This class serves as the main coordinator for the multiplayer game server,
+ * managing client connections, player sessions, game state, and request processing.
+ * It maintains separate collections for connected and disconnected players,
+ * handles client disconnections gracefully, and processes client requests
+ * through a thread-safe queue system.
+ * 
+ * The ServerManager runs multiple background threads:
+ * <ul>
+ *   <li>Request processing thread - handles client requests from the queue</li>
+ *   <li>Client monitoring thread - pings clients to detect disconnections</li>
+ * </ul>
+ */
 public class ServerManager {
+    /** Maximum number of players that can connect to the server */
     private int serverCapacity = 1;
 
+    /** The current game instance being managed */
     private Game game;
+    /** The game controller that manages game logic */
     private GameController controller;
 
+    /** Maps player nicknames to their Player objects */
     private final Map<String, Player> playerMap = new HashMap<>();
+    /** Maps player nicknames to their VirtualView client interfaces */
     private final Map<String, VirtualView> clientMap = new HashMap<>();
+    /** List of all connected client VirtualView interfaces */
     private final List<VirtualView> clients = new ArrayList<>();
+    /** List of nicknames of clients that have disconnected */
     private final List<String> disconnectedClientsNickname = new ArrayList<>();
+    /** Maps disconnected client nicknames to their Player objects */
     private final Map<String, Player> disconnectedPlayers = new HashMap<>();
+    /** Maps disconnected client nicknames to their color strings */
     private final Map<String, String> disconnectedPlayerColor = new HashMap<>();
+    /** List of all player nicknames */
     private final List<String> nicknames = new ArrayList<>();
+    /** Queue for processing client requests in a thread-safe manner */
     private final Queue<ClientRequest> requestQueue = new LinkedList<>();
 
+    /**
+     * Constructs a new ServerManager and initializes background threads.
+     * 
+     * The constructor starts two background threads:
+     * <ul>
+     *   <li>A request processing thread that handles client requests</li>
+     *   <li>A client monitoring thread that pings clients to detect disconnections</li>
+     * </ul>
+     */
     public ServerManager() {
         initThreads();
     }
 
+    /**
+     * Initializes background threads for request processing and client monitoring.
+     * 
+     * Creates two daemon threads:
+     * <ol>
+     *   <li>Request processing thread that continuously processes client requests from the queue</li>
+     *   <li>Client monitoring thread that pings all connected clients every 2.5 seconds to detect disconnections</li>
+     * </ol>
+     */
     private void initThreads() {
         new Thread(() -> {
             while (true) {
@@ -95,6 +140,19 @@ public class ServerManager {
         }).start();
     }
 
+    /**
+     * Manages the disconnection of a client.
+     * 
+     * When a client disconnects, this method:
+     * <ul>
+     *   <li>Removes the client from the game's connected views</li>
+     *   <li>Stores the client's information for potential reconnection</li>
+     *   <li>Removes the client from all active collections</li>
+     *   <li>Notifies other connected clients about the disconnection</li>
+     * </ul>
+     * 
+     * @param client the VirtualView interface of the disconnected client
+     */
     public synchronized void manageDisconnection(VirtualView client) {
         if (game != null) {
             game.removeConnectedView(client);
@@ -135,6 +193,13 @@ public class ServerManager {
         }
     }
 
+    /**
+     * Converts a Color object to its string representation.
+     * 
+     * @param color the Color object to convert
+     * @return the string representation of the color ("red", "green", "blue", or "yellow")
+     * @throws IllegalArgumentException if the color is not one of the available colors
+     */
     private String colorToString(Color color) {
         if (color.equals(red)) return "red";
         if (color.equals(green)) return "green";
@@ -144,6 +209,11 @@ public class ServerManager {
         throw new IllegalArgumentException("Not an available color!");
     }
 
+    /**
+     * Gets a list of available color codes that are not currently assigned to players.
+     * 
+     * @return a list of available color codes ("r", "g", "b", "y")
+     */
     private List<String> getAvailableColorCodes() {
         List<String> availableColors = new ArrayList<>();
         availableColors.add("r");
@@ -167,6 +237,13 @@ public class ServerManager {
         return availableColors;
     }
 
+    /**
+     * Converts a string representation of a color to a Color object.
+     * 
+     * @param color the string representation of the color
+     * @return the corresponding Color object
+     * @throws IllegalArgumentException if the string doesn't represent an available color
+     */
     private Color stringToColor(String color) {
         color = color.trim().toLowerCase();
         return switch (color) {
@@ -182,12 +259,27 @@ public class ServerManager {
         };
     }
 
+    /**
+     * Initializes a new game instance and its controller.
+     * 
+     * Creates a new Game object and a GameController to manage the game logic.
+     */
     private void initGame() {
         System.out.println("New instance of Game created!");
         game = new Game();
         controller = new GameController(game);
     }
 
+    /**
+     * Sets up the view controller context for a client.
+     * 
+     * Associates the client's view controller with the game and player objects.
+     * This method handles both RMI and TCP clients differently due to their
+     * different internal structures.
+     * 
+     * @param client the VirtualView interface of the client
+     * @param nickname the nickname of the player
+     */
     private void setViewControllerContext(VirtualView client, String nickname) {
         Player player = playerMap.get(nickname);
         if (player != null && game != null) {
@@ -214,6 +306,22 @@ public class ServerManager {
         }
     }
 
+    /**
+     * Connects a new client to the server and initializes their player session.
+     * 
+     * This method handles the complete client connection process:
+     * <ol>
+     *   <li>Prompts the client for a nickname and validates it</li>
+     *   <li>If this is the first client, initializes the game and prompts for level and player count</li>
+     *   <li>Allows the client to select a color from available options</li>
+     *   <li>Creates a new Player object and associates it with the client</li>
+     *   <li>Notifies all other clients about the new player</li>
+     *   <li>Sets up the view controller context for the client</li>
+     * </ol>
+     * 
+     * @param client the VirtualView interface of the connecting client
+     * @throws IllegalAccessException if there's an error accessing client fields
+     */
     public void connect(VirtualView client) throws IllegalAccessException {
         synchronized (clients) {
             if (clients.size() == serverCapacity) {
@@ -406,10 +514,23 @@ public class ServerManager {
         }
     }
 
+    /**
+     * Returns the current game instance being managed by this server.
+     * 
+     * @return the Game object, or null if no game has been initialized
+     */
     public Game getGame() {
         return game;
     }
 
+    /**
+     * Adds a new client request to the processing queue.
+     * 
+     * This method is thread-safe and notifies waiting threads that a new request
+     * is available for processing.
+     * 
+     * @param req the ClientRequest to be processed
+     */
     public void createNewRequest(ClientRequest req) {
         synchronized (requestQueue) {
             requestQueue.add(req);
@@ -418,8 +539,12 @@ public class ServerManager {
     }
 
     /**
-     * Notifica tutti i client TCP connessi con un messaggio specifico
-     * @param message Il messaggio da inviare a tutti i client TCP
+     * Notifies all connected TCP clients with a specific message.
+     * 
+     * This method sends a message to all TCP clients (excluding RMI clients)
+     * and handles any communication errors by disconnecting problematic clients.
+     * 
+     * @param message the message to send to all TCP clients
      */
     public void notifyAllTCPClients(String message) {
         synchronized (clients) {
@@ -440,7 +565,11 @@ public class ServerManager {
     }
 
     /**
-     * Invia una snapshot del gioco a tutti i client TCP
+     * Sends a game snapshot to all connected TCP clients.
+     * 
+     * This method sends the current game state to all TCP clients that have
+     * valid nickname and game name information. If a client cannot receive
+     * the snapshot, it is disconnected.
      */
     public void sendGameSnapshotToAllTCPClients() {
         synchronized (clients) {
@@ -460,6 +589,17 @@ public class ServerManager {
         }
     }
 
+    /**
+     * Activates a battery component at the specified coordinates for a player.
+     * 
+     * Validates that the component at the given coordinates is a BatteryComponent
+     * and then activates it through the game controller. Notifies the player of
+     * success and all TCP clients of the action.
+     * 
+     * @param nickname the nickname of the player performing the action
+     * @param x the x-coordinate of the battery component
+     * @param y the y-coordinate of the battery component
+     */
     public void activate(String nickname, int x, int y) {
         Player player = playerMap.get(nickname);
         VirtualView client = clientMap.get(nickname);
@@ -483,6 +623,17 @@ public class ServerManager {
         }
     }
 
+    /**
+     * Adds an astronaut to a cabin component at the specified coordinates.
+     * 
+     * Validates that the component at the given coordinates is a Cabine and then
+     * adds an astronaut through the game controller. Notifies the player of success
+     * or sends an error message if the component is not a cabin.
+     * 
+     * @param nickname the nickname of the player performing the action
+     * @param x the x-coordinate of the cabin component
+     * @param y the y-coordinate of the cabin component
+     */
     public void addAstronaut(String nickname, int x, int y) {
         Player player = playerMap.get(nickname);
         VirtualView client = clientMap.get(nickname);
@@ -509,6 +660,18 @@ public class ServerManager {
         }
     }
 
+    /**
+     * Adds cargo of the specified color to a cargo hold component at the given coordinates.
+     * 
+     * Validates that the component at the given coordinates is a CargoHold and then
+     * adds cargo of the specified color through the game controller. Notifies the player
+     * of success and all TCP clients of the action.
+     * 
+     * @param nickname the nickname of the player performing the action
+     * @param color the color of the cargo to add ("r", "g", "b", "y", "red", "green", "blue", "yellow")
+     * @param x the x-coordinate of the cargo hold component
+     * @param y the y-coordinate of the cargo hold component
+     */
     public void addCargo(String nickname, String color, int x, int y) {
         Player player = playerMap.get(nickname);
         VirtualView client = clientMap.get(nickname);
@@ -538,6 +701,17 @@ public class ServerManager {
         }
     }
 
+    /**
+     * Chooses a battery component at the specified coordinates for the player.
+     * 
+     * Validates that the component at the given coordinates is a BatteryComponent
+     * and then selects it through the game controller. Notifies the player of success
+     * or sends an error message if the component is not a battery.
+     * 
+     * @param nickname the nickname of the player performing the action
+     * @param x the x-coordinate of the battery component
+     * @param y the y-coordinate of the battery component
+     */
     public void chooseBattery(String nickname, int x, int y) {
         System.out.println("[SERVER] chooseBattery: " + nickname + " at (" + x + "," + y + ")");
         Player player = playerMap.get(nickname);
@@ -565,6 +739,14 @@ public class ServerManager {
         }
     }
 
+    /**
+     * Books a component for the player from the available component pool.
+     * 
+     * Reserves a component for the player through the game controller and notifies
+     * all clients about the ship update and component availability changes.
+     * 
+     * @param nickname the nickname of the player performing the action
+     */
     public void bookComponent(String nickname) {
         Player player = playerMap.get(nickname);
         VirtualView client = clientMap.get(nickname);
@@ -590,6 +772,17 @@ public class ServerManager {
         }
     }
 
+    /**
+     * Chooses a cabin component at the specified coordinates for the player.
+     * 
+     * Validates that the component at the given coordinates is a Cabine and then
+     * selects it through the game controller. Notifies the player of success
+     * or sends an error message if the component is not a cabin.
+     * 
+     * @param nickname the nickname of the player performing the action
+     * @param x the x-coordinate of the cabin component
+     * @param y the y-coordinate of the cabin component
+     */
     public void chooseCabine(String nickname, int x, int y) {
         Player player = playerMap.get(nickname);
         Ship ship = player.getShip();
@@ -618,6 +811,17 @@ public class ServerManager {
         }
     }
 
+    /**
+     * Chooses a double engine component at the specified coordinates for the player.
+     * 
+     * Validates that the component at the given coordinates is a DoubleEngine and then
+     * selects it through the game controller. Notifies the player of success
+     * or sends an error message if the component is not a double engine.
+     * 
+     * @param nickname the nickname of the player performing the action
+     * @param x the x-coordinate of the double engine component
+     * @param y the y-coordinate of the double engine component
+     */
     public void chooseDoubleEngine(String nickname, int x, int y) {
         Player player = playerMap.get(nickname);
         Ship ship = player.getShip();
@@ -644,6 +848,15 @@ public class ServerManager {
         }
     }
 
+    /**
+     * Chooses a planet to land on by its index.
+     * 
+     * Selects a planet for landing through the game controller and notifies
+     * the player of the landing action.
+     * 
+     * @param nickname the nickname of the player performing the action
+     * @param indexOfPlanet the index of the planet to land on
+     */
     public void choosePlanet(String nickname, int indexOfPlanet) {
         Player player = playerMap.get(nickname);
         VirtualView client = clientMap.get(nickname);
@@ -663,6 +876,15 @@ public class ServerManager {
         }
     }
 
+    /**
+     * Chooses a part of the ship for a specific action.
+     * 
+     * Selects a ship part through the game controller and notifies
+     * the player of the selection.
+     * 
+     * @param nickname the nickname of the player performing the action
+     * @param choice the index of the ship part to choose
+     */
     public void choosePartShip(String nickname, int choice) {
         Player player = playerMap.get(nickname);
         VirtualView client = clientMap.get(nickname);
@@ -682,6 +904,17 @@ public class ServerManager {
         }
     }
 
+    /**
+     * Declares a double cannon component at the specified coordinates.
+     * 
+     * Validates that the component at the given coordinates is a DoubleCannon and then
+     * declares it through the game controller. Notifies the player of success
+     * or sends an error message if the component is not a double cannon.
+     * 
+     * @param nickname the nickname of the player performing the action
+     * @param x the x-coordinate of the double cannon component
+     * @param y the y-coordinate of the double cannon component
+     */
     public void declareDoubleCannon(String nickname, int x, int y) {
         System.out.println("[SERVER] declareDoubleCannon: " + nickname + " at (" + x + "," + y + ")");
         Player player = playerMap.get(nickname);
@@ -709,6 +942,15 @@ public class ServerManager {
         }
     }
 
+    /**
+     * Draws a card from the adventure deck for the player.
+     * 
+     * Draws an adventure card through the game controller. If no more cards are available,
+     * the game transitions to the end game state. Otherwise, notifies all players
+     * about the drawn card.
+     * 
+     * @param nickname the nickname of the player performing the action
+     */
     public void drawCard(String nickname) {
         Player player = playerMap.get(nickname);
         VirtualView client = clientMap.get(nickname);
@@ -736,6 +978,15 @@ public class ServerManager {
         }
     }
 
+    /**
+     * Finishes the ship construction for the player at the specified position.
+     * 
+     * Completes the ship building phase for the player and places them at the
+     * specified position in the race. Notifies the player of their readiness.
+     * 
+     * @param nickname the nickname of the player performing the action
+     * @param position the position in the race where the player finishes
+     */
     public void finishShip(String nickname, int position) {
         System.out.println("[SERVER] ServerManager.finishShip(" + nickname + ", " + position + ") called");
         try {
@@ -772,6 +1023,14 @@ public class ServerManager {
         }
     }
 
+    /**
+     * Leaves the current component selection for the player.
+     * 
+     * Cancels the current component selection through the game controller
+     * and notifies the player of the successful action.
+     * 
+     * @param nickname the nickname of the player performing the action
+     */
     public void leaveComponent(String nickname) {
         Player player = playerMap.get(nickname);
         VirtualView client = clientMap.get(nickname);
@@ -791,6 +1050,14 @@ public class ServerManager {
         }
     }
 
+    /**
+     * Passes the current turn for the player.
+     * 
+     * Skips the current action for the player through the game controller
+     * and notifies the player of the successful pass.
+     * 
+     * @param nickname the nickname of the player performing the action
+     */
     public void pass(String nickname) {
         VirtualView client = clientMap.get(nickname);
         try {
@@ -810,6 +1077,15 @@ public class ServerManager {
         }
     }
 
+    /**
+     * Picks a deck of cards for the player to view.
+     * 
+     * Retrieves a deck of adventure cards through the game controller and
+     * displays each card to the player.
+     * 
+     * @param nickname the nickname of the player performing the action
+     * @param deckIndex the index of the deck to pick
+     */
     public void pickDeck(String nickname, int deckIndex) {
         Player player = playerMap.get(nickname);
         VirtualView client = clientMap.get(nickname);
@@ -831,6 +1107,14 @@ public class ServerManager {
         }
     }
 
+    /**
+     * Leaves the deck view for the player.
+     * 
+     * Exits the deck viewing mode through the game controller and
+     * notifies the player of the successful action.
+     * 
+     * @param nickname the nickname of the player performing the action
+     */
     public void leaveDeck(String nickname) {
         try {
             Player player = playerMap.get(nickname);
@@ -860,6 +1144,15 @@ public class ServerManager {
         }
     }
 
+    /**
+     * Views another player's ship in detail.
+     * 
+     * Displays the specified player's ship to the requesting player through
+     * the game controller. Validates that the target player name is provided.
+     * 
+     * @param nickname the nickname of the player requesting to view the ship
+     * @param targetPlayerName the name of the player whose ship to view
+     */
     public void viewShip(String nickname, String targetPlayerName) {
         try {
             Player player = playerMap.get(nickname);
@@ -894,6 +1187,14 @@ public class ServerManager {
         }
     }
 
+    /**
+     * Hides the enemy ship view for the player.
+     * 
+     * Returns the player to the normal view mode through the game controller
+     * and notifies them of the successful action.
+     * 
+     * @param nickname the nickname of the player performing the action
+     */
     public void hideEnemyShip(String nickname) {
         try {
             Player player = playerMap.get(nickname);
@@ -923,6 +1224,17 @@ public class ServerManager {
         }
     }
 
+    /**
+     * Places a component on the ship at the specified coordinates.
+     * 
+     * Places the currently selected component on the ship at the given row and column
+     * through the game controller. Notifies the player of success and all TCP clients
+     * of the action and ship update.
+     * 
+     * @param nickname the nickname of the player performing the action
+     * @param row the row coordinate where to place the component
+     * @param col the column coordinate where to place the component
+     */
     public void putComponent(String nickname, int row, int col) {
         Player player = playerMap.get(nickname);
         VirtualView client = clientMap.get(nickname);
@@ -944,6 +1256,14 @@ public class ServerManager {
         }
     }
 
+    /**
+     * Marks the player as ready for the current phase.
+     * 
+     * Sets the player's ready status through the game controller and notifies
+     * the player of their readiness. Also notifies all TCP clients of the action.
+     * 
+     * @param nickname the nickname of the player performing the action
+     */
     public void ready(String nickname) {
         Player player = playerMap.get(nickname);
         VirtualView client = clientMap.get(nickname);
@@ -964,6 +1284,17 @@ public class ServerManager {
         }
     }
 
+    /**
+     * Removes a battery component from the specified coordinates.
+     * 
+     * Validates that the component at the given coordinates is a BatteryComponent
+     * and then removes it through the game controller. Notifies the player of success
+     * or sends an error message if the component is not a battery.
+     * 
+     * @param nickname the nickname of the player performing the action
+     * @param x the x-coordinate of the battery component
+     * @param y the y-coordinate of the battery component
+     */
     public void removeBattery(String nickname, int x, int y) {
         Player player = playerMap.get(nickname);
         VirtualView client = clientMap.get(nickname);
@@ -990,6 +1321,17 @@ public class ServerManager {
         }
     }
 
+    /**
+     * Removes an astronaut from a cabin component at the specified coordinates.
+     * 
+     * Validates that the component at the given coordinates is a Cabine and then
+     * removes an astronaut through the game controller. Notifies the player of success
+     * or sends an error message if the component is not a cabin.
+     * 
+     * @param nickname the nickname of the player performing the action
+     * @param x the x-coordinate of the cabin component
+     * @param y the y-coordinate of the cabin component
+     */
     public void removeAstronaut(String nickname, int x, int y) {
         Player player = playerMap.get(nickname);
         VirtualView client = clientMap.get(nickname);
@@ -1016,6 +1358,18 @@ public class ServerManager {
         }
     }
 
+    /**
+     * Removes cargo of the specified color from a cargo hold component at the given coordinates.
+     * 
+     * Validates that the component at the given coordinates is a CargoHold and then
+     * removes cargo of the specified color through the game controller. Notifies the player
+     * of success or sends an error message if the component is not a cargo hold.
+     * 
+     * @param nickname the nickname of the player performing the action
+     * @param color the color of the cargo to remove ("r", "g", "b", "y", "red", "green", "blue", "yellow")
+     * @param x the x-coordinate of the cargo hold component
+     * @param y the y-coordinate of the cargo hold component
+     */
     public void removeCargo(String nickname, String color, int x, int y) {
         Player player = playerMap.get(nickname);
         VirtualView client = clientMap.get(nickname);
@@ -1043,6 +1397,16 @@ public class ServerManager {
         }
     }
 
+    /**
+     * Removes a component from the ship at the specified coordinates.
+     * 
+     * Removes the component at the given coordinates through the game controller.
+     * Notifies the player of success and all TCP clients of the action and ship update.
+     * 
+     * @param nickname the nickname of the player performing the action
+     * @param x the x-coordinate of the component to remove
+     * @param y the y-coordinate of the component to remove
+     */
     public void removeComponent(String nickname, int x, int y) {
         Player player = playerMap.get(nickname);
         VirtualView client = clientMap.get(nickname);
@@ -1064,6 +1428,14 @@ public class ServerManager {
         }
     }
 
+    /**
+     * Rotates the currently selected component clockwise by 90 degrees.
+     * 
+     * Rotates the component through the game controller and notifies the player
+     * of success. Also notifies all TCP clients of the action and ship update.
+     * 
+     * @param nickname the nickname of the player performing the action
+     */
     public void shiftComponent(String nickname) {
         Player player = playerMap.get(nickname);
         VirtualView client = clientMap.get(nickname);
@@ -1085,6 +1457,22 @@ public class ServerManager {
         }
     }
 
+    /**
+     * Starts the game if all conditions are met.
+     * 
+     * This method validates that:
+     * <ul>
+     *   <li>The game is not already started</li>
+     *   <li>The correct number of players have connected</li>
+     *   <li>All players have chosen their colors</li>
+     * </ul>
+     * 
+     * If all conditions are met, the game is started and all clients are notified.
+     * If any condition is not met, the requesting player receives an appropriate
+     * error message.
+     * 
+     * @param nickname the nickname of the player requesting to start the game
+     */
     public synchronized void startGame(String nickname) {
         VirtualView client = clientMap.get(nickname);
         try {
@@ -1139,6 +1527,16 @@ public class ServerManager {
         }
     }
 
+    /**
+     * Takes a component from the available component pool.
+     * 
+     * Selects a component from the pool through the game controller and notifies
+     * all clients about the ship update. This method may throw a RemoteException
+     * if there are communication issues.
+     * 
+     * @param nickname the nickname of the player performing the action
+     * @throws RemoteException if there are communication issues with the client
+     */
     public void takeComponent(String nickname) throws RemoteException {
         try {
             Player player = playerMap.get(nickname);
@@ -1166,6 +1564,15 @@ public class ServerManager {
         }
     }
 
+    /**
+     * Takes a previously booked component by its index.
+     * 
+     * Retrieves a booked component at the specified index through the game controller
+     * and notifies all TCP clients of the action and ship update.
+     * 
+     * @param nickname the nickname of the player performing the action
+     * @param index the index of the booked component to take
+     */
     public void takeBookedComponent(String nickname, int index) {
         Player player = playerMap.get(nickname);
         VirtualView client = clientMap.get(nickname);
@@ -1182,6 +1589,14 @@ public class ServerManager {
         }
     }
 
+    /**
+     * Throws away the currently selected component.
+     * 
+     * Discards the selected component through the game controller and notifies
+     * all TCP clients of the action and ship update.
+     * 
+     * @param nickname the nickname of the player performing the action
+     */
     public void throwComponent(String nickname) {
         Player player = playerMap.get(nickname);
         VirtualView client = clientMap.get(nickname);
@@ -1198,6 +1613,14 @@ public class ServerManager {
         }
     }
 
+    /**
+     * Throws dice for the player to determine an outcome.
+     * 
+     * Rolls dice through the game controller and notifies all players
+     * about the dice throwing action.
+     * 
+     * @param nickname the nickname of the player performing the action
+     */
     public void throwDices(String nickname) {
         Player player = playerMap.get(nickname);
         VirtualView client = clientMap.get(nickname);
@@ -1219,6 +1642,15 @@ public class ServerManager {
         }
     }
 
+    /**
+     * Takes an uncovered component by its index.
+     * 
+     * Selects an uncovered component at the specified index through the game controller
+     * and displays the result to the player.
+     * 
+     * @param nickname the nickname of the player performing the action
+     * @param index the index of the uncovered component to take
+     */
     public void takeUncoveredComponent(String nickname, int index) {
         Player player = playerMap.get(nickname);
         VirtualView client = clientMap.get(nickname);

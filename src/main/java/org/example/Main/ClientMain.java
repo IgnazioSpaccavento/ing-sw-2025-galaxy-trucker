@@ -6,7 +6,30 @@ import java.util.Scanner;
 import org.example.Network.Client.ClientFactory;
 import org.example.View.GUI.GUIView;
 
+/**
+ * Main entry point for the client application.
+ * 
+ * This class handles the initialization of the client by prompting the user
+ * to choose between different interfaces (TUI or GUI) and network protocols
+ * (RMI or TCP). It then launches the appropriate client based on the user's choices.
+ */
 public class ClientMain {
+    /**
+     * Main method that starts the client application.
+     * 
+     * The method performs the following steps:
+     * <ol>
+     *   <li>Prompts the user to choose between TUI (Text User Interface) or GUI (Graphical User Interface)</li>
+     *   <li>Prompts the user to choose between RMI (Remote Method Invocation) or TCP (Transmission Control Protocol)</li>
+     *   <li>If GUI is selected, launches the GUI in a separate daemon thread</li>
+     *   <li>Creates the appropriate client (RMI or TCP) using the ClientFactory</li>
+     * </ol>
+     * 
+     * The method handles input validation and provides error messages for invalid inputs.
+     * If any exception occurs during client creation, it prints an error message.
+     * 
+     * @param args command line arguments (not used in this implementation)
+     */
     public static void main(String[] args) {
         Scanner sc = new Scanner(System.in);
 
