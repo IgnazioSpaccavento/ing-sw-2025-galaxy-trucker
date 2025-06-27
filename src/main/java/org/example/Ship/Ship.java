@@ -53,7 +53,6 @@ public abstract class Ship{
         support.addPropertyChangeListener(pcl);
     }
 
-    // Ship initialization:
     public void setNotPlaceableInRange(int startX, int endX, int startY, int endY) {
         for (int i = startX; i <= endX; i++)
             for (int j = startY; j <= endY; j++)
@@ -124,7 +123,6 @@ public abstract class Ship{
         return tookComponent;
     }
 
-    // Getters:
 
     public Component[][] getShipMatrix() {
         return this.shipMatrix;
@@ -216,9 +214,6 @@ public abstract class Ship{
         return result;
     }
 
-    /**
-     * Trova tutti i componenti raggiungibili partendo da tutte le cabine
-     */
     private List<Point> findAllComponentsReachableFromCabins() {
         List<MutablePair<Component, Point>> cabins = getComponentType(Cabine.class);
         List<Point> allReachable = new ArrayList<>();
@@ -286,7 +281,7 @@ public abstract class Ship{
         for (int i = 0; i < shipMatrix.length; i++) {
             for (int j = 0; j < shipMatrix[i].length; j++) {
                 Point currentPoint = new Point(i, j);
-                if ((isComponent(i, j) && !processed.contains(currentPoint)) && (groups.isEmpty() || isInGroup(groups, currentPoint)) ) {
+                if (isComponent(i, j) && !processed.contains(currentPoint)) {
                     List<Point> group = chainLoss(currentPoint);
                     groups.add(group);
                     processed.addAll(group);
@@ -295,15 +290,6 @@ public abstract class Ship{
         }
 
         return groups;
-    }
-
-    private boolean isInGroup(List<List<Point>> groups, Point point) {
-        for(List<Point> g : groups){
-            if(g.contains(point)){
-                return true;
-            }
-        }
-        return false;
     }
 
     private boolean isComponent(int x, int y) {
