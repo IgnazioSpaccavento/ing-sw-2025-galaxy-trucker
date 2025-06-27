@@ -10,6 +10,7 @@ import org.example.AdventureCard.AdventureCard;
 import org.example.AdventureCard.CombatZone;
 import org.example.AdventureCard.Epidemic;
 import org.example.AdventureCard.ExternalAttack.CannonFire;
+import org.example.AdventureCard.ExternalAttack.Meteor;
 import org.example.AdventureCard.MeteorSwarm;
 import org.example.AdventureCard.OpenSpace;
 import org.example.AdventureCard.Pirates;
@@ -104,10 +105,25 @@ public class SetGame {
         allComponents = new ArrayList<>();
         allCards = new ArrayList<>();
         loadAllComponents();
-        loadAllCards();
-        if (level == 1) {
-            allCards.removeIf(card -> card.getId() != 1 && card.getId() != 4 && card.getId() != 8 && card.getId() != 11 && card.getId() != 17 && card.getId() != 27 && card.getId() != 36 && card.getId() != 38);
-        }
+//        loadAllCards();
+//        if (level == 1) {
+//            allCards.removeIf(card -> card.getId() != 1 && card.getId() != 4 && card.getId() != 8 && card.getId() != 11 && card.getId() != 17 && card.getId() != 27 && card.getId() != 36 && card.getId() != 38);
+//        }
+        loadMeteors();
+    }
+
+    public void loadMeteors() throws IOException, ParseException {
+        meteorSwarmCards = CardLoader.loadMeteorSwarmCardsFromJson("cards/meteorSwarm.json");
+        allCards.add(meteorSwarmCards.getFirst());
+        allCards.add(meteorSwarmCards.getFirst());
+        allCards.add(meteorSwarmCards.getFirst());
+        allCards.add(meteorSwarmCards.getFirst());
+        allCards.add(meteorSwarmCards.getFirst());
+        allCards.add(meteorSwarmCards.getFirst());
+        allCards.add(meteorSwarmCards.getFirst());
+        allCards.add(meteorSwarmCards.getFirst());
+
+
     }
 
 

@@ -21,10 +21,11 @@ import org.example.States.MeteorSwarm.DefendSmallMeteor;
  */
 public class MeteorSwarm extends AdventureCard{
     private final Deque<Meteor> meteors;
+    private final List<Meteor> allMeteors;
 
     /**
      * Constructs a new MeteorSwarm adventure card with the specified parameters.
-     * 
+     *
      * @param meteors the queue of meteors that will attack the players
      * @param id the unique identifier for this adventure card
      * @param level the level/difficulty of this adventure card
@@ -32,12 +33,13 @@ public class MeteorSwarm extends AdventureCard{
     public MeteorSwarm(Deque<Meteor> meteors, int id, int level){
         super(id, level);
         this.meteors = meteors;
+        this.allMeteors = new ArrayList<>(meteors); // Salva la lista completa all'inizio
     }
 
     /**
      * Initiates the Meteor Swarm adventure by setting up the initial game state.
      * Immediately transitions to the next state to begin processing meteors.
-     * 
+     *
      * @param game the current game instance
      */
     @Override
@@ -68,15 +70,16 @@ public class MeteorSwarm extends AdventureCard{
 
     /**
      * Gets the list of meteors in this meteor swarm.
-     * 
+     *
      * @return the deque containing the meteors
      */
     public Deque<Meteor> getMeteorList(){return meteors;}
+    public List<Meteor> getAllMeteors(){return allMeteors;}
 
     /**
      * Creates a map containing the specific data for this Meteor Swarm adventure.
      * Includes detailed information about each meteor and counts of big and small meteors.
-     * 
+     *
      * @return a map containing the adventure-specific data
      */
     @Override
@@ -87,7 +90,7 @@ public class MeteorSwarm extends AdventureCard{
         int bigMeteorCount = 0;
         int smallMeteorCount = 0;
 
-        for (Meteor meteor : this.meteors) {
+        for (Meteor meteor : this.allMeteors) {
             Map<String, Object> meteorMap = new HashMap<>();
             meteorMap.put("dimension", meteor.getDimension().toString());
             meteorMap.put("direction", meteor.getDirection().toString());

@@ -27,7 +27,7 @@ import org.example.Player;
 
 /**
  * State representing the small cannon fire phase in a Pirates encounter.
- * 
+ *
  * <p>In this state, defeated players must face the consequences of their failed
  * pirate battle by taking small cannon fire damage. Unlike big cannon fire, small
  * cannon fire can be blocked by shield components. The small cannon fire phase involves:
@@ -38,7 +38,7 @@ import org.example.Player;
  *   <li>Ship part selection for players whose components are destroyed</li>
  *   <li>Confirmation of damage by all defeated players</li>
  * </ul>
- * 
+ *
  * <p>The small cannon fire mechanism works as follows:
  * <ol>
  *   <li>Only the first defeated player can throw dice to determine impact location</li>
@@ -48,12 +48,12 @@ import org.example.Player;
  *   <li>All defeated players must confirm they have taken their damage</li>
  *   <li>Once all confirmations are received, the pirate encounter ends</li>
  * </ol>
- * 
+ *
  * <p>This state represents the consequence phase of a pirate encounter where players
  * who failed to defeat the pirates must suffer damage, but have the option to use
  * shields for protection.
- * 
- * 
+ *
+ *
  */
 public class SmallCannonFireState extends PiratesState{
     /** Reference to the Pirates card that created this state */
@@ -62,6 +62,8 @@ public class SmallCannonFireState extends PiratesState{
     private final int currentPlayer;
     /** The small cannon fire attack that will be executed */
     private final CannonFire cannonFire;
+    /** List of all cannon fires from the original card */
+    private final List<CannonFire> allCannonFires;
     /** List of ship parts that can be chosen when a component is destroyed */
     private List<List<Point>> shipPart;
     /** Flag indicating if a player needs to choose a ship part */
@@ -78,7 +80,7 @@ public class SmallCannonFireState extends PiratesState{
 
     /**
      * Constructs a new SmallCannonFireState for the given game, card, current player, and cannon fire.
-     * 
+     *
      * @param game the game instance this state belongs to
      * @param card the Pirates card that created this state
      * @param currentPlayer the index of the current player (unused in this state)
@@ -91,15 +93,16 @@ public class SmallCannonFireState extends PiratesState{
         this.card = card;
         this.currentPlayer = currentPlayer;
         this.cannonFire = cannonFire;
+        this.allCannonFires = card.getAllCannonFires();
         hasShield = new HashMap<>();
     }
 
     /**
      * Allows the first defeated player to throw dice to determine cannon fire impact location.
-     * 
+     *
      * <p>This action is only available to the first defeated player and can only
      * be performed once per cannon fire phase.
-     * 
+     *
      * @param player the player throwing the dice
      * @throws IllegalStateException if player is not the first defeated player, dice already thrown,
      *         or player needs to choose a ship part
@@ -129,16 +132,16 @@ public class SmallCannonFireState extends PiratesState{
 
     /**
      * Allows a defeated player to accept cannon fire damage without using a shield.
-     * 
+     *
      * <p>This action is only available to defeated players who:
      * <ul>
      *   <li>Are in the defeated players list</li>
      *   <li>Are not choosing a ship part</li>
      *   <li>Have dice thrown</li>
      * </ul>
-     * 
+     *
      * <p>When a player passes, they accept the cannon fire damage and are marked as ready.
-     * 
+     *
      * @param player the player accepting cannon fire damage
      * @throws IllegalStateException if player is not defeated, needs to choose a ship part,
      *         or dice haven't been thrown
@@ -164,7 +167,7 @@ public class SmallCannonFireState extends PiratesState{
 
     /**
      * Allows a defeated player to activate a shield using battery power to block cannon fire.
-     * 
+     *
      * <p>This action is only available to defeated players who:
      * <ul>
      *   <li>Are in the defeated players list</li>
@@ -173,9 +176,9 @@ public class SmallCannonFireState extends PiratesState{
      *   <li>Have a shield component facing the cannon fire direction</li>
      *   <li>Have a battery with availability > 0</li>
      * </ul>
-     * 
+     *
      * <p>When activated, the battery is consumed and the player is protected from cannon fire damage.
-     * 
+     *
      * @param player the player activating the shield
      * @param battery the battery component to use for shield activation
      * @throws IllegalStateException if player is not defeated, needs to choose a ship part,
@@ -220,15 +223,15 @@ public class SmallCannonFireState extends PiratesState{
 
     /**
      * Allows a player to choose which ship part to keep when a component is destroyed.
-     * 
+     *
      * <p>This action is only available when:
      * <ul>
      *   <li>The player needs to choose a ship part</li>
      *   <li>The choice index is valid</li>
      * </ul>
-     * 
+     *
      * <p>The chosen ship part is permanently removed from the player's ship.
-     * 
+     *
      * @param player the player choosing the ship part
      * @param choice the index of the ship part to keep
      * @throws IllegalStateException if player doesn't need to choose a ship part
@@ -253,17 +256,17 @@ public class SmallCannonFireState extends PiratesState{
 
     /**
      * Marks a defeated player as ready, confirming they have taken their cannon fire damage.
-     * 
+     *
      * <p>This action is only available to defeated players who:
      * <ul>
      *   <li>Are in the defeated players list</li>
      *   <li>Are not already ready</li>
      *   <li>Are not choosing a ship part</li>
      * </ul>
-     * 
+     *
      * <p>If all defeated players become ready, the cannon fire attack is executed
      * against players without shields and the pirate encounter ends.
-     * 
+     *
      * @param player the player confirming they have taken damage
      * @throws IllegalStateException if player is not defeated, already ready,
      *         or needs to choose a ship part
@@ -307,7 +310,7 @@ public class SmallCannonFireState extends PiratesState{
 
     /**
      * Returns a string representation of this state.
-     * 
+     *
      * @return the state name as a string
      */
     @Override
@@ -317,7 +320,7 @@ public class SmallCannonFireState extends PiratesState{
 
     /**
      * Populates the game state snapshot with current state information.
-     * 
+     *
      * <p>This method captures all relevant state data including:
      * <ul>
      *   <li>Player rankings and ship data</li>
@@ -326,7 +329,7 @@ public class SmallCannonFireState extends PiratesState{
      *   <li>Dice results and ship part choices</li>
      *   <li>Ready player status</li>
      * </ul>
-     * 
+     *
      * @param snapshot the GameStateSnapshot to populate
      */
     @Override
@@ -338,7 +341,15 @@ public class SmallCannonFireState extends PiratesState{
             snapshot.setTimestamp(startTime);
 
             if (card != null) {
-                AdventureCardData cardData = AdventureCardDataFactory.createAdventureCardData(card);
+                Pirates fullCard = new Pirates(
+                    card.getCannonStrength(),
+                    card.getCredit(),
+                    allCannonFires,
+                    card.getLostDays(),
+                    card.getId(),
+                    card.getLevel()
+                );
+                AdventureCardData cardData = AdventureCardDataFactory.createAdventureCardData(fullCard);
                 snapshot.setPiratesCard(cardData);
             }
 
@@ -376,14 +387,14 @@ public class SmallCannonFireState extends PiratesState{
 
     /**
      * Handles the destruction of a component and ship part selection.
-     * 
+     *
      * <p>This method:
      * <ol>
      *   <li>Destroys the component at the specified location</li>
      *   <li>If the component destruction affects ship parts, requires player choice</li>
      *   <li>Notifies the player of the destruction and next required action</li>
      * </ol>
-     * 
+     *
      * @param player the player whose component was destroyed
      * @param line the x-coordinate of the destroyed component
      * @param column the y-coordinate of the destroyed component
@@ -402,17 +413,17 @@ public class SmallCannonFireState extends PiratesState{
 
     /**
      * Performs a small cannon attack against a specific player.
-     * 
+     *
      * <p>This method:
      * <ol>
      *   <li>Finds the vulnerable component at the dice result location</li>
      *   <li>Destroys the component if found</li>
      *   <li>Requires the player to choose a ship part if component is destroyed</li>
      * </ol>
-     * 
+     *
      * <p>Small cannon fire is less destructive than big cannon fire but can still
      * cause component destruction and ship part loss.
-     * 
+     *
      * @param player the player to attack
      */
     private void performCannonAttack(Player player) {
@@ -428,7 +439,7 @@ public class SmallCannonFireState extends PiratesState{
 
     /**
      * Gets a copy of the list of ready players.
-     * 
+     *
      * @return a new ArrayList containing all ready players
      */
     public List<Player> getReadyPlayers() {
