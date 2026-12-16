@@ -1,56 +1,152 @@
-# Prova finale Ingegneria del Software - scaglione RAG - ZZZ
-Prova finale del corso **Ingegneria del Software** con il professor Gianpaolo Cugola per l'anno accademico 2024/2025
+# Galaxy Trucker — Software Engineering Final Project
 
-<img width="800" alt="Screenshot 2025-06-27 alle 06 45 49" src="https://github.com/user-attachments/assets/c1ec8119-beed-4d34-8e87-e9e8e66154a6" />
+Academic project for the **Software Engineering** course (Prof. Gianpaolo Cugola, A.Y. 2024/2025) at Politecnico di Milano.
 
-# Membri del gruppo
-- **[Ignazio Spaccavento](https://github.com/IgnazioSpaccavento)**
-- **[Greta Severi](https://github.com/gretaseveri04)**
-- **[Alessandro Selva](https://github.com/Alesselva)**
-- **[Dong Ha Shin](https://github.com/DongHaShin03)**
+A digital implementation of the board game **Galaxy Trucker** by Vlaada Chvátil (Czech Games Edition), developed in Java following the MVC architecture with both a text-based and a graphical user interface.
 
-# Obiettivi del progetto
-L'obiettivo della prova finale dell'anno accademico 2024/2025 è l'implementazione software del gioco da tavolo Galaxy Trucker, che rispetti determinate convenzioni di strutturazione e implementazione di applicazioni Java distribuite in rete. 
-A tal fine abbiamo effettuato determinate scelte progettuali, utilizzando specifici design pattern. 
-In particolar modo abbiamo scelto di utilizzare le seguenti: 
-- State Pattern per la gestione delle transizioni delle fasi di gioco (costruzione nave, pescaggio della carta e applicazione dell'effetto della carta).
-- Snapshot Pattern per la renderizzazione dell'interfaccia testuale (TUI)
-- Observer Pattern per la renderizzazione dell'interfaccia grafica (GUI)
+---
 
-Il nostro progetto non gestisce soddisfacentemente la connessione TCP con la TUI, in quanto non garantisce l'aggiornamento in tempo reale della finestra di visualizzazione. 
-Inoltre, la GUI del nostro progetto non è completa. 
+## Team
 
-**N.B.**: Le cartelle "Main", "View", "Network" hanno basso livello di copertura in quanto non da testare. 
+| Name | GitHub |
+|------|--------|
+| Ignazio Spaccavento | [@IgnazioSpaccavento](https://github.com/IgnazioSpaccavento) |
+| Greta Severi | [@gretaseveri04](https://github.com/gretaseveri04) |
+| Alessandro Selva | [@Alesselva](https://github.com/Alesselva) |
+| Dong Ha Shin | [@DongHaShin03](https://github.com/DongHaShin03) |
 
-# Librerie utilizzate per la UI
-- Text-based User Interface --> JLine
-- Graphical User Interface --> JavaFX
+---
 
-# Funzionalità aggiuntive implementate
-- **Partite multiple**
-- **Volo di prova** (digitare 1 quando viene richiesto di inserire il livello di gioco che si vuole inizializzare)
-- **Resilienza alle disconnessioni**
+## Architecture
 
-# Avvio del gioco tramite terminale
-1. java -jar Server.jar
-2. java -jar Client.jar
-3. Una volta selezionata l'interfaccia e il protocollo di comunicazione, inserire l'IP del server, che si può visualizzare dal terminale su cui è stato avviato il ServerMain
+The project follows the **MVC** pattern and relies on three additional design patterns:
 
-# Informazioni aggiuntive per l'esperienza di gioco
-- In caso di test del gioco tramite TUI, aprire il terminale a schermo intero per la corretta renderizzazione delle informazioni grafiche.
-- Si consiglia di utilizzare dimensioni del terminale 2600 x 1600 px per una migliore visualizzazione delle informazioni grafiche del gioco. 
-- Legenda delle corrispondenze emoticon/componente per la TUI:
-  1. " 🔋 ": Batterie
-  2. " 🛸 ": Cabina astronauti
-  3. " 📦 ": Scomparto merci
-  4. " 🔫 ": Cannone singolo
-  5. " 🔫 D ": Cannone doppio
-  6. " 🚂 ": Motore singolo
-  7. " 🚂 D ": Motore doppio
-  8. " 🪖 ": Scudo
-  9. " ⚙️ ": Tubature
-  10. " 👽 ": Unità abitativa speciale
+- **State Pattern** — manages transitions between game phases (ship building → card draw → card effect resolution)
+- **Snapshot Pattern** — drives TUI rendering; the server pushes serialised snapshots to clients on each state change
+- **Observer Pattern** — drives GUI rendering; views observe the model and update reactively
 
-- Per ogni stato del gioco, sarà sempre presente un sommario con le azioni performabili per quello stato "💡 Commands" o "💡 Available Commands".
+Network communication is available via two protocols:
 
-<img width="1422" alt="Screenshot 2025-06-27 alle 06 42 27" src="https://github.com/user-attachments/assets/20d794b2-0aba-4371-88de-a30f5ed66625" />
+| Protocol | Notes |
+|----------|-------|
+| **RMI** | Fully functional |
+| **TCP** | Functional, but real-time TUI updates are not guaranteed (known issue) |
+
+---
+
+## Features
+
+| Feature | Status |
+|---------|--------|
+| Ship building phase | ✅ |
+| Adventure card draw and resolution | ✅ |
+| Multiple concurrent games | ✅ |
+| Trial Flight (level 1) | ✅ |
+| Disconnect resilience | ✅ |
+| TUI (JLine) | ✅ Functional |
+| GUI (JavaFX) | ⚠️ Incomplete |
+
+---
+
+## Known Limitations
+
+- **TCP + TUI**: state updates may not refresh the terminal view in real time.
+- **GUI**: the graphical interface is partially implemented and not fully playable.
+- **Game assets**: board game images are copyright-protected (Czech Games Edition / Rio Grande Games) and are not included in this repository. The GUI requires these assets to display correctly; see [Game Assets](#game-assets) below.
+
+---
+
+## Requirements
+
+- Java 23
+- Maven 3.8+
+- JavaFX 21 (for GUI)
+
+---
+
+## Running the Game
+
+Pre-built JARs are available in `deliverables/`.
+
+### 1. Start the server
+
+```bash
+java -jar deliverables/Server.jar
+```
+
+The server prints its IP address to the console — take note of it.
+
+### 2. Start a client
+
+```bash
+java -jar deliverables/Client.jar
+```
+
+At startup, choose:
+- **Interface**: TUI or GUI
+- **Protocol**: RMI or TCP
+- **Server IP**: the address printed by the server
+
+### 3. TUI tips
+
+- Run the terminal in full-screen for correct rendering.
+- Recommended terminal size: **2600 × 1600 px**.
+- Enter `1` when prompted for game level to start a **Trial Flight**.
+
+### TUI component legend
+
+| Symbol | Component |
+|--------|-----------|
+| 🔋 | Battery |
+| 🛸 | Crew cabin |
+| 📦 | Cargo hold |
+| 🔫 | Single cannon |
+| 🔫 D | Double cannon |
+| 🚂 | Single engine |
+| 🚂 D | Double engine |
+| 🪖 | Shield |
+| ⚙️ | Structural module |
+| 👽 | Life support unit |
+
+Each game state shows a **💡 Commands** / **💡 Available Commands** summary listing all valid actions.
+
+---
+
+## Building from Source
+
+```bash
+mvn clean package
+```
+
+The JARs are produced in `target/`.
+
+---
+
+## Game Assets
+
+The images used by the GUI are scanned tiles and cards from the **Galaxy Trucker** board game and are **not redistributable**. They are excluded from this repository via `.gitignore`.
+
+To run the GUI, place the original game-asset images in `src/main/resources/images/` following the naming convention expected by `ImageLoader.java`.
+
+---
+
+## Test Coverage
+
+Unit tests cover the game model and logic layers. Network, View, and Main classes are excluded from coverage requirements by design.
+
+A coverage report screenshot is available at `deliverables/Coverage.PNG`.
+
+---
+
+## Documentation
+
+- UML diagrams: `deliverables/UML_alto_livello/` and `deliverables/UML_basso_livello/`
+- Sequence diagrams: `deliverables/SequenceDiagrams/`
+- Javadoc: `deliverables/javadoc/index.html`
+
+---
+
+## License
+
+This project is released for academic purposes only.  
+*Galaxy Trucker* is a trademark of Czech Games Edition. All game assets, rules, and artwork belong to their respective owners and are not included in this repository.
